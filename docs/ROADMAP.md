@@ -51,9 +51,11 @@ The current executable slice is:
    real archives reopened and their retained evidence boundary was fixed.
    P1-R93 retires the self-consuming category-v2 release/qualification and
    lane-neutral handoff package after the retained member/pair, R4, and live
-   finite-symmetry propositions pass independently. Select the next material
-   unit only after a
-   fresh reverse-consumer and source-volume audit of the remaining claim-scoped
+   finite-symmetry propositions pass independently. P1-R94 retires the
+   self-consuming Kac native-profile and selected-native stream diagnostic
+   while retaining the three-source union/policy/scope and targeted A1 bridge
+   semantics. Select the next material unit only after a fresh
+   reverse-consumer and source-volume audit of the remaining claim-scoped
    corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
@@ -438,11 +440,24 @@ JSON and its release/qualification schemas remain unchanged. The lifecycle
 inventory is now 61 `live-core` and 736 `claim-scoped` sources, 797 files and
 347,278 lines in total. P1-R remains above both exit ceilings.
 
+P1-R94 removes four Kac native-profile experiment sources and the three-source
+selected-native stream diagnostic: seven claim-scoped executables and 4,088
+source lines. Their complete pre-cut controls covered all 426 pinned Kac
+records and the ordered 3,848-record AnyonWiki/GHY/Kac stream; the stream was
+process-local, wrote no artifact, and was not selected by a current consumer.
+Across the cut, the generic/AnyonWiki native profiles, exact-negative path,
+three-source union and policy, scope contract, and reviewed Kac/GHY A1 bridge
+decisions pass. Static semantic inputs, external captures, selector
+membership, targeted bridge decisions, and historical data remain unchanged.
+The lifecycle inventory is now 61 `live-core` and 729 `claim-scoped` sources,
+790 files and 343,190 lines in total. P1-R remains above both exit ceilings.
+
 The next material P1-R unit is selected by a new reverse-consumer and source-
-kernels that must not be removed merely for size, external-profile and product
-campaign code, and layered claim-scoped A1 family/campaign code whose current
-search and assurance consumers must be mapped before any cut. Do not start a
-deletion wave or a replacement framework from filename or line count alone.
+volume audit. Exact solver/verifier kernels must not be removed merely for
+size. Remaining external-profile/product campaign code and layered
+claim-scoped A1 family/campaign code require their current search and assurance
+consumers to be mapped before any cut. Do not start a deletion wave or a
+replacement framework from filename or line count alone.
 
 Select later P1-R units in this order:
 

@@ -157,6 +157,17 @@ claim-scoped experiments; the live five-stage vertical owns complete-category
 verification and evidence publication. Frozen runtime JSON and its referenced
 schemas remain historical evidence, not executable architecture layers.
 
+P1-R94 removes the Kac native-profile primary/replay experiment and the
+process-local selected-native adapter stream. Their only cross-cluster edge
+was the stream's full integration control; neither had a current scientific
+consumer. Current external architecture retains the source-record union,
+three-database role/capability policy and scope, generic and AnyonWiki native
+profiles, exact-negative path, and reviewed Kac/GHY A1 bridge decisions. Kac
+semantic inputs and captures remain data, not an executable adapter layer.
+Future external benchmarking must attach a minimum source-specific adapter to
+a selected current comparison consumer; the retired diagnostic is not a
+compatibility layer.
+
 P1-R78 removes the completed executable L0 qualification/performance/
 activation producer chain. The retained L0 experiment consists of the
 partial-canonical and incremental-associativity implementations plus the v3

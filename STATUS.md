@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 797 executable sources
-and 347,278 lines: 61 `live-core`, 736 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 790 executable sources
+and 343,190 lines: 61 `live-core`, 729 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -46,9 +46,18 @@ evidence, not resume state. Replacement known-long work now requires a
 persistent frozen snapshot and fresh output root. A provisional grouped Z14
 replacement was stopped at 18/239 invariant checks after the whole-project
 review found that the current sandbox could not provide its required visible
-`tmux` session. No heavy scientific worker is currently active. The ordinary
-Z14 control, both R4 arms, and Z5 equivalence task remain stopped pending the
-route decisions in the roadmap.
+`tmux` session. None of those interrupted full workers was restarted. One
+current-commit R4_005 bounded diagnostic pair is instead being run from a
+frozen checkout with a fixed 30-CPU-minute limit per arm and one five-minute
+read-only watcher. Its batch-4 arm completed two small increments, then entered
+an expanding selected-12 exact-GB stage whose observed critical-pair queue grew
+from 144,789 to 280,728 before signal 24 enforced the operational limit. It
+published a worker-exit record but no normal result or terminal scientific
+artifact. The matched batch-8 arm is active under the same boundary. These
+bounded traces may guide the next algorithmic experiment; timeout, nonreturn,
+queue shape, and timing do not decide category existence or a production
+strategy. The ordinary Z14 control, both interrupted R4 full arms, and Z5
+equivalence task remain stopped pending the route decisions in the roadmap.
 
 The current R4 presolve, exact-GB, and toric profile modules now use direct
 pure functions and import-time canonical byte snapshots instead of nested
@@ -364,6 +373,20 @@ removal, the retained category-v2 member/pair semantics, complete
 `R4_005 = A1_7_even` `30/335/23` verification, and complete finite-symmetry
 `N/F/R`-verifier-SP2-publication path pass. Frozen runtime JSON and the two
 schemas it names remain byte-identical; completed data is not rewritten.
+
+P1-R94 removes the four-file Kac native-profile primary/replay experiment
+and the three-source selected-native stream diagnostic. The latter was their
+only cross-cluster integration control; neither cluster had a current
+scientific consumer. The stream wrote no persistent artifact and granted no
+source, reproduction, comparison, or lifecycle authority. Before removal, the
+Kac 426-record primary/independent controls and
+the complete 3,848-record AnyonWiki/GHY/Kac stream passed. After removal, the
+retained generic and AnyonWiki native-profile paths, exact-negative path,
+three-source union and policy, synthetic scope, and six reviewed Kac/GHY A1
+bridge occurrences pass. Kac/GHY semantic inputs, source captures, union
+membership, targeted bridge decisions, and immutable historical data remain;
+future external benchmarking must build its minimum current consumer rather
+than reviving this process-local diagnostic.
 
 ## Scientific state by lane
 

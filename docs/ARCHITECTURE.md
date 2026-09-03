@@ -253,9 +253,10 @@ current category-coordinate work uses the causal attempt boundary that archives
 every normal-return proposal before exact batch verification. The exact solver
 and ring runner are retained independently of either wrapper.
 
-The frozen A1 level-14 A0 manifest remains a claim-scoped performance
-denominator. It has no dedicated execution architecture: a future selected
-stress run must cross the minimum current completion, verifier, and evidence
+The frozen A1 level-14 A0 JSON remains an authority-free performance
+denominator; its executable generator/test are retired. It has no dedicated
+execution architecture: a future selected stress run must use the retained A1
+constructor and cross the minimum current completion, verifier, and evidence
 boundaries instead of restoring the retired parallel persistence harness.
 
 The frozen released-L0 rank-five manifest likewise remains an exact input

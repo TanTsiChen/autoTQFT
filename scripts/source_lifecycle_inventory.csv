@@ -822,8 +822,6 @@ prototype/spine_record.py,claim-scoped
 prototype/spine_record_test.py,claim-scoped
 prototype/st_intake.py,claim-scoped
 prototype/store.py,claim-scoped
-prototype/symmetry_a1_level14_performance_manifest.py,claim-scoped
-prototype/symmetry_a1_level14_performance_manifest_test.py,claim-scoped
 prototype/symmetry_a1_levels_5_13_family_manifest.py,claim-scoped
 prototype/symmetry_a1_levels_5_13_family_manifest_test.py,claim-scoped
 prototype/symmetry_a1_levels_5_13_family_real_integration.py,claim-scoped

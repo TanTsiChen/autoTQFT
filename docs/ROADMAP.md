@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R85, bounded units remove whole unselected clusters rather than
+Through P1-R86, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -324,6 +324,14 @@ their exact counts. The lifecycle inventory now contains 58 `live-core` and
 842 `claim-scoped` executable sources: 900 files and 415,714 lines in total.
 P1-R remains above both exit ceilings.
 
+P1-R86 removes the two executable A1 level-14 performance-manifest sources and
+693 lines. They generated and tested an unexecuted denominator, not a category
+or runner. The frozen JSON/schema, retained A1 constructor, and independent
+Julia replay are unchanged. Pre-cut controls and an independent channel-count
+enumeration reproduce `680/94836/651` `N/F/R`. The lifecycle inventory now
+contains 58 `live-core` and 840 `claim-scoped` executable sources: 898 files
+and 415,021 lines in total. P1-R remains above both exit ceilings.
+
 Select later P1-R units in this order:
 
 1. prefer a whole self-consuming owner/backend/glue/test or one-shot-writer
@@ -400,11 +408,12 @@ proposal budgets, deterministic floor, and method mix are unexecuted or
 unfrozen. If S2 selects this target, add only an explicit 30-representative to
 64-source-point coverage map in the consuming campaign.
 
-The retained A1 level-14 A0 is an authority-free performance denominator, not
-an active search owner. Its dedicated real harness was unrun and is retired;
-if this stress point is selected after higher-priority calibration, it must use
-the minimum common execution/evidence boundary and expose the actual long
-verification phases.
+The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
+not an active search owner. Its dedicated real harness and executable manifest
+generator are retired; if this stress point is selected after higher-priority
+calibration, it must use the retained A1 constructor and minimum common
+execution/evidence boundary while exposing the actual long verification
+phases.
 
 ### P1-B — close the selected Z5 scientific partition
 

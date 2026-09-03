@@ -206,7 +206,10 @@ Roughly thirty minutes is an escalation reference, not a timeout.
 
 Run known-long work from a clean immutable worktree or equivalent snapshot with
 a fresh output root outside the checkout. Keep the primary `main` worktree for
-development. Prefer one checkout per task.
+development. Prefer one checkout per task. The sole snapshot for a known-long
+task must live under persistent local work storage; system temporary
+directories are only for bounded disposable gates and probes. A machine reboot
+must not erase the exact source snapshot needed to interpret or restart a run.
 
 Before launch expose the exact commit, checkout, input, output, command,
 expected terminal artifact, progress source, watcher, resume boundary, and
@@ -219,6 +222,9 @@ directories, and terminal panes before cleanup.
 Run the computation itself in a descriptively named `tmux` session; name its
 `compute` and `progress` panes/windows. Running only the controlling client in
 `tmux` is insufficient. The repository has no generic durable supervisor.
+`tmux` protects against client/session loss, not host shutdown or reboot; after
+a host interruption, audit terminal artifacts and the declared resume boundary
+before starting any replacement worker.
 
 One watcher observes one worker. It is read-only: it does not launch, stop,
 resume, validate, or supervise science. Keep monitoring dynamically paced and

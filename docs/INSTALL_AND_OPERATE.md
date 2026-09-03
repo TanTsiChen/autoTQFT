@@ -272,6 +272,10 @@ the same heavy stage new or cheap.
 Run a known-long task from one clean, immutable checkout or equivalent frozen
 snapshot. Keep its output outside the checkout and keep the primary `main`
 worktree available for development. One checkout per heavy task is preferred.
+Store the sole frozen snapshot under persistent local work storage, for example
+`$AUTOTQFT_WORK/checkouts/<task>-<commit>`. Do not use a system temporary
+directory for the only copy of a known-long task's checkout; temporary
+checkouts are reserved for bounded disposable gates and probes.
 
 Before launch, record:
 
@@ -295,7 +299,10 @@ Running only the controlling client in `tmux` is insufficient.
 
 The repository intentionally has no generic durable-supervisor service.
 `tmux` supplies process lifetime and visibility; scientific recovery remains a
-separate local contract.
+separate local contract. It survives a client disconnect but not a host reboot.
+After a host interruption, first inspect the expected terminal artifact and
+the task's declared whole-unit resume boundary; never infer resumability from a
+live-looking progress log.
 
 ### Observability-before-launch
 

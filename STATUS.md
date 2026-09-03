@@ -35,6 +35,18 @@ coherence checks, and identity kernels where the exact implementation is
 currently justified. Legacy Julia solver code remains claim-scoped rather than
 part of the live vertical.
 
+The 2026-09-03 host reboot ended all admitted heavy workers and their `tmux`
+sessions. The primary repository, exact Git commits, frozen scientific inputs,
+and external logs survived; the system-temporary checkouts did not. None of
+the interrupted workers wrote its declared terminal scientific artifact. In
+particular, the ordinary and grouped Z14 controls stopped at 304/1,793 and
+499/1,793 Cuntz checks, the Z5 pair root remained empty, and both R4_005 arms
+retained only nonterminal operational telemetry. Those logs are diagnostic
+evidence, not resume state. Replacement known-long work now requires a
+persistent frozen snapshot and fresh output root. One fresh grouped Z14
+replacement is active from such a snapshot; the ordinary Z14 control, both R4
+arms, and Z5 equivalence task remain stopped pending algorithmic review.
+
 The current R4 presolve, exact-GB, and toric profile modules now use direct
 pure functions and import-time canonical byte snapshots instead of nested
 self-binding closures. All twelve profile documents and computational
@@ -540,8 +552,9 @@ has a counted coordinate denominator. A persisted `Z1+1` control passed this
 route and both the general replay kernel and qualified typed object executor.
 The generalized `Z3+3` control preserved its prior 20,520-byte canonical spec
 and digest, and the safe-copy full Cuntz regression remained positive. The
-The original order-fourteen compilation remains running from frozen commit
-`6e008955` as an unchanged algorithmic control. It returned from its fresh
+original order-fourteen compilation ran from frozen commit `6e008955` as
+an unchanged algorithmic control until the 2026-09-03 host interruption. It
+returned from its fresh
 239/239 exact-invariant replay and invariant wrapper before entering the
 1,793-check Cuntz endomorphism replay. In the rho-orthogonality block, pair
 `1 x 16` alone took about 2,243 seconds; a frozen fixed-workload probe makes
@@ -560,9 +573,9 @@ cases, agreed with the ordinary implementation where both were evaluated and
 exposed dynamically backed-off progress within its largest grouped product
 and signature sets. The complete Z3 regression retained its prior canonical
 20,520/20,530-byte outputs, 5,346 pentagons per orientation, and mutation
-negatives. Frozen commit `4bd09738` is now replaying the exact Z14 artifact
-before attempting the full 1,793-check workload. These controls establish a
-promising exact optimization and an observable full candidate, not full
+negatives. Frozen commit `4bd09738` reached 499/1,793 checks while replaying
+the exact Z14 artifact before the host interruption. These controls establish
+a promising exact optimization and an observable full candidate, not full
 784-pair equivalence or a returned complete F presentation. The continuation
 remains known-heavy—57,738 emitted F coordinates followed, if compilation
 returns, by 13,371,512 pentagon predicates—and no category is yet claimed.
@@ -735,8 +748,9 @@ resource and authority boundaries.
   survivor and now one clean formal exact-invariant artifact. The formal build
   and its independent 239/239 persistence replay returned positively, but the
   artifact is only compiler input and is neither resume state nor database
-  input. Frozen commit `6e008955` remains the running ordinary-algorithm
-  control, while frozen `4bd09738` is the grouped-exact full candidate; neither
+  input. Frozen commit `6e008955` was the ordinary-algorithm control, while
+  frozen `4bd09738` was the grouped-exact full candidate; both were interrupted
+  by the 2026-09-03 host reboot and neither
   has returned a complete presentation, positive matrix-pentagon receipt,
   identity result, or retained category root. The direct consumer and
   qualified verifier handoff are covered by low-order controls, but no Z14

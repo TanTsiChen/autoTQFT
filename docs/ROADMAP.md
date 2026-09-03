@@ -31,22 +31,25 @@ more cheaply.
 
 The current executable slice is:
 
-1. keep the exact Z14 continuation under one-to-one observation. The
+1. recover the exact Z14 continuation under one-to-one observation. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
-   `6e008955` remains inside its 1,793-check Cuntz endomorphism stage as the
-   unchanged algorithmic control; two consecutive rho-orthogonality pairs
-   each consumed about 37--39 minutes in exact `QQBar` multiplication. The
+   `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
+   algorithmic control before a host interruption; two consecutive
+   rho-orthogonality pairs each consumed about 37--39 minutes in exact `QQBar`
+   multiplication. The
    current main implementation groups repeated exact operand pairs and
    coefficient signatures only inside that block while preserving the same
    Cuntz reductions and exact final comparison. A fixed `1 x 15` differential,
    a six-pair zero/one matrix, and the complete Z3 regression are positive;
    dynamically backed-off grouped-product/signature progress makes the inner
-   work observable. Frozen commit `4bd09738` is the running full-workload
-   candidate. It has not yet established full 784-pair equivalence or returned
-   complete F. Performance selection therefore remains conditional on exact
-   fixed-workload differentials and the terminal full result, never timing
-   alone.
+   work observable. Frozen commit `4bd09738` reached 499/1,793 checks before
+   the same interruption. Neither interrupted run wrote a complete artifact or
+   scientifically valid resume unit. The preserved logs remain performance
+   evidence only; one admitted grouped replacement now uses a persistent
+   frozen snapshot and a fresh output root. Performance selection remains
+   conditional on exact fixed-workload differentials and the terminal full
+   result, never timing alone.
    If that compilation returns, continue its exact spec into the existing
    qualified matrix-pentagon verifier rather than starting another solver arm.
    The thin consumer is positive on a `Z1+1` exact control, the generalized
@@ -61,18 +64,19 @@ The current executable slice is:
    audited P1-R consumer cluster with a proposition-sized non-weakening
    control; do not manufacture another search framework or an unselected
    representative campaign merely to occupy resources;
-4. keep the existing R4 and Z5 exact tasks under one-to-one dynamic monitoring
-   and classify only terminal outputs; do not start replacement heavy arms
-   merely because they are slow; and
+4. retain the interrupted R4 and Z5 logs as nonterminal diagnostics and
+   classify only terminal outputs. Do not treat their telemetry as resume
+   state or restart replacement heavy arms before choosing a scientifically
+   justified algorithmic unit; and
 5. keep external-database exhaustion and product activation outside this
    critical path.
 
 P1-A remains the primary scientific code-development lane. P1-R is next while
 real S1 lacks its external provider because repository contraction is
-deliberately interleaved after each bounded scientific increment. The running
-Z14 item appears first only as an operational dependency on its own terminal
-bytes; it does not promote category search above the agreed rapid symmetry
-mainline.
+deliberately interleaved after each bounded scientific increment. The Z14
+recovery item appears first only because it was the most advanced admitted
+exact computation; it does not promote category search above the agreed rapid
+symmetry mainline.
 
 The next Z14 stages are themselves known-heavy. Their fixed structural
 denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
@@ -165,8 +169,8 @@ component-registry ladder. P1-R69 then simplifies the current pure R4
 presolve/exact-GB/toric profile stack in place: its twelve canonical profile
 documents, environment digests, one-variable comparisons, scrub closure, and
 authority boundaries are unchanged, while nested public-function self-binding
-wrappers and their monkey-patch-only tests are removed. Frozen running workers
-continue to use their original checkouts and are outside this refactor.
+wrappers and their monkey-patch-only tests are removed. Workers active during
+that refactor used their original frozen checkouts and remained outside it.
 P1-R70 removes the superseded standalone R4_005 profiled-presolve diagnostic
 owner, its test, and its private schema after its only remaining consumer was
 shown to need just the repository, ring-input, and runtime-binding helpers.

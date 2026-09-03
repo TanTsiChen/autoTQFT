@@ -129,7 +129,10 @@ code immutable; do not hot-patch it.
 Run heavy computations directly in named `tmux` sessions. This keeps them
 visible and alive across client interruptions. A generic repository supervisor
 duplicates this operating-system tool and adds lifecycle ambiguity; do not
-reintroduce one.
+reintroduce one. `tmux` does not survive a host reboot, so the sole frozen
+snapshot for known-long work belongs in persistent local work storage rather
+than a system temporary directory. Temporary safe copies remain appropriate
+for bounded disposable gates.
 
 Resume is a narrower scientific rule. Reuse only a whole independently closed
 unit under identical scientific input, code, dependency/runtime, and rule
@@ -146,7 +149,8 @@ must never be mutated or invalidated by applying checkpoint rules to it.
 Known-long work runs from frozen safe copies with fresh external writable
 roots. The main development worktree stays available for disjoint development.
 One watcher observes one worker and has no authority to supervise, resume,
-stop, or validate it.
+stop, or validate it. After host interruption, terminal artifacts—not watcher
+logs—decide whether a whole unit completed or may be reopened.
 
 Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create

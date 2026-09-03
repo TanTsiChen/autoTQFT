@@ -141,6 +141,17 @@ JSON, schemas, Lean proofs, released rings, and producing Git revisions remain
 evidence, but their one-shot writers and private controls are not current
 architecture layers.
 
+P1-R79 removes the separate A1 fusion-path verifier/performance experiment,
+including its level-five construction freeze and the unmaterialized
+levels-five-through-thirteen differential. That candidate was source-bound to
+an older dense `Verify.jl` and therefore failed closed rather than silently
+claiming equivalence after the verifier changed. The current architecture does
+not replace it with a wrapper: complete A1 construction, dense exact
+verification, identity, persistence, dual-origin replay, and the independent
+family same-campaign resume path remain the selected scientific controls. The
+frozen scheduler-qualification JSON and its schema remain evidence, not an
+executable architecture layer.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

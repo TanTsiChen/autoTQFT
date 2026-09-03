@@ -61,20 +61,6 @@
   ],
   "audited_noncontrol_protocol_tokens": [
     {
-      "token": "AUTOTQFT_ORDERED_NONISOLATED_DENSE_ELAPSED_NS",
-      "role": "stderr timing-observation prefix for the dense A1 differential; never an environment input or scientific selector",
-      "locations": [
-        "prototype/jl/src/SymmetryA1FusionPathVerifierCandidate.jl"
-      ]
-    },
-    {
-      "token": "AUTOTQFT_ORDERED_NONISOLATED_PATH_ELAPSED_NS",
-      "role": "stderr timing-observation prefix for the path A1 differential; never an environment input or scientific selector",
-      "locations": [
-        "prototype/jl/src/SymmetryA1FusionPathVerifierCandidate.jl"
-      ]
-    },
-    {
       "token": "AUTOTQFT_PROGRESS",
       "role": "canonical operational-progress event prefix; verdict-inert output and never an environment input",
       "locations": [

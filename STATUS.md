@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 962 executable sources
-and 442,107 lines: 58 `live-core`, 904 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 950 executable sources
+and 433,801 lines: 58 `live-core`, 892 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -151,6 +151,19 @@ exact immutable activation-review JSON rather than importing any removed
 producer. This removes completed one-shot writers and their private controls;
 it is not a new L0 exhaustion claim or a relaxation of the selected
 algorithm's exact source and review binding.
+
+P1-R79 removes the stale, unactivated A1 fusion-path performance experiment:
+twelve claim-scoped Julia/Python sources, 8,306 source lines, and four private
+schemas. Its frozen scheduler-qualification result and bound schema remain
+immutable, but the experimental verifier correctly failed closed after the
+qualified dense `Verify.jl` source changed; the level-five freeze also retained
+a stale fixed source-closure count. No current gate, protected computation, or
+tracked result consumed the downstream level-five or levels-five-through-
+thirteen differential. The complete A1 `N/F/R`, pentagon, both-hexagon,
+identity, family, persistence, and dual-origin control remains, as does the
+independent same-campaign family/resume path. This is explicit deferral of an
+obsolete performance branch, not a retraction of A1 categories or permission
+to weaken complete-category verification.
 
 ## Scientific state by lane
 

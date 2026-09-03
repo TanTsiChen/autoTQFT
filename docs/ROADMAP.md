@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R78, bounded units remove whole unselected clusters rather than
+Through P1-R79, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -242,8 +242,19 @@ implementations and whole-subtree campaign pass their pre-cut controls and
 bind the immutable activation-review JSON directly. Generated JSON, schemas,
 Lean proofs, released rings, and Git history remain; no completed evidence is
 rewritten. The lifecycle inventory now contains 58 `live-core` and 904
-`claim-scoped` executable sources: 962 files and 442,107 lines in total. This
-remains far above the physical exit ceiling.
+`claim-scoped` executable sources: 962 files and 442,107 lines in total.
+
+P1-R79 removes the twelve-source, 8,306-line stale A1 fusion-path performance
+experiment and its four private schemas. The branch was never activated: its
+candidate verifier now correctly rejects the changed dense-verifier source,
+its construction freeze retained a stale source-count assertion, and its
+downstream real differential had no tracked result or current consumer. The
+immutable scheduler qualification and its schema remain as historical
+evidence. Complete A1 construction/coherence/identity/persistence controls and
+the independent family same-campaign resume path remain selected. The
+lifecycle inventory now contains 58 `live-core` and 892 `claim-scoped`
+executable sources: 950 files and 433,801 lines in total. This remains far
+above the physical exit ceiling.
 
 Select later P1-R units in this order:
 

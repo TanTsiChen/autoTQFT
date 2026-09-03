@@ -84,7 +84,7 @@ sha256 = "ca9714b20b24d31017929a41528633624b093c02d928ce5a00b4f421b45ef41b"
 [[schemas]]
 schema_id = "modular-data-series-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
-sha256 = "240c27a947c74e46f828b9cff6683fe93885e32bc9c42daa0c44059428141dde"
+sha256 = "b257f3bad0bf48d173bd9fba2276917f842cfdbd739fe788cdd9ee5772f435b7"
 
 [[schemas]]
 schema_id = "numerical-validation-summary-v1"

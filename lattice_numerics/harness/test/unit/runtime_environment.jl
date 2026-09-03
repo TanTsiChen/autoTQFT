@@ -1,5 +1,6 @@
 using Test
 using TOML
+using SHA
 
 module RuntimeEnvironmentTestHarness
 include(joinpath(@__DIR__, "..", "..", "src", "runtime", "RuntimeEnvironment.jl"))
@@ -34,7 +35,9 @@ end
                 write(joinpath(path, "Project.toml"), "[deps]\n")
                 write(joinpath(path, "Manifest.toml"), "manifest_format = \"2.0\"\n")
             end
-            output = occursin("Pkg.dependencies", code) ? "[packages]\nNumericalPackage = \"1.2.3\"\n" : ""
+            output = code == "println(VERSION)" ? string(VERSION) :
+                occursin("sha256(read(environment.manifest_file))", code) ? bytes2hex(sha256(read(joinpath(path, "Manifest.toml")))) :
+                occursin("Pkg.dependencies", code) ? "[packages]\nNumericalPackage = \"1.2.3\"\n" : ""
             (exit_code = 0, stdout = output, stderr = "")
         end
         denied = RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec;
@@ -52,9 +55,16 @@ end
         @test prepared["import_test"] == "PASS"
         @test prepared["functional_test"] == "PASS"
         @test prepared["package_versions"] == Dict("NumericalPackage" => "1.2.3")
+        @test prepared["environment_id"] == spec.environment_id
+        @test prepared["declaration_path"] == RUNTIME_ENVIRONMENT_TEST.RUNTIME_DECLARATION_PATH
+        @test prepared["runtime_version"] == string(VERSION)
+        @test prepared["language"] == "julia"
+        @test prepared["lock_file"] == "Manifest.toml"
+        @test prepared["lock_sha256"] == bytes2hex(sha256(read(joinpath(path, "Manifest.toml"))))
+        @test !ispath(joinpath(root, "lattice_numerics", "environments"))
         @test DEPOT_PATH == global_before
         @test ENV == env_before
-        @test length(commands) == 4
+        @test length(commands) == 6
         @test last(commands[2].command) == spec.import_test
         @test last(commands[3].command) == spec.functional_test
         @test !occursin(root, sprint(TOML.print, prepared))
@@ -62,13 +72,14 @@ end
             ["Project.toml", "Manifest.toml", "environment_request.toml", "package_versions.toml", "preparation.toml"])
         log = TOML.parsefile(joinpath(path, "preparation.toml"))
         @test [entry["stage"] for entry in only(log["attempts"])["commands"]] ==
-            ["install", "import_test", "functional_smoke", "package_versions"]
+            ["install", "import_test", "functional_smoke", "runtime_version", "package_versions", "lock_verification"]
         @test all(entry["exit_code"] == 0 for entry in only(log["attempts"])["commands"])
         empty!(commands)
         reused = RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec;
             repository_root = root, runner = fake_runner)
         @test reused["status"] == "AVAILABLE"
-        @test length(commands) == 3
+        @test length(commands) == 5
+        @test reused["lock_sha256"] == prepared["lock_sha256"]
         @test !any(item -> occursin("Pkg.add", last(item.command)), commands)
         mkpath(joinpath(root, "lattice_numerics", "work"))
         write(joinpath(root, "lattice_numerics", "work", "old"), "disposable")
@@ -130,10 +141,37 @@ end
         @test result["status"] == "AVAILABLE"
         @test result["import_test"] == "PASS"
         @test result["functional_test"] == "PASS"
+        @test result["runtime_version"] == string(VERSION)
+        @test isempty(result["package_versions"])
+        manifest_path = joinpath(path, "Manifest.toml")
+        @test result["lock_sha256"] == bytes2hex(sha256(read(manifest_path)))
+        @test TOML.parsefile(manifest_path)["julia_version"] == result["runtime_version"]
+        # An independent native reader must accept the observed empty lock.
+        native_check = `$(Base.julia_cmd()) --startup-file=no --history-file=no --project=$path -e "using Pkg; @assert isempty(Pkg.dependencies()); @assert isfile(Pkg.Types.EnvCache().manifest_file)"`
+        @test success(addenv(native_check, Dict("JULIA_LOAD_PATH" => "@:@stdlib",
+            "JULIA_DEPOT_PATH" => joinpath(path, "depot"), "TMPDIR" => joinpath(path, "tmp"))))
+        @test !ispath(joinpath(root, "lattice_numerics", "environments"))
         @test DEPOT_PATH == before
         log = TOML.parsefile(joinpath(path, "preparation.toml"))
         @test [entry["stage"] for entry in only(log["attempts"])["commands"]] ==
-            ["import_test", "functional_smoke", "package_versions"]
+            ["import_test", "functional_smoke", "runtime_version", "package_versions", "lock_verification"]
+        # Julia prefers this conflicting versioned file on supported runtimes.
+        # The preparer must reject it before either reuse or authorized repair.
+        versioned_name = "Manifest-v$(VERSION.major).$(VERSION.minor).toml"
+        versioned_path = joinpath(path, versioned_name)
+        write(versioned_path, read(manifest_path, String) * "\n# Conflicting versioned resolution.\n")
+        if versioned_name in Base.manifest_names
+            active_check = `$(Base.julia_cmd()) --startup-file=no --history-file=no --project=$path -e "using Pkg; print(basename(Pkg.Types.EnvCache().manifest_file))"`
+            @test read(addenv(active_check, Dict("JULIA_LOAD_PATH" => "@:@stdlib",
+                "JULIA_DEPOT_PATH" => joinpath(path, "depot"), "TMPDIR" => joinpath(path, "tmp"))), String) == versioned_name
+        end
+        log_before = read(joinpath(path, "preparation.toml"))
+        for authorized in (false, true)
+            @test_throws ArgumentError RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec;
+                repository_root = root, allow_local_package_install = authorized)
+        end
+        @test read(joinpath(path, "preparation.toml")) == log_before
+        @test read(manifest_path) != read(versioned_path)
     end
 end
 
@@ -149,7 +187,8 @@ end
             @test environment["PIP_CACHE_DIR"] == joinpath(path, "cache")
             @test environment["PYTHONNOUSERSITE"] == "1"
             @test directory == path
-            output = "freeze" in tokens ? "NumericalPackage==1.2.3\n" : ""
+            output = occursin("platform.python_version", last(tokens)) ? "3.12.0\n" :
+                "freeze" in tokens ? "NumericalPackage==1.2.3\n" : ""
             (exit_code = 0, stdout = output, stderr = "")
         end
         result = RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec;
@@ -161,6 +200,10 @@ end
         @test all("-I" in call for call in calls)
         @test all("-B" in call for call in calls)
         @test read(joinpath(path, "requirements.lock"), String) == "NumericalPackage==1.2.3\n"
+        @test result["runtime_version"] == "3.12.0"
+        @test result["lock_file"] == "requirements.lock"
+        @test result["lock_sha256"] == bytes2hex(sha256(read(joinpath(path, "requirements.lock"))))
+        @test !ispath(joinpath(root, "lattice_numerics", "environments"))
     end
 end
 
@@ -194,7 +237,9 @@ end
                 import_count[] += 1
                 return (exit_code = import_count[] == 1 ? 1 : 0, stdout = "", stderr = "")
             end
-            output = occursin("Pkg.dependencies", code) ? "[packages]\nNumericalPackage = \"1.2.3\"\n" : ""
+            output = code == "println(VERSION)" ? string(VERSION) :
+                occursin("sha256(read(environment.manifest_file))", code) ? bytes2hex(sha256(read(joinpath(path, "Manifest.toml")))) :
+                occursin("Pkg.dependencies", code) ? "[packages]\nNumericalPackage = \"1.2.3\"\n" : ""
             (exit_code = 0, stdout = output, stderr = "")
         end
         denied = RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec; repository_root = root, runner)
@@ -209,5 +254,69 @@ end
         @test count(code -> occursin("Pkg.instantiate", code), stages) == 1
         @test !any(code -> occursin("Pkg.add", code), stages)
         @test spec.functional_test in stages
+    end
+end
+
+@testset "Julia runtime layout rejects alternate projects and lock overrides before execution" begin
+    for alternate in ("JuliaProject.toml", "JuliaManifest.toml", "AppManifest.toml", "Manifest-v99.1.toml",
+        "project_manifest_relative", "project_manifest_absolute", "project_workspace")
+        mktempdir() do root
+            spec = runtime_test_spec()
+            path = RUNTIME_ENVIRONMENT_TEST.runtime_environment_path(root, spec)
+            mkpath(path)
+            project = Dict{String,Any}("deps" => Dict{String,String}())
+            if alternate == "project_manifest_relative"
+                project["manifest"] = "../outside/Manifest.toml"
+            elseif alternate == "project_manifest_absolute"
+                project["manifest"] = joinpath(root, "outside", "Manifest.toml")
+            elseif alternate == "project_workspace"
+                project["workspace"] = Dict("projects" => ["../outside"])
+            else
+                write(joinpath(path, alternate), "[deps]\n")
+            end
+            open(joinpath(path, "Project.toml"), "w") do io
+                TOML.print(io, project)
+            end
+            calls = Ref(0)
+            runner(args...) = (calls[] += 1; (exit_code = 0, stdout = "", stderr = ""))
+            project_before = read(joinpath(path, "Project.toml"))
+            for authorized in (false, true)
+                @test_throws ArgumentError RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec;
+                    repository_root = root, allow_local_package_install = authorized, runner)
+            end
+            @test calls[] == 0
+            @test read(joinpath(path, "Project.toml")) == project_before
+            @test !ispath(joinpath(root, "outside"))
+        end
+    end
+end
+
+@testset "A nonempty Julia resolution cannot synthesize a missing native lock" begin
+    for nonempty in (:requested_packages, :observed_packages, :project_dependencies, :unversioned_dependencies)
+        mktempdir() do root
+            packages = nonempty == :requested_packages ? Dict("NumericalPackage" => "1.2.3") : Dict{String,String}()
+            spec = runtime_test_spec(; packages)
+            path = RUNTIME_ENVIRONMENT_TEST.runtime_environment_path(root, spec)
+            function runner(command, environment, directory)
+                code = last(collect(command))
+                if occursin("Pkg.instantiate", code)
+                    dependencies = nonempty == :project_dependencies ?
+                        "[deps]\nUnexpected = \"00000000-0000-0000-0000-000000000000\"\n" : "[deps]\n"
+                    write(joinpath(directory, "Project.toml"), dependencies)
+                end
+                output = code == "println(VERSION)" ? "9.8.7\n" :
+                    occursin("Pkg.dependencies", code) ?
+                        (nonempty == :unversioned_dependencies ? "dependency_count = 1\n[packages]\n" :
+                            nonempty == :project_dependencies ? "dependency_count = 0\n[packages]\n" :
+                            "dependency_count = 1\n[packages]\nNumericalPackage = \"1.2.3\"\n") : ""
+                (exit_code = 0, stdout = output, stderr = "")
+            end
+            result = RUNTIME_ENVIRONMENT_TEST.prepare_runtime_environment(spec;
+                repository_root = root, allow_local_package_install = true, runner)
+            @test result["status"] == "OUTPUT_INVALID"
+            @test result["runtime_version"] == "9.8.7"
+            @test !haskey(result, "lock_sha256")
+            @test !isfile(joinpath(path, "Manifest.toml"))
+        end
     end
 end

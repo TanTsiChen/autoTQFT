@@ -154,7 +154,14 @@
           "type": "array",
           "items": {"$ref": "#/$defs/tCandidateRecord"}
         },
-        "fusion_status": {"$ref": "#/$defs/availabilityStatus"},
+        "fusion_status": {
+          "enum": ["AVAILABLE", "AMBIGUOUS", "INSUFFICIENT_DATA", "UNAVAILABLE", "UNRESOLVED", "NOT_APPLICABLE", "DIAGNOSTIC_ONLY"]
+        },
+        "fusion_source_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
         "fusion_ring_isomorphism_classes": {
           "type": "array",
           "items": {"type": ["string", "null"], "minLength": 1},

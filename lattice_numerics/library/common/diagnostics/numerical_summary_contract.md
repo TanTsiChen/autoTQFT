@@ -242,8 +242,29 @@ entry in `fusion_ring_isomorphism_classes`; known class IDs remain strings.
 Per-size fusion stays `AVAILABLE`. Any cross-size class comparison containing
 such an entry is `UNRESOLVED`, even when the known subsets intersect. Null is
 not a class ID, and matching nulls never establish stability or inconsistency.
-An empty list still means `INSUFFICIENT_DATA`. Several established classes
-remain `AMBIGUOUS` at one size.
+An empty list contains no valid class and must be read with `fusion_status`:
+missing evidence is `INSUFFICIENT_DATA`, while a bound completed evaluation
+without passing branches is `UNAVAILABLE`. Several established classes remain
+`AMBIGUOUS` at one size.
+
+New per-size records bind `fusion_source_ids` to exact direct parents of type
+`fusion-rules-v1` or legacy `modular-s-v2`. The assembler accepts per-size
+`fusion_sources` bindings for independent results and derives their classes
+and availability; explicitly supplied class values must match. Legacy
+projections can name their embedded S source through `fusion_source_ids`.
+Historical series without that field infer fusion provenance only from their
+selected S record IDs and actual embedded Verlinde branches. A Modular S v1
+parent alone does not establish any fusion class.
+
+The series validator separates S record identity from fusion evidence. It
+checks each independent fusion result against the exact S file, model, and
+size that it binds, replays the fusion gates, and compares the complete derived
+class set and null marker with the series. An independent result supersedes
+embedded Verlinde data only for the same S source. Supplied independent fusion
+parents cannot be omitted from their size's projection, and a failed result
+cannot contribute valid classes. Standalone scalar comparison inputs are
+untrusted calculations; they cannot become validated scientific artifacts
+without these file bindings.
 
 ## Lightweight validation
 
@@ -256,6 +277,9 @@ validator then checks only:
 - finiteness and shape of displayed values and matrices;
 - ground-state ratio replay;
 - passing independent fusion branches or surviving legacy blind-aligned branches;
+- exact equality with the canonical nonzero rules regenerated from every
+  displayed source table, including pair and output order, with no omitted or
+  duplicate pairs or outputs and no changed multiplicities;
 - the single-global-phase T constraint; and
 - membership of every referenced size in the declared campaign.
 

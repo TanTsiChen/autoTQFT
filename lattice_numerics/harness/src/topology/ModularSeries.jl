@@ -255,13 +255,65 @@ function _normalize_t_candidates(record)
     return sort!(result; by = candidate -> candidate.candidate_id)
 end
 
-function _normalize_fusion_classes(record)
-    classes = _record_value(record.source, :fusion_classes, Any[])
+function _canonical_fusion_classes(classes)
     classes isa AbstractVector || throw(ArgumentError("fusion_classes must be a vector"))
     classified = sort!(unique(_identifier(item, "fusion class") for item in classes if item !== nothing))
     # Null records incomplete comparison, not an extra or shared class.
     return any(isnothing, classes) ? Any[classified..., nothing] : classified
 end
+
+function _fusion_input(record)
+    sources = _record_value(record.source, :fusion_sources, nothing)
+    if sources === nothing
+        # Scalar inputs remain useful for pure comparisons. An artifact must
+        # additionally bind them to typed source files before they have authority.
+        classes = _canonical_fusion_classes(_record_value(record.source, :fusion_classes, Any[]))
+        status = _record_value(record.source, :fusion_status, isempty(classes) ? "INSUFFICIENT_DATA" :
+            count(!isnothing, classes) > 1 ? "AMBIGUOUS" : "AVAILABLE")
+        ids = sort!(unique(String.(_record_value(record.source, :fusion_source_ids, String[]))))
+        return (; classes, status = String(status), source_ids = ids)
+    end
+    sources isa AbstractVector || throw(ArgumentError("fusion_sources must contain typed source bindings"))
+    classes, states, ids = Any[], String[], String[]
+    for binding in sources
+        artifact = _record_value(binding, :artifact, binding)
+        String(artifact["artifact_type"]) == "fusion-rules-v1" || throw(ArgumentError(
+            "fusion_sources requires independent fusion-rules-v1; bind legacy sources with fusion_source_ids",
+        ))
+        String(artifact["status"]) == "COMPLETED" || throw(ArgumentError("Fusion source is not completed"))
+        source = artifact["data"]
+        String(source["size_id"]) == record.size_id || throw(ArgumentError("Fusion source belongs to a different size"))
+        push!(ids, String(artifact["artifact_id"]))
+        outcome = String(source["outcome"])
+        push!(states, outcome)
+        outcome in ("AVAILABLE", "AMBIGUOUS") || continue
+        append!(classes, [branch["fusion_ring_isomorphism_class"] for branch in source["branches"]
+            if String(branch["status"]) == "PASS"])
+    end
+    length(ids) == length(unique(ids)) || throw(ArgumentError("Fusion source IDs must be unique"))
+    classes = _canonical_fusion_classes(classes)
+    status = if "UNRESOLVED" in states
+        "UNRESOLVED"
+    elseif !isempty(classes)
+        count(!isnothing, classes) > 1 ? "AMBIGUOUS" : "AVAILABLE"
+    elseif "DIAGNOSTIC_ONLY" in states
+        "DIAGNOSTIC_ONLY"
+    elseif isempty(states) || "INSUFFICIENT_DATA" in states
+        "INSUFFICIENT_DATA"
+    elseif "NOT_APPLICABLE" in states
+        "NOT_APPLICABLE"
+    else
+        "UNAVAILABLE"
+    end
+    status in ("AVAILABLE", "AMBIGUOUS") || (classes = Any[])
+    if _has_record_field(record.source, :fusion_classes)
+        _canonical_fusion_classes(_record_value(record.source, :fusion_classes)) == classes ||
+            throw(ArgumentError("Provided fusion classes differ from their typed sources"))
+    end
+    return (; classes, status, source_ids = sort!(ids))
+end
+
+_normalize_fusion_classes(record) = _fusion_input(record).classes
 
 _normalized_distance(left, right) =
     norm(left - right) / max(norm(left), norm(right), eps(Float64))
@@ -439,7 +491,7 @@ end
 function _per_size_record(record)
     s_entries = _normalize_s_entries(record)
     t_candidates = _normalize_t_candidates(record)
-    fusion_classes = _normalize_fusion_classes(record)
+    fusion = _fusion_input(record)
     return Dict{String,Any}(
         "size_id" => record.size_id,
         "shape_family_id" => record.shape_family_id,
@@ -459,9 +511,9 @@ function _per_size_record(record)
                 nothing : copy(candidate.canonical_label_order),
             "comparison_mode" => candidate.comparison_mode,
         ) for candidate in t_candidates],
-        "fusion_status" => isempty(fusion_classes) ? "INSUFFICIENT_DATA" :
-                           count(!isnothing, fusion_classes) > 1 ? "AMBIGUOUS" : "AVAILABLE",
-        "fusion_ring_isomorphism_classes" => fusion_classes,
+        "fusion_status" => fusion.status,
+        "fusion_ring_isomorphism_classes" => fusion.classes,
+        "fusion_source_ids" => fusion.source_ids,
     )
 end
 
@@ -599,24 +651,37 @@ function _validate_typed_evidence_parents(data, parents)
     parent_types = String[String(parent["artifact_type"]) for parent in parents]
     allowed = Set([
         "ground-space-series-v1", "modular-s-v1", "modular-s-v2", "modular-t-v1",
-        "validation-report-v1",
+        "validation-report-v1", "fusion-rules-v1",
     ])
     all(parent_type -> parent_type in allowed, parent_types) ||
         throw(ArgumentError("modular series has an unrelated direct parent type"))
     records = data["per_size_records"]
-    has_s_evidence = any(record ->
-        !isempty(record["s_record_ids"]) ||
-        !isempty(record["fusion_ring_isomorphism_classes"]), records)
+    has_s_evidence = any(record -> !isempty(record["s_record_ids"]), records)
     has_t_evidence = any(record -> !isempty(record["t_candidate_ids"]), records)
     has_s_parents = any(parent_type ->
         parent_type in ("modular-s-v1", "modular-s-v2"), parent_types)
     has_t_parents = "modular-t-v1" in parent_types
-    has_s_evidence == has_s_parents || throw(ArgumentError(
-        "modular series S/fusion evidence does not match its typed S parents",
+    (!has_s_evidence || has_s_parents) || throw(ArgumentError(
+        "modular series S evidence lacks typed S parents",
     ))
     has_t_evidence == has_t_parents || throw(ArgumentError(
         "modular series T evidence does not match its typed T parents",
     ))
+    by_id = Dict(String(parent["artifact_id"]) => String(parent["artifact_type"]) for parent in parents)
+    for record in records
+        ids = get(record, "fusion_source_ids", nothing)
+        if ids === nothing
+            # Historical records can be replayed only against actual embedded
+            # Verlinde data, never an arbitrary Modular S v1 parent.
+            isempty(record["fusion_ring_isomorphism_classes"]) || "modular-s-v2" in parent_types ||
+                throw(ArgumentError("Fusion classes lack their typed source"))
+            continue
+        end
+        all(id -> get(by_id, String(id), "") in ("fusion-rules-v1", "modular-s-v2"), ids) ||
+            throw(ArgumentError("Fusion source IDs must name direct fusion or legacy S parents"))
+        (!isempty(record["fusion_ring_isomorphism_classes"]) || record["fusion_status"] != "INSUFFICIENT_DATA") &&
+            isempty(ids) && throw(ArgumentError("Fusion evidence cannot be published without bound source IDs"))
+    end
     return nothing
 end
 

@@ -296,7 +296,7 @@ capability_id = "modular_data_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
 entry_kind = "module"
-source_sha256 = "d92c747045ac2345911971f4ef51b352d34cecea8ec0bc58ef9efa449cec7669"
+source_sha256 = "3299562cc802d490d85b005a2b05977ffcea7729305e12653b7430b37e336abc"
 smoke_gate = "Only the main S result enters physical-size-ordered comparisons, and missing shared T labels fail closed without changing per-size availability"
 
 [[implementations]]

@@ -95,8 +95,10 @@ Explicit production-size requests constrain selection to those sizes; separate
 minimum-size smoke candidates cannot become additional production work.
 Resource records name the working and state-storage dimensions actually used.
 Declared or calibrated memory estimates cannot undercut required array storage.
-Strict non-Lanczos planning also requires `estimate_derivation` alongside the
-explicit memory and work estimates; a source label alone is not a derivation.
+`uses_krylov_basis` declares required basis storage independently of a method's
+display name and defaults conservatively to `true`. Setting it to `false`
+requires `estimate_derivation` alongside explicit memory and work estimates
+in strict planning; a source label alone is not a derivation.
 Each correction preserves the declared value and the storage lower bound in
 the workflow plan.
 
@@ -104,7 +106,20 @@ Runtime import and functional-check code is trusted executable input from a
 workflow or reviewed run-local implementation. Scientific model descriptions
 and reference results are data and must not be copied directly into these
 commands. The preparation CLI shares the dependency-free user-error formatter
-in `lattice_numerics/tools/cli_user_errors.jl` with diagnostic commands.
+in `lattice_numerics/tools/cli_user_errors.jl` with diagnostic commands. Default
+output is a short confirmation or a plain failure; `--machine-readable` emits
+the complete TOML preparation result.
+
+Dynamic runtimes reference the stable tracked
+`lattice_numerics/environments/runtime/Project.toml` contract. Their resolved
+packages and lock files live only under ignored `resources/local/`; no normal
+run creates a tracked-directory environment declaration. Preparation callbacks
+return structured results, whose portable runtime/version/lock/check evidence
+is retained as `runtime_resolutions` and per-candidate `environment_preparation`
+in the existing workflow plan. A bare Boolean callback result cannot establish
+runtime readiness. A supplied callback also validates an existing environment
+when installation is not authorized; the original authorization flag is passed
+through unchanged. Failed resolution checks override availability declarations.
 
 The concise direct-parent and displayed-value validator is
 `lattice_numerics/harness/src/validation/NumericalSummaryValidation.jl`.

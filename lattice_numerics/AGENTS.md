@@ -191,6 +191,10 @@ its rule table without inventing an equivalence class. A missing class makes
 cross-size class comparison unresolved; it never invalidates a single-size
 fusion algebra. Numerical acceptance tolerances are search controls, not
 Hamiltonian parameters; applicability and execution are run-request state.
+Cross-size fusion claims must bind the independent fusion result or a valid
+legacy embedded Verlinde result, separately from S-matrix provenance. A free
+class string is not scientific evidence. Every displayed sparse fusion table
+must exactly preserve the parent's complete ordered nonzero rules.
 
 The row-complete v2 comprehensive diagnostics and immutable v1 replay family
 remain unchanged and retain all scientific parents. They are internal by
@@ -360,6 +364,12 @@ and run both import and independent functional smoke checks. Keep identifying
 logs local; scientific results record only neutral environment IDs and version
 summaries. Workspace cleanup must preserve runtime environments.
 
+Dynamic runtime results reference the stable tracked runtime contract, while
+the concrete package resolution and lock remain under `resources/local/`.
+Never generate declarations under `environments/` during a normal run.
+Preparation returns structured runtime identity, version, lock-hash, and check
+evidence to the planner, which retains it in the existing workflow plan.
+
 Executable import and functional checks must come from a trusted workflow or
 be generated and reviewed for the current run. Never copy executable code
 directly from an external model description, reference result, or unchecked
@@ -387,6 +397,9 @@ sizes; only the independent minimum-size smoke may run outside that set.
 Explicit and smoke-calibrated resource estimates cannot understate the required
 working-vector, Krylov, eigenstate, or common-basis reconstruction storage.
 Record the actual dimensions and any lower-bound correction in each formula.
+Declare Krylov basis storage with `uses_krylov_basis`, independently of the
+method's display name. The conservative default is true; non-Krylov methods
+declare false and provide explicit memory and work derivations.
 Without requested sizes, start at the smallest legal smoke size,
 seek at least two physically comparable sizes where resources allow, and
 retain the distinction between smoke, observational results, and a size series.

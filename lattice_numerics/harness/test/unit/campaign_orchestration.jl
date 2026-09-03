@@ -132,6 +132,8 @@ end
     )
 
     estimate = resource_estimate(feasible_small)
+    @test feasible_small.uses_krylov_basis
+    @test estimate.uses_krylov_basis
     @test estimate.vector_bytes == 1_600
     @test estimate.krylov_bytes == 8_000
     @test estimate.state_storage_bytes == 3_200

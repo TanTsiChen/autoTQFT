@@ -1210,6 +1210,14 @@ function summary_with_modular_series_outcome(outcome)
       "status" => "COMPARED",
     )
   elseif outcome == "INCONSISTENT"
+    # Bind the changed class to a second valid multiplication table in the
+    # legacy source, rather than editing an unsupported series label.
+    branch = only(modular_s[2]["artifact"]["data"]["verlinde_branches"])
+    branch["fusion_ring_isomorphism_class"] = "different-ring"
+    branch["rounded_fusion_table"][2][2][2] = 1
+    ratio = (1 + sqrt(5)) / 2
+    modular_s[2]["artifact"]["data"]["matrix_records"]["blind_convention_aligned"]["matrix"] =
+      complex_matrix([ComplexF64[1, ratio] ./ sqrt(1 + ratio^2), ComplexF64[ratio, -1] ./ sqrt(1 + ratio^2)])
     data["per_size_records"][2]["fusion_ring_isomorphism_classes"] = ["different-ring"]
     row["fusion_class_status"] = "INCONSISTENT"
     row["common_fusion_classes"] = String[]
@@ -1290,7 +1298,7 @@ end
   data = compact_series_data()
   @test SummaryForTest.validate_modular_data_series_semantics(data)
   artifact = summary_artifact("modular-data-series-v1", "modular-series.test", data)
-  @test SummaryForTest.validate_modular_data_series_closure(artifact, Any[])
+  @test_throws ErrorException SummaryForTest.validate_modular_data_series_closure(artifact, Any[])
 
   too_many = deepcopy(data)
   push!(too_many["size_dependence"][1]["rows"], deepcopy(
@@ -1560,6 +1568,98 @@ end
     row["fusion_class_status"] = "STABLE"
     @test_throws ErrorException SummaryForTest.validate_modular_data_series_semantics(series)
   end
+end
+
+@testset "series retains legacy fusion provenance and independent source priority" begin
+  matrix = complex_matrix([ComplexF64[1, 1] / sqrt(2), ComplexF64[1, -1] / sqrt(2)])
+  for class_id in ("z2-ring", nothing)
+    sources = Any[
+      modular_s_binding("s.legacy-small", "s.small"; matrix,
+        verlinde_branches = [fusion_branch("branch.small"; ring_class = class_id)]),
+      modular_s_binding("s.legacy-large", "s.large"; matrix, size_id = "size-2",
+        ground_id = "ground.size-2", size_metric_value = 5.0, N_sites = 25,
+        verlinde_branches = [fusion_branch("branch.large"; ring_class = class_id)]),
+    ]
+    data = compact_series_data()
+    for record in data["per_size_records"]
+      record["t_status"] = "INSUFFICIENT_DATA"
+      record["t_candidate_ids"] = String[]
+      record["t_candidate_records"] = Any[]
+      record["fusion_ring_isomorphism_classes"] = Any[class_id]
+    end
+    row = only(only(data["size_dependence"])["rows"])
+    row["t_status"] = "INSUFFICIENT_DATA"
+    row["fusion_class_status"] = class_id === nothing ? "UNRESOLVED" : "STABLE"
+    row["common_fusion_classes"] = class_id === nothing ? String[] : [class_id]
+    references = [SummaryForTest.parent_reference(binding, "legacy source") for binding in sources]
+    artifact = summary_artifact("modular-data-series-v1", "series.legacy", data; parents = references)
+    @test SummaryForTest.validate_modular_data_series_closure(artifact, sources)
+    fusion_only = deepcopy(artifact)
+    for (index, record) in enumerate(fusion_only["data"]["per_size_records"])
+      record["s_record_ids"] = String[]
+      record["s_matrix_roles"] = String[]
+      record["s_status"] = "INSUFFICIENT_DATA"
+      record["fusion_source_ids"] = [sources[index]["artifact"]["artifact_id"]]
+    end
+    fusion_only_row = only(only(fusion_only["data"]["size_dependence"])["rows"])
+    fusion_only_row["s_status"] = "INSUFFICIENT_DATA"
+    fusion_only_row["s_distance"] = nothing
+    if class_id === nothing
+      fusion_only_row["status"] = "UNRESOLVED"
+      only(fusion_only["data"]["size_dependence"])["status"] = "UNRESOLVED"
+      fusion_only["data"]["outcome"] = "UNRESOLVED"
+    end
+    @test SummaryForTest.validate_modular_data_series_closure(fusion_only, sources)
+    failed = deepcopy(sources)
+    failed[1]["artifact"]["data"]["verlinde_branches"][1]["branch_status"] = "FAIL"
+    @test_throws ErrorException SummaryForTest.validate_modular_data_series_closure(artifact, failed)
+
+    # The new source is numerically evaluated. Its complete class set replaces
+    # the historical annotation from that same S file, including a null one.
+    fusions = independent_fusion_binding.(sources)
+    classes = sort!(unique(branch["fusion_ring_isomorphism_class"] for branch in fusions[1]["artifact"]["data"]["branches"]))
+    for (index, record) in enumerate(data["per_size_records"])
+      record["fusion_ring_isomorphism_classes"] = classes
+      record["fusion_source_ids"] = [sources[index]["artifact"]["artifact_id"], fusions[index]["artifact"]["artifact_id"]]
+    end
+    row["fusion_class_status"] = "STABLE"
+    row["common_fusion_classes"] = classes
+    append!(artifact["parent_artifacts"], [SummaryForTest.parent_reference(binding, "fusion source") for binding in fusions])
+    @test SummaryForTest.validate_modular_data_series_closure(artifact, [sources; fusions])
+    for record in data["per_size_records"]
+      record["fusion_ring_isomorphism_classes"] = Any[class_id]
+    end
+    row["fusion_class_status"] = class_id === nothing ? "UNRESOLVED" : "STABLE"
+    row["common_fusion_classes"] = class_id === nothing ? String[] : [class_id]
+    @test_throws ErrorException SummaryForTest.validate_modular_data_series_closure(artifact, [sources; fusions])
+  end
+end
+
+@testset "default summary accepts a series of independent v1 S fusion results" begin
+  ground = summary_binding(ground_series_from_specs([
+    ground_spec("size-1", 4.0, 16), ground_spec("size-2", 6.0, 36),
+  ]))
+  sources = [fusion_ready_s("s.series-small"), fusion_ready_s("s.series-large";
+    size_id = "size-2", ground_id = "ground.size-2", size_metric_value = 6.0, N_sites = 36)]
+  fusions = independent_fusion_binding.(sources)
+  harness = ArtifactValidationForTest.LatticeNumericsHarness
+  data = harness.assemble_modular_data_series([
+    (size_id = source["size_id"], shape_family_id = source["shape_family_id"],
+      size_metric_value = source["size_metric_value"], N_sites = source["N_sites"], fusion_sources = [fusion])
+    for (source, fusion) in zip(sources, fusions)
+  ])
+  scientific = [ground; sources; fusions]
+  series = summary_binding(harness.modular_data_series_envelope(data;
+    metadata = Dict("artifact_id" => "series.independent", "run_id" => "test-run",
+      "model_snapshot_sha256" => SUMMARY_SNAPSHOT_SHA, "method" => "ed"),
+    parent_artifacts = [SummaryForTest.parent_reference(binding, "series source") for binding in scientific]))
+  summary = validated_summary(summary_metadata(["size-1", "size-2"]);
+    ground_space_series = ground, modular_s = sources, fusion_rules = fusions, modular_data_series = series)
+  @test all(record["fusion"]["status"] == "AVAILABLE" for record in summary["modular_data"]["per_size"])
+  @test only(only(summary["modular_data"]["size_dependence"]["shape_families"])["rows"])["fusion_class_status"] == "STABLE"
+  @test all(haskey(summary["sources"], fusion["artifact"]["artifact_id"]) for fusion in fusions)
+  @test_throws ErrorException validated_summary(summary_metadata(["size-1", "size-2"]);
+    ground_space_series = ground, modular_s = sources, fusion_rules = [fusions[2]], modular_data_series = series)
 end
 
 end

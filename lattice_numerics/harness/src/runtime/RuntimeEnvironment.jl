@@ -1,8 +1,12 @@
 module RuntimeEnvironment
 
 using TOML
+using SHA
 
-export RuntimeEnvironmentSpec, runtime_environment_path, prepare_runtime_environment
+export RuntimeEnvironmentSpec, runtime_environment_path, prepare_runtime_environment,
+    RUNTIME_DECLARATION_PATH
+
+const RUNTIME_DECLARATION_PATH = "lattice_numerics/environments/runtime/Project.toml"
 
 _neutral_id(value) = occursin(r"^[a-z][a-z0-9_-]*$", String(value))
 
@@ -58,6 +62,28 @@ end
 function _request_record(specification)
     return Dict("language" => string(specification.language), "packages" => specification.packages,
         "required_capabilities" => specification.required_capabilities)
+end
+
+function _canonical_julia_layout(directory)
+    if isdir(directory)
+        any(readdir(directory)) do name
+            name in ("JuliaProject.toml", "JuliaManifest.toml", "AppManifest.toml") ||
+                occursin(r"^(?:Julia)?Manifest-v.*\.toml$", name)
+        end && throw(ArgumentError("runtime environments require canonical Project.toml and Manifest.toml files"))
+    end
+    project_path = joinpath(directory, "Project.toml")
+    if isfile(project_path)
+        project = TOML.parsefile(project_path)
+        any(haskey(project, key) for key in ("manifest", "workspace")) &&
+            throw(ArgumentError("runtime projects must not override their local version-lock location"))
+    end
+    return nothing
+end
+
+function _julia_layout_check_code(directory)
+    return "environment = Pkg.Types.EnvCache(); " *
+        "@assert normpath(environment.project_file) == $(repr(joinpath(directory, "Project.toml"))); " *
+        "@assert normpath(environment.manifest_file) == $(repr(joinpath(directory, "Manifest.toml"))); "
 end
 
 function _toml_write(path, data)
@@ -126,10 +152,18 @@ end
 
 """Prepare isolated numerical software only with the run's explicit installation authority.
 
-The return value is safe to place in a run record: it contains an opaque environment
-ID, package versions, requested capabilities, and test outcomes. Native command text,
-exit codes, outputs, manifests, and paths stay in ignored local resources. `runner`
-is injectable for offline installation-policy tests; normal use executes native tools.
+The return value is safe to place in a run record: it binds the opaque local environment
+ID to the stable tracked runtime contract, observed interpreter/package versions, exact
+local lock hash, requested capabilities, and test outcomes. Return this complete record
+from a planner preparation callback. Native commands, outputs, installed files, and lock
+contents stay in ignored local resources; no tracked environment declaration is written.
+`runner` is injectable for offline installation-policy tests; normal use executes native
+tools. An observed empty Julia dependency resolution may acquire an empty Manifest without
+installation only when both the actual child dependency report and Project deps are empty.
+Julia's native environment reader must select the canonical local Project and Manifest
+before installation/repair and version capture; the returned hash is checked against its
+actual active lock. Alternate manifests and Project-level lock/workspace overrides are
+rejected before any command executes.
 """
 function prepare_runtime_environment(specification::RuntimeEnvironmentSpec;
     repository_root,
@@ -144,6 +178,7 @@ function prepare_runtime_environment(specification::RuntimeEnvironmentSpec;
     for name in ("environment_request.toml", "Project.toml", "Manifest.toml", "requirements.lock", "preparation.toml")
         islink(joinpath(directory, name)) && throw(ArgumentError("runtime records must not be symbolic links"))
     end
+    specification.language == :julia && _canonical_julia_layout(directory)
     ready = isfile(request_path) && TOML.parsefile(request_path) == record &&
         (specification.language == :julia ? isfile(joinpath(directory, "Project.toml")) &&
             (isempty(specification.packages) || isfile(joinpath(directory, "Manifest.toml"))) :
@@ -152,6 +187,8 @@ function prepare_runtime_environment(specification::RuntimeEnvironmentSpec;
                 Sys.iswindows() ? "python.exe" : "python")))
     summary = Dict{String,Any}(
         "environment_id" => specification.environment_id,
+        "declaration_path" => RUNTIME_DECLARATION_PATH,
+        "language" => string(specification.language),
         "package_versions" => Dict{String,String}(),
         "required_capabilities" => specification.required_capabilities,
         "status" => "DEPENDENCY_MISSING", "import_test" => "NOT_RUN", "functional_test" => "NOT_RUN",
@@ -193,11 +230,13 @@ function prepare_runtime_environment(specification::RuntimeEnvironmentSpec;
     python = `$(joinpath(directory, "venv", Sys.iswindows() ? "Scripts" : "bin", Sys.iswindows() ? "python.exe" : "python"))`
     function install(; repair = false)
         if specification.language == :julia
+            _canonical_julia_layout(directory)
             specs = [isempty(version) ? "Pkg.PackageSpec(name=$(repr(name)))" :
                 "Pkg.PackageSpec(name=$(repr(name)), version=$(repr(version)))" for (name, version) in sort!(collect(specification.packages))]
             reuse_lock = isfile(request_path) && TOML.parsefile(request_path) == record &&
                 isfile(joinpath(directory, "Manifest.toml"))
             code = "using Pkg; Pkg.activate($(repr(directory))); " *
+                _julia_layout_check_code(directory) *
                 (reuse_lock ? "Pkg.instantiate()" :
                     (isempty(specs) ? "" : "Pkg.add([$(join(specs, ","))]); ") * "Pkg.resolve(); Pkg.instantiate()")
             outcome = execute("install", `$julia -e $code`)
@@ -250,8 +289,20 @@ function prepare_runtime_environment(specification::RuntimeEnvironmentSpec;
         summary["reason"] = "The minimal numerical capability check failed."
         return summary
     end
+    version_command = specification.language == :julia ? `$julia -e "println(VERSION)"` :
+        `$python -I -B -c "import platform; print(platform.python_version())"`
+    version_result = execute("runtime_version", version_command)
+    runtime_version = strip(version_result.stdout)
+    if version_result.exit_code != 0 || !occursin(r"^[0-9][A-Za-z0-9_.+!-]*$", runtime_version)
+        summary["status"] = "FAILED"
+        summary["reason"] = "The selected interpreter version could not be recorded."
+        return summary
+    end
+    summary["runtime_version"] = runtime_version
     if specification.language == :julia
-        code = "using Pkg, TOML; versions = Dict(info.name => string(info.version) for info in values(Pkg.dependencies()) if info.version !== nothing); TOML.print(stdout, Dict(\"packages\" => versions); sorted=true)"
+        _canonical_julia_layout(directory)
+        code = "using Pkg, TOML; " * _julia_layout_check_code(directory) *
+            "dependencies = Pkg.dependencies(); versions = Dict(info.name => string(info.version) for info in values(dependencies) if info.version !== nothing); TOML.print(stdout, Dict(\"dependency_count\" => length(dependencies), \"packages\" => versions); sorted=true)"
         versions_result = execute("package_versions", `$julia -e $code`)
     else
         versions_result = execute("package_versions", `$python -I -B -m pip --isolated freeze --all`)
@@ -276,7 +327,38 @@ function prepare_runtime_environment(specification::RuntimeEnvironmentSpec;
         lock_path = joinpath(directory, "requirements.lock")
         islink(lock_path) && throw(ArgumentError("runtime lock must not be a symbolic link"))
         write(lock_path, join(["$name==$version" for (name, version) in sort!(collect(summary["package_versions"]))], '\n') * "\n")
+    else
+        lock_path = joinpath(directory, "Manifest.toml")
+        if !isfile(lock_path)
+            project_path = joinpath(directory, "Project.toml")
+            empty_project = isfile(project_path) && isempty(get(TOML.parsefile(project_path), "deps", Dict()))
+            empty_observation = get(TOML.parse(versions_result.stdout), "dependency_count", nothing) == 0
+            if !isempty(specification.packages) || !isempty(summary["package_versions"]) || !empty_project || !empty_observation
+                summary["status"] = "OUTPUT_INVALID"
+                summary["reason"] = "The native package manager did not produce a version lock for the installed software."
+                return summary
+            end
+            # Capture the observed empty resolution, without invoking a resolver,
+            # registry, or installer. Nonempty dependency sets never use this path.
+            _toml_write(lock_path, Dict("julia_version" => runtime_version,
+                "manifest_format" => "2.0", "deps" => Dict{String,Any}()))
+        end
+        TOML.parsefile(lock_path)
+        # Pkg may select a versioned, alternate, or workspace lock independently
+        # of the fixed filename. Bind the hash to its actual active lock.
+        _canonical_julia_layout(directory)
+        code = "using Pkg, SHA; " * _julia_layout_check_code(directory) *
+            "print(bytes2hex(sha256(read(environment.manifest_file))))"
+        lock_result = execute("lock_verification", `$julia -e $code`)
+        observed_hash = strip(lock_result.stdout)
+        if lock_result.exit_code != 0 || observed_hash != bytes2hex(sha256(read(lock_path)))
+            summary["status"] = "OUTPUT_INVALID"
+            summary["reason"] = "The active Julia version lock could not be matched to the recorded software resolution."
+            return summary
+        end
     end
+    summary["lock_file"] = specification.language == :julia ? "Manifest.toml" : "requirements.lock"
+    summary["lock_sha256"] = bytes2hex(sha256(read(joinpath(directory, summary["lock_file"]))))
     _toml_write(request_path, record)
     _toml_write(joinpath(directory, "package_versions.toml"), Dict("packages" => summary["package_versions"]))
     summary["status"] = "AVAILABLE"

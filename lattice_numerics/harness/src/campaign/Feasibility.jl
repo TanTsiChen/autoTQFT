@@ -181,6 +181,7 @@ struct FeasibilityCandidate
     common_basis_memory_estimate::Union{Nothing,BigInt}
     resource_strategy::Symbol
     estimate_derivation::String
+    uses_krylov_basis::Bool
 
     function FeasibilityCandidate(
         size_id::AbstractString,
@@ -220,6 +221,7 @@ struct FeasibilityCandidate
         common_basis_memory_estimate = nothing,
         resource_strategy::Symbol = :direct,
         estimate_derivation::AbstractString = "",
+        uses_krylov_basis::Bool = true,
     )
         isempty(size_id) && throw(ArgumentError("size_id must be nonempty"))
         all(>(0), lattice_size) || throw(ArgumentError("lattice dimensions must be positive"))
@@ -283,15 +285,9 @@ struct FeasibilityCandidate
             common_basis_memory_estimate === nothing ? nothing : BigInt(common_basis_memory_estimate),
             resource_strategy,
             String(estimate_derivation),
+            uses_krylov_basis,
         )
     end
-end
-
-function _uses_lanczos_vector_storage(candidate::FeasibilityCandidate)
-    name = replace(lowercase(strip(candidate.method_family)), r"[_-]+" => " ")
-    name = replace(name, r"\s+" => " ")
-    return name in ("lanczos", "lanczos method", "matrix free lanczos", "matrix free lanczos method",
-        "symmetry resolved lanczos", "symmetry resolved lanczos method", "restarted lanczos", "restarted lanczos method")
 end
 
 function _memory_with_safety_factor(memory_bytes::Integer, safety_factor::Real)
@@ -320,9 +316,11 @@ end
 
 """Replay resource estimates while preserving storage required by the declared representation.
 
-Lanczos candidates must retain their working, Krylov, and stored-state arrays. Other
-algorithms may supply a derived estimate without a Krylov allocation, but still retain
-their declared working vector and required states. Explicit estimates below these
+The explicit `uses_krylov_basis` storage declaration defaults conservatively to `true`;
+method display names never alter it. Candidates with this storage retain their working,
+Krylov, and stored-state arrays. Other algorithms may explicitly declare no Krylov basis
+and supply a derived estimate, while retaining their working vector and required states.
+Explicit estimates below these
 requirements are raised transparently: the returned record retains each original value,
 the storage lower bound, and every correction. Measured smoke cannot lower that bound.
 """
@@ -332,14 +330,14 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
     scalar_bytes = BigInt(candidate.bytes_per_amplitude)
     dimension = candidate.largest_working_dimension
     vector_bytes = dimension * scalar_bytes
-    krylov_bytes = dimension * candidate.krylov_vector_count * scalar_bytes
+    krylov_bytes = candidate.uses_krylov_basis ? dimension * candidate.krylov_vector_count * scalar_bytes : big(0)
     state_dimension = requires_common_basis_reconstruction ? candidate.full_hilbert_dimension : dimension
     state_storage_bytes = state_dimension * candidate.stored_state_count * scalar_bytes
     reconstruction_workspace_bytes = requires_common_basis_reconstruction ? state_dimension * scalar_bytes : big(0)
     required_state_memory = state_storage_bytes + reconstruction_workspace_bytes
     common_basis_memory = requires_common_basis_reconstruction ? max(
         something(candidate.common_basis_memory_estimate, required_state_memory), required_state_memory) : state_storage_bytes
-    required_krylov_bytes = _uses_lanczos_vector_storage(candidate) ? krylov_bytes : big(0)
+    required_krylov_bytes = krylov_bytes
     storage_lower_bound = vector_bytes + required_krylov_bytes + common_basis_memory + candidate.fixed_overhead_bytes
     formula_memory = vector_bytes + krylov_bytes + common_basis_memory + candidate.fixed_overhead_bytes
     static_memory = max(something(candidate.memory_estimate, formula_memory), storage_lower_bound)
@@ -367,6 +365,7 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
         full_hilbert_dimension = candidate.full_hilbert_dimension,
         largest_sector_dimension = candidate.largest_sector_dimension,
         largest_working_dimension = dimension,
+        uses_krylov_basis = candidate.uses_krylov_basis,
         sector_bound = candidate.sector_bound_verified ? :verified : :conservative_upper_bound,
         vector_bytes = vector_bytes,
         krylov_bytes = krylov_bytes,
@@ -397,7 +396,8 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
         work_units = work_units,
         formulas = (
             vector_bytes = "largest_working_dimension * bytes_per_amplitude",
-            krylov_bytes = "largest_working_dimension * krylov_vector_count * bytes_per_amplitude",
+            krylov_bytes = candidate.uses_krylov_basis ?
+                "largest_working_dimension * krylov_vector_count * bytes_per_amplitude" : "0 (uses_krylov_basis = false)",
             state_storage_bytes = "state_storage_dimension * stored_state_count * bytes_per_amplitude",
             reconstruction_workspace_bytes = requires_common_basis_reconstruction ?
                 "state_storage_dimension * bytes_per_amplitude" : "0 (common-basis reconstruction not requested)",
@@ -452,13 +452,14 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
                candidate.hermitian_validated, true, "Hamiltonian Hermiticity validated"),
     ]
     if request !== nothing
-        vector_formula_applicable = _uses_lanczos_vector_storage(candidate)
+        vector_formula_applicable = candidate.uses_krylov_basis
         push!(checks, _check(:method_resource_estimate, :capability,
             vector_formula_applicable || (candidate.memory_estimate !== nothing && candidate.work_estimate !== nothing &&
                 !isempty(strip(candidate.estimate_derivation))),
-            (source = candidate.estimate_source, derivation = candidate.estimate_derivation),
+            (source = candidate.estimate_source, derivation = candidate.estimate_derivation,
+                uses_krylov_basis = candidate.uses_krylov_basis),
             "method-specific memory and work estimates with an explicit derivation",
-            "non-Lanczos methods require derived estimates for their actual representation and algorithm"))
+            "methods declaring no Krylov basis require derived estimates for their actual representation and algorithm"))
         push!(checks, _check(:implementation_identity, :capability, !isempty(candidate.implementation_identity),
             candidate.implementation_identity, "explicit implementation identity",
             "independent smoke must bind the implementation used for the target"))
@@ -619,6 +620,7 @@ function select_feasible_candidates(
     request::Union{Nothing,CapabilityRequest} = nothing,
     smoke_measurements = Dict{String,SmokeMeasurement}(),
     prepared_environment_ids = String[],
+    environment_readiness = Dict{String,Bool}(),
 )
     0 <= minimum_selected <= maximum_selected || throw(ArgumentError("selection count bounds are inconsistent"))
     maximum_per_family >= 1 || throw(ArgumentError("maximum_per_family must be positive"))
@@ -636,7 +638,8 @@ function select_feasible_candidates(
     end
     evaluated = [evaluate_feasibility(candidate, budget; request,
         smoke = get(smoke_measurements, candidate.candidate_id, nothing),
-        environment_ready = candidate.implementation_available || candidate.environment_id in prepared_environment_ids,
+        environment_ready = get(environment_readiness, candidate.environment_id,
+            candidate.implementation_available || candidate.environment_id in prepared_environment_ids),
     ) for candidate in candidates]
     sort!(evaluated; by = record -> _selection_key(record, ordering))
 
@@ -706,12 +709,75 @@ function select_feasible_candidates(
     )
 end
 
+"""Keep portable resolution evidence without persisting callback paths, logs, or commands."""
+function _environment_preparation_record(raw, candidate::FeasibilityCandidate)
+    raw isa AbstractDict || throw(ArgumentError("environment preparation must return a structured dictionary"))
+    record = Dict{String,Any}()
+    for key in ("environment_id", "status", "import_test", "functional_test")
+        value = get(raw, key, nothing)
+        value isa AbstractString || throw(ArgumentError("environment preparation is missing a typed required field"))
+        record[key] = String(value)
+    end
+    record["environment_id"] == candidate.environment_id &&
+        occursin(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$", record["environment_id"]) ||
+        throw(ArgumentError("environment preparation must bind the candidate's portable runtime identity"))
+    record["status"] in ("AVAILABLE", "DEPENDENCY_MISSING", "FAILED", "OUTPUT_INVALID") ||
+        throw(ArgumentError("invalid environment preparation status"))
+    all(record[key] in ("PASS", "FAIL", "NOT_RUN") for key in ("import_test", "functional_test")) ||
+        throw(ArgumentError("invalid environment preparation check status"))
+    for (key, pattern) in (
+        ("declaration_path", r"^lattice_numerics/environments/[a-z0-9][a-z0-9_-]*/Project\.toml$"),
+        ("language", r"^(julia|python)$"),
+        ("runtime_version", r"^[0-9][A-Za-z0-9_.+!-]*$"),
+        ("lock_file", r"^(Manifest\.toml|requirements\.lock)$"),
+        ("lock_sha256", r"^[0-9a-f]{64}$"),
+    )
+        haskey(raw, key) || continue
+        value = raw[key]
+        value isa AbstractString && occursin(pattern, value) ||
+            throw(ArgumentError("invalid portable environment preparation metadata"))
+        record[key] = String(value)
+    end
+    if haskey(raw, "package_versions")
+        versions = raw["package_versions"]
+        versions isa AbstractDict || throw(ArgumentError("package versions must be a dictionary"))
+        all(name isa AbstractString && version isa AbstractString &&
+            occursin(r"^[A-Za-z][A-Za-z0-9_.-]*$", name) && occursin(r"^[0-9][A-Za-z0-9_.+!-]*$", version)
+            for (name, version) in versions) || throw(ArgumentError("invalid portable package version"))
+        record["package_versions"] = Dict(String(name) => String(version) for (name, version) in versions)
+    end
+    if haskey(raw, "required_capabilities")
+        capabilities = raw["required_capabilities"]
+        capabilities isa AbstractVector && all(value -> value isa AbstractString &&
+            !isempty(strip(value)) && !occursin(r"[\x00-\x1f\x7f]|(?:^|[\s\"'=])(?:/|~/|[A-Za-z]:[\\/])|(?:https?|file)://", value), capabilities) ||
+            throw(ArgumentError("invalid portable environment capability"))
+        record["required_capabilities"] = sort!(unique(String.(capabilities)))
+    end
+    if record["status"] == "AVAILABLE"
+        all(record[key] == "PASS" for key in ("import_test", "functional_test")) ||
+            throw(ArgumentError("available environments require successful import and functional checks"))
+        all(haskey(record, key) for key in ("declaration_path", "language", "runtime_version",
+            "package_versions", "lock_file", "lock_sha256", "required_capabilities")) ||
+            throw(ArgumentError("available environments require their declaration, version, and lock evidence"))
+        record["lock_file"] == (record["language"] == "julia" ? "Manifest.toml" : "requirements.lock") ||
+            throw(ArgumentError("environment lock must match the declared runtime language"))
+    end
+    return record
+end
+
 """Evaluate every provided alternative, prepare authorized environments, then smoke and select.
 
 Candidate generation belongs to the normalized workflow: this function never invents a
 size, symmetry, method, or package. `run_smoke(target, smallest_legal)` executes the
-independent numerical check and returns `SmokeMeasurement`. Preparation returns `true`
-only after import and functional checks. Missing callbacks retain explicit unresolved
+independent numerical check and returns `SmokeMeasurement`. Preparation returns a portable
+dictionary containing the runtime identity, declaration, versions, lock hash, status, and
+import/functional checks. Only an `AVAILABLE` record with both checks passed grants readiness;
+Boolean-only results are rejected. The complete validated resolution is retained in the plan.
+When a preparation callback is supplied, it also validates reuse of advertised available
+environments. The original request, including its unchanged installation authorization,
+is passed through; the runtime preparer owns the installation decision. Cached resolution
+failures override availability declarations for every candidate using that environment.
+Missing callbacks retain explicit unresolved
 states. Resource failure of one method never short-circuits another candidate.
 When production sizes are explicitly requested, other candidates remain in the decision
 record but never trigger preparation, smoke, or selection. The separate smoke candidate
@@ -730,7 +796,9 @@ function plan_execution(candidates::AbstractVector{FeasibilityCandidate}, budget
     measurements = Dict{String,SmokeMeasurement}()
     attempts = Dict{String,String}()
     failed_attempts = Set{String}()
-    preparation_attempts = Dict{String,Bool}()
+    runtime_resolutions = Dict{String,Dict{String,Any}}()
+    preparation_errors = Dict{String,String}()
+    failed_preparations = Dict{String,Symbol}()
     strategies = (:direct, :verified_symmetry_blocks, :matrix_free, :on_the_fly_transitions,
         :restarted_krylov, :sequential_sectors, :external_software, :equivalent_representation, :authorized_resource)
     for target in sort(collect(candidates); by = candidate -> findfirst(==(candidate.resource_strategy), strategies),
@@ -744,30 +812,33 @@ function plan_execution(candidates::AbstractVector{FeasibilityCandidate}, budget
         # Physical, capability, and static resource failures never trigger installation.
         all(check -> check.status != :fail || check.check_id == :implementation,
             preliminary.checks) || continue
-        if !target.implementation_available && !(target.environment_id in prepared)
-            if request.allow_local_package_install && prepare_environment !== nothing
-                ready = get!(preparation_attempts, target.environment_id) do
-                    try
-                        prepare_environment(target, request) === true
-                    catch error
-                        attempts[target.candidate_id] = "environment preparation failed ($(nameof(typeof(error))))"
-                        false
-                    end
+        if prepare_environment !== nothing
+            preparation = get!(runtime_resolutions, target.environment_id) do
+                try
+                    _environment_preparation_record(prepare_environment(target, request), target)
+                catch error
+                    preparation_errors[target.environment_id] =
+                        "environment preparation or result validation failed ($(nameof(typeof(error))))"
+                    Dict{String,Any}("environment_id" => target.environment_id, "status" => "FAILED",
+                        "import_test" => "NOT_RUN", "functional_test" => "NOT_RUN")
                 end
-                if ready
-                    push!(prepared, target.environment_id)
-                else
-                    attempts[target.candidate_id] = "environment preparation or capability smoke failed"
-                    push!(failed_attempts, target.candidate_id)
-                    continue
-                end
+            end
+            if preparation["status"] == "AVAILABLE"
+                target.environment_id in prepared || push!(prepared, target.environment_id)
             else
-                attempts[target.candidate_id] = "required numerical capabilities need an available or authorized environment"
+                attempts[target.candidate_id] = get(preparation_errors, target.environment_id,
+                    "environment preparation returned $(preparation["status"])")
+                failed_preparations[target.candidate_id] = Symbol(preparation["status"])
+                push!(failed_attempts, target.candidate_id)
                 continue
             end
+        elseif !target.implementation_available
+            attempts[target.candidate_id] = "required numerical capabilities need an available or prepared environment"
+            continue
         end
         method_key(candidate) = (candidate.method_family, candidate.implementation_source,
-            candidate.implementation_identity, candidate.environment_id, candidate.representation, candidate.verified_symmetries_used,
+            candidate.implementation_identity, candidate.environment_id, candidate.representation,
+            candidate.uses_krylov_basis, candidate.verified_symmetries_used,
             candidate.shape_family, candidate.commensurability_class)
         legal_smokes = filter(smoke_candidates) do candidate
             method_key(candidate) == method_key(target) &&
@@ -792,20 +863,36 @@ function plan_execution(candidates::AbstractVector{FeasibilityCandidate}, budget
             push!(failed_attempts, target.candidate_id)
         end
     end
+    # Failed attempts cannot consume a selection slot even if they produced a
+    # measurement before a later execution check failed.
+    foreach(id -> delete!(measurements, id), failed_attempts)
+    environment_readiness = Dict(id => resolution["status"] == "AVAILABLE" for (id, resolution) in runtime_resolutions)
     result = select_feasible_candidates(candidates, budget; request,
-        smoke_measurements = measurements, prepared_environment_ids = prepared, selection_options...)
+        smoke_measurements = measurements, prepared_environment_ids = prepared, environment_readiness,
+        selection_options...)
     if !isempty(failed_attempts)
         evaluated = [record.candidate_id in failed_attempts ? merge(record, (
-            status = :FAILED, feasible = false,
+            status = get(failed_preparations, record.candidate_id, :FAILED), feasible = false,
             checks = [record.checks; [_check(:execution, :operational_stop, false, "failed", "successful smoke",
                 attempts[record.candidate_id])]],
         )) : record for record in result.evaluated]
+        selected = [record for record in evaluated if record.feasible && record.candidate_id in result.selected_candidate_ids]
+        selection_ranks = Dict(record.candidate_id => index for (index, record) in enumerate(selected))
         decisions = [record.candidate_id in failed_attempts ? merge(record, (
-            feasibility_status = :FAILED, reasons = [:execution_failed],
-        )) : record for record in result.decisions]
-        result = merge(result, (evaluated = evaluated, decisions = decisions))
+            feasibility_status = get(failed_preparations, record.candidate_id, :FAILED), reasons = [:execution_failed],
+            accepted = false, selection_rank = nothing,
+        )) : merge(record, (selection_rank = get(selection_ranks, record.candidate_id, nothing),))
+            for record in result.decisions]
+        result = merge(result, (evaluated = evaluated, decisions = decisions, selected = selected,
+            selected_candidate_ids = [record.candidate_id for record in selected],
+            selected_size_ids = [record.size_id for record in selected],
+            satisfied = length(selected) >= result.minimum_selected &&
+                all(id -> any(record -> record.size_id == id, selected), request.requested_size_ids)))
     end
-    result = merge(result, (execution_attempts = attempts,))
+    with_preparation(record) = merge(record, (environment_preparation =
+        get(runtime_resolutions, record.candidate.environment_id, nothing),))
+    result = merge(result, (execution_attempts = attempts, runtime_resolutions = runtime_resolutions,
+        evaluated = with_preparation.(result.evaluated), selected = with_preparation.(result.selected)))
     if workflow_plan_path !== nothing
         repository_root === nothing && throw(ArgumentError("repository_root is required for a workflow plan"))
         write_workflow_plan!(repository_root, workflow_plan_path, result, request)
@@ -849,6 +936,7 @@ function write_workflow_plan!(repository_root, workflow_plan_path, result, reque
         push!(records, Dict(
             "candidate_id" => candidate.candidate_id, "size_id" => candidate.size_id,
             "method_family" => candidate.method_family,
+            "uses_krylov_basis" => candidate.uses_krylov_basis,
             "implementation_source" => string(candidate.implementation_source),
             "implementation_identity" => candidate.implementation_identity,
             "resource_strategy" => string(candidate.resource_strategy),
@@ -858,6 +946,7 @@ function write_workflow_plan!(repository_root, workflow_plan_path, result, reque
             "supports_common_basis_reconstruction" => candidate.supports_common_basis_reconstruction,
             "resource_estimate" => _plan_value(record.estimate),
             "smoke_test" => _plan_value(record.smoke_measurement),
+            "environment_preparation" => _plan_value(get(record, :environment_preparation, nothing)),
             "machine_memory_limit_bytes" => string(record.machine_memory_limit_bytes),
             "user_memory_limit_bytes" => _plan_value(record.user_memory_limit_bytes),
             "checks" => _plan_value(record.checks), "status" => string(record.status),
@@ -881,6 +970,8 @@ function write_workflow_plan!(repository_root, workflow_plan_path, result, reque
     )
     hasproperty(result, :execution_attempts) &&
         (plan["method_selection"]["execution_attempts"] = result.execution_attempts)
+    hasproperty(result, :runtime_resolutions) &&
+        (plan["method_selection"]["runtime_resolutions"] = _plan_value(result.runtime_resolutions))
     temporary, io = mktemp(dirname(path))
     try
         TOML.print(io, plan; sorted = true)

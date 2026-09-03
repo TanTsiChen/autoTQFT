@@ -1,7 +1,9 @@
 module ModularSeriesTests
 
 using LinearAlgebra
+using SHA
 using Test
+import JSON3
 
 const HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
@@ -9,6 +11,10 @@ module SeriesHarness
 const SERIES_HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 include(joinpath(SERIES_HARNESS_ROOT, "src", "topology", "ModularQuality.jl"))
 include(joinpath(SERIES_HARNESS_ROOT, "src", "topology", "ModularSeries.jl"))
+end
+
+module SeriesArtifactValidator
+include(normpath(joinpath(@__DIR__, "..", "..", "..", "tools", "validate_artifact.jl")))
 end
 
 using .SeriesHarness.ModularQuality: ReversibleGauge
@@ -447,6 +453,135 @@ end
         ),
         parent_artifacts = Any[],
     )
+end
+
+@testset "independent fusion files bind complete classes to two physical sizes" begin
+    repository_root = normpath(joinpath(HARNESS_ROOT, "..", ".."))
+    snapshot = repeat("a", 64)
+    function parent_reference(binding)
+        artifact = binding["artifact"]
+        return Dict("artifact_type" => artifact["artifact_type"], "artifact_id" => artifact["artifact_id"],
+            "path" => binding["path"], "sha256" => binding["sha256"])
+    end
+    function materialize(root, artifact)
+        relative = "lattice_numerics/work/series-test/ed/series-run/outputs/$(artifact["artifact_id"]).json"
+        path = joinpath(root, split(relative, '/')...)
+        mkpath(dirname(path))
+        bytes = JSON3.write(artifact) * "\n"
+        write(path, bytes)
+        return Dict{String,Any}("artifact" => artifact, "path" => relative,
+            "sha256" => bytes2hex(sha256(codeunits(bytes))))
+    end
+    function s_artifact(matrix, id)
+        encoded = Dict("real" => [real.(matrix[i, :]) for i in axes(matrix, 1)],
+            "imag" => [imag.(matrix[i, :]) for i in axes(matrix, 1)])
+        return Dict{String,Any}(
+            "schema_version" => "modular-s-v1", "artifact_type" => "modular-s-v1",
+            "artifact_id" => id, "run_id" => "series-run", "method" => "ed", "status" => "COMPLETED",
+            "model_snapshot_sha256" => snapshot, "parent_artifacts" => Any[],
+            "producer" => Dict("kind" => "stage", "component_id" => "anonymous-s", "component_version" => "1"),
+            "implementation" => Dict("implementation_id" => "anonymous-s", "version" => "1",
+                "source_sha256" => bytes2hex(sha256(read(@__FILE__))), "registry_status" => "run_local"),
+            "environment" => Dict("environment_id" => "diagnostics",
+                "declaration_path" => "lattice_numerics/environments/diagnostics/Project.toml"),
+            "numerical_controls" => Any[], "limitations" => String[], "payloads" => Any[],
+            "data" => Dict("construction_kind" => "two_mes_bases", "raw_overlaps" => [encoded],
+                "result_matrix" => encoded, "singular_values" => svdvals(matrix),
+                "gauge_record" => Dict("label_order" => collect(0:(size(matrix, 1) - 1))), "quality_status" => "PASS"),
+        )
+    end
+    for (n, valid, expected) in ((2, true, "STABLE"), (9, true, "UNRESOLVED"), (2, false, "INSUFFICIENT_DATA"))
+        mktempdir() do root
+            artifact_directory = "lattice_numerics/library/common/artifacts"
+            mkpath(dirname(joinpath(root, artifact_directory)))
+            cp(joinpath(repository_root, artifact_directory), joinpath(root, artifact_directory))
+            matrix = [cis(2pi * a * b / n) / sqrt(n) for a in 0:(n - 1), b in 0:(n - 1)]
+            valid || (matrix[1, 1] += 0.2)
+            sources, fusions, records = Any[], Any[], Any[]
+            for (index, metric) in ((1, 4.0), (2, 6.0))
+                source = materialize(root, s_artifact(matrix, "s.size-$(index)"))
+                fusion = materialize(root, SeriesArtifactValidator.LatticeNumericsHarness.build_fusion_rules_artifact(
+                    source; metadata = Dict("artifact_id" => "fusion.size-$(index)", "run_id" => "series-run",
+                        "model_snapshot_sha256" => snapshot), size_id = "size-$(index)",
+                ))
+                push!(sources, source)
+                push!(fusions, fusion)
+                push!(records, (size_id = "size-$(index)", shape_family_id = "square",
+                    size_metric_value = metric, N_sites = round(Int, metric^2),
+                    s_matrix = matrix, s_gauge = identity_gauge(n), s_matrix_role = "blind_convention_aligned",
+                    s_record_id = source["artifact"]["artifact_id"], fusion_sources = [fusion]))
+            end
+            data = assemble_modular_data_series(records)
+            @test data == assemble_modular_data_series(reverse(records))
+            @test only(only(data["size_dependence"])["rows"])["fusion_class_status"] == expected
+            @test all(record["fusion_status"] == (valid ? "AVAILABLE" : "UNAVAILABLE") for record in data["per_size_records"])
+            @test all(record["fusion_source_ids"] == ["fusion.$(record["size_id"])"] for record in data["per_size_records"])
+            if n == 9
+                @test all(record["fusion_ring_isomorphism_classes"] == Any[nothing] for record in data["per_size_records"])
+            elseif !valid
+                @test all(isempty(record["fusion_ring_isomorphism_classes"]) for record in data["per_size_records"])
+            end
+            parents = parent_reference.([sources; fusions])
+            metadata = Dict("artifact_id" => "series.bound", "run_id" => "series-run",
+                "model_snapshot_sha256" => snapshot, "method" => "ed")
+            artifact = modular_data_series_envelope(data; metadata, parent_artifacts = parents)
+            binding = materialize(root, artifact)
+            @test SeriesArtifactValidator.run_validator(binding["path"]; repository_root = root) === nothing
+            validate = candidate -> SeriesArtifactValidator.validate_modular_data_series_artifact(candidate, root)
+            roundtrip = JSON3.read(read(joinpath(root, split(binding["path"], '/')...), String), Dict{String,Any})
+            @test validate(roundtrip)
+
+            missing = deepcopy(artifact)
+            filter!(parent -> parent["artifact_id"] != "fusion.size-1", missing["parent_artifacts"])
+            @test_throws ErrorException validate(missing)
+            swapped = deepcopy(artifact)
+            swapped["data"]["per_size_records"][1]["fusion_source_ids"] = ["fusion.size-2"]
+            @test_throws ErrorException validate(swapped)
+            false_classes = deepcopy(artifact)
+            for record in false_classes["data"]["per_size_records"]
+                record["fusion_ring_isomorphism_classes"] = ["unbound-class"]
+                record["fusion_status"] = "AVAILABLE"
+            end
+            row = only(only(false_classes["data"]["size_dependence"])["rows"])
+            row["common_fusion_classes"] = ["unbound-class"]
+            row["fusion_class_status"] = "STABLE"
+            @test_throws ErrorException validate(false_classes)
+            free = deepcopy(data)
+            free["per_size_records"][1]["fusion_source_ids"] = String[]
+            @test_throws ArgumentError modular_data_series_envelope(free; metadata, parent_artifacts = parents)
+            @test_throws ArgumentError assemble_modular_data_series([
+                merge(records[1], (fusion_classes = ["unbound-class"],)), records[2],
+            ])
+
+            # Rehashed tampering reaches numerical replay, not just the byte check.
+            for mutation in ("model", "source-hash", "table", "failed-source")
+                changed = deepcopy(mutation == "failed-source" ? sources[1]["artifact"] : fusions[1]["artifact"])
+                if mutation == "model"
+                    changed["model_snapshot_sha256"] = repeat("c", 64)
+                elseif mutation == "source-hash"
+                    only(changed["parent_artifacts"])["sha256"] = repeat("c", 64)
+                elseif mutation == "table"
+                    if valid
+                        changed["data"]["branches"][1]["rounded_fusion_table"][1][1][1] += 1
+                    else
+                        changed["data"]["outcome"] = "AVAILABLE"
+                    end
+                else
+                    changed["status"] = "FAILED"
+                end
+                altered = materialize(root, changed)
+                candidate = deepcopy(artifact)
+                for parent in candidate["parent_artifacts"]
+                    parent["artifact_id"] == changed["artifact_id"] && (parent["sha256"] = altered["sha256"])
+                end
+                @test_throws ErrorException validate(candidate)
+                materialize(root, mutation == "failed-source" ? sources[1]["artifact"] : fusions[1]["artifact"])
+            end
+            parent_path = joinpath(root, split(fusions[1]["path"], '/')...)
+            write(parent_path, read(parent_path, String) * "\n")
+            @test_throws ErrorException validate(artifact)
+        end
+    end
 end
 
 end # module

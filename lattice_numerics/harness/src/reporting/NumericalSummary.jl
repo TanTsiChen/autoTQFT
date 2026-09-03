@@ -1102,6 +1102,109 @@ function validate_modular_data_series_semantics(artifact_or_data)
   return true
 end
 
+function validate_modular_series_evidence(artifact, parent_bindings)
+  allowed = Set(["ground-space-series-v1", "modular-s-v1", "modular-s-v2", "modular-t-v1",
+    "fusion-rules-v1", "validation-report-v1"])
+  bindings_by_id = Dict{String, Any}()
+  s_aliases = Dict{String, Vector{Any}}()
+  fusion_by_size = Dict{String, Vector{Any}}()
+  records = artifact_data(artifact)["per_size_records"]
+  size_ids = Set(String(record["size_id"]) for record in records)
+  for binding in parent_bindings
+    source = binding["artifact"]
+    kind, id = String(source["artifact_type"]), String(source["artifact_id"])
+    kind in allowed || error("Modular series has an unrelated direct parent type.")
+    haskey(bindings_by_id, id) && error("Modular series repeats a direct parent identity.")
+    bindings_by_id[id] = binding
+    if kind in ("modular-s-v1", "modular-s-v2")
+      aliases = String[id]
+      kind == "modular-s-v2" && push!(aliases, String(source["data"]["branch_pair"]["branch_pair_id"]))
+      for alias in unique(aliases)
+        push!(get!(s_aliases, alias, Any[]), binding)
+      end
+    elseif kind == "fusion-rules-v1"
+      size_id = String(source["data"]["size_id"])
+      size_id in size_ids || error("Fusion parent belongs to a size absent from the Modular series.")
+      push!(get!(fusion_by_size, size_id, Any[]), binding)
+    end
+  end
+  any(!isempty(record["t_candidate_ids"]) for record in records) ==
+    any(binding["artifact"]["artifact_type"] == "modular-t-v1" for binding in parent_bindings) ||
+    error("Modular T evidence does not match its typed T parents.")
+  # Replay each independent result against the exact S file already bound as
+  # a direct series parent. A class string is never its own source evidence.
+  for fusions in values(fusion_by_size), binding in fusions
+    fusion = binding["artifact"]
+    source_id = fusion["data"]["source_s_artifact_id"]
+    source = if source_id === nothing
+      nothing
+    else
+      haskey(bindings_by_id, String(source_id)) || error("Fusion parent lacks its direct Modular S source.")
+      source_binding = bindings_by_id[String(source_id)]
+      length(fusion["parent_artifacts"]) == 1 &&
+        parent_identity(only(fusion["parent_artifacts"])) == parent_identity(parent_reference(source_binding, "fusion S source")) ||
+        error("Fusion parent does not bind the exact Modular S file used by the series.")
+      source_binding["artifact"]
+    end
+    validate_fusion_rules_artifact(fusion, source)
+  end
+  source_sizes = Dict{String, String}()
+  for record in records
+    size_id = String(record["size_id"])
+    s_bindings = Any[]
+    for id in record["s_record_ids"]
+      matches = get(s_aliases, String(id), Any[])
+      length(matches) == 1 || error("Modular S record ID lacks one exact typed S parent.")
+      push!(s_bindings, only(matches))
+    end
+    s_ids = Set(String(binding["artifact"]["artifact_id"]) for binding in s_bindings)
+    has_s_records = !isempty(s_ids)
+    fusions = get(fusion_by_size, size_id, Any[])
+    fusion_ids = Set(String(binding["artifact"]["artifact_id"]) for binding in fusions)
+    requested_ids = get(record, "fusion_source_ids", nothing)
+    legacy = Any[]
+    if requested_ids === nothing
+      # Historical source inference is limited to actual v2 embedded Verlinde
+      # parents selected by this size's S record IDs.
+      if !isempty(record["fusion_ring_isomorphism_classes"]) || record["fusion_status"] != "INSUFFICIENT_DATA"
+        append!(legacy, [binding for binding in s_bindings if binding["artifact"]["artifact_type"] == "modular-s-v2"])
+      end
+    else
+      ids = String.(requested_ids)
+      length(ids) == length(unique(ids)) || error("Fusion source IDs must be unique.")
+      issubset(fusion_ids, Set(ids)) || error("Modular series omits a supplied fusion result for this size.")
+      for id in ids
+        id in fusion_ids && continue
+        haskey(bindings_by_id, id) && (!has_s_records || id in s_ids) &&
+          bindings_by_id[id]["artifact"]["artifact_type"] == "modular-s-v2" ||
+          error("Fusion source ID is missing, belongs to another size, or lacks embedded Verlinde evidence.")
+        push!(legacy, bindings_by_id[id])
+        push!(s_ids, id)
+      end
+    end
+    for fusion in fusions
+      source_id = fusion["artifact"]["data"]["source_s_artifact_id"]
+      source_id === nothing && continue
+      !has_s_records || String(source_id) in s_ids || error("Fusion source disagrees with this size's Modular S records.")
+      push!(s_ids, String(source_id))
+    end
+    for id in s_ids
+      get(source_sizes, id, size_id) == size_id || error("A Modular S source is assigned to different physical sizes.")
+      source_sizes[id] = size_id
+    end
+    projected = project_fusion_for_size(legacy; fusion_bindings = fusions)
+    status = String(projected["status"])
+    classes = Any[]
+    if status in ("AVAILABLE", "AMBIGUOUS")
+      append!(classes, projected["isomorphism_classes"])
+      any(rule["isomorphism_class"] === nothing for rule in projected["nonzero_rule_sets"]) && push!(classes, nothing)
+    end
+    record["fusion_ring_isomorphism_classes"] == classes || error("Modular fusion classes differ from their complete bound source results.")
+    String(record["fusion_status"]) == status || error("Modular fusion availability differs from its bound source results.")
+  end
+  return true
+end
+
 function validate_modular_data_series_closure(artifact, parent_bindings)
   String(get(artifact, "artifact_type", "")) == "modular-data-series-v1" ||
     error("Closure validation requires modular-data-series-v1.")
@@ -1115,11 +1218,12 @@ function validate_modular_data_series_closure(artifact, parent_bindings)
     push!(observed, parent_identity(parent_reference(binding, "modular series parent[$(index)]")))
   end
   observed == expected || error("Modular series direct parent bindings are incomplete or inconsistent.")
+  validate_modular_series_evidence(artifact, parent_bindings)
   return true
 end
 
 function validate_modular_series_provenance(
-    series_binding, system_sizes, size_context, s_by_size, t_by_size, ground_binding,
+    series_binding, system_sizes, size_context, s_by_size, t_by_size, fusion_by_size, ground_binding,
 )
   series_binding === nothing && return nothing
   artifact, _, _ = binding_parts(
@@ -1153,11 +1257,20 @@ function validate_modular_series_provenance(
       push!(required, parent_identity(parent_reference(binding, "modular T input")))
     end
   end
+  for bindings in values(fusion_by_size), binding in bindings
+    push!(required, parent_identity(parent_reference(binding, "fusion input")))
+  end
   actual = Set(
     parent_identity(parent) for parent in artifact["parent_artifacts"]
     if String(parent["artifact_type"]) != "validation-report-v1"
   )
   actual == required || error("Modular series direct parents differ from current scientific inputs.")
+  bindings = Any[]
+  ground_binding === nothing || push!(bindings, ground_binding)
+  for by_size in (s_by_size, t_by_size, fusion_by_size), size_bindings in values(by_size)
+    append!(bindings, size_bindings)
+  end
+  validate_modular_series_evidence(artifact, bindings)
   return artifact
 end
 
@@ -1365,7 +1478,7 @@ function project_modular_data(
   end
   validate_route_modalities(route_binding, modular_s_bindings, modular_t_bindings)
   validate_modular_series_provenance(
-    modular_series_binding, system_sizes, contexts, s_by_size, t_by_size, ground_binding,
+    modular_series_binding, system_sizes, contexts, s_by_size, t_by_size, fusion_by_size, ground_binding,
   )
 
   size_ids = unique(vcat(String.(system_sizes), collect(keys(s_by_size)), collect(keys(t_by_size)), collect(keys(fusion_by_size))))

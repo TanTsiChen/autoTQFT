@@ -231,8 +231,13 @@ end
     @test occursin("Next step:", message)
     @test occursin("installation authorization", message)
     @test !occursin("Technical details:", message)
-    @test cli.TOML.parse(String(take!(output)))["status"] == "DEPENDENCY_MISSING"
+    @test isempty(String(take!(output)))
     @test !ispath(joinpath(repository_root, "lattice_numerics", "resources", "local"))
+
+    @test cli.run_preparation_cli([request_path, "--machine-readable"];
+      repository_root, output, error_output = errors) == 1
+    @test cli.TOML.parse(String(take!(output)))["status"] == "DEPENDENCY_MISSING"
+    @test occursin("Next step:", String(take!(errors)))
 
     observed = Ref{Any}(nothing)
     function trusted_prepare(specification; repository_root, allow_local_package_install)
@@ -255,10 +260,19 @@ end
     request["model_description"] = unchecked["model_description"]
     request["reference_result"] = unchecked["reference_result"]
     save_request(request)
-    @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+    @test cli.run_preparation_cli([request_path]; repository_root, output,
       error_output = errors, prepare = trusted_prepare) == 0
+    success_message = String(take!(output))
+    @test success_message == "The requested numerical software is ready. Import and numerical checks passed.\n"
+    @test !occursin("AVAILABLE", success_message)
+    @test isempty(String(take!(errors)))
     @test observed[].import_test == request["import_test"]
     @test observed[].functional_test == request["functional_test"]
+    @test cli.run_preparation_cli(["--machine-readable", request_path]; repository_root, output,
+      error_output = errors, prepare = trusted_prepare) == 0
+    @test cli.TOML.parse(String(take!(output))) == trusted_prepare(observed[];
+      repository_root, allow_local_package_install = false)
+    @test isempty(String(take!(errors)))
 
     broken_prepare(args...; kwargs...) = error("private diagnostic marker")
     for (debug, visible) in ((nothing, false), ("1", true))
@@ -273,8 +287,9 @@ end
     end
     for status in ("FAILED", "OUTPUT_INVALID", "DEPENDENCY_MISSING")
       failed_prepare(args...; kwargs...) = Dict("status" => status, "import_test" => "FAIL")
-      @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+      @test cli.run_preparation_cli([request_path]; repository_root, output,
         error_output = errors, prepare = failed_prepare) == 1
+      @test isempty(String(take!(output)))
       @test occursin("Next step:", String(take!(errors)))
     end
     write(request_path, "not valid = [")

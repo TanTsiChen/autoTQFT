@@ -7,6 +7,12 @@ function prepare_identity_test_repository(root)
   source = joinpath(REPOSITORY_ROOT, "lattice_numerics", "library", "common", "artifacts")
   cp(joinpath(source, "artifact-types.toml"), joinpath(target, "artifact-types.toml"))
   cp(joinpath(source, "schemas"), joinpath(target, "schemas"))
+  environment_source = joinpath(REPOSITORY_ROOT, "lattice_numerics", "environments", "runtime")
+  environment_target = joinpath(root, "lattice_numerics", "environments", "runtime")
+  mkpath(environment_target)
+  for name in ("Project.toml", "README.md")
+    cp(joinpath(environment_source, name), joinpath(environment_target, name))
+  end
 end
 
 function complete_summary_chain(root; legacy_snapshot = false, execution_driver = nothing)

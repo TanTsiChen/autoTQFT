@@ -370,21 +370,41 @@ function validate_sparse_rules(rule_set, table, branch)
   )
   rule_set["isomorphism_class"] == branch["fusion_ring_isomorphism_class"] ||
     error("Fusion rule-set class differs from its source branch.")
-  for rule in rule_set["rules"]
-    left = Int(rule["left_object"]) + 1
-    right = Int(rule["right_object"]) + 1
-    1 <= left <= length(table) || error("Fusion rule left object is outside its source table.")
-    1 <= right <= length(table[left]) || error("Fusion rule right object is outside its source table.")
-    for output in rule["outputs"]
-      object = Int(output["object"]) + 1
-      1 <= object <= length(table[left][right]) || error(
-        "Fusion rule output object is outside its source table.",
-      )
-      Int(output["multiplicity"]) == Int(table[left][right][object]) || error(
-        "Fusion rule multiplicity differs from its source table.",
-      )
+  table isa AbstractVector && !isempty(table) || error("Fusion source table must be nonempty.")
+  object_count = length(table)
+  canonical_rules = Any[]
+  for (left, slice) in enumerate(table)
+    slice isa AbstractVector && length(slice) == object_count ||
+      error("Fusion source table must be a rank-three cube.")
+    for (right, row) in enumerate(slice)
+      row isa AbstractVector && length(row) == object_count ||
+        error("Fusion source table must be a rank-three cube.")
+      all(value -> value isa Integer && !(value isa Bool) && value >= 0, row) ||
+        error("Fusion source multiplicities must be nonnegative integers.")
+      outputs = Any[Dict{String, Any}("object" => object - 1, "multiplicity" => multiplicity)
+        for (object, multiplicity) in enumerate(row) if multiplicity > 0]
+      isempty(outputs) || push!(canonical_rules, Dict{String, Any}(
+        "left_object" => left - 1, "right_object" => right - 1, "outputs" => outputs,
+      ))
     end
   end
+  # Reconstruct the entire ordered projection from the parent. Checking only
+  # entries that happen to be present cannot detect omissions or duplicates.
+  rules = rule_set["rules"]
+  rules isa AbstractVector || error("Sparse fusion rules must be an array.")
+  for rule in rules
+    require_fields(rule, ["left_object", "right_object", "outputs"], "Sparse fusion rule")
+    all(key -> rule[key] isa Integer && !(rule[key] isa Bool), ["left_object", "right_object"]) ||
+      error("Fusion object labels must be integers.")
+    rule["outputs"] isa AbstractVector || error("Fusion outputs must be an array.")
+    for output in rule["outputs"]
+      require_fields(output, ["object", "multiplicity"], "Sparse fusion output")
+      all(key -> output[key] isa Integer && !(output[key] isa Bool), ["object", "multiplicity"]) ||
+        error("Fusion output labels and multiplicities must be integers.")
+    end
+  end
+  semantic_equal(rules, canonical_rules) ||
+    error("Sparse fusion rules must exactly match every nonzero source entry in canonical order.")
   return true
 end
 

@@ -76,6 +76,8 @@ result = Dict{String,Any}(
     "implementation_identity" => bytes2hex(sha256(read(@__FILE__))),
     "model_snapshot_sha256" => configuration["model_snapshot_sha256"],
     "environment_id" => configuration["environment_id"], "representation" => representation,
+    "runtime_version" => string(VERSION),
+    "runtime_lock_sha256" => bytes2hex(sha256(read(Base.project_file_manifest_path(Base.active_project())))),
     "method_family" => configuration["method_family"],
     "energies" => energies, "residuals" => residuals,
     "independent_check_passed" => independent_check,
@@ -95,6 +97,12 @@ function write_planned_toml(path, value)
   open(path, "w") do io
     TOML.print(io, value; sorted = true)
   end
+end
+
+function planned_environment_tree(root)
+  environment_root = joinpath(root, "lattice_numerics", "environments")
+  return Dict(relpath(joinpath(directory, name), environment_root) => bytes2hex(sha256(read(joinpath(directory, name))))
+    for (directory, _, files) in walkdir(environment_root) for name in files)
 end
 
 function read_target_execution(path, candidate, model_identity)
@@ -180,6 +188,7 @@ function execute_anonymous_plan(; repository_root, run_root, snapshot, model_ide
       shortest_noncontractible_cycle = minimum(shape), full_hilbert_dimension = dimension,
       largest_sector_dimension = dimension, largest_working_dimension = dimension,
       krylov_vector_count = 1, stored_state_count = 0, krylov_iteration_limit = 1,
+      uses_krylov_basis = false,
       bytes_per_amplitude = 8, fixed_overhead_bytes = runtime_memory,
       method_family = "full diagonalization", implementation_source = :run_local_generated,
       implementation_identity, environment_id = "anonymous-stdlib", representation,
@@ -208,8 +217,6 @@ function execute_anonymous_plan(; repository_root, run_root, snapshot, model_ide
     functional_test = "using LinearAlgebra; A = [2.0 1.0; 1.0 2.0]; F = eigen(Symmetric(A)); @assert F.values ≈ [1.0, 3.0]; @assert norm(A * F.vectors - F.vectors * Diagonal(F.values)) < 1e-12",
   )
   runtime_path = PLANNED_RUNTIME.runtime_environment_path(repository_root, environment_specification)
-  environment_declaration_path = "lattice_numerics/environments/$(environment_specification.environment_id)/Project.toml"
-  declaration_file = joinpath(repository_root, split(environment_declaration_path, '/')...)
   phases = String[]
   prepared = Ref{Any}(nothing)
   function prepare_environment(target, physical_request)
@@ -219,10 +226,6 @@ function execute_anonymous_plan(; repository_root, run_root, snapshot, model_ide
     # or authorized here. Reuse still requires real import and functional tests.
     physical_request.allow_local_package_install || error("Local environment declaration was not authorized.")
     write_planned_toml(joinpath(runtime_path, "Project.toml"), Dict("deps" => Dict{String,String}()))
-    # Artifacts reference the canonical declaration. Execution and writable
-    # package state stay in the isolated runtime; both declarations are exact.
-    mkpath(dirname(declaration_file))
-    cp(joinpath(runtime_path, "Project.toml"), declaration_file)
     write_planned_toml(joinpath(runtime_path, "environment_request.toml"), Dict(
       "language" => "julia", "packages" => Dict{String,String}(),
       "required_capabilities" => environment_specification.required_capabilities,
@@ -230,7 +233,7 @@ function execute_anonymous_plan(; repository_root, run_root, snapshot, model_ide
     prepared[] = PLANNED_RUNTIME.prepare_runtime_environment(environment_specification;
       repository_root, allow_local_package_install = false)
     prepared[]["status"] == "AVAILABLE" || error("Stdlib environment preparation failed: $(prepared[])")
-    return true
+    return prepared[]
   end
   result_root = joinpath(repository_root, split(run_root, '/')..., "scratch", "executions")
   function execute_numerical(target, shape_candidate, phase)
@@ -289,7 +292,7 @@ function execute_anonymous_plan(; repository_root, run_root, snapshot, model_ide
     energies = result["energies"], residuals = result["residuals"],
     lattice_size = Tuple(result["lattice_size"]), implementation_id = "anonymous-diagonalization",
     implementation_hash = result["implementation_identity"], environment_id = result["environment_id"],
-    environment_declaration_path,
+    environment_declaration_path = selected.environment_preparation["declaration_path"],
     method_family = result["method_family"], clustering_window = result["clustering_window"],
     estimate = selected.estimate, selection, phases, workflow_plan_path, runtime_path,
     preparation = prepared[], target_result_path, result_root, configuration,
@@ -299,6 +302,7 @@ end
 @testset "anonymous planning prepares software, validates smoke, executes target, and reports" begin
   mktempdir() do root
     prepare_identity_test_repository(root)
+    environment_tree_before = planned_environment_tree(root)
     chain = complete_summary_chain(root; execution_driver = execute_anonymous_plan)
     execution = chain.execution
     selection = execution.selection
@@ -313,12 +317,14 @@ end
     @test isempty(execution.preparation["package_versions"])
     @test occursin(joinpath("resources", "local", "integration", "runtime_envs"), execution.runtime_path)
     @test !isabspath(execution.environment_declaration_path)
-    @test execution.environment_declaration_path == "lattice_numerics/environments/$(execution.environment_id)/Project.toml"
+    @test execution.environment_declaration_path == "lattice_numerics/environments/runtime/Project.toml"
     declaration_file = joinpath(root, split(execution.environment_declaration_path, '/')...)
     runtime_project = joinpath(execution.runtime_path, "Project.toml")
     @test declaration_file != runtime_project
-    @test read(declaration_file) == read(runtime_project)
-    @test TOML.parsefile(declaration_file) == TOML.parsefile(runtime_project) == Dict("deps" => Dict{String,String}())
+    @test read(declaration_file) == read(joinpath(REPOSITORY_ROOT, split(execution.environment_declaration_path, '/')...))
+    @test TOML.parsefile(runtime_project) == Dict("deps" => Dict{String,String}())
+    @test planned_environment_tree(root) == environment_tree_before
+    @test !ispath(joinpath(root, "lattice_numerics", "environments", execution.environment_id))
     @test execution.preparation["environment_id"] == only(selection.selected).candidate.environment_id
     for binding in values(chain.bindings)
       binding["artifact"]["artifact_type"] == "model-snapshot-v1" && continue
@@ -329,12 +335,21 @@ end
     end
     preparation_log = TOML.parsefile(joinpath(execution.runtime_path, "preparation.toml"))
     @test [command["stage"] for command in only(preparation_log["attempts"])["commands"]] ==
-      ["import_test", "functional_smoke", "package_versions"]
+      ["import_test", "functional_smoke", "runtime_version", "package_versions", "lock_verification"]
     @test all(command["exit_code"] == 0 for command in only(preparation_log["attempts"])["commands"])
     @test !any(occursin("Pkg.add", join(command["command"], " ")) for command in only(preparation_log["attempts"])["commands"])
     plan = TOML.parsefile(joinpath(root, split(execution.workflow_plan_path, '/')...))["method_selection"]
     @test plan["selected_candidate_ids"] == selection.selected_candidate_ids
     chosen_record = only(filter(record -> record["selected"], plan["candidates"]))
+    resolution = plan["runtime_resolutions"][execution.environment_id]
+    @test resolution == execution.preparation == chosen_record["environment_preparation"]
+    @test resolution == only(selection.selected).environment_preparation
+    @test resolution["runtime_version"] == string(VERSION)
+    @test resolution["package_versions"] == execution.preparation["package_versions"]
+    @test resolution["lock_file"] == "Manifest.toml"
+    @test resolution["lock_sha256"] == bytes2hex(sha256(read(joinpath(execution.runtime_path, "Manifest.toml"))))
+    @test resolution["import_test"] == resolution["functional_test"] == "PASS"
+    @test !occursin(root, sprint(TOML.print, resolution))
     @test chosen_record["smoke_test"]["size_id"] == "size.smoke"
     @test chosen_record["smoke_test"]["independent_check_passed"]
     @test chosen_record["smoke_test"]["implementation_identity"] == execution.implementation_hash
@@ -343,6 +358,8 @@ end
     target_data = TOML.parsefile(execution.target_result_path)
     smoke_data = TOML.parsefile(joinpath(execution.result_root, "smoke.toml"))
     @test target_data["execution_id"] != smoke_data["execution_id"]
+    @test target_data["runtime_version"] == smoke_data["runtime_version"] == resolution["runtime_version"]
+    @test target_data["runtime_lock_sha256"] == smoke_data["runtime_lock_sha256"] == resolution["lock_sha256"]
     @test target_data["hilbert_dimension"] > smoke_data["hilbert_dimension"]
     @test length(chain.bindings["spectrum.anonymous"]["artifact"]["data"]["energies"]) == target_data["hilbert_dimension"]
     @test chain.bindings["spectrum.anonymous"]["artifact"]["data"]["energies"] == target_data["energies"]
@@ -379,5 +396,6 @@ end
     @test occursin("δ/Δ", markdown)
     @test !occursin("specific algorithm was not recorded", markdown)
     @test !occursin("No ground-state result was available", markdown)
+    @test planned_environment_tree(root) == environment_tree_before
   end
 end

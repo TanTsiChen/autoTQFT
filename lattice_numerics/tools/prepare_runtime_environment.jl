@@ -12,10 +12,11 @@ function prepare_runtime_main(args = ARGS; repository_root = nothing, output = s
     prepare = prepare_runtime_environment)
     options = collect(args)
     authorized = "--allow-local-package-install" in options
-    filter!(!=("--allow-local-package-install"), options)
+    machine_readable = "--machine-readable" in options
+    filter!(option -> option ∉ ("--allow-local-package-install", "--machine-readable"), options)
     length(options) == 1 || throw(CLIUsageError(
         "Provide one software request created by a trusted workflow or reviewed run-local implementation.",
-        "julia lattice_numerics/tools/prepare_runtime_environment.jl runtime-request.toml [--allow-local-package-install]"))
+        "julia lattice_numerics/tools/prepare_runtime_environment.jl runtime-request.toml [--allow-local-package-install] [--machine-readable]"))
     root = repository_root === nothing ?
         readchomp(`git -C $(@__DIR__) rev-parse --show-toplevel`) : repository_root
     request_path = only(options)
@@ -45,7 +46,7 @@ function prepare_runtime_main(args = ARGS; repository_root = nothing, output = s
     )
     result = prepare(specification; repository_root = root,
         allow_local_package_install = authorized)
-    TOML.print(output, result; sorted = true)
+    machine_readable && TOML.print(output, result; sorted = true)
     if result["status"] != "AVAILABLE"
         reason, next_step = if result["status"] == "DEPENDENCY_MISSING" &&
             get(result, "import_test", "NOT_RUN") == "NOT_RUN"
@@ -63,6 +64,7 @@ function prepare_runtime_main(args = ARGS; repository_root = nothing, output = s
         end
         throw(CLIUserError(reason, next_step))
     end
+    machine_readable || println(output, "The requested numerical software is ready. Import and numerical checks passed.")
     return 0
 end
 

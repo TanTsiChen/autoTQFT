@@ -654,6 +654,66 @@ end
   end
 end
 
+@testset "sparse fusion rules retain the exact complete canonical source projection" begin
+  for independent in (false, true), classified in (false, true)
+    with_fixture() do root, summary, documents
+      section = summary["data"]["modular_data"]["per_size"][2]["fusion"]
+      rule_set = only(section["nonzero_rule_sets"])
+      branch = deepcopy(documents["modular-s.valid"]["data"]["verlinde_branches"][1])
+      class_id = classified ? "anonymous-two-output-ring" : nothing
+      branch["fusion_ring_isomorphism_class"] = class_id
+      branch["rounded_fusion_table"][2][2] = Any[1, 2]
+      rule_set["isomorphism_class"] = class_id
+      section["isomorphism_classes"] = classified ? [class_id] : String[]
+      rule_set["rules"][4]["outputs"] = Any[
+        Dict{String, Any}("object" => 0, "multiplicity" => 1),
+        Dict{String, Any}("object" => 1, "multiplicity" => 2),
+      ]
+      if independent
+        branch["status"] = "PASS"
+        for key in ("identity_status", "commutativity_status", "associativity_status", "conjugation_status")
+          branch[key] = "PASS"
+        end
+        document = artifact_document("fusion-rules-v1", "fusion.independent", Dict{String, Any}(
+          "outcome" => "AVAILABLE", "branches" => Any[branch],
+        ))
+        parent = write_document(root, document)
+        push!(summary["parent_artifacts"], parent)
+        summary["data"]["sources"]["fusion.independent"] = deepcopy(parent)
+        section["table_refs"] = Any[source_reference(
+          "fusion.independent", "/data/branches/0/rounded_fusion_table",
+        )]
+      else
+        documents["modular-s.valid"]["data"]["verlinde_branches"][1] = branch
+        rewrite_parent!(root, summary, "modular-s.valid", documents["modular-s.valid"])
+      end
+      @test validate(summary, root)
+      roundtrip = JSON3.read(JSON3.write(summary), Dict{String, Any})
+      @test validate(roundtrip, root)
+      mutations = [
+        rules -> pop!(rules),
+        rules -> empty!(rules),
+        rules -> push!(rules, deepcopy(first(rules))),
+        rules -> reverse!(rules),
+        rules -> pop!(rules[end]["outputs"]),
+        rules -> empty!(rules[end]["outputs"]),
+        rules -> push!(rules[end]["outputs"], deepcopy(first(rules[end]["outputs"]))),
+        rules -> reverse!(rules[end]["outputs"]),
+        rules -> (rules[end]["outputs"][2]["multiplicity"] = 1),
+        rules -> push!(rules[1]["outputs"], Dict("object" => 1, "multiplicity" => 0)),
+        rules -> (rules[1]["left_object"] = 0.0),
+        rules -> (rules[1]["outputs"][1]["multiplicity"] = true),
+      ]
+      for mutate in mutations
+        changed = deepcopy(summary)
+        changed_rules = only(changed["data"]["modular_data"]["per_size"][2]["fusion"]["nonzero_rule_sets"])["rules"]
+        mutate(changed_rules)
+        @test_throws ErrorException validate(changed, root)
+      end
+    end
+  end
+end
+
 @testset "projective T comparison removes one unit global phase only" begin
   with_fixture() do root, summary, _
     alignment = only(summary["data"]["modular_data"]["size_dependence"][

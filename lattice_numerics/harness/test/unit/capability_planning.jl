@@ -12,7 +12,8 @@ function capability_candidate(id; size_id = "target", dimension = 100,
     reconstruction = true, symmetries = String[], available = true,
     full_dimension = 1_000, memory = nothing, work = nothing,
     working_dimension = dimension, common_basis_memory = nothing, overhead = 0,
-    estimate_source = "vector_storage_formula", estimate_derivation = "", environment_id = "numerical-env")
+    estimate_source = "vector_storage_formula", estimate_derivation = "", environment_id = "numerical-env",
+    uses_krylov_basis = true)
     FeasibilityCandidate(size_id, (2, 3); candidate_id = id,
         particle_count = 1, shape_family = "rectangular", commensurability_class = "integral",
         shortest_noncontractible_cycle = 2, full_hilbert_dimension = full_dimension,
@@ -24,7 +25,17 @@ function capability_candidate(id; size_id = "target", dimension = 100,
         verified_symmetries_used = symmetries, supports_common_basis_reconstruction = reconstruction,
         supports_requested_observables = observables, implementation_available = available,
         memory_estimate = memory, work_estimate = work, estimate_source, estimate_derivation,
-        common_basis_memory_estimate = common_basis_memory, fixed_overhead_bytes = overhead)
+        common_basis_memory_estimate = common_basis_memory, fixed_overhead_bytes = overhead, uses_krylov_basis)
+end
+
+function capability_preparation(candidate; status = "AVAILABLE", import_test = "PASS", functional_test = "PASS")
+    Dict{String,Any}("environment_id" => candidate.environment_id,
+        "declaration_path" => "lattice_numerics/environments/runtime/Project.toml",
+        "language" => "julia", "runtime_version" => "1.12.3",
+        "package_versions" => Dict("NumericalFixture" => "1.2.3"),
+        "lock_file" => "Manifest.toml", "lock_sha256" => repeat("a", 64),
+        "required_capabilities" => ["Hermitian full diagonalization and residual evaluation"], "status" => status,
+        "import_test" => import_test, "functional_test" => functional_test)
 end
 
 function capability_request(observables = ["lowest_eigenvalues"]; identity = "hamiltonian-a", kwargs...)
@@ -65,17 +76,18 @@ end
 end
 
 @testset "Explicit estimates and smoke cannot understate required algorithm storage" begin
-    for method in ["matrix-free Lanczos", "symmetry-resolved Lanczos", "restarted Lanczos",
-        "Lanczos", "Lanczos method", "lanczos", "matrix_free_lanczos", "SYMMETRY_RESOLVED_LANCZOS_METHOD",
-        "restarted_lanczos_method"]
+    for method in ["matrix-free Lanczos", "block Lanczos", "thick-restart Lanczos",
+        "implicitly restarted Lanczos", "block Krylov-Schur", "anonymous numerical method"]
         candidate = capability_candidate("understated"; method, dimension = 200, working_dimension = 50,
             memory = 1, common_basis_memory = 1, overhead = 17,
-            estimate_source = "declared storage estimate")
+            estimate_source = "declared storage estimate", uses_krylov_basis = true)
         estimate = resource_estimate(candidate; requires_common_basis_reconstruction = true)
         expected = (50 + 50 * 4 + 1_000 * 2 + 1_000) * 16 + 17
         @test estimate.declared_memory_estimate_bytes == 1
         @test estimate.declared_common_basis_memory_estimate_bytes == 1
         @test estimate.required_state_and_reconstruction_bytes == 48_000
+        @test estimate.uses_krylov_basis
+        @test estimate.required_krylov_bytes == 50 * 4 * 16
         @test estimate.common_basis_memory_estimate_bytes == 48_000
         @test estimate.storage_lower_bound_bytes == expected
         @test estimate.total_memory_bytes == expected
@@ -99,6 +111,10 @@ end
         @test resource_estimate(candidate; smoke = capability_smoke(candidate; memory = 1,
             predicted_memory = 1_000_000)).total_memory_bytes == energy_floor
     end
+    default_storage = capability_candidate("conservative-default"; method = "unnamed implementation",
+        memory = 1, estimate_source = "declared representation storage")
+    @test default_storage.uses_krylov_basis
+    @test resource_estimate(default_storage).required_krylov_bytes == 100 * 4 * 16
     explicit_common = capability_candidate("extra-reconstruction-workspace"; memory = 1,
         common_basis_memory = 96_000, estimate_source = "separately retained reconstruction buffers")
     result = resource_estimate(explicit_common; requires_common_basis_reconstruction = true)
@@ -116,20 +132,208 @@ end
     # estimate cannot erase their declared working vector and retained eigenstates.
     external = capability_candidate("external"; method = "full diagonalization", source = :external_package,
         dimension = 200, working_dimension = 50, memory = 1, work = 125_000,
+        uses_krylov_basis = false,
         estimate_source = "package workspace documentation",
         estimate_derivation = "A dense working block and retained eigenvectors require quadratic storage; diagonalization uses cubic work.")
     other_estimate = resource_estimate(external)
     @test other_estimate.required_krylov_bytes == 0
+    @test other_estimate.krylov_bytes == 0
+    @test !other_estimate.uses_krylov_basis
+    @test other_estimate.formulas.krylov_bytes == "0 (uses_krylov_basis = false)"
     @test other_estimate.storage_lower_bound_bytes == (50 + 50 * 2) * 16
     @test other_estimate.total_memory_bytes == other_estimate.storage_lower_bound_bytes
     @test other_estimate.estimate_derivation == external.estimate_derivation
     @test evaluate_feasibility(external, ResourceBudget(2_000; probe_id = "fresh");
         request = capability_request(), smoke = capability_smoke(external)).status == :RESOURCE_UNAVAILABLE
+    for method in ("block Lanczos", "renamed dense method")
+        renamed = capability_candidate("renamed"; method, dimension = 200, working_dimension = 50,
+            memory = 1, work = 125_000, uses_krylov_basis = false,
+            estimate_source = external.estimate_source, estimate_derivation = external.estimate_derivation)
+        @test resource_estimate(renamed).total_memory_bytes == other_estimate.total_memory_bytes
+        @test resource_estimate(renamed; smoke = capability_smoke(renamed; memory = 1,
+            predicted_memory = 1_000_000)).total_memory_bytes == other_estimate.storage_lower_bound_bytes
+    end
     no_derivation = capability_candidate("undocumented-algorithm"; method = "full diagonalization",
-        memory = 1_000_000, work = 1_000_000, estimate_source = "package resource estimate")
+        uses_krylov_basis = false, memory = 1_000_000, work = 1_000_000, estimate_source = "package resource estimate")
     @test evaluate_feasibility(no_derivation, ResourceBudget(2_000_000; probe_id = "fresh");
         request = capability_request(), smoke = capability_smoke(no_derivation)).status == :UNSUPPORTED_CAPABILITY
     @test evaluate_feasibility(no_derivation, ResourceBudget(2_000_000; probe_id = "fresh")).feasible
+end
+
+@testset "Preparation retains portable runtime resolution and requires check evidence" begin
+    target = capability_candidate("prepared-target"; available = false)
+    peer = capability_candidate("prepared-peer"; size_id = "second-target", available = false)
+    smoke = capability_candidate("prepared-smoke"; size_id = "smallest-legal", dimension = 10, full_dimension = 10)
+    budget = ResourceBudget(20_000; probe_id = "fresh")
+    request = capability_request(; allow_local_package_install = true)
+    raw = capability_preparation(target)
+    raw["local_directory"] = "/machine-local/runtime"
+    raw["commands"] = ["private interpreter command"]
+    raw["reason"] = "private diagnostic output"
+    preparations = String[]
+    smoke_calls = String[]
+    mktempdir() do parent
+        root = realpath(parent)
+        relative = "lattice_numerics/work/anonymous/ed/run/inputs/workflow_plan.toml"
+        path = joinpath(root, relative)
+        mkpath(dirname(path))
+        write(path, "workflow_id = \"existing-workflow\"\n")
+        result = plan_execution([target, peer], budget, request; smoke_candidates = [smoke],
+            prepare_environment = (candidate, _) -> (push!(preparations, candidate.candidate_id); raw),
+            run_smoke = (candidate, smallest) -> begin
+                push!(smoke_calls, candidate.candidate_id)
+                capability_smoke(candidate; size_id = smallest.size_id)
+            end,
+            repository_root = root, workflow_plan_path = relative)
+        @test result.satisfied
+        @test preparations == [target.candidate_id]
+        @test Set(smoke_calls) == Set([target.candidate_id, peer.candidate_id])
+        expected = capability_preparation(target)
+        @test result.runtime_resolutions == Dict(target.environment_id => expected)
+        @test all(item -> item.environment_preparation == expected, result.selected)
+        @test all(item -> item.environment_preparation == expected, result.evaluated)
+        # Copy supported fields instead of retaining mutable callback data or local diagnostics.
+        raw["package_versions"]["NumericalFixture"] = "9.9.9"
+        @test result.runtime_resolutions[target.environment_id]["package_versions"]["NumericalFixture"] == "1.2.3"
+        plan = TOML.parsefile(path)
+        @test plan["workflow_id"] == "existing-workflow"
+        selection = plan["method_selection"]
+        @test selection["runtime_resolutions"][target.environment_id] == expected
+        @test all(item -> item["environment_preparation"] == expected, selection["candidates"])
+        @test all(item -> item["uses_krylov_basis"], selection["candidates"])
+        @test !occursin("machine-local", read(path, String))
+        @test !occursin("private", read(path, String))
+        before = read(path)
+        write_workflow_plan!(root, relative, result, request)
+        @test read(path) == before
+    end
+
+    invalid_results = Any[true,
+        merge(capability_preparation(target), Dict("environment_id" => "other-runtime")),
+        merge(capability_preparation(target), Dict("functional_test" => "FAIL")),
+        merge(capability_preparation(target), Dict("lock_sha256" => "unverified")),
+        merge(capability_preparation(target), Dict("package_versions" => Dict("NumericalFixture" => "/invalid/version"))),
+        merge(capability_preparation(target), Dict("declaration_path" => "/invalid/Project.toml")),
+        merge(capability_preparation(target), Dict("lock_file" => "requirements.lock")),
+    ]
+    missing_lock = capability_preparation(target)
+    delete!(missing_lock, "lock_sha256")
+    push!(invalid_results, missing_lock)
+    for invalid in invalid_results
+        result = plan_execution([target], budget, request; smoke_candidates = [smoke],
+            prepare_environment = (_args...) -> invalid,
+            run_smoke = (_args...) -> error("invalid preparation must not execute a smoke"))
+        @test isempty(result.selected)
+        @test only(result.evaluated).status == :FAILED
+        @test only(result.evaluated).environment_preparation["status"] == "FAILED"
+        @test occursin("result validation failed", result.execution_attempts[target.candidate_id])
+    end
+
+    failed = capability_preparation(target; status = "DEPENDENCY_MISSING", import_test = "FAIL", functional_test = "NOT_RUN")
+    result = plan_execution([target], budget, request; smoke_candidates = [smoke],
+        prepare_environment = (_args...) -> failed,
+        run_smoke = (_args...) -> error("failed import must not execute a smoke"))
+    @test only(result.evaluated).status == :DEPENDENCY_MISSING
+    @test only(result.evaluated).environment_preparation == failed
+    @test result.runtime_resolutions[target.environment_id] == failed
+
+    python = merge(capability_preparation(target), Dict("language" => "python", "runtime_version" => "3.13.1",
+        "lock_file" => "requirements.lock", "package_versions" => Dict("NumericalFixture" => "1!2.3.4")))
+    python_result = plan_execution([target], budget, request; smoke_candidates = [smoke],
+        prepare_environment = (_args...) -> python,
+        run_smoke = (candidate, smallest) -> capability_smoke(candidate; size_id = smallest.size_id))
+    @test python_result.satisfied
+    @test only(python_result.selected).environment_preparation == python
+
+    # Matching implementation identity alone cannot reuse smoke from a different storage declaration.
+    no_basis_smoke = capability_candidate("different-storage-smoke"; size_id = "smallest-legal",
+        dimension = 10, full_dimension = 10, uses_krylov_basis = false, memory = 480, work = 200,
+        estimate_source = "retained arrays", estimate_derivation = "One working vector and two retained vectors use 30 amplitudes.")
+    mismatch = plan_execution([capability_candidate("target")], budget, request;
+        smoke_candidates = [no_basis_smoke], run_smoke = (_args...) -> error("storage mismatch must not run"))
+    @test isempty(mismatch.selected)
+    @test only(mismatch.evaluated).status == :SMOKE_REQUIRED
+end
+
+@testset "Existing runtime reuse and cached failures override advertised availability" begin
+    budget = ResourceBudget(20_000; probe_id = "fresh")
+    request = capability_request(; requested_size_ids = ["target"], allow_local_package_install = false)
+    smoke = capability_candidate("reuse-smoke"; size_id = "smallest-legal", dimension = 10, full_dimension = 10)
+    for advertised_available in (false, true)
+        target = capability_candidate("reuse-target"; available = advertised_available)
+        authorizations = Bool[]
+        result = plan_execution([target], budget, request; smoke_candidates = [smoke],
+            prepare_environment = (candidate, original_request) -> begin
+                @test original_request === request
+                push!(authorizations, original_request.allow_local_package_install)
+                # A real RuntimeEnvironment reuse result has these fields, even
+                # when no installation is authorized or performed.
+                capability_preparation(candidate)
+            end,
+            run_smoke = (candidate, smallest) -> capability_smoke(candidate; size_id = smallest.size_id))
+        @test authorizations == [false]
+        @test result.satisfied
+        @test result.selected_candidate_ids == [target.candidate_id]
+        @test only(result.selected).environment_preparation == capability_preparation(target)
+        @test result.runtime_resolutions[target.environment_id] == capability_preparation(target)
+    end
+
+    failed_first = capability_candidate("failed-first"; available = false, dimension = 50)
+    advertised = capability_candidate("advertised-available"; available = true, dimension = 10)
+    fallback = capability_candidate("valid-fallback"; available = true, environment_id = "fallback-runtime")
+    fallback_smoke = capability_candidate("fallback-smoke"; size_id = "smallest-legal",
+        dimension = 10, full_dimension = 10, environment_id = fallback.environment_id)
+    preparation_calls = String[]
+    smoke_calls = String[]
+    function resolve_environment(candidate, original_request)
+        @test !original_request.allow_local_package_install
+        push!(preparation_calls, candidate.candidate_id)
+        candidate.environment_id == failed_first.environment_id ?
+            capability_preparation(candidate; status = "FAILED", import_test = "FAIL", functional_test = "NOT_RUN") :
+            capability_preparation(candidate)
+    end
+    result = plan_execution([failed_first, advertised, fallback], budget, request;
+        smoke_candidates = [smoke, fallback_smoke], maximum_selected = 1,
+        prepare_environment = resolve_environment,
+        run_smoke = (candidate, smallest) -> begin
+            push!(smoke_calls, candidate.candidate_id)
+            capability_smoke(candidate; size_id = smallest.size_id)
+        end)
+    @test preparation_calls == [failed_first.candidate_id, fallback.candidate_id]
+    @test smoke_calls == [fallback.candidate_id]
+    @test result.satisfied
+    @test result.selected_candidate_ids == [fallback.candidate_id]
+    @test result.selected_size_ids == ["target"]
+    @test only(result.selected).environment_preparation["status"] == "AVAILABLE"
+    for id in (failed_first.candidate_id, advertised.candidate_id)
+        record = only(filter(item -> item.candidate_id == id, result.evaluated))
+        decision = only(filter(item -> item.candidate_id == id, result.decisions))
+        @test record.status == :FAILED
+        @test !record.feasible
+        @test record.environment_preparation["status"] == "FAILED"
+        @test only(filter(check -> check.check_id == :implementation, record.checks)).status == :fail
+        @test !decision.accepted
+        @test decision.selection_rank === nothing
+        @test decision.reasons == [:execution_failed]
+    end
+    @test only(filter(item -> item.accepted, result.decisions)).selection_rank == 1
+
+    all_failed = plan_execution([failed_first, advertised], budget, request;
+        smoke_candidates = [smoke], prepare_environment = resolve_environment,
+        run_smoke = (_args...) -> error("a failed environment must never run"))
+    @test !all_failed.satisfied
+    @test isempty(all_failed.selected)
+    @test isempty(all_failed.selected_candidate_ids)
+    @test isempty(all_failed.selected_size_ids)
+    @test all(item -> !item.accepted && item.selection_rank === nothing, all_failed.decisions)
+
+    # An authoritative negative resolution also overrides both legacy readiness hints.
+    direct = select_feasible_candidates([advertised], budget; request,
+        smoke_measurements = Dict(advertised.candidate_id => capability_smoke(advertised)),
+        prepared_environment_ids = [advertised.environment_id],
+        environment_readiness = Dict(advertised.environment_id => false))
+    @test isempty(direct.selected)
+    @test only(direct.evaluated).status == :DEPENDENCY_MISSING
 end
 
 @testset "Explicit production sizes constrain preparation and selection while smoke remains independent" begin
@@ -143,7 +347,7 @@ end
     smoke_calls = Tuple{String,String}[]
     result = plan_execution([extra, requested], budget, request;
         smoke_candidates = [small_smoke],
-        prepare_environment = (candidate, request) -> (push!(prepared, candidate.candidate_id); true),
+        prepare_environment = (candidate, request) -> (push!(prepared, candidate.candidate_id); capability_preparation(candidate)),
         run_smoke = (target, smoke) -> begin
             push!(smoke_calls, (target.size_id, smoke.size_id))
             capability_smoke(target; size_id = smoke.size_id)
@@ -277,7 +481,7 @@ end
     large = capability_candidate("large-arrays"; memory = big(2)^32, work = 10,
         estimate_source = "declared dense storage formula")
     @test evaluate_feasibility(large, ResourceBudget(big(2)^36; probe_id = "large-machine")).feasible
-    unestimated_dense = capability_candidate("unestimated-dense"; method = "full diagonalization")
+    unestimated_dense = capability_candidate("unestimated-dense"; method = "full diagonalization", uses_krylov_basis = false)
     @test evaluate_feasibility(unestimated_dense, ResourceBudget(big(2)^36; probe_id = "large-machine");
         request = capability_request(), smoke = capability_smoke(unestimated_dense)).status == :UNSUPPORTED_CAPABILITY
     modular = capability_candidate("modular"; observables = ["modular_t", "fusion_rules"])
@@ -309,7 +513,6 @@ end
         mkpath(dirname(path))
         write(path, "workflow_id = \"existing-workflow\"\n")
         result = plan_execution(targets, budget, request; smoke_candidates = smokes, run_smoke,
-            prepare_environment = (_args...) -> error("unauthorized preparation"),
             workflow_plan_path = relative, repository_root = root)
         @test Set(attempts) == Set(["first", "alternative"])
         @test result.selected_candidate_ids == ["alternative"]
@@ -335,7 +538,7 @@ end
     preparation_calls = String[]
     ready = plan_execution([unavailable], budget, authorized;
         smoke_candidates = smokes, run_smoke,
-        prepare_environment = (candidate, request) -> (push!(preparation_calls, candidate.environment_id); true))
+        prepare_environment = (candidate, request) -> (push!(preparation_calls, candidate.environment_id); capability_preparation(candidate)))
     @test ready.selected_candidate_ids == ["software-needed"]
     @test preparation_calls == ["numerical-env"]
     failed_then_passed = plan_execution([first_method, alternative], budget, request;

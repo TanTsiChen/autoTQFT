@@ -224,8 +224,6 @@ prototype/closed_artifact_archive.py,claim-scoped
 prototype/closed_artifact_archive_test.py,claim-scoped
 prototype/closed_artifact_closure.py,claim-scoped
 prototype/closed_artifact_closure_test.py,claim-scoped
-prototype/complete_envelope_cr1_bridge.py,claim-scoped
-prototype/complete_envelope_cr1_bridge_test.py,claim-scoped
 prototype/completeness.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
 prototype/convention_sweep.py,claim-scoped
@@ -372,9 +370,6 @@ prototype/jl/canonical_identity_test.jl,claim-scoped
 prototype/jl/category_l0_release_fixture.jl,claim-scoped
 prototype/jl/causal_survivor_scalar_identity_driver.jl,claim-scoped
 prototype/jl/class_orbit_rebaseline.jl,claim-scoped
-prototype/jl/complete_envelope_a1_independent_replay.jl,claim-scoped
-prototype/jl/complete_envelope_independent_replay_test.jl,claim-scoped
-prototype/jl/cr1_independent_archive_replay.jl,claim-scoped
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_cuntz_category_generate.jl,claim-scoped
 prototype/jl/cyclic_near_group_cuntz_category_replay.jl,claim-scoped
@@ -490,7 +485,6 @@ prototype/jl/src/CanonicalGaugeLattice.jl,live-core
 prototype/jl/src/CanonicalIdentity.jl,live-core
 prototype/jl/src/ChildCharts.jl,claim-scoped
 prototype/jl/src/ClosedScalar.jl,live-core
-prototype/jl/src/CompleteEnvelopeIndependentReplay.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupCorollary5Equivalence.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupCuntzCategory.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,claim-scoped

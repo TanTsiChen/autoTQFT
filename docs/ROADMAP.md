@@ -46,7 +46,10 @@ The current executable slice is:
    refactor counter, and do not migrate Julia to Python without one fixed exact
    workload and named consumer. P1-R91 retired the package-specific historical
    A1/G5 layered replay after its current scientific replacement and missing-
-   archive boundary were proved. Select the next material unit only after a
+   archive boundary were proved. P1-R92 then retired the residual
+   complete-envelope/CR-1 archive-only replay cluster after both available
+   real archives reopened and their retained evidence boundary was fixed.
+   Select the next material unit only after a
    fresh reverse-consumer and source-volume audit of the remaining claim-scoped
    corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -412,12 +415,22 @@ claim. The lifecycle inventory is 61 `live-core` and 749 `claim-scoped`
 sources, 810 files and 362,216 lines in total. P1-R remains above both exit
 ceilings.
 
+P1-R92 removes the six-source, 9,696-line complete-envelope/CR-1 transport and
+independent archive replay. Its Python exact-roundtrip control and 188 Julia
+parser/archive/graph/oracle/route controls pass at pre-cut commit `3d934349`.
+Fresh real replays reopen the fixed 93-artifact/120-occurrence A1 and
+118-artifact/173-occurrence scalar archives without recomputing category
+algebra or acquiring scientific authority. The 6.94GB historical oracle,
+three receipts, three schemas, dated reports, and producing revisions remain;
+the old-A1 source bytes are recoverable exactly at `19a2efe`. The lifecycle
+inventory is now 61 `live-core` and 743 `claim-scoped` sources, 804 files and
+352,520 lines in total. P1-R remains above both exit ceilings.
+
 The next material P1-R unit is selected by a new reverse-consumer and source-
-volume audit. The largest remaining sources include active generic R4 solver
-kernels that must not be removed merely for size, and layered claim-scoped A1
-family/campaign code whose current search and assurance consumers must be
-mapped before any cut. Do not start a deletion wave or a replacement framework
-from filename or line count alone.
+kernels that must not be removed merely for size, external-profile and product
+campaign code, and layered claim-scoped A1 family/campaign code whose current
+search and assurance consumers must be mapped before any cut. Do not start a
+deletion wave or a replacement framework from filename or line count alone.
 
 Select later P1-R units in this order:
 

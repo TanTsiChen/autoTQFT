@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 810 executable sources
-and 362,216 lines: 61 `live-core`, 749 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 804 executable sources
+and 352,520 lines: 61 `live-core`, 743 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -188,10 +188,12 @@ Runtime already rejected the stale current callback closure, and its session
 control also named an obsolete Runtime constant. The separate current-CR1 and
 origin-projection controls passed before retirement, but neither was selected
 by a gate, protected computation, retained result, or the formal G5 entry.
-At that checkpoint the formal G5 replay followed its Layer-85 archive-only reader
-to `CompleteEnvelopeIndependentReplay`; that independent mathematical control,
-the generic exact record engine, current F/R C7 owners, frozen JSON evidence,
-and all completed data remain. This is explicit deferral of obsolete
+At that checkpoint the formal G5 replay followed its Layer-85 archive-only
+reader to `CompleteEnvelopeIndependentReplay`; that independent exact-byte
+structural control, the generic exact record engine, current F/R C7 owners,
+frozen JSON evidence, and all completed data remained. P1-R91 later retires
+the package replay, and P1-R92 retires the residual structural reader after
+the surviving real archives reopen. This was explicit deferral of obsolete
 release/admission packaging, not a weaker verifier, category result, or
 scientific claim.
 
@@ -335,6 +337,23 @@ historical package. Current A1 cross-path, complete rank-four A1, direct
 independent F/R, and finite-symmetry complete-category controls supply the
 active scientific boundary; this defers current re-execution of the old
 85-profile artifact graph and does not retract its recorded result.
+
+P1-R92 removes the residual historical complete-envelope/CR-1 transport and
+independent archive-replay cluster: one Python transport and control, the
+fixed Julia reader, two archive drivers, and their aggregate control. This is
+six executable sources and 9,696 lines. The cluster had no current importer,
+gate, protected computation, or live search consumer; it replayed structural
+archive/route closure and explicitly did not recompute category algebra.
+Before removal, 188 Julia parser/archive/graph/oracle/route controls and the
+Python exact-roundtrip control passed. Fresh read-only runs at pre-cut commit
+`3d934349` also reopened the complete 93-artifact/120-occurrence A1 archive and
+118-artifact/173-occurrence representative-scalar archive. The historical
+6,942,387,135-byte oracle and its receipt still match their recorded hashes,
+and its exact old reader remains recoverable at producing commit `19a2efe`.
+All external archives and receipts, the three repository schemas, dated
+reports, and Git history remain unchanged. This cut moves a completed
+archive-specific assurance implementation out of the current code surface; it
+does not delete evidence or weaken the active category verifier.
 
 ## Scientific state by lane
 
@@ -651,7 +670,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R91, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R92, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

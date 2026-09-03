@@ -143,6 +143,12 @@ archive chain and its G5 launcher. Its frozen records and schemas remain
 historical evidence, but the absent package bytes and old release graph are not
 current architecture. G5 now selects the minimum current verifier, identity,
 and claim-required independent checks for each named milestone.
+P1-R92 removes the remaining complete-envelope Python transport and fixed
+Julia CR-1 archive replay. Those six sources formed a self-consuming
+archive-only assurance implementation and did not recompute category algebra.
+Their schemas, reports, external archive/receipt bytes, and exact producing
+revisions remain the historical replay boundary; they are not live search,
+verification, identity, or evidence-publication owners.
 
 P1-R78 removes the completed executable L0 qualification/performance/
 activation producer chain. The retained L0 experiment consists of the
@@ -168,8 +174,10 @@ P1-R80 removed the last executable flat-current composite Runtime consumer.
 At that checkpoint the package-specific G5 path still used the
 Layer-85-to-37 chain and `CompleteEnvelopeIndependentReplay`; P1-R91 later
 retired that historical package path after its archive became unavailable and
-its current scientific replacement was named. The generic exact record engine
-and direct F/R C7 owners remain available to selected current consumers.
+its current scientific replacement was named, and P1-R92 later retired the
+residual archive-only reader/transport cluster after the surviving real
+archives reopened. The generic exact record engine and direct F/R C7 owners
+remain available to selected current consumers.
 Frozen Runtime, layer, and observation JSON retain their historical bytes.
 
 P1-R81 removes the last isolated process-local symmetry-primary F-to-R

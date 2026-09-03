@@ -300,6 +300,10 @@ end
   main_report, technical_details = split(
     rendered.markdown, "\n## Technical details\n"; limit = 2,
   )
+  @test occursin("minimum-entanglement state (MES)", main_report)
+  @test occursin("δ/Δ is the dimensionless finite-size splitting ratio", main_report)
+  @test findfirst("q is the candidate", main_report).start < findfirst("| Field |", main_report).start
+  @test !occursin("exact solver", lowercase(main_report))
   @test occursin("### MES — Size l24", main_report)
   @test occursin("MES restart summary", main_report)
   @test occursin("Conclusion MES reproduced", main_report)

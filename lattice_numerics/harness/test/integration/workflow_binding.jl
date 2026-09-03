@@ -55,6 +55,11 @@ using TOML
   unconditional_artifact_types = Set(String.(manifest["produces_artifacts"]["types"]))
   optional_artifact_types = Set(String.(manifest["optional_produces_artifacts"]["types"]))
   @test "numerical-validation-summary-v1" in unconditional_artifact_types
+  @test "fusion-rules-v1" in optional_artifact_types
+  @test "fusion-rules-v1" in manifest["optional_requires_artifacts"]["types"]
+  fusion_inputs = only(input for input in manifest["optional_inputs"] if input["stage_id"] == "verlinde_branches_optional")
+  @test Set(fusion_inputs["types"]) == Set(["modular-s-v1", "modular-s-v2"])
+  @test "verlinde_branches_optional" in stages["numerical_summary"]["depends_on"]
   @test !("numerical-summary-rendering-receipt-v1" in unconditional_artifact_types)
   @test "numerical-summary-rendering-receipt-v1" in optional_artifact_types
   @test isempty(intersect(comprehensive_artifact_types, unconditional_artifact_types))

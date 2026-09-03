@@ -610,6 +610,58 @@ function render_metadata!(io, report)
   end
 end
 
+const NUMERICAL_METHOD_NAMES = Dict(
+  "full_diagonalization" => "Full diagonalization",
+  "matrix_free_lanczos" => "Lanczos method with matrix-free Hamiltonian-vector multiplication",
+  "lanczos" => "Lanczos method",
+  "restarted_lanczos" => "Restarted Lanczos method",
+  "symmetry_resolved_lanczos" => "Symmetry-resolved Lanczos method",
+  "stabilizer_formalism" => "Stabilizer formalism",
+  "dmrg" => "Density-matrix renormalization group",
+  "dmrg_or_mps" => "Density-matrix renormalization group or matrix product states",
+  "mes" => "Minimum-entanglement-state search",
+)
+
+function numerical_method_text(result)
+  for control in get(result, "numerical_controls", Any[])
+    get(control, "name", "") in ("method_family", "numerical_method") || continue
+    value = get(control, "value", nothing)
+    value isa AbstractString || continue
+    key = replace(lowercase(strip(value)), r"[-\s]+" => "_")
+    haskey(NUMERICAL_METHOD_NAMES, key) && return NUMERICAL_METHOD_NAMES[key]
+  end
+  method = get(result, "method", "common")
+  method == "ed" && return "Finite-system diagonalization; the specific algorithm was not recorded"
+  method == "dmrg" && return "Density-matrix renormalization group"
+  return "The numerical method was not recorded in the supplied results"
+end
+
+const GROUND_SYMBOL_DEFINITIONS =
+  "q is the candidate ground-state multiplicity; δ is the maximum energy splitting " *
+  "within that multiplet; Δ is the gap from the multiplet to the next computed state; " *
+  "δ/Δ is the dimensionless finite-size splitting ratio."
+
+const SCIENTIFIC_TERM_DEFINITIONS = (
+  "Hilbert space" => "Hilbert space is the vector space of quantum states.",
+  "momentum" => "A momentum sector contains states with the same verified translation eigenvalues.",
+  "Krylov" => "A Krylov subspace is spanned by repeated Hamiltonian actions on an initial vector.",
+  "residual" => "The residual norm measures the error in the computed eigenvalue equation.",
+  "MES" => "A minimum-entanglement state (MES) minimizes spatial entanglement within the candidate ground space.",
+  "Modular" => "Modular S and T matrices describe exchanging the torus cycles and a Dehn twist in the ground space.",
+  "fusion" => "A fusion rule gives the possible charges and their multiplicities when two excitations combine.",
+  "Chern" => "A Chern number is an integral of Berry curvature over a closed parameter space.",
+  "scaling" => "Finite-size scaling estimates how observables change as the system size increases.",
+)
+
+function scientific_definitions(report, diagnostics)
+  content = lowercase(canonical_json(Any[report, diagnostics]))
+  definitions = String[GROUND_SYMBOL_DEFINITIONS]
+  for (term, definition) in SCIENTIFIC_TERM_DEFINITIONS
+    occursin(lowercase(term), content) && push!(definitions, definition)
+  end
+  return join(definitions, " ")
+end
+
 function render_missing_data!(io, report)
   data = report_data(report)
   entries = sort!(collect(get(data, "missing_data_ledger", Any[])); by = item -> (
@@ -877,6 +929,8 @@ function render_bounded_markdown(
   println(io)
   println(io, "## Calculation details")
   println(io)
+  println(io, "Numerical method: ", numerical_method_text(report), ".\n")
+  println(io, scientific_definitions(report, diagnostics), "\n")
   render_metadata!(io, report)
   println(io)
   println(io, "## Checks performed")

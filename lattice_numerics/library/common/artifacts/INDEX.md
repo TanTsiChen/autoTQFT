@@ -42,6 +42,7 @@ object without copying large state payloads into JSON.
 | `renyi-entropy-v1` | `lattice_numerics/library/common/artifacts/schemas/renyi-entropy-v1.schema.json` |
 | `mes-basis-v1` | `lattice_numerics/library/common/artifacts/schemas/mes-basis-v1.schema.json` |
 | `mapping-class-operator-v1` | `lattice_numerics/library/common/artifacts/schemas/mapping-class-operator-v1.schema.json` |
+| `fusion-rules-v1` | `lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json` |
 | `modular-s-v1` | `lattice_numerics/library/common/artifacts/schemas/modular-s-v1.schema.json` |
 | `modular-t-v1` | `lattice_numerics/library/common/artifacts/schemas/modular-t-v1.schema.json` |
 | `entropy-scaling-series-v1` | `lattice_numerics/library/common/artifacts/schemas/entropy-scaling-series-v1.schema.json` |

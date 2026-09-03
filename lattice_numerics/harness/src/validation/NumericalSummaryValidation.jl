@@ -12,7 +12,7 @@ const SOURCE_KEYS = ("artifact_type", "artifact_id", "path", "sha256")
 const ALLOWED_PARENT_TYPES = Set([
   "ground-space-series-v1", "finite-size-scaling-v1", "modular-s-v1",
   "modular-s-v2", "modular-t-v1", "modular-route-v1",
-  "modular-data-series-v1", "validation-report-v1",
+  "modular-data-series-v1", "fusion-rules-v1", "validation-report-v1",
 ])
 
 function require_fields(value, fields, label)
@@ -109,7 +109,7 @@ function forbidden_parent(reference)
   ))
 end
 
-function load_direct_parents(summary, repository_root)
+function load_direct_parents(summary, repository_root; parent_documents = nothing)
   isdir(repository_root) || error("repository_root must name an existing directory.")
   snapshot = String(summary["model_snapshot_sha256"])
   occursin(r"^[0-9a-f]{64}$", snapshot) || error(
@@ -128,8 +128,15 @@ function load_direct_parents(summary, repository_root)
       "Numerical summaries cannot use benchmark or candidate-topology parents.",
     )
     path = contained_repository_file(repository_root, parent["path"], "Direct parent")
-    file_sha256(path) == identity[4] || error("Direct-parent SHA-256 differs from its bytes.")
-    document = JSON3.read(read(path, String), Dict{String, Any})
+    document = if parent_documents === nothing
+      bytes = read(path)
+      bytes2hex(sha256(bytes)) == identity[4] || error("Direct-parent SHA-256 differs from its bytes.")
+      JSON3.read(String(bytes), Dict{String, Any})
+    else
+      # The repository validator supplies documents after its byte-integrity pass.
+      haskey(parent_documents, identity[2]) || error("Verified parent cache lacks a summary parent.")
+      parent_documents[identity[2]]
+    end
     require_fields(
       document, ["artifact_type", "artifact_id", "model_snapshot_sha256"],
       "Direct-parent document",
@@ -148,8 +155,8 @@ function load_direct_parents(summary, repository_root)
   return documents
 end
 
-function build_context(summary, repository_root)
-  documents = load_direct_parents(summary, repository_root)
+function build_context(summary, repository_root; parent_documents = nothing)
+  documents = load_direct_parents(summary, repository_root; parent_documents)
   sources = summary["data"]["sources"]
   sources isa AbstractDict || error("Numerical-summary sources must be an object.")
   registry = Dict{String, Any}()
@@ -325,6 +332,19 @@ end
 function fusion_branch(context, reference)
   table = resolve_reference(context, reference, "Fusion-table reference")
   locator = String(reference["source_locator"])
+  source_id = String(reference["source_id"])
+  source = context.registry[source_id]
+  if String(source["artifact_type"]) == "fusion-rules-v1"
+    matched = match(r"^(/data/branches/[0-9]+)/rounded_fusion_table$", locator)
+    matched === nothing && error("Fusion-table locator does not select an independent branch table.")
+    branch = SourceResolver.resolve_pointer(source, String(matched.captures[1]))
+    String(source["data"]["outcome"]) in ("AVAILABLE", "AMBIGUOUS") &&
+      String(branch["status"]) == "PASS" || error("Displayed fusion rules require passing independent results.")
+    all(field -> String(branch[field]) == "PASS", (
+      "identity_status", "commutativity_status", "associativity_status", "conjugation_status",
+    )) || error("Displayed fusion rules require every ring check to pass.")
+    return table, branch
+  end
   matched = match(r"^(/data/verlinde_branches/[0-9]+)/rounded_fusion_table$", locator)
   matched === nothing && error("Fusion-table locator does not select a Verlinde branch table.")
   source_id = String(reference["source_id"])
@@ -469,7 +489,7 @@ function validate_modular(modular, declared_sizes, context)
   return true
 end
 
-function validate_numerical_summary_closure(summary; repository_root)
+function validate_numerical_summary_closure(summary; repository_root, parent_documents = nothing)
   require_fields(summary, [
     "schema_version", "artifact_type", "artifact_id", "run_id",
     "model_snapshot_sha256", "parent_artifacts", "status", "data",
@@ -500,7 +520,7 @@ function validate_numerical_summary_closure(summary; repository_root)
   length(declared_sizes) == length(data["system_sizes"]) || error(
     "Numerical summary repeats a declared system size.",
   )
-  context = build_context(summary, repository_root)
+  context = build_context(summary, repository_root; parent_documents)
   validate_finite_tree(data["ground_state_degeneracy"], "Displayed ground-state value")
   validate_finite_tree(data["modular_data"], "Displayed Modular value")
   validate_ground(data["ground_state_degeneracy"], declared_sizes, context)

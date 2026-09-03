@@ -168,7 +168,7 @@ capability_id = "verlinde_branch_evaluator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/VerlindeBranches.jl"
 entry_kind = "module"
-source_sha256 = "00b918fbfb9dd86d3f292cad2f94fce031411cdade100991ccc6e21248993ce6"
+source_sha256 = "2c119cec64cac922726d20f2a2765bd0ecc93e7fc3bd429292b49663aea464b4"
 smoke_gate = "Every denominator-safe vacuum branch retains integer and fusion-ring checks"
 
 [[implementations]]
@@ -304,7 +304,7 @@ capability_id = "numerical_validation_summary_assembler"
 status = "experimental"
 entry_point = "lattice_numerics/tools/assemble_numerical_validation_summary.jl"
 entry_kind = "cli"
-source_sha256 = "477a6cfdb43bdb6f995a558f6ce11338bb7f3f38a9266a7142e0778c9f7a87de"
+source_sha256 = "abfc59d22b7c45cd8cedf1e01a5758e73d953461606189c85a6e9cdcc8e06092"
 smoke_gate = "Ground ratios replay, display matrices and fusion rules are copied only at their selected sizes, and benchmark sources fail closed"
 
 [[implementations]]

@@ -6,6 +6,13 @@
 
 ## 1. Scope and authority
 
+This is a model-independent numerical-computation contract, orchestration,
+validation, and reporting framework. It does not require a preinstalled program
+for each model. `specification_only` describes the absence of a promoted
+reusable implementation, not numerical impossibility. External numerical
+packages and run-local generated implementations are normal execution options
+when they pass independent small-system and common-output validation.
+
 - This contract governs `lattice_numerics/`. `lattice_contract/` is an additional
   permitted work surface; keep it standalone from `lattice_numerics/` unless the
   current user request explicitly requires integration. Do not modify any other
@@ -258,11 +265,30 @@ After a calculation, report information in this order:
 3. where the JSON and Markdown files were saved; and
 4. a useful next action, only when one exists.
 
-If runnable solver code is missing, say that the project describes the
-calculation but working solver code is not connected and that no numerical
-calculation was started. If evidence is insufficient, explain the concrete
-shortfall, such as only one completed system size, and what conclusion that
-does and does not support.
+When reusable code is missing, assess suitable external packages and prepare a
+run-local implementation as needed. Explain an unresolved capability only after
+assessing applicable alternatives. If evidence is insufficient, explain the
+concrete shortfall and what conclusion it does and does not support.
+
+Use standard numerical names: full diagonalization, Lanczos method, restarted
+Lanczos method, symmetry-resolved Lanczos method, matrix-free
+Hamiltonian-vector multiplication, stabilizer formalism, density-matrix
+renormalization group, and minimum-entanglement-state search. Do not call an
+unspecified algorithm an "exact solver" or "generic backend". Define q as the
+candidate ground-state multiplicity, delta as the maximum splitting inside
+that multiplet, Delta as the gap to the next computed state, and delta/Delta as
+the dimensionless finite-size splitting ratio before their first table.
+Define other scientific terminology on first use. Show physical sizes and
+geometry instead of internal shape-family IDs.
+
+The main report states the calculation, numerical method, physical results,
+errors, missing quantities and their scientific or resource reasons, size
+dependence, and Modular S/T/fusion uncertainty. Paths, hashes, IDs, commands,
+software versions, seeds, Krylov controls, generated files, and installation
+records belong in the accompanying technical data or an explicit technical
+appendix. Terms such as artifact, payload, receipt, closure, replay, schema,
+source locator, route group, adapter, oracle, and profile ID belong only in
+that appendix. Never use generated code length as a quality score.
 
 Ask users about real choices such as numerical method, system sizes, or whether
 temporary results may be replaced. Never ask them to choose an internal route,
@@ -314,11 +340,39 @@ environment mappings; they are not current availability evidence. Every run
 creates a fresh ignored probe for only the capabilities it requires. A run that
 does not need CUDA, SSH, or a scheduler must not probe or require it.
 
-Do not install packages, switch environments, authenticate remotely, or submit
-external work silently. Explain a missing dependency or authority and obtain
-the required authorization. ED remains `specification_only` until its registry
-contains a compatible promoted implementation with a passed smoke gate; a
-tracked environment declaration alone does not make it executable.
+Installation requires `allow_local_package_install = true` in the current run
+request; existing explicit user authorization satisfies this requirement and
+must not be requested again. Without it, explain the missing numerical
+capability and do not install. Authentication and external job submission also
+require authorization. Default initialization remains non-installing.
+
+Prepare or reuse packages only in ignored
+`lattice_numerics/resources/local/<profile-id>/runtime_envs/<environment-id>/`.
+Use the native package manager, lock actual versions, record command outcomes,
+and run both import and independent functional smoke checks. Keep identifying
+logs local; scientific results record only neutral environment IDs and version
+summaries. Workspace cleanup must preserve runtime environments.
+
+Compare method candidates at each requested size by physical legality,
+requested observables, individually verified symmetries, common-basis state
+reconstruction, software availability, static resources, independent smallest
+legal smoke, and measured target estimates, in that order. Choose a lower-cost
+candidate among those that pass. Failed resource estimates trigger evaluation
+of verified sector decomposition, matrix-free multiplication, on-demand
+transitions, restarted Krylov iteration, sequential sectors, capable external
+packages, equivalent representations, and authorized alternate resources.
+Do not conclude that a size is infeasible from one implementation's failure.
+
+Limits come only from a fresh resource probe, explicit user operational limits,
+authorized resource configuration, or algorithmic addressability. Record
+machine and user limits, estimated memory, observed smoke memory, and safety
+factor separately. Preserve all candidate decisions in the existing run-local
+`workflow_plan_path`, including observables, physical capabilities,
+environments, rejected alternatives, selected method, reconstruction,
+smoke results, and post-smoke estimates. No model-name or fixed-size routing is
+permitted. Without requested sizes, start at the smallest legal smoke size,
+seek at least two physically comparable sizes where resources allow, and
+retain the distinction between smoke, observational results, and a size series.
 
 ## 11. Git and promotion
 
@@ -332,6 +386,14 @@ tracked environment declaration alone does not make it executable.
   checkpoint, or result.
 
 ## 12. Acceptance after tracked changes
+
+Assess correct model parsing and request identification; capability-based
+method choice; isolated and validated software; independent small-system
+implementation checks; method-specific resource estimates; actual target
+execution; residual and physical-invariant checks; correct JSON and Markdown
+results; and accurate unfinished-item explanations. A missing model-specific
+tracked program, an external package, or run-local code is not automatically a
+defect. This maintenance request does not itself claim a target calculation.
 
 Run at least:
 

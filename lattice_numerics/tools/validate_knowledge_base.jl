@@ -266,6 +266,7 @@ const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
   "boundary-twist-flow-v2",
   "mes-basis-v2",
   "modular-s-v2",
+  "fusion-rules-v1",
   "benchmark-eligibility-receipt-v1",
   "diagnostic-export-manifest-v1",
   "modular-data-series-v1",

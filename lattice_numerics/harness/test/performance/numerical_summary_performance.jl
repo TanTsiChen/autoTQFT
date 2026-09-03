@@ -269,9 +269,9 @@ end
       "## 2. Modular S and T matrices",
       "## Limitations",
     ]
-    @test occurrences("S matrix at the largest completed size", markdown) == 1
-    @test occurrences("T matrix at the largest completed size", markdown) == 1
-    @test occurrences("Fusion rules found at the largest completed size", markdown) == 1
+    @test occurrences("S matrix at the largest size with an available matrix", markdown) == 1
+    @test occurrences("T matrix at the largest size with an available matrix", markdown) == 1
+    @test occurrences("Fusion rules at the largest size with this validated rule set", markdown) == 1
     rows = only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])["rows"]
     @test length(rows) == 7
     @test length(rows) <= length(summary["data"]["system_sizes"]) - 1
@@ -330,13 +330,13 @@ end
         "system_size_count" => 8,
         "reference_row_count" => length(rows),
         "inline_s_matrix_count" => occurrences(
-          "S matrix at the largest completed size", markdown,
+          "S matrix at the largest size with an available matrix", markdown,
         ),
         "inline_t_matrix_count" => occurrences(
-          "T matrix at the largest completed size", markdown,
+          "T matrix at the largest size with an available matrix", markdown,
         ),
         "inline_fusion_class_count" => occurrences(
-          "Fusion rules found at the largest completed size", markdown,
+          "Fusion rules at the largest size with this validated rule set", markdown,
         ),
       ),
       "measurements" => Any[

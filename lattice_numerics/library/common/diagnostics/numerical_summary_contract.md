@@ -156,15 +156,34 @@ and source references without duplicating display data. One T candidate whose
 vacuum or phase remains unresolved is `UNRESOLVED`; two or more candidates are
 `AMBIGUOUS`.
 
-Fusion may be displayed only from a `SURVIVES` branch evaluated on the
-`blind_convention_aligned` matrix role with an accepted finite-size grade and
-passing recorded quality metrics. The enumeration must be complete, and no
-ambiguous or unresolved sibling branch may leave another result open. Otherwise
-the concise output retains only status and stable IDs, not copied rules or table
-references. A Modular S matrix is likewise copied only when pairing,
-conditioning, transformation replay, alignment replay, and quality checks all
-pass. The concise assembler does not derive a new fusion tensor or choose a
-class by benchmark proximity.
+The optional scientific input `fusion-rules-v1` records numerical fusion
+independently of whether its validated S parent uses `modular-s-v1` or
+`modular-s-v2`. It binds the exact source matrix and its convention, retains
+every declared candidate vacuum and branch, and records denominator safety,
+integer, imaginary-part, nonnegativity, identity, commutativity, associativity,
+and conjugation checks. Only passing branches carry rounded tables and ring
+isomorphism classes. The assembler validates these gates before projecting
+sparse rules. A source-specific legacy fallback accepts embedded v2 `SURVIVES`
+branches on `blind_convention_aligned` with their accepted finite-size grade
+and passing quality metrics; an independent result supersedes that fallback
+only for the same S source.
+
+`AVAILABLE` means one surviving rule class, `AMBIGUOUS` preserves multiple
+inequivalent surviving classes, and `UNAVAILABLE` records completed evaluation
+without a passing branch. Unresolved conventions, vacua, incomplete enumeration,
+or an evaluation not yet performed remain `UNRESOLVED`; missing usable S is
+`INSUFFICIENT_DATA`. `NOT_APPLICABLE` requires an explicit physical-method or
+request exclusion. Passing only after matrix conditioning remains
+`DIAGNOSTIC_ONLY`. No adjusted matrix, benchmark comparison or presentation size
+can substitute for a valid primary result. Unresolved sibling branches retain
+status and source identities without publishing a final rule set. Each shape
+family and distinct valid class keeps its own display size, including a smaller
+size when a larger one lacks valid fusion.
+
+A Modular S matrix is likewise copied only when pairing, conditioning,
+transformation replay, alignment replay, and quality checks all pass. The
+concise assembler projects recorded rules and does not choose a class by
+benchmark proximity.
 
 For presentation, each shape family selects its largest validation-ready size
 using the existing physical ordering. This selector changes presentation only;
@@ -206,7 +225,7 @@ validator then checks only:
 - source-registry references used by the projection;
 - finiteness and shape of displayed values and matrices;
 - ground-state ratio replay;
-- surviving, blind-aligned source status for displayed fusion rules;
+- passing independent fusion branches or surviving legacy blind-aligned branches;
 - the single-global-phase T constraint; and
 - membership of every referenced size in the declared campaign.
 

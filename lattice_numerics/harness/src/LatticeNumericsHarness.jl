@@ -16,6 +16,7 @@ include("diagnostics/Exporter.jl")
 include("reporting/NumericalSummary.jl")
 include("reporting/NumericalSummaryRenderer.jl")
 include("runtime/WorkspaceLifecycle.jl")
+include("runtime/RuntimeEnvironment.jl")
 
 include("validation/SchemaCompatibility.jl")
 include("validation/ArtifactClosure.jl")
@@ -66,6 +67,8 @@ using .NumericalSummaryRenderer: DEFAULT_NUMERICAL_SUMMARY_BUDGET,
   numerical_summary_renderer_source_sha256, numerical_summary_template_sha256
 using .WorkspaceLifecycle: WorkspaceBusyError, WorkspaceSafetyError,
   WORKSPACE_LIFECYCLE_SOURCE_SHA256, with_fresh_workspace
+using .RuntimeEnvironment: RuntimeEnvironmentSpec, runtime_environment_path,
+  prepare_runtime_environment
 using .SchemaCompatibility: validate_schema_locks, schema_family
 using .ArtifactClosure: validate_source_receipt_closure
 using .NumericalSummaryValidation: validate_numerical_summary_closure
@@ -80,7 +83,9 @@ using .FiniteSizeScaling: finite_size_analysis, fit_by_name
 using .SizeRoles: SCIENTIFIC_SIZE_ROLES, SizeCandidate, RoleRequirement,
   assign_size_roles, role_set
 using .Feasibility: ResourceBudget, FeasibilityCandidate, fixed_particle_dimension,
-  resource_estimate, evaluate_feasibility, select_feasible_candidates
+  resource_estimate, evaluate_feasibility, select_feasible_candidates,
+  CapabilityRequest, SymmetryVerification, verify_commuting_symmetry,
+  SmokeMeasurement, plan_execution, write_workflow_plan!
 using .SpectrumSeries: COMMENSURABILITY_VARIABLES, SpectrumSizePoint, ShapeSelectionPolicy,
   SectorCorrespondenceBinding, select_shape_series, analyze_commensurability,
   analyze_dimension_consistency, analyze_sector_consistency, build_spectrum_series
@@ -94,7 +99,7 @@ using .ModularQuality: ReversibleGauge, apply_reversible_gauge, evaluate_modular
   compare_modular_sizes
 using .ModularSeries: compare_modular_t_sizes, assemble_modular_data_series,
   modular_data_series_envelope
-using .VerlindeBranches: evaluate_verlinde_branches
+using .VerlindeBranches: evaluate_verlinde_branches, build_fusion_rules_artifact, validate_fusion_rules_artifact
 using .BenchmarkEligibility: SCIENTIFIC_ROLES, ScientificCheck, profile_requirements,
   benchmark_eligibility
 
@@ -121,6 +126,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   numerical_summary_renderer_source_sha256, numerical_summary_template_sha256,
   WorkspaceBusyError, WorkspaceSafetyError, WORKSPACE_LIFECYCLE_SOURCE_SHA256,
   with_fresh_workspace,
+  RuntimeEnvironmentSpec, runtime_environment_path, prepare_runtime_environment,
   validate_schema_locks, schema_family,
   validate_source_receipt_closure,
   validate_numerical_summary_closure,
@@ -133,6 +139,8 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   SCIENTIFIC_SIZE_ROLES, SizeCandidate, RoleRequirement, assign_size_roles, role_set,
   ResourceBudget, FeasibilityCandidate, fixed_particle_dimension, resource_estimate,
   evaluate_feasibility, select_feasible_candidates,
+  CapabilityRequest, SymmetryVerification, verify_commuting_symmetry,
+  SmokeMeasurement, plan_execution, write_workflow_plan!,
   COMMENSURABILITY_VARIABLES, SpectrumSizePoint, ShapeSelectionPolicy,
   SectorCorrespondenceBinding, select_shape_series, analyze_commensurability,
   analyze_dimension_consistency, analyze_sector_consistency, build_spectrum_series,
@@ -144,7 +152,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   blind_modular_alignment, replay_blind_alignment,
   ReversibleGauge, apply_reversible_gauge, evaluate_modular_quality, compare_modular_sizes,
   compare_modular_t_sizes, assemble_modular_data_series, modular_data_series_envelope,
-  evaluate_verlinde_branches,
+  evaluate_verlinde_branches, build_fusion_rules_artifact, validate_fusion_rules_artifact,
   SCIENTIFIC_ROLES, ScientificCheck, profile_requirements, benchmark_eligibility
 
 end

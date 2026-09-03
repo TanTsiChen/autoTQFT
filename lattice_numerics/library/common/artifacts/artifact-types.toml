@@ -167,3 +167,7 @@ schema = "lattice_numerics/library/common/artifacts/schemas/numerical-validation
 [[artifacts]]
 type = "numerical-summary-rendering-receipt-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json"
+
+[[artifacts]]
+type = "fusion-rules-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json"

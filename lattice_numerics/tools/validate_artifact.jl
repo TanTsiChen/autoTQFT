@@ -482,10 +482,52 @@ function run_payload_identity(path, label)
   )
 end
 
+function read_parent_documents(artifact, repository_root)
+  documents = Dict{String, Any}()
+  for parent in artifact["parent_artifacts"]
+    require_keys(parent, ("artifact_type", "artifact_id", "path", "sha256"), "parent")
+    parent_id = String(parent["artifact_id"])
+    haskey(documents, parent_id) && error("Duplicate parent artifact ID: $(parent_id)")
+    occursin(r"^[0-9a-f]{64}$", String(parent["sha256"])) ||
+      error("Invalid parent hash for $(parent_id).")
+    parent_path = require_contained_file(repository_root, String(parent["path"]), "Parent artifact")
+    parent_bytes = read(parent_path)
+    bytes2hex(sha256(parent_bytes)) == String(parent["sha256"]) ||
+      error("Parent artifact hash mismatch for $(parent_id).")
+    document = JSON3.read(String(parent_bytes), Dict{String, Any})
+    get(document, "artifact_id", nothing) == parent_id ||
+      error("Parent artifact ID mismatch for $(parent_id).")
+    get(document, "artifact_type", nothing) == String(parent["artifact_type"]) ||
+      error("Parent artifact type mismatch for $(parent_id).")
+    documents[parent_id] = document
+  end
+  return documents
+end
+
+# File digests authenticate JSON bytes; model identities authenticate scientific input.
+# A bundled snapshot deliberately has different digests for those two purposes.
+function validate_parent_model_identity(artifact, parent_documents)
+  identity = String(artifact["model_snapshot_sha256"])
+  for (parent_id, document) in parent_documents
+    String(get(document, "model_snapshot_sha256", "")) == identity ||
+      error("Parent model snapshot identity mismatch for $(parent_id).")
+    if String(document["artifact_type"]) == "model-snapshot-v1"
+      data = document["data"]
+      if haskey(data, "bundle_sha256")
+        String(data["bundle_sha256"]) == String(document["model_snapshot_sha256"]) ||
+          error("Parent model snapshot identity differs from its bundle SHA-256.")
+      end
+    end
+  end
+  return true
+end
+
 function validate_direct_parent_schemas(
   artifact, repository_root; allowed_run_ids = nothing,
+  parent_documents = read_parent_documents(artifact, repository_root),
 )
   registered = registered_artifact_schema_paths(repository_root)
+  validate_parent_model_identity(artifact, parent_documents)
   parent_ids = Set{String}()
   for parent in artifact["parent_artifacts"]
     parent_type = String(parent["artifact_type"])
@@ -495,13 +537,7 @@ function validate_direct_parent_schemas(
     haskey(registered, parent_type) || error(
       "Direct parent artifact type is not registered: $(parent_type)",
     )
-    parent_path = require_contained_file(
-      repository_root, String(parent["path"]), "Direct parent artifact",
-    )
-    file_sha256(parent_path) == String(parent["sha256"]) || error(
-      "Direct parent artifact hash mismatch for $(parent_id).",
-    )
-    document = JSON3.read(read(parent_path, String), Dict{String, Any})
+    document = parent_documents[parent_id]
     String(get(document, "artifact_type", "")) == parent_type &&
       String(get(document, "artifact_id", "")) == parent_id || error(
         "Direct parent artifact identity mismatch for $(parent_id).",
@@ -513,23 +549,22 @@ function validate_direct_parent_schemas(
     String(document["method"]) == identity.method || error(
       "Direct parent method differs from its repository path for $(parent_id).",
     )
-    String(document["model_snapshot_sha256"]) ==
-      String(artifact["model_snapshot_sha256"]) || error(
-        "Direct parent model snapshot differs for $(parent_id).",
-      )
     allowed_run_ids === nothing || identity.run_id in Set(String.(allowed_run_ids)) ||
       error("Direct parent $(parent_id) belongs to an undeclared run.")
     validate_registered_schema(document, registered[parent_type])
     if parent_type == "modular-data-series-v1"
       validate_modular_data_series_artifact(document, repository_root)
     else
-      validate_artifact_semantics(document)
+      validate_artifact_semantics(document; repository_root = repository_root)
     end
   end
   return true
 end
 
-function validate_modular_data_series_artifact(artifact, repository_root)
+function validate_modular_data_series_artifact(
+  artifact, repository_root;
+  parent_documents = read_parent_documents(artifact, repository_root),
+)
   String(get(artifact, "artifact_type", "")) == "modular-data-series-v1" ||
     error("Modular-data-series validation requires modular-data-series-v1.")
   registered = registered_artifact_schema_paths(repository_root)
@@ -539,22 +574,15 @@ function validate_modular_data_series_artifact(artifact, repository_root)
   validate_registered_schema(
     artifact, registered["modular-data-series-v1"],
   )
-  validate_artifact_semantics(artifact)
-  validate_direct_parent_schemas(artifact, repository_root)
+  validate_artifact_semantics(artifact; repository_root = repository_root)
+  validate_direct_parent_schemas(artifact, repository_root; parent_documents = parent_documents)
 
   parent_bindings = Any[]
   for parent in artifact["parent_artifacts"]
     relative_path = String(parent["path"])
-    parent_path = require_contained_file(
-      repository_root, relative_path, "Modular-data-series direct parent",
-    )
     digest = String(parent["sha256"])
-    parent_bytes = read(parent_path)
-    bytes2hex(sha256(parent_bytes)) == digest || error(
-      "Modular-data-series direct parent hash mismatch for $(parent["artifact_id"]).",
-    )
     push!(parent_bindings, Dict{String, Any}(
-      "artifact" => JSON3.read(String(parent_bytes), Dict{String, Any}),
+      "artifact" => parent_documents[String(parent["artifact_id"])],
       "path" => relative_path,
       "sha256" => digest,
     ))
@@ -565,7 +593,9 @@ function validate_modular_data_series_artifact(artifact, repository_root)
   return true
 end
 
-function validate_numerical_summary_artifact(artifact, repository_root)
+function validate_numerical_summary_artifact(
+  artifact, repository_root; parent_documents = nothing,
+)
   String(get(artifact, "artifact_type", "")) == "numerical-validation-summary-v1" ||
     error("Numerical-summary validation requires numerical-validation-summary-v1.")
   registered = registered_artifact_schema_paths(repository_root)
@@ -589,7 +619,7 @@ function validate_numerical_summary_artifact(artifact, repository_root)
     )
   end
   LatticeNumericsHarness.validate_numerical_summary_closure(
-    artifact; repository_root = repository_root,
+    artifact; repository_root = repository_root, parent_documents = parent_documents,
   )
   return true
 end
@@ -1149,13 +1179,13 @@ function validate_benchmark_eligibility_receipt(data)
   return true
 end
 
-function validate_artifact_semantics(artifact)
+function validate_artifact_semantics(artifact; repository_root = nothing)
   diagnostic_validate_artifact_semantics(artifact)
   artifact_type = String(artifact["artifact_type"])
   data = artifact["data"]
 
   if artifact_type == "model-snapshot-v1"
-    validate_model_snapshot_bundle!(artifact)
+    validate_model_snapshot_bundle!(artifact; repository_root = repository_root)
   elseif artifact_type == "modular-data-series-v1"
     LatticeNumericsHarness.validate_modular_data_series_semantics(artifact)
   elseif artifact_type == "observable-diagnostic-v2"
@@ -1163,7 +1193,7 @@ function validate_artifact_semantics(artifact)
       LatticeNumericsHarness.validate_v2_criterion!(
         criterion;
         parent_artifacts = artifact["parent_artifacts"],
-        repository_root = find_repository_root(),
+        repository_root = repository_root === nothing ? find_repository_root() : repository_root,
         model_snapshot_sha256 = artifact["model_snapshot_sha256"],
       )
     end
@@ -1372,8 +1402,6 @@ function validate_artifact_semantics(artifact)
     )
     length(model_parents) == 1 ||
       error("An ED size campaign requires exactly one model-snapshot parent.")
-    String(only(model_parents)["sha256"]) == String(data["model_snapshot_sha256"]) ||
-      error("Campaign model hash does not match its model-snapshot parent.")
     entries = data["entries"]
     size_ids = String.(entry["size_id"] for entry in entries)
     run_ids = String.(entry["run_id"] for entry in entries)
@@ -2119,7 +2147,10 @@ function numerical_summary_receipt_budget(record)
   )
 end
 
-function validate_numerical_summary_rendering_receipt(artifact, repository_root)
+function validate_numerical_summary_rendering_receipt(
+  artifact, repository_root;
+  parent_documents = read_parent_documents(artifact, repository_root),
+)
   data = artifact["data"]
   parents = artifact["parent_artifacts"]
   length(parents) == 1 ||
@@ -2142,13 +2173,7 @@ function validate_numerical_summary_rendering_receipt(artifact, repository_root)
     LatticeNumericsHarness.numerical_summary_template_sha256() ||
     error("Numerical-summary template hash is stale.")
 
-  summary_path = require_contained_file(
-    repository_root, String(data["source_summary_path"]), "Source numerical summary",
-  )
-  summary_bytes = read(summary_path)
-  bytes2hex(sha256(summary_bytes)) == String(data["source_summary_sha256"]) ||
-    error("Source numerical-summary hash does not replay.")
-  summary = JSON3.read(String(summary_bytes), Dict{String, Any})
+  summary = parent_documents[String(parent["artifact_id"])]
   String(summary["artifact_type"]) == "numerical-validation-summary-v1" ||
     error("Rendering receipt source has the wrong artifact type.")
   String(summary["artifact_id"]) == String(data["source_summary_artifact_id"]) ||
@@ -2276,24 +2301,36 @@ function validate_hdf5_payload(payload_path, datasets, artifact)
   end
 end
 
-function validate_repository_artifact_closure(artifact, repository_root)
+function validate_repository_artifact_closure(
+  artifact, repository_root;
+  parent_documents = read_parent_documents(artifact, repository_root),
+)
+  validate_parent_model_identity(artifact, parent_documents)
   artifact_type = String(artifact["artifact_type"])
-  if artifact_type == "diagnostic-export-manifest-v1"
+  if artifact_type == "fusion-rules-v1"
+    source_id = artifact["data"]["source_s_artifact_id"]
+    if source_id === nothing
+      LatticeNumericsHarness.validate_fusion_rules_artifact(artifact)
+    else
+      haskey(parent_documents, String(source_id)) || error("Fusion rules require their source S parent.")
+      validate_direct_parent_schemas(artifact, repository_root; parent_documents = parent_documents)
+      LatticeNumericsHarness.validate_fusion_rules_artifact(artifact, parent_documents[String(source_id)])
+    end
+  elseif artifact_type == "diagnostic-export-manifest-v1"
     validate_export_archive_closure(artifact, repository_root)
   elseif artifact_type == "modular-data-series-v1"
-    validate_modular_data_series_artifact(artifact, repository_root)
+    validate_modular_data_series_artifact(artifact, repository_root; parent_documents = parent_documents)
   elseif artifact_type == "numerical-validation-summary-v1"
-    validate_numerical_summary_artifact(artifact, repository_root)
+    validate_numerical_summary_artifact(artifact, repository_root; parent_documents = parent_documents)
   elseif artifact_type == "numerical-summary-rendering-receipt-v1"
-    validate_numerical_summary_rendering_receipt(artifact, repository_root)
+    validate_numerical_summary_rendering_receipt(
+      artifact, repository_root; parent_documents = parent_documents,
+    )
   end
   return true
 end
 
-function run_validator()
-  length(ARGS) == 1 || usage_error()
-  repository_root = find_repository_root()
-  artifact_argument = ARGS[1]
+function run_validator(artifact_argument; repository_root = find_repository_root())
   artifact_path = if isabspath(artifact_argument)
     normpath(artifact_argument)
   else
@@ -2346,31 +2383,11 @@ function run_validator()
   isfile(registered_schema_path) ||
     error("Registered artifact schema is missing for $(artifact_type).")
   validate_registered_schema(artifact, registered_schema_path)
-  validate_artifact_semantics(artifact)
+  validate_artifact_semantics(artifact; repository_root = repository_root)
   occursin(r"^[0-9a-f]{64}$", String(artifact["model_snapshot_sha256"])) ||
     error("model_snapshot_sha256 is invalid.")
 
-  parent_ids = Set{String}()
-  for parent in artifact["parent_artifacts"]
-    require_keys(parent, ("artifact_type", "artifact_id", "path", "sha256"), "parent")
-    parent_id = String(parent["artifact_id"])
-    parent_id in parent_ids && error("Duplicate parent artifact ID: $(parent_id)")
-    push!(parent_ids, parent_id)
-    occursin(r"^[0-9a-f]{64}$", String(parent["sha256"])) ||
-      error("Invalid parent hash for $(parent_id).")
-    parent_path = require_contained_file(
-      repository_root,
-      String(parent["path"]),
-      "Parent artifact",
-    )
-    file_sha256(parent_path) == String(parent["sha256"]) ||
-      error("Parent artifact hash mismatch for $(parent_id).")
-    parent_document = JSON3.read(read(parent_path, String), Dict{String, Any})
-    get(parent_document, "artifact_id", nothing) == parent_id ||
-      error("Parent artifact ID mismatch for $(parent_id).")
-    get(parent_document, "artifact_type", nothing) == String(parent["artifact_type"]) ||
-      error("Parent artifact type mismatch for $(parent_id).")
-  end
+  parent_documents = read_parent_documents(artifact, repository_root)
 
   payload_roles = Set{String}()
   for payload in artifact["payloads"]
@@ -2400,12 +2417,19 @@ function run_validator()
     end
   end
 
-  validate_repository_artifact_closure(artifact, repository_root)
+  validate_repository_artifact_closure(
+    artifact, repository_root; parent_documents = parent_documents,
+  )
 
   println(
     "Artifact validation passed: $(artifact["artifact_id"]) " *
     "($(artifact["artifact_type"]))",
   )
+end
+
+function run_validator()
+  length(ARGS) == 1 || usage_error()
+  return run_validator(ARGS[1])
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

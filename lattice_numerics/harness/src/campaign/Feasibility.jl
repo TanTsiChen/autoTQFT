@@ -1,7 +1,102 @@
 module Feasibility
 
+using TOML
+using LinearAlgebra
+
 export ResourceBudget, FeasibilityCandidate, fixed_particle_dimension,
-       resource_estimate, evaluate_feasibility, select_feasible_candidates
+       resource_estimate, evaluate_feasibility, select_feasible_candidates,
+       CapabilityRequest, SymmetryVerification, verify_commuting_symmetry,
+       SmokeMeasurement, plan_execution, write_workflow_plan!
+
+"""Termwise symmetry evidence bound to the current normalized Hamiltonian."""
+struct SymmetryVerification
+    symmetry_id::String
+    hamiltonian_identity::String
+    term_residuals::Vector{Float64}
+    residual_tolerance::Float64
+    term_permutation::Vector{Int}
+    function SymmetryVerification(id, identity, residuals, tolerance;
+        term_permutation = collect(eachindex(residuals)))
+        isempty(id) && throw(ArgumentError("symmetry identity is required"))
+        isempty(identity) && throw(ArgumentError("Hamiltonian identity is required"))
+        isempty(residuals) && throw(ArgumentError("every Hamiltonian term must be checked"))
+        all(x -> isfinite(x) && x >= 0, residuals) || throw(ArgumentError("invalid term residuals"))
+        isfinite(tolerance) && tolerance >= 0 || throw(ArgumentError("invalid symmetry tolerance"))
+        sort(collect(term_permutation)) == collect(eachindex(residuals)) ||
+            throw(ArgumentError("symmetry term mapping must be a complete bijection"))
+        new(String(id), String(identity), Float64.(residuals), Float64(tolerance), Int.(term_permutation))
+    end
+end
+
+"""Verify a unitary's complete permutation of coefficient-inclusive Hamiltonian terms.
+
+The default identity permutation checks individually commuting terms. Translations
+and other spatial symmetries may permute terms; a verified bijection preserves their
+complete sum without requiring each local term to commute individually.
+"""
+function verify_commuting_symmetry(id, identity, terms, unitary;
+    residual_tolerance, term_permutation = collect(eachindex(terms)))
+    isempty(terms) && throw(ArgumentError("Hamiltonian terms must be supplied"))
+    size(unitary, 1) == size(unitary, 2) || throw(ArgumentError("symmetry must be square"))
+    isapprox(unitary' * unitary, I; atol = residual_tolerance, rtol = 0) ||
+        throw(ArgumentError("symmetry must be unitary"))
+    sort(collect(term_permutation)) == collect(eachindex(terms)) ||
+        throw(ArgumentError("symmetry term mapping must be a complete bijection"))
+    residuals = [norm(unitary * term * unitary' - terms[term_permutation[index]]) / max(norm(term), 1)
+        for (index, term) in enumerate(terms)]
+    return SymmetryVerification(id, identity, residuals, residual_tolerance; term_permutation)
+end
+
+"""Observable requirements and verified physical capabilities, independent of a model name."""
+struct CapabilityRequest
+    hamiltonian_identity::String
+    hamiltonian_term_count::Int
+    requested_observables::Vector{String}
+    verified_physical_capabilities::Vector{String}
+    verified_symmetries::Vector{SymmetryVerification}
+    requires_common_basis_reconstruction::Bool
+    allow_local_package_install::Bool
+    requested_size_ids::Vector{String}
+    function CapabilityRequest(;
+        hamiltonian_identity,
+        hamiltonian_term_count::Integer,
+        requested_observables,
+        verified_physical_capabilities = String[],
+        verified_symmetries = SymmetryVerification[],
+        requires_common_basis_reconstruction = any(observable -> String(observable) in
+            ("eigenvectors_common_basis", "entanglement_entropy", "minimum_entanglement_states", "mes"),
+            requested_observables),
+        allow_local_package_install::Bool = false,
+        requested_size_ids = String[],
+    )
+        isempty(hamiltonian_identity) && throw(ArgumentError("Hamiltonian identity is required"))
+        hamiltonian_term_count >= 1 || throw(ArgumentError("Hamiltonian term count must be positive"))
+        isempty(requested_observables) && throw(ArgumentError("requested observables must be explicit"))
+        mandatory_reconstruction = any(observable -> String(observable) in
+            ("eigenvectors_common_basis", "entanglement_entropy", "minimum_entanglement_states", "mes"),
+            requested_observables)
+        new(String(hamiltonian_identity), Int(hamiltonian_term_count), sort!(unique(String.(requested_observables))),
+            sort!(unique(String.(verified_physical_capabilities))), collect(verified_symmetries),
+            requires_common_basis_reconstruction || mandatory_reconstruction, allow_local_package_install,
+            sort!(unique(String.(requested_size_ids))))
+    end
+end
+
+"""Independent smoke evidence in the same implementation, representation, and environment."""
+Base.@kwdef struct SmokeMeasurement
+    candidate_id::String
+    implementation_identity::String
+    environment_id::String
+    hamiltonian_identity::String
+    size_id::String
+    smallest_legal_size_verified::Bool
+    independent_check_passed::Bool
+    functional_test_passed::Bool
+    elapsed_seconds::Float64
+    peak_memory_bytes::BigInt
+    estimated_memory_bytes::BigInt
+    estimated_work_units::BigInt
+end
 
 """Conservative operational limits read from a sanitized resource probe."""
 struct ResourceBudget
@@ -10,6 +105,9 @@ struct ResourceBudget
     maximum_state_storage_bytes::Union{Nothing,BigInt}
     maximum_work_units::Union{Nothing,BigInt}
     probe_id::String
+    user_memory_limit_bytes::Union{Nothing,BigInt}
+    maximum_time_seconds::Union{Nothing,Float64}
+    safety_factor::Float64
 
     function ResourceBudget(
         available_memory_bytes::Integer;
@@ -17,18 +115,29 @@ struct ResourceBudget
         maximum_state_storage_bytes = nothing,
         maximum_work_units = nothing,
         probe_id::AbstractString,
+        user_memory_limit_bytes = nothing,
+        maximum_time_seconds = nothing,
+        safety_factor::Real = 1,
     )
         available_memory_bytes >= 0 || throw(ArgumentError("available memory must be nonnegative"))
         isempty(probe_id) && throw(ArgumentError("probe_id must be nonempty"))
         limits = (maximum_sector_dimension, maximum_state_storage_bytes, maximum_work_units)
         all(limit -> limit === nothing || limit >= 0, limits) ||
             throw(ArgumentError("resource limits must be nonnegative when present"))
+        user_memory_limit_bytes === nothing || user_memory_limit_bytes >= 0 ||
+            throw(ArgumentError("user memory limit must be nonnegative"))
+        maximum_time_seconds === nothing || (isfinite(maximum_time_seconds) && maximum_time_seconds >= 0) ||
+            throw(ArgumentError("time limit must be finite and nonnegative"))
+        isfinite(safety_factor) && safety_factor >= 1 || throw(ArgumentError("safety factor must be at least one"))
         new(
             BigInt(available_memory_bytes),
             maximum_sector_dimension === nothing ? nothing : BigInt(maximum_sector_dimension),
             maximum_state_storage_bytes === nothing ? nothing : BigInt(maximum_state_storage_bytes),
             maximum_work_units === nothing ? nothing : BigInt(maximum_work_units),
             String(probe_id),
+            user_memory_limit_bytes === nothing ? nothing : BigInt(user_memory_limit_bytes),
+            maximum_time_seconds === nothing ? nothing : Float64(maximum_time_seconds),
+            Float64(safety_factor),
         )
     end
 end
@@ -55,6 +164,22 @@ struct FeasibilityCandidate
     hermitian_validated::Bool
     implementation_available::Bool
     resource_probe_available::Bool
+    candidate_id::String
+    method_family::String
+    implementation_source::Symbol
+    environment_id::String
+    representation::String
+    largest_working_dimension::BigInt
+    verified_symmetries_used::Vector{String}
+    required_physical_capabilities::Vector{String}
+    supports_common_basis_reconstruction::Bool
+    supports_requested_observables::Vector{String}
+    memory_estimate::Union{Nothing,BigInt}
+    work_estimate::Union{Nothing,BigInt}
+    estimate_source::String
+    implementation_identity::String
+    common_basis_memory_estimate::Union{Nothing,BigInt}
+    resource_strategy::Symbol
 
     function FeasibilityCandidate(
         size_id::AbstractString,
@@ -77,6 +202,22 @@ struct FeasibilityCandidate
         hermitian_validated::Bool = true,
         implementation_available::Bool = true,
         resource_probe_available::Bool = true,
+        candidate_id::AbstractString = size_id,
+        method_family::AbstractString = "matrix-free Lanczos",
+        implementation_source::Symbol = :promoted,
+        environment_id::AbstractString = "unspecified",
+        representation::AbstractString = "finite_basis",
+        largest_working_dimension::Integer = largest_sector_dimension,
+        verified_symmetries_used = String[],
+        required_physical_capabilities = String[],
+        supports_common_basis_reconstruction::Bool = true,
+        supports_requested_observables = String[],
+        memory_estimate = nothing,
+        work_estimate = nothing,
+        estimate_source::AbstractString = "vector_storage_formula",
+        implementation_identity::AbstractString = "",
+        common_basis_memory_estimate = nothing,
+        resource_strategy::Symbol = :direct,
     )
         isempty(size_id) && throw(ArgumentError("size_id must be nonempty"))
         all(>(0), lattice_size) || throw(ArgumentError("lattice dimensions must be positive"))
@@ -93,6 +234,21 @@ struct FeasibilityCandidate
         stored_state_count >= 0 || throw(ArgumentError("stored_state_count must be nonnegative"))
         krylov_iteration_limit >= 1 || throw(ArgumentError("krylov_iteration_limit must be positive"))
         fixed_overhead_bytes >= 0 || throw(ArgumentError("fixed_overhead_bytes must be nonnegative"))
+        all(!isempty, (candidate_id, method_family, environment_id, representation, estimate_source)) ||
+            throw(ArgumentError("execution candidate metadata must be nonempty"))
+        implementation_source in (:promoted, :external_package, :run_local_generated) ||
+            throw(ArgumentError("unsupported implementation source"))
+        resource_strategy in (:direct, :verified_symmetry_blocks, :matrix_free,
+            :on_the_fly_transitions, :restarted_krylov, :sequential_sectors,
+            :external_software, :equivalent_representation, :authorized_resource) ||
+            throw(ArgumentError("unsupported resource strategy"))
+        1 <= largest_working_dimension <= full_hilbert_dimension ||
+            throw(ArgumentError("working dimension must lie within the full Hilbert dimension"))
+        all(x -> x === nothing || x >= 0, (memory_estimate, work_estimate, common_basis_memory_estimate)) ||
+            throw(ArgumentError("explicit resource estimates must be nonnegative"))
+        (memory_estimate === nothing && work_estimate === nothing && common_basis_memory_estimate === nothing) ||
+            estimate_source != "vector_storage_formula" ||
+            throw(ArgumentError("explicit estimates require their own formula or derivation"))
         new(
             String(size_id),
             (Int(lattice_size[1]), Int(lattice_size[2])),
@@ -114,6 +270,16 @@ struct FeasibilityCandidate
             hermitian_validated,
             implementation_available,
             resource_probe_available,
+            String(candidate_id), String(method_family), implementation_source,
+            String(environment_id), String(representation), BigInt(largest_working_dimension),
+            sort!(unique(String.(verified_symmetries_used))),
+            sort!(unique(String.(required_physical_capabilities))), supports_common_basis_reconstruction,
+            sort!(unique(String.(supports_requested_observables))),
+            memory_estimate === nothing ? nothing : BigInt(memory_estimate),
+            work_estimate === nothing ? nothing : BigInt(work_estimate), String(estimate_source),
+            String(implementation_identity),
+            common_basis_memory_estimate === nothing ? nothing : BigInt(common_basis_memory_estimate),
+            resource_strategy,
         )
     end
 end
@@ -136,24 +302,58 @@ function fixed_particle_dimension(
 end
 
 """Replay conservative vector, Krylov, state-storage, total-memory, and work estimates."""
-function resource_estimate(candidate::FeasibilityCandidate)
+function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, safety_factor::Real = 1,
+    requires_common_basis_reconstruction::Bool = false)
+    isfinite(safety_factor) && safety_factor >= 1 || throw(ArgumentError("invalid safety factor"))
     scalar_bytes = BigInt(candidate.bytes_per_amplitude)
-    dimension = candidate.largest_sector_dimension
+    dimension = candidate.largest_working_dimension
     vector_bytes = dimension * scalar_bytes
     krylov_bytes = dimension * candidate.krylov_vector_count * scalar_bytes
-    state_storage_bytes = dimension * candidate.stored_state_count * scalar_bytes
-    total_memory_bytes = vector_bytes + krylov_bytes + state_storage_bytes + candidate.fixed_overhead_bytes
-    work_units = dimension * candidate.krylov_iteration_limit
+    state_dimension = requires_common_basis_reconstruction ? candidate.full_hilbert_dimension : dimension
+    state_storage_bytes = state_dimension * candidate.stored_state_count * scalar_bytes
+    reconstruction_workspace_bytes = requires_common_basis_reconstruction ? state_dimension * scalar_bytes : big(0)
+    common_basis_memory = requires_common_basis_reconstruction ? something(candidate.common_basis_memory_estimate,
+        state_storage_bytes + reconstruction_workspace_bytes) : state_storage_bytes
+    formula_memory = vector_bytes + krylov_bytes + common_basis_memory + candidate.fixed_overhead_bytes
+    static_memory = something(candidate.memory_estimate, formula_memory)
+    requires_common_basis_reconstruction && (static_memory = max(static_memory, common_basis_memory))
+    work_units = something(candidate.work_estimate, dimension * candidate.krylov_iteration_limit)
+    total_memory_bytes = ceil(BigInt, BigFloat(static_memory) * safety_factor)
+    elapsed_seconds = nothing
+    if smoke !== nothing
+        smoke.peak_memory_bytes > 0 && smoke.estimated_memory_bytes > 0 && smoke.estimated_work_units > 0 ||
+            throw(ArgumentError("smoke memory and work measurements must be valid"))
+        isfinite(smoke.elapsed_seconds) && smoke.elapsed_seconds >= 0 ||
+            throw(ArgumentError("smoke elapsed time must be finite and nonnegative"))
+        total_memory_bytes = ceil(BigInt, BigFloat(smoke.peak_memory_bytes) *
+            max(BigFloat(1), BigFloat(static_memory) / smoke.estimated_memory_bytes) * safety_factor)
+        elapsed_seconds = Float64(BigFloat(smoke.elapsed_seconds) *
+            max(BigFloat(1), BigFloat(work_units) / smoke.estimated_work_units) * safety_factor)
+    end
+    # Calibration cannot erase explicitly required reconstructed arrays and workspace.
+    requires_common_basis_reconstruction &&
+        (total_memory_bytes = max(total_memory_bytes, ceil(BigInt, BigFloat(common_basis_memory) * safety_factor)))
     return (
         size_id = candidate.size_id,
+        candidate_id = candidate.candidate_id,
         full_hilbert_dimension = candidate.full_hilbert_dimension,
-        largest_sector_dimension = dimension,
+        largest_sector_dimension = candidate.largest_sector_dimension,
+        largest_working_dimension = dimension,
         sector_bound = candidate.sector_bound_verified ? :verified : :conservative_upper_bound,
         vector_bytes = vector_bytes,
         krylov_bytes = krylov_bytes,
         state_storage_bytes = state_storage_bytes,
+        state_storage_dimension = state_dimension,
+        reconstruction_workspace_bytes = reconstruction_workspace_bytes,
+        common_basis_memory_estimate_bytes = common_basis_memory,
         fixed_overhead_bytes = candidate.fixed_overhead_bytes,
         total_memory_bytes = total_memory_bytes,
+        static_memory_estimate_bytes = static_memory,
+        observed_smoke_memory_bytes = smoke === nothing ? nothing : smoke.peak_memory_bytes,
+        observed_smoke_seconds = smoke === nothing ? nothing : smoke.elapsed_seconds,
+        estimated_time_seconds = elapsed_seconds,
+        safety_factor = Float64(safety_factor),
+        estimate_source = smoke === nothing ? candidate.estimate_source : "measured_smoke_scaled_by_declared_memory_and_work",
         work_units = work_units,
         formulas = (
             vector_bytes = "largest_sector_dimension * bytes_per_amplitude",
@@ -176,8 +376,23 @@ function _check(check_id, category, passed, observed, limit, detail)
 end
 
 """Evaluate one candidate without turning an operational stop into a physical verdict."""
-function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceBudget)
-    estimate = resource_estimate(candidate)
+function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceBudget;
+    request::Union{Nothing,CapabilityRequest} = nothing,
+    smoke::Union{Nothing,SmokeMeasurement} = nothing,
+    require_smoke::Bool = request !== nothing,
+    environment_ready::Bool = candidate.implementation_available,
+)
+    smoke_valid = smoke !== nothing && smoke.candidate_id == candidate.candidate_id &&
+        !isempty(candidate.implementation_identity) && smoke.implementation_identity == candidate.implementation_identity &&
+        smoke.environment_id == candidate.environment_id &&
+        (request === nothing || smoke.hamiltonian_identity == request.hamiltonian_identity) &&
+        smoke.peak_memory_bytes > 0 && smoke.estimated_memory_bytes > 0 && smoke.estimated_work_units > 0 &&
+        isfinite(smoke.elapsed_seconds) && smoke.elapsed_seconds >= 0
+    estimate = resource_estimate(candidate; smoke = smoke_valid ? smoke : nothing,
+        safety_factor = budget.safety_factor,
+        requires_common_basis_reconstruction = request !== nothing && request.requires_common_basis_reconstruction)
+    memory_limit = budget.user_memory_limit_bytes === nothing ? budget.available_memory_bytes :
+        min(budget.available_memory_bytes, budget.user_memory_limit_bytes)
     checks = NamedTuple[
         _check(:boundary, :physical_scope, candidate.boundary_valid, candidate.boundary_valid, true,
                "boundary conditions validated"),
@@ -187,13 +402,77 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
                candidate.charge_integral, true, "charge/filling is integral"),
         _check(:hermiticity, :physical_scope, candidate.hermitian_validated,
                candidate.hermitian_validated, true, "Hamiltonian Hermiticity validated"),
-        _check(:implementation, :operational_stop, candidate.implementation_available,
-               candidate.implementation_available, true, "implementation dependency available"),
+    ]
+    if request !== nothing
+        vector_formula_applicable = candidate.method_family in
+            ("matrix-free Lanczos", "symmetry-resolved Lanczos", "restarted Lanczos")
+        push!(checks, _check(:method_resource_estimate, :capability,
+            vector_formula_applicable || (candidate.memory_estimate !== nothing && candidate.work_estimate !== nothing),
+            candidate.estimate_source, "method-specific memory and work estimates",
+            "non-Lanczos methods require explicit estimates for their actual representation and algorithm"))
+        push!(checks, _check(:implementation_identity, :capability, !isempty(candidate.implementation_identity),
+            candidate.implementation_identity, "explicit implementation identity",
+            "independent smoke must bind the implementation used for the target"))
+        requested = request.requested_observables
+        observable_support = all(in(candidate.supports_requested_observables), requested)
+        push!(checks, _check(:observables, :capability, observable_support,
+            candidate.supports_requested_observables, requested, "method produces every requested observable"))
+        physical_support = all(in(request.verified_physical_capabilities), candidate.required_physical_capabilities)
+        push!(checks, _check(:physical_capabilities, :capability, physical_support,
+            request.verified_physical_capabilities, candidate.required_physical_capabilities,
+            "required physical structure verified from the Hamiltonian"))
+        symmetries_pass = all(candidate.verified_symmetries_used) do id
+            any(request.verified_symmetries) do evidence
+                evidence.symmetry_id == id && evidence.hamiltonian_identity == request.hamiltonian_identity &&
+                    length(evidence.term_residuals) == request.hamiltonian_term_count &&
+                    all(<=(evidence.residual_tolerance), evidence.term_residuals)
+            end
+        end
+        push!(checks, _check(:symmetries, :capability, symmetries_pass,
+            candidate.verified_symmetries_used, "termwise verified current Hamiltonian symmetries",
+            "every used symmetry is bound to the current Hamiltonian and termwise checked"))
+        push!(checks, _check(:sector_dimension_evidence, :capability,
+            candidate.sector_bound_verified || candidate.largest_sector_dimension == candidate.full_hilbert_dimension,
+            candidate.largest_sector_dimension, candidate.full_hilbert_dimension,
+            "an unverified sector bound must retain the full dimension"))
+        push!(checks, _check(:state_reconstruction, :capability,
+            !request.requires_common_basis_reconstruction || candidate.supports_common_basis_reconstruction,
+            candidate.supports_common_basis_reconstruction, request.requires_common_basis_reconstruction,
+            "requested entanglement and state calculations require common-basis reconstruction"))
+        for (observable, capability) in (("modular_t", "verified_mapping_class_action"),
+                                        ("fusion_rules", "s_conventions_and_vacuum_candidates"))
+            observable in requested || continue
+            push!(checks, _check(Symbol(capability), :capability,
+                capability in request.verified_physical_capabilities,
+                request.verified_physical_capabilities, capability, "observable-specific physical convention requirement"))
+        end
+    end
+    append!(checks, [
+        _check(:implementation, :operational_stop, environment_ready,
+               environment_ready, true, "implementation dependency available in the selected environment"),
         _check(:resource_probe, :operational_stop, candidate.resource_probe_available,
                candidate.resource_probe_available, true, "sanitized resource probe available"),
-        _check(:memory, :operational_stop, estimate.total_memory_bytes <= budget.available_memory_bytes,
-               estimate.total_memory_bytes, budget.available_memory_bytes, "conservative total-memory estimate"),
-    ]
+        _check(:memory, :operational_stop, estimate.total_memory_bytes <= memory_limit,
+               estimate.total_memory_bytes, memory_limit, "memory estimate against current machine and explicit user limits"),
+    ])
+    if request !== nothing
+        push!(checks, _check(:static_memory, :operational_stop,
+            ceil(BigInt, BigFloat(estimate.static_memory_estimate_bytes) * budget.safety_factor) <= memory_limit,
+            estimate.static_memory_estimate_bytes, memory_limit,
+            "static memory admission precedes measured smoke calibration"))
+    end
+    if require_smoke
+        smoke_pass = smoke_valid &&
+            smoke.smallest_legal_size_verified && smoke.independent_check_passed && smoke.functional_test_passed
+        push!(checks, _check(:independent_smoke, :validation, smoke_pass,
+            smoke === nothing ? "not_run" : "recorded", "passed minimum legal independent smoke",
+            "smoke must use the selected implementation and environment before production"))
+    end
+    if budget.maximum_time_seconds !== nothing && estimate.estimated_time_seconds !== nothing
+        push!(checks, _check(:elapsed_time, :operational_stop,
+            estimate.estimated_time_seconds <= budget.maximum_time_seconds,
+            estimate.estimated_time_seconds, budget.maximum_time_seconds, "measured smoke time scaled to target work"))
+    end
     if budget.maximum_sector_dimension !== nothing
         push!(checks, _check(
             :sector_dimension, :operational_stop,
@@ -229,21 +508,31 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
     ))
 
     physical_checks = filter(check -> check.category == :physical_scope, checks)
+    capability_checks = filter(check -> check.category == :capability, checks)
+    validation_checks = filter(check -> check.category == :validation, checks)
     operational_checks = filter(check -> check.category in (:operational_stop, :search_control), checks)
     status = if !all(check -> check.status == :pass, physical_checks)
         :UNRESOLVED
-    elseif !candidate.implementation_available
-        :DEPENDENCY_MISSING
+    elseif !all(check -> check.status == :pass, capability_checks)
+        :UNSUPPORTED_CAPABILITY
+    elseif !environment_ready
+        request !== nothing && request.allow_local_package_install ? :PREPARING : :DEPENDENCY_MISSING
     elseif !candidate.resource_probe_available || !all(check -> check.status == :pass, operational_checks)
         :RESOURCE_UNAVAILABLE
+    elseif !all(check -> check.status == :pass, validation_checks)
+        smoke === nothing ? :SMOKE_REQUIRED : :OUTPUT_INVALID
     else
         :FEASIBLE
     end
     return (
         size_id = candidate.size_id,
+        candidate_id = candidate.candidate_id,
         candidate = candidate,
         probe_id = budget.probe_id,
+        machine_memory_limit_bytes = budget.available_memory_bytes,
+        user_memory_limit_bytes = budget.user_memory_limit_bytes,
         estimate = estimate,
+        smoke_measurement = smoke,
         checks = checks,
         status = status,
         feasible = status == :FEASIBLE,
@@ -257,10 +546,10 @@ function _selection_key(record, ordering)
     family = (candidate.shape_family, candidate.commensurability_class)
     if ordering == :largest_cycle_first
         return (family..., -candidate.shortest_noncontractible_cycle,
-                estimate.total_memory_bytes, candidate.size_id)
+                estimate.total_memory_bytes, estimate.work_units, candidate.size_id, candidate.candidate_id)
     elseif ordering == :smallest_resource_first
         return (family..., estimate.total_memory_bytes,
-                -candidate.shortest_noncontractible_cycle, candidate.size_id)
+                estimate.work_units, -candidate.shortest_noncontractible_cycle, candidate.size_id, candidate.candidate_id)
     end
     throw(ArgumentError("unsupported feasibility selection ordering: $ordering"))
 end
@@ -275,14 +564,28 @@ function select_feasible_candidates(
     accepted_shape_families = String[],
     accepted_commensurability_classes = String[],
     ordering::Symbol = :largest_cycle_first,
+    request::Union{Nothing,CapabilityRequest} = nothing,
+    smoke_measurements = Dict{String,SmokeMeasurement}(),
+    prepared_environment_ids = String[],
 )
     0 <= minimum_selected <= maximum_selected || throw(ArgumentError("selection count bounds are inconsistent"))
     maximum_per_family >= 1 || throw(ArgumentError("maximum_per_family must be positive"))
-    ids = [candidate.size_id for candidate in candidates]
+    ids = [candidate.candidate_id for candidate in candidates]
     length(ids) == length(unique(ids)) || throw(ArgumentError("feasibility candidate identifiers must be unique"))
     shapes = sort!(unique!(String.(collect(accepted_shape_families))))
     classes = sort!(unique!(String.(collect(accepted_commensurability_classes))))
-    evaluated = [evaluate_feasibility(candidate, budget) for candidate in candidates]
+    for size_id in unique(candidate.size_id for candidate in candidates)
+        alternatives = filter(candidate -> candidate.size_id == size_id, candidates)
+        physical_key(candidate) = (candidate.lattice_size, candidate.particle_count, candidate.shape_family,
+            candidate.commensurability_class, candidate.shortest_noncontractible_cycle,
+            candidate.full_hilbert_dimension)
+        all(candidate -> physical_key(candidate) == physical_key(first(alternatives)), alternatives) ||
+            throw(ArgumentError("same-size method candidates must describe the same physical system"))
+    end
+    evaluated = [evaluate_feasibility(candidate, budget; request,
+        smoke = get(smoke_measurements, candidate.candidate_id, nothing),
+        environment_ready = candidate.implementation_available || candidate.environment_id in prepared_environment_ids,
+    ) for candidate in candidates]
     sort!(evaluated; by = record -> _selection_key(record, ordering))
 
     selected = NamedTuple[]
@@ -299,6 +602,9 @@ function select_feasible_candidates(
         family = (candidate.shape_family, candidate.commensurability_class)
         family_ranks[family] = get(family_ranks, family, 0) + 1
         family_rank = family_ranks[family]
+        if isempty(reasons) && any(record -> record.size_id == candidate.size_id, selected)
+            push!(reasons, :lower_resource_method_selected)
+        end
         if isempty(reasons) && get(family_counts, family, 0) >= maximum_per_family
             push!(reasons, :family_selection_capacity)
         end
@@ -312,6 +618,9 @@ function select_feasible_candidates(
         end
         push!(decisions, (
             size_id = candidate.size_id,
+            candidate_id = candidate.candidate_id,
+            method_family = candidate.method_family,
+            environment_id = candidate.environment_id,
             shape_family = candidate.shape_family,
             commensurability_class = candidate.commensurability_class,
             shortest_noncontractible_cycle = candidate.shortest_noncontractible_cycle,
@@ -332,8 +641,194 @@ function select_feasible_candidates(
         decisions = decisions,
         minimum_selected = Int(minimum_selected),
         maximum_selected = Int(maximum_selected),
-        satisfied = length(selected) >= minimum_selected,
+        selected_candidate_ids = [record.candidate_id for record in selected],
+        requested_size_ids = request === nothing ? String[] : request.requested_size_ids,
+        unevaluated_requested_size_ids = request === nothing ? String[] :
+            setdiff(request.requested_size_ids, unique(candidate.size_id for candidate in candidates)),
+        satisfied = length(selected) >= minimum_selected && (request === nothing ||
+            all(id -> any(record -> record.size_id == id, selected), request.requested_size_ids)),
     )
+end
+
+"""Evaluate every provided alternative, prepare authorized environments, then smoke and select.
+
+Candidate generation belongs to the normalized workflow: this function never invents a
+size, symmetry, method, or package. `run_smoke(target, smallest_legal)` executes the
+independent numerical check and returns `SmokeMeasurement`. Preparation returns `true`
+only after import and functional checks. Missing callbacks retain explicit unresolved
+states. Resource failure of one method never short-circuits another candidate.
+"""
+function plan_execution(candidates::AbstractVector{FeasibilityCandidate}, budget::ResourceBudget,
+    request::CapabilityRequest;
+    smoke_candidates::AbstractVector{FeasibilityCandidate},
+    run_smoke = nothing,
+    prepare_environment = nothing,
+    workflow_plan_path = nothing,
+    repository_root = nothing,
+    selection_options...,
+)
+    prepared = String[]
+    measurements = Dict{String,SmokeMeasurement}()
+    attempts = Dict{String,String}()
+    failed_attempts = Set{String}()
+    preparation_attempts = Dict{String,Bool}()
+    strategies = (:direct, :verified_symmetry_blocks, :matrix_free, :on_the_fly_transitions,
+        :restarted_krylov, :sequential_sectors, :external_software, :equivalent_representation, :authorized_resource)
+    for target in sort(collect(candidates); by = candidate -> findfirst(==(candidate.resource_strategy), strategies),
+        alg = Base.Sort.MergeSort)
+        preliminary = evaluate_feasibility(target, budget; request, require_smoke = false,
+            environment_ready = target.implementation_available || target.environment_id in prepared)
+        # Physical, capability, and static resource failures never trigger installation.
+        all(check -> check.status != :fail || check.check_id == :implementation,
+            preliminary.checks) || continue
+        if !target.implementation_available && !(target.environment_id in prepared)
+            if request.allow_local_package_install && prepare_environment !== nothing
+                ready = get!(preparation_attempts, target.environment_id) do
+                    try
+                        prepare_environment(target, request) === true
+                    catch error
+                        attempts[target.candidate_id] = "environment preparation failed ($(nameof(typeof(error))))"
+                        false
+                    end
+                end
+                if ready
+                    push!(prepared, target.environment_id)
+                else
+                    attempts[target.candidate_id] = "environment preparation or capability smoke failed"
+                    push!(failed_attempts, target.candidate_id)
+                    continue
+                end
+            else
+                attempts[target.candidate_id] = "required numerical capabilities need an available or authorized environment"
+                continue
+            end
+        end
+        method_key(candidate) = (candidate.method_family, candidate.implementation_source,
+            candidate.implementation_identity, candidate.environment_id, candidate.representation, candidate.verified_symmetries_used,
+            candidate.shape_family, candidate.commensurability_class)
+        legal_smokes = filter(smoke_candidates) do candidate
+            method_key(candidate) == method_key(target) &&
+                evaluate_feasibility(candidate, budget; request, require_smoke = false,
+                    environment_ready = true).feasible
+        end
+        if isempty(legal_smokes) || run_smoke === nothing
+            attempts[target.candidate_id] = isempty(legal_smokes) ?
+                "no legal smoke size supplied for this method and geometry" : "independent smoke was not executed"
+            continue
+        end
+        sort!(legal_smokes; by = candidate -> (candidate.full_hilbert_dimension,
+            prod(BigInt.(candidate.lattice_size)), candidate.size_id, candidate.candidate_id))
+        try
+            measurement = run_smoke(target, first(legal_smokes))
+            measurement isa SmokeMeasurement || throw(ArgumentError("run_smoke must return SmokeMeasurement"))
+            measurement.size_id == first(legal_smokes).size_id ||
+                throw(ArgumentError("smoke measurement must bind the selected smallest legal size"))
+            measurements[target.candidate_id] = measurement
+        catch error
+            attempts[target.candidate_id] = "independent smoke execution failed ($(nameof(typeof(error))))"
+            push!(failed_attempts, target.candidate_id)
+        end
+    end
+    result = select_feasible_candidates(candidates, budget; request,
+        smoke_measurements = measurements, prepared_environment_ids = prepared, selection_options...)
+    if !isempty(failed_attempts)
+        evaluated = [record.candidate_id in failed_attempts ? merge(record, (
+            status = :FAILED, feasible = false,
+            checks = [record.checks; [_check(:execution, :operational_stop, false, "failed", "successful smoke",
+                attempts[record.candidate_id])]],
+        )) : record for record in result.evaluated]
+        decisions = [record.candidate_id in failed_attempts ? merge(record, (
+            feasibility_status = :FAILED, reasons = [:execution_failed],
+        )) : record for record in result.decisions]
+        result = merge(result, (evaluated = evaluated, decisions = decisions))
+    end
+    result = merge(result, (execution_attempts = attempts,))
+    if workflow_plan_path !== nothing
+        repository_root === nothing && throw(ArgumentError("repository_root is required for a workflow plan"))
+        write_workflow_plan!(repository_root, workflow_plan_path, result, request)
+    end
+    return result
+end
+
+_plan_value(value::Symbol) = string(value)
+_plan_value(value::BigInt) = string(value)
+_plan_value(value::Nothing) = "not_available"
+_plan_value(value::NamedTuple) = Dict(string(key) => _plan_value(item) for (key, item) in pairs(value))
+_plan_value(value::AbstractDict) = Dict(string(key) => _plan_value(item) for (key, item) in value)
+_plan_value(value::AbstractVector) = [_plan_value(item) for item in value]
+_plan_value(value::Tuple) = [_plan_value(item) for item in value]
+_plan_value(value::Union{SmokeMeasurement,SymmetryVerification}) =
+    Dict(string(key) => _plan_value(getfield(value, key)) for key in fieldnames(typeof(value)))
+_plan_value(value) = value
+
+"""Update the existing run-manifest workflow_plan_path; no new artifact family is used."""
+function write_workflow_plan!(repository_root, workflow_plan_path, result, request::CapabilityRequest)
+    relative = String(workflow_plan_path)
+    isabspath(relative) && throw(ArgumentError("workflow plan path must be repository-relative"))
+    '\\' in relative && throw(ArgumentError("workflow plan path must use POSIX separators"))
+    parts = split(relative, '/')
+    any(in(("..", ".", "")), parts) && throw(ArgumentError("invalid workflow plan path"))
+    length(parts) > 3 && parts[1:2] == ["lattice_numerics", "work"] ||
+        throw(ArgumentError("workflow plan must be inside the current run workspace"))
+    endswith(relative, ".toml") || throw(ArgumentError("workflow plan must be TOML"))
+    root = realpath(repository_root)
+    path = root
+    for component in parts
+        path = joinpath(path, component)
+        islink(path) && throw(ArgumentError("workflow plan path must not contain symbolic links"))
+    end
+    isdir(dirname(path)) || throw(ArgumentError("run workspace must already exist"))
+    plan = isfile(path) ? TOML.parsefile(path) : Dict{String,Any}()
+    records = Any[]
+    for record in result.evaluated
+        candidate = record.candidate
+        decision = only(filter(item -> item.candidate_id == candidate.candidate_id, result.decisions))
+        push!(records, Dict(
+            "candidate_id" => candidate.candidate_id, "size_id" => candidate.size_id,
+            "method_family" => candidate.method_family,
+            "implementation_source" => string(candidate.implementation_source),
+            "implementation_identity" => candidate.implementation_identity,
+            "resource_strategy" => string(candidate.resource_strategy),
+            "environment_id" => candidate.environment_id, "representation" => candidate.representation,
+            "verified_symmetries_used" => candidate.verified_symmetries_used,
+            "supports_requested_observables" => candidate.supports_requested_observables,
+            "supports_common_basis_reconstruction" => candidate.supports_common_basis_reconstruction,
+            "resource_estimate" => _plan_value(record.estimate),
+            "smoke_test" => _plan_value(record.smoke_measurement),
+            "machine_memory_limit_bytes" => string(record.machine_memory_limit_bytes),
+            "user_memory_limit_bytes" => _plan_value(record.user_memory_limit_bytes),
+            "checks" => _plan_value(record.checks), "status" => string(record.status),
+            "selected" => decision.accepted, "rejection_reasons" => string.(decision.reasons),
+        ))
+    end
+    plan["method_selection"] = Dict(
+        "requested_observables" => request.requested_observables,
+        "verified_physical_capabilities" => request.verified_physical_capabilities,
+        "verified_symmetries" => _plan_value(request.verified_symmetries),
+        "required_state_reconstruction" => request.requires_common_basis_reconstruction,
+        "candidate_method_families" => sort!(unique([item.candidate.method_family for item in result.evaluated])),
+        "candidate_environments" => sort!(unique([item.candidate.environment_id for item in result.evaluated])),
+        "selected_candidate_ids" => result.selected_candidate_ids,
+        "selected_methods" => [item.candidate.method_family for item in result.selected],
+        "selected_environments" => [item.candidate.environment_id for item in result.selected],
+        "selection_reason" => "lowest estimated memory, then work, among passing methods for each selected size",
+        "requested_size_ids" => request.requested_size_ids,
+        "unevaluated_requested_size_ids" => result.unevaluated_requested_size_ids,
+        "candidates" => records,
+    )
+    hasproperty(result, :execution_attempts) &&
+        (plan["method_selection"]["execution_attempts"] = result.execution_attempts)
+    temporary, io = mktemp(dirname(path))
+    try
+        TOML.print(io, plan; sorted = true)
+        close(io)
+        TOML.parsefile(temporary) == plan || error("workflow plan readback mismatch")
+        mv(temporary, path; force = true)
+    finally
+        isopen(io) && close(io)
+        isfile(temporary) && rm(temporary)
+    end
+    return relative
 end
 
 end # module

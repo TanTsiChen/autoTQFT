@@ -12,6 +12,7 @@ observables = [
   "modular_s",
   "modular_t_candidates",
   "modular_quality",
+  "fusion_rules",
   "modular_data_size_dependence",
   "numerical_validation_summary",
   "topological_order_diagnosis",
@@ -31,6 +32,9 @@ required_capabilities = [
 
 [requires_artifacts]
 types = ["model-snapshot-v1"]
+
+[optional_requires_artifacts]
+types = ["fusion-rules-v1"]
 
 [produces_artifacts]
 types = [
@@ -52,6 +56,7 @@ types = [
   "mes-basis-v1",
   "mapping-class-operator-v1",
   "modular-s-v1",
+  "fusion-rules-v1",
   "modular-t-v1",
   "ed-size-campaign-v2",
   "boundary-twist-flow-v2",
@@ -80,6 +85,10 @@ full_diagnostics_requires_explicit_request = true
 full_diagnostics_request_flag = "full_diagnostics"
 full_diagnostics_stage_id = "diagnostic_assembly"
 full_diagnostics_artifact_type = "diagnostic-export-manifest-v1"
+
+[[optional_inputs]]
+stage_id = "verlinde_branches_optional"
+types = ["modular-s-v1", "modular-s-v2"]
 
 [[stages]]
 stage_id = "feasibility"

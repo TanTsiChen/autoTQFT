@@ -1,6 +1,7 @@
 module NumericalSummaryCLITests
 
 using JSON3
+using LinearAlgebra
 using SHA
 using Test
 
@@ -556,5 +557,7 @@ end
   validator_source = read(joinpath(TOOLS_ROOT, "validate_artifact.jl"), String)
   @test !occursin("replay_writer", validator_source)
 end
+
+include("model_snapshot_summary.jl")
 
 end

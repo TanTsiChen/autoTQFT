@@ -1,7 +1,11 @@
 # Lattice Numerics
 
-lattice_numerics reads a lattice Hamiltonian, runs the available numerical
-calculations, and writes a short report of the results.
+lattice_numerics is a model-independent numerical-computation contract,
+orchestration, validation, and reporting framework. It reads a Hamiltonian,
+determines the capabilities required by the request, selects or prepares a
+suitable method and software environment, validates the implementation on a
+small legal system, executes the calculation, and writes a common numerical
+result and a short scientific report.
 
 ## Quick start
 
@@ -26,9 +30,11 @@ the same result in a short form intended for a person to read.
 
 Starting a new calculation clears the temporary
 `lattice_numerics/work/` folder. Copy any result that must be kept before
-starting another calculation. If required solver code, software, or computing
-resources are missing, the command stops without claiming a physical result
-and explains what is needed next.
+starting another calculation. A missing reusable implementation starts method
+and environment preparation. Suitable external packages and independently
+checked run-local generated implementations are normal execution options.
+Only after applicable alternatives have been assessed does the workflow report
+an unresolved dependency, capability, or resource requirement.
 
 Computer setup is local by default. The setup command records existing
 software without installing packages:
@@ -82,8 +88,9 @@ out of version control.
 
 A workflow states an artifact DAG. A stage performs one numerical
 transformation. An adapter maps canonical model objects to a stage interface.
-An implementation is callable code whose registry status determines whether it
-may run automatically.
+An implementation supplies callable code. Registry status describes reusable
+promotion, while execution eligibility depends on the current capabilities,
+authorized environment, independent small-system checks, and output validation.
 
 ## Default concise result
 
@@ -150,9 +157,10 @@ Candidate topology files are interpretation context, not solver inputs.
 Benchmark profiles and sealed oracles are separate. Neither may choose states,
 sectors, optimizer seeds, vacuum labels, or chirality.
 
-The two added fractional-Chern-insulator models remain calculation
-specifications until compatible statistics-aware ED implementations are
-promoted. Their paper-scale benchmark profiles are not ordinary smoke jobs.
+Built-in models describe physics; they do not select a numerical method.
+Unknown models do not require a preinstalled model-specific program. Their
+capabilities and requested observables determine execution candidates, with
+benchmark inputs kept outside selection and smoke calculations.
 
 ## Workflow taxonomy
 
@@ -228,37 +236,28 @@ operators.
 
 ## Implementation status
 
-- DMRG has a portable ITensor environment declaration and an educational
-  package example. Its reusable production solver and topology
-  post-processors remain `specification_only`; a run-local implementation must
-  pass the current smoke and artifact gates.
-- ED has a dedicated portable environment declaration, but every registered ED
-  capability remains `specification_only`. The environment does not promote an
-  implementation, so production ED remains `UNRESOLVED` until a compatible
-  implementation passes promotion and smoke review.
-- Common post-processing has its own implementation registry. Its diagnostic
-  harness capabilities are independently callable and `experimental`;
-  unrelated common workflow specifications retain their existing status. A
-  source file or workflow document alone never promotes a capability.
-- The global ED diagnosis, multi-size campaign, finite-size fitting,
-  competing-order checks, and conditional Modular router are likewise
-  `specification_only`. With the current registries, a real calculation stops
-  at implementation resolution as `UNRESOLVED` unless a run-local
-  implementation passes every required property, artifact, and smoke gate.
+`specification_only` means that no registered implementation has yet been
+promoted for reuse across runs. It does not mean that the model cannot be
+calculated. The framework may use a compatible promoted implementation, an
+external numerical package, or code generated for the current run. Each must
+pass the same independent small-system, state-reconstruction, residual, and
+result-validation checks. Generated code is never promoted automatically.
 
-The concise summary assembler, renderer, workspace lifecycle, and Modular
-series comparison are post-processing or orchestration capabilities. They do
-not diagonalize a Hamiltonian, optimize MES states, construct raw Modular S or
-T parents, or promote the final diagnosis. The real ED eigensolver,
-state-reconstruction, MES optimization, raw Modular producers, route selector,
-and composite scientific workflow remain `specification_only` unless the
-implementation registries explicitly record a separately reviewed promotion.
-Thus the default-summary description is an output contract for runs with
-validated typed parents, not a claim that a fresh production calculation is
-currently executable end to end.
+The common harness contains callable post-processing, validation, reporting,
+and execution-planning functions. These functions do not themselves produce
+Hamiltonian spectra or MES minima. A calculation prepares and verifies the
+needed scientific producer before claiming that the target calculation ran.
 
-Always consult the implementation registry rather than inferring availability
-from a file, old run, environment, model, or branch.
+Method selection depends on requested observables, local degrees of freedom,
+statistics, verified symmetries, geometry, available software, and resources.
+It never depends on a model identifier, candidate topology, or reference
+answer. Feasibility compares alternative implementations at the same size and
+uses measured smoke costs before choosing among candidates.
+
+Quality is assessed by physical input interpretation, method applicability,
+implementation validation, complete numerical results, and correct common
+output. The number of generated code lines and the use of an external package
+are not quality scores.
 
 ## Local-first resources
 
@@ -362,7 +361,7 @@ The reusable model-heading and contract-reference checks are isolated in
 mathematical-expression or symmetry proof.
 The integrated additive harness suite runs with
 `julia --project=<ignored-diagnostics-environment> lattice_numerics/harness/test/runtests.jl`
-after initializing the local environment described in
+after initializing and instantiating the explicit test environment described in
 `lattice_numerics/environments/diagnostics/README.md`.
 Cross-file diagnostic reports and rendering receipts are checked with
 `julia lattice_numerics/tools/validate_diagnostic_report.jl <report.json> <receipt.json>`.

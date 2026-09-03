@@ -33,8 +33,11 @@ Modular route before evidence synthesis.
 
 ## Implementation status
 
-A dedicated ED environment declaration now exists, but every implementation
-capability remains `specification_only`. No ED production run may be launched
-or reported complete from contracts or environment availability alone. The
-capability gap is `UNRESOLVED` until a compatible implementation is promoted,
-registered, and passes its smoke gate.
+A dedicated ED environment declaration describes the software capabilities.
+Each implementation registry entry states its own reusable promotion status;
+`specification_only` never means that the model cannot be calculated.
+Compatible promoted code, external numerical packages, and run-local generated
+implementations may execute after the same independent smallest-system,
+state-reconstruction, residual, and result-validation checks. Preparing and
+validating a missing implementation is part of a calculation request. Contracts
+and software availability alone do not establish that the calculation ran.

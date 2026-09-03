@@ -353,13 +353,13 @@ end
     "## 2. Modular S and T matrices",
     "## Limitations",
   ]
-  @test occurrences("S matrix at the largest completed size", markdown) == 1
-  @test occurrences("T matrix at the largest completed size", markdown) == 1
-  @test occurrences("Fusion rules found at the largest completed size", markdown) == 1
-  @test occursin("System sizes included in this report: size-1, size-2", markdown)
+  @test occurrences("S matrix at the largest size with an available matrix", markdown) == 1
+  @test occurrences("T matrix at the largest size with an available matrix", markdown) == 1
+  @test occurrences("Fusion rules at the largest size with this validated rule set", markdown) == 1
+  @test occursin("System sizes included in this report: 3 × 3, 4 × 4", markdown)
   @test !occursin("Sizes calculated:", markdown)
-  @test occursin("The ratio below is the energy spread", markdown)
-  @test occursin("| Size | Candidate ground states | Splitting ÷ gap | What this means |", markdown)
+  @test occursin("q is the candidate ground-state multiplicity", markdown)
+  @test occursin("| Size | Candidate ground states q | δ/Δ | What this means |", markdown)
   @test occursin(
     "A value of 0 means the two matrices agree after the allowed changes of state order and phase convention.",
     markdown,
@@ -388,6 +388,12 @@ end
   )
     @test !occursin(term, lowercase(markdown))
   end
+  @test findfirst("q is the candidate", markdown).start < findfirst("| Size |", markdown).start
+  @test occursin("δ/Δ is the dimensionless finite-size splitting ratio", markdown)
+  @test !occursin("IDs and source files", markdown)
+  @test !occursin("exact solver", lowercase(markdown))
+  @test !occursin("size-1", markdown)
+  @test !occursin("square", markdown)
   @test first_render.externalized_payloads == Any[]
   @test first_render.objective_language_lint["passed"]
   @test first_render.objective_language_lint["checked_sections"] == [
@@ -406,17 +412,17 @@ end
     @test occursin(id, SummaryRendererForTest.canonical_json(summary))
     @test !occursin(id, markdown)
   end
-  @test !occursin("S matrix at the largest completed size", markdown)
-  @test !occursin("T matrix at the largest completed size", markdown)
-  @test !occursin("Fusion rules found at the largest completed size", markdown)
+  @test !occursin("S matrix at the largest size with an available matrix", markdown)
+  @test !occursin("T matrix at the largest size with an available matrix", markdown)
+  @test !occursin("Fusion rules at the largest size with this validated rule set", markdown)
   @test !occursin("`[", markdown)
   @test occurrences(raw"Several possible S matrices remain \(2\)\.", markdown) == 1
   @test occurrences(raw"Several possible T matrices remain \(3\)\.", markdown) == 1
   @test occurrences(
-    raw"More than one possible set of fusion rules remains for square systems \(2\)\.",
+    raw"More than one possible set of fusion rules remains at 4 × 4 \(2\)\.",
     markdown,
   ) == 1
-  @test occursin("| `size-2` | Several possible matrices remain | Several possible matrices remain | Several possible rule sets remain |", markdown)
+  @test occursin("| 4 × 4 | Several possible matrices remain | Several possible matrices remain | Several possible rule sets remain |", markdown)
   @test !occursin("Several possible matrices remain (2)", markdown)
   @test !occursin("Several possible rule sets remain (2)", markdown)
   @test !occursin("isomorphism class", lowercase(markdown))
@@ -430,17 +436,26 @@ end
     incomplete_enumeration,
   ).markdown
   @test occurrences(
-    raw"More than one possible set of fusion rules remains for square systems \(2\)\.",
+    raw"More than one possible set of fusion rules remains at 4 × 4 \(2\)\.",
     incomplete_markdown,
   ) == 1
-  @test !occursin("Fusion rules found at the largest completed size", incomplete_markdown)
+  @test !occursin("Fusion rules at the largest size with this validated rule set", incomplete_markdown)
 
   defensive = ambiguity_summary()
   defensive_s = defensive["data"]["modular_data"]["per_size"][1]["s"]
   defensive_s["branch_ids"] = ["s.only"]
   defensive_markdown = SummaryRendererForTest.render_numerical_summary(defensive).markdown
-  @test occursin("| `size-2` | Could not be determined |", defensive_markdown)
+  @test occursin("| 4 × 4 | Could not be determined |", defensive_markdown)
   @test !occursin("Several possible S matrices remain (1).", defensive_markdown)
+
+  repeated_vacuum_branches = ambiguity_summary()
+  repeated_vacuum_branches["data"]["modular_data"]["per_size"][1]["fusion"][
+    "isomorphism_classes"
+  ] = ["one-rule-set"]
+  repeated_markdown = SummaryRendererForTest.render_numerical_summary(
+    repeated_vacuum_branches,
+  ).markdown
+  @test !occursin("| Several possible rule sets remain |", repeated_markdown)
 
   mixed = compact_summary()
   mixed_records = mixed["data"]["modular_data"]["per_size"]
@@ -451,7 +466,7 @@ end
   mixed_records[2]["s"]["branch_ids"] = ["s.shared", "s.beta"]
   mixed_records[2]["s"]["representative_matrix"] = nothing
   mixed_markdown = SummaryRendererForTest.render_numerical_summary(mixed).markdown
-  @test occurrences("S matrix at the largest completed size", mixed_markdown) == 1
+  @test occurrences("S matrix at the largest size with an available matrix", mixed_markdown) == 1
   @test !occursin("Several possible S matrices remain", mixed_markdown)
   @test !any(id -> occursin(id, mixed_markdown), ("s.alpha", "s.shared", "s.beta"))
 
@@ -476,7 +491,7 @@ end
   largest_rule_set["rules"][2]["outputs"][2]["object"] = 7
   changing_records[end]["fusion"]["nonzero_rule_sets"] = Any[largest_rule_set]
   changing_markdown = SummaryRendererForTest.render_numerical_summary(changing_fusion).markdown
-  @test occursin("Fusion rules found at the largest completed size", changing_markdown)
+  @test occursin("Fusion rules at the largest size with this validated rule set", changing_markdown)
   @test occursin("1 × 1 = 0 + 7", changing_markdown)
   @test !occursin("possible set of fusion rules", lowercase(changing_markdown))
 end
@@ -497,10 +512,10 @@ end
 
   markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
   @test occurrences(
-    "Fusion rules found at the largest completed size for square systems", markdown,
+    "Fusion rules at the largest size with this validated rule set \\(10 × 10\\)", markdown,
   ) == 1
   @test occurrences(
-    "Fusion rules found at the largest completed size for rectangle systems", markdown,
+    "Fusion rules at the largest size with this validated rule set \\(24 sites\\)", markdown,
   ) == 1
   @test occurrences(raw"1 × 1 = 0 \+ 1", markdown) == 1
   @test occurrences(raw"1 × 1 = 0 \+ 7", markdown) == 1
@@ -527,8 +542,8 @@ end
 
   null_render = SummaryRendererForTest.render_numerical_summary(null_size_summary())
   @test occursin("No Modular S or T matrix was available.", null_render.markdown)
-  @test occursin("unspecified shape", null_render.markdown)
-  @test findfirst("`size-2`", null_render.markdown) < findfirst("`size-10`", null_render.markdown)
+  @test !occursin("unspecified shape", null_render.markdown)
+  @test findfirst("4 × 4", null_render.markdown) < findfirst("12 × 12", null_render.markdown)
 
   physical = null_size_summary()
   physical_records = physical["data"]["modular_data"]["per_size"]
@@ -539,10 +554,10 @@ end
   physical_markdown = SummaryRendererForTest.render_numerical_summary(physical).markdown
   dependence_block = last(split(
     physical_markdown,
-    "Largest completed unspecified shape system used for comparison";
+    "Largest completed system used for comparison";
     limit = 2,
   ))
-  @test findfirst("`size-10`", dependence_block) < findfirst("`size-2`", dependence_block)
+  @test findfirst("| 12 × 12 |", dependence_block) < findfirst("| 4 × 4 |", dependence_block)
 end
 
 @testset "nonzero matrix distances are reported without a stability verdict" begin
@@ -560,7 +575,7 @@ end
   summary["data"]["modular_data"]["size_dependence"]["outcome"] = "COMPARED"
 
   markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
-  @test occursin("| `size-1` | 0.25 | 0.125 |", markdown)
+  @test occursin("| 3 × 3 | 0.25 | 0.125 |", markdown)
   @test occursin("S and T were compared with the largest size", markdown)
   @test !occursin("Consistent across sizes", markdown)
 end
@@ -686,12 +701,12 @@ end
   ] = "PARTIALLY_CONSISTENT"
   separate_markdown = SummaryRendererForTest.render_numerical_summary(separate).markdown
   @test occursin(
-    "The same ground-state count was found at all completed sizes for square systems: " *
+    "The same ground-state count was found at all completed sizes for systems of sizes 3 × 3, 4 × 4, 5 × 5, 6 × 6, 7 × 7, 8 × 8, 9 × 9, 10 × 10: " *
     "2 → 2 → 2 → 2 → 2 → 2 → 2 → 2.",
     separate_markdown,
   )
   @test occursin(
-    "The same ground-state count was found at all completed sizes for elongated systems: 3 → 3.",
+    "The same ground-state count was found at all completed sizes for systems of sizes 11 × 11, 12 × 12: 3 → 3.",
     separate_markdown,
   )
   @test !occursin(
@@ -707,7 +722,7 @@ end
   single_markdown = SummaryRendererForTest.render_numerical_summary(single_family).markdown
   @test occursin(
     "The available data did not determine whether the ground-state count is stable for " *
-    "elongated systems. Candidate counts were: 2.",
+    "systems of sizes 11 × 11. Candidate counts were: 2.",
     single_markdown,
   )
 
@@ -881,8 +896,8 @@ end
       maximum_markdown_bytes = ncodeunits(matrixless),
     ),
   ).markdown
-  @test !occursin("S matrix at the largest completed size", matrix_stage)
-  @test !occursin("T matrix at the largest completed size", matrix_stage)
+  @test !occursin("S matrix at the largest size with an available matrix", matrix_stage)
+  @test !occursin("T matrix at the largest size with an available matrix", matrix_stage)
   @test occursin("1 × 1 = 0 + 1", matrix_stage)
   @test !occursin("additional size comparison rows", matrix_stage)
 
@@ -903,7 +918,7 @@ end
   @test occursin("Additional valid fusion rules are listed in the JSON file.", comparison_stage)
   @test occursin("additional size comparison rows are listed in the JSON file.", comparison_stage)
   for index in 1:8
-    @test occurrences("\\| `size-$(index)` \\|", comparison_stage) >= 2
+    @test occurrences("\\| $(index + 2) × $(index + 2) \\|", comparison_stage) >= 2
   end
 
   tiny = RendererTypesForTest.RenderingBudget(maximum_markdown_bytes = 1024)
@@ -938,6 +953,34 @@ end
     @test length(receipt["payloads"]) == 1
     @test only(receipt["parent_artifacts"])["sha256"] == SOURCE_SHA256
   end
+end
+
+@testset "method names, physical labels, and fusion failure meaning" begin
+  summary = compact_summary()
+  summary["numerical_controls"] = Any[Dict(
+    "name" => "method_family", "semantic_role" => "lossless_transform",
+    "value" => "symmetry_resolved_lanczos",
+  )]
+  for record in summary["data"]["ground_state_degeneracy"]["per_size"]
+    record["shape_family_id"] = "opaque-shape-7fca"
+  end
+  for record in summary["data"]["modular_data"]["per_size"]
+    record["shape_family_id"] = "opaque-shape-7fca"
+  end
+  # Larger sizes without fusion must not erase an available smaller result.
+  for record in summary["data"]["modular_data"]["per_size"][2:end]
+    record["fusion"]["status"] = "UNAVAILABLE"
+    record["fusion"]["nonzero_rule_sets"] = Any[]
+    record["fusion"]["isomorphism_classes"] = Any[]
+    record["fusion"]["branch_ids"] = Any[]
+  end
+  markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
+  @test occursin("Symmetry-resolved Lanczos method", markdown)
+  @test !occursin("opaque-shape-7fca", markdown)
+  @test occursin("Fusion rules at the largest size with this validated rule set (3 × 3)", markdown)
+  @test occursin("Evaluated; no branch passed the fusion checks", markdown)
+  @test SummaryRendererForTest.status_to_text("UNRESOLVED"; subject = :fusion) !=
+    SummaryRendererForTest.status_to_text("NOT_APPLICABLE"; subject = :fusion)
 end
 
 end # module

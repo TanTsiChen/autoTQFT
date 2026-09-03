@@ -100,3 +100,8 @@ sha256 = "3eb6c86faee714c54c5db0a58e1ec91879bc1b31c3dd6f2446400d7c88337b8f"
 template_version = "criterion-markdown-v1"
 source_path = "lattice_numerics/harness/src/legacy/validate_diagnostic_report_v1.jl"
 source_sha256 = "1859128074f3081f868492674d734f4d066dd9f5df1ec65937097c3a3a9289ed"
+
+[[schemas]]
+schema_id = "fusion-rules-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json"
+sha256 = "5ff2025ab44452e5dd1eeedf0fcb85052f4c233b6feb91634d6d04b9248f3162"

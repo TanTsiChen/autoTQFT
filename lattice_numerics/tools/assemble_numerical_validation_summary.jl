@@ -70,6 +70,7 @@ function numerical_summary_main(args)
     finite_size_scaling = get(request, "finite_size_scaling", nothing),
     modular_s = get(request, "modular_s", Any[]),
     modular_t = get(request, "modular_t", Any[]),
+    fusion_rules = get(request, "fusion_rules", Any[]),
     modular_routes = get(request, "modular_routes", Any[]),
     modular_data_series = get(request, "modular_data_series", nothing),
     evidence_validation = get(request, "evidence_validation", nothing),

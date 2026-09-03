@@ -3,6 +3,7 @@ module NumericalSummaryRenderer
 using SHA
 using ..HarnessTypes
 using ..Renderer: canonical_json, objective_language_lint, rendering_budget_record
+using ..Renderer: numerical_method_text, GROUND_SYMBOL_DEFINITIONS
 
 export DEFAULT_NUMERICAL_SUMMARY_BUDGET,
   render_numerical_summary,
@@ -141,10 +142,12 @@ function status_to_text(status; subject = :general, count = nothing)
       "Several possible results remain$(suffix)"
   end
   code == "INSUFFICIENT_DATA" && return "Not enough data"
-  code == "UNRESOLVED" && return "Could not be determined"
+  code == "UNRESOLVED" && return subject == :fusion ?
+    "Not yet evaluated or required conventions remain unresolved" : "Could not be determined"
   code == "NOT_APPLICABLE" && return subject in (:s_matrix, :t_matrix, :matrix) ?
     "Not calculated by this method" : "Not needed for this calculation"
-  code == "UNAVAILABLE" && return "No usable result is available"
+  code == "UNAVAILABLE" && return subject == :fusion ?
+    "Evaluated; no branch passed the fusion checks" : "No usable result is available"
   code == "DIAGNOSTIC_ONLY" && return "Shown only as an extra check; not used as the main result"
   code == "FAIL" && return "Did not pass"
   code == "NOT_EVALUATED" && return "Not checked"
@@ -222,8 +225,37 @@ function inline_matrix(matrix, budget)
   ], "  \n")
 end
 
+function physical_size_text(record)
+  if get(record, "L1", nothing) isa Integer && get(record, "L2", nothing) isa Integer
+    return "$(record["L1"]) × $(record["L2"])"
+  end
+  sites = get(record, "N_sites", nothing)
+  return sites isa Integer ? "$(sites) sites" : "Geometry not recorded"
+end
+
+function display_data(data)
+  # Geometry is already validated in the ground-space records. Enrich only the
+  # rendering view; never infer physical shape from an internal family label.
+  view = deepcopy(data)
+  ground = get(view["ground_state_degeneracy"], "per_size", Any[])
+  geometry = Dict(String(record["size_id"]) => record for record in ground)
+  for record in get(view["modular_data"], "per_size", Any[])
+    source = get(geometry, String(record["size_id"]), nothing)
+    source === nothing && continue
+    for key in ("L1", "L2")
+      haskey(source, key) && (record[key] = source[key])
+    end
+  end
+  return view
+end
+
 function render_metadata!(io, data)
-  sizes = safe_string.(collect(get(data, "system_sizes", Any[])), "unknown size")
+  sizes = unique(physical_size_text.(sorted_per_size(get(
+    data["ground_state_degeneracy"], "per_size", Any[],
+  ))))
+  isempty(sizes) && append!(sizes, unique(physical_size_text.(get(
+    data["modular_data"], "per_size", Any[],
+  ))))
   sizes_text = isempty(sizes) ? "0" : join(markdown_escape.(sizes), ", ")
   println(io, "Model: ", markdown_escape(get(data, "model_id", "unknown")))
   println(io, "System sizes included in this report: ", sizes_text)
@@ -246,21 +278,17 @@ end
 
 function render_ground!(io, ground)
   records = sorted_per_size(get(ground, "per_size", Any[]))
+  println(io, GROUND_SYMBOL_DEFINITIONS, "\n")
   if isempty(records)
     println(io, "No ground-state result was available.")
     println(io, "The JSON file records why this result is missing.")
     return
   end
-  println(
-    io,
-    "The ratio below is the energy spread within the candidate ground states divided by " *
-    "the gap to the next state.\n",
-  )
-  println(io, "| Size | Candidate ground states | Splitting ÷ gap | What this means |")
+  println(io, "| Size | Candidate ground states q | δ/Δ | What this means |")
   println(io, "| --- | ---: | ---: | --- |")
   for record in records
     println(
-      io, "| `", markdown_escape(record["size_id"]), "` | ",
+      io, "| ", markdown_escape(physical_size_text(record)), " | ",
       numeric_text(record["degeneracy"]), " | ", ratio_text(record), " | ",
       markdown_escape(ground_meaning(record)), " |",
     )
@@ -274,7 +302,8 @@ function render_ground!(io, ground)
     q_values = join((numeric_text(record["degeneracy"]) for record in family_records), " → ")
     ratios = join((get(record, "splitting_to_gap_ratio", nothing) === nothing ? "not available" :
       numeric_text(record["splitting_to_gap_ratio"]) for record in family_records), " → ")
-    family_text = length(families) == 1 ? "" : " for $(markdown_escape(family)) systems"
+    family_text = length(families) == 1 ? "" :
+      " for systems of sizes " * join(physical_size_text.(family_records), ", ")
     family_degeneracies = [record["degeneracy"] for record in family_records]
     trustworthy_counts = all(record -> get(record, "status", "UNAVAILABLE") in (
       "REPORTED", "NOT_APPLICABLE",
@@ -348,14 +377,13 @@ function render_matrix_representatives!(io, modular, budget; include_matrix_cont
     if get(section, "status", "") == "AMBIGUOUS" && length(ambiguous_ids) >= 2
       println(
         io, "\nSeveral possible ", label, " matrices remain (", length(ambiguous_ids), ").\n",
-        "The JSON file lists their IDs and source files.",
+        "The complete candidate matrices and their conventions are recorded in the accompanying numerical data file.",
       )
     elseif include_matrix_contents && get(section, "representative_matrix", nothing) !== nothing
       matrix = section["representative_matrix"]
       println(
-        io, "\n", label, " matrix at the largest completed size (`",
-        markdown_escape(get(record, "size_id", "unknown size")), "`, ",
-        markdown_escape(safe_string(get(record, "shape_family_id", nothing), "unspecified shape")), "):",
+        io, "\n", label, " matrix at the largest size with an available matrix (",
+        markdown_escape(physical_size_text(record)), "):",
       )
       rendered = inline_matrix(matrix, budget)
       if rendered === nothing
@@ -412,12 +440,9 @@ end
 function render_fusion!(io, modular, rule_limit)
   representatives, ambiguities = fusion_display_data(modular)
   for item in ambiguities
-    family = safe_string(
-      get(item.record, "shape_family_id", nothing), "unspecified shape",
-    )
     println(
-      io, "\nMore than one possible set of fusion rules remains for ",
-      markdown_escape(family), " systems (", item.count, ").",
+      io, "\nMore than one possible set of fusion rules remains at ",
+      markdown_escape(physical_size_text(item.record)), " (", item.count, ").",
     )
     println(io, "The JSON file lists the alternatives.")
   end
@@ -432,11 +457,9 @@ function render_fusion!(io, modular, rule_limit)
     shown = first(rules, min(length(rules), remaining))
     isempty(shown) && continue
     record = item.record
-    family = safe_string(get(record, "shape_family_id", nothing), "unspecified shape")
     println(
-      io, "\nFusion rules found at the largest completed size for ",
-      markdown_escape(family), " systems (`",
-      markdown_escape(get(record, "size_id", "unknown size")), "`):",
+      io, "\nFusion rules at the largest size with this validated rule set (",
+      markdown_escape(physical_size_text(record)), "):",
     )
     if !labels_explained
       println(io, "The labels 0, 1, ... are the labels used by the calculation.")
@@ -498,12 +521,10 @@ function render_modular_dependence!(io, dependence, per_size, row_limit)
   for family in families
     remaining == 0 && break
     family_id = safe_string(get(family, "shape_family_id", nothing), "unspecified shape")
-    println(
-      io, "\nLargest completed ",
-      markdown_escape(safe_string(get(family, "shape_family_id", nothing), "unspecified shape")),
-      " system used for comparison: `",
-      markdown_escape(get(family, "reference_size_id", "unknown size")), "`.",
-    )
+    reference_id = get(family, "reference_size_id", "")
+    reference = findfirst(record -> get(record, "size_id", "") == reference_id, per_size)
+    reference_text = reference === nothing ? "Geometry not recorded" : physical_size_text(per_size[reference])
+    println(io, "\nLargest completed system used for comparison: ", markdown_escape(reference_text), ".")
     println(io, "A value of 0 means the two matrices agree after the allowed changes of state order and phase convention.\n")
     println(io, "| Size | Change in S from the largest size | Change in T from the largest size | Fusion rules across sizes | What this means |")
     println(io, "| --- | ---: | ---: | --- | --- |")
@@ -512,8 +533,10 @@ function render_modular_dependence!(io, dependence, per_size, row_limit)
       get(size_keys, (family_id, size_id), (Inf, typemax(Int), natural_text_key(size_id)))
     end)
     for row in first(rows, min(length(rows), remaining))
+      position = findfirst(record -> get(record, "size_id", "") == get(row, "size_id", ""), per_size)
+      size_text = position === nothing ? "Geometry not recorded" : physical_size_text(per_size[position])
       println(
-        io, "| `", markdown_escape(get(row, "size_id", "unknown size")), "` | ",
+        io, "| ", markdown_escape(size_text), " | ",
         distance_text(get(row, "s_distance", nothing)), " | ",
         distance_text(get(row, "t_distance", nothing)), " | ",
         markdown_escape(status_to_text(get(row, "fusion_class_status", "UNRESOLVED");
@@ -547,6 +570,8 @@ function render_modular!(
   comparison_row_limit = budget_value(budget, :maximum_inline_table_rows),
 )
   records = sorted_per_size(get(modular, "per_size", Any[]))
+  println(io, "Modular S and T describe exchanging the torus cycles and a Dehn twist within the ground space. " *
+    "A fusion rule gives the possible charges and their multiplicities when two excitations combine.\n")
   if isempty(records)
     println(io, "No Modular S or T matrix was available.")
     println(io, "The JSON file records why each result is missing.")
@@ -563,10 +588,10 @@ function render_modular!(
   println(io, "| --- | --- | --- | --- |")
   for record in records
     println(
-      io, "| `", markdown_escape(get(record, "size_id", "unknown size")), "` | ",
+      io, "| ", markdown_escape(physical_size_text(record)), " | ",
       markdown_escape(section_status_text(record["s"], "branch_ids", :s_matrix)), " | ",
       markdown_escape(section_status_text(record["t"], "candidate_ids", :t_matrix)), " | ",
-      markdown_escape(section_status_text(record["fusion"], "branch_ids", :fusion)), " |",
+      markdown_escape(section_status_text(record["fusion"], "isomorphism_classes", :fusion)), " |",
     )
   end
   compatibility = get(modular, "joint_st_compatibility", "UNRESOLVED")
@@ -650,8 +675,10 @@ function summary_markdown(
   comparison_row_limit = budget_value(budget, :maximum_inline_table_rows),
 )
   io = IOBuffer()
+  data = display_data(data)
   println(io, "# Numerical Results Summary\n")
   render_metadata!(io, data)
+  println(io, "Numerical method: ", numerical_method_text(summary), ".")
   println(io, "\n## 1. Ground-state degeneracy\n")
   render_ground!(io, data["ground_state_degeneracy"])
   println(io, "\n## 2. Modular S and T matrices\n")

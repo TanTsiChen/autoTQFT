@@ -2,9 +2,11 @@
 
 This package reads already checked numerical result files and turns them into a
 short results summary or, when explicitly requested, a detailed check report.
-It also provides the shared validation, rendering, export, and temporary-work
-folder helpers used by the command-line tools. It does not solve a Hamiltonian
-or perform a new physical calculation.
+It also provides capability-based execution planning, isolated runtime
+preparation, validation, rendering, export, and workspace helpers. Numerical
+producers supply the Hamiltonian calculation and are selected by capabilities;
+they may be promoted implementations, external packages, or independently
+validated code generated for the run.
 
 ## Developer details
 
@@ -25,9 +27,11 @@ bytes. Breaking state, policy, source, scope, and payload semantics use v2
 schemas and the modules under `src/diagnostics/`, `src/campaign/`,
 `src/topology/`, and `src/validation/`.
 
-The harness uses Julia standard libraries plus JSON3 for CLI JSON I/O. It does
-not diagonalize Hamiltonians and does not change the implementation status of
-the ED solver.
+The harness uses Julia standard libraries plus JSON3 for CLI JSON I/O.
+`specification_only` records the absence of a promoted reusable implementation;
+it does not prevent a checked run-local or external-package calculation.
+Implementation quality is determined by independent tests and complete results,
+not generated code length or model-specific program availability.
 
 The concise numerical-summary modules are projections over validated typed
 parents. They do not produce spectra, ground states, MES optima, raw Modular
@@ -70,11 +74,20 @@ implementation is split into:
   fusion size-series comparison;
 - `lattice_numerics/harness/src/reporting/` for numerical-summary assembly and
   deterministic concise Markdown rendering;
-- `lattice_numerics/harness/src/runtime/` for the locked fresh-workspace
-  boundary; and
+- `lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl` for the locked
+  fresh-workspace boundary and
+  `lattice_numerics/harness/src/runtime/RuntimeEnvironment.jl` for authorized
+  isolated package preparation and capability smoke checks; and
 - `lattice_numerics/harness/src/validation/` for schema compatibility,
   source/artifact closure, report replay, and role-specific benchmark
   eligibility.
+
+Execution planning uses `CapabilityRequest`, `FeasibilityCandidate`, and
+`ResourceBudget` with `plan_execution` to compare methods, independently smoke
+the smallest legal candidate, and select by measured target cost. Preserve the
+complete decision record through `write_workflow_plan!` at the existing
+`run-manifest-v1.data.workflow_plan_path`. Candidate identities describe
+implementations and representations, never model-to-method lookup keys.
 
 The concise direct-parent and displayed-value validator is
 `lattice_numerics/harness/src/validation/NumericalSummaryValidation.jl`.
@@ -97,7 +110,11 @@ explicit limitations. It never supplies a phase guess or a narrative
 identification of topological order.
 
 S and T fields are always present even when a registered route supplies only
-one of them. One valid S branch is `AVAILABLE`; multiple blind-valid branches
+one of them. Independent `fusion-rules-v1` inputs accept validated S-v1 and S-v2
+results; embedded v2 Verlinde data remain a compatibility fallback. Failed
+fusion evaluation is `UNAVAILABLE`, unevaluated fusion is `UNRESOLVED`, and
+`NOT_APPLICABLE` is reserved for requests that do not include it. Results from
+every shape family and smaller sizes remain represented. One valid S branch is `AVAILABLE`; multiple blind-valid branches
 are retained as `AMBIGUOUS`. Every admissible T candidate is retained when the
 T outcome is ambiguous. Fusion becomes primary `AVAILABLE` data only from a
 surviving blind-aligned branch that passes its denominator, integer-residual,
@@ -177,18 +194,19 @@ replayable manifest.
 These callable post-processors and orchestration helpers do not promote their
 scientific parents. The ED eigensolver, state reconstruction, MES optimizer,
 raw Modular S and T producers, Modular route selector, and composite diagnosis
-remain `specification_only` unless their own registry entries are explicitly
-promoted. A source file or successful summary fixture is not evidence of an
-end-to-end production solver.
+retain their reusable registry status until explicitly promoted. A run-local
+producer may execute and contribute real results after independent small-system
+checks; summary fixtures alone cannot establish that a target calculation ran.
 
 ## Tests
 
-Initialize the ignored local diagnostics environment as described in
+Initialize and instantiate the ignored local diagnostics environment as described in
 `lattice_numerics/environments/diagnostics/README.md`, then run the integrated
 suite with:
 
 ```bash
-julia --project=<ignored-diagnostics-environment> lattice_numerics/harness/test/runtests.jl
+lattice_test_env=lattice_numerics/resources/local/default/runtime_envs/diagnostics
+JULIA_DEPOT_PATH="$lattice_test_env/depot" julia --project="$lattice_test_env" --startup-file=no lattice_numerics/harness/test/runtests.jl
 ```
 
 `harness/Project.toml` is the portable package declaration; concrete package
@@ -225,6 +243,10 @@ Concise-output and workspace coverage is integrated through:
 - `lattice_numerics/harness/test/unit/numerical_summary_renderer.jl`;
 - `lattice_numerics/harness/test/unit/numerical_summary_validation.jl`;
 - `lattice_numerics/harness/test/unit/workspace_lifecycle.jl`;
+- `lattice_numerics/harness/test/unit/capability_planning.jl`;
+- `lattice_numerics/harness/test/unit/runtime_environment.jl`;
+- `lattice_numerics/harness/test/integration/model_snapshot_summary.jl` for the
+  real anonymous Hamiltonian-to-summary chain and model/file identity checks;
 - `lattice_numerics/harness/test/integration/numerical_summary_cli.jl`;
 - `lattice_numerics/harness/test/integration/workspace_lifecycle_cli.jl`; and
 - `lattice_numerics/harness/test/performance/numerical_summary_performance.jl`.

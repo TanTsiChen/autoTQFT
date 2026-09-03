@@ -8,8 +8,9 @@ smoke or production-sized ED run is admitted.
 ## Inputs
 
 Use only the normalized model snapshot, legal size and filling candidates,
-applicability-matched local-space and symmetry adapters, the selected
-implementation family, and a fresh sanitized resource probe.
+applicability-matched local-space and symmetry adapters, candidate
+implementation families, requested observables, and a fresh sanitized resource
+probe. Compare alternatives at each size; no model identifier selects a method.
 
 ## Transformation
 
@@ -40,4 +41,11 @@ unknown sector bound is conservative. Missing capacity is
 
 ## Implementation status
 
-Capability `ed_feasibility_estimation` remains `specification_only`.
+The callable capability `ed_feasibility_estimation` is experimental and indexed
+in the ED implementation registry. `plan_execution` evaluates physical and
+observable requirements, individually verified symmetries, common-basis state
+reconstruction, software availability, static resources, independent smoke
+measurements, and post-smoke target estimates. It records method alternatives
+and rejection reasons in the existing run-local workflow plan. Promoted,
+external-package, and run-local implementation sources use the same checks;
+none is automatically favored by its source category.

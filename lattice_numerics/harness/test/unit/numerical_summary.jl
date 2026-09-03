@@ -112,7 +112,7 @@ function validated_summary(metadata; kwargs...)
     binding = get(options, key, nothing)
     binding === nothing || push!(scientific, binding)
   end
-  for key in (:modular_s, :modular_t, :modular_routes)
+  for key in (:modular_s, :modular_t, :modular_routes, :fusion_rules)
     append!(scientific, get(options, key, Any[]))
   end
   haskey(options, :evidence_validation) || isempty(scientific) ||
@@ -1349,6 +1349,135 @@ end
   aligned["size_dependence"][1]["status"] = "COMPARED"
   aligned["outcome"] = "COMPARED"
   @test SummaryForTest.validate_modular_data_series_semantics(aligned)
+end
+
+function independent_fusion_binding(source; artifact_id = "fusion.$(source["artifact"]["artifact_id"])", kwargs...)
+  artifact = SummaryForTest.VerlindeBranches.build_fusion_rules_artifact(
+    source; metadata = Dict{String, Any}("artifact_id" => artifact_id, "run_id" => "test-run",
+      "model_snapshot_sha256" => SUMMARY_SNAPSHOT_SHA), size_id = source["size_id"], kwargs...,
+  )
+  return summary_binding(artifact; size_id = source["size_id"], shape_family_id = source["shape_family_id"],
+    size_metric_value = source["size_metric_value"], N_sites = source["N_sites"])
+end
+
+function fusion_ready_s(artifact_id; version = 1, dimension_ratio = 1.0, kwargs...)
+  matrix = complex_matrix([
+    ComplexF64[1, dimension_ratio] ./ sqrt(1 + dimension_ratio^2),
+    ComplexF64[dimension_ratio, -1] ./ sqrt(1 + dimension_ratio^2),
+  ])
+  if version == 1
+    source = legacy_modular_s_binding(artifact_id; kwargs...)
+    source["artifact"]["data"]["result_matrix"] = matrix
+    source["artifact"]["data"]["gauge_record"] = Dict("label_convention" => "retained_order")
+    return source
+  end
+  return modular_s_binding(artifact_id, "pair.$(artifact_id)"; matrix = matrix, kwargs...)
+end
+
+@testset "Independent fusion reads both S formats and preserves failure states" begin
+  ground = summary_binding(ground_series_from_specs([ground_spec("size-1", 4.0, 16)]))
+  for version in (1, 2)
+    source = fusion_ready_s("modular-s.format-$(version)"; version)
+    fusion = independent_fusion_binding(source)
+    fusion_schema = joinpath(REPOSITORY_ROOT, "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json")
+    @test ArtifactValidationForTest.validate_registered_schema(fusion["artifact"], fusion_schema) === nothing
+    summary = validated_summary(summary_metadata(); ground_space_series = ground,
+      modular_s = [source], fusion_rules = [fusion])
+    result = only(summary["modular_data"]["per_size"])["fusion"]
+    @test result["status"] == "AVAILABLE"
+    @test length(result["nonzero_rule_sets"]) == 1
+    @test all(ref["source_id"] == fusion["artifact"]["artifact_id"] for ref in result["table_refs"])
+    @test all(startswith(ref["source_locator"], "/data/branches/") for ref in result["table_refs"])
+    pending = independent_fusion_binding(source; evaluated = false)
+    pending_result = only(validated_summary(summary_metadata(); ground_space_series = ground,
+      modular_s = [source], fusion_rules = [pending])["modular_data"]["per_size"])["fusion"]
+    @test pending_result["status"] == "UNRESOLVED"
+    excluded = independent_fusion_binding(source; applicable = false)
+    @test only(validated_summary(summary_metadata(); ground_space_series = ground,
+      modular_s = [source], fusion_rules = [excluded])["modular_data"]["per_size"])["fusion"]["status"] == "NOT_APPLICABLE"
+    bad = deepcopy(source)
+    value = version == 1 ? bad["artifact"]["data"]["result_matrix"] :
+      bad["artifact"]["data"]["matrix_records"]["blind_convention_aligned"]["matrix"]
+    value["real"][1][1] += 0.2
+    failed = independent_fusion_binding(bad)
+    result = only(validated_summary(summary_metadata(); ground_space_series = ground,
+      modular_s = [bad], fusion_rules = [failed])["modular_data"]["per_size"])["fusion"]
+    @test result["status"] == "UNAVAILABLE"
+    @test isempty(result["nonzero_rule_sets"])
+    forged = deepcopy(fusion)
+    forged["artifact"]["data"]["branches"][1]["integrality_error"] = 1.0
+    @test_throws ErrorException validated_summary(summary_metadata(); ground_space_series = ground,
+      modular_s = [source], fusion_rules = [forged])
+  end
+  source = fusion_ready_s("modular-s.pending")
+  @test only(validated_summary(summary_metadata(); ground_space_series = ground,
+    modular_s = [source])["modular_data"]["per_size"])["fusion"]["status"] == "UNRESOLVED"
+  @test only(validated_summary(summary_metadata(); ground_space_series = ground)["modular_data"]["per_size"])["fusion"]["status"] == "INSUFFICIENT_DATA"
+  absent = SummaryForTest.VerlindeBranches.build_fusion_rules_artifact(; metadata = Dict{String, Any}(
+    "artifact_id" => "fusion.absent", "run_id" => "test-run", "method" => "ed",
+    "model_snapshot_sha256" => SUMMARY_SNAPSHOT_SHA), size_id = "size-1")
+  @test only(validated_summary(summary_metadata(); ground_space_series = ground,
+    fusion_rules = [summary_binding(absent)])["modular_data"]["per_size"])["fusion"]["status"] == "INSUFFICIENT_DATA"
+  adjusted = fusion_ready_s("modular-s.adjusted"; version = 2)
+  adjusted_data = adjusted["artifact"]["data"]
+  adjusted_data["matrix_records"]["polar_unitary"] = deepcopy(adjusted_data["matrix_records"]["blind_convention_aligned"])
+  push!(adjusted_data["quality_evaluations"], Dict("matrix_role" => "polar_unitary", "status" => "PASS"))
+  diagnostic = independent_fusion_binding(adjusted; source_s_matrix_locator = "/data/matrix_records/polar_unitary/matrix")
+  result = only(validated_summary(summary_metadata(); ground_space_series = ground, modular_s = [adjusted],
+    fusion_rules = [diagnostic])["modular_data"]["per_size"])["fusion"]
+  @test result["status"] == "DIAGNOSTIC_ONLY"
+  @test isempty(result["nonzero_rule_sets"])
+end
+
+@testset "Independent fusion retains inequivalent candidates and each shape family" begin
+  specs = [ground_spec("size-1", 4.0, 16), ground_spec("size-2", 5.0, 25),
+    ground_spec("size-3", 4.0, 20; family = "rectangle", L1 = 4, L2 = 5)]
+  ground = summary_binding(ground_series_from_specs(specs))
+  sources = [fusion_ready_s("modular-s.small"),
+    fusion_ready_s("modular-s.other-ring"; dimension_ratio = (1 + sqrt(5))/2),
+    fusion_ready_s("modular-s.large"; size_id = "size-2", ground_id = "ground.size-2", size_metric_value = 5.0, N_sites = 25),
+    fusion_ready_s("modular-s.rectangle"; size_id = "size-3", ground_id = "ground.size-3", shape_family_id = "rectangle", N_sites = 20)]
+  fusions = independent_fusion_binding.(sources[[1,2,4]])
+  summary = validated_summary(summary_metadata(["size-1", "size-2", "size-3"]);
+    ground_space_series = ground, modular_s = sources, fusion_rules = fusions)
+  records = Dict(record["size_id"] => record for record in summary["modular_data"]["per_size"])
+  @test records["size-1"]["fusion"]["status"] == "AMBIGUOUS"
+  @test length(records["size-1"]["fusion"]["isomorphism_classes"]) == 2
+  @test length(records["size-1"]["fusion"]["nonzero_rule_sets"]) == 2
+  @test records["size-2"]["fusion"]["status"] == "UNRESOLVED"
+  @test records["size-3"]["fusion"]["status"] == "AVAILABLE"
+  @test length(records["size-3"]["fusion"]["nonzero_rule_sets"]) == 1
+  @test sum(length(record["fusion"]["nonzero_rule_sets"]) for record in values(records)) == 3
+end
+
+@testset "Independent fusion summary round trip resolves retained rule tables" begin
+  mktempdir() do root
+    function materialize(binding)
+      path = joinpath(root, split(binding["path"], '/')...)
+      mkpath(dirname(path))
+      bytes = JSON3.write(binding["artifact"]) * "\n"
+      write(path, bytes)
+      binding["sha256"] = bytes2hex(sha256(codeunits(bytes)))
+      return binding
+    end
+    ground = materialize(summary_binding(ground_series_from_specs([ground_spec("size-1", 4.0, 16)])))
+    source = materialize(fusion_ready_s("modular-s.round-trip"))
+    fusion = materialize(independent_fusion_binding(source))
+    validation = validation_binding([ground, source, fusion])
+    validation["artifact"]["parent_artifacts"] = [SummaryForTest.parent_reference(binding, "test") for binding in [ground, source, fusion]]
+    materialize(validation)
+    artifact = SummaryForTest.assemble_numerical_validation_summary_artifact(summary_metadata();
+      ground_space_series = ground, modular_s = [source], fusion_rules = [fusion], evidence_validation = validation,
+      envelope_metadata = Dict{String, Any}("method" => "ed"))
+    summary = JSON3.read(JSON3.write(artifact), Dict{String, Any})
+    validate_closure = ArtifactValidationForTest.LatticeNumericsHarness.validate_numerical_summary_closure
+    @test validate_closure(summary; repository_root = root)
+    @test ArtifactValidationForTest.validate_registered_schema(summary,
+      joinpath(REPOSITORY_ROOT, "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json")) === nothing
+    sparse = only(only(summary["data"]["modular_data"]["per_size"])["fusion"]["nonzero_rule_sets"])
+    sparse["rules"][1]["outputs"][1]["multiplicity"] += 1
+    @test_throws ErrorException validate_closure(summary; repository_root = root)
+  end
 end
 
 end

@@ -37,7 +37,7 @@ and `numerical-validation-summary-v1`. An explicit audit or debug request may
 add `numerical-summary-rendering-receipt-v1`; the receipt is not produced or
 surfaced by default. Selected optional paths may add v1 raw
 local-indistinguishability, twist-flow, cut, purity, MES, mapping-class,
-Modular-S, or Modular-T artifacts together with their applicable v2 campaign,
+Modular-S, Modular-T, or independent `fusion-rules-v1` artifacts together with their applicable v2 campaign,
 twist, MES, Modular, `modular-data-series-v1`, benchmark-eligibility,
 `observable-diagnostic-v2`, `claim-ledger-v2`,
 `comprehensive-topology-report-v2`, `report-rendering-receipt-v2`, and export
@@ -65,10 +65,13 @@ explicit `full_diagnostics` request flag to activate the optional chain from
 
 1. Resolve the source kind, normalize and snapshot it, derive capabilities,
    and revalidate every candidate symmetry from the resolved coefficients.
-2. Resolve a compatible implementation and environment. If no promoted
-   implementation exists, a calculation request may create one ignored
-   run-local parameterized implementation; any source change invalidates its
-   smoke evidence.
+2. Compare capability-compatible methods and environments at every requested
+   size. Promoted implementations, external numerical packages, and ignored
+   run-local generated implementations are eligible on the same independent
+   validation basis. A source change invalidates its smoke evidence. Missing
+   promoted code does not terminate planning. Preserve candidate costs,
+   rejection reasons, reconstruction requirements, and the selected method in
+   the existing workflow plan.
 3. Pass parse, schema, index bijection, basis dimension, matrix-free versus
    independent dense action, Hermiticity, periodic multiplicity, symmetry,
    sector orthonormality and dimension sum, residual, global coverage,
@@ -181,10 +184,22 @@ a Boolean.
 
 ## Resource model
 
-The feasibility stage evaluates exact basis and conservative vector, Krylov,
-and retained-state storage before execution. It runs the smallest legal smoke
-first and re-estimates larger work from fresh evidence and a fresh local probe.
-No paper-scale production calculation is part of this tracked workflow change.
+The feasibility stage compares exact full and largest working dimensions,
+vector, Krylov, retained-state, and representation costs across applicable
+methods. Energy-only candidates cannot satisfy MES requests without common-basis
+eigenvector reconstruction. Used symmetries must be verified on the current
+Hamiltonian, and T requires a verified microscopic mapping-class action.
+Fusion requires preserved S conventions and vacuum candidates.
+
+Static estimates use current machine and explicit user limits, never hidden
+array budgets. Smallest-legal independent smoke measurements update target
+costs before selection. When a candidate fails, continue through verified
+symmetry blocks, matrix-free and on-demand action, restarted Lanczos,
+sequential sectors, capable packages, equivalent representations, and other
+authorized resources. Record all decisions in the workflow plan. Unknown
+models require no preinstalled model-specific program. Package preparation is
+authorized separately and remains in ignored runtime environments outside
+`work/`. No target scientific calculation is implied by this maintenance.
 
 ## Benchmark hook
 
@@ -213,15 +228,13 @@ benchmark oracle or a universal theorem outside its hypotheses.
 
 ## Implementation status
 
-The composite remains `specification_only` because the required ED eigensolver,
-state-reconstruction, and raw observable producers still have no promoted
-entry points. An actual calculation therefore reaches implementation
-resolution and returns `UNRESOLVED` unless a run-local scientific producer is
-generated and passes every dense-reference, property, artifact, privacy, and
-smoke gate. Once typed raw parents exist, the registered campaign,
-correspondence, scaling, role-selection, twist-transport, MES-branch, Modular,
-Modular-series, concise-summary assembly/rendering, validation, and explicitly
-requested diagnostic, rendering, and export modules are callable `experimental`
-post-processors with independent smoke evidence. This split does not promote ED
-diagonalization, MES optimization, Modular raw-data production, routing, or the
-final diagnosis.
+The composite's `specification_only` status describes reusable promotion only.
+A suitable external package or a run-local scientific producer may execute
+once it passes the independent dense-reference, property, state-reconstruction,
+result-integrity, privacy, and smoke gates. Such a calculation produces real
+numerical results without automatically promoting its implementation. The
+registered campaign, correspondence, scaling, role-selection, twist-transport,
+MES-branch, Modular, summary, validation, and diagnostic modules provide
+callable post-processing. Quality depends on method choice, independent
+validation, complete results, and correct common output, not temporary source
+line counts or a catalog of model-specific programs.

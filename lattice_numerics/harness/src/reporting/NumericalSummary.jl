@@ -2,6 +2,9 @@ module NumericalSummary
 
 using SHA
 
+include(joinpath(@__DIR__, "..", "topology", "VerlindeBranches.jl"))
+using .VerlindeBranches: validate_fusion_rules_artifact
+
 export assemble_numerical_validation_summary,
   assemble_numerical_validation_summary_artifact,
   numerical_summary_envelope,
@@ -714,15 +717,41 @@ function sparse_fusion_rules(table, label)
   return rules
 end
 
-function project_fusion_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
+function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_status = "INSUFFICIENT_DATA")
   primary = Any[]
   evidence = Any[]
   receipt_states = String[]
   has_v2 = false
+  independent_source_ids = Set{String}()
+  for (index, binding) in enumerate(fusion_bindings)
+    artifact, _, _ = binding_parts(binding, "fusion_rules[$(index)]"; expected_types = ["fusion-rules-v1"])
+    data = artifact_data(artifact)
+    source_id = data["source_s_artifact_id"]
+    source_id === nothing || push!(independent_source_ids, String(source_id))
+    outcome = String(data["outcome"])
+    outcome in AVAILABILITY_STATUSES || error("Unknown fusion outcome $(outcome).")
+    has_v2 = true
+    push!(receipt_states, outcome == "UNRESOLVED" ? "UNRESOLVED" : "COMPLETE")
+    isempty(data["branches"]) && push!(receipt_states, outcome)
+    for (branch_index, branch) in enumerate(data["branches"])
+      passed = String(branch["status"]) == "PASS" && outcome in ("AVAILABLE", "AMBIGUOUS")
+      ref = source_reference(binding, "/data/branches/$(branch_index - 1)/rounded_fusion_table", "fusion_rules[$(index)]")
+      state = passed ? "PRIMARY" : outcome == "DIAGNOSTIC_ONLY" ? "DIAGNOSTIC_ONLY" :
+          String(branch["status"]) == "UNRESOLVED" ? "UNRESOLVED" : "UNAVAILABLE"
+      push!(evidence, Dict{String, Any}("branch_id" => String(branch["branch_id"]), "state" => state, "ref" => ref))
+      passed || continue
+      push!(primary, Dict{String, Any}(
+        "branch_id" => String(branch["branch_id"]),
+        "class" => String(branch["fusion_ring_isomorphism_class"]),
+        "rules" => sparse_fusion_rules(branch["rounded_fusion_table"], "rounded fusion table"), "ref" => ref,
+      ))
+    end
+  end
   for (index, binding) in enumerate(bindings)
     artifact, _, _ = binding_parts(
       binding, "modular_s[$(index)]"; expected_types = ["modular-s-v1", "modular-s-v2"],
     )
+    String(artifact["artifact_id"]) in independent_source_ids && continue
     String(artifact["artifact_type"]) == "modular-s-v2" || continue
     has_v2 = true
     data = artifact_data(artifact)
@@ -794,15 +823,17 @@ function project_fusion_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
     rule_sets = Any[]
   elseif isempty(primary)
     if !has_v2
-      status = isempty(bindings) ? String(missing_status) : "NOT_APPLICABLE"
+      status = isempty(bindings) ? String(missing_status) : "UNRESOLVED"
     else
-      states = Set(String(item["state"]) for item in evidence)
+      states = union(Set(String(item["state"]) for item in evidence), Set(receipt_states))
       ambiguous_count = length(unique(
         String(item["branch_id"]) for item in evidence if item["state"] == "AMBIGUOUS"
       ))
       status = ambiguous_count > 0 && length(evidence_ids) > 1 ? "AMBIGUOUS" :
         "UNRESOLVED" in states || "AMBIGUOUS" in states || "UNRESOLVED" in receipt_states ?
-          "UNRESOLVED" : "DIAGNOSTIC_ONLY" in states ? "DIAGNOSTIC_ONLY" : "UNAVAILABLE"
+          "UNRESOLVED" : "DIAGNOSTIC_ONLY" in states ? "DIAGNOSTIC_ONLY" :
+          "INSUFFICIENT_DATA" in states ? "INSUFFICIENT_DATA" :
+          "NOT_APPLICABLE" in states ? "NOT_APPLICABLE" : "UNAVAILABLE"
     end
   else
     status = length(classes) == 1 ? "AVAILABLE" : "AMBIGUOUS"
@@ -1274,10 +1305,11 @@ end
 
 function project_modular_data(
   system_sizes, modular_s_bindings, modular_t_bindings, modular_route_bindings,
-  modular_series_binding, ground_ids, ground_context, ground_binding, validation_binding,
+  modular_series_binding, ground_ids, ground_context, ground_binding, validation_binding, fusion_bindings,
 )
   s_by_size = Dict{String, Vector{Any}}()
   t_by_size = Dict{String, Vector{Any}}()
+  fusion_by_size = Dict{String, Vector{Any}}()
   contexts = Dict{String, Any}(String(id) => context for (id, context) in ground_context)
   for (index, binding) in enumerate(modular_s_bindings)
     size_id = binding_size_id(binding, "modular_s[$(index)]")
@@ -1295,6 +1327,27 @@ function project_modular_data(
     validate_modular_size_binding(binding, artifact, get(ground_ids, size_id, nothing), "modular_t[$(index)]")
     push!(get!(t_by_size, size_id, Any[]), binding)
   end
+  for (index, binding) in enumerate(fusion_bindings)
+    artifact, _, _ = binding_parts(binding, "fusion_rules[$(index)]"; expected_types = ["fusion-rules-v1"])
+    size_id = String(artifact["data"]["size_id"])
+    haskey(binding, "size_id") && String(binding["size_id"]) != size_id && error("Fusion size binding differs from its data.")
+    register_size_context!(contexts, binding, size_id, ground_context, "fusion_rules[$(index)]")
+    source_id = artifact["data"]["source_s_artifact_id"]
+    source_matches = [candidate for candidate in get(s_by_size, size_id, Any[])
+      if candidate["artifact"]["artifact_id"] == source_id]
+    if source_id !== nothing
+      length(source_matches) == 1 || error("Fusion requires its validated S input at the same size.")
+      source_binding = only(source_matches)
+      source_ref = parent_reference(source_binding, "Fusion S source")
+      length(artifact["parent_artifacts"]) == 1 &&
+        parent_identity(only(artifact["parent_artifacts"])) == parent_identity(source_ref) ||
+        error("Fusion S parent reference differs from the selected source.")
+      validate_fusion_rules_artifact(artifact, source_binding["artifact"])
+    else
+      validate_fusion_rules_artifact(artifact)
+    end
+    push!(get!(fusion_by_size, size_id, Any[]), binding)
+  end
   length(modular_route_bindings) <= 1 || error("A campaign may bind at most one modular-route-v1 artifact.")
   route_binding = isempty(modular_route_bindings) ? nothing : only(modular_route_bindings)
   if route_binding !== nothing
@@ -1306,7 +1359,7 @@ function project_modular_data(
     modular_series_binding, system_sizes, contexts, s_by_size, t_by_size, ground_binding,
   )
 
-  size_ids = unique(vcat(String.(system_sizes), collect(keys(s_by_size)), collect(keys(t_by_size))))
+  size_ids = unique(vcat(String.(system_sizes), collect(keys(s_by_size)), collect(keys(t_by_size)), collect(keys(fusion_by_size))))
   sort!(size_ids; by = size_id -> haskey(contexts, size_id) ? (
     0, contexts[size_id].shape_family_id, contexts[size_id].size_metric_value,
     contexts[size_id].N_sites, size_id,
@@ -1322,7 +1375,8 @@ function project_modular_data(
       "N_sites" => context === nothing ? nothing : context.N_sites,
       "s" => project_s_for_size(get(s_by_size, size_id, Any[]); missing_status = route.s_missing),
       "t" => project_t_for_size(get(t_by_size, size_id, Any[]); missing_status = route.t_missing),
-      "fusion" => project_fusion_for_size(get(s_by_size, size_id, Any[]); missing_status = route.fusion_missing),
+      "fusion" => project_fusion_for_size(get(s_by_size, size_id, Any[]);
+        fusion_bindings = get(fusion_by_size, size_id, Any[]), missing_status = route.fusion_missing),
     ))
   end
   display_selection = representative_display_selection(per_size)
@@ -1351,7 +1405,7 @@ end
 
 function collect_bindings(
   ground_binding, scaling_binding, s_bindings, t_bindings, route_bindings,
-  series_binding, validation_binding,
+  series_binding, validation_binding, fusion_bindings = Any[],
 )
   result = Any[]
   ground_binding === nothing || push!(result, (ground_binding, "ground_space_series"))
@@ -1364,6 +1418,9 @@ function collect_bindings(
   end
   for (index, binding) in enumerate(route_bindings)
     push!(result, (binding, "modular_route[$(index)]"))
+  end
+  for (index, binding) in enumerate(fusion_bindings)
+    push!(result, (binding, "fusion_rules[$(index)]"))
   end
   series_binding === nothing || push!(result, (series_binding, "modular_data_series"))
   validation_binding === nothing || push!(result, (validation_binding, "evidence_validation"))
@@ -1423,6 +1480,7 @@ function assemble_numerical_validation_summary(
   modular_t = Any[],
   modular_routes = Any[],
   modular_data_series = nothing,
+  fusion_rules = Any[],
   evidence_validation = nothing,
 )
   require_fields(metadata, [
@@ -1445,11 +1503,11 @@ function assemble_numerical_validation_summary(
 
   scientific_bindings = collect_bindings(
     ground_space_series, finite_size_scaling, modular_s, modular_t, modular_routes,
-    modular_data_series, nothing,
+    modular_data_series, nothing, fusion_rules,
   )
   bindings = collect_bindings(
     ground_space_series, finite_size_scaling, modular_s, modular_t, modular_routes,
-    modular_data_series, evidence_validation,
+    modular_data_series, evidence_validation, fusion_rules,
   )
   validate_source_consistency(bindings, snapshot, run_ids)
   ground = project_ground_space(ground_space_series, finite_size_scaling)
@@ -1467,7 +1525,7 @@ function assemble_numerical_validation_summary(
   )
   modular = project_modular_data(
     system_sizes, collect(modular_s), collect(modular_t), collect(modular_routes),
-    modular_data_series, ground_ids, ground_context, ground_space_series, evidence_validation,
+    modular_data_series, ground_ids, ground_context, ground_space_series, evidence_validation, collect(fusion_rules),
   )
   Set(String(record["size_id"]) for record in modular["per_size"]) == declared_sizes ||
     error("Modular bindings contain a size absent from summary metadata.")
@@ -1584,6 +1642,7 @@ function assemble_numerical_validation_summary_artifact(
   modular_t = Any[],
   modular_routes = Any[],
   modular_data_series = nothing,
+  fusion_rules = Any[],
   evidence_validation = nothing,
   envelope_metadata = Dict{String, Any}(),
 )
@@ -1595,11 +1654,12 @@ function assemble_numerical_validation_summary_artifact(
     modular_t = modular_t,
     modular_routes = modular_routes,
     modular_data_series = modular_data_series,
+    fusion_rules = fusion_rules,
     evidence_validation = evidence_validation,
   )
   bindings = collect_bindings(
     ground_space_series, finite_size_scaling, modular_s, modular_t, modular_routes,
-    modular_data_series, evidence_validation,
+    modular_data_series, evidence_validation, fusion_rules,
   )
   parents = validate_source_consistency(
     bindings, String(metadata["model_snapshot_sha256"]), String.(metadata["run_or_campaign_ids"]),

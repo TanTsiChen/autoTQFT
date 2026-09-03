@@ -32,6 +32,56 @@ adapters, extensible environment map, optional connection/scheduler defaults,
 optional declared limits, and policy. It does not contain package visibility,
 current CPU/memory, identity, or a durable claim of availability.
 
+## Authorized runtime preparation
+
+Method and environment selection uses required numerical capabilities, never a
+model-to-package mapping. A missing promoted implementation can be supplied by
+a capable external package or independently tested run-local implementation.
+Its quality is determined by validation and complete results, not generated
+code length.
+
+`allow_local_package_install = true` explicitly authorizes local installation;
+the default is false. Existing user authorization applies without another
+prompt. Without it, report the missing numerical capability. Keep the selected
+software, commands, and environment candidates in the run's existing workflow
+plan rather than a new scientific result type.
+
+The callable preparation helper is
+`lattice_numerics/harness/src/runtime/RuntimeEnvironment.jl`; its command entry
+point is `lattice_numerics/tools/prepare_runtime_environment.jl`. It creates or
+reuses only:
+
+```text
+lattice_numerics/resources/local/<profile-id>/runtime_envs/<environment-id>/
+```
+
+The TOML request supplies `profile_id`, `environment_id`, `language`,
+`required_capabilities`, optional package/version constraints in `packages`,
+and separate `import_test` and `functional_test` commands. It carries the
+run's Boolean `allow_local_package_install` authorization. Execute it with:
+
+```bash
+julia lattice_numerics/tools/prepare_runtime_environment.jl runtime-request.toml
+```
+
+The explicit `--allow-local-package-install` flag is an equivalent grant for
+that invocation. A compatible existing environment is rechecked without
+installation; an authorized retry may repair missing dependencies.
+
+Use native Julia or Python package managers, retain the actual version lock,
+record installation commands and exit codes, and require both package imports
+and a minimum functional smoke test. Logs and identifying details stay local;
+results carry only neutral environment IDs and package version summaries.
+Global environments are not modified. Fresh-workspace cleanup removes only
+`work/` and preserves installed runtimes. The reproducible harness test setup is
+documented in `lattice_numerics/environments/diagnostics/README.md`.
+
+Resource estimates distinguish machine limits, explicit user operational
+limits, estimated and observed smoke memory, and the safety factor. Compare all
+applicable methods at a size before reporting resource insufficiency, and
+retain formulas, smoke measurements, rejected candidates, and the selection
+reason in the technical workflow plan.
+
 ## Dynamic probe
 
 Run a fresh probe immediately before smoke or production execution:

@@ -413,6 +413,67 @@ end
     @test [record.vacuum_index for record in unsafe.unsafe_vacua] == [1, 2]
 end
 
+@testset "Version-independent fusion envelopes replay every branch" begin
+    matrix = ComplexF64[1 1; 1 -1] / sqrt(2)
+    encoded = Dict("real" => [real.(matrix[i, :]) for i in axes(matrix, 1)],
+                   "imag" => [imag.(matrix[i, :]) for i in axes(matrix, 1)])
+    metadata = Dict("artifact_id" => "fusion.anonymous", "run_id" => "test-run",
+                    "model_snapshot_sha256" => repeat("a", 64))
+    for kind in ("modular-s-v1", "modular-s-v2")
+        source_data = kind == "modular-s-v1" ?
+            Dict{String, Any}("result_matrix" => encoded, "gauge_record" => Dict("ordering" => "recorded"), "quality_status" => "PASS") :
+            Dict{String, Any}("matrix_records" => Dict("blind_convention_aligned" => Dict("matrix" => encoded, "transformation_replay_status" => "PASS")),
+                             "branch_pair" => Dict("pairing_status" => "BLIND_VALID", "conditioning" => Dict("status" => "ACCEPTABLE")),
+                             "quality_evaluations" => [Dict("matrix_role" => "blind_convention_aligned", "status" => "PASS")],
+                             "blind_alignment_receipt" => Dict("status" => "ALIGNED", "alignment_replay_status" => "PASS"), "quality_status" => "PASS")
+        source = Dict{String, Any}("artifact_type" => kind, "artifact_id" => "modular-s.anonymous",
+            "model_snapshot_sha256" => repeat("a", 64), "run_id" => "test-run", "method" => "ed",
+            "status" => "COMPLETED", "data" => source_data)
+        binding = Dict("artifact" => source, "path" => "lattice_numerics/work/anonymous/ed/test-run/outputs/s.json", "sha256" => repeat("b", 64))
+        result = build_fusion_rules_artifact(binding; metadata, size_id = "size-1")
+        @test result["data"]["outcome"] == "AVAILABLE"
+        @test length(result["data"]["branches"]) == 2
+        @test result["data"]["candidate_vacua"] == [0, 1]
+        @test validate_fusion_rules_artifact(result, source)
+        @test all(!haskey(branch, "fusion_coefficients") for branch in result["data"]["branches"])
+        forged = deepcopy(result)
+        forged["data"]["branches"][1]["rounded_fusion_table"][1][1][1] = 2
+        @test_throws ErrorException validate_fusion_rules_artifact(forged, source)
+        missing_branch = deepcopy(result)
+        pop!(missing_branch["data"]["branches"])
+        @test_throws ErrorException validate_fusion_rules_artifact(missing_branch, source)
+        pending = build_fusion_rules_artifact(binding; metadata, size_id = "size-1", evaluated = false)
+        @test pending["data"]["outcome"] == "UNRESOLVED"
+        @test validate_fusion_rules_artifact(pending, source)
+        excluded = build_fusion_rules_artifact(binding; metadata, size_id = "size-1", applicable = false)
+        @test excluded["data"]["outcome"] == "NOT_APPLICABLE"
+        @test validate_fusion_rules_artifact(excluded, source)
+        bad_binding = deepcopy(binding)
+        value = kind == "modular-s-v1" ? bad_binding["artifact"]["data"]["result_matrix"] :
+            bad_binding["artifact"]["data"]["matrix_records"]["blind_convention_aligned"]["matrix"]
+        value["real"][1][1] += 0.2
+        failed = build_fusion_rules_artifact(bad_binding; metadata, size_id = "size-1")
+        @test failed["data"]["outcome"] == "UNAVAILABLE"
+        @test all(!haskey(branch, "rounded_fusion_table") for branch in failed["data"]["branches"])
+        @test validate_fusion_rules_artifact(failed, bad_binding["artifact"])
+        if kind == "modular-s-v2"
+            adjusted = deepcopy(binding)
+            adjusted["artifact"]["data"]["matrix_records"]["polar_unitary"] = deepcopy(adjusted["artifact"]["data"]["matrix_records"]["blind_convention_aligned"])
+            push!(adjusted["artifact"]["data"]["quality_evaluations"], Dict("matrix_role" => "polar_unitary", "status" => "PASS"))
+            diagnostic = build_fusion_rules_artifact(adjusted; metadata, size_id = "size-1",
+                source_s_matrix_locator = "/data/matrix_records/polar_unitary/matrix")
+            @test diagnostic["data"]["outcome"] == "DIAGNOSTIC_ONLY"
+            @test validate_fusion_rules_artifact(diagnostic, adjusted["artifact"])
+            unresolved = deepcopy(binding)
+            unresolved["artifact"]["data"]["blind_alignment_receipt"]["status"] = "AMBIGUOUS"
+            @test build_fusion_rules_artifact(unresolved; metadata, size_id = "size-1")["data"]["outcome"] == "UNRESOLVED"
+        end
+    end
+    absent = build_fusion_rules_artifact(; metadata, size_id = "size-1")
+    @test absent["data"]["outcome"] == "INSUFFICIENT_DATA"
+    @test validate_fusion_rules_artifact(absent)
+end
+
 @testset "Benchmark eligibility is scoped by scientific role" begin
     common_checks = [
         ScientificCheck("model", :MODEL_IDENTITY, "model-A", :pass),

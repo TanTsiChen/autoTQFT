@@ -13,6 +13,8 @@ import .LatticeNumericsHarness
   include("unit/numerical_summary_validation.jl")
   include("unit/workspace_lifecycle.jl")
   include("unit/campaign_orchestration.jl")
+  include("unit/capability_planning.jl")
+  include("unit/runtime_environment.jl")
   include("unit/report_pipeline.jl")
   include("performance/report_pipeline_performance.jl")
   include("performance/numerical_summary_performance.jl")

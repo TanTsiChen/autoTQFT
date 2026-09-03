@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json",
+  "title": "Version-independent numerical fusion rules",
+  "allOf": [
+    {
+      "$ref": "artifact-base-v1.schema.json"
+    },
+    {
+      "properties": {
+        "schema_version": {
+          "const": "fusion-rules-v1"
+        },
+        "artifact_type": {
+          "const": "fusion-rules-v1"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size_id",
+            "source_s_artifact_id",
+            "source_s_matrix_locator",
+            "source_matrix_convention",
+            "candidate_vacua",
+            "branches",
+            "outcome"
+          ],
+          "properties": {
+            "size_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "source_s_artifact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "source_s_matrix_locator": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^/data/"
+            },
+            "source_matrix_convention": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "candidate_vacua": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "uniqueItems": true
+            },
+            "branches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/branch"
+              }
+            },
+            "outcome": {
+              "enum": [
+                "AVAILABLE",
+                "AMBIGUOUS",
+                "UNAVAILABLE",
+                "UNRESOLVED",
+                "INSUFFICIENT_DATA",
+                "NOT_APPLICABLE",
+                "DIAGNOSTIC_ONLY"
+              ]
+            }
+          }
+        },
+        "status": {
+          "const": "COMPLETED"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "vacuum_index",
+        "status",
+        "minimum_denominator",
+        "integrality_error",
+        "imaginary_residual",
+        "negative_leakage",
+        "identity_status",
+        "commutativity_status",
+        "associativity_status",
+        "conjugation_status"
+      ],
+      "properties": {
+        "branch_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "vacuum_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNSAFE",
+            "UNRESOLVED"
+          ]
+        },
+        "minimum_denominator": {
+          "type": "number",
+          "minimum": 0
+        },
+        "integrality_error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "imaginary_residual": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "negative_leakage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "identity_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_EVALUATED"
+          ]
+        },
+        "commutativity_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_EVALUATED"
+          ]
+        },
+        "associativity_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_EVALUATED"
+          ]
+        },
+        "conjugation_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_EVALUATED"
+          ]
+        },
+        "fusion_ring_isomorphism_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rounded_fusion_table": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fusion_ring_isomorphism_class",
+              "rounded_fusion_table"
+            ],
+            "properties": {
+              "identity_status": {
+                "const": "PASS"
+              },
+              "commutativity_status": {
+                "const": "PASS"
+              },
+              "associativity_status": {
+                "const": "PASS"
+              },
+              "conjugation_status": {
+                "const": "PASS"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

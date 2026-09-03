@@ -44,7 +44,7 @@ _SOURCE_PATHS = (
     "prototype/category_l0_exact_independent_c6_archive_core_candidate.py",
     "prototype/category_l0_rank4_a1_level7_even_local_verification_candidate.py",
     "prototype/schemas/category_l0_rank4_a1_level7_even_local_verification_v1_candidate.schema.json",
-    "prototype/solver_verifier_causal_family_independent_c6.py",
+    "prototype/autotqft/verification/independent_scalar_c6.py",
     "prototype/solver_verifier_contract.py",
     "prototype/closed_artifact_archive.py",
     "prototype/closed_artifact_closure.py",

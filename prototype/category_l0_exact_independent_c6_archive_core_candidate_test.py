@@ -140,10 +140,10 @@ def _pair():
 
 def _fake_kernel_execution(source_id, source_schema, source_raw,
                            fusion, braided, _environment, *, positive=True):
-    input_state = CORE.C6._input_document(
+    input_state = CORE.KERNEL.build_input(
         source_id, fusion, braided)
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = CORE.C6._implementation_snapshot()
+     component_closure, sources) = CORE.KERNEL.implementation_snapshot()
     runtime_raw = CI.canonical_bytes({"focused": "runtime"})
     runtime_reference = _reference(
         "focused-independent-runtime", CORE.RUNTIME.SCHEMA, runtime_raw)
@@ -154,8 +154,8 @@ def _fake_kernel_execution(source_id, source_schema, source_raw,
     r_stage = {
         "outcome": "PROVED", "detail": "focused braided result"}
     kernel = {
-        "schema": CORE.C6.KERNEL_SCHEMA,
-        "package_id": input_state["document"]["package_id"],
+        "schema": CORE.KERNEL.KERNEL_SCHEMA,
+        "source_id": input_state["document"]["source_id"],
         "fusion_results": [{
             "presentation_id": fusion[0]["presentation"]["artifact_id"],
             "fusion": f_stage,
@@ -172,13 +172,13 @@ def _fake_kernel_execution(source_id, source_schema, source_raw,
         "braided_presentation_count": 1,
         "braided_attempt_count": 1 if positive else 0,
         "braided_kernel_execution_count": 1 if positive else 0,
-        **{field: True for field in CORE.C6._KERNEL_TRUE_FIELDS},
-        **{field: False for field in CORE.C6._KERNEL_FALSE_FIELDS},
+        **{field: True for field in CORE.KERNEL.KERNEL_TRUE_FIELDS},
+        **{field: False for field in CORE.KERNEL.KERNEL_FALSE_FIELDS},
     }
     kernel_raw = CI.canonical_bytes(kernel)
     kernel_reference = CONTRACT.artifact_reference(
-        CORE.C6.KERNEL_PREFIX + CORE.C6._sha256(kernel_raw),
-        CORE.C6.KERNEL_SCHEMA, kernel_raw)
+        CORE.KERNEL.KERNEL_PREFIX + CORE.KERNEL.sha256(kernel_raw),
+        CORE.KERNEL.KERNEL_SCHEMA, kernel_raw)
     source_reference = _reference(source_id, source_schema, source_raw)
     artifacts = {}
     for reference, raw in (
@@ -216,6 +216,11 @@ def _must_reject(action, label):
 def main():
     pair = _pair()
     source_raw = CI.canonical_bytes({"schema": "focused-source@v1"})
+    _must_reject(
+        lambda: CORE._runtime_loader(CI.canonical_bytes({
+            "schema": CORE.RUNTIME.SCHEMA,
+        })),
+        "a malformed independent runtime")
     original = CORE._kernel_execution
     CORE._kernel_execution = _fake_kernel_execution
     try:

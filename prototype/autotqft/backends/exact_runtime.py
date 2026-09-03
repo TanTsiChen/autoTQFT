@@ -16,7 +16,7 @@ from autotqft.evidence import exact_json as CI
 
 
 SCHEMA = "exact-runtime-attestation@v1"
-_CONTEXT = "single_closed_presentation_primary_process"
+OBSERVATION_CONTEXT = "single_closed_presentation_primary_process"
 _REQUIRED_KEYS = {
     "python_runtime", "julia_runtime", "oscar_environment",
     "singular_runtime", "platform", "thread_environment",
@@ -71,23 +71,25 @@ def _manifest_version(manifest, name):
     return version
 
 
-def _attestation_id(body):
+def _attestation_id(body, observation_context):
     return "exact-runtime-attestation-sha256:" + _sha256(
         b"autoTQFT\0exact-runtime-attestation@v1\0" +
         CI.canonical_bytes({
-            "observation_context": _CONTEXT,
+            "observation_context": observation_context,
             "body": body,
         }))
 
 
-def _validate_live(document, repo):
+def _validate_live(document, repo, expected_context=None):
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(document)
     if (
             document["schema"] != SCHEMA or
-            document["observation_context"] != _CONTEXT or
+            (expected_context is not None and
+             document["observation_context"] != expected_context) or
             set(document["body"]) != _REQUIRED_KEYS or
-            document["attestation_id"] != _attestation_id(document["body"])):
+            document["attestation_id"] != _attestation_id(
+                document["body"], document["observation_context"])):
         raise ValueError("exact runtime attestation contract changed")
     body = document["body"]
     project, manifest_path = _pinned_files(repo)
@@ -139,7 +141,8 @@ def _validate_live(document, repo):
     return document
 
 
-def observe(environment, *, repo=_DEFAULT_REPO):
+def observe(environment, *, repo=_DEFAULT_REPO,
+            observation_context=OBSERVATION_CONTEXT):
     """Observe the source-blind pinned runtime used by one closed verifier."""
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
@@ -184,7 +187,13 @@ def observe(environment, *, repo=_DEFAULT_REPO):
     }
     return _validate_live({
         "schema": SCHEMA,
-        "attestation_id": _attestation_id(body),
-        "observation_context": _CONTEXT,
+        "attestation_id": _attestation_id(body, observation_context),
+        "observation_context": observation_context,
         "body": body,
-    }, repo)
+    }, repo, expected_context=observation_context)
+
+
+def validate_recorded(document, *, repo=_DEFAULT_REPO,
+                      expected_context=None):
+    """Validate a recorded attestation against its exact source checkout."""
+    return _validate_live(document, repo, expected_context=expected_context)

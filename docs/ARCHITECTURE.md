@@ -53,6 +53,9 @@ The live exact Julia closure is intentionally narrow:
   `src/ClosedScalar.jl` owns scalar based-ring, pentagon, and hexagon checks;
 - `prototype/jl/scalar_identity_driver.jl` with `src/ScalarIdentity.jl` owns
   exact scalar SP2 kernel computation;
+- `prototype/jl/scalar_independent_c6_driver.jl` with
+  `src/AtlasFIndependent.jl` and `src/AtlasRIndependent.jl` owns the selected
+  separate exact C6 replay used to qualify a closed scalar presentation;
 - `src/Exact.jl`, `src/CanonicalIdentity.jl`,
   `src/IdentityDomainRegistry.jl`, and `src/CanonicalGaugeLattice.jl` are the
   shared exact identity substrate; and
@@ -108,9 +111,13 @@ exact 43-file independent-C7 source declaration now belongs directly to
 `category_l0_exact_independent_c7_archive_core_candidate`; selected R4
 consumers bind that core rather than the retired CR-1 wrapper. The separate
 single-sample factorized replay tree is absent after P1-R75. The shared
-independent-C6 archive core likewise consumes the retained causal-family kernel
-directly. Frozen candidate bytes and Layer-49/58/62/66 replays remain
-historical evidence, not current orchestration.
+independent-C6 archive core now consumes the current
+`autotqft.verification.independent_scalar_c6` boundary directly. The obsolete
+causal finite-family package/release/qualification graph and its legacy causal
+external-modular consumer are absent; the independent exact modular comparator
+used by the current source-shaped comparison remains. Frozen candidate bytes
+and Layer-49/58/62/66 replays remain historical evidence, not current
+orchestration.
 
 Obsolete flat-current control Runtimes and their predecessor inventory
 wrappers are not architecture layers. Current consumers use direct

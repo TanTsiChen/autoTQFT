@@ -44,7 +44,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer;
+   workload and named consumer. The next selected unit is the direct-component
+   cutover for the fourteen valid Atlas registry/`N`/based-ring descriptors and
+   their eight residual numbered identity/subject source dependencies;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -149,7 +151,7 @@ remains only when its scientific role is named. No bulk deletion follows from
 reachability or file count alone, and no deletion wave may rewrite completed
 databases or released evidence.
 
-At the current 58-file/14,628-line live-core baseline, the first physical
+At the current 62-file/16,397-line live-core baseline, the first physical
 maintainability exit ceiling is 300 executable sources and 120,000 physical
 source lines for the whole checkout. This deliberately leaves roughly five
 times the live file count and eight times its lines for focused tests, selected
@@ -168,7 +170,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R87, bounded units remove whole unselected clusters rather than
+Through P1-R89, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -370,16 +372,25 @@ validator, complete finite-symmetry vertical, and all five complete
 contains 58 `live-core` and 824 `claim-scoped` executable sources: 882 files
 and 405,204 lines in total. P1-R remains above both exit ceilings.
 
-The next material P1-R unit is the selected independent-C6 boundary, not
-another small wrapper deletion. Freeze the complete `R4_005 = A1_7_even`
-workload, move its genuinely generic independent scalar verification kernel
-out of the old causal-family package/private-helper surface and into the
-current verification boundary, and compare complete exact receipts and
-resource behavior. Only after that cutover may the obsolete causal
-finite-family release/qualification/package cluster and its downstream legacy
-external-modular consumer be retired or explicitly deferred as whole
-propositions. Do not sever the current R4 independent-C6 or external M3
-consumer merely to reduce counts.
+P1-R89 freezes the complete `R4_005 = A1_7_even` workload, moves its generic
+independent scalar C6 kernel into the current verification boundary, and
+removes the obsolete causal finite-family package/release/qualification graph
+and its downstream legacy causal external-modular consumer. The pre-cut
+two-F/four-R atlas control passed through qualification and modular projection;
+the current exact modular comparator remains. The old and new R4 kernel
+scientific projections are exactly equal, physical reopen passes, and matched
+executions took 37.81 and 36.65 seconds. The source-bound implementation,
+receipt, and archive IDs intentionally differ. This removes 24 executable
+sources and 14,023 net lines; the lifecycle inventory is now 62 `live-core`
+and 796 `claim-scoped` sources, 858 files and 391,181 lines in total.
+
+The next material P1-R unit is the remaining Atlas direct-component boundary,
+not another wrapper deletion. Freeze the fourteen valid
+registry/`N`/based-ring descriptor closures, replace their dependency on atlas
+subject v2 and identity v2--v8 with their already selected direct current
+components, and compare exact callback outputs and closure accounting. Do not
+refresh a frozen descriptor digest to make a stale path appear current; either
+perform a genuine consumer cutover or retain the dependency.
 
 Select later P1-R units in this order:
 

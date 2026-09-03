@@ -81,8 +81,7 @@ def _coordinate_universe(document):
     return f_keys, r_keys
 
 
-def validate_complete(document):
-    """Validate exact shape, roots, and the complete scalar coordinate universe."""
+def _validate_common(document):
     try:
         CI.canonical_bytes(document)
         _validator().validate(document)
@@ -109,8 +108,22 @@ def validate_complete(document):
     for name in ("F", "R"):
         for coordinate, value in document[name].items():
             _validate_exact_value(value, name + "[" + coordinate + "]")
-    expected_f, expected_r = _coordinate_universe(document)
+    return _coordinate_universe(document)
+
+
+def validate_complete(document):
+    """Validate one complete exact scalar braided ``N/F/R`` presentation."""
+    expected_f, expected_r = _validate_common(document)
     if set(document["F"]) != expected_f or set(document["R"]) != expected_r:
         raise CompleteScalarSpecRejected(
             "presentation does not materialize its complete scalar F/R universe")
+    return document
+
+
+def validate_complete_fusion(document):
+    """Validate one complete exact scalar fusion ``N/F`` presentation."""
+    expected_f, _expected_r = _validate_common(document)
+    if set(document["F"]) != expected_f or document["R"] != {}:
+        raise CompleteScalarSpecRejected(
+            "presentation does not materialize its complete scalar F universe")
     return document

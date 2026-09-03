@@ -1,6 +1,6 @@
 #!/usr/bin/env julia
 
-"""One-process independent C6 replay for a complete causal scalar family.
+"""One-process independent C6 replay for complete scalar presentations.
 
 Every F presentation receives the complete independent associator replay once.
 An R presentation is checked only after its exact N/F transport equals a
@@ -23,11 +23,9 @@ const AR = AtlasRIndependent
 const AF = AtlasRIndependent.AtlasFIndependent
 const QQB = AR.QQB
 
-const INPUT_SCHEMA =
-    "scientific-causal-family-independent-c6-input@v1-candidate"
-const OUTPUT_SCHEMA =
-    "scientific-causal-family-independent-c6-kernel@v1-candidate"
-const RUNTIME_CONTEXT = "cr1_successor_independent_c6_process"
+const INPUT_SCHEMA = "scientific-independent-scalar-c6-input@v1-candidate"
+const OUTPUT_SCHEMA = "scientific-independent-scalar-c6-kernel@v1-candidate"
+const RUNTIME_CONTEXT = "single_closed_presentation_independent_c6_process"
 const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 const PROGRESS_SCHEMA =
     "scientific-operational-progress-event@v1-candidate"
@@ -45,7 +43,7 @@ function _emit_progress(
             "none" : join(string.(coordinate), "|")
         document = Dict{String,Any}(
             "schema" => PROGRESS_SCHEMA,
-            "lane" => "causal_family_independent_c6",
+            "lane" => "independent_scalar_c6",
             "context" => "KERNEL",
             "phase" => String(phase),
             "unit_kind" => String(unit_kind),
@@ -90,20 +88,20 @@ function _validate_runtime_request(path)
     runtime = JSON.parsefile(path)
     Set(keys(runtime)) == Set([
         "schema", "attestation_id", "observation_context", "body"]) ||
-        error("family independent C6 runtime fields changed")
-    runtime["schema"] == "exact-runtime-attestation@v2" ||
-        error("family independent C6 requires exact-runtime v2")
+        error("independent scalar C6 runtime fields changed")
+    runtime["schema"] == "exact-runtime-attestation@v1" ||
+        error("independent scalar C6 requires exact-runtime v1")
     runtime["observation_context"] == RUNTIME_CONTEXT ||
-        error("family independent C6 runtime context changed")
+        error("independent scalar C6 runtime context changed")
     body = runtime["body"]
     body isa AbstractDict ||
-        error("family independent C6 runtime body is absent")
+        error("independent scalar C6 runtime body is absent")
     observed = ExactRuntimeProbe.observe_julia_runtime()
     for key in (
             "julia_runtime", "oscar_environment", "singular_runtime",
             "platform", "thread_environment")
         get(body, key, nothing) == observed[key] ||
-            error("family independent C6 scientific runtime changed at $key")
+            error("independent scalar C6 scientific runtime changed at $key")
     end
     runtime
 end
@@ -129,7 +127,7 @@ function _verify_braiding_after_proved_f(loaded, path; progress=nothing)
     catch failure
         return (
             :UNRESOLVED,
-            "independent family R replay could not reconstruct its transport: " *
+            "independent scalar R replay could not reconstruct its transport: " *
             sprint(showerror, failure))
     end
     Nv(a, b, c) = get(multiplicities, (a, b, c), 0)
@@ -319,47 +317,47 @@ end
 
 function _validate_input(document)
     Set(keys(document)) == Set([
-        "schema", "package_id", "fusion_presentations",
+        "schema", "source_id", "fusion_presentations",
         "braided_presentations"]) ||
-        error("family independent C6 input fields changed")
+        error("independent scalar C6 input fields changed")
     document["schema"] == INPUT_SCHEMA ||
-        error("family independent C6 input schema changed")
-    document["package_id"] isa AbstractString ||
-        error("family independent C6 package identity is absent")
+        error("independent scalar C6 input schema changed")
+    document["source_id"] isa AbstractString ||
+        error("independent scalar C6 source identity is absent")
     fusion = document["fusion_presentations"]
     braided = document["braided_presentations"]
     fusion isa AbstractVector && !isempty(fusion) ||
-        error("family independent C6 requires a nonempty F family")
+        error("independent scalar C6 requires a nonempty F batch")
     braided isa AbstractVector ||
-        error("family independent C6 R family is malformed")
+        error("independent scalar C6 R batch is malformed")
     [String(row["presentation_id"]) for row in fusion] == sort(
         [String(row["presentation_id"]) for row in fusion]) ||
-        error("family independent C6 F rows are not canonical")
+        error("independent scalar C6 F rows are not canonical")
     [String(row["presentation_id"]) for row in braided] == sort(
         [String(row["presentation_id"]) for row in braided]) ||
-        error("family independent C6 R rows are not canonical")
+        error("independent scalar C6 R rows are not canonical")
     length(Set(String(row["presentation_id"]) for row in fusion)) ==
-        length(fusion) || error("family independent C6 repeats an F row")
+        length(fusion) || error("independent scalar C6 repeats an F row")
     length(Set(String(row["presentation_id"]) for row in braided)) ==
-        length(braided) || error("family independent C6 repeats an R row")
+        length(braided) || error("independent scalar C6 repeats an R row")
     for row in fusion
         Set(keys(row)) == Set(["presentation_id", "transport"]) ||
-            error("family independent C6 F row fields changed")
+            error("independent scalar C6 F row fields changed")
     end
     fids = Set(String(row["presentation_id"]) for row in fusion)
     for row in braided
         Set(keys(row)) == Set([
             "presentation_id", "parent_fusion_presentation_id",
             "transport"]) ||
-            error("family independent C6 R row fields changed")
+            error("independent scalar C6 R row fields changed")
         String(row["parent_fusion_presentation_id"]) in fids ||
-            error("family independent C6 R row names an absent F parent")
+            error("independent scalar C6 R row names an absent F parent")
     end
     fusion, braided
 end
 
 
-function replay_family(document)
+function replay_presentations(document)
     fusion, braided = _validate_input(document)
     fusion_results = Any[]
     loaded_by_id = Dict{String,Any}()
@@ -441,7 +439,7 @@ function replay_family(document)
 
     Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
-        "package_id" => String(document["package_id"]),
+        "source_id" => String(document["source_id"]),
         "fusion_results" => fusion_results,
         "braided_results" => braided_results,
         "fusion_execution_count" => length(fusion_results),
@@ -469,11 +467,11 @@ end
 
 function main()
     length(ARGS) == 3 || error(
-        "usage: scientific_causal_family_independent_c6_driver.jl " *
+        "usage: scalar_independent_c6_driver.jl " *
         "INPUT RUNTIME_ATTESTATION OUTPUT")
     input_path, runtime_path, output_path = ARGS
     _validate_runtime_request(runtime_path)
-    result = replay_family(JSON.parsefile(input_path))
+    result = replay_presentations(JSON.parsefile(input_path))
     open(output_path, "w") do handle
         JSON.print(handle, result)
     end

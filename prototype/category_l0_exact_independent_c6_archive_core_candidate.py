@@ -13,10 +13,10 @@ import os
 
 import jsonschema
 
+from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification import independent_scalar_c6 as KERNEL
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
-import exact_runtime_attestation_v2 as RUNTIME
-import solver_verifier_causal_family_independent_c6 as C6
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_batch as BATCH
 
@@ -40,9 +40,9 @@ _COMMON_CHILD_PROFILES = {
     "complete-exact-nf-presentation@v1": "application/json",
     SUBJECT_SCHEMA: "application/json",
     CONTRACT.RECEIPT_SCHEMA: "application/json",
-    C6.INPUT_SCHEMA: "application/json",
-    C6.KERNEL_SCHEMA: "application/json",
-    C6.IMPLEMENTATION_SCHEMA: "application/json",
+    KERNEL.INPUT_SCHEMA: "application/json",
+    KERNEL.KERNEL_SCHEMA: "application/json",
+    KERNEL.IMPLEMENTATION_SCHEMA: "application/json",
     RUNTIME.SCHEMA: "application/json",
     "implementation-source@v1": "text/plain",
     "json-document-source@v1": "application/json",
@@ -88,8 +88,8 @@ def parse_json(raw, label):
 def _subject_loader(raw):
     document = parse_json(raw, "independent C6 subject")
     try:
-        C6.DBS.validate_spec_v3(document)
-    except (jsonschema.ValidationError, KeyError, TypeError, ValueError) as exc:
+        KERNEL.validate_braided_spec(document)
+    except (KeyError, TypeError, ValueError) as exc:
         raise ExactIndependentC6ArchiveCoreRejected(
             "independent C6 subject is not exact spec@v3") from exc
     if (
@@ -104,8 +104,8 @@ def _subject_loader(raw):
 def _fusion_subject_loader(raw):
     document = parse_json(raw, "independent C6 fusion subject")
     try:
-        C6.DBS.validate_spec_v3(document)
-    except (jsonschema.ValidationError, KeyError, TypeError, ValueError) as exc:
+        KERNEL.validate_fusion_spec(document)
+    except (KeyError, TypeError, ValueError) as exc:
         raise ExactIndependentC6ArchiveCoreRejected(
             "independent C6 fusion subject is not exact spec@v3") from exc
     if (
@@ -126,9 +126,11 @@ def _receipt_loader(raw):
 
 def _runtime_loader(raw):
     try:
-        return RUNTIME.validate_recorded(
-            parse_json(raw, "independent C6 runtime"), repo=C6._REPO)
-    except (KeyError, OSError, TypeError, ValueError) as exc:
+        return KERNEL.validate_runtime(
+            parse_json(raw, "independent C6 runtime"))
+    except (
+            jsonschema.ValidationError,
+            KeyError, OSError, TypeError, ValueError) as exc:
         raise ExactIndependentC6ArchiveCoreRejected(
             "independent C6 runtime binding changed") from exc
 
@@ -259,8 +261,8 @@ def _predicate_plan(contract_proposition):
 
 def _put(store, reference, raw):
     try:
-        C6._reference_matches_raw(reference, raw, "independent C6 evidence")
-    except C6.CausalFamilyIndependentC6Rejected as exc:
+        KERNEL.reference_matches(reference, raw, "independent C6 evidence")
+    except KERNEL.IndependentScalarC6Rejected as exc:
         raise ExactIndependentC6ArchiveCoreRejected(str(exc)) from exc
     prior = store.get(reference["artifact_id"])
     if prior is not None and prior != (reference, raw):
@@ -271,20 +273,18 @@ def _put(store, reference, raw):
 def _kernel_execution(source_id, source_schema, source_root_raw,
                       fusion, braided, environment):
     """Run the common independent kernel and collect its exact closure."""
-    input_state = C6._input_document(source_id, fusion, braided)
+    input_state = KERNEL.build_input(source_id, fusion, braided)
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = C6._implementation_snapshot()
-    clean = C6._scrubbed_environment(environment)
+     component_closure, sources) = KERNEL.implementation_snapshot()
+    clean = KERNEL.scrubbed_environment(environment)
     try:
-        runtime = RUNTIME.observe(
-            clean, observation_context=RUNTIME.OBSERVATION_CONTEXT,
-            operational_timeout_seconds=None, repo=C6._REPO)
-        kernel, kernel_raw = C6._run_kernel(input_state, runtime, clean)
-    except C6.CausalFamilyIndependentC6Unavailable as exc:
+        runtime = KERNEL.observe_runtime(clean)
+        kernel, kernel_raw = KERNEL.run_kernel(input_state, runtime, clean)
+    except KERNEL.IndependentScalarC6Unavailable as exc:
         raise ExactIndependentC6ArchiveCoreUnavailable(
             "independent C6 kernel did not close") from exc
     except (
-            C6.CausalFamilyIndependentC6Rejected,
+            KERNEL.IndependentScalarC6Rejected,
             jsonschema.ValidationError,
             KeyError, TypeError, ValueError) as exc:
         raise ExactIndependentC6ArchiveCoreRejected(
@@ -296,7 +296,8 @@ def _kernel_execution(source_id, source_schema, source_root_raw,
     runtime_reference = CONTRACT.artifact_reference(
         runtime["attestation_id"], RUNTIME.SCHEMA, runtime_raw)
     kernel_reference = CONTRACT.artifact_reference(
-        C6.KERNEL_PREFIX + C6._sha256(kernel_raw), C6.KERNEL_SCHEMA, kernel_raw)
+        KERNEL.KERNEL_PREFIX + KERNEL.sha256(kernel_raw),
+        KERNEL.KERNEL_SCHEMA, kernel_raw)
     source_reference = CONTRACT.artifact_reference(
         source_id, source_schema, source_root_raw)
     artifacts = {}
@@ -417,13 +418,13 @@ def _pair_presentation(reference, raw, level):
             "artifact_schema") != expected_schema:
         _reject("independent C6 pair has an invalid " + level + " profile")
     try:
-        C6._reference_matches_raw(
+        KERNEL.reference_matches(
             reference, raw, "independent C6 pair " + level + " subject")
         document = parse_json(raw, "independent C6 pair " + level + " subject")
-        C6.DBS.validate_spec_v3(document)
+        (KERNEL.validate_fusion_spec if level == "F" else
+         KERNEL.validate_braided_spec)(document)
     except (
-            C6.CausalFamilyIndependentC6Rejected,
-            jsonschema.ValidationError,
+            KERNEL.IndependentScalarC6Rejected,
             KeyError, TypeError, ValueError) as exc:
         raise ExactIndependentC6ArchiveCoreRejected(
             "independent C6 pair has an invalid " + level + " subject") \
@@ -458,13 +459,13 @@ def _pair_primary_receipt(reference, raw, subject, level,
 
 def _pair_join_implementation(repo=None):
     relative = "prototype/category_l0_exact_independent_c6_archive_core_candidate.py"
-    snapshot_repo = C6._REPO if repo is None else os.fspath(repo)
+    snapshot_repo = KERNEL.REPO if repo is None else os.fspath(repo)
     try:
         raw = open(os.path.join(snapshot_repo, relative), "rb").read()
     except OSError as exc:
         raise ExactIndependentC6ArchiveCoreUnavailable(
             "independent C6 pair join implementation is unavailable") from exc
-    reference = C6._component_reference(relative, raw)
+    reference = KERNEL.component_reference(relative, raw)
     return reference, raw
 
 
@@ -527,40 +528,40 @@ def _build_pair_receipts(
         *, implementation_repo=None):
     f_stage = common["kernel"]["fusion_results"][0]["fusion"]
     r_kernel = common["kernel"]["braided_results"][0]
-    f_trace = C6._f_trace(
+    f_trace = KERNEL.fusion_trace(
         f_stage, common["input_state"]["reference"],
         common["kernel_reference"])
     fusion_independent = CONTRACT.build_independent_object_receipt(
         subject=pair["fusion_subject"],
         proposition_profile=PAIR_PROPOSITION_PROFILES["F"],
-        verification_route_profile=C6._ROUTE_PROFILE["F"],
+        verification_route_profile=KERNEL.ROUTE_PROFILE["F"],
         runtime_contract=common["runtime_reference"],
         implementation=common["implementation_reference"],
         component_closure=common["component_closure"],
         primary_receipt_id=fusion_primary["receipt_id"],
         primary_implementation_id=fusion_primary["body"]["implementation"]
             ["artifact_id"],
-        predicate_plan=C6._predicate_plan("F"), execution_trace=f_trace,
+        predicate_plan=KERNEL.predicate_plan("F"), execution_trace=f_trace,
         outcome=f_stage["outcome"])
     fusion_independent_raw = CI.canonical_bytes(fusion_independent)
     fusion_independent_reference = CONTRACT.document_reference(
         fusion_independent)
-    r_trace = C6._r_trace(
+    r_trace = KERNEL.braided_trace(
         r_kernel["fusion_parent"], r_kernel["braided"],
         common["input_state"]["reference"], common["kernel_reference"],
         fusion_independent_reference)
-    braided_outcome = C6._outcome_for_r(r_kernel)
+    braided_outcome = KERNEL.braided_outcome(r_kernel)
     braided_independent = CONTRACT.build_independent_object_receipt(
         subject=pair["braided_subject"],
         proposition_profile=PAIR_PROPOSITION_PROFILES["R"],
-        verification_route_profile=C6._ROUTE_PROFILE["R"],
+        verification_route_profile=KERNEL.ROUTE_PROFILE["R"],
         runtime_contract=common["runtime_reference"],
         implementation=common["implementation_reference"],
         component_closure=common["component_closure"],
         primary_receipt_id=braided_primary["receipt_id"],
         primary_implementation_id=braided_primary["body"]["implementation"]
             ["artifact_id"],
-        predicate_plan=C6._predicate_plan("R"), execution_trace=r_trace,
+        predicate_plan=KERNEL.predicate_plan("R"), execution_trace=r_trace,
         outcome=braided_outcome)
     braided_independent_raw = CI.canonical_bytes(braided_independent)
     braided_independent_reference = CONTRACT.document_reference(
@@ -738,14 +739,14 @@ def validate_primary_pair_reopened(
         "parent_fusion_presentation": pair["fusion_subject"],
         "spec": braided_spec,
     }]
-    input_state = C6._input_document(source_id, fusion, braided)
+    input_state = KERNEL.build_input(source_id, fusion, braided)
     if (
             body["kernel_input"] != input_state["reference"] or
             resolved.artifact_bytes(input_state["reference"]["artifact_id"]) !=
                 input_state["raw"]):
         _reject("independent C6 pair input changed")
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = C6._implementation_snapshot(
+     component_closure, sources) = KERNEL.implementation_snapshot(
          implementation_repo)
     if (
             body["independent_implementation"] != implementation_reference or
@@ -771,10 +772,11 @@ def validate_primary_pair_reopened(
     if runtime_reference != body["runtime_contract"]:
         _reject("independent C6 pair runtime reference changed")
     kernel_raw = resolved.artifact_bytes(body["kernel_result"]["artifact_id"])
-    kernel = C6._validate_kernel(
+    kernel = KERNEL.validate_kernel(
         _canonical_loader(kernel_raw), input_state["document"])
     kernel_reference = CONTRACT.artifact_reference(
-        C6.KERNEL_PREFIX + C6._sha256(kernel_raw), C6.KERNEL_SCHEMA, kernel_raw)
+        KERNEL.KERNEL_PREFIX + KERNEL.sha256(kernel_raw),
+        KERNEL.KERNEL_SCHEMA, kernel_raw)
     if kernel_reference != body["kernel_result"]:
         _reject("independent C6 pair kernel reference changed")
     common = {
@@ -876,14 +878,14 @@ def validate_reopened(
               for row in source_rows]
     braided = [{**row, "parent_fusion_presentation": row["presentation"]}
                for row in fusion]
-    input_state = C6._input_document(source_id, fusion, braided)
+    input_state = KERNEL.build_input(source_id, fusion, braided)
     if (
             body["kernel_input"] != input_state["reference"] or
             resolved.artifact_bytes(input_state["reference"]["artifact_id"]) !=
                 input_state["raw"]):
         _reject("independent C6 input changed")
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = C6._implementation_snapshot(
+     component_closure, sources) = KERNEL.implementation_snapshot(
          implementation_repo)
     if (
             body["independent_implementation"] != implementation_reference or
@@ -902,10 +904,11 @@ def validate_reopened(
             runtime_raw) != body["runtime_contract"]:
         _reject("independent C6 runtime reference changed")
     kernel_raw = resolved.artifact_bytes(body["kernel_result"]["artifact_id"])
-    kernel = C6._validate_kernel(
+    kernel = KERNEL.validate_kernel(
         _canonical_loader(kernel_raw), input_state["document"])
     expected_kernel = CONTRACT.artifact_reference(
-        C6.KERNEL_PREFIX + C6._sha256(kernel_raw), C6.KERNEL_SCHEMA, kernel_raw)
+        KERNEL.KERNEL_PREFIX + KERNEL.sha256(kernel_raw),
+        KERNEL.KERNEL_SCHEMA, kernel_raw)
     if expected_kernel != body["kernel_result"]:
         _reject("independent C6 kernel reference changed")
     f_by_id = {

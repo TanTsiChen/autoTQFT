@@ -12,9 +12,9 @@ order.
 
 The live theory implementation is:
 
-- 26 Python live-core sources (about 6,200 lines) under
+- 27 Python live-core sources (about 6,800 lines) under
   `prototype/autotqft/`;
-- 11 Julia live-core sources (about 3,000 lines) in the selected exact-kernel
+- 14 Julia live-core sources (about 4,200 lines) in the selected exact-kernel
   closure;
 - explicit stages for search, completion, verification, identity, and evidence;
 - no flat `prototype/*.py` live owner;
@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 882 executable sources
-and 405,204 lines: 58 `live-core`, 824 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 858 executable sources
+and 391,181 lines: 62 `live-core`, 796 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -31,9 +31,9 @@ the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
 
 The Python/Julia boundary is now narrow for the active scalar vertical.
 Python owns control and evidence. Julia owns exact scalar materialization,
-coherence checks, and identity kernels where the exact implementation is
-currently justified. Legacy Julia solver code remains claim-scoped rather than
-part of the live vertical.
+coherence checks, identity, and the selected independent-C6 replay where the
+exact implementation is currently justified. Legacy Julia solver code remains
+claim-scoped rather than part of the live vertical.
 
 The 2026-09-03 host reboot ended all admitted heavy workers and their `tmux`
 sessions. The primary repository, exact Git commits, frozen scientific inputs,
@@ -293,6 +293,19 @@ finite-symmetry completion/verifier/identity/evidence vertical passes, and all
 five complete `R4_005 = A1_7_even` controls pass. A future M3 Kac execution
 must use a then-current external-comparison owner rather than reviving this
 historical orchestration stack.
+
+P1-R89 moves the generic independent scalar C6 kernel into the current
+verification boundary and removes the obsolete causal finite-family package,
+identity/admission/C6/C7 qualification/release orchestration plus its legacy
+causal external-modular consumer: 24 executable sources and 14,023 net source
+lines. The preserved exact modular comparator remains. A complete pre-cut
+two-F/four-R atlas control passed through physical package replay, identity,
+independent C6/C7, qualification, and modular projection. Across the cut, the
+fixed `R4_005` presentation remains `30/335/23`, the old and new independent
+kernel scientific projections are exactly equal, both F and R remain
+`PROVED`, physical reopen passes, and matched runs took 37.81 and 36.65
+seconds. Source-bound receipt and archive IDs change as required; no old
+receipt is reused or reminted.
 
 ## Scientific state by lane
 
@@ -609,7 +622,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R87, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R89, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R80, bounded units remove whole unselected clusters rather than
+Through P1-R81, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -266,10 +266,19 @@ passed their own non-authoritative archive propositions. Static include review
 and the formal G5 independent test establish that G5 uses the retained
 Layer-85 archive-only path rather than this current-CR1 branch. Frozen JSON,
 the common record engine, direct F/R C7 owners, and selected independent
-mathematics remain; no compatibility Runtime replaces the cut. The lifecycle
-inventory now contains 58 `live-core` and 862 `claim-scoped` executable
-sources: 920 files and 421,961 lines in total. P1-R remains above both exit
-ceilings.
+mathematics remain; no compatibility Runtime replaces the cut.
+
+P1-R81 removes the isolated symmetry-primary subject-bound local-validity
+splitter as one whole experiment: its Python owner/test, private Julia driver,
+and two private kernel schemas. The frozen pre-cut test passes its complete
+four-level A1 F-parent/R-child receipt and negative controls. No source,
+artifact, gate, result, or protected computation consumed it. Complete A1
+construction, dense pentagon/two-hexagon verification, independent member
+replay, identity, and persistence remain selected; only the unselected
+process-local optimization that avoided replaying pentagon in the R child is
+deferred. The lifecycle inventory now contains 58 `live-core` and 859
+`claim-scoped` executable sources: 917 files and 419,370 lines in total. P1-R
+remains above both exit ceilings.
 
 Select later P1-R units in this order:
 

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 920 executable sources
-and 421,961 lines: 58 `live-core`, 862 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 917 executable sources
+and 419,370 lines: 58 `live-core`, 859 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -179,6 +179,19 @@ the generic exact record engine, current F/R C7 owners, frozen JSON evidence,
 and all completed data remain. This is explicit deferral of obsolete
 release/admission packaging, not a weaker verifier, category result, or
 scientific claim.
+
+P1-R81 removes the residual process-local symmetry-primary F-parent/R-child
+validity splitter, its private Julia driver, focused test, and two private
+kernel schemas: three executable sources and 2,591 source lines. The isolated
+experiment had no consumer beyond its own test, no gate, retained result,
+source-bound artifact, protected computation, or lifecycle authority. Its
+frozen pre-cut four-level A1 control passed the exact F/R subject, receipt,
+runtime, mutation, disproved, and incomplete-input propositions. The retained
+A1 path still reconstructs complete `N/F/R`, checks pentagon and both
+hexagons, independently replays every selected member, computes identity, and
+tests persistence. The old optimization of reusing a process-local positive F
+receipt so that R checks only the hexagons is explicitly deferred rather than
+kept as a second verification framework.
 
 ## Scientific state by lane
 
@@ -494,7 +507,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R80, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R81, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

@@ -502,7 +502,6 @@ prototype/jl/scientific_scalar_fusion_coverage_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_main_slice_fixture.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_quotient_candidate_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_quotient_driver.jl,claim-scoped
-prototype/jl/scientific_symmetry_primary_subject_bound_local_validity_driver.jl,claim-scoped
 prototype/jl/solver_validate.jl,claim-scoped
 prototype/jl/spec_v3_e2e_driver.jl,claim-scoped
 prototype/jl/spine_edges.jl,claim-scoped
@@ -749,8 +748,6 @@ prototype/solver_verifier_causal_proposal_toric_profile_v5_candidate_test.py,cla
 prototype/solver_verifier_causal_survivor_identity.py,claim-scoped
 prototype/solver_verifier_causal_survivor_identity_batch_test.py,claim-scoped
 prototype/solver_verifier_causal_survivor_identity_test.py,claim-scoped
-prototype/solver_verifier_causal_symmetry_primary_subject_bound_local_validity.py,claim-scoped
-prototype/solver_verifier_causal_symmetry_primary_subject_bound_local_validity_test.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism_independent.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism_test.py,claim-scoped

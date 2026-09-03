@@ -162,6 +162,15 @@ F/R C7 owners remain available to their selected consumers. Frozen Runtime,
 layer, and observation JSON retain their historical bytes, while the deleted
 owners' private schemas and tests are not architecture layers.
 
+P1-R81 removes the last isolated process-local symmetry-primary F-to-R
+validity splitter. It was a tested optimization experiment, not a selected
+architecture owner: no consumer used its private receipts, and its R driver
+avoided pentagon only by retaining a live positive F execution in the same
+process. The current architecture keeps the complete A1 construction,
+pentagon/two-hexagon verification, independent member replay, identity, and
+persistence paths. It does not retain a second receipt framework solely for
+that unselected optimization.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

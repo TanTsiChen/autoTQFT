@@ -132,6 +132,15 @@ already frozen G5 package; it reads archived bytes and is not a current CR-1
 producer, Python implementation owner, or live search dependency. The
 unclosed 88-profile release-replay orchestration is not current code.
 
+P1-R78 removes the completed executable L0 qualification/performance/
+activation producer chain. The retained L0 experiment consists of the
+partial-canonical and incremental-associativity implementations plus the v3
+whole-subtree campaign; it consumes the immutable activation-review JSON as a
+content-bound selection prerequisite. That JSON and the earlier qualification
+JSON, schemas, Lean proofs, released rings, and producing Git revisions remain
+evidence, but their one-shot writers and private controls are not current
+architecture layers.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

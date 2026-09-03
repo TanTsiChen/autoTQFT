@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R77, bounded units remove whole unselected clusters rather than
+Through P1-R78, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -231,11 +231,19 @@ the old component and Runtime chains fail closed before the cut, while all
 fourteen valid current registry/`N`/based-ring source closures and their
 selected callbacks pass after it. Eight lower identity/subject implementation
 files remain because those valid closures still bind their exact bytes. No
-current or frozen artifact is reminted to erase that dependency. The lifecycle
-inventory now contains 58 `live-core` and 919 `claim-scoped` executable
-sources: 977 files and 445,679 lines in total.
-This remains far above the physical exit ceiling. Classification is an audit
-boundary, not a retention result.
+current or frozen artifact is reminted to erase that dependency. At that
+checkpoint the lifecycle inventory contained 58 `live-core` and 919
+`claim-scoped` executable sources: 977 files and 445,679 lines in total.
+
+P1-R78 removes the fifteen-source, 3,572-line L0 partial-canonical and
+incremental-associativity qualification/activation producer chain after its
+algorithm was selected into the retained v3 campaign. The current candidate
+implementations and whole-subtree campaign pass their pre-cut controls and
+bind the immutable activation-review JSON directly. Generated JSON, schemas,
+Lean proofs, released rings, and Git history remain; no completed evidence is
+rewritten. The lifecycle inventory now contains 58 `live-core` and 904
+`claim-scoped` executable sources: 962 files and 442,107 lines in total. This
+remains far above the physical exit ceiling.
 
 Select later P1-R units in this order:
 

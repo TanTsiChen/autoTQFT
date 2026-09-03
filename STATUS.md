@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 977 executable sources
-and 445,679 lines: 58 `live-core`, 919 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 962 executable sources
+and 442,107 lines: 58 `live-core`, 904 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -136,6 +136,21 @@ low numbered identity/subject sources remain only because those fourteen
 declared closures still bind them; they are not deleted or reminted merely to
 improve the count. Frozen JSON, schemas, Julia refinement mathematics, Git
 history, completed data, and protected computations are unchanged.
+
+P1-R78 removes the completed L0 partial-canonical and incremental-
+associativity qualification, performance, and activation producer chain:
+fifteen claim-scoped Julia/Python sources and 3,572 source lines. The current
+partial-canonical and incremental implementations, v3 whole-subtree
+campaign/resume path, generated qualification and activation-review JSON,
+schemas, Lean proofs, released rings, and Git history remain. Before the cut,
+the current rank-two-through-five incremental differential and v3 campaign
+control passed. The oldest complete qualification opener correctly rejected
+the later `Verify.jl` bytes, while the incremental correctness, performance,
+and activation focused controls still passed. The retained campaign binds the
+exact immutable activation-review JSON rather than importing any removed
+producer. This removes completed one-shot writers and their private controls;
+it is not a new L0 exhaustion claim or a relaxation of the selected
+algorithm's exact source and review binding.
 
 ## Scientific state by lane
 
@@ -451,7 +466,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R77, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R78, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

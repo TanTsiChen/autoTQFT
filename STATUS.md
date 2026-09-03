@@ -251,6 +251,8 @@ manifest control and the complete underlying A1 release control passed, and an
 independent channel enumeration reproduced the exact `680/94836/651` `N/F/R`
 denominator. This removes 693 executable source lines without changing a
 search or verification capability.
+The exact detached P1-R86 commit passes the complete development gate,
+including the finite-symmetry vertical and fixed Julia/Singular kernel.
 
 ## Scientific state by lane
 

@@ -104,6 +104,38 @@ def _native_observation_count(events: list[dict]) -> int:
     return count
 
 
+def _latest_worker_stage(events: list[dict]) -> dict | None:
+    latest = None
+    latest_position = None
+    for event in events:
+        document = event.get("singular_exact_gb_stage")
+        if document is None:
+            continue
+        try:
+            stage = TELEMETRY.stage_payload_from_event(document)
+        except TELEMETRY.SingularTelemetryRejected as exc:
+            raise SingularProgressAnalysisRejected(
+                "Singular worker stage is malformed") from exc
+        elapsed = event.get("elapsed_nanoseconds")
+        ordinal = event.get("event_ordinal")
+        if (
+                type(elapsed) is not int or elapsed < 0 or
+                type(ordinal) is not int or ordinal < 1):
+            raise SingularProgressAnalysisRejected(
+                "Singular worker stage position is malformed")
+        position = (elapsed, ordinal)
+        if latest_position is not None and position <= latest_position:
+            raise SingularProgressAnalysisRejected(
+                "Singular worker stages are not strictly increasing")
+        latest_position = position
+        latest = {
+            "elapsed_nanoseconds": elapsed,
+            "event_ordinal": ordinal,
+            "stage": stage,
+        }
+    return latest
+
+
 def analyze_file(
         path: str, *,
         windows_seconds: tuple[int, ...] = DEFAULT_WINDOWS_SECONDS,
@@ -119,6 +151,7 @@ def analyze_file(
     raw, mtime_ns = _read_regular(path)
     events, incomplete_tail = _events(raw)
     native_observation_count = _native_observation_count(events)
+    latest_worker_stage = _latest_worker_stage(events)
     summaries = []
     if native_observation_count:
         for seconds in windows_seconds:
@@ -141,6 +174,11 @@ def analyze_file(
     source_freshness = (
         "FRESH" if source_age_seconds <= stale_after_seconds else
         "STALE_REQUIRES_EXTERNAL_LIVENESS_CHECK")
+    worker_advanced_since_native = None
+    if summaries and latest_worker_stage is not None:
+        worker_advanced_since_native = (
+            latest_worker_stage["elapsed_nanoseconds"] >
+            summaries[0]["latest_elapsed_nanoseconds"])
     return {
         "schema": "singular-persisted-progress-analysis@v1-candidate",
         "source_path": os.path.abspath(path),
@@ -154,6 +192,8 @@ def analyze_file(
             "NO_NATIVE_OBSERVATIONS"),
         "source_event_count": len(events),
         "native_observation_count": native_observation_count,
+        "latest_worker_stage": latest_worker_stage,
+        "worker_advanced_since_native": worker_advanced_since_native,
         "process_liveness_inferred": False,
         "summaries": summaries,
         "completion_fraction": None,
@@ -206,40 +246,51 @@ def _finite(value: float | None, digits: int = 3) -> str:
     return str(round(value, digits))
 
 
+def _render_stage(prefix: str, stage: dict | None) -> str:
+    if not stage:
+        return prefix + "=unknown"
+    return (
+        "%s=%s iteration=%d selected=%d remaining=%d basis=%d" % (
+            prefix, stage["stage"], stage["iteration"], stage["selected"],
+            stage["remaining"], stage["basis_size"]))
+
+
 def render_analysis(name: str, analysis: dict) -> str:
+    latest_worker = analysis.get("latest_worker_stage") or {}
+    current_stage_text = _render_stage(
+        "current_stage", latest_worker.get("stage"))
     if not analysis["summaries"]:
         return (
             "%s state=NO_NATIVE_OBSERVATIONS confidence=NONE "
-            "stage=unknown queue=unknown queue_slope_per_hour=unknown "
+            "%s queue=unknown queue_slope_per_hour=unknown "
             "basis_per_second=unknown zero_reductions_per_second=unknown "
             "log_age_seconds=%s stale_after_seconds=%s freshness=%s "
             "source_events=%d native_observations=0 "
             "completion_fraction=unknown eta_seconds=unknown "
             "eta_kind=UNAVAILABLE" % (
-                name, _finite(analysis["source_age_seconds"], 1),
+                name, current_stage_text,
+                _finite(analysis["source_age_seconds"], 1),
                 analysis["source_stale_after_seconds"],
                 analysis["source_freshness"],
                 analysis["source_event_count"]))
     current = analysis["summaries"][1 if len(analysis["summaries"]) > 1 else 0]
-    stage = current["stage"] or {}
-    stage_text = "stage=unknown"
-    if stage:
-        stage_text = (
-            "stage=%s iteration=%d selected=%d remaining=%d basis=%d" % (
-                stage["stage"], stage["iteration"], stage["selected"],
-                stage["remaining"], stage["basis_size"]))
+    native_stage_text = _render_stage("native_stage", current["stage"])
+    advanced = analysis.get("worker_advanced_since_native")
+    advanced_text = "unknown" if advanced is None else str(advanced).lower()
     estimate = analysis.get("empirical_eta") or {}
     eta = estimate.get("eta_seconds")
     eta_text = "unknown" if eta is None else _finite(eta, 1)
     return (
-        "%s state=%s confidence=%s %s queue=%s queue_slope_per_hour=%s "
+        "%s native_state=%s confidence=%s %s %s "
+        "worker_advanced_since_native=%s queue=%s queue_slope_per_hour=%s "
         "basis_per_second=%s zero_reductions_per_second=%s "
         "log_age_seconds=%s stale_after_seconds=%s freshness=%s "
         "completion_fraction=unknown "
         "eta_seconds=%s "
         "eta_kind=%s" % (
             name, current["trend_state"], current["trend_confidence"],
-            stage_text, current["latest_critical_pair_queue"],
+            current_stage_text, native_stage_text, advanced_text,
+            current["latest_critical_pair_queue"],
             _finite(current["critical_pair_queue_slope_per_hour"]),
             _finite(current["new_standard_basis_elements_per_second"]),
             _finite(current["reductions_to_zero_per_second"]),

@@ -164,7 +164,7 @@ remains only when its scientific role is named. No bulk deletion follows from
 reachability or file count alone, and no deletion wave may rewrite completed
 databases or released evidence.
 
-At the current 61-file/16,335-line live-core baseline, the first physical
+At the current 61-file/16,386-line live-core baseline, the first physical
 maintainability exit ceiling is 300 executable sources and 120,000 physical
 source lines for the whole checkout. This deliberately leaves roughly five
 times the live file count and eight times its lines for focused tests, selected
@@ -463,8 +463,10 @@ control and complete streamed replay cover the 677-record legacy source plus
 universe and captures, legacy/current semantic documents and schemas, current-
 support contract, three-source union/policy/scope, and targeted A1 bridge
 decisions remain unchanged. The lifecycle inventory is now 61 `live-core` and
-725 `claim-scoped` sources, 786 files and 336,656 lines in total. P1-R remains
-above both exit ceilings. Post-cut retained-source, union, policy/scope, A1
+725 `claim-scoped` sources and 786 files. The P1-R95 checkpoint contained
+336,656 lines; the current R4 observability correction brings the executable
+total to 336,742 lines. P1-R remains above both exit ceilings. Post-cut
+retained-source, union, policy/scope, A1
 bridge, and real AnyonWiki exact-negative controls pass; the union replay
 accounts for all 2,745 + 677 + 426 = 3,848 records.
 
@@ -585,38 +587,21 @@ closed because a complete verified A1-level-7 even subcategory supplies a
 witness. Generic enumeration and practical category-coordinate completion
 remain open. The latter is a high-priority algorithm and handover problem:
 
-1. continue observing the retained batch8 run without changing its frozen
-   code; preserve the human-stopped toric-v8 checkout and output as a
-   nonterminal algorithm observation, not a resume source;
-2. classify any batch8 terminal output and the reviewed toric interruption as
-   evidence about the selected algorithms rather than about category
-   nonexistence;
-3. treat the current pair as separate route observations, not a controlled
-   speed comparison: they bind different commits, presolve closure, and
-   localization paths despite sharing the same input and original equations;
-4. retain the v8 code, profile, and preserved nonterminal output unchanged,
-   and cheap-qualify its v9 successor whose only solver-environment difference
-   is a 900-second killable budget on the untrusted toric membership shortcut.
-   A timeout discards the partial Singular state and continues through the
-   unchanged complete exact fallback. That review is complete and the first
-   frozen v9 arm has crossed the bounded branch into localized-v7 exact
-   `basis_start`; keep observing it to a terminal boundary without treating
-   the transition as a result or controlled speed comparison;
-5. make the next comparison on frozen commit `7982dfc4` between fresh
-   `incremental_batch8_mstd_v5` and `incremental_batch4_mstd_v6` arms. The
-   exact input, runtime, equations, gauge, terminal projection, verifier, and
-   all fifteen profile controls remain identical; only
-   `AUTOTQFT_C4_EXACT_GB` changes. Run the pair under matched resource
-   conditions when measured memory headroom permits. Partial telemetry may
-   reject a performance hypothesis but cannot select a winner; selection
-   requires terminal exact accounting and canonical verification. More
-   generally, an end-to-end route change supports only a route-level claim;
-   attribution to presolve, decomposition, normalization, incremental
-   Groebner, or an external CAS requires varying that component alone;
-6. require exact transformation replay, complete terminal accounting, and
-   canonical verification before any correctness or performance conclusion;
-7. use internal queue/basis/degree telemetry to decide algorithm changes; and
-8. leave the canonical verifier unchanged until a proposition-scoped
+1. preserve the stopped batch8, toric, and fallback outputs only as
+   nonterminal route observations, never as resume state or category evidence;
+2. record the matched `dd353f38` batch-4/batch-8 result: both arms exhausted
+   the common 30-CPU-minute boundary while their native queues were expanding,
+   neither was terminal, and no strategy winner can be selected;
+3. do not run another batch-size sweep. The next candidate must be a
+   theory-led structural change such as equation-variable decomposition,
+   symmetry/gauge reduction, elimination/block order, or an alternate exact
+   algebra engine;
+4. vary one named component on one fixed exact workload, expose worker and
+   native stages, and use a bounded precursor before admitting a full run;
+5. require exact transformation replay, complete terminal accounting, the
+   common canonical verifier, and fixed-output equality before any correctness
+   or performance conclusion; and
+6. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
 R4 performance must be made understandable enough for another researcher to

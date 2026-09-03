@@ -75,6 +75,35 @@ def _heartbeat() -> bytes:
         separators=(",", ":")).encode("utf-8") + b"\n"
 
 
+def _worker_stage(ordinal: int) -> bytes:
+    document = {
+        "schema": WATCH.SCHEMA,
+        "lane": "category_persistent_proposer",
+        "context": "focused-session",
+        "phase": "producer_worker",
+        "unit_kind": "proposal_request",
+        "unit_id": "request-000001",
+        "unit_ordinal": 1,
+        "unit_count": None,
+        "state": "OBSERVED",
+        "event_kind": "WORKER_PROGRESS",
+        "event_ordinal": ordinal,
+        "elapsed_nanoseconds": ordinal * 1800 * 1_000_000_000,
+        "message": "pentagon exact GB advanced to another worker stage",
+        "singular_exact_gb_stage": ANALYZE.TELEMETRY.build_stage_event(
+            stage="scan_returned", iteration=2, selected=16,
+            basis_size=14601, remaining=5473,
+            details={"input_total": 5490, "resolved_count": 1}),
+        "scientific_authority": False,
+        "execution_authority": False,
+        "resume_authority": False,
+        "standalone_authority": False,
+    }
+    return json.dumps(
+        document, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":")).encode("utf-8") + b"\n"
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(
             prefix="autotqft-singular-analysis-test-") as temporary:
@@ -82,7 +111,7 @@ def main() -> int:
         second = os.path.join(temporary, "batch8.jsonl")
         raw = b"".join(
             _event(index, 2_000_000 + index * 30_000)
-            for index in range(1, 14))
+            for index in range(1, 14)) + _worker_stage(14)
         for path in (first, second):
             with open(path, "wb") as handle:
                 handle.write(raw)
@@ -117,6 +146,10 @@ def main() -> int:
         assert analysis["process_liveness_inferred"] is False
         assert analysis["analysis_state"] == "NATIVE_PROGRESS_OBSERVED"
         assert analysis["native_observation_count"] == 13
+        assert analysis["latest_worker_stage"]["stage"]["stage"] == \
+            "scan_returned"
+        assert "position" not in analysis["latest_worker_stage"]
+        assert analysis["worker_advanced_since_native"] is True
         heartbeat_now = os.stat(heartbeat).st_mtime_ns + 1_000_000_000
         heartbeat_analysis = ANALYZE.analyze_file(
             heartbeat, now_nanoseconds=heartbeat_now)
@@ -148,7 +181,10 @@ def main() -> int:
                 "batch16=" + first, "batch8_mstd=" + second,
                 "heartbeat_only=" + heartbeat]) == 0
         rendered = output.getvalue()
-        assert "state=EXPANDING" in rendered
+        assert "native_state=EXPANDING" in rendered
+        assert "current_stage=scan_returned iteration=2" in rendered
+        assert "native_stage=basis_start iteration=1" in rendered
+        assert "worker_advanced_since_native=true" in rendered
         assert "stale_after_seconds=4500" in rendered
         assert "completion_fraction=unknown eta_seconds=unknown" in rendered
         assert "strategy_winner=unknown" in rendered

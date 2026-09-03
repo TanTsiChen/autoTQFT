@@ -23,7 +23,7 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The repository lifecycle inventory currently covers 786 executable sources
-and 336,656 lines: 61 `live-core`, 725 `claim-scoped`, 0 `historical`, and 0
+and 336,742 lines: 61 `live-core`, 725 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -46,17 +46,16 @@ evidence, not resume state. Replacement known-long work now requires a
 persistent frozen snapshot and fresh output root. A provisional grouped Z14
 replacement was stopped at 18/239 invariant checks after the whole-project
 review found that the current sandbox could not provide its required visible
-`tmux` session. None of those interrupted full workers was restarted. One
-current-commit R4_005 bounded diagnostic pair is instead being run from a
-frozen checkout with a fixed 30-CPU-minute limit per arm and one five-minute
-read-only watcher. Its batch-4 arm completed two small increments, then entered
-an expanding selected-12 exact-GB stage whose observed critical-pair queue grew
-from 144,789 to 280,728 before signal 24 enforced the operational limit. It
-published a worker-exit record but no normal result or terminal scientific
-artifact. The matched batch-8 arm is active under the same boundary. These
-bounded traces may guide the next algorithmic experiment; timeout, nonreturn,
-queue shape, and timing do not decide category existence or a production
-strategy. The ordinary Z14 control, both interrupted R4 full arms, and Z5
+`tmux` session. None of those interrupted full workers was restarted. A
+matched R4_005 diagnostic pair instead ran from frozen commit `dd353f38` with
+a fixed 30-CPU-minute limit per arm. Batch 4 reached selected 12 and an
+observed critical-pair queue of 280,728; batch 8 reached selected 16 and queue
+512,100. Both ended by signal 24 without a proposal, result, terminal
+accounting, or verifier output. The comparison therefore has no winner, but it
+is sufficient to reject batch-size tuning alone as the next R4 strategy. No
+heavy worker is currently active. The next R4 experiment must vary one
+structural method on a fixed exact workload and retain terminal exact
+accounting. The ordinary Z14 control, both interrupted R4 full arms, and Z5
 equivalence task remain stopped pending the route decisions in the roadmap.
 
 The current R4 presolve, exact-GB, and toric profile modules now use direct
@@ -512,59 +511,34 @@ positive answer through the A1-level-7 even fusion subcategory. This removes
 existence as the reason to wait for generic Gröbner enumeration.
 
 The generic search remains important for enumeration, algorithm choice,
-performance, and handover. At the last review:
+performance, and handover. The inherited batch8-mstd, toric-v8fix, and v9
+fallback observations are all stopped and nonterminal; their partial Singular
+state is not a resume unit and will not be reused. A later matched bounded pair
+on frozen commit `dd353f38` held the R4_005 input, 5,490 original pentagon
+generators, presolve, term ordering, normalization, runtime, and projection
+fixed while changing only exact-GB batch size. Batch 4 completed selected-4
+and selected-8, then reached selected-12 with queue 280,728. Batch 8 completed
+its first increment, then reached selected-16 with queue 512,100. Both were
+still expanding when the common 30-CPU-minute boundary sent signal 24, and
+neither produced a proposal, complete accounting, verifier output, or terminal
+calibration. Therefore the pair selects no winner and supports no speedup
+claim. It does show that batch-size tuning by itself is not a credible route
+out of the observed Gröbner bottleneck; no further batch sweep is planned.
 
-- batch8-mstd continued emitting native Singular basis/queue progress;
-- after human review, toric-v8fix was normally interrupted after more than
-  seven days of total wall time. Its last confirmed native protocol remained
-  inside the 2,048-generator `Singular.std` call of the global toric
-  membership candidate, after prefixes through 1,024 returned in seconds;
-  later lines were watcher observations rather than solver movement; and
-- batch8-mstd still has no terminal proposal, while toric-v8fix ended without
-  a proposal, result, `COMPLETE` marker, verifier output, or backend comparison.
-- the first frozen v9 observation at exact commit `866dec82` has crossed its
-  bounded 2,048-generator toric branch with `unproved branch; exact fallback`
-  after about 935 operational seconds. It then entered the unchanged
-  localized-v7 route at 122 variables and 5,458 generators and exposed
-  scan/selection/ideal/`basis_start` progress for its first 16-generator
-  batch; it remains nonterminal with no proposal or verifier output.
+The progress analyzer now reports the latest worker stage separately from the
+stage attached to the latest native Singular sample. This prevents an old
+native line from making a later worker transition appear current. It remains
+read-only and does not infer process liveness, completion fraction, ETA,
+strategy choice, or scientific verdict.
 
-The stopped toric output and frozen checkout remain preserved as nonterminal
-operational evidence. Its partial Singular state is not a resume unit and will
-not be reused. These observations concern selected algorithms; interruption,
-nontermination, or resource cost is not a category nonexistence proof.
-
-The toric diagnosis exposed one operational defect rather than a new
-mathematical result: v8 left the untrusted bounded-membership shortcut at the
-ambient `0` (no deadline), even though a miss is supposed to fall through to
-the complete localized-v7 exact route. The current v9 candidate changes only
-that control to a 900-second killable child-process budget. Timeout discards
-the entire partial Singular state and takes the unchanged exact fallback. The
-frozen v8 code, profile bytes, and preserved nonterminal output remain
-unchanged by current development. In the current source tree, later repository
-contraction changed only v8's repository-wide theory-
-boundary registry reference; its eighteen-key solver environment, environment
-digest, and all other profile bytes remain exact-equal. The strict solver-
-environment hash sentinel, current profile/reference consistency, R4
-routing/schema, hostile-environment, real
-Julia startup, and rank-one completion controls pass. The reviewed v9 launch
-runs from a frozen checkout with one visible read-only watcher. Its bounded
-child ended at the declared route boundary, the partial child state was not
-reused, and the parent took the exact fallback. Only plan and operational
-progress exist so far: no speedup, terminal result, strategy activation,
-backend comparison, or scientific authority is claimed.
-
-A frozen-contract audit confirms that both runs use the same exact `R4_005`
-input, original pentagon equations, initial gauge construction, pinned exact
-runtime stack, and fusion proposition. They are nevertheless not a controlled
-performance pair: the toric descendant changes presolve closure, localization,
-and several bound source files in addition to the named route. Their current queue,
-criterion, memory, and wall-time observations therefore cannot be compared as
-a speedup or attributed to one algorithmic component. The source-bound
-terminal fusion verifiers passed the same fixed positive and negative controls
-with byte-identical outputs. Both plans retain zero scientific authority,
-and an empty internal candidate still projects only to zero proposals, never a
-noncategorifiability verdict.
+An earlier contract audit of batch8-mstd versus its toric descendant confirmed
+that they shared the R4_005 proposition but were not a controlled performance
+pair: presolve closure, localization, and several bound sources differed. Their
+observations remain route diagnoses, not a speedup comparison. Source-bound
+terminal fusion verifiers pass fixed positive and negative controls with
+byte-identical outputs. Every nonterminal plan retains zero scientific
+authority, and an empty internal candidate still projects only to zero
+proposals, never a noncategorifiability verdict.
 
 ### Generic scalar category completion
 

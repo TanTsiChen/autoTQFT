@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 915 executable sources
-and 418,530 lines: 58 `live-core`, 857 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 912 executable sources
+and 417,951 lines: 58 `live-core`, 854 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -202,6 +202,15 @@ closed-world and adversarial control passed. The released L0 canon and rank-5
 data remain unchanged and directly reproducible, while any future rank-five
 category experiment must start from that current owner rather than restoring
 a second frozen planning wrapper.
+
+P1-R83 removes the three residual flat-current scalar/A1 executable readers
+left after P1-R80. The downstream observation already failed closed because
+its frozen direct Runtime binding is stale, and the separate 88-profile loader
+only reopened a descriptor snapshot with no validator or release authority.
+No current source, gate, result, or protected task consumed either path. Their
+JSON and schema evidence remain byte-for-byte unchanged; the selected G5 path
+continues to use the independent 85-profile archive replay, not this stale
+current projection.
 
 ## Scientific state by lane
 
@@ -517,7 +526,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R82, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R83, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

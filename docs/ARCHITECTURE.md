@@ -178,6 +178,12 @@ executable manifest layer is retained merely to describe a future category
 run; when selected, that run must bind the current canon and add only the
 actual proposal/completion/verification stages it executes.
 
+P1-R83 removes the remaining executable readers for the stale flat-current
+88-profile scalar/A1 projection. Frozen JSON and schemas remain evidence, but
+they are not architecture owners. The selected G5 architecture remains the
+independent 85-profile archive path, while current verified search uses the
+five-stage live vertical directly.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

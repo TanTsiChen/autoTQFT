@@ -168,8 +168,8 @@ capability_id = "verlinde_branch_evaluator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/VerlindeBranches.jl"
 entry_kind = "module"
-source_sha256 = "2c119cec64cac922726d20f2a2765bd0ecc93e7fc3bd429292b49663aea464b4"
-smoke_gate = "Every denominator-safe vacuum branch retains integer and fusion-ring checks"
+source_sha256 = "14e2341ae9aa91b831239247f7b93642689641cd7ca762bd453a6f88d7587e4f"
+smoke_gate = "Every denominator-safe vacuum branch retains algebraic checks and valid tables independently of optional relabeling classification"
 
 [[implementations]]
 capability_id = "criterion_state_projector"
@@ -296,7 +296,7 @@ capability_id = "modular_data_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
 entry_kind = "module"
-source_sha256 = "64ad19c260ae88044b1e722d3f787525b7da2c701b6f6fc68a5407fdd885b230"
+source_sha256 = "d92c747045ac2345911971f4ef51b352d34cecea8ec0bc58ef9efa449cec7669"
 smoke_gate = "Only the main S result enters physical-size-ordered comparisons, and missing shared T labels fail closed without changing per-size availability"
 
 [[implementations]]
@@ -305,7 +305,7 @@ status = "experimental"
 entry_point = "lattice_numerics/tools/assemble_numerical_validation_summary.jl"
 entry_kind = "cli"
 source_sha256 = "abfc59d22b7c45cd8cedf1e01a5758e73d953461606189c85a6e9cdcc8e06092"
-smoke_gate = "Ground ratios replay, display matrices and fusion rules are copied only at their selected sizes, and benchmark sources fail closed"
+smoke_gate = "Ground ratios replay, classified display results select their own sizes, unclassified fusion branches remain at every size, and benchmark sources fail closed"
 
 [[implementations]]
 capability_id = "numerical_validation_summary_renderer"

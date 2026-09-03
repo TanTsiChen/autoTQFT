@@ -76,6 +76,8 @@ end
 
 function _fusion_isomorphism_class(fusion::Array{Int,3}, vacuum::Int)
     n = size(fusion, 1)
+    # Operational bound on factorial label enumeration only. It never gates
+    # the independent algebraic checks or availability of a fusion table.
     n <= 8 || return nothing
     other_objects = [index for index in 1:n if index != vacuum]
     canonical = nothing
@@ -236,7 +238,8 @@ function _source_quality(source, locator)
         status == "DIAGNOSTIC_ONLY" || quality == "DIAGNOSTIC_ONLY" ? "DIAGNOSTIC_ONLY" : "PRIMARY"
 end
 
-function _fusion_data(source, size_id, locator, candidates, applicable, evaluated, tolerances)
+function _fusion_data(source, size_id, locator, candidates, applicable, evaluated, tolerances;
+    legacy_classification_gate = false, include_request_state = true)
     data = Dict{String, Any}(
         "size_id" => String(size_id),
         "source_s_artifact_id" => source === nothing ? nothing : String(source["artifact_id"]),
@@ -245,6 +248,7 @@ function _fusion_data(source, size_id, locator, candidates, applicable, evaluate
         "candidate_vacua" => Int[], "branches" => Any[],
         "outcome" => !applicable ? "NOT_APPLICABLE" : source === nothing ? "INSUFFICIENT_DATA" : "UNRESOLVED",
     )
+    include_request_state && (data["request_state"] = Dict("applicable" => applicable, "evaluated" => evaluated))
     source === nothing && return data
     String(source["status"]) in ("COMPLETED", "PASS", "AMBIGUOUS", "UNRESOLVED") ||
         error("Fusion requires a validated terminal Modular S result.")
@@ -256,7 +260,8 @@ function _fusion_data(source, size_id, locator, candidates, applicable, evaluate
     (!applicable || !evaluated) && return data
     result = evaluate_verlinde_branches(matrix; vacuum_candidates = candidates, tolerances...)
     for branch in result.branches
-        passed = branch.status == :pass && branch.fusion_ring_isomorphism_class !== nothing
+        passed = branch.status == :pass &&
+            (!legacy_classification_gate || branch.fusion_ring_isomorphism_class !== nothing)
         record = Dict{String, Any}(
             "branch_id" => "$(source["artifact_id"]).vacuum-$(branch.vacuum_index - 1)",
             "vacuum_index" => branch.vacuum_index - 1,
@@ -289,12 +294,14 @@ function _fusion_data(source, size_id, locator, candidates, applicable, evaluate
         ))
     end
     sort!(data["branches"]; by = branch -> branch["vacuum_index"])
-    classes = unique(branch["fusion_ring_isomorphism_class"] for branch in data["branches"] if branch["status"] == "PASS")
+    passing = [branch for branch in data["branches"] if branch["status"] == "PASS"]
+    classes = unique(branch["fusion_ring_isomorphism_class"] for branch in passing
+        if branch["fusion_ring_isomorphism_class"] !== nothing)
     quality = _source_quality(source, locator)
     data["outcome"] = if quality == "UNRESOLVED" || isempty(candidates) ||
                             any(branch -> branch["status"] == "UNRESOLVED", data["branches"])
         "UNRESOLVED"
-    elseif isempty(classes)
+    elseif isempty(passing)
         "UNAVAILABLE"
     elseif diagnostic || quality == "DIAGNOSTIC_ONLY"
         "DIAGNOSTIC_ONLY"
@@ -331,8 +338,8 @@ function build_fusion_rules_artifact(
         error("Fusion tolerances must be finite, nonnegative and denominator-positive.")
     snapshot = String(metadata["model_snapshot_sha256"])
     source === nothing || String(source["model_snapshot_sha256"]) == snapshot || error("Fusion source model identity differs.")
-    controls = Any[Dict{String, Any}("name" => "fusion_$(key)", "semantic_role" => "physical_scope", "value" => value)
-        for (key, value) in pairs(merge(tolerances, (; applicable, evaluated)))]
+    controls = Any[Dict{String, Any}("name" => "fusion_$(key)", "semantic_role" => "search_control", "value" => value)
+        for (key, value) in pairs(tolerances)]
     parents = source === nothing ? Any[] : Any[Dict{String, Any}(
         "artifact_type" => source["artifact_type"], "artifact_id" => source["artifact_id"],
         "path" => source_binding["path"], "sha256" => source_binding["sha256"],
@@ -364,8 +371,17 @@ function validate_fusion_rules_artifact(artifact, source = nothing)
     tolerances = (; (key => controls["fusion_$(key)"] for key in keys(FUSION_CONTROL_DEFAULTS))...)
     all(value -> value isa Real && !(value isa Bool) && isfinite(value) && value >= 0, values(tolerances)) &&
         tolerances.denominator_tolerance > 0 || error("Fusion tolerances are invalid.")
-    applicable, evaluated = controls["fusion_applicable"], controls["fusion_evaluated"]
-    applicable isa Bool && evaluated isa Bool || error("Fusion request controls must be Boolean.")
+    legacy = !haskey(data, "request_state")
+    expected_names = Set("fusion_$(key)" for key in keys(FUSION_CONTROL_DEFAULTS))
+    legacy && union!(expected_names, ["fusion_applicable", "fusion_evaluated"])
+    Set(keys(controls)) == expected_names || error("Fusion controls must not duplicate or replace request state.")
+    all(control["semantic_role"] == (legacy ? "physical_scope" : "search_control")
+        for control in artifact["numerical_controls"]) || error("Fusion tolerance semantic roles differ from the declared format.")
+    request = legacy ? Dict("applicable" => controls["fusion_applicable"], "evaluated" => controls["fusion_evaluated"]) : data["request_state"]
+    request isa AbstractDict && Set(String.(keys(request))) == Set(["applicable", "evaluated"]) ||
+        error("Fusion request state must contain applicable and evaluated.")
+    applicable, evaluated = request["applicable"], request["evaluated"]
+    applicable isa Bool && evaluated isa Bool || error("Fusion request state must be Boolean.")
     if source === nothing
         isempty(artifact["parent_artifacts"]) && data["source_s_artifact_id"] === nothing ||
             error("Fusion lacks its required S parent.")
@@ -377,7 +393,8 @@ function validate_fusion_rules_artifact(artifact, source = nothing)
         source["model_snapshot_sha256"] == artifact["model_snapshot_sha256"] || error("Fusion model identity differs.")
     end
     expected = _fusion_data(source, data["size_id"], data["source_s_matrix_locator"],
-        Int.(data["candidate_vacua"]) .+ 1, applicable, evaluated, tolerances)
+        Int.(data["candidate_vacua"]) .+ 1, applicable, evaluated, tolerances;
+        legacy_classification_gate = legacy, include_request_state = !legacy)
     expected == data || error("Fusion result differs from complete numerical branch replay.")
     return true
 end

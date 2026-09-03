@@ -180,6 +180,7 @@ struct FeasibilityCandidate
     implementation_identity::String
     common_basis_memory_estimate::Union{Nothing,BigInt}
     resource_strategy::Symbol
+    estimate_derivation::String
 
     function FeasibilityCandidate(
         size_id::AbstractString,
@@ -218,6 +219,7 @@ struct FeasibilityCandidate
         implementation_identity::AbstractString = "",
         common_basis_memory_estimate = nothing,
         resource_strategy::Symbol = :direct,
+        estimate_derivation::AbstractString = "",
     )
         isempty(size_id) && throw(ArgumentError("size_id must be nonempty"))
         all(>(0), lattice_size) || throw(ArgumentError("lattice dimensions must be positive"))
@@ -280,8 +282,23 @@ struct FeasibilityCandidate
             String(implementation_identity),
             common_basis_memory_estimate === nothing ? nothing : BigInt(common_basis_memory_estimate),
             resource_strategy,
+            String(estimate_derivation),
         )
     end
+end
+
+function _uses_lanczos_vector_storage(candidate::FeasibilityCandidate)
+    name = replace(lowercase(strip(candidate.method_family)), r"[_-]+" => " ")
+    name = replace(name, r"\s+" => " ")
+    return name in ("lanczos", "lanczos method", "matrix free lanczos", "matrix free lanczos method",
+        "symmetry resolved lanczos", "symmetry resolved lanczos method", "restarted lanczos", "restarted lanczos method")
+end
+
+function _memory_with_safety_factor(memory_bytes::Integer, safety_factor::Real)
+    factor = Float64(safety_factor)
+    isfinite(factor) && factor >= 1 || throw(ArgumentError("invalid safety factor"))
+    ratio = Rational{BigInt}(factor)
+    return cld(BigInt(memory_bytes) * numerator(ratio), denominator(ratio))
 end
 
 """Exact fixed-particle basis dimension for fermion/hard-core or boson orbitals."""
@@ -301,7 +318,14 @@ function fixed_particle_dimension(
     throw(ArgumentError("unsupported particle statistics: $statistics"))
 end
 
-"""Replay conservative vector, Krylov, state-storage, total-memory, and work estimates."""
+"""Replay resource estimates while preserving storage required by the declared representation.
+
+Lanczos candidates must retain their working, Krylov, and stored-state arrays. Other
+algorithms may supply a derived estimate without a Krylov allocation, but still retain
+their declared working vector and required states. Explicit estimates below these
+requirements are raised transparently: the returned record retains each original value,
+the storage lower bound, and every correction. Measured smoke cannot lower that bound.
+"""
 function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, safety_factor::Real = 1,
     requires_common_basis_reconstruction::Bool = false)
     isfinite(safety_factor) && safety_factor >= 1 || throw(ArgumentError("invalid safety factor"))
@@ -312,13 +336,18 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
     state_dimension = requires_common_basis_reconstruction ? candidate.full_hilbert_dimension : dimension
     state_storage_bytes = state_dimension * candidate.stored_state_count * scalar_bytes
     reconstruction_workspace_bytes = requires_common_basis_reconstruction ? state_dimension * scalar_bytes : big(0)
-    common_basis_memory = requires_common_basis_reconstruction ? something(candidate.common_basis_memory_estimate,
-        state_storage_bytes + reconstruction_workspace_bytes) : state_storage_bytes
+    required_state_memory = state_storage_bytes + reconstruction_workspace_bytes
+    common_basis_memory = requires_common_basis_reconstruction ? max(
+        something(candidate.common_basis_memory_estimate, required_state_memory), required_state_memory) : state_storage_bytes
+    required_krylov_bytes = _uses_lanczos_vector_storage(candidate) ? krylov_bytes : big(0)
+    storage_lower_bound = vector_bytes + required_krylov_bytes + common_basis_memory + candidate.fixed_overhead_bytes
     formula_memory = vector_bytes + krylov_bytes + common_basis_memory + candidate.fixed_overhead_bytes
-    static_memory = something(candidate.memory_estimate, formula_memory)
-    requires_common_basis_reconstruction && (static_memory = max(static_memory, common_basis_memory))
+    static_memory = max(something(candidate.memory_estimate, formula_memory), storage_lower_bound)
+    common_basis_estimate_corrected = requires_common_basis_reconstruction &&
+        candidate.common_basis_memory_estimate !== nothing && candidate.common_basis_memory_estimate < required_state_memory
+    memory_estimate_corrected = candidate.memory_estimate !== nothing && candidate.memory_estimate < storage_lower_bound
     work_units = something(candidate.work_estimate, dimension * candidate.krylov_iteration_limit)
-    total_memory_bytes = ceil(BigInt, BigFloat(static_memory) * safety_factor)
+    total_memory_bytes = _memory_with_safety_factor(static_memory, safety_factor)
     elapsed_seconds = nothing
     if smoke !== nothing
         smoke.peak_memory_bytes > 0 && smoke.estimated_memory_bytes > 0 && smoke.estimated_work_units > 0 ||
@@ -330,9 +359,8 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
         elapsed_seconds = Float64(BigFloat(smoke.elapsed_seconds) *
             max(BigFloat(1), BigFloat(work_units) / smoke.estimated_work_units) * safety_factor)
     end
-    # Calibration cannot erase explicitly required reconstructed arrays and workspace.
-    requires_common_basis_reconstruction &&
-        (total_memory_bytes = max(total_memory_bytes, ceil(BigInt, BigFloat(common_basis_memory) * safety_factor)))
+    calibrated_memory_bytes = total_memory_bytes
+    total_memory_bytes = max(total_memory_bytes, _memory_with_safety_factor(storage_lower_bound, safety_factor))
     return (
         size_id = candidate.size_id,
         candidate_id = candidate.candidate_id,
@@ -346,6 +374,16 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
         state_storage_dimension = state_dimension,
         reconstruction_workspace_bytes = reconstruction_workspace_bytes,
         common_basis_memory_estimate_bytes = common_basis_memory,
+        required_state_and_reconstruction_bytes = required_state_memory,
+        required_krylov_bytes = required_krylov_bytes,
+        storage_lower_bound_bytes = storage_lower_bound,
+        declared_memory_estimate_bytes = candidate.memory_estimate,
+        declared_common_basis_memory_estimate_bytes = candidate.common_basis_memory_estimate,
+        explicit_memory_estimate_corrected = memory_estimate_corrected,
+        explicit_common_basis_estimate_corrected = common_basis_estimate_corrected,
+        smoke_estimate_raised_to_storage_lower_bound = calibrated_memory_bytes < total_memory_bytes,
+        pre_storage_bound_calibrated_memory_bytes = calibrated_memory_bytes,
+        storage_correction_basis = "declared working dimension, required vector and state counts, reconstruction, and fixed overhead",
         fixed_overhead_bytes = candidate.fixed_overhead_bytes,
         total_memory_bytes = total_memory_bytes,
         static_memory_estimate_bytes = static_memory,
@@ -354,12 +392,22 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
         estimated_time_seconds = elapsed_seconds,
         safety_factor = Float64(safety_factor),
         estimate_source = smoke === nothing ? candidate.estimate_source : "measured_smoke_scaled_by_declared_memory_and_work",
+        static_estimate_source = candidate.estimate_source,
+        estimate_derivation = candidate.estimate_derivation,
         work_units = work_units,
         formulas = (
-            vector_bytes = "largest_sector_dimension * bytes_per_amplitude",
-            krylov_bytes = "largest_sector_dimension * krylov_vector_count * bytes_per_amplitude",
-            state_storage_bytes = "largest_sector_dimension * stored_state_count * bytes_per_amplitude",
-            work_units = "largest_sector_dimension * krylov_iteration_limit",
+            vector_bytes = "largest_working_dimension * bytes_per_amplitude",
+            krylov_bytes = "largest_working_dimension * krylov_vector_count * bytes_per_amplitude",
+            state_storage_bytes = "state_storage_dimension * stored_state_count * bytes_per_amplitude",
+            reconstruction_workspace_bytes = requires_common_basis_reconstruction ?
+                "state_storage_dimension * bytes_per_amplitude" : "0 (common-basis reconstruction not requested)",
+            required_state_and_reconstruction_bytes = "state_storage_bytes + reconstruction_workspace_bytes",
+            storage_lower_bound_bytes = "vector_bytes + required_krylov_bytes + common_basis_memory_estimate_bytes + fixed_overhead_bytes",
+            static_memory_estimate_bytes = candidate.memory_estimate === nothing ?
+                "max(vector_bytes + krylov_bytes + common_basis_memory_estimate_bytes + fixed_overhead_bytes, storage_lower_bound_bytes)" :
+                "max(declared_memory_estimate_bytes, storage_lower_bound_bytes)",
+            work_units = candidate.work_estimate === nothing ? "largest_working_dimension * krylov_iteration_limit" :
+                "work_estimate (see estimate_derivation and static_estimate_source)",
         ),
     )
 end
@@ -404,12 +452,13 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
                candidate.hermitian_validated, true, "Hamiltonian Hermiticity validated"),
     ]
     if request !== nothing
-        vector_formula_applicable = candidate.method_family in
-            ("matrix-free Lanczos", "symmetry-resolved Lanczos", "restarted Lanczos")
+        vector_formula_applicable = _uses_lanczos_vector_storage(candidate)
         push!(checks, _check(:method_resource_estimate, :capability,
-            vector_formula_applicable || (candidate.memory_estimate !== nothing && candidate.work_estimate !== nothing),
-            candidate.estimate_source, "method-specific memory and work estimates",
-            "non-Lanczos methods require explicit estimates for their actual representation and algorithm"))
+            vector_formula_applicable || (candidate.memory_estimate !== nothing && candidate.work_estimate !== nothing &&
+                !isempty(strip(candidate.estimate_derivation))),
+            (source = candidate.estimate_source, derivation = candidate.estimate_derivation),
+            "method-specific memory and work estimates with an explicit derivation",
+            "non-Lanczos methods require derived estimates for their actual representation and algorithm"))
         push!(checks, _check(:implementation_identity, :capability, !isempty(candidate.implementation_identity),
             candidate.implementation_identity, "explicit implementation identity",
             "independent smoke must bind the implementation used for the target"))
@@ -457,7 +506,7 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
     ])
     if request !== nothing
         push!(checks, _check(:static_memory, :operational_stop,
-            ceil(BigInt, BigFloat(estimate.static_memory_estimate_bytes) * budget.safety_factor) <= memory_limit,
+            _memory_with_safety_factor(estimate.static_memory_estimate_bytes, budget.safety_factor) <= memory_limit,
             estimate.static_memory_estimate_bytes, memory_limit,
             "static memory admission precedes measured smoke calibration"))
     end
@@ -554,6 +603,9 @@ function _selection_key(record, ordering)
     throw(ArgumentError("unsupported feasibility selection ordering: $ordering"))
 end
 
+_requested_production_size(candidate, request) = request === nothing ||
+    isempty(request.requested_size_ids) || candidate.size_id in request.requested_size_ids
+
 """Select feasible sizes deterministically and retain every exclusion/capacity decision."""
 function select_feasible_candidates(
     candidates::AbstractVector{FeasibilityCandidate},
@@ -595,7 +647,11 @@ function select_feasible_candidates(
     for record in evaluated
         candidate = record.candidate
         reasons = Symbol[]
-        record.feasible || push!(reasons, Symbol(lowercase(string(record.status))))
+        if _requested_production_size(candidate, request)
+            record.feasible || push!(reasons, Symbol(lowercase(string(record.status))))
+        else
+            push!(reasons, :outside_requested_sizes)
+        end
         isempty(shapes) || candidate.shape_family in shapes || push!(reasons, :shape_family_rejected)
         isempty(classes) || candidate.commensurability_class in classes ||
             push!(reasons, :commensurability_class_rejected)
@@ -657,6 +713,9 @@ size, symmetry, method, or package. `run_smoke(target, smallest_legal)` executes
 independent numerical check and returns `SmokeMeasurement`. Preparation returns `true`
 only after import and functional checks. Missing callbacks retain explicit unresolved
 states. Resource failure of one method never short-circuits another candidate.
+When production sizes are explicitly requested, other candidates remain in the decision
+record but never trigger preparation, smoke, or selection. The separate smoke candidate
+list may contain the smaller legal system required for independent validation.
 """
 function plan_execution(candidates::AbstractVector{FeasibilityCandidate}, budget::ResourceBudget,
     request::CapabilityRequest;
@@ -676,6 +735,10 @@ function plan_execution(candidates::AbstractVector{FeasibilityCandidate}, budget
         :restarted_krylov, :sequential_sectors, :external_software, :equivalent_representation, :authorized_resource)
     for target in sort(collect(candidates); by = candidate -> findfirst(==(candidate.resource_strategy), strategies),
         alg = Base.Sort.MergeSort)
+        if !_requested_production_size(target, request)
+            attempts[target.candidate_id] = "outside the explicitly requested production sizes"
+            continue
+        end
         preliminary = evaluate_feasibility(target, budget; request, require_smoke = false,
             environment_ready = target.implementation_available || target.environment_id in prepared)
         # Physical, capability, and static resource failures never trigger installation.

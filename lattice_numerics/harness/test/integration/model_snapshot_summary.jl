@@ -9,7 +9,7 @@ function prepare_identity_test_repository(root)
   cp(joinpath(source, "schemas"), joinpath(target, "schemas"))
 end
 
-function complete_summary_chain(root; legacy_snapshot = false)
+function complete_summary_chain(root; legacy_snapshot = false, execution_driver = nothing)
   model_id = "test-model-anonymous"
   run_id = "run.anonymous"
   run_root = "lattice_numerics/work/$(model_id)/ed/$(run_id)"
@@ -17,7 +17,7 @@ function complete_summary_chain(root; legacy_snapshot = false)
   contract_root = "lattice_" * "contract"
   contracts = Dict(
     "$(contract_root)/lattices/anonymous/lattice.md" =>
-      "# Lattice\nOne square periodic cell with sites a and b; only intracell terms.\n",
+      "# Lattice\nA periodic square array of cells with sites a and b; only intracell terms.\n",
     "$(contract_root)/lattices/anonymous/symmetries.md" =>
       "# Symmetries\nNo nontrivial symmetry reduction is requested.\n",
     "$(contract_root)/local_hilbert_spaces/anonymous/local.md" =>
@@ -26,8 +26,10 @@ function complete_summary_chain(root; legacy_snapshot = false)
   model_source = SummaryReceiptValidatorHarness.ModelSource
   headings = model_source.ModelContractValidation.REQUIRED_MODEL_HEADINGS
   document = "# Anonymous two-site Hamiltonian\n\n" * join(headings, "\n\n") *
-    "\n\nH = 0.125 n_a + 2.125 n_b + 0.75 n_a n_b.\n" *
+    "\n\nH = sum_cells(0.125 n_a + 2.125 n_b + 0.75 n_a n_b).\n" *
     "The basis is (0,0), (1,0), (0,1), (1,1); all occupations are retained.\n" *
+    "```toml\nlocal_dimensions = [2, 2]\nonsite_coefficients = [0.125, 2.125]\n" *
+    "interaction_coefficient = 0.75\nclustering_window = 0.25\nminimum_lattice_size = [1, 1]\n```\n" *
     join(["- `$(path)`" for path in sort!(collect(keys(contracts)))], "\n") * "\n"
   for (relative, contents) in contracts
     target = joinpath(root, split(relative, '/')...)
@@ -47,12 +49,23 @@ function complete_summary_chain(root; legacy_snapshot = false)
     model_identity = snapshot_data["normalized_sha256"]
   end
   bindings = Dict{String, Any}()
+  implementation_id = "anonymous-full-diagonalization"
+  implementation_hash = bytes2hex(sha256(read(@__FILE__)))
+  environment_id = "diagnostics"
+  environment_declaration_path = "lattice_numerics/environments/diagnostics/Project.toml"
+  method_family = "full diagonalization"
   function save(kind, id, data; parents = Any[], status = "COMPLETED")
     artifact = fixture_artifact(kind, id, data; parents = parents, status = status)
     artifact["run_id"] = run_id
     artifact["model_snapshot_sha256"] = model_identity
-    artifact["implementation"]["implementation_id"] = "anonymous-full-diagonalization"
-    artifact["implementation"]["source_sha256"] = bytes2hex(sha256(read(@__FILE__)))
+    artifact["implementation"]["implementation_id"] = implementation_id
+    artifact["implementation"]["source_sha256"] = implementation_hash
+    artifact["environment"]["environment_id"] = environment_id
+    artifact["environment"]["declaration_path"] = environment_declaration_path
+    artifact["numerical_controls"] = Any[Dict(
+      "name" => "method_family", "value" => method_family,
+      "semantic_role" => "lossless_transform", "source" => implementation_id,
+    )]
     binding = write_parent(root, "$(output_root)/$(id).json", artifact)
     bindings[id] = binding
     return binding
@@ -64,35 +77,51 @@ function complete_summary_chain(root; legacy_snapshot = false)
   )
   snapshot = save("model-snapshot-v1", "model.anonymous", snapshot_data)
 
-  # The finite Hilbert space has four states. Derive both the numerical results
-  # and the residuals from the Hamiltonian, rather than inserting a spectrum.
-  occupations = [(0, 0), (1, 0), (0, 1), (1, 1)]
-  hamiltonian = Matrix(Diagonal([
-    0.125 * a + 2.125 * b + 0.75 * a * b for (a, b) in occupations
-  ]))
-  eigensystem = eigen(Symmetric(hamiltonian))
-  energies = eigensystem.values
-  residuals = [norm(hamiltonian * eigensystem.vectors[:, index] -
-    energies[index] * eigensystem.vectors[:, index]) for index in eachindex(energies)]
-  q = count(energy -> energy - first(energies) <= 0.25, energies)
+  # Obtain both energies and residuals from the Hamiltonian. The execution
+  # driver can supply a selected target calculation from a separate process.
+  execution = execution_driver === nothing ? nothing : execution_driver(;
+    repository_root = root, run_root, snapshot, model_identity,
+  )
+  lattice_size = (1, 1)
+  if execution === nothing
+    # The original identity regression retains its four-state calculation.
+    occupations = [(0, 0), (1, 0), (0, 1), (1, 1)]
+    hamiltonian = Matrix(Diagonal([
+      0.125 * a + 2.125 * b + 0.75 * a * b for (a, b) in occupations
+    ]))
+    eigensystem = eigen(Symmetric(hamiltonian))
+    energies = eigensystem.values
+    residuals = [norm(hamiltonian * eigensystem.vectors[:, index] -
+      energies[index] * eigensystem.vectors[:, index]) for index in eachindex(energies)]
+  else
+    energies, residuals = execution.energies, execution.residuals
+    lattice_size = execution.lattice_size
+    implementation_id, implementation_hash = execution.implementation_id, execution.implementation_hash
+    environment_id, method_family = execution.environment_id, execution.method_family
+    environment_declaration_path = execution.environment_declaration_path
+  end
+  clustering_window = execution === nothing ? 0.25 : execution.clustering_window
+  q = count(energy -> energy - first(energies) <= clustering_window, energies)
   width = energies[q] - first(energies)
   gap = energies[q + 1] - energies[q]
-  implementation_hash = snapshot["artifact"]["implementation"]["source_sha256"]
+  L1, L2 = lattice_size
+  cell_count = L1 * L2
   entry = Dict{String, Any}(
     "size_id" => "size.anonymous", "model_parameters" => Dict("intracell_interaction" => 0.75),
-    "L1" => 1, "L2" => 1, "N_cells" => 1, "N_sites" => 2,
+    "L1" => L1, "L2" => L2, "N_cells" => cell_count, "N_sites" => 2cell_count,
     "conserved_charge" => Dict("label" => "particle_number", "value" => "all sectors"),
-    "physical_area" => 1.0, "shortest_noncontractible_cycle" => 1.0,
-    "second_noncontractible_cycle" => 1.0, "aspect_ratio" => 1.0,
+    "physical_area" => Float64(cell_count), "shortest_noncontractible_cycle" => Float64(min(L1, L2)),
+    "second_noncontractible_cycle" => Float64(max(L1, L2)), "aspect_ratio" => L2 / L1,
     "shape_family_id" => "anonymous-square", "commensurability_class" => "onsite",
     "full_hilbert_dimension" => length(energies),
     "estimated_largest_sector_dimension" => length(energies),
-    "estimated_vector_bytes" => 32, "estimated_krylov_bytes" => 0,
-    "estimated_state_storage_bytes" => 128,
+    "estimated_vector_bytes" => execution === nothing ? 32 : execution.estimate.vector_bytes,
+    "estimated_krylov_bytes" => execution === nothing ? 0 : execution.estimate.krylov_bytes,
+    "estimated_state_storage_bytes" => execution === nothing ? 128 : execution.estimate.state_storage_bytes,
     "resource_profile_id" => "test", "probe_id" => "test",
     "role" => "spectrum", "run_id" => run_id,
     "implementation_source_sha256" => implementation_hash,
-    "implementation_family_id" => "anonymous-full-diagonalization",
+    "implementation_family_id" => implementation_id,
     "terminal_status" => "COMPLETED", "low_energy_spectrum_artifact_id" => "spectrum.anonymous",
     "ground_space_artifact_id" => "ground.anonymous",
     "symmetry_fingerprint_artifact_id" => "symmetry.anonymous",
@@ -107,9 +136,9 @@ function complete_summary_chain(root; legacy_snapshot = false)
       "units" => "lattice-spacing",
     ),
     "shape_family_policy" => "Compare equal aspect ratios separately.",
-    "commensurability_policy" => "The onsite Hamiltonian is legal on the single periodic cell.",
+    "commensurability_policy" => "The onsite Hamiltonian is legal on each selected periodic array.",
     "implementation_source_sha256" => implementation_hash,
-    "implementation_family_id" => "anonymous-full-diagonalization", "environment_id" => "diagnostics",
+    "implementation_family_id" => implementation_id, "environment_id" => environment_id,
     "spectrum_size_set" => ["size.anonymous"], "modular_size_set" => String[],
     "entries" => Any[entry],
   ); parents = Any[reference(snapshot)])
@@ -123,7 +152,7 @@ function complete_summary_chain(root; legacy_snapshot = false)
   ground = save("ground-space-v1", "ground.anonymous", Dict{String, Any}(
     "outcome" => "PASS", "dimension" => q, "member_indices" => collect(0:(q - 1)),
     "energy_spread" => width, "separation_to_next" => gap,
-    "clustering_criterion" => "Retain energies within 0.25 of the finite-system minimum.",
+    "clustering_criterion" => "Retain energies within $(clustering_window) of the finite-system minimum.",
   ); parents = Any[reference(spectrum)])
   symmetry = save("symmetry-fingerprint-v1", "symmetry.anonymous", Dict{String, Any}(
     "reciprocal_basis_convention" => "No momentum sector decomposition is used.",
@@ -139,7 +168,7 @@ function complete_summary_chain(root; legacy_snapshot = false)
     "size_points" => Any[Dict{String, Any}(
       "size_id" => "size.anonymous", "low_energy_spectrum_artifact_id" => "spectrum.anonymous",
       "ground_space_artifact_id" => "ground.anonymous", "symmetry_fingerprint_artifact_id" => "symmetry.anonymous",
-      "L1" => 1, "L2" => 1, "N_sites" => 2, "size_metric_value" => 1.0,
+      "L1" => L1, "L2" => L2, "N_sites" => 2cell_count, "size_metric_value" => Float64(min(L1, L2)),
       "shape_family_id" => "anonymous-square", "commensurability_class" => "onsite",
     )],
     "candidate_dimensions" => [q], "selected_dimension" => q,
@@ -178,13 +207,13 @@ function complete_summary_chain(root; legacy_snapshot = false)
     "envelope" => Dict{String, Any}(
       "artifact_id" => "summary.anonymous", "run_id" => run_id, "method" => "ed",
       "numerical_controls" => Any[Dict(
-        "name" => "method_family", "value" => "full_diagonalization",
-        "semantic_role" => "lossless_transform", "source" => "anonymous-full-diagonalization",
+        "name" => "method_family", "value" => method_family,
+        "semantic_role" => "lossless_transform", "source" => implementation_id,
       )],
     ),
     "ground_space_series" => series, "evidence_validation" => validation,
   )
-  return (; bindings, request, run_root, model_identity, q, width, gap)
+  return (; bindings, request, run_root, model_identity, q, width, gap, execution)
 end
 
 @testset "real model snapshot to summary preserves independent identity and file hashes" begin

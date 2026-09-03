@@ -75,6 +75,22 @@
                 "NOT_APPLICABLE",
                 "DIAGNOSTIC_ONLY"
               ]
+            },
+            "request_state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "applicable",
+                "evaluated"
+              ],
+              "properties": {
+                "applicable": {
+                  "type": "boolean"
+                },
+                "evaluated": {
+                  "type": "boolean"
+                }
+              }
             }
           }
         },
@@ -172,7 +188,10 @@
           ]
         },
         "fusion_ring_isomorphism_class": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
         },
         "rounded_fusion_table": {

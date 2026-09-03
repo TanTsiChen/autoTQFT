@@ -559,5 +559,6 @@ end
 end
 
 include("model_snapshot_summary.jl")
+include("planned_execution_summary.jl")
 
 end

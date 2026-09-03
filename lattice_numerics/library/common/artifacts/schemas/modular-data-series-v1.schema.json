@@ -157,7 +157,7 @@
         "fusion_status": {"$ref": "#/$defs/availabilityStatus"},
         "fusion_ring_isomorphism_classes": {
           "type": "array",
-          "items": {"$ref": "#/$defs/nonemptyString"},
+          "items": {"type": ["string", "null"], "minLength": 1},
           "uniqueItems": true
         }
       }
@@ -231,7 +231,7 @@
           ]
         },
         "fusion_class_status": {
-          "enum": ["STABLE", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA"]
+          "enum": ["STABLE", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA", "UNRESOLVED"]
         },
         "common_fusion_classes": {
           "type": "array",

@@ -345,6 +345,28 @@ end
     @test data["outcome"] == "INCONSISTENT"
 end
 
+@testset "unclassified valid fusion stays available without false cross-size classes" begin
+    for (small_classes, large_classes, common) in (
+        (Any[nothing], Any[nothing], String[]),
+        (Any["class-a", nothing], Any["class-a"], ["class-a"]),
+        (Any["class-a", nothing], Any["class-b"], String[]),
+    )
+        data = assemble_modular_data_series([
+            size_record("small", 4.0, 16; fusion_classes = small_classes),
+            size_record("large", 6.0, 36; fusion_classes = large_classes),
+        ])
+        @test all(record["fusion_status"] == "AVAILABLE" for record in data["per_size_records"])
+        row = only(only(data["size_dependence"])["rows"])
+        @test row["fusion_class_status"] == "UNRESOLVED"
+        @test row["common_fusion_classes"] == common
+        @test data["outcome"] == "UNRESOLVED"
+        @test any(message -> occursin("equivalence under relabeling", message), data["limitations"])
+    end
+    single = assemble_modular_data_series([size_record("single", 4.0, 16; fusion_classes = Any[nothing])])
+    @test only(single["per_size_records"])["fusion_status"] == "AVAILABLE"
+    @test only(single["per_size_records"])["fusion_ring_isomorphism_classes"] == Any[nothing]
+end
+
 @testset "shape families choose their own physical reference" begin
     records = [
         size_record("square-small", 4.0, 16; family = "square"),

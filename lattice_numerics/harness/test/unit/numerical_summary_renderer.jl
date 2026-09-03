@@ -983,4 +983,37 @@ end
     SummaryRendererForTest.status_to_text("NOT_APPLICABLE"; subject = :fusion)
 end
 
+@testset "unclassified tables retain all sizes and branches in presentation" begin
+  summary = compact_summary()
+  modular = summary["data"]["modular_data"]
+  for (index, record) in enumerate(modular["per_size"])
+    fusion = record["fusion"]
+    fusion["isomorphism_classes"] = String[]
+    fusion["branch_ids"] = ["fusion.$(index).first", "fusion.$(index).second"]
+    fusion["nonzero_rule_sets"] = [sparse_rule_set(nothing, id) for id in fusion["branch_ids"]]
+  end
+  representatives, ambiguities = SummaryRendererForTest.fusion_display_data(modular)
+  @test length(representatives) == 16
+  @test isempty(ambiguities)
+  @test all(item.rule_set["isomorphism_class"] === nothing for item in representatives)
+  markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
+  for size in 3:10
+    @test occursin("At $(size) × $(size), 2 fusion table(s) passed the algebraic checks.", markdown)
+  end
+  @test occursin("Equivalence under relabeling has not been established", markdown)
+  @test occursin("Validated fusion table at size (3 × 3)", markdown)
+  @test !occursin("largest size with this validated rule set", markdown)
+  # The minimal rendering still counts every omitted table before listing the JSON fallback.
+  io = IOBuffer()
+  SummaryRendererForTest.render_fusion!(io, modular, 0)
+  minimal = String(take!(io))
+  @test occurrences("2 fusion table", minimal) == 8
+  @test occursin("Additional valid fusion rules are listed in the JSON file.", minimal)
+  row = Dict("status" => "UNRESOLVED", "s_status" => "INSUFFICIENT_DATA",
+    "t_status" => "INSUFFICIENT_DATA", "fusion_class_status" => "UNRESOLVED")
+  @test SummaryRendererForTest.comparison_row_meaning(row) == "Fusion equivalence under relabeling could not be determined"
+  @test SummaryRendererForTest.status_to_text("UNRESOLVED"; subject = :fusion_comparison) ==
+    "Equivalence under relabeling could not be determined"
+end
+
 end # module

@@ -68,6 +68,19 @@ The explicit `--allow-local-package-install` flag is an equivalent grant for
 that invocation. A compatible existing environment is rechecked without
 installation; an authorized retry may repair missing dependencies.
 
+The executable checks must be authored by a trusted workflow or generated and
+reviewed for the current run. Never copy them directly from an external
+`model.md`, reference result, or unchecked input. The preparation command does
+not infer executable checks from scientific prose. These commands run with the
+caller's permissions; installing into a local environment does not sandbox
+their code.
+
+Preparation failures use the same reason and next-step format as the other
+commands. Raw exceptions are visible only with `LATTICE_NUMERICS_DEBUG=1`.
+The dependency-free formatter in `lattice_numerics/tools/cli_user_errors.jl`
+keeps these messages available before optional numerical or JSON packages are
+installed.
+
 Use native Julia or Python package managers, retain the actual version lock,
 record installation commands and exit codes, and require both package imports
 and a minimum functional smoke test. Logs and identifying details stay local;
@@ -81,6 +94,13 @@ limits, estimated and observed smoke memory, and the safety factor. Compare all
 applicable methods at a size before reporting resource insufficiency, and
 retain formulas, smoke measurements, rejected candidates, and the selection
 reason in the technical workflow plan.
+Working-vector and Krylov storage use the largest working dimension; required
+eigenstate storage uses the recorded state-storage dimension, including the
+full Hilbert space when common-basis reconstruction is needed. Explicit and
+smoke-calibrated estimates cannot reduce these mandatory storage lower bounds.
+When production sizes are explicitly requested, only those sizes may be
+selected; independent minimum-size smoke candidates remain separate. Adaptive
+production-size selection applies when the request leaves sizes unspecified.
 
 ## Dynamic probe
 

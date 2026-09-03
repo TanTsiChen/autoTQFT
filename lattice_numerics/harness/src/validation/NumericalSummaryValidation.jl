@@ -368,7 +368,7 @@ function validate_sparse_rules(rule_set, table, branch)
   String(rule_set["branch_id"]) == String(branch["branch_id"]) || error(
     "Fusion rule-set branch ID differs from its source branch.",
   )
-  String(rule_set["isomorphism_class"]) == String(branch["fusion_ring_isomorphism_class"]) ||
+  rule_set["isomorphism_class"] == branch["fusion_ring_isomorphism_class"] ||
     error("Fusion rule-set class differs from its source branch.")
   for rule in rule_set["rules"]
     left = Int(rule["left_object"]) + 1
@@ -399,6 +399,11 @@ function validate_fusion(section, context)
     haskey(branches, branch_id) || error("Fusion rule set lacks a matching source-table reference.")
     validate_sparse_rules(rule_set, branches[branch_id]...)
   end
+  unclassified = Set(id for (id, (_, branch)) in branches if branch["fusion_ring_isomorphism_class"] === nothing)
+  displayed_unclassified = [String(rule_set["branch_id"]) for rule_set in section["nonzero_rule_sets"]
+    if rule_set["isomorphism_class"] === nothing]
+  length(displayed_unclassified) == length(unclassified) && Set(displayed_unclassified) == unclassified ||
+    error("Every unclassified passing branch must retain its own rule set.")
   return true
 end
 

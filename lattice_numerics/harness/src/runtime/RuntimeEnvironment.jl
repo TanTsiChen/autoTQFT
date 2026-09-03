@@ -10,7 +10,10 @@ _neutral_id(value) = occursin(r"^[a-z][a-z0-9_-]*$", String(value))
 
 Package names never follow from a model identifier. Empty version strings permit native
 resolution; the resulting Manifest.toml or requirements.lock fixes actual versions.
-Import and functional test code are trusted execution inputs supplied by the workflow.
+Import and functional test code are trusted execution inputs supplied by the workflow
+or generated and reviewed for the current run. Never copy executable tests directly
+from an external model description, reference result, or unchecked input. These
+strings execute with the caller's permissions; environment isolation is not a code sandbox.
 """
 struct RuntimeEnvironmentSpec
     profile_id::String

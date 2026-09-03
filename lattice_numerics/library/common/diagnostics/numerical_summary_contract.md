@@ -145,14 +145,16 @@ For each size:
 - quality objects and alignment ledgers are reduced to status, quality status,
   stable ID, and source reference; and
 - fusion is stored as sparse nonzero rules, one representative rule set per
-  surviving ring isomorphism class, with dense tables referenced in their
-  parents.
+  established ring isomorphism class and one rule set per unclassified passing
+  branch, with dense tables referenced in their parents.
 
 Within each shape family, S and T select their largest available display sizes
 independently. Each distinct fusion result likewise selects its own largest
-available size. Only those selected records keep copied matrices or sparse
-fusion rules; other sizes retain the machine-readable IDs, counts, statuses,
-and source references without duplicating display data. One T candidate whose
+available size when equivalence under relabeling has been established.
+Unclassified passing tables retain their own rules at every size and branch;
+a null class never groups them or authorizes a larger-size replacement. Other
+sizes retain the machine-readable IDs, counts, statuses, and source references
+without duplicating classified display data. One T candidate whose
 vacuum or phase remains unresolved is `UNRESOLVED`; two or more candidates are
 `AMBIGUOUS`.
 
@@ -161,15 +163,21 @@ independently of whether its validated S parent uses `modular-s-v1` or
 `modular-s-v2`. It binds the exact source matrix and its convention, retains
 every declared candidate vacuum and branch, and records denominator safety,
 integer, imaginary-part, nonnegativity, identity, commutativity, associativity,
-and conjugation checks. Only passing branches carry rounded tables and ring
-isomorphism classes. The assembler validates these gates before projecting
+and conjugation checks. Passing branches carry rounded tables; their optional
+ring isomorphism class is null when classification has not completed. The
+factorial relabeling search currently stops above eight objects. This is an
+operational classification limit and does not gate the independent numerical
+and algebraic checks, remove valid tables, or imply physical absence. The
+assembler validates the algebraic gates before projecting
 sparse rules. A source-specific legacy fallback accepts embedded v2 `SURVIVES`
 branches on `blind_convention_aligned` with their accepted finite-size grade
 and passing quality metrics; an independent result supersedes that fallback
 only for the same S source.
 
-`AVAILABLE` means one surviving rule class, `AMBIGUOUS` preserves multiple
-inequivalent surviving classes, and `UNAVAILABLE` records completed evaluation
+`AVAILABLE` means valid fusion tables are available, including unclassified
+tables. It does not assert that several unclassified tables are equivalent.
+`AMBIGUOUS` preserves multiple established inequivalent surviving classes,
+and `UNAVAILABLE` records completed evaluation
 without a passing branch. Unresolved conventions, vacua, incomplete enumeration,
 or an evaluation not yet performed remain `UNRESOLVED`; missing usable S is
 `INSUFFICIENT_DATA`. `NOT_APPLICABLE` requires an explicit physical-method or
@@ -178,7 +186,21 @@ request exclusion. Passing only after matrix conditioning remains
 can substitute for a valid primary result. Unresolved sibling branches retain
 status and source identities without publishing a final rule set. Each shape
 family and distinct valid class keeps its own display size, including a smaller
-size when a larger one lacks valid fusion.
+size when a larger one lacks valid fusion. Every unclassified branch retains
+its own source identity and sparse table. Markdown explicitly counts these
+tables at each size, states that their equivalence is unresolved, and points
+to the complete JSON when the rendering budget omits individual rules.
+
+New fusion records label denominator, integrality, imaginary-part, and
+negativity tolerances as `search_control`. These controls govern numerical
+validation; they do not define a physical region or justify an absence claim.
+The Boolean `data.request_state.applicable` and
+`data.request_state.evaluated` fields record what the run requested. They are
+not physical-scope controls. Replay accepts historical records lacking
+`request_state` through their original six-control representation and original
+classification-dependent behavior. The two representations are mutually
+exclusive: old request controls cannot accompany or override new request state.
+Rebuilding from the validated S parent emits the new representation.
 
 A Modular S matrix is likewise copied only when pairing, conditioning,
 transformation replay, alignment replay, and quality checks all pass. The
@@ -214,6 +236,14 @@ available. The series never invents labels when the shared order is missing.
 
 Direct T comparison removes no phase. Projective comparison may remove one
 common unit-modulus scalar and never independent row or column phases.
+
+The series represents an available but unclassified fusion table with a null
+entry in `fusion_ring_isomorphism_classes`; known class IDs remain strings.
+Per-size fusion stays `AVAILABLE`. Any cross-size class comparison containing
+such an entry is `UNRESOLVED`, even when the known subsets intersect. Null is
+not a class ID, and matching nulls never establish stability or inconsistency.
+An empty list still means `INSUFFICIENT_DATA`. Several established classes
+remain `AMBIGUOUS` at one size.
 
 ## Lightweight validation
 

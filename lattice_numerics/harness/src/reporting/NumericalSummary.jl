@@ -24,7 +24,7 @@ const MODULAR_MATRIX_COMPARISON_STATUSES = Set([
   "COMPARED", "AMBIGUOUS", "INSUFFICIENT_DATA", "UNRESOLVED",
 ])
 const MODULAR_FUSION_COMPARISON_STATUSES = Set([
-  "STABLE", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA",
+  "STABLE", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA", "UNRESOLVED",
 ])
 const RATIO_RTOL = 1.0e-12
 const RATIO_ATOL = 1.0e-14
@@ -688,7 +688,7 @@ function fusion_branch_primary(branch)
       finite_real(branch[field], field); rtol = RATIO_RTOL, atol = RATIO_ATOL,
     ) || return false
   end
-  return branch["fusion_ring_isomorphism_class"] !== nothing
+  return true
 end
 
 function sparse_fusion_rules(table, label)
@@ -742,7 +742,7 @@ function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_stat
       passed || continue
       push!(primary, Dict{String, Any}(
         "branch_id" => String(branch["branch_id"]),
-        "class" => String(branch["fusion_ring_isomorphism_class"]),
+        "class" => branch["fusion_ring_isomorphism_class"],
         "rules" => sparse_fusion_rules(branch["rounded_fusion_table"], "rounded fusion table"), "ref" => ref,
       ))
     end
@@ -794,15 +794,15 @@ function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_stat
       is_primary || continue
       entry = Dict{String, Any}(
         "branch_id" => String(branch["branch_id"]),
-        "class" => String(branch["fusion_ring_isomorphism_class"]),
+        "class" => branch["fusion_ring_isomorphism_class"],
         "rules" => sparse_fusion_rules(branch["rounded_fusion_table"], "rounded fusion table"),
         "ref" => ref,
       )
       push!(primary, entry)
     end
   end
-  sort!(primary; by = item -> (item["class"], item["branch_id"], source_ref_key(item["ref"])))
-  classes = sort!(unique(String(item["class"]) for item in primary))
+  sort!(primary; by = item -> (item["class"] === nothing, something(item["class"], ""), item["branch_id"], source_ref_key(item["ref"])))
+  classes = sort!(unique(String(item["class"]) for item in primary if item["class"] !== nothing))
   rule_sets = Any[]
   for class_id in classes
     representative = first(filter(item -> item["class"] == class_id, primary))
@@ -811,6 +811,12 @@ function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_stat
       "branch_id" => representative["branch_id"],
       "rules" => representative["rules"],
     ))
+  end
+  # Unclassified passing branches are independent tables, never one inferred class.
+  for entry in primary
+    entry["class"] === nothing || continue
+    push!(rule_sets, Dict{String, Any}("isomorphism_class" => nothing,
+      "branch_id" => entry["branch_id"], "rules" => entry["rules"]))
   end
   incomplete_enumeration = has_v2 && "UNRESOLVED" in receipt_states
   evidence_ids = unique(String(item["branch_id"]) for item in evidence)
@@ -836,7 +842,7 @@ function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_stat
           "NOT_APPLICABLE" in states ? "NOT_APPLICABLE" : "UNAVAILABLE"
     end
   else
-    status = length(classes) == 1 ? "AVAILABLE" : "AMBIGUOUS"
+    status = length(classes) > 1 ? "AMBIGUOUS" : "AVAILABLE"
   end
   primary_reported = !isempty(primary) && !incomplete_enumeration && !uncertain_sibling
   retained = primary_reported ? primary : evidence
@@ -1061,20 +1067,17 @@ function validate_modular_data_series_semantics(artifact_or_data)
           rtol = RATIO_RTOL, atol = RATIO_ATOL,
         ) || error("T alignment distance differs from its comparison row.")
       end
-      size_fusion_classes = sort!(unique(String.(
-        record_by_id[size_id]["fusion_ring_isomorphism_classes"],
-      )))
-      reference_fusion_classes = sort!(unique(String.(
-        record_by_id[reference_id]["fusion_ring_isomorphism_classes"],
-      )))
-      common_fusion_classes = sort!(collect(intersect(
-        Set(size_fusion_classes), Set(reference_fusion_classes),
-      )))
+      size_fusion_values = record_by_id[size_id]["fusion_ring_isomorphism_classes"]
+      reference_fusion_values = record_by_id[reference_id]["fusion_ring_isomorphism_classes"]
+      size_fusion_classes = sort!(unique(String(value) for value in size_fusion_values if value !== nothing))
+      reference_fusion_classes = sort!(unique(String(value) for value in reference_fusion_values if value !== nothing))
+      common_fusion_classes = sort!(collect(intersect(Set(size_fusion_classes), Set(reference_fusion_classes))))
       common_fusion_classes == sort!(unique(String.(row["common_fusion_classes"]))) ||
         error("Modular fusion comparison reports incorrect common classes.")
-      expected_fusion_status = if isempty(size_fusion_classes) ||
-                                  isempty(reference_fusion_classes)
+      expected_fusion_status = if isempty(size_fusion_values) || isempty(reference_fusion_values)
         "INSUFFICIENT_DATA"
+      elseif any(isnothing, size_fusion_values) || any(isnothing, reference_fusion_values)
+        "UNRESOLVED"
       elseif isempty(common_fusion_classes)
         "INCONSISTENT"
       elseif length(size_fusion_classes) == length(reference_fusion_classes) ==
@@ -1221,6 +1224,12 @@ display_size_key(record) = (
   Float64(record["size_metric_value"]), Int(record["N_sites"]), String(record["size_id"]),
 )
 
+# Null is lack of a class, not a shared class identifier. The branch/size keys
+# below are presentation bookkeeping and carry no equivalence assertion.
+fusion_display_key(family, size_id, rule_set) = rule_set["isomorphism_class"] === nothing ?
+  (String(family), nothing, String(size_id), String(rule_set["branch_id"])) :
+  (String(family), String(rule_set["isomorphism_class"]), nothing, nothing)
+
 function representative_display_selection(per_size)
   families = sort!(unique(
     String(record["shape_family_id"]) for record in per_size
@@ -1228,7 +1237,7 @@ function representative_display_selection(per_size)
   ))
   s_size_by_family = Dict{String, String}()
   t_size_by_family = Dict{String, String}()
-  fusion_size_by_result = Dict{Tuple{String, String}, String}()
+  fusion_size_by_result = Dict{Tuple, String}()
   representatives = Any[]
   for family in families
     family_records = [record for record in per_size if record["shape_family_id"] == family]
@@ -1260,7 +1269,7 @@ function representative_display_selection(per_size)
     end
     for record in family_records
       for rule_set in record["fusion"]["nonzero_rule_sets"]
-        result_key = (family, String(rule_set["isomorphism_class"]))
+        result_key = fusion_display_key(family, record["size_id"], rule_set)
         if !haskey(fusion_size_by_result, result_key)
           fusion_size_by_result[result_key] = String(record["size_id"])
           continue
@@ -1295,7 +1304,7 @@ function retain_representative_display_data!(per_size, selection)
       rule_set for rule_set in record["fusion"]["nonzero_rule_sets"]
       if family_id !== nothing && get(
         selection.fusion_size_by_result,
-        (family_id, String(rule_set["isomorphism_class"])),
+        fusion_display_key(family_id, size_id, rule_set),
         nothing,
       ) == size_id
     ]

@@ -142,6 +142,7 @@ function status_to_text(status; subject = :general, count = nothing)
       "Several possible results remain$(suffix)"
   end
   code == "INSUFFICIENT_DATA" && return "Not enough data"
+  code == "UNRESOLVED" && subject == :fusion_comparison && return "Equivalence under relabeling could not be determined"
   code == "UNRESOLVED" && return subject == :fusion ?
     "Not yet evaluated or required conventions remain unresolved" : "Could not be determined"
   code == "NOT_APPLICABLE" && return subject in (:s_matrix, :t_matrix, :matrix) ?
@@ -408,7 +409,7 @@ function rule_text(rule)
 end
 
 function fusion_display_data(modular)
-  representatives = Dict{Tuple{String, String}, Any}()
+  representatives = Dict{Tuple, Any}()
   ambiguities = Dict{String, Any}()
   for record in sorted_per_size(get(modular, "per_size", Any[]))
     fusion = get(record, "fusion", Dict{String, Any}())
@@ -416,16 +417,20 @@ function fusion_display_data(modular)
     class_ids = sort!(unique(String.(get(fusion, "isomorphism_classes", Any[]))))
     if get(fusion, "status", "") == "AMBIGUOUS" && length(class_ids) > 1
       ambiguities[family] = (record = record, count = length(class_ids))
-      continue
     end
     for rule_set in get(fusion, "nonzero_rule_sets", Any[])
-      class_id = String(rule_set["isomorphism_class"])
-      representatives[(family, class_id)] = (record = record, rule_set = rule_set)
+      class_id = rule_set["isomorphism_class"]
+      get(fusion, "status", "") == "AMBIGUOUS" && length(class_ids) > 1 && class_id !== nothing && continue
+      key = class_id === nothing ? (family, nothing, record["size_id"], rule_set["branch_id"]) :
+        (family, String(class_id), nothing, nothing)
+      representatives[key] = (record = record, rule_set = rule_set)
     end
   end
   ordered_representatives = sort!(collect(values(representatives)); by = item -> (
     safe_string(get(item.record, "shape_family_id", nothing), "unspecified shape"),
-    String(item.rule_set["isomorphism_class"]),
+    item.rule_set["isomorphism_class"] === nothing,
+    something(item.rule_set["isomorphism_class"], ""),
+    physical_size_key(item.record), String(item.rule_set["branch_id"]),
   ))
   ordered_ambiguities = sort!(collect(values(ambiguities)); by = item ->
     safe_string(get(item.record, "shape_family_id", nothing), "unspecified shape"))
@@ -447,6 +452,14 @@ function render_fusion!(io, modular, rule_limit)
     println(io, "The JSON file lists the alternatives.")
   end
   isempty(representatives) && return
+  for record in sorted_per_size(get(modular, "per_size", Any[]))
+    count_unclassified = count(rule_set -> rule_set["isomorphism_class"] === nothing,
+      get(record["fusion"], "nonzero_rule_sets", Any[]))
+    count_unclassified == 0 && continue
+    println(io, "\nAt ", markdown_escape(physical_size_text(record)), ", ", count_unclassified,
+      " fusion table(s) passed the algebraic checks. Equivalence under relabeling has not been established; ",
+      "every table is retained in the accompanying numerical data.")
+  end
 
   remaining = max(0, rule_limit)
   displayed = 0
@@ -458,7 +471,8 @@ function render_fusion!(io, modular, rule_limit)
     isempty(shown) && continue
     record = item.record
     println(
-      io, "\nFusion rules at the largest size with this validated rule set (",
+      io, item.rule_set["isomorphism_class"] === nothing ? "\nValidated fusion table at size (" :
+        "\nFusion rules at the largest size with this validated rule set (",
       markdown_escape(physical_size_text(record)), "):",
     )
     if !labels_explained
@@ -493,6 +507,8 @@ function comparison_row_meaning(row)
   s_compared && t_compared && return "S and T were compared with the largest size"
   s_compared && return "S was compared with the largest size"
   t_compared && return "T was compared with the largest size"
+  get(row, "fusion_class_status", "INSUFFICIENT_DATA") == "UNRESOLVED" &&
+    return "Fusion equivalence under relabeling could not be determined"
   get(row, "fusion_class_status", "INSUFFICIENT_DATA") == "STABLE" &&
     return "Fusion rules were consistent across sizes"
   aggregate in ("STABLE", "COMPARED") && return "Compared with the largest size"
@@ -540,7 +556,7 @@ function render_modular_dependence!(io, dependence, per_size, row_limit)
         distance_text(get(row, "s_distance", nothing)), " | ",
         distance_text(get(row, "t_distance", nothing)), " | ",
         markdown_escape(status_to_text(get(row, "fusion_class_status", "UNRESOLVED");
-          subject = :fusion)), " | ",
+          subject = :fusion_comparison)), " | ",
         markdown_escape(comparison_row_meaning(row)),
         " |",
       )

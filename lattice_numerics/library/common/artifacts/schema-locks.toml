@@ -84,12 +84,12 @@ sha256 = "ca9714b20b24d31017929a41528633624b093c02d928ce5a00b4f421b45ef41b"
 [[schemas]]
 schema_id = "modular-data-series-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
-sha256 = "27755def897e39656e2be3bd02875df821685d5e91063568deaf369ad268e4b0"
+sha256 = "240c27a947c74e46f828b9cff6683fe93885e32bc9c42daa0c44059428141dde"
 
 [[schemas]]
 schema_id = "numerical-validation-summary-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
-sha256 = "4f027cfec13d11a8d9857cc2208d9cb5da0d09a397ac9294248ea34c2c4e9ce9"
+sha256 = "6c5c45e04ba500712a50548f498c0ad5347fe6b2ee4f554dd25101261b0cbf7a"
 
 [[schemas]]
 schema_id = "numerical-summary-rendering-receipt-v1"
@@ -104,4 +104,4 @@ source_sha256 = "1859128074f3081f868492674d734f4d066dd9f5df1ec65937097c3a3a9289e
 [[schemas]]
 schema_id = "fusion-rules-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json"
-sha256 = "5ff2025ab44452e5dd1eeedf0fcb85052f4c233b6feb91634d6d04b9248f3162"
+sha256 = "d26ff83b8206499ef76f47482c499f4ba3943b2d543c518a62edee8eef2cd5be"

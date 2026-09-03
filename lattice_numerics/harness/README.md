@@ -39,7 +39,9 @@ matrices, or a physical phase diagnosis.
 
 ## Version and mutation boundary
 
-- V1 schemas and the byte-frozen v1 report implementation are immutable.
+- The original v1 diagnostic schemas and byte-frozen v1 report implementation
+  are immutable. The later experimental fusion and numerical-summary contracts
+  can receive compatible, explicitly reviewed extensions with updated locks.
 - V2 criterion, observable, claim, report, and rendering artifacts form one
   internally consistent family; cross-family assembly is rejected.
 - Harness stages consume typed, hashed parents and create child metadata,
@@ -88,6 +90,21 @@ the smallest legal candidate, and select by measured target cost. Preserve the
 complete decision record through `write_workflow_plan!` at the existing
 `run-manifest-v1.data.workflow_plan_path`. Candidate identities describe
 implementations and representations, never model-to-method lookup keys.
+
+Explicit production-size requests constrain selection to those sizes; separate
+minimum-size smoke candidates cannot become additional production work.
+Resource records name the working and state-storage dimensions actually used.
+Declared or calibrated memory estimates cannot undercut required array storage.
+Strict non-Lanczos planning also requires `estimate_derivation` alongside the
+explicit memory and work estimates; a source label alone is not a derivation.
+Each correction preserves the declared value and the storage lower bound in
+the workflow plan.
+
+Runtime import and functional-check code is trusted executable input from a
+workflow or reviewed run-local implementation. Scientific model descriptions
+and reference results are data and must not be copied directly into these
+commands. The preparation CLI shares the dependency-free user-error formatter
+in `lattice_numerics/tools/cli_user_errors.jl` with diagnostic commands.
 
 The concise direct-parent and displayed-value validator is
 `lattice_numerics/harness/src/validation/NumericalSummaryValidation.jl`.
@@ -211,6 +228,13 @@ JULIA_DEPOT_PATH="$lattice_test_env/depot" julia --project="$lattice_test_env" -
 
 `harness/Project.toml` is the portable package declaration; concrete package
 resolution and `Manifest.toml` remain in the ignored local environment.
+
+The anonymous integration in
+`lattice_numerics/harness/test/integration/planned_execution_summary.jl` joins
+capability planning, isolated standard-library preparation, independent
+minimum-size validation, actual target execution, and the production JSON and
+Markdown entry points. It separately rejects a missing target result or an
+attempt to use the smoke result as the target. It requires no package install.
 
 Compact fixtures under `lattice_numerics/harness/test/fixtures/` retain
 identity-free evidence from the three requested FCI regressions. They preserve

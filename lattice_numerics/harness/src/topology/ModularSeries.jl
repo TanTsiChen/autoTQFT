@@ -258,7 +258,9 @@ end
 function _normalize_fusion_classes(record)
     classes = _record_value(record.source, :fusion_classes, Any[])
     classes isa AbstractVector || throw(ArgumentError("fusion_classes must be a vector"))
-    return sort!(unique(_identifier(item, "fusion class") for item in classes))
+    classified = sort!(unique(_identifier(item, "fusion class") for item in classes if item !== nothing))
+    # Null records incomplete comparison, not an extra or shared class.
+    return any(isnothing, classes) ? Any[classified..., nothing] : classified
 end
 
 _normalized_distance(left, right) =
@@ -458,7 +460,7 @@ function _per_size_record(record)
             "comparison_mode" => candidate.comparison_mode,
         ) for candidate in t_candidates],
         "fusion_status" => isempty(fusion_classes) ? "INSUFFICIENT_DATA" :
-                           length(fusion_classes) == 1 ? "AVAILABLE" : "AMBIGUOUS",
+                           count(!isnothing, fusion_classes) > 1 ? "AMBIGUOUS" : "AVAILABLE",
         "fusion_ring_isomorphism_classes" => fusion_classes,
     )
 end
@@ -467,8 +469,10 @@ function _fusion_comparison(classes, reference_classes)
     if isempty(classes) || isempty(reference_classes)
         return (status = "INSUFFICIENT_DATA", common = String[])
     end
-    common = sort!(collect(intersect(Set(classes), Set(reference_classes))))
-    status = if isempty(common)
+    common = sort!(collect(intersect(Set(filter(!isnothing, classes)), Set(filter(!isnothing, reference_classes)))))
+    status = if any(isnothing, classes) || any(isnothing, reference_classes)
+        "UNRESOLVED"
+    elseif isempty(common)
         "INCONSISTENT"
     elseif length(classes) == length(reference_classes) == length(common) == 1
         "STABLE"
@@ -547,6 +551,10 @@ function _series_limitations(records, per_size, dependence)
     any(row -> row["t_status"] == "UNRESOLVED",
         Iterators.flatten(item["rows"] for item in dependence)) && push!(
         limitations, "a cross-size T comparison lacks a common canonical anyon labeling",
+    )
+    any(row -> row["fusion_class_status"] == "UNRESOLVED",
+        Iterators.flatten(item["rows"] for item in dependence)) && push!(
+        limitations, "valid fusion tables are available but their equivalence under relabeling is unresolved",
     )
     return sort!(unique(limitations))
 end

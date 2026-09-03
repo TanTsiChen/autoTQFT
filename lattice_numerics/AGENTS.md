@@ -185,6 +185,13 @@ insufficient, or unresolved S, T, fusion, and size-dependence data remain
 explicit rather than being filled by an incompatible route or benchmark
 choice. A rendering receipt is available only for an explicit audit request.
 
+Validated fusion rules remain available even when ring-isomorphism
+classification is unfinished. Preserve every unclassified passing branch and
+its rule table without inventing an equivalence class. A missing class makes
+cross-size class comparison unresolved; it never invalidates a single-size
+fusion algebra. Numerical acceptance tolerances are search controls, not
+Hamiltonian parameters; applicability and execution are run-request state.
+
 The row-complete v2 comprehensive diagnostics and immutable v1 replay family
 remain unchanged and retain all scientific parents. They are internal by
 default and are surfaced or exported only through an explicit full-diagnostics
@@ -353,6 +360,11 @@ and run both import and independent functional smoke checks. Keep identifying
 logs local; scientific results record only neutral environment IDs and version
 summaries. Workspace cleanup must preserve runtime environments.
 
+Executable import and functional checks must come from a trusted workflow or
+be generated and reviewed for the current run. Never copy executable code
+directly from an external model description, reference result, or unchecked
+input. Environment isolation does not restrict the permissions of that code.
+
 Compare method candidates at each requested size by physical legality,
 requested observables, individually verified symmetries, common-basis state
 reconstruction, software availability, static resources, independent smallest
@@ -370,7 +382,12 @@ factor separately. Preserve all candidate decisions in the existing run-local
 `workflow_plan_path`, including observables, physical capabilities,
 environments, rejected alternatives, selected method, reconstruction,
 smoke results, and post-smoke estimates. No model-name or fixed-size routing is
-permitted. Without requested sizes, start at the smallest legal smoke size,
+permitted. Explicitly requested production sizes exclude all other production
+sizes; only the independent minimum-size smoke may run outside that set.
+Explicit and smoke-calibrated resource estimates cannot understate the required
+working-vector, Krylov, eigenstate, or common-basis reconstruction storage.
+Record the actual dimensions and any lower-bound correction in each formula.
+Without requested sizes, start at the smallest legal smoke size,
 seek at least two physically comparable sizes where resources allow, and
 retain the distinction between smoke, observational results, and a size series.
 

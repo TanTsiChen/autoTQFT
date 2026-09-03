@@ -1480,4 +1480,86 @@ end
   end
 end
 
+@testset "Unclassified nine-object fusion survives schemas and parent closure at every size" begin
+  mktempdir() do root
+    artifact_directory = "lattice_numerics/library/common/artifacts"
+    mkpath(dirname(joinpath(root, artifact_directory)))
+    cp(joinpath(REPOSITORY_ROOT, artifact_directory), joinpath(root, artifact_directory))
+    function materialize(binding)
+      path = joinpath(root, split(binding["path"], '/')...)
+      mkpath(dirname(path))
+      bytes = JSON3.write(binding["artifact"]) * "\n"
+      write(path, bytes)
+      binding["sha256"] = bytes2hex(sha256(codeunits(bytes)))
+      return binding
+    end
+    sources = Any[]
+    fusions = Any[]
+    matrix = [ComplexF64[cis(2pi * a * b / 9) / 3 for b in 0:8] for a in 0:8]
+    for (index, metric, sites) in ((1, 4.0, 16), (2, 6.0, 36))
+      source = fusion_ready_s("s.nine-$(index)"; size_id = "size-$(index)",
+        ground_id = "ground.size-$(index)", size_metric_value = metric, N_sites = sites)
+      source["artifact"]["data"]["result_matrix"] = complex_matrix(matrix)
+      source["artifact"]["data"]["construction_kind"] = "two_mes_bases"
+      source["artifact"]["data"]["raw_overlaps"] = [complex_matrix(matrix)]
+      source["artifact"]["data"]["singular_values"] = ones(9)
+      merge!(source["artifact"], Dict{String, Any}(
+        "producer" => Dict("kind" => "stage", "component_id" => "modular_s", "component_version" => "1"),
+        "implementation" => Dict("implementation_id" => "anonymous_matrix_fixture", "version" => "1",
+          "source_sha256" => SUMMARY_SOURCE_SHA, "registry_status" => "run_local"),
+        "environment" => Dict("environment_id" => "diagnostics",
+          "declaration_path" => "lattice_numerics/environments/diagnostics/Project.toml"),
+        "numerical_controls" => Any[], "limitations" => String[], "payloads" => Any[],
+      ))
+      push!(sources, materialize(source))
+      push!(fusions, materialize(independent_fusion_binding(source)))
+    end
+    ground = materialize(summary_binding(ground_series_from_specs([
+      ground_spec("size-1", 4.0, 16; q = 9), ground_spec("size-2", 6.0, 36; q = 9),
+    ])))
+    parents = [ground; sources; fusions]
+    validation = validation_binding(parents)
+    validation["artifact"]["parent_artifacts"] = [SummaryForTest.parent_reference(binding, "test") for binding in parents]
+    materialize(validation)
+    artifact = SummaryForTest.assemble_numerical_validation_summary_artifact(summary_metadata(["size-1", "size-2"]);
+      ground_space_series = ground, modular_s = sources, fusion_rules = fusions, evidence_validation = validation,
+      envelope_metadata = Dict{String, Any}("method" => "ed"))
+    summary = JSON3.read(JSON3.write(artifact), Dict{String, Any})
+    schema_root = joinpath(REPOSITORY_ROOT, "lattice_numerics/library/common/artifacts/schemas")
+    for fusion in fusions
+      @test ArtifactValidationForTest.validate_registered_schema(fusion["artifact"],
+        joinpath(schema_root, "fusion-rules-v1.schema.json")) === nothing
+      @test ArtifactValidationForTest.validate_repository_artifact_closure(fusion["artifact"], root)
+    end
+    @test ArtifactValidationForTest.validate_registered_schema(summary,
+      joinpath(schema_root, "numerical-validation-summary-v1.schema.json")) === nothing
+    validate_closure = ArtifactValidationForTest.LatticeNumericsHarness.validate_numerical_summary_closure
+    @test validate_closure(summary; repository_root = root)
+    for record in summary["data"]["modular_data"]["per_size"]
+      fusion = record["fusion"]
+      @test fusion["status"] == "AVAILABLE"
+      @test isempty(fusion["isomorphism_classes"])
+      @test length(fusion["branch_ids"]) == length(fusion["nonzero_rule_sets"]) == length(fusion["table_refs"]) == 9
+      @test all(rule["isomorphism_class"] === nothing && length(rule["rules"]) == 81 for rule in fusion["nonzero_rule_sets"])
+    end
+    missing_branch = deepcopy(summary)
+    pop!(missing_branch["data"]["modular_data"]["per_size"][1]["fusion"]["nonzero_rule_sets"])
+    @test_throws ErrorException validate_closure(missing_branch; repository_root = root)
+    series = compact_series_data()
+    for record in series["per_size_records"]
+      record["fusion_ring_isomorphism_classes"] = Any[nothing]
+      record["fusion_status"] = "AVAILABLE"
+    end
+    row = only(only(series["size_dependence"])["rows"])
+    row["fusion_class_status"] = "UNRESOLVED"
+    row["common_fusion_classes"] = String[]
+    @test SummaryForTest.validate_modular_data_series_semantics(series)
+    series_artifact = merge(deepcopy(summary), summary_artifact("modular-data-series-v1", "series.nine", series))
+    @test ArtifactValidationForTest.validate_registered_schema(series_artifact,
+      joinpath(schema_root, "modular-data-series-v1.schema.json")) === nothing
+    row["fusion_class_status"] = "STABLE"
+    @test_throws ErrorException SummaryForTest.validate_modular_data_series_semantics(series)
+  end
+end
+
 end

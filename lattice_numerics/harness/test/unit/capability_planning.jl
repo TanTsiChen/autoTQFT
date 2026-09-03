@@ -11,18 +11,20 @@ function capability_candidate(id; size_id = "target", dimension = 100,
     observables = ["lowest_eigenvalues", "minimum_entanglement_states"],
     reconstruction = true, symmetries = String[], available = true,
     full_dimension = 1_000, memory = nothing, work = nothing,
-    estimate_source = "vector_storage_formula", environment_id = "numerical-env")
+    working_dimension = dimension, common_basis_memory = nothing, overhead = 0,
+    estimate_source = "vector_storage_formula", estimate_derivation = "", environment_id = "numerical-env")
     FeasibilityCandidate(size_id, (2, 3); candidate_id = id,
         particle_count = 1, shape_family = "rectangular", commensurability_class = "integral",
         shortest_noncontractible_cycle = 2, full_hilbert_dimension = full_dimension,
-        largest_sector_dimension = dimension, largest_working_dimension = dimension,
+        largest_sector_dimension = dimension, largest_working_dimension = working_dimension,
         krylov_vector_count = 4, stored_state_count = reconstruction ? 2 : 0,
         krylov_iteration_limit = 20, method_family = method,
         implementation_identity = "implementation-" * replace(method, ' ' => '-'),
         implementation_source = source, environment_id, representation = "finite_basis",
         verified_symmetries_used = symmetries, supports_common_basis_reconstruction = reconstruction,
         supports_requested_observables = observables, implementation_available = available,
-        memory_estimate = memory, work_estimate = work, estimate_source)
+        memory_estimate = memory, work_estimate = work, estimate_source, estimate_derivation,
+        common_basis_memory_estimate = common_basis_memory, fixed_overhead_bytes = overhead)
 end
 
 function capability_request(observables = ["lowest_eigenvalues"]; identity = "hamiltonian-a", kwargs...)
@@ -39,6 +41,138 @@ function capability_smoke(candidate; identity = "hamiltonian-a", memory = 100,
         functional_test_passed = passed, elapsed_seconds = seconds,
         peak_memory_bytes = BigInt(memory), estimated_memory_bytes = BigInt(predicted_memory),
         estimated_work_units = BigInt(work))
+end
+
+@testset "Resource formulas name the dimensions actually used" begin
+    candidate = capability_candidate("different-dimensions"; dimension = 200, working_dimension = 50)
+    estimate = resource_estimate(candidate)
+    @test estimate.largest_sector_dimension == 200
+    @test estimate.largest_working_dimension == 50
+    @test estimate.state_storage_dimension == 50
+    @test estimate.vector_bytes == 50 * 16
+    @test estimate.krylov_bytes == 50 * 4 * 16
+    @test estimate.state_storage_bytes == 50 * 2 * 16
+    @test estimate.work_units == 50 * 20
+    @test estimate.formulas.vector_bytes == "largest_working_dimension * bytes_per_amplitude"
+    @test estimate.formulas.krylov_bytes == "largest_working_dimension * krylov_vector_count * bytes_per_amplitude"
+    @test estimate.formulas.state_storage_bytes == "state_storage_dimension * stored_state_count * bytes_per_amplitude"
+    @test estimate.formulas.work_units == "largest_working_dimension * krylov_iteration_limit"
+    common = resource_estimate(candidate; requires_common_basis_reconstruction = true)
+    @test common.state_storage_dimension == candidate.full_hilbert_dimension
+    @test common.state_storage_bytes == 1_000 * 2 * 16
+    @test common.reconstruction_workspace_bytes == 1_000 * 16
+    @test common.formulas.reconstruction_workspace_bytes == "state_storage_dimension * bytes_per_amplitude"
+end
+
+@testset "Explicit estimates and smoke cannot understate required algorithm storage" begin
+    for method in ["matrix-free Lanczos", "symmetry-resolved Lanczos", "restarted Lanczos",
+        "Lanczos", "Lanczos method", "lanczos", "matrix_free_lanczos", "SYMMETRY_RESOLVED_LANCZOS_METHOD",
+        "restarted_lanczos_method"]
+        candidate = capability_candidate("understated"; method, dimension = 200, working_dimension = 50,
+            memory = 1, common_basis_memory = 1, overhead = 17,
+            estimate_source = "declared storage estimate")
+        estimate = resource_estimate(candidate; requires_common_basis_reconstruction = true)
+        expected = (50 + 50 * 4 + 1_000 * 2 + 1_000) * 16 + 17
+        @test estimate.declared_memory_estimate_bytes == 1
+        @test estimate.declared_common_basis_memory_estimate_bytes == 1
+        @test estimate.required_state_and_reconstruction_bytes == 48_000
+        @test estimate.common_basis_memory_estimate_bytes == 48_000
+        @test estimate.storage_lower_bound_bytes == expected
+        @test estimate.total_memory_bytes == expected
+        @test estimate.explicit_memory_estimate_corrected
+        @test estimate.explicit_common_basis_estimate_corrected
+        low_smoke = resource_estimate(candidate; requires_common_basis_reconstruction = true,
+            smoke = capability_smoke(candidate; memory = 1, predicted_memory = 1_000_000), safety_factor = 1.5)
+        @test low_smoke.total_memory_bytes == ceil(BigInt, expected * 1.5)
+        @test low_smoke.smoke_estimate_raised_to_storage_lower_bound
+        @test low_smoke.pre_storage_bound_calibrated_memory_bytes < low_smoke.total_memory_bytes
+        record = evaluate_feasibility(candidate, ResourceBudget(expected - 1; probe_id = "fresh");
+            request = capability_request(["minimum_entanglement_states"]),
+            smoke = capability_smoke(candidate; memory = 1, predicted_memory = 1_000_000))
+        @test record.status == :RESOURCE_UNAVAILABLE
+        @test record.physical_conclusion == :not_applicable
+
+        energies = resource_estimate(candidate)
+        energy_floor = (50 + 50 * 4 + 50 * 2) * 16 + 17
+        @test energies.storage_lower_bound_bytes == energy_floor
+        @test energies.total_memory_bytes == energy_floor
+        @test resource_estimate(candidate; smoke = capability_smoke(candidate; memory = 1,
+            predicted_memory = 1_000_000)).total_memory_bytes == energy_floor
+    end
+    explicit_common = capability_candidate("extra-reconstruction-workspace"; memory = 1,
+        common_basis_memory = 96_000, estimate_source = "separately retained reconstruction buffers")
+    result = resource_estimate(explicit_common; requires_common_basis_reconstruction = true)
+    @test result.total_memory_bytes == 100 * 16 + 100 * 4 * 16 + 96_000
+    @test !result.explicit_common_basis_estimate_corrected
+    @test result.explicit_memory_estimate_corrected
+    huge_exact_floor = capability_candidate("large-exact-storage"; memory = 1, overhead = big(2)^300 + 1,
+        estimate_source = "declared representation storage")
+    huge_estimate = resource_estimate(huge_exact_floor)
+    @test huge_estimate.total_memory_bytes == huge_estimate.storage_lower_bound_bytes
+    @test evaluate_feasibility(huge_exact_floor,
+        ResourceBudget(huge_estimate.storage_lower_bound_bytes - 1; probe_id = "exact-large-probe")).status == :RESOURCE_UNAVAILABLE
+
+    # Other algorithms do not inherit an unused Krylov basis, but an arbitrary small
+    # estimate cannot erase their declared working vector and retained eigenstates.
+    external = capability_candidate("external"; method = "full diagonalization", source = :external_package,
+        dimension = 200, working_dimension = 50, memory = 1, work = 125_000,
+        estimate_source = "package workspace documentation",
+        estimate_derivation = "A dense working block and retained eigenvectors require quadratic storage; diagonalization uses cubic work.")
+    other_estimate = resource_estimate(external)
+    @test other_estimate.required_krylov_bytes == 0
+    @test other_estimate.storage_lower_bound_bytes == (50 + 50 * 2) * 16
+    @test other_estimate.total_memory_bytes == other_estimate.storage_lower_bound_bytes
+    @test other_estimate.estimate_derivation == external.estimate_derivation
+    @test evaluate_feasibility(external, ResourceBudget(2_000; probe_id = "fresh");
+        request = capability_request(), smoke = capability_smoke(external)).status == :RESOURCE_UNAVAILABLE
+    no_derivation = capability_candidate("undocumented-algorithm"; method = "full diagonalization",
+        memory = 1_000_000, work = 1_000_000, estimate_source = "package resource estimate")
+    @test evaluate_feasibility(no_derivation, ResourceBudget(2_000_000; probe_id = "fresh");
+        request = capability_request(), smoke = capability_smoke(no_derivation)).status == :UNSUPPORTED_CAPABILITY
+    @test evaluate_feasibility(no_derivation, ResourceBudget(2_000_000; probe_id = "fresh")).feasible
+end
+
+@testset "Explicit production sizes constrain preparation and selection while smoke remains independent" begin
+    requested = capability_candidate("requested-method"; size_id = "requested-size", available = false)
+    extra = capability_candidate("unrequested-method"; size_id = "extra-size", available = false,
+        dimension = 50, environment_id = "extra-environment")
+    small_smoke = capability_candidate("smoke-method"; size_id = "smoke-only", dimension = 10, full_dimension = 10)
+    budget = ResourceBudget(20_000; probe_id = "fresh")
+    request = capability_request(; requested_size_ids = ["requested-size"], allow_local_package_install = true)
+    prepared = String[]
+    smoke_calls = Tuple{String,String}[]
+    result = plan_execution([extra, requested], budget, request;
+        smoke_candidates = [small_smoke],
+        prepare_environment = (candidate, request) -> (push!(prepared, candidate.candidate_id); true),
+        run_smoke = (target, smoke) -> begin
+            push!(smoke_calls, (target.size_id, smoke.size_id))
+            capability_smoke(target; size_id = smoke.size_id)
+        end)
+    @test result.satisfied
+    @test prepared == ["requested-method"]
+    @test smoke_calls == [("requested-size", "smoke-only")]
+    @test result.selected_size_ids == ["requested-size"]
+    @test "smoke-only" ∉ result.selected_size_ids
+    @test only(filter(item -> item.candidate_id == "unrequested-method", result.decisions)).reasons ==
+        [:outside_requested_sizes]
+    @test haskey(result.execution_attempts, "unrequested-method")
+    @test length(result.evaluated) == 2
+
+    measurements = Dict(candidate.candidate_id => capability_smoke(candidate) for candidate in [extra, requested])
+    direct = select_feasible_candidates([extra, requested], budget; request,
+        smoke_measurements = measurements, prepared_environment_ids = ["numerical-env", "extra-environment"],
+        maximum_selected = 1, ordering = :smallest_resource_first)
+    @test direct.selected_size_ids == ["requested-size"]
+    missing = plan_execution([extra], budget, request; smoke_candidates = [small_smoke],
+        prepare_environment = (_args...) -> error("an unrequested environment must not be prepared"),
+        run_smoke = (_args...) -> error("an unrequested target must not be executed"))
+    @test !missing.satisfied
+    @test isempty(missing.selected)
+    @test missing.unevaluated_requested_size_ids == ["requested-size"]
+
+    adaptive = select_feasible_candidates([extra, requested], budget; request = capability_request(),
+        smoke_measurements = measurements, prepared_environment_ids = ["numerical-env", "extra-environment"])
+    @test Set(adaptive.selected_size_ids) == Set(["requested-size", "extra-size"])
 end
 
 @testset "Capabilities choose methods for the same anonymous physical system" begin
@@ -156,7 +290,8 @@ end
 @testset "Every alternative is attempted and the existing workflow plan records the choice" begin
     unavailable = capability_candidate("software-needed"; available = false)
     first_method = capability_candidate("first"; method = "matrix-free Lanczos")
-    alternative = capability_candidate("alternative"; method = "restarted Lanczos", dimension = 50)
+    alternative = capability_candidate("alternative"; method = "restarted Lanczos", dimension = 50,
+        memory = 1, estimate_source = "working vector and retained state storage")
     targets = [first_method, unavailable, alternative]
     smokes = [capability_candidate("smoke-$(item.candidate_id)"; size_id = "smallest-legal",
         method = item.method_family, dimension = 10, full_dimension = 10) for item in targets]
@@ -188,6 +323,9 @@ end
         @test selected_record["smoke_test"]["size_id"] == "smallest-legal"
         @test selected_record["smoke_test"]["implementation_identity"] == alternative.implementation_identity
         @test selected_record["smoke_test"]["independent_check_passed"]
+        @test selected_record["resource_estimate"]["declared_memory_estimate_bytes"] == "1"
+        @test selected_record["resource_estimate"]["storage_lower_bound_bytes"] == "5600"
+        @test selected_record["resource_estimate"]["explicit_memory_estimate_corrected"]
         before = read(path)
         write_workflow_plan!(root, relative, result, request)
         @test read(path) == before

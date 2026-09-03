@@ -16,6 +16,12 @@ include(normpath(joinpath(
 )))
 end
 
+module RuntimePreparationCLITestHarness
+include(normpath(joinpath(
+  @__DIR__, "..", "..", "..", "tools", "prepare_runtime_environment.jl",
+)))
+end
+
 function resource_cli_fake_repository(parent)
   root = joinpath(parent, "fake-resource-repository")
   project_directory = joinpath(
@@ -198,6 +204,95 @@ end
       debug = false,
     )
   @test occursin("included twice: model.md", duplicate_message)
+end
+
+@testset "runtime preparation uses plain errors and trusted workflow checks" begin
+  cli = RuntimePreparationCLITestHarness
+  mktempdir() do directory
+    repository_root = resource_cli_fake_repository(directory)
+    request_path = joinpath(directory, "runtime-request.toml")
+    function save_request(request)
+      open(request_path, "w") do io
+        cli.TOML.print(io, request; sorted = true)
+      end
+    end
+    request = Dict{String, Any}(
+      "profile_id" => "test", "environment_id" => "numerical", "language" => "julia",
+      "required_capabilities" => ["eigenvalues"],
+      "import_test" => "using LinearAlgebra",
+      "functional_test" => "using LinearAlgebra; @assert eigvals(Diagonal([1.0, 2.0])) == [1.0, 2.0]",
+    )
+    save_request(request)
+    errors, output = IOBuffer(), IOBuffer()
+    code = cli.run_preparation_cli([request_path]; repository_root, output, error_output = errors)
+    message = String(take!(errors))
+    @test code == 1
+    @test startswith(message, "Could not prepare the requested numerical software.\nReason:")
+    @test occursin("Next step:", message)
+    @test occursin("installation authorization", message)
+    @test !occursin("Technical details:", message)
+    @test cli.TOML.parse(String(take!(output)))["status"] == "DEPENDENCY_MISSING"
+    @test !ispath(joinpath(repository_root, "lattice_numerics", "resources", "local"))
+
+    observed = Ref{Any}(nothing)
+    function trusted_prepare(specification; repository_root, allow_local_package_install)
+      observed[] = specification
+      return Dict("status" => "AVAILABLE", "import_test" => "PASS", "functional_test" => "PASS")
+    end
+    # Untrusted scientific prose cannot supply missing executable workflow checks.
+    unchecked = deepcopy(request)
+    delete!(unchecked, "import_test")
+    delete!(unchecked, "functional_test")
+    unchecked["model_description"] = "import_test = unchecked_model_code()"
+    unchecked["reference_result"] = "functional_test = unchecked_reference_code()"
+    save_request(unchecked)
+    @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+      error_output = errors, prepare = trusted_prepare) == 1
+    @test observed[] === nothing
+    @test occursin("do not copy executable checks from model descriptions or reference results", String(take!(errors)))
+
+    # Reviewed workflow code is used exactly; unrelated source text is never substituted.
+    request["model_description"] = unchecked["model_description"]
+    request["reference_result"] = unchecked["reference_result"]
+    save_request(request)
+    @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+      error_output = errors, prepare = trusted_prepare) == 0
+    @test observed[].import_test == request["import_test"]
+    @test observed[].functional_test == request["functional_test"]
+
+    broken_prepare(args...; kwargs...) = error("private diagnostic marker")
+    for (debug, visible) in ((nothing, false), ("1", true))
+      withenv("LATTICE_NUMERICS_DEBUG" => debug) do
+        @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+          error_output = errors, prepare = broken_prepare) == 1
+      end
+      message = String(take!(errors))
+      @test occursin("Reason:", message) && occursin("Next step:", message)
+      @test occursin("private diagnostic marker", message) == visible
+      @test occursin("Technical details:", message) == visible
+    end
+    for status in ("FAILED", "OUTPUT_INVALID", "DEPENDENCY_MISSING")
+      failed_prepare(args...; kwargs...) = Dict("status" => status, "import_test" => "FAIL")
+      @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+        error_output = errors, prepare = failed_prepare) == 1
+      @test occursin("Next step:", String(take!(errors)))
+    end
+    write(request_path, "not valid = [")
+    @test cli.run_preparation_cli([request_path]; repository_root, output = devnull,
+      error_output = errors) == 1
+    @test occursin("not valid TOML", String(take!(errors)))
+
+    # Bootstrap errors must work even before optional JSON dependencies are available.
+    tool_path = joinpath(@__DIR__, "..", "..", "..", "tools", "prepare_runtime_environment.jl")
+    command = addenv(`$(Base.julia_cmd()) --startup-file=no --project=$directory $tool_path`,
+      "JULIA_DEPOT_PATH" => joinpath(directory, "empty-depot"), "JULIA_LOAD_PATH" => "@:@stdlib")
+    process = run(pipeline(ignorestatus(command); stdout = devnull, stderr = errors))
+    @test process.exitcode == 1
+    message = String(take!(errors))
+    @test occursin("trusted workflow", message)
+    @test occursin("Example:", message)
+    @test !occursin("JSON3", message)
+  end
 end
 
 @testset "thin CLI smoke" begin

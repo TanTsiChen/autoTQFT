@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 898 executable sources
-and 415,021 lines: 58 `live-core`, 840 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 896 executable sources
+and 414,632 lines: 58 `live-core`, 838 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -253,6 +253,17 @@ denominator. This removes 693 executable source lines without changing a
 search or verification capability.
 The exact detached P1-R86 commit passes the complete development gate,
 including the finite-symmetry vertical and fixed Julia/Singular kernel.
+
+P1-R87 removes the default-unrun rank-four whole-cohort real-integration
+harness and its sole focused test. The harness added clean-checkout, fresh
+output, callpoint-freeze, and resource-printing policy around the retained
+public ten-ring runner, but supplied no solver, verifier, result, independent
+replay, or resume unit of its own. No gate, frozen artifact, external work
+result, or protected computation selected it. Before and after removal, the
+rank-four manifest, complete synthetic runner, conservative whole-ring resume,
+and complete `R4_005 = A1_7_even` proposal/verification/identity controls pass.
+This removes 389 executable source lines while retaining the rank-four
+scientific denominator and every current rank-four execution path.
 
 ## Scientific state by lane
 
@@ -568,7 +579,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R86, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R87, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

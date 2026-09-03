@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R86, bounded units remove whole unselected clusters rather than
+Through P1-R87, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -331,6 +331,16 @@ Julia replay are unchanged. Pre-cut controls and an independent channel-count
 enumeration reproduce `680/94836/651` `N/F/R`. The lifecycle inventory now
 contains 58 `live-core` and 840 `claim-scoped` executable sources: 898 files
 and 415,021 lines in total. P1-R remains above both exit ceilings.
+
+P1-R87 removes the default-unrun rank-four whole-cohort real-integration
+harness and its sole test: two executables and 389 lines. It was only an
+operational wrapper around the retained public ten-ring runner and had no
+result, gate, frozen-artifact binding, protected worker, solver, verifier, or
+resume state. The rank-four manifest, runner, conservative whole-ring resume,
+and complete `R4_005 = A1_7_even` controls pass across the cut. The lifecycle
+inventory now contains 58 `live-core` and 838 `claim-scoped` executable
+sources: 896 files and 414,632 lines in total. P1-R remains above both exit
+ceilings.
 
 Select later P1-R units in this order:
 

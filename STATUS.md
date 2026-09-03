@@ -225,6 +225,9 @@ source-bound bindings; F/R/scalar tests retain their mathematical assertions
 without the stale flat-current projection. This removes two executable sources
 and 408 net source lines. Frozen Runtime and repository-envelope JSON remain
 unchanged historical evidence rather than executable current paths.
+The exact detached P1-R84 commit passes the complete development gate,
+including the finite-symmetry N/F/R-to-verifier-to-identity-to-evidence
+vertical and the fixed Julia/Singular kernel.
 
 ## Scientific state by lane
 

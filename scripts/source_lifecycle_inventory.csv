@@ -150,8 +150,6 @@ prototype/based_ring_canonical_release_candidate_test.py,claim-scoped
 prototype/based_ring_canonical_sat.py,claim-scoped
 prototype/based_ring_canonical_sat_test.py,claim-scoped
 prototype/based_ring_canonical_sat_watched_qualification_test.py,claim-scoped
-prototype/based_ring_canonical_sat_watched_released_corpus_qualification.py,claim-scoped
-prototype/based_ring_canonical_sat_watched_released_corpus_qualification_test.py,claim-scoped
 prototype/based_ring_canonicalization_integration.py,claim-scoped
 prototype/based_ring_canonicalization_integration_test.py,claim-scoped
 prototype/based_ring_exact_structure.py,claim-scoped
@@ -579,18 +577,6 @@ prototype/jl/witness_roundtrip.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped
 prototype/kac_peterson.py,claim-scoped
-prototype/kac_rank15_canonicalization_checkpoint_real_integration.py,claim-scoped
-prototype/kac_rank15_canonicalization_checkpoint_real_integration_test.py,claim-scoped
-prototype/kac_rank15_canonicalization_replay_dedup_test.py,claim-scoped
-prototype/kac_rank15_external_feedback.py,claim-scoped
-prototype/kac_rank15_external_feedback_test.py,claim-scoped
-prototype/kac_rank15_prepared_record_bundle_v2.py,claim-scoped
-prototype/kac_rank15_prepared_record_bundle_v2_real_integration.py,claim-scoped
-prototype/kac_rank15_prepared_record_bundle_v2_real_integration_test.py,claim-scoped
-prototype/kac_rank15_prepared_record_fibre_only_v2.py,claim-scoped
-prototype/kac_rank15_prepared_record_fibre_only_v2_real_integration.py,claim-scoped
-prototype/kac_rank15_prepared_record_fibre_only_v2_real_integration_test.py,claim-scoped
-prototype/kac_rank15_prepared_record_fibre_only_v2_test.py,claim-scoped
 prototype/kb_assemble.py,claim-scoped
 prototype/kb_identity_v2.py,claim-scoped
 prototype/kb_identity_v2_test.py,claim-scoped

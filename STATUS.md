@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 896 executable sources
-and 414,632 lines: 58 `live-core`, 838 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 882 executable sources
+and 405,204 lines: 58 `live-core`, 824 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -43,9 +43,12 @@ particular, the ordinary and grouped Z14 controls stopped at 304/1,793 and
 499/1,793 Cuntz checks, the Z5 pair root remained empty, and both R4_005 arms
 retained only nonterminal operational telemetry. Those logs are diagnostic
 evidence, not resume state. Replacement known-long work now requires a
-persistent frozen snapshot and fresh output root. One fresh grouped Z14
-replacement is active from such a snapshot; the ordinary Z14 control, both R4
-arms, and Z5 equivalence task remain stopped pending algorithmic review.
+persistent frozen snapshot and fresh output root. A provisional grouped Z14
+replacement was stopped at 18/239 invariant checks after the whole-project
+review found that the current sandbox could not provide its required visible
+`tmux` session. No heavy scientific worker is currently active. The ordinary
+Z14 control, both R4 arms, and Z5 equivalence task remain stopped pending the
+route decisions in the roadmap.
 
 The current R4 presolve, exact-GB, and toric profile modules now use direct
 pure functions and import-time canonical byte snapshots instead of nested
@@ -276,6 +279,20 @@ rank-four manifest, complete synthetic runner, conservative whole-ring resume,
 and complete `R4_005 = A1_7_even` proposal/verification/identity controls pass.
 This removes 389 executable source lines while retaining the rank-four
 scientific denominator and every current rank-four execution path.
+
+P1-R88 removes the old Kac rank-15 feedback/prepared-record/fibre harnesses
+and the default-unrun 115-ring watched-corpus qualification harness as one
+deferred external-benchmark cluster: fourteen executables and 9,426 source
+lines, plus three private schemas and one obsolete campaign plan. The
+completed 121-pair result remains immutable in persistent project storage and
+identified by run ID `eb533a99...`; its producing revision and full source are
+recoverable from Git. No result or completed database was rewritten or
+deleted. Eight pre-cut structural/exact controls passed. After the cut, the
+retained watched SAT validator passes without a Kac-specific import, the live
+finite-symmetry completion/verifier/identity/evidence vertical passes, and all
+five complete `R4_005 = A1_7_even` controls pass. A future M3 Kac execution
+must use a then-current external-comparison owner rather than reviving this
+historical orchestration stack.
 
 ## Scientific state by lane
 

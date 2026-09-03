@@ -31,7 +31,22 @@ more cheaply.
 
 The current executable slice is:
 
-1. recover the exact Z14 continuation under one-to-one observation. The
+1. advance P1-A as the primary scientific-development lane. The complete
+   proposal-to-retained-category path is executable; real S1 now requires a
+   configured endpoint, model, and any required credential. Once configured,
+   run and review the fixed four-model/four-deterministic calibration before
+   freezing S2 or a permanent method allocation. Provider absence is an
+   external execution blocker, not a reason to add another proposal or search
+   framework;
+2. while real S1 is externally blocked, make P1-R the primary local code task.
+   Select a whole, materially sized, unconsumed scientific consumer cluster;
+   compare its retained proposition with the current live owner, run a
+   proposition-sized non-weakening control, and remove the obsolete cluster in
+   the same increment. Do not prefer tiny wrapper cuts merely to advance a
+   refactor counter, and do not migrate Julia to Python without one fixed exact
+   workload and named consumer;
+3. restart only the grouped Z14 continuation, and only when a visible durable
+   compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
    `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
@@ -46,8 +61,11 @@ The current executable slice is:
    work observable. Frozen commit `4bd09738` reached 499/1,793 checks before
    the same interruption. Neither interrupted run wrote a complete artifact or
    scientifically valid resume unit. The preserved logs remain performance
-   evidence only; one admitted grouped replacement now uses a persistent
-   frozen snapshot and a fresh output root. Performance selection remains
+   evidence only. A persistent exact-`4bd09738` snapshot is prepared, but its
+   provisional Codex-terminal replacement was stopped at 18/239 invariant
+   checks because the current sandbox could not create the required `tmux`
+   session. The ordinary control is not restarted. A later grouped replacement
+   uses a fresh output root. Performance selection remains
    conditional on exact fixed-workload differentials and the terminal full
    result, never timing alone.
    If that compilation returns, continue its exact spec into the existing
@@ -55,28 +73,23 @@ The current executable slice is:
    The thin consumer is positive on a `Z1+1` exact control, the generalized
    named `Z3+3` path preserves its prior exact spec bytes, and both the general
    replay kernel and typed object executor return positively;
-2. continue P1-A by running real S1 immediately when a provider is configured.
-   The bounded `Z/2 x Z/4` automorphism/identity/cost audit is now closed and
-   supports that domain as a practical held-out S2 candidate, but S2 budgets,
-   deterministic floor, and method mix remain unfrozen until S1 supplies the
-   missing observation;
-3. while the provider decision is externally blocked, contract the next whole
-   audited P1-R consumer cluster with a proposition-sized non-weakening
-   control; do not manufacture another search framework or an unselected
-   representative campaign merely to occupy resources;
-4. retain the interrupted R4 and Z5 logs as nonterminal diagnostics and
-   classify only terminal outputs. Do not treat their telemetry as resume
-   state or restart replacement heavy arms before choosing a scientifically
-   justified algorithmic unit; and
-5. keep external-database exhaustion and product activation outside this
+4. keep R4 as a high-priority category-algorithm problem, but do not restart
+   either interrupted full arm. `R4_005` existence is already positive; first
+   use the preserved queue/basis traces and bounded fixed-workload controls to
+   choose a scientifically controlled next algorithmic experiment. Admit a
+   new full comparison only after the bounded evidence supports it;
+5. defer a Z5 pair rerun until its exact pair proposition and recovery unit are
+   selected. The ten complete verifier-positive presentations remain intact;
+   the interrupted pair log is diagnostic and cannot establish equivalence or
+   resume a relabelling; and
+6. keep external-database exhaustion and product activation outside this
    critical path.
 
-P1-A remains the primary scientific code-development lane. P1-R is next while
-real S1 lacks its external provider because repository contraction is
-deliberately interleaved after each bounded scientific increment. The Z14
-recovery item appears first only because it was the most advanced admitted
-exact computation; it does not promote category search above the agreed rapid
-symmetry mainline.
+P1-A remains the primary scientific code-development lane. P1-R is the current
+local implementation lane while real S1 lacks its external provider, because
+repository contraction must continue without turning waiting time into more
+framework code. Z14 may later compute concurrently, but it does not promote
+category search above the agreed rapid symmetry mainline or postpone P1-R.
 
 The next Z14 stages are themselves known-heavy. Their fixed structural
 denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
@@ -345,6 +358,28 @@ and complete `R4_005 = A1_7_even` controls pass across the cut. The lifecycle
 inventory now contains 58 `live-core` and 838 `claim-scoped` executable
 sources: 896 files and 414,632 lines in total. P1-R remains above both exit
 ceilings.
+
+P1-R88 removes the fourteen-executable, 9,426-line Kac rank-15
+feedback/prepared-record/fibre and unrun watched-corpus qualification cluster,
+together with its three private schemas and obsolete campaign plan. The
+historical 121-pair terminal result, producing revision, and Git source remain
+unchanged; current main no longer carries its experiment-specific build,
+reopen, progress, and real-run scaffolds. The retained canonical SAT watched
+validator, complete finite-symmetry vertical, and all five complete
+`R4_005 = A1_7_even` paths pass after the cut. The lifecycle inventory now
+contains 58 `live-core` and 824 `claim-scoped` executable sources: 882 files
+and 405,204 lines in total. P1-R remains above both exit ceilings.
+
+The next material P1-R unit is the selected independent-C6 boundary, not
+another small wrapper deletion. Freeze the complete `R4_005 = A1_7_even`
+workload, move its genuinely generic independent scalar verification kernel
+out of the old causal-family package/private-helper surface and into the
+current verification boundary, and compare complete exact receipts and
+resource behavior. Only after that cutover may the obsolete causal
+finite-family release/qualification/package cluster and its downstream legacy
+external-modular consumer be retired or explicitly deferred as whole
+propositions. Do not sever the current R4 independent-C6 or external M3
+consumer merely to reduce counts.
 
 Select later P1-R units in this order:
 

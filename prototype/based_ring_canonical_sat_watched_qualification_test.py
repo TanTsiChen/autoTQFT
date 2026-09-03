@@ -16,7 +16,6 @@ from pathlib import Path
 
 import based_ring_canonical_sat as SAT
 import canonical_identity as CI
-import kac_rank15_external_feedback as KAC
 import symmetry_a1_s0 as A1
 
 
@@ -103,10 +102,12 @@ def _fast_subjects():
     return tuple(subjects)
 
 
-def _kac_projection(certificate):
+def _canonical_projection(certificate):
     payload = certificate["canonical_payload"]
     return {
-        "canonicalization_route": KAC.CANONICAL_ROUTE,
+        "canonicalization_route": (
+            "compact_sat_complete_minimizer_proposal_with_direct_and_drup_"
+            "replay"),
         "canonical_payload_sha256": hashlib.sha256(
             CI.canonical_bytes(payload)).hexdigest(),
         "canonical_automorphism_order": payload["automorphism_order"],
@@ -258,11 +259,10 @@ def main():
     assert tuple(compatibility_signature.parameters) == ("certificate", "blobs")
     assert tuple(production_signature.parameters) == ("certificate", "blobs")
 
-    # The public Kac route is now the evidence-bound watched-only production
+    # The public validator is now the evidence-bound watched-only production
     # wrapper.  The four-check route remains separately callable only for
     # compatibility differentials.
-    assert KAC._PRODUCTION_CANONICAL_VALIDATE is SAT.validate_certificate_bundle
-    assert KAC._PRODUCTION_CANONICAL_VALIDATE is not \
+    assert SAT.validate_certificate_bundle is not \
         SAT.validate_certificate_bundle_compatibility
     assert SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE == (
         ("campaign_commit", "756b8fc31c5dd0782e4d106c786cf7b18a249c82"),
@@ -324,7 +324,8 @@ def main():
             "minimizer-completeness.cnf",
             "minimizer-completeness.drup",
         }
-        assert _kac_projection(compatibility) == _kac_projection(watched_only)
+        assert _canonical_projection(compatibility) == \
+            _canonical_projection(watched_only)
         assert certificate["authority"] == (
             "proposal_only_no_identity_or_product_authority")
         assert certificate["claim_boundaries"] == {
@@ -532,12 +533,10 @@ def main():
         return True
 
     _assert_binding_swaps_rejected(
-        KAC._PRODUCTION_CANONICAL_VALIDATE,
+        SAT.validate_certificate_bundle,
         "watched-only canonicalization validation binding changed",
         (("_validate_certificate_bundle_kernel", forged_kernel),),
-        certificate,
-        blobs,
-        precheck=KAC._validate_production_route_bindings,
+        certificate, blobs,
     )
     _assert_binding_swaps_rejected(
         SAT.validate_certificate_bundle_compatibility,
@@ -550,7 +549,7 @@ def main():
     try:
         SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE = ()
         outcome = _validator_outcome(
-            KAC._PRODUCTION_CANONICAL_VALIDATE, certificate, blobs)
+            SAT.validate_certificate_bundle, certificate, blobs)
     finally:
         SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE = original_switch_evidence
     assert outcome == (
@@ -595,10 +594,9 @@ def main():
     assert entered == []
 
     # Restored bindings still accept the frozen proposal after every one-fault
-    # control, and Kac remains on the activated watched-only public route.
+    # control.
     assert SAT.validate_certificate_bundle_watched_only_candidate(
         copy.deepcopy(certificate), dict(blobs)) == certificate
-    assert KAC._PRODUCTION_CANONICAL_VALIDATE is SAT.validate_certificate_bundle
 
     print(
         "watched-only canonical DRUP production switch: PASS "

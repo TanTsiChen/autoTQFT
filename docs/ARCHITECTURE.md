@@ -194,6 +194,13 @@ artifact and is not treated as a current test dependency. Frozen Runtime and
 repository-envelope JSON retain their historical callback identities without
 keeping executable callback-loader glue in the architecture.
 
+P1-R85 removes the residual scalar/A1 release-snapshot executables. They were
+self-consuming readers and controls around occurrence, callback-binding,
+registry-snapshot, and semantic-seed artifacts, not architecture stages. The
+selected archive path remains the independent Layer 37--85 receipt chain, and
+the current search path remains the five-stage live vertical. Frozen data and
+schemas remain evidence and are not regenerated or rewritten by this cut.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

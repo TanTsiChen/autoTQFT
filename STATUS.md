@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 910 executable sources
-and 417,543 lines: 58 `live-core`, 852 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 900 executable sources
+and 415,714 lines: 58 `live-core`, 842 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -228,6 +228,17 @@ unchanged historical evidence rather than executable current paths.
 The exact detached P1-R84 commit passes the complete development gate,
 including the finite-symmetry N/F/R-to-verifier-to-identity-to-evidence
 vertical and the fixed Julia/Singular kernel.
+
+P1-R85 removes the ten-source residual scalar/A1 release-snapshot cluster:
+the occurrence observer, callback-binding and registry-snapshot readers, the
+semantic-seed reader, and their focused controls. Three pre-cut controls
+passed; the callback control already failed closed because an upstream source
+had been retired. No current owner, gate, result, or protected computation
+consumed this cluster. Frozen JSON, schemas, and archive evidence are
+unchanged, and the retained independent Layer 37--85 receipt controls still
+pass with their exact profile, artifact, and occurrence counts. This removes
+1,829 executable source lines without changing any scientific authority or
+result.
 
 ## Scientific state by lane
 
@@ -543,7 +554,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R84, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R85, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

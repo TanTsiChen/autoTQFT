@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R84, bounded units remove whole unselected clusters rather than
+Through P1-R85, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -312,6 +312,17 @@ callback loader or second callback identity replaces the cut. The immutable
 unchanged. The lifecycle inventory now contains 58 `live-core` and 852
 `claim-scoped` executable sources: 910 files and 417,543 lines in total. P1-R
 remains above both exit ceilings.
+
+P1-R85 removes the remaining ten-source scalar/A1 release-snapshot cluster and
+1,829 source lines. Its occurrence, registry-snapshot, and semantic-seed
+controls passed before removal; its callback-binding control already failed
+closed on a retired upstream source. The cluster had no consumer outside its
+own focused controls and supplied no gate, result, release authority, or
+protected worker. Frozen JSON, schemas, and independent archive evidence are
+unchanged. The retained Layer 37--85 receipt controls continue to pass at
+their exact counts. The lifecycle inventory now contains 58 `live-core` and
+842 `claim-scoped` executable sources: 900 files and 415,714 lines in total.
+P1-R remains above both exit ceilings.
 
 Select later P1-R units in this order:
 

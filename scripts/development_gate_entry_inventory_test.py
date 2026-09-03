@@ -65,11 +65,11 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 39,
+        "entry_count": 38,
         "claim_scoped_selector_count": 12,
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 36,
+            "python": 35,
             "shell": 2,
             "julia": 1,
         },
@@ -206,8 +206,7 @@ def main():
     g5_default = _insert_before(
         prepush_text,
         "cd prototype",
-        "./scripts/scientific_milestone_suites.sh --archive-directory X "
-        "--package-id Y --output Z")
+        "./scripts/hypothetical_g5.sh --scope X")
     _reject(module, document, "G5 milestone execution as a default entry",
             prepush_text=g5_default, aggregate_texts=aggregate_texts)
 
@@ -417,7 +416,7 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 39-entry ordering, "
+        "development_gate_entry_inventory_test: exact 38-entry ordering, "
         "transition-free schema, 12 retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "

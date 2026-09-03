@@ -111,8 +111,9 @@ these boundaries:
   implementation proposition and its conservatively known dependencies;
 - G3 and G4 run only for an explicit current-provenance or supported
   migration/archive claim;
-- G5 runs only to close a named scientific milestone and its explicit
-  claim-selected entrypoint is active; and
+- G5 runs only to close a named scientific milestone; its exact checks are
+  selected from that milestone's current proposition rather than one
+  repository-wide historical-package entrypoint; and
 - G6 runs only for Stage-I product activation and is currently
   `not_implemented`.
 
@@ -165,20 +166,14 @@ ordinary gate.
                               # scientific kernel -> explicit nonclaim
 ```
 
-Before closing a scientific milestone, its stronger gate must pass:
-
-```bash
-./scripts/scientific_milestone_suites.sh \
-  --archive-directory ARCHIVE_DIRECTORY \
-  --package-id MILESTONE_PACKAGE_ID \
-  --output ABSENT_RECEIPT_PATH
-```
-
-The entrypoint rejects implicit inputs and consumes exactly one already
-published self-contained package. A G5 pass closes only the claims bound by
-that package; it does not establish fresh end-to-end generation, a broader
-external union, empty-state genesis, writer authority, or product activation.
-G6 remains a separate product-activation proposition.
+Before closing a scientific milestone, declare its exact finite proposition,
+current inputs, verifier and identity requirements, and any independent replay;
+then run those claim-selected checks from one frozen snapshot. There is no
+universal G5 command: the former scalar/A1 package entry was specific to one
+completed historical milestone and is no longer current execution
+infrastructure. A G5 pass closes only the declared milestone claim; it does
+not establish a broader external union, empty-state genesis, writer authority,
+or product activation. G6 remains a separate product-activation proposition.
 
 Unreleased `@candidate` formats and provenance observations have no default
 backward-compatibility promise.  Keep or test an older reader only when an

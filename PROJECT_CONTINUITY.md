@@ -168,6 +168,11 @@ package owner. Do not keep predecessors alive through wrappers, call another
 stage's private helper, mutate `sys.path`, or create a parallel framework for
 one experiment.
 
+A validation level is a claim boundary, not a permanent owner for one old
+experiment. In particular, each scientific milestone selects the current
+checks required by its proposition; a completed package-specific replay must
+not become the universal G5 implementation.
+
 The large flat prototype corpus is claim-scoped history and laboratory code.
 It can remain when an exact claim or replay needs it, but it must not silently
 re-enter the live dependency graph. Retirement requires source-binding and

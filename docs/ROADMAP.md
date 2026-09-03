@@ -44,9 +44,11 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R90 completed the selected Atlas direct-
-   component cutover. Select the next material unit only after a fresh reverse-
-   consumer and source-volume audit of the remaining claim-scoped corpus;
+   workload and named consumer. P1-R91 retired the package-specific historical
+   A1/G5 layered replay after its current scientific replacement and missing-
+   archive boundary were proved. Select the next material unit only after a
+   fresh reverse-consumer and source-volume audit of the remaining claim-scoped
+   corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -151,7 +153,7 @@ remains only when its scientific role is named. No bulk deletion follows from
 reachability or file count alone, and no deletion wave may rewrite completed
 databases or released evidence.
 
-At the current 62-file/16,397-line live-core baseline, the first physical
+At the current 61-file/16,335-line live-core baseline, the first physical
 maintainability exit ceiling is 300 executable sources and 120,000 physical
 source lines for the whole checkout. This deliberately leaves roughly five
 times the live file count and eight times its lines for focused tests, selected
@@ -170,7 +172,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R90, bounded units remove whole unselected clusters rather than
+Through P1-R91, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -221,11 +223,11 @@ one 46-source cluster: its direct-current profile graph, release/origin-support
 adapters, Runtime and record readers, callback/source projections, repository
 envelope audits, and focused controls. The old pure 81/80/83-profile registry
 controls pass before removal, while the current origin-support route remains
-fail-closed at the already stale callback prerequisite. Retained consumers now
-use the direct exact C6/C7 archive cores, pure category-v2 claim and
-qualification semantics, the narrow G5 package reader, and the same frozen
-evidence bytes; no compatibility wrapper or reminted Runtime replaces the
-deleted graph.
+fail-closed at the already stale callback prerequisite. At that checkpoint,
+retained consumers used the direct exact C6/C7 archive cores, pure category-v2
+claim and qualification semantics, the narrow G5 package reader, and the same
+frozen evidence bytes; P1-R91 later retires that historical-package reader.
+No compatibility wrapper or reminted Runtime replaces either cut.
 P1-R75 removes the separate 25-source single-sample `theory_factorized_*`
 experiment and its four private schemas after all ten cheap controls pass and
 the whole-tree audit finds only one external test-fixture import. The retained
@@ -282,8 +284,9 @@ plus nine private schemas. Its exact pre-cut source manifest remains recorded
 in the ledger. The composite Runtime already failed closed on stale callback
 bytes, while the separate current-CR1 and origin-projection controls still
 passed their own non-authoritative archive propositions. Static include review
-and the formal G5 independent test establish that G5 uses the retained
-Layer-85 archive-only path rather than this current-CR1 branch. Frozen JSON,
+and the then-formal G5 independent test established that G5 used the retained
+Layer-85 archive-only path rather than this current-CR1 branch. P1-R91 later
+retires that package-specific executable path. Frozen JSON,
 the common record engine, direct F/R C7 owners, and selected independent
 mathematics remain; no compatibility Runtime replaces the cut.
 
@@ -397,12 +400,24 @@ total. The external LRAT producer/reference binaries were unavailable for a
 fresh composite-E3 native run, so that proposition remains a named focused
 follow-up rather than an inferred pass.
 
+P1-R91 removes the 38-source, 26,347-line executable Layer-37-through-85
+scalar/A1 package replay and its one-package G5 command. Pre-cut controls
+validated all frozen layer receipts and independently recomputed the exact
+two-F/four-F/R/A1 returned batch and unique A1 intersection. The immutable
+receipt JSON, schemas, reports, and Git history remain. The recorded package
+and final receipt bytes were already absent from project storage, so the
+command could not reopen its claimed input. Current A1 cross-path and complete
+category controls remain; G5 is now selected separately for each new milestone
+claim. The lifecycle inventory is 61 `live-core` and 749 `claim-scoped`
+sources, 810 files and 362,216 lines in total. P1-R remains above both exit
+ceilings.
+
 The next material P1-R unit is selected by a new reverse-consumer and source-
 volume audit. The largest remaining sources include active generic R4 solver
 kernels that must not be removed merely for size, and layered claim-scoped A1
-release replays whose current assurance consumers must be mapped before any
-cut. Do not start a deletion wave or a replacement framework from filename or
-line count alone.
+family/campaign code whose current search and assurance consumers must be
+mapped before any cut. Do not start a deletion wave or a replacement framework
+from filename or line count alone.
 
 Select later P1-R units in this order:
 

@@ -12,7 +12,6 @@ import canonical_identity as CI
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "
-SHARED_PROGRESS = "prototype/jl/scientific_exact_verifier_progress.jl"
 EXPECTED_STDOUT_SHA256 = {
     "F": "dbe342d9fcc26302dfe54b81aacd9d64db5959c51720130720401da30956639e",
     "R": "aa5e5c5ff18a4c381d28102e955b946a7c202079abd42f4f03d612db226aa085",
@@ -186,11 +185,12 @@ def _assert_real_driver(name, module, document, expected_contexts):
 
 
 def _assert_source_closure():
-    layer70 = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "jl", "src",
-        "ScalarA1ReleaseIndependentLayer70Replay.jl")
-    with open(layer70, encoding="utf-8") as handle:
-        assert '"%s"' % SHARED_PROGRESS in handle.read()
+    here = os.path.dirname(os.path.abspath(__file__))
+    for driver in (
+            "atlas_f_primary_artifact_driver.jl",
+            "atlas_r_primary_artifact_driver.jl"):
+        with open(os.path.join(here, "jl", driver), encoding="utf-8") as handle:
+            assert '"scientific_exact_verifier_progress.jl"' in handle.read()
 
 
 def main():

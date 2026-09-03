@@ -125,8 +125,8 @@
       ],
       "trigger": "explicit_scientific_milestone_closure",
       "phase": "before_named_milestone_closure",
-      "execution_status": "claim_selected_active",
-      "entrypoint": "scripts/scientific_milestone_suites.sh",
+      "execution_status": "selected_per_claim",
+      "entrypoint": null,
       "automatic_on_development_push": false,
       "requires_explicit_scope_declaration": true,
       "authority_ceiling": "declared_finite_milestone_claim_only",
@@ -134,7 +134,7 @@
         "A named finite scientific milestone is being closed and every current prerequisite and independent replay named by that claim exists."
       ],
       "do_not_run_when": [
-        "The named milestone's fresh current-lane package, independent replay, or declared finite completeness/equivalence evidence is absent.",
+        "The named milestone's declared current evidence or claim-required independent replay is absent.",
         "Historical predecessor receipts would be substituted for current evidence.",
         "No milestone closure is being claimed."
       ],

@@ -94,8 +94,8 @@ EXPECTED_GATES = {
         "layers": ("G5",),
         "trigger": "explicit_scientific_milestone_closure",
         "phase": "before_named_milestone_closure",
-        "execution_status": "claim_selected_active",
-        "entrypoint": "scripts/scientific_milestone_suites.sh",
+        "execution_status": "selected_per_claim",
+        "entrypoint": None,
         "automatic_on_development_push": False,
         "requires_explicit_scope_declaration": True,
         "authority_ceiling": "declared_finite_milestone_claim_only",
@@ -209,8 +209,8 @@ def validate_policy(
     if automatic != ["development_push"]:
         raise ValueError("only the G0/G1 development gate may run automatically")
     if by_id["scientific_milestone"]["execution_status"] != (
-            "claim_selected_active"):
-        raise ValueError("current scientific-milestone execution state changed")
+            "selected_per_claim"):
+        raise ValueError("scientific milestones acquired a universal entrypoint")
     if by_id["production_activation"]["execution_status"] != "not_implemented":
         raise ValueError("production activation is represented as implemented")
 
@@ -313,7 +313,7 @@ def main(argv=None):
     validate_policy(load_policy())
     print(
         "validation_gate_policy: PASS (G0--G6 owners fixed; only G0/G1 "
-        "automatic; G5 claim-selected and explicit; G6 not implemented)")
+        "automatic; G5 selected per claim; G6 not implemented)")
 
 
 if __name__ == "__main__":

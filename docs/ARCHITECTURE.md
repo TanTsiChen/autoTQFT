@@ -138,10 +138,11 @@ functions. The based-ring E3 owner constructs and validates its own exact
 28-file source/toolchain binding and no longer accepts a generic caller-
 supplied component identity. No compatibility Runtime or refreshed descriptor
 replaces the retired sources. The independent Julia refinement checkers remain.
-The narrow independent Julia archive reader remains claim-scoped for the
-already frozen G5 package; it reads archived bytes and is not a current CR-1
-producer, Python implementation owner, or live search dependency. The
-unclosed 88-profile release-replay orchestration is not current code.
+P1-R91 also removes the package-specific Layer-37-through-85 independent Julia
+archive chain and its G5 launcher. Its frozen records and schemas remain
+historical evidence, but the absent package bytes and old release graph are not
+current architecture. G5 now selects the minimum current verifier, identity,
+and claim-required independent checks for each named milestone.
 
 P1-R78 removes the completed executable L0 qualification/performance/
 activation producer chain. The retained L0 experiment consists of the
@@ -163,14 +164,13 @@ family same-campaign resume path remain the selected scientific controls. The
 frozen scheduler-qualification JSON and its schema remain evidence, not an
 executable architecture layer.
 
-P1-R80 removes the last executable flat-current composite Runtime consumer
-without changing the narrow G5 architecture. The formal G5 entry includes the
-Layer-85-to-37 chain and `CompleteEnvelopeIndependentReplay`, which reads
-self-contained archived bytes; it does not include the removed current-CR1
-reader or origin-projection module. The generic exact record engine and direct
-F/R C7 owners remain available to their selected consumers. Frozen Runtime,
-layer, and observation JSON retain their historical bytes, while the deleted
-owners' private schemas and tests are not architecture layers.
+P1-R80 removed the last executable flat-current composite Runtime consumer.
+At that checkpoint the package-specific G5 path still used the
+Layer-85-to-37 chain and `CompleteEnvelopeIndependentReplay`; P1-R91 later
+retired that historical package path after its archive became unavailable and
+its current scientific replacement was named. The generic exact record engine
+and direct F/R C7 owners remain available to selected current consumers.
+Frozen Runtime, layer, and observation JSON retain their historical bytes.
 
 P1-R81 removes the last isolated process-local symmetry-primary F-to-R
 validity splitter. It was a tested optimization experiment, not a selected
@@ -188,11 +188,11 @@ executable manifest layer is retained merely to describe a future category
 run; when selected, that run must bind the current canon and add only the
 actual proposal/completion/verification stages it executes.
 
-P1-R83 removes the remaining executable readers for the stale flat-current
+P1-R83 removed the remaining executable readers for the stale flat-current
 88-profile scalar/A1 projection. Frozen JSON and schemas remain evidence, but
-they are not architecture owners. The selected G5 architecture remains the
-independent 85-profile archive path, while current verified search uses the
-five-stage live vertical directly.
+they are not architecture owners. Current verified search uses the five-stage
+live vertical directly; P1-R91 subsequently removed the separate 85-profile
+historical G5 execution path.
 
 P1-R84 removes the separate process-local callback activation Runtime. The
 retained flat descriptor owner now source-validates one selected component
@@ -429,6 +429,8 @@ Ordinary development runs G0/G1 only. The exact command inventory is
 `scripts/development_gate_entry_inventory.json`; applicability is governed by
 `scripts/validation_gate_policy.py`. Named G2--G6 work is selected by the
 proposition being changed or released, never inferred from a path heuristic.
+G5 has no universal command: a named milestone declares and runs its own exact
+current evidence closure.
 
 The ordinary gate retains one inexpensive complete scientific vertical plus
 repository/kernel invariants. Heavy real computations run separately from a

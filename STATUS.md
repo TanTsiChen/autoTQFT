@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 848 executable sources
-and 388,563 lines: 62 `live-core`, 786 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 810 executable sources
+and 362,216 lines: 61 `live-core`, 749 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -188,7 +188,7 @@ Runtime already rejected the stale current callback closure, and its session
 control also named an obsolete Runtime constant. The separate current-CR1 and
 origin-projection controls passed before retirement, but neither was selected
 by a gate, protected computation, retained result, or the formal G5 entry.
-The formal G5 replay instead follows its existing Layer-85 archive-only reader
+At that checkpoint the formal G5 replay followed its Layer-85 archive-only reader
 to `CompleteEnvelopeIndependentReplay`; that independent mathematical control,
 the generic exact record engine, current F/R C7 owners, frozen JSON evidence,
 and all completed data remain. This is explicit deferral of obsolete
@@ -224,8 +224,8 @@ its frozen direct Runtime binding is stale, and the separate 88-profile loader
 only reopened a descriptor snapshot with no validator or release authority.
 No current source, gate, result, or protected task consumed either path. Their
 JSON and schema evidence remain byte-for-byte unchanged; the selected G5 path
-continues to use the independent 85-profile archive replay, not this stale
-current projection.
+then used the independent 85-profile archive replay, not this stale current
+projection. P1-R91 later retires that package-specific executable path.
 
 P1-R84 removes the process-local flat-current callback activation Runtime and
 its sole focused test. Before the cut, eleven selected N and based-ring scopes
@@ -319,6 +319,22 @@ unchanged. Complete N, F, R, category-join, and release-candidate boundary
 controls pass; the composite E3 native runtime was unavailable after the host
 reboot because its two external LRAT executables are no longer configured, so
 this increment does not claim a fresh composite-E3 verdict.
+
+P1-R91 retires the current executable form of the historical scalar/A1 G5
+package replay: the nine Layer-37-through-85 Julia implementations, their
+Julia and Python receipt controls, the fresh-package reader/runner/replay
+stack, and the package-specific G5 command. This removes 38 executable sources
+and 26,347 net lines. All nine frozen receipt records, their schemas, the
+terminal receipt, reports, and Git history remain unchanged. Before removal,
+the layer receipts and Julia replay controls passed, including exact replay of
+the two F, four F/R, and A1 presentations and their unique intersection. The
+recorded real package and final receipt bytes were already unavailable after
+the project-storage audit, so the nominal command could not reopen that result.
+G5 is now correctly selected per new milestone claim rather than owned by one
+historical package. Current A1 cross-path, complete rank-four A1, direct
+independent F/R, and finite-symmetry complete-category controls supply the
+active scientific boundary; this defers current re-execution of the old
+85-profile artifact graph and does not retract its recorded result.
 
 ## Scientific state by lane
 
@@ -635,7 +651,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R90, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R91, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -652,8 +668,8 @@ consumed these loaders. P1-R63 then removed registry-v17 after the exact
 remaining release-oriented admission/membership/independent-C7 and direct
 Runtime orchestration after selected consumers moved to the current C6/C7
 archive cores and pure category-v2 semantics. Frozen candidate JSON, schemas,
-Layer-49/58/62/66 replays, and producing Git revisions preserve the historical
-propositions without restoring composite compilers.
+layer receipts, and producing Git revisions preserve the historical records
+without restoring composite compilers or their later package-specific replay.
 
 P1-R63 removes the independent-C7 source-closure test's accidental dependency
 on the old component-registry version ladder.  The test now closes the same 18
@@ -725,8 +741,9 @@ Runtime selects seven live based-ring scopes plus two stale scalar-context
 scopes. The unselected seven-stage current-control aggregate, its downstream
 scalar/A1 release graph, and the executable CR-1/postfreeze consumer graph are
 now absent. No replacement Runtime is selected:
-the retained roles already have direct component/callback boundaries, while
-the formal G5 entry uses its narrow independent package replay. Further
+the retained roles already have direct component/callback boundaries. G5 no
+longer has a universal historical-package entry; each future milestone selects
+the exact current checks required by its proposition. Further
 physical retirement must remove whole consumer clusters without refreshing
 frozen candidate bytes or touching protected computations.
 
@@ -757,10 +774,12 @@ resource and authority boundaries.
   novelty result.
 - The completed finite G5 package and independent receipt remain named by
   exact IDs and reports, but a current project-storage audit did not locate
-  their 4,666-byte and 2,614-byte canonical files. Until that archive is
-  restored or a fresh qualified result replaces it, the explicit G5 entry
-  cannot reopen the historical result. This is an artifact-availability gap,
-  not a refutation of the recorded finite computation.
+  their 4,666-byte and 2,614-byte canonical files. The package-specific
+  Layer-37-through-85 executable replay is now retired; reopening that
+  historical result requires its producing Git revision plus restored archive
+  bytes. This is an explicit current-capability deferral and artifact-
+  availability gap, not a refutation of the recorded finite computation or a
+  template for future G5 claims.
 - Identity implementation provenance is not yet packaged as a release artifact.
   Current identity kernels receive independent Python checks of the complete
   coordinate domain, canonical gauge lattice, and SP2 envelope binding, but

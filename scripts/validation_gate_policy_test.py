@@ -52,7 +52,8 @@ def main():
     ]
     assert by_id["development_push"]["layers"] == ["G0", "G1"]
     assert by_id["scientific_milestone"]["execution_status"] == (
-        "claim_selected_active")
+        "selected_per_claim")
+    assert by_id["scientific_milestone"]["entrypoint"] is None
     assert by_id["production_activation"]["execution_status"] == "not_implemented"
 
     # The fixed kernel keeps one current method-labelled
@@ -135,8 +136,9 @@ def main():
             prepush_text=prepush_text)
 
     changed = copy.deepcopy(document)
-    _gate(changed, "scientific_milestone")["execution_status"] = "incomplete"
-    _reject(module, changed, "stale current milestone incompleteness",
+    _gate(changed, "scientific_milestone")["execution_status"] = (
+        "claim_selected_active")
+    _reject(module, changed, "one historical milestone made universal",
             prepush_text=prepush_text)
 
     changed = copy.deepcopy(document)
@@ -223,7 +225,7 @@ def main():
         "a stronger milestone gate inside ordinary pre-push",
         prepush_text=(
             prepush_text
-            + "\n./scripts/scientific_milestone_suites.sh\n"),
+            + "\n./scripts/hypothetical_g5.sh --scope X\n"),
     )
 
     print(

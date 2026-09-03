@@ -6,7 +6,7 @@
 set -e
 cd "$(git rev-parse --show-toplevel)" || exit 2
 chmod +x scripts/githooks/* scripts/prepush_suites.sh \
-         scripts/scientific_milestone_suites.sh scripts/privacy_scan.sh \
+         scripts/privacy_scan.sh \
          scripts/test_privacy_scan.sh scripts/install_githooks.sh
 [ -x scripts/githooks/pre-commit ] && [ -x scripts/githooks/pre-push ] || {
   echo "hook installation failed: committed pre-commit/pre-push hooks are not executable" >&2

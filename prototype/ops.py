@@ -955,9 +955,7 @@ def cmd_conformance(_args):
     run("shell syntax", ["bash", "-n",
                          os.path.join(REPO, "scripts", "privacy_scan.sh"),
                          os.path.join(REPO, "scripts", "test_privacy_scan.sh"),
-                         os.path.join(REPO, "scripts", "prepush_suites.sh"),
-                         os.path.join(
-                             REPO, "scripts", "scientific_milestone_suites.sh")])
+                         os.path.join(REPO, "scripts", "prepush_suites.sh")])
     run("development-push gate", [
         "sh", os.path.join(REPO, "scripts", "prepush_suites.sh")])
     run("coverage audit", [sys.executable, os.path.join(_HERE, "coverage_audit.py")])

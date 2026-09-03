@@ -54,7 +54,10 @@ The current executable slice is:
    finite-symmetry propositions pass independently. P1-R94 retires the
    self-consuming Kac native-profile and selected-native stream diagnostic
    while retaining the three-source union/policy/scope and targeted A1 bridge
-   semantics. Select the next material unit only after a fresh
+   semantics. P1-R95 retires the similarly unconsumed GHY native-profile
+   primary/replay experiment and its private output contract while preserving
+   the GHY source, semantic, union/policy, and A1 bridge boundary. Select the
+   next material unit only after a fresh
    reverse-consumer and source-volume audit of the remaining claim-scoped
    corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -451,6 +454,19 @@ decisions pass. Static semantic inputs, external captures, selector
 membership, targeted bridge decisions, and historical data remain unchanged.
 The lifecycle inventory is now 61 `live-core` and 729 `claim-scoped` sources,
 790 files and 343,190 lines in total. P1-R remains above both exit ceilings.
+
+P1-R95 removes four self-consuming GHY native-profile experiment sources and
+6,534 executable lines, plus the 305-line private successor-projection schema
+and 21-line implementation-only legacy adapter contract. The pre-cut focused
+control and complete streamed replay cover the 677-record legacy source plus
+657 separately timed current-support annex profiles. The retained GHY source
+universe and captures, legacy/current semantic documents and schemas, current-
+support contract, three-source union/policy/scope, and targeted A1 bridge
+decisions remain unchanged. The lifecycle inventory is now 61 `live-core` and
+725 `claim-scoped` sources, 786 files and 336,656 lines in total. P1-R remains
+above both exit ceilings. Post-cut retained-source, union, policy/scope, A1
+bridge, and real AnyonWiki exact-negative controls pass; the union replay
+accounts for all 2,745 + 677 + 426 = 3,848 records.
 
 The next material P1-R unit is selected by a new reverse-consumer and source-
 volume audit. Exact solver/verifier kernels must not be removed merely for

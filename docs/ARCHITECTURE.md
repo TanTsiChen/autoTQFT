@@ -168,6 +168,15 @@ Future external benchmarking must attach a minimum source-specific adapter to
 a selected current comparison consumer; the retired diagnostic is not a
 compatibility layer.
 
+P1-R95 removes the GHY native-profile primary/replay experiment and its
+private successor-projection and legacy-adapter contracts. Its only executable
+consumers were its own controls; it was not the current union, policy, scope,
+comparison, or A1 bridge owner. The GHY legacy universe, source captures,
+legacy/current semantic documents and schemas, current-support adapter
+contract, and targeted A1 bridge decisions remain. A future GHY comparison
+consumer may add the minimum normalization it actually needs, but the removed
+process-local parser/replay pair is not an architectural compatibility layer.
+
 P1-R78 removes the completed executable L0 qualification/performance/
 activation producer chain. The retained L0 experiment consists of the
 partial-canonical and incremental-associativity implementations plus the v3

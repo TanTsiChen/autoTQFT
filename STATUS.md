@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 790 executable sources
-and 343,190 lines: 61 `live-core`, 729 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 786 executable sources
+and 336,656 lines: 61 `live-core`, 725 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -387,6 +387,22 @@ bridge occurrences pass. Kac/GHY semantic inputs, source captures, union
 membership, targeted bridge decisions, and immutable historical data remain;
 future external benchmarking must build its minimum current consumer rather
 than reviving this process-local diagnostic.
+
+P1-R95 removes the four-file GHY native-profile primary/replay experiment,
+its private successor-projection schema, and its implementation-only legacy
+adapter contract. The only executable consumers were the experiment's own
+focused and full-integration controls. Before removal, the independent replay
+covered all 677 pinned legacy records plus one current-global and 656 current-
+membership annex profiles: 1,334 profiles in total. No profile was a complete
+category, persistent comparison result, or scientific verdict. The retained
+GHY source universe and captures, legacy/current semantic documents and their
+schemas, current-support adapter contract, three-source union/policy/scope,
+and targeted A1 bridge decisions remain the current scientific boundary.
+Future source-specific normalization must be introduced only with a selected
+comparison consumer, not retained as an unattached 5,666-line parser/replay
+pair. After removal, the retained GHY universe/capture controls, the exact
+3,848-record three-source union replay, policy/scope controls, both A1 bridge
+decisions, and the real AnyonWiki exact-negative integration pass.
 
 ## Scientific state by lane
 

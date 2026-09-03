@@ -492,39 +492,6 @@
       "owner": "qualification"
     },
     {
-      "selector_id": "g1-atlas-admission-boundary",
-      "gates": [
-        "G2",
-        "G5"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"atlas_admission_deterministic_boundary_test.py\"",
-      "exact_proposition": "Atlas admission versions retain deterministic receipt ordering, exact input binding, and fail-closed no-mint behavior at the tested boundary.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-atlas-record-assembly",
-      "gates": [
-        "G2",
-        "G5"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"atlas_record_assembly_engine_test.py\"",
-      "exact_proposition": "Atlas assembly consumes complete typed claim inputs, retains conflicts and unknowns, and cannot mint a record from missing or incompatible evidence.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-atlas-record-state",
-      "gates": [
-        "G2",
-        "G5"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"atlas_record_state_engine_test.py\"",
-      "exact_proposition": "The version-neutral Atlas state fold preserves all valid, invalid, unresolved, conflicting, and unavailable claim states without verdict collapse.",
-      "owner": "production"
-    },
-    {
       "selector_id": "g0-ops-process-control",
       "gates": [
         "G2"

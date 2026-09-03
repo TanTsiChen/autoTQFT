@@ -91,11 +91,12 @@ owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
 The flat-current Atlas candidate graph is not a live owner. Its frozen
-artifacts and selected mathematical validators remain claim-scoped, but its
-composite Runtime fails closed because part of the recorded source closure is
-stale. The downstream scalar/A1 release profile, origin-support, Runtime,
-callback/source projection, and repository-envelope audit graph is now absent;
-it is neither refreshed nor preserved behind compatibility wrappers. Pure
+artifacts and selected mathematical validators remain claim-scoped. Its stale
+composite Runtime and final admission/support/state/assembly/session consumer
+are now absent, together with the unselected current-CR1 and selected-origin
+projection replay. The downstream scalar/A1 release profile, origin-support,
+Runtime, callback/source projection, and repository-envelope audit graph is
+also absent; none is refreshed or preserved behind compatibility wrappers. Pure
 category-v2 claim and assurance-qualification semantics remain independently
 testable without that aggregate. No broad flat-current writer is selected: a
 future Atlas role must establish a new proposition-sized differential and
@@ -151,6 +152,15 @@ verification, identity, persistence, dual-origin replay, and the independent
 family same-campaign resume path remain the selected scientific controls. The
 frozen scheduler-qualification JSON and its schema remain evidence, not an
 executable architecture layer.
+
+P1-R80 removes the last executable flat-current composite Runtime consumer
+without changing the narrow G5 architecture. The formal G5 entry includes the
+Layer-85-to-37 chain and `CompleteEnvelopeIndependentReplay`, which reads
+self-contained archived bytes; it does not include the removed current-CR1
+reader or origin-projection module. The generic exact record engine and direct
+F/R C7 owners remain available to their selected consumers. Frozen Runtime,
+layer, and observation JSON retain their historical bytes, while the deleted
+owners' private schemas and tests are not architecture layers.
 
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by

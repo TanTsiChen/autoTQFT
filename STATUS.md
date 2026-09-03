@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 950 executable sources
-and 433,801 lines: 58 `live-core`, 892 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 920 executable sources
+and 421,961 lines: 58 `live-core`, 862 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -164,6 +164,21 @@ identity, family, persistence, and dual-origin control remains, as does the
 independent same-campaign family/resume path. This is explicit deferral of an
 obsolete performance branch, not a retraction of A1 categories or permission
 to weaken complete-category verification.
+
+P1-R80 removes the remaining flat-current Atlas Runtime/admission/session
+consumer and its unselected current-CR1/origin-projection replay: thirty
+claim-scoped Python/Julia sources and 11,840 source lines, plus nine private
+schemas. The Python graph had no importer outside itself; its composite
+Runtime already rejected the stale current callback closure, and its session
+control also named an obsolete Runtime constant. The separate current-CR1 and
+origin-projection controls passed before retirement, but neither was selected
+by a gate, protected computation, retained result, or the formal G5 entry.
+The formal G5 replay instead follows its existing Layer-85 archive-only reader
+to `CompleteEnvelopeIndependentReplay`; that independent mathematical control,
+the generic exact record engine, current F/R C7 owners, frozen JSON evidence,
+and all completed data remain. This is explicit deferral of obsolete
+release/admission packaging, not a weaker verifier, category result, or
+scientific claim.
 
 ## Scientific state by lane
 
@@ -479,7 +494,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R78, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R80, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -623,9 +638,9 @@ resource and authority boundaries.
   selected N callbacks still pass; eight lower identity/subject sources remain
   because their exact source closures still bind them. Removing those final
   files requires a direct-component differential, not a digest refresh. The
-  base composite Runtime candidate remains fail-closed, and the obsolete
-  seven-stage current-control, downstream release, and executable CR-1 graphs
-  are absent.
+  base composite Runtime and its final admission/session consumer are absent,
+  as are the obsolete seven-stage current-control, downstream release, and
+  executable current-CR1/origin-projection graphs.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

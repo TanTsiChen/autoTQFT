@@ -66,7 +66,7 @@ def main():
     )
     assert counts == {
         "entry_count": 39,
-        "claim_scoped_selector_count": 15,
+        "claim_scoped_selector_count": 12,
         "composite_component_count": 4,
         "runner_kind_counts": {
             "python": 36,
@@ -94,9 +94,6 @@ def main():
         "g0-kb-validity-events",
         "g1-trace-form-independent-differential",
         "g1-nocat-whole-set-recertification",
-        "g1-atlas-admission-boundary",
-        "g1-atlas-record-assembly",
-        "g1-atlas-record-state",
         "g0-ops-process-control",
         "g0-ring-pipeline-process-tree",
         "g1-legacy-acceptance-manifest",
@@ -421,7 +418,7 @@ def main():
 
     print(
         "development_gate_entry_inventory_test: exact 39-entry ordering, "
-        "transition-free schema, 15 retained claim-scoped selectors, "
+        "transition-free schema, 12 retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "

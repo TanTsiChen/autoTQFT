@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R79, bounded units remove whole unselected clusters rather than
+Through P1-R80, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -255,6 +255,21 @@ the independent family same-campaign resume path remain selected. The
 lifecycle inventory now contains 58 `live-core` and 892 `claim-scoped`
 executable sources: 950 files and 433,801 lines in total. This remains far
 above the physical exit ceiling.
+
+P1-R80 removes the closed flat-current Atlas Runtime/admission/support/state/
+assembly/session graph together with its unselected current-CR1 and selected-
+origin projection replay: thirty executable sources and 11,840 source lines,
+plus nine private schemas. Its exact pre-cut source manifest remains recorded
+in the ledger. The composite Runtime already failed closed on stale callback
+bytes, while the separate current-CR1 and origin-projection controls still
+passed their own non-authoritative archive propositions. Static include review
+and the formal G5 independent test establish that G5 uses the retained
+Layer-85 archive-only path rather than this current-CR1 branch. Frozen JSON,
+the common record engine, direct F/R C7 owners, and selected independent
+mathematics remain; no compatibility Runtime replaces the cut. The lifecycle
+inventory now contains 58 `live-core` and 862 `claim-scoped` executable
+sources: 920 files and 421,961 lines in total. P1-R remains above both exit
+ceilings.
 
 Select later P1-R units in this order:
 

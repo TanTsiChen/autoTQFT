@@ -24,7 +24,6 @@ import kb_identity_v2 as K2
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_causal_survivor_identity as SURVIVOR
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_successor_adapter as COORDINATES
 import solver_verifier_local_verification_campaign as CAMPAIGN
 import solver_verifier_object_executor as OBJECT
 import theory_candidate as CANDIDATE
@@ -49,7 +48,6 @@ _IMPLEMENTATION_FILES = (
     "prototype/solver_verifier_local_verification_batch.py",
     "prototype/solver_verifier_object_executor.py",
     "prototype/solver_verifier_braided_child_executor.py",
-    "prototype/solver_verifier_cr1_successor_adapter.py",
     "prototype/kb_ingest.py",
     "prototype/theory_candidate.py",
     "prototype/schemas/kb_entry_v2.schema.json",
@@ -347,7 +345,7 @@ def _validate_document(document):
                 fusion["R"] != {} or fusion["N"] != braided["N"] or
                 fusion["F"] != braided["F"]):
             raise ValueError("source specification lineage changed")
-        coordinates = COORDINATES._logical_coordinates(
+        coordinates = SURVIVOR._logical_coordinates(
             braided, include_r=True)
         SURVIVOR._validate_kernel(body["identity_kernel"], coordinates["R"])
     except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
@@ -475,7 +473,7 @@ def build_reference_identity(
             "the own-canon verifier request was malformed") from exc
 
     try:
-        coordinates = COORDINATES._logical_coordinates(
+        coordinates = SURVIVOR._logical_coordinates(
             braided_spec, include_r=True)
         kernel = SURVIVOR._run_kernel(braided_raw, environment)
         SURVIVOR._validate_kernel(kernel, coordinates["R"])

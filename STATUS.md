@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,096 executable sources
-and 489,858 lines: 58 `live-core`, 1,038 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 1,046 executable sources
+and 464,831 lines: 58 `live-core`, 988 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -76,9 +76,10 @@ selected scientific consumer, ordinary-gate entry,
 released validator, writer, or product authority. The A1 S1 test still checks
 complete N/F/R, pentagon, both hexagons, family coverage, ordinary identity,
 persistence, and dual origin; only the redundant edge-product projection was
-removed. The physical DAG codec and successor assembly/session remain because
-upstream flat CR-1 candidate records and historical artifacts still bind their
-exact bytes; that separate composite boundary is a later whole-cluster review.
+removed. At that checkpoint the physical DAG codec and successor
+assembly/session remained because flat CR-1 candidate records bound their
+exact bytes; P1-R76 later removed the final executable CR-1 consumers without
+rewriting those frozen records.
 At the pre-cut `3d2bd829` tree, the downstream scalar/A1 release Runtime
 already failed closed on both stale scalar-context callback digests; P1-R73
 neither caused nor refreshed that mismatch.
@@ -111,6 +112,18 @@ its producing revision remain unchanged. Removing this orchestration is an
 explicit deferral of that one sample's executable replay and sibling adapter,
 not a retraction of its result or a claim that generic category search is
 complete.
+
+P1-R76 removes the obsolete CR-1 receipt/successor/native-context graph, its
+source-blind postfreeze transport and campaign wrappers, the full own-canon
+index action, and four component-version modules orphaned by that cut: fifty
+executable sources and 24,952 lines. Before removal, the retained scalar
+reference was changed to use the existing survivor-identity coordinate owner;
+an exact four-presentation differential returned byte-identical coordinates.
+The source-blind Vec(Z2) sentinel then retained complete N/F/R accounting,
+canonical C4/C5 verification, frozen SP2 identity, and the independently
+reverified known match. This explicitly defers the old aggregate own-canon
+index and postfreeze CR-1 packaging; it changes no completed result, database,
+protected computation, or scientific authority.
 
 ## Scientific state by lane
 
@@ -426,7 +439,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R75, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R76, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -513,10 +526,9 @@ The [Atlas semantic-role audit](docs/reports/atlas-composite-runtime-semantic-ro
 separates fourteen source-closed registry/`N`/based-ring component
 implementations from thirty-three stale composite implementations. The base
 Runtime selects seven live based-ring scopes plus two stale scalar-context
-scopes; flat CR-1 and all seven later current-control profile projections are
-stale. The unselected seven-stage current-control aggregate has now been
-removed, followed by its obsolete downstream scalar/A1 release Runtime,
-profile, origin-support, and audit graph. No replacement Runtime is selected:
+scopes. The unselected seven-stage current-control aggregate, its downstream
+scalar/A1 release graph, and the executable CR-1/postfreeze consumer graph are
+now absent. No replacement Runtime is selected:
 the retained roles already have direct component/callback boundaries, while
 the formal G5 entry uses its narrow independent package replay. Further
 physical retirement must remove whole consumer clusters without refreshing
@@ -567,11 +579,11 @@ resource and authority boundaries.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;
-  the base and CR-1 composite Runtime candidates fail closed, and both the
-  obsolete seven-stage current-control aggregate and its downstream scalar/A1
-  release Runtime graph are absent. Deciding which broader product/evidence
-  roles remain scientifically selected precedes any refresh or whole-ladder
-  retirement.
+  the base composite Runtime candidate fails closed, and the obsolete
+  seven-stage current-control, downstream release, and executable CR-1 graphs
+  are absent. The remaining numbered registry/identity ladders are the next
+  bounded retirement candidate; they are not refreshed merely to keep frozen
+  candidate records current.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

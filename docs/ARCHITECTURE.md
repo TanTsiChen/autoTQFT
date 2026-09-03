@@ -117,16 +117,14 @@ source-closed components or named independent replay paths; immutable frozen
 records remain at their producing revisions. No compatibility Runtime or
 reminted artifact replaces a removed aggregate.
 
-The retained flat-current CR-1 archive proposition has one narrow independent
-Julia reader,
-`ScalarA1ReleaseIndependentCurrentCR1Replay.jl`: it extends the fixed
-30-profile base only with the three reviewed provenance profiles. It does not
-load the later release/admission replay ladder. The unclosed 88-profile
-independent release-replay orchestration is not current code. Its frozen
-manifest bytes remain a read-only input to the narrow selected G5 package;
-there is no retained Python observation producer or composite Runtime. The
-completed 85-profile/G5 independent mathematics remains in its existing layer
-replay.
+The executable Python CR-1 receipt/successor, source-blind-postfreeze, and
+full own-canon-index graph is absent after P1-R76. The selected source-blind
+known-match sentinel uses the existing survivor-identity coordinate owner and
+retains complete N/F/R, verifier, identity, and own-canon comparison checks.
+The narrow independent Julia archive reader remains claim-scoped for the
+already frozen G5 package; it reads archived bytes and is not a current CR-1
+producer, Python implementation owner, or live search dependency. The
+unclosed 88-profile release-replay orchestration is not current code.
 
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by

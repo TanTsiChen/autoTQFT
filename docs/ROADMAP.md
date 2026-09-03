@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R75, bounded units remove whole unselected clusters rather than
+Through P1-R76, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -192,8 +192,9 @@ and edge registry/record controls pass and its whole consumer review finds no
 current scientific consumer, gate, released
 validator, writer, or product authority. The complete A1 S1 scientific test
 remains, without its redundant edge projection. Exact-byte-bound DAG codec and
-successor assembly/session sources remain for the later composite-Runtime
-review rather than being partially removed. The pre-cut `3d2bd829` Runtime
+successor assembly/session sources remained at that checkpoint for the later
+composite-Runtime review; P1-R76 removes their final executable consumers. The
+pre-cut `3d2bd829` Runtime
 already failed closed at its two stale scalar-context callback digests; this
 cut does not refresh frozen bindings merely to preserve a nominal opener.
 P1-R74 removes the resulting obsolete downstream scalar/A1 release surface as
@@ -219,8 +220,11 @@ Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R75, the lifecycle inventory contains 58 `live-core` and 1,038
-`claim-scoped` executable sources: 1,096 files and 489,858 lines in total.
+P1-R76 removes the fifty-source, 24,952-line CR-1 receipt/successor,
+source-blind-postfreeze, and full own-canon-index consumer graph after the
+retained source-blind complete-category sentinel passes without that
+dependency. The lifecycle inventory now contains 58 `live-core` and 988
+`claim-scoped` executable sources: 1,046 files and 464,831 lines in total.
 This remains far above the physical exit ceiling. Classification is an audit
 boundary, not a retention result.
 
@@ -232,9 +236,9 @@ Select later P1-R units in this order:
    source-closed registry/`N`/based-ring implementations through their direct
    component boundary, build no compatibility Runtime, and remove stale
    composite consumers only as whole proposition-sized clusters;
-3. audit the remaining legacy CR-1, source-blind postfreeze, and own-canon
-   branches separately; sharing one old adapter is not permission to delete a
-   branch whose retained proposition has not been replaced;
+3. review the now-unconsumed numbered Atlas component/subject and identity
+   registry ladders against the self-contained current registries, retaining
+   only a named independent evidence role rather than executable chronology;
 4. preserve selected independent mathematics, immutable completed evidence,
    and protected computations even when their old orchestration is removed;
 5. make any Python/Julia cutover on one frozen exact workload and one named

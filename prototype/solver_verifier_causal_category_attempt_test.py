@@ -9,7 +9,6 @@ import tempfile
 import canonical_identity as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_adapter as CR1
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
 
@@ -258,12 +257,6 @@ def main():
             ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_verifier
         assert type(reopened_batch) is ADAPTER.ResolvedProposalBatch
         assert reopened_batch.proposal_ids == completed.proposal_ids
-        collected = CR1._collect_batch(reopened_batch)
-        assert collected["request"] == reopened_batch.request
-        assert collected["bundle"] == reopened_batch.bundle
-        assert len(collected["origin_references"]) == 2
-        assert set(collected["assignments"]) == set(
-            reopened_batch.artifact_ids)
         assert completed.scientific_authority is False
         reject(
             lambda: ATTEMPT.reopen_completed_attempt_proposal_batch(object()),

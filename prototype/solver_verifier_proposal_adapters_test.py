@@ -7,7 +7,6 @@ import pickle
 import canonical_identity as CI
 import discovery_campaign as CAMPAIGN
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_adapter as CR1
 import solver_verifier_object_executor as OBJECT
 import solver_verifier_proposal_adapters as PROPOSAL
 import symmetry_a1_s1 as A1
@@ -243,42 +242,6 @@ def main():
     assert reused_chain_c4 == 1
     assert standalone_chain_c4 == 2
 
-    # CR-1 closes the already computed proposal/receipt graph.  Make every
-    # category-algebra entrypoint fatal during closure construction: the
-    # adapter must preserve the two receipt byte strings without invoking any
-    # solver, pentagon, hexagon, or one-object verifier.
-    fusion_receipt_raw_before = fusion_execution.artifact_bytes(
-        fusion_receipt["receipt_id"])
-    braided_receipt_raw_before = braided_execution.artifact_bytes(
-        braided_receipt["receipt_id"])
-    original_category_driver_for_cr1 = PROPOSAL._run_category_driver
-    original_primary_for_cr1 = OBJECT.execute_closed_presentation
-    original_child_for_cr1 = PROPOSAL.CHILD.execute_braided_child_presentation
-
-    def algebra_forbidden(*_args, **_kwargs):
-        raise AssertionError("CR-1 closure invoked category algebra")
-
-    PROPOSAL._run_category_driver = algebra_forbidden
-    OBJECT.execute_closed_presentation = algebra_forbidden
-    PROPOSAL.CHILD.execute_braided_child_presentation = algebra_forbidden
-    try:
-        closed_chain = CR1.close_scalar_category_receipt_chain(
-            fusion_batch, fusion_execution,
-            braiding_batch, braided_execution)
-    finally:
-        PROPOSAL._run_category_driver = original_category_driver_for_cr1
-        OBJECT.execute_closed_presentation = original_primary_for_cr1
-        PROPOSAL.CHILD.execute_braided_child_presentation = original_child_for_cr1
-    assert closed_chain.fusion_receipt_raw == fusion_receipt_raw_before
-    assert closed_chain.braided_receipt_raw == braided_receipt_raw_before
-    assert closed_chain.category_algebra_evaluations_during_closure == 0
-    assert closed_chain.scientific_authority is False
-    assert closed_chain.independent_evidence is False
-    assert closed_chain.root["body"]["category_algebra_recomputed"] is False
-    assert closed_chain.manifest["body"]["scientific_authority"] is False
-    rejects(lambda: copy.copy(closed_chain), "copyable CR-1 receipt chain")
-    rejects(lambda: pickle.dumps(closed_chain), "serializable CR-1 receipt chain")
-
     assert CI.canonical_bytes(fusion_batch.bundle) == fusion_bundle_before
     assert all(
         row["verification_state"] == "NOT_YET_VERIFIED"
@@ -312,29 +275,6 @@ def main():
         symmetry_batch, symmetry_reference["artifact_id"])
     assert symmetry_execution.receipt["body"]["outcome"] == "PROVED"
     assert symmetry_execution.receipt["body"]["solver_invoked"] is False
-    symmetry_receipt_raw_before = symmetry_execution.artifact_bytes(
-        symmetry_execution.receipt["receipt_id"])
-    original_primary_for_symmetry_cr1 = OBJECT.execute_closed_presentation
-    original_generate_for_symmetry_cr1 = PROPOSAL.A1.generate_primary
-    OBJECT.execute_closed_presentation = algebra_forbidden
-    PROPOSAL.A1.generate_primary = algebra_forbidden
-    try:
-        closed_symmetry = CR1.close_a1_symmetry_receipt(
-            symmetry_batch, symmetry_execution)
-    finally:
-        OBJECT.execute_closed_presentation = original_primary_for_symmetry_cr1
-        PROPOSAL.A1.generate_primary = original_generate_for_symmetry_cr1
-    assert closed_symmetry.receipt_raw == symmetry_receipt_raw_before
-    assert closed_symmetry.category_algebra_evaluations_during_closure == 0
-    assert closed_symmetry.scientific_authority is False
-    assert closed_symmetry.independent_evidence is False
-    assert closed_symmetry.root["body"]["category_algebra_recomputed"] is False
-    assert closed_symmetry.manifest["body"]["scientific_authority"] is False
-    rejects(lambda: copy.copy(closed_symmetry), "copyable symmetry CR-1 receipt")
-    rejects(
-        lambda: pickle.dumps(closed_symmetry),
-        "serializable symmetry CR-1 receipt")
-
     original_category_driver = PROPOSAL._run_category_driver
 
     def duplicate_output(_mode, _raw, _environment):
@@ -426,8 +366,7 @@ def main():
         "solver_verifier_proposal_adapters_test: scalar category N->F->R and "
         "symmetry A1->N/F/R use one lossless proposal contract; exact object "
         "checks retain the standalone verdict, dependent R reduces the tested "
-        "parent-plus-child path from two C4 plans to one, CR-1 preserves the "
-        "unchanged category and symmetry receipts without category algebra, "
+        "parent-plus-child path from two C4 plans to one, "
         "all origins/producer outputs are content-bound, and no coverage/"
         "identity/writer authority leaked")
 

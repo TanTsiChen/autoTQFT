@@ -201,11 +201,6 @@ def main():
         lambda: components.resolve_component(
             "artifact_locator", scope="n_coordinates"),
         "open component role was resolved")
-    f_parser = components.resolve_component(
-        "artifact_parser", scope="f_coordinates")
-    assert f_parser is not parser
-    assert f_parser.__module__ == "atlas_f_primary_artifact"
-
     relabelled = N.decode_n_blob(_raw(_relabelled_fibonacci()))
     assert relabelled["logical_presentation"]["id"] != (
         dense["logical_presentation"]["id"])

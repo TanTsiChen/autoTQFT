@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R76, bounded units remove whole unselected clusters rather than
+Through P1-R77, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -223,8 +223,17 @@ and Git; they are not duplicated in this execution-order document.
 P1-R76 removes the fifty-source, 24,952-line CR-1 receipt/successor,
 source-blind-postfreeze, and full own-canon-index consumer graph after the
 retained source-blind complete-category sentinel passes without that
-dependency. The lifecycle inventory now contains 58 `live-core` and 988
-`claim-scoped` executable sources: 1,046 files and 464,831 lines in total.
+dependency.
+
+P1-R77 removes 69 stale numbered Atlas and refinement-packaging Python
+sources containing 19,152 lines. Exact identity and subject differentials pass;
+the old component and Runtime chains fail closed before the cut, while all
+fourteen valid current registry/`N`/based-ring source closures and their
+selected callbacks pass after it. Eight lower identity/subject implementation
+files remain because those valid closures still bind their exact bytes. No
+current or frozen artifact is reminted to erase that dependency. The lifecycle
+inventory now contains 58 `live-core` and 919 `claim-scoped` executable
+sources: 977 files and 445,679 lines in total.
 This remains far above the physical exit ceiling. Classification is an audit
 boundary, not a retention result.
 
@@ -236,9 +245,9 @@ Select later P1-R units in this order:
    source-closed registry/`N`/based-ring implementations through their direct
    component boundary, build no compatibility Runtime, and remove stale
    composite consumers only as whole proposition-sized clusters;
-3. review the now-unconsumed numbered Atlas component/subject and identity
-   registry ladders against the self-contained current registries, retaining
-   only a named independent evidence role rather than executable chronology;
+3. migrate or retire the remaining eight numbered identity/subject source
+   dependencies only through a direct-component exact differential; never
+   refresh a current or historical digest merely to erase their paths;
 4. preserve selected independent mathematics, immutable completed evidence,
    and protected computations even when their old orchestration is removed;
 5. make any Python/Julia cutover on one frozen exact workload and one named

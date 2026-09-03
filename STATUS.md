@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,046 executable sources
-and 464,831 lines: 58 `live-core`, 988 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 977 executable sources
+and 445,679 lines: 58 `live-core`, 919 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -124,6 +124,18 @@ canonical C4/C5 verification, frozen SP2 identity, and the independently
 reverified known match. This explicitly defers the old aggregate own-canon
 index and postfreeze CR-1 packaging; it changes no completed result, database,
 protected computation, or scientific authority.
+
+P1-R77 removes 69 further claim-scoped Python sources and 19,152 source lines:
+the stale numbered component/subject/identity implementations and tests, the
+already fail-closed Runtime-v1, and the unselected Python pivotal, balanced,
+and compatible-unitary packaging. The self-contained current identity and
+subject artifacts are exact differentials of their last historical effective
+artifacts. Fourteen current registry/`N`/based-ring component source digests
+remain valid after the cut, and their dynamic callback controls pass. Eight
+low numbered identity/subject sources remain only because those fourteen
+declared closures still bind them; they are not deleted or reminted merely to
+improve the count. Frozen JSON, schemas, Julia refinement mathematics, Git
+history, completed data, and protected computations are unchanged.
 
 ## Scientific state by lane
 
@@ -439,7 +451,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R76, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R77, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -578,12 +590,14 @@ resource and authority boundaries.
   terminal proposal, result, verifier output, or controlled performance claim.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
-  stale live-source digests. Selected N-scope callback controls still pass;
-  the base composite Runtime candidate fails closed, and the obsolete
+  stale source digests. Their executable numbered implementations are absent
+  after P1-R77. The fourteen valid registry/`N`/based-ring descriptors and
+  selected N callbacks still pass; eight lower identity/subject sources remain
+  because their exact source closures still bind them. Removing those final
+  files requires a direct-component differential, not a digest refresh. The
+  base composite Runtime candidate remains fail-closed, and the obsolete
   seven-stage current-control, downstream release, and executable CR-1 graphs
-  are absent. The remaining numbered registry/identity ladders are the next
-  bounded retirement candidate; they are not refreshed merely to keep frozen
-  candidate records current.
+  are absent.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

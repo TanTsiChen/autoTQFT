@@ -239,6 +239,8 @@ unchanged, and the retained independent Layer 37--85 receipt controls still
 pass with their exact profile, artifact, and occurrence counts. This removes
 1,829 executable source lines without changing any scientific authority or
 result.
+The exact detached P1-R85 commit passes the complete development gate,
+including the finite-symmetry vertical and fixed Julia/Singular kernel.
 
 ## Scientific state by lane
 

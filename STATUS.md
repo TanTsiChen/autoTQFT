@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 917 executable sources
-and 419,370 lines: 58 `live-core`, 859 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 915 executable sources
+and 418,530 lines: 58 `live-core`, 857 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -192,6 +192,16 @@ hexagons, independently replays every selected member, computes identity, and
 tests persistence. The old optimization of reusing a process-local positive F
 receipt so that R checks only the hexagons is explicitly deferred rather than
 kept as a second verification framework.
+
+P1-R82 removes the unconsumed bounded-rank-five input-manifest experiment: its
+Python owner/test, private schema, and candidate manifest. The removed owner
+only rederived the same sixteen released rank-five based rings from the
+current L0 canon and declared obligations for a future run; it never launched
+a proposer, verifier, identity computation, or search. Its frozen pre-cut
+closed-world and adversarial control passed. The released L0 canon and rank-5
+data remain unchanged and directly reproducible, while any future rank-five
+category experiment must start from that current owner rather than restoring
+a second frozen planning wrapper.
 
 ## Scientific state by lane
 
@@ -507,7 +517,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R81, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R82, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

@@ -171,6 +171,13 @@ pentagon/two-hexagon verification, independent member replay, identity, and
 persistence paths. It does not retain a second receipt framework solely for
 that unselected optimization.
 
+P1-R82 removes the separate bounded-rank-five planning-manifest owner. The
+active architecture already exposes the complete released L0 canon, including
+all sixteen rank-five based rings, as the direct input boundary. No duplicate
+executable manifest layer is retained merely to describe a future category
+run; when selected, that run must bind the current canon and add only the
+actual proposal/completion/verification stages it executes.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

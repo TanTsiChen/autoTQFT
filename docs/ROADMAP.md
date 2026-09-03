@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R81, bounded units remove whole unselected clusters rather than
+Through P1-R82, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -278,6 +278,17 @@ replay, identity, and persistence remain selected; only the unselected
 process-local optimization that avoided replaying pentagon in the R child is
 deferred. The lifecycle inventory now contains 58 `live-core` and 859
 `claim-scoped` executable sources: 917 files and 419,370 lines in total. P1-R
+remains above both exit ceilings.
+
+P1-R82 removes the unconsumed bounded-rank-five planning-manifest cluster:
+two executable sources and 840 source lines, plus its private schema and
+candidate JSON. The pre-cut control replays all sixteen released rank-five
+rings and its closed-world negative cases, but the cluster has no runner,
+consumer, gate, retained-result binding, or protected computation. The
+released L0 canon remains the current complete rank-five input owner; a future
+category run will consume it directly instead of reviving this duplicate
+freeze. The lifecycle inventory now contains 58 `live-core` and 857
+`claim-scoped` executable sources: 915 files and 418,530 lines in total. P1-R
 remains above both exit ceilings.
 
 Select later P1-R units in this order:

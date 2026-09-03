@@ -150,6 +150,13 @@ Their schemas, reports, external archive/receipt bytes, and exact producing
 revisions remain the historical replay boundary; they are not live search,
 verification, identity, or evidence-publication owners.
 
+P1-R93 removes the self-consuming category-v2 release/qualification and
+lane-neutral handoff package. The retained category-v2 owner still represents
+exact members, pair dispositions, and finite partitions used by selected
+claim-scoped experiments; the live five-stage vertical owns complete-category
+verification and evidence publication. Frozen runtime JSON and its referenced
+schemas remain historical evidence, not executable architecture layers.
+
 P1-R78 removes the completed executable L0 qualification/performance/
 activation producer chain. The retained L0 experiment consists of the
 partial-canonical and incremental-associativity implementations plus the v3

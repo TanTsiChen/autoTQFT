@@ -49,7 +49,10 @@ The current executable slice is:
    archive boundary were proved. P1-R92 then retired the residual
    complete-envelope/CR-1 archive-only replay cluster after both available
    real archives reopened and their retained evidence boundary was fixed.
-   Select the next material unit only after a
+   P1-R93 retires the self-consuming category-v2 release/qualification and
+   lane-neutral handoff package after the retained member/pair, R4, and live
+   finite-symmetry propositions pass independently. Select the next material
+   unit only after a
    fresh reverse-consumer and source-volume audit of the remaining claim-scoped
    corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -425,6 +428,15 @@ three receipts, three schemas, dated reports, and producing revisions remain;
 the old-A1 source bytes are recoverable exactly at `19a2efe`. The lifecycle
 inventory is now 61 `live-core` and 743 `claim-scoped` sources, 804 files and
 352,520 lines in total. P1-R remains above both exit ceilings.
+
+P1-R93 removes seven self-consuming release/qualification/handoff Python
+sources and 5,242 executable lines, plus one private schema. The pre-cut
+release, qualification, and lane-neutral mutation controls pass. The retained
+category-v2 member/pair semantics, complete rank-four A1 category control, and
+live finite-symmetry retained-evidence path pass after removal. Frozen runtime
+JSON and its release/qualification schemas remain unchanged. The lifecycle
+inventory is now 61 `live-core` and 736 `claim-scoped` sources, 797 files and
+347,278 lines in total. P1-R remains above both exit ceilings.
 
 The next material P1-R unit is selected by a new reverse-consumer and source-
 kernels that must not be removed merely for size, external-profile and product

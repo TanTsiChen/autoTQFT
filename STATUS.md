@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 804 executable sources
-and 352,520 lines: 61 `live-core`, 743 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 797 executable sources
+and 347,278 lines: 61 `live-core`, 736 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -355,6 +355,16 @@ reports, and Git history remain unchanged. This cut moves a completed
 archive-specific assurance implementation out of the current code surface; it
 does not delete evidence or weaken the active category verifier.
 
+P1-R93 removes the seven-source category-v2 release/qualification and
+lane-neutral handoff cluster, plus the handoff's private schema. Its only
+executable consumers were its own controls and one-shot runtime-record writer;
+it owned packaging and assurance joins, not solving or category algebra. The
+pre-cut release, qualification, and handoff mutation controls passed. After
+removal, the retained category-v2 member/pair semantics, complete
+`R4_005 = A1_7_even` `30/335/23` verification, and complete finite-symmetry
+`N/F/R`-verifier-SP2-publication path pass. Frozen runtime JSON and the two
+schemas it names remain byte-identical; completed data is not rewritten.
+
 ## Scientific state by lane
 
 ### Rapid LLM-compatible symmetry lane
@@ -670,7 +680,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R92, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R93, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

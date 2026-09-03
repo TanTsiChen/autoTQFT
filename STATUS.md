@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-09-02.
+Last structural review: 2026-09-03.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 912 executable sources
-and 417,951 lines: 58 `live-core`, 854 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 910 executable sources
+and 417,543 lines: 58 `live-core`, 852 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -211,6 +211,20 @@ No current source, gate, result, or protected task consumed either path. Their
 JSON and schema evidence remain byte-for-byte unchanged; the selected G5 path
 continues to use the independent 85-profile archive replay, not this stale
 current projection.
+
+P1-R84 removes the process-local flat-current callback activation Runtime and
+its sole focused test. Before the cut, eleven selected N and based-ring scopes
+resolved to their direct owner callables and their nested descriptor bindings
+were recorded exactly; ten attempted F/R/scalar scopes already failed closed
+on deleted historical dependencies. Source-closure validation now occurs when
+the retained flat descriptor owner mints or validates one component binding,
+without dynamic import or a second callback identity. The eleven selected
+descriptor IDs and the immutable 43-implementation registry artifact are
+unchanged. N and based-ring tests call their direct owners and retain exact
+source-bound bindings; F/R/scalar tests retain their mathematical assertions
+without the stale flat-current projection. This removes two executable sources
+and 408 net source lines. Frozen Runtime and repository-envelope JSON remain
+unchanged historical evidence rather than executable current paths.
 
 ## Scientific state by lane
 
@@ -526,7 +540,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R83, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R84, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data

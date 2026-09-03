@@ -184,6 +184,16 @@ they are not architecture owners. The selected G5 architecture remains the
 independent 85-profile archive path, while current verified search uses the
 five-stage live vertical directly.
 
+P1-R84 removes the separate process-local callback activation Runtime. The
+retained flat descriptor owner now source-validates one selected component
+when its existing descriptor binding is minted or checked; it does not import
+or return the callback. Current N and based-ring controls call their named
+owners directly and retain the same eleven descriptor identities. The stale
+F/R/scalar projection remains fail-closed inside the immutable descriptor
+artifact and is not treated as a current test dependency. Frozen Runtime and
+repository-envelope JSON retain their historical callback identities without
+keeping executable callback-loader glue in the architecture.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

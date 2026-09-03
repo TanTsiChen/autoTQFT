@@ -12,8 +12,6 @@ import atlas_r_primary_artifact as R
 import atlas_r_primary_artifact_test as R_TEST
 import atlas_r_scalar_subject as SUBJECT
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import kb_identity_v2 as K2
 
@@ -324,39 +322,6 @@ def main():
     finally:
         SUBJECT.GAUGE_LATTICE.canonical_saturated_left_kernel = (
             original_reconstruct)
-
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
-    assert components.product_authority is False
-    assert component_registry["global_role_completion_claimed"] is False
-    resolver = components.resolve_component(
-        "subject_and_parent_validator", scope="r_coordinates_scalar")
-    assert resolver is SUBJECT.semantic_subject_from_proposition
-    component_binding = components.callback_binding(
-        "subject_and_parent_validator",
-        scope="braided_fusion_category_scalar")
-    components.validate_callback_binding(
-        component_binding, "subject_and_parent_validator",
-        scope="braided_fusion_category_scalar")
-    rejects(
-        lambda: components.resolve_component(
-            "subject_and_parent_validator", scope="r_coordinates_matrix"),
-        "scalar joint subject component was resolved for matrix equivalence")
-    rejects(
-        lambda: components.resolve_component(
-            "subject_and_parent_validator", scope="global_braiding_census"),
-        "single-subject component was resolved for global completeness")
-    f_resolver = components.resolve_component(
-        "subject_and_parent_validator", scope="f_coordinates_scalar")
-    assert f_resolver is not resolver
-    assert f_resolver.__module__ == "atlas_f_scalar_subject"
-    changed_component_registry = copy.deepcopy(component_registry)
-    changed_component_registry["scope_index"].pop()
-    rejects(
-        lambda: COMPONENT_DESCRIPTORS.
-            loads_current_validator_component_registry(
-                CI.canonical_bytes(changed_component_registry) + b"\n"),
-        "component semantics were widened beyond one presentation orbit")
 
     print(
         "atlas_r_scalar_subject_test: exact joint Aut(N)-by-gauge identity, "

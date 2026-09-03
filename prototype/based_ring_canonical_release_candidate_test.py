@@ -6,7 +6,6 @@ import tempfile
 
 import atlas_n_primary_artifact as N
 import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
 import based_ring_canonical_evidence_package as PACKAGE
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_release_candidate as CANDIDATE
@@ -66,8 +65,9 @@ def main():
     assert identity_registry.entry_count == 125
     assert identity_registry.release_authority is False
 
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
+    components = (
+        COMPONENT_DESCRIPTORS.open_default_current_validator_component_registry())
+    component_registry = components.document
     assert component_registry["product_authority"] is False
     assert component_registry["open_roles"] == [
         "assurance_bundle_validator",
@@ -77,7 +77,7 @@ def main():
     assert component_registry["global_role_completion_claimed"] is False
     assert components.release_authority is False
     rejects(
-        lambda: components.resolve_component(
+        lambda: components.component_binding(
             "evidence_replayer", scope="unregistered_scope"),
         "component accepted an unsupported scope")
 
@@ -92,24 +92,16 @@ def main():
              "based_ring_subject_from_validity_and_canonical"),
             ("additional_artifact_relation_validator",
              "based_ring_equivalence_context_for_f_or_fr")):
-        binding = components.callback_binding(role, scope=scope)
-        components.validate_callback_binding(binding, role, scope=scope)
+        binding = components.component_binding(role, scope=scope)
+        components.validate_component_binding(binding, role, scope=scope)
         bindings[(role, scope)] = binding
 
-    locator = components.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package")
-    parser = components.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package")
-    replayer = components.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3")
-    proposition_validator = components.resolve_component(
-        "proposition_validator", scope="n_based_ring_validity_v2")
-    subject_validator = components.resolve_component(
-        "subject_and_parent_validator",
-        scope="based_ring_subject_from_validity_and_canonical")
-    relation_validator = components.resolve_component(
-        "additional_artifact_relation_validator",
-        scope="based_ring_equivalence_context_for_f_or_fr")
+    locator = CANDIDATE.locate_package
+    parser = CANDIDATE.parse_package
+    replayer = CANDIDATE.replay_e3_evidence
+    proposition_validator = CANDIDATE.validate_proposition
+    subject_validator = CANDIDATE.validate_subject_and_parent
+    relation_validator = CANDIDATE.validate_additional_artifact_relation
 
     changed_component_registry = copy.deepcopy(component_registry)
     changed_component_registry["scope_index"].pop()

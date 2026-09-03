@@ -15,8 +15,6 @@ import atlas_n_primary_artifact as N
 import atlas_n_primary_artifact_test as N_TEST
 import atlas_r_primary_artifact as R
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import db_schema as DBS
 import identity_domain_registry_current_candidate as IDENTITIES
@@ -203,48 +201,6 @@ def main():
     rejects(
         lambda: R.semantic_subject_from_proposition(semion_proposition),
         "local validity minted a braided semantic subject without equivalence")
-
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
-    assert components.product_authority is False
-    assert component_registry["global_role_completion_claimed"] is False
-    parser = components.resolve_component(
-        "artifact_parser", scope="r_coordinates")
-    primary_validator = components.resolve_component(
-        "primary_artifact_validator", scope="r_coordinates")
-    proposition_validator = components.resolve_component(
-        "proposition_validator",
-        scope="braided_fusion_category_local_validity")
-    component_decoding = parser(compact_raw)
-    primary_validator(compact_raw, component_decoding)
-    proposition_validator(semion_proposition)
-    role_scopes = (
-        ("artifact_parser", "r_coordinates"),
-        ("primary_artifact_validator", "r_coordinates"),
-        ("proposition_validator", "braided_fusion_category_local_validity"),
-    )
-    component_bindings = [
-        components.callback_binding(role, scope=scope)
-        for role, scope in role_scopes]
-    assert len({identity["id"] for identity in component_bindings}) == 3
-    for identity, (role, scope) in zip(component_bindings, role_scopes):
-        components.validate_callback_binding(
-            identity, role, scope=scope)
-    subject_validator = components.resolve_component(
-        "subject_and_parent_validator", scope="r_coordinates_scalar")
-    semantic_subject = subject_validator(semion_proposition)
-    assert semantic_subject["payload"]["level"] == "R"
-    f_parser = components.resolve_component(
-        "artifact_parser", scope="f_coordinates")
-    assert f_parser is not parser
-    assert f_parser.__module__ == "atlas_f_primary_artifact"
-    changed_component_registry = copy.deepcopy(component_registry)
-    changed_component_registry["scope_index"].pop()
-    rejects(
-        lambda: COMPONENT_DESCRIPTORS.
-            loads_current_validator_component_registry(
-                CI.canonical_bytes(changed_component_registry) + b"\n"),
-        "component scope changed without registry evolution")
 
     # Rank one has no independent nonunit R coordinate, but its complete
     # logical function contains the reconstructed unit identity coordinate.

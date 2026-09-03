@@ -1,9 +1,11 @@
-"""Self-contained complete current validator-component candidate.
+"""Self-contained flat validator-component descriptor candidate.
 
 The flat artifact retains the complete effective-v25 role/scope projection.
-The ordinary loader validates and selects descriptors but deliberately does
-not import or execute their callbacks. Callback activation is a later coherent
-current-interface step with an exact semantic differential.
+The loader validates and selects descriptors but deliberately does not import
+or execute their callbacks. Minting or validating one component binding also
+checks that selected descriptor's complete source closure against current
+repository bytes. Some unselected descriptors are intentionally stale and
+therefore fail closed at that boundary.
 """
 
 import functools
@@ -43,6 +45,7 @@ EXPECTED_OPEN_ROLES = (
 DEFAULT_REGISTRY = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "atlas_validator_component_current_candidate.json")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 _FIELDS = {
     "schema", "registry_version", "activation", "authority",
@@ -79,6 +82,32 @@ def _copy_exact(value):
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def _repo_file(relative):
+    if not isinstance(relative, str) or not relative:
+        raise CurrentValidatorComponentRegistryRejected(
+            "current component dependency path is invalid")
+    root = os.path.realpath(REPO)
+    path = os.path.realpath(os.path.join(root, relative))
+    if (
+            os.path.commonpath((root, path)) != root or
+            not os.path.isfile(path) or os.path.islink(path)):
+        raise CurrentValidatorComponentRegistryRejected(
+            "current component dependency is not one repository file")
+    return path
+
+
+def _dependency_digest(paths):
+    rows = []
+    for relative in paths:
+        with open(_repo_file(relative), "rb") as handle:
+            raw = handle.read()
+        rows.append({
+            "path": relative,
+            "sha256": _sha256(raw),
+        })
+    return _sha256(CI.canonical_bytes(rows))
 
 
 def _require_string_list(value, count, label):
@@ -420,6 +449,16 @@ class ValidatedCurrentValidatorComponentRegistry:
         return self.resolve_scoped_implementation(role, scope=scope)[
             "component"]
 
+    def validate_component_source(self, role, *, scope):
+        implementation = self.resolve_scoped_implementation(
+            role, scope=scope)
+        component = implementation["component"]
+        if _dependency_digest(component["dependency_paths"]) != component[
+                "dependency_sha256"]:
+            raise CurrentValidatorComponentRegistryRejected(
+                "current component dependency closure changed")
+        return implementation
+
     def resolve_unscoped_component(self, role):
         if not isinstance(role, str) or not role:
             raise CurrentValidatorComponentRegistryRejected(
@@ -432,7 +471,7 @@ class ValidatedCurrentValidatorComponentRegistry:
                 from exc
 
     def component_binding(self, role, *, scope):
-        implementation = self.resolve_scoped_implementation(role, scope=scope)
+        implementation = self.validate_component_source(role, scope=scope)
         body = {
             "schema": COMPONENT_BINDING_BODY_SCHEMA,
             "current_registry": self.artifact_reference,

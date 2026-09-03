@@ -11,8 +11,6 @@ import jsonschema
 import atlas_f_primary_artifact as F
 import atlas_n_primary_artifact as N
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import db_schema as DBS
 import identity_domain_registry_current_candidate as IDENTITIES
@@ -355,47 +353,6 @@ def main():
         lambda: F.blob_document_from_spec_v3(
             contradictory_unit_spec, z2_parent),
         "contradictory redundant strict-unit coordinate was discarded")
-
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
-    assert components.product_authority is False
-    assert component_registry["global_role_completion_claimed"] is False
-    parser = components.resolve_component(
-        "artifact_parser", scope="f_coordinates")
-    primary_validator = components.resolve_component(
-        "primary_artifact_validator", scope="f_coordinates")
-    proposition_validator = components.resolve_component(
-        "proposition_validator", scope="fusion_category_local_validity")
-    component_decoding = parser(compact_raw)
-    primary_validator(compact_raw, component_decoding)
-    proposition_validator(compact_proposition)
-    role_scopes = (
-        ("artifact_parser", "f_coordinates"),
-        ("primary_artifact_validator", "f_coordinates"),
-        ("proposition_validator", "fusion_category_local_validity"),
-    )
-    component_bindings = [
-        components.callback_binding(role, scope=scope)
-        for role, scope in role_scopes]
-    assert len({identity["id"] for identity in component_bindings}) == 3
-    for identity, (role, scope) in zip(component_bindings, role_scopes):
-        components.validate_callback_binding(
-            identity, role, scope=scope)
-    subject_validator = components.resolve_component(
-        "subject_and_parent_validator", scope="f_coordinates_scalar")
-    semantic_subject = subject_validator(compact_proposition)
-    assert semantic_subject["payload"]["level"] == "F"
-    r_parser = components.resolve_component(
-        "artifact_parser", scope="r_coordinates")
-    assert r_parser is not parser
-    assert r_parser.__module__ == "atlas_r_primary_artifact"
-    changed_component_registry = copy.deepcopy(component_registry)
-    changed_component_registry["scope_index"].pop()
-    rejects(
-        lambda: COMPONENT_DESCRIPTORS.
-            loads_current_validator_component_registry(
-                CI.canonical_bytes(changed_component_registry) + b"\n"),
-        "component scope changed without registry evolution")
 
     # The independent primary-coordinate universe is empty for rank one.  The
     # complete interpreted logical function still records its reconstructed

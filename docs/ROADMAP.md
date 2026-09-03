@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R83, bounded units remove whole unselected clusters rather than
+Through P1-R84, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -299,7 +299,19 @@ and the historical audit, and no gate or protected computation selects the
 branch. Those JSON and schema bytes remain unchanged. Formal G5 still uses the
 independent 85-profile archive-only replay. The lifecycle inventory now
 contains 58 `live-core` and 854 `claim-scoped` executable sources: 912 files
-and 417,951 lines in total. P1-R remains above both exit ceilings.
+and 417,951 lines in total.
+
+P1-R84 removes the two-source flat-current callback activation Runtime/test
+and 408 net source lines. Eleven valid N/based-ring scopes retain byte-identical
+descriptor bindings; their complete source closures are now checked directly
+when the retained descriptor owner mints or validates a binding. Ten stale
+F/R/scalar scopes already failed closed on deleted historical dependencies and
+are no longer borrowed by otherwise independent mathematical tests. No dynamic
+callback loader or second callback identity replaces the cut. The immutable
+43-implementation registry and frozen Runtime/envelope artifacts remain
+unchanged. The lifecycle inventory now contains 58 `live-core` and 852
+`claim-scoped` executable sources: 910 files and 417,543 lines in total. P1-R
+remains above both exit ceilings.
 
 Select later P1-R units in this order:
 

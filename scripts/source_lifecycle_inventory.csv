@@ -95,8 +95,6 @@ prototype/atlas_subject_artifact_registry_test.py,claim-scoped
 prototype/atlas_subject_artifact_registry_v2.py,claim-scoped
 prototype/atlas_validator_component_current_candidate.py,claim-scoped
 prototype/atlas_validator_component_current_candidate_test.py,claim-scoped
-prototype/atlas_validator_component_current_runtime.py,claim-scoped
-prototype/atlas_validator_component_current_runtime_test.py,claim-scoped
 prototype/atlas_validator_component_registry.py,claim-scoped
 prototype/atlas_validator_component_registry_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core

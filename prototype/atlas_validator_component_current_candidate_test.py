@@ -90,6 +90,8 @@ def main():
     }
     assert capability.resolve_component_descriptor(role, scope=scope) == (
         implementation["component"])
+    assert capability.validate_component_source(role, scope=scope) == (
+        implementation)
     unscoped = capability.resolve_unscoped_component(
         "identity_domain_registry_validator")
     assert unscoped["component"]["entrypoint"] == {
@@ -129,6 +131,10 @@ def main():
         lambda: capability.resolve_scoped_implementation(
             "claim_record_validator", scope="unknown-scope"),
         "an open role")
+    reject(
+        lambda: capability.component_binding(
+            "artifact_parser", scope="f_coordinates"),
+        "a stale source-bound F descriptor")
     reject(
         lambda: capability.resolve_unscoped_component("unknown-role"),
         "an unknown unscoped role")
@@ -174,9 +180,10 @@ def main():
     print(
         "atlas_validator_component_current_candidate_test: one exact flat "
         "14-role/43-implementation/57-scope/4-unscoped/3-open artifact "
-        "opens without numbered predecessors, selects immutable descriptors "
-        "without activating callbacks, rejects mutation/omission/duplication/"
-        "noncanonical/symlink inputs, and grants no downstream authority")
+        "opens without numbered predecessors, source-validates a selected "
+        "direct component without activating it, rejects one stale component "
+        "plus mutation/omission/duplication/noncanonical/symlink inputs, and "
+        "grants no downstream authority")
 
 
 if __name__ == "__main__":

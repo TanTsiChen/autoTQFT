@@ -8,7 +8,6 @@ import jsonschema
 import atlas_n_primary_artifact as N
 import atlas_subject_artifact_current_candidate as SUBJECTS
 import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import identity_domain_registry_current_candidate as IDENTITIES
 
@@ -156,19 +155,16 @@ def main():
         "PROVED")
     subject = N.semantic_subject_from_proposition(dense_proposition)
 
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
+    components = (
+        COMPONENT_DESCRIPTORS.open_default_current_validator_component_registry())
+    component_registry = components.document
     assert components.product_authority is False
     assert component_registry["global_role_completion_claimed"] is False
     assert len(component_registry["scope_index"]) == 57
-    parser = components.resolve_component(
-        "artifact_parser", scope="n_coordinates")
-    primary_validator = components.resolve_component(
-        "primary_artifact_validator", scope="n_coordinates")
-    proposition_validator = components.resolve_component(
-        "proposition_validator", scope="based-ring-validity")
-    subject_validator = components.resolve_component(
-        "subject_and_parent_validator", scope="based_ring")
+    parser = N.decode_n_blob
+    primary_validator = N.validate_decoding
+    proposition_validator = N.validate_validity_proposition
+    subject_validator = N.semantic_subject_from_proposition
     component_decoding = parser(dense_raw)
     primary_validator(dense_raw, component_decoding)
     proposition_validator(dense_proposition)
@@ -181,12 +177,12 @@ def main():
         ("subject_and_parent_validator", "based_ring"),
     )
     component_bindings = [
-        components.callback_binding(role, scope=scope)
+        components.component_binding(role, scope=scope)
         for role, scope in role_scopes]
     component_ids = [identity["id"] for identity in component_bindings]
     assert len(set(component_ids)) == 4
     for identity, (role, scope) in zip(component_bindings, role_scopes):
-        components.validate_callback_binding(
+        components.validate_component_binding(
             identity, role, scope=scope)
     tampered_component_payload = copy.deepcopy(component_bindings[0]["payload"])
     tampered_component_payload["resolved_scope"] = "f_coordinates"
@@ -194,11 +190,11 @@ def main():
         component_bindings[0]["domain"], component_bindings[0]["namespace"],
         tampered_component_payload)
     rejects(
-        lambda: components.validate_callback_binding(
+        lambda: components.validate_component_binding(
             tampered_component, "artifact_parser", scope="n_coordinates"),
         "self-consistent component remint changed its resolved scope")
     rejects(
-        lambda: components.resolve_component(
+        lambda: components.component_binding(
             "artifact_locator", scope="n_coordinates"),
         "open component role was resolved")
     relabelled = N.decode_n_blob(_raw(_relabelled_fibonacci()))

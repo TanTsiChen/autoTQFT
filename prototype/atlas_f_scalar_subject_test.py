@@ -12,8 +12,6 @@ import atlas_f_primary_artifact_test as FIXTURES
 import atlas_f_scalar_subject as SUBJECT
 import atlas_n_primary_artifact as N
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
@@ -300,34 +298,6 @@ def main():
             _remint_with_signature(kernel, malformed_basis),
             compact_proposition),
         "lattice basis used the ambient rather than support dimension")
-
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
-    assert components.product_authority is False
-    assert component_registry["global_role_completion_claimed"] is False
-    resolver = components.resolve_component(
-        "subject_and_parent_validator", scope="f_coordinates_scalar")
-    assert resolver is SUBJECT.semantic_subject_from_proposition
-    component_binding = components.callback_binding(
-        "subject_and_parent_validator", scope="fusion_category_scalar")
-    components.validate_callback_binding(
-        component_binding, "subject_and_parent_validator",
-        scope="fusion_category_scalar")
-    rejects(
-        lambda: components.resolve_component(
-            "subject_and_parent_validator", scope="f_coordinates_matrix"),
-        "scalar subject component was resolved for matrix equivalence")
-    r_resolver = components.resolve_component(
-        "subject_and_parent_validator", scope="r_coordinates_scalar")
-    assert r_resolver is not resolver
-    assert r_resolver.__module__ == "atlas_r_scalar_subject"
-    mutated_component_registry = copy.deepcopy(component_registry)
-    mutated_component_registry["scope_index"].pop()
-    rejects(
-        lambda: COMPONENT_DESCRIPTORS.
-            loads_current_validator_component_registry(
-                CI.canonical_bytes(mutated_component_registry) + b"\n"),
-        "component equivalence semantics were caller-mutable")
 
     print(
         "atlas_f_scalar_subject_test: exact Aut(N)-by-gauge identity, "

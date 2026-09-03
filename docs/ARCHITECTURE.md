@@ -130,11 +130,14 @@ full own-canon-index graph is absent after P1-R76. The selected source-blind
 known-match sentinel uses the existing survivor-identity coordinate owner and
 retains complete N/F/R, verifier, identity, and own-canon comparison checks.
 P1-R77 also removes the stale executable numbered Atlas component/subject/
-identity ladder and unselected Python refinement packaging. It retains eight
-lower identity/subject sources because the fourteen valid current
-registry/`N`/based-ring descriptors still bind their exact bytes. This is an
-explicit remaining dependency to cut over or retire, not permission to remint
-the descriptor artifact. The independent Julia refinement checkers remain.
+identity ladder and unselected Python refinement packaging. P1-R90 completes
+the residual direct-component cut: the flat current component loader and the
+eight lower identity/subject sources are absent, while its frozen descriptor
+artifact remains unchanged as historical evidence. N uses its direct owner
+functions. The based-ring E3 owner constructs and validates its own exact
+28-file source/toolchain binding and no longer accepts a generic caller-
+supplied component identity. No compatibility Runtime or refreshed descriptor
+replaces the retired sources. The independent Julia refinement checkers remain.
 The narrow independent Julia archive reader remains claim-scoped for the
 already frozen G5 package; it reads archived bytes and is not a current CR-1
 producer, Python implementation owner, or live search dependency. The

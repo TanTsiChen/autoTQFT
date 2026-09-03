@@ -44,9 +44,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. The next selected unit is the direct-component
-   cutover for the fourteen valid Atlas registry/`N`/based-ring descriptors and
-   their eight residual numbered identity/subject source dependencies;
+   workload and named consumer. P1-R90 completed the selected Atlas direct-
+   component cutover. Select the next material unit only after a fresh reverse-
+   consumer and source-volume audit of the remaining claim-scoped corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -170,7 +170,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R89, bounded units remove whole unselected clusters rather than
+Through P1-R90, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -384,25 +384,34 @@ receipt, and archive IDs intentionally differ. This removes 24 executable
 sources and 14,023 net lines; the lifecycle inventory is now 62 `live-core`
 and 796 `claim-scoped` sources, 858 files and 391,181 lines in total.
 
-The next material P1-R unit is the remaining Atlas direct-component boundary,
-not another wrapper deletion. Freeze the fourteen valid
-registry/`N`/based-ring descriptor closures, replace their dependency on atlas
-subject v2 and identity v2--v8 with their already selected direct current
-components, and compare exact callback outputs and closure accounting. Do not
-refresh a frozen descriptor digest to make a stale path appear current; either
-perform a genuine consumer cutover or retain the dependency.
+P1-R90 completes that Atlas direct-component cutover. It removes the flat
+current component loader/test and the eight residual numbered identity/subject
+sources without changing the frozen descriptor artifact. Direct N callbacks
+retain the same four exact identities on the fixed Fibonacci control. The E3
+owner now creates and validates one local 28-file implementation binding and
+does not accept a caller-injected generic component identity. Complete N/F/R,
+lane-neutral category, and category-v2 controls pass. This removes 10
+executable sources and 2,618 net lines; the lifecycle inventory is now 62
+`live-core` and 786 `claim-scoped` sources, 848 files and 388,563 lines in
+total. The external LRAT producer/reference binaries were unavailable for a
+fresh composite-E3 native run, so that proposition remains a named focused
+follow-up rather than an inferred pass.
+
+The next material P1-R unit is selected by a new reverse-consumer and source-
+volume audit. The largest remaining sources include active generic R4 solver
+kernels that must not be removed merely for size, and layered claim-scoped A1
+release replays whose current assurance consumers must be mapped before any
+cut. Do not start a deletion wave or a replacement framework from filename or
+line count alone.
 
 Select later P1-R units in this order:
 
 1. prefer a whole self-consuming owner/backend/glue/test or one-shot-writer
    cluster whose retained proposition already has a named current owner;
-2. apply the completed Atlas semantic-role selection: retain the fourteen
-   source-closed registry/`N`/based-ring implementations through their direct
-   component boundary, build no compatibility Runtime, and remove stale
-   composite consumers only as whole proposition-sized clusters;
-3. migrate or retire the remaining eight numbered identity/subject source
-   dependencies only through a direct-component exact differential; never
-   refresh a current or historical digest merely to erase their paths;
+2. retain the completed direct N and based-ring E3 component boundaries; do
+   not revive the flat Atlas registry or refresh its frozen digest;
+3. distinguish active generic R4 solver kernels from historical release replay
+   layers before selecting either for Python/Julia migration or retirement;
 4. preserve selected independent mathematics, immutable completed evidence,
    and protected computations even when their old orchestration is removed;
 5. make any Python/Julia cutover on one frozen exact workload and one named

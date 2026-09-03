@@ -5,7 +5,6 @@ import os
 import tempfile
 
 import atlas_n_primary_artifact as N
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
 import based_ring_canonical_evidence_package as PACKAGE
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_release_candidate as CANDIDATE
@@ -65,37 +64,6 @@ def main():
     assert identity_registry.entry_count == 125
     assert identity_registry.release_authority is False
 
-    components = (
-        COMPONENT_DESCRIPTORS.open_default_current_validator_component_registry())
-    component_registry = components.document
-    assert component_registry["product_authority"] is False
-    assert component_registry["open_roles"] == [
-        "assurance_bundle_validator",
-        "claim_admission_validator",
-        "claim_record_validator",
-    ]
-    assert component_registry["global_role_completion_claimed"] is False
-    assert components.release_authority is False
-    rejects(
-        lambda: components.component_binding(
-            "evidence_replayer", scope="unregistered_scope"),
-        "component accepted an unsupported scope")
-
-    bindings = {}
-    for role, scope in (
-            ("artifact_locator", "based_ring_canonical_evidence_package"),
-            ("artifact_parser", "based_ring_canonical_evidence_package"),
-            ("evidence_replayer", "based_ring_canonicalization_e3"),
-            ("proposition_validator", "n_based_ring_validity_v2"),
-            ("proposition_validator", "based_ring_canonical_identity"),
-            ("subject_and_parent_validator",
-             "based_ring_subject_from_validity_and_canonical"),
-            ("additional_artifact_relation_validator",
-             "based_ring_equivalence_context_for_f_or_fr")):
-        binding = components.component_binding(role, scope=scope)
-        components.validate_component_binding(binding, role, scope=scope)
-        bindings[(role, scope)] = binding
-
     locator = CANDIDATE.locate_package
     parser = CANDIDATE.parse_package
     replayer = CANDIDATE.replay_e3_evidence
@@ -103,20 +71,28 @@ def main():
     subject_validator = CANDIDATE.validate_subject_and_parent
     relation_validator = CANDIDATE.validate_additional_artifact_relation
 
-    changed_component_registry = copy.deepcopy(component_registry)
-    changed_component_registry["scope_index"].pop()
+    e3_binding = CANDIDATE.build_e3_component_binding()
+    CANDIDATE.validate_e3_component_binding(e3_binding)
+    assert e3_binding["payload"]["dependency_paths"] == list(
+        CANDIDATE.E3_COMPONENT_SOURCE_PATHS)
+    assert all(
+        "identity_domain_registry_artifact_v" not in path and
+        path != "prototype/atlas_subject_artifact_registry_v2.py"
+        for path in CANDIDATE.E3_COMPONENT_SOURCE_PATHS)
+    changed_component_payload = copy.deepcopy(e3_binding["payload"])
+    changed_component_payload["scope"] = "unregistered_scope"
+    changed_component = CI.mint_identity(
+        e3_binding["domain"], e3_binding["namespace"],
+        changed_component_payload)
     rejects(
-        lambda: COMPONENT_DESCRIPTORS.
-            loads_current_validator_component_registry(
-                CI.canonical_bytes(changed_component_registry) + b"\n"),
-        "component scope changed without registry evolution")
+        lambda: CANDIDATE.validate_e3_component_binding(changed_component),
+        "E3 component accepted another scope")
 
     if not native_available:
         print(
-            "based_ring_canonical_release_candidate_test: flat current "
-            "identities, source-bound component closure, bindings, and "
-            "unsupported-scope "
-            "controls passed; composite E3 runtime UNAVAILABLE (no "
+            "based_ring_canonical_release_candidate_test: current identities, "
+            "direct source-bound E3 component, and mutation controls passed; "
+            "composite E3 runtime UNAVAILABLE (no "
             "scientific verdict)")
         return
 
@@ -131,18 +107,15 @@ def main():
         manifest = PACKAGE.build_manifest(directory)
         location = locator(manifest, directory)
         parsed = parser(location, manifest, directory)
-        e3_binding = bindings[
-            ("evidence_replayer", "based_ring_canonicalization_e3")]
         e3 = replayer(
             parsed, manifest, directory,
-            evidence_replayer_component_binding=e3_binding,
             julia_bin=julia,
             julia_project=julia_project,
             reference_checker=reference,
         )
-        CANDIDATE.validate_e3_result(
-            e3, parsed, manifest,
-            evidence_replayer_component_binding=e3_binding)
+        CANDIDATE.validate_e3_result(e3, parsed, manifest)
+        assert CI.compare_identity_for_write(
+            e3["payload"]["evidence_replayer_component"], e3_binding)
 
         n_validity = CANDIDATE.build_n_validity_proposition(logical)
         proposition_validator(
@@ -153,19 +126,16 @@ def main():
             "canonicalization_premise_present"] is False
 
         canonical = CANDIDATE.build_canonical_proposition(
-            logical, parsed, e3, manifest,
-            evidence_replayer_component_binding=e3_binding)
+            logical, parsed, e3, manifest)
         proposition_validator(
             canonical,
             scope="based_ring_canonical_identity",
             parsed=parsed,
             e3_result=e3,
             manifest=manifest,
-            evidence_replayer_component_binding=e3_binding,
         )
         context = CANDIDATE.build_equivalence_context(
-            canonical, parsed, e3, manifest,
-            evidence_replayer_component_binding=e3_binding)
+            canonical, parsed, e3, manifest)
         relation_validator(
             context,
             scope="based_ring_equivalence_context_for_f_or_fr",
@@ -173,7 +143,6 @@ def main():
             parsed=parsed,
             e3_result=e3,
             manifest=manifest,
-            evidence_replayer_component_binding=e3_binding,
         )
         assert context["payload"]["required_for_n_subject"] is False
         assert context["payload"][
@@ -185,7 +154,6 @@ def main():
             parsed=parsed,
             e3_result=e3,
             manifest=manifest,
-            evidence_replayer_component_binding=e3_binding,
         )
         subject_validator(
             resolution,
@@ -193,7 +161,6 @@ def main():
             parsed=parsed,
             e3_result=e3,
             manifest=manifest,
-            evidence_replayer_component_binding=e3_binding,
         )
         expected_subject = K2.mint_based_ring_identity(
             ["1", "x"], "1", rows)
@@ -204,12 +171,16 @@ def main():
         # The exact E3 component is part of the replay identity. A different
         # scoped component cannot be substituted, even when all mathematics is
         # otherwise unchanged.
-        wrong_component = bindings[
-            ("artifact_locator", "based_ring_canonical_evidence_package")]
+        wrong_payload = copy.deepcopy(e3_binding["payload"])
+        wrong_payload["component_profile"] = "wrong-component"
+        wrong_component = CI.mint_identity(
+            e3_binding["domain"], e3_binding["namespace"], wrong_payload)
+        changed_e3_payload = copy.deepcopy(e3["payload"])
+        changed_e3_payload["evidence_replayer_component"] = wrong_component
+        changed_e3 = _remint(e3, changed_e3_payload)
         rejects(
             lambda: CANDIDATE.validate_e3_result(
-                e3, parsed, manifest,
-                evidence_replayer_component_binding=wrong_component),
+                changed_e3, parsed, manifest),
             "E3 result accepted another component binding")
 
         changed_payload = copy.deepcopy(context["payload"])
@@ -223,7 +194,7 @@ def main():
                 parsed=parsed,
                 e3_result=e3,
                 manifest=manifest,
-                evidence_replayer_component_binding=e3_binding),
+            ),
             "equivalence context became an N-subject premise")
 
         changed_payload = copy.deepcopy(canonical["payload"])
@@ -236,7 +207,7 @@ def main():
                 parsed=parsed,
                 e3_result=e3,
                 manifest=manifest,
-                evidence_replayer_component_binding=e3_binding),
+            ),
             "canonical proposition pulled the stronger context into N")
 
         assert os.fsencode(directory) not in CI.canonical_bytes(manifest)
@@ -245,10 +216,10 @@ def main():
         assert os.fsencode(directory) not in CI.canonical_bytes(context)
 
     print(
-        "based_ring_canonical_release_candidate_test: flat current "
-        "identities, source-bound scoped components, closed package, "
+        "based_ring_canonical_release_candidate_test: current identities, "
+        "direct source-bound E3 component, closed package, "
         "composite E3, separated N and canonical propositions, complete "
-        "context, unchanged subject join, unsupported scopes, mutation "
+        "context, unchanged subject join, mutation "
         "controls, and no authority/path leak passed")
 
 

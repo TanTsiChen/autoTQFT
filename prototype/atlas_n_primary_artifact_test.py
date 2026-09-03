@@ -7,7 +7,6 @@ import jsonschema
 
 import atlas_n_primary_artifact as N
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
 import canonical_identity as CI
 import identity_domain_registry_current_candidate as IDENTITIES
 
@@ -155,12 +154,6 @@ def main():
         "PROVED")
     subject = N.semantic_subject_from_proposition(dense_proposition)
 
-    components = (
-        COMPONENT_DESCRIPTORS.open_default_current_validator_component_registry())
-    component_registry = components.document
-    assert components.product_authority is False
-    assert component_registry["global_role_completion_claimed"] is False
-    assert len(component_registry["scope_index"]) == 57
     parser = N.decode_n_blob
     primary_validator = N.validate_decoding
     proposition_validator = N.validate_validity_proposition
@@ -170,33 +163,6 @@ def main():
     proposition_validator(dense_proposition)
     assert CI.compare_identity_for_write(
         subject_validator(dense_proposition), subject)
-    role_scopes = (
-        ("artifact_parser", "n_coordinates"),
-        ("primary_artifact_validator", "n_coordinates"),
-        ("proposition_validator", "based-ring-validity"),
-        ("subject_and_parent_validator", "based_ring"),
-    )
-    component_bindings = [
-        components.component_binding(role, scope=scope)
-        for role, scope in role_scopes]
-    component_ids = [identity["id"] for identity in component_bindings]
-    assert len(set(component_ids)) == 4
-    for identity, (role, scope) in zip(component_bindings, role_scopes):
-        components.validate_component_binding(
-            identity, role, scope=scope)
-    tampered_component_payload = copy.deepcopy(component_bindings[0]["payload"])
-    tampered_component_payload["resolved_scope"] = "f_coordinates"
-    tampered_component = CI.mint_identity(
-        component_bindings[0]["domain"], component_bindings[0]["namespace"],
-        tampered_component_payload)
-    rejects(
-        lambda: components.validate_component_binding(
-            tampered_component, "artifact_parser", scope="n_coordinates"),
-        "self-consistent component remint changed its resolved scope")
-    rejects(
-        lambda: components.component_binding(
-            "artifact_locator", scope="n_coordinates"),
-        "open component role was resolved")
     relabelled = N.decode_n_blob(_raw(_relabelled_fibonacci()))
     assert relabelled["logical_presentation"]["id"] != (
         dense["logical_presentation"]["id"])
@@ -327,13 +293,6 @@ def main():
     rejects(
         lambda: N.validate_validity_proposition(reminted_tamper),
         "self-consistent hash bypassed proposition replay")
-    tampered_registry = copy.deepcopy(component_registry)
-    tampered_registry["scope_index"].pop()
-    rejects(
-        lambda: COMPONENT_DESCRIPTORS.loads_current_validator_component_registry(
-            CI.canonical_bytes(tampered_registry) + b"\n"),
-        "component scope changed without registry evolution")
-
     original_replay = N.INDEPENDENT.replay
     try:
         N.INDEPENDENT.replay = lambda payload: {

@@ -48,6 +48,51 @@ _JULIA_REPLAY_PATH = os.path.join(
     _HERE, "jl", "based_ring_canonical_lrat_replay.jl")
 _TOOLCHAIN_PATH = os.path.join(
     _HERE, "toolchains", "sat_evidence_toolchain_v1.json")
+_REPO = os.path.dirname(_HERE)
+
+E3_COMPONENT_BINDING_DOMAIN = (
+    "autotqft.validator-component@direct-candidate-v1")
+E3_COMPONENT_BINDING_NAMESPACE = "VC"
+E3_COMPONENT_BINDING_SCHEMA = (
+    "based-ring-canonical-e3-direct-component-binding-body@candidate-v1")
+E3_COMPONENT_ROLE = "evidence_replayer"
+E3_COMPONENT_SCOPE = "based_ring_canonicalization_e3"
+E3_COMPONENT_PROFILE = "based-ring-canonical-composite-e3-replayer@candidate-1"
+
+# Exact files consumed by the composite Python/Julia/reference-checker route.
+# The binding is minted from current bytes, so it can include this owner
+# without a self-referential hard-coded digest.  Frozen predecessor registries
+# are deliberately not part of this direct implementation boundary.
+E3_COMPONENT_SOURCE_PATHS = (
+    "prototype/atlas_n_based_ring_independent.py",
+    "prototype/atlas_n_primary_artifact.py",
+    "prototype/atlas_subject_artifact_current_candidate.json",
+    "prototype/atlas_subject_artifact_current_candidate.py",
+    "prototype/based_ring_canonical_evidence_package.py",
+    "prototype/based_ring_canonical_lrat.py",
+    "prototype/based_ring_canonical_release_candidate.py",
+    "prototype/based_ring_canonical_sat.py",
+    "prototype/based_ring_canonicalization_integration.py",
+    "prototype/canonical_identity.py",
+    "prototype/identity_domain_registry.py",
+    "prototype/identity_domain_registry_current_candidate.json",
+    "prototype/identity_domain_registry_current_candidate.py",
+    "prototype/jl/Manifest.toml",
+    "prototype/jl/Project.toml",
+    "prototype/jl/based_ring_canonical_lrat_replay.jl",
+    "prototype/jl/src/BasedRingCanonicalIntegration.jl",
+    "prototype/jl/src/BasedRingCanonicalLRAT.jl",
+    "prototype/jl/src/BasedRingCanonicalSAT.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
+    "prototype/kb_identity_v2.py",
+    "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+    "prototype/schemas/based_ring_canonical_evidence_package_v1_candidate.schema.json",
+    "prototype/schemas/based_ring_canonicalization_certificate_v2_proposal.schema.json",
+    "prototype/spine_origin.py",
+    "prototype/toolchains/sat_evidence_toolchain_v1.json",
+    "prototype/verify_based_ring.py",
+    "requirements.txt",
+)
 
 _PACKAGE_PROFILE = {
     "object_kind": "atlas_evidence_package_manifest",
@@ -115,6 +160,70 @@ def _copy_exact(value):
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def _e3_dependency_digest():
+    if (
+            tuple(sorted(E3_COMPONENT_SOURCE_PATHS)) !=
+                E3_COMPONENT_SOURCE_PATHS or
+            len(set(E3_COMPONENT_SOURCE_PATHS)) !=
+                len(E3_COMPONENT_SOURCE_PATHS)):
+        raise ReleaseCandidateUnresolved(
+            "E3 direct component source inventory is not canonical")
+    rows = []
+    root = os.path.realpath(_REPO)
+    for relative in E3_COMPONENT_SOURCE_PATHS:
+        candidate = os.path.join(root, relative)
+        path = os.path.realpath(candidate)
+        if (
+                os.path.commonpath((root, path)) != root or
+                not os.path.isfile(path) or os.path.islink(candidate)):
+            raise ReleaseCandidateUnresolved(
+                "E3 direct component source closure is unavailable")
+        try:
+            with open(path, "rb") as handle:
+                raw = handle.read()
+        except OSError as exc:
+            raise ReleaseCandidateUnresolved(
+                "E3 direct component source closure is unavailable") from exc
+        rows.append({"path": relative, "sha256": _sha256(raw)})
+    return _sha256(CI.canonical_bytes(rows))
+
+
+def build_e3_component_binding():
+    """Bind the E3 result to its direct exact implementation closure."""
+    payload = {
+        "schema": E3_COMPONENT_BINDING_SCHEMA,
+        "role": E3_COMPONENT_ROLE,
+        "scope": E3_COMPONENT_SCOPE,
+        "component_profile": E3_COMPONENT_PROFILE,
+        "entrypoint": {
+            "module": "based_ring_canonical_release_candidate",
+            "callable": "replay_e3_evidence",
+        },
+        "dependency_paths": list(E3_COMPONENT_SOURCE_PATHS),
+        "dependency_sha256": _e3_dependency_digest(),
+        "callbacks_activated": True,
+        "released_authority": False,
+        "product_authority": False,
+    }
+    return CI.mint_identity(
+        E3_COMPONENT_BINDING_DOMAIN, E3_COMPONENT_BINDING_NAMESPACE, payload)
+
+
+def validate_e3_component_binding(binding):
+    try:
+        CI.validate_identity(
+            binding, expected_domain=E3_COMPONENT_BINDING_DOMAIN,
+            expected_namespace=E3_COMPONENT_BINDING_NAMESPACE)
+        expected = build_e3_component_binding()
+        if (
+                binding["id"] != expected["id"] or
+                not CI.compare_identity_for_write(binding, expected)):
+            raise ValueError("E3 direct component identity changed")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("E3 direct component binding is invalid") from exc
+    return binding
 
 
 def _profile_entry(profile):
@@ -333,17 +442,6 @@ def validate_parsed_package(parsed, manifest):
     return parsed
 
 
-def _validate_component_binding_shape(binding):
-    CI.validate_identity(binding, expected_namespace="VC")
-    payload = binding["payload"]
-    if (
-            not isinstance(payload, dict) or
-            payload.get("released_authority") is not False or
-            payload.get("product_authority") is not False):
-        raise ValueError("evidence-replayer component binding is invalid")
-    return binding
-
-
 def _run_julia_replay(certificate_path, package_root, julia_bin, julia_project):
     executable = os.fspath(julia_bin)
     project = os.fspath(julia_project)
@@ -474,11 +572,11 @@ def _problem_and_context(certificate):
 
 
 def replay_e3_evidence(
-        parsed, manifest, package_root, *, evidence_replayer_component_binding,
-        julia_bin, julia_project, reference_checker):
+        parsed, manifest, package_root, *, julia_bin, julia_project,
+        reference_checker):
     """Run Python, independent Julia, and reference replay with no timeout."""
     validate_parsed_package(parsed, manifest)
-    _validate_component_binding_shape(evidence_replayer_component_binding)
+    evidence_replayer_component_binding = build_e3_component_binding()
     try:
         PACKAGE.validate_package_members(manifest, package_root)
         certificate = LRAT.validate_certificate_bundle(
@@ -565,11 +663,11 @@ def replay_e3_evidence(
     return _mint(_EVIDENCE_RESULT_PROFILE, payload)
 
 
-def validate_e3_result(
-        result, parsed, manifest, *, evidence_replayer_component_binding):
+def validate_e3_result(result, parsed, manifest):
     _validate_profile_identity(_EVIDENCE_RESULT_PROFILE, result)
     validate_parsed_package(parsed, manifest)
-    _validate_component_binding_shape(evidence_replayer_component_binding)
+    evidence_replayer_component_binding = build_e3_component_binding()
+    validate_e3_component_binding(evidence_replayer_component_binding)
     payload = result["payload"]
     required = {
         "schema", "authority", "assurance_profile", "assurance_level",
@@ -683,11 +781,8 @@ def _certificate_matches_logical(logical_identity, certificate):
 
 
 def build_canonical_proposition(
-        logical_identity, parsed, e3_result, manifest, *,
-        evidence_replayer_component_binding):
-    validate_e3_result(
-        e3_result, parsed, manifest,
-        evidence_replayer_component_binding=evidence_replayer_component_binding)
+        logical_identity, parsed, e3_result, manifest):
+    validate_e3_result(e3_result, parsed, manifest)
     certificate = parsed["certificate"]
     _certificate_matches_logical(logical_identity, certificate)
     _problem, canonical, _minimizers, _context = _problem_and_context(
@@ -709,16 +804,13 @@ def build_canonical_proposition(
     return _mint(_CANONICAL_PROFILE, payload)
 
 
-def validate_canonical_proposition(
-        identity, parsed, e3_result, manifest, *,
-        evidence_replayer_component_binding):
+def validate_canonical_proposition(identity, parsed, e3_result, manifest):
     _validate_profile_identity(_CANONICAL_PROFILE, identity)
     payload = identity["payload"]
     if not isinstance(payload, dict) or "logical_presentation" not in payload:
         raise ValueError("invalid canonicalization proposition")
     expected = build_canonical_proposition(
-        payload["logical_presentation"], parsed, e3_result, manifest,
-        evidence_replayer_component_binding=evidence_replayer_component_binding)
+        payload["logical_presentation"], parsed, e3_result, manifest)
     _same_identity(identity, expected, "canonicalization proposition")
     if (
             payload["automorphism_order_established"] is not True or
@@ -729,11 +821,9 @@ def validate_canonical_proposition(
 
 
 def build_equivalence_context(
-        canonical_proposition, parsed, e3_result, manifest, *,
-        evidence_replayer_component_binding):
+        canonical_proposition, parsed, e3_result, manifest):
     validate_canonical_proposition(
-        canonical_proposition, parsed, e3_result, manifest,
-        evidence_replayer_component_binding=evidence_replayer_component_binding)
+        canonical_proposition, parsed, e3_result, manifest)
     context = e3_result["payload"]["normalized_equivalence_context"]
     payload = {
         "schema": EQUIVALENCE_CONTEXT_SCHEMA,
@@ -755,12 +845,10 @@ def build_equivalence_context(
 
 
 def validate_equivalence_context(
-        identity, canonical_proposition, parsed, e3_result, manifest, *,
-        evidence_replayer_component_binding):
+        identity, canonical_proposition, parsed, e3_result, manifest):
     _validate_profile_identity(_CONTEXT_PROFILE, identity)
     expected = build_equivalence_context(
-        canonical_proposition, parsed, e3_result, manifest,
-        evidence_replayer_component_binding=evidence_replayer_component_binding)
+        canonical_proposition, parsed, e3_result, manifest)
     _same_identity(identity, expected, "based-ring equivalence context")
     payload = identity["payload"]
     if (
@@ -771,13 +859,11 @@ def validate_equivalence_context(
 
 
 def resolve_based_ring_subject(
-        n_validity, canonical_proposition, *, parsed, e3_result, manifest,
-        evidence_replayer_component_binding):
+        n_validity, canonical_proposition, *, parsed, e3_result, manifest):
     """Resolve the unchanged subject without consuming the stronger context."""
     validate_n_validity_proposition(n_validity)
     validate_canonical_proposition(
-        canonical_proposition, parsed, e3_result, manifest,
-        evidence_replayer_component_binding=evidence_replayer_component_binding)
+        canonical_proposition, parsed, e3_result, manifest)
     n_payload = n_validity["payload"]
     canonical_payload = canonical_proposition["payload"]
     if n_payload["outcome"] != "PROVED_VALID":
@@ -802,9 +888,7 @@ def resolve_based_ring_subject(
     }
 
 
-def validate_subject_resolution(
-        receipt, *, parsed, e3_result, manifest,
-        evidence_replayer_component_binding):
+def validate_subject_resolution(receipt, *, parsed, e3_result, manifest):
     if not isinstance(receipt, dict) or set(receipt) != {
             "schema", "authority", "n_validity_proposition",
             "canonical_proposition", "based_ring_subject",
@@ -816,9 +900,7 @@ def validate_subject_resolution(
         receipt["canonical_proposition"],
         parsed=parsed,
         e3_result=e3_result,
-        manifest=manifest,
-        evidence_replayer_component_binding=
-            evidence_replayer_component_binding)
+        manifest=manifest)
     if receipt != expected:
         raise ValueError("based-ring subject resolution does not replay")
     return receipt
@@ -844,10 +926,9 @@ def validate_subject_and_parent(value, *, scope, **inputs):
 
 def validate_additional_artifact_relation(
         identity, *, scope, canonical_proposition, parsed, e3_result,
-        manifest, evidence_replayer_component_binding):
+        manifest):
     """Require the exact context before complete F or joint F/R quotienting."""
     if scope != "based_ring_equivalence_context_for_f_or_fr":
         raise ValueError("relation validator does not support this scope")
     return validate_equivalence_context(
-        identity, canonical_proposition, parsed, e3_result, manifest,
-        evidence_replayer_component_binding=evidence_replayer_component_binding)
+        identity, canonical_proposition, parsed, e3_result, manifest)

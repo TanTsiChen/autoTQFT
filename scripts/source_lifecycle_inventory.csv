@@ -92,9 +92,6 @@ prototype/atlas_subject_artifact_current_candidate.py,claim-scoped
 prototype/atlas_subject_artifact_current_candidate_test.py,claim-scoped
 prototype/atlas_subject_artifact_registry.py,claim-scoped
 prototype/atlas_subject_artifact_registry_test.py,claim-scoped
-prototype/atlas_subject_artifact_registry_v2.py,claim-scoped
-prototype/atlas_validator_component_current_candidate.py,claim-scoped
-prototype/atlas_validator_component_current_candidate_test.py,claim-scoped
 prototype/atlas_validator_component_registry.py,claim-scoped
 prototype/atlas_validator_component_registry_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
@@ -331,13 +328,6 @@ prototype/ghy_residual_resolution_independent.py,claim-scoped
 prototype/ghy_residual_resolution_test.py,claim-scoped
 prototype/identity.py,claim-scoped
 prototype/identity_domain_registry.py,claim-scoped
-prototype/identity_domain_registry_artifact_v2.py,claim-scoped
-prototype/identity_domain_registry_artifact_v3.py,claim-scoped
-prototype/identity_domain_registry_artifact_v4.py,claim-scoped
-prototype/identity_domain_registry_artifact_v5.py,claim-scoped
-prototype/identity_domain_registry_artifact_v6.py,claim-scoped
-prototype/identity_domain_registry_artifact_v7.py,claim-scoped
-prototype/identity_domain_registry_artifact_v8.py,claim-scoped
 prototype/identity_domain_registry_current_candidate.py,claim-scoped
 prototype/identity_domain_registry_current_candidate_test.py,claim-scoped
 prototype/identity_domain_registry_successor.py,claim-scoped

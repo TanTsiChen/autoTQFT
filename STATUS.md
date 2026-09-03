@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 858 executable sources
-and 391,181 lines: 62 `live-core`, 796 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 848 executable sources
+and 388,563 lines: 62 `live-core`, 786 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -306,6 +306,19 @@ kernel scientific projections are exactly equal, both F and R remain
 `PROVED`, physical reopen passes, and matched runs took 37.81 and 36.65
 seconds. Source-bound receipt and archive IDs change as required; no old
 receipt is reused or reminted.
+
+P1-R90 removes the final executable numbered Atlas identity/subject sources
+and the flat current validator-component loader/test: 10 executable sources
+and 2,618 net source lines. The frozen 302KB descriptor artifact and its
+historical dependants remain byte-identical. Current N callbacks now run
+directly, and the based-ring E3 owner mints and replays its own exact 28-file
+Python/Julia/toolchain dependency binding instead of accepting a caller-
+supplied generic `VC` identity. Across the cut, the fixed N physical,
+logical, validity, and based-ring subject identities are byte-for-byte
+unchanged. Complete N, F, R, category-join, and release-candidate boundary
+controls pass; the composite E3 native runtime was unavailable after the host
+reboot because its two external LRAT executables are no longer configured, so
+this increment does not claim a fresh composite-E3 verdict.
 
 ## Scientific state by lane
 
@@ -622,7 +635,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R89, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R90, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -760,15 +773,15 @@ resource and authority boundaries.
   declared toric budget into the unchanged exact fallback but still has no
   terminal proposal, result, verifier output, or controlled performance claim.
 - The old Atlas validator-component ladder is not a current reproducible
-  writer path, and 33 of 47 descriptors in its flat current projection have
-  stale source digests. Their executable numbered implementations are absent
-  after P1-R77. The fourteen valid registry/`N`/based-ring descriptors and
-  selected N callbacks still pass; eight lower identity/subject sources remain
-  because their exact source closures still bind them. Removing those final
-  files requires a direct-component differential, not a digest refresh. The
-  base composite Runtime and its final admission/session consumer are absent,
-  as are the obsolete seven-stage current-control, downstream release, and
-  executable current-CR1/origin-projection graphs.
+  writer path. P1-R90 removed its final executable flat-current loader and
+  numbered identity/subject dependencies after direct N/based-ring controls;
+  its 47-descriptor frozen artifact remains immutable historical evidence and
+  is not a current component registry. The selected N callbacks remain direct,
+  while E3 binds its exact current implementation closure locally. The base
+  composite Runtime and its final admission/session consumer remain absent,
+  as do the obsolete seven-stage current-control, downstream release, and
+  executable current-CR1/origin-projection graphs. A fresh composite E3 native
+  result still requires configured LRAT producer/reference executables.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

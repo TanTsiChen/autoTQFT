@@ -53,9 +53,13 @@ The current executable slice is:
    an exact positive match nor novelty. A bounded `Z/3 x Z/3` follow-up now
    passes the complete common path at rank nine and confirms odd-order exact
    roots, but its 27 parameters have only five automorphism orbits. It is a
-   feasibility control, not a useful LLM proposal campaign. Next run one
-   direct rank-16 `Z/4 x Z/4` resource diagnostic before deciding whether that
-   larger 256-point, 28-orbit stratum merits profile or campaign code.
+   feasibility control, not a useful LLM proposal campaign. The subsequent
+   direct rank-16 `Z/4 x Z/4` diagnostic closes construction and verification
+   cheaply, but generic SP2 takes 3,994.72 seconds, 14.4 GB peak RSS, and a
+   67.6 MB kernel for one member. Keep the 256-point, 28-orbit stratum out of
+   profile and campaign code. Next improve the existing SP2
+   algorithm/representation on this exact fixed subject without weakening its
+   independent Python replay or equivalence semantics.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -173,6 +177,17 @@ campaign is opened. This adds one live-core source and leaves the current
 inventory at 62 live-core plus 629 claim-scoped sources, or 691 executables and
 286,330 lines. The exact evidence and authority boundary are in the
 [pre-S3 feasibility report](reports/pointed-z3-z3-pre-s3-feasibility-2026-09-04.md).
+
+The follow-up rank-16 `Z/4 x Z/4` resource diagnostic adds no repository code.
+One fixed nondegenerate `256/3375/225` presentation constructs in 1.27 seconds
+and passes 1,048,576 pentagons plus 131,072 hexagons in 25.41 seconds. Generic
+Julia SP2 then takes 3,994.72 seconds, peaks at 14,411,464,704 bytes RSS, and
+emits a 67,564,063-byte dense-lattice kernel; the independent Python validator
+accepts that exact kernel in 142.84 seconds. All stages use zero swaps. The
+256 distinct traces have 28 orbits under 96 automorphisms. The
+[diagnostic report](reports/pointed-z4-z4-rank16-resource-diagnostic-2026-09-04.md)
+therefore keeps the campaign closed and selects the saved spec as the next
+fixed SP2 performance workload.
 
 The next Z14 stages are themselves known-heavy. Their fixed structural
 denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
@@ -635,7 +650,11 @@ category, and passes the same verifier/identity/retention/reopen path. The
 odd-root control, not an LLM method benchmark. Before implementing another
 profile, run one direct `Z/4 x Z/4` member through exact construction,
 verification, identity, and resource measurement. Admit a larger stratum only
-if that rank-16 diagnostic is computationally usable.
+if that rank-16 diagnostic is computationally usable. The diagnostic now
+closes with exact verifier and identity agreement but rejects immediate
+campaign activation: generic SP2 dominates at about 66.6 minutes and 14.4 GB
+RSS for one member. Optimize and independently replay that fixed identity
+workload before adding any stratum implementation.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

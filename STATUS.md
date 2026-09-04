@@ -393,8 +393,19 @@ the exact clean-safe-copy gate also passed. All 27 parameters fall into only
 five automorphism orbits, so this is a useful complete-category control but not
 an informative LLM benchmark and no campaign is open. The
 [pre-S3 feasibility report](docs/reports/pointed-z3-z3-pre-s3-feasibility-2026-09-04.md)
-records the exact evidence. The next P1-A action is a one-off rank-16
+records the exact evidence. The selected next P1-A action was a one-off rank-16
 `Z/4 x Z/4` resource diagnostic before any profile or campaign code is added.
+That diagnostic is now terminal. One fixed nondegenerate `256/3375/225`
+presentation constructed in 1.27 seconds and passed the 1,048,576-pentagon
+qualified verifier in 25.41 seconds, but generic Julia SP2 took 3,994.72
+seconds, peaked at 14,411,464,704 bytes RSS, and emitted a 67,564,063-byte
+kernel. The existing Python identity validator independently accepted the
+kernel in 142.84 seconds. All stages recorded zero swaps. The 256 distinct
+quadratic traces form 28 orbits under 96 automorphisms, but no profile or
+campaign is added: the next P1-A work is a fixed-subject SP2
+algorithm/representation experiment preserving independent replay and exact
+equivalence semantics. See the
+[rank-16 diagnostic report](docs/reports/pointed-z4-z4-rank16-resource-diagnostic-2026-09-04.md).
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

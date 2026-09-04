@@ -338,6 +338,16 @@ through the same completion, verification, identity, and evidence owners and
 is absent from all campaigns. Its one complete control and five-orbit audit
 authorize feasibility only.
 
+`Z/4 x Z/4` is not a live profile. Its fixed rank-16 resource diagnostic uses
+the generic two-factor formula outside repository routing, then invokes the
+existing scalar verifier and identity kernels directly. The verifier closes
+cheaply, while the generic SP2 owner materializes dense saturated F and joint
+F/R kernel bases and a 67.6 MB identity kernel. The independent Python
+validator accepts those bytes. This exact subject is an algorithm differential
+for the existing identity owner, not permission to add a family route,
+campaign, compact-identity shortcut, second equivalence relation, or weaker
+replay path.
+
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one
 pre-run plan, conservative reuse of a whole independently reopened member

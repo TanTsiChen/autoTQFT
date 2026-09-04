@@ -854,6 +854,14 @@ prefix_probe = Solve._c4_exact_prefix_probe(
 @assert [row["nonunit_variables"] for row in prefix_probe] == [0, 0]
 @assert [row["unit_only_generators"] for row in prefix_probe] == [1, 2]
 @assert [row["binomial_generators"] for row in prefix_probe] == [0, 1]
+@assert [row["generator_support_indices"] for row in prefix_probe] ==
+        [[[1]], [[1], [1]]]
+@assert [row["common_factor_generators"] for row in prefix_probe] == [1, 1]
+@assert [row["common_factor_variable_indices"] for row in prefix_probe] ==
+        [[[1]], [[1], Int[]]]
+@assert [row["opposite_coefficient_binomials"] for row in prefix_probe] ==
+        [0, 1]
+@assert [row["coprime_toric_binomials"] for row in prefix_probe] == [0, 1]
 @assert all(row["support_projection"] == "exact_polynomial_subring@v1"
             for row in prefix_probe)
 @assert all(row["scientific_authority"] === false for row in prefix_probe)

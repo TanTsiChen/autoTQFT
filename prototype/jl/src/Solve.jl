@@ -1749,6 +1749,21 @@ function _c4_exact_prefix_probe(
         binomial_generators = count(
             generator -> length(Singular.coefficients(generator)) == 2,
             selected)
+        common_factor_supports = map(selected) do generator
+            exponent_rows = collect(Singular.exponent_vectors(generator))
+            BitSet(
+                variable for variable in 1:ambient_variables
+                if minimum(row[variable] for row in exponent_rows) > 0)
+        end
+        opposite_coefficient_binomials = count(selected) do generator
+            coefficients = collect(Singular.coefficients(generator))
+            length(coefficients) == 2 && iszero(sum(coefficients))
+        end
+        coprime_toric_binomials = count(eachindex(selected)) do index
+            coefficients = collect(Singular.coefficients(selected[index]))
+            length(coefficients) == 2 && iszero(sum(coefficients)) &&
+                isempty(common_factor_supports[index])
+        end
         println(
             "presolve: exact prefix probe start (selected=", size,
             ", terms=", shape.terms,
@@ -1792,6 +1807,15 @@ function _c4_exact_prefix_probe(
             "nonunit_variable_indices" => active_nonunits,
             "unit_only_generators" => unit_only_generators,
             "binomial_generators" => binomial_generators,
+            "generator_support_indices" =>
+                [collect(Int, support) for support in selected_supports],
+            "common_factor_generators" =>
+                count(support -> !isempty(support), common_factor_supports),
+            "common_factor_variable_indices" =>
+                [collect(Int, support) for support in common_factor_supports],
+            "opposite_coefficient_binomials" =>
+                opposite_coefficient_binomials,
+            "coprime_toric_binomials" => coprime_toric_binomials,
             "support_projection" => "exact_polynomial_subring@v1",
             "outcome" => outcome,
             "duration_nanoseconds" => duration_nanoseconds,

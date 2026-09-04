@@ -828,6 +828,22 @@ prefix_probe = Solve._c4_exact_prefix_probe(
 @assert prefix_probe[2]["selected_original_indices"] == [1, 2]
 @assert all(row["scientific_authority"] === false for row in prefix_probe)
 @assert all(row["resume_authority"] === false for row in prefix_probe)
+slimgb_prefix_probe = Solve._c4_exact_prefix_probe(
+    Rprobe, [xprobe, xprobe - 1], [1, 2], [1, 2];
+    stage_budget_seconds = 5, engine = "slimgb")
+@assert [row["outcome"] for row in slimgb_prefix_probe] ==
+        ["proper_subideal", "unit_ideal_candidate"]
+@assert [row["selected_original_indices"] for row in slimgb_prefix_probe] ==
+        [[1], [1, 2]]
+invalid_prefix_engine_rejected = try
+    Solve._c4_exact_prefix_probe(
+        Rprobe, [xprobe], [1], [1];
+        stage_budget_seconds = 5, engine = "mstd")
+    false
+catch
+    true
+end
+@assert invalid_prefix_engine_rejected
 invalid_prefix_ladder_rejected = try
     Solve._c4_exact_prefix_probe(
         Rprobe, [xprobe, xprobe - 1], [1, 2], [2, 1];

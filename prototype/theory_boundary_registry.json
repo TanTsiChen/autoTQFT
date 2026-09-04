@@ -1734,8 +1734,8 @@
       "id": "c4_exact_fallback_and_probe_controls",
       "semantic_class": "proposer_control",
       "status": "active",
-      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. In explicit statistics-only mode, the exact-prefix ladder uses the same killable subset probe only for terminal presentation comparison. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
-      "current_scope": "exact subset probe default 300; toric exact probe default 0; optional AUTOTQFT_C4_EXACT_PREFIX_PROBE is a strictly increasing positive ladder with no full-ideal or resume authority; strict braided profile now freezes unbounded fallback to 1",
+      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. In explicit statistics-only mode, the exact-prefix ladder uses the same killable subset probe only for terminal presentation comparison and reuses the existing exact-GB std/slimgb selection. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
+      "current_scope": "exact subset probe default 300; toric exact probe default 0; optional AUTOTQFT_C4_EXACT_PREFIX_PROBE is a strictly increasing positive ladder with no full-ideal or resume authority and uses AUTOTQFT_C4_EXACT_GB only when it selects std or slimgb; strict braided profile now freezes unbounded fallback to 1",
       "locations": [
         "prototype/jl/src/Solve.jl",
         "prototype/braided_campaign.py",

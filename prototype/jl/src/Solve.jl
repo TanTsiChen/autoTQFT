@@ -1655,7 +1655,7 @@ full run is admitted.
 """
 function _c4_exact_prefix_probe(
         R, generators, original_indices::Vector{Int}, prefix_sizes::Vector{Int};
-        stage_budget_seconds::Int)
+        stage_budget_seconds::Int, engine::String = "std")
     length(original_indices) == length(generators) ||
         error("exact prefix probe generator-index map has the wrong length")
     isempty(generators) && error("exact prefix probe requires generators")
@@ -1667,6 +1667,8 @@ function _c4_exact_prefix_probe(
         error("exact prefix probe sizes must be unique increasing input prefixes")
     stage_budget_seconds > 0 ||
         error("exact prefix probe stage budget must be positive")
+    engine in ("std", "slimgb") ||
+        error("exact prefix probe requires std or slimgb")
 
     candidates = [(i, generators[i]) for i in eachindex(generators)]
     rows = Dict{String,Any}[]
@@ -1679,12 +1681,13 @@ function _c4_exact_prefix_probe(
         println(
             "presolve: exact prefix probe start (selected=", size,
             ", terms=", shape.terms,
+            ", engine=", engine,
             ", budget=", stage_budget_seconds, "s)")
         flush(stdout)
         started = time_ns()
         outcome = try
             Witness._unit_ideal_probe_isolated(
-                R, selected, "std", stage_budget_seconds) ?
+                R, selected, engine, stage_budget_seconds) ?
                 "unit_ideal_candidate" : "proper_subideal"
         catch err
             err isa Witness.ExactProbeBudgetExceeded ? "timeout" : rethrow()
@@ -2940,6 +2943,8 @@ function solve_pentagon(labels, unit, Nc)
             probe_failure = nothing
             if !isempty(exact_prefix_sizes)
                 try
+                    prefix_engine = exact_gb_strategy in ("std", "slimgb") ?
+                        exact_gb_strategy : "std"
                     reduced_system =
                         _c4_reduced_singular_system(
                             red, kept, units; ordering = :degrevlex)
@@ -2952,12 +2957,14 @@ function solve_pentagon(labels, unit, Nc)
                             reduced_system.solver_generators,
                             reduced_system.solver_indices,
                             exact_prefix_sizes;
-                            stage_budget_seconds = exact_gb_probe_budget)
+                            stage_budget_seconds = exact_gb_probe_budget,
+                            engine = prefix_engine)
                     stats_evidence["exact_prefix_probe"] = Dict{String,Any}(
                         "scope" => "deterministic_term_count_prefixes_only",
                         "presentation" =>
                             "scalar_deduplicated_reduced_degrevlex@v1",
                         "stage_budget_seconds" => exact_gb_probe_budget,
+                        "engine" => prefix_engine,
                         "input_generators" =>
                             length(reduced_system.solver_generators),
                         "gauge_basis_source" => gauge_basis_source,

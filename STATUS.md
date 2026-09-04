@@ -339,9 +339,10 @@ satisfy that same-presentation condition.
 The existing statistics-only ring path now has an opt-in terminal exact-prefix
 diagnostic for that comparison. It applies the same deterministic term-count
 ordering to named prefixes of the scalar-deduplicated reduced degree-order
-presentation and runs each exact `std` in the existing killable Singular
-child. A row returns `proper_subideal`, `unit_ideal_candidate`, or operational
-`timeout`; it is never a complete basis, category verdict, or resume unit.
+presentation and runs the existing exact `std` or `slimgb` selection in the
+same killable Singular child. A row returns `proper_subideal`,
+`unit_ideal_candidate`, or operational `timeout`; it is never a complete
+basis, category verdict, or resume unit.
 The focused exact controls and an `R3_001` ring-runner closure pass. The frozen
 `7f01a298` `R4_005` differential then returned terminal `UNRESOLVED` evidence
 for both charts. Default prefixes 4 and 8 were proper subideals in 0.216 and

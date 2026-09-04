@@ -2770,6 +2770,7 @@ function solve_pentagon(labels, unit, Nc)
         red, trace, inc, fin = _presolve_reduce(
             gens, nvv; units = units,
             localized_monomial_zeros = !toric_config.enabled)
+        kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
         if get(ENV, "AUTOTQFT_PRESOLVE_COMPONENTS", "0") == "1"
             components = _generator_components(red)
             variable_count = length(unique(
@@ -2803,6 +2804,26 @@ function solve_pentagon(labels, unit, Nc)
                     red; strategy = strategy,
                     requested_sizes = (16, 32, 64, variable_count))
                 for strategy in (:natural, :minimum_degree, :minimum_fill)]
+            remap = Dict(old => new for (new, old) in enumerate(kept))
+            compact_units = Set(
+                remap[old]
+                for old in intersect(Set(kept), m1_unit_keys(keys)))
+            normalized_base = _toric_compact_localized_generators(
+                _compact_reduced_generators(red, kept), compact_units)
+            normalized_base_shape = (
+                generators = length(normalized_base),
+                variables = length(kept),
+                terms = sum(length(p) for p in normalized_base; init = 0),
+                maximum_monomial_degree = isempty(normalized_base) ? 0 :
+                    maximum(
+                        sum(exponent for (_, exponent) in monomial; init = 0)
+                        for polynomial in normalized_base
+                        for (monomial, _) in polynomial))
+            normalized_variable_order_shapes = [
+                _c4_variable_order_shape(
+                    normalized_base; strategy = strategy,
+                    requested_sizes = (16, 32, 64, length(kept)))
+                for strategy in (:natural, :minimum_degree, :minimum_fill)]
             println("presolve: incidence components=", length(components),
                     " top_shapes=",
                     component_shapes[1:min(end, 8)],
@@ -2812,7 +2833,10 @@ function solve_pentagon(labels, unit, Nc)
                     " coverage_prefix_shapes=", coverage_prefix_shapes,
                     " term_coverage_prefix_shapes=",
                     term_coverage_prefix_shapes,
-                    " variable_order_shapes=", variable_order_shapes)
+                    " variable_order_shapes=", variable_order_shapes,
+                    " normalized_base_shape=", normalized_base_shape,
+                    " normalized_variable_order_shapes=",
+                    normalized_variable_order_shapes)
             flush(stdout)
         end
         get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&
@@ -2829,7 +2853,6 @@ function solve_pentagon(labels, unit, Nc)
                 "certificate construction")
             flush(stdout)
         end
-        kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
         certificate_first = get(
             ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0")
         certificate_first in ("0", "1") ||

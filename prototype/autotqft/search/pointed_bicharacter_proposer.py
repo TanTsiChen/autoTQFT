@@ -242,6 +242,41 @@ def _local_prompt():
     ])
 
 
+def _codex_output_schema():
+    """Return the canonical response schema in the supported strict subset."""
+    try:
+        canonical = json.loads(_read_regular_text(
+            _RESPONSE_SCHEMA, "symmetry proposal response schema"))
+    except ValueError as exc:
+        raise PointedBicharacterProposerRejected(
+            "symmetry proposal response schema is invalid") from exc
+
+    def compatible(value):
+        if type(value) is list:
+            return [compatible(item) for item in value]
+        if type(value) is not dict:
+            return value
+        result = {
+            key: compatible(item) for key, item in value.items()
+            if key not in {"$schema", "$id", "const"}
+        }
+        if "const" in value:
+            fixed = value["const"]
+            fixed_type = (
+                "boolean" if type(fixed) is bool else
+                "integer" if type(fixed) is int else
+                "number" if type(fixed) is float else
+                "string" if type(fixed) is str else
+                "null" if fixed is None else None)
+            if fixed_type is None:
+                _reject("response schema const type is unsupported")
+            result["type"] = fixed_type
+            result["enum"] = [fixed]
+        return result
+
+    return compatible(canonical)
+
+
 def _local_environment(environment):
     source = os.environ if environment is None else environment
     if type(source) is not dict and source is not os.environ:
@@ -521,6 +556,9 @@ def run_local_codex(
             scratch = Path(temporary)
             workspace = scratch / "empty-workspace"
             workspace.mkdir()
+            output_schema = scratch / "output-schema.json"
+            output_schema.write_bytes(
+                AGENT_RUN.artifact_bytes(_codex_output_schema()))
             accepted = None
             for ordinal, codex in enumerate(candidates):
                 _local_notice("probing local command " + codex)
@@ -533,7 +571,7 @@ def run_local_codex(
                     codex, "exec", "--ephemeral", "--ignore-user-config",
                     "--ignore-rules", "--skip-git-repo-check", "--sandbox",
                     "read-only", "--color", "never", "--json",
-                    "--output-schema", os.fspath(_RESPONSE_SCHEMA),
+                    "--output-schema", os.fspath(output_schema),
                     "--output-last-message", os.fspath(final_path),
                     "--model", model, "--cd", os.fspath(workspace), "-",
                 ]

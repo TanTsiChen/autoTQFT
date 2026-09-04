@@ -10,6 +10,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import jsonschema
+
 from . import pointed_bicharacter_calibration as CALIBRATION
 from . import pointed_bicharacter_proposer as PROPOSER
 from . import pointed_bicharacter_response as RESPONSE
@@ -44,6 +46,7 @@ class _CodexRunner:
         self.failure = failure
         self.exhausted_after_item = frozenset(exhausted_after_item)
         self.calls = []
+        self.output_schemas = []
 
     def __call__(self, arguments, **options):
         self.calls.append((list(arguments), dict(options)))
@@ -62,6 +65,8 @@ class _CodexRunner:
         if self.failure is not None:
             return subprocess.CompletedProcess(
                 arguments, self.failure, b"", b"operational failure")
+        schema_path = Path(arguments[arguments.index("--output-schema") + 1])
+        self.output_schemas.append(json.loads(schema_path.read_text()))
         output = Path(arguments[arguments.index("--output-last-message") + 1])
         text = json.dumps(self.document, sort_keys=True)
         output.write_text(text, encoding="utf-8")
@@ -99,7 +104,7 @@ def _envelope(document, usage=None):
 def _rejects(operation, label):
     try:
         operation()
-    except (OSError, TypeError, ValueError):
+    except (OSError, TypeError, ValueError, jsonschema.ValidationError):
         return
     raise AssertionError("invalid one-request proposal accepted: " + label)
 
@@ -208,6 +213,21 @@ def main():
         assert selected_arguments[selected_arguments.index("--model") + 1] == (
             "local-model")
         assert "AUTOTQFT_AGENT_API_KEY" not in selected_options["env"]
+        local_schema = local_runner.output_schemas[-1]
+        assert "$schema" not in local_schema and "$id" not in local_schema
+        encoded_local_schema = json.dumps(local_schema)
+        assert '"const"' not in encoded_local_schema
+        assert local_schema["properties"]["proposal_count"] == {
+            "type": "integer", "enum": [4]}
+        assert local_schema["properties"]["authority_boundaries"][
+            "properties"]["scientific_authority"] == {
+                "type": "boolean", "enum": [False]}
+        jsonschema.validate(response, local_schema)
+        invalid_local_response = dict(response)
+        invalid_local_response["proposal_count"] = 3
+        _rejects(
+            lambda: jsonschema.validate(invalid_local_response, local_schema),
+            "Codex transport schema widened a canonical const")
 
         tool_output = Path(temporary) / "local-tool-rejected"
         _rejects(

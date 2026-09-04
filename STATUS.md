@@ -22,17 +22,23 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The current exact scientific-development checkpoint is `fc1a8c44`. Its
-lifecycle inventory contains 691 executable sources and 286,344 physical
-source lines: 62 `live-core`, 629 `claim-scoped`, 0 `historical`, and 0 pending
-`retire`. Relative to the rank-nine feasibility checkpoint, it retains the
-same executable inventory and changes one existing exact Julia kernel owner by
-14 net lines. P1-R113 remains the protected refactor
-checkpoint at exact commit `91aeaafa`. It follows the
-terminal S2 external comparison by replacing only the consumed reference-preparation
-boundary of the duplicated rank-two/rank-three action cluster with one compact
-272-line owner. Seven obsolete executables and two private dossier schemas are
-physically absent, with no compatibility wrapper or second action framework:
+The current exact scientific-development checkpoint is `cd3f789a`. Its
+lifecycle inventory contains 689 executable sources and 285,911 physical
+source lines: 62 `live-core`, 627 `claim-scoped`, 0 `historical`, and 0 pending
+`retire`. It retains the rank-16 SP2 producer optimization at `fc1a8c44` and
+physically removes two orphaned claim-scoped batch-identity roots totaling 433
+source lines. P1-R114 is the protected refactor checkpoint; its pre/post live
+identity, retained Spine, Python identity, and full finite-symmetry controls
+pass, as does the exact clean-safe-copy gate in 214.86 seconds with
+2,813,296,640 bytes peak RSS and zero swaps. Details are in the
+[P1-R114 contraction report](docs/reports/p1-r114-orphaned-batch-identity-roots-2026-09-04.md).
+
+P1-R113 remains the protected predecessor at exact commit `91aeaafa`. It
+follows the terminal S2 external comparison by replacing only the consumed
+reference-preparation boundary of the duplicated rank-two/rank-three action
+cluster with one compact 272-line owner. Seven obsolete executables and two
+private dossier schemas are physically absent, with no compatibility wrapper
+or second action framework:
 the net reduction is six executables and 3,399 executable source lines.
 
 The pre-cut rank-two and bounded rank-three controls passed. Post-cut, the
@@ -792,10 +798,10 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R113 is the current protected checkpoint. It contains 690 executable
-sources and 286,093 physical source lines, including the same
-61-source/16,385-line live core. Its exact clean-safe-copy gate passed at
-`91aeaafa` in 211.80 seconds with 2,818,195,456 bytes peak RSS and zero swaps.
+P1-R114 is the current protected checkpoint. It contains 689 executable
+sources and 285,911 physical source lines, including the
+62-source/16,467-line live core. Its exact clean-safe-copy gate passed at
+`cd3f789a` in 214.86 seconds with 2,813,296,640 bytes peak RSS and zero swaps.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.
@@ -828,6 +834,12 @@ the S2 comparison. The pre-cut rank-two/rank-three controls pass, the post-cut
 S2 scientific projection is byte-identical, and the exact full gate passes.
 Historical action artifacts and producing revisions remain unchanged. See the
 [dated contraction report](docs/reports/p1-r113-three-database-action-contraction-2026-09-04.md).
+
+P1-R114 removes two orphaned claim-scoped Julia batch-identity roots whose
+Python consumers were already absent. The current live scalar identity route
+and retained claim-scoped Spine consumers remain separate and positive under
+pre/post controls. No replacement batch framework was added. See the
+[dated contraction report](docs/reports/p1-r114-orphaned-batch-identity-roots-2026-09-04.md).
 
 The next code unit requires a fresh reverse-consumer, dynamic-binding,
 source-volume, artifact, and protected-computation audit. Python continues to

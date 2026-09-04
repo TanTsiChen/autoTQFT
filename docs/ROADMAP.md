@@ -74,9 +74,12 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R113 is the current protected checkpoint;
-   its exact committed clean-safe-copy gate passed at `91aeaafa` in 211.80
-   seconds with 2,818,195,456 bytes peak RSS and zero swaps.
+   workload and named consumer. P1-R114 is the current protected checkpoint.
+   It removes two orphaned claim-scoped Julia batch-identity roots totaling
+   433 source lines while the live `ScalarIdentity` route, retained Spine
+   consumers, and complete finite-symmetry path remain positive. Its exact
+   committed clean-safe-copy gate passed at `cd3f789a` in 214.86 seconds with
+   2,813,296,640 bytes peak RSS and zero swaps.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -98,7 +101,7 @@ The current executable slice is:
    frozen evidence, but no current consumer uses the generators; immutable
    artifacts, source universes, generic external-error admission, and every
    unresolved disposition remain. The repository-wide contraction is still
-   incomplete because the current P1-R113 tree contains 629 claim-scoped
+   incomplete because the current P1-R114 tree contains 627 claim-scoped
    executable sources and the physical ceiling is unmet; the next wave begins
    when another whole consumer
    has a current owner or a fixed-workload language/kernel cutover can remove
@@ -112,11 +115,14 @@ The current executable slice is:
    only its consumed reference-input boundary with one compact owner and
    physically removes the two old action routes and dossier schemas. Fixed
    pre-cut rank-2/rank-3 controls, an exact post-cut S2 scientific-projection
-   differential, and the complete clean-safe-copy gate pass. The next P1-R
-   unit requires a fresh whole-consumer audit or fixed-workload
+   differential, and the complete clean-safe-copy gate pass. The subsequent
+   identity audit found two batch roots whose consumers were already absent;
+   P1-R114 removes them without reviving their old identity stacks or adding
+   a replacement wrapper. The next P1-R unit requires a fresh whole-consumer
+   audit or fixed-workload
    language/kernel cutover; do not grow a second framework;
 3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
-   P1-R113 is now protected; that alone does not justify restarting Z14. The
+   P1-R114 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
    `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
@@ -177,7 +183,7 @@ closes complete rank-nine `81/512/64` `N/F/R`, qualified verification, SP2
 identity, atomic retention, and public reopen in 42.26 seconds with
 3,203,448,832 bytes peak RSS and zero swaps. The clean-safe-copy full gate also
 passes. Its 48 automorphisms reduce 27 parameters to five orbits, so no LLM
-campaign is opened. This adds one live-core source and leaves the current
+campaign is opened. This added one live-core source and left that checkpoint's
 inventory at 62 live-core plus 629 claim-scoped sources, or 691 executables and
 286,330 lines. The exact evidence and authority boundary are in the
 [pre-S3 feasibility report](reports/pointed-z3-z3-pre-s3-feasibility-2026-09-04.md).
@@ -262,7 +268,7 @@ remains only when its scientific role is named. No bulk deletion follows from
 reachability or file count alone, and no deletion wave may rewrite completed
 databases or released evidence.
 
-At the current 61-file/16,385-line live-core baseline, the first physical
+At the current 62-file/16,467-line live-core baseline, the first physical
 maintainability exit ceiling is 300 executable sources and 120,000 physical
 source lines for the whole checkout. This deliberately leaves roughly five
 times the live file count and eight times its lines for focused tests, selected
@@ -281,12 +287,12 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R113 is the current protected checkpoint. Its lifecycle inventory has 61
-`live-core` and 629 `claim-scoped` executable sources: 690 files and 286,093
-physical source lines. Its exact clean-safe-copy gate passed at `91aeaafa` in
-211.80 seconds with 2,818,195,456 bytes peak RSS and zero swaps. This remains above both
-the 300-file and 120,000-line maintainability ceilings. The sequence builds on
-P1-R105's retirement of
+P1-R114 is the current protected checkpoint. Its lifecycle inventory has 62
+`live-core` and 627 `claim-scoped` executable sources: 689 files and 285,911
+physical source lines. Its exact clean-safe-copy gate passed at `cd3f789a` in
+214.86 seconds with 2,813,296,640 bytes peak RSS and zero swaps. This remains
+above both the 300-file and 120,000-line maintainability ceilings. The
+sequence builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete
 generic detached operations layer in P1-R107, then removes the unconsumed

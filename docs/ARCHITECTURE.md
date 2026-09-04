@@ -93,17 +93,25 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R113 checkpoint is intentionally
+The executable layout at the protected P1-R114 checkpoint is intentionally
 asymmetric:
 
-- the 61-source live core owns the proposal-to-retained-result vertical and its
+- the 62-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 629 claim-scoped sources are named experiments,
+- the remaining 627 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
   must continue to contract by whole scientific consumer rather than by
   filename or line count.
+
+P1-R114 removes two orphaned claim-scoped Julia batch identity roots after
+pre/post controls of the live `ScalarIdentity` route, retained Spine semantics,
+Python identity checks, and the complete finite-symmetry vertical. It adds no
+replacement batch framework. Exact character-lattice reuse across members is
+therefore a separate measured proposition inside the live route, keyed by the
+canonical based ring, support pattern, and lattice canonicalization version;
+it is not persistence or resume state.
 
 Current consumers use direct N and based-ring component owners, the shared
 independent C6/C7 mathematics selected by their claims, and the common

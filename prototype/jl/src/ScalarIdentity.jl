@@ -213,8 +213,8 @@ struct PreparedBraidedOrbitContext
     labelled_ring_key::Vector{UInt8}
     lattice_canonicalization::String
     orbit
-    f_kernel_cache::Dict{Tuple{Vararg{Int}},Any}
-    joint_kernel_cache::Dict{Tuple{Vararg{Int}},Any}
+    f_kernel_cache::Dict{String,Any}
+    joint_kernel_cache::Dict{String,Any}
 end
 
 function _labelled_ring_key(labels, unit, Nd, Nrows)
@@ -240,8 +240,8 @@ function prepare_braided_orbit_context(labels, unit, Nd, Nrows)
         _labelled_ring_key(labels, unit, Nd, Nrows),
         CanonicalGaugeLattice.CANONICALIZATION,
         _orbit_context(labels, unit, Nrows),
-        Dict{Tuple{Vararg{Int}},Any}(),
-        Dict{Tuple{Vararg{Int}},Any}(),
+        Dict{String,Any}(),
+        Dict{String,Any}(),
     )
 end
 
@@ -251,10 +251,14 @@ function _canonical_lattice_signature(
         kernel_cache)
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
-    support = Int[
-        index for (index, value) in enumerate(values)
-        if !iszero(value)]
-    support_key = Tuple(support)
+    support = Int[]
+    support_bytes = Vector{UInt8}(undef, length(values))
+    for (index, value) in enumerate(values)
+        present = !iszero(value)
+        support_bytes[index] = present ? 0x01 : 0x00
+        present && push!(support, index)
+    end
+    support_key = String(support_bytes)
     basis = get!(kernel_cache, support_key) do
         CanonicalGaugeLattice.canonical_saturated_left_kernel(
             exponent_matrix[support, :])

@@ -1,4 +1,4 @@
-# Category-to-lattice research and ED evidence design
+# Realization research and automated lattice ED design
 
 **Audience:** theory, lattice-model, and numerical-method contributors
 **Status:** confirmed scientific requirements; concrete designs remain provisional
@@ -20,14 +20,29 @@ characterization, scoped evidence assessment, and subsequent research.
 Realization work can consume one suitable verified target while category
 development continues. The initial numerical scope is ED; DMRG follows later.
 
+The engineering deliverable of this integration line is a reusable automated
+ED framework for the numerical part of that research loop. Toric code serves
+as a minimal test example for the framework. Reproducing its known answer is
+a calibration check, not the development objective or the framework's
+completion criterion.
+
+General lattice models drive current framework development. The broader
+[scientific scope](../SCIENCE_OVERVIEW.md#from-category-to-realization) also
+retains coupled-wire constructions, continuum many-body models such as FQHE
+candidates, and topological action presentations as complementary outputs.
+Section 8 distinguishes their roles; preserving them does not require the
+first ED implementation to support every route.
+
 | Confirmed requirement | Choice to confirm during development |
 |---|---|
 | Exact target data and explicit TQFT interpretation | First target, supported input profile, and concrete interchange format |
 | Explicit model and independently checked implementation | Hamiltonian representation, compiler boundary, geometry, and basis |
+| Reusable automation for a declared class of lattice inputs | Initial supported capabilities, execution entry, and extension boundaries |
 | Reliable finite-system solutions and observations | ED algorithm, spectral coverage, observable set, and extraction methods |
 | Evidence independent of the desired answer | Information boundaries, error models, controls, and acceptance criteria |
 | Preserved hypotheses, alternatives, failures, and feedback | Concrete record shapes, search policy, and presentation |
 | Independent theory and realization development | Smallest adapter and package boundaries demonstrated by the first case |
+| Complementary model and presentation routes remain in scope | First bounded branch study and its model-specific inputs and checks |
 
 Agreement on the requirements does not accept every possible implementation.
 For each substantive design choice, prepare a concrete proposal, the
@@ -69,8 +84,9 @@ applicability and the actual output-to-target relation.
 
 ## 3. Logical responsibilities and connections
 
-The diagram describes scientific responsibilities, not settled package
-boundaries or a requirement for one executable per box.
+The diagram describes the mainline lattice study's scientific responsibilities,
+not settled package boundaries or a requirement for one executable per box.
+Complementary outputs in Section 8 retain their own claim scopes.
 
 ```mermaid
 flowchart LR
@@ -195,7 +211,116 @@ See [Mignard and Schauenburg, arXiv:1708.02796v2](https://arxiv.org/abs/1708.027
 Lemma 3.1 and Corollary 4.2.
 `scientific-ref:Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
 
-## 7. ED design questions to resolve on concrete cases
+## 7. Automated ED framework and incremental design
+
+Given a lattice-model specification and numerical request within its declared
+capabilities, the framework should automate input and implementation checks,
+method and resource planning, ED execution, applicable observable extraction,
+numerical-quality assessment, and result retention. A realization study adds
+comparison with an independently verified target through the boundary in
+Section 4. Standalone numerical execution does not require a target category.
+
+Generality is defined by supported inputs and capabilities, not by a promise
+to solve every lattice model. Model-specific geometry and operator definitions
+enter through explicit scientific inputs or checked implementations. The
+shared execution and evidence logic must not dispatch on a test model's name
+to supply its expected degeneracy, observables, or conclusion. A known-answer
+oracle belongs to the test comparison, separate from numerical production.
+
+The first implementation must demonstrate a reusable automated path: the
+minimal example and controls use the same entry, produce observations through
+the same checked stages, and retain adequate, inconclusive, and failed outcomes
+without manual reconstruction of intermediate evidence. Changing a model or
+parameter within the supported input profile must not require rewriting the
+shared workflow or acceptance logic. Passing a hand-assembled toric-code
+calculation alone does not establish this property.
+
+These are framework requirements, not fixed package boundaries, a schema,
+or a mandatory universal observable battery. Concrete interfaces and the first
+supported profile remain subject to incremental confirmation.
+
+### Derive contracts from calculation and validation needs
+
+Start with the requested observations and their validation obligations, then
+trace the information needed to produce and assess them. Use those requirements
+to review the lattice contract and numerical interfaces together. Do not infer
+contract completeness from a solver's argument list: a Hermitian matrix can
+define an eigenproblem while leaving its physical geometry and degrees of
+freedom unspecified.
+
+The initial information inventory should distinguish these responsibilities.
+These are semantic distinctions, not a decision to create separate files or
+schemas.
+
+| Responsibility | Information to account for | Applicability |
+|---|---|---|
+| Physical model definition | Degrees of freedom and local spaces, physical coordinates and canonical indexing, operator algebra and statistics, lattice supports, Hamiltonian terms, coefficients, units, boundary identifications, and physical constraints | Required to define the supported lattice problem without an expected-phase label |
+| Finite problem instance | Sizes and shape, concrete parameter and boundary/twist values, and the declared physical charge or particle-number scope | Required for each calculation; family definitions may parameterize these values |
+| Computational representation | Basis enumeration, dimension, state ordering, operator action, mappings to physical states, and any representation cutoff | Required for the chosen ED backend; truncation is separate from an exact finite model |
+| Symmetry for computational reduction | Explicit symmetry actions, invariance for the actual Hamiltonian and finite boundary, selected sectors, coverage, and reconstruction maps | Conditional on exploiting symmetry; absent symmetry knowledge does not prevent unreduced ED |
+| Observation request and method applicability | Spectral window or full spectrum, needed eigenvectors/subspaces, observable operators, and any cuts, oriented cycles, physical transformations, or parameter paths | Depends on the requested quantity; symmetry reduction and modular measurements impose different checks |
+| Execution and evidence | Solver controls, precision and resource limits; resulting residuals, orthogonality, coverage, uncertainties, provenance, and outcome | Controls are inputs; achieved quality and coverage are validated outputs, never expected-answer fields |
+
+For models with specified local degrees of freedom and tensor-product
+structure, a bijection between physical coordinates and the declared linear
+ordering makes a spatial region an unambiguous set of factor indices. The
+lattice model need not choose a subsystem. Choosing a region for entanglement
+is part of the observation request or its declared protocol, using the existing
+geometry and indexing; it does not require a separate subsystem contract.
+Any additional basis ordering or symmetry reduction used by the backend must
+retain the reconstruction needed to apply that same physical-region selection.
+
+For example, the public [QuSpin basis API](https://quspin.github.io/QuSpin/generated/quspin.basis.spin_basis_general.html)
+separately exposes symmetry checks, projections from reduced to full bases,
+and subsystem selection for entanglement calculations. These illustrate
+conditional information needs; they do not select QuSpin or its API as the
+framework's backend or contract.
+
+For each requested quantity, record which information is mandatory, which is
+conditional, who supplies or derives it, how it is checked, and what remains
+unresolved if it is unavailable. Compare that inventory with the existing
+contract before proposing additions. Physical semantics belong in the model
+contract; backend encodings and solver tuning should not become physical
+definitions merely because ED consumes them. Confirm the smallest supported
+profile, exercise it through the minimal example and controls, and refine the
+contract when the implementation exposes a concrete missing requirement.
+
+The inventory must account for prospective modular measurements even if their
+implementation follows the first spectral calculation. A coordinate-to-index
+bijection fixes representation; it does not establish that a transformation
+implements modular S or T. Geometry and symmetry can determine whether a
+particular extraction method is applicable:
+
+- **Symmetry overlaps:** check the microscopic action, compatibility with
+  local spaces and boundary identifications, invariance of the actual finite
+  Hamiltonian, and its orientation-preserving integer action on primitive
+  torus cycles. Check the projected action's leakage and low-energy coverage.
+  Identify the resulting modular transformation from this action and declared
+  conventions, rather than assigning S or T from a rotation angle or lattice name.
+- **MES overlaps:** specify the noncontractible cuts, their relative homology,
+  ground-space input, and phase/particle-label ambiguities. A three-cut method
+  can extract S without a lattice-symmetry assumption under its stated
+  conditions; this does not guarantee a unique T. See
+  [Zhang, Grover, and Vishwanath, arXiv:1412.0677v2](https://arxiv.org/abs/1412.0677v2),
+  Sections II--IV, especially Section III, Eq. (12).
+  `scientific-ref:Zhang_Grover_Vishwanath_MES_interferometry@arxiv_1412_0677v2`
+- **Adiabatic Dehn twists:** specify a Hamiltonian deformation path, endpoint
+  identification, tracked low-energy manifold, gap and transport checks, and
+  control of nonuniversal and finite-size phases. This requires more than an
+  index permutation or a symmetry of one Hamiltonian. A lattice-shear example
+  is given by
+  [You and Cheng, arXiv:1502.03192v1](https://arxiv.org/abs/1502.03192v1),
+  Eq. (4), the gap discussion following Eq. (5), and Eq. (1).
+  `scientific-ref:You_Cheng_lattice_shear_modular_matrices@arxiv_1502_03192v1`
+
+The model contract supplies physical structure; the selected method declares
+and checks its applicability. A declared candidate symmetry is not itself
+evidence of Hamiltonian invariance or a valid modular interpretation. Preserve
+raw overlaps or transport results separately from the inferred modular data.
+If no supported method is applicable, retain the missing conditions and the
+unresolved observation. This neither refutes the target phase nor establishes
+that no alternative method could extract S/T. These requirements do not select
+a universal S/T protocol or require all routes in the first implementation.
 
 ED is a numerical method with its own implementation and accuracy obligations.
 It can supply scoped physical evidence; it is not restricted to screening for
@@ -214,12 +339,14 @@ The following are review questions, not a frozen protocol or test list:
 | How are false positives detected? | Suitable negative or distorted controls and competitive explanations, alongside positive controls |
 | What supplies independent assurance? | Checks targeting different plausible error sources; repeated sessions or two frontends sharing a kernel do not automatically supply independence |
 
-Known controlled models, with toric-code ED as an initial candidate, can qualify
-the first implementation. The exact target, finite geometries, observables,
-criteria, and control set remain to be confirmed. A known-answer reproduction
-measures instrument capability; proposal and feedback performance need their
-own trials and accounting. The first useful closed loop may end in support,
-counterevidence, or an informative inconclusive result.
+Toric code supplies the minimal test example; controls must also exercise
+different numerical outcomes and missing or invalid evidence through the same
+framework. The finite geometries, observables, criteria, and control set remain
+to be confirmed. These cases can qualify particular capabilities within their
+tested domains, not establish generality from one known answer. Proposal,
+feedback, and target-discrimination performance need their own trials and
+accounting. A realization study may end in support, counterevidence, or an
+informative inconclusive result.
 
 ### Method-specific issues already identified
 
@@ -251,6 +378,31 @@ These observations retire unsafe shortcuts. They do not select MES, momentum
 polarization, or a replacement extractor as mandatory for the first ED study.
 
 ## 8. Mechanisms, construction routes, and feedback
+
+General lattice Hamiltonians are the development mainline. Complementary
+routes remain scientifically useful in their own right and may also propose
+or explain lattice candidates:
+
+| Route or output | Design responsibility |
+|---|---|
+| General lattice Hamiltonian | Drives the initial model contract, finite-instance compilation, automated ED, and numerical evidence path |
+| Coupled-wire model or construction | Retain wire degrees of freedom, couplings, controlled limits, and assumptions behind the proposed IR; a useful result need not first be converted into a two-dimensional lattice model |
+| Continuum many-body model, including FQHE candidates | Retain the physical Hamiltonian, geometry, Hilbert space, and any projection or cutoff; assess numerical evidence for that declared model and representation |
+| Topological action or K-matrix presentation | Retain the checked relation to the typed TQFT and any derivation assumptions; a presentation alone supplies no microscopic realization evidence |
+
+A branch can produce a proposal, a checked construction subclaim, or a scoped
+model result before a corresponding lattice candidate exists. Translation
+between a wire/continuum model and a lattice model requires an explicit map
+and assessment of its assumptions; a finite basis index alone does not supply
+that physical correspondence. Do not equate a continuum many-body Hamiltonian
+with an action that already describes its proposed topological IR.
+
+Reuse target interpretation, claim scoping, evidence retention, and comparison
+semantics where appropriate. Keep model-specific physical inputs and method
+applicability explicit rather than requiring every branch to use a site-based
+lattice representation. Add executable support when a concrete branch study
+justifies it; this scope does not prescribe a universal model schema or a
+second execution framework.
 
 An effective theory or mechanism is an optional companion. It may suggest a
 Hamiltonian, controlled limit, observable, or falsifier, and later explain

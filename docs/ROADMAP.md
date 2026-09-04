@@ -230,23 +230,50 @@ delegate coupled repository development.
 
 Work on `integration/category-lattice-ed` in its own worktree. The scientific
 requirements are confirmed; concrete designs remain subject to incremental
-review in [the realization design](design/realization-protocol.md). DMRG is
-deferred, and the existing theory tasks continue independently.
+review in [the realization design](design/realization-protocol.md). Build a
+reusable automated ED framework for general lattice models as the numerical
+component of the category-to-lattice research loop. Toric code is its minimal
+test example; reproducing that model is not the deliverable. DMRG is deferred,
+and the existing theory tasks continue independently.
+
+Coupled-wire constructions, continuum many-body models such as FQHE candidates,
+and topological action presentations remain complementary scientific routes
+under the [scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization).
+Preserve their own claims and connections to lattice studies. Their executable
+support follows a concrete study and does not block the lattice ED mainline.
 
 Use the [completed scoped fork review](reports/lattice-ed-fork-execution-review-2026-09-04.md)
 of `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
-`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` for joint confirmation of the
-finite-system question, actual immutable verified target input, observable
-family, and controls. That review supersedes the earlier upstream snapshot's
-execution inventory and distinguishes new candidate guards from remaining
-legacy defects. It does not qualify the full acceptance or artifact CLI path.
-The existing toric-code calibration proposal uses a complete small-system
-spectrum and local-operator projections with a local-degeneracy control; its
-geometry, algorithms, thresholds, and interfaces remain provisional.
+`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` to select reusable mechanisms and
+the defects to resolve in the consumed path. The audit is evidence for that
+selection, not qualification of the full acceptance or artifact CLI path.
 
-Implement only the confirmed measurement path and the smallest consumed theory
-boundary. Reuse reviewed fork mechanisms where they serve that path. Resolve
-each coverage, quantification, failure-semantics, normalization, or summary
+First map requested observations and validation obligations to the information
+ED must consume, derive, and retain. Record mandatory and conditional inputs,
+their scientific meaning, ownership, checks, and behavior when evidence is
+missing. Distinguish physical model definitions and finite instances from
+basis representations, optional symmetry reduction, observable-method
+applicability, solver controls, and measured quality. Include geometry,
+oriented-cycle, symmetry-action, and deformation-path requirements for
+prospective S/T methods even when their implementation comes later; valid ED
+alone does not qualify a modular extractor. Compare this inventory with the
+fork's lattice contract and numerical stages to identify concrete gaps before
+proposing contract changes.
+
+Use that review to confirm the initial supported profile and the smallest
+interfaces needed for a reusable automated path. Then use toric code and
+controls through the same entry to test that path, including model or parameter
+changes and incomplete numerical evidence. The existing full-spectrum and
+local-operator probes inform these tests; their geometry, algorithms, and
+thresholds remain provisional. Refine the contract from demonstrated missing
+requirements. Completion requires reusable automation and honest evidence
+handling, not just a successful toric-code calculation.
+
+Keep standalone lattice numerics usable without a target category. Add the
+smallest public reader of immutable verified target data when connecting the
+numerical results to a realization hypothesis. Reuse reviewed fork mechanisms
+where they serve the confirmed framework scope. Resolve each coverage,
+quantification, failure-semantics, normalization, or summary
 ambiguity problem before using the affected component for scientific evidence.
 Preserve previous studies and selection history in external run roots; the
 fork's whole-workspace cleanup is not an integration default. The first concrete

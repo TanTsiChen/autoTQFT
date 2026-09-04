@@ -2,9 +2,10 @@
 
 autoTQFT aims to automate propose-and-verify research for topological phases.
 Category proposal/search and exact verification supply fixed targets for
-lattice-model proposal. Verifiable numerical characterization then supports,
-excludes within a stated scope, or leaves unresolved the proposed low-energy
-realization. Evidence feeds subsequent proposals and tests.
+model proposal, with general lattice models as the development mainline.
+Verifiable numerical characterization then supports, excludes within a stated
+scope, or leaves unresolved the proposed low-energy realization. Evidence feeds
+subsequent proposals and tests.
 
 The central physical question is whether a candidate Hamiltonian realizes the
 TQFT associated with a given category and its required additional structures.
@@ -175,6 +176,23 @@ Once a category has the required exact profile, a registered construction may
 produce a typed TQFT presentation. A realization target then states which
 topological data, symmetry action, anomaly, boundary/defect content, and
 observable conventions a Hamiltonian is intended to reproduce.
+
+General lattice models are the primary realization and framework design
+route. Coupled-wire constructions, continuum many-body models including
+fractional quantum Hall candidates, and topological action presentations
+remain complementary scientific outputs. They may yield independently useful
+results and inform lattice proposals; producing a lattice counterpart is not
+a prerequisite for retaining their own scoped claims.
+
+Distinguish a continuum many-body Hamiltonian whose IR is under investigation
+from a topological action that presents the proposed IR theory. A wire or
+continuum model needs evidence appropriate to its physical realization claim;
+an action presentation needs a checked relation to its typed TQFT. Neither
+inherits evidence for an associated lattice model without a justified bridge.
+The early designs retained these construction and presentation streams in
+[ADR 0004, Sections 3--5](decisions/0004-tqft-boundary-and-realizations.md)
+and [ADR 0005, Sections 1 and 4](decisions/0005-realization-production-topology.md).
+Their historical staging does not set the current execution order.
 
 One realization study binds that fixed target, an explicit Hamiltonian or
 family, microscopic constraints, parameter and finite-system scope, testable

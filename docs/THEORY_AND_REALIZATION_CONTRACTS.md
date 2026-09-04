@@ -676,11 +676,14 @@ scientific requirements and open protocol choices. This section defines the
 target and backend semantics to preserve when reviewing concrete interfaces;
 it does not freeze their serialization or qualify an implementation.
 
-The lattice realization is the **primary realization target** of the project
-([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §3,
-[ADR 0006](decisions/0006-verification-engine.md) §6): the object's field-theory
-*action* is a presentation, not a realization, and the microscopic lattice model
-is what large-scale numerics verify and what materials realize.
+The lattice realization is the **primary realization target** and drives this
+contract's initial backend profile. The broader
+[scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization) retains
+coupled-wire models, continuum many-body models, and action presentations.
+A topological action presents a TQFT; a continuum many-body Hamiltonian may
+instead be a distinct physical system whose IR is to be tested. This lattice
+profile does not require every complementary output to have lattice site
+data or to pass through the current numerical backend.
 
 A target-conditioned realization study MUST bind its `RealizationTargetSpec`
 to one `TQFTPresentation` and state the following scientific information.

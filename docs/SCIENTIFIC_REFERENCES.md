@@ -230,7 +230,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Yi Zhang, Tarun Grover, and Ashvin Vishwanath, [*General procedure for determining braiding and statistics of anyons using entanglement interferometry*](https://arxiv.org/abs/1412.0677v2), *Physical Review B* 91, 035127 (2015).
 - **Pin:** arXiv:1412.0677v2; DOI 10.1103/PhysRevB.91.035127.
 - **Locator:** Sections II--V; the toric-code example in Section V.A.
-- **Repository role:** constrains review of proposed MES-based extraction, including phase and quasiparticle-label ambiguity; the realization design must not infer a unique vacuum from overlap magnitudes alone.
+- **Repository role:** constrains MES extraction through the three-cut symmetry-independent construction and its phase and quasiparticle-label ambiguities; the realization design must not infer a unique vacuum from overlap magnitudes alone or assume that S determines a unique T.
 - **Applicability:** the entanglement-interferometry construction requires its stated bipartition and ground-space information. It does not qualify finite-size numerics or make the method mandatory for every ED study.
 
 ### `Tu_Zhang_Qi_momentum_polarization@arxiv_1212_6951v1`
@@ -240,6 +240,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Eqs. (1) and (11), including the one-site partial translation and finite-size corrections.
 - **Repository role:** fixes the circumference normalization and correction obligations when reviewing a candidate momentum-polarization extractor.
 - **Applicability:** the analytic derivation uses the stated edge-CFT assumptions and cylinder geometry. Its formula is not a universal finite-cluster identity, and sector ratios require declared conventions and correction control.
+
+### `You_Cheng_lattice_shear_modular_matrices@arxiv_1502_03192v1`
+
+- **Source:** Yi-Zhuang You and Meng Cheng, [*Measuring Modular Matrices by Shearing Lattices*](https://arxiv.org/abs/1502.03192v1).
+- **Pin:** arXiv:1502.03192v1.
+- **Locator:** Eq. (4), gap discussion following Eq. (5), and finite-size phase separation in Eq. (1).
+- **Repository role:** distinguishes adiabatic modular transport from static index permutations and identifies path, gap, and phase-control obligations.
+- **Applicability:** the demonstrated model and path do not supply a universal extractor. Each candidate requires its own boundary, subspace, and deformation checks; the paper does not qualify repository numerics or establish category identification from S/T alone.
 
 ### `Kitaev_toric_code@arxiv_quant_ph_9707021v1`
 

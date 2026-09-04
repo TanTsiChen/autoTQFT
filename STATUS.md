@@ -21,9 +21,12 @@ The new candidate entry guards missing coverage, while two reproduced summary
 problems still obscure unresolved multiplicity or S-branch evidence. Earlier
 claim-aggregation and local-projection defects remain in their affected paths.
 The workspace cleanup policy also needs adaptation for retained study evidence.
-The scoped tests and finite-model probes establish calibration feasibility;
-they do not qualify the full acceptance driver, a numerical pipeline, or a
-lattice realization. Concrete protocols and interfaces remain open.
+The integration branch has not yet assembled these mechanisms into a reusable
+automated ED path. The toric-code probe is a minimal test example for that
+framework; the component checks and isolated calculations do not establish
+framework completion or qualify a lattice realization. Concrete protocols and
+interfaces remain open under the
+[automated ED requirements](docs/design/realization-protocol.md#7-automated-ed-framework-and-incremental-design).
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

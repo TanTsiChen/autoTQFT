@@ -15,7 +15,7 @@ include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 import ..ScalarSpec: Exact
 import Nemo
 
-export braided_orbit_fields, prepare_braided_orbit_context, encode,
+export braided_orbit_fields, encode,
        SCALAR_GAUGE_SIGNATURE_SCHEMA
 
 const QQBAR = Nemo.QQBarField()
@@ -209,57 +209,16 @@ function _relabel_r(table, keys, automorphism)
             automorphism[key[3]])))
 end
 
-struct PreparedBraidedOrbitContext
-    labelled_ring_key::Vector{UInt8}
-    lattice_canonicalization::String
-    orbit
-    f_kernel_cache::Dict{String,Any}
-    joint_kernel_cache::Dict{String,Any}
-end
-
-function _labelled_ring_key(labels, unit, Nd, Nrows)
-    canonical_rows = sort(collect(
-        CanonicalIdentity.canonical_json(row)
-        for row in Nrows))
-    encode(Dict{String,Any}(
-        "schema" => "scalar-labelled-based-ring-cache-key@v1",
-        "lattice_canonicalization" =>
-            CanonicalGaugeLattice.CANONICALIZATION,
-        "labels" => String.(labels),
-        "unit" => String(unit),
-        "dense_N" => BigInt[
-            BigInt(get(Nd, (a, b, c), 0))
-            for a in labels for b in labels for c in labels],
-        "sparse_N_rows" => canonical_rows,
-    ))
-end
-
-"""Prepare process-local exact lattice reuse for one labelled based ring."""
-function prepare_braided_orbit_context(labels, unit, Nd, Nrows)
-    PreparedBraidedOrbitContext(
-        _labelled_ring_key(labels, unit, Nd, Nrows),
-        CanonicalGaugeLattice.CANONICALIZATION,
-        _orbit_context(labels, unit, Nrows),
-        Dict{String,Any}(),
-        Dict{String,Any}(),
-    )
-end
-
 function _canonical_lattice_signature(
         values::Vector{Nemo.QQBarFieldElem},
         exponent_matrix::Nemo.ZZMatrix,
         kernel_cache)
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
-    support = Int[]
-    support_bytes = Vector{UInt8}(undef, length(values))
-    for (index, value) in enumerate(values)
-        present = !iszero(value)
-        support_bytes[index] = present ? 0x01 : 0x00
-        present && push!(support, index)
-    end
-    support_key = String(support_bytes)
-    basis = get!(kernel_cache, support_key) do
+    support = Int[
+        index for (index, value) in enumerate(values)
+        if !iszero(value)]
+    basis = get!(kernel_cache, support) do
         CanonicalGaugeLattice.canonical_saturated_left_kernel(
             exponent_matrix[support, :])
     end
@@ -543,13 +502,14 @@ function _pull_r_to_canonical(table, context)
         for key in context.rkeys)
 end
 
-function _f_orbit_signature(table, context, kernel_cache)
+function _f_orbit_signature(table, context)
     canonical = _pull_f_to_canonical(table, context)
     values(candidate) = Nemo.QQBarFieldElem[
         get(candidate, key, QQBAR(0))
         for key in context.fkeys]
+    cache = Dict{Vector{Int},Any}()
     own = _canonical_lattice_signature(
-        values(canonical), context.fmatrix, kernel_cache)
+        values(canonical), context.fmatrix, cache)
     relabeled = [
         (
             automorphism,
@@ -557,13 +517,12 @@ function _f_orbit_signature(table, context, kernel_cache)
                 values(_relabel_f(
                     canonical, context.fkeys, automorphism)),
                 context.fmatrix,
-                kernel_cache))
+                cache))
         for automorphism in context.automorphisms]
     _canonical_orbit_signature(own, relabeled)
 end
 
-function _joint_orbit_signature(
-        f_table, r_table, context, kernel_cache)
+function _joint_orbit_signature(f_table, r_table, context)
     context.joint_matrix === nothing &&
         error("joint F/R identity requires a commutative based ring")
     canonical_f = _pull_f_to_canonical(f_table, context)
@@ -577,9 +536,11 @@ function _joint_orbit_signature(
                 get(r_candidate, key, QQBAR(0))
                 for key in context.rkeys])
     end
+    cache = Dict{Vector{Int},Any}()
     own = _canonical_lattice_signature(
         values(canonical_f, canonical_r),
-        context.joint_matrix, kernel_cache)
+        context.joint_matrix,
+        cache)
     relabeled = [
         (
             automorphism,
@@ -590,7 +551,7 @@ function _joint_orbit_signature(
                     _relabel_r(
                         canonical_r, context.rkeys, automorphism)),
                 context.joint_matrix,
-                kernel_cache))
+                cache))
         for automorphism in context.automorphisms]
     _canonical_orbit_signature(own, relabeled)
 end
@@ -643,8 +604,7 @@ function _signature_document(signature, label)
 end
 
 function braided_orbit_fields(
-        labels, unit, Nd, F, R, Nrows;
-        progress = nothing, prepared_context = nothing)
+        labels, unit, Nd, F, R, Nrows; progress = nothing)
     _observe(progress, "SCALAR_COORDINATE_UNIVERSE", "STARTED")
     all(value <= 1 for value in values(Nd)) ||
         error("joint F/R orbit refuses genuine fusion multiplicity")
@@ -659,51 +619,16 @@ function braided_orbit_fields(
         r_coordinate_count = length(rkeys))
 
     _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
-    context_started = time_ns()
-    prepared = if prepared_context === nothing
-        prepare_braided_orbit_context(labels, unit, Nd, Nrows)
-    elseif prepared_context isa PreparedBraidedOrbitContext
-        prepared_context
-    else
-        error("prepared scalar orbit context has the wrong type")
-    end
-    prepared.lattice_canonicalization ==
-        CanonicalGaugeLattice.CANONICALIZATION ||
-        error("prepared scalar orbit context changed lattice version")
-    prepared.labelled_ring_key ==
-        _labelled_ring_key(labels, unit, Nd, Nrows) ||
-        error("prepared scalar orbit context has the wrong labelled ring")
-    context = prepared.orbit
+    context = _orbit_context(labels, unit, Nrows)
     _observe(
         progress, "CANONICAL_ORBIT_CONTEXT", "RETURNED";
-        automorphism_order = length(context.automorphisms),
-        elapsed_nanoseconds = time_ns() - context_started)
+        automorphism_order = length(context.automorphisms))
     _observe(progress, "F_CHARACTER_LATTICE", "STARTED")
-    f_started = time_ns()
-    f_cache_before = length(prepared.f_kernel_cache)
-    f_signature = _f_orbit_signature(
-        F, context, prepared.f_kernel_cache)
-    f_cache_misses = length(prepared.f_kernel_cache) - f_cache_before
-    orbit_evaluations = 1 + length(context.automorphisms)
-    _observe(
-        progress, "F_CHARACTER_LATTICE", "RETURNED";
-        lattice_cache_hits = orbit_evaluations - f_cache_misses,
-        lattice_cache_misses = f_cache_misses,
-        lattice_cache_entries = length(prepared.f_kernel_cache),
-        elapsed_nanoseconds = time_ns() - f_started)
+    f_signature = _f_orbit_signature(F, context)
+    _observe(progress, "F_CHARACTER_LATTICE", "RETURNED")
     _observe(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
-    joint_started = time_ns()
-    joint_cache_before = length(prepared.joint_kernel_cache)
-    joint_signature = _joint_orbit_signature(
-        F, R, context, prepared.joint_kernel_cache)
-    joint_cache_misses =
-        length(prepared.joint_kernel_cache) - joint_cache_before
-    _observe(
-        progress, "JOINT_CHARACTER_LATTICE", "RETURNED";
-        lattice_cache_hits = orbit_evaluations - joint_cache_misses,
-        lattice_cache_misses = joint_cache_misses,
-        lattice_cache_entries = length(prepared.joint_kernel_cache),
-        elapsed_nanoseconds = time_ns() - joint_started)
+    joint_signature = _joint_orbit_signature(F, R, context)
+    _observe(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
     f_document = _signature_document(
         f_signature, "joint F/R fusion parent")
     joint_document = _signature_document(

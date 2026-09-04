@@ -59,7 +59,7 @@ dated reports. A risk is not closed by rewriting this table.
 | Known-long test runs in mutable main worktree | development stalls or result source changes | frozen safe copy, fresh external root, observability preflight | active operating rule |
 | Multi-agent development drifts | accumulated context/error risk | one main workflow; delegate only bounded independent work with byte review | active policy |
 | Current docs accumulate successor timelines | competing priorities and stale paths | one current owner per fact; dated reports/ADRs/Git preserve history | current repository contraction addresses this |
-| Dirty worktree becomes one unreviewable publication | lost causal boundaries and test attribution | coherent checkpoints, exact diff/staged review, final safe-copy regression | current milestone still uncommitted |
+| Dirty worktree becomes one unreviewable publication | lost causal boundaries and test attribution | coherent checkpoints, exact diff/staged review, final safe-copy regression | active operating control |
 | Secret or personal machine detail enters Git | privacy/security incident | privacy scanner, safe diagnostics, history remediation | active local/CI control |
 
 ## Deferred adversarial controls

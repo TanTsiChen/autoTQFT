@@ -32,29 +32,27 @@ No method receives validity, identity, novelty, writer, or release authority.
 ## Dependency graph
 
 ```text
-repository contraction (R0)
+stage-shaped live vertical (M0, closed)
         |
-        +--> symmetry method calibration (S1)
-        |          |
-        |          +--> bounded source-blind symmetry stratum (S2)
+        +--> symmetry method calibration (S1) --> source-blind stratum (S2)
         |
-        +--> Z5 exact source/F closure and selected partition (Z5)
-        |          |
-        |          +--> frozen Z14 opening gate (Z14)
+        +--> repository contraction (P1-R, concurrent)
         |
-        +--> R4 fixed-workload algorithm boundary (R4)
-                   |
-                   +--> broader category-coordinate experiments (C1)
+        +--> Z5 selected exact partition
+        |
+        +--> later grouped Z14 continuation
+        |
+        +--> R4 fixed-workload method boundary --> category experiments (C1)
 
 external reproduction and product work consume terminal outputs later;
-they do not gate R0, S1, Z5, or R4.
+they do not gate S1, P1-R, Z5, or R4.
 ```
 
 Independent frozen computations may overlap these packages. Core development
 does not wait for them unless their terminal bytes are an explicit input to
 the next proposition.
 
-## R0 — repository contraction
+## M0/P1-R — repository focus
 
 ### Work
 
@@ -67,7 +65,7 @@ the next proposition.
 - preserve released data, historical evidence, and claim-scoped independent
   implementations.
 
-### Exit
+### Current boundary
 
 - lifecycle, gate-entry, and applicability inventories pass;
 - live source closure has no flat owner, non-live dependency, `sys.path`
@@ -77,7 +75,13 @@ the next proposition.
 - documentation links, privacy, and stale-path checks pass; and
 - the exact outbound diff is reviewed as one coherent main-branch milestone.
 
-R0 changes repository shape, not mathematical claims.
+Those conditions closed M0, the live-mainline extraction boundary. P1-R
+continues until the whole executable checkout is at most 300 sources and
+120,000 physical source lines, or a later reviewed engineering decision
+changes that ceiling. Every P1-R cut still requires a whole-consumer audit and
+proposition-sized non-weakening control. M0/P1-R changes repository shape, not
+mathematical claims, and neither is a prerequisite for running the already
+executable S1 path.
 
 ## S1 — matched symmetry proposal calibration
 
@@ -260,18 +264,18 @@ therefore the selected next hypothesis is a phase-to-linear hybrid, not
 replacement of the phase route and not expansion of the old denominator.
 
 One adaptively selected survivor first passed all 239 exact invariant residuals
-in an unretained diagnostic. The clean `68c22497` execution has now atomically
-written and deeply reopened the same fixed-route exact invariant after its
-independent 239/239 persistence replay. Frozen commit `6e008955` is executing
-the complete Cuntz F compilation after its fresh replay returned. Its rho
-orthogonality measurements isolate consecutive 5,880-product exact
-multiplications at roughly 37--39 minutes each. Current development exposes
-completed coefficient batches through the existing dynamic progress throttle
-and evaluates representation/performance changes only on that frozen exact
-workload. A positive exact spec must still enter the existing qualified
-general matrix-pentagon verifier. No ad hoc diagnostic output, progress event,
-or invariant artifact is a checkpoint or category. This isolated heavy
-computation may overlap S1/S2 development and one whole R0 contraction unit.
+in an unretained diagnostic. The clean `68c22497` execution atomically wrote
+and deeply reopened the same fixed-route exact invariant after its independent
+239/239 persistence replay. The later ordinary and grouped Cuntz-F workers at
+frozen commits `6e008955` and `4bd09738` were interrupted by the 2026-09-03
+host reboot at 304/1,793 and 499/1,793 Cuntz checks. Neither wrote a complete
+spec, verifier result, identity, or retained category, and their logs are not
+resume state. No Z14 worker is currently active. A later continuation may use
+only the grouped candidate, from a fresh frozen copy and output root, after
+resource admission; it may overlap S1/P1-R work but cannot block either. A
+positive exact spec must still enter the existing qualified general
+matrix-pentagon verifier. No diagnostic output, progress event, or invariant
+artifact is a category or partial scientific checkpoint.
 
 The existing compiler now exposes one narrow persisted-artifact consumer. It
 performs the complete exact invariant replay once in the fresh compiler

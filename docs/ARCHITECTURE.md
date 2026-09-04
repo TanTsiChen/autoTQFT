@@ -93,172 +93,35 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The flat-current Atlas candidate graph is not a live owner. Its frozen
-artifacts and selected mathematical validators remain claim-scoped. Its stale
-composite Runtime and final admission/support/state/assembly/session consumer
-are now absent, together with the unselected current-CR1 and selected-origin
-projection replay. The downstream scalar/A1 release profile, origin-support,
-Runtime, callback/source projection, and repository-envelope audit graph is
-also absent; none is refreshed or preserved behind compatibility wrappers. Pure
-category-v2 claim and assurance-qualification semantics remain independently
-testable without that aggregate. No broad flat-current writer is selected: a
-future Atlas role must establish a new proposition-sized differential and
-build only its minimum successor from read-only inputs.
+The executable layout after P1-R96 is intentionally asymmetric:
 
-The stale independent-C6 through category-membership composite Runtime
-loaders and registry-v17 scanner are absent from the current architecture. The
-exact 43-file independent-C7 source declaration now belongs directly to
-`category_l0_exact_independent_c7_archive_core_candidate`; selected R4
-consumers bind that core rather than the retired CR-1 wrapper. The separate
-single-sample factorized replay tree is absent after P1-R75. The shared
-independent-C6 archive core now consumes the current
-`autotqft.verification.independent_scalar_c6` boundary directly. The obsolete
-causal finite-family package/release/qualification graph and its legacy causal
-external-modular consumer are absent; the independent exact modular comparator
-used by the current source-shaped comparison remains. Frozen candidate bytes
-and Layer-49/58/62/66 replays remain historical evidence, not current
-orchestration.
+- the 61-source live core owns the proposal-to-retained-result vertical and its
+  repository gates;
+- the remaining 700 claim-scoped sources are named experiments, exact kernels,
+  or focused qualifications, not additional architecture stages; and
+- the flat `prototype/` namespace remains transitional laboratory debt and
+  must continue to contract by whole scientific consumer rather than by
+  filename or line count.
 
-Obsolete flat-current control Runtimes and their predecessor inventory
-wrappers are not architecture layers. Current consumers use direct
-source-closed components or named independent replay paths; immutable frozen
-records remain at their producing revisions. No compatibility Runtime or
-reminted artifact replaces a removed aggregate.
+Current consumers use direct N and based-ring component owners, the shared
+independent C6/C7 mathematics selected by their claims, and the common
+finite-symmetry completion/verifier/identity/evidence boundaries. The former
+flat Atlas Runtime, CR-1 transport, layered release/package graphs, rank-eight
+development framework, causal/factorized symmetry framework, and one-shot
+profile campaigns are absent. No compatibility Runtime, reminted artifact, or
+parallel wrapper replaces them. A future G5 or other milestone selects the
+minimum current checks required by its own proposition.
 
-The executable Python CR-1 receipt/successor, source-blind-postfreeze, and
-full own-canon-index graph is absent after P1-R76. The selected source-blind
-known-match sentinel uses the existing survivor-identity coordinate owner and
-retains complete N/F/R, verifier, identity, and own-canon comparison checks.
-P1-R77 also removes the stale executable numbered Atlas component/subject/
-identity ladder and unselected Python refinement packaging. P1-R90 completes
-the residual direct-component cut: the flat current component loader and the
-eight lower identity/subject sources are absent, while its frozen descriptor
-artifact remains unchanged as historical evidence. N uses its direct owner
-functions. The based-ring E3 owner constructs and validates its own exact
-28-file source/toolchain binding and no longer accepts a generic caller-
-supplied component identity. No compatibility Runtime or refreshed descriptor
-replaces the retired sources. The independent Julia refinement checkers remain.
-P1-R91 also removes the package-specific Layer-37-through-85 independent Julia
-archive chain and its G5 launcher. Its frozen records and schemas remain
-historical evidence, but the absent package bytes and old release graph are not
-current architecture. G5 now selects the minimum current verifier, identity,
-and claim-required independent checks for each named milestone.
-P1-R92 removes the remaining complete-envelope Python transport and fixed
-Julia CR-1 archive replay. Those six sources formed a self-consuming
-archive-only assurance implementation and did not recompute category algebra.
-Their schemas, reports, external archive/receipt bytes, and exact producing
-revisions remain the historical replay boundary; they are not live search,
-verification, identity, or evidence-publication owners.
-
-P1-R93 removes the self-consuming category-v2 release/qualification and
-lane-neutral handoff package. The retained category-v2 owner still represents
-exact members, pair dispositions, and finite partitions used by selected
-claim-scoped experiments; the live five-stage vertical owns complete-category
-verification and evidence publication. Frozen runtime JSON and its referenced
-schemas remain historical evidence, not executable architecture layers.
-
-P1-R94 removes the Kac native-profile primary/replay experiment and the
-process-local selected-native adapter stream. Their only cross-cluster edge
-was the stream's full integration control; neither had a current scientific
-consumer. Current external architecture retains the source-record union,
-three-database role/capability policy and scope, generic and AnyonWiki native
-profiles, exact-negative path, and reviewed Kac/GHY A1 bridge decisions. Kac
-semantic inputs and captures remain data, not an executable adapter layer.
-Future external benchmarking must attach a minimum source-specific adapter to
-a selected current comparison consumer; the retired diagnostic is not a
-compatibility layer.
-
-P1-R95 removes the GHY native-profile primary/replay experiment and its
-private successor-projection and legacy-adapter contracts. Its only executable
-consumers were its own controls; it was not the current union, policy, scope,
-comparison, or A1 bridge owner. The GHY legacy universe, source captures,
-legacy/current semantic documents and schemas, current-support adapter
-contract, and targeted A1 bridge decisions remain. A future GHY comparison
-consumer may add the minimum normalization it actually needs, but the removed
-process-local parser/replay pair is not an architectural compatibility layer.
-
-P1-R96 removes the process-local AnyonWiki exact-`S+h` primary/replay profile,
-source-datum-validity checkers, backend wrappers, and source-specific modular
-comparison integration. They formed a self-consuming experiment rather than
-the current external-comparison architecture. The shared Julia exact parser
-remains because independent based-ring FP derivation consumes it; this is a
-mathematical dependency, not retention of the retired profile/campaign layer.
-The current external boundary remains the AnyonWiki source universe,
-occurrence inventory, accepted source semantics, generic exact modular
-comparator, exact-negative path, three-source union, targeted A1 bridges,
-frozen reports, and external source data. The complete historical 410-pair
-validity campaign remains recorded at its exact producing commit; it is not a
-current architecture layer, and current executable replay is deferred. Its
-assertion-level observations have no source-truth or disposition authority.
-
-P1-R78 removes the completed executable L0 qualification/performance/
-activation producer chain. The retained L0 experiment consists of the
-partial-canonical and incremental-associativity implementations plus the v3
-whole-subtree campaign; it consumes the immutable activation-review JSON as a
-content-bound selection prerequisite. That JSON and the earlier qualification
-JSON, schemas, Lean proofs, released rings, and producing Git revisions remain
-evidence, but their one-shot writers and private controls are not current
-architecture layers.
-
-P1-R79 removes the separate A1 fusion-path verifier/performance experiment,
-including its level-five construction freeze and the unmaterialized
-levels-five-through-thirteen differential. That candidate was source-bound to
-an older dense `Verify.jl` and therefore failed closed rather than silently
-claiming equivalence after the verifier changed. The current architecture does
-not replace it with a wrapper: complete A1 construction, dense exact
-verification, identity, persistence, dual-origin replay, and the independent
-family same-campaign resume path remain the selected scientific controls. The
-frozen scheduler-qualification JSON and its schema remain evidence, not an
-executable architecture layer.
-
-P1-R80 removed the last executable flat-current composite Runtime consumer.
-At that checkpoint the package-specific G5 path still used the
-Layer-85-to-37 chain and `CompleteEnvelopeIndependentReplay`; P1-R91 later
-retired that historical package path after its archive became unavailable and
-its current scientific replacement was named, and P1-R92 later retired the
-residual archive-only reader/transport cluster after the surviving real
-archives reopened. The generic exact record engine and direct F/R C7 owners
-remain available to selected current consumers.
-Frozen Runtime, layer, and observation JSON retain their historical bytes.
-
-P1-R81 removes the last isolated process-local symmetry-primary F-to-R
-validity splitter. It was a tested optimization experiment, not a selected
-architecture owner: no consumer used its private receipts, and its R driver
-avoided pentagon only by retaining a live positive F execution in the same
-process. The current architecture keeps the complete A1 construction,
-pentagon/two-hexagon verification, independent member replay, identity, and
-persistence paths. It does not retain a second receipt framework solely for
-that unselected optimization.
-
-P1-R82 removes the separate bounded-rank-five planning-manifest owner. The
-active architecture already exposes the complete released L0 canon, including
-all sixteen rank-five based rings, as the direct input boundary. No duplicate
-executable manifest layer is retained merely to describe a future category
-run; when selected, that run must bind the current canon and add only the
-actual proposal/completion/verification stages it executes.
-
-P1-R83 removed the remaining executable readers for the stale flat-current
-88-profile scalar/A1 projection. Frozen JSON and schemas remain evidence, but
-they are not architecture owners. Current verified search uses the five-stage
-live vertical directly; P1-R91 subsequently removed the separate 85-profile
-historical G5 execution path.
-
-P1-R84 removes the separate process-local callback activation Runtime. The
-retained flat descriptor owner now source-validates one selected component
-when its existing descriptor binding is minted or checked; it does not import
-or return the callback. Current N and based-ring controls call their named
-owners directly and retain the same eleven descriptor identities. The stale
-F/R/scalar projection remains fail-closed inside the immutable descriptor
-artifact and is not treated as a current test dependency. Frozen Runtime and
-repository-envelope JSON retain their historical callback identities without
-keeping executable callback-loader glue in the architecture.
-
-P1-R85 removes the residual scalar/A1 release-snapshot executables. They were
-self-consuming readers and controls around occurrence, callback-binding,
-registry-snapshot, and semantic-seed artifacts, not architecture stages. The
-selected archive path remains the independent Layer 37--85 receipt chain, and
-the current search path remains the five-stage live vertical. Frozen data and
-schemas remain evidence and are not regenerated or rewritten by this cut.
+The current external-source architecture retains source universes and
+occurrence inventories, accepted source semantics, the three-database
+union/policy/scope, exact-negative checks, the generic exact modular
+comparator, and targeted A1 bridge decisions. Kac and GHY process-local native
+profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
+not current layers. The shared Julia AnyonWiki exact parser remains only
+because independent based-ring FP derivation consumes it. The complete
+historical 410-pair validity observation remains bound to its producing
+revision and reports; current executable replay is deferred and carries no
+source-truth or disposition authority.
 
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by

@@ -140,6 +140,7 @@ fixed calibration into another fresh output root outside the repository:
 ```sh
 RESPONSE_JSON="${PROPOSER_OUTPUT}/response.json"
 AGENT_RUN_JSON="${PROPOSER_OUTPUT}/agent-run.json"
+CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
   --response "$RESPONSE_JSON" \
   --manifest "$AGENT_RUN_JSON" \

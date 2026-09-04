@@ -44,26 +44,10 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R91 retired the package-specific historical
-   A1/G5 layered replay after its current scientific replacement and missing-
-   archive boundary were proved. P1-R92 then retired the residual
-   complete-envelope/CR-1 archive-only replay cluster after both available
-   real archives reopened and their retained evidence boundary was fixed.
-   P1-R93 retires the self-consuming category-v2 release/qualification and
-   lane-neutral handoff package after the retained member/pair, R4, and live
-   finite-symmetry propositions pass independently. P1-R94 retires the
-   self-consuming Kac native-profile and selected-native stream diagnostic
-   while retaining the three-source union/policy/scope and targeted A1 bridge
-   semantics. P1-R95 retires the similarly unconsumed GHY native-profile
-   primary/replay experiment and its private output contract while preserving
-   the GHY source, semantic, union/policy, and A1 bridge boundary. P1-R96
-   retires the process-local AnyonWiki exact-source parse profiles and
-   source-datum-validity campaign while preserving the shared Julia parser
-   required by independent based-ring FP derivation and the current source,
-   semantic, union, comparator, exact-negative, and A1 bridge boundaries.
-   Select the next material unit only after a fresh
-   reverse-consumer and source-volume audit of the remaining claim-scoped
-   corpus;
+   workload and named consumer. P1-R96 is the current protected checkpoint and
+   this document set is its contracted current-state view. Select the next
+   material unit only after a fresh reverse-consumer, dynamic-binding,
+   source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -82,7 +66,7 @@ The current executable slice is:
    scientifically valid resume unit. The preserved logs remain performance
    evidence only. A persistent exact-`4bd09738` snapshot is prepared, but its
    provisional Codex-terminal replacement was stopped at 18/239 invariant
-   checks because the current sandbox could not create the required `tmux`
+   checks because that execution environment could not create the required `tmux`
    session. The ordinary control is not restarted. A later grouped replacement
    uses a fresh output root. Performance selection remains
    conditional on exact fixed-workload differentials and the terminal full
@@ -187,348 +171,49 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R91, bounded units remove whole unselected clusters rather than
-preserving them as wrappers or moving them to a historical directory. The
-earlier release-basis cut retired the whole residual authority-free five/six-member
-release-basis and factorized-siblings qualification trial after its downstream
-package/product consumers had already been retired. At that checkpoint its
-direct category admission, A1 closure, sibling mathematics, cross-lane join,
-verifier, identity, and evidence owners remained. Earlier cuts
-retired isolated aggregate registries, a one-shot scalar/A1 semantic-seed
-writer, and a legacy logical-N/F/R transport, and made the independent-C7
-source-closure test derive its exact 43 paths without the old
-component-registry ladder. P1-R69 then simplifies the current pure R4
-presolve/exact-GB/toric profile stack in place: its twelve canonical profile
-documents, environment digests, one-variable comparisons, scrub closure, and
-authority boundaries are unchanged, while nested public-function self-binding
-wrappers and their monkey-patch-only tests are removed. Workers active during
-that refactor used their original frozen checkouts and remained outside it.
-P1-R70 removes the superseded standalone R4_005 profiled-presolve diagnostic
-owner, its test, and its private schema after its only remaining consumer was
-shown to need just the repository, ring-input, and runtime-binding helpers.
-Those helpers now live directly in the retained differential; the exact
-649-byte ring document and 1,557-byte runtime binding retain their pre-cut
-hashes, while another non-scientific self-binding layer is gone.
-P1-R71 removes the closed fifty-file rank-eight L0 Python development lineage
-and its twenty-four private schemas. Its known complete artifacts and fixture
-specs remain byte-identical, shared exact/independent mathematics remains, and
-the never-run 38/39-item plans are not represented as retained search ability.
-P1-R72 removes the obsolete flat causal-symmetry A1 execution lineage together
-with its complete reverse-consumer closure: 55 executable sources and six
-private schemas. The current finite-symmetry vertical and the independent
-rank-four A1 positive route pass unchanged. Underlying A1 and factorized
-mathematics, generic verification/identity code, reviewed external bridge
-decisions, and retained data remained at that checkpoint; the removed external
-runtime match and old package-specific independent evidence were explicitly
-deferred rather than silently attributed to the live search loop. P1-R75 below
-then reviews the factorized branch on its own boundary.
-P1-R73 removes the old proposal-only MC-4 claim/state/release/assembly and
-MC-5 edge registry/record/catalog stack after its claim/state/release/assembly
-and edge registry/record controls pass and its whole consumer review finds no
-current scientific consumer, gate, released
-validator, writer, or product authority. The complete A1 S1 scientific test
-remains, without its redundant edge projection. Exact-byte-bound DAG codec and
-successor assembly/session sources remained at that checkpoint for the later
-composite-Runtime review; P1-R76 removes their final executable consumers. The
-pre-cut `3d2bd829` Runtime
-already failed closed at its two stale scalar-context callback digests; this
-cut does not refresh frozen bindings merely to preserve a nominal opener.
-P1-R74 removes the resulting obsolete downstream scalar/A1 release surface as
-one 46-source cluster: its direct-current profile graph, release/origin-support
-adapters, Runtime and record readers, callback/source projections, repository
-envelope audits, and focused controls. The old pure 81/80/83-profile registry
-controls pass before removal, while the current origin-support route remains
-fail-closed at the already stale callback prerequisite. At that checkpoint,
-retained consumers used the direct exact C6/C7 archive cores, pure category-v2
-claim and qualification semantics, the narrow G5 package reader, and the same
-frozen evidence bytes; P1-R91 later retires that historical-package reader.
-No compatibility wrapper or reminted Runtime replaces either cut.
-P1-R75 removes the separate 25-source single-sample `theory_factorized_*`
-experiment and its four private schemas after all ten cheap controls pass and
-the whole-tree audit finds only one external test-fixture import. The retained
-structured-ansatz exactifier/batch tests, complete rank-four A1 category
-control, and live finite-symmetry `N/F/R`-verifier-SP2-retention vertical pass
-after removal. Generic completion, verification, identity, and independent
-C6/C7 kernels remain. The old factorized result remains immutable at its
-producing revision, while its current replay/sibling adapter is explicitly
-deferred rather than kept as a second orchestration framework.
-Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
-and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
-and Git; they are not duplicated in this execution-order document.
+P1-R96 is the current protected code checkpoint. The lifecycle inventory has
+61 `live-core` and 700 `claim-scoped` executable sources: 761 files and
+324,525 physical source lines. This is a material reduction from the
+pre-contraction tree, but it remains above both the 300-file and 120,000-line
+maintainability ceilings.
 
-P1-R76 removes the fifty-source, 24,952-line CR-1 receipt/successor,
-source-blind-postfreeze, and full own-canon-index consumer graph after the
-retained source-blind complete-category sentinel passes without that
-dependency.
+The live five-stage complete-category vertical, direct N and based-ring
+component boundaries, selected exact verifier/identity kernels, and named R4,
+Z5, Z14, A1, and external-source experiments remain. Retired aggregate
+Runtime/release/package/profile trees are recoverable from Git and their
+immutable artifacts and dated observations remain unchanged; they are not
+preserved as compatibility wrappers.
 
-P1-R77 removes 69 stale numbered Atlas and refinement-packaging Python
-sources containing 19,152 lines. Exact identity and subject differentials pass;
-the old component and Runtime chains fail closed before the cut, while all
-fourteen valid current registry/`N`/based-ring source closures and their
-selected callbacks pass after it. Eight lower identity/subject implementation
-files remain because those valid closures still bind their exact bytes. No
-current or frozen artifact is reminted to erase that dependency. At that
-checkpoint the lifecycle inventory contained 58 `live-core` and 919
-`claim-scoped` executable sources: 977 files and 445,679 lines in total.
+The latest external-source cuts remove unattached Kac and GHY native-profile
+experiments and the process-local AnyonWiki exact-source parse/validity
+campaign. The current external boundary retains source universes and
+occurrence inventories, accepted semantics, the three-source union and
+policy/scope, exact-negative checks, the generic modular comparator, targeted
+A1 bridges, and the shared Julia exact parser required by independent
+based-ring FP derivation. The historical 410-pair AnyonWiki validity result
+remains bound to exact commit `32460841`; current executable replay of that
+campaign is deferred and no source-truth or disposition authority follows.
 
-P1-R78 removes the fifteen-source, 3,572-line L0 partial-canonical and
-incremental-associativity qualification/activation producer chain after its
-algorithm was selected into the retained v3 campaign. The current candidate
-implementations and whole-subtree campaign pass their pre-cut controls and
-bind the immutable activation-review JSON directly. Generated JSON, schemas,
-Lean proofs, released rings, and Git history remain; no completed evidence is
-rewritten. The lifecycle inventory now contains 58 `live-core` and 904
-`claim-scoped` executable sources: 962 files and 442,107 lines in total.
+This document contraction is the post-P1-R96 usability increment. Current
+documents keep scientific state, ownership, gaps, execution order, release
+nodes, and maintenance rules; per-unit P1-R chronology remains in
+`tasks/ledger.jsonl`, dated reports, and Git.
 
-P1-R79 removes the twelve-source, 8,306-line stale A1 fusion-path performance
-experiment and its four private schemas. The branch was never activated: its
-candidate verifier now correctly rejects the changed dense-verifier source,
-its construction freeze retained a stale source-count assertion, and its
-downstream real differential had no tracked result or current consumer. The
-immutable scheduler qualification and its schema remain as historical
-evidence. Complete A1 construction/coherence/identity/persistence controls and
-the independent family same-campaign resume path remain selected. The
-lifecycle inventory now contains 58 `live-core` and 892 `claim-scoped`
-executable sources: 950 files and 433,801 lines in total. This remains far
-above the physical exit ceiling.
-
-P1-R80 removes the closed flat-current Atlas Runtime/admission/support/state/
-assembly/session graph together with its unselected current-CR1 and selected-
-origin projection replay: thirty executable sources and 11,840 source lines,
-plus nine private schemas. Its exact pre-cut source manifest remains recorded
-in the ledger. The composite Runtime already failed closed on stale callback
-bytes, while the separate current-CR1 and origin-projection controls still
-passed their own non-authoritative archive propositions. Static include review
-and the then-formal G5 independent test established that G5 used the retained
-Layer-85 archive-only path rather than this current-CR1 branch. P1-R91 later
-retires that package-specific executable path. Frozen JSON,
-the common record engine, direct F/R C7 owners, and selected independent
-mathematics remain; no compatibility Runtime replaces the cut.
-
-P1-R81 removes the isolated symmetry-primary subject-bound local-validity
-splitter as one whole experiment: its Python owner/test, private Julia driver,
-and two private kernel schemas. The frozen pre-cut test passes its complete
-four-level A1 F-parent/R-child receipt and negative controls. No source,
-artifact, gate, result, or protected computation consumed it. Complete A1
-construction, dense pentagon/two-hexagon verification, independent member
-replay, identity, and persistence remain selected; only the unselected
-process-local optimization that avoided replaying pentagon in the R child is
-deferred. The lifecycle inventory now contains 58 `live-core` and 859
-`claim-scoped` executable sources: 917 files and 419,370 lines in total. P1-R
-remains above both exit ceilings.
-
-P1-R82 removes the unconsumed bounded-rank-five planning-manifest cluster:
-two executable sources and 840 source lines, plus its private schema and
-candidate JSON. The pre-cut control replays all sixteen released rank-five
-rings and its closed-world negative cases, but the cluster has no runner,
-consumer, gate, retained-result binding, or protected computation. The
-released L0 canon remains the current complete rank-five input owner; a future
-category run will consume it directly instead of reviving this duplicate
-freeze. The lifecycle inventory now contains 58 `live-core` and 857
-`claim-scoped` executable sources: 915 files and 418,530 lines in total. P1-R
-remains above both exit ceilings.
-
-P1-R83 removes the three residual flat-current scalar/A1 executable readers
-and 579 source lines. The old downstream observation fails closed on its stale
-direct Runtime bytes; the adjacent 88-profile snapshot loader has no callback,
-release authority, or consumer. Source/digest searches find only frozen JSON
-and the historical audit, and no gate or protected computation selects the
-branch. Those JSON and schema bytes remain unchanged. Formal G5 still uses the
-independent 85-profile archive-only replay. The lifecycle inventory now
-contains 58 `live-core` and 854 `claim-scoped` executable sources: 912 files
-and 417,951 lines in total.
-
-P1-R84 removes the two-source flat-current callback activation Runtime/test
-and 408 net source lines. Eleven valid N/based-ring scopes retain byte-identical
-descriptor bindings; their complete source closures are now checked directly
-when the retained descriptor owner mints or validates a binding. Ten stale
-F/R/scalar scopes already failed closed on deleted historical dependencies and
-are no longer borrowed by otherwise independent mathematical tests. No dynamic
-callback loader or second callback identity replaces the cut. The immutable
-43-implementation registry and frozen Runtime/envelope artifacts remain
-unchanged. The lifecycle inventory now contains 58 `live-core` and 852
-`claim-scoped` executable sources: 910 files and 417,543 lines in total. P1-R
-remains above both exit ceilings.
-
-P1-R85 removes the remaining ten-source scalar/A1 release-snapshot cluster and
-1,829 source lines. Its occurrence, registry-snapshot, and semantic-seed
-controls passed before removal; its callback-binding control already failed
-closed on a retired upstream source. The cluster had no consumer outside its
-own focused controls and supplied no gate, result, release authority, or
-protected worker. Frozen JSON, schemas, and independent archive evidence are
-unchanged. The retained Layer 37--85 receipt controls continue to pass at
-their exact counts. The lifecycle inventory now contains 58 `live-core` and
-842 `claim-scoped` executable sources: 900 files and 415,714 lines in total.
-P1-R remains above both exit ceilings.
-
-P1-R86 removes the two executable A1 level-14 performance-manifest sources and
-693 lines. They generated and tested an unexecuted denominator, not a category
-or runner. The frozen JSON/schema, retained A1 constructor, and independent
-Julia replay are unchanged. Pre-cut controls and an independent channel-count
-enumeration reproduce `680/94836/651` `N/F/R`. The lifecycle inventory now
-contains 58 `live-core` and 840 `claim-scoped` executable sources: 898 files
-and 415,021 lines in total. P1-R remains above both exit ceilings.
-
-P1-R87 removes the default-unrun rank-four whole-cohort real-integration
-harness and its sole test: two executables and 389 lines. It was only an
-operational wrapper around the retained public ten-ring runner and had no
-result, gate, frozen-artifact binding, protected worker, solver, verifier, or
-resume state. The rank-four manifest, runner, conservative whole-ring resume,
-and complete `R4_005 = A1_7_even` controls pass across the cut. The lifecycle
-inventory now contains 58 `live-core` and 838 `claim-scoped` executable
-sources: 896 files and 414,632 lines in total. P1-R remains above both exit
-ceilings.
-
-P1-R88 removes the fourteen-executable, 9,426-line Kac rank-15
-feedback/prepared-record/fibre and unrun watched-corpus qualification cluster,
-together with its three private schemas and obsolete campaign plan. The
-historical 121-pair terminal result, producing revision, and Git source remain
-unchanged; current main no longer carries its experiment-specific build,
-reopen, progress, and real-run scaffolds. The retained canonical SAT watched
-validator, complete finite-symmetry vertical, and all five complete
-`R4_005 = A1_7_even` paths pass after the cut. The lifecycle inventory now
-contains 58 `live-core` and 824 `claim-scoped` executable sources: 882 files
-and 405,204 lines in total. P1-R remains above both exit ceilings.
-
-P1-R89 freezes the complete `R4_005 = A1_7_even` workload, moves its generic
-independent scalar C6 kernel into the current verification boundary, and
-removes the obsolete causal finite-family package/release/qualification graph
-and its downstream legacy causal external-modular consumer. The pre-cut
-two-F/four-R atlas control passed through qualification and modular projection;
-the current exact modular comparator remains. The old and new R4 kernel
-scientific projections are exactly equal, physical reopen passes, and matched
-executions took 37.81 and 36.65 seconds. The source-bound implementation,
-receipt, and archive IDs intentionally differ. This removes 24 executable
-sources and 14,023 net lines; the lifecycle inventory is now 62 `live-core`
-and 796 `claim-scoped` sources, 858 files and 391,181 lines in total.
-
-P1-R90 completes that Atlas direct-component cutover. It removes the flat
-current component loader/test and the eight residual numbered identity/subject
-sources without changing the frozen descriptor artifact. Direct N callbacks
-retain the same four exact identities on the fixed Fibonacci control. The E3
-owner now creates and validates one local 28-file implementation binding and
-does not accept a caller-injected generic component identity. Complete N/F/R,
-lane-neutral category, and category-v2 controls pass. This removes 10
-executable sources and 2,618 net lines; the lifecycle inventory is now 62
-`live-core` and 786 `claim-scoped` sources, 848 files and 388,563 lines in
-total. The external LRAT producer/reference binaries were unavailable for a
-fresh composite-E3 native run, so that proposition remains a named focused
-follow-up rather than an inferred pass.
-
-P1-R91 removes the 38-source, 26,347-line executable Layer-37-through-85
-scalar/A1 package replay and its one-package G5 command. Pre-cut controls
-validated all frozen layer receipts and independently recomputed the exact
-two-F/four-F/R/A1 returned batch and unique A1 intersection. The immutable
-receipt JSON, schemas, reports, and Git history remain. The recorded package
-and final receipt bytes were already absent from project storage, so the
-command could not reopen its claimed input. Current A1 cross-path and complete
-category controls remain; G5 is now selected separately for each new milestone
-claim. The lifecycle inventory is 61 `live-core` and 749 `claim-scoped`
-sources, 810 files and 362,216 lines in total. P1-R remains above both exit
-ceilings.
-
-P1-R92 removes the six-source, 9,696-line complete-envelope/CR-1 transport and
-independent archive replay. Its Python exact-roundtrip control and 188 Julia
-parser/archive/graph/oracle/route controls pass at pre-cut commit `3d934349`.
-Fresh real replays reopen the fixed 93-artifact/120-occurrence A1 and
-118-artifact/173-occurrence scalar archives without recomputing category
-algebra or acquiring scientific authority. The 6.94GB historical oracle,
-three receipts, three schemas, dated reports, and producing revisions remain;
-the old-A1 source bytes are recoverable exactly at `19a2efe`. The lifecycle
-inventory is now 61 `live-core` and 743 `claim-scoped` sources, 804 files and
-352,520 lines in total. P1-R remains above both exit ceilings.
-
-P1-R93 removes seven self-consuming release/qualification/handoff Python
-sources and 5,242 executable lines, plus one private schema. The pre-cut
-release, qualification, and lane-neutral mutation controls pass. The retained
-category-v2 member/pair semantics, complete rank-four A1 category control, and
-live finite-symmetry retained-evidence path pass after removal. Frozen runtime
-JSON and its release/qualification schemas remain unchanged. The lifecycle
-inventory is now 61 `live-core` and 736 `claim-scoped` sources, 797 files and
-347,278 lines in total. P1-R remains above both exit ceilings.
-
-P1-R94 removes four Kac native-profile experiment sources and the three-source
-selected-native stream diagnostic: seven claim-scoped executables and 4,088
-source lines. Their complete pre-cut controls covered all 426 pinned Kac
-records and the ordered 3,848-record AnyonWiki/GHY/Kac stream; the stream was
-process-local, wrote no artifact, and was not selected by a current consumer.
-Across the cut, the generic/AnyonWiki native profiles, exact-negative path,
-three-source union and policy, scope contract, and reviewed Kac/GHY A1 bridge
-decisions pass. Static semantic inputs, external captures, selector
-membership, targeted bridge decisions, and historical data remain unchanged.
-The lifecycle inventory is now 61 `live-core` and 729 `claim-scoped` sources,
-790 files and 343,190 lines in total. P1-R remains above both exit ceilings.
-
-P1-R95 removes four self-consuming GHY native-profile experiment sources and
-6,534 executable lines, plus the 305-line private successor-projection schema
-and 21-line implementation-only legacy adapter contract. The pre-cut focused
-control and complete streamed replay cover the 677-record legacy source plus
-657 separately timed current-support annex profiles. The retained GHY source
-universe and captures, legacy/current semantic documents and schemas, current-
-support contract, three-source union/policy/scope, and targeted A1 bridge
-decisions remain unchanged. The lifecycle inventory is now 61 `live-core` and
-725 `claim-scoped` sources and 786 files. The P1-R95 checkpoint contained
-336,656 lines; the current R4 observability correction brings the executable
-total to 336,743 lines. P1-R remains above both exit ceilings. Post-cut
-retained-source, union, policy/scope, A1
-bridge, and real AnyonWiki exact-negative controls pass; the union replay
-accounts for all 2,745 + 677 + 426 = 3,848 records.
-
-P1-R96 removes 25 self-consuming AnyonWiki exact-source parse-profile and
-source-datum-validity executable sources and 12,218 executable lines, plus two
-private schemas and 643 schema lines. The pre-cut source manifest digest is
-`ba0aa9bf0166e98d2de910e9dae79fd39ce50d684384b00c3689619040d80dfa`:
-the SHA-256 of path-sorted `<path><TAB><file-sha256><LF>` rows for all 27
-removed source/schema files.
-A cross-language reverse-consumer audit found that independent based-ring FP
-derivation still includes the 744-line Julia exact parser, so that shared
-mathematical kernel remains. The source universe, occurrence inventory,
-accepted source semantics, generic modular comparator, exact-negative path,
-three-source union, targeted A1 bridges, frozen reports, and external data are
-unchanged. The lifecycle inventory is now 61 `live-core` and 700
-`claim-scoped` sources, 761 files and 324,525 lines in total. The complete
-410-pair source-datum-validity campaign had already passed at exact commit
-`32460841`, with the 382 proved, eight exact-refuted, and 20 typed-unresolved
-assertion-level partition recorded in the ledger and dated audits. P1-R96 does
-not rerun or strengthen that historical observation; current executable replay
-is deferred.
-
-Before another executable cluster is selected, close a separate documentation
-contraction increment. `STATUS.md`, this roadmap, and `ARCHITECTURE.md` must
-retain current scientific state, live ownership, gaps, work order, release
-nodes, and maintenance rules while removing the repeated P1-R unit-by-unit
-chronology already preserved in the ledger, dated reports, and Git. Review all
-repository documentation entry points again after that contraction. This is a
-usability correction, not permission to remove evidence or weaken a scientific
-control.
-
-The next material P1-R unit is selected by a new reverse-consumer and source-
-volume audit. Exact solver/verifier kernels must not be removed merely for
-size. Remaining external-profile/product campaign code and layered
-claim-scoped A1 family/campaign code require their current search and assurance
-consumers to be mapped before any cut. Do not start a deletion wave or a
-replacement framework from filename or line count alone.
-
-Select later P1-R units in this order:
+Before selecting the next executable cluster, perform a fresh reverse-consumer,
+dynamic-binding, source-volume, artifact, and protected-computation audit.
+Then:
 
 1. prefer a whole self-consuming owner/backend/glue/test or one-shot-writer
    cluster whose retained proposition already has a named current owner;
-2. retain the completed direct N and based-ring E3 component boundaries; do
-   not revive the flat Atlas registry or refresh its frozen digest;
-3. distinguish active generic R4 solver kernels from historical release replay
-   layers before selecting either for Python/Julia migration or retirement;
-4. preserve selected independent mathematics, immutable completed evidence,
-   and protected computations even when their old orchestration is removed;
-5. make any Python/Julia cutover on one frozen exact workload and one named
-   consumer, with exact-output and resource differentials; and
-6. keep current documents compact, leaving detailed chronology in the ledger,
-   reports, and Git.
-
-P1-R remains coupled with P1-A rather than serializing it. A contraction unit
-must not delay a safe bounded search increment, and a search increment must not
-reintroduce a second framework or chronological wrapper stack. P1-R completion
-does not wait for R4, Z5, or Z14 to terminate; those frozen tasks constrain only
-the source and evidence they actually consume.
+2. retain direct N, based-ring E3, exact solver/verifier, and independent
+   mathematical kernels unless one fixed-workload differential justifies a
+   cutover;
+3. distinguish active generic R4 algorithms from historical release replay;
+4. preserve immutable completed evidence and protected computations;
+5. make Python/Julia changes only for a named consumer with exact-output and
+   resource differentials; and
+6. remove an obsolete cluster in the same increment as its successful
+   proposition-sized non-weakening control.
 
 ### P1-A — active rapid LLM-compatible symmetry search
 

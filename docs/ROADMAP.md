@@ -233,26 +233,27 @@ requirements are confirmed; concrete designs remain subject to incremental
 review in [the realization design](design/realization-protocol.md). DMRG is
 deferred, and the existing theory tasks continue independently.
 
-First complete the [lattice/ED review](reports/lattice-contract-ed-review-2026-09-04.md)
-against `liangdonghu/autoTQFT:hu/lattice-numerics-architecture`, pinned at
-`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` during the source correction.
-The earlier review covered the upstream `8cda9f42` snapshot. Trace the added
-planning, execution, acceptance, candidate-manifold, and reporting code, and
-determine how it consumes or isolates the unchanged evidence functions.
-Record the repository identity as well as the branch and exact revision.
-
-Use that completed review for joint confirmation of the finite-system
-question, actual verified target input, observable family, and controls.
+Use the [completed scoped fork review](reports/lattice-ed-fork-execution-review-2026-09-04.md)
+of `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
+`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` for joint confirmation of the
+finite-system question, actual immutable verified target input, observable
+family, and controls. That review supersedes the earlier upstream snapshot's
+execution inventory and distinguishes new candidate guards from remaining
+legacy defects. It does not qualify the full acceptance or artifact CLI path.
 The existing toric-code calibration proposal uses a complete small-system
 spectrum and local-operator projections with a local-degeneracy control; its
 geometry, algorithms, thresholds, and interfaces remain provisional.
 
 Implement only the confirmed measurement path and the smallest consumed theory
-boundary. Resolve each reviewed coverage, quantification, failure-semantics, or
-normalization defect before using the affected component for scientific
-acceptance. The branch review does not imply adoption of the whole branch or
-qualification of its results. Subsequent studies address stronger realization
-evidence and proposal feedback under their own declared scopes.
+boundary. Reuse reviewed fork mechanisms where they serve that path. Resolve
+each coverage, quantification, failure-semantics, normalization, or summary
+ambiguity problem before using the affected component for scientific evidence.
+Preserve previous studies and selection history in external run roots; the
+fork's whole-workspace cleanup is not an integration default. The first concrete
+request must identify its worker, independent checks, and retained outputs.
+The review does not imply adoption of the whole branch or qualification of its
+results. Subsequent studies address stronger realization evidence and proposal
+feedback under their own declared scopes.
 
 This sequence does not require global category classification, a public writer,
 or DMRG. It does require the actual target's exact prerequisites and the

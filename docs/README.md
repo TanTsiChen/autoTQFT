@@ -79,8 +79,12 @@ a substitute for the roadmap or status page.
   decisions. [Its index](decisions/README.md) records their status.
 - `docs/reports/` contains dated audits, experiment reports, and checkpoints.
 - [Lattice contract and ED review](reports/lattice-contract-ed-review-2026-09-04.md)
-  records the pinned branch audit, evidence-function counterexamples, and a
-  provisional first-calibration proposal.
+  records the upstream snapshot audit, evidence-function counterexamples, and
+  a provisional first-calibration proposal.
+- [Contributor-fork ED execution review](reports/lattice-ed-fork-execution-review-2026-09-04.md)
+  examines the later fork's execution and reporting paths, qualifies the earlier
+  findings' reachability, and records new summary counterexamples and integration
+  boundaries.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.

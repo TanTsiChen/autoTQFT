@@ -13,15 +13,17 @@ order.
 The category-to-lattice integration line has a confirmed scientific and
 incremental-design boundary in
 [ADR 0055](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
-The [lattice/ED review](docs/reports/lattice-contract-ed-review-2026-09-04.md)
-covers the upstream branch snapshot `8cda9f42`, not the contributor fork's
-current development tip. The source check found the fork at `f76c64bd`, with
-additional execution and reporting code awaiting review. The four reproduced
-evidence defects concern files unchanged between those revisions; their
-handling in the new workflows remains unreviewed. The finite-model probes
-establish calibration feasibility, without qualifying a numerical pipeline or
-establishing a lattice realization. Concrete protocols and interfaces remain
-open.
+The [contributor-fork review](docs/reports/lattice-ed-fork-execution-review-2026-09-04.md)
+examines `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at `f76c64bd`.
+It identifies reusable planning, runtime, candidate-enumeration, and reporting
+mechanisms, including execution through reviewed run-local implementations.
+The new candidate entry guards missing coverage, while two reproduced summary
+problems still obscure unresolved multiplicity or S-branch evidence. Earlier
+claim-aggregation and local-projection defects remain in their affected paths.
+The workspace cleanup policy also needs adaptation for retained study evidence.
+The scoped tests and finite-model probes establish calibration feasibility;
+they do not qualify the full acceptance driver, a numerical pipeline, or a
+lattice realization. Concrete protocols and interfaces remain open.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

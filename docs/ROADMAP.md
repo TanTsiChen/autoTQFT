@@ -44,8 +44,7 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R98 is the current protected checkpoint;
-   P1-R99 is an unprotected candidate pending its exact detached gate.
+   workload and named consumer. P1-R99 is the current protected checkpoint.
    Select another material unit only after a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -171,8 +170,8 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R98 is the current protected code checkpoint. After the P1-R99 candidate
-cut, the lifecycle inventory has 61 `live-core` and 687 `claim-scoped`
+P1-R99 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 687 `claim-scoped`
 executable sources: 748 files and 313,338 physical source lines. This remains
 above both the 300-file and 120,000-line maintainability ceilings.
 
@@ -222,7 +221,9 @@ The completed exact-`d9f0fe35` run remains fixed in ledger sequence 568 with
 The generic scope freeze/reopen owner, AnyonWiki/GHY/Kac source-universe
 generators, no-dedup union selector, rank-three action consumer, and frozen
 registration identities remain. The pre-cut structural and retained scope and
-union controls pass; exact detached-gate protection remains pending.
+union controls pass. Its detached complete development gate passed at exact
+commit `97d665fb` in 212.24 seconds with 2,886,320,128 bytes peak RSS and zero
+swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

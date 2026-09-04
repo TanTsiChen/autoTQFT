@@ -93,8 +93,8 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout after the protected P1-R98 checkpoint and the P1-R99
-candidate cut is intentionally asymmetric:
+The executable layout at the protected P1-R99 checkpoint is intentionally
+asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;

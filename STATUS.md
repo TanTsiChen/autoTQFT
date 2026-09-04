@@ -70,8 +70,7 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the protected P1-R98 checkpoint and the
-unprotected P1-R99 candidate has removed the obsolete
+Repository contraction through the protected P1-R99 checkpoint has removed the obsolete
 rank-eight development framework, causal/factorized symmetry and release
 frameworks, flat Atlas/CR-1 Runtime and package chains, completed one-shot
 writers, and unconsumed external-profile campaigns. Their immutable artifacts,
@@ -100,7 +99,9 @@ P1-R99 removes only the self-consuming real 3,848-record reference-scope freeze
 harness and its structural control. The exact `d9f0fe35` run remains recorded,
 while the generic scope freeze/reopen owner, three source-universe generators,
 union selector, rank-three action consumer, and frozen scope identity remain.
-P1-R99 is a candidate until its exact detached development gate passes.
+Its exact detached development gate passed at commit `97d665fb` in 212.24
+seconds with 2,886,320,128 bytes peak RSS and zero swaps; P1-R99 is therefore
+the current protected code checkpoint.
 
 ## Scientific state by lane
 
@@ -395,8 +396,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R98 remains the current protected code checkpoint. The P1-R99 candidate
-contains 748 executable sources and 313,338 physical source lines, including the same
+P1-R99 is the current protected code checkpoint. It contains 748 executable
+sources and 313,338 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

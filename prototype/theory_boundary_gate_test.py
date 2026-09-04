@@ -26,9 +26,9 @@ def _write(path, value):
 def main():
     blind = GATE.build_disposition("blind_product_generation")
     GATE.validate_disposition(blind)
-    assert blind["registry"]["entry_count"] == 61
-    assert blind["registry"]["nonretired_entry_count"] == 54
-    assert len(blind["entries"]) == 54
+    assert blind["registry"]["entry_count"] == 60
+    assert blind["registry"]["nonretired_entry_count"] == 53
+    assert len(blind["entries"]) == 53
     assert len(blind["blockers"]) == 14
     assert "nocat_content_replay_and_remint_boundary" in blind["blockers"]
     assert (

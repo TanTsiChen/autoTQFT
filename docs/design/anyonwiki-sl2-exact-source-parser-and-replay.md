@@ -2,10 +2,13 @@
 
 **Audience:** external-validation implementers and scientific reviewers
 
-**Status:** accepted claim-scoped parser/replay design; no database, product,
-release, or source-truth authority. Dated outcomes belong to the linked audit
-reports, while current priority and implementation state are owned by the
-[roadmap](../ROADMAP.md) and [project status](../../STATUS.md).
+**Status:** historical/deferred implementation design. P1-R96 retires the
+process-local Python primary/replay profiles and source-datum-validity
+campaign. The shared Julia exact parser remains only because the retained
+independent based-ring FP derivation consumes it. Accepted source semantics,
+inventories, and dated reports remain; none has database, product, release, or
+source-truth authority. Current priority and implementation state are owned by
+the [roadmap](../ROADMAP.md) and [project status](../../STATUS.md).
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -514,9 +517,11 @@ parse per occurrence, exact global occurrence accounting, zero swallowed
 operational failures, and no partial sealed result. Snapshot counts and timing/
 memory observations are reported but never used as admission thresholds.
 
-## 10. Qualification order and stop conditions
+## 10. Historical qualification order and stop conditions
 
-Any implementation of this design is qualified in this order:
+The following records the qualification order required by this design; it is
+not a current implementation plan or permission to restore the retired
+campaign:
 
 1. freeze candidate schemas for the exact AST, algebraic value, per-coordinate
    result, whole-block receipt, and disjoint failure states;
@@ -539,6 +544,13 @@ Any implementation of this design is qualified in this order:
 Frozen observations from earlier qualifications are retained in the reports
 linked at the beginning of this document. Reusing them under a changed source
 snapshot, grammar, checker, or product subject requires a new bound run.
+
+The complete 410-pair source-datum-validity campaign passed historically at
+exact commit `32460841`; its assertion-level partition remains in the ledger
+and dated audits. P1-R96 deliberately does not rerun or reinterpret it. A
+future selected comparison consumer must justify and qualify only the minimum
+source-specific parser/validity boundary it actually needs; historical code or
+observations do not become current authority through retention or removal.
 
 Pause for a new human rule decision if the source grammar requires a construct,
 alias, branch, root order, or matrix interpretation not defined here or in the

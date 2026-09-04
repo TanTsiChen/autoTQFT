@@ -56,8 +56,12 @@ The current executable slice is:
    while retaining the three-source union/policy/scope and targeted A1 bridge
    semantics. P1-R95 retires the similarly unconsumed GHY native-profile
    primary/replay experiment and its private output contract while preserving
-   the GHY source, semantic, union/policy, and A1 bridge boundary. Select the
-   next material unit only after a fresh
+   the GHY source, semantic, union/policy, and A1 bridge boundary. P1-R96
+   retires the process-local AnyonWiki exact-source parse profiles and
+   source-datum-validity campaign while preserving the shared Julia parser
+   required by independent based-ring FP derivation and the current source,
+   semantic, union, comparator, exact-negative, and A1 bridge boundaries.
+   Select the next material unit only after a fresh
    reverse-consumer and source-volume audit of the remaining claim-scoped
    corpus;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -465,10 +469,38 @@ support contract, three-source union/policy/scope, and targeted A1 bridge
 decisions remain unchanged. The lifecycle inventory is now 61 `live-core` and
 725 `claim-scoped` sources and 786 files. The P1-R95 checkpoint contained
 336,656 lines; the current R4 observability correction brings the executable
-total to 336,742 lines. P1-R remains above both exit ceilings. Post-cut
+total to 336,743 lines. P1-R remains above both exit ceilings. Post-cut
 retained-source, union, policy/scope, A1
 bridge, and real AnyonWiki exact-negative controls pass; the union replay
 accounts for all 2,745 + 677 + 426 = 3,848 records.
+
+P1-R96 removes 25 self-consuming AnyonWiki exact-source parse-profile and
+source-datum-validity executable sources and 12,218 executable lines, plus two
+private schemas and 643 schema lines. The pre-cut source manifest digest is
+`ba0aa9bf0166e98d2de910e9dae79fd39ce50d684384b00c3689619040d80dfa`:
+the SHA-256 of path-sorted `<path><TAB><file-sha256><LF>` rows for all 27
+removed source/schema files.
+A cross-language reverse-consumer audit found that independent based-ring FP
+derivation still includes the 744-line Julia exact parser, so that shared
+mathematical kernel remains. The source universe, occurrence inventory,
+accepted source semantics, generic modular comparator, exact-negative path,
+three-source union, targeted A1 bridges, frozen reports, and external data are
+unchanged. The lifecycle inventory is now 61 `live-core` and 700
+`claim-scoped` sources, 761 files and 324,525 lines in total. The complete
+410-pair source-datum-validity campaign had already passed at exact commit
+`32460841`, with the 382 proved, eight exact-refuted, and 20 typed-unresolved
+assertion-level partition recorded in the ledger and dated audits. P1-R96 does
+not rerun or strengthen that historical observation; current executable replay
+is deferred.
+
+Before another executable cluster is selected, close a separate documentation
+contraction increment. `STATUS.md`, this roadmap, and `ARCHITECTURE.md` must
+retain current scientific state, live ownership, gaps, work order, release
+nodes, and maintenance rules while removing the repeated P1-R unit-by-unit
+chronology already preserved in the ledger, dated reports, and Git. Review all
+repository documentation entry points again after that contraction. This is a
+usability correction, not permission to remove evidence or weaken a scientific
+control.
 
 The next material P1-R unit is selected by a new reverse-consumer and source-
 volume audit. Exact solver/verifier kernels must not be removed merely for

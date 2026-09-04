@@ -177,6 +177,20 @@ contract, and targeted A1 bridge decisions remain. A future GHY comparison
 consumer may add the minimum normalization it actually needs, but the removed
 process-local parser/replay pair is not an architectural compatibility layer.
 
+P1-R96 removes the process-local AnyonWiki exact-`S+h` primary/replay profile,
+source-datum-validity checkers, backend wrappers, and source-specific modular
+comparison integration. They formed a self-consuming experiment rather than
+the current external-comparison architecture. The shared Julia exact parser
+remains because independent based-ring FP derivation consumes it; this is a
+mathematical dependency, not retention of the retired profile/campaign layer.
+The current external boundary remains the AnyonWiki source universe,
+occurrence inventory, accepted source semantics, generic exact modular
+comparator, exact-negative path, three-source union, targeted A1 bridges,
+frozen reports, and external source data. The complete historical 410-pair
+validity campaign remains recorded at its exact producing commit; it is not a
+current architecture layer, and current executable replay is deferred. Its
+assertion-level observations have no source-truth or disposition authority.
+
 P1-R78 removes the completed executable L0 qualification/performance/
 activation producer chain. The retained L0 experiment consists of the
 partial-canonical and incremental-associativity implementations plus the v3

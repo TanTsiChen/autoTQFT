@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 786 executable sources
-and 336,742 lines: 61 `live-core`, 725 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 761 executable sources
+and 324,525 lines: 61 `live-core`, 700 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -53,8 +53,8 @@ observed critical-pair queue of 280,728; batch 8 reached selected 16 and queue
 512,100. Both ended by signal 24 without a proposal, result, terminal
 accounting, or verifier output. The comparison therefore has no winner, but it
 is sufficient to reject batch-size tuning alone as the next R4 strategy. No
-heavy worker is currently active. The next R4 experiment must vary one
-structural method on a fixed exact workload and retain terminal exact
+R4, Z5, or Z14 heavy worker is currently active. The next R4 experiment must
+vary one structural method on a fixed exact workload and retain terminal exact
 accounting. The ordinary Z14 control, both interrupted R4 full arms, and Z5
 equivalence task remain stopped pending the route decisions in the roadmap.
 
@@ -402,6 +402,23 @@ comparison consumer, not retained as an unattached 5,666-line parser/replay
 pair. After removal, the retained GHY universe/capture controls, the exact
 3,848-record three-source union replay, policy/scope controls, both A1 bridge
 decisions, and the real AnyonWiki exact-negative integration pass.
+
+P1-R96 removes the process-local AnyonWiki exact-`S+h` primary/replay profile
+and source-datum-validity campaign: 25 executable sources and 12,218 lines,
+plus two private schemas. A cross-language reverse-consumer audit preserves
+the shared 744-line Julia exact parser because the retained independent
+based-ring FP derivation includes it. The source universe, occurrence
+inventory, accepted source semantics, generic exact modular comparator,
+three-source union, exact-negative path, A1 bridges, frozen reports, and
+external source data remain unchanged. Pre-cut controls covered all 46 source
+records on both parse paths, four validity sentinels, and the semion/anti-
+semion source-shaped comparison. The complete 410-pair validity campaign had
+already passed at exact commit `32460841`, producing 382 proved
+self-consistency candidates, eight exact refutation candidates, and 20 typed-
+unresolved data at assertion scope. P1-R96 does not rerun or reinterpret that
+historical campaign; its current executable replay capability is deferred. No
+source truth, product, database, or release authority is inferred from either
+the retired code or the retained observations.
 
 ## Scientific state by lane
 

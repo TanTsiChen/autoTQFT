@@ -248,11 +248,20 @@ of `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
 the defects to resolve in the consumed path. The audit is evidence for that
 selection, not qualification of the full acceptance or artifact CLI path.
 
-First map requested observations and validation obligations to the information
+First reconcile the scientific capability map using the
+[early-design preservation audit](reports/early-realization-design-preservation-audit-2026-09-04.md).
+Give construction routes, complementary outputs, mechanism validity studies,
+search experiments, and controls explicit roles. Mark initial, later, and
+superseded items with reasons; retain their connections without adopting the
+old protocol's unsafe rules or fixing a universal schema.
+
+Then map requested observations and validation obligations to the information
 ED must consume, derive, and retain. Record mandatory and conditional inputs,
 their scientific meaning, ownership, checks, and behavior when evidence is
-missing. Distinguish physical model definitions and finite instances from
-basis representations, optional symmetry reduction, observable-method
+missing. Reuse the existing assembly, instantiation, conformance, observation,
+analysis, and evidence responsibilities in the core contracts. Distinguish
+physical model definitions and finite instances from basis representations,
+optional symmetry reduction, observable-method
 applicability, solver controls, and measured quality. Include geometry,
 oriented-cycle, symmetry-action, and deformation-path requirements for
 prospective S/T methods even when their implementation comes later; valid ED

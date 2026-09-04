@@ -265,6 +265,46 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** identifies the scalar ground-space projection condition used to review local-indistinguishability diagnostics, including the allowed zero scalar.
 - **Applicability:** a finite set of numerical projections does not establish the theorem's local-domain, TQO-2, or perturbation hypotheses. The review's normalization counterexample is a separate elementary calculation.
 
+### `DMNO_Lagrangian_algebra_center@arxiv_1009_2117v2`
+
+- **Source:** Alexei Davydov, Michael Mueger, Dmitri Nikshych, and Victor Ostrik, [*The Witt group of non-degenerate braided fusion categories*](https://arxiv.org/abs/1009.2117v2).
+- **Pin:** arXiv:1009.2117v2.
+- **Locator:** Section 2.4, Definition 3.1, Definition 4.6, and Corollary 4.1.
+- **Repository role:** identifies the algebraic hypotheses missing from a construction-coverage scan based solely on modular data.
+- **Applicability:** requires the connected etale algebra in the stated non-degenerate braided setting. A dimension filter or proposed scan does not supply that witness or qualify a repository implementation.
+
+### `Kapustin_Fidkowski_commuting_projector_Hall@arxiv_1810_07756v1`
+
+- **Source:** Anton Kapustin and Lukasz Fidkowski, [*Local Commuting Projector Hamiltonians and the Quantum Hall Effect*](https://arxiv.org/abs/1810.07756v1).
+- **Pin:** arXiv:1810.07756v1.
+- **Locator:** Section 1, theorem on the ground-state bundle over holonomies, and its following thermodynamic interpretation.
+- **Repository role:** corrects the historical attribution of an electric Hall obstruction as a general chirality or solvability obstruction.
+- **Applicability:** local commuting projectors, on-site `U(1)`, and the stated torus/range conditions; the thermodynamic interpretation has additional assumptions. No generic-model no-go checker is qualified here.
+
+### `Kapustin_Spodyneiko_commuting_projector_thermal_Hall@arxiv_1905_06488v2`
+
+- **Source:** Anton Kapustin and Lev Spodyneiko, [*Thermal Hall conductance and a relative topological invariant of gapped two-dimensional systems*](https://arxiv.org/abs/1905.06488v2).
+- **Pin:** arXiv:1905.06488v2.
+- **Locator:** commuting-projector discussion immediately before Eq. (74).
+- **Repository role:** supplies the thermal Hall and edge chiral-central-charge argument when reviewing the old construction restrictions.
+- **Applicability:** retain locality, commuting-projector, reference-state, and limiting assumptions. This does not prohibit general interacting or other exactly solvable Hamiltonians.
+
+### `Chapman_Flammia_injective_free_fermion_mapping@arxiv_2003_05465v2`
+
+- **Source:** Adrian Chapman and Steven T. Flammia, [*Characterization of solvable spin models via graph invariants*](https://arxiv.org/abs/2003.05465v2).
+- **Pin:** arXiv:2003.05465v2.
+- **Locator:** Section 3, Theorem 1 and Eqs. (20)--(25); qualifications in Section 1.1.
+- **Repository role:** bounds a proposed solvability recognizer to the specified injective free-fermion mapping.
+- **Applicability:** the theorem concerns the declared Pauli-term mapping and frustration graph. Failure does not exclude other solution methods, and the citation does not qualify a repository recognizer.
+
+### `Gong_Zhu_Sheng_spontaneous_chiral_spin_liquid@arxiv_1312_4519v1`
+
+- **Source:** Shou-Shu Gong, Wei Zhu, and D. N. Sheng, [*Emergent Chiral Spin Liquid: Fractional Quantum Hall Effect in a Kagome Heisenberg Model*](https://arxiv.org/abs/1312.4519v1).
+- **Pin:** arXiv:1312.4519v1.
+- **Locator:** abstract, reported chiral order and spontaneous time-reversal breaking in a time-reversal-invariant model.
+- **Repository role:** motivates retaining spontaneous symmetry breaking when reviewing a proposed automatic chirality rejection.
+- **Applicability:** this is a reported numerical example, not an exact proof or a qualified repository control. A concrete symmetry-based obstruction must state its own hypotheses.
+
 ### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
 
 - **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.

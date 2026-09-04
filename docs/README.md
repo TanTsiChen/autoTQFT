@@ -40,7 +40,7 @@ or execution history.
 
 ## Search and system design
 
-- [Category-to-lattice and ED evidence design](design/realization-protocol.md):
+- [Realization research and automated lattice ED design](design/realization-protocol.md):
   confirmed scientific requirements, independent theory/numerical boundaries,
   and concrete choices to confirm incrementally during development.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
@@ -85,6 +85,10 @@ a substitute for the roadmap or status page.
   examines the later fork's execution and reporting paths, qualifies the earlier
   findings' reachability, and records new summary counterexamples and integration
   boundaries.
+- [Early realization-design preservation audit](reports/early-realization-design-preservation-audit-2026-09-04.md)
+  compares the original architecture and detailed realization design with the
+  integration rewrite, distinguishing omitted capabilities, existing contract
+  obligations, and historical rules that require correction.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.

@@ -27,6 +27,11 @@ framework; the component checks and isolated calculations do not establish
 framework completion or qualify a lattice realization. Concrete protocols and
 interfaces remain open under the
 [automated ED requirements](docs/design/realization-protocol.md#7-automated-ed-framework-and-incremental-design).
+The [early-design preservation audit](docs/reports/early-realization-design-preservation-audit-2026-09-04.md)
+finds that the integration design still omits specific construction, mechanism,
+search, and control uses, while several required evidence semantics already
+remain in the core contracts. Reconciliation of the capability map is pending;
+the audit does not qualify additional numerical methods.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

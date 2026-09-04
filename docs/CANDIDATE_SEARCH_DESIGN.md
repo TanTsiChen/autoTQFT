@@ -71,13 +71,15 @@ selection, GAP-backed structure, literature-informed heuristics, and human
 proposal. A method may operate in either coordinate and cannot change the
 downstream success predicate.
 
-The initial real-model calibration asks for four bounded pointed-V4 parameters
-and compares them with four deterministic slots. The response has no tools or
-feedback and may contain duplicates. This is instrument calibration on a known
-stratum, not discovery.
+The initial real-model calibration asked for four bounded pointed-V4 parameters
+and compared them with four deterministic slots. The response had no tools or
+feedback. All eight slots completed the exact terminal path; the model arm
+yielded two distinct SP2 identities and the deterministic arm one, with one
+identity in common. This remains instrument calibration on a known stratum,
+not discovery or a permanent proposal allocation.
 
-A later constructor domain may be qualified before S1 without becoming S2.
-The current `Z/2 x Z/4` pointed-quadratic profile enumerates 64 compact source
+A constructor domain may be qualified without thereby becoming S2. Before S1,
+the current `Z/2 x Z/4` pointed-quadratic profile enumerated 64 compact source
 parameters. Its exact finite audit computes 30 automorphism orbits, and one
 nontrivial mate of the designated control shares its SP2 identity after both
 traverse the complete verifier/retention path. It is deliberately absent from

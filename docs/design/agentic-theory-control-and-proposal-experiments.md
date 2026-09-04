@@ -72,9 +72,11 @@ and joins both exact byte identities to the corresponding retained member.
 
 The focused fake transports qualify request construction, failure behavior,
 strict output validation, local zero-tool event accounting, and the portable
-manifest only. A development real-model observation exists only when the
-ephemeral local Codex contract produced a validated response and run manifest.
-The later API observation is a separate release transport qualification.
+manifest only. The first development real-model observation is now terminal at
+exact code commit `e3e5edf3`: one zero-tool local Codex response produced four
+validated parameters, and all four model slots plus all four deterministic
+slots completed and publicly reopened through the common exact path. The later
+API observation remains a separate release transport qualification.
 
 ## Success accounting
 
@@ -95,7 +97,10 @@ downstream resource counts remain separate.
 
 A successful slot is not a new category. The V4 stratum is a known-family
 instrument calibration. It tests whether the method/accounting chain works and
-provides a first yield baseline.
+provides a first yield baseline. In the completed 4+4 observation, every slot
+was terminal; the model arm yielded two distinct SP2 identities and the
+deterministic arm one, with one overlapping identity. That small exposed-family
+result is not a general proposal-method ranking.
 
 ## LLM share policy
 

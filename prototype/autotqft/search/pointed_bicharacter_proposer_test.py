@@ -178,10 +178,10 @@ def main():
         assert b"TEST_ONLY" not in artifact_raw + raw_output + manifest_raw
 
         local_output = Path(temporary) / "local-accepted"
-        local_runner = _CodexRunner(response, exhausted=("codex-5",))
+        local_runner = _CodexRunner(response, exhausted=("codex-primary",))
         local_result = PROPOSER.run_local_codex(
             local_output, model=" local-model ",
-            codex_commands=("codex-5", "codex-4"),
+            codex_commands=("codex-primary", "codex-secondary"),
             environment={
                 "PATH": os.environ.get("PATH", ""),
                 "HOME": "/test-only-home",
@@ -191,7 +191,8 @@ def main():
         local_artifact_raw = local_result["response_path"].read_bytes()
         local_manifest_raw = local_result["manifest_path"].read_bytes()
         local_manifest = local_result["manifest"]
-        assert local_manifest["backend"] == "codex-cli-local/codex-4@0.153.2"
+        assert local_manifest["backend"] == (
+            "codex-cli-local/codex-secondary@0.153.2")
         assert local_manifest["model"] == "local-model"
         assert local_manifest["generation"]["configured_tools"] == list(
             PROPOSER._LOCAL_CODEX_TOOLS)
@@ -202,7 +203,7 @@ def main():
         execution_calls = [
             call for call in local_runner.calls if "exec" in call[0]]
         assert [call[0][0] for call in execution_calls] == [
-            "codex-5", "codex-4"]
+            "codex-primary", "codex-secondary"]
         selected_arguments, selected_options = execution_calls[-1]
         for required in (
                 "--ephemeral", "--ignore-user-config", "--ignore-rules",
@@ -233,7 +234,7 @@ def main():
         _rejects(
             lambda: PROPOSER.run_local_codex(
                 tool_output, model="local-model",
-                codex_commands=("codex-5",), environment={},
+                codex_commands=("codex-primary",), environment={},
                 _runner=_CodexRunner(response, tool_event=True),
                 _clock=_clock(3000.0)),
             "local Codex tool call")
@@ -244,7 +245,8 @@ def main():
         _rejects(
             lambda: PROPOSER.run_local_codex(
                 failure_output, model="local-model",
-                codex_commands=("codex-5", "codex-4"), environment={},
+                codex_commands=("codex-primary", "codex-secondary"),
+                environment={},
                 _runner=failed_runner, _clock=_clock(4000.0)),
             "non-credit failure does not fail over")
         assert len([call for call in failed_runner.calls if "exec" in call[0]]) == 1
@@ -252,11 +254,12 @@ def main():
 
         partial_output = Path(temporary) / "local-partial"
         partial_runner = _CodexRunner(
-            response, exhausted_after_item=("codex-5",))
+            response, exhausted_after_item=("codex-primary",))
         _rejects(
             lambda: PROPOSER.run_local_codex(
                 partial_output, model="local-model",
-                codex_commands=("codex-5", "codex-4"), environment={},
+                codex_commands=("codex-primary", "codex-secondary"),
+                environment={},
                 _runner=partial_runner, _clock=_clock(5000.0)),
             "quota failure after generation does not fail over")
         assert len([

@@ -306,21 +306,38 @@ publicly reopenable category root, and the aggregate observation is written
 last only after all eight roots reopen. A failed partial calibration is not a
 resume source or a completed observation.
 
-The real LLM arm is still an experiment. No real-model yield comparison,
-permanent proposal share, or method advantage has been established. The fixed
-real-model/deterministic S1 calibration and the actual source-blind S2 manifest
-remain open roadmap work; the new `Z/2 x Z/4` domain is only a pre-S2
-constructor/control candidate. S1 now has two explicit transports under one
-response and downstream contract. Development uses an ephemeral local Codex
-CLI in a fresh empty workspace, with user configuration/rules excluded,
-read-only execution, structured output, and fail-closed zero-tool event
-accounting. The CLI alone accesses its local authentication. A local ignored
-command list may order multiple Codex homes; failover applies only to explicit
-credit/quota failures before an accepted response. Release later reruns the
-same fixed prompt through the retained one-request, tool-free
-OpenAI-compatible API contract with a separate credential. Neither transport
-is a scheduler or another completion/verifier/evidence path. Focused fake
-transport controls pass; no real local-Codex response has yet been generated.
+The development-local S1 calibration is now complete at exact code commit
+`e3e5edf3`. One source-blind, zero-tool local Codex response proposed matrix
+codes `0010,0011,1010,1011`; the deterministic arm used
+`0010,0011,0100,0101`. All eight slots materialized complete exact `N/F/R`,
+passed the canonical verifier and logical replay, received an exact SP2
+identity, were retained atomically, and reopened publicly. The deterministic
+arm produced one distinct identity in four slots; the model arm produced two,
+with one shared identity and one model-only identity. Aggregate observation
+`symmetry-pointed-bicharacter-generated-calibration-sha256-52c271b4a6962c41dc1bf40e51a5ef0d9509a931ccc0f4012170cf2367975aea`
+has file SHA-256
+`1cd2356238d0d65c61882c67d3d9fa4a4c7f526926e748ac41779138e7b6b237`;
+a fresh public reopen returned the same JSON value. The proposal took about
+15 seconds and the complete 4+4 downstream run about 153 seconds on this host.
+
+This known-V4 observation closes development S1 instrument calibration only.
+It does not establish model advantage, a permanent proposal share, novelty,
+family exhaustion, release transport qualification, or product authority.
+The next P1-A node is a science review that selects and freezes a held-out
+source-blind S2 stratum, budget, method mix with a deterministic floor, source
+firewall, and identity scope. The `Z/2 x Z/4` domain remains a pre-S2
+constructor/control candidate until that review.
+
+S1 retains two explicit transports under one response and downstream
+contract. Development uses an ephemeral local Codex CLI in a fresh empty
+workspace, with user configuration/rules excluded, read-only execution,
+structured output, and fail-closed zero-tool event accounting. The CLI alone
+accesses its local authentication. A local ignored command list may order
+multiple Codex homes; failover applies only to explicit credit/quota failures
+before any generation item. Release later reruns the same fixed prompt through
+the retained one-request, tool-free OpenAI-compatible API contract with a
+separate credential. Neither transport is a scheduler or another
+completion/verifier/evidence path.
 
 ### Z5 near-group lane
 

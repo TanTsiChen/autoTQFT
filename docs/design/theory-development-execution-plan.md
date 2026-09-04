@@ -129,11 +129,15 @@ must state that limitation.
 
 ### Exit
 
-- the development-local Codex contract has produced the model arm;
-- response and run manifest are retained as proposal-only evidence;
-- all eight slots are accounted for through one downstream boundary;
-- the comparison is reproducible; and
-- no method-advantage or permanent-share statement exceeds the observation.
+- **Closed for development at exact code commit `e3e5edf3`.** The
+  development-local Codex contract produced four validated slots, the response
+  and run manifest are retained as proposal-only evidence, all eight matched
+  slots are terminal through one downstream boundary, and public reopen
+  reconstructs the aggregate observation.
+- The observed distinct terminal identity yields are `2/4` for the local-Codex
+  arm and `1/4` for the deterministic arm, with one identity in common. This
+  is one known-family calibration, not a method-advantage or permanent-share
+  conclusion.
 
 ## S2 — source-blind symmetry search
 
@@ -155,7 +159,8 @@ follow-up audit finds 30 exact automorphism orbits and verifies one nontrivial
 mate of the designated control through complete `N/F/R`, SP2, retention, and
 reopen at about 34 seconds per member. It is not registered as a campaign.
 This supports held-out-target feasibility but does not freeze an S2 manifest,
-the full SP2 partition, or proposal shares before real S1.
+the full SP2 partition, or proposal shares. Those are the next science-review
+decisions after the now-complete development S1 observation.
 
 Extend constructors only when the compact parameter deterministically yields
 complete exact data. Reject cheap structural impossibilities before exact

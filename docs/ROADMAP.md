@@ -31,13 +31,17 @@ more cheaply.
 
 The current executable slice is:
 
-1. advance P1-A as the primary scientific-development lane. Run and review the
-   fixed four-local-Codex/four-deterministic S1 calibration before freezing S2
-   or a permanent method allocation. Development uses the local Codex CLI and
-   its private local login through the accepted source-blind zero-tool-use
-   contract; independent API credentials and the matched release transport are
-   deliberately deferred to product/release work and are not a development
-   blocker;
+1. advance P1-A as the primary scientific-development lane. The fixed
+   four-local-Codex/four-deterministic S1 calibration is terminal: all eight
+   slots completed exact `N/F/R`, verification, SP2 identity, retention, and
+   public reopen; its observed distinct-identity yields were two of four for
+   the model arm and one of four for the deterministic arm. Review that bounded
+   known-family observation, then select and preregister a held-out source-blind
+   S2 stratum, budget, method mix with a deterministic floor, source firewall,
+   and identity scope. Do not infer model advantage or a permanent allocation
+   from one calibration. Independent API credentials and the matched release
+   transport remain deliberately deferred to product/release work and are not
+   a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
@@ -506,11 +510,11 @@ Then:
 
 After the M0 publication:
 
-1. run the real four-plus-four local-Codex/deterministic development
-   calibration now; rerun the fixed model arm through the separate API
-   transport only at the later release node;
-2. measure complete verified yield, duplication, latency, and failure classes,
-   without assigning a permanent proposer share;
+1. retain the completed real four-plus-four local-Codex/deterministic
+   development calibration as a known-family observation; rerun the fixed
+   model arm through the separate API transport only at the later release node;
+2. use its complete verified yield, duplication, latency, and failure
+   accounting to preregister S2 without assigning a permanent proposer share;
 3. extend the symmetry parameter domain only where deterministic completion
    still produces full exact `N/F/R` cheaply;
 4. retain every positive through the same verifier and identity path; and
@@ -532,9 +536,11 @@ Do not add a second campaign representation merely to rerun this completed
 known-family control. If a selected later pilot consumes the quotient, add the
 minimum coverage map from its canonical representatives to all 64 labelled
 points in that consumer. Do not retroactively shrink the completed denominator
-or infer a generic family quotient from this fixed-cover result. Opening S2
-and choosing a development method mix still follow the local-Codex S1
-calibration. API configuration is not a development prerequisite.
+or infer a generic family quotient from this fixed-cover result. The
+development-local S1 calibration has now closed all eight slots through the
+common terminal path. Opening S2 and choosing its initial development method
+mix require review of that observation; API configuration is not a development
+prerequisite.
 
 Exact commit `ebfc79d4` prepares a second pointed-quadratic constructor profile
 for the 64 compact parameters of `Z/2 x Z/4`. One fixed control reached
@@ -716,9 +722,9 @@ deeply reopened four while evaluating zero. Fine refinement and every exact
 downstream stage remained unentered. This closed sample required seed-geometry
 and refinement-route analysis plus a matched fixed-workload comparison before
 any route change. Keep the other 140 slots closed. The old Julia Z5 campaign
-CLI remains Z5-only. The LLM arm remains outside this trial and still depends
-on the P1-A real-model calibration; neither arm receives a permanent share
-from this boundary.
+CLI remains Z5-only. The LLM arm remains outside this trial; any later use
+must follow the completed P1-A S1 review and a newly frozen experiment.
+Neither arm receives a permanent share from this boundary.
 
 That route review is now complete at code commit `c631226e`. Exact cyclic
 automorphisms partition the 36 labelled base branches into twelve

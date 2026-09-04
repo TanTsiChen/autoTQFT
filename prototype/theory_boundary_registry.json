@@ -1117,6 +1117,7 @@
       "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, and collision quarantine have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry retains reserved future product and migration domains alongside scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. Live finite-symmetry results separately retain each method-labelled proposal origin beside complete exact N/F/R, verifier receipt, and full SP2 identity, and campaign partitions preserve every member while deduplicating by complete SP2 envelope. That search evidence is not a product record or genesis-migration model. The retired normalized-record and genesis-migration implementations, private registries, schemas, and passing synthetic controls remain recoverable at their exact Git revisions and in historical reports and ledger entries; neither cluster had a current persistence, released-manifest, snapshot, database, writer, or runtime consumer. No released identity/surface registry or profile-validator set, consumed normalized-record implementation, append-only product persistence/snapshot writer, all-authoritative-root migration universe, item-by-item real disposition set, closed target resolver, independent cross-language remint, or released manifest exists. ADR 0023's exact migration and record requirements remain binding for M4, but production-v1 and the current KB are unchanged.",
       "locations": [
         "prototype/jl/src/Spine.jl",
+        "prototype/jl/src/ScalarIdentity.jl",
         "prototype/kb_spine.py",
         "prototype/kb_spine_test.py",
         "prototype/kb_validity.py",
@@ -1241,8 +1242,16 @@
           "token": "function _full_spine_identity("
         },
         {
-          "path": "prototype/jl/src/Spine.jl",
+          "path": "prototype/jl/src/ScalarIdentity.jl",
           "token": "unit-duality-layout-lexmin@v1"
+        },
+        {
+          "path": "prototype/jl/src/ScalarIdentity.jl",
+          "token": "function _canonical_lattice_signature("
+        },
+        {
+          "path": "prototype/jl/src/ScalarIdentity.jl",
+          "token": "function _mint_spine_identity("
         },
         {
           "path": "prototype/jl/src/Spine.jl",

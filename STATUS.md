@@ -621,8 +621,8 @@ matrix-pentagon result, category identity, retained category root, category
 claim, novelty, or census. The continuation does not block the rapid symmetry
 lane.
 
-The current successor prepares that continuation without adding a Z14
-framework. The existing Cuntz generator now accepts either its two named Z3
+The current implementation owns that continuation without adding a Z14
+framework. The existing Cuntz generator accepts either its two named Z3
 controls or one strict persisted cyclic exact-invariant artifact. That artifact
 crosses all source equations exactly once in the fresh compiler process before
 a private post-validation worker constructs complete N/F; serialization also
@@ -657,6 +657,14 @@ a promising exact optimization and an observable full candidate, not full
 784-pair equivalence or a returned complete F presentation. The continuation
 remains known-heavy—57,738 emitted F coordinates followed, if compilation
 returns, by 13,371,512 pentagon predicates—and no category is yet claimed.
+
+The admitted recovery now runs that exact `4bd09738` grouped implementation
+from a clean persistent snapshot and a fresh output root. It has one compiler
+pane and one read-only progress pane in `tmux`, began by replaying all 239
+persisted invariant checks, and has emitted continuing counted phase progress.
+It reuses no partial invariant or Cuntz state. Only a terminal complete spec
+followed by the existing qualified verifier and identity path can become
+category evidence.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

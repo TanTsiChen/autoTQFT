@@ -40,7 +40,7 @@ stage-shaped live vertical (M0, closed)
         |
         +--> Z5 selected exact partition
         |
-        +--> later grouped Z14 continuation
+        +--> active grouped Z14 continuation (isolated frozen compute)
         |
         +--> R4 fixed-workload method boundary --> category experiments (C1)
 
@@ -330,7 +330,7 @@ low-rank plus this fixed-prefix denominator.
 
 ## Z14 — first larger source-blind target
 
-Do not open the selected Z14 target until all of these are frozen and tested:
+The selected Z14 target was opened only after all of these were frozen and tested:
 
 - exact target bytes and source firewall;
 - proposal arms and finite budgets;
@@ -341,7 +341,7 @@ Do not open the selected Z14 target until all of these are frozen and tested:
 - exact downstream verification, identity, and retention route.
 
 No partial numerical iteration, compiler output, or symbolic state is a resume
-unit. Z14 begins in its own safe copy and visible `tmux` session without
+unit. Z14 work runs in its own safe copy and visible `tmux` session without
 blocking main-worktree development.
 
 The 2026-09-01 input boundary freezes a mechanical-only 144-slot plan, finite

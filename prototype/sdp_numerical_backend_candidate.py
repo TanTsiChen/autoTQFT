@@ -61,11 +61,23 @@ class SDPCertificateRepairFailed(RuntimeError):
 
 
 def solver_available() -> bool:
+    """True only when cvxpy AND at least one supported conic solver (Clarabel or SCS) are installed."""
     try:
-        import cvxpy  # noqa: F401
+        import cvxpy
     except ImportError:
         return False
-    return True
+    return bool(installed_supported_solvers(cvxpy))
+
+
+def installed_supported_solvers(cvxpy_module=None) -> tuple[str, ...]:
+    """The supported solvers cvxpy reports as installed, in ``SUPPORTED_SOLVERS`` order."""
+    if cvxpy_module is None:
+        cvxpy_module = _import_cvxpy()
+    try:
+        installed = set(cvxpy_module.installed_solvers())
+    except Exception:  # cvxpy probing failure is an operational state, not a solver
+        return ()
+    return tuple(name for name in SUPPORTED_SOLVERS if name in installed)
 
 
 def _import_cvxpy():
@@ -107,6 +119,9 @@ def solve_relaxation(
     if solver not in SUPPORTED_SOLVERS:
         raise SDPSolverUnavailable("unsupported solver %r; choose one of %s" % (solver, SUPPORTED_SOLVERS))
     cp = _import_cvxpy()
+    if solver not in installed_supported_solvers(cp):
+        raise SDPSolverUnavailable("solver %r is not installed in this cvxpy environment (installed supported: %s)"
+                                   % (solver, ", ".join(installed_supported_solvers(cp)) or "none"))
     import numpy as np
     import scipy.sparse as sparse
     field = PH.hamiltonian_field(hamiltonian)

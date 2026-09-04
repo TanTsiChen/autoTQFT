@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Independent reconstruction of the lattice_numerics example operators used by the SOS/DMRG comparison.
+
+The comparison feeds ONE constructed operator to SOS, ED, and DMRG, so their agreement cannot
+detect a wrong bond, phase, multiplicity, filling, or fermion sign.  This suite rebuilds every
+hu-branch model a second way, directly from the literal ``lattice_numerics`` contract tables
+(record rows, GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY, directed coefficients, Fock order) in
+the occupation-number basis with no Pauli algebra and no Jordan--Wigner strings, and compares
+matrix elements sector by sector with the comparison module's exact Pauli documents.  It also
+checks the contract's circumference-two multiplicities, the fillings, the model-binding
+emission, the DMRG sector-coverage refusal, and locks the operator identities.  Needs only
+numpy and the pinned environment.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from fractions import Fraction
+import math
+import sys
+
+import numpy as np
+
+import pauli_hamiltonian_candidate as PH
+import sdp_ground_energy_candidate as SDP
+import sos_dmrg_comparison_candidate as C
+
+
+# ---------------------------------------------------------------------------
+# Contract tables, copied literally from lattice_contract/lattices/*/lattice.md and the model files
+# ---------------------------------------------------------------------------
+
+# honeycomb: (source basis, destination basis, di, dj)
+HC_NN_AB = (("A", "B", 0, 0), ("A", "B", -1, 0), ("A", "B", 0, -1))
+HC_THIRD_AB = (("A", "B", -1, -1), ("A", "B", -1, 1), ("A", "B", 1, -1))
+HC_NNN_A_CW = (("A", "A", 1, -1), ("A", "A", -1, 0), ("A", "A", 0, 1))
+HC_NNN_B_CCW = (("B", "B", 1, -1), ("B", "B", -1, 0), ("B", "B", 0, 1))
+# checkerboard: NN rows with the model's phase sign nu; NNN component classes with the staggered sign; NNNN rows
+CB_NN_AB = (("A", "B", 0, 0, -1), ("A", "B", -1, -1, -1), ("A", "B", 0, -1, +1), ("A", "B", -1, 0, +1))
+CB_NNN = (("A", "A", 1, 0, +1), ("A", "A", 0, 1, -1), ("B", "B", 1, 0, -1), ("B", "B", 0, 1, +1))
+CB_NNNN = (("A", "A", 1, 1), ("A", "A", 1, -1), ("B", "B", 1, 1), ("B", "B", 1, -1))
+
+# Regression locks of the exact operator identities produced on 2026-09-05 (canonical hashes of the subjects).
+LOCKED_IDENTITIES = {
+    ("honeycomb_hardcore_boson", 2, 2): "exact-pauli-hamiltonian-sha256-0985c0b6c7ff62c1dac9b9d98db7c7393bda89a69aa145d77bb46d84c7e05158",
+    ("honeycomb_hardcore_boson", 3, 2): "exact-pauli-hamiltonian-sha256-2c98c6769cccbca8069ef3cca5f292f577ed94bbdebf13a76f74151febcabdaa",
+    ("checkerboard_hardcore_boson", 2, 2): "exact-pauli-hamiltonian-sha256-ff9a0a58c24d583d4ffadb33cd5b9b24c1dcbcf655909c3bb8cfb9acdddee8bc",
+    ("honeycomb_spinless_fermion", 2, 2): "exact-pauli-hamiltonian-sha256-1d953eeec84f9fe49d9988114eb971eaed55d8c19bdb4237b337253151ab94a9",
+    ("honeycomb_spinless_fermion", 3, 2): "exact-pauli-hamiltonian-sha256-39fbc7ce7e131f507a71a0175a4e3ae02f45b3abc30a15e466023f1c0c2908ba",
+}
+
+
+def two_site_index(i, j, alpha, lx, ly):
+    """Contract site index ``2*(i + Lx*j) + basis_index(alpha)`` after torus reduction (both lattices)."""
+    return 2 * ((i % lx) + lx * (j % ly)) + {"A": 0, "B": 1}[alpha]
+
+
+def generate_records(rows, lx, ly):
+    """GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY: one record per (row, anchor cell); endpoints reduced afterwards.
+
+    Returns ``[(row_index, source, target)]`` in anchor-major order; nothing is deduplicated."""
+    return [(r, two_site_index(i, j, row[0], lx, ly), two_site_index(i + row[2], j + row[3], row[1], lx, ly))
+            for j in range(ly) for i in range(lx) for r, row in enumerate(rows)]
+
+
+# ---------------------------------------------------------------------------
+# Occupation-basis matrix elements, restricted to one particle-number sector
+# ---------------------------------------------------------------------------
+
+def sector_states(n, number):
+    return [s for s in range(2 ** n) if bin(s).count("1") == number]
+
+
+def _occupied(state, n, k):
+    return (state >> (n - 1 - k)) & 1        # site k is tensor factor k; occupied <-> bit 1 <-> Z = -1
+
+
+def many_body_block(n, one_body, densities, states, *, fermionic):
+    """``sum h[y,x] a_y^dag a_x + sum V n_x n_y`` on the given states (hard-core bosons, or fermions in Fock order)."""
+    index = {s: p for p, s in enumerate(states)}
+    block = np.zeros((len(states), len(states)), dtype=complex)
+    for s, column in index.items():
+        block[column, column] += sum(v for x, y, v in densities if _occupied(s, n, x) and _occupied(s, n, y))
+        for x in range(n):
+            if not _occupied(s, n, x):
+                continue
+            for y in range(n):
+                amplitude = one_body[y, x]
+                if amplitude == 0 or _occupied(s, n, y):
+                    continue                        # x == y never occurs here (no on-site terms), y occupied blocks
+                sign = 1
+                if fermionic:                       # c_x then c_y^dag; Fock order = increasing site index
+                    removed = s & ~(1 << (n - 1 - x))
+                    sign = (-1) ** (sum(_occupied(s, n, k) for k in range(x)) + sum(_occupied(removed, n, k) for k in range(y)))
+                target = (s & ~(1 << (n - 1 - x))) | (1 << (n - 1 - y))
+                block[index[target], column] += sign * amplitude
+    return block
+
+
+def pauli_block(hamiltonian, states):
+    """The exact Pauli document's matrix elements on the given states.
+
+    Single Pauli words (``XX``) leave a number sector; only their sum returns to it, so
+    out-of-sector amplitudes are accumulated over all terms and must cancel exactly."""
+    field = PH.hamiltonian_field(hamiltonian)
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    index = {s: p for p, s in enumerate(states)}
+    block = np.zeros((len(states), len(states)), dtype=complex)
+    outside = {}
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        coefficient = PH.parse_scalar(term["coefficient"], field).to_float()
+        word = term["pauli_word"]
+        for s, column in index.items():
+            phase, target = 1.0 + 0j, s
+            for k, letter in enumerate(word):
+                bit = _occupied(s, n, k)
+                if letter == "X":
+                    target ^= 1 << (n - 1 - k)
+                elif letter == "Y":
+                    target ^= 1 << (n - 1 - k)
+                    phase *= 1j if bit == 0 else -1j       # Y|0> = i|1>, Y|1> = -i|0>
+                elif letter == "Z":
+                    phase *= -1.0 if bit else 1.0
+            if target not in index:
+                outside[(target, column)] = outside.get((target, column), 0j) + coefficient * phase
+                continue
+            block[index[target], column] += coefficient * phase
+    leaked = max((abs(value) for value in outside.values()), default=0.0)
+    assert leaked < 1e-12, "the operator leaves the particle-number sector by %g" % leaked
+    return block
+
+
+def compare_all_sectors(hamiltonian, one_body, densities, *, fermionic, label):
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    for number in range(n + 1):
+        states = sector_states(n, number)
+        expected = many_body_block(n, one_body, densities, states, fermionic=fermionic)
+        actual = pauli_block(hamiltonian, states)
+        assert np.allclose(actual, expected, atol=1e-11, rtol=0), (label, number, np.abs(actual - expected).max())
+        assert np.allclose(expected, expected.conj().T, atol=1e-12), (label, number, "not Hermitian")
+
+
+# ---------------------------------------------------------------------------
+# Honeycomb (boson and fermion share the one-body map)
+# ---------------------------------------------------------------------------
+
+def honeycomb_one_body(lx, ly, *, t, tp, tpp, phi):
+    n = 2 * lx * ly
+    h = np.zeros((n, n), dtype=complex)
+
+    def add(rows, amplitude):
+        for _, x, y in generate_records(rows, lx, ly):
+            assert x != y
+            h[y, x] += amplitude                    # record x -> y with coefficient J denotes J a_y^dag a_x
+            h[x, y] += np.conj(amplitude)           # plus its adjoint, once per record
+    add(HC_NN_AB, -t)
+    add(HC_NNN_A_CW, -tp * np.exp(1j * phi))        # -t' e^{+i phi} on NNN_A_CW
+    add(HC_NNN_B_CCW, -tp * np.exp(-1j * phi))      # -t' e^{-i phi} on NNN_B_CCW
+    add(HC_THIRD_AB, -tpp)
+    return h
+
+
+def honeycomb_multiplicities(lx, ly):
+    """The contract's generated counts and circumference-two multiplicity statements."""
+    cells = lx * ly
+    for rows in (HC_NN_AB, HC_THIRD_AB, HC_NNN_A_CW, HC_NNN_B_CCW):
+        assert len(generate_records(rows, lx, ly)) == 3 * cells
+    nn = generate_records(HC_NN_AB, lx, ly)
+    assert len({frozenset(r[1:]) for r in nn}) == 3 * cells, "NN_AB has no endpoint collision for Lx, Ly >= 2"
+    # THIRD_NEIGHBOR_AB: rows 1 and 3 coincide when Lx = 2, rows 1 and 2 when Ly = 2, all three when both.
+    for j in range(ly):
+        for i in range(lx):
+            reduced = [two_site_index(i + di, j + dj, "B", lx, ly) for _, _, di, dj in HC_THIRD_AB]
+            assert (reduced[0] == reduced[2]) == (lx == 2)
+            assert (reduced[0] == reduced[1]) == (ly == 2)
+            assert (reduced[1] == reduced[2]) == (lx == 2 and ly == 2)
+    # NNN classes: the (-1, 0) row is its own quotient reverse iff Lx = 2, (0, 1) iff Ly = 2, (1, -1) iff both.
+    for rows in (HC_NNN_A_CW, HC_NNN_B_CCW):
+        records = generate_records(rows, lx, ly)
+        for r, (_, _, di, dj) in enumerate(rows):
+            pairs = {(x, y) for rr, x, y in records if rr == r}
+            closed_under_reversal = all((y, x) in pairs for x, y in pairs)
+            expected = {(-1, 0): lx == 2, (0, 1): ly == 2, (1, -1): lx == 2 and ly == 2}[(di, dj)]
+            assert closed_under_reversal == expected, (rows, (di, dj), lx, ly)
+
+
+def check_honeycomb_boson(lx, ly, *, v1):
+    honeycomb_multiplicities(lx, ly)
+    hamiltonian = C.honeycomb_hardcore_boson(lx, ly, v1=v1)
+    phi = 2 * math.pi / 5
+    one_body = honeycomb_one_body(lx, ly, t=1.0, tp=0.6, tpp=-0.58, phi=phi)
+    densities = [(x, y, float(Fraction(v1))) for _, x, y in generate_records(HC_NN_AB, lx, ly)]
+    compare_all_sectors(hamiltonian, one_body, densities, fermionic=False, label=("honeycomb boson", lx, ly, v1))
+    return hamiltonian
+
+
+def check_honeycomb_fermion(lx, ly):
+    honeycomb_multiplicities(lx, ly)
+    fermion, pauli = C.honeycomb_spinless_fermion(lx, ly)
+    one_body = honeycomb_one_body(lx, ly, t=1.0, tp=0.6, tpp=-0.58, phi=2 * math.pi / 5)
+    densities = [(x, y, 1.0) for _, x, y in generate_records(HC_NN_AB, lx, ly)]      # V1 = 1 (profile)
+    compare_all_sectors(pauli, one_body, densities, fermionic=True, label=("honeycomb fermion", lx, ly))
+    assert fermion["body"]["subject"]["mode_labels"] == pauli["body"]["subject"]["site_labels"]
+    return pauli
+
+
+# ---------------------------------------------------------------------------
+# Checkerboard
+# ---------------------------------------------------------------------------
+
+def checkerboard_one_body_and_densities(lx, ly, *, t, tp, tpp, phi, v1, v2):
+    n = 2 * lx * ly
+    h = np.zeros((n, n), dtype=complex)
+    densities = []
+    for r, x, y in generate_records([row[:4] for row in CB_NN_AB], lx, ly):
+        nu = CB_NN_AB[r][4]
+        amplitude = -t * np.exp(1j * nu * phi)      # -t e^{i nu phi} b_B^dag b_A on the A -> B row
+        h[y, x] += amplitude
+        h[x, y] += np.conj(amplitude)
+        densities.append((x, y, v1))
+    for r, x, y in generate_records([row[:4] for row in CB_NNN], lx, ly):
+        amplitude = CB_NNN[r][4] * tp               # +t', -t', -t', +t' on A_A1, A_A2, B_A1, B_A2
+        h[y, x] += amplitude
+        h[x, y] += amplitude
+        densities.append((x, y, v2))
+    for _, x, y in generate_records(CB_NNNN, lx, ly):
+        h[y, x] += -tpp
+        h[x, y] += -tpp
+    return h, densities
+
+
+def checkerboard_multiplicities(lx, ly):
+    cells = lx * ly
+    nn = generate_records([row[:4] for row in CB_NN_AB], lx, ly)
+    nnn = generate_records([row[:4] for row in CB_NNN], lx, ly)
+    nnnn = generate_records(CB_NNNN, lx, ly)
+    assert len(nn) == len(nnn) == len(nnnn) == 4 * cells
+    assert len({frozenset(r[1:]) for r in nn}) == 4 * cells, "NN_AB has no endpoint collision"
+    if lx == 2 and ly == 2:
+        assert set(Counter(frozenset(r[1:]) for r in nnn).values()) == {2}, "NNN supports have multiplicity two on 2x2"
+        assert set(Counter(frozenset(r[1:]) for r in nnnn).values()) == {4}, "NNNN supports have multiplicity four on 2x2"
+    elif (lx == 2) != (ly == 2):
+        assert set(Counter(frozenset(r[1:]) for r in nnnn).values()) == {2}
+
+
+def check_checkerboard(lx, ly, *, v2):
+    checkerboard_multiplicities(lx, ly)
+    hamiltonian = C.checkerboard_hardcore_boson(lx, ly, v2=v2)
+    r2 = math.sqrt(2)
+    one_body, densities = checkerboard_one_body_and_densities(
+        lx, ly, t=-1.0, tp=1 / (2 + r2), tpp=-1 / (2 + 2 * r2), phi=math.pi / 4, v1=8.0, v2=float(Fraction(v2)))
+    compare_all_sectors(hamiltonian, one_body, densities, fermionic=False, label=("checkerboard", lx, ly, v2))
+    return hamiltonian
+
+
+# ---------------------------------------------------------------------------
+# Fillings, binding, sector-coverage refusal, identity locks
+# ---------------------------------------------------------------------------
+
+def check_fillings():
+    expectations = {("honeycomb_hardcore_boson", "2x2"): 2, ("honeycomb_hardcore_boson", "3x2"): 3,      # N_b = N_c / 2
+                    ("checkerboard_hardcore_boson", "2x2"): 1, ("checkerboard_hardcore_boson", "4x2"): 2,  # N_b = N_c / 4
+                    ("honeycomb_spinless_fermion", "3x2"): 2}                                              # N_f = N_c / 3
+    for (name, size), number in expectations.items():
+        hamiltonian, scope, _, _ = C.build_case(name, size)
+        assert scope["kind"] == SDP.SCOPE_U1_SECTOR and scope["particle_number"] == number, (name, size, scope)
+        assert scope["number_operator"]["site_labels"] == hamiltonian["body"]["subject"]["site_labels"], "sector covers every site"
+        assert SDP.scope_invariance_replayed(scope, hamiltonian)
+
+
+def check_partial_sector_refused():
+    """A sector on a strict subset of sites is exact in the SOS lane but not representable by the DMRG side."""
+    half = Fraction(1, 2)
+    hopping = PH.make_hamiltonian(["0", "1", "2", "3"],
+                                  [(half, "XXII"), (half, "YYII"), (half, "IIXX"), (half, "IIYY")],
+                                  family="two-decoupled-hoppings", geometry={"kind": "test"}, boundary="open", parameters={})
+    scope = SDP.u1_sector_scope(hopping, 1, site_labels=["0", "1"])
+    assert isinstance(C.dense_ground(hopping, scope), float)
+    try:
+        C.run_dmrg(hopping, scope=scope, chi_values=(4,))
+    except RuntimeError as exc:
+        assert "not representable" in str(exc), exc
+    else:
+        raise AssertionError("DMRG accepted a sector on a strict subset of sites")
+
+
+def main() -> int:
+    honeycomb_2x2 = check_honeycomb_boson(2, 2, v1="0")          # comparison parameters (V1 = 0 profile)
+    check_honeycomb_boson(2, 2, v1="1/2")                        # exercises the density path
+    honeycomb_3x2 = check_honeycomb_boson(3, 2, v1="0")
+    fermion_2x2 = check_honeycomb_fermion(2, 2)
+    fermion_3x2 = check_honeycomb_fermion(3, 2)
+    checkerboard_2x2 = check_checkerboard(2, 2, v2="0")
+    check_checkerboard(2, 2, v2="1/3")
+    checkerboard_multiplicities(4, 2)
+    honeycomb_multiplicities(3, 3)
+    check_fillings()
+    check_partial_sector_refused()
+    # The source-bound constructor validates: model parameters are canonical field-element JSON.
+    bound = C.honeycomb_hardcore_boson(2, 2, model_snapshot="a" * 64)
+    binding = bound["body"]["model_binding"]
+    assert binding["model_id"] == "honeycomb_hardcore_boson" and binding["model_parameters"]["phi_over_pi"] == "2/5"
+    assert PH.parse_scalar(binding["model_parameters"]["t_prime"], PH.hamiltonian_field(bound)).to_float() == 0.6
+    assert bound["hamiltonian_id"] == honeycomb_2x2["hamiltonian_id"], "the binding is provenance outside the identity"
+    produced = {("honeycomb_hardcore_boson", 2, 2): honeycomb_2x2, ("honeycomb_hardcore_boson", 3, 2): honeycomb_3x2,
+                ("checkerboard_hardcore_boson", 2, 2): checkerboard_2x2, ("honeycomb_spinless_fermion", 2, 2): fermion_2x2,
+                ("honeycomb_spinless_fermion", 3, 2): fermion_3x2}
+    for key, document in produced.items():
+        assert document["hamiltonian_id"] == LOCKED_IDENTITIES[key], (key, document["hamiltonian_id"])
+    print("sos_dmrg_comparison_models_test: PASS reconstruction=occupation_basis_from_contract_tables "
+          "models=honeycomb_boson(2x2,3x2),honeycomb_fermion(2x2,3x2),checkerboard(2x2) all_sectors=true "
+          "multiplicities=contract fillings=N_c/2,N_c/4,N_c/3 binding_json=true partial_sector_dmrg=refused identities=locked")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

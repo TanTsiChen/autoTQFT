@@ -188,7 +188,24 @@ def _model_binding_test(validator) -> None:
     H.validate_model_binding(good)
     H.validate_model_binding({"source_kind": "external", "model_id": None, "source_uri": None,
                               "model_snapshot_sha256": "a" * 64, "model_parameters": {"Lx": 4}})
+    # Exact field-element JSON (nested {a, b} of equal depth over canonical rationals) is accepted.
+    half, quarter = {"numerator": 1, "denominator": 2}, {"numerator": -1, "denominator": 4}
+    H.validate_model_binding({"source_kind": "builtin", "model_id": "honeycomb_hardcore_boson", "source_uri": None,
+                              "model_snapshot_sha256": "a" * 64,
+                              "model_parameters": {"t": half, "t_prime": {"a": half, "b": quarter},
+                                                   "t_double_prime": {"a": {"a": half, "b": quarter}, "b": {"a": quarter, "b": half}},
+                                                   "phi_over_pi": "2/5"}})
     bad_bindings = [
+        {"source_kind": "external", "model_id": None, "source_uri": None,
+         "model_snapshot_sha256": None, "model_parameters": {"t": {"a": "garbage", "b": "garbage"}}},   # unparsed tower parts
+        {"source_kind": "external", "model_id": None, "source_uri": None,
+         "model_snapshot_sha256": None, "model_parameters": {"t": {"a": half, "b": {"a": half, "b": quarter}}}},   # unequal depth
+        {"source_kind": "external", "model_id": None, "source_uri": None,
+         "model_snapshot_sha256": None, "model_parameters": {"t": {"a": half, "b": 0.25}}},   # float leaf
+        {"source_kind": "external", "model_id": None, "source_uri": None,
+         "model_snapshot_sha256": None, "model_parameters": {"t": True}},                    # Boolean
+        {"source_kind": "external", "model_id": None, "source_uri": None,
+         "model_snapshot_sha256": None, "model_parameters": {"t": [1, 2]}},                  # list
         {"source_kind": "builtin", "model_id": None, "source_uri": None,
          "model_snapshot_sha256": None, "model_parameters": {}},                   # builtin needs id
         {"source_kind": "builtin", "model_id": "toric_code", "source_uri": "repo://x",

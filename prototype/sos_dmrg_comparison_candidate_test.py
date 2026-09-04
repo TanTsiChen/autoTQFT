@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import sys
 
+import canonical_identity as CI
 import sdp_ground_energy_candidate as SDP
 import sdp_numerical_backend_candidate as NB
 import sos_dmrg_comparison_candidate as C
@@ -32,12 +33,20 @@ def _check_case(name, size, *, levels, chi_values, sdp_tolerance=None, dmrg_tole
     assert termwise <= exact + 1e-9, (name, size, termwise, exact)
     best = termwise
     for entry in sos:
+        # Every level retains its exact problem, certificate, and receipt; the receipt must replay
+        # byte for byte and its status must be the one the float summary claims.
+        exact_documents = entry["exact"]
+        assert exact_documents is not None, (name, size, entry["level"], entry["note"])
+        fresh = SDP.verify_sdp_certificate(hamiltonian, exact_documents["problem"], exact_documents["certificate"])
+        assert CI.canonical_bytes(fresh) == CI.canonical_bytes(exact_documents["receipt"]), (name, size, entry["level"])
+        assert (fresh["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER) == entry["certified"], (name, size, entry["level"])
         if entry["certified"]:
             assert entry["lower_bound"] <= exact + 1e-9, (name, size, entry)
             best = max(best, entry["lower_bound"])
-    # SOS is a lower bound and DMRG an upper bound: agreement is not expected in general.  Only
-    # where the relaxation is provably exact (weight-2 on four qubits is the full Pauli algebra)
-    # is closeness asserted, and then only up to the fixed-denominator rounding.
+    # SOS is a lower bound and DMRG an upper bound: agreement is not expected in general.  Where a
+    # tolerance is given it records an OBSERVED closeness for that fixed instance (a regression
+    # lock), not a completeness theorem: the weight-2 basis on four qubits has 67 words, not the
+    # 256 of the full Pauli algebra, and its exactness on these instances is empirical.
     if sdp_tolerance is not None:
         assert exact - best <= sdp_tolerance, (name, size, best, exact)
     converged = dmrg[-1]["energy"]
@@ -57,9 +66,9 @@ def main() -> int:
     # Toric code: termwise SOS is exact and tight; DMRG reaches it.
     exact, best, _ = _check_case("toric_code", "2", levels=["termwise"], chi_values=(8, 16), sdp_tolerance=1e-12)   # exactly tight
     assert exact == -8.0 and best == -8.0
-    # Transverse-field Ising rectangle (hu DMRG example): weight-2 on 4 qubits is the full algebra, hence exact.
+    # Transverse-field Ising rectangle (hu DMRG example): weight-2 on 4 qubits observed tight to 4e-4 (2026-09-04).
     _check_case("tfim_rectangle", "2x2", levels=["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks", "sdp-weight-2"], chi_values=(8, 16), sdp_tolerance=1e-3)
-    # Anisotropic Heisenberg (hu spec example).
+    # Anisotropic Heisenberg (hu spec example): weight-2 on 4 qubits observed tight to 1e-4 (2026-09-04).
     _check_case("heisenberg_square", "2x2", levels=["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks", "sdp-weight-2"], chi_values=(8, 16), sdp_tolerance=1e-3)
     # Honeycomb hard-core boson Haldane model at phi = 0.4 pi (degree-four real field), fixed N_b = 2 of 8.
     _check_case("honeycomb_hardcore_boson", "2x2", levels=["termwise", "sdp-local-blocks"], chi_values=(16, 32))
@@ -76,8 +85,9 @@ def main() -> int:
     else:
         raise AssertionError("non-conserving operator accepted under number conservation")
     print("sos_dmrg_comparison_candidate_test: PASS cases=6 lower_bound_vs_upper_value=bracket_only same_exact_operator=true sos_below_ed_and_dmrg=true "
-          "dmrg_matches_ed=true fields=QQ,QQ(sqrt2),pentagonal sectors=u1 fermions=jordan-wigner "
-          "dmrg_ed_untrusted=true")
+          "dmrg_matches_ed=true exact_documents_replayed=true weight2_closeness=observed_not_proved "
+          "fields=QQ,QQ(sqrt2),pentagonal sectors=u1 fermions=jordan-wigner dmrg_ed_untrusted=true "
+          "operator_reconstruction=sos_dmrg_comparison_models_test")
     return 0
 
 

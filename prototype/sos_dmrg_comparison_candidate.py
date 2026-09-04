@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 from fractions import Fraction
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -28,6 +29,7 @@ from typing import Sequence
 
 import numpy as np
 
+import canonical_identity as CI
 import exact_real_field_candidate as RF
 import fermion_hamiltonian_candidate as FH
 import pauli_hamiltonian_candidate as PH
@@ -39,6 +41,11 @@ F = Fraction
 
 class ComparisonDependencyMissing(RuntimeError):
     """TeNPy or the SDP solver is not importable; an operational state."""
+
+
+def _progress(message: str) -> None:
+    """Pre-call and return events for every expensive transition (stderr only; never scientific bytes)."""
+    print("[progress %s] %s" % (time.strftime("%H:%M:%S"), message), file=sys.stderr, flush=True)
 
 
 def dmrg_available() -> bool:
@@ -159,7 +166,8 @@ def honeycomb_hardcore_boson(lx, ly, *, t="1", t_prime="3/5", t_double_prime="-2
     binding = None if model_snapshot is None else {
         "source_kind": "builtin", "model_id": "honeycomb_hardcore_boson", "source_uri": None,
         "model_snapshot_sha256": model_snapshot,
-        "model_parameters": {"Lx": lx, "Ly": ly, "t": t, "t_prime": tp, "t_double_prime": tpp, "phi_over_pi": "2/5", "V1": v}}
+        "model_parameters": {"Lx": lx, "Ly": ly, "t": PH.scalar_json(t), "t_prime": PH.scalar_json(tp),
+                             "t_double_prime": PH.scalar_json(tpp), "phi_over_pi": "2/5", "V1": PH.scalar_json(v)}}
     return PH.make_hamiltonian(labels, _real_terms(total), family="honeycomb-hardcore-boson-haldane",
                                geometry={"kind": "honeycomb-torus", "Lx": lx, "Ly": ly, "site_order": "2*(i+Lx*j)+basis"},
                                boundary="periodic", parameters={"t": t, "t_prime": tp, "t_double_prime": tpp, "V1": v},
@@ -292,6 +300,8 @@ def dense_ground(hamiltonian, scope=None) -> float:
     n = len(labels)
     if n > 14:
         raise ComparisonDependencyMissing("dense diagonalization skipped above 14 qubits")
+    started = time.time()
+    _progress("ed qubits=%d terms=%d start" % (n, len(hamiltonian["body"]["subject"]["terms"])))
     matrix = np.zeros((2 ** n, 2 ** n), dtype=complex)
     for term in hamiltonian["body"]["subject"]["terms"]:
         operator = np.array([[1.0]], dtype=complex)
@@ -302,7 +312,9 @@ def dense_ground(hamiltonian, scope=None) -> float:
         selected = {labels.index(label) for label in scope["number_operator"]["site_labels"]}
         rows = [b for b in range(2 ** n) if sum((b >> (n - 1 - k)) & 1 for k in selected) == scope["particle_number"]]
         matrix = matrix[np.ix_(rows, rows)]
-    return float(np.linalg.eigvalsh(matrix)[0])
+    ground = float(np.linalg.eigvalsh(matrix)[0])
+    _progress("ed dimension=%d done energy=%.12g elapsed=%.1fs" % (matrix.shape[0], ground, time.time() - started))
+    return ground
 
 
 _LADDER_EXPANSION = {"I": [(1.0, "Id")], "X": [(1.0, "Sp"), (1.0, "Sm")], "Y": [(-1j, "Sp"), (1j, "Sm")], "Z": [(2.0, "Sz")]}
@@ -333,7 +345,15 @@ def pauli_sum_to_ladder_monomials(hamiltonian, *, conserve_number: bool):
 
 
 def run_dmrg(hamiltonian, *, scope=None, chi_values: Sequence[int] = (16, 32, 64), max_sweeps: int = 40):
-    """TeNPy finite DMRG on the float image; returns ``[(chi, energy, sweeps, wall_seconds)]`` (untrusted)."""
+    """TeNPy finite DMRG on the float image; returns ``[(chi, energy, sweeps, wall_seconds)]`` (untrusted).
+
+    A U(1) sector is realized through ``Sz`` conservation, which fixes the number over ALL
+    sites; a sector declared on a strict subset of sites is refused rather than approximated."""
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    sector = scope is not None and scope["kind"] == SDP.SCOPE_U1_SECTOR
+    if sector and set(scope["number_operator"]["site_labels"]) != set(labels):
+        raise RuntimeError("the DMRG side conserves the total number over all %d sites; a sector on %d sites "
+                           "is not representable and is refused" % (len(labels), len(scope["number_operator"]["site_labels"])))
     try:
         from tenpy.models.model import CouplingMPOModel
         from tenpy.models.lattice import Chain
@@ -347,9 +367,7 @@ def run_dmrg(hamiltonian, *, scope=None, chi_values: Sequence[int] = (16, 32, 64
         tenpy.tools.misc.setup_logging(to_stdout=None)
     except Exception:
         pass
-    labels = hamiltonian["body"]["subject"]["site_labels"]
     n = len(labels)
-    sector = scope is not None and scope["kind"] == SDP.SCOPE_U1_SECTOR
     monomials = pauli_sum_to_ladder_monomials(hamiltonian, conserve_number=sector)
     # The identity word is a constant energy offset; an MPO coupling needs sites, so it is
     # removed here and added back to every reported energy exactly.
@@ -390,10 +408,13 @@ def run_dmrg(hamiltonian, *, scope=None, chi_values: Sequence[int] = (16, 32, 64
         options = {"mixer": True, "max_E_err": 1e-10, "max_sweeps": max_sweeps, "min_sweeps": 4,
                    "trunc_params": {"chi_max": int(chi), "svd_min": 1e-12}, "combine": True}
         started = time.time()
+        _progress("dmrg qubits=%d chi_max=%d start (%d/%d)" % (n, chi, len(results) + 1, len(chi_values)))
         engine = dmrg.TwoSiteDMRGEngine(psi, model, options)
         energy, psi = engine.run()
         results.append({"chi_max": int(chi), "energy": float(energy) + constant, "sweeps": int(engine.sweeps),
                         "wall_seconds": time.time() - started, "trusted": False})
+        _progress("dmrg chi_max=%d done energy=%.12g sweeps=%d elapsed=%.1fs" % (
+            chi, results[-1]["energy"], engine.sweeps, results[-1]["wall_seconds"]))
     return results
 
 
@@ -459,20 +480,23 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
             solver=None):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
-    ``solver=None`` selects Clarabel for small bases and SCS for larger ones; the choice is an
-    operational control and never affects what the exact replayer accepts."""
+    Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
+    reopenable evidence; the floats are summaries).  ``solver=None`` selects Clarabel for small
+    bases and SCS for larger ones; the choice is an operational control and never affects what
+    the exact replayer accepts."""
     out = []
     for level in levels:
         started = time.time()
         entry = {"level": level, "certified": False, "lower_bound": None, "numerical_objective": None,
-                 "basis_word_count": None, "wall_seconds": None, "note": None}
+                 "basis_word_count": None, "wall_seconds": None, "note": None, "exact": None}
         try:
             if level == "termwise":
                 problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
                 best = None
                 multipliers_grid = ([[F(v)] for v in ("-4", "-2", "-1", "-1/2", "0", "1/2", "1", "2", "4")]
                                     if problem["body"]["constraint_operators"] else [[]])
-                for multipliers in multipliers_grid:
+                _progress("sos level=termwise multipliers=%d start" % len(multipliers_grid))
+                for ordinal, multipliers in enumerate(multipliers_grid, 1):
                     _, certificate = SDP.build_termwise_certificate(hamiltonian, problem, multipliers=multipliers)
                     receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
                     if receipt["body"]["status"] != SDP.STATUS_CERTIFIED_LOWER:
@@ -480,11 +504,13 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     value = PH.parse_scalar(receipt["body"]["lower_bound"], PH.hamiltonian_field(hamiltonian))
                     if best is None or value > best:
                         best = value
+                        entry["exact"] = {"problem": problem, "certificate": certificate, "receipt": receipt}
+                    _progress("sos level=termwise multiplier %d/%d replayed bound=%.12g" % (ordinal, len(multipliers_grid), value.to_float()))
                 entry.update(certified=True, lower_bound=best.to_float(),
                              basis_word_count=problem["body"]["basis_policy"]["basis_word_count"])
             else:
                 if not NB.solver_available():
-                    raise ComparisonDependencyMissing("cvxpy is not installed (requirements-sdp-solver.txt)")
+                    raise ComparisonDependencyMissing("cvxpy with Clarabel or SCS is not installed (requirements-sdp-solver.txt)")
                 if level == "sdp-support":
                     problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
                 elif level.startswith("sdp-weight-"):
@@ -502,11 +528,20 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                     and cone_entries <= INTERIOR_POINT_MAX_CONE_ENTRIES else "SCS")
                 tolerance = 1e-8 if chosen == "CLARABEL" else 1e-6
                 entry["solver"] = chosen
+                _progress("sos level=%s blocks=%d largest_block=%d words=%d cone_entries=%d solver=%s solve start" % (
+                    level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, chosen))
+                solve_started = time.time()
                 proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
                                                solver_max_iterations=50_000)
                 entry["numerical_objective"] = proposal["objective"]
+                _progress("sos level=%s solve done objective=%.12g elapsed=%.1fs; exact rounding+replay start" % (
+                    level, proposal["objective"], time.time() - solve_started))
+                replay_started = time.time()
                 certificate, receipt, log = NB.exact_certificate_from_proposal(
                     problem, hamiltonian, proposal, denominator_limit=denominator_limit)
+                entry["exact"] = {"problem": problem, "certificate": certificate, "receipt": receipt}
+                _progress("sos level=%s exact replay done status=%s elapsed=%.1fs" % (
+                    level, receipt["body"]["status"], time.time() - replay_started))
                 if receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER:
                     entry.update(certified=True, lower_bound=PH.parse_scalar(
                         receipt["body"]["lower_bound"], PH.hamiltonian_field(hamiltonian)).to_float())
@@ -584,8 +619,34 @@ CASE_TITLES = {
 }
 
 
+def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
+    """Write each level's exact problem/certificate/receipt as canonical JSON under ``directory``.
+
+    The in-memory documents are replaced by ``retained`` records (path relative to ``root``,
+    sha256, document id); the retained files are the reopenable evidence of the row."""
+    for entry in entries:
+        exact = entry.pop("exact", None)
+        if exact is None:
+            continue
+        target = directory / entry["level"]
+        target.mkdir(parents=True, exist_ok=True)
+        retained = []
+        for document_name in ("problem", "certificate", "receipt"):
+            data = CI.canonical_bytes(exact[document_name])
+            path = target / ("sdp_%s.json" % document_name)
+            temporary = path.with_suffix(".json.tmp")
+            temporary.write_bytes(data)
+            if temporary.read_bytes() != data:
+                raise RuntimeError("retained document readback mismatch for " + str(path))
+            temporary.replace(path)
+            retained.append({"document": document_name, "path": str(path.relative_to(root)), "sha256": hashlib.sha256(data).hexdigest(),
+                             "id": exact[document_name].get("problem_id") or exact[document_name].get("certificate_id")
+                             or exact[document_name].get("receipt_id")})
+        entry["retained"] = retained
+
+
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
-             checkpoint: Path | None = None, partial: list | None = None) -> dict:
+             checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
         started_case = time.time()
@@ -602,6 +663,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
             row["exact_diagonalization"] = None
             row["exact_diagonalization_note"] = str(exc)
         row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels)
+        if retain_dir is not None:
+            retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         try:
             row["dmrg"] = run_dmrg(hamiltonian, scope=scope, chi_values=chi_values or default_chi)
         except ComparisonDependencyMissing as exc:
@@ -677,16 +740,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     results = []
+    failures = []
     checkpoint = out / "sos_dmrg_comparison_results.json"
     for name in args.cases.split(","):
         try:
-            results.append(run_case(name, quick=args.quick, checkpoint=checkpoint, partial=results))
-        except Exception as exc:  # a failed case is recorded, never silently dropped
+            results.append(run_case(name, quick=args.quick, checkpoint=checkpoint, partial=results, retain_dir=out / "exact"))
+        except Exception as exc:  # a failed case is recorded, never silently dropped, and fails the run
             print("[%s] FAILED: %s: %s" % (name, type(exc).__name__, exc), flush=True)
-            results.append({"case": name, "title": CASE_TITLES[name], "rows": [], "error": "%s: %s" % (type(exc).__name__, exc)})
+            failures.append(name)
+            results.append({"case": name, "title": CASE_TITLES.get(name, name), "rows": [], "error": "%s: %s" % (type(exc).__name__, exc)})
         checkpoint.write_text(json.dumps(results, indent=1))
     plot_results(results, out / "sos_dmrg_comparison.png")
-    print("wrote", out / "sos_dmrg_comparison.png")
+    print("wrote", out / "sos_dmrg_comparison.png", "(exact documents under %s)" % (out / "exact"))
+    if failures:
+        print("sos_dmrg_comparison: FAILED cases=%s" % ",".join(failures), flush=True)
+        return 1
     return 0
 
 

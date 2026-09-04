@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -14,6 +15,7 @@ import canonical_identity as CI
 import lattice_numerics_energy_bound_bridge_candidate as BR
 import pauli_hamiltonian_candidate as PH
 import sdp_ground_energy_candidate as SDP
+import sos_dmrg_comparison_candidate as C
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +72,8 @@ def main() -> None:
         numerical_controls=[{"name": "dmrg_maximum_bond_dimension", "semantic_role": "search_control", "value": 512}])
     envelope_validator.validate(envelope)
     assert envelope["status"] == "PASS" and envelope["method"] == "common"
+    assert envelope["implementation"]["source_sha256"] == BR.source_closure_sha256()
+    assert envelope["data"]["implementation_closure"] == list(BR.IMPLEMENTATION_CLOSURE)
     assert envelope["model_snapshot_sha256"] == "c" * 64
     data = envelope["data"]
     assert data["certified_lower_bound"]["exact"] == PH.rational_json(-32)
@@ -115,6 +119,72 @@ def main() -> None:
         home_markers = ("/" + "Users/", "/" + "home/")
         assert not any(marker in text for marker in home_markers for text in json.dumps(envelope).split('"'))
 
+    # Path containment: an escaping, wrong-run, absolute, or dotted payload path rejects the write before any byte.
+    receipt_path = run_directory + "/outputs/sos/sdp_receipt.json"
+    with tempfile.TemporaryDirectory() as root:
+        for forged_path in (run_directory + "/outputs/sos/../../../../escape.json",
+                            "lattice_numerics/work/toric_code/dmrg/other-run/outputs/sos/sdp_receipt.json",
+                            "/abs/" + receipt_path,
+                            run_directory + "/outputs/sos/../sdp_receipt.json",
+                            run_directory + "/outputs/sdp_receipt.json"):
+            forged_envelope = copy.deepcopy(envelope)
+            forged_envelope["payloads"][2]["path"] = forged_path
+            forged_bytes = dict(payloads)
+            forged_bytes[forged_path] = payloads[receipt_path]
+            _expect_rejected(lambda: BR.write_payloads(root, forged_envelope, forged_bytes))
+            assert not list(Path(root).rglob("*")), "a forged path wrote a file"
+    # Replay is fail-closed on every identity field, not only the receipt.
+    for mutate in (lambda e: e["producer"].update(component_version="other"),
+                   lambda e: e.update(method="ed"),
+                   lambda e: e["implementation"].update(version="v1"),
+                   lambda e: e["implementation"].update(source_sha256="0" * 64),
+                   lambda e: e["environment"].update(environment_id="other-env"),
+                   lambda e: e.update(artifact_id="certified-energy-bound-0000000000000000"),
+                   lambda e: e["data"].update(problem_id=SDP.PROBLEM_PREFIX + "0" * 64),
+                   lambda e: e["data"].update(certificate_method="other"),
+                   lambda e: e["data"].update(energy_scope=SDP.global_scope() | {"extra": 1}),
+                   lambda e: e["data"]["brackets"][0].update(status=SDP.STATUS_LOWER_WITH_ESTIMATE),
+                   lambda e: e["data"]["spectrum_consistency"].update(outcome="PASS"),
+                   lambda e: e["limitations"].pop(0),
+                   lambda e: e["limitations"].append(e["limitations"][0]),
+                   lambda e: e["numerical_controls"].pop(),
+                   lambda e: e["payloads"][0].update(role="sos_other"),
+                   lambda e: e["payloads"][0].update(media_type="text/plain"),
+                   lambda e: e["data"].update(implementation_closure=["sdp_ground_energy_candidate"]),
+                   lambda e: e["data"].pop("authorities")):
+        tampered_envelope = copy.deepcopy(envelope)
+        mutate(tampered_envelope)
+        _expect_rejected(lambda: BR.validate_energy_bound_artifact(
+            tampered_envelope, hamiltonian=hamiltonian, problem=problem, certificate=certificate, payload_bytes=payloads))
+    # Payload bytes must BE the supplied documents, not merely match their own hash.
+    other_problem, _ = SDP.build_termwise_certificate(_toric(3))
+    problem_path = run_directory + "/outputs/sos/sdp_problem.json"
+    swapped_envelope = copy.deepcopy(envelope)
+    swapped_bytes = dict(payloads)
+    swapped_bytes[problem_path] = CI.canonical_bytes(other_problem)
+    swapped_envelope["payloads"][0]["sha256"] = hashlib.sha256(swapped_bytes[problem_path]).hexdigest()
+    _expect_rejected(lambda: BR.validate_energy_bound_artifact(
+        swapped_envelope, hamiltonian=hamiltonian, problem=problem, certificate=certificate, payload_bytes=swapped_bytes))
+    # A source-bound honeycomb hard-core boson operator (degree-four field, U(1) sector) goes through the bridge.
+    honeycomb = C.honeycomb_hardcore_boson(2, 2, model_snapshot="b" * 64)
+    sector = SDP.u1_sector_scope(honeycomb, 2)
+    h_problem = SDP.compile_sdp_problem(honeycomb, energy_scope=sector)
+    _, h_certificate = SDP.build_termwise_certificate(honeycomb, h_problem)
+    h_receipt = SDP.verify_sdp_certificate(honeycomb, h_problem, h_certificate)
+    assert h_receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    h_run = "lattice_numerics/work/honeycomb_hardcore_boson/ed/ed-2x2-nu-half"
+    h_envelope, h_payloads = BR.emit_energy_bound_artifact(
+        run_id="ed-2x2-nu-half", run_directory=h_run, hamiltonian=honeycomb, problem=h_problem,
+        certificate=h_certificate, receipt=h_receipt, residuals=["1e-9"],
+        upper_evidence=BR.spectrum_estimates(honeycomb, ["-4.743282526"], energy_scope=sector,
+                                             method="dense diagonalization (literal decimal)", evidence_binding="sha256:" + "e" * 64))
+    envelope_validator.validate(h_envelope)
+    assert h_envelope["status"] == "PASS" and h_envelope["model_snapshot_sha256"] == "b" * 64
+    assert h_envelope["data"]["model_binding"]["model_parameters"]["phi_over_pi"] == "2/5"
+    assert h_envelope["data"]["energy_scope"]["kind"] == SDP.SCOPE_U1_SECTOR
+    assert h_envelope["data"]["spectrum_consistency"]["outcome"] == "PASS"
+    BR.validate_energy_bound_artifact(h_envelope, hamiltonian=honeycomb, problem=h_problem, certificate=h_certificate,
+                                      payload_bytes=h_payloads)
     # Rejections: no snapshot binding, malformed paths, absolute paths, forged receipt, tampered payload.
     unbound = PH.toric_code(2, 2)
     unbound_problem, unbound_certificate = SDP.build_termwise_certificate(unbound)
@@ -144,7 +214,6 @@ def main() -> None:
         certificate=certificate, receipt=receipt, upper_evidence=estimates, residuals=["1e-10"]))
     _expect_rejected(lambda: BR.spectrum_estimates(hamiltonian, [float("nan")], energy_scope=None, method="m", evidence_binding="b"))
     tampered = dict(payloads)
-    receipt_path = run_directory + "/outputs/sos/sdp_receipt.json"
     tampered[receipt_path] = tampered[receipt_path] + b" "
     _expect_rejected(lambda: BR.validate_energy_bound_artifact(
         envelope, hamiltonian=hamiltonian, problem=problem, certificate=certificate, payload_bytes=tampered))
@@ -165,7 +234,9 @@ def main() -> None:
     BR.validate_energy_bound_artifact(failed, hamiltonian=hamiltonian, problem=problem, certificate=broken, payload_bytes=failed_payloads)
     print("lattice_numerics_energy_bound_bridge_candidate_test: PASS envelope=artifact-base-v1(vendored 8cda9f42) "
           "toric_4x4_dmrg_literal_join=INCONSISTENT_x4 residual_enclosure_join=PASS refuted_estimate=AMBIGUOUS "
-          "payload_hashes_replay=true no_absolute_paths=true authorities=false")
+          "payload_hashes_replay=true payload_bytes_equal_supplied_documents=true path_containment=enforced "
+          "identity_fields_fail_closed=true implementation_hash=source_closure honeycomb_sector_binding=emitted "
+          "no_absolute_paths=true authorities=false")
 
 
 if __name__ == "__main__":

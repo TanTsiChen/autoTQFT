@@ -299,15 +299,30 @@ def validate_model_binding(binding: object) -> None:
     for name, value in parameters.items():
         if not isinstance(name, str) or not name:
             _reject("model binding parameter names must be nonempty strings")
-        if isinstance(value, (bool, float)):
-            _reject("model binding parameter %s must be exact" % name)
-        if type(value) is dict:
-            if set(value) == {"numerator", "denominator"}:
-                parse_rational(value, "model binding parameter " + name)
-            elif set(value) != {"a", "b"}:
-                _reject("model binding parameter %s must be an exact scalar or string" % name)
-        elif not isinstance(value, (int, str)):
-            _reject("model binding parameter %s must be exact" % name)
+        _validate_binding_parameter(value, "model binding parameter " + name)
+
+
+def _validate_binding_parameter(value: object, label: str) -> None:
+    """One exact JSON parameter: an integer, a string, or a canonical field element JSON."""
+    if isinstance(value, (bool, float)):
+        _reject(label + " must be exact")
+    if isinstance(value, (int, str)):
+        return
+    _binding_element_depth(value, label)
+
+
+def _binding_element_depth(value: object, label: str) -> int:
+    """Depth of a canonical element JSON (rational, or nested ``{a, b}`` of equal depth); rejects anything else."""
+    if type(value) is dict and set(value) == {"numerator", "denominator"}:
+        parse_rational(value, label)
+        return 0
+    if type(value) is dict and set(value) == {"a", "b"}:
+        depth_a = _binding_element_depth(value["a"], label + ".a")
+        depth_b = _binding_element_depth(value["b"], label + ".b")
+        if depth_a != depth_b:
+            _reject(label + " has tower parts of unequal depth")
+        return depth_a + 1
+    _reject(label + " must be an exact scalar or string")
 
 
 def make_hamiltonian(

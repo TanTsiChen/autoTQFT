@@ -76,8 +76,16 @@ lattice_numerics model snapshot + parameters
 `lattice_numerics_energy_bound_bridge_candidate.py` emits that envelope as a
 `common`-method stage under `<run>/outputs/sos/`; its test validates the
 result against the vendored `artifact-base-v1` schema
-(`prototype/schemas/external/lattice_numerics/`, commit `8cda9f42`).  Spectrum
-energies enter as literal decimal estimates.  An estimate below the certified
+(`prototype/schemas/external/lattice_numerics/`, commit `8cda9f42`).  The
+payload writer accepts only SOS output paths of the envelope's run that
+resolve strictly inside the target root.  The artifact validator replays
+fail-closed: envelope schema, fixed producer/method/environment identity, the
+implementation hash over the verifier's source closure (canonical identity,
+exact field, Pauli subject, SDP verifier, bridge), fresh receipt replay, byte
+equality of the problem, certificate, and receipt payloads with the supplied
+documents, every bracket document and summary row, the spectrum-consistency
+checks, controls, parents, and limitations; any mismatch is a rejection.
+Spectrum energies enter as literal decimal estimates.  An estimate below the certified
 bound by more than its declared residual is a refuted estimate, never a
 refuted bound; without declared residuals the consistency outcome stays
 `UNRESOLVED`.  The environment declaration path in the envelope is a
@@ -203,8 +211,12 @@ block (explicit zeros mandatory).  The independent replayer:
    including a zero imaginary coefficient on every word.
 
 The always-available termwise certificate bounds `H' = H - sum_k mu_k C_k` by
-`c_I - sum_P |c_P|`; it is tight exactly for consistent commuting stabilizer
-or projector models and otherwise loose.
+`c_I - sum_P |c_P|`.  It is tight exactly when the Pauli words of `H'` share a
+common eigenvector on which every coefficient takes its favourable sign
+(consistent commuting stabilizer models such as the toric code) and is loose
+otherwise, including for projectors that are not Pauli-diagonal: for
+`P = (I + (X + Z)/sqrt 2)/2` the ground energy is `0` while the termwise bound
+is `1/2 - 1/sqrt 2`.
 
 ## Numerical proposer
 
@@ -264,18 +276,38 @@ on small tori).
   repository's semantics.
 * ED: dense diagonalization up to fourteen qubits as a cross-check.
 
+Every SOS entry retains its exact problem, certificate, and receipt; the driver
+writes them as canonical JSON under `<out>/exact/<case>/<size>/<level>/` and
+records path and hash in the results JSON, so a table row is reopenable
+evidence rather than a float summary.  A failed case makes the driver exit
+nonzero.  Pre-call and return events for every SDP solve, exact replay, DMRG
+bond-dimension pass, and diagonalization go to standard error.  The DMRG side
+refuses a sector declared on a strict subset of sites, which the exact lane can
+express but `Sz` conservation over the whole chain cannot.
+
 SOS produces lower bounds and DMRG upper values, so they bracket the exact energy
 and are not expected to coincide; the gap measures the relaxation level, not an
 error.  For commuting stabilizer models the termwise bound is already exact
 (toric code: `-2 L^2`).  The per-model test
-(`sos_dmrg_comparison_candidate_test.py`) asserts only the bracket ordering and
-the DMRG-versus-ED agreement at tiny sizes, plus exactness where the relaxation
-is provably complete (weight two on four qubits).  It requires TeNPy and the
-solver environment and exits with `DEPENDENCY_MISSING` otherwise.
+(`sos_dmrg_comparison_candidate_test.py`) asserts only the bracket ordering,
+the byte-exact replay of every retained problem, certificate, and receipt, and
+the DMRG-versus-ED agreement at tiny sizes, plus an observed closeness lock
+(`1e-3`) for the weight-two level on the two four-qubit instances.  That lock is
+empirical: the weight-two basis on four qubits has 67 words, not the 256 of the
+full Pauli algebra, and no completeness theorem is claimed for it.  The
+operators themselves are validated independently of SOS, ED, and DMRG by
+`sos_dmrg_comparison_models_test.py`, which rebuilds every hu-branch model from
+the literal contract tables in the occupation basis (hard-core bosons without
+strings, fermions with Fock-order signs and no Jordan--Wigner), compares matrix
+elements sector by sector, checks the contract's circumference-two
+multiplicities and the fillings, exercises the source-bound constructor, and
+locks the operator identities.  The comparison test requires TeNPy and the
+solver environment and exits with `DEPENDENCY_MISSING` otherwise; the
+reconstruction test needs only the pinned environment.
 
 Results of the 2026-09-04 run (energies; every SOS value is an exactly replayed
 certificate, DMRG at the largest bond dimension, ED dense where available; the
-bond-pair column was added in a second pass and is pending for the boson models):
+bond-pair column was added in a second pass; the honeycomb boson cell is pending):
 
 | model, size (qubits) | termwise | local-block | bond-pair block | weight-2 | DMRG | ED |
 |---|---|---|---|---|---|---|
@@ -289,13 +321,14 @@ bond-pair column was added in a second pass and is pending for the boson models)
 | Heisenberg 3x3 torus (9) | -11.25 | -11.2502 | -3.7673 | -3.8435 (numerical -3.6485) | -3.32623 | -3.32623 |
 | honeycomb boson 2x2, N=2 (8) | -23.41 | -11.7055 | pending | (numerical -4.740) | -4.74328 | -4.74328 |
 | honeycomb boson 3x2, N=3 (12) | -48.81 | -22.5340 | -- | -- | -7.16381 | -7.16381 |
-| checkerboard boson 2x2, N=1 (8) | -90.63 | -6.0009 | pending | -- | -2.00000 | -2.00000 |
+| checkerboard boson 2x2, N=1 (8) | -90.63 | -6.0009 | -3.2824 (numerical -3.2642) | -- | -2.00000 | -2.00000 |
 | checkerboard boson 4x2, N=2 (16) | -181.25 | -12.0013 | -- | -- | -4.09018 | -- |
 | honeycomb fermion 3x2, N=2 (12) | -55.81 | -- | -- | -- | -4.78058 | -4.78058 |
 
-The weight-two level is within `4e-4` of the exact energy on four qubits (where
-it is the full algebra, the residue is the fixed-denominator rounding) and within
-`9e-4` on six qubits.  On the 3x3 Heisenberg torus its unrounded optimum is
+The weight-two level is within `4e-4` of the exact energy on four qubits and
+within `9e-4` on six qubits; both are observations on these instances (the
+residue includes the fixed-denominator rounding), not a completeness property
+of the level.  On the 3x3 Heisenberg torus its unrounded optimum is
 `-3.6485` against exact `-3.3262`, so level two closes most but not all of the
 frustrated two-dimensional gap at nine sites, and its certified value `-3.8435`
 lost a further `0.2` to certification: the first-order solver returns a
@@ -395,6 +428,7 @@ From a configured repository environment:
 "$AUTOTQFT_PYTHON" prototype/fermion_hamiltonian_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/sdp_ground_energy_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/lattice_numerics_energy_bound_bridge_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/sos_dmrg_comparison_models_test.py
 python3 scripts/scientific_reference_check.py
 ```
 
@@ -411,6 +445,7 @@ Jordan--Wigner anticommutation relations and spectrum cross-checks, sector
 soundness for every multiplier against sector diagonalization, sector
 invariance rejection, certificates with irrational Gram entries, rejection of
 wrong-field, wrong-scope, and tampered documents, numerical rounding and
-positivity repair, and the vendored-envelope validation of the bridge output.
+positivity repair, the fail-closed replay and path containment of the bridge
+output, and the contract-table reconstruction of the example operators.
 The floating-point diagonalizations are test cross-checks only and are never
 evidence.

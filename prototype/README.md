@@ -101,8 +101,13 @@ particle number) and independently replays exact certificates;
 `sdp_numerical_backend_candidate.py` is the optional untrusted numerical
 proposer (`requirements-sdp-solver.txt`); and
 `lattice_numerics_energy_bound_bridge_candidate.py` emits the result in the
-`lattice_numerics` `artifact-base-v1` envelope. All carry false authorities, and
-their suites are G2 focused suites outside the static G0/G1 push inventory. See
+`lattice_numerics` `artifact-base-v1` envelope.
+`sos_dmrg_comparison_candidate.py` is the experiment comparing the certified
+bounds with TeNPy DMRG on the example lattice models; it needs the solver and
+TeNPy environment, while `sos_dmrg_comparison_models_test.py` reconstructs the
+example operators from the `lattice_numerics` contract tables in the pinned
+environment alone. All carry false authorities, and their suites are G2 focused
+suites outside the static G0/G1 push inventory. See
 [the design note](../docs/design/sdp-ground-energy-evidence-candidate.md) and
 replay with:
 
@@ -112,6 +117,7 @@ replay with:
 "$AUTOTQFT_PYTHON" prototype/fermion_hamiltonian_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/sdp_ground_energy_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/lattice_numerics_energy_bound_bridge_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/sos_dmrg_comparison_models_test.py
 ```
 
 ## Local environment

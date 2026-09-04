@@ -169,15 +169,15 @@ telemetry, and Git-bound evidence remain. The protected checkpoint has 717
 executable sources and 302,560 physical source lines. Its exact detached
 development gate passed at commit `507531e6`.
 
-P1-R106 candidate removes the completed self-consuming AnyonWiki `S+h`
+P1-R106 removes the completed self-consuming AnyonWiki `S+h`
 source-occurrence primary/replay/control cluster and private schema. Its
 source-token accounting observation remains in the append-only ledger and Git;
 the accepted semantic profile, source universe, native-claim owner, shared
 Julia exact parser used by independent based-ring FP derivation, and immutable
-external data remain. The candidate inventory is 61 live-core plus 652
-claim-scoped sources, or 713 executable files and 299,305 lines. Full detached
-gate qualification remains pending, so this is not yet the protected
-checkpoint.
+external data remain. The protected inventory is 61 live-core plus 652
+claim-scoped sources, or 713 executable files and 299,305 lines. The exact
+detached development gate passed at commit `9f44b801` in 240.25 seconds with
+2,877,718,528 bytes peak RSS and zero swaps.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

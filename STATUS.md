@@ -22,17 +22,15 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R105 lifecycle inventory contains 717 executable sources and
-302,560 lines: 61 `live-core`, 656 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. P1-R105 removes one completed, unconsumed R4_005 presolve
-differential wrapper and its focused control: two executable sources and 2,243
-lines, plus one private schema. It does not remove the generic ring runner,
-exact solver/verifier, current profile modules, frozen input, or retained logs.
-The current P1-R106 candidate additionally removes four self-consuming
-AnyonWiki `S+h` source-occurrence executables and their private schema: 3,450
-source lines plus 318 schema lines. Its inventory is 713 executable sources
-and 299,305 lines; the protected checkpoint remains P1-R105 until a fresh
-detached complete gate passes.
+The protected P1-R106 lifecycle inventory contains 713 executable sources and
+299,305 lines: 61 `live-core`, 652 `claim-scoped`, 0 `historical`, and 0
+pending `retire`. P1-R106 removes four completed, self-consuming AnyonWiki
+`S+h` source-occurrence executables and their private schema: 3,450 source
+lines plus 318 schema lines. The accepted source semantics, source-universe
+and native-claim owners, shared Julia exact parser consumed by independent
+based-ring FP derivation, immutable data, ledger observation, and producing
+Git revision remain. The exact detached development gate passed at commit
+`9f44b801` in 240.25 seconds with 2,877,718,528 bytes peak RSS and zero swaps.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -178,10 +176,10 @@ and producing revisions preserve the scientific and diagnostic boundary.
 Post-cut lifecycle, entry, gate-policy, scientific-reference, retained R4
 profile/attempt/runner, and complete finite-symmetry controls pass. Its exact
 detached development gate passed at commit `507531e6` in 233.34 seconds with
-2,772,156,416 bytes peak RSS and zero swaps; P1-R105 is the current protected
-code checkpoint.
+2,772,156,416 bytes peak RSS and zero swaps; P1-R105 is the protected
+predecessor of P1-R106.
 
-P1-R106 candidate removes the completed lossless AnyonWiki `S+h`
+P1-R106 removes the completed lossless AnyonWiki `S+h`
 source-occurrence primary, independent replay, synthetic and real integration
 controls, and private schema: four executables and 3,450 source lines plus 318
 schema lines. The 46-record/97-block/410-pair observation remains in ledger
@@ -190,8 +188,10 @@ claim path, shared Julia exact parser consumed by independent based-ring FP
 derivation, historical validity result, and immutable external data remain.
 The pre-cut synthetic primary/independent/adversarial control and focused
 post-cut retained-boundary controls pass. A current real replay is unavailable
-because the external checkout is not configured; the candidate awaits a fresh
-detached complete gate and is not yet a protected checkpoint.
+because the external checkout is not configured and is not counted as a pass.
+The exact detached development gate passed at commit `9f44b801` in 240.25
+seconds with 2,877,718,528 bytes peak RSS and zero swaps; P1-R106 is the
+current protected code checkpoint.
 
 ## Scientific state by lane
 
@@ -544,8 +544,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R105 is the protected code checkpoint. It contains 717 executable sources
-and 302,560 physical source lines, including the same
+P1-R106 is the protected code checkpoint. It contains 713 executable sources
+and 299,305 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

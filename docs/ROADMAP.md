@@ -44,12 +44,14 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R105 is the current protected checkpoint.
+   workload and named consumer. P1-R106 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit.
-   P1-R105 removes only the completed unconsumed R4_005
-   presolve-differential launcher/control/schema, retaining every exact
-   mathematical owner; its exact detached full gate passes;
+   P1-R106 removes only the completed self-consuming AnyonWiki `S+h`
+   occurrence cluster and private schema, retaining accepted semantics,
+   source-universe/native-claim owners, the independently consumed Julia exact
+   parser, immutable data, and every current mathematical owner; its exact
+   detached full gate passes;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -173,19 +175,18 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R105 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 656 `claim-scoped` executable sources: 717 files and 302,560
+P1-R106 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 652 `claim-scoped` executable sources: 713 files and 299,305
 physical source lines. This remains above both the 300-file and 120,000-line
-maintainability ceilings. It removes the self-consuming R4_005 two-arm
-presolve differential launcher, its focused control, and private schema after
-batch-size tuning and simple primal-graph order were rejected as standalone
-strategies. The cut
-does not remove or reinterpret solver/verifier mathematics, the generic ring
-runner, R4 input, current exact/toric profiles, minimal whole-unit resume,
-telemetry, or immutable evidence. Its pre-cut control and post-cut retained
-R4 and complete finite-symmetry controls pass. The exact detached development
-gate passed at commit `507531e6` in 233.34 seconds with 2,772,156,416 bytes
-peak RSS and zero swaps.
+maintainability ceilings. The checkpoint incorporates P1-R105's retirement of
+the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
+the completed AnyonWiki `S+h` occurrence cluster. Neither cut removes or
+reinterprets solver/verifier mathematics, the generic ring runner, R4 input,
+current exact/toric profiles, minimal whole-unit resume, accepted external
+semantics, independently consumed exact parsing, telemetry, or immutable
+evidence. Proposition-sized pre-cut and focused retained controls pass. The
+exact detached development gate passed at commit `9f44b801` in 240.25 seconds
+with 2,877,718,528 bytes peak RSS and zero swaps.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -310,7 +311,7 @@ future fixed-workload R4 method experiments. Its exact detached development
 gate passed at commit `507531e6` in 233.34 seconds with 2,772,156,416 bytes
 peak RSS and zero swaps.
 
-P1-R106 candidate removes the self-consuming AnyonWiki `S+h`
+P1-R106 removes the self-consuming AnyonWiki `S+h`
 source-occurrence primary/replay/control cluster and its private schema: four
 executables and 3,450 source lines plus 318 schema lines. Its lossless
 46-record/97-block/410-pair observation remains in the ledger and Git; accepted
@@ -318,8 +319,9 @@ source semantics, source-universe/native-claim owners, the shared Julia parser
 used by independent based-ring FP derivation, and immutable external data stay.
 Pre-cut synthetic replay and focused post-cut retained-boundary controls pass.
 The resulting 61-live/652-claim-scoped inventory has 713 executable sources
-and 299,305 physical source lines. A detached complete gate is still required,
-so P1-R105 remains the protected checkpoint.
+and 299,305 physical source lines. Its detached complete gate passed at exact
+commit `9f44b801` in 240.25 seconds with 2,877,718,528 bytes peak RSS and zero
+swaps, so P1-R106 is the protected checkpoint.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

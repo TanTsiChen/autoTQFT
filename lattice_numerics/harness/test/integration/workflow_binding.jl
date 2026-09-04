@@ -77,6 +77,8 @@ using TOML
     "campaign_index_builder",
     "campaign_size_role_selector",
     "spectrum_metrics_postprocessor",
+    "low_energy_manifold_candidates",
+    "capability_method_planning",
     "sector_correspondence_resolver",
     "finite_size_scaling",
     "ground_space_stability_series",
@@ -140,6 +142,16 @@ using TOML
     @test isempty(String(common[capability_id]["entry_point"]))
   end
 
+  @test stages["method_candidates"]["component"] == "capability_method_planning"
+  @test stages["feasibility"]["depends_on"] == ["method_candidates"]
+  @test stages["low_energy_manifold_candidates"]["depends_on"] == ["per_size_spectrum_metrics"]
+  @test stages["candidate_ground_spaces"]["depends_on"] == ["low_energy_manifold_candidates"]
+  @test stages["candidate_ground_spaces"]["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"]
+  @test stages["modular_route"]["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"]
+  @test "candidate_ground_spaces" in stages["modular_route"]["depends_on"]
+  @test stages["ground_space_series"]["group_by"] == ["candidate_manifold_dimension", "shape_family_id"]
+  @test stages["numerical_summary"]["completion_policy"] == "always_after_dependencies_terminal"
+  @test "low-energy-manifold-candidates-v1" in optional_artifact_types
   @test stages["feasibility"]["component"] == "ed_feasibility_estimation"
   @test stages["campaign_index"]["component"] == "campaign_index_builder"
   @test stages["size_role_selection"]["component"] == "campaign_size_role_selector"
@@ -191,6 +203,7 @@ using TOML
     "numerical_validation_summary_assembler"
   @test !Bool(get(stages["numerical_summary"], "optional", false))
   @test Set(String.(stages["numerical_summary"]["depends_on"])) == Set([
+    "low_energy_manifold_candidates",
     "ground_space_series",
     "finite_size_scaling",
     "evidence_validation",
@@ -286,6 +299,8 @@ using TOML
   )
 
   route_group = only(manifest["route_groups"])
+  @test route_group["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"]
+  @test route_group["branch_execution_function"] == "execute_candidate_branches"
   route_branches = Dict(
     String(branch["route_value"]) => branch
     for branch in route_group["branches"]

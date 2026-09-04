@@ -174,8 +174,6 @@
         "N_sites",
         "size_metric_value",
         "shape_family_id",
-        "degeneracy",
-        "splitting_to_gap_ratio",
         "status",
         "source_id",
         "source_locator"
@@ -195,8 +193,40 @@
         "source_locator": {
           "type": "string",
           "pattern": "^/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*$"
+        },
+        "exact_ground_eigenspace_multiplicity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "candidate_manifolds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidateManifold"
+          }
+        },
+        "method": {
+          "$ref": "#/$defs/numericalMethod"
+        },
+        "method_source": {
+          "$ref": "#/$defs/sourceRef"
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "degeneracy",
+            "splitting_to_gap_ratio"
+          ]
+        },
+        {
+          "required": [
+            "exact_ground_eigenspace_multiplicity",
+            "candidate_manifolds",
+            "method",
+            "method_source"
+          ]
+        }
+      ]
     },
     "groundSizeDependence": {
       "type": "object",
@@ -249,7 +279,13 @@
           "type": "array",
           "items": {"$ref": "#/$defs/groundRecord"}
         },
-        "size_dependence": {"$ref": "#/$defs/groundSizeDependence"}
+        "size_dependence": {"$ref": "#/$defs/groundSizeDependence"},
+        "candidate_size_dependence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/groundBranchDependence"
+          }
+        }
       }
     },
     "complexMatrix": {
@@ -297,7 +333,30 @@
             {"$ref": "#/$defs/complexMatrix"}
           ]
         },
-        "matrix_refs": {"$ref": "#/$defs/sourceRefs"}
+        "matrix_refs": {"$ref": "#/$defs/sourceRefs"},
+        "evaluation_state": {
+          "enum": [
+            "NOT_REQUESTED",
+            "NOT_RUN",
+            "COMPLETED"
+          ]
+        },
+        "result_state": {
+          "enum": [
+            "AVAILABLE",
+            "AMBIGUOUS",
+            "QUALITY_CHECK_FAILED",
+            "UNRESOLVED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "evaluation_refs": {
+          "$ref": "#/$defs/sourceRefs"
+        }
       }
     },
     "tProjection": {
@@ -320,7 +379,30 @@
             {"$ref": "#/$defs/complexMatrix"}
           ]
         },
-        "matrix_refs": {"$ref": "#/$defs/sourceRefs"}
+        "matrix_refs": {"$ref": "#/$defs/sourceRefs"},
+        "evaluation_state": {
+          "enum": [
+            "NOT_REQUESTED",
+            "NOT_RUN",
+            "COMPLETED"
+          ]
+        },
+        "result_state": {
+          "enum": [
+            "AVAILABLE",
+            "AMBIGUOUS",
+            "QUALITY_CHECK_FAILED",
+            "UNRESOLVED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "evaluation_refs": {
+          "$ref": "#/$defs/sourceRefs"
+        }
       }
     },
     "fusionOutput": {
@@ -387,14 +469,40 @@
           "type": "array",
           "items": {"$ref": "#/$defs/fusionRuleSet"}
         },
-        "table_refs": {"$ref": "#/$defs/sourceRefs"}
+        "table_refs": {"$ref": "#/$defs/sourceRefs"},
+        "evaluation_state": {
+          "enum": [
+            "NOT_REQUESTED",
+            "NOT_RUN",
+            "COMPLETED"
+          ]
+        },
+        "result_state": {
+          "enum": [
+            "AVAILABLE",
+            "AMBIGUOUS",
+            "QUALITY_CHECK_FAILED",
+            "UNRESOLVED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "evaluation_refs": {
+          "$ref": "#/$defs/sourceRefs"
+        }
       }
     },
     "modularRecord": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "size_id", "shape_family_id", "size_metric_value", "N_sites", "s", "t", "fusion"
+        "size_id",
+        "shape_family_id",
+        "size_metric_value",
+        "N_sites"
       ],
       "properties": {
         "size_id": {"$ref": "#/$defs/identifier"},
@@ -403,8 +511,32 @@
         "N_sites": {"type": ["integer", "null"], "minimum": 1},
         "s": {"$ref": "#/$defs/matrixProjection"},
         "t": {"$ref": "#/$defs/tProjection"},
-        "fusion": {"$ref": "#/$defs/fusionProjection"}
-      }
+        "fusion": {"$ref": "#/$defs/fusionProjection"},
+        "candidate_manifold_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidateModularResult"
+          }
+        },
+        "reason_code": {
+          "$ref": "#/$defs/nonemptyString"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "s",
+            "t",
+            "fusion"
+          ]
+        },
+        {
+          "required": [
+            "candidate_manifold_results",
+            "reason_code"
+          ]
+        }
+      ]
     },
     "representativeSize": {
       "type": "object",
@@ -578,7 +710,207 @@
           "type": "array",
           "items": {"$ref": "#/$defs/modularRecord"}
         },
-        "size_dependence": {"$ref": "#/$defs/modularSizeDependence"}
+        "size_dependence": {"$ref": "#/$defs/modularSizeDependence"},
+        "candidate_size_dependence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modularBranchDependence"
+          }
+        }
+      }
+    },
+    "candidateManifold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "dimension",
+        "ground_space_artifact_id",
+        "splitting_to_gap_ratio",
+        "splitting_to_gap_ratio_upper",
+        "follow_up_status",
+        "reason_codes",
+        "source_id",
+        "source_locator"
+      ],
+      "properties": {
+        "candidate_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "ground_space_artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "splitting_to_gap_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "splitting_to_gap_ratio_upper": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "follow_up_status": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonemptyString"
+          }
+        },
+        "source_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_locator": {
+          "type": "string",
+          "pattern": "^/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*$"
+        },
+        "follow_up_evaluation_state": {
+          "enum": [
+            "NOT_REQUESTED",
+            "NOT_RUN",
+            "COMPLETED"
+          ]
+        },
+        "follow_up_reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        }
+      }
+    },
+    "numericalMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_family_id",
+        "display_name",
+        "representation",
+        "verified_symmetries_used"
+      ],
+      "properties": {
+        "method_family_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "display_name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "representation": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "verified_symmetries_used": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonemptyString"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "candidateModularResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "dimension",
+        "ground_space_artifact_id",
+        "source_id",
+        "source_locator",
+        "s",
+        "t",
+        "fusion",
+        "follow_up_status"
+      ],
+      "properties": {
+        "candidate_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ground_space_artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_locator": {
+          "type": "string",
+          "pattern": "^/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*$"
+        },
+        "s": {
+          "$ref": "#/$defs/matrixProjection"
+        },
+        "t": {
+          "$ref": "#/$defs/tProjection"
+        },
+        "fusion": {
+          "$ref": "#/$defs/fusionProjection"
+        },
+        "joint_st_compatibility": {
+          "enum": [
+            "AVAILABLE",
+            "UNRESOLVED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "follow_up_status": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "groundBranchDependence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension",
+        "source_id",
+        "source_locator",
+        "size_dependence"
+      ],
+      "properties": {
+        "dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_locator": {
+          "type": "string",
+          "pattern": "^/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*$"
+        },
+        "size_dependence": {
+          "$ref": "#/$defs/groundSizeDependence"
+        }
+      }
+    },
+    "modularBranchDependence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension",
+        "size_dependence"
+      ],
+      "properties": {
+        "dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size_dependence": {
+          "$ref": "#/$defs/modularSizeDependence"
+        }
       }
     }
   }

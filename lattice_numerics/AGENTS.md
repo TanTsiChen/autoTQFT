@@ -174,7 +174,8 @@ criteria remain in a separate post-seal appendix.
 
 When validated scientific parents exist, the default surfaced result consists
 only of the concise numerical-validation JSON and Markdown under
-`outputs/summary/`. It reports per-size ground-state degeneracy and
+`outputs/summary/`. It separately reports per-size exact lowest-eigenspace
+multiplicity, every candidate quasi-degenerate low-energy manifold, and
 splitting-to-gap information, compact Modular S/T availability, at most one
 presentation representative of each matrix type, sparse fusion rules that
 pass their recorded gates, reference-size dependence, metadata, and
@@ -233,6 +234,23 @@ After an explicit calculation request, continue through the applicable steps:
 A submitted job, zero exit code, or existing output file is not completion.
 `COMPLETED` requires production success and validated required artifacts.
 
+Candidate follow-up is keyed by physical size and candidate ground-space ID.
+Enumerate all covered prefixes under the declared policy, preserve rejected
+and unresolved candidates, and independently run every eligible branch for
+which the requested capabilities and resources exist. A one-state exact
+lowest eigenspace never blocks a multi-state candidate. Ground-space and
+Modular size series require the same candidate dimension, compatible shape,
+and validated sector correspondence where required. Keep evaluation state
+separate from quality: completed failed Modular or fusion calculations must
+never be described as not evaluated. Each size retains its selected method.
+
+Tracked model acceptance uses `lattice_numerics/tools/run_model_acceptance.jl`
+as one child of `run_in_fresh_workspace.jl`. Complete and close every blocking
+preflight result before any numerical job. Read back and hash every immutable
+attempt plan before execution; a changed plan requires a new attempt ID.
+Preserve failures and keep the same workspace lock through the final report.
+A retry after lock release creates a fresh acceptance ID and workspace.
+
 ## 6. Status and failure semantics
 
 Use explicit states including `PREPARING`, `SMOKE_RUNNING`,
@@ -286,8 +304,9 @@ Lanczos method, symmetry-resolved Lanczos method, matrix-free
 Hamiltonian-vector multiplication, stabilizer formalism, density-matrix
 renormalization group, and minimum-entanglement-state search. Do not call an
 unspecified algorithm an "exact solver" or "generic backend". Define q as the
-candidate ground-state multiplicity, delta as the maximum splitting inside
-that multiplet, Delta as the gap to the next computed state, and delta/Delta as
+candidate low-energy manifold dimension, separately from exact finite-matrix
+lowest-eigenspace multiplicity; delta as the maximum splitting inside
+that candidate, Delta as the gap to the next computed state, and delta/Delta as
 the dimensionless finite-size splitting ratio before their first table.
 Define other scientific terminology on first use. Show physical sizes and
 geometry instead of internal shape-family IDs.

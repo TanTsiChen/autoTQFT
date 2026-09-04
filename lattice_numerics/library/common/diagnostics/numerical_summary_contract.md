@@ -6,7 +6,8 @@ The numerical-validation summary is the concise, source-bound projection
 surfaced for an ordinary lattice-numerics run. It reports two scientific
 subjects only:
 
-1. ground-state degeneracy, splitting-to-gap ratios, and their size
+1. exact lowest-eigenspace multiplicity, candidate low-energy manifolds,
+   splitting-to-gap ratios, and their size
    dependence; and
 2. Modular S, Modular T, validated fusion rules, and their size dependence.
 
@@ -99,7 +100,32 @@ Assembly may finish with `generation_status = PARTIAL` or `UNAVAILABLE`.
 
 ## Ground-state projection
 
-Each ground-state per-size record contains finite-system identity, degeneracy,
+Candidate-aware input uses `candidate_manifold_sets` bindings, each carrying
+physical `size_id`, `L1`, `L2`, `N_sites`, `size_metric_value`, and
+`shape_family_id`. Candidate-specific grounds enter through
+`candidate_ground_spaces`. These bind the existing experimental summary v1
+additively; historical inputs and immutable diagnostic replay are unchanged.
+
+Each size reports `exact_ground_eigenspace_multiplicity` separately from
+`candidate_manifolds[].dimension`. A numerically unique lowest eigenvalue can
+coexist with an eligible multi-state manifold. Every enumerated candidate,
+including rejected or unresolved prefixes, retains its dimension, ratios,
+follow-up status, reasons, and exact candidate-set locator. Unresolved coverage
+does not erase measurable candidate ratios or authorize primary MES/S.
+
+Each size also records a normalized `method_family_id`, a nonempty academic
+`display_name`, its representation and verified symmetries, and a direct
+`method_source`. These must exactly match that size's candidate-set execution
+method. Candidate-set validation binds method identity to the spectrum's
+implementation and environment. Recorded workflow-plan method evidence remains
+with the scientific execution source; a shared free-text method control cannot
+replace per-size metadata.
+
+`ground_space_series_branches` contains independent existing v1 series with
+one candidate dimension and compatible geometry each. The concise
+`candidate_size_dependence` projections never join different dimensions.
+
+For legacy inputs, each per-size record contains finite-system identity, degeneracy,
 the splitting-to-gap ratio, an optional conservative upper bound, a status,
 and one source reference. Raw splitting and gap values stay in
 `ground-space-series-v1`.
@@ -129,6 +155,34 @@ Global count and trend conclusions are suppressed whenever any participating
 per-size record lacks enough evidence for a complete comparison.
 
 ## Modular projection
+
+Candidate-aware records use `candidate_manifold_results[]`, with one entry per
+source candidate and independent `s`, `t`, and `fusion` results. Only a single
+candidate branch may also have a flat projection. Every calculation binds its
+candidate-specific ground-space identity, including exact parent path and hash.
+Fusion binds its actual source S rather than a caller-provided candidate label.
+Orphan ground spaces, unassigned results, mixed dimensions, and omitted
+candidate entries fail validation. Joint S/T compatibility is branch-specific.
+
+The optional `modular_data_series_branches` input retains independent
+dimension-specific v1 series. Candidate-specific Modular route bindings may
+refer to the corresponding ground space or its branch series. A candidate-set
+binding may also carry `follow_up_requests[candidate_id][s|t|fusion]` with a
+Boolean `requested` and structured `reason_code`, preserving not-requested,
+resource-limited, unavailable common-basis states, and unavailable spatial-cut
+reasons. A completed scientific result takes precedence over request metadata.
+Absent follow-up evidence is reported as not run without inventing a resource
+or common-basis failure.
+
+For each observable, `evaluation_state` distinguishes `NOT_REQUESTED`,
+`NOT_RUN`, and `COMPLETED`; `result_state` distinguishes `AVAILABLE`,
+`AMBIGUOUS`, `QUALITY_CHECK_FAILED`, `UNRESOLVED`, and `NOT_APPLICABLE`.
+`reason_code` and direct `evaluation_refs` preserve why a result is absent or
+diagnostic. An independent fusion result with `request_state.evaluated = true`
+and `outcome = UNAVAILABLE` is always a completed failed calculation, even if
+S conventions remain unresolved. Failure never becomes "not evaluated".
+All quality metrics remain accessible through the unchanged scientific source;
+no threshold is relaxed and no reference matrix substitutes for a result.
 
 S and T are reported independently. A missing joint S/T compatibility receipt
 does not suppress an independently validated matrix; it sets
@@ -301,14 +355,21 @@ The high-level Markdown structure is:
 ## Limitations
 ```
 
-Metadata appears on three short lines. The ground table explains the
-splitting-to-gap ratio and uses Size, Candidate ground states, Splitting / gap,
-and What this means columns. Its size sequences are derived from the per-size
-records and are not serialized again as JSON.
+Metadata appears on three short lines. Candidate-aware ground tables use
+Size, Exact lowest-level multiplicity, Candidate low-energy manifold, ratio,
+Follow-up calculation, and Numerical method columns. The Modular table adds a
+Candidate manifold column. Each candidate has a compact row; method names
+remain independent across sizes. Eligibility is separate from whether the
+follow-up ran, so a completed calculation or resource-limited skip takes
+precedence in presentation without changing the numerical eligibility screen.
+Legacy tables retain their readable historical projection.
 
 Default Markdown translates machine status codes into complete plain-language
 phrases. It does not expose internal IDs, file-graph terms, source locations,
 or raw status codes. It inlines at most one S matrix and one T matrix in total.
+An inline matrix additionally requires the sole eligible candidate manifold at
+the displayed size and a unique accepted result. Multiple eligible dimensions
+retain separate statuses and source matrices in JSON without matrix selection.
 Ambiguity is shown as a count while stable IDs remain in JSON. Fusion renders
 sparse equations and at most one rule set per distinct result. Modular size
 dependence explains comparison with the largest completed size and never dumps

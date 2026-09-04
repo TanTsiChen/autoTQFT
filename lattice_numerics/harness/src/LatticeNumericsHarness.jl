@@ -13,6 +13,8 @@ include("diagnostics/MissingDataAssembler.jl")
 include("diagnostics/ReportAssembler.jl")
 include("diagnostics/Renderer.jl")
 include("diagnostics/Exporter.jl")
+include("campaign/SpectrumMetrics.jl")
+include("campaign/LowEnergyManifoldCandidates.jl")
 include("reporting/NumericalSummary.jl")
 include("reporting/NumericalSummaryRenderer.jl")
 include("runtime/WorkspaceLifecycle.jl")
@@ -23,12 +25,12 @@ include("validation/ArtifactClosure.jl")
 include("validation/NumericalSummaryValidation.jl")
 include("validation/ReportValidation.jl")
 
-include("campaign/SpectrumMetrics.jl")
 include("campaign/CampaignIndex.jl")
 include("campaign/SectorCorrespondence.jl")
 include("campaign/FiniteSizeScaling.jl")
 include("campaign/SizeRoles.jl")
 include("campaign/Feasibility.jl")
+include("campaign/MethodPlanning.jl")
 include("campaign/SpectrumSeries.jl")
 
 include("topology/LocalIndistinguishability.jl")
@@ -75,6 +77,10 @@ using .NumericalSummaryValidation: validate_numerical_summary_closure
 using .ReportValidation: validate_v2_criterion!, validate_v2_report!
 using .SpectrumMetrics: analyze_spectrum, conservative_bounds, coverage_receipt,
   residual_role_summary
+using .LowEnergyManifoldCandidates: enumerate_low_energy_manifolds, candidate_set_envelope,
+  materialize_candidate_ground_spaces, validate_candidate_set,
+  validate_candidate_ground_space, candidate_branch_lineage, execute_candidate_branches
+using .MethodPlanning: build_method_candidates
 using .CampaignIndex: CampaignEntry, CampaignIndexData, build_campaign_index,
   campaign_entries, select_campaign_entries
 using .SectorCorrespondence: ALLOWED_TRANSFORMATIONS, SectorTransform, SectorFingerprint,
@@ -88,7 +94,8 @@ using .Feasibility: ResourceBudget, FeasibilityCandidate, fixed_particle_dimensi
   SmokeMeasurement, plan_execution, write_workflow_plan!
 using .SpectrumSeries: COMMENSURABILITY_VARIABLES, SpectrumSizePoint, ShapeSelectionPolicy,
   SectorCorrespondenceBinding, select_shape_series, analyze_commensurability,
-  analyze_dimension_consistency, analyze_sector_consistency, build_spectrum_series
+  analyze_dimension_consistency, analyze_sector_consistency, build_spectrum_series,
+  build_candidate_spectrum_series
 using .LocalIndistinguishability: ProjectedOperator, StructureFactorPoint,
   projection_metrics, analyze_local_indistinguishability, analyze_structure_factor
 using .TwistSubspaceTracking: track_twist_path, adaptive_twist_tracking
@@ -98,7 +105,7 @@ using .ModularAlignment: blind_modular_alignment, replay_blind_alignment
 using .ModularQuality: ReversibleGauge, apply_reversible_gauge, evaluate_modular_quality,
   compare_modular_sizes
 using .ModularSeries: compare_modular_t_sizes, assemble_modular_data_series,
-  modular_data_series_envelope
+  modular_data_series_envelope, assemble_candidate_modular_data_series
 using .VerlindeBranches: evaluate_verlinde_branches, build_fusion_rules_artifact, validate_fusion_rules_artifact
 using .BenchmarkEligibility: SCIENTIFIC_ROLES, ScientificCheck, profile_requirements,
   benchmark_eligibility
@@ -132,6 +139,9 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   validate_numerical_summary_closure,
   validate_v2_criterion!, validate_v2_report!,
   analyze_spectrum, conservative_bounds, coverage_receipt, residual_role_summary,
+  enumerate_low_energy_manifolds, candidate_set_envelope, materialize_candidate_ground_spaces,
+  validate_candidate_set, validate_candidate_ground_space, candidate_branch_lineage,
+  execute_candidate_branches, build_method_candidates,
   CampaignEntry, CampaignIndexData, build_campaign_index, campaign_entries,
   select_campaign_entries, ALLOWED_TRANSFORMATIONS, SectorTransform, SectorFingerprint,
   apply_transform, replay_correspondence, select_correspondence,
@@ -144,6 +154,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   COMMENSURABILITY_VARIABLES, SpectrumSizePoint, ShapeSelectionPolicy,
   SectorCorrespondenceBinding, select_shape_series, analyze_commensurability,
   analyze_dimension_consistency, analyze_sector_consistency, build_spectrum_series,
+  build_candidate_spectrum_series,
   ProjectedOperator, StructureFactorPoint, projection_metrics,
   analyze_local_indistinguishability, analyze_structure_factor,
   track_twist_path, adaptive_twist_tracking,
@@ -152,6 +163,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   blind_modular_alignment, replay_blind_alignment,
   ReversibleGauge, apply_reversible_gauge, evaluate_modular_quality, compare_modular_sizes,
   compare_modular_t_sizes, assemble_modular_data_series, modular_data_series_envelope,
+  assemble_candidate_modular_data_series,
   evaluate_verlinde_branches, build_fusion_rules_artifact, validate_fusion_rules_artifact,
   SCIENTIFIC_ROLES, ScientificCheck, profile_requirements, benchmark_eligibility
 

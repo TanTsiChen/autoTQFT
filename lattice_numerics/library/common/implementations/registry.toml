@@ -20,7 +20,7 @@ capability_id = "ground_space_stability_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/campaign/SpectrumSeries.jl"
 entry_kind = "module"
-source_sha256 = "67e76d0fb1c2757061e8c36a61a21fb16a09f21a8444eeaf8455d49356cb58c4"
+source_sha256 = "31ed7dd792769fd9159f19e8c136e84d8352f795f727f56e60f33a5c7aef2003"
 smoke_gate = "Candidate dimensions, conservative gaps, commensurability, and sector maps replay"
 
 [[implementations]]
@@ -152,7 +152,7 @@ capability_id = "mes_branch_enumerator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/MESBranchEnumeration.jl"
 entry_kind = "module"
-source_sha256 = "3de481827047a1c319d4d6946e5b3b23a63589fe55e6d9ae65645dc609710673"
+source_sha256 = "cea61fed32f4604f274532acfe95d66bae2e0dec4fea50c76998aa785e8f4cd0"
 smoke_gate = "Every normalized orthogonal converged reproducible blind branch and cross-cut pair is retained"
 
 [[implementations]]
@@ -288,7 +288,7 @@ capability_id = "diagnostic_schema_compatibility_validator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/validation/SchemaCompatibility.jl"
 entry_kind = "module"
-source_sha256 = "0a9305584d79e192017e0d28de3db626d473358a765f5ab27516ec237fb8d192"
+source_sha256 = "e966e4173878cd07a4a3e99bb69d94dd7ecddaf1aff5b4ea0503dc7eeeb5242a"
 smoke_gate = "Locked schema families and the immutable legacy renderer hash replay exactly"
 
 [[implementations]]
@@ -296,7 +296,7 @@ capability_id = "modular_data_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
 entry_kind = "module"
-source_sha256 = "3299562cc802d490d85b005a2b05977ffcea7729305e12653b7430b37e336abc"
+source_sha256 = "9a151ea7d22768ba2feb9930450b6883a078deccaad84f1a4d7ad6d49fb5b7a3"
 smoke_gate = "Only the main S result enters physical-size-ordered comparisons, and missing shared T labels fail closed without changing per-size availability"
 
 [[implementations]]
@@ -304,7 +304,7 @@ capability_id = "numerical_validation_summary_assembler"
 status = "experimental"
 entry_point = "lattice_numerics/tools/assemble_numerical_validation_summary.jl"
 entry_kind = "cli"
-source_sha256 = "abfc59d22b7c45cd8cedf1e01a5758e73d953461606189c85a6e9cdcc8e06092"
+source_sha256 = "910154189d15c580bd62fac93f9c2de3965bd285177dd56cb55bc3ff148b8a18"
 smoke_gate = "Ground ratios replay, classified display results select their own sizes, unclassified fusion branches remain at every size, and benchmark sources fail closed"
 
 [[implementations]]
@@ -322,3 +322,27 @@ entry_point = "lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl"
 entry_kind = "module"
 source_sha256 = "eb678426d2689c038914bc0f928eeed8f5a3d4641eed5576a1746b9c4a836aa6"
 smoke_gate = "Temporary repository fixtures prove plain lifecycle messages, one locked cleanup per fresh calculation, and exception-safe release"
+
+[[implementations]]
+capability_id = "low_energy_manifold_candidates"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/LowEnergyManifoldCandidates.jl"
+entry_kind = "module"
+source_sha256 = "4ce2f7211fdc136f31983ba8f0a89beb04ac0e4f39535a4be51bd99cc3367947"
+smoke_gate = "Every covered prefix, strict multiplicity, conservative bounds, competing branches and cross-file identities replay"
+
+[[implementations]]
+capability_id = "capability_method_planning"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/MethodPlanning.jl"
+entry_kind = "module"
+source_sha256 = "7792216d259ba83b75bfcdaac5ef096ba72927e86de4de94cc80d9b671e047d3"
+smoke_gate = "Anonymous capability records select only executable alternatives with independent smoke checks"
+
+[[implementations]]
+capability_id = "model_acceptance"
+status = "experimental"
+entry_point = "lattice_numerics/tools/run_model_acceptance.jl"
+entry_kind = "cli"
+source_sha256 = "ae2e4d96ec5ea5115abeca6309ead2348a66820776215f324d7a6b6fa60aeb7f"
+smoke_gate = "Stub commands prove serial preflight, immutable plans, failure preservation and one continuous fresh-workspace lease"

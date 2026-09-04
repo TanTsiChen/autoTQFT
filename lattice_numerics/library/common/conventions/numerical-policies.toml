@@ -46,6 +46,19 @@ policy_origin = "generic_policy"
 maximum_width_to_gap_ratio = 0.10
 scientific_role = "Finite-size acceptance screen, not a theorem of topological order"
 
+[policies.numerical_eigenvalue_multiplicity_v1]
+policy_version = "1"
+policy_kind = "numerical_resolution"
+maximum_absolute_energy_difference = 0.0000000001
+scientific_role = "Numerical equality of the lowest finite-matrix eigenvalues, not topological degeneracy"
+
+[policies.candidate_manifold_follow_up_v1]
+policy_version = "1"
+policy_kind = "search_control"
+required_ratio_policy_id = "spectrum_ratio_finite_size_screen_v1"
+require_complete_coverage = true
+scientific_role = "Allocate follow-up calculations to every covered candidate passing the declared screen, without a phase conclusion"
+
 [policies.modular_s_reference_grade_v1]
 policy_version = "1"
 policy_kind = "diagnostic_screen"

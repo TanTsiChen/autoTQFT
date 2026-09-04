@@ -21,6 +21,10 @@ type = "low-energy-spectrum-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json"
 
 [[artifacts]]
+type = "low-energy-manifold-candidates-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/low-energy-manifold-candidates-v1.schema.json"
+
+[[artifacts]]
 type = "ground-space-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json"
 

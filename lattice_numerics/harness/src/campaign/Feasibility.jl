@@ -182,6 +182,7 @@ struct FeasibilityCandidate
     resource_strategy::Symbol
     estimate_derivation::String
     uses_krylov_basis::Bool
+    executability_state::Symbol
 
     function FeasibilityCandidate(
         size_id::AbstractString,
@@ -222,6 +223,7 @@ struct FeasibilityCandidate
         resource_strategy::Symbol = :direct,
         estimate_derivation::AbstractString = "",
         uses_krylov_basis::Bool = true,
+        executability_state::Symbol = implementation_available ? :EXECUTABLE : :NEEDS_RUNTIME_ENVIRONMENT,
     )
         isempty(size_id) && throw(ArgumentError("size_id must be nonempty"))
         all(>(0), lattice_size) || throw(ArgumentError("lattice dimensions must be positive"))
@@ -242,6 +244,11 @@ struct FeasibilityCandidate
             throw(ArgumentError("execution candidate metadata must be nonempty"))
         implementation_source in (:promoted, :external_package, :run_local_generated) ||
             throw(ArgumentError("unsupported implementation source"))
+        executability_state in (:EXECUTABLE, :NEEDS_RUNTIME_ENVIRONMENT,
+            :NEEDS_RUN_LOCAL_IMPLEMENTATION, :ESTIMATE_ONLY, :UNSUPPORTED) ||
+            throw(ArgumentError("invalid executability state"))
+        executability_state != :EXECUTABLE || implementation_available ||
+            throw(ArgumentError("an executable candidate needs an available implementation"))
         resource_strategy in (:direct, :verified_symmetry_blocks, :matrix_free,
             :on_the_fly_transitions, :restarted_krylov, :sequential_sectors,
             :external_software, :equivalent_representation, :authorized_resource) ||
@@ -286,6 +293,7 @@ struct FeasibilityCandidate
             resource_strategy,
             String(estimate_derivation),
             uses_krylov_basis,
+            executability_state,
         )
     end
 end
@@ -442,6 +450,10 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
     memory_limit = budget.user_memory_limit_bytes === nothing ? budget.available_memory_bytes :
         min(budget.available_memory_bytes, budget.user_memory_limit_bytes)
     checks = NamedTuple[
+        _check(:executability, :capability,
+               candidate.executability_state in (:EXECUTABLE, :NEEDS_RUNTIME_ENVIRONMENT),
+               candidate.executability_state, "executable implementation or preparable runtime",
+               "estimates and unimplemented methods cannot be selected; generate an implementation and independently smoke-test it first"),
         _check(:boundary, :physical_scope, candidate.boundary_valid, candidate.boundary_valid, true,
                "boundary conditions validated"),
         _check(:physical_parameters, :physical_scope, candidate.physical_parameters_valid,
@@ -583,6 +595,8 @@ function evaluate_feasibility(candidate::FeasibilityCandidate, budget::ResourceB
         user_memory_limit_bytes = budget.user_memory_limit_bytes,
         estimate = estimate,
         smoke_measurement = smoke,
+        executability_state = candidate.executability_state == :NEEDS_RUNTIME_ENVIRONMENT && environment_ready ?
+            :EXECUTABLE : candidate.executability_state,
         checks = checks,
         status = status,
         feasible = status == :FEASIBLE,
@@ -936,6 +950,8 @@ function write_workflow_plan!(repository_root, workflow_plan_path, result, reque
         push!(records, Dict(
             "candidate_id" => candidate.candidate_id, "size_id" => candidate.size_id,
             "method_family" => candidate.method_family,
+            "executability_state" => string(record.executability_state),
+            "declared_executability_state" => string(candidate.executability_state),
             "uses_krylov_basis" => candidate.uses_krylov_basis,
             "implementation_source" => string(candidate.implementation_source),
             "implementation_identity" => candidate.implementation_identity,

@@ -252,6 +252,7 @@ const REQUIRED_DIAGNOSTIC_IMPLEMENTATION_CAPABILITIES = Set([
 ])
 
 const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
+  "low-energy-manifold-candidates-v1",
   "criterion-record-v1",
   "observable-diagnostic-v1",
   "claim-ledger-v1",
@@ -1042,6 +1043,19 @@ function validate_workflows!(
       dependencies[stage_id] = String.(get(raw_stage, "depends_on", Any[]))
       component in components ||
         add_error!(errors, relative_path, "unindexed stage component: $(component)")
+      if haskey(raw_stage, "iteration_key")
+        raw_stage["iteration_key"] in (
+          ["size_id"], ["size_id", "candidate_ground_space_artifact_id"],
+        ) || add_error!(errors, relative_path, "unsupported candidate stage iteration key")
+      end
+      if haskey(raw_stage, "group_by")
+        raw_stage["group_by"] == ["candidate_manifold_dimension", "shape_family_id"] ||
+          add_error!(errors, relative_path, "candidate series must group by dimension and shape")
+      end
+      if haskey(raw_stage, "completion_policy")
+        raw_stage["completion_policy"] == "always_after_dependencies_terminal" ||
+          add_error!(errors, relative_path, "unsupported stage completion policy")
+      end
     end
     known_stage_ids = Set(stage_ids)
     optional_stage_ids = Set(
@@ -1062,6 +1076,12 @@ function validate_workflows!(
     )
     for route_group in route_groups
       route_group_id = String(get(route_group, "route_group_id", ""))
+      if haskey(route_group, "iteration_key")
+        route_group["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"] ||
+          add_error!(errors, relative_path, "Modular follow-up must retain the candidate ground-space key")
+        String(get(route_group, "branch_execution_component", "")) in components ||
+          add_error!(errors, relative_path, "unindexed candidate execution component")
+      end
       occursin(r"^[a-z][a-z0-9_]*$", route_group_id) ||
         add_error!(errors, relative_path, "invalid route_group_id: $(route_group_id)")
       route_group_id in route_group_ids &&

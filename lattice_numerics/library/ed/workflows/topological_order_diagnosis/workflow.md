@@ -31,11 +31,13 @@ geometry-dependent multiplicities, and Hermiticity.
 ## Produced artifacts
 
 Unconditional scientific outputs remain `ed-size-campaign-v1`,
-`finite-size-scaling-v1`, `ground-space-series-v1`, `modular-route-v1`,
+`finite-size-scaling-v1`,
 `topological-order-diagnosis-v1`, `validation-report-v1`,
 and `numerical-validation-summary-v1`. An explicit audit or debug request may
 add `numerical-summary-rendering-receipt-v1`; the receipt is not produced or
-surfaced by default. Selected optional paths may add v1 raw
+surfaced by default. Candidate sets, candidate ground spaces, branch-specific
+ground-space series and Modular routes are conditional on the corresponding
+spectrum and candidate evidence. Selected optional paths may add v1 raw
 local-indistinguishability, twist-flow, cut, purity, MES, mapping-class,
 Modular-S, Modular-T, or independent `fusion-rules-v1` artifacts together with their applicable v2 campaign,
 twist, MES, Modular, `modular-data-series-v1`, benchmark-eligibility,
@@ -84,11 +86,16 @@ explicit `full_diagnostics` request flag to activate the optional chain from
 5. Run each admitted size independently, retain all relevant sectors and at
    least one state above every candidate group, measure symmetry fingerprints,
    and use the callable spectrum post-processor to compute per-size `delta`,
-   edge `g`, bottom-to-excited `G`, residual-role summaries, conservative
-   uncertainty bounds, and honest q=1 applicability.
+   edge `g`, bottom-to-excited `G`, residual-role summaries, and conservative
+   uncertainty bounds. Independently record the exact lowest-eigenspace
+   multiplicity. Enumerate every low-energy prefix from q=2 through the
+   declared search maximum with a converged first excluded state. Preserve
+   rejected and unresolved prefixes, and materialize one `ground-space-v1`
+   for every candidate passing the predeclared follow-up policy. An exactly
+   unique lowest state never suppresses a covered multi-state candidate.
 6. Use the callable correspondence, spectrum-series, and scaling modules to
-   assemble cross-size dimension and sector correspondence, test
-   commensurability classes, fit finite-size trends without overfitting, and
+   assemble separate same-dimension, compatible-shape candidate series with
+   validated sector correspondence, test commensurability classes, fit finite-size trends without overfitting, and
    assign a calibrated evidence grade.
 7. When feasible, project mechanically generated local operators and/or track
    the full low-energy subspace under U(1) twists. The callable analysis layer
@@ -96,8 +103,14 @@ explicit `full_diagnostics` request flag to activate the optional chain from
    twist subspace, and adaptively refines failed path segments. Spectral
    degeneracy alone cannot identify topological order.
 8. Emit `modular-route-v1` from exact microscopic homology action and cut/MES
-   evidence. `workflow-manifest-v2` executes exactly one selected route branch,
-   or no branch for `UNRESOLVED`, before diagnosis.
+   evidence for each `(size_id, candidate_ground_space_artifact_id)`.
+   `workflow-manifest-v2` executes exactly one selected route within each
+   eligible candidate, or no route for `UNRESOLVED`. Multiple eligible
+   candidate dimensions receive independent calculations; rank them only by
+   estimated cost and candidate ID if operational resources are limited.
+   Persist every failed or unexecuted branch with its reason. Two MES bases
+   must bind the same candidate ground space. T additionally requires an
+   independently validated microscopic mapping-class action.
 9. After the selected route branch completes or explicitly resolves to no
    branch, run the callable MES minima/branch, blind Modular-alignment,
    Modular-quality, and branchwise Verlinde post-processors wherever their
@@ -119,12 +132,16 @@ explicit `full_diagnostics` request flag to activate the optional chain from
     parent IDs, and per-size S-record/T-candidate ledger, including candidate
     permutation, mode, and alignment-receipt ID; otherwise do not bind both
     modalities into the concise summary.
-11. Unconditionally assemble `numerical-validation-summary-v1` from the ground
-    series, finite-size scaling, evidence validation, and every available
+11. Unconditionally assemble `numerical-validation-summary-v1` from every
+    candidate set and available ground series, finite-size scaling, evidence validation, and every available
     Modular parent, then deterministically render the concise Markdown. Generate
     the dedicated rendering receipt only for an explicit audit or debug request.
     Missing optional evidence produces partial or unavailable fields and never
-    forces an incompatible Modular route. Neither stage depends on benchmark
+    forces an incompatible Modular route. Empty candidate inventories,
+    multiple candidates, resource skips, and completed failed Modular or
+    fusion checks all reach summary generation. Evaluation state remains
+    distinct from result quality. Candidate-specific series compare neither
+    different dimensions nor incompatible shape families. Neither stage depends on benchmark
     execution.
 12. Only on an explicit `full_diagnostics` request, assemble the complete v2
     criterion suites, quantify claims over their selected scopes, assemble and
@@ -133,7 +150,15 @@ explicit `full_diagnostics` request flag to activate the optional chain from
     through role-specific eligibility receipts and never become blind-claim or
     concise-summary parents.
 
-The conditional route table is:
+Candidate enumeration uses the policies in
+`lattice_numerics/library/common/conventions/numerical-policies.toml`. Ratio
+thresholds retain their existing values. The follow-up policy is a search
+control, and a passing candidate is not a confirmed topological ground-state
+manifold. The only new scientific artifact family is
+`low-energy-manifold-candidates-v1`; its metrics replay from one spectrum.
+Legacy ground-space artifacts retain their historical validation rules.
+
+The conditional route table, applied independently to every candidate, is:
 
 | Selector value | Branch | Expected boundary |
 | --- | --- | --- |

@@ -68,7 +68,8 @@ implementation is split into:
   policy and typed-source resolution, criterion/suite/claim/report assembly,
   missing-data construction, bounded rendering, and deterministic export;
 - `lattice_numerics/harness/src/campaign/` for feasibility, size roles,
-  campaign indexes, per-size spectrum metrics, correspondence,
+  campaign indexes, capability-driven method candidates, per-size spectrum
+  metrics, low-energy manifold candidates, correspondence,
   commensurability, spectrum series, and finite-size analysis;
 - `lattice_numerics/harness/src/topology/` for projected local operators,
   twist-subspace transport, MES minima and branches, blind Modular alignment,
@@ -136,7 +137,8 @@ lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 
 The structured artifact keeps each full source identity once in a top-level
 registry and uses compact source ID plus locator references. Its Markdown has
-only compact metadata, ground-state degeneracy and splitting-to-gap results,
+only compact metadata, exact lowest-level multiplicity, every candidate
+low-energy manifold and its splitting-to-gap results,
 Modular S and T, validated sparse fusion rules, reference-size dependence, and
 explicit limitations. It never supplies a phase guess or a narrative
 identification of topological order.
@@ -289,3 +291,79 @@ Concise-output and workspace coverage is integrated through:
 - `lattice_numerics/harness/test/integration/numerical_summary_cli.jl`;
 - `lattice_numerics/harness/test/integration/workspace_lifecycle_cli.jl`; and
 - `lattice_numerics/harness/test/performance/numerical_summary_performance.jl`.
+
+
+## Low-energy candidates and acceptance
+
+`lattice_numerics/harness/src/campaign/LowEnergyManifoldCandidates.jl`
+enumerates every eligible prefix from one ordered spectrum, separately
+records numerical equality of the lowest levels, and materializes the
+existing ground-space format for each follow-up candidate. The declared
+maximum is a search control; ratio policies are read from the common policy
+source without changing their thresholds. Candidate lineage is reconstructed
+through ground-space, MES, Modular, fusion, and same-dimension size-series
+parents. Incomplete coverage never launches primary MES or Modular S.
+
+New spectrum producers bind `size_id` and `execution_method` in their existing
+`numerical_controls`. The latter records the normalized method family,
+nonempty academic display name, representation, verified symmetries,
+implementation ID, and environment ID. The `low_energy_coverage` control
+records enumerated and expected sectors, the global low-energy guard,
+requested state count, and converged state count. Missing coverage evidence
+retains measured candidates as unresolved. The candidate set replays all
+values from this hashed source; a caller cannot change the equality tolerance
+while retaining the predeclared equality policy.
+
+`lattice_numerics/harness/src/campaign/MethodPlanning.jl` generates method
+candidates from anonymous physical and runtime capabilities. An estimate-only
+candidate cannot be selected; executable alternatives still need independent
+small-system smoke checks. Requested observables and common-basis state
+reconstruction constrain applicability before resource ranking.
+Runtime records declare `representation_scalar_domain` and
+`bytes_per_amplitude`; unknown representation storage defaults to complex
+16-byte amplitudes. Real 8-byte storage requires an explicitly verified real
+representation, even when the Hamiltonian coefficients are real.
+
+`lattice_numerics/tools/run_model_acceptance.jl` runs a prepared request as a
+single child of `lattice_numerics/tools/run_in_fresh_workspace.jl`. The outer
+lock spans serial preflight, model enumeration, immutable plan readback,
+smoke and target execution, scientific validation, summary rendering, and the
+final report. Every failed command retains its exit code, concise error,
+scientific-start state, and lock continuity. Lifecycle regressions use stub
+commands in temporary fake repositories, never the real disposable workspace.
+Detected lock loss permanently aborts that acceptance, even if the token is
+restored. Before completion, every sealed plan and captured scientific output
+is rehashed to detect later modification by validation or rendering commands.
+
+The focused regressions are
+`lattice_numerics/harness/test/unit/low_energy_manifold_candidates.jl`,
+`lattice_numerics/harness/test/unit/method_planning.jl`,
+`lattice_numerics/harness/test/integration/candidate_artifact_cli.jl`, and
+`lattice_numerics/harness/test/integration/model_acceptance_cli.jl`.
+They run through `lattice_numerics/harness/test/runtests.jl` together with the
+existing summary, Modular, and legacy compatibility regressions.
+
+Invoke a reviewed acceptance request with:
+
+```bash
+julia lattice_numerics/tools/run_in_fresh_workspace.jl -- \
+  julia lattice_numerics/tools/run_model_acceptance.jl <request.toml>
+```
+
+The TOML request supplies serial `preflight` command tables and `models` tables
+with `id`, `smoke`, `attempts`, `validation`, `render`, and `summary_outputs`.
+Commands are portable argument arrays. Smoke entries bind `id`, `command`,
+and `plan`; target attempts bind `command` and `plan`. Plans identify the
+workflow, method family, implementation, environment, and controls. Target
+plans additionally identify the passing smoke and required outputs. Scientific
+outputs use `outputs/` paths relative to the canonical
+`work/<source>/<ed|dmrg>/<run-id>/` attempt directory. Summary outputs are
+`outputs/summary/numerical_validation_summary.json` and
+`outputs/summary/numerical_validation_summary.md`; plans are saved in
+`inputs/workflow_plan.toml`. Other numerical method families declare
+`artifact_method = "ed"` or `"dmrg"` explicitly. Every spectrum used by the
+final summary must be declared in `required_outputs`, so its recorded method,
+implementation, runtime, and run identity can be checked against the sealed
+plan. The runner records initial
+target plans before smoke and binds final plans to the initial plan and smoke
+evidence hashes before launch. See the entry point's docstring for exact keys.

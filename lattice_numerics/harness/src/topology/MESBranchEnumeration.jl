@@ -86,6 +86,7 @@ function enumerate_mes_bases(
     phase_duplicate_tolerance::Real = 1e-10,
     maximum_reproduction_error::Union{Nothing,Real} = nothing,
     allow_unverified_legacy::Bool = false,
+    ground_space_artifact_id::Union{Nothing,AbstractString} = nothing,
 )
     ground_dimension >= 1 || throw(ArgumentError("ground_dimension must be positive"))
     rank_tolerance > 0 || throw(ArgumentError("rank_tolerance must be positive"))
@@ -203,7 +204,7 @@ function enumerate_mes_bases(
             continue
         end
         branch_id = "mes-branch-" * lpad(string(length(branches) + 1), 4, '0')
-        push!(branches, (
+        branch_record = (
             branch_id = branch_id,
             cut_id = only(cuts),
             candidate_ids = member_ids,
@@ -223,7 +224,10 @@ function enumerate_mes_bases(
             scientifically_verified = !legacy_evidence_used,
             legacy_evidence_used = legacy_evidence_used,
             validation_receipt = checks,
-        ))
+        )
+        ground_space_artifact_id === nothing || (branch_record = merge(branch_record,
+            (ground_space_artifact_id = String(ground_space_artifact_id),)))
+        push!(branches,branch_record)
     end
     return (
         cut_id = only(cuts),
@@ -267,6 +271,12 @@ function pair_cross_cut_branches(
     for left in ordered_left, right in ordered_right
         left.cut_id != right.cut_id || throw(ArgumentError("cross-cut pairing requires distinct cut identifiers"))
         reasons = Symbol[]
+        left_ground = hasproperty(left,:ground_space_artifact_id) ? left.ground_space_artifact_id : nothing
+        right_ground = hasproperty(right,:ground_space_artifact_id) ? right.ground_space_artifact_id : nothing
+        if left_ground !== nothing || right_ground !== nothing
+            left_ground == right_ground ||
+                throw(ArgumentError("cross-cut MES bases must use the same candidate ground space"))
+        end
         left_verified = hasproperty(left, :scientifically_verified) && left.scientifically_verified
         right_verified = hasproperty(right, :scientifically_verified) && right.scientifically_verified
         left_verified || allow_unverified_legacy || push!(reasons, :left_branch_not_scientifically_verified)
@@ -295,15 +305,19 @@ function pair_cross_cut_branches(
             raw_overlap = raw_overlap,
         )
         push!(pairs, record)
-        valid && push!(raw_children, (
-            modular_child_id = "raw-modular-" * lpad(string(length(raw_children) + 1), 4, '0'),
-            parent_pair_id = pair_id,
-            left_branch_id = left.branch_id,
-            right_branch_id = right.branch_id,
-            raw_overlap = copy(raw_overlap),
-            scientifically_verified = !legacy_evidence_used,
-            legacy_evidence_used = legacy_evidence_used,
-        ))
+        if valid
+            child = (
+                modular_child_id = "raw-modular-" * lpad(string(length(raw_children) + 1), 4, '0'),
+                parent_pair_id = pair_id,
+                left_branch_id = left.branch_id,
+                right_branch_id = right.branch_id,
+                raw_overlap = copy(raw_overlap),
+                scientifically_verified = !legacy_evidence_used,
+                legacy_evidence_used = legacy_evidence_used,
+            )
+            left_ground === nothing || (child=merge(child,(ground_space_artifact_id=left_ground,)))
+            push!(raw_children,child)
+        end
     end
     return (
         pairs = pairs,

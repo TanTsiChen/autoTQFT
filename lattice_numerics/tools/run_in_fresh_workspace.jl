@@ -1,5 +1,8 @@
 module FreshWorkspaceRuntime
 
+using TOML
+using UUIDs
+
 const HARNESS_SOURCE_ROOT = normpath(joinpath(@__DIR__, "..", "harness", "src"))
 
 include(joinpath(HARNESS_SOURCE_ROOT, "diagnostics", "RegistryLoader.jl"))
@@ -33,7 +36,25 @@ function run_in_fresh_workspace_main(
     log_io = log_io,
     completion_success = success,
   ) do _workspace
-    run(ignorestatus(command))
+    # A one-use lease binds an acceptance child to this uninterrupted lock owner.
+    # General calculation commands receive the same lease without needing to use it.
+    lock = joinpath(repository_root, "lattice_numerics", "resources", "local", "locks",
+      "lattice_numerics_work.lock")
+    lease_path = joinpath(lock, "child-lease.toml")
+    claim_path = joinpath(lock, "acceptance-claimed")
+    token = string(FreshWorkspaceRuntime.UUIDs.uuid4())
+    open(lease_path, "w") do io
+      FreshWorkspaceRuntime.TOML.print(io, Dict("token" => token, "owner_pid" => getpid()); sorted = true)
+    end
+    try
+      child = addenv(command,
+        "LATTICE_NUMERICS_WORKSPACE_TOKEN" => token,
+        "LATTICE_NUMERICS_WORKSPACE_OWNER" => string(getpid()))
+      run(ignorestatus(child))
+    finally
+      isfile(claim_path) && rm(claim_path)
+      isfile(lease_path) && rm(lease_path)
+    end
   end
   if !success(process)
     println(log_io, "The calculation stopped with exit code $(process.exitcode).")

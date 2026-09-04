@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/low-energy-manifold-candidates-v1.schema.json",
+  "allOf": [
+    {
+      "$ref": "artifact-base-v1.schema.json"
+    },
+    {
+      "properties": {
+        "schema_version": {
+          "const": "low-energy-manifold-candidates-v1"
+        },
+        "artifact_type": {
+          "const": "low-energy-manifold-candidates-v1"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size_id",
+            "source_spectrum_artifact_id",
+            "execution_method",
+            "exact_ground_eigenspace",
+            "enumeration_policy",
+            "coverage_inputs",
+            "candidates",
+            "enumeration_complete",
+            "outcome"
+          ],
+          "properties": {
+            "size_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "source_spectrum_artifact_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "execution_method": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "method_family_id",
+                "display_name",
+                "representation",
+                "verified_symmetries_used",
+                "implementation_id",
+                "environment_id"
+              ],
+              "properties": {
+                "method_family_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                },
+                "display_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "representation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "verified_symmetries_used": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "implementation_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                },
+                "environment_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                }
+              }
+            },
+            "exact_ground_eigenspace": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "multiplicity",
+                "member_indices",
+                "criterion_id",
+                "criterion_value",
+                "criterion_threshold"
+              ],
+              "properties": {
+                "multiplicity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "member_indices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "uniqueItems": true
+                },
+                "criterion_id": {
+                  "const": "numerical_eigenvalue_multiplicity_v1"
+                },
+                "criterion_value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "criterion_threshold": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "enumeration_policy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "policy_id",
+                "policy_version",
+                "maximum_dimension",
+                "converged_maximum_dimension",
+                "reference_grade_policy_id",
+                "finite_size_screen_policy_id",
+                "follow_up_policy_id",
+                "reference_grade_policy",
+                "finite_size_screen_policy",
+                "follow_up_policy",
+                "equality_policy"
+              ],
+              "properties": {
+                "policy_id": {
+                  "const": "low_energy_prefix_enumeration_v1"
+                },
+                "policy_version": {
+                  "const": "1"
+                },
+                "maximum_dimension": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "converged_maximum_dimension": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reference_grade_policy_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "finite_size_screen_policy_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "follow_up_policy_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reference_grade_policy": {
+                  "type": "object"
+                },
+                "finite_size_screen_policy": {
+                  "type": "object"
+                },
+                "follow_up_policy": {
+                  "type": "object"
+                },
+                "equality_policy": {
+                  "type": "object"
+                }
+              }
+            },
+            "coverage_inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "enumerated_sectors",
+                "expected_sectors",
+                "global_guard_passed",
+                "requested_state_count",
+                "converged_state_count"
+              ],
+              "properties": {
+                "enumerated_sectors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "expected_sectors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "global_guard_passed": {
+                  "type": "boolean"
+                },
+                "requested_state_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "converged_state_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "candidate_id",
+                  "ground_space_artifact_id",
+                  "dimension",
+                  "member_indices",
+                  "multiplet_width",
+                  "edge_excitation_gap",
+                  "width_to_gap_ratio",
+                  "multiplet_width_upper",
+                  "edge_excitation_gap_lower",
+                  "width_to_gap_ratio_upper",
+                  "coverage_status",
+                  "reference_grade_status",
+                  "finite_size_screen_status",
+                  "follow_up_status",
+                  "reasons"
+                ],
+                "properties": {
+                  "candidate_id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                  },
+                  "ground_space_artifact_id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                  },
+                  "dimension": {
+                    "type": "integer",
+                    "minimum": 2
+                  },
+                  "member_indices": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "uniqueItems": true
+                  },
+                  "multiplet_width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "edge_excitation_gap": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "width_to_gap_ratio": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "multiplet_width_upper": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "edge_excitation_gap_lower": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "width_to_gap_ratio_upper": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "coverage_status": {
+                    "enum": [
+                      "LOW_ENERGY_COVERED",
+                      "UNRESOLVED"
+                    ]
+                  },
+                  "reference_grade_status": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "UNRESOLVED"
+                    ]
+                  },
+                  "finite_size_screen_status": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "UNRESOLVED"
+                    ]
+                  },
+                  "follow_up_status": {
+                    "enum": [
+                      "ELIGIBLE",
+                      "REJECTED",
+                      "UNRESOLVED"
+                    ]
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              }
+            },
+            "enumeration_complete": {
+              "type": "boolean"
+            },
+            "outcome": {
+              "enum": [
+                "UNIQUE_ELIGIBLE_CANDIDATE",
+                "MULTIPLE_ELIGIBLE_CANDIDATES",
+                "NO_ELIGIBLE_MULTISTATE_CANDIDATE",
+                "UNRESOLVED"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

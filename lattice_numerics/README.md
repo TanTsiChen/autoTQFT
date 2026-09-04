@@ -14,7 +14,8 @@ repository, or an external `model.md` file. The model description states the
 Hamiltonian and physical setup. The command or calculation request states which
 numerical results to compute.
 
-The project can report ground-state degeneracy, the excitation gap, Modular S
+The project can report exact lowest-eigenspace multiplicity, candidate
+quasi-degenerate low-energy manifolds, the excitation gap, Modular S
 and T matrices, fusion rules, and how those results change with system size
 when the selected method supplies the required data. The normal result is saved
 as two files:
@@ -107,7 +108,8 @@ lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 
 The Markdown contains compact run metadata and exactly two scientific topics:
 
-1. ground-state degeneracy at every size, internal multiplet splitting divided
+1. exact lowest-level multiplicity and every candidate low-energy manifold
+   at each size, internal multiplet splitting divided
    by the excitation gap when applicable, and size dependence; and
 2. Modular S and T availability, one presentation representative when unique,
    sparse fusion rules supported by validated branch checks, and
@@ -128,7 +130,11 @@ required parents or too few compatible sizes use `INSUFFICIENT_DATA`;
 evidence that cannot select a valid representation uses `UNRESOLVED`; and
 `NOT_APPLICABLE` is reserved for a genuinely inapplicable registered route or
 quantity. In particular, a q=1 internal-multiplet ratio is
-`NOT_APPLICABLE`. Summary assembly may complete with envelope status
+`NOT_APPLICABLE`; this does not exclude an eligible multi-state low-energy
+manifold at the same size. Candidate results are grouped by dimension, with
+separate per-size method names and explicit evaluation/result states. A
+completed calculation failing quality checks remains completed diagnostic
+evidence. Summary assembly may complete with envelope status
 `COMPLETED` while its scientific generation status is `PARTIAL` or
 `UNAVAILABLE`.
 
@@ -374,3 +380,16 @@ diagnostics, generated code, logs, checkpoints, and results remain under
 ignored `resources/local/` or `work/`. A reusable item is promoted only by a
 separate reviewed maintenance change and must be reachable from its nearest
 index or manifest registry.
+
+
+## Model acceptance
+
+The tracked transactional entry point is
+`lattice_numerics/tools/run_model_acceptance.jl`. Invoke it once through
+`lattice_numerics/tools/run_in_fresh_workspace.jl`, passing a prepared
+acceptance request. Preflight completes before numerical work; immutable
+attempt plans are validated and hashed before their commands start. The
+workspace lock remains held until the final acceptance report is written.
+This maintenance entry point does not supply a model-specific solver or claim
+that a target calculation has been performed. See
+`lattice_numerics/harness/README.md` for the request and testing boundary.

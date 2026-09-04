@@ -1662,4 +1662,207 @@ end
     ground_space_series = ground, modular_s = sources, fusion_rules = [fusions[2]], modular_data_series = series)
 end
 
+function candidate_summary_artifact(metadata; kwargs...)
+  options = Dict{Symbol, Any}(pairs(kwargs))
+  scientific = Any[]
+  for key in (:candidate_manifold_sets, :candidate_ground_spaces, :ground_space_series_branches,
+      :modular_data_series_branches, :modular_s, :modular_t, :fusion_rules, :modular_routes)
+    append!(scientific, get(options, key, Any[]))
+  end
+  options[:evidence_validation] = validation_binding(scientific)
+  return SummaryForTest.assemble_numerical_validation_summary_artifact(metadata; options...)
+end
+
+function candidate_summary_fixture(energies; size_id = "size-1", L = 4,
+    family_id = "symmetry_resolved_restarted_lanczos",
+    display_name = "symmetry-resolved restarted Lanczos method", coverage = "LOW_ENERGY_COVERED")
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  method = Dict{String, Any}("method_family_id" => family_id, "display_name" => display_name,
+    "representation" => "common occupation basis", "verified_symmetries_used" => ["particle_number"],
+    "implementation_id" => "anonymous-diagonalization", "environment_id" => "diagnostics")
+  source = summary_artifact("low-energy-spectrum-v1", "spectrum.$(size_id)", Dict{String, Any}(
+    "energies" => Float64.(energies), "residuals" => fill(1.0e-12, length(energies)),
+    "state_mappings" => [Dict("sorted_index" => i, "discovery_index" => i) for i in 0:length(energies)-1],
+    "coverage_status" => coverage, "next_state_evidence" => "independently checked stored states"))
+  source["implementation"] = Dict("implementation_id" => method["implementation_id"])
+  source["environment"] = Dict("environment_id" => "diagnostics")
+  source["numerical_controls"] = [
+    Dict("name" => "size_id", "semantic_role" => "physical_scope", "value" => size_id),
+    Dict("name" => "execution_method", "semantic_role" => "lossless_transform", "value" => method),
+    Dict("name" => "low_energy_coverage", "semantic_role" => "physical_scope", "value" => Dict(
+      "enumerated_sectors" => ["fixed-number"], "expected_sectors" => ["fixed-number"],
+      "global_guard_passed" => true, "requested_state_count" => length(energies), "converged_state_count" => length(energies)))
+  ]
+  data = h.LowEnergyManifoldCandidates.enumerate_low_energy_manifolds(source;
+    size_id, maximum_dimension = length(energies) - 1, execution_method = method)
+  candidates = summary_artifact("low-energy-manifold-candidates-v1", "candidates.$(size_id)", data;
+    parents = [summary_parent(source["artifact_type"], source["artifact_id"])])
+  binding = summary_binding(candidates; size_id, L1 = L, L2 = L, N_sites = L^2,
+    size_metric_value = Float64(L), shape_family_id = "square")
+  grounds = [summary_binding(summary_artifact("ground-space-v1", c["ground_space_artifact_id"],
+    Dict("dimension" => c["dimension"], "member_indices" => c["member_indices"],
+      "energy_spread" => c["multiplet_width"], "separation_to_next" => c["edge_excitation_gap"],
+      "clustering_criterion" => "quasi_degenerate_low_energy_candidate_v1", "outcome" => "PASS");
+    parents = [summary_parent(candidates["artifact_type"], candidates["artifact_id"])]))
+    for c in data["candidates"] if c["follow_up_status"] == "ELIGIBLE"]
+  return (candidates = binding, grounds = grounds)
+end
+
+@testset "candidate summary separates exact multiplicity and finite-size manifolds" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  fixture = candidate_summary_fixture([0, 0.010565533, 0.569813943, 0.569813943 + 1.0e-12])
+  source = fusion_ready_s("modular-s.candidate"; ground_id = only(fixture.grounds)["artifact"]["artifact_id"])
+  source["artifact"]["data"]["result_matrix"]["real"][1][1] += 0.2
+  failed_fusion = independent_fusion_binding(source)
+  artifact = candidate_summary_artifact(summary_metadata();
+    candidate_manifold_sets = [fixture.candidates], candidate_ground_spaces = fixture.grounds,
+    modular_s = [source], fusion_rules = [failed_fusion])
+  data = artifact["data"]
+  row = only(data["ground_state_degeneracy"]["per_size"])
+  @test row["exact_ground_eigenspace_multiplicity"] == 1
+  @test [c["dimension"] for c in row["candidate_manifolds"]] == [2, 3]
+  @test row["candidate_manifolds"][1]["splitting_to_gap_ratio"] ≈ 0.018892378 atol = 2.0e-9
+  result = only(data["modular_data"]["per_size"])
+  @test !haskey(result, "s")
+  parents = vcat([fixture.candidates], fixture.grounds, [source, failed_fusion])
+  context = (registry = Dict(b["artifact"]["artifact_id"] => b["artifact"] for b in parents),
+    sources = Dict(b["artifact"]["artifact_id"] => SummaryForTest.parent_reference(b, "test source") for b in parents))
+  @test h.NumericalSummaryValidation.validate_ground(data["ground_state_degeneracy"], Set(["size-1"]), context)
+  @test h.NumericalSummaryValidation.validate_modular(data["modular_data"], Set(["size-1"]), context)
+  bad_ground = deepcopy(data["ground_state_degeneracy"])
+  bad_ground["per_size"][1]["exact_ground_eigenspace_multiplicity"] = 2
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_ground(bad_ground, Set(["size-1"]), context)
+  bad_ground = deepcopy(data["ground_state_degeneracy"])
+  pop!(bad_ground["per_size"][1]["candidate_manifolds"])
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_ground(bad_ground, Set(["size-1"]), context)
+  bad_ground = deepcopy(data["ground_state_degeneracy"])
+  bad_ground["per_size"][1]["method"]["display_name"] = "unrecorded method"
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_ground(bad_ground, Set(["size-1"]), context)
+  bad_modular = deepcopy(data["modular_data"])
+  bad_modular["per_size"][1]["candidate_manifold_results"][1]["dimension"] = 3
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_modular(bad_modular, Set(["size-1"]), context)
+  bad_modular = deepcopy(data["modular_data"])
+  bad_modular["per_size"][1]["candidate_manifold_results"][1]["fusion"]["evaluation_state"] = "NOT_RUN"
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_modular(bad_modular, Set(["size-1"]), context)
+  fusion = result["candidate_manifold_results"][1]["fusion"]
+  @test fusion["evaluation_state"] == "COMPLETED"
+  @test fusion["result_state"] == "QUALITY_CHECK_FAILED"
+  schema = joinpath(REPOSITORY_ROOT, "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json")
+  @test ArtifactValidationForTest.validate_registered_schema(artifact, schema) === nothing
+  markdown = h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown
+  @test occursin("Exact lowest-level multiplicity", markdown)
+  @test occursin("| 4 × 4 | 1 | q = 2 |", markdown)
+  @test occursin("calculated; no branch passed", markdown)
+  @test occursin("Fusion coefficients were calculated", markdown)
+  @test occursin("symmetry-resolved restarted Lanczos method", markdown)
+  @test !occursin("size-1.q2", markdown)
+  @test ncodeunits(markdown) <= 64 * 1024
+  @test ncodeunits(h.Renderer.canonical_json(artifact)) <= 256 * 1024
+  @test markdown == h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown
+  repeated = candidate_summary_artifact(summary_metadata();
+    candidate_manifold_sets = [fixture.candidates], candidate_ground_spaces = fixture.grounds,
+    modular_s = [source], fusion_rules = [failed_fusion])
+  @test h.Renderer.canonical_json(artifact) == h.Renderer.canonical_json(repeated)
+  forged = deepcopy(failed_fusion); forged["candidate_id"] = "size-1.q3"
+  @test_throws ErrorException RAW_ASSEMBLE_SUMMARY(summary_metadata();
+    candidate_manifold_sets = [fixture.candidates], candidate_ground_spaces = fixture.grounds,
+    modular_s = [source], fusion_rules = [forged])
+  orphan = deepcopy(only(fixture.grounds)); orphan["artifact"]["artifact_id"] = "ground.orphan"
+  @test_throws ErrorException RAW_ASSEMBLE_SUMMARY(summary_metadata();
+    candidate_manifold_sets = [fixture.candidates], candidate_ground_spaces = [orphan])
+end
+
+@testset "candidate summary retains dimensions, request reasons, and independent methods" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  first_size = candidate_summary_fixture([0, 0.001, 0.1, 20.0])
+  second_size = candidate_summary_fixture([0, 0.001, 0.1, 20.0]; size_id = "size-2", L = 5,
+    family_id = "stabilizer_formalism", display_name = "stabilizer method")
+  first_size.candidates["follow_up_requests"] = Dict("size-1.q2" => Dict("s" => Dict("requested" => false)),
+    "size-1.q3" => Dict("s" => Dict("reason_code" => "RESOURCE_LIMIT")))
+  artifact = candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
+    candidate_manifold_sets = [first_size.candidates, second_size.candidates],
+    candidate_ground_spaces = vcat(first_size.grounds, second_size.grounds))
+  markdown = h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown
+  @test occursin("Several candidate manifolds remain", markdown)
+  @test occursin("symmetry-resolved restarted Lanczos method", markdown)
+  @test occursin("stabilizer method", markdown)
+  @test occursin("not requested", markdown)
+  @test occursin("not run: resource limit", markdown)
+  @test occursin("not evaluated: resource limit", markdown)
+  @test !occursin("S matrix at the largest", markdown)
+  markdown_lines = split(markdown, '\n')
+  for header in (
+      "| Size | Exact lowest-level multiplicity | Candidate low-energy manifold | δ/Δ | Follow-up calculation | Numerical method |",
+      "| Size | Candidate manifold | Modular S | Modular T | Fusion rules |")
+    header_line = findfirst(==(header), markdown_lines)
+    @test header_line !== nothing
+    rows = markdown_lines[header_line + 2:header_line + 5]
+    @test all(startswith(row, "| ") for row in rows)
+    @test all(startswith(row, "| 4 × 4 |") for row in rows[1:2])
+    @test all(startswith(row, "| 5 × 5 |") for row in rows[3:4])
+  end
+  fixtures = [candidate_summary_fixture([0, 0.001, 0.1, 20.0]; size_id = "size-$(i)", L = i + 2) for i in 1:8]
+  sets = [f.candidates for f in fixtures]
+  sizes = ["size-$(i)" for i in 1:8]
+  typical = candidate_summary_artifact(summary_metadata(sizes); candidate_manifold_sets = sets)
+  reversed = candidate_summary_artifact(summary_metadata(sizes); candidate_manifold_sets = reverse(sets))
+  @test ncodeunits(h.Renderer.canonical_json(typical)) <= 256 * 1024
+  @test ncodeunits(h.NumericalSummaryRenderer.render_numerical_summary(typical).markdown) <= 64 * 1024
+  @test h.Renderer.canonical_json(typical) == h.Renderer.canonical_json(reversed)
+  @test h.NumericalSummaryRenderer.render_numerical_summary(typical).markdown == h.NumericalSummaryRenderer.render_numerical_summary(reversed).markdown
+  for (spectrum, coverage) in (([0, 1, 2, 3], "LOW_ENERGY_COVERED"), ([0, 0.001, 0.1, 20.0], "INCOMPLETE"))
+    f = candidate_summary_fixture(spectrum; coverage)
+    output = candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [f.candidates])
+    text = h.NumericalSummaryRenderer.render_numerical_summary(output).markdown
+    @test occursin("No multi-state candidate passed the numerical follow-up screen", text)
+    @test occursin("no eligible multi-state low-energy manifold", text)
+    coverage == "INCOMPLETE" && @test occursin("missing sector coverage", text)
+  end
+end
+
+@testset "candidate size-dependence projections reject mutation and omission" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  fixture = candidate_summary_fixture([0, 0.001, 0.1, 20.0])
+  source = summary_binding(ground_series_from_specs([ground_spec("size-1", 4.0, 16)]))
+  source["artifact"]["data"]["candidate_manifold_dimension"] = 2
+  branch = Dict{String, Any}("dimension" => 2, "source_id" => source["artifact"]["artifact_id"],
+    "source_locator" => "/data", "size_dependence" => SummaryForTest.project_ground_space(source, nothing)["size_dependence"])
+  modular = summary_binding(summary_artifact("modular-data-series-v1", "series.candidate", compact_series_data()))
+  modular["artifact"]["data"]["candidate_manifold_dimension"] = 2
+  modular_branch = Dict{String, Any}("dimension" => 2,
+    "size_dependence" => SummaryForTest.modular_series_projection(modular))
+  for (binding, projected, artifact_type) in ((source, branch, "ground-space-series-v1"),
+      (modular, modular_branch, "modular-data-series-v1"))
+    context = (registry = Dict(binding["artifact"]["artifact_id"] => binding["artifact"],
+        fixture.candidates["artifact"]["artifact_id"] => fixture.candidates["artifact"]),
+      sources = Dict(binding["artifact"]["artifact_id"] => SummaryForTest.parent_reference(binding, "test source")))
+    section = Dict{String, Any}("candidate_size_dependence" => [projected])
+    @test h.NumericalSummaryValidation.validate_candidate_dependence(section, context, artifact_type)
+    forged = deepcopy(section); forged["candidate_size_dependence"][1]["dimension"] = 3
+    @test_throws ErrorException h.NumericalSummaryValidation.validate_candidate_dependence(forged, context, artifact_type)
+    forged = deepcopy(section); forged["candidate_size_dependence"][1]["size_dependence"]["status"] = "invented"
+    @test_throws ErrorException h.NumericalSummaryValidation.validate_candidate_dependence(forged, context, artifact_type)
+    @test_throws ErrorException h.NumericalSummaryValidation.validate_candidate_dependence(Dict("candidate_size_dependence" => []), context, artifact_type)
+    @test_throws ErrorException h.NumericalSummaryValidation.validate_candidate_dependence(Dict(), context, artifact_type)
+  end
+end
+
+@testset "S T and fusion execution states remain independent of result quality" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  renderer = h.NumericalSummaryRenderer
+  for subject in (:s_matrix, :t_matrix, :fusion)
+    for (evaluation, result, reason, expected) in (
+        ("NOT_REQUESTED", "UNRESOLVED", "NOT_REQUESTED", "not requested"),
+        ("NOT_RUN", "UNRESOLVED", "RESOURCE_LIMIT", "not run: resource limit"),
+        ("COMPLETED", "AVAILABLE", "RESULT_REPORTED", "calculated and accepted"),
+        ("COMPLETED", "AMBIGUOUS", "RESULT_REPORTED", subject == :fusion ? "several fusion rules" : "several matrices"),
+        ("COMPLETED", "QUALITY_CHECK_FAILED", "QUALITY_CHECK_FAILED", subject == :fusion ? "no branch passed" : "quality checks failed"),
+        ("NOT_RUN", "NOT_APPLICABLE", "ONE_DIMENSIONAL_MANIFOLD", "not applicable"),
+        ("COMPLETED", "UNRESOLVED", "NUMERICAL_EVIDENCE_UNRESOLVED", "calculated; unresolved"))
+      section = Dict("evaluation_state" => evaluation, "result_state" => result, "reason_code" => reason)
+      @test occursin(expected, renderer.section_status_text(section, "unused", subject))
+    end
+  end
+end
+
 end

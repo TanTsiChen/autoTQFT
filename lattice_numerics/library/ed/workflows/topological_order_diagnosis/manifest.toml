@@ -39,9 +39,7 @@ types = ["fusion-rules-v1"]
 [produces_artifacts]
 types = [
   "ed-size-campaign-v1",
-  "ground-space-series-v1",
   "finite-size-scaling-v1",
-  "modular-route-v1",
   "topological-order-diagnosis-v1",
   "validation-report-v1",
   "numerical-validation-summary-v1",
@@ -49,6 +47,10 @@ types = [
 
 [optional_produces_artifacts]
 types = [
+  "low-energy-manifold-candidates-v1",
+  "ground-space-v1",
+  "ground-space-series-v1",
+  "modular-route-v1",
   "local-indistinguishability-v1",
   "boundary-twist-flow-v1",
   "cut-spec-v1",
@@ -91,9 +93,14 @@ stage_id = "verlinde_branches_optional"
 types = ["modular-s-v1", "modular-s-v2"]
 
 [[stages]]
+stage_id = "method_candidates"
+component = "capability_method_planning"
+depends_on = []
+
+[[stages]]
 stage_id = "feasibility"
 component = "ed_feasibility_estimation"
-depends_on = []
+depends_on = ["method_candidates"]
 
 [[stages]]
 stage_id = "size_campaign"
@@ -121,6 +128,22 @@ component = "spectrum_metrics_postprocessor"
 depends_on = ["per_size_ground_spaces"]
 
 [[stages]]
+stage_id = "low_energy_manifold_candidates"
+component = "low_energy_manifold_candidates"
+depends_on = ["per_size_spectrum_metrics"]
+optional = true
+iteration_key = ["size_id"]
+entry_function = "enumerate_low_energy_manifolds"
+
+[[stages]]
+stage_id = "candidate_ground_spaces"
+component = "low_energy_manifold_candidates"
+depends_on = ["low_energy_manifold_candidates"]
+optional = true
+iteration_key = ["size_id", "candidate_ground_space_artifact_id"]
+entry_function = "materialize_candidate_ground_spaces"
+
+[[stages]]
 stage_id = "sector_correspondence"
 component = "sector_correspondence_resolver"
 depends_on = ["campaign_index", "symmetry_fingerprints"]
@@ -144,7 +167,9 @@ depends_on = [
   "sector_correspondence",
   "size_role_selection",
   "finite_size_scaling",
+  "candidate_ground_spaces",
 ]
+group_by = ["candidate_manifold_dimension", "shape_family_id"]
 
 [[stages]]
 stage_id = "local_projection_optional"
@@ -173,7 +198,8 @@ optional = true
 [[stages]]
 stage_id = "modular_route"
 component = "modular_route_selection"
-depends_on = ["ground_space_series", "size_role_selection"]
+depends_on = ["ground_space_series", "size_role_selection", "candidate_ground_spaces"]
+iteration_key = ["size_id", "candidate_ground_space_artifact_id"]
 
 [[stages]]
 stage_id = "mes_minima_clustering_optional"
@@ -255,7 +281,9 @@ depends_on_route_groups = ["modular_calculation"]
 [[stages]]
 stage_id = "numerical_summary"
 component = "numerical_validation_summary_assembler"
+completion_policy = "always_after_dependencies_terminal"
 depends_on = [
+  "low_energy_manifold_candidates",
   "ground_space_series",
   "finite_size_scaling",
   "evidence_validation",
@@ -307,6 +335,9 @@ optional = true
 
 [[route_groups]]
 route_group_id = "modular_calculation"
+iteration_key = ["size_id", "candidate_ground_space_artifact_id"]
+branch_execution_component = "low_energy_manifold_candidates"
+branch_execution_function = "execute_candidate_branches"
 selector_stage_id = "modular_route"
 selector_artifact_type = "modular-route-v1"
 selector_field = "route"

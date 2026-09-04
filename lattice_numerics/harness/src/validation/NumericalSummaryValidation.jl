@@ -3,6 +3,7 @@ module NumericalSummaryValidation
 using SHA
 import JSON3
 using ..SourceResolver
+using ..NumericalSummary: project_ground_space, modular_series_projection
 
 export validate_numerical_summary_closure
 
@@ -13,6 +14,7 @@ const ALLOWED_PARENT_TYPES = Set([
   "ground-space-series-v1", "finite-size-scaling-v1", "modular-s-v1",
   "modular-s-v2", "modular-t-v1", "modular-route-v1",
   "modular-data-series-v1", "fusion-rules-v1", "validation-report-v1",
+  "low-energy-manifold-candidates-v1", "ground-space-v1",
 ])
 
 function require_fields(value, fields, label)
@@ -208,6 +210,38 @@ function validate_ground(ground, declared_sizes, context)
     metric = resolve_reference(context, record, "Ground record $(size_id)")
     metric isa AbstractDict || error("Ground source locator must select one metric record.")
     String(metric["size_id"]) == size_id || error("Ground source metric has the wrong size ID.")
+    if haskey(record, "candidate_manifolds")
+      source = context.registry[String(record["source_id"])]
+      source["artifact_type"] == "low-energy-manifold-candidates-v1" ||
+        error("Candidate ground rows require a candidate-set source.")
+      record["exact_ground_eigenspace_multiplicity"] == metric["exact_ground_eigenspace"]["multiplicity"] ||
+        error("Exact eigenspace multiplicity differs from the candidate set.")
+      candidates = record["candidate_manifolds"]
+      Set(String(c["candidate_id"]) for c in candidates) == Set(String(c["candidate_id"]) for c in metric["candidates"]) &&
+        length(candidates) == length(metric["candidates"]) || error("Candidate summary omitted or repeated a candidate.")
+      for candidate in candidates
+        original = resolve_reference(context, candidate, "Candidate manifold row")
+        String(candidate["source_id"]) == String(record["source_id"]) || error("Candidate row uses a different candidate set.")
+        for key in ("candidate_id", "dimension", "ground_space_artifact_id", "follow_up_status")
+          semantic_equal(candidate[key], original[key]) || error("Candidate row $(key) differs from its source.")
+        end
+        for (display, source_key) in (("splitting_to_gap_ratio", "width_to_gap_ratio"),
+            ("splitting_to_gap_ratio_upper", "width_to_gap_ratio_upper"), ("reason_codes", "reasons"))
+          semantic_equal(candidate[display], original[source_key]) || error("Candidate row $(display) differs from its source.")
+        end
+      end
+      method = resolve_reference(context, record["method_source"], "Per-size method")
+      String(record["method_source"]["source_id"]) == String(record["source_id"]) ||
+        error("Per-size method source differs from the candidate set.")
+      occursin(r"^[a-z][a-z0-9_]*$", String(record["method"]["method_family_id"])) &&
+        !isempty(strip(String(record["method"]["display_name"]))) || error("Invalid per-size method metadata.")
+      for key in ("method_family_id", "display_name", "representation", "verified_symmetries_used")
+        default = key == "representation" ? "unspecified" : key == "verified_symmetries_used" ? String[] : nothing
+        semantic_equal(record["method"][key], get(method, key, default)) ||
+          error("Per-size numerical method differs from its scientific source.")
+      end
+      continue
+    end
     q = record["degeneracy"]
     q isa Integer && !(q isa Bool) && q >= 1 || error("Ground degeneracy must be positive.")
     Int(metric["candidate_dimension"]) == Int(q) || error(
@@ -289,6 +323,81 @@ function validate_ground(ground, declared_sizes, context)
   for reference in get(ground["size_dependence"], "source_refs", Any[])
     resolve_reference(context, reference, "Ground size-dependence reference")
   end
+  candidate_sizes = Set(String(source["data"]["size_id"]) for source in values(context.registry)
+    if source["artifact_type"] == "low-energy-manifold-candidates-v1")
+  isempty(candidate_sizes) || candidate_sizes == seen || error("A candidate-set physical size was silently omitted.")
+  return true
+end
+
+function validate_evaluation(section, context, observable)
+  haskey(section, "evaluation_state") || return true # historical summaries
+  evaluation, result = String(section["evaluation_state"]), String(section["result_state"])
+  evaluation in ("NOT_REQUESTED", "NOT_RUN", "COMPLETED") || error("Invalid evaluation state.")
+  result in ("AVAILABLE", "AMBIGUOUS", "QUALITY_CHECK_FAILED", "UNRESOLVED", "NOT_APPLICABLE") || error("Invalid result state.")
+  evaluation != "COMPLETED" && result in ("AVAILABLE", "AMBIGUOUS", "QUALITY_CHECK_FAILED") &&
+    error("An accepted, ambiguous, or failed result requires a completed calculation.")
+  refs = get(section, "evaluation_refs", Any[])
+  evidence = [resolve_reference(context, ref, "$(observable) evaluation") for ref in refs]
+  if observable == "s" && !isempty(evidence)
+    all(data -> get(data, "quality_status", "") in ("FAIL", "OUTPUT_INVALID"), evidence) &&
+      result != "QUALITY_CHECK_FAILED" && error("Failed S quality checks cannot become an accepted result.")
+    result in ("AVAILABLE", "AMBIGUOUS") &&
+      !any(data -> get(data, "quality_status", "") == "PASS", evidence) &&
+      error("Accepted S requires passing scientific quality evidence.")
+  end
+  any(ref -> context.registry[String(ref["source_id"])]["artifact_type"] == "fusion-rules-v1", refs) && begin
+    evaluated = any(data -> get(get(data, "request_state", Dict()), "evaluated", false) === true, evidence)
+    (evaluation == "COMPLETED") == evaluated || error("Independent fusion evaluation state was erased or invented.")
+    evaluated && all(data -> get(data, "outcome", "") == "UNAVAILABLE", evidence) &&
+      result != "QUALITY_CHECK_FAILED" && error("Completed failed fusion must retain its quality-check failure.")
+  end
+  observable != "fusion" && ((evaluation == "COMPLETED") != !isempty(evidence)) &&
+    error("Matrix evaluation state differs from its scientific result evidence.")
+  result == "QUALITY_CHECK_FAILED" && get(section, "representative_matrix", nothing) !== nothing &&
+    error("Failed matrix cannot be a primary representative.")
+  return true
+end
+
+function validate_candidate_dependence(section, context, artifact_type)
+  candidate_mode = any(source -> source["artifact_type"] == "low-energy-manifold-candidates-v1", values(context.registry))
+  if !haskey(section, "candidate_size_dependence")
+    candidate_mode && error("Candidate size-dependence inventory was omitted.")
+    return true
+  end
+  expected_ids = Set(String(source["artifact_id"]) for source in values(context.registry)
+    if source["artifact_type"] == artifact_type)
+  observed = Set{String}()
+  observed_branches = Set{Tuple{Int, String}}()
+  for branch in section["candidate_size_dependence"]
+    ground_series = artifact_type == "ground-space-series-v1"
+    reference = ground_series ? branch : branch["size_dependence"]["source_ref"]
+    resolve_reference(context, reference, "Candidate size dependence")
+    source_id = String(reference["source_id"])
+    source_id in observed && error("Candidate size dependence repeats a source.")
+    push!(observed, source_id)
+    source = context.registry[source_id]
+    source["artifact_type"] == artifact_type || error("Candidate dependence uses the wrong source type.")
+    dimension = Int(branch["dimension"])
+    source["data"]["candidate_manifold_dimension"] == dimension || error("Candidate dependence changed dimension.")
+    if ground_series
+      all(metric -> metric["candidate_dimension"] == dimension, source["data"]["per_size_metrics"]) ||
+        error("Ground size dependence mixes candidate dimensions.")
+    end
+    points = source["data"][ground_series ? "size_points" : "per_size_records"]
+    families = unique(String(point["shape_family_id"]) for point in points)
+    length(families) == 1 || error("Candidate size dependence mixes geometry families.")
+    key = (dimension, only(families))
+    key in observed_branches && error("Repeated candidate dimension and geometry size series.")
+    push!(observed_branches, key)
+    source_ref = context.sources[source_id]
+    binding = Dict{String, Any}("artifact" => source, "path" => source_ref["path"], "sha256" => source_ref["sha256"])
+    # Replay only the direct-source scalar/array projection. No workflow
+    # planning, execution, source selection, or numerical calculation is rerun.
+    expected = ground_series ? project_ground_space(binding, nothing)["size_dependence"] :
+      modular_series_projection(binding)
+    semantic_equal(branch["size_dependence"], expected) || error("Candidate size-dependence projection differs from its source.")
+  end
+  observed == expected_ids || error("A candidate size series was silently omitted.")
   return true
 end
 
@@ -467,14 +576,72 @@ end
 
 function validate_modular(modular, declared_sizes, context)
   record_sizes = Set{String}()
+  candidate_mode = any(row -> haskey(row, "candidate_manifold_results"), modular["per_size"])
+  retained_results = Set{String}()
   for record in modular["per_size"]
     size_id = String(record["size_id"])
     size_id in declared_sizes || error("Modular record names an undeclared system size.")
     size_id in record_sizes && error("Modular section repeats size $(size_id).")
     push!(record_sizes, size_id)
-    validate_matrix_section(record["s"], context, "S at $(size_id)")
-    validate_matrix_section(record["t"], context, "T at $(size_id)")
-    validate_fusion(record["fusion"], context)
+    branches = get(record, "candidate_manifold_results", [record])
+    if haskey(record, "candidate_manifold_results")
+      sources = [source for source in values(context.registry) if
+        source["artifact_type"] == "low-energy-manifold-candidates-v1" && source["data"]["size_id"] == size_id]
+      length(sources) == 1 || error("Modular size requires one candidate-set source.")
+      candidates = only(sources)["data"]["candidates"]
+      length(branches) == length(candidates) &&
+        Set(String(b["candidate_id"]) for b in branches) == Set(String(c["candidate_id"]) for c in candidates) ||
+        error("Modular summary omitted or repeated a candidate branch.")
+      length(branches) > 1 && any(haskey(record, key) for key in ("s", "t", "fusion")) &&
+        error("Several candidate dimensions cannot have a flat Modular projection.")
+    end
+    for branch in branches
+      if haskey(branch, "candidate_id")
+        candidate = resolve_reference(context, branch, "Modular candidate")
+        for key in ("candidate_id", "dimension", "ground_space_artifact_id", "follow_up_status")
+          branch[key] == candidate[key] || error("Modular branch identity differs from candidate.")
+        end
+        for key in ("s", "t", "fusion")
+          for ref in vcat(get(branch[key], "evaluation_refs", Any[]),
+              get(branch[key], key == "fusion" ? "table_refs" : "matrix_refs", Any[]))
+            push!(retained_results, String(ref["source_id"]))
+            source = context.registry[String(ref["source_id"])]
+            if source["artifact_type"] == "fusion-rules-v1"
+              source_id = source["data"]["source_s_artifact_id"]
+              source_id === nothing && continue
+              haskey(context.registry, String(source_id)) || error("Fusion branch lacks its S source.")
+              source = context.registry[String(source_id)]
+            end
+            grounds = [p for p in source["parent_artifacts"] if p["artifact_type"] == "ground-space-v1"]
+            length(grounds) == 1 && only(grounds)["artifact_id"] == branch["ground_space_artifact_id"] ||
+              error("Modular result belongs to another candidate ground space.")
+            ground_id = String(only(grounds)["artifact_id"])
+            haskey(context.registry, ground_id) || error("Modular branch lacks its ground-space scientific source.")
+            ground = context.registry[ground_id]
+            Int(ground["data"]["dimension"]) == Int(branch["dimension"]) || error("Mixed candidate dimensions.")
+            source_identity(only(grounds)) == source_identity(context.sources[ground_id]) ||
+              error("Modular ground-parent hash or path differs from supplied ground space.")
+          end
+        end
+      end
+      validate_matrix_section(branch["s"], context, "S at $(size_id)")
+      validate_matrix_section(branch["t"], context, "T at $(size_id)")
+      validate_fusion(branch["fusion"], context)
+      for key in ("s", "t", "fusion")
+        validate_evaluation(branch[key], context, key)
+      end
+      if haskey(branch, "dimension")
+        for key in ("s", "t"), ref in branch[key]["matrix_refs"]
+          matrix = resolve_reference(context, ref, "Candidate matrix")
+          length(matrix["real"]) == Int(branch["dimension"]) || error("Matrix dimension differs from its candidate manifold.")
+        end
+      end
+    end
+  end
+  if candidate_mode
+    expected_results = Set(String(source["artifact_id"]) for source in values(context.registry)
+      if source["artifact_type"] in ("modular-s-v1", "modular-s-v2", "modular-t-v1", "fusion-rules-v1"))
+    retained_results == expected_results || error("A scientific Modular result was silently omitted from candidate branches.")
   end
   for representative in modular["representative_sizes"]
     String(representative["size_id"]) in record_sizes || error(
@@ -550,6 +717,21 @@ function validate_numerical_summary_closure(summary; repository_root, parent_doc
   validate_finite_tree(data["modular_data"], "Displayed Modular value")
   validate_ground(data["ground_state_degeneracy"], declared_sizes, context)
   validate_modular(data["modular_data"], declared_sizes, context)
+  validate_candidate_dependence(data["ground_state_degeneracy"], context, "ground-space-series-v1")
+  validate_candidate_dependence(data["modular_data"], context, "modular-data-series-v1")
+  for row in data["ground_state_degeneracy"]["per_size"]
+    haskey(row, "candidate_manifolds") || continue
+    modular_row = only(record for record in data["modular_data"]["per_size"] if record["size_id"] == row["size_id"])
+    for candidate in row["candidate_manifolds"]
+      branch = only(b for b in modular_row["candidate_manifold_results"] if b["candidate_id"] == candidate["candidate_id"])
+      completed = any(key -> branch[key]["evaluation_state"] == "COMPLETED", ("s", "t", "fusion"))
+      expected_state = completed ? "COMPLETED" : branch["s"]["evaluation_state"]
+      expected_reason = completed ? "CALCULATION_COMPLETED" : branch["s"]["reason_code"]
+      get(candidate, "follow_up_evaluation_state", nothing) == expected_state &&
+        get(candidate, "follow_up_reason_code", nothing) == expected_reason ||
+        error("Ground follow-up execution metadata differs from its candidate Modular branch.")
+    end
+  end
   gate_source = get(data["source_selection_policy"]["validation_gate"], "source", nothing)
   gate_source === nothing || resolve_reference(context, gate_source, "Validation-gate source")
   return true

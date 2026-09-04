@@ -6,7 +6,7 @@ using SHA
 using ..ModularQuality: ReversibleGauge, compare_modular_sizes
 
 export compare_modular_t_sizes, assemble_modular_data_series,
-       modular_data_series_envelope
+       modular_data_series_envelope, assemble_candidate_modular_data_series
 
 struct _MissingField end
 const _MISSING_FIELD = _MissingField()
@@ -122,6 +122,23 @@ function _normalize_size_records(records::AbstractVector)
             ),
             N_sites = Int(sites),
         ))
+    end
+    candidate_dimensions = [_record_value(record.source,:candidate_manifold_dimension,nothing) for record in normalized]
+    if any(!isnothing,candidate_dimensions)
+        all(q -> q isa Integer && !(q isa Bool) && q>=2,candidate_dimensions) ||
+            throw(ArgumentError("all candidate Modular records require their manifold dimension"))
+        length(unique(candidate_dimensions))==1 ||
+            throw(ArgumentError("Modular size comparisons cannot mix candidate dimensions"))
+        length(unique(record.shape_family_id for record in normalized))==1 ||
+            throw(ArgumentError("candidate Modular series must use one shape family"))
+        for record in normalized
+            _identifier(_record_value(record.source,:candidate_ground_space_artifact_id),"candidate ground ID")
+            q=_record_value(record.source,:candidate_manifold_dimension)
+            all(entry -> size(entry.matrix,1)==q,_normalize_s_entries(record)) ||
+                throw(ArgumentError("S matrix dimension differs from candidate manifold"))
+            all(entry -> size(entry.matrix,1)==q,_normalize_t_candidates(record)) ||
+                throw(ArgumentError("T matrix dimension differs from candidate manifold"))
+        end
     end
     ids = [record.size_id for record in normalized]
     length(ids) == length(unique(ids)) ||
@@ -637,6 +654,11 @@ function assemble_modular_data_series(
         ]),
         "limitations" => _series_limitations(ordered, per_size, dependence),
     )
+    q=_record_value(first(ordered).source,:candidate_manifold_dimension,nothing)
+    if q !== nothing
+        data["candidate_manifold_dimension"]=q
+        data["candidate_ground_space_artifact_ids"]=[String(_record_value(r.source,:candidate_ground_space_artifact_id)) for r in ordered]
+    end
     _validate_finite_tree(data, "Modular series data")
     return data
 end
@@ -787,6 +809,18 @@ function modular_data_series_envelope(data; metadata, parent_artifacts)
     _validate_finite_tree(envelope, "Modular series envelope")
     _validate_typed_evidence_parents(data, parents)
     return envelope
+end
+
+"""Partition candidate records by dimension and shape without cross-product matching."""
+function assemble_candidate_modular_data_series(records::AbstractVector;kwargs...)
+    groups=Dict{Tuple{String,Int},Vector{Any}}()
+    for record in records
+        q=_record_value(record,:candidate_manifold_dimension)
+        q isa Integer && q>=2 || throw(ArgumentError("candidate Modular dimension must be at least two"))
+        family=String(_record_value(record,:shape_family_id))
+        push!(get!(groups,(family,q),Any[]),record)
+    end
+    return [assemble_modular_data_series(groups[key];kwargs...) for key in sort!(collect(keys(groups)))]
 end
 
 end # module

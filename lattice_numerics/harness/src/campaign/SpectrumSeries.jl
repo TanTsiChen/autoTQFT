@@ -3,7 +3,7 @@ module SpectrumSeries
 export COMMENSURABILITY_VARIABLES, SpectrumSizePoint, ShapeSelectionPolicy,
        SectorCorrespondenceBinding, select_shape_series, analyze_commensurability,
        analyze_dimension_consistency, analyze_sector_consistency,
-       build_spectrum_series
+       build_spectrum_series, build_candidate_spectrum_series
 
 const COMMENSURABILITY_VARIABLES = (
     :L1_mod_p,
@@ -558,7 +558,15 @@ function build_spectrum_series(
     sector_residual_tolerance::Real = 1e-8,
     scaling_models = (:constant, :linear, :quadratic),
     finite_size_analyzer = nothing,
+    candidate_manifold_dimension = nothing,
 )
+    if candidate_manifold_dimension !== nothing
+        candidate_manifold_dimension >= 2 || throw(ArgumentError("candidate dimension must be at least two"))
+        all(point -> point.spectrum_result.q == candidate_manifold_dimension,points) ||
+            throw(ArgumentError("candidate spectrum series cannot mix manifold dimensions"))
+        all(point -> point.shape_family == shape_policy.shape_family,points) ||
+            throw(ArgumentError("candidate spectrum series cannot mix shape families"))
+    end
     shape = select_shape_series(points, shape_policy)
     selected = shape.selected
     commensurability = analyze_commensurability(
@@ -576,7 +584,7 @@ function build_spectrum_series(
         commensurability_period = patterned ? commensurability.selected_period : nothing,
         commensurability_variable = patterned ? commensurability.selected_variable : nothing,
     )
-    scaling = if length(selected) >= 2
+    scaling = if length(selected) >= 2 && (candidate_manifold_dimension === nothing || sector.status == :pass)
         analyzer = _resolve_finite_size_analyzer(finite_size_analyzer)
         _finite_size_analyses(selected; analyzer, models = scaling_models)
     else
@@ -618,6 +626,26 @@ function build_spectrum_series(
         outcome = outcome,
         evidence_grade = evidence_grade,
     )
+end
+
+"""Build one independent same-dimension series per compatible geometry family."""
+function build_candidate_spectrum_series(points::AbstractVector{SpectrumSizePoint};shape_policies,kwargs...)
+    groups=Dict{Tuple{String,Int},Vector{SpectrumSizePoint}}()
+    for point in points
+        q=Int(point.spectrum_result.q)
+        q>=2 || throw(ArgumentError("candidate series cannot include an exact one-state eigenspace"))
+        push!(get!(groups,(point.shape_family,q),SpectrumSizePoint[]),point)
+    end
+    result=NamedTuple[]
+    for (family,q) in sort!(collect(keys(groups)))
+        haskey(shape_policies,family) || throw(ArgumentError("candidate shape family lacks a declared policy"))
+        branch=groups[(family,q)]
+        series=build_spectrum_series(branch;shape_policy=shape_policies[family],candidate_manifold_dimension=q,kwargs...)
+        push!(result,(candidate_manifold_dimension=q,shape_family=family,
+            candidate_ground_space_artifact_ids=[p.ground_space_artifact_id for p in series.size_points],
+            series=series))
+    end
+    return result
 end
 
 end # module

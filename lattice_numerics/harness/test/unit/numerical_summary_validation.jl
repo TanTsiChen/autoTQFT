@@ -7,6 +7,7 @@ import JSON3
 module ValidationHarness
 const VALIDATION_HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 include(joinpath(VALIDATION_HARNESS_ROOT, "src", "diagnostics", "SourceResolver.jl"))
+include(joinpath(VALIDATION_HARNESS_ROOT, "src", "reporting", "NumericalSummary.jl"))
 include(joinpath(VALIDATION_HARNESS_ROOT, "src", "validation", "NumericalSummaryValidation.jl"))
 end
 

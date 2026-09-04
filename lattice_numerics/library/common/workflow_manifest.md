@@ -95,3 +95,24 @@ Every `workflow.md` contains Purpose, Applicability, Required artifacts,
 Produced artifacts, Algorithm stages, Numerical controls, Validation gates,
 Ambiguity and failure semantics, Resource model, Benchmark hook, Composition
 examples, and Implementation status.
+
+
+## Candidate scope in current experimental workflows
+
+A stage or route group may declare `iteration_key`. Per-size candidate
+inventory uses `["size_id"]`; expensive follow-up uses
+`["size_id", "candidate_ground_space_artifact_id"]`. Exactly one selected
+route means one route per candidate, and never one candidate per size.
+`entry_function` names a function of the registered component; the route
+execution helper is named by `branch_execution_component` and
+`branch_execution_function`. These declarations reuse callable components
+and do not define a second workflow engine.
+
+Candidate-series `group_by` is
+`["candidate_manifold_dimension", "shape_family_id"]`, additionally requiring
+validated sector correspondence where applicable. It never forms a Cartesian
+product across sizes. A summary stage declares
+`completion_policy = "always_after_dependencies_terminal"`: dependencies
+must finish or record why they did not run, but scientific success is not an
+execution prerequisite for the summary. No-candidate and failed-quality
+outcomes therefore still produce the default JSON and Markdown.

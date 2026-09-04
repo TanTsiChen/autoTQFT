@@ -74,6 +74,10 @@ function numerical_summary_main(args)
     modular_routes = get(request, "modular_routes", Any[]),
     modular_data_series = get(request, "modular_data_series", nothing),
     evidence_validation = get(request, "evidence_validation", nothing),
+    candidate_manifold_sets = get(request, "candidate_manifold_sets", Any[]),
+    candidate_ground_spaces = get(request, "candidate_ground_spaces", Any[]),
+    ground_space_series_branches = get(request, "ground_space_series_branches", Any[]),
+    modular_data_series_branches = get(request, "modular_data_series_branches", Any[]),
     envelope_metadata = envelope_metadata,
   )
   output = length(args) == 2 ? args[2] : "-"

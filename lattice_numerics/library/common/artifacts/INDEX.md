@@ -12,6 +12,7 @@ object without copying large state payloads into JSON.
 | `lattice-mapping-v1` | `lattice_numerics/library/common/artifacts/schemas/lattice-mapping-v1.schema.json` |
 | `single-particle-band-v1` | `lattice_numerics/library/common/artifacts/schemas/single-particle-band-v1.schema.json` |
 | `low-energy-spectrum-v1` | `lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json` |
+| `low-energy-manifold-candidates-v1` | `lattice_numerics/library/common/artifacts/schemas/low-energy-manifold-candidates-v1.schema.json` |
 | `ground-space-v1` | `lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json` |
 | `ed-size-campaign-v1` | `lattice_numerics/library/common/artifacts/schemas/ed-size-campaign-v1.schema.json` |
 | `symmetry-fingerprint-v1` | `lattice_numerics/library/common/artifacts/schemas/symmetry-fingerprint-v1.schema.json` |
@@ -67,5 +68,15 @@ The immutable diagnostic schema authority is
 `lattice_numerics/library/common/artifacts/schema-locks.toml`. It locks every
 v1 and v2 diagnostic schema by repository path and SHA-256 and separately
 locks the legacy v1 renderer source used by old rendering receipts. A schema
-change requires a new versioned schema and lock entry; an existing lock is not
-updated in place.
+change to an immutable diagnostic family requires a new versioned schema and
+lock entry. Current experimental candidate, Modular-series, and concise-summary
+schemas may receive compatible optional provenance extensions with updated
+locks; historical diagnostic schemas and the legacy renderer remain frozen.
+
+`low-energy-manifold-candidates-v1` separates exact finite-matrix lowest-level
+multiplicity from all enumerated quasi-degenerate low-energy prefixes. Each
+eligible prefix materializes an existing `ground-space-v1`, binding the same
+spectrum, model snapshot, stored state indices, and candidate-set entry.
+Candidate identity follows this ground-space parent through MES, Modular data,
+fusion, and same-dimension size series. Competing dimensions never share a
+primary Modular result or a size comparison.

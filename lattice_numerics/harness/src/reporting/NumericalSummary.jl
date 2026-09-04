@@ -518,6 +518,34 @@ function matching_quality_evaluation(data)
   return only(matches)
 end
 
+# Execution and scientific acceptance are independent. In particular an
+# independently evaluated fusion result remains completed when every branch fails.
+function evaluation_projection!(section, bindings; observable, missing_reason = nothing)
+  data = [artifact_data(binding["artifact"]) for binding in bindings]
+  evaluated = observable == "fusion" ? any(item ->
+    get(get(item, "request_state", Dict()), "evaluated", false) === true, data) : !isempty(data)
+  requested = isempty(data) || any(item ->
+    get(get(item, "request_state", Dict()), "requested", true) === true, data)
+  status = String(section["status"])
+  result = status in ("AVAILABLE", "AMBIGUOUS", "NOT_APPLICABLE") ? status :
+    evaluated && (status == "UNAVAILABLE" || get(section, "quality_status", nothing) in
+      ("FAIL", "OUTPUT_INVALID")) ? "QUALITY_CHECK_FAILED" : "UNRESOLVED"
+  evaluation = evaluated ? "COMPLETED" : requested ? "NOT_RUN" : "NOT_REQUESTED"
+  reason = !requested ? "NOT_REQUESTED" : result == "QUALITY_CHECK_FAILED" ?
+    "QUALITY_CHECK_FAILED" : result in ("AVAILABLE", "AMBIGUOUS") ? "RESULT_REPORTED" :
+    missing_reason !== nothing && !evaluated ? String(missing_reason) :
+    observable == "t" && !evaluated ? "VALIDATED_MAPPING_CLASS_ACTION_UNAVAILABLE" :
+    observable == "fusion" && !evaluated ? "VALIDATED_S_UNAVAILABLE" :
+    "NUMERICAL_EVIDENCE_UNRESOLVED"
+  section["evaluation_state"] = evaluation
+  section["result_state"] = result
+  section["reason_code"] = reason
+  section["evaluation_refs"] = unique_source_refs(Any[
+    source_reference(binding, "/data", "$(observable) evaluation") for binding in bindings
+  ])
+  return section
+end
+
 function project_s_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
   isempty(bindings) && return Dict{String, Any}(
     "status" => String(missing_status), "quality_status" => nothing,
@@ -846,7 +874,7 @@ function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_stat
   end
   primary_reported = !isempty(primary) && !incomplete_enumeration && !uncertain_sibling
   retained = primary_reported ? primary : evidence
-  return Dict{String, Any}(
+  result = Dict{String, Any}(
     "status" => status,
     "quality_status" => !primary_reported ?
       (status in ("AMBIGUOUS", "UNRESOLVED", "DIAGNOSTIC_ONLY") ? status : nothing) : "PASS",
@@ -855,14 +883,20 @@ function project_fusion_for_size(bindings; fusion_bindings = Any[], missing_stat
     "nonzero_rule_sets" => rule_sets,
     "table_refs" => primary_reported ? unique_source_refs([item["ref"] for item in primary]) : Any[],
   )
+  if !isempty(fusion_bindings)
+    evaluation_projection!(result, fusion_bindings; observable = "fusion")
+  elseif has_v2
+    evaluation_projection!(result, bindings; observable = "s")
+  end
+  return result
 end
 
 function validate_modular_route_binding(binding, artifact, ground_binding, label)
-  ground_binding === nothing && error("$(label) requires a ground-space-series-v1 campaign parent.")
+  ground_binding === nothing && error("$(label) requires its ground-space or branch-series parent.")
   expected = parent_reference(ground_binding, "ground_space_series")
   matches = [
     parent for parent in artifact["parent_artifacts"]
-    if String(parent["artifact_type"]) == "ground-space-series-v1"
+    if String(parent["artifact_type"]) == expected["artifact_type"]
   ]
   length(matches) == 1 && parent_identity(only(matches)) == parent_identity(expected) ||
     error("$(label) ground-space-series parent differs from the selected campaign input.")
@@ -1500,6 +1534,12 @@ function project_modular_data(
       "fusion" => project_fusion_for_size(get(s_by_size, size_id, Any[]);
         fusion_bindings = get(fusion_by_size, size_id, Any[]), missing_status = route.fusion_missing),
     ))
+    row = last(per_size)
+    evaluation_projection!(row["s"], get(s_by_size, size_id, Any[]); observable = "s")
+    evaluation_projection!(row["t"], get(t_by_size, size_id, Any[]); observable = "t")
+    haskey(row["fusion"], "evaluation_state") || evaluation_projection!(
+      row["fusion"], Any[]; observable = "fusion",
+    )
   end
   display_selection = representative_display_selection(per_size)
   retain_representative_display_data!(per_size, display_selection)
@@ -1594,6 +1634,257 @@ function compact_source_registry(bindings)
   return registry
 end
 
+function normalized_method(method)
+  require_fields(method, ["method_family_id", "display_name"], "Per-size numerical method")
+  family = String(method["method_family_id"])
+  occursin(r"^[a-z][a-z0-9_]*$", family) || error("Numerical method family must be normalized.")
+  display = String(method["display_name"])
+  isempty(strip(display)) && error("Numerical method display name must not be empty.")
+  return Dict{String, Any}(
+    "method_family_id" => family, "display_name" => display,
+    "representation" => get(method, "representation", "unspecified"),
+    "verified_symmetries_used" => String.(get(method, "verified_symmetries_used", Any[])),
+  )
+end
+
+function project_candidate_ground(candidate_bindings, series_bindings)
+  ground = project_ground_space(nothing, nothing)
+  records = Any[]
+  for binding in candidate_bindings
+    artifact, _, _ = binding_parts(binding, "candidate manifold set";
+      expected_types = ["low-energy-manifold-candidates-v1"])
+    data = artifact_data(artifact)
+    size_id = String(data["size_id"])
+    get(binding, "size_id", size_id) == size_id || error("Candidate set size differs from binding.")
+    require_fields(binding, ["L1", "L2", "N_sites", "size_metric_value", "shape_family_id"],
+      "Candidate-set physical size")
+    any(row -> row["size_id"] == size_id, records) && error("Repeated candidate-set size.")
+    exact = Int(data["exact_ground_eigenspace"]["multiplicity"])
+    exact >= 1 || error("Exact eigenspace multiplicity must be positive.")
+    candidates = Any[]
+    for (index, candidate) in enumerate(data["candidates"])
+      push!(candidates, Dict{String, Any}(
+        "candidate_id" => candidate["candidate_id"], "dimension" => candidate["dimension"],
+        "ground_space_artifact_id" => candidate["ground_space_artifact_id"],
+        "splitting_to_gap_ratio" => candidate["width_to_gap_ratio"],
+        "splitting_to_gap_ratio_upper" => candidate["width_to_gap_ratio_upper"],
+        "follow_up_status" => candidate["follow_up_status"],
+        "reason_codes" => String.(candidate["reasons"]),
+        "source_id" => artifact["artifact_id"], "source_locator" => "/data/candidates/$(index - 1)",
+      ))
+    end
+    length(unique(row["candidate_id"] for row in candidates)) == length(candidates) ||
+      error("Candidate IDs must be unique.")
+    length(unique(row["dimension"] for row in candidates)) == length(candidates) ||
+      error("Candidate dimensions must be unique.")
+    sort!(candidates; by = row -> Int(row["dimension"]))
+    record = Dict{String, Any}(String(key) => binding[key] for key in
+      ("L1", "L2", "N_sites", "size_metric_value", "shape_family_id"))
+    merge!(record, Dict{String, Any}(
+      "size_id" => size_id, "exact_ground_eigenspace_multiplicity" => exact,
+      "candidate_manifolds" => candidates,
+      "method" => normalized_method(data["execution_method"]),
+      "method_source" => source_reference(binding, "/data/execution_method", "Candidate-set method"),
+      "status" => data["enumeration_complete"] ? "REPORTED" : "UNRESOLVED",
+      "source_id" => artifact["artifact_id"], "source_locator" => "/data",
+    ))
+    push!(records, record)
+  end
+  sort!(records; by = point_sort_key)
+  ground["per_size"] = records
+  ground["status"] = isempty(records) ? "UNAVAILABLE" : "PARTIAL"
+  ground["size_dependence"]["limitations"] = ["Candidate dimensions are compared only within their own compatible size series."]
+  ground["candidate_size_dependence"] = Any[]
+  for binding in series_bindings
+    artifact, _, _ = binding_parts(binding, "candidate ground series";
+      expected_types = ["ground-space-series-v1"])
+    dimension = Int(artifact["data"]["candidate_manifold_dimension"])
+    all(point -> Int(point["candidate_dimension"]) == dimension,
+      artifact["data"]["per_size_metrics"]) || error("Ground series mixes candidate dimensions.")
+    points = artifact["data"]["size_points"]
+    length(unique(point["shape_family_id"] for point in points)) == 1 ||
+      error("Candidate ground series requires one compatible geometry family.")
+    for point in points
+      rows = [row for row in records if row["size_id"] == point["size_id"]]
+      length(rows) == 1 || error("Candidate ground series names an unknown size.")
+      row = only(rows)
+      all(key -> point[key] == row[key], ("L1", "L2", "N_sites", "size_metric_value", "shape_family_id")) ||
+        error("Candidate ground series physical size differs from its candidate set.")
+      any(c -> Int(c["dimension"]) == dimension && c["ground_space_artifact_id"] == point["ground_space_artifact_id"],
+        row["candidate_manifolds"]) || error("Candidate ground series uses another candidate.")
+    end
+    push!(ground["candidate_size_dependence"], Dict{String, Any}(
+      "dimension" => dimension, "source_id" => artifact["artifact_id"],
+      "source_locator" => "/data", "size_dependence" => project_ground_space(binding, nothing)["size_dependence"],
+    ))
+  end
+  sort!(ground["candidate_size_dependence"]; by = row -> (Int(row["dimension"]), String(row["source_id"])))
+  return ground
+end
+
+function project_candidate_modular(ground, candidate_sets, candidate_grounds, s_bindings,
+    t_bindings, fusion_bindings, ground_series, modular_series, validation_binding, route_bindings)
+  sets = Dict(String(binding["artifact"]["artifact_id"]) => binding for binding in candidate_sets)
+  grounds = Dict(String(binding["artifact"]["artifact_id"]) => binding for binding in candidate_grounds)
+  length(grounds) == length(candidate_grounds) || error("Repeated candidate ground-space binding.")
+  seen_s, seen_t, seen_fusion = Set{String}(), Set{String}(), Set{String}()
+  seen_grounds, seen_routes = Set{String}(), Set{String}()
+  records = Any[]
+  for row in ground["per_size"]
+    size_id = String(row["size_id"])
+    context = (shape_family_id = String(row["shape_family_id"]),
+      size_metric_value = Float64(row["size_metric_value"]), N_sites = Int(row["N_sites"]))
+    branches = Any[]
+    for candidate in row["candidate_manifolds"]
+      ground_id = String(candidate["ground_space_artifact_id"])
+      candidate_id = String(candidate["candidate_id"])
+      source_candidate = only(item for item in sets[String(row["source_id"])]["artifact"]["data"]["candidates"]
+        if item["candidate_id"] == candidate_id)
+      ground_binding = get(grounds, ground_id, nothing)
+      if ground_binding !== nothing
+        push!(seen_grounds, ground_id)
+        artifact, _, _ = binding_parts(ground_binding, "candidate ground space"; expected_types = ["ground-space-v1"])
+        parents = [p for p in artifact["parent_artifacts"] if p["artifact_type"] == "low-energy-manifold-candidates-v1"]
+        expected = parent_reference(sets[String(row["source_id"])], "candidate set")
+        length(parents) == 1 && parent_identity(only(parents)) == parent_identity(expected) ||
+          error("Candidate ground space differs from its candidate-set parent.")
+        data = artifact["data"]
+        Int(data["dimension"]) == Int(candidate["dimension"]) &&
+          data["member_indices"] == source_candidate["member_indices"] &&
+          data["energy_spread"] == source_candidate["multiplet_width"] &&
+          data["separation_to_next"] == source_candidate["edge_excitation_gap"] ||
+          error("Candidate ground-space values differ from their source candidate.")
+      end
+      same_ground(binding) = any(p -> p["artifact_type"] == "ground-space-v1" &&
+        p["artifact_id"] == ground_id, binding["artifact"]["parent_artifacts"])
+      sb = filter(same_ground, s_bindings)
+      tb = filter(same_ground, t_bindings)
+      sids = Set(String(b["artifact"]["artifact_id"]) for b in sb)
+      fb = filter(b -> get(b["artifact"]["data"], "source_s_artifact_id", nothing) in sids ||
+        (get(b["artifact"]["data"], "source_s_artifact_id", nothing) === nothing &&
+          get(b, "candidate_id", nothing) == candidate_id &&
+          b["artifact"]["data"]["size_id"] == size_id), fusion_bindings)
+      all(b -> get(b, "candidate_id", candidate_id) == candidate_id, fb) ||
+        error("Fusion candidate binding disagrees with its source S lineage.")
+      if !isempty(sb) || !isempty(tb) || !isempty(fb)
+        ground_binding === nothing && error("Evaluated Modular branch requires its candidate ground space.")
+        String(candidate["follow_up_status"]) == "ELIGIBLE" ||
+          error("Primary Modular follow-up requires an eligible candidate.")
+        expected = parent_reference(ground_binding, "candidate ground")
+        for binding in vcat(sb, tb)
+          matches = [p for p in binding["artifact"]["parent_artifacts"] if p["artifact_type"] == "ground-space-v1"]
+          length(matches) == 1 && parent_identity(only(matches)) == parent_identity(expected) ||
+            error("Modular candidate parent identity differs from candidate ground space.")
+        end
+      end
+      union!(seen_s, sids)
+      union!(seen_t, String(b["artifact"]["artifact_id"]) for b in tb)
+      union!(seen_fusion, String(b["artifact"]["artifact_id"]) for b in fb)
+      branch_series = [b for b in ground_series if any(point ->
+        point["size_id"] == size_id && point["ground_space_artifact_id"] == ground_id,
+        b["artifact"]["data"]["size_points"])]
+      routes = [b for b in route_bindings if same_ground(b) || any(series ->
+        any(p -> p["artifact_type"] == "ground-space-series-v1" &&
+          p["artifact_id"] == series["artifact"]["artifact_id"], b["artifact"]["parent_artifacts"]), branch_series)]
+      length(routes) <= 1 || error("One candidate has conflicting Modular routes.")
+      route_parent = ground_binding
+      if !isempty(routes)
+        push!(seen_routes, String(only(routes)["artifact"]["artifact_id"]))
+        if !same_ground(only(routes))
+          route_parent = only(series for series in branch_series if any(p ->
+            p["artifact_id"] == series["artifact"]["artifact_id"], only(routes)["artifact"]["parent_artifacts"]))
+        end
+      end
+      projection = project_modular_data([size_id], sb, tb, routes, nothing,
+        Dict(size_id => ground_id), Dict(size_id => context), route_parent, validation_binding, fb)
+      branch = Dict{String, Any}(key => only(projection["per_size"])[key] for key in ("s", "t", "fusion"))
+      merge!(branch, Dict{String, Any}("candidate_id" => candidate_id,
+        "dimension" => candidate["dimension"], "ground_space_artifact_id" => ground_id,
+        "follow_up_status" => candidate["follow_up_status"],
+        "joint_st_compatibility" => projection["joint_st_compatibility"],
+        "source_id" => candidate["source_id"], "source_locator" => candidate["source_locator"]))
+      requests = get(sets[String(row["source_id"])], "follow_up_requests", Dict())
+      candidate_requests = get(requests, candidate_id, Dict())
+      for key in ("s", "t", "fusion")
+        section = branch[key]
+        if section["evaluation_state"] != "COMPLETED"
+          request = get(candidate_requests, key, Dict())
+          if get(request, "requested", true) === false
+            section["evaluation_state"] = "NOT_REQUESTED"
+            section["reason_code"] = "NOT_REQUESTED"
+          elseif haskey(request, "reason_code")
+            reason = String(request["reason_code"])
+            occursin(r"^[A-Z][A-Z0-9_]*$", reason) || error("Invalid follow-up reason code.")
+            section["reason_code"] = reason
+          elseif key == "s" && candidate["follow_up_status"] != "ELIGIBLE"
+            section["reason_code"] = "NO_ELIGIBLE_CANDIDATE_MANIFOLD"
+          elseif key == "s"
+            section["reason_code"] = "FOLLOW_UP_NOT_RUN"
+          end
+          if !isempty(routes) && key == "s"
+            missing = String.(get(only(routes)["artifact"]["data"], "missing_requirements", Any[]))
+            "CUT_GEOMETRY_NOT_AVAILABLE" in missing &&
+              (section["reason_code"] = "CUT_GEOMETRY_NOT_AVAILABLE")
+          end
+        end
+      end
+      push!(branches, branch)
+    end
+    record = Dict{String, Any}(key => row[key] for key in ("size_id", "shape_family_id", "size_metric_value", "N_sites"))
+    record["candidate_manifold_results"] = branches
+    record["reason_code"] = any(c -> c["dimension"] > 1 && c["follow_up_status"] == "ELIGIBLE", row["candidate_manifolds"]) ?
+      "CANDIDATE_FOLLOW_UP" : "NO_ELIGIBLE_CANDIDATE_MANIFOLD"
+    if length(branches) == 1
+      for key in ("s", "t", "fusion")
+        record[key] = only(branches)[key]
+      end
+    end
+    push!(records, record)
+  end
+  Set(keys(grounds)) == seen_grounds || error("An orphan candidate ground space was supplied.")
+  Set(String(b["artifact"]["artifact_id"]) for b in route_bindings) == seen_routes ||
+    error("A Modular route lacks a matching candidate branch.")
+  for (bindings, seen) in ((s_bindings, seen_s), (t_bindings, seen_t), (fusion_bindings, seen_fusion))
+    Set(String(b["artifact"]["artifact_id"]) for b in bindings) == seen ||
+      error("A Modular result lacks a matching candidate branch.")
+  end
+  dependence = modular_series_projection(nothing)
+  branch_dependence = Any[]
+  for binding in modular_series
+    artifact, _, _ = binding_parts(binding, "candidate Modular series"; expected_types = ["modular-data-series-v1"])
+    dimension = Int(artifact["data"]["candidate_manifold_dimension"])
+    validate_modular_data_series_semantics(artifact)
+    all(id -> haskey(grounds, String(id)) && Int(grounds[String(id)]["artifact"]["data"]["dimension"]) == dimension,
+      artifact["data"]["candidate_ground_space_artifact_ids"]) || error("Modular series mixes candidate dimensions.")
+    parents = [b for b in ground_series if any(p ->
+      parent_identity(p) == parent_identity(parent_reference(b, "candidate ground series")), artifact["parent_artifacts"])]
+    length(parents) == 1 || error("Candidate Modular series requires its one ground series.")
+    ground_parent = only(parents)
+    ground_parent["artifact"]["data"]["candidate_manifold_dimension"] == dimension ||
+      error("Modular series dimension differs from its ground series.")
+    ground_ids = Set(String(point["ground_space_artifact_id"]) for point in ground_parent["artifact"]["data"]["size_points"])
+    Set(String.(artifact["data"]["candidate_ground_space_artifact_ids"])) == ground_ids ||
+      error("Modular series candidate grounds differ from its ground series.")
+    source_size(binding) = String(haskey(binding, "size_id") ? binding["size_id"] : binding["artifact"]["data"]["size_id"])
+    by_size(bindings) = Dict(source_size(b) => Any[item for item in bindings if source_size(item) == source_size(b)] for b in bindings)
+    sb = [b for b in s_bindings if any(p -> p["artifact_type"] == "ground-space-v1" && p["artifact_id"] in ground_ids, b["artifact"]["parent_artifacts"])]
+    tb = [b for b in t_bindings if any(p -> p["artifact_type"] == "ground-space-v1" && p["artifact_id"] in ground_ids, b["artifact"]["parent_artifacts"])]
+    sids = Set(String(b["artifact"]["artifact_id"]) for b in sb)
+    fb = [b for b in fusion_bindings if get(b["artifact"]["data"], "source_s_artifact_id", nothing) in sids]
+    contexts = Dict(String(row["size_id"]) => (shape_family_id = String(row["shape_family_id"]),
+      size_metric_value = Float64(row["size_metric_value"]), N_sites = Int(row["N_sites"])) for row in records)
+    validate_modular_series_provenance(binding, collect(keys(contexts)), contexts,
+      by_size(sb), by_size(tb), by_size(fb), ground_parent)
+    push!(branch_dependence, Dict{String, Any}("dimension" => dimension,
+      "size_dependence" => modular_series_projection(binding)))
+  end
+  sort!(branch_dependence; by = row -> (Int(row["dimension"]), String(row["size_dependence"]["source_ref"]["source_id"])))
+  return Dict{String, Any}("status" => "PARTIAL", "per_size" => records,
+    "joint_st_compatibility" => "UNRESOLVED",
+    "representative_sizes" => Any[], "size_dependence" => dependence,
+    "candidate_size_dependence" => branch_dependence)
+end
+
 function assemble_numerical_validation_summary(
   metadata;
   ground_space_series = nothing,
@@ -1604,6 +1895,10 @@ function assemble_numerical_validation_summary(
   modular_data_series = nothing,
   fusion_rules = Any[],
   evidence_validation = nothing,
+  candidate_manifold_sets = Any[],
+  candidate_ground_spaces = Any[],
+  ground_space_series_branches = Any[],
+  modular_data_series_branches = Any[],
 )
   require_fields(metadata, [
     "summary_id", "model_id", "model_snapshot_sha256", "run_or_campaign_ids", "system_sizes",
@@ -1631,11 +1926,21 @@ function assemble_numerical_validation_summary(
     ground_space_series, finite_size_scaling, modular_s, modular_t, modular_routes,
     modular_data_series, evidence_validation, fusion_rules,
   )
+  extra_bindings = Any[(binding, label) for (group, label) in (
+    (candidate_manifold_sets, "candidate manifold set"), (candidate_ground_spaces, "candidate ground space"),
+    (ground_space_series_branches, "candidate ground series"), (modular_data_series_branches, "candidate Modular series"),
+  ) for binding in group]
+  append!(bindings, extra_bindings)
+  append!(scientific_bindings, extra_bindings)
   validate_source_consistency(bindings, snapshot, run_ids)
-  ground = project_ground_space(ground_space_series, finite_size_scaling)
+  candidate_mode = !isempty(candidate_manifold_sets)
+  candidate_mode && (ground_space_series !== nothing || modular_data_series !== nothing) &&
+    error("Candidate summaries use branch-specific series; flat campaign sources cannot mix dimensions.")
+  ground = candidate_mode ? project_candidate_ground(candidate_manifold_sets, ground_space_series_branches) :
+    project_ground_space(ground_space_series, finite_size_scaling)
   declared_sizes = Set(system_sizes)
   ground_sizes = Set(String(record["size_id"]) for record in ground["per_size"])
-  ground_space_series === nothing || ground_sizes == declared_sizes ||
+  (!candidate_mode && ground_space_series === nothing) || ground_sizes == declared_sizes ||
     error("Ground-space series must cover exactly the declared system sizes.")
   ground_ids = ground_space_id_map(ground_space_series)
   ground_context = Dict{String, Any}(
@@ -1645,10 +1950,23 @@ function assemble_numerical_validation_summary(
       N_sites = Int(record["N_sites"]),
     ) for record in ground["per_size"]
   )
-  modular = project_modular_data(
+  modular = candidate_mode ? project_candidate_modular(ground, candidate_manifold_sets,
+    candidate_ground_spaces, collect(modular_s), collect(modular_t), collect(fusion_rules),
+    ground_space_series_branches, modular_data_series_branches, evidence_validation, collect(modular_routes)) : project_modular_data(
     system_sizes, collect(modular_s), collect(modular_t), collect(modular_routes),
     modular_data_series, ground_ids, ground_context, ground_space_series, evidence_validation, collect(fusion_rules),
   )
+  if candidate_mode
+    for row in ground["per_size"]
+      modular_row = only(record for record in modular["per_size"] if record["size_id"] == row["size_id"])
+      for candidate in row["candidate_manifolds"]
+        branch = only(b for b in modular_row["candidate_manifold_results"] if b["candidate_id"] == candidate["candidate_id"])
+        completed = any(key -> branch[key]["evaluation_state"] == "COMPLETED", ("s", "t", "fusion"))
+        candidate["follow_up_evaluation_state"] = completed ? "COMPLETED" : branch["s"]["evaluation_state"]
+        candidate["follow_up_reason_code"] = completed ? "CALCULATION_COMPLETED" : branch["s"]["reason_code"]
+      end
+    end
+  end
   Set(String(record["size_id"]) for record in modular["per_size"]) == declared_sizes ||
     error("Modular bindings contain a size absent from summary metadata.")
   system_sizes = String[String(record["size_id"]) for record in modular["per_size"]]
@@ -1766,6 +2084,10 @@ function assemble_numerical_validation_summary_artifact(
   modular_data_series = nothing,
   fusion_rules = Any[],
   evidence_validation = nothing,
+  candidate_manifold_sets = Any[],
+  candidate_ground_spaces = Any[],
+  ground_space_series_branches = Any[],
+  modular_data_series_branches = Any[],
   envelope_metadata = Dict{String, Any}(),
 )
   data = assemble_numerical_validation_summary(
@@ -1778,11 +2100,20 @@ function assemble_numerical_validation_summary_artifact(
     modular_data_series = modular_data_series,
     fusion_rules = fusion_rules,
     evidence_validation = evidence_validation,
+    candidate_manifold_sets = candidate_manifold_sets,
+    candidate_ground_spaces = candidate_ground_spaces,
+    ground_space_series_branches = ground_space_series_branches,
+    modular_data_series_branches = modular_data_series_branches,
   )
   bindings = collect_bindings(
     ground_space_series, finite_size_scaling, modular_s, modular_t, modular_routes,
     modular_data_series, evidence_validation, fusion_rules,
   )
+  for (group, label) in ((candidate_manifold_sets, "candidate manifold set"),
+      (candidate_ground_spaces, "candidate ground space"), (ground_space_series_branches, "candidate ground series"),
+      (modular_data_series_branches, "candidate Modular series"))
+    append!(bindings, [(binding, label) for binding in group])
+  end
   parents = validate_source_consistency(
     bindings, String(metadata["model_snapshot_sha256"]), String.(metadata["run_or_campaign_ids"]),
   )

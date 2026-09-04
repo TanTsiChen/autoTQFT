@@ -2301,11 +2301,125 @@ function validate_hdf5_payload(payload_path, datasets, artifact)
   end
 end
 
+function validate_candidate_branch_closure(artifact, repository_root)
+  direct_ids = Set(String(p["artifact_id"]) for p in artifact["parent_artifacts"])
+  function resolve(parent)
+    # Historical closure did not require transitive files. Missing indirect
+    # sources can only establish absence of candidate evidence, never a branch.
+    candidate_path = repository_path(repository_root, parent["path"])
+    !isfile(candidate_path) && !(String(parent["artifact_id"]) in direct_ids) && return nothing
+    path = require_contained_file(repository_root, parent["path"], "Candidate branch parent")
+    file_sha256(path) == parent["sha256"] || error("Candidate branch parent hash differs.")
+    document = JSON3.read(read(path, String), Dict{String,Any})
+    for key in ("artifact_id", "artifact_type")
+      document[key] == parent[key] || error("Candidate branch parent identity differs.")
+    end
+    return document
+  end
+  type = artifact["artifact_type"]
+  if type == "low-energy-manifold-candidates-v1"
+    refs = filter(p -> p["artifact_type"] == "low-energy-spectrum-v1", artifact["parent_artifacts"])
+    length(refs) == 1 || error("Candidate set requires one spectrum parent.")
+    LatticeNumericsHarness.validate_candidate_set(artifact, resolve(only(refs)))
+  elseif type in ("ground-space-series-v1", "modular-data-series-v1")
+    data = artifact["data"]
+    has_candidate_parent = any(artifact["parent_artifacts"]) do parent
+      document = resolve(parent)
+      if document["artifact_type"] == "ground-space-series-v1"
+        return haskey(document["data"], "candidate_manifold_dimension") || any(document["parent_artifacts"]) do source
+          source["artifact_type"] == "ground-space-v1" || return false
+          ground = resolve(source)
+          ground !== nothing && LatticeNumericsHarness.candidate_branch_lineage(ground, resolve) !== nothing
+        end
+      elseif document["artifact_type"] in ("ground-space-v1", "modular-s-v1", "modular-s-v2", "modular-t-v1", "fusion-rules-v1")
+        return LatticeNumericsHarness.candidate_branch_lineage(document, resolve) !== nothing
+      end
+      return false
+    end
+    if has_candidate_parent || haskey(data, "candidate_manifold_dimension") || haskey(data, "candidate_ground_space_artifact_ids")
+      haskey(data, "candidate_manifold_dimension") && haskey(data, "candidate_ground_space_artifact_ids") ||
+        error("Candidate series must bind both dimension and ground identities.")
+      expected = Set(String.(data["candidate_ground_space_artifact_ids"]))
+      found = Set{String}()
+      points = type == "ground-space-series-v1" ? data["size_points"] : data["per_size_records"]
+      allowed_sizes = Set(String(p["size_id"]) for p in points)
+      length(unique(p["shape_family_id"] for p in points)) == 1 || error("Candidate series mixes shape families.")
+      if type == "ground-space-series-v1"
+        data["candidate_dimensions"] == [data["candidate_manifold_dimension"]] || error("Candidate ground-series dimension inventory differs.")
+        data["selected_dimension"] == data["candidate_manifold_dimension"] || error("Candidate ground-series selected dimension differs.")
+        all(m -> m["candidate_dimension"] == data["candidate_manifold_dimension"], data["per_size_metrics"]) || error("Candidate per-size metrics mix dimensions.")
+        parent_by_id = Dict(String(p["artifact_id"]) => p for p in artifact["parent_artifacts"])
+        for point in points
+          ground_id = String(point["ground_space_artifact_id"])
+          haskey(parent_by_id, ground_id) || error("Candidate size row lacks its ground-space parent.")
+          ground = resolve(parent_by_id[ground_id])
+          branch = LatticeNumericsHarness.candidate_branch_lineage(ground, resolve)
+          branch !== nothing && branch.size_id == point["size_id"] && branch.dimension == data["candidate_manifold_dimension"] ||
+            error("Candidate ground-space row is assigned to another physical size or dimension.")
+          spectra = filter(p -> p["artifact_type"] == "low-energy-spectrum-v1", ground["parent_artifacts"])
+          length(spectra) == 1 && only(spectra)["artifact_id"] == point["low_energy_spectrum_artifact_id"] ||
+            error("Candidate size row spectrum differs from its ground-space source.")
+        end
+      else
+        sources = [resolve(p) for p in artifact["parent_artifacts"] if
+          p["artifact_type"] in ("modular-s-v1", "modular-s-v2", "modular-t-v1")]
+        for point in points
+          for record_id in get(point, "s_record_ids", Any[])
+            matches = filter(sources) do source
+              source["artifact_type"] in ("modular-s-v1", "modular-s-v2") || return false
+              source["artifact_id"] == record_id || (source["artifact_type"] == "modular-s-v2" &&
+                source["data"]["branch_pair"]["branch_pair_id"] == record_id)
+            end
+            length(matches) == 1 || error("Candidate Modular S row lacks its unique scientific source.")
+            branch = LatticeNumericsHarness.candidate_branch_lineage(only(matches), resolve)
+            branch !== nothing && branch.size_id == point["size_id"] && branch.dimension == data["candidate_manifold_dimension"] ||
+              error("Candidate Modular S row is assigned to another physical size or dimension.")
+          end
+          for candidate_id in get(point, "t_candidate_ids", Any[])
+            matches = filter(sources) do source
+              source["artifact_type"] == "modular-t-v1" || return false
+              any(c -> c["candidate_id"] == candidate_id, source["data"]["admissible_candidates"]) || return false
+              branch = LatticeNumericsHarness.candidate_branch_lineage(source, resolve)
+              branch !== nothing && branch.size_id == point["size_id"] && branch.dimension == data["candidate_manifold_dimension"]
+            end
+            length(matches) == 1 || error("Candidate Modular T row lacks its same-size scientific source.")
+          end
+        end
+      end
+      function walk(document, active=Set{String}())
+        id = String(document["artifact_id"])
+        id in active && error("Candidate series parent cycle.")
+        active = union(active, Set([id]))
+        doc_type = document["artifact_type"]
+        if doc_type in ("ground-space-v1", "mes-basis-v1", "mes-basis-v2", "modular-s-v1", "modular-s-v2", "modular-t-v1", "fusion-rules-v1")
+          branch = LatticeNumericsHarness.candidate_branch_lineage(document, resolve)
+          branch === nothing && error("Candidate series has a legacy or unbound scientific branch.")
+          branch.dimension == data["candidate_manifold_dimension"] || error("Candidate series mixes dimensions.")
+          branch.size_id in allowed_sizes || error("Candidate series branch belongs to another size.")
+          push!(found, branch.ground_space_artifact_id)
+        elseif doc_type == "ground-space-series-v1"
+          for parent in document["parent_artifacts"]
+            parent["artifact_type"] == "ground-space-v1" && walk(resolve(parent), active)
+          end
+        end
+      end
+      for parent in artifact["parent_artifacts"]
+        walk(resolve(parent))
+      end
+      found == expected || error("Candidate series ground-space inventory differs from its scientific chains.")
+    end
+  elseif type in ("ground-space-v1", "mes-basis-v1", "mes-basis-v2", "modular-s-v1", "modular-s-v2", "modular-t-v1", "fusion-rules-v1")
+    LatticeNumericsHarness.candidate_branch_lineage(artifact, resolve)
+  end
+  return true
+end
+
 function validate_repository_artifact_closure(
   artifact, repository_root;
   parent_documents = read_parent_documents(artifact, repository_root),
 )
   validate_parent_model_identity(artifact, parent_documents)
+  validate_candidate_branch_closure(artifact, repository_root)
   artifact_type = String(artifact["artifact_type"])
   if artifact_type == "fusion-rules-v1"
     source_id = artifact["data"]["source_s_artifact_id"]

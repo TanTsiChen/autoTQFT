@@ -1740,6 +1740,16 @@ function _c4_exact_prefix_probe(
         shape = _c4_singular_presentation_shape(selected)
         projection = _c4_exact_support_projection(R, selected)
         selected_supports = _c4_generator_support.(selected)
+        selected_term_supports = map(selected) do generator
+            sort!([
+                [
+                    variable for variable in 1:ambient_variables
+                    if ambient_exponents[variable] > 0
+                ]
+                for ambient_exponents in
+                    Singular.exponent_vectors(generator)
+            ])
+        end
         active_known_units = sort!(collect(Int, intersect(
             Set(projection.active_variables), known_units)))
         active_nonunits = sort!(collect(Int, setdiff(
@@ -1809,6 +1819,7 @@ function _c4_exact_prefix_probe(
             "binomial_generators" => binomial_generators,
             "generator_support_indices" =>
                 [collect(Int, support) for support in selected_supports],
+            "generator_term_support_indices" => selected_term_supports,
             "common_factor_generators" =>
                 count(support -> !isempty(support), common_factor_supports),
             "common_factor_variable_indices" =>

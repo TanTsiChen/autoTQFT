@@ -856,6 +856,8 @@ prefix_probe = Solve._c4_exact_prefix_probe(
 @assert [row["binomial_generators"] for row in prefix_probe] == [0, 1]
 @assert [row["generator_support_indices"] for row in prefix_probe] ==
         [[[1]], [[1], [1]]]
+@assert [row["generator_term_support_indices"] for row in prefix_probe] ==
+        [[[[1]]], [[[1]], [Int[], [1]]]]
 @assert [row["common_factor_generators"] for row in prefix_probe] == [1, 1]
 @assert [row["common_factor_variable_indices"] for row in prefix_probe] ==
         [[[1]], [[1], Int[]]]

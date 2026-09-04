@@ -93,7 +93,7 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the P1-R111 candidate checkpoint is intentionally
+The executable layout at the protected P1-R111 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
@@ -240,8 +240,10 @@ active computation consumes the generators. The current architecture retains
 the GHY capture and source-universe owners plus the generic external-error
 contract/admission. Consequently every source residual and human decision
 remains explicit rather than being mistaken for a released mapping or error
-verdict. The candidate inventory is 61 live-core plus 636 claim-scoped, or 697
-executables and 290,108 physical source lines; its full gate is pending.
+verdict. The protected inventory is 61 live-core plus 636 claim-scoped, or 697
+executables and 290,108 physical source lines. Its exact clean-safe-copy gate
+passed at `86f8072f` in 204.25 seconds with 2,901,934,080 bytes peak RSS and
+zero swaps.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

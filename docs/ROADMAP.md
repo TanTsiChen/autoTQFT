@@ -44,9 +44,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R110 is the protected predecessor; its exact
-   committed safe-copy gate passed at `525ecefa`. P1-R111 is the current
-   candidate and awaits its committed clean-safe-copy gate.
+   workload and named consumer. P1-R111 is the current protected checkpoint;
+   its exact committed clean-safe-copy gate passed at `86f8072f` in 204.25
+   seconds with 2,901,934,080 bytes peak RSS and zero swaps.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -72,8 +72,8 @@ The current executable slice is:
    physical ceiling is unmet; the next wave begins when another whole consumer
    has a current owner or a fixed-workload
    language/kernel cutover can remove it;
-3. keep Z14 stopped until the current contraction checkpoint is protected and
-   a fresh utility/cost review admits a replacement. The
+3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
+   P1-R111 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
    `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
@@ -207,10 +207,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R111 is the current candidate checkpoint. Its lifecycle inventory has 61
+P1-R111 is the current protected checkpoint. Its lifecycle inventory has 61
 `live-core` and 636 `claim-scoped` executable sources: 697 files and 290,108
-physical source lines. Its committed clean-safe-copy gate is pending; P1-R110
-remains the protected predecessor. This remains above both
+physical source lines. Its exact clean-safe-copy gate passed at `86f8072f` in
+204.25 seconds with 2,901,934,080 bytes peak RSS and zero swaps. This remains above both
 the 300-file and 120,000-line maintainability ceilings. The sequence builds on
 P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
@@ -242,7 +242,9 @@ their controls, and three private schemas. Exact frozen-input replay at bound
 commit `8994900a` reproduces the 22-record residual proposal, both 677-record
 Lee--Yang certificates, and the PENDING dossier. Their immutable outputs,
 producing revision, source-universe owners, generic external-error boundary,
-and all unresolved human decisions remain; the current full gate is pending.
+and all unresolved human decisions remain. Its exact committed clean-safe-copy
+development gate passed at `86f8072f` in 204.25 seconds with 2,901,934,080
+bytes peak RSS and zero swaps.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -446,9 +448,10 @@ or any generated evidence. Real replay at the exact producing commit
 Lee--Yang certificates, the exact `6 != 8` contradiction, and the dossier with
 review still `PENDING`. The 20 WZW mappings, broken locator, and external-error
 decision therefore remain open until explicit human review and a minimum
-consumed successor action. The candidate inventory is 61 live-core plus 636
+consumed successor action. The protected inventory is 61 live-core plus 636
 claim-scoped sources, or 697 executables and 290,108 physical source lines;
-its committed clean-safe-copy development gate is pending.
+its exact committed clean-safe-copy development gate passed at `86f8072f` in
+204.25 seconds with 2,901,934,080 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

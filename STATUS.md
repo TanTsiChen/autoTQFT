@@ -22,7 +22,7 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The P1-R111 candidate lifecycle inventory contains 697 executable sources and
+The protected P1-R111 lifecycle inventory contains 697 executable sources and
 290,108 lines: 61 `live-core`, 636 `claim-scoped`, 0 `historical`, and 0
 pending `retire`. It builds on protected P1-R110 by removing the completed
 seven-source, 3,029-line GHY residual/Lee--Yang proposal-generation cluster and
@@ -34,16 +34,17 @@ contradiction, and the still-`PENDING` dossier. The immutable evidence, Git
 revision, ledger, GHY source-universe owners, and generic external-error
 contract/admission remain. The 20 proposed WZW mappings, broken locator, and
 Lee--Yang disposition remain open until explicit human review and a consumed
-successor action. The checkout has 7,344 tracked files. P1-R110 remains the
-latest protected checkpoint; P1-R111's committed clean-safe-copy development
-gate is pending.
+successor action. The checkout has 7,344 tracked files. P1-R111's exact
+clean-safe-copy development gate passed at commit `86f8072f` in 204.25 seconds
+with 2,901,934,080 bytes peak RSS and zero swaps, so it is the latest protected
+checkpoint.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
 A fresh post-P1-R110 reverse-consumer, dynamic-binding, source-volume,
 artifact, and protected-computation audit selected the whole P1-R111 GHY
 proposal-generation cluster because its only lasting outputs are immutable,
-authority-free historical evidence. This is a contraction candidate, not
+authority-free historical evidence. This is a protected contraction, not
 completion of the full-repository refactor; further waves still require a
 whole replaceable consumer or a fixed-workload kernel cutover rather than
 accumulating tiny wrapper deletions.
@@ -684,11 +685,11 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R111 is the current candidate checkpoint. It contains 697 executable
+P1-R111 is the current protected checkpoint. It contains 697 executable
 sources and 290,108 physical source lines, including the same
-61-source/16,385-line live core. P1-R110 remains protected by its exact
-clean-safe-copy gate at `525ecefa`; P1-R111's full gate is pending. The tree
-remains well above the
+61-source/16,385-line live core. Its exact clean-safe-copy gate passed at
+`86f8072f` in 204.25 seconds with 2,901,934,080 bytes peak RSS and zero swaps.
+The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.
 

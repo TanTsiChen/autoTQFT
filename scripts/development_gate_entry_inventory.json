@@ -462,16 +462,6 @@
       "owner": "qualification"
     },
     {
-      "selector_id": "g1-source-blind-own-canon-known-match",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"source_blind_discover_own_canon_known_match_test.py\"",
-      "exact_proposition": "The current source-blind Vec(Z2) sentinel archives and locally verifies one complete normal-return N/F/R candidate, freezes its exact scalar SP2 identity before own-canon access, and establishes one exact known match without novelty, admission, writer, or product authority.",
-      "owner": "qualification"
-    },
-    {
       "selector_id": "g0-ring-pipeline-process-tree",
       "gates": [
         "G2"

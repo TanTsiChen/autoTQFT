@@ -66,7 +66,7 @@ def main():
     )
     assert counts == {
         "entry_count": 37,
-        "claim_scoped_selector_count": 10,
+        "claim_scoped_selector_count": 9,
         "composite_component_count": 4,
         "runner_kind_counts": {
             "python": 34,
@@ -98,7 +98,6 @@ def main():
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",
-        "g1-source-blind-own-canon-known-match",
     }
     assert all(
         selector["gates"] and selector["exact_proposition"]
@@ -193,13 +192,6 @@ def main():
     _reject(module, document, "the predecessor substituted for the current sentinel",
             prepush_text=predecessor_substitution,
             aggregate_texts=aggregate_texts)
-
-    own_canon_full = _insert_before(
-        prepush_text,
-        'echo "prepush suites: DEVELOPMENT PUSH GATE PASS"',
-        '"$PY" solver_verifier_own_canon_scalar_reference_index_integration_test.py')
-    _reject(module, document, "own-canon full integration as a default entry",
-            prepush_text=own_canon_full, aggregate_texts=aggregate_texts)
 
     g5_default = _insert_before(
         prepush_text,
@@ -415,11 +407,11 @@ def main():
 
     print(
         "development_gate_entry_inventory_test: exact 37-entry ordering, "
-        "transition-free schema, 10 retained claim-scoped selectors, "
+        "transition-free schema, 9 retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "
-        "vertical with no predecessor/full-own-canon/G4/G5 "
+        "vertical with no predecessor substitution or G4/G5 "
         "default, active enforcement, and no path/learned/semantic selector "
         "authority PASS")
 

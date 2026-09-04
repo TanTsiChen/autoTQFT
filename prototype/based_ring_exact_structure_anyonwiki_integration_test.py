@@ -6,9 +6,11 @@ separately, closes every exact match, and retains every mismatch as a named
 candidate residual for the stricter external-error review ladder.
 """
 from itertools import permutations, product
+import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import unicodedata
 
@@ -23,6 +25,37 @@ import based_ring_exact_structure_independent as INDEPENDENT
 EXPECTED_GRADING_TABLE_RESIDUAL_RECORDS = {
     "FR_9_1_4_3", "FR_9_1_4_4", "FR_9_1_6_5",
 }
+
+
+def _require_pinned_source(root):
+    registry_path = Path(__file__).resolve().parent.parent / "sources" / (
+        "manifest.json")
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    source = registry["sources"]["anyonwiki"]
+    registered_heads = {
+        source["git_head"],
+        source["public_membership_snapshot"]["components"]["git_head"],
+    }
+    if registry.get("schema") != "sources-manifest@v3" or len(
+            registered_heads) != 1:
+        raise AssertionError("registered AnyonWiki snapshot is inconsistent")
+    expected_head = registered_heads.pop()
+    head = subprocess.run(
+        ["git", "-C", os.fspath(root), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True, timeout=30,
+    ).stdout.strip().lower()
+    if head != expected_head:
+        raise AssertionError("configured AnyonWiki checkout is not pinned")
+    status = subprocess.run(
+        [
+            "git", "-C", os.fspath(root), "status", "--porcelain=v1",
+            "--untracked-files=all", "--", "pages/FRPages",
+            "data/FusionRings",
+        ],
+        check=True, capture_output=True, timeout=30,
+    ).stdout
+    if status:
+        raise AssertionError("configured AnyonWiki scientific inputs are dirty")
 
 
 def _independent_universal_grading(raw, ring):
@@ -368,6 +401,7 @@ def main():
     if not configured:
         raise RuntimeError("ANYONWIKI_DIR is required")
     root = Path(configured).resolve()
+    _require_pinned_source(root)
     page_dir = root / "pages" / "FRPages"
     rings = sorted(path.stem for path in page_dir.glob("FR_*.md"))
     if len(rings) != 353 or len(rings) != len(set(rings)):

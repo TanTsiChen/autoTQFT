@@ -7,13 +7,12 @@ and repairs it so that the unchanged exact replayer
 
 1. every Gram variable, multiplier, and the bound are rationalized with a
    bounded denominator (a search control; it never enters a verdict);
-2. each coefficient equation is made exact by absorbing its residual into one
-   Gram variable (or one multiplier) that occurs only in that equation, which
-   is always possible because each Gram entry pair produces exactly one Pauli
-   word;
-3. every Gram block is made exactly positive semidefinite by adding a small
-   diagonal shift, which adds a multiple of the identity word and is paid for
-   exactly by lowering the certified bound.
+2. each ordinary-Pauli coefficient equation is made exact by absorbing its
+   residual into one Gram variable (or one multiplier) from that equation;
+3. a U(1)-charge-blocked proposal is changed back to the ordinary Pauli basis
+   for step 2 and then exactly twirled back into fixed-charge blocks; and
+4. every Gram block is made exactly positive semidefinite by a diagonal shift
+   whose operator expansion is replayed and paid for by lowering the bound.
 
 The solver's status, objective, and tolerances carry no authority.  A
 certificate is evidence only after the exact replay returns
@@ -49,6 +48,7 @@ CONTROL_ROLES = {
     "solver_max_iterations": "operational_stop",
     "repair_iteration_cap": "operational_stop",
     "pauli_weight_max": "physical_scope",
+    "u1_charge_graded": "physical_scope",
 }
 
 
@@ -246,18 +246,15 @@ def _min_eigenvalue_real_embedding(real, imaginary) -> float:
     return float(np.linalg.eigvalsh((embedded + embedded.T) / 2)[0])
 
 
-def exact_certificate_from_proposal(
+def _rationalize_and_absorb_pauli(
     problem: dict[str, object],
     hamiltonian: dict[str, object],
     proposal: dict[str, object],
-    *,
-    denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
-    repair_iteration_cap: int = MAX_REPAIR_ITERATIONS,
-) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
-    """Round, absorb residuals, repair positivity, and return (certificate, receipt, log)."""
-    SDP.validate_sdp_problem(problem, hamiltonian)
-    if type(denominator_limit) is not int or denominator_limit < 1:
-        raise SDPCertificateRepairFailed("denominator_limit must be a positive integer")
+    denominator_limit: int,
+):
+    """Project a numerical ordinary-Pauli proposal onto the exact affine space."""
+    if problem["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_WEIGHT:
+        raise SDPCertificateRepairFailed("Pauli residual absorption received a charge-graded problem")
     field = PH.hamiltonian_field(hamiltonian)
     body = problem["body"]
     blocks = body["gram_blocks"]
@@ -331,7 +328,137 @@ def exact_certificate_from_proposal(
             imaginary_parts[block][r][c] = imaginary_parts[block][r][c] + delta
             imaginary_parts[block][c][r] = imaginary_parts[block][c][r] - delta
         absorbed += 1
-    # 3. exact positivity by diagonal shift, paid for by the bound.
+    return real_parts, imaginary_parts, multipliers, lower, absorbed
+
+
+def _complex_multiply(left, right):
+    left_real, left_imaginary = left
+    right_real, right_imaginary = right
+    return (
+        left_real * right_real - left_imaginary * right_imaginary,
+        left_real * right_imaginary + left_imaginary * right_real,
+    )
+
+
+def _complex_add(left, right):
+    return left[0] + right[0], left[1] + right[1]
+
+
+def _charge_site_indices(problem: dict[str, object], hamiltonian: dict[str, object]) -> list[int]:
+    scope = problem["body"]["energy_scope"]
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    return [labels.index(label) for label in scope["number_operator"]["site_labels"]]
+
+
+def _charge_proposal_in_pauli_basis(
+    problem: dict[str, object],
+    hamiltonian: dict[str, object],
+    proposal: dict[str, object],
+):
+    """Apply ``G_pauli = T^dagger G_charge T`` to an untrusted float proposal."""
+    import numpy as np
+    field = PH.hamiltonian_field(hamiltonian)
+    body = problem["body"]
+    weight = body["basis_policy"]["pauli_weight_max"]
+    pauli_problem = SDP.compile_sdp_problem(
+        hamiltonian, energy_scope=body["energy_scope"], pauli_weight_max=weight)
+    pauli_words = pauli_problem["body"]["gram_blocks"][0]["basis_words"]
+    pauli_index = {word: ordinal for ordinal, word in enumerate(pauli_words)}
+    charge_words = [word for block in body["gram_blocks"] for word in block["basis_words"]]
+    if len(charge_words) != len(pauli_words):
+        raise SDPCertificateRepairFailed("U(1) basis change is not dimension preserving")
+    transformation = np.zeros((len(charge_words), len(pauli_words)), dtype=complex)
+    row = 0
+    full_charge_gram = np.zeros((len(charge_words), len(charge_words)), dtype=complex)
+    offset = 0
+    for block, real, imaginary in zip(
+            body["gram_blocks"], proposal["gram_real_parts"],
+            proposal["gram_imaginary_parts"], strict=True):
+        size = len(block["basis_words"])
+        block_matrix = np.asarray(real, dtype=float) + 1j * np.asarray(imaginary, dtype=float)
+        if block_matrix.shape != (size, size):
+            raise SDPCertificateRepairFailed("numerical charge Gram block has the wrong shape")
+        full_charge_gram[offset:offset + size, offset:offset + size] = block_matrix
+        for word in block["basis_words"]:
+            for pauli_word, (real_coefficient, imaginary_coefficient) in SDP.gram_basis_operator(
+                    word, field, charge_graded=True).items():
+                transformation[row, pauli_index[pauli_word]] = (
+                    real_coefficient.to_float() + 1j * imaginary_coefficient.to_float())
+            row += 1
+        offset += size
+    pauli_gram = transformation.conj().T @ full_charge_gram @ transformation
+    converted = dict(proposal)
+    converted["gram_real_parts"] = [pauli_gram.real.tolist()]
+    converted["gram_imaginary_parts"] = [pauli_gram.imag.tolist()]
+    return pauli_problem, converted
+
+
+def _pauli_gram_in_charge_blocks(
+    problem: dict[str, object],
+    hamiltonian: dict[str, object],
+    pauli_problem: dict[str, object],
+    pauli_real,
+    pauli_imaginary,
+):
+    """Exactly twirl one Pauli Gram matrix into the declared charge blocks.
+
+    If ``v_pauli = S v_charge``, this computes the equal-charge diagonal of
+    ``S^dagger G_pauli S``.  Dropping unequal-charge entries is exact U(1)
+    averaging.  Because the represented operator is U(1)-invariant, the
+    polynomial identity is unchanged.
+    """
+    field = PH.hamiltonian_field(hamiltonian)
+    zero = (field.zero(), field.zero())
+    pauli_words = pauli_problem["body"]["gram_blocks"][0]["basis_words"]
+    selected_sites = _charge_site_indices(problem, hamiltonian)
+    sources: dict[str, list[tuple[int, tuple[RF.Scalar, RF.Scalar]]]] = {}
+    for index, pauli_word in enumerate(pauli_words):
+        for charge_word, coefficient in SDP.pauli_word_in_u1_basis(
+                pauli_word, selected_sites, field).items():
+            sources.setdefault(charge_word, []).append((index, coefficient))
+    real_parts, imaginary_parts = [], []
+    for block in problem["body"]["gram_blocks"]:
+        words = block["basis_words"]
+        size = len(words)
+        exact_real = [[field.zero() for _ in range(size)] for _ in range(size)]
+        exact_imaginary = [[field.zero() for _ in range(size)] for _ in range(size)]
+        for row, left_word in enumerate(words):
+            for column, right_word in enumerate(words):
+                value = zero
+                for left_index, left_coefficient in sources[left_word]:
+                    conjugate_left = (left_coefficient[0], -left_coefficient[1])
+                    for right_index, right_coefficient in sources[right_word]:
+                        gram_entry = (
+                            pauli_real[left_index][right_index],
+                            pauli_imaginary[left_index][right_index],
+                        )
+                        value = _complex_add(
+                            value,
+                            _complex_multiply(
+                                _complex_multiply(conjugate_left, gram_entry),
+                                right_coefficient,
+                            ),
+                        )
+                exact_real[row][column], exact_imaginary[row][column] = value
+        real_parts.append(exact_real)
+        imaginary_parts.append(exact_imaginary)
+    return real_parts, imaginary_parts
+
+
+def _initial_shift(real_parts, imaginary_parts, field, denominator_limit):
+    minimum = min(
+        _min_eigenvalue_real_embedding(real, imaginary)
+        for real, imaginary in zip(real_parts, imaginary_parts, strict=True)
+    )
+    epsilon = field.embed(Fraction(
+        math.ceil((max(-minimum, 0.0) * 1.25 + 1e-15) * denominator_limit * 1000),
+        denominator_limit * 1000,
+    ))
+    return epsilon or field.embed(Fraction(1, denominator_limit))
+
+
+def _repair_pauli_psd(real_parts, imaginary_parts, lower, field, denominator_limit, cap):
+    """Repair ordinary unitary-Pauli blocks independently."""
     shift_total = field.zero()
     iterations = 0
     for ordinal, (real, imaginary) in enumerate(zip(real_parts, imaginary_parts, strict=True)):
@@ -341,20 +468,83 @@ def exact_certificate_from_proposal(
         while not SDP.exact_hermitian_psd(real, imaginary):
             iterations += 1
             block_iterations += 1
-            if block_iterations > repair_iteration_cap:
+            if block_iterations > cap:
                 raise SDPCertificateRepairFailed(
                     "Gram block %d could not be made positive semidefinite within the per-block repair cap" % ordinal)
             if epsilon is None:
-                minimum = _min_eigenvalue_real_embedding(real, imaginary)
-                epsilon = field.embed(Fraction(math.ceil((max(-minimum, 0.0) * 1.25 + 1e-15) * denominator_limit * 1000), denominator_limit * 1000))
-                if not epsilon:
-                    epsilon = field.embed(Fraction(1, denominator_limit))
+                epsilon = _initial_shift([real], [imaginary], field, denominator_limit)
             else:
                 epsilon = epsilon * 2
             for i in range(n):
                 real[i][i] = real[i][i] + epsilon
             shift_total = shift_total + epsilon * n
             lower = lower - epsilon * n
+    return real_parts, imaginary_parts, lower, shift_total, iterations
+
+
+def _repair_charge_psd(problem, hamiltonian, real_parts, imaginary_parts, lower,
+                       field, denominator_limit, cap):
+    """Repair every charge block by one common shift with exact scalar replay."""
+    expansion = SDP.uniform_gram_diagonal_expansion(problem, hamiltonian)
+    identity = "I" * len(hamiltonian["body"]["subject"]["site_labels"])
+    if set(expansion) != {identity} or expansion[identity][1] or expansion[identity][0] <= 0:
+        raise SDPCertificateRepairFailed(
+            "uniform U(1)-block diagonal shift did not replay as a positive scalar identity")
+    scalar = expansion[identity][0]
+    shift_total = field.zero()
+    iterations = 0
+    epsilon = None
+    while any(not SDP.exact_hermitian_psd(real, imaginary)
+              for real, imaginary in zip(real_parts, imaginary_parts, strict=True)):
+        iterations += 1
+        if iterations > cap:
+            raise SDPCertificateRepairFailed(
+                "charge blocks could not be made positive semidefinite within the common-shift repair cap")
+        epsilon = (_initial_shift(real_parts, imaginary_parts, field, denominator_limit)
+                   if epsilon is None else epsilon * 2)
+        for real in real_parts:
+            for index in range(len(real)):
+                real[index][index] = real[index][index] + epsilon
+        paid = epsilon * scalar
+        shift_total = shift_total + paid
+        lower = lower - paid
+    return real_parts, imaginary_parts, lower, shift_total, iterations
+
+
+def exact_certificate_from_proposal(
+    problem: dict[str, object],
+    hamiltonian: dict[str, object],
+    proposal: dict[str, object],
+    *,
+    denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
+    repair_iteration_cap: int = MAX_REPAIR_ITERATIONS,
+) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
+    """Round, project exactly, repair positivity, and return certificate evidence."""
+    SDP.validate_sdp_problem(problem, hamiltonian)
+    if type(denominator_limit) is not int or denominator_limit < 1:
+        raise SDPCertificateRepairFailed("denominator_limit must be a positive integer")
+    if type(repair_iteration_cap) is not int or repair_iteration_cap < 1:
+        raise SDPCertificateRepairFailed("repair_iteration_cap must be a positive integer")
+    field = PH.hamiltonian_field(hamiltonian)
+    charge_graded = (
+        problem["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_WEIGHT)
+    projection_problem, projection_proposal = (
+        _charge_proposal_in_pauli_basis(problem, hamiltonian, proposal)
+        if charge_graded else (problem, proposal)
+    )
+    pauli_real, pauli_imaginary, multipliers, lower, absorbed = _rationalize_and_absorb_pauli(
+        projection_problem, hamiltonian, projection_proposal, denominator_limit)
+    if charge_graded:
+        real_parts, imaginary_parts = _pauli_gram_in_charge_blocks(
+            problem, hamiltonian, projection_problem,
+            pauli_real[0], pauli_imaginary[0])
+        real_parts, imaginary_parts, lower, shift_total, iterations = _repair_charge_psd(
+            problem, hamiltonian, real_parts, imaginary_parts, lower,
+            field, denominator_limit, repair_iteration_cap)
+    else:
+        real_parts, imaginary_parts, lower, shift_total, iterations = _repair_pauli_psd(
+            pauli_real, pauli_imaginary, lower, field,
+            denominator_limit, repair_iteration_cap)
     certificate = SDP.build_gram_certificate(
         hamiltonian, problem, lower, real_parts, imaginary_parts=imaginary_parts,
         multipliers=multipliers,
@@ -366,12 +556,13 @@ def exact_certificate_from_proposal(
         "numerical_objective": proposal["objective"],
         "certified_lower_bound_float": lower.to_float(),
         "residual_absorptions": absorbed,
-        "psd_repair_iterations": iterations,          # summed over blocks; the cap applies per block
+        "psd_repair_iterations": iterations,
         "psd_diagonal_shift_total": shift_total.to_float(),
         "controls": list(proposal.get("controls", [])) + [
             {"name": "denominator_limit", "semantic_role": CONTROL_ROLES["denominator_limit"], "value": denominator_limit},
             {"name": "repair_iteration_cap", "semantic_role": CONTROL_ROLES["repair_iteration_cap"], "value": repair_iteration_cap},
         ],
+        "u1_charge_twirling_replayed": charge_graded,
         "solver_output_trusted": False,
     }
     return certificate, receipt, log
@@ -383,16 +574,20 @@ def certify_numerically(
     energy_scope: dict[str, object] | None = None,
     pauli_weight_max: int | None = None,
     gram_bases: Sequence[Sequence[str]] | None = None,
+    u1_charge_graded: bool = False,
     solver: str = DEFAULT_SOLVER,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
     solver_tolerance: float = 1e-9,
 ) -> dict[str, object]:
     """Compile, solve numerically, round and repair, and replay exactly in one call."""
     problem = SDP.compile_sdp_problem(
-        hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max, gram_bases=gram_bases)
+        hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max,
+        gram_bases=gram_bases, u1_charge_graded=u1_charge_graded)
     proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance)
     certificate, receipt, log = exact_certificate_from_proposal(
         problem, hamiltonian, proposal, denominator_limit=denominator_limit)
     if pauli_weight_max is not None:
         log["controls"].append({"name": "pauli_weight_max", "semantic_role": CONTROL_ROLES["pauli_weight_max"], "value": pauli_weight_max})
+    if u1_charge_graded:
+        log["controls"].append({"name": "u1_charge_graded", "semantic_role": CONTROL_ROLES["u1_charge_graded"], "value": True})
     return {"problem": problem, "certificate": certificate, "receipt": receipt, "log": log}

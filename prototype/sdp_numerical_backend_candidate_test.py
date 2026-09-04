@@ -102,6 +102,18 @@ def main() -> int:
     sector_value = _certified(result, ring, sector_ground, 5e-2)
     assert len(result["certificate"]["body"]["multipliers"]) == 1
     assert sector_value > global_ground + 1e-3            # the sector bound exceeds the global ground energy
+    # 4b. The identical weight-two relaxation in a U(1)-charge eigenoperator
+    #     basis has smaller PSD blocks and survives exact twirling and repair.
+    charged = NB.certify_numerically(
+        ring, energy_scope=scope, pauli_weight_max=2, u1_charge_graded=True)
+    charged_value = _certified(charged, ring, sector_ground, 5e-2)
+    block_sizes = [len(block["basis_words"])
+                   for block in charged["problem"]["body"]["gram_blocks"]]
+    assert block_sizes == [6, 16, 23, 16, 6]
+    assert max(block_sizes) < result["problem"]["body"]["basis_policy"]["basis_word_count"]
+    assert abs(charged["log"]["numerical_objective"] - result["log"]["numerical_objective"]) < 1e-5
+    assert abs(charged_value - sector_value) < 5e-3
+    assert charged["log"]["u1_charge_twirling_replayed"] is True
     # 5. Real quadratic field: H = (X + Z)/sqrt 2 with exact ground energy -1.
     K = RF.quadratic_field(2)
     r2 = K.sqrt_of_radicand(1)
@@ -157,7 +169,7 @@ def main() -> int:
     else:
         raise AssertionError("invalid denominator limit was accepted")
     print("sdp_numerical_backend_candidate_test: PASS solvers=%s heisenberg_exact=true irrational_optimum_rational_certificate=true "
-          "tfim_weight2=true u1_sector_multiplier_variable=true real_field=true jordan_wigner_sector=true "
+          "tfim_weight2=true u1_sector_multiplier_variable=true u1_charge_blocks=true real_field=true jordan_wigner_sector=true "
           "coarse_rounding_repaired=true solver_output_trusted=false" % ",".join(sorted(solvers_used)))
     return 0
 

@@ -96,7 +96,7 @@
           "const": "maximize-scoped-ground-energy-lower-bound"
         },
         "basis_policy": {
-          "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level in the Pauli-word hierarchy for the pauli-weight-bounded policy and null otherwise; it is never an operational stop.",
+          "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level for either weight-bounded policy and null otherwise; the U(1)-charge-graded policy is an exact basis change and symmetry block decomposition of the same finite operator space. The weight is never an operational stop.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -111,6 +111,7 @@
               "enum": [
                 "identity-and-hamiltonian-support",
                 "pauli-weight-bounded",
+                "u1-charge-graded-pauli-weight-bounded",
                 "caller-explicit-gram-bases"
               ]
             },
@@ -141,7 +142,10 @@
               "if": {
                 "properties": {
                   "kind": {
-                    "const": "pauli-weight-bounded"
+                    "enum": [
+                      "pauli-weight-bounded",
+                      "u1-charge-graded-pauli-weight-bounded"
+                    ]
                   }
                 }
               },
@@ -197,7 +201,7 @@
                 "uniqueItems": true,
                 "items": {
                   "type": "string",
-                  "pattern": "^[IXYZ]+$"
+                  "pattern": "^[IXYZ+\\-]+$"
                 }
               },
               "constraint": {

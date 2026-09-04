@@ -379,6 +379,63 @@ def _separated_sector(hamiltonian, minimum_gap=0.05):
     raise AssertionError("no sector of this model is separated from the global minimum")
 
 
+def _u1_charge_basis_test(validators) -> None:
+    hamiltonian = _hard_core_boson_ring(4)
+    scope = SDP.u1_sector_scope(hamiltonian, 2)
+    ordinary = SDP.compile_sdp_problem(
+        hamiltonian, energy_scope=scope, pauli_weight_max=2)
+    charged = SDP.compile_sdp_problem(
+        hamiltonian, energy_scope=scope, pauli_weight_max=2,
+        u1_charge_graded=True)
+    _validate_all(validators, ordinary, charged)
+    assert ordinary["body"]["basis_policy"]["basis_word_count"] == 67
+    assert charged["body"]["basis_policy"] == {
+        "kind": SDP.BASIS_POLICY_U1_CHARGE_WEIGHT,
+        "explicit_finite_proposition": True,
+        "hidden_truncation_applied": False,
+        "pauli_weight_max": 2,
+        "basis_word_count": 67,
+    }
+    blocks = charged["body"]["gram_blocks"]
+    assert [len(block["basis_words"]) for block in blocks] == [6, 16, 23, 16, 6]
+    assert [SDP.u1_charge(block["basis_words"][0]) for block in blocks] == [-2, -1, 0, 1, 2]
+    assert all(len({SDP.u1_charge(word) for word in block["basis_words"]}) == 1
+               for block in blocks)
+    expansion = SDP.uniform_gram_diagonal_expansion(charged, hamiltonian)
+    field = H.hamiltonian_field(hamiltonian)
+    assert expansion == {"IIII": (field.embed(33), field.zero())}
+    # The forward and inverse local changes of basis replay exactly.
+    plus = SDP.gram_basis_operator("+III", field, charge_graded=True)
+    assert plus == {"XIII": (field.embed(F(1, 2)), field.zero()),
+                    "YIII": (field.zero(), field.embed(F(-1, 2)))}
+    assert SDP.pauli_word_in_u1_basis("XIII", [0, 1, 2, 3], field) == {
+        "+III": (field.one(), field.zero()), "-III": (field.one(), field.zero())}
+    # The structural reduction is unavailable unless exact U(1) invariance and
+    # a number-sector proposition have both been established.
+    _expect_rejected(lambda: SDP.compile_sdp_problem(
+        hamiltonian, pauli_weight_max=2, u1_charge_graded=True))
+    nonconserving = H.xy_chain(2, jx=1, jy=2)
+    _expect_rejected(lambda: SDP.compile_sdp_problem(
+        nonconserving, energy_scope=SDP.u1_sector_scope(nonconserving, 1),
+        pauli_weight_max=1, u1_charge_graded=True))
+    subset_hamiltonian = H.make_hamiltonian(
+        ["0", "1"], [(1, "ZI"), (1, "IX")], family="subset-u1",
+        geometry={"kind": "pair"}, boundary="open", parameters={})
+    subset_scope = SDP.u1_sector_scope(subset_hamiltonian, 1, site_labels=["0"])
+    subset_problem = SDP.compile_sdp_problem(
+        subset_hamiltonian, energy_scope=subset_scope, pauli_weight_max=1,
+        u1_charge_graded=True)
+    _validate_all(validators, subset_problem)
+    assert [len(block["basis_words"]) for block in subset_problem["body"]["gram_blocks"]] == [1, 5, 1]
+    assert SDP.uniform_gram_diagonal_expansion(subset_problem, subset_hamiltonian) == {
+        "II": (H.hamiltonian_field(subset_hamiltonian).embed(6),
+               H.hamiltonian_field(subset_hamiltonian).zero())}
+    changed = copy.deepcopy(charged)
+    changed["body"]["gram_blocks"][0]["basis_words"][0] = "X+II"
+    _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
+    _expect_rejected(lambda: SDP.validate_sdp_problem(changed, hamiltonian))
+
+
 def _sector_witness_bits(site_count, number):
     bits = [0] * site_count
     for k in range(number):
@@ -736,6 +793,7 @@ def main() -> None:
     validators = _validators()
     _psd_test()
     _basis_test(validators)
+    _u1_charge_basis_test(validators)
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)
@@ -745,7 +803,7 @@ def main() -> None:
     _bracket_test(validators)
     print(
         "sdp_ground_energy_candidate_test: PASS models=10 exact_hermitian_psd=true "
-        "coefficient_replay=true tight_and_nontermwise_controls=true u1_sector_multipliers=true "
+        "coefficient_replay=true u1_charge_blocks=true tight_and_nontermwise_controls=true u1_sector_multipliers=true "
         "sector_invariance_required=true real_field_certificates=true "
         "dmrg_estimate_not_certified=true implementation_failures_propagate=true "
         "authorities=false")

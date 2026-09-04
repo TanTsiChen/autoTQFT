@@ -6,10 +6,10 @@ suites, not entries of the static G0/G1 development-push inventory.
 
 **Scope:** exact finite qubit-Pauli Hamiltonians over `QQ` or a real quadratic
 tower, spinless fermions by exact Jordan--Wigner, global and fixed-particle-
-number energy scopes, solver-neutral SDP problems, an optional untrusted
-numerical proposer, exact Hermitian dual-certificate replay, same-scope joins
-with variational energy evidence, and a bridge to the `lattice_numerics`
-artifact envelope.
+number energy scopes, a lossless U(1)-charge block reduction for weight-bounded
+SOS, solver-neutral SDP problems, an optional untrusted numerical proposer,
+exact Hermitian dual-certificate replay, same-scope joins with variational
+energy evidence, and a bridge to the `lattice_numerics` artifact envelope.
 
 ## Result
 
@@ -37,12 +37,15 @@ scientific-ref:Wang_et_al_ground_state_SDP@arxiv_2310_05844v5
 
 The user-supplied
 [QMBCertify repository](https://github.com/wangjie212/QMBCertify) and its
-[structured follow-up](https://arxiv.org/abs/2604.01555) informed the extension
-boundary. Their current implementation specializes several reductions to the
-one- and two-dimensional Heisenberg/J1--J2 setting. No source code was copied.
-This candidate first separates the reusable Pauli algebra, finite Gram bases,
-solver boundary, and certificate replayer; model-specific symmetry reductions
-are deferred until each reduction has its own exact confirmer.
+[paper](https://arxiv.org/abs/2310.05844) informed the extension boundary.
+QMBCertify specializes to one- and two-dimensional Heisenberg/J1--J2 models
+and reduces its moment problem using sparse monomial selection, sign sectors,
+translations/reflections, optional SU(2) relations, and finite-cluster RDM
+positivity. No source code was copied. The reusable lossless idea adopted here
+is symmetry decomposition: the fixed-number Pauli SOS is now decomposed by
+exact adjoint U(1) charge. RDM constraints would strengthen the relaxation and
+translation irreducible representations could reduce it further; neither is
+claimed by the present implementation.
 
 ## Inputs and outputs, aligned with `lattice_numerics`
 
@@ -172,23 +175,37 @@ subject to H - L I - sum_k mu_k C_k = sum_b v_b^dagger G_b v_b
            G_b = A_b + i B_b is Hermitian positive semidefinite.
 ```
 
-Every `v_b` is an explicit finite list of Hermitian Pauli words.  The Gram
-matrices live over the declared field: `A_b` is symmetric and `B_b`
-antisymmetric.  Because `P_c P_r = (P_r P_c)^dagger`, each `A[r][c]`
-contributes the anticommutator `{P_r, P_c}` and each `B[r][c]` contributes
-`i [P_r, P_c]`; every compiled equation is real and carries one coefficient
-per multiplier.  The Hermitian form is the relaxation the cited construction
-actually uses; a real-symmetric-only form could not certify `Y >= -I` from
-`{X, Z}`.
+Every `v_b` is an explicit finite list of operator words. Ordinarily these are
+Hermitian Pauli words. In the U(1)-graded policy they use `I`, `Z`,
+`+ = (X-iY)/2`, and `- = (X+iY)/2` on numbered sites. The Gram matrices live
+over the declared field: `A_b` is symmetric and `B_b` antisymmetric. For
+ordinary Pauli words, each `A[r][c]` contributes the anticommutator and each
+`B[r][c]` contributes `i` times the commutator. For charge words the compiler
+expands `Q_r^dagger Q_c` exactly into Pauli words. Every compiled equation is
+real and carries one coefficient per multiplier. The Hermitian form is the
+relaxation the cited construction actually uses; a real-symmetric-only form
+could not certify `Y >= -I` from `{X, Z}`.
 
 The basis is part of the mathematical relaxation proposition, never an
-operational limit.  Three policies are named explicitly:
+operational limit. Four policies are named explicitly:
 
 - `identity-and-hamiltonian-support`: the identity word plus the Hamiltonian
   and constraint-operator supports in one block (the default);
 - `pauli-weight-bounded`: the single block of every Pauli word of weight at
   most `pauli_weight_max`, the SOHS level in the Pauli-word hierarchy;
+- `u1-charge-graded-pauli-weight-bounded`: the same weight-bounded operator
+  vector space after an invertible exact Pauli-to-ladder basis change, split
+  into one PSD block for each adjoint charge;
 - `caller-explicit-gram-bases`: any explicit list of blocks.
+
+The U(1) policy does **not** restrict the Gram basis to number-conserving
+operators. It retains all charge sectors: a charge-`q` word appears in the
+charge-`q` block, and `v_q^dagger G_q v_q` is number conserving. Exact U(1)
+twirling removes only Gram entries between unequal charges. Thus it is a
+lossless representation of the same finite weight-bounded Pauli relaxation,
+not a quotient by the fixed-number Hilbert space and not a separate fermionic
+CAR algebra. The 8-site honeycomb weight-two basis still has 277 words, but its
+single 277-word PSD cone becomes blocks of sizes `28, 64, 93, 64, 28`.
 
 The compiler emits every coefficient-matching equation after exact reduction
 in the Pauli algebra and rejects a basis that cannot represent some
@@ -230,12 +247,16 @@ replayer never imports them), then
 
 1. rationalizes every Gram variable, multiplier, and the bound with a bounded
    denominator (a `search_control`);
-2. makes each coefficient equation exact by absorbing its residual into one
-   Gram variable (or one multiplier) that appears only in that equation, which
-   is possible because each Gram entry pair produces exactly one Pauli word;
-3. makes each block exactly positive semidefinite by a diagonal shift, which
-   adds a multiple of the identity word and is paid for by lowering the bound;
-4. hands the result to the unchanged exact replayer.
+2. makes each ordinary-Pauli coefficient equation exact by absorbing its
+   residual into one Gram variable (or one multiplier) from that equation;
+3. for a U(1)-graded proposal, transforms the numerical Gram matrix to the
+   ordinary Pauli basis for that affine projection and then transforms it back
+   exactly and drops unequal-charge entries by U(1) twirling;
+4. makes the Gram matrices exactly positive semidefinite by a diagonal shift
+   whose full operator expansion is replayed and paid for by lowering the
+   bound; charge blocks use one common shift because ladder words are not
+   unitary individually; and
+5. hands the result to the unchanged exact replayer.
 
 Solver status and optimality are recorded but carry no authority; an
 unavailable solver or a failed repair is an operational state.  On the small
@@ -243,7 +264,9 @@ controls the certified value agrees with exact diagonalization to about
 `1e-6` for the two-site Heisenberg, `X + Z`, and `(X + Z)/sqrt 2` models, to
 `1e-4` for the weight-two transverse-field Ising chain, and within `5e-2` for
 the weight-two sector problems of a hard-core boson ring and a Jordan--Wigner
-fermion chain.
+fermion chain. The ring test solves both the ordinary and U(1)-blocked forms,
+checks equality of their numerical optima, and exactly replays the blocked
+certificate.
 
 ## SOS versus DMRG on the example lattice models (experiment)
 
@@ -261,8 +284,9 @@ on small tori).
   blocks are all Pauli words on each two-site term support; a "bond-pair-block"
   SDP whose blocks are all Pauli words on the union of two term supports sharing
   a site (the smallest blocks that can express two bonds competing for one site,
-  the Anderson-cluster level); and the weight-two SDP where the basis stays
-  small enough.  Every reported SOS value is a replayed
+  the Anderson-cluster level); the ordinary weight-two SDP where the basis stays
+  small enough; and the U(1)-blocked weight-two SDP on the 8-site honeycomb
+  fixed-number case. Every reported SOS value is a replayed
   certificate; unreplayed solver objectives are shown separately and marked
   uncertified.  Clarabel is used for small bases and SCS above
   `INTERIOR_POINT_MAX_WORDS` words; proposals are rounded to a fixed denominator
@@ -305,11 +329,11 @@ locks the operator identities.  The comparison test requires TeNPy and the
 solver environment and exits with `DEPENDENCY_MISSING` otherwise; the
 reconstruction test needs only the pinned environment.
 
-Results of the 2026-09-04 run (energies; every SOS value is an exactly replayed
-certificate, DMRG at the largest bond dimension, ED dense where available; the
-bond-pair column was added in a second pass; the honeycomb boson cell is pending):
+Results of the 2026-09-04 run, with the U(1)-blocked honeycomb certificate added
+on 2026-09-05 (energies; every SOS value is an exactly replayed certificate,
+DMRG at the largest bond dimension, ED dense where available):
 
-| model, size (qubits) | termwise | local-block | bond-pair block | weight-2 | DMRG | ED |
+| model, size (qubits) | termwise | local-block | bond-pair block | weight-2 / U(1)-blocked | DMRG | ED |
 |---|---|---|---|---|---|---|
 | toric code 2x2 (8) | -8 | -- | -- | -- | -8.000 | -8.000 |
 | toric code 3x3 (18) | -18 | -- | -- | -- | -18.000 | -- |
@@ -319,7 +343,7 @@ bond-pair column was added in a second pass; the honeycomb boson cell is pending
 | Heisenberg 2x2 (4) | -2.5 | -2.5000 | -1.71655 | -1.71535 | -1.71525 | -1.71525 |
 | Heisenberg 2x3 (6) | -4.25 | -4.2501 | -2.8443 | -2.65589 | -2.65503 | -2.65503 |
 | Heisenberg 3x3 torus (9) | -11.25 | -11.2502 | -3.7673 | -3.8435 (numerical -3.6485) | -3.32623 | -3.32623 |
-| honeycomb boson 2x2, N=2 (8) | -23.41 | -11.7055 | pending | (numerical -4.740) | -4.74328 | -4.74328 |
+| honeycomb boson 2x2, N=2 (8) | -23.41 | -11.7055 | pending | -4.74641 (U(1), numerical -4.74328255) | -4.74328 | -4.74328 |
 | honeycomb boson 3x2, N=3 (12) | -48.81 | -22.5340 | -- | -- | -7.16381 | -7.16381 |
 | checkerboard boson 2x2, N=1 (8) | -90.63 | -6.0009 | -3.2824 (numerical -3.2642) | -- | -2.00000 | -2.00000 |
 | checkerboard boson 4x2, N=2 (16) | -181.25 | -12.0013 | -- | -- | -4.09018 | -- |
@@ -355,9 +379,11 @@ once (global exact minimum `-7.83` at `N = 4`), and termwise additionally sums
 one bond minimum per coupled pair (28 pairs, 7 per site) while the exact energy
 scales with the two particles.  The unreplayed weight-two SDP objective is
 `-4.740` in the `N = 2` sector (exact `-4.743`) and `-7.854` globally (exact
-`-7.831`), so the level-two relaxation closes the gap in both scopes; only the
-exact replay cost at 277 basis words in the degree-four field kept it out of
-the certified table.
+`-7.831`), so the level-two relaxation closes the gap in both scopes. The U(1)
+decomposition retains all 277 words but lowers the largest exact PSD check from
+277 to 93 and the real embedded cone entries from 306,916 to 73,636. On the
+fixed-number problem SCS returned `-4.74328254883`; rational projection, common
+PSD repair, and exact degree-four-field replay certified `-4.746411895`.
 
 ## Verdict semantics
 

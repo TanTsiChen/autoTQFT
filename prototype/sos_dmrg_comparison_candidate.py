@@ -513,6 +513,11 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     raise ComparisonDependencyMissing("cvxpy with Clarabel or SCS is not installed (requirements-sdp-solver.txt)")
                 if level == "sdp-support":
                     problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
+                elif level.startswith("sdp-u1-charge-weight-"):
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        pauli_weight_max=int(level.split("-")[-1]),
+                        u1_charge_graded=True)
                 elif level.startswith("sdp-weight-"):
                     problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope, pauli_weight_max=int(level.split("-")[-1]))
                 elif level == "sdp-local-blocks":
@@ -581,7 +586,10 @@ def build_case(name: str, size: str):
         if cells % 2:
             raise ValueError("filling one half needs an even cell count")
         scope = SDP.u1_sector_scope(hamiltonian, cells // 2)
-        return hamiltonian, scope, ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"], (32, 64, 128)
+        levels = ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"]
+        if 2 * cells <= 8:
+            levels.append("sdp-u1-charge-weight-2")
+        return hamiltonian, scope, levels, (32, 64, 128)
     if name == "checkerboard_hardcore_boson":
         lx, ly = map(int, size.split("x"))
         hamiltonian = checkerboard_hardcore_boson(lx, ly)
@@ -653,7 +661,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
         hamiltonian, scope, levels, default_chi = build_case(name, size)
         n = len(hamiltonian["body"]["subject"]["site_labels"])
         if quick:
-            levels = [level for level in levels if level in ("termwise", "sdp-weight-2", "sdp-local-blocks")]
+            levels = [level for level in levels if level in (
+                "termwise", "sdp-weight-2", "sdp-u1-charge-weight-2", "sdp-local-blocks")]
         row = {"size": size, "qubits": n, "terms": len(hamiltonian["body"]["subject"]["terms"]),
                "hamiltonian_id": hamiltonian["hamiltonian_id"], "scope": scope or SDP.global_scope(),
                "coefficient_field": hamiltonian["body"]["subject"]["coefficient_field"]}
@@ -693,6 +702,7 @@ def plot_results(results: Sequence[dict], path: Path) -> None:
                    "sdp-local-blocks": ("tab:orange", "local-block SDP (certified)"),
                    "sdp-bond-pair-blocks": ("tab:purple", "bond-pair-block SDP (certified)"),
                    "sdp-weight-2": ("tab:green", "weight-2 SDP (certified)"),
+                   "sdp-u1-charge-weight-2": ("tab:olive", "U(1)-blocked weight-2 SDP (certified)"),
                    "sdp-support": ("tab:olive", "support SDP (certified)")}
     for axis, result in zip(axes.flat, results):
         rows = result["rows"]

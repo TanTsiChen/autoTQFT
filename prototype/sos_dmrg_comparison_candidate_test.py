@@ -71,7 +71,9 @@ def main() -> int:
     # Anisotropic Heisenberg (hu spec example): weight-2 on 4 qubits observed tight to 1e-4 (2026-09-04).
     _check_case("heisenberg_square", "2x2", levels=["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks", "sdp-weight-2"], chi_values=(8, 16), sdp_tolerance=1e-3)
     # Honeycomb hard-core boson Haldane model at phi = 0.4 pi (degree-four real field), fixed N_b = 2 of 8.
-    _check_case("honeycomb_hardcore_boson", "2x2", levels=["termwise", "sdp-local-blocks"], chi_values=(16, 32))
+    _check_case("honeycomb_hardcore_boson", "2x2",
+                levels=["termwise", "sdp-local-blocks", "sdp-u1-charge-weight-2"],
+                chi_values=(16, 32))
     # Checkerboard hard-core boson at phi = pi/4 (QQ(sqrt 2)), fixed N_b = 1 of 8.
     _check_case("checkerboard_hardcore_boson", "2x2", levels=["termwise", "sdp-local-blocks"], chi_values=(16, 32))
     # Honeycomb spinless fermion through Jordan--Wigner, fixed N_f = 2 of 12.

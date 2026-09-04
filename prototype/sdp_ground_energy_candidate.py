@@ -16,6 +16,11 @@ Energy scope is an evidence coordinate, not an operator property:
   ``[H, N_hat] = 0`` exactly so that the sector is an invariant subspace and
   the bound is a statement about the sector ground eigenvalue.
 
+For a U(1) scope, a weight-bounded Pauli basis can optionally be changed exactly
+to the charge-eigenoperator alphabet ``{I, Z, +, -}``, where ``+`` and ``-`` are
+hard-core creation and annihilation operators.  U(1) twirling then separates the
+Gram matrix into fixed-charge PSD blocks without changing the relaxation value.
+
 The finite Gram bases are an explicit mathematical relaxation coordinate.  A
 larger basis may improve a bound; failure or a loose bound has no negative
 scientific meaning.  Every finite quantity here is either part of the stated
@@ -62,8 +67,14 @@ CONSTRAINT_ROLE = "vanishes-on-scope-subspace"
 # Basis policies are proposition coordinates, never operational limits.
 BASIS_POLICY_SUPPORT = "identity-and-hamiltonian-support"
 BASIS_POLICY_WEIGHT = "pauli-weight-bounded"
+BASIS_POLICY_U1_CHARGE_WEIGHT = "u1-charge-graded-pauli-weight-bounded"
 BASIS_POLICY_EXPLICIT = "caller-explicit-gram-bases"
-BASIS_POLICY_KINDS = (BASIS_POLICY_SUPPORT, BASIS_POLICY_WEIGHT, BASIS_POLICY_EXPLICIT)
+BASIS_POLICY_KINDS = (
+    BASIS_POLICY_SUPPORT,
+    BASIS_POLICY_WEIGHT,
+    BASIS_POLICY_U1_CHARGE_WEIGHT,
+    BASIS_POLICY_EXPLICIT,
+)
 
 GRAM_PART_REAL = "real"
 GRAM_PART_IMAGINARY = "imaginary"
@@ -317,7 +328,134 @@ def weight_bounded_gram_basis(site_count: int, pauli_weight_max: int) -> list[st
     return sorted(words)
 
 
-def _validate_block_words(blocks: Sequence[Sequence[str]], site_count: int) -> None:
+def u1_charge(word: str) -> int:
+    """Adjoint U(1) charge of one charge-eigenoperator word.
+
+    ``X`` and ``Y`` occur only on sites outside the selected number operator in
+    the canonical basis generator; they commute with that U(1) and carry zero
+    charge.
+    """
+    if not isinstance(word, str) or not word or any(symbol not in "IXYZ+-" for symbol in word):
+        _reject("U(1) charge requires a nonempty I/X/Y/Z/+/- operator word")
+    return word.count("+") - word.count("-")
+
+
+def u1_charge_graded_gram_bases(
+    site_count: int,
+    pauli_weight_max: int,
+    selected_sites: Sequence[int],
+) -> list[list[str]]:
+    """The weight-bounded operator basis split into exact adjoint-U(1) charges.
+
+    On a site counted by ``N_hat``, ``+ = (X-iY)/2`` creates an occupied state
+    and has charge ``+1`` while ``- = (X+iY)/2`` has charge ``-1``.  ``I`` and
+    ``Z`` have charge zero.  Sites outside a subset number operator retain the
+    ordinary ``I/X/Y/Z`` alphabet and therefore charge zero.  This is an
+    invertible rational-complex change of basis from all Pauli words of weight
+    at most ``pauli_weight_max``; grouping equal charges loses no words.
+    """
+    if type(site_count) is not int or site_count < 1:
+        _reject("site_count must be a positive integer")
+    if type(pauli_weight_max) is not int or not 1 <= pauli_weight_max <= site_count:
+        _reject("pauli_weight_max must be an integer between 1 and the site count")
+    selected = set(selected_sites)
+    if (
+        any(type(site) is not int or isinstance(site, bool) or not 0 <= site < site_count for site in selected_sites)
+        or len(selected) != len(selected_sites)
+    ):
+        _reject("U(1) charge sites must be distinct valid site indices")
+    groups: dict[int, set[str]] = {0: {"I" * site_count}}
+    for weight in range(1, pauli_weight_max + 1):
+        for sites in combinations(range(site_count), weight):
+            alphabets = [("Z", "+", "-") if site in selected else ("X", "Y", "Z") for site in sites]
+            for letters in product(*alphabets):
+                word = ["I"] * site_count
+                for site, letter in zip(sites, letters, strict=True):
+                    word[site] = letter
+                label = "".join(word)
+                charge = sum((letter == "+") - (letter == "-") for letter in letters)
+                groups.setdefault(charge, set()).add(label)
+    return [sorted(groups[charge]) for charge in sorted(groups)]
+
+
+def gram_basis_operator(
+    word: str,
+    field: RF.RealQuadraticTower,
+    *,
+    charge_graded: bool,
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    """Expand one declared Gram-basis operator exactly in the Pauli algebra."""
+    zero, one = field.zero(), field.one()
+    if not charge_graded:
+        return {word: (one, zero)}
+    half = field.embed(Fraction(1, 2))
+    terms: dict[str, tuple[RF.Scalar, RF.Scalar]] = {"": (one, zero)}
+    for symbol in word:
+        if symbol in "IZXY":
+            local = ((symbol, one, zero),)
+        elif symbol == "+":
+            local = (("X", half, zero), ("Y", zero, -half))
+        elif symbol == "-":
+            local = (("X", half, zero), ("Y", zero, half))
+        else:
+            _reject("charge-graded Gram word contains an invalid local operator")
+        expanded = {}
+        for prefix, (prefix_real, prefix_imaginary) in terms.items():
+            for pauli, local_real, local_imaginary in local:
+                expanded[prefix + pauli] = (
+                    prefix_real * local_real - prefix_imaginary * local_imaginary,
+                    prefix_real * local_imaginary + prefix_imaginary * local_real,
+                )
+        terms = expanded
+    return terms
+
+
+def _operator_adjoint(
+    operator: Mapping[str, tuple[RF.Scalar, RF.Scalar]],
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    return {word: (real, -imaginary) for word, (real, imaginary) in operator.items()}
+
+
+def pauli_word_in_u1_basis(
+    word: str,
+    selected_sites: Sequence[int],
+    field: RF.RealQuadraticTower,
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    """Inverse exact basis change from a Pauli word to ``I/Z/+/-`` operators."""
+    if not isinstance(word, str) or not word or any(symbol not in PH._PAULIS for symbol in word):
+        _reject("inverse U(1) basis change requires a Pauli word")
+    selected = set(selected_sites)
+    if (
+        any(type(site) is not int or not 0 <= site < len(word) for site in selected_sites)
+        or len(selected) != len(selected_sites)
+    ):
+        _reject("inverse U(1) basis change requires distinct valid selected sites")
+    zero, one = field.zero(), field.one()
+    terms: dict[str, tuple[RF.Scalar, RF.Scalar]] = {"": (one, zero)}
+    for site, symbol in enumerate(word):
+        if site not in selected or symbol in "IZ":
+            local = ((symbol, one, zero),)
+        elif symbol == "X":
+            local = (("+", one, zero), ("-", one, zero))
+        else:  # Y = i(+) - i(-)
+            local = (("+", zero, one), ("-", zero, -one))
+        expanded = {}
+        for prefix, (prefix_real, prefix_imaginary) in terms.items():
+            for local_word, local_real, local_imaginary in local:
+                expanded[prefix + local_word] = (
+                    prefix_real * local_real - prefix_imaginary * local_imaginary,
+                    prefix_real * local_imaginary + prefix_imaginary * local_real,
+                )
+        terms = expanded
+    return terms
+
+
+def _validate_block_words(
+    blocks: Sequence[Sequence[str]],
+    site_count: int,
+    *,
+    charge_graded: bool = False,
+) -> None:
     if not blocks:
         _reject("SDP problem requires at least one Gram block")
     for block in blocks:
@@ -325,24 +463,39 @@ def _validate_block_words(blocks: Sequence[Sequence[str]], site_count: int) -> N
             _reject("Gram block must contain at least one Pauli word")
         if len(set(block)) != len(block):
             _reject("Gram block words must be distinct")
+        block_charge = None
         for word in block:
             if (
                 not isinstance(word, str)
                 or len(word) != site_count
-                or any(symbol not in PH._PAULIS for symbol in word)
+                or any(symbol not in ("IXYZ+-" if charge_graded else PH._PAULIS) for symbol in word)
             ):
-                _reject("Gram block contains an invalid Pauli word")
+                _reject("Gram block contains an invalid operator word")
+            if charge_graded:
+                charge = u1_charge(word)
+                if block_charge is None:
+                    block_charge = charge
+                elif charge != block_charge:
+                    _reject("a U(1)-graded Gram block must have one adjoint charge")
 
 
 def _basis_blocks(
     hamiltonian: dict[str, object],
     constraint_operators: Sequence[Mapping[str, RF.Scalar]],
     *,
+    energy_scope: Mapping[str, object],
     gram_bases: object = None,
     pauli_weight_max: object = None,
+    u1_charge_graded: bool = False,
 ) -> tuple[list[list[str]], dict[str, object]]:
+    if type(u1_charge_graded) is not bool:
+        _reject("u1_charge_graded must be Boolean")
     if gram_bases is not None and pauli_weight_max is not None:
         _reject("choose either explicit Gram bases or a Pauli weight bound, not both")
+    if u1_charge_graded and (gram_bases is not None or pauli_weight_max is None):
+        _reject("U(1)-charge grading requires a Pauli weight bound and no explicit Gram bases")
+    if u1_charge_graded and energy_scope["kind"] != SCOPE_U1_SECTOR:
+        _reject("U(1)-charge grading requires a u1-number-sector scope")
     identity = _identity(hamiltonian)
     site_count = len(identity)
     if gram_bases is not None:
@@ -356,8 +509,15 @@ def _basis_blocks(
         kind = BASIS_POLICY_EXPLICIT
         weight = None
     elif pauli_weight_max is not None:
-        blocks = [weight_bounded_gram_basis(site_count, pauli_weight_max)]
-        kind = BASIS_POLICY_WEIGHT
+        if u1_charge_graded:
+            labels = hamiltonian["body"]["subject"]["site_labels"]
+            selected_labels = energy_scope["number_operator"]["site_labels"]
+            selected_sites = [labels.index(label) for label in selected_labels]
+            blocks = u1_charge_graded_gram_bases(site_count, pauli_weight_max, selected_sites)
+            kind = BASIS_POLICY_U1_CHARGE_WEIGHT
+        else:
+            blocks = [weight_bounded_gram_basis(site_count, pauli_weight_max)]
+            kind = BASIS_POLICY_WEIGHT
         weight = pauli_weight_max
     else:
         support = set(_hamiltonian_coefficients(hamiltonian))
@@ -367,7 +527,7 @@ def _basis_blocks(
         blocks = [[identity] + sorted(support)]
         kind = BASIS_POLICY_SUPPORT
         weight = None
-    _validate_block_words(blocks, site_count)
+    _validate_block_words(blocks, site_count, charge_graded=u1_charge_graded)
     policy = {
         "kind": kind,
         "explicit_finite_proposition": True,
@@ -386,48 +546,56 @@ def _coefficient_constraints(
     hamiltonian: dict[str, object],
     blocks: Sequence[Sequence[str]],
     constraint_operators: Sequence[Mapping[str, RF.Scalar]],
+    *,
+    charge_graded: bool = False,
 ) -> list[dict[str, object]]:
     """Compile ``sum_b v_b^dagger G_b v_b + L I + sum_k mu_k C_k = H`` exactly.
 
     Each Hermitian Gram matrix is ``G = A + iB`` with ``A`` real symmetric and
     ``B`` real antisymmetric.  The solver variables are ``A[r][c]`` for
     ``r <= c`` (part ``real``) and ``B[r][c]`` for ``r < c`` (part
-    ``imaginary``).  With Hermitian Pauli words ``P_c P_r = (P_r P_c)^dagger``,
-    so every variable contributes a real coefficient: ``A[r][c]`` contributes
-    the anticommutator ``{P_r, P_c}`` and ``B[r][c]`` contributes
-    ``i [P_r, P_c]``.  The multipliers ``mu_k`` are free real variables.
+    ``imaginary``).  An ordinary entry is one Hermitian Pauli word.  A
+    charge-graded entry is a fixed exact Pauli sum such as
+    ``+ = (X-iY)/2``.  Writing either kind as ``Q_r``, ``A[r,c]`` contributes
+    ``Q_r^dag Q_c + Q_c^dag Q_r`` and ``B[r,c]`` contributes
+    ``i(Q_r^dag Q_c - Q_c^dag Q_r)``.  The multipliers are free real variables.
     """
     field = _field(hamiltonian)
-    expressions: dict[str, dict[tuple[int, int, int, str], int]] = {}
+    expressions: dict[str, dict[tuple[int, int, int, str], Fraction]] = {}
 
-    def add(word: str, key: tuple[int, int, int, str], real: int, imaginary: int) -> None:
+    def add(word: str, key: tuple[int, int, int, str], real: RF.Scalar, imaginary: RF.Scalar) -> None:
         if imaginary:
             raise SDPGroundEnergyContradiction(
                 "Hermitian Pauli Gram compilation produced an imaginary coefficient")
         if real:
+            try:
+                rational = real.as_rational()
+            except RF.ExactRealFieldRejected as exc:
+                raise SDPGroundEnergyContradiction(
+                    "Gram basis transformation produced a non-rational coefficient") from exc
             entries = expressions.setdefault(word, {})
-            entries[key] = entries.get(key, 0) + real
+            entries[key] = entries.get(key, Fraction()) + rational
 
     for block_ordinal, basis in enumerate(blocks):
+        basis_operators = [gram_basis_operator(word, field, charge_graded=charge_graded) for word in basis]
+        adjoints = [_operator_adjoint(operator) for operator in basis_operators]
         for row in range(len(basis)):
             for column in range(row, len(basis)):
-                (forward_real, forward_imaginary), word = PH.multiply_pauli_words(
-                    basis[row], basis[column])
+                forward = PH.pauli_sum_product(adjoints[row], basis_operators[column], field)
                 if row == column:
-                    add(word, (block_ordinal, row, column, GRAM_PART_REAL),
-                        forward_real, forward_imaginary)
+                    for word, (forward_real, forward_imaginary) in forward.items():
+                        add(word, (block_ordinal, row, column, GRAM_PART_REAL),
+                            forward_real, forward_imaginary)
                     continue
-                (reverse_real, reverse_imaginary), reverse_word = PH.multiply_pauli_words(
-                    basis[column], basis[row])
-                if reverse_word != word:
-                    raise SDPGroundEnergyContradiction(
-                        "Pauli products of one pair yielded different words")
-                # A[r][c] * (P_r P_c + P_c P_r)
-                add(word, (block_ordinal, row, column, GRAM_PART_REAL),
-                    forward_real + reverse_real, forward_imaginary + reverse_imaginary)
-                # i * B[r][c] * (P_r P_c - P_c P_r)
-                add(word, (block_ordinal, row, column, GRAM_PART_IMAGINARY),
-                    reverse_imaginary - forward_imaginary, forward_real - reverse_real)
+                reverse = PH.pauli_sum_product(adjoints[column], basis_operators[row], field)
+                zero = field.zero()
+                for word in set(forward) | set(reverse):
+                    forward_real, forward_imaginary = forward.get(word, (zero, zero))
+                    reverse_real, reverse_imaginary = reverse.get(word, (zero, zero))
+                    add(word, (block_ordinal, row, column, GRAM_PART_REAL),
+                        forward_real + reverse_real, forward_imaginary + reverse_imaginary)
+                    add(word, (block_ordinal, row, column, GRAM_PART_IMAGINARY),
+                        reverse_imaginary - forward_imaginary, forward_real - reverse_real)
     coefficients = _hamiltonian_coefficients(hamiltonian)
     identity = _identity(hamiltonian)
     words = set(expressions) | set(coefficients)
@@ -473,14 +641,18 @@ def compile_sdp_problem(
     energy_scope: dict[str, object] | None = None,
     gram_bases: Sequence[Sequence[str]] | None = None,
     pauli_weight_max: int | None = None,
+    u1_charge_graded: bool = False,
 ) -> dict[str, object]:
     """Compile one explicit finite SOHS relaxation for ``hamiltonian`` in a scope.
 
     The default basis is the identity plus the Hamiltonian and constraint
     supports.  A ``pauli_weight_max`` selects the single block of all Pauli
-    words of that weight or less; ``gram_bases`` supplies explicit blocks.  The
-    problem document carries the complete coefficient-matching equations and
-    is solver-neutral.  A sector scope requires exact invariance ``[H, C] = 0``.
+    words of that weight or less; ``gram_bases`` supplies explicit blocks.  With
+    a U(1) sector and ``u1_charge_graded=True``, the same weight-bounded vector
+    space is expressed in creation/annihilation eigenoperators and split into
+    fixed-charge Gram blocks.  The problem document carries the complete
+    coefficient-matching equations and is solver-neutral.  A sector scope
+    requires exact invariance ``[H, C] = 0``.
     """
     PH.validate_hamiltonian(hamiltonian)
     scope = global_scope() if energy_scope is None else _copy(energy_scope)
@@ -490,7 +662,9 @@ def compile_sdp_problem(
                 "declared sector is not an invariant subspace")
     operators = scope_constraint_operators(scope, hamiltonian)
     blocks, policy = _basis_blocks(
-        hamiltonian, operators, gram_bases=gram_bases, pauli_weight_max=pauli_weight_max)
+        hamiltonian, operators, energy_scope=scope, gram_bases=gram_bases,
+        pauli_weight_max=pauli_weight_max, u1_charge_graded=u1_charge_graded)
+    charge_graded = policy["kind"] == BASIS_POLICY_U1_CHARGE_WEIGHT
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
         "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
@@ -505,7 +679,8 @@ def compile_sdp_problem(
             {"block": ordinal, "basis_words": list(basis), "constraint": "positive-semidefinite"}
             for ordinal, basis in enumerate(blocks)
         ],
-        "coefficient_constraints": _coefficient_constraints(hamiltonian, blocks, operators),
+        "coefficient_constraints": _coefficient_constraints(
+            hamiltonian, blocks, operators, charge_graded=charge_graded),
         "solver_boundary": dict(SOLVER_BOUNDARY),
         "authorities": dict(_FALSE_AUTHORITIES),
     }
@@ -567,6 +742,14 @@ def validate_sdp_problem(
         or body["objective"] != OBJECTIVE
     ):
         _reject("SDP problem formulation is unsupported")
+    policy = body["basis_policy"]
+    if type(policy) is not dict or set(policy) != {
+        "kind", "explicit_finite_proposition", "hidden_truncation_applied",
+        "pauli_weight_max", "basis_word_count",
+    }:
+        _reject("SDP basis policy has an invalid field set")
+    kind = policy["kind"]
+    charge_graded = kind == BASIS_POLICY_U1_CHARGE_WEIGHT
     gram_blocks = body["gram_blocks"]
     if type(gram_blocks) is not list or not gram_blocks:
         _reject("SDP problem has no Gram blocks")
@@ -580,27 +763,28 @@ def validate_sdp_problem(
         ):
             _reject("SDP Gram block metadata is not canonical")
         bases.append(block["basis_words"])
-    policy = body["basis_policy"]
-    if type(policy) is not dict or set(policy) != {
-        "kind", "explicit_finite_proposition", "hidden_truncation_applied",
-        "pauli_weight_max", "basis_word_count",
-    }:
-        _reject("SDP basis policy has an invalid field set")
-    kind = policy["kind"]
     if kind == BASIS_POLICY_EXPLICIT:
-        checked_bases, expected_policy = _basis_blocks(hamiltonian, operators, gram_bases=bases)
+        checked_bases, expected_policy = _basis_blocks(
+            hamiltonian, operators, energy_scope=scope, gram_bases=bases)
     elif kind == BASIS_POLICY_WEIGHT:
         checked_bases, expected_policy = _basis_blocks(
-            hamiltonian, operators, pauli_weight_max=policy["pauli_weight_max"])
+            hamiltonian, operators, energy_scope=scope,
+            pauli_weight_max=policy["pauli_weight_max"])
+    elif kind == BASIS_POLICY_U1_CHARGE_WEIGHT:
+        checked_bases, expected_policy = _basis_blocks(
+            hamiltonian, operators, energy_scope=scope,
+            pauli_weight_max=policy["pauli_weight_max"], u1_charge_graded=True)
     elif kind == BASIS_POLICY_SUPPORT:
-        checked_bases, expected_policy = _basis_blocks(hamiltonian, operators)
+        checked_bases, expected_policy = _basis_blocks(
+            hamiltonian, operators, energy_scope=scope)
     else:
         _reject("SDP basis policy kind is unknown")
     if checked_bases != bases:
         _reject("SDP Gram bases are not canonical for their declared policy")
     if policy != expected_policy:
         _reject("SDP basis policy does not match the explicit bases")
-    if body["coefficient_constraints"] != _coefficient_constraints(hamiltonian, bases, operators):
+    if body["coefficient_constraints"] != _coefficient_constraints(
+            hamiltonian, bases, operators, charge_graded=charge_graded):
         _reject("SDP coefficient constraints do not replay from the Pauli algebra")
     if body["solver_boundary"] != SOLVER_BOUNDARY:
         _reject("SDP solver boundary is not fail-closed")
@@ -976,28 +1160,62 @@ def _expand_grams(
     matrices: Sequence[tuple[Sequence[Sequence[RF.Scalar]], Sequence[Sequence[RF.Scalar]]]],
     field: RF.RealQuadraticTower,
 ) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
-    """Expand ``sum_b v_b^dagger G_b v_b`` over all ordered Pauli products.
+    """Expand ``sum_b v_b^dagger G_b v_b`` over the exact Pauli algebra.
 
-    This replay uses only the certificate matrices and the basis words; it
-    does not consult the compiled coefficient table.
+    Charge-graded basis entries are first expanded from ``I/Z/+/-`` into
+    rational-complex Pauli sums.  This replay uses only the certificate
+    matrices and declared basis operators; it does not consult the compiled
+    coefficient table.
     """
     coefficients: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
+    charge_graded = (
+        problem["body"]["basis_policy"]["kind"] == BASIS_POLICY_U1_CHARGE_WEIGHT
+    )
     for block, (real_part, imaginary_part) in zip(
             problem["body"]["gram_blocks"], matrices, strict=True):
         basis = block["basis_words"]
-        for row, left in enumerate(basis):
-            for column, right in enumerate(basis):
+        operators = [gram_basis_operator(word, field, charge_graded=charge_graded) for word in basis]
+        adjoints = [_operator_adjoint(operator) for operator in operators]
+        for row in range(len(basis)):
+            for column in range(len(basis)):
                 gram_real = real_part[row][column]
                 gram_imaginary = imaginary_part[row][column]
                 if not gram_real and not gram_imaginary:
                     continue
-                (phase_real, phase_imaginary), word = PH.multiply_pauli_words(left, right)
-                real, imaginary = coefficients.get(word, (field.zero(), field.zero()))
-                coefficients[word] = (
-                    real + gram_real * phase_real - gram_imaginary * phase_imaginary,
-                    imaginary + gram_real * phase_imaginary + gram_imaginary * phase_real,
-                )
+                operator_product = PH.pauli_sum_product(
+                    adjoints[row], operators[column], field)
+                for word, (phase_real, phase_imaginary) in operator_product.items():
+                    real, imaginary = coefficients.get(word, (field.zero(), field.zero()))
+                    coefficients[word] = (
+                        real + gram_real * phase_real - gram_imaginary * phase_imaginary,
+                        imaginary + gram_real * phase_imaginary + gram_imaginary * phase_real,
+                    )
     return {word: value for word, value in coefficients.items() if value[0] or value[1]}
+
+
+def uniform_gram_diagonal_expansion(
+    problem: dict[str, object],
+    hamiltonian: dict[str, object],
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    """Exact operator added by shifting every declared Gram block by one identity.
+
+    For an ordinary Pauli basis this is ``basis_word_count * I``.  For the
+    complete charge-graded change of basis it is also a positive scalar times
+    ``I`` when all charge blocks are shifted together.  Numerical repair uses
+    this replayed fact rather than assuming each charged ladder monomial is
+    unitary.
+    """
+    validate_sdp_problem(problem, hamiltonian)
+    field = _field(hamiltonian)
+    matrices = []
+    for block in problem["body"]["gram_blocks"]:
+        size = len(block["basis_words"])
+        matrices.append((
+            [[field.one() if row == column else field.zero() for column in range(size)]
+             for row in range(size)],
+            _zero_matrix(size, field),
+        ))
+    return _expand_grams(problem, matrices, field)
 
 
 def _receipt(

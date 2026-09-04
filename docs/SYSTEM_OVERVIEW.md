@@ -106,7 +106,7 @@ are written to a fresh staging root, validated, published root-last, atomically
 renamed, and reopened through the public validator. An interrupted staging
 root is diagnostic only.
 
-## External comparison
+## External inputs and comparison
 
 External source snapshots are authenticated, source-local inputs. They are
 kept behind a source firewall during source-blind proposal. Comparison occurs
@@ -115,6 +115,14 @@ mismatch, unresolved, or conflict result.
 
 No external source is automatically an oracle, and no mismatch is
 automatically a source-error or global-novelty claim.
+
+Realization design may separately use an explicitly external development
+target collection. Supplied complete presentations, or complete outputs of
+known constructions, cross the required exact verification boundary before
+becoming eligible targets. Partial fusion/modular data remain partial. This
+entry preserves external provenance and useful construction information and
+uses the same immutable target-reading boundary as internal results. It does
+not seed a source-blind trial or claim internally discovered categories.
 
 ## Knowledge and product layers
 
@@ -148,8 +156,11 @@ alongside exact target data; a narrow code dependency need not discard useful
 scientific information. The numerical component can also analyze a specified
 Hamiltonian without a target.
 Target comparison consumes observations and achieved-quality evidence
-downstream. Numerical interpretations that motivate new categories remain
-proposals for the independent exact theory loop.
+downstream. It can support the intended TQFT, support another legitimate TQFT,
+or retain unresolved and non-TQFT explanations within the study's scope.
+Alternative-target support requires its own positive evidence; a mismatch
+alone is insufficient. Numerical interpretations that motivate new categories
+remain proposals for the independent exact theory loop.
 
 The numerical path separates physical model assembly, finite instantiation,
 compilation and conformance, campaign/run planning, solver outputs, observable

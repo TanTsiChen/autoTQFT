@@ -240,10 +240,13 @@ independently.
 
 Design the complete category proposal -> lattice proposal -> staged ED
 assessment -> feedback chain using suitable verified targets. A previously
-unknown category is not required. Preserve useful available theory data,
-construction lineage, and graded realization seeds for lattice proposal through
-public immutable references. Numerical verification must be staged by
-computational cost; exact stage contents and thresholds remain to be confirmed.
+unknown category is not required. A small verified development target
+collection may use explicit external inputs or known complete constructions;
+it does not depend on high-rank production or external-database closure.
+Preserve useful available theory data, construction lineage, and graded
+realization seeds for lattice proposal through public immutable references.
+Numerical verification must be staged by computational cost; exact stage
+contents and thresholds remain to be confirmed.
 
 Coupled-wire constructions, continuum many-body models such as FQHE candidates,
 and topological action presentations remain complementary scientific routes
@@ -270,7 +273,14 @@ branch support follows concrete studies. Preserve cost-staged validation while
 keeping historical universal gates, unsafe extraction rules, compulsory DMRG,
 and fixed proposal quotas superseded.
 
-First build a consumer-requirements table covering proposal guidance, model
+Apply the [scientific correctness audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+before narrowing the contract. Review the first target inputs and their exact
+data level, required physical/TQFT profiles, and useful construction lineage.
+Include intended-target, alternative-TQFT, and insufficient-data outcomes in
+the design; no target collection or automated importer is implemented by the
+audit.
+
+Then build a consumer-requirements table covering proposal guidance, model
 definition, requested observations, validation obligations, estimated cost,
 and returned evidence. Record required and conditional inputs, their meaning,
 producer/consumer, checks, and behavior when missing. Reuse existing assembly,

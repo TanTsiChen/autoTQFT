@@ -3,9 +3,10 @@
 autoTQFT aims to automate propose-and-verify research for topological phases.
 Category proposal/search and exact verification supply fixed targets for
 model proposal, with general lattice models as the development mainline.
-Verifiable numerical characterization then supports, excludes within a stated
-scope, or leaves unresolved the proposed low-energy realization. Evidence feeds
-subsequent proposals and tests.
+Verifiable finite-size numerical characterization then assesses whether a
+candidate supports the intended TQFT or another legitimate TQFT at low energy,
+excludes a stated realization claim, or leaves the interpretation unresolved.
+Evidence feeds subsequent proposals and tests.
 
 The central physical question is: given a verified category and the structures
 that specify its intended TQFT, which microscopic models can realize that
@@ -34,12 +35,21 @@ preserves their relations and histories; none is inferred from a generic
 success flag. Global classification and universal decidability of physical
 realization are not prerequisites or promises of this research loop.
 
-The current end-to-end design can use known verified categories. Discovering
-an unknown category is not required to design or exercise category proposal,
-lattice proposal, numerical assessment, and feedback. Preserve useful
-construction lineage, available structural data, and graded realization seeds
-from the theory path for downstream model proposal. Identity deduplication
-must not erase those scientifically distinct sources of guidance.
+The current end-to-end design can use known verified categories, including a
+small development collection derived from explicit external inputs. Complete
+supplied category data, or outputs of applicable known constructions, cross
+the required exact verification boundary. Source-data self-consistency alone
+does not establish a category. Discovering an unknown category, completing a
+high-rank search, or closing an external database is not required to exercise
+category input, lattice proposal, numerical assessment, and feedback.
+
+Preserve external origin, useful construction lineage, available structural
+data, and graded realization seeds for downstream model proposal. This target
+collection is separate from source-blind production benchmarks and is not a
+claim of internally discovered categories or a public database release.
+Identity deduplication must not erase scientifically distinct sources of
+guidance. The [scientific audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+records the mathematical, source-data, and implementation boundaries.
 
 This page explains the scientific hierarchy. [Status](../STATUS.md) owns
 current results and the [roadmap](ROADMAP.md) owns execution order.
@@ -259,9 +269,14 @@ contract must support this progression without making every expensive
 observation mandatory for every candidate.
 
 Evidence distinguishes support direction, identification within the tested
-hypotheses, robustness to analysis choices, and data adequacy. Compatibility
-with a target does not guarantee unique identification. Missing data,
-unresolved alternatives, and operational failures remain explicit.
+hypotheses, robustness to analysis choices, and data adequacy. Supporting a
+different legitimate TQFT is a scientific output: it requires affirmative
+evidence for that interpretation, not merely a mismatch with the intended
+target. A best match in a finite collection need not be an adequate match or
+a unique identification. Missing data, unresolved alternatives, gapless or
+symmetry-breaking explanations, and operational failures remain explicit.
+Evidence for a topological sector coexisting with gapless modes is narrower
+than evidence that a pure TQFT describes the entire low-energy theory.
 
 Known constructions and generic-model search are complementary methods.
 Construction anchors, few-body and local-space simplification, comparisons

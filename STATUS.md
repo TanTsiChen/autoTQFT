@@ -38,6 +38,14 @@ to existing evidence contracts. The detailed observation-to-input inventory,
 fork-contract gap mapping, initial profile, and authoring/consumer examples
 remain to be reviewed. No contract format or additional numerical method is
 qualified by this design reconciliation.
+The [scientific correctness audit](docs/reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+reviews category/TQFT interpretation, construction scope, finite-size
+inference, and verified external inputs. It corrects the documented Galois
+law for FP dimensions and makes alternative-TQFT assessment and external
+development targets explicit. Existing complete-data verification and prior
+resource evidence support separating this input path from high-rank
+production; partial external modular data still do not establish a category.
+No target collection, importer, new schema, or ED implementation was added.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

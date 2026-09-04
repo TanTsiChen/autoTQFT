@@ -587,23 +587,37 @@ period is not silently promoted to a unique real-valued lift.
 Each datum's declared transformation law MUST match the registered behaviour
 below. Relabeling always permutes indices with the object permutation and is
 omitted from the table. Orientation reversal/mirror is **rev**, Deligne product
-**⊠**, and $\sigma$ a Galois automorphism of the field of definition. **Galois is
-a first-class law** here, alongside the four the list above named:
+**⊠**, and $\sigma$ a Galois automorphism of the field of definition. Galois
+transport must also account for the output datum's normalization:
 
 | Datum | gauge | rev (mirror) | ⊠ (stacking) | Galois $\sigma$ |
 |---|---|---|---|---|
-| Frobenius–Perron dim $d_i$ | invariant | invariant | $d_i\,d_j$ | $\sigma(d_i)$, a conjugate eigenvalue |
+| Frobenius–Perron dim $d_i$ | invariant | invariant | $d_i\,d_j$ | unchanged for the same labelled fusion rules |
 | quantum/pivotal dim | invariant | invariant (spherical) | product | $\sigma(\cdot)$ |
-| $S$ / modular $\mathcal S$ | invariant | complex conjugate $\overline{\mathcal S}$ | Kronecker $\mathcal S\otimes\mathcal S$ | structured Galois action |
-| twist $\theta_i$ / modular $T$ | invariant | $\theta_i\mapsto\theta_i^{-1}$ | product | structured Galois action |
-| central-charge phase $e^{2\pi i c/8}$ | invariant | $c\mapsto -c$ | $c\mapsto c_1+c_2$ | permuted with $\mathcal S,T$ |
+| $S$ / modular $\mathcal S$ | invariant | complex conjugate $\overline{\mathcal S}$ | Kronecker $\mathcal S\otimes\mathcal S$ | transport categorical entries; account for the chosen normalization of $\mathcal S$ |
+| twist $\theta_i$ / modular $T$ | invariant | $\theta_i\mapsto\theta_i^{-1}$ | product | $\sigma(\theta_i)$ for the transported ribbon structure; account separately for the framing normalization of $T$ |
+| central-charge phase $e^{2\pi i c/8}$ | invariant | $c\mapsto -c$ | $c\mapsto c_1+c_2$ | recompute the Gauss sum divided by the chosen positive global-dimension square root |
+
+FP dimensions are the distinguished positive fusion-ring values, not arbitrary
+algebraic conjugates. Galois conjugation of defining categorical data leaves
+the integer fusion matrices unchanged. See
+[EGNO, Definition 3.3.3 and Proposition 3.3.6](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+printed page 53, and the
+[local counterexample in the scientific audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md#fp-dimensions-under-galois-conjugation).
+`scientific-ref:EGNO_frobenius_perron_dimension@tensor_categories_2015_section_3_3`
+Transporting other algebraic data does not itself establish a positive or
+unitary output profile; recheck the prerequisites of every published datum.
 
 The exact structural data $F,R$ are gauge-**covariant** by the vertex law in §5;
 the invariants above are gauge-**invariant**, which is why a datum records a
-gauge-invariant value while its source presentation does not. On modular data,
-$\sigma$ realizes the registered structured Galois action — a signed permutation
-of the simple objects with $\sigma(\mathcal S)$ and $\sigma(T)$ — not an
-entrywise map only. A datum whose declared law is contradicted by a metamorphic
+gauge-invariant value while its source presentation does not. A registered
+signed-permutation description of the Galois action on normalized $S$ must
+specify its convention; it is not a universal relabeling rule for $S$, $T$,
+and a scalar central charge together. See
+[EGNO, proof of Theorem 8.14.7 and Equations (8.57), (8.60)](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+printed pages 228--230.
+`scientific-ref:EGNO_modular_Galois_normalization@tensor_categories_2015_sections_8_14_8_15`
+A datum whose declared law is contradicted by a metamorphic
 gauge, relabeling, mirror, or Galois transform of its source is rejected. Under
 rev the negation $c\mapsto -c$ applies to the chosen real lift when one is
 supplied, not merely to the phase modulo its period.

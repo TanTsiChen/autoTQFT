@@ -105,6 +105,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** fixes the categorical `S` trace and balancing conventions, the twist scalar, the inverse-twist diagonal modular-group generator, the projective normalization boundary, and the distinction between a modular datum and its categorical realization.
 - **Applicability:** the repository must first verify the exact premodular/modular child and its spherical/ribbon hypotheses, translate its stored `F/R` convention to the cited trace and balancing equations, and then apply the separately accepted AnyonWiki translation `theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. It must serialize the complete label-indexed standard and source-facing exact results and replay that derivation independently. The citation does not define AnyonWiki's otherwise blank global twist-factor page, authenticate an external value, prove categorifiability of a ring-level datum, make modular data a complete category invariant, or grant source-correctness, mapping, external-error, disposition, release, writer, product, novelty, census, or union authority.
 
+### `EGNO_modular_Galois_normalization@tensor_categories_2015_sections_8_14_8_15`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015); [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final PDF identity recorded in the adjacent EGNO entries.
+- **Locator:** proof of Theorem 8.14.7, Definition 8.15.1, Equations (8.57) and (8.60), printed pages 228--230.
+- **Repository role:** bounds modular Galois transformation laws and central-charge normalization.
+- **Applicability:** transport ribbon data and record the output normalization; the signed-permutation description of normalized S does not supply an identical permutation law for every datum or preserve a unitary profile.
+
 ### `EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
@@ -216,6 +224,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Theorem 4.2; Definition 4.4; Theorem 4.5; Remark 4.6(1).
 - **Repository role:** supplies the modular-subcategory/centralizer ribbon-factorization theorem, the corresponding definition of a prime modular category, finite prime-factor existence, and the warning that such factorizations need not be unique.
 - **Applicability:** a repository factorization claim must still identify and verify the exact full modular subcategory, its centralizer or another complete product-equivalence witness, and the claimed ribbon equivalence; the theorem does not turn absence of a stored factor edge into a primeness proof.
+
+### `Lu_Vishwanath_E8_invertible_response@arxiv_1205_3156v1`
+
+- **Source:** Yuan-Ming Lu and Ashvin Vishwanath, [*Theory and classification of interacting 'integer' topological phases in two dimensions: A Chern-Simons approach*](https://arxiv.org/abs/1205.3156v1).
+- **Pin:** arXiv:1205.3156v1.
+- **Locator:** Section II.2.2, Equation (20) and following paragraphs.
+- **Repository role:** illustrates why anyon content does not fix an invertible response or a real chiral-central-charge lift.
+- **Applicability:** the bosonic Abelian E8 example; this use neither classifies all invertible phases nor qualifies a lattice realization or numerical estimator.
+
+### `Williamson_Dua_Cheng_spurious_TEE@arxiv_1808_05221v1`
+
+- **Source:** Dominic J. Williamson, Arpit Dua, and Meng Cheng, [*Spurious topological entanglement entropy from subsystem symmetries*](https://arxiv.org/abs/1808.05221v1).
+- **Pin:** arXiv:1808.05221v1.
+- **Locator:** Abstract and the section "An example with spurious TEE," including the cluster-state construction and its entropy values.
+- **Repository role:** supplies a counterexample to treating a nonzero extracted entropy constant as universal proof of intrinsic topological order.
+- **Applicability:** the stated regions and subsystem-symmetry setting; the counterexample motivates checking an estimator's assumptions and does not invalidate every entropy protocol.
 
 ### `Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
 

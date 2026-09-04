@@ -89,6 +89,10 @@ a substitute for the roadmap or status page.
   compares the original architecture and detailed realization design with the
   integration rewrite, distinguishing omitted capabilities, existing contract
   obligations, and historical rules that require correction.
+- [Scientific correctness and verified-target bootstrap audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+  checks category/TQFT interpretation, construction and finite-size inference,
+  corrects the FP-dimension Galois law, and reviews external verified inputs
+  for full-chain design without novel-category production.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.

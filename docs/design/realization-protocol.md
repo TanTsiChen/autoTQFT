@@ -30,8 +30,9 @@ here. Toric code is a minimal example for tracing the contract and its use.
 
 The immediate priority is a complete design from category proposal through
 lattice proposal, staged ED assessment, and feedback. It does not require a
-new or previously unknown category. Known categories produced or reproduced
-through the verified theory path are valid inputs. Category proposals should
+new or previously unknown category. Known categories produced internally or
+supplied through an explicitly external verified input path are valid inputs
+when they satisfy the target's required profiles. Category proposals should
 preserve as much useful construction information as is available for lattice
 proposal, with exact facts and suggested mechanisms distinguished. Numerical
 verification is staged by computational cost; it need not run the most
@@ -223,6 +224,29 @@ evidence; they do not force a unique category identity or alter a theory
 record's exact grade. A joint view can assemble both sides without requiring
 one shared internal schema or release schedule.
 
+### Verified external inputs for development
+
+A small collection of known verified external targets can exercise the full
+chain while category production develops independently. Complete supplied
+presentations, or complete outputs of applicable known constructions, must
+cross the required exact verification boundary. This is different from
+searching for missing F/R data. A fusion ring, a label, or self-consistent
+modular data alone does not become a verified category target.
+
+Expose eligible entries through the same public immutable reading boundary,
+including source origin, category evidence, the required TQFT profiles,
+conventions, useful lineage/seeds, and explicit missing information. Reuse
+existing identity evidence and state its scope; do not require a global
+catalogue quotient before studying one target. A source-specific production
+receipt must not be fabricated for an imported entry.
+
+This collection serves realization development and is separate from
+source-blind proposal benchmarks, novelty measurement, and public database
+release. It need not close any external database. The first entries and
+minimal adapter or collection view remain to be confirmed. The
+[scientific audit](../reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md#a-verified-external-target-collection-is-a-sound-development-input)
+records the available verifier, source-data limits, and prior cost evidence.
+
 ### Theory information for lattice proposal
 
 The narrow development dependency is compatible with a rich scientific
@@ -320,6 +344,21 @@ an arbitrary small cluster need not equal an asymptotic TQFT. Insufficient
 data, unresolved alternatives, and an unknown phase are valid results. A
 failed target comparison need not identify the actual phase.
 
+Support for another legitimate TQFT is a positive scientific output. It
+requires a checked mathematical target and affirmative numerical evidence for
+that interpretation under its own prerequisites. A target mismatch or the
+best score in a finite collection is insufficient. Preserve gapless and
+symmetry-breaking explanations; a topological sector coexisting with gapless
+modes does not establish that a pure TQFT describes the entire infrared theory.
+
+Use the existing hypothesis snapshots and comparison/evidence contracts to
+retain compatible alternatives, untested possibilities, and useful
+discriminating follow-up. An alternative suggested by the observations has an
+exploratory origin. Validate its mathematical interpretation and seek fresh
+discriminating observations where feasible; otherwise retain the limit of
+reusing the same data. A numerical reconstruction lacking a complete verified
+category remains a proposal to the theory loop.
+
 Modular data remain useful but do not uniquely determine every category.
 Preserve unresolved distinctions when the chosen observations cannot separate
 them; an exactly verified reconstruction is still only one compatible
@@ -327,6 +366,11 @@ candidate unless the identification claim has additional evidence.
 See [Mignard and Schauenburg, arXiv:1708.02796v2](https://arxiv.org/abs/1708.02796v2),
 Lemma 3.1 and Corollary 4.2.
 `scientific-ref:Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
+
+The [scientific audit](../reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md#what-finite-size-observations-can-establish)
+also gives counterexamples to identifying topological order from degeneracy
+or an entropy constant alone. Observation applicability and discrimination
+must be reviewed before using either as an acceptance gate.
 
 ## 7. Lattice contract and staged numerical design
 
@@ -510,6 +554,12 @@ attempts, and the full denominator. Resource-based deferral, method
 inapplicability, and numerical failure remain distinct from scientific
 counterevidence. Promotion reflects the stated scientific question and policy,
 not a demand to reproduce the target answer.
+
+Keep unexpected candidate phases available for alternative-target assessment.
+A target-specific early screen may prioritize its intended target, but its
+screening yield cannot be reported as total TQFT discovery yield. The retention
+and follow-up policy must make this selection visible without requiring every
+screened candidate to receive every costly observation.
 
 ED is a numerical method with its own implementation and accuracy obligations.
 It can supply scoped physical evidence; it is not restricted to screening for

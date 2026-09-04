@@ -1,8 +1,17 @@
 # External validation source pins
 
 `sources/` contains versioned manifests and query contracts for external
-scientific validation. The external source bytes remain in a machine-local
-data workspace and never become proposal answers or product database content.
+scientific inputs and validation. The external source bytes remain in a
+machine-local data workspace. They never become answers for a source-blind
+proposer or acquire product-database authority through a source pin.
+
+The [realization design](../docs/design/realization-protocol.md#verified-external-inputs-for-development)
+also permits an explicitly external development target collection. Complete
+supplied category data or outputs of applicable known constructions must meet
+the required exact category and target profiles. Source-datum self-consistency
+is a separate, narrower result. Preserve external origin and verification
+evidence; this collection is neither source-blind discovery nor a public
+database release. Concrete collection packaging remains a design task.
 
 Current benchmark progress is in [Status](../STATUS.md); its later priority is
 in the [Roadmap](../docs/ROADMAP.md). Dated external-source results remain in

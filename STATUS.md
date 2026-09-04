@@ -22,11 +22,12 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The current exact scientific-development checkpoint is `09837ce0`. Its
-lifecycle inventory contains 691 executable sources and 286,330 physical
+The current exact scientific-development checkpoint is `fc1a8c44`. Its
+lifecycle inventory contains 691 executable sources and 286,344 physical
 source lines: 62 `live-core`, 629 `claim-scoped`, 0 `historical`, and 0 pending
-`retire`. It adds one bounded 108-line `Z/3 x Z/3` adapter and reuses the
-existing complete finite-symmetry path. P1-R113 remains the protected refactor
+`retire`. Relative to the rank-nine feasibility checkpoint, it retains the
+same executable inventory and changes one existing exact Julia kernel owner by
+14 net lines. P1-R113 remains the protected refactor
 checkpoint at exact commit `91aeaafa`. It follows the
 terminal S2 external comparison by replacing only the consumed reference-preparation
 boundary of the duplicated rank-two/rank-three action cluster with one compact
@@ -406,6 +407,16 @@ campaign is added: the next P1-A work is a fixed-subject SP2
 algorithm/representation experiment preserving independent replay and exact
 equivalence semantics. See the
 [rank-16 diagnostic report](docs/reports/pointed-z4-z4-rank16-resource-diagnostic-2026-09-04.md).
+That first fixed-subject experiment is now terminal at exact code commit
+`fc1a8c44`. It relies on the pinned PID kernel-basis contract and retains the
+full public saturation validator while avoiding an immediate redundant dense
+Smith-form replay inside the producer. The rank-16 result is byte-identical,
+including kernel SHA-256 and SP2, and the Python validator independently
+accepts it. Runtime falls from 3,994.72 to 1,029.39 seconds, a 3.88-fold
+speedup, but peak RSS rises from 14.41 to 15.60 GB. The clean safe-copy gate
+passes. This is accepted as a time optimization only; the 67.6 MB
+representation, memory cost, and closed campaign boundary remain. See the
+[performance differential](docs/reports/sp2-rank16-producer-saturation-performance-2026-09-04.md).
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

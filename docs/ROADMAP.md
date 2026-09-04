@@ -57,9 +57,13 @@ The current executable slice is:
    direct rank-16 `Z/4 x Z/4` diagnostic closes construction and verification
    cheaply, but generic SP2 takes 3,994.72 seconds, 14.4 GB peak RSS, and a
    67.6 MB kernel for one member. Keep the 256-point, 28-orbit stratum out of
-   profile and campaign code. Next improve the existing SP2
-   algorithm/representation on this exact fixed subject without weakening its
-   independent Python replay or equivalence semantics.
+   profile and campaign code. The first fixed-subject SP2 experiment now
+   removes a redundant producer-side Smith replay while retaining the full
+   supplied-data validator. It emits byte-identical kernel/SP2 output and
+   reduces runtime from 3,994.72 to 1,029.39 seconds, but raises peak RSS from
+   14.41 to 15.60 GB. Keep the campaign closed. Next evaluate exact lattice
+   reuse across members sharing the same based ring and support before any
+   identity-format change.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -188,6 +192,17 @@ accepts that exact kernel in 142.84 seconds. All stages use zero swaps. The
 [diagnostic report](reports/pointed-z4-z4-rank16-resource-diagnostic-2026-09-04.md)
 therefore keeps the campaign closed and selects the saved spec as the next
 fixed SP2 performance workload.
+
+The first fixed-workload differential is terminal at exact code commit
+`fc1a8c44`. The pinned integer-kernel producer already returns a basis over the
+PID `ZZ`; retaining row-Hermite, rank, annihilation, and independence checks
+while leaving the full public Smith-form saturation validator unchanged avoids
+one immediate duplicate proof. The candidate preserves all 67,564,063 kernel
+bytes and the exact SP2, passes independent Python replay and the clean
+safe-copy gate, and reduces elapsed time by 74.2 percent. Its 15.60 GB peak RSS
+is 8.3 percent worse, so representation/memory and campaign readiness remain
+open. The exact evidence is in the
+[performance report](reports/sp2-rank16-producer-saturation-performance-2026-09-04.md).
 
 The next Z14 stages are themselves known-heavy. Their fixed structural
 denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
@@ -650,11 +665,14 @@ category, and passes the same verifier/identity/retention/reopen path. The
 odd-root control, not an LLM method benchmark. Before implementing another
 profile, run one direct `Z/4 x Z/4` member through exact construction,
 verification, identity, and resource measurement. Admit a larger stratum only
-if that rank-16 diagnostic is computationally usable. The diagnostic now
-closes with exact verifier and identity agreement but rejects immediate
-campaign activation: generic SP2 dominates at about 66.6 minutes and 14.4 GB
-RSS for one member. Optimize and independently replay that fixed identity
-workload before adding any stratum implementation.
+if that rank-16 diagnostic is computationally usable. The diagnostic rejects
+immediate campaign activation. Its first exact performance differential lowers
+SP2 time from about 66.6 to 17.2 minutes with identical bytes and independent
+replay, but memory rises to 15.60 GB and the output remains 67.6 MB. Keep the
+stratum out of profile code while testing whether one validated lattice can be
+reused across members with the same based ring and support. Any compact
+identity format is a separate versioned proposition, not a shortcut in that
+experiment.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

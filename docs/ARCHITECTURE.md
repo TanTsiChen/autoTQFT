@@ -348,6 +348,16 @@ for the existing identity owner, not permission to add a family route,
 campaign, compact-identity shortcut, second equivalence relation, or weaker
 replay path.
 
+The first fixed-subject optimization changes only how the existing Julia
+producer establishes a basis it has just constructed. Over the pinned PID
+`ZZ`, the kernel operation returns a basis of the integer kernel; row-Hermite
+canonicalization preserves that lattice. The producer therefore retains
+shape, rank, HNF, annihilation, and independence checks without immediately
+replaying dense Smith form. The public supplied-basis validator still performs
+the full saturation test, and the Python replay remains independent. Exact
+rank-16 kernel bytes and SP2 are unchanged. This is a kernel implementation
+improvement, not another identity owner or Python/Julia framework layer.
+
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one
 pre-run plan, conservative reuse of a whole independently reopened member

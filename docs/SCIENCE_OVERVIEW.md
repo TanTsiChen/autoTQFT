@@ -34,6 +34,13 @@ preserves their relations and histories; none is inferred from a generic
 success flag. Global classification and universal decidability of physical
 realization are not prerequisites or promises of this research loop.
 
+The current end-to-end design can use known verified categories. Discovering
+an unknown category is not required to design or exercise category proposal,
+lattice proposal, numerical assessment, and feedback. Preserve useful
+construction lineage, available structural data, and graded realization seeds
+from the theory path for downstream model proposal. Identity deduplication
+must not erase those scientifically distinct sources of guidance.
+
 This page explains the scientific hierarchy. [Status](../STATUS.md) owns
 current results and the [roadmap](ROADMAP.md) owns execution order.
 
@@ -242,6 +249,14 @@ design. They must not substitute expected features for measured ones or
 repair unfavorable observations. Preserve adaptive selection history and
 separate exploratory feedback from confirmation. A model can be characterized
 without a target, and a mechanism can fail while the model remains viable.
+
+Numerical verification is staged by computational cost: definition and
+applicability checks, calibrated small-system screens, then selected more
+expensive computations addressing unresolved questions. The actual order
+depends on model, method, and resources. Screening success does not establish
+the full realization claim; budget-based deferral does not refute it. The
+contract must support this progression without making every expensive
+observation mandatory for every candidate.
 
 Evidence distinguishes support direction, identification within the tested
 hypotheses, robustness to analysis choices, and data adequacy. Compatibility

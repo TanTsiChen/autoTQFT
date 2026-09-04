@@ -14,9 +14,11 @@ fit, or running computation is a released mathematical claim.
 The scientific objective spans category search, model proposal, numerical
 characterization, and evidence assessment. A suitable verified target can
 support a realization study while category development continues. Concrete
-realization designs are confirmed incrementally; general lattice models drive
-the initial automated ED framework. Coupled-wire, continuum model, and action
-outputs remain within the broader
+realization designs are confirmed incrementally. The integration work designs
+a human- and AI-readable lattice contract from existing ED capabilities and
+staged observation requirements. Known categories can exercise the full design;
+new-category discovery is a separate scientific result. Coupled-wire,
+continuum model, and action outputs remain within the broader
 [scientific scope](docs/SCIENCE_OVERVIEW.md#from-category-to-realization).
 See the [realization design](docs/design/realization-protocol.md).
 

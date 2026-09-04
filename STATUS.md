@@ -21,19 +21,23 @@ The new candidate entry guards missing coverage, while two reproduced summary
 problems still obscure unresolved multiplicity or S-branch evidence. Earlier
 claim-aggregation and local-projection defects remain in their affected paths.
 The workspace cleanup policy also needs adaptation for retained study evidence.
-The integration branch has not yet assembled these mechanisms into a reusable
-automated ED path. The toric-code probe is a minimal test example for that
-framework; the component checks and isolated calculations do not establish
-framework completion or qualify a lattice realization. Concrete protocols and
-interfaces remain open under the
-[automated ED requirements](docs/design/realization-protocol.md#7-automated-ed-framework-and-incremental-design).
+The integration branch currently owns lattice contract and interface design,
+using the existing ED framework, examples, and planned observations as consumer
+requirements. ED implementation remains with the numerical workstream. The
+contract is intended for human review and primarily AI authoring and numerical
+handoff. The toric-code probe is a minimal example; it does not qualify the
+contract, a full numerical workflow, or a realization. The
+[contract design](docs/design/realization-protocol.md#7-lattice-contract-and-staged-numerical-design)
+now explicitly requires useful theory/construction information, permits known
+categories for the full-chain design, and stages ED verification by cost.
 The [early-design preservation audit](docs/reports/early-realization-design-preservation-audit-2026-09-04.md)
 identified omitted construction, mechanism, search, and control uses. The
 [current design](docs/design/realization-protocol.md#3-logical-responsibilities-and-connections)
 now maps their scientific roles, many-to-many relations, and module handoffs
-to existing evidence contracts. This is a design reconciliation; the concrete
-ED consumer requirements, fork-contract gap mapping, supported profile, and
-interfaces still need review. No additional numerical method is qualified.
+to existing evidence contracts. The detailed observation-to-input inventory,
+fork-contract gap mapping, initial profile, and authoring/consumer examples
+remain to be reviewed. No contract format or additional numerical method is
+qualified by this design reconciliation.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

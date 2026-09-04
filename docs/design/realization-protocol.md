@@ -1,8 +1,8 @@
-# Realization research and automated lattice ED design
+# Category-to-lattice contract and numerical study design
 
 **Audience:** theory, lattice-model, and numerical-method contributors
 **Status:** confirmed scientific requirements; concrete designs remain provisional
-**Purpose:** guide incremental development of the realization research loop
+**Purpose:** design the lattice proposal-to-numerics contract within the research loop
 **Decision:** [ADR 0055](../decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
 
 The [scientific overview](../SCIENCE_OVERVIEW.md) owns the research objective.
@@ -20,18 +20,29 @@ characterization, scoped evidence assessment, and subsequent research.
 Realization work can consume one suitable verified target while category
 development continues. The initial numerical scope is ED; DMRG follows later.
 
-The engineering deliverable of this integration line is a reusable automated
-ED framework for the numerical part of that research loop. Toric code serves
-as a minimal test example for the framework. Reproducing its known answer is
-a calibration check, not the development objective or the framework's
-completion criterion.
+The current deliverable of this integration line is the lattice contract
+connecting model proposal to automated numerical study. Use the existing ED
+framework, examples, and planned observations to determine what that contract
+must express. The integration line owns contract and interface design;
+numerical maintainers continue ED implementation. Framework design supplies the
+consumer requirements, rather than creating an ED implementation workstream
+here. Toric code is a minimal example for tracing the contract and its use.
+
+The immediate priority is a complete design from category proposal through
+lattice proposal, staged ED assessment, and feedback. It does not require a
+new or previously unknown category. Known categories produced or reproduced
+through the verified theory path are valid inputs. Category proposals should
+preserve as much useful construction information as is available for lattice
+proposal, with exact facts and suggested mechanisms distinguished. Numerical
+verification is staged by computational cost; it need not run the most
+expensive applicable observations on every candidate.
 
 General lattice models drive current framework development. The broader
 [scientific scope](../SCIENCE_OVERVIEW.md#from-category-to-realization) also
 retains coupled-wire constructions, continuum many-body models such as FQHE
 candidates, and topological action presentations as complementary outputs.
 Section 8 distinguishes their roles; preserving them does not require the
-first ED implementation to support every route.
+initial lattice contract profile to support every route.
 
 Keep three choices separate. The scientific mainline connects verified targets
 to physical candidates and tested realization claims. Construction routes
@@ -45,7 +56,11 @@ accounting serve all routes.
 |---|---|
 | Exact target data and explicit TQFT interpretation | First target, supported input profile, and concrete interchange format |
 | Explicit model and independently checked implementation | Hamiltonian representation, compiler boundary, geometry, and basis |
-| Reusable automation for a declared class of lattice inputs | Initial supported capabilities, execution entry, and extension boundaries |
+| A human-readable contract primarily used by AI for proposal and numerical handoff | Normative representation, authoring template, validation rules, and reference examples |
+| Automated numerical consumption for a declared class of lattice inputs | Required consumer capabilities and interfaces, informed by existing ED implementations |
+| A complete chain design using suitable verified categories, including known ones | First target and end-to-end example; novelty is evaluated separately |
+| Preserve useful theory and construction information for lattice proposal | Consumer-selected data requests, lineage references, and graded realization seeds |
+| Numerical verification staged by computational cost | Cost estimates, stage contents, calibrated screening, and continuation rules |
 | Reliable finite-system solutions and observations | ED algorithm, spectral coverage, observable set, and extraction methods |
 | Evidence independent of the desired answer | Information boundaries, error models, controls, and acceptance criteria |
 | Preserved hypotheses, alternatives, failures, and feedback | Concrete record shapes, search policy, and presentation |
@@ -175,8 +190,10 @@ model, parameter and geometry scope, evidence, and unresolved alternatives;
 they are not a permanent category label on a model family.
 
 Construction seeds and lineage can cross the theory boundary as immutable
-inputs when useful. Algebraic or affine symmetry used in category generation,
-categorical symmetry, microscopic Hamiltonian symmetry, and an action used in
+inputs. Preserve useful available information rather than reducing a category
+handoff to an anonymous identity or modular fingerprint. Algebraic or affine
+symmetry used in category generation, categorical symmetry, microscopic
+Hamiltonian symmetry, and an action used in
 a numerical representation are distinct objects. Record any map between them;
 do not inherit a physical symmetry from a shared name.
 
@@ -205,6 +222,36 @@ Correspondences cite the tested target or compatible alternatives and their
 evidence; they do not force a unique category identity or alter a theory
 record's exact grade. A joint view can assemble both sides without requiring
 one shared internal schema or release schedule.
+
+### Theory information for lattice proposal
+
+The narrow development dependency is compatible with a rich scientific
+handoff. Category and symmetry proposal/completion paths should preserve
+available information useful to construction, not only terminal identity.
+This retains the purpose of
+[ADR 0019, D3 and D6](../decisions/0019-dual-discovery-coordinates-and-symmetry-lineage.md)
+and the existing [realization seed](symmetry-native-proposal-lane.md#realization-seed).
+
+| Information to expose when available | Use by lattice proposal | Required distinction |
+|---|---|---|
+| Verified category data, structures, and exact topological predictions | Determine the actual target, admissible constructions, and proposed discriminators | Retain conventions, required profiles, availability, ambiguity, and exact evidence references |
+| Construction lineage and parameters: group/root data, levels, global forms, cocycles, gradings, representation labels, and construction operations | Recover microscopic building blocks and reasons to try particular routes | These are source-specific structures; algebraic symmetry is not automatically microscopic symmetry |
+| Presentation relations such as current algebra, conformal embedding/coset, center, gauging, or condensation data | Supply candidate wire, lattice, or action constructions | Preserve the actual maps and their checked premises; a category identity collision does not transfer richer TQFT data or every seed |
+| Realization seeds, controlled limits, possible couplings, and mechanism predictions/falsifiers | Propose explicit models and economical tests | Tag proposed, conditional, and exact subclaims separately; none replaces numerical observations |
+| Applicability restrictions and unresolved information | Avoid impossible interpretations and request useful follow-up theory work | A missing datum, unavailable route, or untested assumption is explicit and scoped |
+
+Use the existing topological-data requests/manifests and construction relations
+to expose a concise indexed view with immutable references to detailed data.
+An AI consumer should be able to retrieve relevant definitions and evidence
+without receiving every large coefficient table in its initial context. Keep
+multiple construction lineages for one category and their own provenance.
+
+Preserve and expose useful available information; request additional expensive
+data according to the selected construction or observation need. Optional
+enrichment must not become a demand to complete every presentation or discover
+a novel category before testing the contract. Distinguish missing prerequisites
+of a selected route from optional guidance. This is a consumer requirement,
+not authorization to couple to private theory code or change its exact verifier.
 
 ## 5. Independence from desired outcomes
 
@@ -281,33 +328,61 @@ See [Mignard and Schauenburg, arXiv:1708.02796v2](https://arxiv.org/abs/1708.027
 Lemma 3.1 and Corollary 4.2.
 `scientific-ref:Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
 
-## 7. Automated ED framework and incremental design
+## 7. Lattice contract and staged numerical design
 
-Given a lattice-model specification and numerical request within its declared
-capabilities, the framework should automate input and implementation checks,
-method and resource planning, ED execution, applicable observable extraction,
-numerical-quality assessment, and result retention. A realization study adds
-comparison with an independently verified target through the boundary in
-Section 4. Standalone numerical execution does not require a target category.
+The contract must let a human or AI proposer express an explicit lattice
+model, and let an automated numerical consumer determine the finite problem,
+applicable observations, missing information, and next affordable computation.
+Study the existing ED path as a consumer and source of examples. Design the
+handoff, observation requirements, and evidence feedback here; ED algorithms,
+runtime implementation, and their qualification remain numerical work.
 
-Generality is defined by supported inputs and capabilities, not by a promise
-to solve every lattice model. Model-specific geometry and operator definitions
-enter through explicit scientific inputs or checked implementations. The
-shared execution and evidence logic must not dispatch on a test model's name
-to supply its expected degeneracy, observables, or conclusion. A known-answer
-oracle belongs to the test comparison, separate from numerical production.
+The reviewed contributor fork at `f76c64bd20ecd3c07d985f71fd58b497d2cf600e`
+already has a documentation-only `lattice_contract/` with geometry and local
+space vocabularies, a Hamiltonian Markdown standard, a template, examples, and
+an authoring prompt for people and agents. Its standard explicitly distinguishes
+normative prose from mechanical validation. These are inputs to the design,
+alongside its ED capabilities and observation workflows; they are not an empty
+slot to replace with an assumed JSON schema. The source is identified in the
+[fork review](../reports/lattice-ed-fork-execution-review-2026-09-04.md).
+The existing local [lattice-model schema](../../harness/contracts/lattice-model.v1.schema.json)
+and [example](../../harness/contracts/examples/toric_code.lattice-model.json)
+are another representation to compare semantically, not evidence of a single
+already unified proposal-to-numerics contract.
 
-The first implementation must demonstrate a reusable automated path: the
-minimal example and controls use the same entry, produce observations through
-the same checked stages, and retain adequate, inconclusive, and failed outcomes
-without manual reconstruction of intermediate evidence. Changing a model or
-parameter within the supported input profile must not require rewriting the
-shared workflow or acceptance logic. Passing a hand-assembled toric-code
-calculation alone does not establish this property.
+### Human and AI use of the same contract
 
-These are framework requirements, not fixed package boundaries, a schema,
-or a mandatory universal observable battery. Concrete interfaces and the first
-supported profile remain subject to incremental confirmation.
+Use English definitions, mathematical expressions, named fields or sections,
+and examples that people can review and AI can author and consume consistently.
+The normative content must identify every symbol, unit, domain, reference,
+indexing convention, operator action, support-counting rule, and boundary
+identification used by the model. Narrative explanations and predicted phases
+must not silently define or modify those facts.
+
+Specify which information is required to define the model and which is only
+required for a selected numerical stage. Parameterized families can remain
+parameterized until finite instantiation. Unresolved symmetry knowledge may
+block a reduction or observation without making the Hamiltonian undefined.
+Missing Hamiltonian-defining information must be reported rather than filled
+from a model nickname or the desired answer.
+
+References must resolve to explicit versions of shared definitions. Authoring,
+consumer interpretation, and validation must agree on one scientific meaning;
+an AI-generated assertion of completeness or symmetry is not independent
+validation. Review examples in both directions: can an author specify the
+model, and can a separate consumer recover its terms and requirements without
+private context? Design checks should cover changed parameters/geometries and
+missing or contradictory definitions, using existing examples and available
+checks before adding runtime machinery.
+
+Keep the physical model, optional proposal rationale/target references,
+finite-instance choices, observation/campaign plan, backend configuration, and
+returned evidence distinguishable. The contract connects these through the
+existing assembly, instantiation, conformance, and observation semantics; it
+does not put every solver setting into the physical definition. Whether the
+normative representation uses constrained Markdown, structured blocks, a
+separate machine format, or a checked combination remains a concrete design
+choice. No parallel inconsistent prose and machine definitions should result.
 
 ### Derive contracts from calculation and validation needs
 
@@ -351,9 +426,11 @@ conditional, who supplies or derives it, how it is checked, and what remains
 unresolved if it is unavailable. Compare that inventory with the existing
 contract before proposing additions. Physical semantics belong in the model
 contract; backend encodings and solver tuning should not become physical
-definitions merely because ED consumes them. Confirm the smallest supported
-profile, exercise it through the minimal example and controls, and refine the
-contract when the implementation exposes a concrete missing requirement.
+definitions merely because ED consumes them. Map each requirement to the
+existing fork contract and numerical consumer, identify gaps, and propose the
+smallest coherent profile. Trace existing examples through that proposal before
+requesting implementation changes. A missing ED capability is recorded as a
+consumer obligation; it does not turn this contract task into solver development.
 
 The inventory must account for prospective modular measurements even if their
 implementation follows the first spectral calculation. A coordinate-to-index
@@ -390,7 +467,49 @@ raw overlaps or transport results separately from the inferred modular data.
 If no supported method is applicable, retain the missing conditions and the
 unresolved observation. This neither refutes the target phase nor establishes
 that no alternative method could extract S/T. These requirements do not select
-a universal S/T protocol or require all routes in the first implementation.
+a universal S/T protocol or require every method in the initial consumer profile.
+
+### Verification staged by computational cost
+
+Cost-staged numerical verification is a confirmed design requirement. The
+historical protocol at `1c208063d47de13728c84819d2e73cc52c46e673`, Sections 2--4,
+already distinguished contract/physics checks, inexpensive ED screening, and
+more expensive discriminating measurements. Preserve that economy while
+reviewing each method's applicability and evidence rules. The old fixed budget
+ratio, compulsory DMRG rung, and universal observable ladder are not required.
+
+The following responsibilities organize a staged plan. They do not freeze a
+universal order of observables or prescribe new executables:
+
+| Stage responsibility | Work to map to existing or planned numerical capabilities | Contract information and returned decision |
+|---|---|---|
+| Definition, applicability, and cost checks | Resolve definitions, finite geometry, terms, constraints, nominated symmetries, and representation size before expensive runs | Report model validity, method prerequisites, estimated resources, and items to repair or supply; a definition error is not a phase refutation |
+| Small-instance screening | Use small affordable ED instances and calibrated spectral, local-order, or other relevant inexpensive diagnostics | Record sizes, sectors, achieved coverage, observation quality, screening policy, and reasons to continue, revise, or defer; a screen pass is not full identification |
+| Targeted follow-up | Select computations addressing the remaining alternatives, such as additional sizes/sectors, loop operators, responses, or applicable entanglement/modular measurements | State the unresolved scientific question, added cost, dependencies, discriminating observations, and what the result can establish |
+| Confirmatory study within the available ED budget | Assemble the selected finite-size, geometry, parameter, or perturbation study and the justified analysis family | Retain scoped support, counterevidence, or unresolved claims and their limits; expensive or unavailable observations remain explicit |
+
+Actual scheduling follows dependencies and estimated/measured computational
+cost, including Hilbert-space/sector dimensions, requested spectrum and states,
+parameter/path sampling, precision, memory, and extraction cost. A modular
+overlap may be economical for one model while a larger spectral calculation
+dominates another; do not assign a universal cost rank from the observable's
+name. Reuse compatible completed validated results with their provenance.
+
+Each stage plan states its input requirements, allowed methods, computation
+budget, requested observations, achieved-quality checks, and rules for
+continuation, revision, stopping, or deferral. These belong to numerical
+requests/campaigns linked to the model contract. Increasing size or changing
+the next request must not silently change the Hamiltonian family. This makes
+later method requirements visible without making every later observation a
+prerequisite for the first small calculation.
+
+Only appropriately calibrated screens may gate expensive follow-up; advisory
+proxies can rank candidates but cannot establish physical rejection. Record
+false-negative concerns, exploration/validation selection, screened-out
+attempts, and the full denominator. Resource-based deferral, method
+inapplicability, and numerical failure remain distinct from scientific
+counterevidence. Promotion reflects the stated scientific question and policy,
+not a demand to reproduce the target answer.
 
 ED is a numerical method with its own implementation and accuracy obligations.
 It can supply scoped physical evidence; it is not restricted to screening for
@@ -409,14 +528,13 @@ The following are review questions, not a frozen protocol or test list:
 | How are false positives detected? | Suitable negative or distorted controls and competitive explanations, alongside positive controls |
 | What supplies independent assurance? | Checks targeting different plausible error sources; repeated sessions or two frontends sharing a kernel do not automatically supply independence |
 
-Toric code supplies the minimal test example; controls must also exercise
-different numerical outcomes and missing or invalid evidence through the same
-framework. The finite geometries, observables, criteria, and control set remain
-to be confirmed. These cases can qualify particular capabilities within their
-tested domains, not establish generality from one known answer. Proposal,
-feedback, and target-discrimination performance need their own trials and
-accounting. A realization study may end in support, counterevidence, or an
-informative inconclusive result.
+Toric code supplies a minimal contract walkthrough. Other existing examples
+and deliberate omissions should expose differences in physical semantics,
+stage readiness, and AI interpretation. Contract review traces information
+through the existing numerical path and records implementation gaps for its
+maintainers. It does not require this integration line to build or qualify the
+ED runtime. Numerical qualification, automated proposal performance, and
+target-discrimination trials retain their own scopes and owners.
 
 ### Method-specific issues already identified
 
@@ -546,13 +664,15 @@ Post-hoc explanations can be useful, with their origin and further tests visible
 Proposal methods can be deterministic, LLM-assisted, literature-informed, or
 human. Their origin has no acceptance authority. Family instantiation,
 mutation, hybridization, new-family proposals, anchor-and-deform search, and
-few-body simplification are candidate strategies, not a compulsory funnel.
+few-body simplification are configurable proposal strategies. Cost-staged ED
+verification is required independently of which proposal strategy is chosen.
 Family playbooks should summarize retained evidence, failed attempts, and
 applicability, rather than becoming uncheckable success stories.
 
 Compare mechanism-guided and direct proposal empirically under declared
 budgets, control arms, and adequate exploration. Calibrated inexpensive ED
-screens and later methods can guide resource allocation. Cost or tractability
+screens precede selected more costly follow-up under the staged plan; the
+concrete method order depends on cost and applicability. Cost or tractability
 ranking is separate from physical rejection. A learned proxy is an acquisition
 tool, not a verifier, and its data and selection history remain visible.
 

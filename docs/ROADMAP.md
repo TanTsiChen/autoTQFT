@@ -230,38 +230,52 @@ delegate coupled repository development.
 
 Work on `integration/category-lattice-ed` in its own worktree. The scientific
 requirements are confirmed; concrete designs remain subject to incremental
-review in [the realization design](design/realization-protocol.md). Build a
-reusable automated ED framework for general lattice models as the numerical
-component of the category-to-lattice research loop. Toric code is its minimal
-test example; reproducing that model is not the deliverable. DMRG is deferred,
-and the existing theory tasks continue independently.
+review in [the realization design](design/realization-protocol.md). The current
+deliverable is the human-readable, primarily AI-consumed lattice contract that
+connects model proposal to automated numerical study. Derive it from existing
+ED capabilities, examples, and planned observations. Numerical maintainers
+continue ED implementation; this integration line owns the contract and
+end-to-end interface design. DMRG is deferred and theory development continues
+independently.
+
+Design the complete category proposal -> lattice proposal -> staged ED
+assessment -> feedback chain using suitable verified targets. A previously
+unknown category is not required. Preserve useful available theory data,
+construction lineage, and graded realization seeds for lattice proposal through
+public immutable references. Numerical verification must be staged by
+computational cost; exact stage contents and thresholds remain to be confirmed.
 
 Coupled-wire constructions, continuum many-body models such as FQHE candidates,
 and topological action presentations remain complementary scientific routes
 under the [scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization).
 Preserve their own claims and connections to lattice studies. Their executable
-support follows a concrete study and does not block the lattice ED mainline.
+support follows a concrete study and does not block the lattice contract work.
 
 Use the [completed scoped fork review](reports/lattice-ed-fork-execution-review-2026-09-04.md)
 of `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
-`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` to select reusable mechanisms and
-the defects to resolve in the consumed path. The audit is evidence for that
-selection, not qualification of the full acceptance or artifact CLI path.
+`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` as the implementation baseline.
+Review its existing geometry/local-space definitions, Hamiltonian Markdown
+standard, template, authoring prompt, examples, and numerical consumers
+together. Preserve the distinction between documented capability and qualified
+execution. Record implementation defects as obligations for the numerical
+workstream before the affected results can supply scientific evidence.
 
 Use the [scientific capability and handoff map](design/realization-protocol.md#3-logical-responsibilities-and-connections),
 reconciled against the
 [early-design preservation audit](reports/early-realization-design-preservation-audit-2026-09-04.md).
 It retains construction routes, complementary outputs, the four mechanism
 connections and validity studies, search experiments, and control purposes.
-The initial lattice ED path exercises a bounded part of this scope; later
-branch implementations follow concrete studies. Historical universal gates,
-unsafe extraction rules, and fixed proposal quotas remain superseded.
+The initial contract profile exercises a bounded part of this scope; later
+branch support follows concrete studies. Preserve cost-staged validation while
+keeping historical universal gates, unsafe extraction rules, compulsory DMRG,
+and fixed proposal quotas superseded.
 
-First map requested observations and validation obligations to the information
-ED must consume, derive, and retain. Record mandatory and conditional inputs,
-their scientific meaning, ownership, checks, and behavior when evidence is
-missing. Reuse the existing assembly, instantiation, conformance, observation,
-analysis, and evidence responsibilities in the core contracts. Distinguish
+First build a consumer-requirements table covering proposal guidance, model
+definition, requested observations, validation obligations, estimated cost,
+and returned evidence. Record required and conditional inputs, their meaning,
+producer/consumer, checks, and behavior when missing. Reuse existing assembly,
+instantiation, conformance, observation, analysis, and evidence responsibilities
+in the core contracts. Distinguish
 physical model definitions and finite instances from basis representations,
 optional symmetry reduction, observable-method
 applicability, solver controls, and measured quality. Include geometry,
@@ -269,33 +283,34 @@ oriented-cycle, symmetry-action, and deformation-path requirements for
 prospective S/T methods even when their implementation comes later; valid ED
 alone does not qualify a modular extractor. Compare this inventory with the
 fork's lattice contract and numerical stages to identify concrete gaps before
-proposing contract changes.
+proposing contract changes. Separate Hamiltonian completeness from readiness
+for each successive numerical stage.
 
-Use that review to confirm the initial supported profile and the smallest
-interfaces needed for a reusable automated path. Then use toric code and
-controls through the same entry to test that path, including model or parameter
-changes and incomplete numerical evidence. The existing full-spectrum and
-local-operator probes inform these tests; their geometry, algorithms, and
-thresholds remain provisional. Refine the contract from demonstrated missing
-requirements. Completion requires reusable automation and honest evidence
-handling, not just a successful toric-code calculation.
+Use that review to propose the initial contract profile, normative English
+definitions, reusable authoring template, reference examples, and validation
+responsibilities. Reconcile the fork's Markdown standard and the existing
+local lattice-model schema at the semantic level before choosing a format.
+Human and AI readers must recover the same model and explicit unresolved items.
+Keep physical definitions distinct from target guidance, numerical requests,
+backend configuration, and measured outcomes.
 
-Keep standalone lattice numerics usable without a target category. Add the
-smallest public reader of immutable verified target data when connecting the
-numerical results to a realization hypothesis. Reuse reviewed fork mechanisms
-where they serve the confirmed framework scope. Resolve each coverage,
-quantification, failure-semantics, normalization, or summary
-ambiguity problem before using the affected component for scientific evidence.
-Preserve previous studies and selection history in external run roots; the
-fork's whole-workspace cleanup is not an integration default. The first concrete
-request must identify its worker, independent checks, and retained outputs.
-The review does not imply adoption of the whole branch or qualification of its
-results. After qualifying the supplied-model ED path, connect a fixed verified
-target to downstream comparison and test the resulting evidence assessments.
-Then exercise automated model proposal and feedback under a declared search
-scope, preserving the full attempt history and suitable validation controls.
-A supplied candidate tests numerical integration, not proposal automation;
-passing that study does not qualify the entire automated research loop.
+Trace a suitable known category and its available construction information
+through a lattice proposal, the proposed contract, a staged ED plan, and the
+expected evidence/feedback interface. Toric code is a minimal walkthrough;
+other existing examples, parameter/geometry changes, and missing-information
+cases test the contract's generality and interpretation. Use existing numerical
+checks where they answer a concrete contract question. Drafting or reviewing
+this contract does not require implementing a new solver or completing the ED
+runtime. Review substantive choices incrementally before treating the profile
+as normative.
+
+The contract deliverable should make the authoring and consumption examples
+reviewable, map required information and validation to an owner, and list
+remaining numerical capabilities explicitly. Subsequent implementation can
+then consume it without inferring Hamiltonian definitions from private context.
+Keep standalone numerical use possible without a target, and preserve the
+independent theory/realization evidence boundary. Full-chain execution and
+scientific qualification remain separate from completion of this design.
 
 Subsequent studies can strengthen realization evidence, explore parameter
 regions, compare mechanism-guided and direct proposals, simplify interactions,
@@ -303,7 +318,7 @@ or obtain an independent second realization. Select DMRG when larger systems
 and its capabilities answer a concrete unresolved question. Select wire,
 continuum/FQHE, action, solvability, or platform work for their own bounded
 scientific outputs and demonstrated connections; these remain active scope
-without becoming prerequisites for the ED implementation. Their concrete
+without becoming prerequisites for this contract deliverable. Their concrete
 priority, including any platform flagship, remains to be confirmed.
 
 This sequence does not require global category classification, a public writer,

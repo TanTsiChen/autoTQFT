@@ -40,9 +40,9 @@ or execution history.
 
 ## Search and system design
 
-- [Realization research and automated lattice ED design](design/realization-protocol.md):
-  confirmed scientific requirements, independent theory/numerical boundaries,
-  and concrete choices to confirm incrementally during development.
+- [Category-to-lattice contract and numerical study design](design/realization-protocol.md):
+  human and AI proposal-to-numerics handoff, useful theory information,
+  cost-staged ED requirements, and concrete choices to confirm incrementally.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
 - [Theory execution plan](design/theory-development-execution-plan.md): the

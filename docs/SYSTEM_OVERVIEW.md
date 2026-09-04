@@ -11,7 +11,7 @@ in [Status](../STATUS.md) and the [Roadmap](ROADMAP.md).
 flowchart TD
     P["Category and symmetry proposals"] --> C["Exact completion: complete N/F or N/F/R"]
     C --> V["Qualified verification and scoped identity"]
-    V --> T["Typed TQFT target"]
+    V --> T["Typed target, construction lineage, and proposal guidance"]
     T --> H["Construction and model proposals"]
     H --> N["Explicit model, conformance, numerics, observations"]
     N --> A["Analysis and realization assessment"]
@@ -141,8 +141,12 @@ they do not transfer phase evidence by association. A construction route, a
 physical model class, and a numerical method are different choices.
 
 Realization consumes a fixed suitable target through an immutable public
-reading boundary without waiting for a complete theory catalogue. The
-numerical component can also analyze a specified Hamiltonian without a target.
+reading boundary without waiting for a complete theory catalogue or a novel
+category. That boundary preserves available construction parameters,
+representation information, typed presentations, and graded realization seeds
+alongside exact target data; a narrow code dependency need not discard useful
+scientific information. The numerical component can also analyze a specified
+Hamiltonian without a target.
 Target comparison consumes observations and achieved-quality evidence
 downstream. Numerical interpretations that motivate new categories remain
 proposals for the independent exact theory loop.
@@ -150,9 +154,14 @@ proposals for the independent exact theory loop.
 The numerical path separates physical model assembly, finite instantiation,
 compilation and conformance, campaign/run planning, solver outputs, observable
 extraction, and assessment. A backend states which physical inputs and
-observation methods it supports. ED drives the first implementation; a later
-DMRG backend would reuse physical questions and evidence semantics while
-retaining its own representation, conformance, applicability, and quality
+observation methods it supports. Contract design uses the existing ED framework
+and examples to derive the proposal-to-numerics handoff. The contract serves
+human readers and primarily AI authoring/consumption; numerical maintainers
+continue backend implementation. Linked campaign plans select progressively
+costlier computations according to applicability, calibrated screening, and
+unresolved scientific questions. A later DMRG backend would reuse physical
+questions and evidence semantics while retaining its own representation,
+conformance, applicability, and quality
 checks. Neither must inherit the other's internal encoding.
 
 Mechanisms supply anchors, predictions/falsifiers, comparison/diagnosis, and

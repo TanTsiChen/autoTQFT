@@ -713,6 +713,141 @@ function _c4_sparse_prefix_shapes(
     ]
 end
 
+"""Measure deterministic symbolic fill for variable orders on a sparse system.
+
+Each generator contributes a clique on the variables occurring in it.  The
+reported fill and induced width are exact for that primal graph and the named
+heuristic, but no polynomial elimination is performed and the result is not a
+Groebner-runtime prediction.  Prefix accounting reports the original
+generators and monomial terms touched by the chosen variables so a later
+bounded experiment can select one fixed, inspectable order.
+"""
+function _c4_variable_order_shape(
+        gens; strategy::Symbol = :natural,
+        requested_sizes = (16, 32, 64))
+    strategy in (:natural, :minimum_degree, :minimum_fill) ||
+        error("unsupported sparse variable-order strategy")
+    generator_supports = BitSet[]
+    term_supports = Tuple{BitSet,Int}[]
+    for generator in gens
+        support = BitSet()
+        for (monomial, _) in generator
+            term_support = BitSet(first(pair) for pair in monomial)
+            union!(support, term_support)
+            isempty(term_support) || push!(
+                term_supports,
+                (term_support, sum(last(pair) for pair in monomial; init = 0)))
+        end
+        push!(generator_supports, support)
+    end
+    variables = sort!(unique(
+        variable for support in generator_supports for variable in support))
+    adjacency = Dict(variable => BitSet() for variable in variables)
+    for support in generator_supports
+        members = collect(support)
+        for left_index in eachindex(members)
+            left = members[left_index]
+            for right_index in (left_index + 1):length(members)
+                right = members[right_index]
+                push!(adjacency[left], right)
+                push!(adjacency[right], left)
+            end
+        end
+    end
+    initial_edges = sum(length(adjacency[v]) for v in variables; init = 0) ÷ 2
+    sizes = sort!(unique(
+        min(length(variables), Int(size))
+        for size in requested_sizes if Int(size) > 0))
+    isempty(variables) || push!(sizes, length(variables))
+    unique!(sort!(sizes))
+
+    active = BitSet(variables)
+    eliminated = BitSet()
+    order = Int[]
+    fill_edges = 0
+    induced_width = 0
+    prefix_shapes = NamedTuple[]
+    function active_neighbors(variable)
+        sort!(collect(intersect(adjacency[variable], active)))
+    end
+    function missing_edges(neighbors)
+        missing = 0
+        for left_index in eachindex(neighbors)
+            left = neighbors[left_index]
+            for right_index in (left_index + 1):length(neighbors)
+                neighbors[right_index] in adjacency[left] || (missing += 1)
+            end
+        end
+        missing
+    end
+    function candidate_score(variable)
+        neighbors = active_neighbors(variable)
+        degree = length(neighbors)
+        missing = missing_edges(neighbors)
+        strategy == :minimum_degree ?
+            (degree, missing, variable) : (missing, degree, variable)
+    end
+    for step in eachindex(variables)
+        variable = if strategy == :natural
+            first(active)
+        else
+            scored = sort!([
+                (candidate_score(candidate), candidate)
+                for candidate in active])
+            last(first(scored))
+        end
+        neighbors = active_neighbors(variable)
+        induced_width = max(induced_width, length(neighbors))
+        added = missing_edges(neighbors)
+        for left_index in eachindex(neighbors)
+            left = neighbors[left_index]
+            for right_index in (left_index + 1):length(neighbors)
+                right = neighbors[right_index]
+                push!(adjacency[left], right)
+                push!(adjacency[right], left)
+            end
+        end
+        fill_edges += added
+        for neighbor in neighbors
+            delete!(adjacency[neighbor], variable)
+        end
+        delete!(active, variable)
+        push!(eliminated, variable)
+        push!(order, variable)
+        if step in sizes
+            touched_generators = count(
+                support -> !isdisjoint(support, eliminated),
+                generator_supports)
+            closed_generators = count(
+                support -> !isempty(support) && issubset(support, eliminated),
+                generator_supports)
+            touched_terms = [
+                degree for (support, degree) in term_supports
+                if !isdisjoint(support, eliminated)]
+            remaining_max_degree = isempty(active) ? 0 : maximum(
+                length(intersect(adjacency[v], active)) for v in active)
+            push!(prefix_shapes, (
+                variables = step,
+                touched_generators = touched_generators,
+                closed_generators = closed_generators,
+                touched_terms = length(touched_terms),
+                maximum_monomial_degree =
+                    isempty(touched_terms) ? 0 : maximum(touched_terms),
+                total_monomial_degree = sum(touched_terms; init = 0),
+                cumulative_fill_edges = fill_edges,
+                remaining_max_degree = remaining_max_degree))
+        end
+    end
+    (
+        strategy = string(strategy),
+        variables = length(variables),
+        initial_edges = initial_edges,
+        fill_edges = fill_edges,
+        induced_width = induced_width,
+        first_variables = order[1:min(end, 16)],
+        prefix_shapes = prefix_shapes)
+end
+
 """Mathematical M1 units: indices of keys living in 1x1 F-blocks.  This function is
 environment-independent because certificate replay must reconstruct the theorem scope from N."""
 function m1_unit_keys(keys)
@@ -2663,6 +2798,11 @@ function solve_pentagon(labels, unit, Nc)
                 red, (16, 64); ordering = :variable_coverage)
             term_coverage_prefix_shapes = _c4_sparse_prefix_shapes(
                 red, (16, 64); ordering = :term_count_coverage)
+            variable_order_shapes = [
+                _c4_variable_order_shape(
+                    red; strategy = strategy,
+                    requested_sizes = (16, 32, 64, variable_count))
+                for strategy in (:natural, :minimum_degree, :minimum_fill)]
             println("presolve: incidence components=", length(components),
                     " top_shapes=",
                     component_shapes[1:min(end, 8)],
@@ -2671,7 +2811,8 @@ function solve_pentagon(labels, unit, Nc)
                     " term_ordered_prefix_shapes=", prefix_shapes,
                     " coverage_prefix_shapes=", coverage_prefix_shapes,
                     " term_coverage_prefix_shapes=",
-                    term_coverage_prefix_shapes)
+                    term_coverage_prefix_shapes,
+                    " variable_order_shapes=", variable_order_shapes)
             flush(stdout)
         end
         get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&

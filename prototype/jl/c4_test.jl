@@ -1341,6 +1341,48 @@ term_coverage_shapes = Solve._c4_sparse_prefix_shapes(
 @assert only(term_coverage_shapes) == (
     generators = 3, variables = 3, terms = 3,
     min_terms = 1, max_terms = 1)
+
+# Variable-order diagnostics operate only on the exact primal graph.  A
+# natural order eliminates the centre of this star first and creates a
+# three-edge clique; both sparse heuristics remove leaves without graph fill.
+variable_order_system = [
+    spterm(4, [(1, 1), (2, 1)]),
+    spterm(4, [(1, 1), (3, 1)]),
+    spterm(4, [(1, 1), (4, 1)]),
+]
+natural_variable_shape = Solve._c4_variable_order_shape(
+    variable_order_system; strategy = :natural, requested_sizes = (1, 4))
+@assert natural_variable_shape.strategy == "natural"
+@assert natural_variable_shape.variables == 4
+@assert natural_variable_shape.initial_edges == 3
+@assert natural_variable_shape.fill_edges == 3
+@assert natural_variable_shape.induced_width == 3
+@assert natural_variable_shape.first_variables == [1, 2, 3, 4]
+@assert first(natural_variable_shape.prefix_shapes) == (
+    variables = 1, touched_generators = 3, closed_generators = 0,
+    touched_terms = 3, maximum_monomial_degree = 2,
+    total_monomial_degree = 6, cumulative_fill_edges = 3,
+    remaining_max_degree = 2)
+minimum_degree_shape = Solve._c4_variable_order_shape(
+    variable_order_system; strategy = :minimum_degree,
+    requested_sizes = (1, 4))
+@assert minimum_degree_shape.fill_edges == 0
+@assert minimum_degree_shape.induced_width == 1
+@assert minimum_degree_shape.first_variables == [2, 3, 1, 4]
+@assert first(minimum_degree_shape.prefix_shapes) == (
+    variables = 1, touched_generators = 1, closed_generators = 0,
+    touched_terms = 1, maximum_monomial_degree = 2,
+    total_monomial_degree = 2, cumulative_fill_edges = 0,
+    remaining_max_degree = 2)
+minimum_fill_shape = Solve._c4_variable_order_shape(
+    variable_order_system; strategy = :minimum_fill,
+    requested_sizes = (1, 4))
+@assert minimum_fill_shape.fill_edges == 0
+@assert minimum_fill_shape.induced_width == 1
+@assert minimum_fill_shape.first_variables == [2, 3, 1, 4]
+@assert last(minimum_fill_shape.prefix_shapes).closed_generators == 3
+@assert_throws ErrorException Solve._c4_variable_order_shape(
+    variable_order_system; strategy = :unsupported)
 @assert Solve._c4_sparse_direct_possible(
     direct_pair_system, [1, 2, 3], Set([1, 2]), 1)
 @assert !Solve._c4_sparse_direct_possible(

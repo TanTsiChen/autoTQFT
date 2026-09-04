@@ -403,10 +403,12 @@ remain open. The latter is a high-priority algorithm and handover problem:
 2. record the matched `dd353f38` batch-4/batch-8 result: both arms exhausted
    the common 30-CPU-minute boundary while their native queues were expanding,
    neither was terminal, and no strategy winner can be selected;
-3. do not run another batch-size sweep. The next candidate must be a
-   theory-led structural change such as equation-variable decomposition,
-   symmetry/gauge reduction, elimination/block order, or an alternate exact
-   algebra engine;
+3. do not run another batch-size sweep. Exact raw and M1-normalized primal-
+   graph measurements at `a351a63e` show about 96.3% edge density and induced
+   width 109 under both minimum-degree and minimum-fill heuristics; their
+   first 16 variables touch nearly the whole system while closing only four
+   generators. This rejects simple graph decomposition or heuristic block
+   order as the next standalone route, without making a runtime claim;
 4. vary one named component on one fixed exact workload, expose worker and
    native stages, and use a bounded precursor before admitting a full run;
 5. require exact transformation replay, complete terminal accounting, the
@@ -414,6 +416,11 @@ remain open. The latter is a high-priority algorithm and handover problem:
    or performance conclusion; and
 6. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
+
+The next bounded comparison is an exact algebraic symmetry/gauge quotient or
+an alternate exact engine consuming the identical normalized presentation.
+It must first show a material structural reduction or a terminal bounded
+differential; the current evidence does not admit another full Gröbner run.
 
 R4 performance must be made understandable enough for another researcher to
 continue; merely writing a handover around an opaque multi-day call is not the

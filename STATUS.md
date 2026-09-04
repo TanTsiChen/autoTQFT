@@ -284,6 +284,28 @@ calibration. Therefore the pair selects no winner and supports no speedup
 claim. It does show that batch-size tuning by itself is not a credible route
 out of the observed Gröbner bottleneck; no further batch sweep is planned.
 
+An exact variable-order diagnostic at commit `a351a63e` now also rejects the
+obvious primal-graph route before another long solve. After exact presolve,
+the raw 119-variable presentation has 6,765 of 7,021 possible primal-graph
+edges. Minimum-degree and minimum-fill orders both retain induced width 109;
+their first 16 variables already touch 5,492 of 5,542 generators and 24,799
+of 25,405 nonconstant terms while closing only four generators. The actual
+M1-normalized 5,455-generator, 25,206-term base gives the same boundary:
+6,764 graph edges, induced width 109, and 5,396 generators plus 24,406 of
+25,198 nonconstant terms touched by the first 16 heuristic variables, again
+with only four generators closed. The frozen full C4 regression passed in
+71.50 seconds with 2,111,258,624 bytes peak RSS and zero swaps; the following
+R4 stats-only run returned the intended nonverdict `UNRESOLVED` in 23.68
+seconds with 2,129,756,160 bytes peak RSS and zero swaps. The combined
+transcript SHA-256 is
+`c302410786cc982a8bf223d7b1226431a3f89d57cdf0b1278c8f011aa8bda6a6`.
+These graph measurements perform no polynomial elimination and predict no
+Gröbner runtime. They rule out only primal-graph sparsity and simple
+minimum-degree/minimum-fill ordering as standalone breakthroughs. The next
+bounded R4 method must instead test an exact symmetry/gauge quotient or an
+alternate exact engine on the same normalized presentation; no new full R4
+worker is admitted by this observation.
+
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old
 native line from making a later worker transition appear current. It remains

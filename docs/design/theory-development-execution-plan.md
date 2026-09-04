@@ -200,6 +200,15 @@ only where it can consume the same exact proposition. GAP may help group,
 cohomology, orbit, or representation subproblems; it is not presumed to solve
 generic pentagon equations.
 
+The fixed `R4_005` raw and M1-normalized primal graphs are already about 96.3%
+dense. Deterministic minimum-degree and minimum-fill diagnostics retain
+induced width 109, and their first 16 variables touch nearly all generators
+and nonconstant terms while closing only four generators. This bounded result
+removes simple graph decomposition and heuristic block order from the next
+full-run candidates. The next precursor must instead measure an exact
+symmetry/gauge quotient or an alternate exact engine against the identical
+normalized presentation. No engine failure is a nonexistence result.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

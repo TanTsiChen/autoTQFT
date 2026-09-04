@@ -70,7 +70,7 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the P1-R98 candidate has removed the obsolete
+Repository contraction through the protected P1-R98 checkpoint has removed the obsolete
 rank-eight development framework, causal/factorized symmetry and release
 frameworks, flat Atlas/CR-1 Runtime and package chains, completed one-shot
 writers, and unconsumed external-profile campaigns. Their immutable artifacts,
@@ -90,7 +90,7 @@ P1-R97 also removes the completed A1 levels-5-through-13
 manifest/run/resume harness and its level-specific replay adapter. The general
 A1 constructor, independent formula replay, current R4_005 level-7 positive
 path, and external result roots remain.
-The P1-R98 candidate removes the completed AnyonWiki 353-page character-token,
+P1-R98 removes the completed AnyonWiki 353-page character-token,
 `SL2Z`-availability, and categorification-prose experiment. Its bounded 2026-08-18
 observation and producing source remain in the ledger and Git. Current
 AnyonWiki source-universe, exact `S+h` occurrence, native-claim, exact-negative,
@@ -389,7 +389,7 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R97 is the current protected code checkpoint. The P1-R98 candidate contains
+P1-R98 is the current protected code checkpoint. It contains
 750 executable sources and 314,648 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
@@ -402,12 +402,12 @@ contraction removes the duplicated P1-R transcript from STATUS, ROADMAP, and
 ARCHITECTURE; exact per-unit propositions and controls remain in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-Select the next code unit only after P1-R98 passes its detached gate and a fresh
-reverse-consumer, dynamic-binding, source-volume, artifact, and
-protected-computation audit. Python continues to own control and evidence by
-default; Julia or another exact backend remains only for a named consumer and
-changes only through a fixed-workload exact-output and resource differential.
-Generic R4 solver-method review precedes any canonical-verifier migration.
+The next code unit requires a fresh reverse-consumer, dynamic-binding,
+source-volume, artifact, and protected-computation audit. Python continues to
+own control and evidence by default; Julia or another exact backend remains
+only for a named consumer and changes only through a fixed-workload exact-output
+and resource differential. Generic R4 solver-method review precedes any
+canonical-verifier migration.
 
 ## Nonclaims and known gaps
 

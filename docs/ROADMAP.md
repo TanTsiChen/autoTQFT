@@ -44,11 +44,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R97 is the current protected checkpoint;
-   the P1-R98 AnyonWiki page-science retirement is the current candidate.
-   Select another material unit only after that candidate passes its detached
-   gate and a new reverse-consumer, dynamic-binding, source-volume, artifact,
-   and protected-computation audit;
+   workload and named consumer. P1-R98 is the current protected checkpoint.
+   Select another material unit only after a new reverse-consumer,
+   dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -172,10 +170,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R97 is the current protected code checkpoint. The P1-R98 candidate lifecycle
-inventory has 61 `live-core` and 689 `claim-scoped` executable sources: 750
-files and 314,648 physical source lines. This remains above both the 300-file
-and 120,000-line maintainability ceilings.
+P1-R98 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 689 `claim-scoped` executable sources: 750 files and 314,648
+physical source lines. This remains above both the 300-file and 120,000-line
+maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -212,8 +210,9 @@ sequence 488 and its implementation remains Git-recoverable. The pre-cut
 synthetic replay passes; a current real replay is unavailable because the
 external AnyonWiki checkout is not configured. Retained AnyonWiki
 source-universe, exact `S+h` occurrence, native-claim, source-semantics, and
-exact-negative controls pass. The candidate remains unprotected until its
-detached complete development gate returns.
+exact-negative controls pass. Its detached complete development gate passed at
+exact commit `b437481c` in 229.37 seconds with 2,807,660,544 bytes peak RSS and
+zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

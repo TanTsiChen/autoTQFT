@@ -147,12 +147,15 @@ accept it.
 
 ## 7. Current implementation and extension rule
 
-The AnyonWiki page-science and exact `S+h` source-occurrence paths implement
-this boundary by authenticating the configured pinned tree, reminting source
-item identities, rebuilding source-only record projections, excluding
+The retained AnyonWiki exact `S+h` source-occurrence path implements this
+boundary by authenticating the configured pinned tree, reminting source item
+identities, rebuilding source-only record projections, excluding
 validation-derived comparison mappings, and independently replaying selected
-occurrences. Their current counts are snapshot facts only, and all stronger
-authority remains false.
+occurrences. The completed 353-page page-science experiment demonstrated the
+same separation for character tokens, `SL2Z` availability, and
+categorification prose; its executable harness is retired, while its bounded
+observation remains in the ledger and producing Git revision. These counts are
+snapshot facts only, and all stronger authority remains false.
 
 GHY and Kac use different transport forms, but the same layer separation
 applies. A contributor extending any external lane must first identify the

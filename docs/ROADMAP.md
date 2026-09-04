@@ -44,9 +44,11 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R97 is the current protected checkpoint.
-   Select another material unit only after a new reverse-consumer,
-   dynamic-binding, source-volume, artifact, and protected-computation audit;
+   workload and named consumer. P1-R97 is the current protected checkpoint;
+   the P1-R98 AnyonWiki page-science retirement is the current candidate.
+   Select another material unit only after that candidate passes its detached
+   gate and a new reverse-consumer, dynamic-binding, source-volume, artifact,
+   and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -170,10 +172,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R97 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 693 `claim-scoped` executable sources: 754 files and 318,014
-physical source lines. This remains above both the 300-file and 120,000-line
-maintainability ceilings.
+P1-R97 is the current protected code checkpoint. The P1-R98 candidate lifecycle
+inventory has 61 `live-core` and 689 `claim-scoped` executable sources: 750
+files and 314,648 physical source lines. This remains above both the 300-file
+and 120,000-line maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -202,6 +204,16 @@ current finite-symmetry vertical are outside the cut. Its focused retained
 controls and detached complete development gate passed at exact commit
 `8e8f4b44`; the final gate took 208.27 seconds, used 2,814,836,736 bytes peak
 RSS, and recorded zero swaps.
+
+P1-R98 removes the self-consuming AnyonWiki 353-page page-science primary,
+independent replay, synthetic and real integration harnesses, and private
+schema. Its 2026-08-18 bounded source-semantic observation remains in ledger
+sequence 488 and its implementation remains Git-recoverable. The pre-cut
+synthetic replay passes; a current real replay is unavailable because the
+external AnyonWiki checkout is not configured. Retained AnyonWiki
+source-universe, exact `S+h` occurrence, native-claim, source-semantics, and
+exact-negative controls pass. The candidate remains unprotected until its
+detached complete development gate returns.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

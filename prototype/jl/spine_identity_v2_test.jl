@@ -297,9 +297,9 @@ ising_f_values = Nemo.QQBarFieldElem[
     get(canonical_ising_F, key, Q(0))
     for key in context.fkeys
 ]
-ising_f_cache = Dict{Vector{Int},Any}()
+ising_f_cache = Dict{String,Any}()
 ising_f_lattice_signature =
-    Spine._canonical_lattice_signature(
+    Spine.ScalarIdentity._canonical_lattice_signature(
         ising_f_values, context.fmatrix, ising_f_cache)
 ising_f_support = Int[
     index for (index, value) in enumerate(ising_f_values)
@@ -332,13 +332,13 @@ gauged_f_values = Nemo.QQBarFieldElem[
     gauged_f_value(row)
     for row in eachindex(ising_f_values)
 ]
-gauged_signature = Spine._canonical_lattice_signature(
+gauged_signature = Spine.ScalarIdentity._canonical_lattice_signature(
     gauged_f_values,
     context.fmatrix,
-    Dict{Vector{Int},Any}())
-@assert Spine._serialize_canonical_lattice_signature(
+    Dict{String,Any}())
+@assert Spine.ScalarIdentity._serialize_signature(
     gauged_signature) ==
-        Spine._serialize_canonical_lattice_signature(
+        Spine.ScalarIdentity._serialize_signature(
             ising_f_lattice_signature)
 
 # A unimodular mutation of a possible backend kernel basis canonicalizes back
@@ -369,13 +369,13 @@ basis_column = findfirst(
 @assert basis_column !== nothing
 perturbed_f_values = copy(ising_f_values)
 perturbed_f_values[ising_f_support[basis_column]] *= Q(2)
-perturbed_signature = Spine._canonical_lattice_signature(
+perturbed_signature = Spine.ScalarIdentity._canonical_lattice_signature(
     perturbed_f_values,
     context.fmatrix,
-    Dict{Vector{Int},Any}())
-@assert Spine._serialize_canonical_lattice_signature(
+    Dict{String,Any}())
+@assert Spine.ScalarIdentity._serialize_signature(
     perturbed_signature) !=
-        Spine._serialize_canonical_lattice_signature(
+        Spine.ScalarIdentity._serialize_signature(
             ising_f_lattice_signature)
 
 rename_ising = Dict("1" => "vac", "sigma" => "s", "psi" => "p")

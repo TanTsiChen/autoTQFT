@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R107 checkpoint is intentionally
+The executable layout at the working P1-R108 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 650 claim-scoped sources are named experiments,
+- the remaining 649 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -189,6 +189,16 @@ immutable result, frozen snapshot, or scientific authority changes. The
 protected inventory is 61 live-core plus 650 claim-scoped sources, or 711
 executables and 297,892 physical source lines. Its exact detached development
 gate passed at commit `a029d33c`.
+
+P1-R108 removes the unconsumed generic agent-profile adapter cluster: its
+profile source, generated prompts, vendor projections, and sole generator.
+Typed proposal and audit contracts remain under `harness/contracts/`; the live
+S1 proposer owns its own exact request messages and enters the ordinary
+deterministic completion/verifier/identity/evidence chain. Historical proposal
+receipts and frozen snapshots retain their original labels and bytes. The
+working inventory is 61 live-core plus 649 claim-scoped sources, or 710
+executables and 297,797 physical source lines; detached full-gate protection
+is pending.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

@@ -22,18 +22,14 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R107 lifecycle inventory contains 711 executable sources and
-297,892 lines: 61 `live-core`, 650 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. It removes the obsolete generic detached campaign/ship/query
-controller and its self-contained test: two executables and 1,556 source
-lines. The one current scientific responsibility formerly borrowed from that
-controller—the frozen C4/NOCAT algorithm and worker-thread environment—now
-lives directly in `nocat_recert.py`; its whole-set barrier and real two-query
-solver contract pass unchanged. Claim-specific drivers, their conservative
-whole-unit resume contracts, visible `tmux`, the exact solvers/verifiers, and
-all immutable data remain. Its exact detached development gate passed at
-commit `a029d33c` in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero
-swaps.
+The working P1-R108 lifecycle inventory contains 710 executable sources and
+297,797 lines: 61 `live-core`, 649 `claim-scoped`, 0 `historical`, and 0
+pending `retire`. It removes the unconsumed generic agent-profile adapter
+cluster—32 tracked profile, generated-prompt, vendor-agent, and generator
+files totaling 906 lines—while retaining `harness/contracts/`, the direct S1
+proposer, deterministic adjudication, historical proposal artifacts, and
+frozen snapshots. The working checkout has 7,364 tracked files. P1-R107 remains
+the protected predecessor until this unit completes its detached gate.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -194,7 +190,7 @@ post-cut retained-boundary controls pass. A current real replay is unavailable
 because the external checkout is not configured and is not counted as a pass.
 The exact detached development gate passed at commit `9f44b801` in 240.25
 seconds with 2,877,718,528 bytes peak RSS and zero swaps; P1-R106 is the
-protected predecessor of the working P1-R107 cut.
+protected predecessor of P1-R107.
 
 P1-R107 removes the retired generic detached campaign registry, supervisor,
 repository ship/query command, and their process-control test. No active
@@ -208,6 +204,17 @@ whole-set, NOCAT real solver-contract, resource-semantics, and generated-surface
 checks pass. Its exact detached gate passed at commit `a029d33c` in 222.39
 seconds with 2,902,966,272 bytes peak RSS and zero swaps; P1-R107 is the
 current protected checkpoint.
+
+P1-R108 removes the generic agent-profile source/generator, all nine generated
+system prompts, and four vendor-agent projections as one 32-file cluster. No
+current runtime, gate, task command, active process, or retained-result
+consumer loads those files. Five tracked historical proposal artifacts retain
+only their profile labels, while frozen snapshots retain exact old sources.
+The typed lattice/audit contracts and current direct pointed-V4 proposer are
+outside the cut and pass their proposition-sized controls. This eliminates the
+stale prompt surface that had previously diverged from the S1 response
+contract; it does not remove LLM proposal as a method. The detached full gate
+is pending.
 
 ## Scientific state by lane
 
@@ -580,8 +587,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R107 is the protected code checkpoint. It contains 711 executable sources
-and 297,892 physical source lines, including the same
+P1-R108 is the working code checkpoint. It contains 710 executable sources
+and 297,797 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

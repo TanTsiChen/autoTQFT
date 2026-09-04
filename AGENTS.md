@@ -146,8 +146,9 @@ Preserve unrelated work in a dirty tree. Do not use destructive Git or broad
 filesystem cleanup to simplify a refactor.
 
 Canonical scientific data, releases, fixtures, and the task ledger are written
-only through their committed writers. Do not hand-edit them. Generated harness
-adapters are rebuilt from `harness/profiles/`; do not edit generated files.
+only through their committed writers. Do not hand-edit them. Typed proposal
+and audit contracts under `harness/contracts/` remain ordinary reviewed source;
+there is no repository-owned generic agent-profile adapter layer.
 
 Released artifacts and completed databases are immutable historical evidence.
 New code must reproduce their declared bytes or produce a scoped successor; it

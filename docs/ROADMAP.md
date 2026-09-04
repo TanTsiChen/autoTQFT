@@ -44,15 +44,15 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R107 is the current protected checkpoint.
+   workload and named consumer. P1-R108 is the current working checkpoint;
+   P1-R107 remains protected until P1-R108's detached full gate closes.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit.
-   P1-R107 removes the retired generic detached operations controller after
-   moving its sole current scientific duty, exact C4/NOCAT environment
-   freezing, into the NOCAT recertification owner. It retains claim-specific
-   drivers and resume, visible `tmux`, ordinary Git publication, immutable
-   snapshots/data, and every current mathematical owner; focused controls and
-   its exact detached full gate pass;
+   P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
+   while retaining typed proposal/audit contracts, the direct S1 proposer,
+   deterministic adjudication, historical proposal artifacts, immutable
+   snapshots, and every current mathematical owner. Its pre-cut adapter and
+   retained-contract/S1 controls pass; its detached full gate is pending;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -176,20 +176,21 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R107 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 650 `claim-scoped` executable sources: 711 files and 297,892
+P1-R108 is the current working code checkpoint. Its lifecycle inventory has
+61 `live-core` and 649 `claim-scoped` executable sources: 710 files and 297,797
 physical source lines. This remains above both the 300-file and 120,000-line
 maintainability ceilings. The checkpoint incorporates P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete
-generic detached operations layer in P1-R107. None of these cuts removes or
+generic detached operations layer in P1-R107, then removes the unconsumed
+agent-profile adapter cluster in P1-R108. None of these cuts removes or
 reinterprets solver/verifier mathematics, the generic ring runner, R4 input,
 current exact/toric profiles, minimal whole-unit resume, accepted external
 semantics, independently consumed exact parsing, telemetry, or immutable
 evidence. The C4/NOCAT environment-freeze policy now belongs directly to its
 recertification owner. Proposition-sized pre-cut and focused retained controls
-pass. P1-R107's exact detached development gate passed at commit `a029d33c`
-in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero swaps.
+pass. P1-R107's exact detached development gate passed at commit `a029d33c`;
+P1-R108's detached gate remains pending.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -339,6 +340,18 @@ is 61 live-core plus 650 claim-scoped, or 711 executable sources and 297,892
 physical source lines. Its exact detached complete gate passed at commit
 `a029d33c` in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero swaps,
 so P1-R107 is the protected checkpoint.
+
+P1-R108 removes one unconsumed 32-file agent-profile adapter cluster: nine
+profile descriptors and bodies, nine generated system prompts, four vendor
+agent projections, and their generator, totaling 906 lines. No current code,
+gate, task command, process, tracked result consumer, or external result outside
+frozen snapshots loads the cluster. The five historical proposal artifacts
+that retain profile labels do not depend on current profile files. Typed
+lattice/audit contracts, their adversarial controls, the direct S1 request
+owner, and the complete four-plus-four downstream calibration remain and pass.
+The working inventory is 61 live-core plus 649 claim-scoped, or 710 executable
+sources and 297,797 physical source lines; the working checkout has 7,364
+tracked files. Its detached complete gate is pending.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

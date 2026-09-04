@@ -89,6 +89,11 @@ claim-specific execution/resume, frozen safe copies, visible `tmux`, ordinary
 Git publication, and all mathematical kernels remain. This is repository
 contraction, not a change to the proposal-completion-verification chain.
 
+P1-R108 removes the separate unconsumed agent-profile/generated-prompt adapter
+cluster. The typed artifact contracts and bounded direct S1 request owner stay;
+no generic agent role, vendor projection, or stale prompt is required to run
+the scientific vertical.
+
 ## S1 — matched symmetry proposal calibration
 
 ### Fixed experiment

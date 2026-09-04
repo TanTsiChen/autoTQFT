@@ -117,6 +117,6 @@ python3 s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
    STATUS/ROADMAP if a milestone moved — a docs edit through the normal review path.
    Never hand-edit kb/, rings/ or fixtures — the drivers write them.
 4. For long runs, monitor the real process and coarse durable outputs while
-   continuing nonconflicting work. Use the available babysitter profile when
-   useful, but do not build an extra monitoring system or add frequent
-   scientific-loop file writes merely to observe progress.
+   continuing nonconflicting work. Use one read-only watcher per worker, but do
+   not build an extra monitoring system or add frequent scientific-loop file
+   writes merely to observe progress.

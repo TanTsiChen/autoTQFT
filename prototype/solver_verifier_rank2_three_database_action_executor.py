@@ -1121,6 +1121,19 @@ def _require_production_callpoints(
             "public action-executor production callpoint binding changed")
 
 
+def prepare_reference_inputs(
+        reference_scope_path, artifact_roots, candidate_ranks, *, repo=REPO):
+    """Reopen one scope and its bound invariants for an exact action consumer.
+
+    The returned view is process-local preparation state, not a persistent
+    scientific artifact or verdict.
+    """
+    _require_production_callpoints()
+    root = _require_repository(repo)
+    return _PRODUCTION_PREPARE_REFERENCE(
+        reference_scope_path, artifact_roots, candidate_ranks, root)
+
+
 def run(
         *, candidate_result_path, candidate_result_root,
         reference_scope_path, artifact_roots, output_path, repo=REPO):

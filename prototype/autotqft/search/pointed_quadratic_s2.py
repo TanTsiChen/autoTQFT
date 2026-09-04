@@ -761,7 +761,7 @@ def _run_slot(slot, output, repo, environment):
     }
 
 
-def _reopen_trial(output, terminal_file, repo):
+def _reopen_trial(output, terminal_file, repo, *, inspect_members=False):
     trial_raw = _source_bytes(output, terminal_file, "S2 terminal trial")
     try:
         trial = validate_trial(CI.loads_exact_json(trial_raw.decode("utf-8")))
@@ -790,6 +790,7 @@ def _reopen_trial(output, terminal_file, repo):
             {path.name for path in members.iterdir()} != {
                 slot["stem"] for slot in slots}):
         _reject("S2 terminal trial topology changed")
+    inspected = []
     for row, slot in zip(trial["body"]["slots"], slots, strict=True):
         member = members / slot["stem"]
         summary = BRIDGE.reopen(member, repo=repo)
@@ -811,12 +812,34 @@ def _reopen_trial(output, terminal_file, repo):
                     row["braided_category_identity_id"] or
                 summary["public_durable_reopen_passed"] is not True):
             _reject("stored S2 retained category changed")
+        inspected.append({
+            "ordinal": slot["ordinal"],
+            "arm": slot["arm"],
+            "arm_ordinal": slot["arm_ordinal"],
+            "parameter_code": slot["parameter_code"],
+            "braided_category_identity_id": summary[
+                "braided_category_identity_id"],
+            "retained": retained,
+        })
+    if inspect_members:
+        return {
+            "trial": trial,
+            "trial_raw": trial_raw,
+            "members": inspected,
+        }
     return trial
 
 
 def reopen_trial(output_directory, *, repo=BRIDGE.DEFAULT_REPO):
     """Reopen every retained category before returning the S2 observation."""
     return _reopen_trial(Path(output_directory).absolute(), TRIAL_FILE, repo)
+
+
+def inspect_retained_members(output_directory, *, repo=BRIDGE.DEFAULT_REPO):
+    """Deeply reopen S2 and return its already-validated member bytes."""
+    return _reopen_trial(
+        Path(output_directory).absolute(), TRIAL_FILE, repo,
+        inspect_members=True)
 
 
 def run_trial(

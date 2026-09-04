@@ -502,6 +502,8 @@ prototype/numberfield.py,claim-scoped
 prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
 prototype/oracle.py,claim-scoped
+prototype/pointed_quadratic_s2_three_database_comparison.py,claim-scoped
+prototype/pointed_quadratic_s2_three_database_comparison_test.py,claim-scoped
 prototype/positive_strata.py,claim-scoped
 prototype/positive_strata_test.py,claim-scoped
 prototype/production_specs.py,claim-scoped

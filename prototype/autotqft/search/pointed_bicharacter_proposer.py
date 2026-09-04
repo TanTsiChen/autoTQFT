@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -77,6 +78,14 @@ _CODEX_COMMAND = re.compile(r"^[0-9A-Za-z._-]+$")
 _CREDIT_FAILURE_MARKERS = (
     b"credit balance", b"credits exhausted", b"insufficient_quota",
     b"quota exceeded", b"usage limit",
+)
+_FAILURE_CLASSES = (
+    ("authentication", (b"unauthorized", b"authentication", b"log in")),
+    ("schema", (b"schema", b"structured output")),
+    ("model", (b"model", b"unsupported")),
+    ("configuration", (
+        b"unexpected argument", b"invalid value", b"unrecognized")),
+    ("network", (b"connection", b"network", b"timed out", b"websocket")),
 )
 _CODEX_EVENT_TYPES = frozenset({
     "thread.started", "turn.started", "item.started", "item.completed",
@@ -303,6 +312,26 @@ def _credit_failure(result):
     return any(marker in detail for marker in _CREDIT_FAILURE_MARKERS)
 
 
+def _failure_class(result):
+    try:
+        detail = (result.stdout + b"\n" + result.stderr).lower()
+    except (AttributeError, TypeError):
+        return "unclassified"
+    for label, markers in _FAILURE_CLASSES:
+        if any(marker in detail for marker in markers):
+            return label
+    return "unclassified"
+
+
+def _local_notice(message):
+    try:
+        print(
+            "pointed_bicharacter_proposer: " + message,
+            file=sys.stderr, flush=True)
+    except Exception:
+        return
+
+
 def _validate_codex_events(raw, final_text):
     try:
         lines = raw.decode("utf-8").splitlines()
@@ -494,8 +523,10 @@ def run_local_codex(
             workspace.mkdir()
             accepted = None
             for ordinal, codex in enumerate(candidates):
+                _local_notice("probing local command " + codex)
                 version = _codex_version(codex, _runner, runtime)
                 if version is None:
+                    _local_notice("skipping absent local command " + codex)
                     continue
                 final_path = scratch / ("last-message-%d.json" % ordinal)
                 arguments = [
@@ -506,6 +537,7 @@ def run_local_codex(
                     "--output-last-message", os.fspath(final_path),
                     "--model", model, "--cd", os.fspath(workspace), "-",
                 ]
+                _local_notice("starting bounded local request with " + codex)
                 result = _runner(
                     arguments, input=prompt.encode("utf-8"),
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -515,9 +547,18 @@ def run_local_codex(
                     if final_path.exists() or b'"item"' in result.stdout:
                         _reject(
                             "local Codex failed after generation had started")
+                    _local_notice(
+                        "skipping credit-limited local command " + codex)
                     continue
-                if result.returncode != 0 or not final_path.is_file():
-                    _reject("local Codex request failed")
+                if result.returncode != 0:
+                    stage = (
+                        "after-generation-start" if b'"item"' in result.stdout
+                        else "before-generation-item")
+                    _reject(
+                        "local Codex request failed (%s; class=%s; exit=%d)" %
+                        (stage, _failure_class(result), result.returncode))
+                if not final_path.is_file():
+                    _reject("local Codex returned without a final message")
                 raw_output = final_path.read_bytes()
                 try:
                     final_text = raw_output.decode("utf-8")
@@ -525,11 +566,12 @@ def run_local_codex(
                     raise PointedBicharacterProposerRejected(
                         "local Codex output is not UTF-8") from exc
                 _validate_codex_events(result.stdout, final_text)
-                accepted = codex, version, raw_output, final_text
+                _local_notice("accepted zero-tool response from " + codex)
+                accepted = codex, version, raw_output
                 break
             if accepted is None:
                 _reject("local Codex command candidates are exhausted")
-            codex, version, raw_output, final_text = accepted
+            codex, version, raw_output = accepted
     except PointedBicharacterProposerRejected:
         raise
     except (OSError, subprocess.SubprocessError) as exc:

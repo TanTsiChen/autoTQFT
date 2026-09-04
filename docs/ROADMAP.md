@@ -44,7 +44,7 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R101 is the current protected checkpoint.
+   workload and named consumer. P1-R102 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -170,9 +170,9 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R101 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 671 `claim-scoped` executable
-sources: 732 files and 308,860 physical source lines. This remains above both
+P1-R102 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 666 `claim-scoped` executable
+sources: 727 files and 306,774 physical source lines. This remains above both
 the 300-file and 120,000-line maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
@@ -253,6 +253,20 @@ derivation, independent derivation, source-universe, generic dossier/admission,
 lifecycle, theory-boundary, and scientific-reference controls pass. Its
 detached complete development gate passed at exact commit `f277cbf5` in 222.03
 seconds with 2,874,540,032 bytes peak RSS and zero swaps.
+
+P1-R102 removes the self-consuming AnyonWiki universal-grading conflict
+certificate, independent certificate, dossier, integration, synthetic test,
+and two private schemas: five executables and 2,372 executable lines plus 437
+schema lines. The retained exact-structure integration binds the registered
+clean source snapshot, independently parses all 353 grading displays, keeps
+two source-blind exact-N derivations, and directly proves all displayed group
+tables and names. A fresh frozen replay retains 350 compatible siblings and
+exactly the same three table-homogeneity residuals; all three source/exact group
+pairs are abstractly isomorphic and none has a degree-map-compatible
+relabelling. Historical candidate state remains `PENDING`; no external-error
+verdict or disposition exists. Its detached complete development gate passed
+at exact commit `2b779cea` in 224.44 seconds with 2,752,217,088 bytes peak RSS
+and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

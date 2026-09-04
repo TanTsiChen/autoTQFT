@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-09-03.
+Last structural review: 2026-09-04.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R101 lifecycle inventory contains 732 executable sources and
-308,860 lines: 61 `live-core`, 671 `claim-scoped`, 0 `historical`, and 0
+The protected P1-R102 lifecycle inventory contains 727 executable sources and
+306,774 lines: 61 `live-core`, 666 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -70,12 +70,12 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the protected P1-R101 checkpoint has removed the obsolete
-rank-eight development framework, causal/factorized symmetry and release
-frameworks, flat Atlas/CR-1 Runtime and package chains, completed one-shot
-writers, and unconsumed external-profile campaigns. Their immutable artifacts,
-reports, ledger entries, and producing revisions remain; no compatibility
-wrapper or reminted evidence replaces the deleted code.
+Repository contraction through the protected P1-R102 checkpoint has removed
+the obsolete rank-eight development framework, causal/factorized symmetry and
+release frameworks, flat Atlas/CR-1 Runtime and package chains, completed
+one-shot writers, and unconsumed external-profile campaigns. Their immutable
+artifacts, reports, ledger entries, and producing revisions remain; no
+compatibility wrapper or reminted evidence replaces the deleted code.
 
 The retained current surface is the five-stage complete-category vertical,
 direct N and based-ring components, selected exact solver/verifier/identity
@@ -125,8 +125,21 @@ same ten reviewed assertion conflicts, ten confirmed successors, and ten
 Current exact Python and independent Julia/Nemo FP derivations and the generic
 external-error admission boundary remain and pass focused controls. Its exact
 detached development gate passed at commit `f277cbf5` in 222.03 seconds with
-2,874,540,032 bytes peak RSS and zero swaps; P1-R101 is the current protected
-code checkpoint.
+2,874,540,032 bytes peak RSS and zero swaps; P1-R101 is the code checkpoint
+before the grading cutover.
+
+P1-R102 removes the self-consuming AnyonWiki universal-grading conflict
+certificate/dossier chain: five executables and 2,372 source lines plus two
+private schemas and 437 schema lines. The retained exact-structure integration
+now directly binds the registered clean source snapshot, independently parses
+all 353 grading displays, keeps two source-blind exact-N derivations, proves
+every displayed table and group-name token, and exhaustively reproduces the
+same three abstractly isomorphic conflicts with zero degree-compatible
+relabellings. The three historical candidate conclusions remain `PENDING`; no
+human review, external-error verdict, or disposition is inferred. Its exact
+detached development gate passed at commit `2b779cea` in 224.44 seconds with
+2,752,217,088 bytes peak RSS and zero swaps; P1-R102 is the current
+protected code checkpoint.
 
 ## Scientific state by lane
 
@@ -421,8 +434,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R101 is the protected code checkpoint. It contains 732 executable sources
-and 308,860 physical source lines, including the same
+P1-R102 is the protected code checkpoint. It contains 727 executable sources
+and 306,774 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

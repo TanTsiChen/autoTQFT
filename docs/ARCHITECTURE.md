@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R101 checkpoint is intentionally
+The executable layout at the protected P1-R102 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 671 claim-scoped sources are named experiments,
+- the remaining 666 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -135,6 +135,15 @@ exact Python and independent Julia/Nemo FP derivations, and generic typed
 external-error admission boundary stay current. This changes no source truth,
 record disposition, release, or product authority. The exact detached
 development gate passed at commit `f277cbf5`.
+
+P1-R102 removes the dedicated AnyonWiki universal-grading conflict
+certificate/dossier layer. Its exact proposition is now checked directly in
+the retained based-ring exact-structure integration: registered clean source
+snapshot, independent page parse, two source-blind exact-N derivations, group
+axioms and group-name agreement, and exhaustive abstract versus
+degree-compatible relabelling. The three residuals remain historical pending
+candidates without source-truth, disposition, release, or product authority.
+The exact detached development gate passed at commit `2b779cea`.
 
 The current external-source architecture retains source universes and
 occurrence inventories, accepted source semantics, the three-database

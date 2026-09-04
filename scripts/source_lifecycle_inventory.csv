@@ -668,8 +668,6 @@ prototype/symmetry_a1_s1_crosspath.py,claim-scoped
 prototype/symmetry_a1_s1_crosspath_test.py,claim-scoped
 prototype/symmetry_a1_s1_test.py,claim-scoped
 prototype/theory_agent_run_manifest.py,claim-scoped
-prototype/theory_based_ring_ansatz_exactifier.py,claim-scoped
-prototype/theory_based_ring_ansatz_exactifier_test.py,claim-scoped
 prototype/theory_boundary_claim_applicability_candidate.py,claim-scoped
 prototype/theory_boundary_claim_applicability_candidate_test.py,claim-scoped
 prototype/theory_boundary_gate.py,claim-scoped
@@ -677,10 +675,6 @@ prototype/theory_boundary_gate_test.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped
 prototype/theory_candidate.py,claim-scoped
 prototype/theory_candidate_test.py,claim-scoped
-prototype/theory_structured_ansatz_candidate_batch.py,claim-scoped
-prototype/theory_structured_ansatz_candidate_batch_test.py,claim-scoped
-prototype/theory_structured_ansatz_exactification_observation.py,claim-scoped
-prototype/theory_structured_ansatz_exactification_observation_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/timing_profile.py,claim-scoped

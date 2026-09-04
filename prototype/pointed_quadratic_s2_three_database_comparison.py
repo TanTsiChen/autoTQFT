@@ -26,8 +26,8 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.search import pointed_quadratic_s2 as S2
 from autotqft.verification import scalar_spec as SPEC
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
-import solver_verifier_rank2_three_database_action_executor as ACTION
 import solver_verifier_three_database_reference_scope as SCOPE
+import three_database_reference_inputs as REFERENCE_INPUTS
 
 
 SCHEMA = "pointed-z2-z4-s2-three-database-comparison@v1-candidate"
@@ -43,7 +43,7 @@ _IMPLEMENTATION_FILES = (
     "prototype/autotqft/search/pointed_quadratic_s2.py",
     "prototype/autotqft/evidence/finite_symmetry.py",
     "prototype/autotqft/verification/scalar_spec.py",
-    "prototype/solver_verifier_rank2_three_database_action_executor.py",
+    "prototype/three_database_reference_inputs.py",
     "prototype/solver_verifier_three_database_reference_scope.py",
     "prototype/source_universe.py",
     "prototype/solver_verifier_complete_based_ring_isomorphism.py",
@@ -211,15 +211,15 @@ def _candidate(trial_root, repo) -> dict[str, Any]:
 
 def _reference(reference_scope_path, artifact_roots, rank, repo):
     try:
-        prepared = ACTION.prepare_reference_inputs(
+        prepared = REFERENCE_INPUTS.prepare(
             reference_scope_path, artifact_roots, [rank], repo=os.fspath(repo))
         plan = prepared["scope"].plan_candidate_exact_rank(rank)
         SCOPE.validate_rank_n_action_plan(plan, prepared["scope"])
-    except ACTION.Rank2ThreeDatabaseActionUnavailable as exc:
+    except REFERENCE_INPUTS.ThreeDatabaseReferenceInputsUnavailable as exc:
         raise PointedS2ThreeDatabaseComparisonUnavailable(str(exc)) from exc
-    except ACTION.Rank2ThreeDatabaseActionDisagreement as exc:
+    except REFERENCE_INPUTS.ThreeDatabaseReferenceInputsDisagreement as exc:
         raise PointedS2ThreeDatabaseComparisonDisagreement(str(exc)) from exc
-    except (ACTION.Rank2ThreeDatabaseActionRejected,
+    except (REFERENCE_INPUTS.ThreeDatabaseReferenceInputsRejected,
             SCOPE.ThreeDatabaseReferenceScopeRejected) as exc:
         raise PointedS2ThreeDatabaseComparisonRejected(str(exc)) from exc
     plan_raw = CI.canonical_bytes(plan)

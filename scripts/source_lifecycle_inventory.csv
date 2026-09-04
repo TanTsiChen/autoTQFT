@@ -524,10 +524,6 @@ prototype/scalar_refinement_artifact.py,claim-scoped
 prototype/scalar_refinement_artifact_test.py,claim-scoped
 prototype/singular_native_protocol_telemetry.py,claim-scoped
 prototype/singular_native_protocol_telemetry_test.py,claim-scoped
-prototype/solver_verifier_bounded_candidate_batch.py,claim-scoped
-prototype/solver_verifier_bounded_rank3_three_database_action_integration.py,claim-scoped
-prototype/solver_verifier_bounded_three_database_action_executor.py,claim-scoped
-prototype/solver_verifier_bounded_three_database_action_executor_test.py,claim-scoped
 prototype/solver_verifier_braided_child_executor.py,claim-scoped
 prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
 prototype/solver_verifier_braiding_domain_accounting.py,claim-scoped
@@ -589,9 +585,6 @@ prototype/solver_verifier_proposal_adapters_v2_candidate.py,claim-scoped
 prototype/solver_verifier_proposal_adapters_v2_candidate_test.py,claim-scoped
 prototype/solver_verifier_proposal_bundle_v2.py,claim-scoped
 prototype/solver_verifier_proposal_bundle_v2_test.py,claim-scoped
-prototype/solver_verifier_rank2_three_database_action_executor.py,claim-scoped
-prototype/solver_verifier_rank2_three_database_action_executor_test.py,claim-scoped
-prototype/solver_verifier_rank2_three_database_action_integration.py,claim-scoped
 prototype/solver_verifier_real_batch_v2_bridge_candidate.py,claim-scoped
 prototype/solver_verifier_real_batch_v2_bridge_candidate_test.py,claim-scoped
 prototype/solver_verifier_receipt_chain_test.py,claim-scoped
@@ -654,6 +647,7 @@ prototype/theory_candidate.py,claim-scoped
 prototype/theory_candidate_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
+prototype/three_database_reference_inputs.py,claim-scoped
 prototype/timing_profile.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/union_ledger.py,claim-scoped

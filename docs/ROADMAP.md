@@ -44,12 +44,12 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R104 is the current protected checkpoint.
+   workload and named consumer. P1-R105 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit.
-   The P1-R105 candidate removes only the completed unconsumed R4_005
+   P1-R105 removes only the completed unconsumed R4_005
    presolve-differential launcher/control/schema, retaining every exact
-   mathematical owner; its detached full gate is pending;
+   mathematical owner; its exact detached full gate passes;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -173,20 +173,19 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R104 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 658 `claim-scoped` executable
-sources: 719 files and 304,591 physical source lines. This remains above both
-the 300-file and 120,000-line maintainability ceilings.
-
-The P1-R105 candidate has 717 executable sources and 302,560 physical source
-lines. It removes the self-consuming R4_005 two-arm presolve differential
-launcher, its focused control, and private schema after batch-size tuning and
-simple primal-graph order were rejected as standalone strategies. The cut
+P1-R105 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 656 `claim-scoped` executable sources: 717 files and 302,560
+physical source lines. This remains above both the 300-file and 120,000-line
+maintainability ceilings. It removes the self-consuming R4_005 two-arm
+presolve differential launcher, its focused control, and private schema after
+batch-size tuning and simple primal-graph order were rejected as standalone
+strategies. The cut
 does not remove or reinterpret solver/verifier mathematics, the generic ring
 runner, R4 input, current exact/toric profiles, minimal whole-unit resume,
 telemetry, or immutable evidence. Its pre-cut control and post-cut retained
-R4 and complete finite-symmetry controls pass; the full detached development
-gate remains the protection boundary.
+R4 and complete finite-symmetry controls pass. The exact detached development
+gate passed at commit `507531e6` in 233.34 seconds with 2,772,156,416 bytes
+peak RSS and zero swaps.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -306,8 +305,9 @@ an R4 method or exact kernel. Its two executable files total 2,243 source
 lines; the associated private schema is also removed. The wrapper had no
 current caller, gate, complete result root, or authority, and both bounded
 arms ended nonterminally. The retained lower-level exact path is the owner for
-future fixed-workload R4 method experiments. Full detached-gate qualification
-is pending.
+future fixed-workload R4 method experiments. Its exact detached development
+gate passed at commit `507531e6` in 233.34 seconds with 2,772,156,416 bytes
+peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

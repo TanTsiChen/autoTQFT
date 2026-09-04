@@ -229,6 +229,19 @@ records its exact prefix scope, generator indices, shape, outcome, and
 duration. A timeout is operational, a unit result is only a certificate
 candidate, and no row may be resumed or projected to the complete R4 ideal.
 
+At frozen commit `7f01a298`, both chart arms closed normally. Default prefixes
+4 and 8 returned proper subideals in 0.216 and 52.795 seconds, while the
+direct-identity prefixes returned in 0.221 and 0.172 seconds; both prefix-12
+calls reached the same 300-second operational timeout and both ring results
+were `UNRESOLVED`. The prefix-8 separation favors direct as the next bounded
+method input, but the prefixes are chart-specific subideals and their selected
+generators differ after the first four. Therefore it is not a controlled
+same-ideal speed ratio, full-chart victory, or permission for a full run. The
+next method unit consumes the identical normalized direct presentation under
+a terminal budget and proves low-rank exact-output agreement where an
+alternate engine is introduced. Only refine the prefix frontier if that result
+would change the method choice.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

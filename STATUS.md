@@ -342,9 +342,18 @@ ordering to named prefixes of the scalar-deduplicated reduced degree-order
 presentation and runs each exact `std` in the existing killable Singular
 child. A row returns `proper_subideal`, `unit_ideal_candidate`, or operational
 `timeout`; it is never a complete basis, category verdict, or resume unit.
-The focused exact controls and an `R3_001` ring-runner closure pass. No R4
-prefix result has yet been run, so chart choice and full-run admission remain
-open.
+The focused exact controls and an `R3_001` ring-runner closure pass. The frozen
+`7f01a298` `R4_005` differential then returned terminal `UNRESOLVED` evidence
+for both charts. Default prefixes 4 and 8 were proper subideals in 0.216 and
+52.795 seconds; prefix 12 timed out after 306.432 seconds. Direct-identity
+prefixes 4 and 8 were proper subideals in 0.221 and 0.172 seconds; prefix 12
+timed out after 306.450 seconds. Both workers exited zero, and the killed
+prefix children were absent afterward. The approximately 307-fold prefix-8
+difference is a strong local chart-method signal, but the two chart-specific
+prefixes select different generators after the common first four and both
+reach the same timeout frontier. It prioritizes the direct chart for the next
+bounded same-presentation method experiment; it is not a full-ideal speedup,
+chart victory, category result, or full-run admission.
 
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old

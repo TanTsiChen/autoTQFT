@@ -436,22 +436,28 @@ remain open. The latter is a high-priority algorithm and handover problem:
    Gröbner, but trades 119 variables/25,206 terms/width 109 in the default
    normalized chart for 163 variables/18,046 terms/width 145. This is not a
    performance ordering and admits no full run;
-5. run the terminal statistics-only exact-prefix ladder on the default and
-   direct-identity charts with the same prefix sizes, exact `std`, stage
-   budget, source, and runtime. Each prefix is an independently killable exact
-   subideal calculation with no full-ideal or resume authority;
-6. require exact transformation replay, complete terminal accounting, the
+5. retain the terminal `7f01a298` statistics-only exact-prefix result. Both
+   charts returned proper subideals at prefixes 4 and 8 and timed out at
+   prefix 12 under the same 300-second stage budget. The direct chart's
+   prefix 8 returned in 0.172 seconds versus 52.795 seconds for default, but
+   the chart-specific generator sets differ and both have the same terminal
+   frontier. This selects direct only as the preferred input to the next
+   bounded method experiment, not as a full-ideal performance winner;
+6. on that preferred chart, compare one named exact-engine or proved
+   structural method against the identical normalized presentation and a
+   terminal budget. Refine the 8--12 prefix frontier only if it changes that
+   method decision; do not turn prefix probing into another batch sweep;
+7. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and
-7. leave the canonical verifier unchanged until a proposition-scoped
+8. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
-The next bounded comparison is a terminal exact differential between named
-gauge-chart objectives, or an alternate exact engine consuming the identical
-normalized presentation. The current msolve route starts from a different raw
-presolve representation and must not be called comparable until that boundary
-is corrected and low-rank exact outputs agree. The current evidence does not
-admit another full Gröbner run.
+The next bounded comparison is a named exact method consuming the direct
+chart's identical normalized presentation. The current msolve route starts
+from a different raw presolve representation and must not be called comparable
+until that boundary is corrected and low-rank exact outputs agree. The current
+evidence does not admit another full Gröbner run.
 
 R4 performance must be made understandable enough for another researcher to
 continue; merely writing a handover around an opaque multi-day call is not the

@@ -93,8 +93,8 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R104 checkpoint is intentionally
-asymmetric:
+The executable layout at the protected P1-R104 checkpoint and P1-R105
+qualification candidate is intentionally asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
@@ -159,6 +159,15 @@ fusion tensor as an exact based ring and emitted only an N-only proposal. The
 generic proposal envelope still permits structured ansatz inputs, and selected
 families still reach complete exact N/F/R through the common live stages. The
 exact detached development gate passed at commit `2ba6860a`.
+
+P1-R105 removes only the self-consuming R4_005 presolve-differential
+launcher, focused control, and private schema. It was an experiment-specific
+control/persistence envelope around retained exact owners, not a completion,
+solver, verifier, or identity stage. The generic ring runner, R4 input,
+current exact and toric profiles, minimal whole-unit resume boundary,
+telemetry, and Git-bound evidence remain. The candidate has 717 executable
+sources and 302,560 physical source lines; full detached-gate qualification
+is pending.
 
 The current external-source architecture retains source universes and
 occurrence inventories, accepted source semantics, the three-database

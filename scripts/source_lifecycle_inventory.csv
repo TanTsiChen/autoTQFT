@@ -171,8 +171,6 @@ prototype/causal_discovery_braided_positive.py,claim-scoped
 prototype/causal_discovery_braided_positive_test.py,claim-scoped
 prototype/causal_discovery_positive.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
-prototype/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate.py,claim-scoped
-prototype/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate_test.py,claim-scoped
 prototype/causal_discovery_scalar_fusion_structural_profile.py,claim-scoped
 prototype/causal_discovery_scalar_fusion_structural_profile_test.py,claim-scoped
 prototype/characterize.py,claim-scoped

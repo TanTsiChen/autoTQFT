@@ -46,7 +46,10 @@ The current executable slice is:
    refactor counter, and do not migrate Julia to Python without one fixed exact
    workload and named consumer. P1-R104 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
-   dynamic-binding, source-volume, artifact, and protected-computation audit;
+   dynamic-binding, source-volume, artifact, and protected-computation audit.
+   The P1-R105 candidate removes only the completed unconsumed R4_005
+   presolve-differential launcher/control/schema, retaining every exact
+   mathematical owner; its detached full gate is pending;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -175,6 +178,16 @@ P1-R104 is the current protected code checkpoint. Its lifecycle inventory has
 sources: 719 files and 304,591 physical source lines. This remains above both
 the 300-file and 120,000-line maintainability ceilings.
 
+The P1-R105 candidate has 717 executable sources and 302,560 physical source
+lines. It removes the self-consuming R4_005 two-arm presolve differential
+launcher, its focused control, and private schema after batch-size tuning and
+simple primal-graph order were rejected as standalone strategies. The cut
+does not remove or reinterpret solver/verifier mathematics, the generic ring
+runner, R4 input, current exact/toric profiles, minimal whole-unit resume,
+telemetry, or immutable evidence. Its pre-cut control and post-cut retained
+R4 and complete finite-symmetry controls pass; the full detached development
+gate remains the protection boundary.
+
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
 Z5, Z14, A1, and external-source experiments remain. Retired aggregate
@@ -287,6 +300,14 @@ F/R or verified a category. The generic proposal kind, conceptual structured
 ansatz option, retained exact based-ring route, and complete finite-symmetry
 vertical remain and pass. Its exact detached development gate passed at commit
 `2ba6860a` in 216.34 seconds with 2,883,944,448 bytes peak RSS and zero swaps.
+
+P1-R105 removes the completed R4_005 presolve-differential orchestration, not
+an R4 method or exact kernel. Its two executable files total 2,243 source
+lines; the associated private schema is also removed. The wrapper had no
+current caller, gate, complete result root, or authority, and both bounded
+arms ended nonterminally. The retained lower-level exact path is the owner for
+future fixed-workload R4 method experiments. Full detached-gate qualification
+is pending.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

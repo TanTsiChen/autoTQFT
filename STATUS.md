@@ -25,6 +25,11 @@ The live theory implementation is:
 The protected P1-R104 lifecycle inventory contains 719 executable sources and
 304,591 lines: 61 `live-core`, 658 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
+The P1-R105 candidate removes one completed, unconsumed R4_005 presolve
+differential wrapper and its focused control: two executable sources and 2,243
+lines, plus one private schema. The candidate inventory is 717 executable
+sources and 302,560 lines; it does not remove the generic ring runner, exact
+solver/verifier, current profile modules, frozen input, or retained logs.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -65,11 +70,6 @@ environment digests are byte-identical to the pre-refactor baseline; strict
 mutation, scrub-order, unique-experimental-variable, fallback, and
 authority-false controls remain. This is control-plane simplification, not a
 solver change or a reinterpretation of any frozen run.
-The current R4_005 differential also owns its three small repository/input/
-runtime helpers directly; the superseded standalone diagnostic owner and its
-private test/schema are absent. Its ring-specification and runtime-binding
-canonical bytes remain unchanged.
-
 Repository contraction through the protected P1-R104 checkpoint has removed
 the obsolete rank-eight development framework, causal/factorized symmetry and
 release frameworks, flat Atlas/CR-1 Runtime and package chains, completed
@@ -161,6 +161,21 @@ option, exact based-ring owner, and complete finite-symmetry vertical remain.
 Its exact detached development gate passed at commit `2ba6860a` in 216.34
 seconds with 2,883,944,448 bytes peak RSS and zero swaps; P1-R104 is the
 current protected code checkpoint.
+
+P1-R105 is a qualification candidate. It removes only the top-level R4_005
+two-arm presolve differential wrapper, its sole focused control, and its
+private schema: two executables and 2,243 source lines. The wrapper existed to
+launch, persist, and compare the now-closed batch-size/presolve arms; neither
+arm produced a terminal result, and the wrapper has no current consumer,
+gate, complete artifact, or scientific authority. A fresh pre-cut control
+returned its expected default `UNRUN` state and passed in 10.43 seconds. The
+retained exact solver, generic runner, profile functions, verifier, causal
+attempt archive, minimal whole-unit resume boundary, exact input, telemetry,
+and producing revisions preserve the scientific and diagnostic boundary.
+Post-cut lifecycle, entry, gate-policy, scientific-reference, retained R4
+profile/attempt/runner, and complete finite-symmetry controls pass. The full
+detached development gate is still required before this becomes a protected
+checkpoint.
 
 ## Scientific state by lane
 
@@ -477,8 +492,9 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R104 is the protected code checkpoint. It contains 719 executable sources
-and 304,591 physical source lines, including the same
+P1-R104 remains the protected code checkpoint while P1-R105 is qualified. The
+candidate contains 717 executable sources and 302,560 physical source lines,
+including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

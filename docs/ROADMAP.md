@@ -44,7 +44,7 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R103 is the current protected checkpoint.
+   workload and named consumer. P1-R104 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -170,9 +170,9 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R103 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 664 `claim-scoped` executable
-sources: 725 files and 305,796 physical source lines. This remains above both
+P1-R104 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 658 `claim-scoped` executable
+sources: 719 files and 304,591 physical source lines. This remains above both
 the 300-file and 120,000-line maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
@@ -276,6 +276,17 @@ single-object fusion or parent-bound braiding verifier. Those verifiers and the
 complete finite-symmetry vertical pass after removal. Its exact detached
 development gate passed at commit `8b13d75b` in 217.05 seconds with
 2,609,676,288 bytes peak RSS and zero swaps.
+
+P1-R104 removes the residual structured-ansatz N-only exactifier,
+candidate-batch envelope, authority-free exactification observation, their
+three focused controls, and three private schemas: six executables and 1,205
+source lines plus 165 schema lines. The cluster had no consumer, gate,
+theory-boundary entry, current artifact, or process. It checked exact
+based-ring structure and produced only an N-only proposal; it never solved
+F/R or verified a category. The generic proposal kind, conceptual structured
+ansatz option, retained exact based-ring route, and complete finite-symmetry
+vertical remain and pass. Its exact detached development gate passed at commit
+`2ba6860a` in 216.34 seconds with 2,883,944,448 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

@@ -17,7 +17,7 @@ from autotqft.verification import finite_symmetry as VERIFICATION
 import db_schema as DBS
 import solver_verifier_contract as CONTRACT
 import solver_verifier_product_exact_algebraic as ALGEBRAIC
-from . import braided_ty_v4 as TY
+from . import braided_ty as TY
 
 
 def rejects(action, label):

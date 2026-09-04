@@ -15,7 +15,7 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as CONTRACT
 from autotqft.evidence import reference as REFERENCE
-from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
+from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
@@ -194,11 +194,24 @@ def complete_braided_ty_v4(
     """Compile one braided-TY V4 normal-form parameter into complete N/F/R."""
     return _complete_finite_symmetry_parameter_category(
         candidate_raw, root=root, source_mode=source_mode,
-        constructor=BRAIDED_TY_V4, label="braided TY V4",
+        constructor=BRAIDED_TY, label="braided TY V4",
         origin_suffix=lambda parameter: "point-%04d" % parameter["body"][
             "point_ordinal"],
         completion_detail=(
             "one frozen braided TY V4 normal-form parameter materialized one "
+            "complete unverified exact N/F/R presentation"))
+
+
+def complete_braided_ty_e3(
+        candidate_raw, *, root, source_mode="source_blind_discovery"):
+    """Compile one braided-TY E3 normal-form parameter into complete N/F/R."""
+    return _complete_finite_symmetry_parameter_category(
+        candidate_raw, root=root, source_mode=source_mode,
+        constructor=BRAIDED_TY.E3, label="braided TY E3",
+        origin_suffix=lambda parameter: "point-%04d" % parameter["body"][
+            "point_ordinal"],
+        completion_detail=(
+            "one frozen braided TY E3 normal-form parameter materialized one "
             "complete unverified exact N/F/R presentation"))
 
 

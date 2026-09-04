@@ -34,7 +34,7 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.search import braided_ty_v4 as BRAIDED_TY
+from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
@@ -104,6 +104,11 @@ _FAMILIES = MappingProxyType({
         "constructor": BRAIDED_TY,
         "complete": COMPLETION.complete_braided_ty_v4,
         "route": BRAIDED_TY.CONSTRUCTOR_ROUTE,
+    }),
+    BRAIDED_TY.E3.PARAMETER_SCHEMA: MappingProxyType({
+        "constructor": BRAIDED_TY.E3,
+        "complete": COMPLETION.complete_braided_ty_e3,
+        "route": BRAIDED_TY.E3.CONSTRUCTOR_ROUTE,
     }),
     POINTED_QUADRATIC.V4.PARAMETER_SCHEMA: MappingProxyType({
         "constructor": POINTED_QUADRATIC.V4,

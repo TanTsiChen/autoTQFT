@@ -69,7 +69,8 @@ prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/lattice.py,live-core
 prototype/autotqft/identity/spine.py,live-core
 prototype/autotqft/search/__init__.py,live-core
-prototype/autotqft/search/braided_ty_v4.py,live-core
+prototype/autotqft/search/braided_ty.py,live-core
+prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
 prototype/autotqft/search/cyclic_near_group_z14_slot.py,claim-scoped

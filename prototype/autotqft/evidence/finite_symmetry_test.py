@@ -15,7 +15,7 @@ import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.search import braided_ty_v4 as BRAIDED_TY
+from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE

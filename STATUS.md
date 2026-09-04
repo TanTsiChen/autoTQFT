@@ -22,9 +22,9 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-P1-R100 remains the protected checkpoint. The P1-R101 working candidate
-contains 732 executable sources and 308,860 lines: 61 `live-core`, 671
-`claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The protected P1-R101 lifecycle inventory contains 732 executable sources and
+308,860 lines: 61 `live-core`, 671 `claim-scoped`, 0 `historical`, and 0
+pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -70,7 +70,7 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the protected P1-R100 checkpoint has removed the obsolete
+Repository contraction through the protected P1-R101 checkpoint has removed the obsolete
 rank-eight development framework, causal/factorized symmetry and release
 frameworks, flat Atlas/CR-1 Runtime and package chains, completed one-shot
 writers, and unconsumed external-profile campaigns. Their immutable artifacts,
@@ -113,10 +113,9 @@ current Julia exact core, and complete finite-symmetry vertical remain.
 Pre-cut fixture and semantic controls and post-cut retained-boundary,
 finite-symmetry, lifecycle, registry, and scientific-reference controls pass.
 Its exact detached development gate passed at commit `9f8ea094` in 211.19
-seconds with 2,834,169,856 bytes peak RSS and zero swaps; P1-R100 is the
-current protected code checkpoint.
+seconds with 2,834,169,856 bytes peak RSS and zero swaps.
 
-The P1-R101 working candidate removes the self-consuming AnyonWiki
+P1-R101 removes the self-consuming AnyonWiki
 FP-conflict certificate/dossier/review orchestration: eight executables and
 2,567 source lines plus two private schemas and 511 schema lines. The accepted
 human report, exact source identities, and producing revisions remain. A
@@ -124,8 +123,10 @@ fresh pre-cut replay independently processed all 353 records and returned the
 same ten reviewed assertion conflicts, ten confirmed successors, and ten
 `OPEN` candidate receipts, with zero record dispositions or authority grants.
 Current exact Python and independent Julia/Nemo FP derivations and the generic
-external-error admission boundary remain and pass focused controls. P1-R101
-does not become protected until its exact detached development gate returns.
+external-error admission boundary remain and pass focused controls. Its exact
+detached development gate passed at commit `f277cbf5` in 222.03 seconds with
+2,874,540,032 bytes peak RSS and zero swaps; P1-R101 is the current protected
+code checkpoint.
 
 ## Scientific state by lane
 
@@ -420,8 +421,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R100 remains the protected code checkpoint. The P1-R101 candidate contains
-732 executable sources and 308,860 physical source lines, including the same
+P1-R101 is the protected code checkpoint. It contains 732 executable sources
+and 308,860 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.
@@ -433,13 +434,12 @@ contraction removes the duplicated P1-R transcript from STATUS, ROADMAP, and
 ARCHITECTURE; exact per-unit propositions and controls remain in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-First qualify P1-R101 at its exact candidate commit. The next code unit then
-requires a fresh reverse-consumer, dynamic-binding, source-volume, artifact,
-and protected-computation audit. Python continues to own control and evidence
-by default; Julia or another exact backend remains only for a named consumer
-and changes only through a fixed-workload exact-output and resource
-differential. Generic R4 solver-method review precedes any canonical-verifier
-migration.
+The next code unit requires a fresh reverse-consumer, dynamic-binding,
+source-volume, artifact, and protected-computation audit. Python continues to
+own control and evidence by default; Julia or another exact backend remains
+only for a named consumer and changes only through a fixed-workload exact-output
+and resource differential. Generic R4 solver-method review precedes any
+canonical-verifier migration.
 
 ## Nonclaims and known gaps
 

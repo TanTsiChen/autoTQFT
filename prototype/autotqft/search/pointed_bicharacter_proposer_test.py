@@ -12,6 +12,7 @@ import tempfile
 
 import jsonschema
 
+from autotqft.evidence import reference as REFERENCE
 from . import pointed_bicharacter_calibration as CALIBRATION
 from . import pointed_bicharacter_proposer as PROPOSER
 from . import pointed_bicharacter_response as RESPONSE
@@ -308,6 +309,103 @@ def main():
                 "p11-q1", "p24-q1", "p32-q1", "p00-q1"]),
             "S2 response containing a reserved control-orbit member")
 
+        stored = {}
+        original_run_real = S2.BRIDGE.run_real
+        original_reopen = S2.BRIDGE.reopen
+        original_inspect = S2.BRIDGE.inspect_retained_result
+
+        def fake_run_real(
+                source_candidate_file, *, source_root, output_directory,
+                repo, environment):
+            del repo, environment
+            member = Path(output_directory).absolute()
+            member.mkdir()
+            candidate_raw = Path(
+                source_root, source_candidate_file).read_bytes()
+            parameter_raw = Path(source_root, "parameter.json").read_bytes()
+            candidate = json.loads(candidate_raw.decode("utf-8"))
+            parameter = json.loads(parameter_raw.decode("utf-8"))
+            code = parameter["body"]["parameter_code"]
+            result_raw = AGENT_RUN.artifact_bytes({
+                "candidate": candidate["candidate_record_id"], "code": code})
+            result_id = "fake-result-sha256-" + AGENT_RUN.sha256(result_raw)
+            result_reference = REFERENCE.build(
+                result_id, S2.BRIDGE.SCHEMA, result_raw)
+            summary = {
+                "source_candidate_record_id": candidate["candidate_record_id"],
+                "proposal_method_origin": candidate["body"]["origin"],
+                "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
+                "complete_exact_nfr_materialized": True,
+                "public_durable_reopen_passed": True,
+                "braided_category_identity_id": "fake-sp2-" + code,
+            }
+            retained = {
+                "source_parameter_raw": parameter_raw,
+                "source_candidate_raw": candidate_raw,
+                "result_reference": result_reference,
+            }
+            stored[os.fspath(member)] = (summary, retained)
+            return summary
+
+        def fake_reopen(output_directory, *, repo):
+            del repo
+            return stored[os.fspath(Path(output_directory).absolute())][0]
+
+        def fake_inspect(output_directory, reopened):
+            summary, retained = stored[
+                os.fspath(Path(output_directory).absolute())]
+            assert reopened == summary
+            return retained
+
+        try:
+            S2.BRIDGE.run_real = fake_run_real
+            S2.BRIDGE.reopen = fake_reopen
+            S2.BRIDGE.inspect_retained_result = fake_inspect
+            s2_trial_output = Path(temporary) / "s2-terminal-trial"
+            s2_trial = S2.run_trial(
+                s2_output, output_directory=s2_trial_output,
+                environment=dict(os.environ))
+            assert S2.reopen_trial(s2_trial_output) == s2_trial
+
+            def fail_third_slot(*arguments, **options):
+                if options["output_directory"].endswith("deterministic-03"):
+                    raise ValueError("test-only interrupted slot")
+                return fake_run_real(*arguments, **options)
+
+            S2.BRIDGE.run_real = fail_third_slot
+            interrupted_output = Path(temporary) / "s2-interrupted-trial"
+            _rejects(
+                lambda: S2.run_trial(
+                    s2_output, output_directory=interrupted_output,
+                    environment=dict(os.environ)),
+                "interrupted S2 trial acquired a terminal root")
+            assert not (interrupted_output / S2.TRIAL_FILE).exists()
+            assert not (interrupted_output / S2._PENDING_TRIAL_FILE).exists()
+        finally:
+            S2.BRIDGE.run_real = original_run_real
+            S2.BRIDGE.reopen = original_reopen
+            S2.BRIDGE.inspect_retained_result = original_inspect
+        assert s2_trial["body"]["comparison"] == {
+            "terminal_slots_per_arm": {
+                "deterministic_control": 4, "llm_guided": 4},
+            "repeated_parameter_slots_per_arm": {
+                "deterministic_control": 0, "llm_guided": 1},
+            "distinct_identity_count_per_arm": {
+                "deterministic_control": 4, "llm_guided": 3},
+            "shared_identity_count": 1,
+            "deterministic_only_identity_count": 3,
+            "llm_only_identity_count": 2,
+            "method_advantage_claimed": False,
+            "external_novelty_computed": False,
+            "permanent_method_share_selected": False,
+        }
+        changed_trial = json.loads(json.dumps(s2_trial))
+        changed_trial["body"]["slots"][0][
+            "braided_category_identity_id"] = "forged"
+        _rejects(
+            lambda: S2.validate_trial(changed_trial),
+            "S2 terminal identity mutation")
+
         _rejects(
             lambda: PROPOSER.run(
                 output, endpoint="https://model.invalid/v1",
@@ -347,8 +445,8 @@ def main():
         "pointed_bicharacter_proposer_test: release API and development-local "
         "Codex contracts, quota-only ordered failover, zero-tool event audit, "
         "strict S1/S2 response validation, portable manifest, auth-environment "
-        "isolation, held-out S2 firewall, and malformed/failure/path rejection "
-        "passed")
+        "isolation, held-out S2 firewall, terminal eight-slot root/reopen, and "
+        "malformed/failure/path rejection passed")
 
 
 _REPOSITORY_CHILD = PROPOSER._REPOSITORY / ".proposer-test-output"

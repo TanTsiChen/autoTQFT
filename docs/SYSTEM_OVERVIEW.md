@@ -68,8 +68,9 @@ development control, one verified orbit-mate sample, and a 30-orbit parameter
 audit. Its first held-out S2 plan freezes the complete 64-point denominator,
 reserves the observed four-point orbit, and assigns four model plus four
 deterministic proposal slots. The minimum response consumer exists, but no
-real S2 response, category execution, full SP2 partition, or method verdict
-exists.
+category execution, full SP2 partition, or method verdict exists. One real
+zero-tool response is frozen for the bounded trial, and its terminal consumer
+is a thin aggregate over the existing retained-category bridge.
 
 Operational queues and proposal archives preserve all attempts and failure
 classes. They are not scientific catalogs.

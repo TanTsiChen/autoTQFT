@@ -75,6 +75,9 @@ _LOCAL_CODEX_ENVIRONMENT_KEYS = frozenset({
 })
 _CODEX_VERSION = re.compile(r"^codex-cli ([0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?)$")
 _CODEX_COMMAND = re.compile(r"^[0-9A-Za-z._-]+$")
+_LOCAL_BACKEND = re.compile(
+    r"^codex-cli-local/[0-9A-Za-z._-]+@"
+    r"[0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?$")
 _CREDIT_FAILURE_MARKERS = (
     b"credit balance", b"credits exhausted", b"insufficient_quota",
     b"quota exceeded", b"usage limit",
@@ -414,6 +417,35 @@ def _accepted_response(text, validator=RESPONSE.validate):
         raise PointedBicharacterProposerRejected(
             "model output is not exactly one valid response document") from exc
     return validated, AGENT_RUN.artifact_bytes(validated)
+
+
+def validate_local_run_manifest(
+        manifest_raw, response_raw, *, task_id, profile, adjudicator,
+        artifact_path):
+    """Validate the portable manifest shared by local proposal experiments."""
+    try:
+        candidate = json.loads(manifest_raw.decode("utf-8"))
+        backend = candidate.get("backend") if type(candidate) is dict else None
+    except (AttributeError, TypeError, UnicodeError, ValueError) as exc:
+        raise PointedBicharacterProposerRejected(
+            "local Codex run manifest is invalid") from exc
+    if type(backend) is not str or _LOCAL_BACKEND.fullmatch(backend) is None:
+        _reject("local Codex run manifest backend changed")
+    try:
+        manifest = AGENT_RUN.validate(
+            manifest_raw, response_raw, kind=KIND, profile=profile,
+            backend=backend, adjudicator=adjudicator,
+            artifact_prefix="proposals/theory/",
+            wall_time_budget_seconds=WALL_TIME_BUDGET_SECONDS,
+            max_output_tokens=None, configured_tools=_LOCAL_CODEX_TOOLS)
+    except AGENT_RUN.TheoryAgentRunManifestRejected as exc:
+        raise PointedBicharacterProposerRejected(
+            "local Codex run manifest changed") from exc
+    if (
+            manifest["task"] != task_id or
+            manifest["artifact"] != artifact_path):
+        _reject("local Codex run manifest crossed its proposal task")
+    return manifest
 
 
 def _output_target(path):

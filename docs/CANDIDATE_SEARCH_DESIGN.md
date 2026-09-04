@@ -91,7 +91,9 @@ full-family campaign registry. Its strict response consumer now accepts only
 four eligible representative codes and reuses the existing bounded zero-tool
 local transport. The model prompt contains the frozen eligible representative
 features but neither control-orbit membership nor any downstream answer.
-Proposal generation and category execution have not yet opened.
+One real response is frozen externally. The parameter-independent terminal
+consumer delegates every slot to the existing complete-category bridge and
+adds only root-last method accounting. Category execution has not yet opened.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 

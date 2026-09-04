@@ -117,8 +117,12 @@ constructor parameters, orbit size, and exact quadratic-trace exponents; it
 does not expose the control orbit, verifier or SP2 results, external rows,
 product entries, or post-freeze comparisons. The local invocation reuses the
 S1 zero-tool transport and portable run manifest. The real response and all
-eight downstream category executions remain pending; no S2 yield or method
-comparison exists until every slot has a typed terminal disposition.
+eight downstream category executions were kept as separate boundaries. One
+real response is now frozen externally from exact proposer commit `b546bff1`;
+the terminal consumer was implemented without reading its codes and delegates
+all eight members to the existing retained-category bridge. No S2 yield or
+method comparison exists until every slot has a typed terminal disposition and
+the root-last aggregate reopens.
 
 ## LLM share policy
 

@@ -340,10 +340,17 @@ the complete control orbit and downstream answers, and reuses the existing
 zero-tool local transport rather than adding another runner. Focused S1/S2
 transport and constructor controls pass. The exact plan commit `f099ae7d`
 also passed the complete clean-safe-copy development gate in 214.06 seconds
-with 2,846,982,144 bytes maximum RSS and zero swaps. No real S2 response or
-category execution exists yet; the next P1-A node is one proposal generation
-from a frozen safe copy, followed by the minimum matched eight-slot terminal
-consumer through the existing retained-result bridge.
+with 2,846,982,144 bytes maximum RSS and zero swaps. Exact proposer commit
+`b546bff1` then passed the same gate in 217.82 seconds with 2,821,390,336
+bytes maximum RSS and zero swaps. One source-blind zero-tool response is now
+frozen externally at that commit; its SHA-256 is
+`e86292310b1c44fd3313cffe299d1ab2c54cb17137e976e327bb3441b0ff9801`.
+The parameter-independent terminal consumer was implemented without reading
+the four selected codes: it calls the existing retained-result bridge eight
+times, records only the minimum method comparison, and reopens every complete
+category before writing `TRIAL.json` last. Its mocked full-denominator control
+passes. No S2 category slot has executed yet; the next P1-A node is exact
+candidate qualification followed by the frozen eight-slot run.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

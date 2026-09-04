@@ -204,6 +204,23 @@ run the four model or four deterministic category slots, open a full-family
 campaign, or authorize execution of all remaining source parameters. Never
 copy a Codex authentication file into the safe copy or output.
 
+After the response is frozen and the exact terminal-consumer commit is
+qualified, run the matched denominator into another fresh external root:
+
+```sh
+S2_TRIAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-trial"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
+  --run-trial --proposal "$S2_PROPOSAL_OUTPUT" \
+  --output "$S2_TRIAL_OUTPUT"
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
+  --reopen-trial --output "$S2_TRIAL_OUTPUT"
+```
+
+Each slot uses the public complete `N/F/R`/verifier/SP2/retention bridge.
+`TRIAL.json` appears only after all eight retained member roots reopen. A
+partial output root is diagnostic and cannot be resumed by this command.
+
 The first bounded Z14 feasibility run is one mechanical slot, not the full
 144-slot denominator. Run it only from the reviewed frozen commit in a visible
 `tmux` session, with `JULIA_VERIFY_PROJECT` pointing to that safe copy and a

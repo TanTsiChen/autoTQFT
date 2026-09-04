@@ -40,9 +40,10 @@ The current executable slice is:
    automorphism-orbit representatives with a four-plus-four budget and strong
    deterministic floor. Its minimum strict response/proposer consumer now
    reuses the existing bounded zero-tool local transport and exposes only the
-   eligible frozen features. Protect that candidate, generate one real
-   response from a frozen safe copy, then run all four model and four control
-   slots through the existing complete-category bridge and terminal accounting.
+   eligible frozen features. One real response is now frozen from exact
+   proposer commit `b546bff1`. Qualify the parameter-independent terminal
+   consumer, then run all four model and four control slots through the
+   existing complete-category bridge and root-last terminal accounting.
    Do not infer model advantage or a permanent allocation from one calibration.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
@@ -568,11 +569,12 @@ maximin exact quadratic-trace deterministic rule. Plan
 `symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27`
 is frozen. Its minimum response consumer validates exactly four eligible
 representative codes, withholds the control orbit and downstream answers from
-the prompt, and delegates to the already qualified local-Codex transport. No
-real S2 response or category execution exists yet. Protect the consumer, run
-one frozen-safe-copy proposal, and add only the minimum matched terminal
-accounting over the common retained-result bridge; do not register a separate
-full-family campaign.
+the prompt, and delegates to the already qualified local-Codex transport. One
+zero-tool response is frozen at exact proposer commit `b546bff1`. The
+parameter-independent terminal consumer now delegates all eight slots to the
+common retained-result bridge, retains a compact method comparison, and writes
+its aggregate root only after every member reopens. Qualify and execute that
+consumer; do not register a separate full-family campaign.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

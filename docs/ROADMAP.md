@@ -44,10 +44,8 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R99 is the current protected checkpoint;
-   the P1-R100 legacy SymPy discovery-pipeline cut is the working candidate.
-   Qualify that exact candidate before selecting another material unit, and
-   then require a new reverse-consumer,
+   workload and named consumer. P1-R100 is the current protected checkpoint.
+   Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
@@ -172,8 +170,8 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R99 is the current protected code checkpoint. The P1-R100 candidate
-lifecycle inventory has 61 `live-core` and 679 `claim-scoped` executable
+P1-R100 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 679 `claim-scoped` executable
 sources: 740 files and 311,427 physical source lines. This remains above both
 the 300-file and 120,000-line maintainability ceilings.
 
@@ -237,16 +235,15 @@ non-multiplicity-free fusion-ring enumerator, characterization and identity
 helpers, current Julia exact core, and complete finite-symmetry vertical stay.
 Pre-cut fixture and semantic controls and post-cut retained-boundary,
 finite-symmetry, lifecycle, registry, and scientific-reference controls pass.
-The candidate still requires its exact detached development gate before it
-becomes the protected checkpoint.
+Its detached complete development gate passed at exact commit `9f8ea094` in
+211.19 seconds with 2,834,169,856 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release
 nodes, and maintenance rules; per-unit P1-R chronology remains in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-After qualifying P1-R100, before selecting the next executable cluster,
-perform a fresh reverse-consumer,
+Before selecting the next executable cluster, perform a fresh reverse-consumer,
 dynamic-binding, source-volume, artifact, and protected-computation audit.
 Then:
 

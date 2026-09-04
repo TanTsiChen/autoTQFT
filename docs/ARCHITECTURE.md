@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R99 checkpoint and working P1-R100
-candidate is intentionally asymmetric:
+The executable layout at the protected P1-R100 checkpoint is intentionally
+asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the candidate's remaining 679 claim-scoped sources are named experiments,
+- the remaining 679 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -117,14 +117,15 @@ compatibility Runtime, reminted artifact, or parallel wrapper replaces them. A
 future G5 or other milestone selects the minimum current checks required by its
 own proposition.
 
-The P1-R100 candidate also removes the isolated legacy SymPy
+P1-R100 also removes the isolated legacy SymPy
 categorification/braiding/discovery route. That route could retain positive
 proposals but could not certify its returned solution count or close a census;
 it is therefore not an architecture stage or a completeness authority. The
 separate bounded fusion-ring enumerator remains for its finite
 non-multiplicity-free window, and current completion, verification, identity,
 and evidence still flow through the stage-shaped vertical and selected Julia
-exact kernels. Qualification of the exact candidate commit is still pending.
+exact kernels. The exact detached development gate passed at commit
+`9f8ea094`.
 
 The current external-source architecture retains source universes and
 occurrence inventories, accepted source semantics, the three-database

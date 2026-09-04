@@ -22,7 +22,7 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The P1-R100 candidate lifecycle inventory currently covers 740 executable
+The protected P1-R100 lifecycle inventory currently covers 740 executable
 sources and 311,427 lines: 61 `live-core`, 679 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
@@ -70,7 +70,7 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the protected P1-R99 checkpoint has removed the obsolete
+Repository contraction through the protected P1-R100 checkpoint has removed the obsolete
 rank-eight development framework, causal/factorized symmetry and release
 frameworks, flat Atlas/CR-1 Runtime and package chains, completed one-shot
 writers, and unconsumed external-profile campaigns. Their immutable artifacts,
@@ -100,10 +100,9 @@ harness and its structural control. The exact `d9f0fe35` run remains recorded,
 while the generic scope freeze/reopen owner, three source-universe generators,
 union selector, rank-three action consumer, and frozen scope identity remain.
 Its exact detached development gate passed at commit `97d665fb` in 212.24
-seconds with 2,886,320,128 bytes peak RSS and zero swaps; P1-R99 is therefore
-the current protected code checkpoint.
+seconds with 2,886,320,128 bytes peak RSS and zero swaps.
 
-The P1-R100 working candidate removes the isolated legacy SymPy
+P1-R100 removes the isolated legacy SymPy
 categorification/braiding/discovery pipeline, its private completeness
 wrappers, fixture runner, subprocess backend, and harness: eight executables
 and 1,860 source lines. Its last direct rank-two run returned four verified
@@ -113,7 +112,9 @@ non-multiplicity-free ring enumerator, characterization and identity helpers,
 current Julia exact core, and complete finite-symmetry vertical remain.
 Pre-cut fixture and semantic controls and post-cut retained-boundary,
 finite-symmetry, lifecycle, registry, and scientific-reference controls pass.
-P1-R100 remains a candidate until its exact detached development gate returns.
+Its exact detached development gate passed at commit `9f8ea094` in 211.19
+seconds with 2,834,169,856 bytes peak RSS and zero swaps; P1-R100 is the
+current protected code checkpoint.
 
 ## Scientific state by lane
 
@@ -408,7 +409,7 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R99 remains the protected code checkpoint. The P1-R100 candidate contains
+P1-R100 is the protected code checkpoint. It contains
 740 executable sources and 311,427 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
@@ -421,13 +422,12 @@ contraction removes the duplicated P1-R transcript from STATUS, ROADMAP, and
 ARCHITECTURE; exact per-unit propositions and controls remain in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-First qualify P1-R100 at its exact candidate commit. The next code unit then
-requires a fresh reverse-consumer, dynamic-binding, source-volume, artifact,
-and protected-computation audit. Python continues to own control and evidence
-by default; Julia or another exact backend remains only for a named consumer
-and changes only through a fixed-workload exact-output and resource
-differential. Generic R4 solver-method review precedes any canonical-verifier
-migration.
+The next code unit requires a fresh reverse-consumer, dynamic-binding,
+source-volume, artifact, and protected-computation audit. Python continues to
+own control and evidence by default; Julia or another exact backend remains
+only for a named consumer and changes only through a fixed-workload exact-output
+and resource differential. Generic R4 solver-method review precedes any
+canonical-verifier migration.
 
 ## Nonclaims and known gaps
 

@@ -185,40 +185,21 @@ function _ring_automorphisms(labels, unit, Nd)
     automorphisms
 end
 
-function _relabel_f(table, keys, automorphism)
-    Dict(
-        key => table[(
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]], automorphism[key[4]],
-            automorphism[key[5]], automorphism[key[6]])]
-        for key in keys
-        if haskey(table, (
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]], automorphism[key[4]],
-            automorphism[key[5]], automorphism[key[6]])))
-end
-
-function _relabel_r(table, keys, automorphism)
-    Dict(
-        key => table[(
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]])]
-        for key in keys
-        if haskey(table, (
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]])))
-end
-
 function _canonical_lattice_signature(
         values::Vector{Nemo.QQBarFieldElem},
         exponent_matrix::Nemo.ZZMatrix,
         kernel_cache)
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
-    support = Int[
-        index for (index, value) in enumerate(values)
-        if !iszero(value)]
-    basis = get!(kernel_cache, support) do
+    support = Int[]
+    support_bytes = Vector{UInt8}(undef, length(values))
+    for (index, value) in enumerate(values)
+        present = !iszero(value)
+        support_bytes[index] = present ? 0x01 : 0x00
+        present && push!(support, index)
+    end
+    support_key = String(support_bytes)
+    basis = get!(kernel_cache, support_key) do
         CanonicalGaugeLattice.canonical_saturated_left_kernel(
             exponent_matrix[support, :])
     end
@@ -234,8 +215,7 @@ function _canonical_lattice_signature(
         end
         for row in 1:Nemo.nrows(basis)]
     (
-        support_pattern =
-            Tuple(index in support for index in eachindex(values)),
+        support_key = support_key,
         saturated_kernel_basis = basis,
         invariant_vector = invariants,
     )
@@ -248,8 +228,8 @@ function _signature_document(signature)
         "lattice_canonicalization" =>
             CanonicalGaugeLattice.CANONICALIZATION,
         "support_pattern" => Int[
-            present ? 1 : 0
-            for present in signature.support_pattern],
+            byte == 0x01 ? 1 : 0
+            for byte in codeunits(signature.support_key)],
         "saturated_kernel_basis" => [
             BigInt[
                 BigInt(basis[row, column])
@@ -264,11 +244,29 @@ end
 _serialize_signature(signature) =
     CanonicalIdentity.canonical_json(_signature_document(signature))
 
+_serialize_invariant_vector(signature) =
+    CanonicalIdentity.canonical_json([
+        Exact.serialize_qqbar(value)
+        for value in signature.invariant_vector])
+
 function _canonical_orbit_signature(own, relabeled)
+    minima = Dict{String,Tuple{String,Any}}()
+    function consider(signature)
+        serialized_invariants =
+            _serialize_invariant_vector(signature)
+        incumbent = get(minima, signature.support_key, nothing)
+        if incumbent === nothing ||
+                serialized_invariants < incumbent[1]
+            minima[signature.support_key] =
+                (serialized_invariants, signature)
+        end
+        nothing
+    end
+    consider(own)
+    foreach(consider, relabeled)
     minimum(
         _serialize_signature(signature)
-        for signature in vcat(
-            [own], [signature for (_, signature) in relabeled]))
+        for (_, signature) in values(minima))
 end
 
 function _exact_permutations(values::Vector{T}) where {T}
@@ -507,18 +505,24 @@ function _f_orbit_signature(table, context)
     values(candidate) = Nemo.QQBarFieldElem[
         get(candidate, key, QQBAR(0))
         for key in context.fkeys]
-    cache = Dict{Vector{Int},Any}()
+    cache = Dict{String,Any}()
     own = _canonical_lattice_signature(
         values(canonical), context.fmatrix, cache)
-    relabeled = [
-        (
-            automorphism,
-            _canonical_lattice_signature(
-                values(_relabel_f(
-                    canonical, context.fkeys, automorphism)),
-                context.fmatrix,
-                cache))
-        for automorphism in context.automorphisms]
+    relabeled = (
+        _canonical_lattice_signature(
+            Nemo.QQBarFieldElem[
+                get(
+                    canonical,
+                    ntuple(
+                        index -> automorphism[key[index]], 6),
+                    QQBAR(0))
+                for key in context.fkeys],
+            context.fmatrix,
+            cache)
+        for automorphism in context.automorphisms
+        if any(
+            automorphism[label] != label
+            for label in context.labels))
     _canonical_orbit_signature(own, relabeled)
 end
 
@@ -536,23 +540,34 @@ function _joint_orbit_signature(f_table, r_table, context)
                 get(r_candidate, key, QQBAR(0))
                 for key in context.rkeys])
     end
-    cache = Dict{Vector{Int},Any}()
+    cache = Dict{String,Any}()
     own = _canonical_lattice_signature(
         values(canonical_f, canonical_r),
         context.joint_matrix,
         cache)
-    relabeled = [
-        (
-            automorphism,
-            _canonical_lattice_signature(
-                values(
-                    _relabel_f(
-                        canonical_f, context.fkeys, automorphism),
-                    _relabel_r(
-                        canonical_r, context.rkeys, automorphism)),
-                context.joint_matrix,
-                cache))
-        for automorphism in context.automorphisms]
+    relabeled = (
+        _canonical_lattice_signature(
+            vcat(
+                Nemo.QQBarFieldElem[
+                    get(
+                        canonical_f,
+                        ntuple(
+                            index -> automorphism[key[index]], 6),
+                        QQBAR(0))
+                    for key in context.fkeys],
+                Nemo.QQBarFieldElem[
+                    get(
+                        canonical_r,
+                        ntuple(
+                            index -> automorphism[key[index]], 3),
+                        QQBAR(0))
+                    for key in context.rkeys]),
+            context.joint_matrix,
+            cache)
+        for automorphism in context.automorphisms
+        if any(
+            automorphism[label] != label
+            for label in context.labels))
     _canonical_orbit_signature(own, relabeled)
 end
 

@@ -5,6 +5,7 @@ include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
 using .ScalarSpec
 using .ScalarIdentity
+import Nemo
 
 function z2_presentation(unit, object)
     labels = [unit, object]
@@ -62,6 +63,38 @@ renamed = ScalarIdentity.braided_orbit_fields(
 @assert renamed["fusion_semantic_parent"] ==
     fields["fusion_semantic_parent"]
 @assert renamed["semantic_subject"] == fields["semantic_subject"]
+
+# The streaming reducer must agree exactly with the former full-serialization
+# definition, both within one support layout and across distinct layouts.
+q = ScalarIdentity.QQBAR
+full_basis = Nemo.matrix(Nemo.ZZ, 1, 2, [1, 1])
+sparse_basis = Nemo.matrix(Nemo.ZZ, 1, 1, [1])
+orbit_signatures = [
+    (
+        support_key = String(UInt8[0x01, 0x01]),
+        saturated_kernel_basis = full_basis,
+        invariant_vector = [q(2)],
+    ),
+    (
+        support_key = String(UInt8[0x01, 0x01]),
+        saturated_kernel_basis = full_basis,
+        invariant_vector = [q(1)],
+    ),
+    (
+        support_key = String(UInt8[0x01, 0x00]),
+        saturated_kernel_basis = sparse_basis,
+        invariant_vector = [q(-1)],
+    ),
+]
+brute_orbit_signature = minimum(
+    ScalarIdentity._serialize_signature(signature)
+    for signature in orbit_signatures)
+streamed_orbit_signature = ScalarIdentity._canonical_orbit_signature(
+    first(orbit_signatures),
+    (signature for signature in orbit_signatures[2:end]))
+@assert streamed_orbit_signature == brute_orbit_signature
+@assert ScalarIdentity._signature_document(last(orbit_signatures))[
+    "support_pattern"] == [1, 0]
 
 rejected = Ref(false)
 try

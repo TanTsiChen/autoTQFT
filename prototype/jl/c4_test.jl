@@ -841,7 +841,7 @@ projected_terms(generator) = Set(
     ((0, 0), BigInt(-3) // BigInt(1))])
 prefix_probe = Solve._c4_exact_prefix_probe(
     Rprobe, [xprobe, xprobe - 1], [1, 2], [1, 2];
-    stage_budget_seconds = 5)
+    stage_budget_seconds = 5, known_unit_variables = [1])
 @assert [row["outcome"] for row in prefix_probe] ==
         ["proper_subideal", "unit_ideal_candidate"]
 @assert [row["selected_generators"] for row in prefix_probe] == [1, 2]
@@ -850,6 +850,10 @@ prefix_probe = Solve._c4_exact_prefix_probe(
 @assert [row["ambient_variables"] for row in prefix_probe] == [2, 2]
 @assert [row["active_variables"] for row in prefix_probe] == [1, 1]
 @assert all(row["active_variable_indices"] == [1] for row in prefix_probe)
+@assert [row["known_unit_variables"] for row in prefix_probe] == [1, 1]
+@assert [row["nonunit_variables"] for row in prefix_probe] == [0, 0]
+@assert [row["unit_only_generators"] for row in prefix_probe] == [1, 2]
+@assert [row["binomial_generators"] for row in prefix_probe] == [0, 1]
 @assert all(row["support_projection"] == "exact_polynomial_subring@v1"
             for row in prefix_probe)
 @assert all(row["scientific_authority"] === false for row in prefix_probe)
@@ -870,6 +874,15 @@ catch
     true
 end
 @assert invalid_prefix_engine_rejected
+invalid_prefix_unit_rejected = try
+    Solve._c4_exact_prefix_probe(
+        Rprobe, [xprobe], [1], [1];
+        stage_budget_seconds = 5, known_unit_variables = [3])
+    false
+catch
+    true
+end
+@assert invalid_prefix_unit_rejected
 invalid_prefix_ladder_rejected = try
     Solve._c4_exact_prefix_probe(
         Rprobe, [xprobe, xprobe - 1], [1, 2], [2, 1];

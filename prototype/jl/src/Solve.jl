@@ -1708,7 +1708,8 @@ full run is admitted.
 """
 function _c4_exact_prefix_probe(
         R, generators, original_indices::Vector{Int}, prefix_sizes::Vector{Int};
-        stage_budget_seconds::Int, engine::String = "std")
+        stage_budget_seconds::Int, engine::String = "std",
+        known_unit_variables::Vector{Int} = Int[])
     length(original_indices) == length(generators) ||
         error("exact prefix probe generator-index map has the wrong length")
     isempty(generators) && error("exact prefix probe requires generators")
@@ -1722,6 +1723,12 @@ function _c4_exact_prefix_probe(
         error("exact prefix probe stage budget must be positive")
     engine in ("std", "slimgb") ||
         error("exact prefix probe requires std or slimgb")
+    ambient_variables = Singular.nvars(R)
+    all(i -> 1 <= i <= ambient_variables, known_unit_variables) ||
+        error("exact prefix probe known unit is outside the ambient ring")
+    length(known_unit_variables) == length(unique(known_unit_variables)) ||
+        error("exact prefix probe known units must be unique")
+    known_units = Set(known_unit_variables)
 
     candidates = [(i, generators[i]) for i in eachindex(generators)]
     rows = Dict{String,Any}[]
@@ -1732,11 +1739,23 @@ function _c4_exact_prefix_probe(
         selected_indices = sort!(original_indices[first.(partition.chosen)])
         shape = _c4_singular_presentation_shape(selected)
         projection = _c4_exact_support_projection(R, selected)
+        selected_supports = _c4_generator_support.(selected)
+        active_known_units = sort!(collect(Int, intersect(
+            Set(projection.active_variables), known_units)))
+        active_nonunits = sort!(collect(Int, setdiff(
+            Set(projection.active_variables), known_units)))
+        unit_only_generators = count(
+            support -> issubset(support, known_units), selected_supports)
+        binomial_generators = count(
+            generator -> length(Singular.coefficients(generator)) == 2,
+            selected)
         println(
             "presolve: exact prefix probe start (selected=", size,
             ", terms=", shape.terms,
             ", variables=", length(projection.active_variables),
             "/", projection.ambient_variables,
+            ", known_units=", length(active_known_units),
+            ", nonunits=", length(active_nonunits),
             ", engine=", engine,
             ", budget=", stage_budget_seconds, "s)")
         flush(stdout)
@@ -1767,6 +1786,12 @@ function _c4_exact_prefix_probe(
             "ambient_variables" => projection.ambient_variables,
             "active_variables" => length(projection.active_variables),
             "active_variable_indices" => projection.active_variables,
+            "known_unit_variables" => length(active_known_units),
+            "known_unit_variable_indices" => active_known_units,
+            "nonunit_variables" => length(active_nonunits),
+            "nonunit_variable_indices" => active_nonunits,
+            "unit_only_generators" => unit_only_generators,
+            "binomial_generators" => binomial_generators,
             "support_projection" => "exact_polynomial_subring@v1",
             "outcome" => outcome,
             "duration_nanoseconds" => duration_nanoseconds,
@@ -3019,7 +3044,10 @@ function solve_pentagon(labels, unit, Nc)
                             reduced_system.solver_indices,
                             exact_prefix_sizes;
                             stage_budget_seconds = exact_gb_probe_budget,
-                            engine = prefix_engine)
+                            engine = prefix_engine,
+                            known_unit_variables = collect(Int,
+                                _c4_generator_support(
+                                    reduced_system.lambda)))
                     stats_evidence["exact_prefix_probe"] = Dict{String,Any}(
                         "scope" => "deterministic_term_count_prefixes_only",
                         "presentation" =>

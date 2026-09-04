@@ -53,6 +53,13 @@ The current executable slice is:
    deterministic adjudication, historical proposal artifacts, immutable
    snapshots, and every current mathematical owner. Its pre-cut adapter,
    retained-contract/S1 controls, and exact detached full gate pass;
+   the post-P1-R108 reverse-consumer, dynamic-binding, source-volume, artifact,
+   and protected-computation audit found no further materially sized cluster
+   that can now be removed without weakening a retained proposition. Do not
+   manufacture P1-R109 from tiny wrappers. The repository-wide contraction is
+   still incomplete because 649 claim-scoped executable sources remain and the
+   physical ceiling is unmet; the next wave begins when a whole consumer has a
+   current owner or a fixed-workload language/kernel cutover can remove it;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -71,9 +78,13 @@ The current executable slice is:
    scientifically valid resume unit. The preserved logs remain performance
    evidence only. A persistent exact-`4bd09738` snapshot is prepared, but its
    provisional Codex-terminal replacement was stopped at 18/239 invariant
-   checks because that execution environment could not create the required `tmux`
-   session. The ordinary control is not restarted. A later grouped replacement
-   uses a fresh output root. Performance selection remains
+   checks because that execution environment could not create the required
+   `tmux` session. The ordinary control is not restarted. The admitted grouped
+   replacement now runs from the clean persistent `4bd09738` snapshot into a
+   fresh output root, with the compiler and one read-only watcher in separate
+   visible `tmux` panes. It started the complete 239-check invariant replay
+   from zero and reuses none of the interrupted 18/239 or 499/1,793 state.
+   Performance selection remains
    conditional on exact fixed-workload differentials and the terminal full
    result, never timing alone.
    If that compilation returns, continue its exact spec into the existing
@@ -82,10 +93,14 @@ The current executable slice is:
    named `Z3+3` path preserves its prior exact spec bytes, and both the general
    replay kernel and typed object executor return positively;
 4. keep R4 as a high-priority category-algorithm problem, but do not restart
-   either interrupted full arm. `R4_005` existence is already positive; first
-   use the preserved queue/basis traces and bounded fixed-workload controls to
-   choose a scientifically controlled next algorithmic experiment. Admit a
-   new full comparison only after the bounded evidence supports it;
+   either interrupted full arm. `R4_005` existence is already positive. The
+   fixed-prefix sequence below has now rejected batch tuning, graph splitting,
+   a simple engine toggle, direct Laurent treatment, brute support strata, and
+   direct M1 localization as an immediate cheap win, and the installed-library
+   audit found no ready specialized replacement. Keep the generic problem
+   open; resume implementation only for a theory-motivated exact
+   cellular/decomposition method. Admit a new full comparison only after a
+   bounded fixed-workload differential supports it;
 5. defer a Z5 pair rerun until its exact pair proposition and recovery unit are
    selected. The ten complete verifier-positive presentations remain intact;
    the interrupted pair log is diagnostic and cannot establish equivalence or
@@ -93,11 +108,14 @@ The current executable slice is:
 6. keep external-database exhaustion and product activation outside this
    critical path.
 
-P1-A remains the primary scientific code-development lane. P1-R is the current
-local implementation lane while real S1 lacks its external provider, because
-repository contraction must continue without turning waiting time into more
-framework code. Z14 may later compute concurrently, but it does not promote
-category search above the agreed rapid symmetry mainline or postpone P1-R.
+P1-A remains the primary scientific code-development lane. P1-R remains a
+required repository objective, but the completed reverse audit makes another
+small deletion wave worse than holding the protected P1-R108 boundary. While
+real S1 lacks its external provider, the admitted Z14 run may compute
+concurrently and the local flow closes the current R4 method boundary, document
+consistency review, gates, and M0 publication preparation. None of those
+promotes category search above the agreed rapid symmetry mainline or turns
+waiting time into more framework code.
 
 The next Z14 stages are themselves known-heavy. Their fixed structural
 denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
@@ -510,30 +528,42 @@ remain open. The latter is a high-priority algorithm and handover problem:
    splitting and direct use of the pure Laurent/Smith path. The prefix remains
    an affine-basis workload: its recorded M1-unit set is not itself a
    localization;
-9. construct the next bounded method on the identical M1-localized proposition,
-   either by an exact support-stratum affine-binomial decomposition that
-   accounts for every branch or by a matched localized-presentation
-   differential. Reuse the existing toric transformations and branch replay;
-   do not add another solver framework or silently declare a nonunit
-   invertible;
-10. require exact transformation replay, complete terminal accounting, the
+9. retain the exact per-term support result at `30609fac`. Only 7,438,284 of
+   67,108,864 zero/nonzero assignments satisfy the twelve binomial support
+   equalities, and one exact disjoint cover still has 543 cubes. This is useful
+   support rejection, but far too large for branch-by-branch Gröbner work and
+   covers only twelve of 5,542 reduced equations;
+10. retain the matched complete-M1 localization differential at `976f0160`.
+   On the same twelve indices, the affine projection is 12 generators/24
+   terms/39 active variables, while the production-normalized Rabinowitsch
+   presentation is 15 generators/34 terms/56 active variables. Both timed out
+   under the same one-second child request and the parent returned terminal
+   `UNRESOLVED`; direct localization is not a quick solution;
+11. do not add a CAS adapter from the current installed-library audit.
+   Singular's available resolution, generic primary-decomposition/saturation,
+   and external Normaliz interface provide no fixed-workload advantage over
+   the existing replayed Smith/character path. Reopen R4 implementation only
+   for a theory-motivated exact cellular/decomposition method that accounts for
+   every stratum and first passes low-rank plus fixed-prefix controls;
+12. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and
-11. leave the canonical verifier unchanged until a proposition-scoped
+13. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
-The next bounded comparison has left backend-option enumeration. The observed
-prefix cannot use the existing pure Laurent/Smith route and cannot be split by
-variable incidence. The next implementation unit must preserve the exact
-M1-localized variety while compactly enumerating or certifying every admissible
-zero/nonzero support stratum, then replay the result against the original
-presentation. A matched direct-chart Rabinowitsch differential is the fallback
-if that exact decomposition does not contract the denominator. Any new engine
-must first reproduce low-rank exact outputs and then return terminal accounting
-on the bounded R4 denominator. The current msolve route starts from a different
-raw presolve representation and must not be called comparable until that
-boundary is corrected. The current evidence does not admit another full
-Gröbner run.
+The bounded comparison has now left both backend-option enumeration and direct
+localization. Exact support accounting rejects about 88.92% of Boolean strata,
+but the 7.44 million survivors and 543-cube cover do not contract the selected
+prefix enough to justify a decomposition implementation. The installed CAS
+surface supplies no specialized cellular solver ready to replace that work.
+This establishes the bounded capability limit for the selected prefix without
+solving generic R4. A future implementation unit must preserve the complete
+M1-localized variety, exploit a new proved cellular/decomposition argument,
+and replay it against the original presentation. Any new engine must first
+reproduce low-rank exact outputs and then return terminal accounting on the
+bounded R4 denominator. The current msolve route starts from a different raw
+presolve representation and must not be called comparable until that boundary
+is corrected. The current evidence does not admit another full Gröbner run.
 
 R4 performance must be made understandable enough for another researcher to
 continue; merely writing a handover around an opaque multi-day call is not the

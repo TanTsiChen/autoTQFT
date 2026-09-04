@@ -35,6 +35,12 @@ checkpoint.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
+The post-P1-R108 reverse-consumer, dynamic-binding, source-volume, artifact,
+and protected-computation audit found no further materially sized cluster that
+can currently be removed without weakening a retained proposition. This is a
+safe checkpoint, not completion of the full-repository refactor; P1-R109 waits
+for a whole replaceable consumer or a fixed-workload kernel cutover rather than
+accumulating tiny wrapper deletions.
 
 The Python/Julia boundary is now narrow for the active scalar vertical.
 Python owns control and evidence. Julia owns exact scalar materialization,
@@ -42,7 +48,7 @@ coherence checks, identity, and the selected independent-C6 replay where the
 exact implementation is currently justified. Legacy Julia solver code remains
 claim-scoped rather than part of the live vertical.
 
-The 2026-09-03 host reboot ended all admitted heavy workers and their `tmux`
+The 2026-09-03 host reboot ended all then-admitted heavy workers and their `tmux`
 sessions. The primary repository, exact Git commits, frozen scientific inputs,
 and external logs survived; the system-temporary checkouts did not. None of
 the interrupted workers wrote its declared terminal scientific artifact. In
@@ -60,10 +66,15 @@ observed critical-pair queue of 280,728; batch 8 reached selected 16 and queue
 512,100. Both ended by signal 24 without a proposal, result, terminal
 accounting, or verifier output. The comparison therefore has no winner, but it
 is sufficient to reject batch-size tuning alone as the next R4 strategy. No
-R4, Z5, or Z14 heavy worker is currently active. The next R4 experiment must
-vary one structural method on a fixed exact workload and retain terminal exact
-accounting. The ordinary Z14 control, both interrupted R4 full arms, and Z5
-equivalence task remain stopped pending the route decisions in the roadmap.
+R4 or Z5 heavy worker was restarted. One grouped Z14 replacement now runs from
+the clean persistent `4bd09738` snapshot into a fresh output root, with the
+actual compiler in one visible persistent `tmux` pane and one read-only watcher
+in a second pane. It began with a fresh complete 239-check exact-invariant
+replay and has shown continuing counted progress; no old 18/239 or 499/1,793
+partial state was reused. The ordinary Z14 control, both interrupted R4 full
+arms, and Z5 equivalence task remain stopped. The next R4 experiment must vary
+a theory-motivated structural method on a fixed exact workload and retain
+terminal exact accounting; the bounded review below does not admit one yet.
 
 The current R4 presolve, exact-GB, and toric profile modules now use direct
 pure functions and import-time canonical byte snapshots instead of nested
@@ -428,10 +439,9 @@ returned `proper_subideal` in 0.313 seconds; prefix 12 used 39 variables but
 still timed out in 306.596 seconds. The terminal ring result remained
 `UNRESOLVED`. The transformation is retained as an exact input contraction
 and exposes the true active dimension, but it did not cross the fixed runtime
-frontier. The next unit audits the twelve binomials against exact M1-unit and
-nonunit coordinates, then reuses the existing Laurent/Smith machinery only
-where its premises replay; it does not extend the budget or start a full R4
-worker.
+frontier. The following units therefore audit the twelve binomials against the
+exact M1-unit/nonunit split and compare the same prefix after complete M1
+localization; they do not extend the budget or start a full R4 worker.
 
 That structural audit is now terminal. At exact commit `1b7667e0`, the fixed
 direct prefix has twelve binomial generators on 39 active coordinates: 13 are
@@ -448,11 +458,45 @@ peak RSS and zero swaps. This rules out direct component splitting and any
 scientifically invalid promotion of all 26 nonunits to units. It also clarifies
 that the prefix probe measures the affine basis phase: M1 nonvanishing is
 metadata there and enters the complete route only through saturation or the
-exact Rabinowitsch presentation. The next bounded method must therefore act on
-that same localized proposition, account for every affine-binomial support
-stratum, and replay its transformations into the original equations. No
-toric saturation, partial component, prefix result, or support pattern may be
-treated as a category or enumeration verdict.
+exact Rabinowitsch presentation. This selected exact per-term support
+accounting and a matched complete-M1 Rabinowitsch differential as the final
+bounded checks below. No toric saturation, partial component, prefix result,
+or support pattern may be treated as a category or enumeration verdict.
+
+Exact per-term supports added at `30609fac` make that last denominator
+auditable without another algebra call. Treating each nonunit coordinate only
+as zero or nonzero, the twelve support equalities admit exactly 7,438,284 of
+the 67,108,864 assignments on the 26 nonunits (about 11.08%). One exact
+disjoint cube cover has 543 leaves, so support logic gives a useful roughly
+nine-fold combinatorial rejection but not a practical branch-by-branch
+Gröbner plan, especially because this is only twelve of 5,542 selected
+reduced equations. The assignment count is exact support accounting; it says
+nothing about solutions inside a surviving stratum.
+
+The matched complete-M1 localization differential is also terminal at
+`976f0160`. It uses the same twelve original indices and the production
+`m1_unit_content_scalar_dedup@v1` normalization. The affine projection has 12
+generators, 24 terms, and 39 active variables; the exact Rabinowitsch
+presentation has the same 12 normalized selected generators plus three
+localization equations, 34 terms, and 56 active variables. Under the same
+one-second killable-child request both returned operational `timeout` after
+7.825 and 7.600 seconds, and the parent returned terminal `UNRESOLVED` in
+42.04 seconds with 2,006,056,960 bytes peak RSS and zero swaps. This rejects
+only the hypothesis that direct complete-M1 Rabinowitsch localization makes
+this prefix immediately easy.
+
+A local Singular 4.4.1 library audit found no ready-made exact replacement.
+`resbinomial.lib` resolves singularities rather than decomposing this solution
+set; generic saturation and primary decomposition still begin from standard-
+basis work; and `normaliz.lib` is only a file-based interface to an absent
+Normaliz executable whose lattice-ideal input also requires coefficient-one
+binomials. The repository's existing replayed Smith/character reduction
+already handles the applicable rational-character case more generally. No new
+CAS adapter is justified by the fixed workload. Generic R4 completion remains
+open and high priority, but the current bounded prefix has reached a documented
+capability boundary. It should reopen only for a theory-motivated exact
+cellular/decomposition method with reverse replay and low-rank controls, not
+for a longer timeout, another batch/engine toggle, or a new wrapper.
 
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old

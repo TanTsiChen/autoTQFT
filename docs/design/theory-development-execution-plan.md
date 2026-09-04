@@ -276,10 +276,9 @@ in 0.313 seconds. The same prefix-12 indices used 39 variables but still timed
 out in 306.596 seconds, so the terminal ring result remained `UNRESOLVED`.
 Faithful polynomial-ring extension makes the transformation exact, but the
 fixed experiment supplies no runtime improvement at the selected boundary.
-The next bounded unit must inspect those twelve binomials against the exact
-M1-unit/nonunit split and reuse the existing Laurent/Smith route only where its
-hypotheses and reverse transformation replay. Do not extend the timeout or
-launch a full R4 worker from this observation.
+The following units therefore inspect those twelve binomials against the exact
+M1-unit/nonunit split and compare the same prefix after complete M1
+localization. They do not extend the timeout or launch a full R4 worker.
 
 That split is now measured rather than assumed. The twelve fixed generators
 are all binomials, but their 39 active coordinates contain only 13 exact M1
@@ -289,12 +288,36 @@ rows, and the complete generator-variable incidence graph is connected and
 highly coupled. Consequently neither component-wise standard bases nor the
 pure Laurent-character/Smith route is the next method. The prefix itself is an
 affine-basis workload and does not encode the M1 localization merely because
-the unit indices are reported. The next bounded implementation must work on
-the identical localized proposition: use the existing toric representation to
-enumerate or certify all admissible zero/nonzero support strata with exact
-reverse replay, or run a matched direct-chart Rabinowitsch differential if no
-safe contraction results. It must not force a nonunit to be invertible, use a
-toric saturation as the affine ideal, or start another full R4 computation.
+the unit indices are reported. This selected exact per-term support accounting
+and a matched direct-chart Rabinowitsch differential on the identical
+localized proposition as the final bounded checks below. Neither may force a
+nonunit to be invertible, use a toric saturation as the affine ideal, or start
+another full R4 computation.
+
+The exact term-support record at `30609fac` closes the first support-cost
+question. Of the 67,108,864 zero/nonzero assignments on the 26 nonunits,
+7,438,284 satisfy all twelve support equalities; one exact disjoint cover has
+543 cubes. Thus support logic removes about 88.92% of assignments but still
+does not support one Gröbner computation per surviving stratum or cube. The
+count concerns only support compatibility, not solutions, and the prefix is
+only twelve of 5,542 selected reduced equations.
+
+The fallback matched localization has also run at `976f0160`. The same twelve
+indices give an affine 12-generator/24-term/39-active-variable presentation
+and, after the existing production normalization, an exact complete-M1
+Rabinowitsch 15-generator/34-term/56-active-variable presentation. Both
+reached operational timeout under the same one-second child request and the
+parent closed `UNRESOLVED`. The installed Singular libraries add no ready
+specialized cellular decomposition: generic saturation/primary decomposition
+still depends on standard bases, the binomial-resolution library solves a
+different problem, and the external Normaliz lattice interface is unavailable
+and narrower than the replayed rational-character machinery already present.
+
+This is the current bounded R4 capability boundary, not a generic R4 result.
+Do not extend the timeout or add an adapter. Reopen implementation when there
+is a theory-motivated exact cellular/decomposition argument that preserves the
+complete M1-localized variety, replays every transformation, and first closes
+low-rank plus this fixed-prefix denominator.
 
 ### Exit
 
@@ -366,9 +389,11 @@ and deeply reopened the same fixed-route exact invariant after its independent
 frozen commits `6e008955` and `4bd09738` were interrupted by the 2026-09-03
 host reboot at 304/1,793 and 499/1,793 Cuntz checks. Neither wrote a complete
 spec, verifier result, identity, or retained category, and their logs are not
-resume state. No Z14 worker is currently active. A later continuation may use
-only the grouped candidate, from a fresh frozen copy and output root, after
-resource admission; it may overlap S1/P1-R work but cannot block either. A
+resume state. The admitted replacement now uses only the grouped candidate
+from the clean persistent `4bd09738` snapshot and a fresh output root. Its
+compiler and one read-only watcher occupy separate visible `tmux` panes; it
+restarted the complete 239-check invariant replay from zero and reuses no
+interrupted partial state. It may overlap S1/P1-R work but cannot block either. A
 positive exact spec must still enter the existing qualified general
 matrix-pentagon verifier. No diagnostic output, progress event, or invariant
 artifact is a category or partial scientific checkpoint.

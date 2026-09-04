@@ -46,9 +46,12 @@ The current executable slice is:
    existing complete-category bridge and root-last terminal accounting. Each
    arm produced four distinct SP2 identities, with two shared and two arm-only
    identities per arm. Do not infer model advantage or a permanent allocation
-   from this one observation. Next, perform only a claim-scoped external
-   comparison of the retained terminal categories, then decide whether the
-   next bounded node is an independent held-out replication or a new stratum.
+   from this one observation. The claim-scoped three-database rank/`N`
+   comparison is now terminal: 27 of 28 actionable exact reference tensors
+   have empty complete labelled-`N` fibres, while AnyonWiki
+   `FR_8_1_4_1` has eight relabellings and remains unresolved. This is neither
+   an exact positive match nor novelty. Next, select either an independent
+   held-out replication or a genuinely new cheap-completion symmetry stratum.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -83,16 +86,23 @@ The current executable slice is:
    frozen evidence, but no current consumer uses the generators; immutable
    artifacts, source universes, generic external-error admission, and every
    unresolved disposition remain. The repository-wide contraction is still
-   incomplete because 632 claim-scoped executable sources remain and the
-   physical ceiling is unmet; the next wave begins when another whole consumer
+   incomplete because the current post-S2 tree contains 635 claim-scoped
+   executable sources and the physical ceiling is unmet; the next wave begins
+   when another whole consumer
    has a current owner or a fixed-workload language/kernel cutover can remove
    it. A post-P1-R111 audit selected the unconsumed exact-negative
    certificate/applicability prototype for P1-R112. The live verifier and
    Vec(S3) control retain its exact mathematical obstruction, while ADR 0045
    keeps the future external certificate and applicability requirement
-   explicit. P1-R112's exact full gate and Vec(S3) negative control pass;
+   explicit. P1-R112's exact full gate and Vec(S3) negative control pass. The
+   completed S2 comparison now exposes a concrete roughly 4,000-line
+   rank-two/rank-three external-action duplication cluster. Audit that cluster
+   next with fixed rank-2, rank-3, and S2 rank-8 propositions; remove a
+   predecessor only in the same increment as the common replacement passes.
+   Exact comparison commit `38b5f858` passed the clean-safe-copy development
+   gate in 207.84 seconds with 2,914,615,296 bytes peak RSS and zero swaps;
 3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
-   P1-R111 is now protected; that alone does not justify restarting Z14. The
+   P1-R112 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
    `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
@@ -580,10 +590,14 @@ common retained-result bridge, retains a compact method comparison, and writes
 its aggregate root only after every member reopens. Exact consumer commit
 `ddeefe30` passed the full development gate. The real trial is terminal: both
 arms yielded four distinct SP2 identities, two shared and two arm-only per
-arm, with all eight complete categories publicly reopened. This does not
-establish model advantage or novelty. Keep this out of the full-family
-campaign registry and perform external comparison only on the retained
-terminal set.
+arm, with all eight complete categories publicly reopened. The subsequent
+[claim-scoped comparison](reports/pointed-z2-z4-s2-three-database-rank-n-comparison-2026-09-04.md)
+accounts for all 3,848 reference occurrences and 30,784 slot/reference pairs.
+Twenty-seven of 28 actionable exact reference tensors have empty complete
+labelled-`N` fibres; AnyonWiki `FR_8_1_4_1` has eight relabellings and remains
+unresolved. This does not establish model advantage, an exact external match,
+or novelty. Keep the trial out of the full-family campaign registry and select
+an independent replication or new cheap-completion stratum next.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

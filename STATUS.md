@@ -39,6 +39,16 @@ gate passed at commit `4a52f054` in 208.47 seconds with 2,881,257,472 bytes
 peak RSS and zero swaps, so it is the latest protected checkpoint. The
 proposition-sized Vec(S3) control independently passed in 230.62 seconds with
 1,009,909,760 bytes peak RSS and zero swaps.
+The later S2 external-comparison increment is frozen at exact commit
+`38b5f858`. Its clean-safe-copy development gate passed in 207.84 seconds with
+2,914,615,296 bytes peak RSS and zero swaps. The current tree contains 61
+`live-core` plus 635 `claim-scoped` executable sources, or 696 sources and
+289,492 physical source lines. This increment deliberately exposes, rather
+than hides, its temporary cost: the claim-scoped comparison and control add
+807 source lines while reusing the older rank-two reference preparation. It is
+not a completed repository contraction. The next P1-R unit must consolidate
+the repeated rank-two/rank-three/S2 external-action machinery under fixed
+rank-2, rank-3, and rank-8 controls and physically remove superseded code.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -361,8 +371,19 @@ its root file SHA-256 is
 `44be31e11dec14550c8f36b78d0f0e59556e2bb98595b9060fdf831ad0f8ebd6`.
 The run took 225.43 seconds with 1,334,001,664 bytes maximum RSS and zero
 swaps. This single development S2 observation establishes neither model
-advantage nor external novelty. External comparison and a later independent
-replication remain separate post-terminal decisions.
+advantage nor external novelty.
+
+The subsequent
+[claim-scoped three-database rank/`N` comparison](docs/reports/pointed-z2-z4-s2-three-database-rank-n-comparison-2026-09-04.md)
+deeply reopened all eight terminal members and the frozen 3,848-occurrence
+scope. All six SP2 identities share one exact rank-eight fusion tensor. Of 28
+actionable complete reference tensors, 27 have empty unit-fixing labelled-`N`
+fibres; AnyonWiki `FR_8_1_4_1` has eight relabellings and remains unresolved.
+All 30,784 slot/reference pairs are accounted, but this establishes no exact
+positive match, category equivalence, three-database exhaustion, novelty,
+admission, or release. The next P1-A choice is an independent held-out
+replication or a new cheap-completion symmetry stratum; no permanent proposer
+share has been selected.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

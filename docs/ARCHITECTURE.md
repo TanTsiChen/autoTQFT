@@ -261,7 +261,12 @@ also passed on that commit.
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, the live complete-N
 braided-commutativity obstruction, the generic exact modular
-comparator, and targeted A1 bridge decisions. Kac and GHY process-local native
+comparator, and targeted A1 bridge decisions. The claim-scoped pointed S2
+consumer now deeply reopens terminal categories, reuses the frozen
+three-database rank/`N` scope and two-path complete based-ring fibre, and grants
+only necessary-exclusion and typed-unresolved authority. It is also the fixed
+rank-eight control for consolidating the duplicated older rank-two/rank-three
+action executors. Kac and GHY process-local native
 profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
 not current layers. ADR 0045's released exact-negative certificate and
 source-item applicability route remain queued. The shared Julia AnyonWiki

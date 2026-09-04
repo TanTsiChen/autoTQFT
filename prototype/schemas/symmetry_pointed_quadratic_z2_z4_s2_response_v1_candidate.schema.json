@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/symmetry_pointed_quadratic_z2_z4_s2_response_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "authority",
+    "experiment_key",
+    "plan_id",
+    "arm",
+    "producer_ruleset",
+    "proposal_count",
+    "parameter_codes",
+    "authority_boundaries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symmetry-pointed-quadratic-z2-z4-s2-response@v1-candidate"
+    },
+    "authority": {
+      "const": "bounded_untrusted_s2_parameter_response_no_verdict"
+    },
+    "experiment_key": {
+      "const": "pointed-z2-z4-held-out-s2-v1"
+    },
+    "plan_id": {
+      "const": "symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27"
+    },
+    "arm": {
+      "const": "llm_guided"
+    },
+    "producer_ruleset": {
+      "const": "bounded-tool-free-z2-z4-orbit-representative-selection@v1"
+    },
+    "proposal_count": {
+      "const": 4
+    },
+    "parameter_codes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "enum": [
+          "p00-q0", "p00-q1", "p01-q0", "p01-q1", "p02-q0",
+          "p02-q1", "p03-q0", "p03-q1", "p04-q0", "p05-q0",
+          "p06-q0", "p07-q0", "p10-q0", "p10-q1", "p11-q0",
+          "p12-q0", "p13-q0", "p14-q0", "p15-q0", "p20-q0",
+          "p20-q1", "p22-q0", "p22-q1", "p24-q1", "p26-q1",
+          "p30-q0", "p30-q1", "p32-q1", "p34-q1"
+        ]
+      }
+    },
+    "authority_boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority", "family_exhaustion_authority",
+        "category_validity_authority", "category_identity_authority",
+        "global_equivalence_quotient_authority",
+        "external_comparison_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority", "permanent_llm_share_authority",
+        "permanent_proposer_role_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "execution_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "family_exhaustion_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "global_equivalence_quotient_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "permanent_llm_share_authority": {"const": false},
+        "permanent_proposer_role_authority": {"const": false}
+      }
+    }
+  }
+}

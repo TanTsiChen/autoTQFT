@@ -298,11 +298,16 @@ bridge before the aggregate observation can exist.
 
 The live `search.pointed_quadratic` owner has two immutable profiles over the
 same exact finite-abelian construction: the established V4 calibration and a
-64-point `Z/2 x Z/4` pre-S2 domain. The latter has one designated control and
-one selected orbit mate through the common bridge, plus an exact 30-orbit
-parameter audit, but is intentionally absent from `finite_symmetry_campaign`.
-Supporting a constructor route does not open a campaign, freeze a source-blind
-denominator, or grant proposer allocation.
+64-point `Z/2 x Z/4` domain. The latter has one designated control and one
+selected orbit mate through the common bridge, plus an exact 30-orbit
+parameter audit. `search.pointed_quadratic_s2` owns its frozen held-out
+denominator, matched four-plus-four proposal plan, eligible-only response
+validation, and proposal prompt. It reuses the local zero-tool transport in
+`search.pointed_bicharacter_proposer`; it does not duplicate completion,
+verification, identity, retention, or campaign ownership. The domain remains
+intentionally absent from `finite_symmetry_campaign`. Supporting and freezing
+this bounded proposal plan does not produce a category, a full family
+partition, a proposer-method verdict, or a permanent allocation.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

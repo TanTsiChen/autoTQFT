@@ -38,10 +38,14 @@ The current executable slice is:
    the model arm and one of four for the deterministic arm. The next held-out
    S2 plan is now frozen on 29 previously unobserved `Z/2 x Z/4`
    automorphism-orbit representatives with a four-plus-four budget and strong
-   deterministic floor. Implement only its minimum response/proposer consumer,
-   then run it from a frozen safe copy. Do not infer model advantage or a
-   permanent allocation from one calibration. Independent API credentials and
-   the matched release transport remain deliberately deferred to
+   deterministic floor. Its minimum strict response/proposer consumer now
+   reuses the existing bounded zero-tool local transport and exposes only the
+   eligible frozen features. Protect that candidate, generate one real
+   response from a frozen safe copy, then run all four model and four control
+   slots through the existing complete-category bridge and terminal accounting.
+   Do not infer model advantage or a permanent allocation from one calibration.
+   Independent API credentials and the matched release transport remain
+   deliberately deferred to
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
@@ -562,8 +566,13 @@ representatives covering 60 source points. Its first bounded denominator is
 four local-Codex slots plus four deterministic slots, zero feedback, and a
 maximin exact quadratic-trace deterministic rule. Plan
 `symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27`
-is frozen but has not generated or executed a proposal. Add only the minimum
-consumer of that plan; do not register a separate full-family campaign.
+is frozen. Its minimum response consumer validates exactly four eligible
+representative codes, withholds the control orbit and downstream answers from
+the prompt, and delegates to the already qualified local-Codex transport. No
+real S2 response or category execution exists yet. Protect the consumer, run
+one frozen-safe-copy proposal, and add only the minimum matched terminal
+accounting over the common retained-result bridge; do not register a separate
+full-family campaign.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

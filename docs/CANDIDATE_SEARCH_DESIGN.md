@@ -87,7 +87,11 @@ that complete four-point control orbit and freezes the other 29 orbit
 representatives as its eligible denominator. Four local-Codex slots are
 matched with four deterministic maximin-trace slots; zero feedback and a
 deterministic floor remain. The plan is deliberately absent from the
-full-family campaign registry and has not yet opened proposal generation.
+full-family campaign registry. Its strict response consumer now accepts only
+four eligible representative codes and reuses the existing bounded zero-tool
+local transport. The model prompt contains the frozen eligible representative
+features but neither control-orbit membership nor any downstream answer.
+Proposal generation and category execution have not yet opened.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 

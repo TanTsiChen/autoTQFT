@@ -65,8 +65,11 @@ the same verification and identity boundary.
 Constructor availability and campaign activation are separate. In
 particular, the current pointed `Z/2 x Z/4` constructor has one complete
 development control, one verified orbit-mate sample, and a 30-orbit parameter
-audit, but no full SP2 partition, opened source-blind campaign, or frozen
-method mix.
+audit. Its first held-out S2 plan freezes the complete 64-point denominator,
+reserves the observed four-point orbit, and assigns four model plus four
+deterministic proposal slots. The minimum response consumer exists, but no
+real S2 response, category execution, full SP2 partition, or method verdict
+exists.
 
 Operational queues and proposal archives preserve all attempts and failure
 classes. They are not scientific catalogs.

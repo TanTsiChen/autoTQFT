@@ -242,11 +242,11 @@ def _local_prompt():
     ])
 
 
-def _codex_output_schema():
+def _codex_output_schema(schema_path=_RESPONSE_SCHEMA):
     """Return the canonical response schema in the supported strict subset."""
     try:
         canonical = json.loads(_read_regular_text(
-            _RESPONSE_SCHEMA, "symmetry proposal response schema"))
+            schema_path, "symmetry proposal response schema"))
     except ValueError as exc:
         raise PointedBicharacterProposerRejected(
             "symmetry proposal response schema is invalid") from exc
@@ -406,10 +406,10 @@ def _validate_codex_events(raw, final_text):
         _reject("local Codex generation lifecycle changed")
 
 
-def _accepted_response(text):
+def _accepted_response(text, validator=RESPONSE.validate):
     try:
         document = json.loads(text)
-        validated = RESPONSE.validate(document)
+        validated = validator(document)
     except (TypeError, ValueError) as exc:
         raise PointedBicharacterProposerRejected(
             "model output is not exactly one valid response document") from exc
@@ -443,13 +443,16 @@ def _write_new(path, raw):
 
 def _publish(
         target, raw_output, *, backend, model, prompt_raw, usage,
-        max_output_tokens, configured_tools, started_float, clock):
+        max_output_tokens, configured_tools, started_float, clock,
+        response_validator=RESPONSE.validate, task_id=TASK_ID,
+        profile=PROFILE, adjudicator=ADJUDICATOR,
+        artifact_path=ARTIFACT_PATH):
     try:
         text = raw_output.decode("utf-8")
     except (AttributeError, UnicodeError) as exc:
         raise PointedBicharacterProposerRejected(
             "model output is not UTF-8") from exc
-    document, artifact_raw = _accepted_response(text)
+    document, artifact_raw = _accepted_response(text, response_validator)
     finished = clock()
     if type(finished) not in {int, float} or finished < started_float:
         _reject("proposal elapsed time is invalid")
@@ -457,17 +460,17 @@ def _publish(
     manifest = {
         "schema": AGENT_RUN.SCHEMA,
         "run": "%s-%d-%s" % (
-            TASK_ID, started, AGENT_RUN.sha256(artifact_raw)[:12]),
-        "task": TASK_ID,
+            task_id, started, AGENT_RUN.sha256(artifact_raw)[:12]),
+        "task": task_id,
         "kind": KIND,
-        "profile": PROFILE,
+        "profile": profile,
         "backend": backend,
         "model": model,
         "started": started,
         "seconds": round(finished - started_float, 2),
         "verdict": "ACCEPTED",
-        "adjudicator": ADJUDICATOR,
-        "artifact": ARTIFACT_PATH,
+        "adjudicator": adjudicator,
+        "artifact": artifact_path,
         "prompt_sha256": AGENT_RUN.sha256(prompt_raw),
         "output_sha256": AGENT_RUN.sha256(raw_output),
         "artifact_sha256": AGENT_RUN.sha256(artifact_raw),
@@ -476,8 +479,8 @@ def _publish(
     }
     manifest_raw = AGENT_RUN.artifact_bytes(manifest)
     AGENT_RUN.validate(
-        manifest_raw, artifact_raw, kind=KIND, profile=PROFILE,
-        backend=backend, adjudicator=ADJUDICATOR,
+        manifest_raw, artifact_raw, kind=KIND, profile=profile,
+        backend=backend, adjudicator=adjudicator,
         artifact_prefix="proposals/theory/",
         wall_time_budget_seconds=WALL_TIME_BUDGET_SECONDS,
         max_output_tokens=max_output_tokens,
@@ -536,29 +539,37 @@ def run(
         started_float=started_float, clock=_clock)
 
 
-def run_local_codex(
-        output_directory, *, model, codex_commands=None, environment=None,
-        _runner=subprocess.run, _clock=time.time):
-    """Run one source-blind development S1 request through local Codex."""
+def run_local_contract(
+        output_directory, *, model, prompt, response_schema_path,
+        response_validator, task_id, profile, adjudicator, artifact_path,
+        codex_commands=None, environment=None, _runner=subprocess.run,
+        _clock=time.time):
+    """Run one bounded zero-tool local Codex proposal contract."""
     target = _output_target(output_directory)
-    if type(model) is not str or not model.strip():
+    if (
+            type(model) is not str or not model.strip() or
+            type(prompt) is not str or not prompt or
+            not callable(response_validator) or
+            any(type(value) is not str or not value for value in (
+                task_id, profile, adjudicator, artifact_path)) or
+            not artifact_path.startswith("proposals/theory/")):
         _reject("local Codex configuration is invalid")
     model = model.strip()
     candidates = _codex_commands(codex_commands, environment)
     runtime = _local_environment(environment)
-    prompt = _local_prompt()
     started_float = _clock()
     if type(started_float) not in {int, float} or started_float < 0:
         _reject("proposal start time is invalid")
     try:
         with tempfile.TemporaryDirectory(
-                prefix="autotqft-s1-local-codex-") as temporary:
+                prefix="autotqft-local-codex-proposal-") as temporary:
             scratch = Path(temporary)
             workspace = scratch / "empty-workspace"
             workspace.mkdir()
             output_schema = scratch / "output-schema.json"
             output_schema.write_bytes(
-                AGENT_RUN.artifact_bytes(_codex_output_schema()))
+                AGENT_RUN.artifact_bytes(_codex_output_schema(
+                    response_schema_path)))
             accepted = None
             for ordinal, codex in enumerate(candidates):
                 _local_notice("probing local command " + codex)
@@ -620,7 +631,23 @@ def run_local_codex(
         target, raw_output, backend=backend, model=model,
         prompt_raw=prompt.encode("utf-8"), usage=None,
         max_output_tokens=None, configured_tools=_LOCAL_CODEX_TOOLS,
-        started_float=started_float, clock=_clock)
+        started_float=started_float, clock=_clock,
+        response_validator=response_validator, task_id=task_id,
+        profile=profile, adjudicator=adjudicator,
+        artifact_path=artifact_path)
+
+
+def run_local_codex(
+        output_directory, *, model, codex_commands=None, environment=None,
+        _runner=subprocess.run, _clock=time.time):
+    """Run one source-blind development S1 request through local Codex."""
+    return run_local_contract(
+        output_directory, model=model, prompt=_local_prompt(),
+        response_schema_path=_RESPONSE_SCHEMA,
+        response_validator=RESPONSE.validate, task_id=TASK_ID,
+        profile=PROFILE, adjudicator=ADJUDICATOR,
+        artifact_path=ARTIFACT_PATH, codex_commands=codex_commands,
+        environment=environment, _runner=_runner, _clock=_clock)
 
 
 def main(argv=None):

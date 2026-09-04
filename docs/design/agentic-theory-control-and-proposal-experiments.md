@@ -102,6 +102,24 @@ was terminal; the model arm yielded two distinct SP2 identities and the
 deterministic arm one, with one overlapping identity. That small exposed-family
 result is not a general proposal-method ranking.
 
+## First held-out S2 trial
+
+The next trial uses the pointed `Z/2 x Z/4` quadratic family. Its exact finite
+plan binds all 64 source parameters, the complete 30-orbit automorphism cover,
+and the four-point orbit withheld because two members were observed before
+freeze. The eligible denominator is therefore 29 representatives covering 60
+source points. Four local-Codex slots are matched with four deterministic
+maximin quadratic-trace slots, with repetitions retained and zero feedback.
+
+`autotqft.search.pointed_quadratic_s2` owns only that plan, its strict
+four-code response, and the eligible-only prompt. The prompt exposes compact
+constructor parameters, orbit size, and exact quadratic-trace exponents; it
+does not expose the control orbit, verifier or SP2 results, external rows,
+product entries, or post-freeze comparisons. The local invocation reuses the
+S1 zero-tool transport and portable run manifest. The real response and all
+eight downstream category executions remain pending; no S2 yield or method
+comparison exists until every slot has a typed terminal disposition.
+
 ## LLM share policy
 
 The four-plus-four split is a matched calibration, not a permanent 50/50

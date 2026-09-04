@@ -10,12 +10,19 @@ comparison remain in their existing owners.
 
 from __future__ import annotations
 
+import argparse
+import functools
 import hashlib
 from itertools import product
+import json
+from pathlib import Path
 from types import MappingProxyType
+
+import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from . import pointed_bicharacter_proposer as LOCAL_PROPOSER
 from . import pointed_quadratic as POINTED
 
 
@@ -25,8 +32,19 @@ EXPERIMENT_KEY = "pointed-z2-z4-held-out-s2-v1"
 DETERMINISTIC_RULESET = "z2-z4-trace-circular-maximin-four@v1"
 LLM_RULESET = "bounded-tool-free-z2-z4-orbit-representative-selection@v1"
 PROPOSAL_SLOTS_PER_ARM = 4
+RESPONSE_SCHEMA = (
+    "symmetry-pointed-quadratic-z2-z4-s2-response@v1-candidate")
+RESPONSE_AUTHORITY = "bounded_untrusted_s2_parameter_response_no_verdict"
+TASK_ID = "T-AI-PROPOSE-Z2Z4-S2"
+PROFILE = "finite-symmetry-pointed-z2-z4-s2"
+ADJUDICATOR = "autotqft.search.pointed_quadratic_s2.validate_response"
+ARTIFACT_PATH = "proposals/theory/T-AI-PROPOSE-Z2Z4-S2__llm_guided.json"
 _DOMAIN = b"autoTQFT\0pointed-z2-z4-held-out-s2-plan@v1\0"
 _CONTROL_PARAMETER_CODE = "p11-q1"
+_PROTOTYPE = Path(__file__).resolve().parents[2]
+_RESPONSE_SCHEMA_PATH = (
+    _PROTOTYPE / "schemas" /
+    "symmetry_pointed_quadratic_z2_z4_s2_response_v1_candidate.schema.json")
 _FALSE_AUTHORITIES = MappingProxyType({
     "scientific_authority": False,
     "execution_authority": False,
@@ -327,5 +345,147 @@ def plan_reference():
     return _reference(plan, "plan_id", SCHEMA)
 
 
+@functools.lru_cache(maxsize=1)
+def _response_schema_validator():
+    try:
+        schema = CI.loads_exact_json(
+            _RESPONSE_SCHEMA_PATH.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+    except (OSError, TypeError, UnicodeError, ValueError,
+            jsonschema.SchemaError) as exc:
+        raise PointedQuadraticS2Rejected(
+            "S2 response schema is unavailable") from exc
+    return jsonschema.Draft202012Validator(schema)
+
+
+def validate_response(document):
+    """Validate four untrusted slots without constructing category data."""
+    exact = _copy_exact(document)
+    try:
+        _response_schema_validator().validate(exact)
+    except jsonschema.ValidationError as exc:
+        raise PointedQuadraticS2Rejected(
+            "S2 response fails its strict schema") from exc
+    plan = validate_plan(build_plan())
+    allowed = plan["body"]["proposal_methods"]["llm_guided"][
+        "allowed_parameter_codes"]
+    if (
+            exact["schema"] != RESPONSE_SCHEMA or
+            exact["authority"] != RESPONSE_AUTHORITY or
+            exact["experiment_key"] != EXPERIMENT_KEY or
+            exact["plan_id"] != plan["plan_id"] or
+            exact["arm"] != "llm_guided" or
+            exact["producer_ruleset"] != LLM_RULESET or
+            exact["proposal_count"] != PROPOSAL_SLOTS_PER_ARM or
+            len(exact["parameter_codes"]) != PROPOSAL_SLOTS_PER_ARM or
+            any(code not in allowed for code in exact["parameter_codes"]) or
+            exact["authority_boundaries"] != dict(_FALSE_AUTHORITIES)):
+        _reject("S2 response crossed its frozen plan")
+    return exact
+
+
+def build_response(parameter_codes):
+    """Build a test/operator response; repeated slots remain measurable."""
+    if not isinstance(parameter_codes, (list, tuple)):
+        _reject("S2 response parameter codes are absent")
+    return validate_response({
+        "schema": RESPONSE_SCHEMA,
+        "authority": RESPONSE_AUTHORITY,
+        "experiment_key": EXPERIMENT_KEY,
+        "plan_id": build_plan()["plan_id"],
+        "arm": "llm_guided",
+        "producer_ruleset": LLM_RULESET,
+        "proposal_count": len(parameter_codes),
+        "parameter_codes": list(parameter_codes),
+        "authority_boundaries": dict(_FALSE_AUTHORITIES),
+    })
+
+
+def _proposal_rows(plan):
+    return [{
+        "parameter_code": row["representative_code"],
+        "p_parameters": row["representative_p_parameters"],
+        "q01_parameter": row["representative_q01_parameter"],
+        "orbit_size": row["orbit_size"],
+        "quadratic_trace_zeta8_exponents":
+            row["representative_quadratic_trace_zeta8_exponents"],
+    } for row in plan["body"]["finite_denominator"]["eligible_orbits"]]
+
+
+def proposal_prompt():
+    """Return the complete eligible-only, source-blind S2 prompt."""
+    plan = validate_plan(build_plan())
+    eligible = _proposal_rows(plan)
+    response_schema = _RESPONSE_SCHEMA_PATH.read_text(encoding="utf-8")
+    return "\n".join([
+        "LOCAL DEVELOPMENT S2 SYSTEM INSTRUCTIONS",
+        "You are an untrusted finite-symmetry parameter proposer. Use no",
+        "tools and emit exactly the requested JSON document. You do not",
+        "decide category validity, identity, equivalence, novelty, admission,",
+        "release, or any permanent proposal-method allocation.",
+        "",
+        "TASK %s: held-out pointed Z/2 x Z/4 S2 proposal" % TASK_ID,
+        "Plan ID: " + plan["plan_id"],
+        "Select exactly four proposal slots from the eligible orbit",
+        "representatives below. Repetitions are allowed but remain duplicate",
+        "slots in the denominator. Prefer parameters you hypothesize will",
+        "produce distinct complete braided-category identities.",
+        "",
+        "The table contains only constructor-input information: compact",
+        "parameters, exact automorphism-orbit size, and quadratic-trace",
+        "exponents modulo 8. It contains no verifier, SP2, external-database,",
+        "prior-product, or post-freeze comparison result. Do not emit N, F,",
+        "or R coordinates. There is no feedback round.",
+        "",
+        "Eligible representative table:",
+        json.dumps(eligible, indent=1, sort_keys=True),
+        "",
+        "Response schema:",
+        response_schema,
+        "",
+        "Output exactly one JSON document and no surrounding prose.",
+    ])
+
+
+def run_local_codex(
+        output_directory, *, model, codex_commands=None, environment=None,
+        _runner=None, _clock=None):
+    """Generate and retain one zero-tool S2 response and run manifest."""
+    options = {}
+    if _runner is not None:
+        options["_runner"] = _runner
+    if _clock is not None:
+        options["_clock"] = _clock
+    return LOCAL_PROPOSER.run_local_contract(
+        output_directory, model=model, prompt=proposal_prompt(),
+        response_schema_path=_RESPONSE_SCHEMA_PATH,
+        response_validator=validate_response, task_id=TASK_ID,
+        profile=PROFILE, adjudicator=ADJUDICATOR,
+        artifact_path=ARTIFACT_PATH, codex_commands=codex_commands,
+        environment=environment, **options)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="inspect or run the frozen pointed Z2 x Z4 S2 proposal")
+    parser.add_argument("--run-local-codex", action="store_true")
+    parser.add_argument("--model")
+    parser.add_argument("--output")
+    arguments = parser.parse_args(argv)
+    if arguments.run_local_codex:
+        if not arguments.model or not arguments.output:
+            parser.error("--run-local-codex requires --model and --output")
+        result = run_local_codex(arguments.output, model=arguments.model)
+        print(
+            "pointed_quadratic_s2: ACCEPTED response_sha256=%s manifest=%s" % (
+                result["manifest"]["artifact_sha256"],
+                result["manifest"]["run"]),
+            flush=True)
+    else:
+        if arguments.model or arguments.output:
+            parser.error("--model/--output require --run-local-codex")
+        print(CI.canonical_json(build_plan()))
+
+
 if __name__ == "__main__":
-    print(CI.canonical_json(build_plan()))
+    main()

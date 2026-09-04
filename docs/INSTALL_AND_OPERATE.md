@@ -186,12 +186,23 @@ is written last; after it exists the campaign is terminal and `reopen()` is
 the module's read path, not another run or resume operation. The supported
 family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
 
-The `Z/2 x Z/4` pointed-quadratic constructor is currently a pre-S2
-development surface, not a campaign key. Its focused test qualifies one
-designated control and one selected automorphism-orbit mate; the finite audit
-finds 30 parameter orbits but does not run their full SP2 partition. Operators
-must not infer permission to run the remaining 62 parameters or label that
-activity source-blind search.
+The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its first
+held-out S2 plan reserves the observed four-point control orbit and exposes 29
+eligible orbit representatives. To generate the single four-slot model
+response from its reviewed frozen safe copy, provide only the machine-local
+command-name configuration to that process and use a fresh external output:
+
+```sh
+S2_PROPOSAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-proposal"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
+  --run-local-codex --model "<local-codex-model-id>" \
+  --output "$S2_PROPOSAL_OUTPUT"
+```
+
+The command validates and retains proposal/accounting bytes only. It does not
+run the four model or four deterministic category slots, open a full-family
+campaign, or authorize execution of all remaining source parameters. Never
+copy a Codex authentication file into the safe copy or output.
 
 The first bounded Z14 feasibility run is one mechanical slot, not the full
 144-slot denominator. Run it only from the reviewed frozen commit in a visible

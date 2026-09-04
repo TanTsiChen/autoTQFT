@@ -333,8 +333,17 @@ source points. The first trial remains four local-Codex slots and four
 deterministic-floor slots, with zero feedback. The deterministic control uses
 a frozen maximin exact quadratic-trace rule rather than a weak lexicographic
 straw baseline. No S2 model generation or category execution has opened yet;
-the next P1-A node is the minimum response/proposer consumer followed by one
-frozen safe-copy run.
+the minimum response/proposer consumer is now implemented as a strict
+four-code response schema and a bounded local-Codex entrypoint. It projects
+only the frozen eligible representative features into the prompt, withholds
+the complete control orbit and downstream answers, and reuses the existing
+zero-tool local transport rather than adding another runner. Focused S1/S2
+transport and constructor controls pass. The exact plan commit `f099ae7d`
+also passed the complete clean-safe-copy development gate in 214.06 seconds
+with 2,846,982,144 bytes maximum RSS and zero swaps. No real S2 response or
+category execution exists yet; the next P1-A node is one proposal generation
+from a frozen safe copy, followed by the minimum matched eight-slot terminal
+consumer through the existing retained-result bridge.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

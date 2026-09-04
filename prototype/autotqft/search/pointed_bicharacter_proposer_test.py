@@ -15,6 +15,7 @@ import jsonschema
 from . import pointed_bicharacter_calibration as CALIBRATION
 from . import pointed_bicharacter_proposer as PROPOSER
 from . import pointed_bicharacter_response as RESPONSE
+from . import pointed_quadratic_s2 as S2
 import theory_agent_run_manifest as AGENT_RUN
 
 
@@ -266,6 +267,47 @@ def main():
             call for call in partial_runner.calls if "exec" in call[0]]) == 1
         assert not partial_output.exists()
 
+        s2_response = S2.build_response([
+            "p00-q1", "p24-q1", "p32-q1", "p00-q1"])
+        s2_output = Path(temporary) / "s2-local-accepted"
+        s2_runner = _CodexRunner(s2_response)
+        s2_result = S2.run_local_codex(
+            s2_output, model="local-model",
+            codex_commands=("codex-primary",), environment={},
+            _runner=s2_runner, _clock=_clock(6000.0, 6003.0))
+        assert s2_result["response"] == s2_response
+        s2_manifest = s2_result["manifest"]
+        assert s2_manifest["task"] == S2.TASK_ID
+        assert s2_manifest["profile"] == S2.PROFILE
+        assert s2_manifest["adjudicator"] == S2.ADJUDICATOR
+        assert s2_manifest["artifact"] == S2.ARTIFACT_PATH
+        AGENT_RUN.validate(
+            s2_result["manifest_path"].read_bytes(),
+            s2_result["response_path"].read_bytes(),
+            kind=PROPOSER.KIND, profile=S2.PROFILE,
+            backend=s2_manifest["backend"], adjudicator=S2.ADJUDICATOR,
+            artifact_prefix="proposals/theory/",
+            wall_time_budget_seconds=PROPOSER.WALL_TIME_BUDGET_SECONDS,
+            max_output_tokens=None,
+            configured_tools=PROPOSER._LOCAL_CODEX_TOOLS)
+        s2_schema = s2_runner.output_schemas[-1]
+        jsonschema.validate(s2_response, s2_schema)
+        allowed = S2.build_plan()["body"]["proposal_methods"][
+            "llm_guided"]["allowed_parameter_codes"]
+        assert s2_schema["properties"]["parameter_codes"]["items"][
+            "enum"] == allowed
+        s2_prompt = S2.proposal_prompt()
+        assert S2.build_plan()["plan_id"] in s2_prompt
+        assert "p00-q1" in s2_prompt
+        assert '"member_codes"' not in s2_prompt
+        assert '"parameter_code"' in s2_prompt
+        for withheld in ("p11-q1", "p17-q0", "p31-q0", "p37-q1"):
+            assert withheld not in s2_prompt
+        _rejects(
+            lambda: S2.build_response([
+                "p11-q1", "p24-q1", "p32-q1", "p00-q1"]),
+            "S2 response containing a reserved control-orbit member")
+
         _rejects(
             lambda: PROPOSER.run(
                 output, endpoint="https://model.invalid/v1",
@@ -304,8 +346,9 @@ def main():
     print(
         "pointed_bicharacter_proposer_test: release API and development-local "
         "Codex contracts, quota-only ordered failover, zero-tool event audit, "
-        "strict response validation, portable manifest, auth-environment "
-        "isolation, and malformed/failure/path rejection passed")
+        "strict S1/S2 response validation, portable manifest, auth-environment "
+        "isolation, held-out S2 firewall, and malformed/failure/path rejection "
+        "passed")
 
 
 _REPOSITORY_CHILD = PROPOSER._REPOSITORY / ".proposer-test-output"

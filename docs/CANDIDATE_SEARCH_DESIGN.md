@@ -93,7 +93,10 @@ local transport. The model prompt contains the frozen eligible representative
 features but neither control-orbit membership nor any downstream answer.
 One real response is frozen externally. The parameter-independent terminal
 consumer delegates every slot to the existing complete-category bridge and
-adds only root-last method accounting. Category execution has not yet opened.
+adds only root-last method accounting. All eight category slots are now
+terminal and publicly reopened. Both arms produced four distinct SP2
+identities, with two identities shared; this is one development observation,
+not a method-advantage or novelty verdict.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 

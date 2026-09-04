@@ -329,11 +329,10 @@ domain for the first held-out source-blind S2 trial. Exact plan
 binds the complete 64-point source denominator and independently checked
 30-orbit automorphism cover. The four-point orbit containing the two pre-S2
 controls is reserved in full, leaving 29 eligible representatives covering 60
-source points. The first trial remains four local-Codex slots and four
+source points. The first trial used four local-Codex slots and four
 deterministic-floor slots, with zero feedback. The deterministic control uses
 a frozen maximin exact quadratic-trace rule rather than a weak lexicographic
-straw baseline. No S2 model generation or category execution has opened yet;
-the minimum response/proposer consumer is now implemented as a strict
+straw baseline. The minimum response/proposer consumer is implemented as a strict
 four-code response schema and a bounded local-Codex entrypoint. It projects
 only the frozen eligible representative features into the prompt, withholds
 the complete control orbit and downstream answers, and reuses the existing
@@ -349,8 +348,21 @@ The parameter-independent terminal consumer was implemented without reading
 the four selected codes: it calls the existing retained-result bridge eight
 times, records only the minimum method comparison, and reopens every complete
 category before writing `TRIAL.json` last. Its mocked full-denominator control
-passes. No S2 category slot has executed yet; the next P1-A node is exact
-candidate qualification followed by the frozen eight-slot run.
+passes. Exact consumer commit `ddeefe30` passed the clean-safe-copy development
+gate in 221.19 seconds with 2,533,539,840 bytes maximum RSS and zero swaps.
+
+The frozen eight-slot run is now terminal. All eight slots materialized
+complete exact `N/F/R`, passed the qualified exact verifier and second logical
+replay, received SP2 identities, were atomically retained, and passed final
+public reopen. Both arms produced four distinct identities; two identities
+were shared, leaving two arm-only identities on each side. The trial ID is
+`symmetry-pointed-quadratic-z2-z4-s2-trial-sha256-d2faa463b1e911932e0d58d61d375fa0085ee7aba89e2684dde6d4b8dc61dec1`;
+its root file SHA-256 is
+`44be31e11dec14550c8f36b78d0f0e59556e2bb98595b9060fdf831ad0f8ebd6`.
+The run took 225.43 seconds with 1,334,001,664 bytes maximum RSS and zero
+swaps. This single development S2 observation establishes neither model
+advantage nor external novelty. External comparison and a later independent
+replication remain separate post-terminal decisions.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

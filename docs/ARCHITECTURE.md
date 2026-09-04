@@ -309,7 +309,9 @@ completion, verification, identity, retention, or campaign ownership. The
 domain remains intentionally absent from `finite_symmetry_campaign`.
 Supporting and freezing this bounded proposal plan does not produce a
 category, a full family partition, a proposer-method verdict, or a permanent
-allocation.
+allocation. Its completed eight-slot execution produced retained complete
+categories only through the common bridge and still grants no full-family,
+method-advantage, novelty, admission, or release authority.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

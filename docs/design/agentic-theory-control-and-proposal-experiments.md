@@ -120,9 +120,12 @@ S1 zero-tool transport and portable run manifest. The real response and all
 eight downstream category executions were kept as separate boundaries. One
 real response is now frozen externally from exact proposer commit `b546bff1`;
 the terminal consumer was implemented without reading its codes and delegates
-all eight members to the existing retained-category bridge. No S2 yield or
-method comparison exists until every slot has a typed terminal disposition and
-the root-last aggregate reopens.
+all eight members to the existing retained-category bridge. Exact consumer
+commit `ddeefe30` passed the clean-safe-copy gate, and the real root-last trial
+then reopened all eight terminal members. Both arms yielded four distinct SP2
+identities; two were shared and each arm had two arm-only identities. This
+single observation establishes no method advantage, permanent share, or
+external novelty.
 
 ## LLM share policy
 

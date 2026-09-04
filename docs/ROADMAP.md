@@ -40,11 +40,15 @@ The current executable slice is:
    automorphism-orbit representatives with a four-plus-four budget and strong
    deterministic floor. Its minimum strict response/proposer consumer now
    reuses the existing bounded zero-tool local transport and exposes only the
-   eligible frozen features. One real response is now frozen from exact
-   proposer commit `b546bff1`. Qualify the parameter-independent terminal
-   consumer, then run all four model and four control slots through the
-   existing complete-category bridge and root-last terminal accounting.
-   Do not infer model advantage or a permanent allocation from one calibration.
+   eligible frozen features. One real response is frozen from exact proposer
+   commit `b546bff1`; exact consumer commit `ddeefe30` passed the clean
+   safe-copy gate. The matched run then closed all eight slots through the
+   existing complete-category bridge and root-last terminal accounting. Each
+   arm produced four distinct SP2 identities, with two shared and two arm-only
+   identities per arm. Do not infer model advantage or a permanent allocation
+   from this one observation. Next, perform only a claim-scoped external
+   comparison of the retained terminal categories, then decide whether the
+   next bounded node is an independent held-out replication or a new stratum.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -573,8 +577,13 @@ the prompt, and delegates to the already qualified local-Codex transport. One
 zero-tool response is frozen at exact proposer commit `b546bff1`. The
 parameter-independent terminal consumer now delegates all eight slots to the
 common retained-result bridge, retains a compact method comparison, and writes
-its aggregate root only after every member reopens. Qualify and execute that
-consumer; do not register a separate full-family campaign.
+its aggregate root only after every member reopens. Exact consumer commit
+`ddeefe30` passed the full development gate. The real trial is terminal: both
+arms yielded four distinct SP2 identities, two shared and two arm-only per
+arm, with all eight complete categories publicly reopened. This does not
+establish model advantage or novelty. Keep this out of the full-family
+campaign registry and perform external comparison only on the retained
+terminal set.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

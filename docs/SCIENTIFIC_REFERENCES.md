@@ -241,6 +241,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** fixes the circumference normalization and correction obligations when reviewing a candidate momentum-polarization extractor.
 - **Applicability:** the analytic derivation uses the stated edge-CFT assumptions and cylinder geometry. Its formula is not a universal finite-cluster identity, and sector ratios require declared conventions and correction control.
 
+### `Kitaev_toric_code@arxiv_quant_ph_9707021v1`
+
+- **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1), *Annals of Physics* 303 (2003), 2–30.
+- **Pin:** arXiv:quant-ph/9707021v1; DOI 10.1016/S0003-4916(02)00018-0.
+- **Locator:** Section 1, Eqs. (1)–(2), the two stabilizer-product relations, and the noncontractible-loop discussion.
+- **Repository role:** supplies construction context for the toric-code calibration candidate and its stabilizer/loop conventions.
+- **Applicability:** the review separately checks the specified finite cellulation and numerical transcription. A reference-model reproduction does not establish automated proposal performance or identify a general candidate phase.
+
+### `Bravyi_Hastings_Michalakis_local_TQO@arxiv_1001_0344v1`
+
+- **Source:** Sergey Bravyi, Matthew Hastings, and Spyridon Michalakis, [*Topological quantum order: stability under local perturbations*](https://arxiv.org/abs/1001.0344v1), *Journal of Mathematical Physics* 51, 093512 (2010).
+- **Pin:** arXiv:1001.0344v1; DOI 10.1063/1.3490195.
+- **Locator:** Section 2.2, condition TQO-1; Theorem 1 and Section 2.4 delimit the stronger stability claim.
+- **Repository role:** identifies the scalar ground-space projection condition used to review local-indistinguishability diagnostics, including the allowed zero scalar.
+- **Applicability:** a finite set of numerical projections does not establish the theorem's local-domain, TQO-2, or perturbation hypotheses. The review's normalization counterexample is a separate elementary calculation.
+
 ### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
 
 - **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.

@@ -233,18 +233,20 @@ requirements are confirmed; concrete designs remain subject to incremental
 review in [the realization design](design/realization-protocol.md). DMRG is
 deferred, and the existing theory tasks continue independently.
 
-The next increment reviews the lattice contract and ED work at fixed branch
-revisions against model semantics, implementation conformance, numerical
-coverage, and evidence independence. Review does not imply adoption of a
-whole branch or qualification of its results.
+The [fixed-revision lattice/ED review](reports/lattice-contract-ed-review-2026-09-04.md)
+supplies a concrete first-experiment proposal and counterexamples for the
+experimental evidence functions. The next increment is joint confirmation of
+the finite-system question, actual verified target input, observable family,
+and controls. The proposed toric-code calibration uses a complete small-system
+spectrum and local-operator projections, with a local-degeneracy control.
+Its geometry, algorithms, thresholds, and final interfaces remain provisional.
 
-Use that review to prepare the first concrete target, finite-system question,
-observable and control proposal for joint confirmation. Toric-code ED is an
-inherited calibration candidate; geometry, algorithms, thresholds, and final
-interfaces remain open. Bounded probes may resolve these choices before they
-become implementation contracts. Subsequent increments establish the smallest
-consumed theory boundary and an ED result with explicit support,
-counterevidence, or unresolved scope, then examine proposal feedback.
+Implement only the confirmed measurement path and the smallest consumed theory
+boundary. Resolve each reviewed coverage, quantification, failure-semantics, or
+normalization defect before using the affected component for scientific
+acceptance. The branch review does not imply adoption of the whole branch or
+qualification of its results. Subsequent studies address stronger realization
+evidence and proposal feedback under their own declared scopes.
 
 This sequence does not require global category classification, a public writer,
 or DMRG. It does require the actual target's exact prerequisites and the

@@ -13,8 +13,12 @@ order.
 The category-to-lattice integration line has a confirmed scientific and
 incremental-design boundary in
 [ADR 0055](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
-Concrete ED protocols and interfaces remain open; this documentation increment
-qualifies no numerical implementation and establishes no lattice realization.
+The [fixed-revision lattice/ED review](docs/reports/lattice-contract-ed-review-2026-09-04.md)
+finds a usable toric-code model definition, an unimplemented core ED path, and
+four reproduced defects in experimental evidence functions. The bounded
+calibration probes establish feasibility and expose those defects; concrete ED
+protocols and interfaces remain open. No numerical implementation is qualified
+and no lattice realization is established by this review.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

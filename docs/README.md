@@ -78,6 +78,9 @@ a substitute for the roadmap or status page.
 - `docs/decisions/` contains accepted and rejected architecture/science
   decisions. [Its index](decisions/README.md) records their status.
 - `docs/reports/` contains dated audits, experiment reports, and checkpoints.
+- [Lattice contract and ED review](reports/lattice-contract-ed-review-2026-09-04.md)
+  records the pinned branch audit, evidence-function counterexamples, and a
+  provisional first-calibration proposal.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.

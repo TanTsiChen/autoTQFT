@@ -22,10 +22,12 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-P1-R113 is the current protected checkpoint at exact commit `91aeaafa`. Its
-lifecycle inventory contains 690 executable sources and 286,093 physical
-source lines: 61 `live-core`, 629 `claim-scoped`, 0 `historical`, and 0 pending
-`retire`; the exact candidate tree has 7,333 tracked files. It follows the
+The current exact scientific-development checkpoint is `09837ce0`. Its
+lifecycle inventory contains 691 executable sources and 286,330 physical
+source lines: 62 `live-core`, 629 `claim-scoped`, 0 `historical`, and 0 pending
+`retire`. It adds one bounded 108-line `Z/3 x Z/3` adapter and reuses the
+existing complete finite-symmetry path. P1-R113 remains the protected refactor
+checkpoint at exact commit `91aeaafa`. It follows the
 terminal S2 external comparison by replacing only the consumed reference-preparation
 boundary of the duplicated rank-two/rank-three action cluster with one compact
 272-line owner. Seven obsolete executables and two private dossier schemas are
@@ -378,7 +380,21 @@ All 30,784 slot/reference pairs are accounted, but this establishes no exact
 positive match, category equivalence, three-database exhaustion, novelty,
 admission, or release. The next P1-A choice is an independent held-out
 replication or a new cheap-completion symmetry stratum; no permanent proposer
-share has been selected.
+share has been selected. The bounded selection below closes that choice without
+opening a campaign.
+
+The next bounded stratum review selected `Z/3 x Z/3` as an odd-order exact-root
+feasibility control, not as S2 replication. At exact commit `09837ce0`, fixed
+nondegenerate parameter `p11-q0` produced complete rank-nine `81/512/64`
+`N/F/R`, passed 59,049 pentagons and 13,122 hexagons in the qualified verifier,
+received SP2 identity, was atomically retained, and publicly reopened. The
+real path took 42.26 seconds with 3,203,448,832 bytes peak RSS and zero swaps;
+the exact clean-safe-copy gate also passed. All 27 parameters fall into only
+five automorphism orbits, so this is a useful complete-category control but not
+an informative LLM benchmark and no campaign is open. The
+[pre-S3 feasibility report](docs/reports/pointed-z3-z3-pre-s3-feasibility-2026-09-04.md)
+records the exact evidence. The next P1-A action is a one-off rank-16
+`Z/4 x Z/4` resource diagnostic before any profile or campaign code is added.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

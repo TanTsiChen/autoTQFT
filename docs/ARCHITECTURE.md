@@ -328,6 +328,16 @@ allocation. Its completed eight-slot execution produced retained complete
 categories only through the common bridge and still grants no full-family,
 method-advantage, novelty, admission, or release authority.
 
+The live `search.pointed_quadratic_z3_z3` adapter is a bounded exception to
+changing that source-bound owner: it imports the existing generic
+quadratic-form formulas, supplies only the `Z/3 x Z/3` parameter state and
+exact primitive-third-root encoding, and binds both source files into its
+implementation closure. This preserves the frozen V4 and `Z/2 x Z/4`
+identities while avoiding a second mathematical implementation. It is routed
+through the same completion, verification, identity, and evidence owners and
+is absent from all campaigns. Its one complete control and five-orbit audit
+authorize feasibility only.
+
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one
 pre-run plan, conservative reuse of a whole independently reopened member

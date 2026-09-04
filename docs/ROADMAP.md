@@ -50,8 +50,12 @@ The current executable slice is:
    comparison is now terminal: 27 of 28 actionable exact reference tensors
    have empty complete labelled-`N` fibres, while AnyonWiki
    `FR_8_1_4_1` has eight relabellings and remains unresolved. This is neither
-   an exact positive match nor novelty. Next, select either an independent
-   held-out replication or a genuinely new cheap-completion symmetry stratum.
+   an exact positive match nor novelty. A bounded `Z/3 x Z/3` follow-up now
+   passes the complete common path at rank nine and confirms odd-order exact
+   roots, but its 27 parameters have only five automorphism orbits. It is a
+   feasibility control, not a useful LLM proposal campaign. Next run one
+   direct rank-16 `Z/4 x Z/4` resource diagnostic before deciding whether that
+   larger 256-point, 28-orbit stratum merits profile or campaign code.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -159,6 +163,16 @@ The local flow protects the current P1-R checkpoint and keeps R4/Z14 method
 decisions explicit; no heavy computation is currently active. None of those
 promotes category search above the agreed rapid symmetry mainline or turns
 waiting time into more framework code.
+
+The bounded pointed `Z/3 x Z/3` pre-S3 control at exact commit `09837ce0`
+closes complete rank-nine `81/512/64` `N/F/R`, qualified verification, SP2
+identity, atomic retention, and public reopen in 42.26 seconds with
+3,203,448,832 bytes peak RSS and zero swaps. The clean-safe-copy full gate also
+passes. Its 48 automorphisms reduce 27 parameters to five orbits, so no LLM
+campaign is opened. This adds one live-core source and leaves the current
+inventory at 62 live-core plus 629 claim-scoped sources, or 691 executables and
+286,330 lines. The exact evidence and authority boundary are in the
+[pre-S3 feasibility report](reports/pointed-z3-z3-pre-s3-feasibility-2026-09-04.md).
 
 The next Z14 stages are themselves known-heavy. Their fixed structural
 denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
@@ -610,7 +624,18 @@ Twenty-seven of 28 actionable exact reference tensors have empty complete
 labelled-`N` fibres; AnyonWiki `FR_8_1_4_1` has eight relabellings and remains
 unresolved. This does not establish model advantage, an exact external match,
 or novelty. Keep the trial out of the full-family campaign registry and select
-an independent replication or new cheap-completion stratum next.
+an independent replication or new cheap-completion stratum next. The bounded
+selection immediately below closes that decision without opening a campaign.
+
+The subsequent pointed `Z/3 x Z/3` feasibility control deliberately bypasses
+campaign design. It reuses the existing quadratic mathematics through a small
+source-boundary adapter, materializes one complete nondegenerate rank-nine
+category, and passes the same verifier/identity/retention/reopen path. The
+27-point denominator has only five automorphism orbits; retain it as an
+odd-root control, not an LLM method benchmark. Before implementing another
+profile, run one direct `Z/4 x Z/4` member through exact construction,
+verification, identity, and resource measurement. Admit a larger stratum only
+if that rank-16 diagnostic is computationally usable.
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

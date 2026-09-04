@@ -874,16 +874,16 @@ prefix_probe = Solve._c4_exact_prefix_probe(
 # <x> is proper, while <x, z*x-1> is exactly the unit ideal on x != 0.
 unit_zero = Solve.Presolve.SP(
     Solve.Presolve.SM([(1, 1)]) => one(Solve.Presolve.Q))
-unit_zero_localized = Solve._localized_presolve_system(
-    [unit_zero], Any[], [1], 1, Set([1]);
-    generator_normalization = "none@v1")
 localized_prefix_probe = Solve._c4_exact_localized_prefix_probe(
-    unit_zero_localized, [1], [[1]];
+    [unit_zero], Any[], [1], 1, Set([1]), [[1]];
     stage_budget_seconds = 5)
 @assert length(localized_prefix_probe) == 1
 @assert localized_prefix_probe[1]["outcome"] == "unit_ideal_candidate"
 @assert localized_prefix_probe[1]["selected_original_indices"] == [1]
 @assert localized_prefix_probe[1]["selected_generators"] == 1
+@assert localized_prefix_probe[1]["normalized_selected_generators"] == 1
+@assert localized_prefix_probe[1]["generator_normalization"] ==
+        "m1_unit_content_scalar_dedup@v1"
 @assert localized_prefix_probe[1]["localization_generators"] == 1
 @assert localized_prefix_probe[1]["localization_factor_count"] == 1
 @assert localized_prefix_probe[1]["total_generators"] == 2

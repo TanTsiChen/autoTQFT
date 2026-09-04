@@ -1839,50 +1839,46 @@ end
 
 """Probe the same selected prefix after complete propagated M1 localization.
 
-`compact_source_indices` maps the unchanged compact generators at the front of
-`localized.gens` back to the reduced system.  Every remaining generator is an
-existing Rabinowitsch condition from `_localized_presolve_system`.  Thus this
-diagnostic changes only the open set, not the selected Pentagon equations, and
-never treats a prefix result as a complete-ideal or category verdict.
+Each selected reduced prefix is passed through the existing production
+Rabinowitsch constructor and its exact M1-unit-content normalization.  Thus
+this diagnostic changes only the open set and its presentation, not the
+selected Pentagon equations, and never treats a prefix result as a
+complete-ideal or category verdict.
 """
 function _c4_exact_localized_prefix_probe(
-        localized, compact_source_indices::Vector{Int},
+        red, trace, kept::Vector{Int}, original_nvars::Int,
+        mathematical_units::Set{Int},
         selected_source_index_rows::Vector{Vector{Int}};
         stage_budget_seconds::Int, engine::String = "std")
     stage_budget_seconds > 0 ||
         error("localized exact prefix stage budget must be positive")
     engine in ("std", "slimgb") ||
         error("localized exact prefix probe requires std or slimgb")
-    length(compact_source_indices) == length(unique(compact_source_indices)) ||
-        error("localized compact-source indices must be unique")
-    compact_count = length(compact_source_indices)
-    compact_count <= length(localized.gens) ||
-        error("localized compact-source map exceeds its presentation")
-    source_to_compact = Dict(
-        source => position
-        for (position, source) in enumerate(compact_source_indices))
-    localization_generators = localized.gens[(compact_count + 1):end]
-    expected_localization_generators =
-        localized.factor_count + (localized.anchor ? 1 : 0)
-    length(localization_generators) == expected_localization_generators ||
-        error("localized Rabinowitsch generator count changed")
-
     rows = Dict{String,Any}[]
     for selected_source_indices in selected_source_index_rows
-        all(haskey(source_to_compact, index)
-            for index in selected_source_indices) ||
+        all(index -> 1 <= index <= length(red), selected_source_indices) ||
             error("localized exact prefix references an absent source generator")
-        selected = [
-            localized.gens[source_to_compact[index]]
-            for index in selected_source_indices]
-        generators = vcat(selected, localization_generators)
+        localized = _localized_presolve_system(
+            red[selected_source_indices], trace, kept, original_nvars,
+            mathematical_units;
+            ordering = :degrevlex,
+            generator_normalization =
+                "m1_unit_content_scalar_dedup@v1")
+        generators = localized.gens
+        localization_generator_count =
+            localized.factor_count + (localized.anchor ? 1 : 0)
+        normalized_selected_count =
+            length(generators) - localization_generator_count
+        normalized_selected_count >= 0 ||
+            error("localized Rabinowitsch generator count changed")
         projection = _c4_exact_support_projection(
             localized.ring, generators)
         shape = _c4_singular_presentation_shape(projection.generators)
         println(
             "presolve: localized exact prefix probe start (selected=",
-            length(selected), ", localization=",
-            length(localization_generators), ", terms=", shape.terms,
+            length(selected_source_indices), ", normalized=",
+            normalized_selected_count, ", localization=",
+            localization_generator_count, ", terms=", shape.terms,
             ", variables=", length(projection.active_variables),
             "/", projection.ambient_variables, ", engine=", engine,
             ", budget=", stage_budget_seconds, "s)")
@@ -1900,14 +1896,17 @@ function _c4_exact_localized_prefix_probe(
         duration_nanoseconds = time_ns() - started
         println(
             "presolve: localized exact prefix probe returned (selected=",
-            length(selected), ", outcome=", outcome, ", t=",
+            length(selected_source_indices), ", outcome=", outcome, ", t=",
             round(duration_nanoseconds / 1_000_000_000; digits = 3),
             "s)")
         flush(stdout)
         push!(rows, Dict{String,Any}(
-            "selected_generators" => length(selected),
+            "selected_generators" => length(selected_source_indices),
             "selected_original_indices" => selected_source_indices,
-            "localization_generators" => length(localization_generators),
+            "normalized_selected_generators" => normalized_selected_count,
+            "generator_normalization" =>
+                localized.generator_normalization,
+            "localization_generators" => localization_generator_count,
             "localization_factor_count" => localized.factor_count,
             "total_generators" => length(generators),
             "terms" => shape.terms,
@@ -3176,17 +3175,9 @@ function solve_pentagon(labels, unit, Nc)
                             known_unit_variables = collect(Int,
                                 _c4_generator_support(
                                     reduced_system.lambda)))
-                    mathematical_units = m1_unit_keys(keys)
-                    localized_system = _localized_presolve_system(
-                        red, trace, kept, nvv, mathematical_units;
-                        ordering = :degrevlex,
-                        generator_normalization = "none@v1")
-                    compact_source_indices = [
-                        index for index in eachindex(red)
-                        if !isempty(red[index])]
                     localized_rows =
                         _c4_exact_localized_prefix_probe(
-                            localized_system, compact_source_indices,
+                            red, trace, kept, nvv, m1_unit_keys(keys),
                             [Vector{Int}(row["selected_original_indices"])
                              for row in prefix_rows];
                             stage_budget_seconds = exact_gb_probe_budget,

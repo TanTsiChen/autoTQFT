@@ -2,7 +2,7 @@
 
 Tool-free experimental category proposer: emits exactly two untrusted rank-four/rank-five structured fusion-tensor ansatzes for a mechanically fixed source-blind arm; never verifies or promotes them.
 
-Allowed ops verbs: status, query
+Declared workflow verbs: status, query
 Writable repo trees: proposals/theory/
 Tool policy (agent adapters): harness default
 

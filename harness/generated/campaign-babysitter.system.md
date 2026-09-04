@@ -2,7 +2,7 @@
 
 Optional read-only observer for one explicitly selected frozen long worker; reports route-native progress and terminal state without supervising, mutating, or inventing resume.
 
-Allowed ops verbs: status, audit, query
+Declared workflow verbs: status, audit, query
 Writable repo trees: (none)
 Tool policy (agent adapters): Read, Bash, Glob, Grep
 

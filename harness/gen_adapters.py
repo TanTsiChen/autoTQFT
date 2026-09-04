@@ -9,8 +9,8 @@ agent and role once, vendor-neutrally.  This generator emits the adapter surface
                                                          OpenAI-compatible APIs, local CLIs)
 
 Edit profiles, never generated files.  `--check` regenerates into a temp dir and fails on
-any drift vs the committed surfaces -- wired into `ops.py conformance`, so a hand-edited
-adapter or a stale regeneration cannot ship.
+any drift vs the committed surfaces, so structural checks reject a hand-edited
+adapter or stale regeneration.
 """
 import json
 import os
@@ -46,7 +46,7 @@ def render_generic(p):
              "",
              p["description"],
              "",
-             "Allowed ops verbs: %s" % (", ".join(p["verbs"]) or "(none)"),
+             "Declared workflow verbs: %s" % (", ".join(p["verbs"]) or "(none)"),
              "Writable repo trees: %s" % (", ".join(p["writable"]) or "(none)"),
              "Tool policy (agent adapters): %s" % (", ".join(p["tools"]) or "harness default"),
              "",

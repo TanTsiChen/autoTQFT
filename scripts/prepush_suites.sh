@@ -1,9 +1,9 @@
 #!/bin/sh
 # prepush_suites: one development proposition for every supported local push path.
-# The native git pre-push hook (scripts/githooks/) and the ops layer's ship verb
-# (prototype/ops.py) run THIS script.  The Bash-tool hook
-# (scripts/hooks/prepush_gate.py) only verifies and delegates to the native
-# hook; it never hosts this potentially long calculation.  This script proves
+# The native git pre-push hook (scripts/githooks/) runs THIS script.  The
+# Bash-tool hook (scripts/hooks/prepush_gate.py) only verifies and delegates to
+# the native hook; it never hosts this potentially long calculation. This
+# script proves
 # repository hygiene plus a fixed set of
 # cross-cutting scientific-kernel invariants.  It does not re-mint a current
 # provenance closure, replay experimental candidate versions, or claim a

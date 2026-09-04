@@ -6,7 +6,6 @@ import os
 import tempfile
 
 import nocat_recert as NR
-import ops as OPS
 from db_schema_test import _ring_result_empty
 
 
@@ -108,7 +107,7 @@ def main():
         spec["F"] = {}
         _write(os.path.join(specdir, spec_name), spec)
         algorithm = manifest["execution"]["algorithm"]
-        env = OPS._nocat_algorithm_env({
+        env = NR.algorithm_environment({
             "KEEP_ME": "yes",
             "AUTOTQFT_PENTAGON_ENGINE": "ambient-engine",
             "AUTOTQFT_PRESOLVE_STATS_ONLY": "1",
@@ -166,8 +165,23 @@ def main():
         assert env["AUTOTQFT_NOCAT_AUDIT"] == "1"
         assert "AUTOTQFT_PRESOLVE_STATS_ONLY" not in env
         assert "AUTOTQFT_PRESOLVE_COMPONENTS" not in env
-        for key in OPS.NOCAT_THREAD_ENV:
+        for key in NR.NOCAT_THREAD_ENV:
             assert env[key] == "1"
+
+        command, command_env = NR.campaign_invocation(
+            manifest_path, specdir, os.path.join(td, "campaign-run"),
+            env={"KEEP_ME": "yes"}, python="/python",
+            kb_dir=test_kb, repo=td)
+        assert command[:2] == [
+            "/python", os.path.join(os.path.dirname(NR.__file__), "ring_pipeline.py")]
+        assert command[2:9] == [
+            "--run", os.path.join(td, "campaign-run"),
+            "--jobs", "1", "--budget", "60", "--no-ingest"]
+        assert command[9:11] == ["--mem-envelope-gb", "1"]
+        assert command[11:] == [os.path.join(specdir, spec_name)]
+        assert command_env["KEEP_ME"] == "yes"
+        assert command_env["AUTOTQFT_PENTAGON_ENGINE"] == "singular"
+        assert command_env["JULIA_NUM_THREADS"] == "1"
 
         witness_path = os.path.join(proofdir, "slice_empty.json")
         with open(witness_path, "wb") as fh:

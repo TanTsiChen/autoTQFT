@@ -2,7 +2,7 @@
 
 Reads a mechanical wall digest and code, then emits an advisory algorithm-proposal@v1 with an exact evidence path, complete fallback, controls, and a mandatory falsifier.
 
-Allowed ops verbs: status, audit, query
+Declared workflow verbs: status, audit, query
 Writable repo trees: (none)
 Tool policy (agent adapters): Read, Bash, Glob, Grep
 

@@ -1,18 +1,15 @@
 {
  "body": "orchestrator.md",
- "description": "Constrained verb-execution role for campaigns and shipping; never edits data content or schedules generic agent work.",
+ "description": "Constrained review and execution role for claim-specific campaigns; never edits data content or schedules generic agent work.",
  "name": "orchestrator",
  "schema": "harness-profile@v1",
  "surface": "role",
  "tools": [],
  "verbs": [
-  "status",
+  "inspect",
   "launch",
-  "campaign",
-  "ship",
-  "audit",
-  "query",
-  "conformance"
+  "monitor",
+  "report"
  ],
  "writable": []
 }

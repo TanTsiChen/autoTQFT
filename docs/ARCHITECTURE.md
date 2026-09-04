@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R105 checkpoint is intentionally
+The executable layout at the working P1-R107 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 656 claim-scoped sources are named experiments,
+- the remaining 650 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -178,6 +178,17 @@ external data remain. The protected inventory is 61 live-core plus 652
 claim-scoped sources, or 713 executable files and 299,305 lines. The exact
 detached development gate passed at commit `9f44b801` in 240.25 seconds with
 2,877,718,528 bytes peak RSS and zero swaps.
+
+P1-R107 removes the obsolete generic detached operations controller and its
+self-contained control rather than retaining a second process supervisor
+beside `tmux`. The C4/NOCAT environment-freeze function moves once to the
+claim owner that validates and consumes its algorithm manifest. Claim-specific
+drivers continue to own execution and conservative whole-unit resume; ordinary
+Git and the native hook own publication. No solver, verifier, identity,
+immutable result, frozen snapshot, or scientific authority changes. The
+working inventory is 61 live-core plus 650 claim-scoped sources, or 711
+executables and 297,892 physical source lines; detached full-gate protection
+is pending.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

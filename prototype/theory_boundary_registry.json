@@ -2697,7 +2697,6 @@
         "prototype/ring_pipeline.py",
         "prototype/s2_campaign.py",
         "prototype/nocat_recert.py",
-        "prototype/ops.py",
         "prototype/verify_parallel.py",
         "prototype/braided_campaign.py",
         "prototype/kac_backend.py",
@@ -2732,22 +2731,6 @@
         {
           "path": "prototype/nocat_recert.py",
           "token": "budget = execution.get(\"budget_seconds\")"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "0 disables the limit"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "--jobs"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "--budget"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "--mem-envelope-gb"
         },
         {
           "path": "prototype/ring_pipeline.py",

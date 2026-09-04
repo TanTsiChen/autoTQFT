@@ -59,11 +59,9 @@ def main():
     # Guard user-facing regressions that previously made an operational pass
     # sound terminal or installed an implicit 6 GiB kill threshold.
     verify_source = open(os.path.join(HERE, "verify_parallel.py")).read()
-    ops_source = open(os.path.join(HERE, "ops.py")).read()
     dashboard_source = open(os.path.join(
         ROOT, "scripts", "dashboard.py")).read()
     assert "parallel classify COMPLETE" not in verify_source
-    assert "default=6" not in ops_source
     assert "scientific_complete" not in dashboard_source
 
     print(

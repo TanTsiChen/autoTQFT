@@ -2,7 +2,7 @@
 
 Optional read-only audit of current-owner drift, stable-contract chronology, generated-count duplication, and links while preserving ADR/report history.
 
-Allowed ops verbs: status, audit, query
+Declared workflow verbs: status, audit, query
 Writable repo trees: (none)
 Tool policy (agent adapters): Read, Bash, Glob, Grep
 

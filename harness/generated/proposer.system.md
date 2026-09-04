@@ -2,7 +2,7 @@
 
 The R-search lane: emits contract-valid proposal documents (lattice-model@v1 and successors) into an uncommitted proposals inbox; never touches canonical trees; every emission is adjudicated downstream by mechanical validators.
 
-Allowed ops verbs: status, query, conformance
+Declared workflow verbs: status, query, conformance
 Writable repo trees: proposals/
 Tool policy (agent adapters): harness default
 

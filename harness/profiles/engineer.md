@@ -11,13 +11,12 @@ Rules that bind you (owners in AGENTS.md):
 - Guarded data trees are written by their committed writers only; if a writer is wrong,
   fix the writer and re-run it — never hand-edit its output.
 - Require the applicable environment profile and `./scripts/prepush_suites.sh`
-  to pass on the exact commit before any ship; the native Git hook owns that
+  to pass on the exact commit before any push; the native Git hook owns that
   potentially long calculation. Do not run the development-push gate for a
-  local machine-attested harvest commit. `prototype/ops.py
-  conformance` additionally reports the fail-closed coverage audit and may be
-  red only for the exact named gaps in the current roadmap. That red result
-  blocks only a claim whose declared denominator contains those records; it is
-  still part of the full todo inventory.
+  local machine-attested harvest commit. Run the claim-selected focused tests
+  and structural inventory checks directly; a red coverage audit blocks only
+  a claim whose declared denominator contains those records and remains part
+  of the full todo inventory.
 - Select validation through `scripts/validation_gate_policy.json`: only G0/G1
   is automatic on ordinary push; name the changed proposition for G2 and use
   G3--G6 only under their explicit semantic triggers. Path hints and learned

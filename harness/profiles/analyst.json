@@ -6,9 +6,8 @@
  "surface": "role",
  "tools": [],
  "verbs": [
-  "status",
-  "audit",
-  "query"
+  "inspect",
+  "report"
  ],
  "writable": []
 }

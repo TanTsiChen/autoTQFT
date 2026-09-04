@@ -22,15 +22,17 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R106 lifecycle inventory contains 713 executable sources and
-299,305 lines: 61 `live-core`, 652 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. P1-R106 removes four completed, self-consuming AnyonWiki
-`S+h` source-occurrence executables and their private schema: 3,450 source
-lines plus 318 schema lines. The accepted source semantics, source-universe
-and native-claim owners, shared Julia exact parser consumed by independent
-based-ring FP derivation, immutable data, ledger observation, and producing
-Git revision remain. The exact detached development gate passed at commit
-`9f44b801` in 240.25 seconds with 2,877,718,528 bytes peak RSS and zero swaps.
+The working P1-R107 lifecycle inventory contains 711 executable sources and
+297,892 lines: 61 `live-core`, 650 `claim-scoped`, 0 `historical`, and 0
+pending `retire`. It removes the obsolete generic detached campaign/ship/query
+controller and its self-contained test: two executables and 1,556 source
+lines. The one current scientific responsibility formerly borrowed from that
+controller—the frozen C4/NOCAT algorithm and worker-thread environment—now
+lives directly in `nocat_recert.py`; its whole-set barrier and real two-query
+solver contract pass unchanged. Claim-specific drivers, their conservative
+whole-unit resume contracts, visible `tmux`, the exact solvers/verifiers, and
+all immutable data remain. P1-R106 remains the protected predecessor until the
+working P1-R107 tree completes its detached development gate.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -71,7 +73,7 @@ environment digests are byte-identical to the pre-refactor baseline; strict
 mutation, scrub-order, unique-experimental-variable, fallback, and
 authority-false controls remain. This is control-plane simplification, not a
 solver change or a reinterpretation of any frozen run.
-Repository contraction through the protected P1-R105 checkpoint has removed
+Repository contraction through the protected P1-R106 checkpoint has removed
 the obsolete rank-eight development framework, causal/factorized symmetry and
 release frameworks, flat Atlas/CR-1 Runtime and package chains, completed
 one-shot writers, and unconsumed external-profile campaigns. Their immutable
@@ -191,7 +193,18 @@ post-cut retained-boundary controls pass. A current real replay is unavailable
 because the external checkout is not configured and is not counted as a pass.
 The exact detached development gate passed at commit `9f44b801` in 240.25
 seconds with 2,877,718,528 bytes peak RSS and zero swaps; P1-R106 is the
-current protected code checkpoint.
+protected predecessor of the working P1-R107 cut.
+
+P1-R107 removes the retired generic detached campaign registry, supervisor,
+repository ship/query command, and their process-control test. No active
+process, current caller, retained result consumer, or protected computation
+uses that layer; frozen historical snapshots and proposal receipts remain
+unchanged. NOCAT environment freezing moved without duplication to its
+scientific recertification owner. Current harness text and operating guidance
+now point to claim-specific drivers in frozen safe copies, visible `tmux`, and
+ordinary reviewed Git. Focused lifecycle, gate-inventory, registry, NOCAT
+whole-set, NOCAT real solver-contract, resource-semantics, and generated-surface
+checks pass. The detached full gate is pending.
 
 ## Scientific state by lane
 
@@ -564,8 +577,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R106 is the protected code checkpoint. It contains 713 executable sources
-and 299,305 physical source lines, including the same
+P1-R107 is the working code checkpoint. It contains 711 executable sources
+and 297,892 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

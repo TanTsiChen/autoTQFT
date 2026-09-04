@@ -12,6 +12,7 @@ import json
 import math
 import os
 import re
+import sys
 
 import db_schema
 import kb_ingest
@@ -42,6 +43,33 @@ RESOURCE_POLICY = {
     "closure_requires_zero_resource_exits": True,
     "algorithmic_controls_are_proposer_only": True,
     "exact_fallback_required_after_miss": True,
+}
+NOCAT_ALGORITHM_ENV = {
+    "AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
+    "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_PRESOLVE_BUDGET",
+    "AUTOTQFT_PRESOLVE_MAX_POPS",
+    "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
+    "AUTOTQFT_PRESOLVE_STATS_ONLY", "AUTOTQFT_PRESOLVE_COMPONENTS",
+    "AUTOTQFT_MSOLVE_DRYRUN",
+    "AUTOTQFT_C4_CERTIFICATE_FIRST",
+    "AUTOTQFT_C4_GAUGE_BASIS", "AUTOTQFT_C4_GAUGE_COMPLEMENT",
+    "AUTOTQFT_C4_CANDIDATE_SEARCH", "AUTOTQFT_C4_CANDIDATE_WINDOW",
+    "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
+    "AUTOTQFT_C4_BOUNDED_GB", "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET",
+    "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS",
+    "AUTOTQFT_C4_STRATA_GAUGE", "AUTOTQFT_C4_STRATA_COVER",
+    "AUTOTQFT_C4_GENERATOR_CORE",
+    "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD",
+    "AUTOTQFT_C4_WITNESS_SMAX", "AUTOTQFT_C4_UNBOUNDED_FALLBACK",
+    "AUTOTQFT_C4_EXACT_GB", "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
+    "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
+    "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
+    "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
+    "AUTOTQFT_NOCAT_AUDIT",
+}
+NOCAT_THREAD_ENV = {
+    "JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS",
 }
 
 
@@ -113,6 +141,58 @@ def _validate_algorithm(execution):
             not 1 <= alg["c4_toric_max_branch_variables"] <= 12):
         raise ValueError("manifest C4 algorithm policy is unsupported or incomplete")
     return alg
+
+
+def algorithm_environment(env, algorithm, threads_per_worker=1):
+    """Return the frozen C4/NOCAT algorithm and worker-thread environment."""
+    env = dict(env)
+    if threads_per_worker != 1:
+        raise ValueError("the exact C4 worker currently supports one thread")
+    for key in NOCAT_ALGORITHM_ENV | NOCAT_THREAD_ENV:
+        env.pop(key, None)
+    env.update({
+        "AUTOTQFT_PENTAGON_ENGINE": algorithm["pentagon_engine"],
+        "AUTOTQFT_PENTAGON_PRESOLVE":
+            "1" if algorithm["pentagon_presolve"] else "0",
+        "AUTOTQFT_PRESOLVE_UNITS":
+            "1" if algorithm["presolve_m1_units"] else "0",
+        "AUTOTQFT_PRESOLVE_BUDGET":
+            str(algorithm["presolve_budget_seconds"]),
+        "AUTOTQFT_PRESOLVE_MAX_POPS": str(algorithm["presolve_max_pops"]),
+        "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS":
+            str(algorithm["presolve_fallback_max_pops"]),
+        "AUTOTQFT_C4_CERTIFICATE_FIRST":
+            "1" if algorithm["c4_certificate_first"] else "0",
+        "AUTOTQFT_C4_GAUGE_BASIS": algorithm["c4_gauge_basis"],
+        "AUTOTQFT_C4_CANDIDATE_SEARCH": algorithm["c4_candidate_search"],
+        "AUTOTQFT_C4_CANDIDATE_WINDOW":
+            str(algorithm["c4_candidate_window"]),
+        "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS":
+            str(algorithm["c4_candidate_window_min_generators"]),
+        "AUTOTQFT_C4_BOUNDED_GB": algorithm["c4_bounded_gb"],
+        "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET":
+            str(algorithm["c4_bounded_stage_budget_seconds"]),
+        "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS":
+            ",".join(map(str, algorithm["c4_slice_degree_bounds"])),
+        "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS":
+            ",".join(map(str, algorithm["c4_strata_degree_bounds"])),
+        "AUTOTQFT_C4_STRATA_GAUGE": algorithm["c4_strata_gauge"],
+        "AUTOTQFT_C4_STRATA_COVER": algorithm["c4_strata_cover"],
+        "AUTOTQFT_C4_GENERATOR_CORE": algorithm["c4_generator_core"],
+        "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD":
+            str(algorithm["c4_generator_core_threshold"]),
+        "AUTOTQFT_C4_WITNESS_SMAX": str(algorithm["c4_witness_smax"]),
+        "AUTOTQFT_C4_UNBOUNDED_FALLBACK":
+            "1" if algorithm["c4_unbounded_fallback"] else "0",
+        "AUTOTQFT_C4_TORIC_FULL_DETERMINANT":
+            "1" if algorithm["c4_toric_full_determinant"] else "0",
+        "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES":
+            str(algorithm["c4_toric_max_branch_variables"]),
+        "AUTOTQFT_NOCAT_AUDIT":
+            "1" if algorithm["stop_after_fusion_counterexample"] else "0",
+    })
+    env.update({key: str(threads_per_worker) for key in NOCAT_THREAD_ENV})
+    return env
 
 
 def load_manifest(path, kb_dir=None, repo=None):
@@ -198,6 +278,29 @@ def resolve_specs(manifest_path, spec_dir, kb_dir=None, repo=None):
             raise ValueError("manifest/spec N payload mismatch for %s" % row["ring"])
         paths.append(os.path.abspath(path))
     return paths
+
+
+def campaign_invocation(
+        manifest_path, spec_dir, run_dir, env=None, python=None,
+        kb_dir=None, repo=None):
+    """Build the foreground, manifest-bound C4/NOCAT pipeline invocation."""
+    manifest = load_manifest(manifest_path, kb_dir=kb_dir, repo=repo)
+    execution = manifest["execution"]
+    command = [
+        sys.executable if python is None else python,
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "ring_pipeline.py"),
+        "--run", os.path.abspath(run_dir),
+        "--jobs", str(execution["jobs"]),
+        "--budget", str(execution["budget_seconds"]),
+        "--no-ingest",
+    ]
+    if execution["mem_envelope_gb"]:
+        command += ["--mem-envelope-gb", str(execution["mem_envelope_gb"])]
+    command += resolve_specs(
+        manifest_path, spec_dir, kb_dir=kb_dir, repo=repo)
+    return command, algorithm_environment(
+        os.environ if env is None else env,
+        execution["algorithm"], execution["threads_per_worker"])
 
 
 def _validate_producer_witness_bindings(doc, result_path):
@@ -299,6 +402,10 @@ def harvest(manifest_path, run_dir, check_only=False):
 def main():
     ap = argparse.ArgumentParser(description="C4 historical-NOCAT campaign barrier")
     sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("run")
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--spec-dir", required=True)
+    p.add_argument("--run", required=True)
     p = sub.add_parser("resolve")
     p.add_argument("--manifest", required=True)
     p.add_argument("--spec-dir", required=True)
@@ -307,7 +414,11 @@ def main():
     p.add_argument("--run", required=True)
     p.add_argument("--check-only", action="store_true")
     args = ap.parse_args()
-    if args.command == "resolve":
+    if args.command == "run":
+        command, env = campaign_invocation(
+            args.manifest, args.spec_dir, args.run)
+        os.execve(command[0], command, env)
+    elif args.command == "resolve":
         for path in resolve_specs(args.manifest, args.spec_dir):
             print(path)
     else:

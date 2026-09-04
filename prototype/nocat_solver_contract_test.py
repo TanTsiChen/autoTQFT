@@ -6,7 +6,7 @@ import tempfile
 
 import canonical_identity as canonical
 import kb_ingest
-import ops
+import nocat_recert
 import ring_pipeline as pipeline
 import solver_verifier_contract as contract
 
@@ -73,10 +73,11 @@ def main():
     }
     manifest = json.load(open(os.path.join(
         HERE, "campaigns", "c4_nocat_v2.json"), encoding="utf-8"))
-    requested_environment = ops._nocat_algorithm_env(
+    requested_environment = nocat_recert.algorithm_environment(
         {**os.environ, **controlled}, manifest["execution"]["algorithm"], 1)
     changed_keys = (
-        set(controlled) | ops.NOCAT_ALGORITHM_ENV | ops.NOCAT_THREAD_ENV)
+        set(controlled) | nocat_recert.NOCAT_ALGORITHM_ENV |
+        nocat_recert.NOCAT_THREAD_ENV)
     saved = {key: os.environ.get(key) for key in changed_keys}
     for key in changed_keys:
         if key in requested_environment:

@@ -2,7 +2,7 @@
 
 Optional read-only reproduction of quantitative or terminal claims against the exact machine-readable owner and authority boundary.
 
-Allowed ops verbs: status, audit, query
+Declared workflow verbs: status, audit, query
 Writable repo trees: (none)
 Tool policy (agent adapters): Read, Bash, Glob, Grep
 

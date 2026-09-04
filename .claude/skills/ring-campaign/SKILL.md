@@ -79,12 +79,17 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget SECONDS|0] [--no-i
   scientific-root comparison, and writer activation.
 - Resume = re-run the same command: terminal rings (OK/GATE_FAILED/UNSUPPORTED/EMPTY) are
   skipped, UNRESOLVED/TIMEOUT re-run, ingestion re-attempts idempotently.
-- Registered production/NOCAT campaigns resume through
-  `python3 prototype/ops.py campaign resume <id> [--budget N] [--jobs N]
-  [--mem-envelope-gb G]`. Omitted resource flags inherit the registry; an explicit memory
-  value replaces the prior soft pressure envelope, and `0` disables the envelope. A
-  `MEM_BUDGET` outcome is a reason to improve the exact algorithm or raise this operational
-  setting, never to narrow the proposition or evidence threshold.
+- Resume only through the selected driver's own conservative contract, normally
+  by re-running the identical command against the same campaign root so that
+  root-last terminal items are skipped. Run the frozen command itself in visible
+  `tmux`; no generic detached campaign registry is a resume authority. A
+  `MEM_BUDGET` outcome is a reason to improve the exact algorithm or raise the
+  operational envelope, never to narrow the proposition or evidence threshold.
+
+For the retained historical-NOCAT claim, the manifest-bound foreground entry
+is `python3 prototype/nocat_recert.py run --manifest <manifest> --spec-dir
+<spec-dir> --run <run-dir>`. Run that command from its frozen safe copy inside
+`tmux`; re-running it against the same root is the only resume operation.
 
 ## Certificate campaigns — `prototype/s2_campaign.py`
 

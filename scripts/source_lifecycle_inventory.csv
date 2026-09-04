@@ -516,8 +516,6 @@ prototype/nocat_solver_contract_test.py,claim-scoped
 prototype/numberfield.py,claim-scoped
 prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
-prototype/ops.py,claim-scoped
-prototype/ops_test.py,claim-scoped
 prototype/oracle.py,claim-scoped
 prototype/positive_strata.py,claim-scoped
 prototype/positive_strata_test.py,claim-scoped

@@ -468,7 +468,7 @@
       ],
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"nocat_recert_test.py\"",
-      "exact_proposition": "The two-phase C4 NOCAT recertification fixture requires exact producer evidence and blocks harvest when the declared whole set is not closed.",
+      "exact_proposition": "The C4 NOCAT owner builds one foreground manifest-bound no-ingest pipeline invocation, requires exact producer evidence, and blocks harvest when the declared whole set is not closed.",
       "owner": "qualification"
     },
     {
@@ -480,16 +480,6 @@
       "exact_command": "\"$PY\" \"source_blind_discover_own_canon_known_match_test.py\"",
       "exact_proposition": "The current source-blind Vec(Z2) sentinel archives and locally verifies one complete normal-return N/F/R candidate, freezes its exact scalar SP2 identity before own-canon access, and establishes one exact known match without novelty, admission, writer, or product authority.",
       "owner": "qualification"
-    },
-    {
-      "selector_id": "g0-ops-process-control",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"ops_test.py\"",
-      "exact_proposition": "Campaign operations supervise process groups, interruption, and typed operational outcomes without leaking child work or manufacturing scientific verdicts.",
-      "owner": "production"
     },
     {
       "selector_id": "g0-ring-pipeline-process-tree",

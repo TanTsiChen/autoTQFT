@@ -83,6 +83,12 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
+The current P1-R107 unit removes only the retired generic detached operations
+layer. Exact C4/NOCAT environment freezing moves to `nocat_recert.py`, while
+claim-specific execution/resume, frozen safe copies, visible `tmux`, ordinary
+Git publication, and all mathematical kernels remain. This is repository
+contraction, not a change to the proposal-completion-verification chain.
+
 ## S1 — matched symmetry proposal calibration
 
 ### Fixed experiment

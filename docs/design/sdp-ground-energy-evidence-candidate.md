@@ -300,9 +300,9 @@ on small tori).
   of every spin multiplet and hence a global ground state.  Hard-core-boson
   rows use their declared fixed-filling sector and U(1)-charge blocks.  The
   spinless-fermion row uses the explicit degree-one CAR/Jordan--Wigner basis
-  described above.  Weight two is used through six qubits (and for the
-  eight-qubit boson rows); larger small rows use weight one so that exact replay
-  remains practical. Every reported SOS value is a replayed
+  described above.  Weight two is used through nine qubits and for the
+  eight-qubit boson rows; the 12- and 16-qubit boson rows use weight one so that
+  exact replay remains practical. Every reported SOS value is a replayed
   certificate; unreplayed solver objectives are shown separately and marked
   uncertified.  Clarabel is used for small bases and SCS above
   `INTERIOR_POINT_MAX_WORDS` words; proposals are rounded to a fixed denominator

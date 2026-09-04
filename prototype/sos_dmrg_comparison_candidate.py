@@ -636,7 +636,7 @@ def build_case(name: str, size: str):
     if name == "tfim_rectangle":
         lx, ly = map(int, size.split("x"))
         n = lx * ly
-        levels = ["sdp-z2-x-parity-weight-%d" % (2 if n <= 6 else 1)]
+        levels = ["sdp-z2-x-parity-weight-%d" % (2 if n <= 9 else 1)]
         return tfim_rectangle(lx, ly), None, levels, (16, 32, 64)
     if name == "heisenberg_square":
         lx, ly = map(int, size.split("x"))
@@ -646,7 +646,7 @@ def build_case(name: str, size: str):
         # SU(2) invariance implies that the minimal-|Sz| sector contains a representative
         # of every spin multiplet, hence also a global ground state.
         scope = SDP.u1_sector_scope(hamiltonian, n // 2)
-        levels = ["sdp-u1-charge-weight-%d" % (2 if n <= 6 else 1)]
+        levels = ["sdp-u1-charge-weight-%d" % (2 if n <= 9 else 1)]
         return hamiltonian, scope, levels, (16, 32, 64)
     if name == "honeycomb_hardcore_boson":
         lx, ly = map(int, size.split("x"))

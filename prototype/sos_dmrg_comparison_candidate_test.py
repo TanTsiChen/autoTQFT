@@ -75,6 +75,10 @@ def main() -> int:
     assert heisenberg_scope["particle_number"] == 2
     assert SDP.scope_invariance_replayed(heisenberg_scope, heisenberg_u1)
     assert heisenberg_levels == ["sdp-u1-charge-weight-2"]
+    _, _, tfim_3x3_levels, _ = C.build_case("tfim_rectangle", "3x3")
+    _, _, heisenberg_3x3_levels, _ = C.build_case("heisenberg_square", "3x3")
+    assert tfim_3x3_levels == ["sdp-z2-x-parity-weight-2"]
+    assert heisenberg_3x3_levels == ["sdp-u1-charge-weight-2"]
     assert [len(block) for block in C.fermion_linear_u1_gram_bases(4)] == [4, 5, 4]
     # Toric code: termwise SOS is exact and tight; DMRG reaches it.
     exact, best, _ = _check_case("toric_code", "2", levels=["termwise"], chi_values=(8, 16), sdp_tolerance=1e-12)   # exactly tight

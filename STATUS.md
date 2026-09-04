@@ -320,6 +320,22 @@ bounded R4 method must instead test an exact symmetry/gauge quotient or an
 alternate exact engine on the same normalized presentation; no new full R4
 worker is admitted by this observation.
 
+The first gauge-chart precursor at exact commit `ef0e7b25` further narrows
+that choice without running Gröbner. `R4_005` has trivial based-ring
+automorphism group, while its 335 F coordinates have gauge-character rank 20:
+14 M1-backed directions and six non-M1 chart directions. A direct exact-
+identity scan found 40 hits among 228 rank-extending candidates and selected
+all six directions with zero bounded probes. That proof-friendly chart is a
+structural tradeoff rather than a performance winner: its normalized
+presentation has 163 variables, 5,530 generators, 18,046 terms, maximum
+degree 65, total monomial degree 258,574, and minimum-fill width 145, versus
+119, 5,455, 25,206, 81, 594,614, and 109 for the default chart. No single
+complexity measure orders the two presentations, so neither a full run nor a
+speed claim follows. The next R4 precursor must select a chart objective on a
+terminal bounded exact differential, or make an alternate engine consume the
+identical normalized presentation; the current msolve branch does not yet
+satisfy that same-presentation condition.
+
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old
 native line from making a later worker transition appear current. It remains

@@ -430,18 +430,26 @@ remain open. The latter is a high-priority algorithm and handover problem:
    first 16 variables touch nearly the whole system while closing only four
    generators. This rejects simple graph decomposition or heuristic block
    order as the next standalone route, without making a runtime claim;
-4. vary one named component on one fixed exact workload, expose worker and
+4. treat gauge-chart selection as a separate objective from proof-friendly
+   stratum closure. `R4_005` has no nontrivial based-ring label automorphism.
+   Its direct-identity chart closes all six residual gauge directions without
+   Gröbner, but trades 119 variables/25,206 terms/width 109 in the default
+   normalized chart for 163 variables/18,046 terms/width 145. This is not a
+   performance ordering and admits no full run;
+5. vary one named component on one fixed exact workload, expose worker and
    native stages, and use a bounded precursor before admitting a full run;
-5. require exact transformation replay, complete terminal accounting, the
+6. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and
-6. leave the canonical verifier unchanged until a proposition-scoped
+7. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
-The next bounded comparison is an exact algebraic symmetry/gauge quotient or
-an alternate exact engine consuming the identical normalized presentation.
-It must first show a material structural reduction or a terminal bounded
-differential; the current evidence does not admit another full Gröbner run.
+The next bounded comparison is a terminal exact differential between named
+gauge-chart objectives, or an alternate exact engine consuming the identical
+normalized presentation. The current msolve route starts from a different raw
+presolve representation and must not be called comparable until that boundary
+is corrected and low-rank exact outputs agree. The current evidence does not
+admit another full Gröbner run.
 
 R4 performance must be made understandable enough for another researcher to
 continue; merely writing a handover around an opaque multi-day call is not the

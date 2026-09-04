@@ -209,6 +209,17 @@ full-run candidates. The next precursor must instead measure an exact
 symmetry/gauge quotient or an alternate exact engine against the identical
 normalized presentation. No engine failure is a nonexistence result.
 
+The first exact gauge precursor closes the six non-M1 gauge directions from
+40 direct-identity hits and zero bounded Gröbner probes. It also establishes
+that the based-ring label automorphism group is trivial. The resulting chart
+is not uniformly smaller than the default: it has 163 versus 119 normalized
+variables and width 145 versus 109, but 18,046 versus 25,206 terms, maximum
+degree 65 versus 81, and total monomial degree 258,574 versus 594,614. These
+are competing structural objectives, not a runtime verdict. Before a full
+run, use a terminal bounded exact differential to choose a chart objective,
+or adapt an alternate engine to the identical normalized presentation and
+first prove low-rank exact-output agreement.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

@@ -22,14 +22,16 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The working P1-R108 lifecycle inventory contains 710 executable sources and
+The protected P1-R108 lifecycle inventory contains 710 executable sources and
 297,797 lines: 61 `live-core`, 649 `claim-scoped`, 0 `historical`, and 0
 pending `retire`. It removes the unconsumed generic agent-profile adapter
 cluster—32 tracked profile, generated-prompt, vendor-agent, and generator
 files totaling 906 lines—while retaining `harness/contracts/`, the direct S1
 proposer, deterministic adjudication, historical proposal artifacts, and
-frozen snapshots. The working checkout has 7,364 tracked files. P1-R107 remains
-the protected predecessor until this unit completes its detached gate.
+frozen snapshots. The working checkout has 7,364 tracked files. Its exact
+detached development gate passed at commit `e444d40a` in 216.90 seconds with
+2,833,039,360 bytes peak RSS and zero swaps, so P1-R108 is the protected
+checkpoint.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -203,7 +205,7 @@ ordinary reviewed Git. Focused lifecycle, gate-inventory, registry, NOCAT
 whole-set, NOCAT real solver-contract, resource-semantics, and generated-surface
 checks pass. Its exact detached gate passed at commit `a029d33c` in 222.39
 seconds with 2,902,966,272 bytes peak RSS and zero swaps; P1-R107 is the
-current protected checkpoint.
+protected predecessor of P1-R108.
 
 P1-R108 removes the generic agent-profile source/generator, all nine generated
 system prompts, and four vendor-agent projections as one 32-file cluster. No
@@ -213,8 +215,9 @@ only their profile labels, while frozen snapshots retain exact old sources.
 The typed lattice/audit contracts and current direct pointed-V4 proposer are
 outside the cut and pass their proposition-sized controls. This eliminates the
 stale prompt surface that had previously diverged from the S1 response
-contract; it does not remove LLM proposal as a method. The detached full gate
-is pending.
+contract; it does not remove LLM proposal as a method. Its exact detached full
+gate passed at commit `e444d40a` in 216.90 seconds with 2,833,039,360 bytes peak
+RSS and zero swaps.
 
 ## Scientific state by lane
 
@@ -587,7 +590,7 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R108 is the working code checkpoint. It contains 710 executable sources
+P1-R108 is the protected code checkpoint. It contains 710 executable sources
 and 297,797 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an

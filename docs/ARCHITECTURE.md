@@ -93,7 +93,7 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the working P1-R108 checkpoint is intentionally
+The executable layout at the protected P1-R108 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
@@ -196,9 +196,10 @@ Typed proposal and audit contracts remain under `harness/contracts/`; the live
 S1 proposer owns its own exact request messages and enters the ordinary
 deterministic completion/verifier/identity/evidence chain. Historical proposal
 receipts and frozen snapshots retain their original labels and bytes. The
-working inventory is 61 live-core plus 649 claim-scoped sources, or 710
-executables and 297,797 physical source lines; detached full-gate protection
-is pending.
+protected inventory is 61 live-core plus 649 claim-scoped sources, or 710
+executables and 297,797 physical source lines. Its exact detached development
+gate passed at commit `e444d40a` in 216.90 seconds with 2,833,039,360 bytes peak
+RSS and zero swaps.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

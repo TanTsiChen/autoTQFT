@@ -83,7 +83,7 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-The current P1-R107 unit removes only the retired generic detached operations
+P1-R107 removed only the retired generic detached operations
 layer. Exact C4/NOCAT environment freezing moves to `nocat_recert.py`, while
 claim-specific execution/resume, frozen safe copies, visible `tmux`, ordinary
 Git publication, and all mathematical kernels remain. This is repository
@@ -92,7 +92,8 @@ contraction, not a change to the proposal-completion-verification chain.
 P1-R108 removes the separate unconsumed agent-profile/generated-prompt adapter
 cluster. The typed artifact contracts and bounded direct S1 request owner stay;
 no generic agent role, vendor projection, or stale prompt is required to run
-the scientific vertical.
+the scientific vertical. Its exact detached full gate passed at commit
+`e444d40a`; P1-R108 is the protected checkpoint.
 
 ## S1 — matched symmetry proposal calibration
 

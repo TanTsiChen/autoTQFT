@@ -44,15 +44,15 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R108 is the current working checkpoint;
-   P1-R107 remains protected until P1-R108's detached full gate closes.
+   workload and named consumer. P1-R108 is the current protected checkpoint;
+   its exact detached full gate closed at commit `e444d40a`.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
-   snapshots, and every current mathematical owner. Its pre-cut adapter and
-   retained-contract/S1 controls pass; its detached full gate is pending;
+   snapshots, and every current mathematical owner. Its pre-cut adapter,
+   retained-contract/S1 controls, and exact detached full gate pass;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -176,7 +176,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R108 is the current working code checkpoint. Its lifecycle inventory has
+P1-R108 is the current protected code checkpoint. Its lifecycle inventory has
 61 `live-core` and 649 `claim-scoped` executable sources: 710 files and 297,797
 physical source lines. This remains above both the 300-file and 120,000-line
 maintainability ceilings. The checkpoint incorporates P1-R105's retirement of
@@ -189,8 +189,10 @@ current exact/toric profiles, minimal whole-unit resume, accepted external
 semantics, independently consumed exact parsing, telemetry, or immutable
 evidence. The C4/NOCAT environment-freeze policy now belongs directly to its
 recertification owner. Proposition-sized pre-cut and focused retained controls
-pass. P1-R107's exact detached development gate passed at commit `a029d33c`;
-P1-R108's detached gate remains pending.
+pass. P1-R107's exact detached development gate passed at commit `a029d33c`.
+P1-R108's exact detached development gate passed at commit `e444d40a` in
+216.90 seconds with 2,833,039,360 bytes peak RSS and zero swaps, so it is the
+protected checkpoint.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -339,7 +341,7 @@ safe copies, visible `tmux`, and the native Git hook. The resulting inventory
 is 61 live-core plus 650 claim-scoped, or 711 executable sources and 297,892
 physical source lines. Its exact detached complete gate passed at commit
 `a029d33c` in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero swaps,
-so P1-R107 is the protected checkpoint.
+so P1-R107 is the protected predecessor of P1-R108.
 
 P1-R108 removes one unconsumed 32-file agent-profile adapter cluster: nine
 profile descriptors and bodies, nine generated system prompts, four vendor
@@ -349,9 +351,10 @@ frozen snapshots loads the cluster. The five historical proposal artifacts
 that retain profile labels do not depend on current profile files. Typed
 lattice/audit contracts, their adversarial controls, the direct S1 request
 owner, and the complete four-plus-four downstream calibration remain and pass.
-The working inventory is 61 live-core plus 649 claim-scoped, or 710 executable
-sources and 297,797 physical source lines; the working checkout has 7,364
-tracked files. Its detached complete gate is pending.
+The protected inventory is 61 live-core plus 649 claim-scoped, or 710
+executable sources and 297,797 physical source lines; the working checkout has
+7,364 tracked files. Its exact detached complete gate passed at commit
+`e444d40a` in 216.90 seconds with 2,833,039,360 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

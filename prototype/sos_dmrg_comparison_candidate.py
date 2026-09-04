@@ -312,7 +312,12 @@ def dense_ground(hamiltonian, scope=None) -> float:
         selected = {labels.index(label) for label in scope["number_operator"]["site_labels"]}
         rows = [b for b in range(2 ** n) if sum((b >> (n - 1 - k)) & 1 for k in selected) == scope["particle_number"]]
         matrix = matrix[np.ix_(rows, rows)]
-    ground = float(np.linalg.eigvalsh(matrix)[0])
+    try:
+        ground = float(np.linalg.eigvalsh(matrix)[0])
+    except Exception as exc:
+        _progress("ed dimension=%d failed type=%s elapsed=%.1fs" % (
+            matrix.shape[0], type(exc).__name__, time.time() - started))
+        raise
     _progress("ed dimension=%d done energy=%.12g elapsed=%.1fs" % (matrix.shape[0], ground, time.time() - started))
     return ground
 
@@ -410,7 +415,12 @@ def run_dmrg(hamiltonian, *, scope=None, chi_values: Sequence[int] = (16, 32, 64
         started = time.time()
         _progress("dmrg qubits=%d chi_max=%d start (%d/%d)" % (n, chi, len(results) + 1, len(chi_values)))
         engine = dmrg.TwoSiteDMRGEngine(psi, model, options)
-        energy, psi = engine.run()
+        try:
+            energy, psi = engine.run()
+        except Exception as exc:
+            _progress("dmrg chi_max=%d failed type=%s elapsed=%.1fs" % (
+                chi, type(exc).__name__, time.time() - started))
+            raise
         results.append({"chi_max": int(chi), "energy": float(energy) + constant, "sweeps": int(engine.sweeps),
                         "wall_seconds": time.time() - started, "trusted": False})
         _progress("dmrg chi_max=%d done energy=%.12g sweeps=%d elapsed=%.1fs" % (
@@ -440,6 +450,46 @@ def local_support_blocks(hamiltonian, max_support=2):
             words.append(PH.pauli_word(n, {site: letter for site, letter in zip(support, letters) if letter != "I"}))
         blocks.append(words)
     return blocks
+
+
+def x_parity_graded_gram_bases(site_count: int, pauli_weight_max: int) -> list[list[str]]:
+    """Split a Pauli-weight basis by conjugation under global ``X`` parity.
+
+    A word is even when it contains an even number of ``Y`` or ``Z`` letters.
+    The two blocks are the exact character spaces of ``P = prod_i X_i``.
+    """
+    words = SDP.weight_bounded_gram_basis(site_count, pauli_weight_max)
+    return [[word for word in words if sum(letter in "YZ" for letter in word) % 2 == parity]
+            for parity in (0, 1)]
+
+
+def require_x_parity_invariance(hamiltonian) -> None:
+    """Refuse the Z2 reduction unless every nonzero Pauli term commutes with global X parity."""
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        if sum(letter in "YZ" for letter in term["pauli_word"]) % 2:
+            raise ValueError("Hamiltonian is not invariant under global X parity")
+
+
+def fermion_linear_u1_gram_bases(site_count: int) -> list[list[str]]:
+    """Degree-one CAR basis in Jordan--Wigner form, split by U(1) charge.
+
+    The charged words are ``Z_0 ... Z_{j-1} c_j`` and their adjoints; the
+    neutral block contains identity and every ``Z_j``.  Their Gram products
+    span arbitrary quadratic hoppings and density-density terms without
+    replacing the fermionic algebra by a local hard-core-boson algebra.
+    """
+    if type(site_count) is not int or site_count < 1:
+        raise ValueError("fermion CAR basis requires a positive site count")
+    identity = "I" * site_count
+    minus, plus = [], []
+    neutral = [identity]
+    for site in range(site_count):
+        prefix = "Z" * site
+        suffix = "I" * (site_count - site - 1)
+        minus.append(prefix + "-" + suffix)
+        plus.append(prefix + "+" + suffix)
+        neutral.append(PH.pauli_word(site_count, {site: "Z"}))
+    return [sorted(minus), sorted(neutral), sorted(plus)]
 
 
 INTERIOR_POINT_MAX_WORDS = 70          # Clarabel above this largest-block size is too slow; SCS takes over
@@ -518,6 +568,19 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         hamiltonian, energy_scope=scope,
                         pauli_weight_max=int(level.split("-")[-1]),
                         u1_charge_graded=True)
+                elif level.startswith("sdp-z2-x-parity-weight-"):
+                    require_x_parity_invariance(hamiltonian)
+                    weight = int(level.split("-")[-1])
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        gram_bases=x_parity_graded_gram_bases(
+                            len(hamiltonian["body"]["subject"]["site_labels"]), weight))
+                elif level == "sdp-u1-charge-fermion-degree-1":
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        gram_bases=fermion_linear_u1_gram_bases(
+                            len(hamiltonian["body"]["subject"]["site_labels"])),
+                        u1_charge_graded=True)
                 elif level.startswith("sdp-weight-"):
                     problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope, pauli_weight_max=int(level.split("-")[-1]))
                 elif level == "sdp-local-blocks":
@@ -553,6 +616,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 else:
                     entry["note"] = "exact replay rejected the repaired dual: " + str(receipt["body"]["rejection_reason"])
         except (ComparisonDependencyMissing, NB.SDPSolverUnavailable, NB.SDPCertificateRepairFailed, SDP.SDPGroundEnergyRejected) as exc:
+            _progress("sos level=%s failed type=%s elapsed=%.1fs" % (
+                level, type(exc).__name__, time.time() - started))
             entry["note"] = "%s: %s" % (type(exc).__name__, exc)
         entry["wall_seconds"] = time.time() - started
         out.append(entry)
@@ -571,14 +636,18 @@ def build_case(name: str, size: str):
     if name == "tfim_rectangle":
         lx, ly = map(int, size.split("x"))
         n = lx * ly
-        levels = ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"] + (["sdp-weight-2"] if n <= 6 else [])
+        levels = ["sdp-z2-x-parity-weight-%d" % (2 if n <= 6 else 1)]
         return tfim_rectangle(lx, ly), None, levels, (16, 32, 64)
     if name == "heisenberg_square":
         lx, ly = map(int, size.split("x"))
         n = lx * ly
         boundary = "periodic" if min(lx, ly) >= 3 else "open"
-        levels = ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"] + (["sdp-weight-2"] if n <= 6 else [])
-        return heisenberg_square(lx, ly, boundary=boundary), None, levels, (16, 32, 64)
+        hamiltonian = heisenberg_square(lx, ly, boundary=boundary)
+        # SU(2) invariance implies that the minimal-|Sz| sector contains a representative
+        # of every spin multiplet, hence also a global ground state.
+        scope = SDP.u1_sector_scope(hamiltonian, n // 2)
+        levels = ["sdp-u1-charge-weight-%d" % (2 if n <= 6 else 1)]
+        return hamiltonian, scope, levels, (16, 32, 64)
     if name == "honeycomb_hardcore_boson":
         lx, ly = map(int, size.split("x"))
         hamiltonian = honeycomb_hardcore_boson(lx, ly)
@@ -586,9 +655,7 @@ def build_case(name: str, size: str):
         if cells % 2:
             raise ValueError("filling one half needs an even cell count")
         scope = SDP.u1_sector_scope(hamiltonian, cells // 2)
-        levels = ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"]
-        if 2 * cells <= 8:
-            levels.append("sdp-u1-charge-weight-2")
+        levels = ["sdp-u1-charge-weight-%d" % (2 if 2 * cells <= 8 else 1)]
         return hamiltonian, scope, levels, (32, 64, 128)
     if name == "checkerboard_hardcore_boson":
         lx, ly = map(int, size.split("x"))
@@ -597,7 +664,8 @@ def build_case(name: str, size: str):
         if cells % 4:
             raise ValueError("filling one quarter needs a cell count divisible by four")
         scope = SDP.u1_sector_scope(hamiltonian, cells // 4)
-        return hamiltonian, scope, ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"], (32, 64, 128)
+        levels = ["sdp-u1-charge-weight-%d" % (2 if 2 * cells <= 8 else 1)]
+        return hamiltonian, scope, levels, (32, 64, 128)
     if name == "honeycomb_spinless_fermion":
         lx, ly = map(int, size.split("x"))
         cells = lx * ly
@@ -605,7 +673,7 @@ def build_case(name: str, size: str):
             raise ValueError("filling one third needs a cell count divisible by three")
         _, pauli = honeycomb_spinless_fermion(lx, ly)
         scope = SDP.u1_sector_scope(pauli, cells // 3)
-        return pauli, scope, ["termwise"], (32, 64, 128)
+        return pauli, scope, ["sdp-u1-charge-fermion-degree-1"], (32, 64, 128)
     raise ValueError("unknown case %r" % name)
 
 
@@ -654,6 +722,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 
 
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
+             sos_only=False,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -661,24 +730,27 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
         hamiltonian, scope, levels, default_chi = build_case(name, size)
         n = len(hamiltonian["body"]["subject"]["site_labels"])
         if quick:
-            levels = [level for level in levels if level in (
-                "termwise", "sdp-weight-2", "sdp-u1-charge-weight-2", "sdp-local-blocks")]
+            levels = [level for level in levels if level != "sdp-bond-pair-blocks"]
         row = {"size": size, "qubits": n, "terms": len(hamiltonian["body"]["subject"]["terms"]),
                "hamiltonian_id": hamiltonian["hamiltonian_id"], "scope": scope or SDP.global_scope(),
                "coefficient_field": hamiltonian["body"]["subject"]["coefficient_field"]}
         try:
-            row["exact_diagonalization"] = dense_ground(hamiltonian, scope)
+            row["exact_diagonalization"] = None if sos_only else dense_ground(hamiltonian, scope)
         except ComparisonDependencyMissing as exc:
             row["exact_diagonalization"] = None
             row["exact_diagonalization_note"] = str(exc)
         row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
-        try:
-            row["dmrg"] = run_dmrg(hamiltonian, scope=scope, chi_values=chi_values or default_chi)
-        except ComparisonDependencyMissing as exc:
+        if sos_only:
             row["dmrg"] = []
-            row["dmrg_note"] = str(exc)
+            row["dmrg_note"] = "skipped by --sos-only; compare against the retained prior ED/DMRG run"
+        else:
+            try:
+                row["dmrg"] = run_dmrg(hamiltonian, scope=scope, chi_values=chi_values or default_chi)
+            except ComparisonDependencyMissing as exc:
+                row["dmrg"] = []
+                row["dmrg_note"] = str(exc)
         row["wall_seconds"] = time.time() - started_case
         rows.append(row)
         print("[%s %s] qubits=%d ED=%s SOS=%s DMRG=%s (%.0fs)" % (
@@ -703,6 +775,9 @@ def plot_results(results: Sequence[dict], path: Path) -> None:
                    "sdp-bond-pair-blocks": ("tab:purple", "bond-pair-block SDP (certified)"),
                    "sdp-weight-2": ("tab:green", "weight-2 SDP (certified)"),
                    "sdp-u1-charge-weight-2": ("tab:olive", "U(1)-blocked weight-2 SDP (certified)"),
+                   "sdp-z2-x-parity-weight-1": ("tab:cyan", "Z2-blocked weight-1 SDP (certified)"),
+                   "sdp-z2-x-parity-weight-2": ("tab:cyan", "Z2-blocked weight-2 SDP (certified)"),
+                   "sdp-u1-charge-fermion-degree-1": ("tab:brown", "U(1)-blocked CAR degree-1 SDP (certified)"),
                    "sdp-support": ("tab:olive", "support SDP (certified)")}
     for axis, result in zip(axes.flat, results):
         rows = result["rows"]
@@ -743,8 +818,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="output directory for results JSON and plot")
     parser.add_argument("--cases", default=",".join(DEFAULT_SIZES), help="comma-separated case names")
+    parser.add_argument("--sizes", help="comma-separated sizes for a single selected case")
     parser.add_argument("--quick", action="store_true", help="skip the heavier SDP levels")
+    parser.add_argument("--sos-only", action="store_true", help="run SOS only and skip repeated ED/DMRG cross-checks")
     args = parser.parse_args(argv)
+    selected_cases = args.cases.split(",")
+    if args.sizes and len(selected_cases) != 1:
+        parser.error("--sizes requires exactly one --cases entry")
+    selected_sizes = args.sizes.split(",") if args.sizes else None
     if not dmrg_available():
         print("sos_dmrg_comparison: DEPENDENCY_MISSING TeNPy; DMRG columns will be empty", flush=True)
     out = Path(args.out)
@@ -752,9 +833,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     results = []
     failures = []
     checkpoint = out / "sos_dmrg_comparison_results.json"
-    for name in args.cases.split(","):
+    for name in selected_cases:
         try:
-            results.append(run_case(name, quick=args.quick, checkpoint=checkpoint, partial=results, retain_dir=out / "exact"))
+            results.append(run_case(name, sizes=selected_sizes, quick=args.quick, sos_only=args.sos_only,
+                                    checkpoint=checkpoint,
+                                    partial=results, retain_dir=out / "exact"))
         except Exception as exc:  # a failed case is recorded, never silently dropped, and fails the run
             print("[%s] FAILED: %s: %s" % (name, type(exc).__name__, exc), flush=True)
             failures.append(name)

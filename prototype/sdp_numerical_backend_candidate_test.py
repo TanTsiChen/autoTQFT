@@ -128,6 +128,17 @@ def main() -> int:
     fermion_scope = SDP.u1_sector_scope(pauli, 2)
     result = NB.certify_numerically(pauli, energy_scope=fermion_scope, pauli_weight_max=2)
     _certified(result, pauli, _ground(pauli, fermion_scope), 5e-2)
+    car_bases = [
+        ["-III", "Z-II", "ZZ-I", "ZZZ-"],
+        ["IIII", "IIIZ", "IIZI", "IZII", "ZIII"],
+        ["+III", "Z+II", "ZZ+I", "ZZZ+"],
+    ]
+    charged_car = NB.certify_numerically(
+        pauli, energy_scope=fermion_scope, gram_bases=car_bases,
+        u1_charge_graded=True)
+    _certified(charged_car, pauli, _ground(pauli, fermion_scope), 2e-1)
+    assert charged_car["problem"]["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_EXPLICIT
+    assert charged_car["log"]["u1_charge_twirling_replayed"] is True
     # 7. Coarse rounding of the irrational X + Z optimum forces residual absorption and the
     #    positivity repair path; the result is still exactly certified and still sound.
     coarse = NB.certify_numerically(xz, pauli_weight_max=1, denominator_limit=7)

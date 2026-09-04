@@ -284,6 +284,29 @@ def check_partial_sector_refused():
         raise AssertionError("DMRG accepted a sector on a strict subset of sites")
 
 
+def check_heisenberg_minimal_sz_contains_global_ground():
+    """Check the SU(2) premise used to replace the global scope by minimal |Sz|."""
+    for size in ("2x2", "2x3", "3x3"):
+        hamiltonian, scope, levels, _ = C.build_case("heisenberg_square", size)
+        field = PH.hamiltonian_field(hamiltonian)
+        by_support = {}
+        for term in hamiltonian["body"]["subject"]["terms"]:
+            word = term["pauli_word"]
+            support = tuple(index for index, symbol in enumerate(word) if symbol != "I")
+            symbols = "".join(word[index] for index in support)
+            assert len(support) == 2 and symbols in ("XX", "YY", "ZZ"), (size, word)
+            by_support.setdefault(support, {})[symbols] = PH.parse_scalar(
+                term["coefficient"], field)
+        assert by_support
+        assert all(set(components) == {"XX", "YY", "ZZ"} and
+                   components["XX"] == components["YY"] == components["ZZ"]
+                   for components in by_support.values()), size
+        assert levels[0].startswith("sdp-u1-charge-weight-")
+        global_ground = C.dense_ground(hamiltonian)
+        sector_ground = C.dense_ground(hamiltonian, scope)
+        assert abs(global_ground - sector_ground) < 1e-11, (size, global_ground, sector_ground)
+
+
 def main() -> int:
     honeycomb_2x2 = check_honeycomb_boson(2, 2, v1="0")          # comparison parameters (V1 = 0 profile)
     check_honeycomb_boson(2, 2, v1="1/2")                        # exercises the density path
@@ -295,6 +318,7 @@ def main() -> int:
     checkerboard_multiplicities(4, 2)
     honeycomb_multiplicities(3, 3)
     check_fillings()
+    check_heisenberg_minimal_sz_contains_global_ground()
     check_partial_sector_refused()
     # The source-bound constructor validates: model parameters are canonical field-element JSON.
     bound = C.honeycomb_hardcore_boson(2, 2, model_snapshot="a" * 64)
@@ -309,7 +333,8 @@ def main() -> int:
         assert document["hamiltonian_id"] == LOCKED_IDENTITIES[key], (key, document["hamiltonian_id"])
     print("sos_dmrg_comparison_models_test: PASS reconstruction=occupation_basis_from_contract_tables "
           "models=honeycomb_boson(2x2,3x2),honeycomb_fermion(2x2,3x2),checkerboard(2x2) all_sectors=true "
-          "multiplicities=contract fillings=N_c/2,N_c/4,N_c/3 binding_json=true partial_sector_dmrg=refused identities=locked")
+          "multiplicities=contract fillings=N_c/2,N_c/4,N_c/3 heisenberg_su2_minimal_sz_matches_global=true "
+          "binding_json=true partial_sector_dmrg=refused identities=locked")
     return 0
 
 

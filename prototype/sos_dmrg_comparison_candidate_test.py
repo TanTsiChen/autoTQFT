@@ -10,6 +10,8 @@ a certified bound must never exceed the exact or variational energies.
 
 from __future__ import annotations
 
+from contextlib import redirect_stderr
+import io
 import sys
 
 import canonical_identity as CI
@@ -63,6 +65,17 @@ def main() -> int:
         print("sos_dmrg_comparison_candidate_test: DEPENDENCY_MISSING TeNPy and/or cvxpy "
               "(install requirements-sdp-solver.txt and physics-tenpy); operational state, not a pass")
         return 3
+    tfim_z2, _, tfim_levels, _ = C.build_case("tfim_rectangle", "2x2")
+    C.require_x_parity_invariance(tfim_z2)
+    z2_blocks = C.x_parity_graded_gram_bases(4, 2)
+    assert [len(block) for block in z2_blocks] == [35, 32]
+    assert tfim_levels == ["sdp-z2-x-parity-weight-2"]
+    heisenberg_u1, heisenberg_scope, heisenberg_levels, _ = C.build_case(
+        "heisenberg_square", "2x2")
+    assert heisenberg_scope["particle_number"] == 2
+    assert SDP.scope_invariance_replayed(heisenberg_scope, heisenberg_u1)
+    assert heisenberg_levels == ["sdp-u1-charge-weight-2"]
+    assert [len(block) for block in C.fermion_linear_u1_gram_bases(4)] == [4, 5, 4]
     # Toric code: termwise SOS is exact and tight; DMRG reaches it.
     exact, best, _ = _check_case("toric_code", "2", levels=["termwise"], chi_values=(8, 16), sdp_tolerance=1e-12)   # exactly tight
     assert exact == -8.0 and best == -8.0
@@ -74,6 +87,29 @@ def main() -> int:
     _check_case("honeycomb_hardcore_boson", "2x2",
                 levels=["termwise", "sdp-local-blocks", "sdp-u1-charge-weight-2"],
                 chi_values=(16, 32))
+    # The production 4x4 route uses the scalable weight-one U(1) decomposition: charges
+    # -1, 0, +1 have 32, 33, and 32 words.  Weight two would have 4,561 words here.
+    honeycomb_4x4, scope_4x4, levels_4x4, _ = C.build_case("honeycomb_hardcore_boson", "4x4")
+    assert scope_4x4["particle_number"] == 8
+    assert "sdp-u1-charge-weight-1" in levels_4x4
+    assert [len(block) for block in SDP.u1_charge_graded_gram_bases(32, 1, tuple(range(32)))] == [32, 33, 32]
+
+    # A failed expensive proposal has an explicit progress terminal and remains an ordinary
+    # non-certified entry; observation does not manufacture or alter scientific documents.
+    original_solve = NB.solve_relaxation
+    try:
+        def fail_solve(*args, **kwargs):
+            raise NB.SDPSolverUnavailable("injected preflight failure")
+
+        NB.solve_relaxation = fail_solve
+        failure_log = io.StringIO()
+        with redirect_stderr(failure_log):
+            failed = C.run_sos(honeycomb_4x4, scope=scope_4x4,
+                               levels=["sdp-u1-charge-weight-1"])[0]
+        assert not failed["certified"] and failed["exact"] is None
+        assert "failed type=SDPSolverUnavailable" in failure_log.getvalue()
+    finally:
+        NB.solve_relaxation = original_solve
     # Checkerboard hard-core boson at phi = pi/4 (QQ(sqrt 2)), fixed N_b = 1 of 8.
     _check_case("checkerboard_hardcore_boson", "2x2", levels=["termwise", "sdp-local-blocks"], chi_values=(16, 32))
     # Honeycomb spinless fermion through Jordan--Wigner, fixed N_f = 2 of 12.

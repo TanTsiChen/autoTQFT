@@ -68,12 +68,18 @@ CONSTRAINT_ROLE = "vanishes-on-scope-subspace"
 BASIS_POLICY_SUPPORT = "identity-and-hamiltonian-support"
 BASIS_POLICY_WEIGHT = "pauli-weight-bounded"
 BASIS_POLICY_U1_CHARGE_WEIGHT = "u1-charge-graded-pauli-weight-bounded"
+BASIS_POLICY_U1_CHARGE_EXPLICIT = "u1-charge-graded-caller-explicit-gram-bases"
 BASIS_POLICY_EXPLICIT = "caller-explicit-gram-bases"
 BASIS_POLICY_KINDS = (
     BASIS_POLICY_SUPPORT,
     BASIS_POLICY_WEIGHT,
     BASIS_POLICY_U1_CHARGE_WEIGHT,
+    BASIS_POLICY_U1_CHARGE_EXPLICIT,
     BASIS_POLICY_EXPLICIT,
+)
+BASIS_POLICY_U1_CHARGE_KINDS = (
+    BASIS_POLICY_U1_CHARGE_WEIGHT,
+    BASIS_POLICY_U1_CHARGE_EXPLICIT,
 )
 
 GRAM_PART_REAL = "real"
@@ -340,6 +346,11 @@ def u1_charge(word: str) -> int:
     return word.count("+") - word.count("-")
 
 
+def basis_policy_is_u1_charge_graded(kind: object) -> bool:
+    """Whether a declared basis policy uses the exact ``I/Z/+/-`` U(1) alphabet."""
+    return kind in BASIS_POLICY_U1_CHARGE_KINDS
+
+
 def u1_charge_graded_gram_bases(
     site_count: int,
     pauli_weight_max: int,
@@ -492,8 +503,8 @@ def _basis_blocks(
         _reject("u1_charge_graded must be Boolean")
     if gram_bases is not None and pauli_weight_max is not None:
         _reject("choose either explicit Gram bases or a Pauli weight bound, not both")
-    if u1_charge_graded and (gram_bases is not None or pauli_weight_max is None):
-        _reject("U(1)-charge grading requires a Pauli weight bound and no explicit Gram bases")
+    if u1_charge_graded and gram_bases is None and pauli_weight_max is None:
+        _reject("U(1)-charge grading requires a Pauli weight bound or explicit Gram bases")
     if u1_charge_graded and energy_scope["kind"] != SCOPE_U1_SECTOR:
         _reject("U(1)-charge grading requires a u1-number-sector scope")
     identity = _identity(hamiltonian)
@@ -506,7 +517,7 @@ def _basis_blocks(
             if type(block) not in (list, tuple):
                 _reject("each explicit Gram basis must be a list of Pauli words")
             blocks.append(list(block))
-        kind = BASIS_POLICY_EXPLICIT
+        kind = BASIS_POLICY_U1_CHARGE_EXPLICIT if u1_charge_graded else BASIS_POLICY_EXPLICIT
         weight = None
     elif pauli_weight_max is not None:
         if u1_charge_graded:
@@ -648,9 +659,9 @@ def compile_sdp_problem(
     The default basis is the identity plus the Hamiltonian and constraint
     supports.  A ``pauli_weight_max`` selects the single block of all Pauli
     words of that weight or less; ``gram_bases`` supplies explicit blocks.  With
-    a U(1) sector and ``u1_charge_graded=True``, the same weight-bounded vector
-    space is expressed in creation/annihilation eigenoperators and split into
-    fixed-charge Gram blocks.  The problem document carries the complete
+    a U(1) sector and ``u1_charge_graded=True``, a weight-bounded or explicit
+    vector space is expressed in creation/annihilation eigenoperators and split
+    into fixed-charge Gram blocks.  The problem document carries the complete
     coefficient-matching equations and is solver-neutral.  A sector scope
     requires exact invariance ``[H, C] = 0``.
     """
@@ -664,7 +675,7 @@ def compile_sdp_problem(
     blocks, policy = _basis_blocks(
         hamiltonian, operators, energy_scope=scope, gram_bases=gram_bases,
         pauli_weight_max=pauli_weight_max, u1_charge_graded=u1_charge_graded)
-    charge_graded = policy["kind"] == BASIS_POLICY_U1_CHARGE_WEIGHT
+    charge_graded = basis_policy_is_u1_charge_graded(policy["kind"])
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
         "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
@@ -749,7 +760,7 @@ def validate_sdp_problem(
     }:
         _reject("SDP basis policy has an invalid field set")
     kind = policy["kind"]
-    charge_graded = kind == BASIS_POLICY_U1_CHARGE_WEIGHT
+    charge_graded = basis_policy_is_u1_charge_graded(kind)
     gram_blocks = body["gram_blocks"]
     if type(gram_blocks) is not list or not gram_blocks:
         _reject("SDP problem has no Gram blocks")
@@ -766,6 +777,10 @@ def validate_sdp_problem(
     if kind == BASIS_POLICY_EXPLICIT:
         checked_bases, expected_policy = _basis_blocks(
             hamiltonian, operators, energy_scope=scope, gram_bases=bases)
+    elif kind == BASIS_POLICY_U1_CHARGE_EXPLICIT:
+        checked_bases, expected_policy = _basis_blocks(
+            hamiltonian, operators, energy_scope=scope, gram_bases=bases,
+            u1_charge_graded=True)
     elif kind == BASIS_POLICY_WEIGHT:
         checked_bases, expected_policy = _basis_blocks(
             hamiltonian, operators, energy_scope=scope,
@@ -1168,9 +1183,8 @@ def _expand_grams(
     coefficient table.
     """
     coefficients: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
-    charge_graded = (
-        problem["body"]["basis_policy"]["kind"] == BASIS_POLICY_U1_CHARGE_WEIGHT
-    )
+    charge_graded = basis_policy_is_u1_charge_graded(
+        problem["body"]["basis_policy"]["kind"])
     for block, (real_part, imaginary_part) in zip(
             problem["body"]["gram_blocks"], matrices, strict=True):
         basis = block["basis_words"]

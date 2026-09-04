@@ -253,7 +253,8 @@ def _rationalize_and_absorb_pauli(
     denominator_limit: int,
 ):
     """Project a numerical ordinary-Pauli proposal onto the exact affine space."""
-    if problem["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_WEIGHT:
+    if SDP.basis_policy_is_u1_charge_graded(
+            problem["body"]["basis_policy"]["kind"]):
         raise SDPCertificateRepairFailed("Pauli residual absorption received a charge-graded problem")
     field = PH.hamiltonian_field(hamiltonian)
     body = problem["body"]
@@ -359,14 +360,30 @@ def _charge_proposal_in_pauli_basis(
     import numpy as np
     field = PH.hamiltonian_field(hamiltonian)
     body = problem["body"]
-    weight = body["basis_policy"]["pauli_weight_max"]
-    pauli_problem = SDP.compile_sdp_problem(
-        hamiltonian, energy_scope=body["energy_scope"], pauli_weight_max=weight)
-    pauli_words = pauli_problem["body"]["gram_blocks"][0]["basis_words"]
-    pauli_index = {word: ordinal for ordinal, word in enumerate(pauli_words)}
     charge_words = [word for block in body["gram_blocks"] for word in block["basis_words"]]
+    pauli_words = sorted({
+        pauli_word
+        for word in charge_words
+        for pauli_word in SDP.gram_basis_operator(
+            word, field, charge_graded=True)
+    })
     if len(charge_words) != len(pauli_words):
-        raise SDPCertificateRepairFailed("U(1) basis change is not dimension preserving")
+        raise SDPCertificateRepairFailed(
+            "U(1) basis change is not a square dimension-preserving transformation")
+    declared_charge_words = set(charge_words)
+    selected_sites = _charge_site_indices(problem, hamiltonian)
+    reverse_words = {
+        charge_word
+        for pauli_word in pauli_words
+        for charge_word in SDP.pauli_word_in_u1_basis(
+            pauli_word, selected_sites, field)
+    }
+    if reverse_words != declared_charge_words:
+        raise SDPCertificateRepairFailed(
+            "explicit U(1) Gram bases are not closed under the exact Pauli basis change")
+    pauli_problem = SDP.compile_sdp_problem(
+        hamiltonian, energy_scope=body["energy_scope"], gram_bases=[pauli_words])
+    pauli_index = {word: ordinal for ordinal, word in enumerate(pauli_words)}
     transformation = np.zeros((len(charge_words), len(pauli_words)), dtype=complex)
     row = 0
     full_charge_gram = np.zeros((len(charge_words), len(charge_words)), dtype=complex)
@@ -526,8 +543,8 @@ def exact_certificate_from_proposal(
     if type(repair_iteration_cap) is not int or repair_iteration_cap < 1:
         raise SDPCertificateRepairFailed("repair_iteration_cap must be a positive integer")
     field = PH.hamiltonian_field(hamiltonian)
-    charge_graded = (
-        problem["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_WEIGHT)
+    charge_graded = SDP.basis_policy_is_u1_charge_graded(
+        problem["body"]["basis_policy"]["kind"])
     projection_problem, projection_proposal = (
         _charge_proposal_in_pauli_basis(problem, hamiltonian, proposal)
         if charge_graded else (problem, proposal)

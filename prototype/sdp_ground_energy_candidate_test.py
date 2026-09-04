@@ -12,6 +12,7 @@ import numpy as np
 
 import canonical_identity as CI
 import exact_real_field_candidate as RF
+import fermion_hamiltonian_candidate as FH
 import pauli_hamiltonian_candidate as H
 import sdp_ground_energy_candidate as SDP
 
@@ -430,6 +431,34 @@ def _u1_charge_basis_test(validators) -> None:
     assert SDP.uniform_gram_diagonal_expansion(subset_problem, subset_hamiltonian) == {
         "II": (H.hamiltonian_field(subset_hamiltonian).embed(6),
                H.hamiltonian_field(subset_hamiltonian).zero())}
+    # Caller-explicit fixed-charge blocks support structured algebras such as
+    # Jordan--Wigner images of a degree-one fermionic CAR basis.
+    explicit_bases = [
+        ["-III", "Z-II", "ZZ-I", "ZZZ-"],
+        ["IIII", "IIIZ", "IIZI", "IZII", "ZIII"],
+        ["+III", "Z+II", "ZZ+I", "ZZZ+"],
+    ]
+    fermion = FH.spinless_fermion_chain(
+        4, hopping_amplitude=1, density_coupling=F(1, 2))
+    fermion_pauli, _ = FH.jordan_wigner_hamiltonian(fermion)
+    fermion_scope = SDP.u1_sector_scope(fermion_pauli, 2)
+    explicit_problem = SDP.compile_sdp_problem(
+        fermion_pauli, energy_scope=fermion_scope, gram_bases=explicit_bases,
+        u1_charge_graded=True)
+    _validate_all(validators, explicit_problem)
+    assert explicit_problem["body"]["basis_policy"] == {
+        "kind": SDP.BASIS_POLICY_U1_CHARGE_EXPLICIT,
+        "explicit_finite_proposition": True,
+        "hidden_truncation_applied": False,
+        "pauli_weight_max": None,
+        "basis_word_count": 13,
+    }
+    fermion_field = H.hamiltonian_field(fermion_pauli)
+    assert SDP.uniform_gram_diagonal_expansion(explicit_problem, fermion_pauli) == {
+        "IIII": (fermion_field.embed(9), fermion_field.zero())}
+    _expect_rejected(lambda: SDP.compile_sdp_problem(
+        fermion_pauli, energy_scope=fermion_scope,
+        gram_bases=[["IIII", "+III"]], u1_charge_graded=True))
     changed = copy.deepcopy(charged)
     changed["body"]["gram_blocks"][0]["basis_words"][0] = "X+II"
     _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)

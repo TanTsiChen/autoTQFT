@@ -6,8 +6,9 @@ suites, not entries of the static G0/G1 development-push inventory.
 
 **Scope:** exact finite qubit-Pauli Hamiltonians over `QQ` or a real quadratic
 tower, spinless fermions by exact Jordan--Wigner, global and fixed-particle-
-number energy scopes, a lossless U(1)-charge block reduction for weight-bounded
-SOS, solver-neutral SDP problems, an optional untrusted numerical proposer,
+number energy scopes, lossless symmetry block reductions for weight-bounded
+SOS, a CAR-informed U(1)-graded fermion level, solver-neutral SDP problems,
+an optional untrusted numerical proposer,
 exact Hermitian dual-certificate replay, same-scope joins with variational
 energy evidence, and a bridge to the `lattice_numerics` artifact envelope.
 
@@ -187,7 +188,7 @@ relaxation the cited construction actually uses; a real-symmetric-only form
 could not certify `Y >= -I` from `{X, Z}`.
 
 The basis is part of the mathematical relaxation proposition, never an
-operational limit. Four policies are named explicitly:
+operational limit. Five policies are named explicitly:
 
 - `identity-and-hamiltonian-support`: the identity word plus the Hamiltonian
   and constraint-operator supports in one block (the default);
@@ -196,6 +197,9 @@ operational limit. Four policies are named explicitly:
 - `u1-charge-graded-pauli-weight-bounded`: the same weight-bounded operator
   vector space after an invertible exact Pauli-to-ladder basis change, split
   into one PSD block for each adjoint charge;
+- `u1-charge-graded-caller-explicit-gram-bases`: caller-supplied ladder/CAR
+  words, with every block required to have one adjoint charge and with an exact
+  invertible change to the induced Pauli span checked by the proposer;
 - `caller-explicit-gram-bases`: any explicit list of blocks.
 
 The U(1) policy does **not** restrict the Gram basis to number-conserving
@@ -203,8 +207,15 @@ operators. It retains all charge sectors: a charge-`q` word appears in the
 charge-`q` block, and `v_q^dagger G_q v_q` is number conserving. Exact U(1)
 twirling removes only Gram entries between unequal charges. Thus it is a
 lossless representation of the same finite weight-bounded Pauli relaxation,
-not a quotient by the fixed-number Hilbert space and not a separate fermionic
-CAR algebra. The 8-site honeycomb weight-two basis still has 277 words, but its
+not a quotient by the fixed-number Hilbert space. The explicit charge-graded
+policy is different: its declared operator span can be a genuinely
+CAR-informed finite relaxation.  For the spinless-fermion comparison its
+charge-minus and charge-plus blocks are the Jordan--Wigner images of all
+single-mode annihilation and creation operators, while the neutral block is
+the identity and all on-site `Z` words.  Gram products therefore express every
+quadratic hopping and density-density term without replacing fermions by
+local hard-core bosons. The 8-site hard-core-boson weight-two basis still has
+277 words, but its
 single 277-word PSD cone becomes blocks of sizes `28, 64, 93, 64, 28`.
 
 The compiler emits every coefficient-matching equation after exact reduction
@@ -280,13 +291,18 @@ filling one third through Jordan--Wigner.  The lattice geometries follow the
 `lattice_contract` support classes literally (`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`
 on small tori).
 
-* SOS side: the exact termwise certificate always; a "local-block" SDP whose Gram
-  blocks are all Pauli words on each two-site term support; a "bond-pair-block"
-  SDP whose blocks are all Pauli words on the union of two term supports sharing
-  a site (the smallest blocks that can express two bonds competing for one site,
-  the Anderson-cluster level); the ordinary weight-two SDP where the basis stays
-  small enough; and the U(1)-blocked weight-two SDP on the 8-site honeycomb
-  fixed-number case. Every reported SOS value is a replayed
+* SOS side: one strongest affordable symmetry-aware level is selected for each
+  small-model row.  The toric code uses its exact commuting-stabilizer termwise
+  certificate.  TFIM splits the Pauli weight basis into the two characters of
+  global `prod_i X_i` parity.  The spatially anisotropic but spin-isotropic
+  Heisenberg model uses the fixed minimal-`|Sz|` sector and U(1)-charge blocks;
+  exact SU(2) invariance guarantees that this sector contains a representative
+  of every spin multiplet and hence a global ground state.  Hard-core-boson
+  rows use their declared fixed-filling sector and U(1)-charge blocks.  The
+  spinless-fermion row uses the explicit degree-one CAR/Jordan--Wigner basis
+  described above.  Weight two is used through six qubits (and for the
+  eight-qubit boson rows); larger small rows use weight one so that exact replay
+  remains practical. Every reported SOS value is a replayed
   certificate; unreplayed solver objectives are shown separately and marked
   uncertified.  Clarabel is used for small bases and SCS above
   `INTERIOR_POINT_MAX_WORDS` words; proposals are rounded to a fixed denominator
@@ -308,6 +324,13 @@ nonzero.  Pre-call and return events for every SDP solve, exact replay, DMRG
 bond-dimension pass, and diagonalization go to standard error.  The DMRG side
 refuses a sector declared on a strict subset of sites, which the exact lane can
 express but `Sz` conservation over the whole chain cannot.
+
+The symmetry reductions are exact for their declared finite relaxation: group
+averaging deletes only Gram entries between inequivalent characters/charges.
+They do not assert that a weight-one or weight-two relaxation is complete.
+Using the minimal-`|Sz|` sector for the Heisenberg rows additionally relies on
+the exact SU(2) symmetry of this Hamiltonian and must not be copied to a merely
+U(1)-invariant spin model.
 
 SOS produces lower bounds and DMRG upper values, so they bracket the exact energy
 and are not expected to coincide; the gap measures the relaxation level, not an

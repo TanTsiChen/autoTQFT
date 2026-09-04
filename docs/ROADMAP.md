@@ -46,7 +46,7 @@ The current executable slice is:
    refactor counter, and do not migrate Julia to Python without one fixed exact
    workload and named consumer. P1-R108 remains the protected checkpoint; its
    exact detached full gate closed at commit `e444d40a`. P1-R109 is the current
-   unprotected candidate.
+   protected checkpoint; its exact safe-copy gate passed at `9578d0e8`.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
@@ -61,8 +61,8 @@ The current executable slice is:
    the current search evidence independently retains every method-labelled
    result and complete SP2 envelope. The repository-wide contraction is still
    incomplete because 647 claim-scoped executable sources remain and the
-   physical ceiling is unmet; after this candidate is protected, the next wave
-   begins when another whole consumer has a current owner or a fixed-workload
+   physical ceiling is unmet; the next wave begins when another whole consumer
+   has a current owner or a fixed-workload
    language/kernel cutover can remove it;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
@@ -198,11 +198,11 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R109 is the current unprotected candidate. Its lifecycle inventory has 61
+P1-R109 is the current protected checkpoint. Its lifecycle inventory has 61
 `live-core` and 647 `claim-scoped` executable sources: 708 files and 296,118
 physical source lines. This remains above both the 300-file and 120,000-line
 maintainability ceilings. P1-R108 remains the protected predecessor. The
-candidate builds on P1-R105's retirement of
+checkpoint builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete
 generic detached operations layer in P1-R107, then removes the unconsumed
@@ -219,7 +219,8 @@ removes the self-consuming normalized product spine-record implementation,
 its sole control, and private schema. The current retained-result and campaign
 owners preserve method-labelled provenance and complete SP2 partitioning;
 append-only product multi-origin reconciliation remains explicitly open until
-M4. P1-R109 still requires its detached complete development gate.
+M4. Its exact clean safe-copy development gate passed at commit `9578d0e8` in
+234.61 seconds with 2,903,441,408 bytes peak RSS and zero swaps.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -393,9 +394,10 @@ keeps every member while partitioning by exact SP2 envelope. The retired code
 therefore grants no missing current search capability. ADR 0023 continues to
 require a consumed append-only multi-origin product record before M4, so this
 cut makes that product gap explicit rather than silently weakening it. The
-candidate inventory is 61 live-core plus 647 claim-scoped, or 708 executables
+protected inventory is 61 live-core plus 647 claim-scoped, or 708 executables
 and 296,118 physical source lines; the checkout has 7,361 tracked files.
-Detached full-gate protection remains pending.
+Its exact clean safe-copy development gate passed at commit `9578d0e8` in
+234.61 seconds with 2,903,441,408 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

@@ -22,7 +22,7 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The P1-R109 candidate lifecycle inventory contains 708 executable sources and
+The protected P1-R109 lifecycle inventory contains 708 executable sources and
 296,118 lines: 61 `live-core`, 647 `claim-scoped`, 0 `historical`, and 0
 pending `retire`. It removes the unconsumed 1,985-line normalized product
 spine-record prototype, its sole control, and its 597-line private schema.
@@ -30,7 +30,8 @@ Live search results still retain every method-labelled origin beside complete
 N/F/R, verifier receipt, and SP2 identity; ADR 0023's append-only multi-origin
 product reconciliation remains an explicit M4 prerequisite rather than an
 apparently active subsystem. The working checkout has 7,361 tracked files.
-The exact detached development gate is pending, so P1-R108 remains the latest
+Its exact detached development gate passed at commit `9578d0e8` in 234.61
+seconds with 2,903,441,408 bytes peak RSS and zero swaps, so P1-R109 is the
 protected checkpoint.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -38,7 +39,7 @@ the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
 A fresh post-P1-R108 reverse-consumer, dynamic-binding, source-volume,
 artifact, and protected-computation audit selected the whole P1-R109 product
 record prototype because it has no runtime, writer, database, result, or
-artifact consumer. This is a candidate contraction, not completion of the
+artifact consumer. This is a protected contraction, not completion of the
 full-repository refactor; further waves still wait for a whole replaceable
 consumer or a fixed-workload kernel cutover rather than accumulating tiny
 wrapper deletions.
@@ -678,10 +679,11 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R109 is the current unprotected candidate. It contains 708 executable
+P1-R109 is the current protected checkpoint. It contains 708 executable
 sources and 296,118 physical source lines, including the same
-61-source/16,386-line live core. P1-R108 remains the protected predecessor.
-The candidate remains well above the 300-source and 120,000-line
+61-source/16,386-line live core. Its exact clean safe-copy development gate
+passed at commit `9578d0e8`; P1-R108 is its protected predecessor. The
+checkpoint remains well above the 300-source and 120,000-line
 maintainability ceilings, so physical contraction is still an active
 engineering axis alongside rapid symmetry search.
 

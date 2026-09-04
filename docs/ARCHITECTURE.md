@@ -93,7 +93,8 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the P1-R109 candidate is intentionally asymmetric:
+The executable layout at the protected P1-R109 checkpoint is intentionally
+asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
@@ -210,9 +211,11 @@ deduplicates only by complete SP2 envelope. That is sufficient for the current
 scientific search loop but is deliberately not a product record model. ADR
 0023's append-only multi-origin reconciliation remains an explicit open M4
 requirement and must be implemented only with its approved consumer; Git and
-the dated report preserve the retired proposal mechanism. The candidate
+the dated report preserve the retired proposal mechanism. The protected
 inventory is 61 live-core plus 647 claim-scoped sources, or 708 executables and
-296,118 physical source lines. Detached full-gate protection is pending.
+296,118 physical source lines. Its exact clean safe-copy development gate
+passed at commit `9578d0e8` in 234.61 seconds with 2,903,441,408 bytes peak RSS
+and zero swaps.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

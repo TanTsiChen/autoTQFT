@@ -1,7 +1,7 @@
 # Lattice contract requirements from numerical consumers
 
 **Audience:** model proposers, theory contributors, numerical maintainers, and reviewers
-**Status:** concrete design proposal for incremental review; no normative format selected
+**Status:** requirements inventory; the linked contract draft proposes a format for incremental review
 **Purpose:** determine the information connecting lattice proposal to automated ED
 **Baseline:** integration `abf4c20d`; numerical fork
 `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
@@ -13,6 +13,11 @@ gap map, target-input cases, and worked handoff. The accompanying
 [probe report](../reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
 records actual read-only checks. ED implementation remains with the numerical
 workstream. DMRG remains deferred.
+
+The [first contract draft](lattice-model-contract-draft.md) applies this
+inventory to a proposed authority choice, initial physical profiles, authoring
+template, and finite-instance examples. Its choices remain proposals until
+reviewed; this inventory continues to own the broader consumer requirements.
 
 ## 1. Proposed scope and readiness questions
 
@@ -224,12 +229,13 @@ fork, not files already imported into this branch.
 | Theory-to-model relation | Current model topology files are interpretive hints | Bind verified target data, useful construction lineage, actual constructor output, and independent comparison through the existing core contracts |
 | Evidence retention | Run transactions already bind output bytes | Adapt cleanup to preserve the raw states, mappings, analyses, and failed attempts required for replay or reanalysis |
 
-The two formats should first be reconciled at this semantic level. A possible
-next proposal is normative English definitions accompanied by a checked
-resolved representation for consumers. Another is one normative structured
-representation with generated English views. The chosen source of truth,
-translation obligations, and smallest supported operator vocabulary still
-require review; this inventory does not select them by implication.
+The two formats are reconciled at this semantic level in the
+[contract draft](lattice-model-contract-draft.md#1-proposed-authority-and-scope).
+It proposes normative English mathematical definitions accompanied by a checked
+derived finite representation. A normative structured representation with a
+generated English view remains an alternative if the worked cases justify it.
+Acceptance of the source of truth, translation obligations, and supported
+operator vocabulary still requires incremental review.
 
 ## 8. Worked physical handoff and review cases
 
@@ -321,7 +327,8 @@ Neither may be filled in from a model name.
 
 ## 9. Decisions prepared for the next review
 
-The next concrete contract proposal can now address four bounded choices:
+The [contract draft](lattice-model-contract-draft.md) provides the concrete
+proposal for reviewing four bounded choices:
 
 1. The first physical/operator profile, using the cases above to test its
    reach and explicit unsupported cases.
@@ -332,6 +339,6 @@ The next concrete contract proposal can now address four bounded choices:
 4. The first cost-staged ED requests, their coverage/quality rules, and the
    evidence returned for intended, alternate, and unresolved interpretations.
 
-The open choices are narrower than designing a new ED backend. Their review
-should produce a small contract draft and worked authoring/consumer examples
-before implementation is treated as agreed.
+The draft's template and examples make these choices reviewable. Confirm or
+revise them before selecting the first interpreter/conformance implementation
+with the numerical workstream.

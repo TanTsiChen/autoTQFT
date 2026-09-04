@@ -282,14 +282,17 @@ to their owners and the fork's gaps. The
 supply two reopened category inputs with an exact S-compatible ambiguity and
 show why structural contract validation is insufficient.
 
-The next review should turn this material into a small contract draft:
+Review the [first contract draft](design/lattice-model-contract-draft.md)
+against its [template](design/lattice-model-authoring-template.md), complete
+physical examples, and [finite-instance walkthrough](reports/lattice-contract-draft-walkthrough-2026-09-04.md).
+Its authority and profile choices are proposals, not frozen interfaces:
 
-1. Select the first physical/operator profile and its explicit unsupported
+1. Confirm or revise the first physical/operator profile and its unsupported
    cases. Retain general local Hamiltonians, optional symmetry reductions,
    and the distinction between physical constraints and representations.
-2. Choose one normative authoring representation and its checked consumer
-   interpretation. Reconcile the fork's detailed English standard with the
-   old local JSON semantics before selecting a format or reusable template.
+2. Review the proposed normative English definition and checked derived finite
+   view. Use the worked cases to assess its consumer obligations and whether
+   a structured authoritative representation is needed instead.
 3. Bind the minimal proposal-facing target view to complete evidence,
    construction guidance, required physical structures, and explicit gaps.
    Preserve external-origin support; the available native pair is a convenient
@@ -299,16 +302,14 @@ The next review should turn this material into a small contract draft:
    Geometry, cycle, action, and path requirements remain conditional on the
    observation; valid ED alone does not qualify a modular extractor.
 
-Trace the [worked handoff](design/lattice-contract-consumer-requirements.md#8-worked-physical-handoff-and-review-cases)
-through the proposed authoring representation and an independent consumer.
-Toric code and its declared field perturbations test family/instance changes;
-the Fibonacci and fermion cases expose additional construction and statistics
-requirements. Test changed geometry and missing-information behavior as well
-as successful interpretation. Human and AI readers must recover the same model
-without private context. Use existing numerical checks only where they answer
-a concrete contract question; a new solver or completed ED runtime is not a
-prerequisite for this review. Substantive choices remain incremental until the
-profile is accepted.
+After that review, select one small executable interpretation/conformance
+boundary with the numerical maintainer. Extend the manual walkthrough to an
+actual authoring-to-consumer path without relying on private context. Test
+changed geometry, missing definitions, and mutations at parameter values that
+expose them; preserve known control blind spots. The Fibonacci case continues
+to test richer construction inputs and the action outside a preferred vertex
+subspace. A new solver or completed ED runtime is not a prerequisite for the
+contract review. Substantive choices remain incremental until accepted.
 
 The contract deliverable should make the authoring and consumption examples
 reviewable, map required information and validation to an owner, and list

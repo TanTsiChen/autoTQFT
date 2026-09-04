@@ -50,10 +50,16 @@ successfully reopen two existing complete native category results through the
 public reader. An exact calculation gives identical labelled S and different
 twists, supplying a concrete ambiguity case. Structural probes also show why
 the JSON validator and Markdown heading/reference checker cannot establish
-Hamiltonian completeness. The normative format, initial operator profile,
-target-profile binding, and executable authoring/consumer examples remain to
-be reviewed. No new target collection, importer, schema, ED implementation, or
-numerical qualification was added.
+Hamiltonian completeness. The [first contract draft](docs/design/lattice-model-contract-draft.md)
+now proposes an authoritative English model definition and a checked derived
+finite representation, with an authoring template and complete edge-qubit and
+fermion examples. The [draft walkthrough](docs/reports/lattice-contract-draft-walkthrough-2026-09-04.md)
+records exact small-action comparisons and a twist-dependent blind spot in a
+missing-fermion-sign control. These were manually transcribed comparisons;
+no Markdown interpreter, eigensolver, or phase assessment was exercised.
+Acceptance of the format/profiles, target-profile binding, and executable
+authoring-to-consumer path remains open. No new target collection, importer,
+schema, ED implementation, or numerical qualification was added.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

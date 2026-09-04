@@ -46,6 +46,9 @@ or execution history.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares the initial profile and format decisions.
+- [Lattice model contract draft](design/lattice-model-contract-draft.md) and
+  [authoring template](design/lattice-model-authoring-template.md): proposed
+  authority, physical profiles, finite-instance interpretation, and examples.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
 - [Theory execution plan](design/theory-development-execution-plan.md): the
@@ -99,6 +102,9 @@ a substitute for the roadmap or status page.
 - [Lattice contract input and consumer probes](reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
   records two public category reopens, exact predictions sharing S but not
   twists, and structural checks that leave Hamiltonian semantics unresolved.
+- [Lattice contract draft walkthrough](reports/lattice-contract-draft-walkthrough-2026-09-04.md)
+  records complete physical examples, manually resolved finite actions,
+  independent algebraic comparisons, and the limits of a twist-specific control.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.

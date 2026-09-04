@@ -436,8 +436,10 @@ remain open. The latter is a high-priority algorithm and handover problem:
    Gröbner, but trades 119 variables/25,206 terms/width 109 in the default
    normalized chart for 163 variables/18,046 terms/width 145. This is not a
    performance ordering and admits no full run;
-5. vary one named component on one fixed exact workload, expose worker and
-   native stages, and use a bounded precursor before admitting a full run;
+5. run the terminal statistics-only exact-prefix ladder on the default and
+   direct-identity charts with the same prefix sizes, exact `std`, stage
+   budget, source, and runtime. Each prefix is an independently killable exact
+   subideal calculation with no full-ideal or resume authority;
 6. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and

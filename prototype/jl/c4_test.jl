@@ -818,6 +818,25 @@ no_probe = Solve._c4_exact_standard_basis(
     Rprobe, [xprobe, xprobe - 1], "std", 5)
 @assert !Solve.Witness._unit_ideal_probe_isolated(
     Rprobe, [xprobe * yprobe], "std", 5)
+prefix_probe = Solve._c4_exact_prefix_probe(
+    Rprobe, [xprobe, xprobe - 1], [1, 2], [1, 2];
+    stage_budget_seconds = 5)
+@assert [row["outcome"] for row in prefix_probe] ==
+        ["proper_subideal", "unit_ideal_candidate"]
+@assert [row["selected_generators"] for row in prefix_probe] == [1, 2]
+@assert prefix_probe[1]["selected_original_indices"] == [1]
+@assert prefix_probe[2]["selected_original_indices"] == [1, 2]
+@assert all(row["scientific_authority"] === false for row in prefix_probe)
+@assert all(row["resume_authority"] === false for row in prefix_probe)
+invalid_prefix_ladder_rejected = try
+    Solve._c4_exact_prefix_probe(
+        Rprobe, [xprobe, xprobe - 1], [1, 2], [2, 1];
+        stage_budget_seconds = 5)
+    false
+catch
+    true
+end
+@assert invalid_prefix_ladder_rejected
 @assert Solve.Witness._exact_membership_probe_isolated(
     Rprobe, [xprobe], xprobe, 2, "std", 5) == 1
 @assert Solve.Witness._exact_membership_probe_isolated(

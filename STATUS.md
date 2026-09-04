@@ -336,6 +336,16 @@ terminal bounded exact differential, or make an alternate engine consume the
 identical normalized presentation; the current msolve branch does not yet
 satisfy that same-presentation condition.
 
+The existing statistics-only ring path now has an opt-in terminal exact-prefix
+diagnostic for that comparison. It applies the same deterministic term-count
+ordering to named prefixes of the scalar-deduplicated reduced degree-order
+presentation and runs each exact `std` in the existing killable Singular
+child. A row returns `proper_subideal`, `unit_ideal_candidate`, or operational
+`timeout`; it is never a complete basis, category verdict, or resume unit.
+The focused exact controls and an `R3_001` ring-runner closure pass. No R4
+prefix result has yet been run, so chart choice and full-run admission remain
+open.
+
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old
 native line from making a later worker transition appear current. It remains

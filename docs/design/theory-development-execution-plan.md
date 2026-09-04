@@ -220,6 +220,15 @@ run, use a terminal bounded exact differential to choose a chart objective,
 or adapt an alternate engine to the identical normalized presentation and
 first prove low-rank exact-output agreement.
 
+The first differential is executable without a campaign wrapper. With
+statistics-only mode explicitly selected, the ordinary ring runner evaluates
+a strictly increasing ladder from `AUTOTQFT_C4_EXACT_PREFIX_PROBE`. Each
+term-count-selected prefix enters the existing killable exact Singular child
+under `AUTOTQFT_C4_EXACT_PROBE_BUDGET`; structured `UNRESOLVED` evidence
+records its exact prefix scope, generator indices, shape, outcome, and
+duration. A timeout is operational, a unit result is only a certificate
+candidate, and no row may be resumed or projected to the complete R4 ideal.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

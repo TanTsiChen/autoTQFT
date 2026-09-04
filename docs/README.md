@@ -43,6 +43,9 @@ or execution history.
 - [Category-to-lattice contract and numerical study design](design/realization-protocol.md):
   human and AI proposal-to-numerics handoff, useful theory information,
   cost-staged ED requirements, and concrete choices to confirm incrementally.
+- [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
+  physical and observation inputs, consumer checks, contract gaps, and a worked
+  handoff that prepares the initial profile and format decisions.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
 - [Theory execution plan](design/theory-development-execution-plan.md): the
@@ -93,6 +96,9 @@ a substitute for the roadmap or status page.
   checks category/TQFT interpretation, construction and finite-size inference,
   corrects the FP-dimension Galois law, and reviews external verified inputs
   for full-chain design without novel-category production.
+- [Lattice contract input and consumer probes](reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
+  records two public category reopens, exact predictions sharing S but not
+  twists, and structural checks that leave Hamiltonian semantics unresolved.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.

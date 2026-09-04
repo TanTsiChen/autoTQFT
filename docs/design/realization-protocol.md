@@ -437,9 +437,14 @@ contract completeness from a solver's argument list: a Hermitian matrix can
 define an eigenproblem while leaving its physical geometry and degrees of
 freedom unspecified.
 
-The initial information inventory should distinguish these responsibilities.
-These are semantic distinctions, not a decision to create separate files or
-schemas.
+The [detailed consumer requirements](lattice-contract-consumer-requirements.md)
+map physical inputs, observations, quality, costs, and missing-information
+behavior to the inspected fork and existing core contracts. Its gap map and
+worked handoff prepare review of a profile and normative format; they do not
+freeze either choice or qualify an implementation.
+
+The information inventory distinguishes these responsibilities. These are
+semantic distinctions, not a decision to create separate files or schemas.
 
 | Responsibility | Information to account for | Applicability |
 |---|---|---|

@@ -34,10 +34,7 @@ The [early-design preservation audit](docs/reports/early-realization-design-pres
 identified omitted construction, mechanism, search, and control uses. The
 [current design](docs/design/realization-protocol.md#3-logical-responsibilities-and-connections)
 now maps their scientific roles, many-to-many relations, and module handoffs
-to existing evidence contracts. The detailed observation-to-input inventory,
-fork-contract gap mapping, initial profile, and authoring/consumer examples
-remain to be reviewed. No contract format or additional numerical method is
-qualified by this design reconciliation.
+to existing evidence contracts.
 The [scientific correctness audit](docs/reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
 reviews category/TQFT interpretation, construction scope, finite-size
 inference, and verified external inputs. It corrects the documented Galois
@@ -45,7 +42,18 @@ law for FP dimensions and makes alternative-TQFT assessment and external
 development targets explicit. Existing complete-data verification and prior
 resource evidence support separating this input path from high-rank
 production; partial external modular data still do not establish a category.
-No target collection, importer, new schema, or ED implementation was added.
+The [consumer requirements](docs/design/lattice-contract-consumer-requirements.md)
+now provide a detailed input/observation inventory, cost stages, a fork/local
+contract gap map, and a draft physical handoff with size and parameter changes.
+The [input and consumer probes](docs/reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
+successfully reopen two existing complete native category results through the
+public reader. An exact calculation gives identical labelled S and different
+twists, supplying a concrete ambiguity case. Structural probes also show why
+the JSON validator and Markdown heading/reference checker cannot establish
+Hamiltonian completeness. The normative format, initial operator profile,
+target-profile binding, and executable authoring/consumer examples remain to
+be reviewed. No new target collection, importer, schema, ED implementation, or
+numerical qualification was added.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

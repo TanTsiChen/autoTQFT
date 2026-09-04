@@ -273,46 +273,42 @@ branch support follows concrete studies. Preserve cost-staged validation while
 keeping historical universal gates, unsafe extraction rules, compulsory DMRG,
 and fixed proposal quotas superseded.
 
-Apply the [scientific correctness audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
-before narrowing the contract. Review the first target inputs and their exact
-data level, required physical/TQFT profiles, and useful construction lineage.
-Include intended-target, alternative-TQFT, and insufficient-data outcomes in
-the design; no target collection or automated importer is implemented by the
-audit.
+Use the [scientific correctness audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+and the [consumer requirements](design/lattice-contract-consumer-requirements.md)
+as the basis for narrowing the contract. The inventory maps physical and
+conditional observation inputs, quality, cost, and missing-information behavior
+to their owners and the fork's gaps. The
+[input probes](reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
+supply two reopened category inputs with an exact S-compatible ambiguity and
+show why structural contract validation is insufficient.
 
-Then build a consumer-requirements table covering proposal guidance, model
-definition, requested observations, validation obligations, estimated cost,
-and returned evidence. Record required and conditional inputs, their meaning,
-producer/consumer, checks, and behavior when missing. Reuse existing assembly,
-instantiation, conformance, observation, analysis, and evidence responsibilities
-in the core contracts. Distinguish
-physical model definitions and finite instances from basis representations,
-optional symmetry reduction, observable-method
-applicability, solver controls, and measured quality. Include geometry,
-oriented-cycle, symmetry-action, and deformation-path requirements for
-prospective S/T methods even when their implementation comes later; valid ED
-alone does not qualify a modular extractor. Compare this inventory with the
-fork's lattice contract and numerical stages to identify concrete gaps before
-proposing contract changes. Separate Hamiltonian completeness from readiness
-for each successive numerical stage.
+The next review should turn this material into a small contract draft:
 
-Use that review to propose the initial contract profile, normative English
-definitions, reusable authoring template, reference examples, and validation
-responsibilities. Reconcile the fork's Markdown standard and the existing
-local lattice-model schema at the semantic level before choosing a format.
-Human and AI readers must recover the same model and explicit unresolved items.
-Keep physical definitions distinct from target guidance, numerical requests,
-backend configuration, and measured outcomes.
+1. Select the first physical/operator profile and its explicit unsupported
+   cases. Retain general local Hamiltonians, optional symmetry reductions,
+   and the distinction between physical constraints and representations.
+2. Choose one normative authoring representation and its checked consumer
+   interpretation. Reconcile the fork's detailed English standard with the
+   old local JSON semantics before selecting a format or reusable template.
+3. Bind the minimal proposal-facing target view to complete evidence,
+   construction guidance, required physical structures, and explicit gaps.
+   Preserve external-origin support; the available native pair is a convenient
+   initial case, not a dependency on further category production.
+4. Specify the first cost-staged requests and their coverage/quality returns,
+   including intended-target, alternative-TQFT, and insufficient-data outcomes.
+   Geometry, cycle, action, and path requirements remain conditional on the
+   observation; valid ED alone does not qualify a modular extractor.
 
-Trace a suitable known category and its available construction information
-through a lattice proposal, the proposed contract, a staged ED plan, and the
-expected evidence/feedback interface. Toric code is a minimal walkthrough;
-other existing examples, parameter/geometry changes, and missing-information
-cases test the contract's generality and interpretation. Use existing numerical
-checks where they answer a concrete contract question. Drafting or reviewing
-this contract does not require implementing a new solver or completing the ED
-runtime. Review substantive choices incrementally before treating the profile
-as normative.
+Trace the [worked handoff](design/lattice-contract-consumer-requirements.md#8-worked-physical-handoff-and-review-cases)
+through the proposed authoring representation and an independent consumer.
+Toric code and its declared field perturbations test family/instance changes;
+the Fibonacci and fermion cases expose additional construction and statistics
+requirements. Test changed geometry and missing-information behavior as well
+as successful interpretation. Human and AI readers must recover the same model
+without private context. Use existing numerical checks only where they answer
+a concrete contract question; a new solver or completed ED runtime is not a
+prerequisite for this review. Substantive choices remain incremental until the
+profile is accepted.
 
 The contract deliverable should make the authoring and consumption examples
 reviewable, map required information and validation to an owner, and list

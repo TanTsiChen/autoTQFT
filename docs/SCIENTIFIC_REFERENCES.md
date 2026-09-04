@@ -273,6 +273,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** distinguishes adiabatic modular transport from static index permutations and identifies path, gap, and phase-control obligations.
 - **Applicability:** the demonstrated model and path do not supply a universal extractor. Each candidate requires its own boundary, subspace, and deformation checks; the paper does not qualify repository numerics or establish category identification from S/T alone.
 
+### `Niu_Thouless_Wu_boundary_phase_response@doi_10.1103_PhysRevB.31.3372`
+
+- **Source:** Qian Niu, D. J. Thouless, and Yong-Shi Wu, [*Quantized Hall conductance as a topological invariant*](https://doi.org/10.1103/PhysRevB.31.3372), *Physical Review B* 31, 3372--3377 (1985).
+- **Pin:** published DOI 10.1103/PhysRevB.31.3372.
+- **Locator:** Section II, pages 3373--3375, boundary conditions (2.4b--e), Equation (2.8), and the subsequent gap and boundary-phase averaging discussion.
+- **Repository role:** motivates boundary-phase, charge, and isolation inputs for a prospective many-body response consumer.
+- **Applicability:** this binding uses the nondegenerate gapped setting in Section II; it supplies no generic degenerate-bundle algorithm or finite-size qualification.
+
 ### `Kitaev_toric_code@arxiv_quant_ph_9707021v1`
 
 - **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1), *Annals of Physics* 303 (2003), 2–30.

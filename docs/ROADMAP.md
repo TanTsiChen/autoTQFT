@@ -65,10 +65,13 @@ The current executable slice is:
    experiment is exact but rejected: byte-identical outputs and independent
    p13 validation pass, yet aggregate time improves only 0.72 percent while
    peak RSS rises to 25.67 GB. Live code is restored to its preregistration
-   state and the campaign remains closed. Next, on the same fixed p11/p13
-   subjects, stream the automorphism-orbit minimum and serialize common
-   support/lattice material once per distinct layout. Preserve current
-   identity bytes; do not add persistent cache or change identity format.
+   state. The successor streamed-orbit experiment is accepted at `acba2fbf`:
+   both fixed p11/p13 kernels remain byte-identical, runtime falls by
+   25.3--30.8 percent, peak RSS falls by 37.7--40.2 percent, independent Python
+   validation passes, and the exact clean-safe-copy gate passes. It adds no
+   persistent cache and does not change the 67 MB identity format. The
+   28-orbit campaign remains closed; further SP2-mint work requires a separate
+   fixed-workload proposition and named scientific consumer.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -79,12 +82,19 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R114 is the current protected checkpoint.
+   workload and named consumer. P1-R114 is the current protected refactor
+   checkpoint, while `acba2fbf` is the current scientific-development
+   checkpoint.
    It removes two orphaned claim-scoped Julia batch-identity roots totaling
    433 source lines while the live `ScalarIdentity` route, retained Spine
    consumers, and complete finite-symmetry path remain positive. Its exact
    committed clean-safe-copy gate passed at `cd3f789a` in 214.86 seconds with
    2,813,296,640 bytes peak RSS and zero swaps.
+   The next whole-consumer audit should first test whether the duplicate
+   claim-scoped causal-survivor/`Spine` identity route can be cut over to the
+   live Python-controlled `ScalarIdentity` owner. Current Atlas, C7, and
+   category-lane consumers prevent deletion by reachability alone; require an
+   exact fixed-output differential before any removal or language change.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -293,8 +303,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 #### Current P1-R checkpoint
 
 P1-R114 is the current protected checkpoint. Its lifecycle inventory has 62
-`live-core` and 627 `claim-scoped` executable sources: 689 files and 285,911
-physical source lines. Its exact clean-safe-copy gate passed at `cd3f789a` in
+`live-core` and 627 `claim-scoped` executable sources: 689 files and 285,973
+physical source lines. The current `acba2fbf` scientific tree retains the same
+file count and has 286,021 lines after PERF3's net 48-line change. P1-R114's
+exact clean-safe-copy gate passed at `cd3f789a` in
 214.86 seconds with 2,813,296,640 bytes peak RSS and zero swaps. This remains
 above both the 300-file and 120,000-line maintainability ceilings. The
 sequence builds on P1-R105's retirement of

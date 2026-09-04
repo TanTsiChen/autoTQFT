@@ -22,12 +22,14 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The current exact scientific-development checkpoint is `cd3f789a`. Its
-lifecycle inventory contains 689 executable sources and 285,911 physical
+The current exact scientific-development checkpoint is `acba2fbf`. Its
+lifecycle inventory contains 689 executable sources and 286,021 physical
 source lines: 62 `live-core`, 627 `claim-scoped`, 0 `historical`, and 0 pending
-`retire`. It retains the rank-16 SP2 producer optimization at `fc1a8c44` and
-physically removes two orphaned claim-scoped batch-identity roots totaling 433
-source lines. P1-R114 is the protected refactor checkpoint; its pre/post live
+`retire`. A fresh exact recount corrects P1-R114's previously documented
+285,911-line total to 285,973; the accepted rank-16 streaming optimization
+then adds a net 48 source lines. P1-R114 at `cd3f789a` remains the protected
+refactor checkpoint: it physically removes two orphaned claim-scoped
+batch-identity roots totaling 433 source lines, and its pre/post live
 identity, retained Spine, Python identity, and full finite-symmetry controls
 pass, as does the exact clean-safe-copy gate in 214.86 seconds with
 2,813,296,640 bytes peak RSS and zero swaps. Details are in the
@@ -43,9 +45,20 @@ first-member stages, locating the next optimization target in repeated exact
 invariant evaluation and full common-signature serialization rather than
 lattice-basis construction. Commit d76ae1be restores the two touched Julia
 files exactly to their preregistration state; the inventory therefore remains
-62 live-core plus 627 claim-scoped sources and 285,911 physical source lines.
+62 live-core plus 627 claim-scoped sources and 285,973 physical source lines.
 Details are in the
 [rank-16 lattice-reuse rejection report](docs/reports/sp2-rank16-lattice-reuse-rejection-2026-09-04.md).
+
+The successor single-member streamed-orbit experiment is accepted at
+`acba2fbf`. It retains only the least exact invariant vector per support
+layout and serializes the common saturated lattice once per layout. The p11
+and p13 kernels remain byte-identical to their fixed baselines. Their runtimes
+fall from 1,029.39/1,089.24 seconds to 768.65/754.20 seconds and peak RSS falls
+from 15.60/15.71 GB to 9.33/9.78 GB, all with zero swaps. Independent Python
+p13 validation and the exact clean-safe-copy gate pass. The 67 MB identity
+format and final SP2 canonicalization remain unchanged; `Z/4 x Z/4` is still
+not a live profile or campaign. Details are in the
+[streamed rank-16 report](docs/reports/sp2-rank16-streamed-orbit-signature-2026-09-04.md).
 
 P1-R113 remains the protected predecessor at exact commit `91aeaafa`. It
 follows the terminal S2 external comparison by replacing only the consumed
@@ -812,9 +825,11 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R114 is the current protected checkpoint. It contains 689 executable
-sources and 285,911 physical source lines, including the
-62-source/16,467-line live core. Its exact clean-safe-copy gate passed at
+P1-R114 is the current protected refactor checkpoint. It contains 689
+executable sources and 285,973 physical source lines, including the
+62-source/16,529-line live core. The current `acba2fbf` scientific tree
+contains the same 689 sources and 286,021 lines after the accepted 48-line
+net PERF3 change. P1-R114's exact clean-safe-copy gate passed at
 `cd3f789a` in 214.86 seconds with 2,813,296,640 bytes peak RSS and zero swaps.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction

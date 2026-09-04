@@ -370,6 +370,22 @@ the full saturation test, and the Python replay remains independent. Exact
 rank-16 kernel bytes and SP2 are unchanged. This is a kernel implementation
 improvement, not another identity owner or Python/Julia framework layer.
 
+The accepted successor at `acba2fbf` streams the exact automorphism orbit.
+It uses a compact immutable support key, retains only the least invariant
+vector per support layout, and serializes the common saturated basis once per
+layout. Full canonical signatures are still compared across layouts, and the
+independent Python validator is unchanged. Fixed p11/p13 output bytes remain
+identical while both time and memory fall materially. This does not alter the
+identity representation or activate `Z/4 x Z/4`; the residual 67 MB
+SP2-mint/canonicalization cost is a separate fixed-workload question.
+
+The live rapid path and older category/Atlas paths still expose two Julia
+orbit-identity implementations: `ScalarIdentity.jl` is the live
+Python-controlled owner, while claim-scoped `Spine.jl` remains consumed by
+named Atlas, C7, and causal-survivor routes. Do not copy this optimization
+into both. The next P1-R audit must either prove a single-owner cutover on
+fixed exact outputs or retain both with explicit scientific roles.
+
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one
 pre-run plan, conservative reuse of a whole independently reopened member

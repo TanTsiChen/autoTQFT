@@ -11,9 +11,12 @@ executables and 433 physical source lines without adding a wrapper or a new
 batch framework.
 
 The exact candidate commit is
-`cd3f789a9c292cd547f19b2756aeab51fca392f9`. Its lifecycle inventory contains
-62 `live-core` and 627 `claim-scoped` executables: 689 sources and 285,911
-physical source lines. The repository therefore remains above the P1-R exit
+`cd3f789a9c292cd547f19b2756aeab51fca392f9`. The initial report recorded its
+lifecycle inventory as 62 `live-core` and 627 `claim-scoped` executables: 689
+sources and 285,911 physical source lines. A fresh exact per-file recount
+corrects the line total to 285,973; the source/file partition and every
+experimental conclusion are unchanged. The repository therefore remains
+above the P1-R exit
 ceilings of 300 executable sources and 120,000 lines.
 
 ## Selected boundary

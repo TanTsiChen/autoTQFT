@@ -15,11 +15,32 @@ Four reproduced defects in the experimental evidence code must be resolved
 before the affected functions determine scientific acceptance. Passing the
 existing structural and synthetic checks does not resolve these defects.
 
-The reviewed source is `hu/lattice-numerics-architecture` at
+The reviewed source is `TanTsiChen/autoTQFT:hu/lattice-numerics-architecture` at
 `8cda9f42a1b8332b2663c64b40b310a53e9949be`, confirmed against the remote
 branch at review time. Every source path and line reference below refers to
 that revision, including paths absent from the integration worktree.
 The integration baseline is `09010fe4764658425975a3cee98497f6732a23f9`.
+
+**Source-scope correction, 2026-09-04:** the remote check covered the upstream
+repository's branch, not the latest branch in the contributor fork.
+`liangdonghu/autoTQFT:hu/lattice-numerics-architecture` was subsequently
+confirmed at `f76c64bd20ecd3c07d985f71fd58b497d2cf600e`, with nine follow-up
+commits after fork head `3654381e`. Upstream PR #10 had imported that earlier
+head as merge commit `8cda9f42`. The reviewed directories match between
+`3654381e` and `8cda9f42`; comparing them with the fork tip changes 82 files
+under `lattice_numerics/`.
+
+An exact Git comparison found `lattice_contract/` and the F1–F4 function and
+v2 claim-rule files unchanged, including their `HarnessTypes` dependency.
+This preserves the local counterexamples' source basis; it does not establish
+their reachability or handling in the added execution and reporting paths.
+The fork adds method planning, runtime preparation, model acceptance,
+low-energy manifold candidates, and numerical summary code that this report
+has not reviewed. In particular, missing promoted ED entries must not be
+equated with absence of execution through external packages or run-local
+implementations. The implementation inventory and first-experiment proposal
+below are historical to `8cda9f42`; review the fork delta before using them to
+decide integration work.
 
 The review follows the square-torus toric-code model through its direct
 contract dependencies, implementation registries, spectrum metrics, local

@@ -13,12 +13,15 @@ order.
 The category-to-lattice integration line has a confirmed scientific and
 incremental-design boundary in
 [ADR 0055](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
-The [fixed-revision lattice/ED review](docs/reports/lattice-contract-ed-review-2026-09-04.md)
-finds a usable toric-code model definition, an unimplemented core ED path, and
-four reproduced defects in experimental evidence functions. The bounded
-calibration probes establish feasibility and expose those defects; concrete ED
-protocols and interfaces remain open. No numerical implementation is qualified
-and no lattice realization is established by this review.
+The [lattice/ED review](docs/reports/lattice-contract-ed-review-2026-09-04.md)
+covers the upstream branch snapshot `8cda9f42`, not the contributor fork's
+current development tip. The source check found the fork at `f76c64bd`, with
+additional execution and reporting code awaiting review. The four reproduced
+evidence defects concern files unchanged between those revisions; their
+handling in the new workflows remains unreviewed. The finite-model probes
+establish calibration feasibility, without qualifying a numerical pipeline or
+establishing a lattice realization. Concrete protocols and interfaces remain
+open.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

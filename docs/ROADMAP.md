@@ -233,13 +233,19 @@ requirements are confirmed; concrete designs remain subject to incremental
 review in [the realization design](design/realization-protocol.md). DMRG is
 deferred, and the existing theory tasks continue independently.
 
-The [fixed-revision lattice/ED review](reports/lattice-contract-ed-review-2026-09-04.md)
-supplies a concrete first-experiment proposal and counterexamples for the
-experimental evidence functions. The next increment is joint confirmation of
-the finite-system question, actual verified target input, observable family,
-and controls. The proposed toric-code calibration uses a complete small-system
-spectrum and local-operator projections, with a local-degeneracy control.
-Its geometry, algorithms, thresholds, and final interfaces remain provisional.
+First complete the [lattice/ED review](reports/lattice-contract-ed-review-2026-09-04.md)
+against `liangdonghu/autoTQFT:hu/lattice-numerics-architecture`, pinned at
+`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` during the source correction.
+The earlier review covered the upstream `8cda9f42` snapshot. Trace the added
+planning, execution, acceptance, candidate-manifold, and reporting code, and
+determine how it consumes or isolates the unchanged evidence functions.
+Record the repository identity as well as the branch and exact revision.
+
+Use that completed review for joint confirmation of the finite-system
+question, actual verified target input, observable family, and controls.
+The existing toric-code calibration proposal uses a complete small-system
+spectrum and local-operator projections with a local-degeneracy control; its
+geometry, algorithms, thresholds, and interfaces remain provisional.
 
 Implement only the confirmed measurement path and the smallest consumed theory
 boundary. Resolve each reviewed coverage, quantification, failure-semantics, or

@@ -172,11 +172,14 @@ The former proposal-only MC-6 migration/public-query implementation and its
 private policy registry were retired after a whole-consumer audit found only
 synthetic roots and no current caller, gate, retained result, released
 component, writer, or product authority. ADR 0030 remains the historical
-design record. ADR 0023's independently selected `migration_universe` scanner
-and exactly-once all-root accounting remain in the current tree. If a later
-human P3/M4 review selects public views or explicit-domain counts, their
-minimum implementation starts from the live retained-result boundary and the
-approved scope rather than reviving the retired proposal framework.
+design record. P1-R110 likewise retires ADR 0023's independently selected
+proposal-only `migration_universe` scanner after its synthetic control passed
+but no current consumer, released manifest, or product root existed.
+Exactly-once all-root accounting remains a binding ADR 0023 requirement, not a
+current executable capability. If a later human P3/M4 review selects public
+views or explicit-domain counts, its minimum consumed implementation starts
+from the live retained-result boundary, every then-authoritative root, and the
+approved scope rather than reviving either retired proposal framework.
 
 Product activation remains explicitly unimplemented. A selected future scope
 must supply released content-bound validation, complete operational-outcome

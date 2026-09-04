@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R109 checkpoint is intentionally
+The executable layout at the P1-R110 candidate is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 647 claim-scoped sources are named experiments,
+- the remaining 643 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -216,6 +216,20 @@ inventory is 61 live-core plus 647 claim-scoped sources, or 708 executables and
 296,118 physical source lines. Its exact clean safe-copy development gate
 passed at commit `9578d0e8` in 234.61 seconds with 2,903,441,408 bytes peak RSS
 and zero swaps.
+
+P1-R110 removes the separate proposal-only genesis-migration implementation
+cluster: the current-worktree old-identity inventory/plan owner, the synthetic
+all-root scanner/manifest owner, their sole controls, proposal surface
+registry, and private schemas. Both pre-cut propositions pass, but no current
+runtime, ordinary gate, writer, released manifest, result, protected worker,
+or product consumer calls them. Their historical self-consistency remains in
+Git and the append-only ledger. This does not waive ADR 0023: M4 still requires
+a minimum consumed implementation that binds every then-authoritative root,
+replays registered complete scanners, assigns every item an exact disposition,
+resolves every target envelope, independently remints identities, and reaches
+zero unresolved records. The candidate inventory is 61 live-core plus 643
+claim-scoped sources, or 704 executables and 293,136 physical source lines;
+P1-R109 remains protected until the P1-R110 clean-safe-copy gate passes.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

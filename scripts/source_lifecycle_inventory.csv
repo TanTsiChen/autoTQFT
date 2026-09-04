@@ -119,8 +119,6 @@ prototype/canonical_gauge_lattice.py,claim-scoped
 prototype/canonical_gauge_lattice_incremental_candidate.py,claim-scoped
 prototype/canonical_gauge_lattice_incremental_candidate_test.py,claim-scoped
 prototype/canonical_identity.py,claim-scoped
-prototype/canonical_identity_migration.py,claim-scoped
-prototype/canonical_identity_migration_test.py,claim-scoped
 prototype/canonical_identity_test.py,claim-scoped
 prototype/category_l0_canon.py,claim-scoped
 prototype/category_l0_canon_test.py,claim-scoped
@@ -502,8 +500,6 @@ prototype/matrix_fusion_scheme_artifact.py,claim-scoped
 prototype/matrix_fusion_scheme_artifact_test.py,claim-scoped
 prototype/matrix_pentagon_rhs_prefix_cache_test.py,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
-prototype/migration_universe.py,claim-scoped
-prototype/migration_universe_test.py,claim-scoped
 prototype/mult_control.py,claim-scoped
 prototype/mult_control_a4_twisted.py,claim-scoped
 prototype/mult_control_a4_twisted_test.py,claim-scoped

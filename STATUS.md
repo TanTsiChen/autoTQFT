@@ -22,27 +22,30 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R109 lifecycle inventory contains 708 executable sources and
-296,118 lines: 61 `live-core`, 647 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. It removes the unconsumed 1,985-line normalized product
-spine-record prototype, its sole control, and its 597-line private schema.
-Live search results still retain every method-labelled origin beside complete
-N/F/R, verifier receipt, and SP2 identity; ADR 0023's append-only multi-origin
-product reconciliation remains an explicit M4 prerequisite rather than an
-apparently active subsystem. The working checkout has 7,361 tracked files.
-Its exact detached development gate passed at commit `9578d0e8` in 234.61
-seconds with 2,903,441,408 bytes peak RSS and zero swaps, so P1-R109 is the
-protected checkpoint.
+The P1-R110 candidate lifecycle inventory contains 704 executable sources and
+293,136 lines: 61 `live-core`, 643 `claim-scoped`, 0 `historical`, and 0
+pending `retire`. It builds on protected P1-R109 by removing the four-source,
+2,981-line proposal-only genesis-migration implementation cluster, its proposal
+surface registry, and two private schemas. Its two valid project-environment
+pre-cut controls pass: the current-repository 1,953-item inventory in 46.53
+seconds and the synthetic all-root scanner in 1.43 seconds, both with zero
+swaps. No runtime, gate, writer, result, protected process, or product consumer
+used the cluster. ADR 0023 still requires zero-omission all-authoritative-root
+migration, exact dispositions and target resolution, and independent remint
+before M4; those are explicit open product requirements rather than current
+capabilities. The candidate tree will contain 7,354 tracked files. P1-R109
+remains the protected checkpoint until P1-R110's exact clean-safe-copy
+development gate passes.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
-A fresh post-P1-R108 reverse-consumer, dynamic-binding, source-volume,
-artifact, and protected-computation audit selected the whole P1-R109 product
-record prototype because it has no runtime, writer, database, result, or
-artifact consumer. This is a protected contraction, not completion of the
-full-repository refactor; further waves still wait for a whole replaceable
-consumer or a fixed-workload kernel cutover rather than accumulating tiny
-wrapper deletions.
+A fresh post-P1-R109 reverse-consumer, dynamic-binding, source-volume,
+artifact, and protected-computation audit selected the whole P1-R110
+genesis-migration prototype because it has no runtime, writer, database,
+released-manifest, result, or artifact consumer. This remains a contraction
+candidate, not completion of the full-repository refactor; further waves still
+wait for a whole replaceable consumer or a fixed-workload kernel cutover rather
+than accumulating tiny wrapper deletions.
 
 The Python/Julia boundary is now narrow for the active scalar vertical.
 Python owns control and evidence. Julia owns exact scalar materialization,
@@ -679,13 +682,13 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R109 is the current protected checkpoint. It contains 708 executable
-sources and 296,118 physical source lines, including the same
-61-source/16,386-line live core. Its exact clean safe-copy development gate
-passed at commit `9578d0e8`; P1-R108 is its protected predecessor. The
-checkpoint remains well above the 300-source and 120,000-line
-maintainability ceilings, so physical contraction is still an active
-engineering axis alongside rapid symmetry search.
+P1-R110 is the current candidate. It contains 704 executable sources and
+293,136 physical source lines, including the same 61-source/16,385-line live
+core. P1-R109 remains protected by its exact clean-safe-copy development gate
+at commit `9578d0e8`; P1-R110 is not protected until its own exact committed
+safe-copy gate passes. The candidate remains well above the 300-source and
+120,000-line maintainability ceilings, so physical contraction is still an
+active engineering axis alongside rapid symmetry search.
 
 Completed cuts removed whole obsolete owner/backend/glue/test and one-shot
 writer clusters rather than hiding them behind wrappers. Immutable databases,
@@ -694,8 +697,9 @@ contraction removes the duplicated P1-R transcript from STATUS, ROADMAP, and
 ARCHITECTURE; exact per-unit propositions and controls remain in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-The next code unit requires a fresh reverse-consumer, dynamic-binding,
-source-volume, artifact, and protected-computation audit. Python continues to
+After P1-R110 is either protected or rejected, the next code unit requires a
+fresh reverse-consumer, dynamic-binding, source-volume, artifact, and
+protected-computation audit. Python continues to
 own control and evidence by default; Julia or another exact backend remains
 only for a named consumer and changes only through a fixed-workload exact-output
 and resource differential. Generic R4 solver-method review precedes any

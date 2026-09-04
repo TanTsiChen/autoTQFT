@@ -213,10 +213,13 @@ The former proposal-only MC-6 public-view/count mechanism and its private
 policy registry were retired after their synthetic controls passed but a
 whole-consumer audit found no real-root run, current caller, retained result,
 released component, writer, or product authority. The accepted ADR 0030 keeps
-the historical semantics, while ADR 0023's separately selected
-`migration_universe` scanner remains current. A later human-approved product
-increment must bind its exact view/count scope to live retained results and
-released validators; it does not inherit the retired proposal callback graph.
+the historical semantics. P1-R110 also retires ADR 0023's separate
+proposal-only `migration_universe` scanner after its synthetic all-root control
+passed but no current or product consumer was found. ADR 0023's zero-omission
+requirement remains binding: a later human-approved product increment must
+implement the minimum consumed scanner/disposition boundary over every real
+authoritative root and bind its exact view/count scope to live retained results
+and released validators; it does not inherit either retired proposal graph.
 
 No current theory-side module can self-release, issue a product verdict, or
 write the KB. MC-4/MC-5 product work remains unimplemented until a selected

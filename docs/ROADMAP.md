@@ -61,9 +61,14 @@ The current executable slice is:
    removes a redundant producer-side Smith replay while retaining the full
    supplied-data validator. It emits byte-identical kernel/SP2 output and
    reduces runtime from 3,994.72 to 1,029.39 seconds, but raises peak RSS from
-   14.41 to 15.60 GB. Keep the campaign closed. Next evaluate exact lattice
-   reuse across members sharing the same based ring and support before any
-   identity-format change.
+   14.41 to 15.60 GB. The next two-member process-local context/lattice-reuse
+   experiment is exact but rejected: byte-identical outputs and independent
+   p13 validation pass, yet aggregate time improves only 0.72 percent while
+   peak RSS rises to 25.67 GB. Live code is restored to its preregistration
+   state and the campaign remains closed. Next, on the same fixed p11/p13
+   subjects, stream the automorphism-orbit minimum and serialize common
+   support/lattice material once per distinct layout. Preserve current
+   identity bytes; do not add persistent cache or change identity format.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;

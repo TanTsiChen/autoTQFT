@@ -108,10 +108,14 @@ asymmetric:
 P1-R114 removes two orphaned claim-scoped Julia batch identity roots after
 pre/post controls of the live `ScalarIdentity` route, retained Spine semantics,
 Python identity checks, and the complete finite-symmetry vertical. It adds no
-replacement batch framework. Exact character-lattice reuse across members is
-therefore a separate measured proposition inside the live route, keyed by the
-canonical based ring, support pattern, and lattice canonicalization version;
-it is not persistence or resume state.
+replacement batch framework. A later exact two-member differential rejected
+process-local orbit-context/lattice reuse because its 0.72-percent aggregate
+time gain came with about 63-percent higher peak RSS. The candidate outputs
+were byte-identical and independently validated, but the live route was
+restored exactly and exposes no prepared-context or persistent-cache API.
+The next fixed-workload optimization belongs inside orbit canonicalization:
+stream candidates and avoid repeatedly serializing common support/lattice
+material without changing the identity format.
 
 Current consumers use direct N and based-ring component owners, the shared
 independent C6/C7 mathematics selected by their claims, and the common

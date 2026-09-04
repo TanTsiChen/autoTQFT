@@ -33,6 +33,20 @@ pass, as does the exact clean-safe-copy gate in 214.86 seconds with
 2,813,296,640 bytes peak RSS and zero swaps. Details are in the
 [P1-R114 contraction report](docs/reports/p1-r114-orphaned-batch-identity-roots-2026-09-04.md).
 
+The subsequent fixed rank-16 process-local lattice-reuse experiment is
+terminal and rejected from live code. Its two complete outputs are
+byte-identical to their separate single-member baselines and the new p13
+kernel passes independent Python validation, but the shared run improves
+aggregate time by only 0.72 percent while raising peak RSS from 15.71 GB to
+25.67 GB. Zero-miss F and joint stages remained as slow as the corresponding
+first-member stages, locating the next optimization target in repeated exact
+invariant evaluation and full common-signature serialization rather than
+lattice-basis construction. Commit d76ae1be restores the two touched Julia
+files exactly to their preregistration state; the inventory therefore remains
+62 live-core plus 627 claim-scoped sources and 285,911 physical source lines.
+Details are in the
+[rank-16 lattice-reuse rejection report](docs/reports/sp2-rank16-lattice-reuse-rejection-2026-09-04.md).
+
 P1-R113 remains the protected predecessor at exact commit `91aeaafa`. It
 follows the terminal S2 external comparison by replacing only the consumed
 reference-preparation boundary of the duplicated rank-two/rank-three action

@@ -70,7 +70,7 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the P1-R97 candidate has removed the obsolete
+Repository contraction through the protected P1-R97 checkpoint has removed the obsolete
 rank-eight development framework, causal/factorized symmetry and release frameworks,
 flat Atlas/CR-1 Runtime and package chains, completed one-shot writers, and
 unconsumed external-profile campaigns. Their immutable artifacts, reports,
@@ -86,7 +86,7 @@ independent based-ring FP derivation while retiring its process-local
 parse-profile and source-datum-validity campaign. The historical 410-pair
 validity observation remains bound to exact commit `32460841`; its current
 executable replay is deferred and has no source-truth or disposition authority.
-The P1-R97 candidate also removes the completed A1 levels-5-through-13
+P1-R97 also removes the completed A1 levels-5-through-13
 manifest/run/resume harness and its level-specific replay adapter. The general
 A1 constructor, independent formula replay, current R4_005 level-7 positive
 path, and external result roots remain.
@@ -384,7 +384,7 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R96 is the current protected code checkpoint. The P1-R97 candidate contains
+P1-R97 is the current protected code checkpoint. It contains
 754 executable sources and 318,014 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an

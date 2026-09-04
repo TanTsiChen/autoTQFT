@@ -218,10 +218,6 @@ prototype/external_error_dossier.py,claim-scoped
 prototype/external_error_dossier_admission.py,claim-scoped
 prototype/external_error_dossier_admission_test.py,claim-scoped
 prototype/external_error_dossier_test.py,claim-scoped
-prototype/external_exact_negative.py,claim-scoped
-prototype/external_exact_negative_anyonwiki_integration_test.py,claim-scoped
-prototype/external_exact_negative_independent.py,claim-scoped
-prototype/external_exact_negative_test.py,claim-scoped
 prototype/external_multiplicity_census_preflight.py,claim-scoped
 prototype/external_multiplicity_census_preflight_test.py,claim-scoped
 prototype/external_record_native_claim_profile.py,claim-scoped

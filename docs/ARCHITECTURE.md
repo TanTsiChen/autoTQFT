@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R111 checkpoint is intentionally
+The executable layout at the P1-R112 candidate checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 636 claim-scoped sources are named experiments,
+- the remaining 632 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -245,12 +245,25 @@ executables and 290,108 physical source lines. Its exact clean-safe-copy gate
 passed at `86f8072f` in 204.25 seconds with 2,901,934,080 bytes peak RSS and
 zero swaps.
 
+P1-R112 removes the unconsumed external exact-negative certificate and
+source-item applicability prototype, its four private schemas, and private
+reference binding. It does not remove the mathematical obstruction: the live
+canonical verifier still compares every coefficient of complete exact `N`
+against the reversed product and the complete Vec(S3) control exercises the
+negative result. ADR 0045 remains the normative future external-admission
+contract; its released certificate/applicability implementation and every
+external disposition remain open. The candidate inventory is 61 live-core
+plus 632 claim-scoped, or 693 executables and 287,126 physical source lines;
+its full gate is pending.
+
 The current external-source architecture retains source universes, accepted
-source semantics, the three-database union/policy/scope, exact-negative
-checks, the generic exact modular
+source semantics, the three-database union/policy/scope, the live complete-N
+braided-commutativity obstruction, the generic exact modular
 comparator, and targeted A1 bridge decisions. Kac and GHY process-local native
 profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
-not current layers. The shared Julia AnyonWiki exact parser remains only
+not current layers. ADR 0045's released exact-negative certificate and
+source-item applicability route remain queued. The shared Julia AnyonWiki
+exact parser remains only
 because independent based-ring FP derivation consumes it. The complete
 historical 410-pair validity observation remains bound to its producing
 revision and reports; current executable replay is deferred and carries no

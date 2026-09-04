@@ -22,32 +22,30 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R111 lifecycle inventory contains 697 executable sources and
-290,108 lines: 61 `live-core`, 636 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. It builds on protected P1-R110 by removing the completed
-seven-source, 3,029-line GHY residual/Lee--Yang proposal-generation cluster and
-three private schemas. No current runtime, ordinary gate, database, writer, or
-active computation consumes the cluster. Exact frozen-input replay at its
-bound producing revision covers all 22 residuals, 677 GHY records, 426 Kac
-records, two distinct Lee--Yang implementations, the exact `6 != 8`
-contradiction, and the still-`PENDING` dossier. The immutable evidence, Git
-revision, ledger, GHY source-universe owners, and generic external-error
-contract/admission remain. The 20 proposed WZW mappings, broken locator, and
-Lee--Yang disposition remain open until explicit human review and a consumed
-successor action. The checkout has 7,344 tracked files. P1-R111's exact
-clean-safe-copy development gate passed at commit `86f8072f` in 204.25 seconds
-with 2,901,934,080 bytes peak RSS and zero swaps, so it is the latest protected
-checkpoint.
+The P1-R112 candidate lifecycle inventory contains 693 executable sources and
+287,126 lines: 61 `live-core`, 632 `claim-scoped`, 0 `historical`, and 0
+pending `retire`. It builds on protected P1-R111 by removing the unconsumed
+four-source, 2,982-line exact-negative certificate/applicability prototype,
+four private schemas, and its private reference-binding document. No current
+runtime, ordinary gate, database, writer, artifact, or active computation
+consumes that cluster. The live canonical verifier still rejects a proposed
+braided category when its complete exact fusion tensor is noncommutative, and
+the exact Vec(S3) control exercises that obstruction. ADR 0045's separately
+normalized, independently replayed certificate and source-item applicability
+remain an explicit future requirement before external negative admission; no
+current implementation or external-record disposition is claimed. The
+checkout has 7,335 tracked files. P1-R111 remains the latest protected
+checkpoint; P1-R112's committed clean-safe-copy development gate is pending.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
-A fresh post-P1-R110 reverse-consumer, dynamic-binding, source-volume,
-artifact, and protected-computation audit selected the whole P1-R111 GHY
-proposal-generation cluster because its only lasting outputs are immutable,
-authority-free historical evidence. This is a protected contraction, not
-completion of the full-repository refactor; further waves still require a
-whole replaceable consumer or a fixed-workload kernel cutover rather than
-accumulating tiny wrapper deletions.
+A fresh post-P1-R111 reverse-consumer, dynamic-binding, source-volume,
+artifact, and protected-computation audit selected the whole P1-R112
+exact-negative prototype because it has no current consumer and duplicates a
+mathematical rejection already owned by the live verifier. This is a
+contraction candidate, not completion of the full-repository refactor; further
+waves still require a whole replaceable consumer or a fixed-workload kernel
+cutover rather than accumulating tiny wrapper deletions.
 
 The Python/Julia boundary is now narrow for the active scalar vertical.
 Python owns control and evidence. Julia owns exact scalar materialization,
@@ -101,7 +99,9 @@ compatibility wrapper or reminted evidence replaces the deleted code.
 The retained current surface is the five-stage complete-category vertical,
 direct N and based-ring components, selected exact solver/verifier/identity
 and independent-replay kernels, named R4/Z5/Z14/A1 experiments, and the
-external source-universe/semantics/union/exact-negative/bridge boundaries.
+external source-universe/semantics/union/bridge boundaries. The live verifier
+owns the complete-N braided-commutativity obstruction; ADR 0045's external
+exact-negative certificate/applicability implementation remains queued.
 P1-R96 specifically preserves the shared Julia AnyonWiki exact parser used by
 independent based-ring FP derivation while retiring its process-local
 parse-profile and source-datum-validity campaign. The historical 410-pair
@@ -685,11 +685,11 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R111 is the current protected checkpoint. It contains 697 executable
-sources and 290,108 physical source lines, including the same
-61-source/16,385-line live core. Its exact clean-safe-copy gate passed at
-`86f8072f` in 204.25 seconds with 2,901,934,080 bytes peak RSS and zero swaps.
-The tree remains well above the
+P1-R112 is the current candidate checkpoint. It contains 693 executable
+sources and 287,126 physical source lines, including the same
+61-source/16,385-line live core. P1-R111 remains protected by its exact
+clean-safe-copy gate at `86f8072f`; P1-R112's full gate is pending. The tree
+remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.
 
@@ -699,6 +699,18 @@ artifacts, reports, and exact producing revisions remain. This current-document
 contraction removes the duplicated P1-R transcript from STATUS, ROADMAP, and
 ARCHITECTURE; exact per-unit propositions and controls remain in
 `tasks/ledger.jsonl`, dated reports, and Git.
+
+P1-R112 removes only the unconsumed candidate implementation of ADR 0045's
+external exact-negative certificate and source-item applicability route: four
+executables totaling 2,982 lines, four private schemas totaling 743 lines, and
+one 38-line private reference binding. The live exact verifier still checks
+every coefficient of complete `N` for braided commutativity and the current
+Vec(S3) control proves rejection of a complete noncommutative fusion tensor.
+The canonical scientific-reference entry, accepted ADR 0045, historical
+AnyonWiki `FR_6_1_2_1` observation, and Git revisions remain. A released
+certificate/applicability route, authenticated source replay, item or record
+disposition, admission, and product authority all remain open. P1-R112's full
+clean-safe-copy gate is pending.
 
 The next code unit requires a fresh reverse-consumer, dynamic-binding,
 source-volume, artifact, and protected-computation audit. Python continues to

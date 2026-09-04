@@ -68,10 +68,14 @@ The current executable slice is:
    frozen evidence, but no current consumer uses the generators; immutable
    artifacts, source universes, generic external-error admission, and every
    unresolved disposition remain. The repository-wide contraction is still
-   incomplete because 636 claim-scoped executable sources remain and the
+   incomplete because 632 claim-scoped executable sources remain and the
    physical ceiling is unmet; the next wave begins when another whole consumer
-   has a current owner or a fixed-workload
-   language/kernel cutover can remove it;
+   has a current owner or a fixed-workload language/kernel cutover can remove
+   it. A post-P1-R111 audit selected the unconsumed exact-negative
+   certificate/applicability prototype for P1-R112. The live verifier and
+   Vec(S3) control retain its exact mathematical obstruction, while ADR 0045
+   keeps the future external certificate and applicability requirement
+   explicit; P1-R112's full gate is pending;
 3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
    P1-R111 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -207,10 +211,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R111 is the current protected checkpoint. Its lifecycle inventory has 61
-`live-core` and 636 `claim-scoped` executable sources: 697 files and 290,108
-physical source lines. Its exact clean-safe-copy gate passed at `86f8072f` in
-204.25 seconds with 2,901,934,080 bytes peak RSS and zero swaps. This remains above both
+P1-R112 is the current candidate checkpoint. Its lifecycle inventory has 61
+`live-core` and 632 `claim-scoped` executable sources: 693 files and 287,126
+physical source lines. P1-R111 remains protected by its exact clean-safe-copy
+gate at `86f8072f`; P1-R112's full gate is pending. This remains above both
 the 300-file and 120,000-line maintainability ceilings. The sequence builds on
 P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
@@ -245,6 +249,13 @@ producing revision, source-universe owners, generic external-error boundary,
 and all unresolved human decisions remain. Its exact committed clean-safe-copy
 development gate passed at `86f8072f` in 204.25 seconds with 2,901,934,080
 bytes peak RSS and zero swaps.
+P1-R112 removes the unconsumed exact-negative certificate/applicability
+prototype, its four private schemas, and its private reference binding. The
+live verifier's complete-N braided-commutativity obstruction and exact Vec(S3)
+negative control remain; ADR 0045 continues to require a separately normalized
+and independently replayed certificate plus source-item applicability before
+any future external negative admission. No external record is disposed by the
+cut. P1-R112's full gate is pending.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -256,10 +267,12 @@ preserved as compatibility wrappers.
 The latest external-source cuts remove unattached Kac and GHY native-profile
 experiments and the process-local AnyonWiki exact-source parse/validity
 campaign. The current external boundary retains source universes, accepted
-semantics, the three-source union and
-policy/scope, exact-negative checks, the generic modular comparator, targeted
-A1 bridges, and the shared Julia exact parser required by independent
-based-ring FP derivation. The historical 410-pair AnyonWiki validity result
+semantics, the three-source union and policy/scope, the live verifier's exact
+complete-N braided-commutativity check, the generic modular comparator,
+targeted A1 bridges, and the shared Julia exact parser required by independent
+based-ring FP derivation. ADR 0045's certificate/applicability route remains a
+queued external-admission requirement. The historical 410-pair AnyonWiki
+validity result
 remains bound to exact commit `32460841`; current executable replay of that
 campaign is deferred and no source-truth or disposition authority follows.
 
@@ -452,6 +465,18 @@ consumed successor action. The protected inventory is 61 live-core plus 636
 claim-scoped sources, or 697 executables and 290,108 physical source lines;
 its exact committed clean-safe-copy development gate passed at `86f8072f` in
 204.25 seconds with 2,901,934,080 bytes peak RSS and zero swaps.
+
+P1-R112 removes the unconsumed ADR 0045 candidate certificate/applicability
+implementation: four executables totaling 2,982 lines, four private schemas
+totaling 743 lines, and one 38-line private reference binding. The exact
+complete-N commutativity obstruction is retained in the live canonical
+verifier, directly bound to the canonical EGNO reference, and exercised by the
+complete Vec(S3) negative control. The accepted ADR, historical
+`FR_6_1_2_1` observation, and producing revisions remain, but authenticated
+real-source replay is currently unavailable and no certificate, applicability,
+record disposition, admission, release, writer, or product authority follows.
+The candidate inventory is 61 live-core plus 632 claim-scoped sources, or 693
+executables and 287,126 physical source lines; its full gate is pending.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

@@ -1381,8 +1381,14 @@ minimum_fill_shape = Solve._c4_variable_order_shape(
 @assert minimum_fill_shape.induced_width == 1
 @assert minimum_fill_shape.first_variables == [2, 3, 1, 4]
 @assert last(minimum_fill_shape.prefix_shapes).closed_generators == 3
-@assert_throws ErrorException Solve._c4_variable_order_shape(
-    variable_order_system; strategy = :unsupported)
+unsupported_variable_order_rejected = try
+    Solve._c4_variable_order_shape(
+        variable_order_system; strategy = :unsupported)
+    false
+catch error
+    error isa ErrorException
+end
+@assert unsupported_variable_order_rejected
 @assert Solve._c4_sparse_direct_possible(
     direct_pair_system, [1, 2, 3], Set([1, 2]), 1)
 @assert !Solve._c4_sparse_direct_possible(

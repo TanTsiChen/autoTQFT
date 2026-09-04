@@ -7,15 +7,16 @@ own current status, priorities, commands, or task history; those belong to
 
 ## Preserve the scientific mainline
 
-The project exists to discover and classify mathematically complete,
-exactly verified categories and to retain enough evidence for another
-researcher to inspect the claim. Infrastructure is useful only when it makes
-that loop more correct, executable, observable, or efficient.
+The project connects exact category search and verification to lattice-model
+proposal and verifiable numerical evidence for the proposed low-energy TQFT.
+Retain enough evidence for another researcher to inspect each conclusion and
+its limits. Infrastructure serves these scientific responsibilities.
 
-The required order is proposal, exact completion, verification,
-identity/equivalence, and retained evidence. Product, database, and realization
-layers consume these outputs later; they must not pull the theory work away
-from the current scientific bottleneck.
+The theory order is proposal, exact completion, verification,
+identity/equivalence, and retained evidence. Realization can consume a suitable
+fixed target while theory development continues independently. Keep exact
+category validity, numerical support, and product/database authority distinct;
+progress in one does not establish the others.
 
 ### Complete objects, not attractive fragments
 
@@ -179,6 +180,13 @@ re-enter the live dependency graph. Retirement requires source-binding and
 artifact review, not file-count enthusiasm.
 
 ### Prefer minimal scientific machinery
+
+Confirmed scientific objectives and evidence boundaries guide development.
+Concrete interfaces, algorithms, and numerical protocols are proposals until
+reviewed together at the relevant increment with bounded evidence. A design
+document or successful prototype does not silently settle every downstream
+choice. Routine work within a confirmed scope can proceed without repeatedly
+reopening that decision.
 
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an

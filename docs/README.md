@@ -40,9 +40,9 @@ or execution history.
 
 ## Search and system design
 
-- [Category-to-lattice scientific goals](design/category-lattice-ed-scientific-goals.md):
-  discussion draft for the automated research chain, initial ED scope, and
-  development boundary with the evolving theory implementation.
+- [Category-to-lattice and ED evidence design](design/realization-protocol.md):
+  confirmed scientific requirements, independent theory/numerical boundaries,
+  and concrete choices to confirm incrementally during development.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
 - [Theory execution plan](design/theory-development-execution-plan.md): the
@@ -81,6 +81,8 @@ a substitute for the roadmap or status page.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.
+- [Early lattice-verifiable data inventory](design/lattice-verifiables.md)
+  preserves superseded numerical design proposals for historical review.
 
 ADRs and dated reports are immutable historical context unless a factual
 integrity correction is required. Their old paths and then-current conclusions

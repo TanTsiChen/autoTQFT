@@ -3,11 +3,16 @@
 This file is the sole owner of current work order. Historical execution detail
 belongs in dated reports, the task ledger, Git history, and [STATUS.md](../STATUS.md).
 
-autoTQFT is still in development. The immediate objective is not to reproduce
-every external database or exhaust generic fusion-ring search. It is to run a
-reliable loop that can propose, complete, verify, identify, and retain whole
+autoTQFT is still in development. The immediate theory objective is not to
+reproduce every external database or exhaust generic fusion-ring search. It
+is to run a reliable loop that can propose, complete, verify, identify, and retain whole
 categories while learning which proposal coordinates and exact algorithms
 produce scientific yield efficiently.
+
+The category-to-lattice line develops in parallel under
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
+Its initial scope is design review and ED evidence. It consumes suitable fixed
+theory inputs without changing the theory work order below.
 
 ## Governing scientific loop
 
@@ -220,6 +225,34 @@ framework.
 This is concurrency of isolated computations and one context-bearing
 development flow, not permission to create parallel scientific frameworks or
 delegate coupled repository development.
+
+## Parallel category-to-lattice development
+
+Work on `integration/category-lattice-ed` in its own worktree. The scientific
+requirements are confirmed; concrete designs remain subject to incremental
+review in [the realization design](design/realization-protocol.md). DMRG is
+deferred, and the existing theory tasks continue independently.
+
+The next increment reviews the lattice contract and ED work at fixed branch
+revisions against model semantics, implementation conformance, numerical
+coverage, and evidence independence. Review does not imply adoption of a
+whole branch or qualification of its results.
+
+Use that review to prepare the first concrete target, finite-system question,
+observable and control proposal for joint confirmation. Toric-code ED is an
+inherited calibration candidate; geometry, algorithms, thresholds, and final
+interfaces remain open. Bounded probes may resolve these choices before they
+become implementation contracts. Subsequent increments establish the smallest
+consumed theory boundary and an ED result with explicit support,
+counterevidence, or unresolved scope, then examine proposal feedback.
+
+This sequence does not require global category classification, a public writer,
+or DMRG. It does require the actual target's exact prerequisites and the
+numerical evidence appropriate to each claimed conclusion. Review later
+choices when their concrete inputs and evidence exist rather than freezing
+the full framework now.
+
+## Theory development checkpoints
 
 ### M0 — active-mainline extraction publication boundary
 

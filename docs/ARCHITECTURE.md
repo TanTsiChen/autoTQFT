@@ -566,11 +566,21 @@ repository/kernel invariants. Heavy real computations run separately from a
 frozen snapshot. A long test known from prior evidence must not be launched in
 the main development worktree.
 
-## 10. Product and knowledge layers
+## 10. Realization, product, and knowledge boundaries
 
-The knowledge base, external-source comparison, realization, and product
-planes remain valid later layers, but they are not on the immediate rapid
-search critical path. They consume only appropriately verified scientific
+Realization integration is a separate design and development line consuming
+completed theory results through reviewed public boundaries. It has no
+new live implementation owner in this design increment. Target interpretation,
+Hamiltonian representation, ED interfaces, and package layout are confirmed
+incrementally against concrete cases under
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
+Private theory helpers and mutable files in another worktree are outside that
+consumer boundary. A suitable fixed category can support a study while theory
+development continues; no whole-catalogue completion gate applies.
+
+The knowledge base, external-source comparison, and product
+planes are not on the immediate rapid-search critical path.
+They consume only appropriately verified scientific
 objects and preserve claim provenance, conflicts, invalidation, and release
 scope. Current theory success does not activate public writer or product
 state. No current-view or product-writer implementation is selected in the

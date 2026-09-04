@@ -6,21 +6,33 @@
 
 ## Mission
 
-Discover candidate TQFTs, verify or refute precise consistency claims, generate
-exact topological data, seek lattice realizations, and preserve all results in
-a growing, queryable and human-readable scientific knowledge base.
+Automate a complete propose-and-verify research loop for topological phases:
+propose and exactly verify categories; for a given category with the required
+typed TQFT interpretation, propose lattice models; and use verifiable
+finite-size numerics to support, exclude within a stated scope, or leave
+unresolved their proposed low-energy realization. Numerical characterization
+must also be usable on a specified model without a target comparison.
 
-The framework's aim is to **produce this knowledge base autonomously** and to
-carry every result to the **highest verification level it can reach** for its
-kind. There are exactly **two human gates**: rule evolution — humans review and
-release the rules (profiles, formal checkers, semantic crosswalks and evidence
-policies) once, and the machine then applies them to each candidate without a
-per-result human step — and **genesis**, the human review that ships the
-product database. LLMs may propose, critique and explain at either gate; they
-may also operate between gates as untrusted planners, proposers, or engineers.
-Frozen checkers and mechanical state transitions, never an LLM, issue the
-verdict. The rate-limiting resource is the released rule and checker library,
-not compute.
+The knowledge base preserves categories, models, observations, analyses,
+claims, failures, and feedback so that research is inspectable and can improve
+over successive attempts. Scientific yield includes supported realizations,
+informative exclusions, and mechanism knowledge. Reproduction, a new model,
+a new parameter region, and a new topological phase are distinct results.
+
+Each result carries the evidence appropriate to its proposition, with limits
+and unresolved obligations explicit. Humans confirm scientific rules and
+substantive design choices as development establishes concrete evidence;
+ordinary candidates are then processed under the confirmed rules without a
+new per-candidate approval. Scientific-rule release and product/database
+activation keep their existing separate review boundaries. LLMs may propose,
+critique, explain, and operate as untrusted planners or engineers; declared
+checkers and evidence procedures determine the resulting scientific claims.
+
+The target may guide proposal and test design. Desired answers must not enter
+acceptance as established facts or change its standards after observation.
+Theory and realization work can advance independently when the selected
+study's actual inputs are ready. Global classification, platform preferences,
+and particular construction methods are separately scoped research choices.
 
 Material proposals are outside the theory-and-lattice scope described by these
 principles and require a separately reviewed release scope.

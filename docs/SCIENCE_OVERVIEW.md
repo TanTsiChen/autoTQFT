@@ -1,8 +1,16 @@
 # Scientific overview
 
-autoTQFT studies exact discovery, verification, and classification of fusion
-and braided fusion categories, followed by typed TQFT and realization questions
-only when the categorical input supports them.
+autoTQFT aims to automate propose-and-verify research for topological phases.
+Category proposal/search and exact verification supply fixed targets for
+lattice-model proposal. Verifiable numerical characterization then supports,
+excludes within a stated scope, or leaves unresolved the proposed low-energy
+realization. Evidence feeds subsequent proposals and tests.
+
+The central physical question is whether a candidate Hamiltonian realizes the
+TQFT associated with a given category and its required additional structures.
+Strong finite-size evidence, informative counterevidence, and explicit
+remaining ambiguity are scientific outputs. The knowledge base preserves
+these outputs and their histories for continued research.
 
 This page explains the scientific hierarchy. [Status](../STATUS.md) owns
 current results and the [roadmap](ROADMAP.md) owns execution order.
@@ -34,7 +42,7 @@ coherence.
 The maintained type boundaries are specified in
 [Theory and realization contracts](THEORY_AND_REALIZATION_CONTRACTS.md).
 
-## Discovery proposition
+## Category discovery proposition
 
 The active scientific loop is:
 
@@ -168,10 +176,42 @@ produce a typed TQFT presentation. A realization target then states which
 topological data, symmetry action, anomaly, boundary/defect content, and
 observable conventions a Hamiltonian is intended to reproduce.
 
-Numerical studies retain raw data, finite-size assumptions, analysis choices,
-uncertainty, and competing interpretations. They may support, disfavor, or
-leave a realization proposition inconclusive; they do not inherit the
-epistemic status of exact category verification.
+One realization study binds that fixed target, an explicit Hamiltonian or
+family, microscopic constraints, parameter and finite-system scope, testable
+predictions, and competing explanations. It can start from a suitable target
+without waiting for category classification or external comparison to finish.
+A parameter point is a valid initial question; stability over a region is a
+separate stronger proposition.
+
+Model specification, implementation conformance, numerical solution,
+observable extraction, and physical interpretation have distinct verification
+obligations. Numerical studies retain raw data, finite-size assumptions,
+analysis choices, uncertainty, and competing interpretations. Their
+conclusions do not inherit the epistemic status of exact category verification.
+Finite-size deviations are interpreted under the predictions' applicability
+conditions, rather than requiring an arbitrary cluster to equal a TQFT.
+
+Target information and theoretical mechanisms can guide proposal and study
+design. They must not substitute expected features for measured ones or
+repair unfavorable observations. Preserve adaptive selection history and
+separate exploratory feedback from confirmation. A model can be characterized
+without a target, and a mechanism can fail while the model remains viable.
+
+Evidence distinguishes support direction, identification within the tested
+hypotheses, robustness to analysis choices, and data adequacy. Compatibility
+with a target does not guarantee unique identification. Missing data,
+unresolved alternatives, and operational failures remain explicit.
+
+Known constructions and generic-model search are complementary methods.
+Experimental platforms and construction families are declared restrictions
+of a study, not the definition of realization success. Calibration,
+reproduction, new microscopic realizations, and new topological phases have
+different scientific meanings.
+
+The [realization design](design/realization-protocol.md) develops these
+requirements while leaving concrete protocols and interfaces for incremental
+confirmation. Current sequencing, including ED before DMRG, belongs in the
+[roadmap](ROADMAP.md).
 
 ## Scientific nonclaims
 

@@ -10,6 +10,13 @@ order.
 
 ## Current code state
 
+The category-to-lattice integration line has a confirmed scientific and
+incremental-design boundary in
+[ADR 0055](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
+Concrete ED protocols and interfaces remain open; this documentation increment
+qualifies no numerical implementation and establishes no lattice realization.
+The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
+
 The live theory implementation is:
 
 - 27 Python live-core sources (about 6,800 lines) under

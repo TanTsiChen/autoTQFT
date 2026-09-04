@@ -27,11 +27,17 @@ retained scientific evidence
       |
       +--> external comparison / benchmark
       +--> future admission, release, and knowledge views
-      +--> typed TQFT construction and realization work
+      +--> typed TQFT target --> model proposal --> explicit Hamiltonian
+                                   ^                       |
+                                   |                       v
+                               feedback             implementation checks
+                                   |                       |
+                            evidence assessment <-- observations <-- numerics
 ```
 
 Each arrow is checked. No component acquires the next component's authority by
-producing a plausible input.
+producing a plausible input. This is a logical research flow; current live
+owners and capabilities remain separately identified below and in Status.
 
 ## Live theory components
 
@@ -136,6 +142,19 @@ A verified category may enter a registered typed construction that produces a
 TQFT presentation. A realization target may then guide Hamiltonian proposal
 and numerical study. Exact categorical evidence and empirical finite-size
 evidence remain separate claim graphs.
+
+Realization consumes a fixed suitable target without waiting for a complete
+theory catalogue. The numerical component can analyze a specified Hamiltonian
+without knowing its proposed target; comparisons consume its observations and
+quality evidence downstream. Optional mechanism or effective-theory artifacts
+guide and explain research while preserving their own assumptions and claims.
+
+The shared framework connects scientific responsibilities through explicit
+inputs and evidence. It does not require one schema for theory and numerics,
+a universal observable battery, or one Boolean realization verdict. The
+[realization design](design/realization-protocol.md) separates confirmed
+requirements from concrete choices to review during development. Package
+layout and method protocols are not fixed by this logical diagram.
 
 ## Operational plane
 

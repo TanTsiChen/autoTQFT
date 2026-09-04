@@ -225,6 +225,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** forbids promoting equality of `S/T` modular data, twists, or a derived modular fingerprint to braided-category identity or an exact external-record mapping.
 - **Applicability:** the counterexamples show that modular data are not a complete invariant; they do not make modular data scientifically irrelevant, and exact `S/T` agreement remains admissible non-identifying validation evidence.
 
+### `Zhang_Grover_Vishwanath_MES_interferometry@arxiv_1412_0677v2`
+
+- **Source:** Yi Zhang, Tarun Grover, and Ashvin Vishwanath, [*General procedure for determining braiding and statistics of anyons using entanglement interferometry*](https://arxiv.org/abs/1412.0677v2), *Physical Review B* 91, 035127 (2015).
+- **Pin:** arXiv:1412.0677v2; DOI 10.1103/PhysRevB.91.035127.
+- **Locator:** Sections II--V; the toric-code example in Section V.A.
+- **Repository role:** constrains review of proposed MES-based extraction, including phase and quasiparticle-label ambiguity; the realization design must not infer a unique vacuum from overlap magnitudes alone.
+- **Applicability:** the entanglement-interferometry construction requires its stated bipartition and ground-space information. It does not qualify finite-size numerics or make the method mandatory for every ED study.
+
+### `Tu_Zhang_Qi_momentum_polarization@arxiv_1212_6951v1`
+
+- **Source:** Hong-Hao Tu, Yi Zhang, and Xiao-Liang Qi, [*Momentum polarization: an entanglement measure of topological spin and chiral central charge*](https://arxiv.org/abs/1212.6951v1), *Physical Review B* 88, 195412 (2013).
+- **Pin:** arXiv:1212.6951v1; DOI 10.1103/PhysRevB.88.195412.
+- **Locator:** Eqs. (1) and (11), including the one-site partial translation and finite-size corrections.
+- **Repository role:** fixes the circumference normalization and correction obligations when reviewing a candidate momentum-polarization extractor.
+- **Applicability:** the analytic derivation uses the stated edge-CFT assumptions and cylinder geometry. Its formula is not a universal finite-cluster identity, and sector ratios require declared conventions and correction control.
+
 ### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
 
 - **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.

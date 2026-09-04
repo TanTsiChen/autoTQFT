@@ -1,14 +1,21 @@
 # autoTQFT
 
-autoTQFT is a research codebase for exact, evidence-backed discovery and
-classification of fusion and braided fusion categories, with TQFT and
-realization layers built only on top of verified categorical data.
+autoTQFT aims to automate propose-and-verify research for topological phases:
+search for and exactly verify categories, propose lattice models for a given
+typed TQFT target, and assess their low-energy realization using verifiable
+finite-size numerical evidence. Results feed subsequent proposals and tests.
 
 The repository is in rapid scientific development. It is not a production
 category database, and no search miss, proposal, partial associator, numerical
 fit, or running computation is a released mathematical claim.
 
 ## Scientific mainline
+
+The scientific objective spans category search, model proposal, numerical
+characterization, and evidence assessment. A suitable verified target can
+support a realization study while category development continues. Concrete
+realization designs are confirmed incrementally; the initial numerical scope
+is ED. See the [realization design](docs/design/realization-protocol.md).
 
 The current theory loop is:
 
@@ -84,8 +91,8 @@ The decisions governing the current search and repository shape are
 [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
 [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md),
 [ADR 0053](docs/decisions/0053-scientific-mainline-repository-contraction.md),
-and
-[ADR 0054](docs/decisions/0054-development-local-and-release-api-s1-transports.md).
+[ADR 0054](docs/decisions/0054-development-local-and-release-api-s1-transports.md),
+and [ADR 0055](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
 
 ## Local checks
 

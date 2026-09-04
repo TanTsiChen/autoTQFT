@@ -671,10 +671,10 @@ fixed member list, not a claim-level `FOR_ALL` over an open domain.
 
 ## 7. Lattice realization target
 
-*(Relations note: the realization track's verification architecture — RV ladder,
-S/T extraction protocol, proposal pipeline — is owned by
-[design/realization-protocol.md](design/realization-protocol.md); this draft
-section predates it and stays as contract-shape background.)*
+The [realization design](design/realization-protocol.md) owns the confirmed
+scientific requirements and open protocol choices. This section defines the
+target and backend semantics to preserve when reviewing concrete interfaces;
+it does not freeze their serialization or qualify an implementation.
 
 The lattice realization is the **primary realization target** of the project
 ([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §3,
@@ -682,9 +682,12 @@ The lattice realization is the **primary realization target** of the project
 *action* is a presentation, not a realization, and the microscopic lattice model
 is what large-scale numerics verify and what materials realize.
 
-Before a Hamiltonian proposal is registered, compiled, simulated, admitted to a
-realization backend, or used as scientific evidence, a
-`RealizationTargetSpec` MUST bind one `TQFTPresentation` and state:
+A target-conditioned realization study MUST bind its `RealizationTargetSpec`
+to one `TQFTPresentation` and state the following scientific information.
+A numerical backend may independently solve a fully specified Hamiltonian
+without a target; such a run supplies observations, not a target-realization
+claim. Before using those observations for a target comparison, bind the
+target, selection history, and analysis scope explicitly.
 
 ```text
 spatial_and_spacetime_dimension
@@ -697,6 +700,7 @@ allowed_stacking_or_invertible_phase_quotient
 allowed_mirror_or_orientation_reversal_equivalence
 required_locality_and_interaction_range
 required_gap_and_stable_parameter_region_semantics
+  # a point is permitted; stability over a region is a separate claim
 allowed_symmetry_enrichment_or_symmetry_breaking
 target_topological_data_and_discriminating_observables
 competing_hypothesis_snapshot
@@ -709,9 +713,10 @@ hypothesis, equivalence, and required-observable changes create successor
 specifications and do not reinterpret earlier evidence.
 
 Exploratory Hamiltonian sketches MAY precede this contract when used to learn
-the appropriate representation or physical target. They remain unregistered,
-non-authoritative design/proposal artifacts until the target is bound and every
-downstream admission requirement is satisfied.
+the appropriate representation or physical target. They remain design or
+proposal artifacts. A strong mechanism argument or an already established
+stable region is not a prerequisite for proposing a model; both have their
+own claims and evidence requirements.
 
 The defaults are conservative: orientation reversal is a competing target, not
 an equivalence, and stacking with an invertible phase is not quotiented. Framing
@@ -738,8 +743,9 @@ that admission.
 
 ## 8. Lattice-construction backend contract
 
-Every proposal backend MUST publish a versioned `LatticeBackendContract`
-containing:
+Every category-conditioned proposal backend MUST declare a versioned
+`LatticeBackendContract` with the following semantics. Its concrete schema and
+implementation boundary are confirmed during development:
 
 ```text
 required_input_profiles
@@ -774,7 +780,7 @@ independent oracle, comparison method, exact or numerical scope, properties,
 tolerances, and required mutation coverage. Compiler identity never substitutes
 for conformance-checker identity.
 
-Before authoritative simulation, a `NumericalCampaignSpec` and
+Before confirmatory numerical use, a `NumericalCampaignSpec` and
 `ReproducibilityPolicy` bind the discovery/validation/held-out partitions, run
 grid, stopping rule, required observables, analysis family, admissible
 missingness, replicate policy, and reproducibility semantics. Solver-specific
@@ -782,6 +788,12 @@ missingness, replicate policy, and reproducibility semantics. Solver-specific
 sampling, sector completeness, and metastability diagnostics as applicable.
 These implementation and numerical contracts are versioned scientific inputs,
 not free-form run metadata.
+
+Exploratory calculations may inform their design, with the resulting data
+exposure and selection history retained. A concrete ED profile must establish
+its own numerical-quality and inference requirements; an unrelated DMRG or
+global catalogue gate is not an implicit dependency. Any exact target or
+construction prerequisites required by the selected claim still apply.
 
 ## 9. Realization proposition vocabulary
 
@@ -799,6 +811,11 @@ families MUST distinguish:
 
 An assessment may support several of these claims independently. Partial
 fingerprint agreement MUST NOT be rendered as the stronger proposition.
+
+Unknown or untested alternatives remain visible. A comparison against a
+frozen finite hypothesis set does not establish that the set covers every
+possible phase. A failed target comparison may remain unidentified, and a
+failed mechanism does not by itself exclude the model's realization.
 
 ## 10. Search-selection provenance
 

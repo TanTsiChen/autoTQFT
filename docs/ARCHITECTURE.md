@@ -93,7 +93,7 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the P1-R110 candidate is intentionally
+The executable layout at the protected P1-R110 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
@@ -227,9 +227,10 @@ Git and the append-only ledger. This does not waive ADR 0023: M4 still requires
 a minimum consumed implementation that binds every then-authoritative root,
 replays registered complete scanners, assigns every item an exact disposition,
 resolves every target envelope, independently remints identities, and reaches
-zero unresolved records. The candidate inventory is 61 live-core plus 643
+zero unresolved records. The protected inventory is 61 live-core plus 643
 claim-scoped sources, or 704 executables and 293,136 physical source lines;
-P1-R109 remains protected until the P1-R110 clean-safe-copy gate passes.
+its exact committed clean-safe-copy gate passed at `525ecefa` in 229.68 seconds
+with 2,495,315,968 bytes peak RSS and zero swaps.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

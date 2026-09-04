@@ -44,10 +44,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R109 is the current protected checkpoint;
-   its exact safe-copy gate passed at `9578d0e8`. P1-R110 is the current
-   candidate and remains unprotected until its own exact committed safe-copy
-   gate passes.
+   workload and named consumer. P1-R109 is the protected predecessor; its exact
+   safe-copy gate passed at `9578d0e8`. P1-R110 is the current protected
+   checkpoint; its exact committed safe-copy gate passed at `525ecefa`.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -202,11 +201,11 @@ kept after cutover, and generic solver review precedes canonical-verifier
 migration. The current preservation evidence and execution gate are recorded
 in the [2026-08-30 capability-preservation audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md).
 
-#### Current P1-R checkpoint and candidate
+#### Current P1-R checkpoint
 
-P1-R109 is the current protected checkpoint. P1-R110 is the current candidate;
-its lifecycle inventory has 61 `live-core` and 643 `claim-scoped` executable
-sources: 704 files and 293,136 physical source lines. This remains above both
+P1-R110 is the current protected checkpoint. Its lifecycle inventory has 61
+`live-core` and 643 `claim-scoped` executable sources: 704 files and 293,136
+physical source lines. This remains above both
 the 300-file and 120,000-line maintainability ceilings. The sequence builds on
 P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
@@ -231,8 +230,8 @@ P1-R110 removes the proposal-only current-worktree identity migration and
 synthetic all-root migration-universe implementations, their sole controls,
 proposal surface registry, and two private schemas. Their pre-cut controls
 pass, but no current consumer or released manifest exists. ADR 0023 remains an
-M4 requirement; the candidate becomes protected only after its exact committed
-safe-copy gate passes.
+M4 requirement. Its exact committed clean-safe-copy gate passed at `525ecefa`
+in 229.68 seconds with 2,495,315,968 bytes peak RSS and zero swaps.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -421,10 +420,11 @@ consumes them. Historical code and exact controls remain recoverable in Git
 and the ledger. Accepted ADR 0023 still requires a consumed M4 implementation
 over every real authoritative root with registered complete scans, exact
 item-by-item dispositions, closed target resolution, independent remint, and
-zero unresolved records. The candidate inventory is 61 live-core plus 643
+zero unresolved records. The protected inventory is 61 live-core plus 643
 claim-scoped, or 704 executables and 293,136 physical source lines; the
-checkout will have 7,354 tracked files. Its exact committed clean-safe-copy
-development gate remains pending.
+checkout has 7,354 tracked files. Its exact committed clean-safe-copy
+development gate passed at commit `525ecefa` in 229.68 seconds with
+2,495,315,968 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

@@ -86,23 +86,27 @@ The current executable slice is:
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
+   P1-R116 at `b201018b` is the current protected refactor checkpoint. It makes
+   live `ScalarIdentity.jl` the sole Julia source owner of current canonical
+   based-ring, saturated-lattice, and SP2 mathematics; retained `Spine.jl`
+   compatibility consumers delegate to it while distinct legacy short-ID and
+   multi-member catalogue logic remains isolated. The cut removes 444 physical
+   source lines, and its exact-output consumer controls plus clean-safe-copy
+   development gate pass. The inventory is now 62 live-core plus 625
+   claim-scoped executables, 687 sources and 284,892 lines.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
    compare its retained proposition with the current live owner, run a
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R115 is the current protected refactor
-   checkpoint, while `acba2fbf` remains the current scientific-kernel
-   checkpoint. It removes the closed residual own-canon known-match
+   workload and named consumer. P1-R115 is the protected predecessor, while
+   `acba2fbf` remains the current scientific-kernel checkpoint. P1-R115 removes
+   the closed residual own-canon known-match
    predecessor and two controls: three claim-scoped executables and 1,221
    source lines. The live complete-category path, retained causal-survivor and
    Spine identities, current R4_005 stages, and exact clean-safe-copy gate
-   remain positive. The protected inventory is 62 live-core plus 624
-   claim-scoped executables, 686 sources and 284,758 lines. The audit did not
-   justify a whole causal-survivor/`Spine` cutover: current C4, Atlas, C7, and
-   refinement consumers require a fixed exact-output differential over the
-   complete cluster before removal or language change. Do not copy the live
-   `ScalarIdentity` optimization into both owners.
+   remain positive. Its protected inventory was 62 live-core plus 624
+   claim-scoped executables, 686 sources and 284,758 lines.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -311,14 +315,15 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R115 is the current protected checkpoint. Its lifecycle inventory has 62
-`live-core` and 624 `claim-scoped` executable sources: 686 files and 284,758
-physical source lines. The accepted `acba2fbf` PERF3 kernel remains the latest
-scientific change; P1-R115 then removes three residual claim-scoped
-executables and 1,221 lines. Its exact clean-safe-copy gate passed at
-`2b9f0589` in 208.56 seconds with 3,116,187,648 bytes peak RSS and zero swaps. This remains
-above both the 300-file and 120,000-line maintainability ceilings. The
-sequence builds on P1-R105's retirement of
+P1-R116 is the current protected checkpoint. Its lifecycle inventory has 62
+`live-core` and 625 `claim-scoped` executable sources: 687 files and 284,892
+physical source lines. It makes `ScalarIdentity.jl` the sole Julia source
+owner of current canonical based-ring, saturated-lattice, and SP2 mathematics
+while preserving distinct `Spine.jl` compatibility roles. The cut removes 444
+lines, and its exact clean-safe-copy gate passed at `b201018b` in 215.42
+seconds with 2,905,751,552 bytes peak RSS and zero swaps. This remains above
+both the 300-file and 120,000-line maintainability ceilings. The sequence
+builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete
 generic detached operations layer in P1-R107, then removes the unconsumed

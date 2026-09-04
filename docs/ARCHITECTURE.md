@@ -399,14 +399,17 @@ identical while both time and memory fall materially. This does not alter the
 identity representation or activate `Z/4 x Z/4`; the residual 67 MB
 SP2-mint/canonicalization cost is a separate fixed-workload question.
 
-The live rapid path and older category/Atlas paths still expose two Julia
-orbit-identity implementations: `ScalarIdentity.jl` is the live
-Python-controlled owner, while claim-scoped `Spine.jl` remains consumed by
-named C4, Atlas, C7, causal-survivor, and refinement routes. P1-R115 does not
-alter those consumers. Do not copy the streamed-orbit optimization into both.
-A later P1-R audit must first map the whole cluster and then either prove a
-single-owner cutover on fixed exact outputs or retain both with explicit
-scientific roles.
+P1-R116 removes the duplicated Julia orbit-identity kernel.
+`ScalarIdentity.jl` is now the sole Julia source owner of current canonical
+based-ring layout, saturated F and joint F/R lattice signatures, canonical
+coordinate pullback, and registered SP2 minting. Claim-scoped `Spine.jl`
+imports that owner and keeps only small same-signature entries needed by named
+C4, Atlas, C7, causal-survivor, refinement, and compatibility consumers. Its
+remaining legacy short-ID, multi-member orbit, catalogue-routing, and evidence
+folding logic is a different compatibility proposition and is not a second
+current SP2 implementation. The fixed exact-output consumer suite and complete
+clean-safe-copy gate pass at `b201018b`; do not recreate the removed kernel or
+treat this source cutover as an identity-format migration.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

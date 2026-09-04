@@ -23,9 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The braided-TY E3 implementation checkpoint is `c7aa7439`, with shared
-six-family regression coverage at `d1dacad1`; P1-R115 at `2b9f0589` remains
-the protected refactor predecessor. The lifecycle inventory now
-contains 687 executable sources and 285,336 physical source lines: 62
+six-family regression coverage at `d1dacad1`; P1-R116 at `b201018b` is the
+current protected refactor checkpoint, with P1-R115 at `2b9f0589` as its
+predecessor. The lifecycle inventory now contains 687 executable sources and
+284,892 physical source lines: 62
 `live-core`, 625 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The bounded braided-TY E3 feasibility increment replaces the V4-only formula
 owner with one dimension-general elementary-2 owner, retains byte-identical
@@ -34,6 +35,16 @@ complete exact `N/F/R`, qualified verification, SP2, atomic retention, and
 fresh public reopen. The full chain takes about 110 seconds and no campaign or
 LLM share is opened. Details are in the
 [braided-TY E3 feasibility report](docs/reports/braided-ty-e3-pre-s3-feasibility-2026-09-04.md).
+
+P1-R116 makes live `ScalarIdentity.jl` the sole Julia source owner of current
+canonical based-ring layout, saturated F and joint F/R lattice signatures,
+canonical pullback, and SP2 minting. Retained `Spine.jl` consumers delegate to
+that owner while its distinct legacy short-ID, multi-member catalogue,
+routing, and evidence-folding behavior stays isolated. The cut removes 444
+physical source lines; exact C4/Atlas/C7/causal-survivor/refinement/compatibility
+controls and the complete clean-safe-copy gate pass without changing identity
+bytes or authority. Details are in the
+[P1-R116 contraction report](docs/reports/p1-r116-julia-scalar-identity-kernel-unification-2026-09-04.md).
 
 P1-R115 removes the closed residual own-canon known-match predecessor and its
 two controls, while the complete finite-symmetry category vertical, retained
@@ -858,12 +869,13 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R115 is the current protected refactor checkpoint. It contains 686
-executable sources and 284,758 physical source lines, including the
-62-source/16,530-line live core. It follows the accepted `acba2fbf` PERF3
-scientific kernel and removes three residual claim-scoped executables totaling
-1,221 lines. P1-R115's exact clean-safe-copy gate passed at `2b9f0589` in
-208.56 seconds with 3,116,187,648 bytes peak RSS and zero swaps.
+P1-R116 is the current protected refactor checkpoint. It contains 687
+executable sources and 284,892 physical source lines, including the
+62-source live core. It follows P1-R115 and makes `ScalarIdentity.jl` the sole
+Julia source owner of current canonical based-ring, saturated-lattice, and
+SP2 mathematics while retaining distinct `Spine.jl` compatibility roles.
+The cut removes 444 lines. Its exact clean-safe-copy gate passed at `b201018b`
+in 215.42 seconds with 2,905,751,552 bytes peak RSS and zero swaps.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.

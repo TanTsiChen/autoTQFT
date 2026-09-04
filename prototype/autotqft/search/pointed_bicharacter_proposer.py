@@ -26,7 +26,7 @@ import theory_agent_run_manifest as AGENT_RUN
 TASK_ID = "T-AI-PROPOSE-V4-S1"
 TASK_TITLE = "Real clean-context pointed-V4 S1 calibration proposal"
 KIND = "experimental-propose-symmetry-parameter"
-PROFILE = "theory-proposer-experiment"
+PROFILE = "finite-symmetry-pointed-v4-s1"
 BACKEND = "openai-compat"
 ADJUDICATOR = "autotqft.search.pointed_bicharacter_response.validate"
 ARTIFACT_PATH = "proposals/theory/T-AI-PROPOSE-V4-S1__llm_guided.json"
@@ -43,9 +43,20 @@ _RESPONSE_SCHEMA = (
     _PROTOTYPE / "schemas" /
     "theory_symmetry_pointed_bicharacter_proposal_response_v1_candidate."
     "schema.json")
-_SYSTEM_PROMPT = (
-    _REPOSITORY / "harness" / "generated" /
-    "theory-proposer-experiment.system.md")
+_SYSTEM_PROMPT_TEXT = """\
+You are an untrusted experimental finite-symmetry parameter proposer. You
+receive one exact bounded prompt and emit only the requested JSON document.
+For the current S1 calibration, select exactly four matrix codes from the
+supplied finite V4 stratum. You have no tools, feedback round, external
+database answer key, prior product catalogue, or verifier result.
+
+Do not emit N, F, or R coordinates and do not propose a fusion tensor outside
+the supplied stratum. Do not claim category validity, existence, completeness,
+equivalence, novelty, admission, release, or a permanent proposer role. The
+repository's deterministic constructor and exact verifier decide all
+mathematical outcomes after your response freezes. Output exactly the JSON
+document requested by the task, with no surrounding prose.
+"""
 
 
 class PointedBicharacterProposerRejected(ValueError):
@@ -70,7 +81,7 @@ def _read_regular_text(path, label):
 
 
 def system_prompt():
-    return _read_regular_text(_SYSTEM_PROMPT, "theory proposer system prompt")
+    return _SYSTEM_PROMPT_TEXT
 
 
 def task_prompt(task_id=TASK_ID, title=TASK_TITLE):

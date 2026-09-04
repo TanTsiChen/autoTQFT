@@ -92,6 +92,11 @@ Use the committed V4 bicharacter stratum and two equal four-slot arms:
 - deterministic control; and
 - a real tool-free LLM response under the same source firewall.
 
+The direct proposer owns both request messages in its current module. The
+system and task prompts agree on exactly four V4 matrix-code slots, forbid
+N/F/R output and off-stratum tensors, and configure no tools or feedback. A
+generated generic agent profile is not part of this execution boundary.
+
 Both arms enter the same deterministic constructor, complete-coordinate
 accounting, canonical verifier, logical replay, and SP2 identity kernel. Keep
 duplicates and malformed/rejected slots in the denominator.

@@ -208,7 +208,7 @@ def _manifest_from_raw(raw, response_raw):
         return AGENT_RUN.validate(
             raw, response_raw,
             kind="experimental-propose-symmetry-parameter",
-            profile="theory-proposer-experiment",
+            profile="finite-symmetry-pointed-v4-s1",
             backend="openai-compat",
             adjudicator=(
                 "autotqft.search.pointed_bicharacter_response.validate"),

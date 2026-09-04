@@ -35,7 +35,7 @@ def _manifest(response_raw, *, backend="openai-compat", update=None):
         "run": "RUN-v4-generated",
         "task": "TASK-v4-generated",
         "kind": "experimental-propose-symmetry-parameter",
-        "profile": "theory-proposer-experiment",
+        "profile": "finite-symmetry-pointed-v4-s1",
         "backend": backend,
         "model": "bounded-v4-test-model",
         "started": 1,

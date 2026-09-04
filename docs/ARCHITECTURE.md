@@ -233,8 +233,10 @@ identity, release, or a generic workflow framework.
 The model arm is a claim-scoped direct call owned by
 `autotqft.search.pointed_bicharacter_proposer`. It sends one fixed tool-free
 request, validates the existing four-slot response, and writes the existing
-portable run manifest last. It is not a scheduler, retry system, agent role,
-or alternate completion/verifier/evidence path.
+portable run manifest last. The same module directly owns the short system and
+task prompts for exactly four V4 matrix codes; it does not load a generated
+agent-role prompt. It is not a scheduler, retry system, agent role, or
+alternate completion/verifier/evidence path.
 
 The standalone `first_positive` Python/Julia wrapper is not an architecture
 layer. Its self-contained candidate experiment remains recoverable from Git;

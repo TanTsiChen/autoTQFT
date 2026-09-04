@@ -112,6 +112,15 @@ def main():
         assert request_body["max_tokens"] == PROPOSER.MAX_OUTPUT_TOKENS
         assert [row["role"] for row in request_body["messages"]] == [
             "system", "user"]
+        system = request_body["messages"][0]["content"]
+        task = request_body["messages"][1]["content"]
+        assert system == PROPOSER.system_prompt()
+        assert task == PROPOSER.task_prompt()
+        assert "exactly four matrix codes" in system.lower()
+        assert "finite v4 stratum" in system.lower()
+        assert "rank-four/rank-five structured fusion" not in system.lower()
+        assert "Select exactly four proposal slots" in task
+        assert "Do not emit N, F, or R coordinates" in task
         assert request.get_header("Authorization") == (
             "Bearer TEST_ONLY")
         assert b"TEST_ONLY" not in artifact_raw + raw_output + manifest_raw
@@ -152,8 +161,8 @@ def main():
             model="fixed-model", _opener=opener),
         "repository-local output")
     print(
-        "pointed_bicharacter_proposer_test: fixed source-blind prompt, one "
-        "tool-free request, strict response validation, provider usage, "
+        "pointed_bicharacter_proposer_test: matched V4 system/task prompts, "
+        "one tool-free request, strict response validation, provider usage, "
         "portable manifest, raw-output hash, fresh external publication, "
         "and malformed/existing/repository-local rejection passed")
 

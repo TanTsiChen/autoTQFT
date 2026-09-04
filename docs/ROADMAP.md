@@ -71,7 +71,16 @@ The current executable slice is:
    validation passes, and the exact clean-safe-copy gate passes. It adds no
    persistent cache and does not change the 67 MB identity format. The
    28-orbit campaign remains closed; further SP2-mint work requires a separate
-   fixed-workload proposition and named scientific consumer.
+   fixed-workload proposition and named scientific consumer. A subsequent
+   braided-TY `E3=(Z/2)^3` pre-S3 control now replaces the V4-only formula
+   owner with one dimension-general elementary-2 implementation. Its 896
+   labelled parameters form sixteen `GL(3,2)` orbits; one fixed member reaches
+   complete `88/722/71` `N/F/R`, qualified verification, SP2, atomic retention,
+   and public reopen in about 110 seconds. This makes the denominator
+   computationally usable but does not open S3. First decide whether a bounded
+   proposal question gives the model scientific information beyond arbitrary
+   selection among a classified family; otherwise retain E3 as a stress/control
+   family and choose a broader ansatz.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -696,6 +705,18 @@ stratum out of profile code while testing whether one validated lattice can be
 reused across members with the same based ring and support. Any compact
 identity format is a separate versioned proposition, not a shortcut in that
 experiment.
+
+The following braided-TY `E3=(Z/2)^3` control returns to the non-pointed
+symmetry path without generic pentagon solving. One shared mathematical owner
+retains all 64 V4 complete specs byte-for-byte and constructs the E3 family.
+The independently checked denominator has 896 labelled points and sixteen
+`GL(3,2)` orbits. A fixed rank-nine member produces complete `88/722/71`
+`N/F/R`, passes 101,952 pentagons and 16,272 hexagons, receives SP2 identity,
+is atomically retained, and reopens publicly. The retained run takes 110.15
+seconds, peaks at 6,515,343,360 bytes RSS, and uses zero swaps; SP2 remains the
+dominant stage. This closes feasibility only. The next P1-A node is a
+proposal-question/matched-control review, not automatic campaign code. See the
+[E3 feasibility report](reports/braided-ty-e3-pre-s3-feasibility-2026-09-04.md).
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

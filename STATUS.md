@@ -22,16 +22,26 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The current exact repository checkpoint is `2b9f0589`; the latest scientific
-kernel change remains `acba2fbf`. Its lifecycle inventory contains 686
-executable sources and 284,758 physical source lines: 62 `live-core`, 624
-`claim-scoped`, 0 `historical`, and 0 pending `retire`. P1-R115 removes the
-closed residual own-canon known-match predecessor and its two controls, while
-the complete finite-symmetry category vertical, retained causal-survivor and
-Spine identities, all five current R4_005 stages, and the exact clean-safe-copy
-gate remain positive. It intentionally removes the ability to rerun that old
-comparison implementation; frozen data/results and Git history remain, and a
-future reference comparison must use the live owners. Details are in the
+The braided-TY E3 implementation checkpoint is `c7aa7439`, with shared
+six-family regression coverage at `d1dacad1`; P1-R115 at `2b9f0589` remains
+the protected refactor predecessor. The lifecycle inventory now
+contains 687 executable sources and 285,336 physical source lines: 62
+`live-core`, 625 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The bounded braided-TY E3 feasibility increment replaces the V4-only formula
+owner with one dimension-general elementary-2 owner, retains byte-identical
+complete V4 specs, and sends one fixed non-pointed rank-nine E3 member through
+complete exact `N/F/R`, qualified verification, SP2, atomic retention, and
+fresh public reopen. The full chain takes about 110 seconds and no campaign or
+LLM share is opened. Details are in the
+[braided-TY E3 feasibility report](docs/reports/braided-ty-e3-pre-s3-feasibility-2026-09-04.md).
+
+P1-R115 removes the closed residual own-canon known-match predecessor and its
+two controls, while the complete finite-symmetry category vertical, retained
+causal-survivor and Spine identities, all five current R4_005 stages, and the
+exact clean-safe-copy gate remain positive. It intentionally removes the
+ability to rerun that old comparison implementation; frozen data/results and
+Git history remain, and a future reference comparison must use the live
+owners. Details are in the
 [P1-R115 contraction report](docs/reports/p1-r115-residual-own-canon-known-match-contraction-2026-09-04.md).
 
 A fresh exact recount corrects P1-R114's previously documented
@@ -459,6 +469,20 @@ speedup, but peak RSS rises from 14.41 to 15.60 GB. The clean safe-copy gate
 passes. This is accepted as a time optimization only; the 67.6 MB
 representation, memory cost, and closed campaign boundary remain. See the
 [performance differential](docs/reports/sp2-rank16-producer-saturation-performance-2026-09-04.md).
+
+After the rejected two-member cache experiment and accepted streamed-orbit
+optimization, the bounded P1-A selection returns to a non-pointed symmetry
+family. Exact code commit `c7aa7439` replaces the V4-only braided-TY formula
+owner with one elementary-2 owner and proves all 64 V4 complete specs
+byte-identical. The E3 denominator contains 896 labelled parameters in sixteen
+`GL(3,2)` orbits. Fixed ordinal 480 produces complete `88/722/71` `N/F/R`,
+passes 101,952 pentagons and 16,272 hexagons, receives
+`SP2-sha256-3c6aa848afab994e8a8ecfdf366c8b56cc070d41e74771581c952befc6f37b66`,
+is atomically retained, and passes fresh public reopen. The retained run takes
+110.15 seconds with 6,515,343,360 bytes peak RSS and zero swaps; the exact
+clean-safe-copy gate also passes. This closes pre-S3 feasibility only. S3
+requires a separate proposal-question and matched-control review; no campaign
+or permanent proposer share has been selected.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

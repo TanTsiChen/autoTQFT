@@ -358,6 +358,18 @@ through the same completion, verification, identity, and evidence owners and
 is absent from all campaigns. Its one complete control and five-orbit audit
 authorize feasibility only.
 
+The live `search.braided_ty` owner now covers braided
+Tambara--Yamagami coordinates over both `V4=(Z/2)^2` and `E3=(Z/2)^3` without
+duplicating their mathematics. One dimension-general elementary-2 core owns
+the group law, bicharacter, quadratic refinement, Gauss sum, associator, and
+braiding; thin strict contracts bind each finite denominator. The established
+V4 module-level interface and all 64 complete specs remain byte-identical.
+E3 adds a 896-point source denominator and a fixed complete rank-nine control
+through the existing completion, verification, identity, and evidence owners.
+It is absent from the family campaign registry: its sixteen parameter orbits
+and usable fixed-member runtime authorize pre-S3 feasibility only, not a
+campaign, model allocation, family quotient, or novelty claim.
+
 `Z/4 x Z/4` is not a live profile. Its fixed rank-16 resource diagnostic uses
 the generic two-factor formula outside repository routing, then invokes the
 existing scalar verifier and identity kernels directly. The verifier closes

@@ -457,21 +457,26 @@ remain open. The latter is a high-priority algorithm and handover problem:
    the chart-specific generator sets differ and both have the same terminal
    frontier. This selects direct only as the preferred input to the next
    bounded method experiment, not as a full-ideal performance winner;
-6. on that preferred chart, compare one named exact-engine or proved
-   structural method against the identical normalized presentation and a
-   terminal budget. Refine the 8--12 prefix frontier only if it changes that
-   method decision; do not turn prefix probing into another batch sweep;
+6. retain the terminal exact-`0600b2d1` same-presentation engine differential.
+   On identical direct-chart prefix-8/prefix-12 generator indices, `std` and
+   `slimgb` both returned a proper subideal at prefix 8 and timed out at prefix
+   12 under the same 300-second budget; both complete ring results were
+   `UNRESOLVED` and equal after removing only engine/timing fields. This rejects
+   a simple `std`/`slimgb` switch as the next strategy and admits no full run;
 7. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and
 8. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
-The next bounded comparison is a named exact method consuming the direct
-chart's identical normalized presentation. The current msolve route starts
-from a different raw presolve representation and must not be called comparable
-until that boundary is corrected and low-rank exact outputs agree. The current
-evidence does not admit another full Gröbner run.
+The next bounded comparison must leave backend-option enumeration and test a
+replayable, equivalence-preserving algebraic reduction on the direct chart's
+fixed prefix-12 presentation, or make another CAS consume exactly that
+presentation. It must first reproduce low-rank exact outputs and then return
+terminal accounting on the bounded R4 denominator. The current msolve route
+starts from a different raw presolve representation and must not be called
+comparable until that boundary is corrected. The current evidence does not
+admit another full Gröbner run.
 
 R4 performance must be made understandable enough for another researcher to
 continue; merely writing a handover around an opaque multi-day call is not the

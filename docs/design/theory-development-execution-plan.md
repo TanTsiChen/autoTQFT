@@ -242,6 +242,16 @@ a terminal budget and proves low-rank exact-output agreement where an
 alternate engine is introduced. Only refine the prefix frontier if that result
 would change the method choice.
 
+At exact commit `0600b2d1`, that same-presentation comparison closed for
+Singular `std` and `slimgb`. Both used the identical direct-chart prefix-8 and
+prefix-12 generator indices. Both returned a proper subideal at prefix 8 and
+reached the same 300-second operational timeout at prefix 12; both terminal
+ring results were `UNRESOLVED` and equal after removing engine/timing fields.
+The engine toggle is therefore not the next method. The next bounded unit must
+derive and replay an equivalence-preserving algebraic reduction of the fixed
+direct prefix-12 presentation, or adapt another CAS to those exact bytes after
+low-rank qualification. It does not start a complete R4 run.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

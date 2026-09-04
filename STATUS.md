@@ -373,6 +373,20 @@ reach the same timeout frontier. It prioritizes the direct chart for the next
 bounded same-presentation method experiment; it is not a full-ideal speedup,
 chart victory, category result, or full-run admission.
 
+At exact commit `0600b2d1`, a same-presentation engine differential then ran
+the direct-identity chart under one thread and identical prefix-8/prefix-12
+generator indices and 300-second stage budgets. `std` returned
+`proper_subideal` at prefix 8 in 0.305 seconds and timed out at prefix 12 in
+306.537 seconds; `slimgb` returned the same outcomes in 0.769 and 306.650
+seconds. Both ring runners exited zero with terminal `UNRESOLVED` results and
+no compute child remaining. The structured results are equal after removing
+only engine and timing fields. This rejects a simple `std`/`slimgb` switch as
+the next R4 strategy; it does not compare complete bases or establish a
+category or nonexistence result. The next bounded unit must test a replayable,
+equivalence-preserving algebraic reduction on this fixed direct presentation,
+or make another CAS consume exactly that presentation and first pass the same
+low-rank output boundary. No complete R4 worker is admitted by this result.
+
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old
 native line from making a later worker transition appear current. It remains

@@ -82,10 +82,12 @@ A constructor domain may be qualified without thereby becoming S2. Before S1,
 the current `Z/2 x Z/4` pointed-quadratic profile enumerated 64 compact source
 parameters. Its exact finite audit computes 30 automorphism orbits, and one
 nontrivial mate of the designated control shares its SP2 identity after both
-traverse the complete verifier/retention path. It is deliberately absent from
-the campaign registry. The full SP2 partition, source-blind manifest, budgets,
-deterministic floor, and method mix are not implied by constructor
-availability.
+traverse the complete verifier/retention path. The first S2 plan now reserves
+that complete four-point control orbit and freezes the other 29 orbit
+representatives as its eligible denominator. Four local-Codex slots are
+matched with four deterministic maximin-trace slots; zero feedback and a
+deterministic floor remain. The plan is deliberately absent from the
+full-family campaign registry and has not yet opened proposal generation.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 

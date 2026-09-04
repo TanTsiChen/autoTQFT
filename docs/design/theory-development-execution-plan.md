@@ -141,10 +141,12 @@ must state that limitation.
 
 ## S2 — source-blind symmetry search
 
-After S1, select the next finite symmetry stratum by expected distinct verified
-yield per exact-completion and verification cost. Freeze its parameter space,
-proposal budgets, method mix, source firewall, and identity scope before
-opening it.
+The first post-S1 stratum is now frozen before generation. It uses the exact
+`Z/2 x Z/4` 64-point source domain and 30-orbit automorphism cover, reserves
+the complete four-point orbit containing the pre-S2 controls, and exposes only
+the other 29 representatives covering 60 source points. The first denominator
+is four local-Codex and four deterministic slots with zero feedback; the
+deterministic floor is a source-blind maximin exact quadratic-trace selection.
 
 Between bounded S1 executions, a deterministic campaign over an already
 specified known-family denominator may calibrate complete-member cost,
@@ -153,14 +155,14 @@ the same terminal path. That calibration is pre-S2 engineering evidence: it
 does not satisfy S1, open a source-blind target, or count as discovery. The
 separate API transport is qualified later at the product/release boundary.
 
-The exact-`ebfc79d4` `Z/2 x Z/4` pointed profile is the current pre-S2
-constructor candidate. Its 64 compact parameters are enumerated; the frozen
-follow-up audit finds 30 exact automorphism orbits and verifies one nontrivial
-mate of the designated control through complete `N/F/R`, SP2, retention, and
-reopen at about 34 seconds per member. It is not registered as a campaign.
-This supports held-out-target feasibility but does not freeze an S2 manifest,
-the full SP2 partition, or proposal shares. Those are the next science-review
-decisions after the now-complete development S1 observation.
+Exact plan
+`symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27`
+binds that denominator, source firewall, proposal information, method rules,
+complete-category success contract, and absence of permanent method share.
+It is not registered as a full-family campaign and has not opened model
+generation or category execution. Implement the minimum plan-consuming
+response/proposer boundary next; every selected slot must then use the existing
+completion, verifier, SP2, retention, and public-reopen path.
 
 Extend constructors only when the compact parameter deterministically yields
 complete exact data. Reject cheap structural impossibilities before exact

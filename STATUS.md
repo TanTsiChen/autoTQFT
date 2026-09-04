@@ -323,10 +323,18 @@ a fresh public reopen returned the same JSON value. The proposal took about
 This known-V4 observation closes development S1 instrument calibration only.
 It does not establish model advantage, a permanent proposal share, novelty,
 family exhaustion, release transport qualification, or product authority.
-The next P1-A node is a science review that selects and freezes a held-out
-source-blind S2 stratum, budget, method mix with a deterministic floor, source
-firewall, and identity scope. The `Z/2 x Z/4` domain remains a pre-S2
-constructor/control candidate until that review.
+That science review now selects and freezes the `Z/2 x Z/4` pointed-quadratic
+domain for the first held-out source-blind S2 trial. Exact plan
+`symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27`
+binds the complete 64-point source denominator and independently checked
+30-orbit automorphism cover. The four-point orbit containing the two pre-S2
+controls is reserved in full, leaving 29 eligible representatives covering 60
+source points. The first trial remains four local-Codex slots and four
+deterministic-floor slots, with zero feedback. The deterministic control uses
+a frozen maximin exact quadratic-trace rule rather than a weak lexicographic
+straw baseline. No S2 model generation or category execution has opened yet;
+the next P1-A node is the minimum response/proposer consumer followed by one
+frozen safe-copy run.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty

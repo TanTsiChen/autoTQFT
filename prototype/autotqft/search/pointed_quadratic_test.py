@@ -21,6 +21,7 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_scalar as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_quadratic as POINTED_QUADRATIC
+from . import pointed_quadratic_s2 as S2
 
 
 PROTOTYPE = Path(__file__).resolve().parents[2]
@@ -28,6 +29,9 @@ V4 = POINTED_QUADRATIC.V4
 Z2_Z4 = POINTED_QUADRATIC.Z2_Z4
 _V4_SPEC_LIST_SHA256 = (
     "db48349d65997ccc6602d0dc86a1a10984b7e587f69ef89cb9c0975404c25837")
+_S2_PLAN_ID = (
+    "symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-"
+    "1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27")
 
 
 def _rejects(action, label):
@@ -36,6 +40,14 @@ def _rejects(action, label):
     except POINTED_QUADRATIC.PointedQuadraticRejected:
         return
     raise AssertionError("pointed quadratic constructor accepted " + label)
+
+
+def _s2_rejects(action, label):
+    try:
+        action()
+    except S2.PointedQuadraticS2Rejected:
+        return
+    raise AssertionError("pointed quadratic S2 plan accepted " + label)
 
 
 def _write_source(
@@ -120,6 +132,39 @@ def _z2_z4_parameter_orbit_audit(control_construction):
     control_orbit = action["p11-q1"]
     assert control_orbit == frozenset({
         "p11-q1", "p17-q0", "p31-q0", "p37-q1"})
+    s2_plan = S2.validate_plan(S2.build_plan())
+    denominator = s2_plan["body"]["finite_denominator"]
+    plan_orbits = {
+        frozenset(row["member_codes"])
+        for row in denominator["eligible_orbits"]}
+    plan_orbits.add(frozenset(denominator["reserved_observed_control_orbit"][
+        "member_codes"]))
+    assert plan_orbits == orbits
+    assert s2_plan["plan_id"] == _S2_PLAN_ID
+    assert denominator["source_parameter_count"] == 64
+    assert denominator["automorphism_count"] == 8
+    assert denominator["automorphism_orbit_count"] == 30
+    assert denominator["eligible_source_parameter_count"] == 60
+    assert denominator["eligible_orbit_count"] == 29
+    assert s2_plan["body"]["proposal_budget"] == {
+        "proposal_slots_per_arm": 4,
+        "total_proposal_slots": 8,
+        "feedback_round_count": 0,
+        "repeated_slots_retained_in_denominator": True,
+        "deterministic_floor_slots": 4,
+        "permanent_method_share_selected": False,
+    }
+    assert s2_plan["body"]["proposal_methods"][
+        "deterministic_control"]["parameter_codes"] == [
+            "p00-q0", "p24-q1", "p01-q1", "p15-q0"]
+    assert s2_plan["body"]["execution_state"] == {
+        "source_blind_generation_opened": False,
+        "terminal_results_observed": 0,
+        "scientific_verdict": "NONE",
+    }
+    mutated = copy.deepcopy(s2_plan)
+    mutated["body"]["proposal_budget"]["proposal_slots_per_arm"] = 5
+    _s2_rejects(lambda: S2.validate_plan(mutated), "a changed slot budget")
     return {
         "automorphism_count": len(automorphisms),
         "parameter_point_count": len(signatures),
@@ -487,7 +532,8 @@ def main():
         "v4_spec_bytes_unchanged=true z2_z4_domain_points=64 "
         "z2_z4_automorphisms=8 z2_z4_parameter_orbits=30 "
         "z2_z4_development_controls=1 complete_nfr=true adapter=true "
-        "source_blind_search_opened=false julia=%s real_z2_z4=%s "
+        "s2_eligible_orbits=29 s2_slots=4+4 s2_opened=false "
+        "julia=%s real_z2_z4=%s "
         "real_z2_z4_orbit_audit=%s authority=false" % (
             str(options.julia).lower(),
             str(bool(options.real_z2_z4)).lower(),

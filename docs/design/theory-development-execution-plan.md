@@ -269,6 +269,18 @@ derive and replay an equivalence-preserving algebraic reduction of the fixed
 direct prefix-12 presentation, or adapt another CAS to those exact bytes after
 low-rank qualification. It does not start a complete R4 run.
 
+At exact commit `e72f4f7b`, the first such reduction moved each prefix into the
+exact polynomial subring on its variable support. The same prefix-8 indices
+used 35 of 163 ambient variables and returned the same proper-subideal outcome
+in 0.313 seconds. The same prefix-12 indices used 39 variables but still timed
+out in 306.596 seconds, so the terminal ring result remained `UNRESOLVED`.
+Faithful polynomial-ring extension makes the transformation exact, but the
+fixed experiment supplies no runtime improvement at the selected boundary.
+The next bounded unit must inspect those twelve binomials against the exact
+M1-unit/nonunit split and reuse the existing Laurent/Smith route only where its
+hypotheses and reverse transformation replay. Do not extend the timeout or
+launch a full R4 worker from this observation.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

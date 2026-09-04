@@ -419,6 +419,20 @@ equivalence-preserving algebraic reduction on this fixed direct presentation,
 or make another CAS consume exactly that presentation and first pass the same
 low-rank output boundary. No complete R4 worker is admitted by this result.
 
+The first such reduction at exact commit `e72f4f7b` projects each selected
+prefix exactly into the polynomial subring on the variables it actually uses.
+Faithful polynomial-ring extension preserves the unit-ideal question, and the
+complete C4 regression checks noncontiguous-variable remapping. On the same
+direct prefix indices, prefix 8 used 35 rather than 163 declared variables and
+returned `proper_subideal` in 0.313 seconds; prefix 12 used 39 variables but
+still timed out in 306.596 seconds. The terminal ring result remained
+`UNRESOLVED`. The transformation is retained as an exact input contraction
+and exposes the true active dimension, but it did not cross the fixed runtime
+frontier. The next unit audits the twelve binomials against exact M1-unit and
+nonunit coordinates, then reuses the existing Laurent/Smith machinery only
+where its premises replay; it does not extend the budget or start a full R4
+worker.
+
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old
 native line from making a later worker transition appear current. It remains

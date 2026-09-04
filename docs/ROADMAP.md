@@ -496,20 +496,32 @@ remain open. The latter is a high-priority algorithm and handover problem:
    12 under the same 300-second budget; both complete ring results were
    `UNRESOLVED` and equal after removing only engine/timing fields. This rejects
    a simple `std`/`slimgb` switch as the next strategy and admits no full run;
-7. require exact transformation replay, complete terminal accounting, the
+7. retain the exact-support projection at `e72f4f7b`. It preserves the fixed
+   prefix unit-ideal question while reducing prefix 8 from 163 ambient to 35
+   active variables and prefix 12 to 39. Prefix 8 remained a proper subideal in
+   0.313 seconds and prefix 12 still reached the same 300-second timeout. This
+   is a valid input contraction and structural observation, not a measured
+   speedup, budget-extension reason, or full-run admission;
+8. inspect the fixed twelve binomials against the exact M1-unit/nonunit split.
+   Reuse the existing Laurent-character/Smith implementation only for a
+   presentation whose hypotheses and reverse transformation replay; do not add
+   another solver framework for this experiment;
+9. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and
-8. leave the canonical verifier unchanged until a proposition-scoped
+10. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
-The next bounded comparison must leave backend-option enumeration and test a
-replayable, equivalence-preserving algebraic reduction on the direct chart's
-fixed prefix-12 presentation, or make another CAS consume exactly that
-presentation. It must first reproduce low-rank exact outputs and then return
-terminal accounting on the bounded R4 denominator. The current msolve route
-starts from a different raw presolve representation and must not be called
-comparable until that boundary is corrected. The current evidence does not
-admit another full Gröbner run.
+The next bounded comparison must leave backend-option enumeration and test the
+fixed prefix-12 binomial presentation under an exactly replayed M1-unit/nonunit
+decomposition. If that decomposition cannot use the existing Laurent/Smith
+route, the next alternative is another equivalence-preserving algebraic
+reduction or a CAS consuming exactly that presentation. Any new engine must
+first reproduce low-rank exact outputs and then return terminal accounting on
+the bounded R4 denominator. The current msolve route starts from a different
+raw presolve representation and must not be called comparable until that
+boundary is corrected. The current evidence does not admit another full
+Gröbner run.
 
 R4 performance must be made understandable enough for another researcher to
 continue; merely writing a handover around an opaque multi-day call is not the

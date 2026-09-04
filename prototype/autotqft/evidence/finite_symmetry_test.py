@@ -297,6 +297,10 @@ def main():
         for stem, parameter, constructor, expected_counts in (
                 ("ty", BRAIDED_TY.all_parameters()[0], BRAIDED_TY,
                  (28, 106, 19)),
+                ("ty-e3", BRAIDED_TY.E3.build_parameter(
+                    [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+                    1, [1, 1, 1], 1), BRAIDED_TY.E3,
+                 (88, 722, 71)),
                 ("quadratic", POINTED_QUADRATIC.build_parameter([1, 3], 1),
                  POINTED_QUADRATIC, (16, 27, 9)),
                 ("quadratic-z2-z4",
@@ -340,7 +344,7 @@ def main():
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=5 complete=true qualified_verifier=true identity=true "
+        "families=6 complete=true qualified_verifier=true identity=true "
         "production_vertical=1 atomic=true resume=false authority=false")
 
 

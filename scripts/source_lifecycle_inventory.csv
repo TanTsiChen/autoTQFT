@@ -354,7 +354,6 @@ prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment_test.jl,claim-scoped
-prototype/jl/own_canon_scalar_reference_identity_batch_driver.jl,claim-scoped
 prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped
 prototype/jl/r4_certify.jl,claim-scoped
@@ -388,7 +387,6 @@ prototype/jl/scientific_scalar_category_profiled_proposal_campaign_driver.jl,cla
 prototype/jl/scientific_scalar_category_profiled_proposal_campaign_driver_v2_candidate.jl,claim-scoped
 prototype/jl/scientific_scalar_category_proposal_campaign_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_category_proposal_driver.jl,claim-scoped
-prototype/jl/scientific_scalar_family_identity_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_coverage_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_main_slice_fixture.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_quotient_candidate_driver.jl,claim-scoped

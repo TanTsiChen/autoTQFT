@@ -40,6 +40,9 @@ or execution history.
 
 ## Search and system design
 
+- [Category-to-lattice scientific goals](design/category-lattice-ed-scientific-goals.md):
+  discussion draft for the automated research chain, initial ED scope, and
+  development boundary with the evolving theory implementation.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
 - [Theory execution plan](design/theory-development-execution-plan.md): the

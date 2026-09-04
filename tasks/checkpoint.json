@@ -1,16 +1,15 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-DISCOVERY",
-  "base_commit": "3888a5d348a957b6b0935420ac2c085629292ca4",
+  "base_commit": "4a52f054a5e51ec80bbed0ba7cbf7b86a840c6b9",
   "done": [
     "P1-R111 is the latest protected checkpoint. Its exact clean-safe-copy development gate passed at candidate commit 86f8072fbb7dc44747262eafeb426d6ebcd28bfc; the protection commit is 3888a5d348a957b6b0935420ac2c085629292ca4. The protected inventory is 61 live-core plus 636 claim-scoped executable sources, 697 files and 290,108 physical source lines.",
     "The 2026-09-04 host crash ended the grouped Z14 worker after all 239 exact-invariant checks and 270 of 1,793 Cuntz checks. It produced no spec, complete F, verifier result, identity, retained category, or whole validated resume unit. The frozen snapshot and transcript remain diagnostic evidence; no Z14, R4, or Z5 heavy worker was restarted.",
-    "P1-R112 selected the unconsumed exact-negative certificate/applicability prototype for contraction. Four executables, four private schemas, and one private reference binding are removed in the candidate worktree. The live canonical verifier retains complete-N braided-commutativity rejection, its exact Vec(S3) control, and the canonical EGNO reference. Lifecycle, reference, external-error, theory-boundary, finite-symmetry, and privacy controls pass; the committed frozen full gate remains pending."
+    "P1-R112 is protected at exact candidate commit 4a52f054a5e51ec80bbed0ba7cbf7b86a840c6b9. It removes the unconsumed exact-negative certificate/applicability prototype while the live canonical verifier retains complete-N braided-commutativity rejection, its exact Vec(S3) control, and the canonical EGNO reference. The proposition-sized Vec(S3) control and complete clean-safe-copy development gate both pass with zero swaps. The current inventory is 61 live-core plus 632 claim-scoped executable sources, 693 files and 287,126 physical source lines."
   ],
   "remaining": [
-    "Finish P1-R112 proposition-sized review, append its candidate ledger event, commit it, run the exact commit from a clean frozen safe copy, and protect it only after the focused Vec(S3) negative control and complete ordinary development gate pass. Do not push without the separately reviewed publication node.",
     "P1-A remains the primary scientific-development lane. Real S1 is blocked only by absent endpoint, model, and credential configuration. Once configured, run the existing fixed four-model/four-deterministic calibration through complete exact N/F/R, canonical verification, SP2 identity, and retained evidence; do not add another proposal framework while configuration is absent.",
     "Keep Z14 stopped until a fresh utility/cost review admits a from-zero replacement. Keep both old R4 arms and the Z5 pair worker stopped. Advance generic R4 only through a theory-motivated structural method on one fixed exact workload with complete accounting and verifier comparison; never reuse partial Singular, Cuntz, compiler, or verifier state.",
-    "After P1-R112 is protected, continue repository contraction by another whole consumed-or-replaceable cluster or one fixed-workload Python/Julia kernel cutover. Preserve the stage-shaped complete-category mainline, immutable databases and evidence, exact claim boundaries, and the 300-file/120,000-line physical exit target."
+    "Continue repository contraction by another whole consumed-or-replaceable cluster or one fixed-workload Python/Julia kernel cutover. Preserve the stage-shaped complete-category mainline, immutable databases and evidence, exact claim boundaries, and the 300-file/120,000-line physical exit target. Do not push without the separately reviewed publication node."
   ]
 }

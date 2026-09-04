@@ -93,7 +93,7 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the P1-R112 candidate checkpoint is intentionally
+The executable layout at the protected P1-R112 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
@@ -252,9 +252,11 @@ canonical verifier still compares every coefficient of complete exact `N`
 against the reversed product and the complete Vec(S3) control exercises the
 negative result. ADR 0045 remains the normative future external-admission
 contract; its released certificate/applicability implementation and every
-external disposition remain open. The candidate inventory is 61 live-core
-plus 632 claim-scoped, or 693 executables and 287,126 physical source lines;
-its full gate is pending.
+external disposition remain open. The protected inventory is 61 live-core
+plus 632 claim-scoped, or 693 executables and 287,126 physical source lines.
+Its exact clean-safe-copy gate passed at `4a52f054` in 208.47 seconds with
+2,881,257,472 bytes peak RSS and zero swaps; the exact Vec(S3) negative control
+also passed on that commit.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, the live complete-N

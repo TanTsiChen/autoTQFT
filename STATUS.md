@@ -22,7 +22,7 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The P1-R112 candidate lifecycle inventory contains 693 executable sources and
+The protected P1-R112 lifecycle inventory contains 693 executable sources and
 287,126 lines: 61 `live-core`, 632 `claim-scoped`, 0 `historical`, and 0
 pending `retire`. It builds on protected P1-R111 by removing the unconsumed
 four-source, 2,982-line exact-negative certificate/applicability prototype,
@@ -34,8 +34,11 @@ the exact Vec(S3) control exercises that obstruction. ADR 0045's separately
 normalized, independently replayed certificate and source-item applicability
 remain an explicit future requirement before external negative admission; no
 current implementation or external-record disposition is claimed. The
-checkout has 7,335 tracked files. P1-R111 remains the latest protected
-checkpoint; P1-R112's committed clean-safe-copy development gate is pending.
+checkout has 7,335 tracked files. P1-R112's exact clean-safe-copy development
+gate passed at commit `4a52f054` in 208.47 seconds with 2,881,257,472 bytes
+peak RSS and zero swaps, so it is the latest protected checkpoint. The
+proposition-sized Vec(S3) control independently passed in 230.62 seconds with
+1,009,909,760 bytes peak RSS and zero swaps.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -43,7 +46,7 @@ A fresh post-P1-R111 reverse-consumer, dynamic-binding, source-volume,
 artifact, and protected-computation audit selected the whole P1-R112
 exact-negative prototype because it has no current consumer and duplicates a
 mathematical rejection already owned by the live verifier. This is a
-contraction candidate, not completion of the full-repository refactor; further
+protected contraction, not completion of the full-repository refactor; further
 waves still require a whole replaceable consumer or a fixed-workload kernel
 cutover rather than accumulating tiny wrapper deletions.
 
@@ -685,11 +688,11 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R112 is the current candidate checkpoint. It contains 693 executable
+P1-R112 is the current protected checkpoint. It contains 693 executable
 sources and 287,126 physical source lines, including the same
-61-source/16,385-line live core. P1-R111 remains protected by its exact
-clean-safe-copy gate at `86f8072f`; P1-R112's full gate is pending. The tree
-remains well above the
+61-source/16,385-line live core. Its exact clean-safe-copy gate passed at
+`4a52f054` in 208.47 seconds with 2,881,257,472 bytes peak RSS and zero swaps.
+The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.
 
@@ -710,7 +713,8 @@ The canonical scientific-reference entry, accepted ADR 0045, historical
 AnyonWiki `FR_6_1_2_1` observation, and Git revisions remain. A released
 certificate/applicability route, authenticated source replay, item or record
 disposition, admission, and product authority all remain open. P1-R112's full
-clean-safe-copy gate is pending.
+clean-safe-copy gate passed at `4a52f054`; the exact Vec(S3) negative control
+also passed on that commit.
 
 The next code unit requires a fresh reverse-consumer, dynamic-binding,
 source-volume, artifact, and protected-computation audit. Python continues to

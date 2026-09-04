@@ -44,9 +44,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R111 is the current protected checkpoint;
-   its exact committed clean-safe-copy gate passed at `86f8072f` in 204.25
-   seconds with 2,901,934,080 bytes peak RSS and zero swaps.
+   workload and named consumer. P1-R112 is the current protected checkpoint;
+   its exact committed clean-safe-copy gate passed at `4a52f054` in 208.47
+   seconds with 2,881,257,472 bytes peak RSS and zero swaps.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -75,7 +75,7 @@ The current executable slice is:
    certificate/applicability prototype for P1-R112. The live verifier and
    Vec(S3) control retain its exact mathematical obstruction, while ADR 0045
    keeps the future external certificate and applicability requirement
-   explicit; P1-R112's full gate is pending;
+   explicit. P1-R112's exact full gate and Vec(S3) negative control pass;
 3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
    P1-R111 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -211,10 +211,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R112 is the current candidate checkpoint. Its lifecycle inventory has 61
+P1-R112 is the current protected checkpoint. Its lifecycle inventory has 61
 `live-core` and 632 `claim-scoped` executable sources: 693 files and 287,126
-physical source lines. P1-R111 remains protected by its exact clean-safe-copy
-gate at `86f8072f`; P1-R112's full gate is pending. This remains above both
+physical source lines. Its exact clean-safe-copy gate passed at `4a52f054` in
+208.47 seconds with 2,881,257,472 bytes peak RSS and zero swaps. This remains above both
 the 300-file and 120,000-line maintainability ceilings. The sequence builds on
 P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
@@ -255,7 +255,7 @@ live verifier's complete-N braided-commutativity obstruction and exact Vec(S3)
 negative control remain; ADR 0045 continues to require a separately normalized
 and independently replayed certificate plus source-item applicability before
 any future external negative admission. No external record is disposed by the
-cut. P1-R112's full gate is pending.
+cut. P1-R112's exact full gate and Vec(S3) negative control pass.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -475,8 +475,11 @@ complete Vec(S3) negative control. The accepted ADR, historical
 `FR_6_1_2_1` observation, and producing revisions remain, but authenticated
 real-source replay is currently unavailable and no certificate, applicability,
 record disposition, admission, release, writer, or product authority follows.
-The candidate inventory is 61 live-core plus 632 claim-scoped sources, or 693
-executables and 287,126 physical source lines; its full gate is pending.
+The protected inventory is 61 live-core plus 632 claim-scoped sources, or 693
+executables and 287,126 physical source lines. Its exact clean-safe-copy gate
+passed at `4a52f054` in 208.47 seconds with 2,881,257,472 bytes peak RSS and
+zero swaps; the exact Vec(S3) negative control passed in 230.62 seconds with
+1,009,909,760 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

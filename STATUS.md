@@ -433,6 +433,27 @@ nonunit coordinates, then reuses the existing Laurent/Smith machinery only
 where its premises replay; it does not extend the budget or start a full R4
 worker.
 
+That structural audit is now terminal. At exact commit `1b7667e0`, the fixed
+direct prefix has twelve binomial generators on 39 active coordinates: 13 are
+independently known M1 units, 26 are not known invertible, and none of the
+twelve generators is supported only on known units. The existing pure
+Laurent-character/Smith path therefore does not apply directly. At exact
+commit `9788d554`, the same fixed prefix further has eight generators with a
+nontrivial common monomial factor, six opposite-coefficient binomials, and only
+four coprime toric-form binomials. Exact support incidence puts all twelve
+generators and all 39 active variables in one highly coupled component. The
+one-second killable `std` observation timed out after 7.889 seconds; its ring
+runner nevertheless closed normally in 33.19 seconds with 2,073,952,256 bytes
+peak RSS and zero swaps. This rules out direct component splitting and any
+scientifically invalid promotion of all 26 nonunits to units. It also clarifies
+that the prefix probe measures the affine basis phase: M1 nonvanishing is
+metadata there and enters the complete route only through saturation or the
+exact Rabinowitsch presentation. The next bounded method must therefore act on
+that same localized proposition, account for every affine-binomial support
+stratum, and replay its transformations into the original equations. No
+toric saturation, partial component, prefix result, or support pattern may be
+treated as a category or enumeration verdict.
+
 The progress analyzer now reports the latest worker stage separately from the
 stage attached to the latest native Singular sample. This prevents an old
 native line from making a later worker transition appear current. It remains

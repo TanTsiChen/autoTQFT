@@ -502,23 +502,35 @@ remain open. The latter is a high-priority algorithm and handover problem:
    0.313 seconds and prefix 12 still reached the same 300-second timeout. This
    is a valid input contraction and structural observation, not a measured
    speedup, budget-extension reason, or full-run admission;
-8. inspect the fixed twelve binomials against the exact M1-unit/nonunit split.
-   Reuse the existing Laurent-character/Smith implementation only for a
-   presentation whose hypotheses and reverse transformation replay; do not add
-   another solver framework for this experiment;
-9. require exact transformation replay, complete terminal accounting, the
+8. retain the terminal fixed-prefix structure audit. Its twelve binomials use
+   39 active coordinates, split into 13 exact M1 units and 26 nonunits; none is
+   supported only on known units. Eight generators have a common monomial
+   factor, only four are coprime toric-form binomials, and exact support
+   incidence is one highly coupled component. This rejects direct component
+   splitting and direct use of the pure Laurent/Smith path. The prefix remains
+   an affine-basis workload: its recorded M1-unit set is not itself a
+   localization;
+9. construct the next bounded method on the identical M1-localized proposition,
+   either by an exact support-stratum affine-binomial decomposition that
+   accounts for every branch or by a matched localized-presentation
+   differential. Reuse the existing toric transformations and branch replay;
+   do not add another solver framework or silently declare a nonunit
+   invertible;
+10. require exact transformation replay, complete terminal accounting, the
    common canonical verifier, and fixed-output equality before any correctness
    or performance conclusion; and
-10. leave the canonical verifier unchanged until a proposition-scoped
+11. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
-The next bounded comparison must leave backend-option enumeration and test the
-fixed prefix-12 binomial presentation under an exactly replayed M1-unit/nonunit
-decomposition. If that decomposition cannot use the existing Laurent/Smith
-route, the next alternative is another equivalence-preserving algebraic
-reduction or a CAS consuming exactly that presentation. Any new engine must
-first reproduce low-rank exact outputs and then return terminal accounting on
-the bounded R4 denominator. The current msolve route starts from a different
+The next bounded comparison has left backend-option enumeration. The observed
+prefix cannot use the existing pure Laurent/Smith route and cannot be split by
+variable incidence. The next implementation unit must preserve the exact
+M1-localized variety while compactly enumerating or certifying every admissible
+zero/nonzero support stratum, then replay the result against the original
+presentation. A matched direct-chart Rabinowitsch differential is the fallback
+if that exact decomposition does not contract the denominator. Any new engine
+must first reproduce low-rank exact outputs and then return terminal accounting
+on the bounded R4 denominator. The current msolve route starts from a different
 raw presolve representation and must not be called comparable until that
 boundary is corrected. The current evidence does not admit another full
 Gröbner run.

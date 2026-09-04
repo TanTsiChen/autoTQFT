@@ -281,6 +281,21 @@ M1-unit/nonunit split and reuse the existing Laurent/Smith route only where its
 hypotheses and reverse transformation replay. Do not extend the timeout or
 launch a full R4 worker from this observation.
 
+That split is now measured rather than assumed. The twelve fixed generators
+are all binomials, but their 39 active coordinates contain only 13 exact M1
+units and 26 nonunits; no generator lies wholly in the known-unit torus. Eight
+binomials retain a common monomial factor, only four are coprime toric-form
+rows, and the complete generator-variable incidence graph is connected and
+highly coupled. Consequently neither component-wise standard bases nor the
+pure Laurent-character/Smith route is the next method. The prefix itself is an
+affine-basis workload and does not encode the M1 localization merely because
+the unit indices are reported. The next bounded implementation must work on
+the identical localized proposition: use the existing toric representation to
+enumerate or certify all admissible zero/nonzero support strata with exact
+reverse replay, or run a matched direct-chart Rabinowitsch differential if no
+safe contraction results. It must not force a nonunit to be invertible, use a
+toric saturation as the affine ideal, or start another full R4 computation.
+
 ### Exit
 
 - at least one practical supported route, or a bounded documented capability

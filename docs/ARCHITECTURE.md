@@ -93,7 +93,7 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the working P1-R107 checkpoint is intentionally
+The executable layout at the protected P1-R107 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
@@ -186,9 +186,9 @@ claim owner that validates and consumes its algorithm manifest. Claim-specific
 drivers continue to own execution and conservative whole-unit resume; ordinary
 Git and the native hook own publication. No solver, verifier, identity,
 immutable result, frozen snapshot, or scientific authority changes. The
-working inventory is 61 live-core plus 650 claim-scoped sources, or 711
-executables and 297,892 physical source lines; detached full-gate protection
-is pending.
+protected inventory is 61 live-core plus 650 claim-scoped sources, or 711
+executables and 297,892 physical source lines. Its exact detached development
+gate passed at commit `a029d33c`.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

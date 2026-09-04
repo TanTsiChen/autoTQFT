@@ -44,16 +44,15 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R107 is the current working checkpoint;
-   P1-R106 remains protected until its detached full gate closes.
+   workload and named consumer. P1-R107 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit.
    P1-R107 removes the retired generic detached operations controller after
    moving its sole current scientific duty, exact C4/NOCAT environment
    freezing, into the NOCAT recertification owner. It retains claim-specific
    drivers and resume, visible `tmux`, ordinary Git publication, immutable
-   snapshots/data, and every current mathematical owner; focused controls pass
-   and its detached full gate is pending;
+   snapshots/data, and every current mathematical owner; focused controls and
+   its exact detached full gate pass;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -177,7 +176,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R107 is the current working code checkpoint. Its lifecycle inventory has
+P1-R107 is the current protected code checkpoint. Its lifecycle inventory has
 61 `live-core` and 650 `claim-scoped` executable sources: 711 files and 297,892
 physical source lines. This remains above both the 300-file and 120,000-line
 maintainability ceilings. The checkpoint incorporates P1-R105's retirement of
@@ -189,8 +188,8 @@ current exact/toric profiles, minimal whole-unit resume, accepted external
 semantics, independently consumed exact parsing, telemetry, or immutable
 evidence. The C4/NOCAT environment-freeze policy now belongs directly to its
 recertification owner. Proposition-sized pre-cut and focused retained controls
-pass. P1-R106's exact detached development gate passed at commit `9f44b801`;
-P1-R107's detached gate remains pending.
+pass. P1-R107's exact detached development gate passed at commit `a029d33c`
+in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero swaps.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -337,7 +336,9 @@ algorithm/thread environment is moved without a compatibility wrapper into
 Current harness and operating text now name claim-specific drivers, persistent
 safe copies, visible `tmux`, and the native Git hook. The resulting inventory
 is 61 live-core plus 650 claim-scoped, or 711 executable sources and 297,892
-physical source lines. Its detached complete gate is pending.
+physical source lines. Its exact detached complete gate passed at commit
+`a029d33c` in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero swaps,
+so P1-R107 is the protected checkpoint.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

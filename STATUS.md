@@ -22,7 +22,7 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The working P1-R107 lifecycle inventory contains 711 executable sources and
+The protected P1-R107 lifecycle inventory contains 711 executable sources and
 297,892 lines: 61 `live-core`, 650 `claim-scoped`, 0 `historical`, and 0
 pending `retire`. It removes the obsolete generic detached campaign/ship/query
 controller and its self-contained test: two executables and 1,556 source
@@ -31,8 +31,9 @@ controller—the frozen C4/NOCAT algorithm and worker-thread environment—now
 lives directly in `nocat_recert.py`; its whole-set barrier and real two-query
 solver contract pass unchanged. Claim-specific drivers, their conservative
 whole-unit resume contracts, visible `tmux`, the exact solvers/verifiers, and
-all immutable data remain. P1-R106 remains the protected predecessor until the
-working P1-R107 tree completes its detached development gate.
+all immutable data remain. Its exact detached development gate passed at
+commit `a029d33c` in 222.39 seconds with 2,902,966,272 bytes peak RSS and zero
+swaps.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -204,7 +205,9 @@ scientific recertification owner. Current harness text and operating guidance
 now point to claim-specific drivers in frozen safe copies, visible `tmux`, and
 ordinary reviewed Git. Focused lifecycle, gate-inventory, registry, NOCAT
 whole-set, NOCAT real solver-contract, resource-semantics, and generated-surface
-checks pass. The detached full gate is pending.
+checks pass. Its exact detached gate passed at commit `a029d33c` in 222.39
+seconds with 2,902,966,272 bytes peak RSS and zero swaps; P1-R107 is the
+current protected checkpoint.
 
 ## Scientific state by lane
 
@@ -577,7 +580,7 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R107 is the working code checkpoint. It contains 711 executable sources
+P1-R107 is the protected code checkpoint. It contains 711 executable sources
 and 297,892 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an

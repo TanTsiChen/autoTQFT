@@ -1702,6 +1702,19 @@ fib_toric = Solve._toric_full_determinant_analysis(
 @assert !fib_toric.certified
 @assert fib_toric.branches.survivors > 0
 
+# Statistics-only gauge diagnostics must never enter the optional bounded
+# Groebner fallback.  Fibonacci closes from direct exact identities alone, so
+# disabling that fallback preserves the complete exact complement.
+fib_direct_gauge = Solve.c4_cost_aware_gauge_complement(
+    fib_labels, fib_unit, fib_Nc;
+    degree_bounds = (1, 2), smax = 1, bounded_fallback = false)
+@assert fib_direct_gauge[:complete]
+@assert fib_direct_gauge[:direct_candidate_hits] > 0
+@assert fib_direct_gauge[:bounded_candidates_attempted] == 0
+@assert Solve.c4_gauge_basis(
+    fib_keys, fib_labels, fib_unit, fib_Nc,
+    fib_direct_gauge[:complement]) == fib_fixed
+
 # A bounded chart-selector miss is not a missing mathematical chart.  The
 # completion boundary must substitute the deterministic exact full-rank
 # complement and retain an empty hint set.

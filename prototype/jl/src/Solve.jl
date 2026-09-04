@@ -170,13 +170,18 @@ the bounded Groebner fallback, and then only on rows that can still increase the
 exact rank.  This avoids paying a Groebner miss for every coordinate merely to
 select a chart.
 
+`bounded_fallback=false` stops after the direct exact-identity scan.  It is a
+structural diagnostic only: an incomplete scan still falls back to the
+deterministic full-rank chart at the caller and cannot remove a chart.
+
 This function selects a chart but proves no global theorem.  Candidate hits are
 untrusted operational handoffs; every selected zero stratum must still emit an
 exact cofactor identity and independently replay before C4 admission.
 """
 function c4_cost_aware_gauge_complement(
         labels, unit, Nc; degree_bounds = (2, 3, 4, 6, 8),
-        smax::Int = 16, gb_engine::String = "std", progress = nothing)
+        smax::Int = 16, gb_engine::String = "std", progress = nothing,
+        bounded_fallback::Bool = true)
     smax > 0 || error("C4 gauge selector exponent bound must be positive")
     gb_engine in ("std", "slimgb") ||
         error("unsupported C4 gauge-selector Groebner engine")
@@ -312,7 +317,7 @@ function c4_cost_aware_gauge_complement(
     # benchmark of every bounded miss.  Once the active rows have full exact
     # rank, further probes cannot improve scientific correctness and are skipped.
     bounded_attempts = 0
-    if active_rank < full_rank
+    if bounded_fallback && active_rank < full_rank
         fallback = sort!([i for i in candidates if !haskey(hits, i)];
                          by = i -> (length(priorities[i]), i))
         for (position, i) in enumerate(fallback)
@@ -2567,7 +2572,9 @@ function solve_pentagon(labels, unit, Nc)
             c4_cost_aware_gauge_complement(
                 labels, unit, Nc; degree_bounds = selector_db,
                 smax = selector_smax, gb_engine = selector_engine,
-                progress = selector_progress)
+                progress = selector_progress,
+                bounded_fallback =
+                    get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") != "1")
         catch err
             selector_failure = String(nameof(typeof(err)))
             nothing
@@ -2592,7 +2599,7 @@ function solve_pentagon(labels, unit, Nc)
                     gauge_selection[:bounded_candidates_attempted])
         else
             println(
-                "C4 gauge selector: bounded hints incomplete; exact default ",
+                "C4 gauge selector: structural hints incomplete; exact default ",
                 "complement=", gauge_selection[:complement])
         end
         flush(stdout)

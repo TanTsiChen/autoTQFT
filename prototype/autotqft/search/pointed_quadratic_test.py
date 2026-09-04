@@ -22,11 +22,13 @@ from autotqft.verification import closed_scalar as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_quadratic as POINTED_QUADRATIC
 from . import pointed_quadratic_s2 as S2
+from . import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 
 
 PROTOTYPE = Path(__file__).resolve().parents[2]
 V4 = POINTED_QUADRATIC.V4
 Z2_Z4 = POINTED_QUADRATIC.Z2_Z4
+Z3_Z3 = POINTED_Z3_Z3.CONSTRUCTOR
 _V4_SPEC_LIST_SHA256 = (
     "db48349d65997ccc6602d0dc86a1a10984b7e587f69ef89cb9c0975404c25837")
 _S2_PLAN_ID = (
@@ -383,10 +385,69 @@ def _local_controls():
         assert batch.request["body"]["solver_route_profile"] == (
             Z2_Z4.CONSTRUCTOR_ROUTE)
 
-    return constructions, z2_z4_control
+    z3_z3_body = Z3_Z3.stratum_document()["body"]
+    assert z3_z3_body["group_decomposition"] == ["Z/3", "Z/3"]
+    assert z3_z3_body["parameter_count"] == 27
+    assert z3_z3_body["nontrivial_associator_parameter_count"] == 0
+    assert z3_z3_body["parameter_ranges"] == {
+        "p_parameters_by_coordinate": [list(range(3)), list(range(3))],
+        "q01_parameter": list(range(3)),
+    }
+    assert z3_z3_body["development_control_parameter_codes"] == ["p11-q0"]
+    assert z3_z3_body["source_blind_search_opened"] is False
+    z3_z3_parameters = Z3_Z3.all_parameters()
+    assert len(z3_z3_parameters) == 27
+    assert len({row["parameter_id"] for row in z3_z3_parameters}) == 27
+
+    z3_z3_control = Z3_Z3.construct(Z3_Z3.build_parameter([1, 1], 0))
+    z3_z3_spec = z3_z3_control["body"]["spec"]
+    z3_z3_checks = z3_z3_control["body"]["structural_checks"]
+    assert (len(z3_z3_spec["N"]), len(z3_z3_spec["F"]),
+            len(z3_z3_spec["R"])) == (81, 512, 64)
+    assert z3_z3_spec["F"]["e1|e1|e1|0|2e1|2e1"] == {"rat": [1, 1]}
+    assert z3_z3_spec["R"]["e1|e1|2e1"] == {
+        "coeffs": [1, 1, 1],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2,
+    }
+    assert z3_z3_spec["R"]["2e1|e1|0"]["root_index"] == 1
+    assert z3_z3_checks["group_product_checks"] == 81
+    assert z3_z3_checks["associativity_checks"] == 729
+    assert z3_z3_checks["normalized_cocycle_checks"] == 2187
+    assert z3_z3_checks["normalized_braiding_checks"] == 162
+    assert z3_z3_checks["pentagon_cocycle_checks"] == 6561
+    assert z3_z3_checks["left_hexagon_checks"] == 729
+    assert z3_z3_checks["right_hexagon_checks"] == 729
+    coordinates = [
+        tuple(row["coordinate"]) for row in z3_z3_body["label_coordinates"]]
+    assert all(any(
+        (2 * x[0] * y[0] + 2 * x[1] * y[1]) % 3
+        for y in coordinates) for x in coordinates[1:])
+
+    _rejects(lambda: Z3_Z3.build_parameter([3, 0], 0),
+             "an out-of-range first Z3 p parameter")
+    _rejects(lambda: Z3_Z3.build_parameter([0, 0], 3),
+             "an out-of-range Z3 cross parameter")
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-pointed-quadratic-z3-z3-adapter-") as temporary:
+        root = Path(temporary)
+        candidate_raw = _write_source(
+            root, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
+            producer_kind="deterministic_constructor")
+        batch = COMPLETION.complete_pointed_quadratic_z3_z3(
+            candidate_raw, root=os.fspath(root))
+        proposal_id = batch.proposal_ids[0]
+        _reference, raw = batch.proposal(proposal_id)
+        completed = CI.loads_exact_json(raw.decode("utf-8"))
+        assert (len(completed["N"]), len(completed["F"]),
+                len(completed["R"])) == (81, 512, 64)
+        assert batch.request["body"]["solver_route_profile"] == (
+            Z3_Z3.CONSTRUCTOR_ROUTE)
+
+    return constructions, z2_z4_control, z3_z3_control
 
 
-def _julia_controls(constructions, z2_z4_control):
+def _julia_controls(constructions, z2_z4_control, z3_z3_control):
     julia = os.environ.get("JULIA_BIN", "").strip()
     project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -423,10 +484,22 @@ def _julia_controls(constructions, z2_z4_control):
             "path": os.fspath(z2_z4_mutation_path),
             "expected": "DISPROVED",
         })
+        z3_z3_path = root / "z3-z3-control.json"
+        z3_z3_path.write_bytes(CI.canonical_bytes(
+            z3_z3_control["body"]["spec"]))
+        rows.append({"path": os.fspath(z3_z3_path), "expected": "PROVED"})
+        z3_z3_mutation = copy.deepcopy(z3_z3_control["body"]["spec"])
+        z3_z3_mutation["R"]["e1|e1|2e1"] = {"rat": [1, 1]}
+        z3_z3_mutation_path = root / "z3-z3-r-mutation.json"
+        z3_z3_mutation_path.write_bytes(CI.canonical_bytes(z3_z3_mutation))
+        rows.append({
+            "path": os.fspath(z3_z3_mutation_path),
+            "expected": "DISPROVED",
+        })
         manifest_path = root / "manifest.json"
         manifest_path.write_bytes(CI.canonical_bytes({
             "schema": "pointed-quadratic-verifier-manifest@test-v1",
-            "expected_counts": {"PROVED": 33, "DISPROVED": 2},
+            "expected_counts": {"PROVED": 34, "DISPROVED": 3},
             "rows": rows,
         }))
         result = subprocess.run(
@@ -443,7 +516,7 @@ def _julia_controls(constructions, z2_z4_control):
                 result.stdout + result.stderr)
         assert result.stdout.strip() == (
             "pointed_quadratic_verifier_driver: PASS "
-            "proved=33 disproved=2")
+            "proved=34 disproved=3")
 
 
 def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):
@@ -474,6 +547,30 @@ def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):
 
 def _real_z2_z4_control(output_directory):
     _real_z2_z4_member(output_directory, [1, 1], 1)
+
+
+def _real_z3_z3_control(output_directory):
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-pointed-z3-z3-real-source-") as temporary:
+        source = Path(temporary)
+        _write_source(
+            source, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
+            producer_kind="deterministic_constructor")
+        summary = EVIDENCE.run_real(
+            "candidate.json", source_root=os.fspath(source),
+            output_directory=output_directory, environment=os.environ.copy())
+    assert EVIDENCE.reopen(output_directory) == summary
+    assert summary["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
+    assert summary["complete_exact_nfr_materialized"] is True
+    assert summary["public_durable_reopen_passed"] is True
+    spec = CI.loads_exact_json(
+        (Path(output_directory) / "SPEC.json").read_text(encoding="utf-8"))
+    assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (81, 512, 64)
+    assert all(summary[key] is False for key in (
+        "scientific_authority", "category_identity_authority",
+        "external_comparison_authority", "novelty_authority",
+        "release_authority", "product_authority"))
+    print("z3_z3_real_control " + CI.canonical_json(summary))
 
 
 def _real_z2_z4_orbit_audit(output_directory, parameter_audit):
@@ -516,14 +613,17 @@ def main():
     parser.add_argument("--julia", action="store_true")
     real = parser.add_mutually_exclusive_group()
     real.add_argument("--real-z2-z4")
+    real.add_argument("--real-z3-z3")
     real.add_argument("--real-z2-z4-orbit-audit")
     options = parser.parse_args()
-    constructions, z2_z4_control = _local_controls()
+    constructions, z2_z4_control, z3_z3_control = _local_controls()
     parameter_audit = _z2_z4_parameter_orbit_audit(z2_z4_control)
     if options.julia:
-        _julia_controls(constructions, z2_z4_control)
+        _julia_controls(constructions, z2_z4_control, z3_z3_control)
     if options.real_z2_z4:
         _real_z2_z4_control(options.real_z2_z4)
+    if options.real_z3_z3:
+        _real_z3_z3_control(options.real_z3_z3)
     if options.real_z2_z4_orbit_audit:
         _real_z2_z4_orbit_audit(
             options.real_z2_z4_orbit_audit, parameter_audit)
@@ -532,11 +632,13 @@ def main():
         "v4_spec_bytes_unchanged=true z2_z4_domain_points=64 "
         "z2_z4_automorphisms=8 z2_z4_parameter_orbits=30 "
         "z2_z4_development_controls=1 complete_nfr=true adapter=true "
+        "z3_z3_domain_points=27 z3_z3_development_controls=1 "
         "s2_eligible_orbits=29 s2_slots=4+4 s2_opened=false "
-        "julia=%s real_z2_z4=%s "
+        "julia=%s real_z2_z4=%s real_z3_z3=%s "
         "real_z2_z4_orbit_audit=%s authority=false" % (
             str(options.julia).lower(),
             str(bool(options.real_z2_z4)).lower(),
+            str(bool(options.real_z3_z3)).lower(),
             str(bool(options.real_z2_z4_orbit_audit)).lower()))
 
 

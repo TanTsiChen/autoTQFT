@@ -89,6 +89,7 @@ prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_s2.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
+prototype/autotqft/search/pointed_quadratic_z3_z3.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/closed_scalar.py,live-core
 prototype/autotqft/verification/environment.py,live-core

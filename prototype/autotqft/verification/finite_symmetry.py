@@ -15,6 +15,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
+from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import closed_scalar as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -28,6 +29,7 @@ SUPPORTED_CONSTRUCTOR_ROUTES = frozenset({
     BRAIDED_TY_V4.CONSTRUCTOR_ROUTE,
     POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
     POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
+    POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
 })
 
 

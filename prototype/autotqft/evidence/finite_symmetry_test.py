@@ -19,12 +19,14 @@ from autotqft.search import braided_ty_v4 as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
+from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3_MODULE
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.evidence import finite_symmetry as RESULT
 
 
 POINTED_QUADRATIC = POINTED_QUADRATIC_MODULE.V4
 POINTED_QUADRATIC_Z2_Z4 = POINTED_QUADRATIC_MODULE.Z2_Z4
+POINTED_QUADRATIC_Z3_Z3 = POINTED_Z3_Z3_MODULE.CONSTRUCTOR
 
 
 def _rejects(action, label):
@@ -299,7 +301,10 @@ def main():
                  POINTED_QUADRATIC, (16, 27, 9)),
                 ("quadratic-z2-z4",
                  POINTED_QUADRATIC_Z2_Z4.build_parameter([1, 1], 1),
-                 POINTED_QUADRATIC_Z2_Z4, (64, 343, 49))):
+                 POINTED_QUADRATIC_Z2_Z4, (64, 343, 49)),
+                ("quadratic-z3-z3",
+                 POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
+                 POINTED_QUADRATIC_Z3_Z3, (81, 512, 64))):
             candidate_file, _candidate = _write_source(
                 source, stem, parameter, constructor,
                 "deterministic_enumerator", stem + "-test@v1")
@@ -335,7 +340,7 @@ def main():
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=4 complete=true qualified_verifier=true identity=true "
+        "families=5 complete=true qualified_verifier=true identity=true "
         "production_vertical=1 atomic=true resume=false authority=false")
 
 

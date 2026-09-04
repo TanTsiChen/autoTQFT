@@ -22,13 +22,22 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The current exact scientific-development checkpoint is `acba2fbf`. Its
-lifecycle inventory contains 689 executable sources and 286,021 physical
-source lines: 62 `live-core`, 627 `claim-scoped`, 0 `historical`, and 0 pending
-`retire`. A fresh exact recount corrects P1-R114's previously documented
+The current exact repository checkpoint is `2b9f0589`; the latest scientific
+kernel change remains `acba2fbf`. Its lifecycle inventory contains 686
+executable sources and 284,758 physical source lines: 62 `live-core`, 624
+`claim-scoped`, 0 `historical`, and 0 pending `retire`. P1-R115 removes the
+closed residual own-canon known-match predecessor and its two controls, while
+the complete finite-symmetry category vertical, retained causal-survivor and
+Spine identities, all five current R4_005 stages, and the exact clean-safe-copy
+gate remain positive. It intentionally removes the ability to rerun that old
+comparison implementation; frozen data/results and Git history remain, and a
+future reference comparison must use the live owners. Details are in the
+[P1-R115 contraction report](docs/reports/p1-r115-residual-own-canon-known-match-contraction-2026-09-04.md).
+
+A fresh exact recount corrects P1-R114's previously documented
 285,911-line total to 285,973; the accepted rank-16 streaming optimization
 then adds a net 48 source lines. P1-R114 at `cd3f789a` remains the protected
-refactor checkpoint: it physically removes two orphaned claim-scoped
+predecessor refactor checkpoint: it physically removes two orphaned claim-scoped
 batch-identity roots totaling 433 source lines, and its pre/post live
 identity, retained Spine, Python identity, and full finite-symmetry controls
 pass, as does the exact clean-safe-copy gate in 214.86 seconds with
@@ -825,12 +834,12 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R114 is the current protected refactor checkpoint. It contains 689
-executable sources and 285,973 physical source lines, including the
-62-source/16,529-line live core. The current `acba2fbf` scientific tree
-contains the same 689 sources and 286,021 lines after the accepted 48-line
-net PERF3 change. P1-R114's exact clean-safe-copy gate passed at
-`cd3f789a` in 214.86 seconds with 2,813,296,640 bytes peak RSS and zero swaps.
+P1-R115 is the current protected refactor checkpoint. It contains 686
+executable sources and 284,758 physical source lines, including the
+62-source/16,530-line live core. It follows the accepted `acba2fbf` PERF3
+scientific kernel and removes three residual claim-scoped executables totaling
+1,221 lines. P1-R115's exact clean-safe-copy gate passed at `2b9f0589` in
+208.56 seconds with 3,116,187,648 bytes peak RSS and zero swaps.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.

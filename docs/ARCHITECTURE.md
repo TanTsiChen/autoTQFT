@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R114 checkpoint is intentionally
+The executable layout at the protected P1-R115 checkpoint is intentionally
 asymmetric:
 
 - the 62-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 627 claim-scoped sources are named experiments,
+- the remaining 624 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -113,9 +113,17 @@ process-local orbit-context/lattice reuse because its 0.72-percent aggregate
 time gain came with about 63-percent higher peak RSS. The candidate outputs
 were byte-identical and independently validated, but the live route was
 restored exactly and exposes no prepared-context or persistent-cache API.
-The next fixed-workload optimization belongs inside orbit canonicalization:
-stream candidates and avoid repeatedly serializing common support/lattice
-material without changing the identity format.
+The later fixed-workload optimization therefore stayed inside orbit
+canonicalization: it streams candidates and avoids repeatedly serializing
+common support/lattice material without changing the identity format.
+
+P1-R115 removes only the subsequently closed residual own-canon known-match
+leaf and its two controls. That deliberately retires the current executable
+replay of the old comparison while retaining its frozen data/results and exact
+Git history. New reference comparison must consume the live completion,
+verification, identity, and evidence owners; no compatibility wrapper replaces
+the deleted stack. The protected inventory is 62 live-core plus 624
+claim-scoped executables, or 686 sources and 284,758 lines.
 
 Current consumers use direct N and based-ring component owners, the shared
 independent C6/C7 mathematics selected by their claims, and the common
@@ -382,9 +390,11 @@ SP2-mint/canonicalization cost is a separate fixed-workload question.
 The live rapid path and older category/Atlas paths still expose two Julia
 orbit-identity implementations: `ScalarIdentity.jl` is the live
 Python-controlled owner, while claim-scoped `Spine.jl` remains consumed by
-named Atlas, C7, and causal-survivor routes. Do not copy this optimization
-into both. The next P1-R audit must either prove a single-owner cutover on
-fixed exact outputs or retain both with explicit scientific roles.
+named C4, Atlas, C7, causal-survivor, and refinement routes. P1-R115 does not
+alter those consumers. Do not copy the streamed-orbit optimization into both.
+A later P1-R audit must first map the whole cluster and then either prove a
+single-owner cutover on fixed exact outputs or retain both with explicit
+scientific roles.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

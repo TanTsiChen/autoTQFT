@@ -30,6 +30,17 @@ qualification is excluded from ordinary pre-push. The Julia aggregate creates
 no shared verdict object, but its process runtime state is shared and wrapper
 modules do not establish process isolation.
 
+**Residual-current checkpoint (2026-09-04):** the 2026-08-20 paragraph above
+records the then-current gate and is not retroactively rewritten. P1-R115 now
+removes that residual source-blind own-canon known-match sentinel, its focused
+predecessor control, and their one G2 selector after pre-cut replay and
+post-cut complete-category, retained-identity, R4, and full-gate controls. The
+ordinary inventory remains 37 exact G0/G1 entries and the claim-scoped selector
+count is nine. Frozen historical data/results and Git recovery remain; future
+reference comparison must be a minimum consumer of live owners rather than a
+revival of the retired stack. This contraction changes neither the validation
+layers nor any scientific authority boundary.
+
 **Decision handle:** `VALIDATION-LAYERS-V1`
 
 **Builds on:**

@@ -82,19 +82,18 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R114 is the current protected refactor
-   checkpoint, while `acba2fbf` is the current scientific-development
-   checkpoint.
-   It removes two orphaned claim-scoped Julia batch-identity roots totaling
-   433 source lines while the live `ScalarIdentity` route, retained Spine
-   consumers, and complete finite-symmetry path remain positive. Its exact
-   committed clean-safe-copy gate passed at `cd3f789a` in 214.86 seconds with
-   2,813,296,640 bytes peak RSS and zero swaps.
-   The next whole-consumer audit should first test whether the duplicate
-   claim-scoped causal-survivor/`Spine` identity route can be cut over to the
-   live Python-controlled `ScalarIdentity` owner. Current Atlas, C7, and
-   category-lane consumers prevent deletion by reachability alone; require an
-   exact fixed-output differential before any removal or language change.
+   workload and named consumer. P1-R115 is the current protected refactor
+   checkpoint, while `acba2fbf` remains the current scientific-kernel
+   checkpoint. It removes the closed residual own-canon known-match
+   predecessor and two controls: three claim-scoped executables and 1,221
+   source lines. The live complete-category path, retained causal-survivor and
+   Spine identities, current R4_005 stages, and exact clean-safe-copy gate
+   remain positive. The protected inventory is 62 live-core plus 624
+   claim-scoped executables, 686 sources and 284,758 lines. The audit did not
+   justify a whole causal-survivor/`Spine` cutover: current C4, Atlas, C7, and
+   refinement consumers require a fixed exact-output differential over the
+   complete cluster before removal or language change. Do not copy the live
+   `ScalarIdentity` optimization into both owners.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -116,7 +115,7 @@ The current executable slice is:
    frozen evidence, but no current consumer uses the generators; immutable
    artifacts, source universes, generic external-error admission, and every
    unresolved disposition remain. The repository-wide contraction is still
-   incomplete because the current P1-R114 tree contains 627 claim-scoped
+   incomplete because the current P1-R115 tree contains 624 claim-scoped
    executable sources and the physical ceiling is unmet; the next wave begins
    when another whole consumer
    has a current owner or a fixed-workload language/kernel cutover can remove
@@ -133,11 +132,12 @@ The current executable slice is:
    differential, and the complete clean-safe-copy gate pass. The subsequent
    identity audit found two batch roots whose consumers were already absent;
    P1-R114 removes them without reviving their old identity stacks or adding
-   a replacement wrapper. The next P1-R unit requires a fresh whole-consumer
-   audit or fixed-workload
-   language/kernel cutover; do not grow a second framework;
+   a replacement wrapper. P1-R115 then removes the remaining closed
+   own-canon known-match leaf, its focused/source-blind controls, and its one
+   G2 selector. The next P1-R unit requires a fresh whole-consumer map or
+   fixed-workload language/kernel cutover; do not grow a second framework;
 3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
-   P1-R114 is now protected; that alone does not justify restarting Z14. The
+   P1-R115 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
    `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
@@ -302,12 +302,12 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R114 is the current protected checkpoint. Its lifecycle inventory has 62
-`live-core` and 627 `claim-scoped` executable sources: 689 files and 285,973
-physical source lines. The current `acba2fbf` scientific tree retains the same
-file count and has 286,021 lines after PERF3's net 48-line change. P1-R114's
-exact clean-safe-copy gate passed at `cd3f789a` in
-214.86 seconds with 2,813,296,640 bytes peak RSS and zero swaps. This remains
+P1-R115 is the current protected checkpoint. Its lifecycle inventory has 62
+`live-core` and 624 `claim-scoped` executable sources: 686 files and 284,758
+physical source lines. The accepted `acba2fbf` PERF3 kernel remains the latest
+scientific change; P1-R115 then removes three residual claim-scoped
+executables and 1,221 lines. Its exact clean-safe-copy gate passed at
+`2b9f0589` in 208.56 seconds with 3,116,187,648 bytes peak RSS and zero swaps. This remains
 above both the 300-file and 120,000-line maintainability ceilings. The
 sequence builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of

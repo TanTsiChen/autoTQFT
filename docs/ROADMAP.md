@@ -248,14 +248,16 @@ of `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
 the defects to resolve in the consumed path. The audit is evidence for that
 selection, not qualification of the full acceptance or artifact CLI path.
 
-First reconcile the scientific capability map using the
+Use the [scientific capability and handoff map](design/realization-protocol.md#3-logical-responsibilities-and-connections),
+reconciled against the
 [early-design preservation audit](reports/early-realization-design-preservation-audit-2026-09-04.md).
-Give construction routes, complementary outputs, mechanism validity studies,
-search experiments, and controls explicit roles. Mark initial, later, and
-superseded items with reasons; retain their connections without adopting the
-old protocol's unsafe rules or fixing a universal schema.
+It retains construction routes, complementary outputs, the four mechanism
+connections and validity studies, search experiments, and control purposes.
+The initial lattice ED path exercises a bounded part of this scope; later
+branch implementations follow concrete studies. Historical universal gates,
+unsafe extraction rules, and fixed proposal quotas remain superseded.
 
-Then map requested observations and validation obligations to the information
+First map requested observations and validation obligations to the information
 ED must consume, derive, and retain. Record mandatory and conditional inputs,
 their scientific meaning, ownership, checks, and behavior when evidence is
 missing. Reuse the existing assembly, instantiation, conformance, observation,
@@ -288,8 +290,21 @@ Preserve previous studies and selection history in external run roots; the
 fork's whole-workspace cleanup is not an integration default. The first concrete
 request must identify its worker, independent checks, and retained outputs.
 The review does not imply adoption of the whole branch or qualification of its
-results. Subsequent studies address stronger realization evidence and proposal
-feedback under their own declared scopes.
+results. After qualifying the supplied-model ED path, connect a fixed verified
+target to downstream comparison and test the resulting evidence assessments.
+Then exercise automated model proposal and feedback under a declared search
+scope, preserving the full attempt history and suitable validation controls.
+A supplied candidate tests numerical integration, not proposal automation;
+passing that study does not qualify the entire automated research loop.
+
+Subsequent studies can strengthen realization evidence, explore parameter
+regions, compare mechanism-guided and direct proposals, simplify interactions,
+or obtain an independent second realization. Select DMRG when larger systems
+and its capabilities answer a concrete unresolved question. Select wire,
+continuum/FQHE, action, solvability, or platform work for their own bounded
+scientific outputs and demonstrated connections; these remain active scope
+without becoming prerequisites for the ED implementation. Their concrete
+priority, including any platform flagship, remains to be confirmed.
 
 This sequence does not require global category classification, a public writer,
 or DMRG. It does require the actual target's exact prerequisites and the

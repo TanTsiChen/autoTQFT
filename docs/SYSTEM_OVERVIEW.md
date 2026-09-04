@@ -7,32 +7,23 @@ in [Status](../STATUS.md) and the [Roadmap](ROADMAP.md).
 
 ## Logical flow
 
-```text
-proposal methods
-      |
-      v
-untrusted candidates
-      |
-      v
-exact completion -----> complete N/F or N/F/R
-      |
-      v
-qualified exact verifier
-      |
-      v
-identity/equivalence
-      |
-      v
-retained scientific evidence
-      |
-      +--> external comparison / benchmark
-      +--> future admission, release, and knowledge views
-      +--> typed TQFT target --> model proposal --> explicit Hamiltonian
-                                   ^                       |
-                                   |                       v
-                               feedback             implementation checks
-                                   |                       |
-                            evidence assessment <-- observations <-- numerics
+```mermaid
+flowchart TD
+    P["Category and symmetry proposals"] --> C["Exact completion: complete N/F or N/F/R"]
+    C --> V["Qualified verification and scoped identity"]
+    V --> T["Typed TQFT target"]
+    T --> H["Construction and model proposals"]
+    H --> N["Explicit model, conformance, numerics, observations"]
+    N --> A["Analysis and realization assessment"]
+    T --> A
+    H --> B["Complementary construction and presentation results"]
+    V --> K["Retained evidence and research history"]
+    A --> K
+    B --> K
+    K --> E["External comparison and benchmarks"]
+    K --> R["Future admission, release, and knowledge views"]
+    K -. next candidates and tests .-> H
+    K -. new theory questions .-> P
 ```
 
 Each arrow is checked. No component acquires the next component's authority by
@@ -143,18 +134,39 @@ TQFT presentation. A realization target may then guide Hamiltonian proposal
 and numerical study. Exact categorical evidence and empirical finite-size
 evidence remain separate claim graphs.
 
-Realization consumes a fixed suitable target without waiting for a complete
-theory catalogue. The numerical component can analyze a specified Hamiltonian
-without knowing its proposed target; comparisons consume its observations and
-quality evidence downstream. Optional mechanism or effective-theory artifacts
-guide and explain research while preserving their own assumptions and claims.
+The physical development mainline is a general lattice study. Coupled-wire,
+continuum many-body/FQHE, and action/presentation studies retain useful outputs
+of their own. Explicit physical maps connect constructions when justified;
+they do not transfer phase evidence by association. A construction route, a
+physical model class, and a numerical method are different choices.
 
-The shared framework connects scientific responsibilities through explicit
-inputs and evidence. It does not require one schema for theory and numerics,
-a universal observable battery, or one Boolean realization verdict. The
-[realization design](design/realization-protocol.md) separates confirmed
-requirements from concrete choices to review during development. Package
-layout and method protocols are not fixed by this logical diagram.
+Realization consumes a fixed suitable target through an immutable public
+reading boundary without waiting for a complete theory catalogue. The
+numerical component can also analyze a specified Hamiltonian without a target.
+Target comparison consumes observations and achieved-quality evidence
+downstream. Numerical interpretations that motivate new categories remain
+proposals for the independent exact theory loop.
+
+The numerical path separates physical model assembly, finite instantiation,
+compilation and conformance, campaign/run planning, solver outputs, observable
+extraction, and assessment. A backend states which physical inputs and
+observation methods it supports. ED drives the first implementation; a later
+DMRG backend would reuse physical questions and evidence semantics while
+retaining its own representation, conformance, applicability, and quality
+checks. Neither must inherit the other's internal encoding.
+
+Mechanisms supply anchors, predictions/falsifiers, comparison/diagnosis, and
+presentation relations. Measurements return validity domains. Several
+mechanisms can accompany one model, several models can correspond to one
+target, and a model family can have different phase claims in different
+regions. Retained evidence therefore supports a graph of scoped relations,
+including conflicts and unknowns, rather than one category label per model.
+
+The [realization design](design/realization-protocol.md#3-logical-responsibilities-and-connections)
+maps these handoffs to existing contracts and records the route capabilities.
+It separates scientific requirements from concrete choices to review during
+development. This shared framework does not prescribe one universal schema,
+observable battery, package per responsibility, or Boolean realization verdict.
 
 ## Operational plane
 

@@ -265,6 +265,38 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** identifies the scalar ground-space projection condition used to review local-indistinguishability diagnostics, including the allowed zero scalar.
 - **Applicability:** a finite set of numerical projections does not establish the theorem's local-domain, TQO-2, or perturbation hypotheses. The review's normalization counterexample is a separate elementary calculation.
 
+### `Levin_Wen_string_net_construction@arxiv_cond_mat_0404617v2`
+
+- **Source:** Michael A. Levin and Xiao-Gang Wen, [*String-net condensation: A physical mechanism for topological phases*](https://arxiv.org/abs/cond-mat/0404617v2).
+- **Pin:** arXiv:cond-mat/0404617v2.
+- **Locator:** Section IV.2, Eqs. (10)--(14) and the subsequent fixed-point coefficient discussion.
+- **Repository role:** motivates controlled lattice constructors, exact reference claims, and deformation anchors.
+- **Applicability:** check the selected construction's categorical data, unitarity, coefficients, finite geometry, and actual output. This source does not establish an arbitrary target's membership in the construction domain or qualify repository numerics.
+
+### `Christian_et_al_string_net_center@arxiv_2303_04711v1`
+
+- **Source:** Jessica Christian, David Green, Peter Huston, and David Penneys, [*A lattice model for condensation in Levin-Wen systems*](https://arxiv.org/abs/2303.04711v1).
+- **Pin:** arXiv:2303.04711v1.
+- **Locator:** Abstract, statement identifying localized excitations with the Drinfeld center of the unitary fusion input.
+- **Repository role:** distinguishes a string-net construction's fusion-category input from its anyon-theory output in the capability map.
+- **Applicability:** a descriptive route boundary only; a particular input, center computation, target equivalence, or condensation construction still requires its own premises and checks. Abstract-level inspection does not qualify a theorem implementation.
+
+### `Walker_Wang_bulk_construction_scope@arxiv_1104_2632v2`
+
+- **Source:** Kevin Walker and Zhenghan Wang, [*(3+1)-TQFTs and Topological Insulators*](https://arxiv.org/abs/1104.2632v2).
+- **Pin:** arXiv:1104.2632v2.
+- **Locator:** Abstract, unitary braided input and (3+1)-dimensional construction scope.
+- **Repository role:** preserves a distinct bulk-construction route and prevents its dimensional claim from being silently identified with a standalone lower-dimensional model.
+- **Applicability:** this binding covers input and dimensional scope only. It does not certify a chosen boundary, universal realization coverage, finite-slab reduction, or repository implementation.
+
+### `Teo_Kane_coupled_wire_construction@arxiv_1111_2617v1`
+
+- **Source:** Jeffrey C. Y. Teo and C. L. Kane, [*From Luttinger liquid to non-Abelian quantum Hall states*](https://arxiv.org/abs/1111.2617v1).
+- **Pin:** arXiv:1111.2617v1.
+- **Locator:** Abstract, coupled interacting wires and the anisotropic-lattice/FCI starting-point discussion.
+- **Repository role:** motivates wire construction, anchor, and comparison studies as concrete complementary uses.
+- **Applicability:** this descriptive binding does not qualify a compiler grammar, an arbitrary coupling's relevance, an isotropic continuation, or a numerical phase claim. Those require a selected construction and independent evidence.
+
 ### `DMNO_Lagrangian_algebra_center@arxiv_1009_2117v2`
 
 - **Source:** Alexei Davydov, Michael Mueger, Dmitri Nikshych, and Victor Ostrik, [*The Witt group of non-degenerate braided fusion categories*](https://arxiv.org/abs/1009.2117v2).

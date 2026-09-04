@@ -7,11 +7,32 @@ Verifiable numerical characterization then supports, excludes within a stated
 scope, or leaves unresolved the proposed low-energy realization. Evidence feeds
 subsequent proposals and tests.
 
-The central physical question is whether a candidate Hamiltonian realizes the
-TQFT associated with a given category and its required additional structures.
-Strong finite-size evidence, informative counterevidence, and explicit
-remaining ambiguity are scientific outputs. The knowledge base preserves
-these outputs and their histories for continued research.
+The central physical question is: given a verified category and the structures
+that specify its intended TQFT, which microscopic models can realize that
+theory at low energies, under which physical constraints, and what evidence
+supports or excludes each proposed realization? Automation must preserve the
+possibility that a construction is unavailable, a candidate fails, or the
+accessible data cannot distinguish the remaining hypotheses.
+
+This supports several distinct scientific outputs:
+
+- complete verified categories, typed TQFT presentations, and scoped identity
+  or classification results;
+- physical candidates and checked construction claims, including new or
+  simpler realizations and independent constructions of a previously studied
+  target;
+- reproducible observations and scoped realization assessments, including
+  affirmative evidence, counterevidence, and unresolved alternatives;
+- parameter-region and mechanism-validity knowledge, with assumptions and
+  untested regions visible; and
+- measured search performance and realization coverage for declared target
+  and route sets, retaining unsuccessful attempts and informative exclusions.
+
+A new model for a known phase, a new category, a solvable model, and improved
+evidence for a known candidate are different achievements. The knowledge base
+preserves their relations and histories; none is inferred from a generic
+success flag. Global classification and universal decidability of physical
+realization are not prerequisites or promises of this research loop.
 
 This page explains the scientific hierarchy. [Status](../STATUS.md) owns
 current results and the [roadmap](ROADMAP.md) owns execution order.
@@ -201,6 +222,13 @@ without waiting for category classification or external comparison to finish.
 A parameter point is a valid initial question; stability over a region is a
 separate stronger proposition.
 
+The relation is many-to-many: one target can have several physical realizations,
+one Hamiltonian family can support different phase hypotheses in different
+regions, and several mechanisms can explain aspects of the same model. A model
+family therefore has no single authoritative category label. Category and
+symmetry search remain complementary mathematical coordinates; construction
+routes and numerical methods are separate choices within the physical study.
+
 Model specification, implementation conformance, numerical solution,
 observable extraction, and physical interpretation have distinct verification
 obligations. Numerical studies retain raw data, finite-size assumptions,
@@ -221,10 +249,11 @@ with a target does not guarantee unique identification. Missing data,
 unresolved alternatives, and operational failures remain explicit.
 
 Known constructions and generic-model search are complementary methods.
-Experimental platforms and construction families are declared restrictions
-of a study, not the definition of realization success. Calibration,
-reproduction, new microscopic realizations, and new topological phases have
-different scientific meanings.
+Construction anchors, few-body and local-space simplification, comparisons
+between independent realizations, and tests of mechanism-guided versus direct
+proposal are retained research questions. Experimental platforms are declared
+restrictions of selected studies. Their observables and engineering advantages
+can motivate later work without defining success for every lattice candidate.
 
 The [realization design](design/realization-protocol.md) develops these
 requirements while leaving concrete protocols and interfaces for incremental

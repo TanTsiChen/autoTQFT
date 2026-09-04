@@ -33,6 +33,14 @@ candidates, and topological action presentations as complementary outputs.
 Section 8 distinguishes their roles; preserving them does not require the
 first ED implementation to support every route.
 
+Keep three choices separate. The scientific mainline connects verified targets
+to physical candidates and tested realization claims. Construction routes
+provide alternative ways to propose or derive those candidates. Numerical
+methods provide capabilities for testing them. ED is the first numerical
+method; it is neither a class of physical realizations nor the complete
+scientific objective. Evidence retention, method qualification, and search
+accounting serve all routes.
+
 | Confirmed requirement | Choice to confirm during development |
 |---|---|
 | Exact target data and explicit TQFT interpretation | First target, supported input profile, and concrete interchange format |
@@ -71,6 +79,15 @@ by a physical target. Check the actual target's prerequisites. Global
 category classification, external-database exhaustion, and public database
 release are separate propositions, not prerequisites for one bounded study.
 
+Use the existing target contract to make spatial dimension, standalone or
+boundary status, bosonic or fermionic microscopic class, local transparent
+sectors and spin structure where needed, unitarity, symmetry/enrichment,
+orientation, anomaly, and invertible-sector scope explicit. Distinguish a
+central-charge phase from a chosen lift. An exact nonunitary category remains
+a mathematical result; exact coherence alone does not qualify it as a target
+for ordinary Hermitian equilibrium lattice matter. Require only the additional
+structures used by the selected claim, with missing prerequisites visible.
+
 A parameter point is a legitimate initial question. Stability over a region
 is a stronger subsequent claim; a proposer need not establish that region
 before proposing the model. Spatial dimension, locality, Hermiticity,
@@ -84,36 +101,84 @@ applicability and the actual output-to-target relation.
 
 ## 3. Logical responsibilities and connections
 
-The diagram describes the mainline lattice study's scientific responsibilities,
-not settled package boundaries or a requirement for one executable per box.
-Complementary outputs in Section 8 retain their own claim scopes.
+The framework connects two propose-and-verify loops and their retained
+knowledge. Category and symmetry proposals enter exact completion,
+verification, and identity. Physical proposals enter model checks, numerical
+characterization, and scoped assessment. Both loops can advance independently;
+their connection is a checked target and an evidence-backed correspondence.
 
 ```mermaid
-flowchart LR
-    C["Verified category and typed target"] --> P["Model proposal"]
-    P --> H["Explicit Hamiltonian"]
-    H --> N["Implementation checks and numerical solution"]
-    N --> O["Observations and quality evidence"]
-    O --> A["Scoped evidence assessment"]
-    C --> A
-    A --> P
-    E["Optional mechanism or effective theory"] -.-> P
-    H -.-> E
-    O -.-> E
+flowchart TD
+    C["Category and symmetry proposal"] --> V["Exact completion, verification, identity"]
+    V --> T["Typed target and prediction data"]
+    T --> P["Construction and model proposal"]
+    P --> H["Explicit model and finite instances"]
+    H --> N["Conformance, numerical solution, extraction"]
+    N --> O["Observations and achieved quality"]
+    T --> A["Analysis and realization assessment"]
+    O --> A
+    T --> B["Complementary model and presentation studies"]
+    B -. explicit bridge .-> H
+    B --> K["Retained claims, artifacts, and selection history"]
+    V --> K
+    A --> K
+    K -. research questions .-> C
+    K -. next candidates and tests .-> P
+    E["Mechanisms and controlled limits"] -.-> P
+    E -. predictions for study planning .-> N
+    O -. validity tests .-> E
+    E --> K
 ```
 
-Preserve the existing distinction between model specification, compiled
-implementation, raw numerical results, observable estimates, analysis, and
-physical interpretation. The names in
-[Theory and realization contracts](../THEORY_AND_REALIZATION_CONTRACTS.md)
-are an existing vocabulary to review and reuse, not evidence that all of
-their draft formats already have qualified implementations.
+These are logical responsibilities, not settled packages or one executable per
+box. All stages retain the artifacts needed to check their claims; the diagram
+shows selected connections rather than every storage operation. The mechanism
+arrow supplies planning information, never replacement observations. Section 8
+specifies its four connections and the complementary routes.
 
-The numerical component must also accept a fully specified lattice problem
-without a target category and retain meaningful observations. Target
-comparison is a downstream use of those observations. Target knowledge
-needed to construct a Hamiltonian or choose an observable is explicit input;
-it must not silently become an observed result.
+### Handoffs and existing semantic owners
+
+| Responsibility | Consumes and produces | Check at the boundary |
+|---|---|---|
+| Exact theory | Proposals become complete category artifacts, verified structures, and scoped identity evidence | Reuse the qualified exact verifier and public artifact reader; a proposal or partial table is not a verified target |
+| Target interpretation | Verified artifacts plus the physical question become a `RealizationTargetSpec`, requested topological data, conventions, and hypotheses | Check actual prerequisites, request accounting, and missing data; no implicit category-to-TQFT cast |
+| Construction and proposal | Target, constraints, optional seeds/mechanisms, and search history become a candidate model or construction result | Declare applicability, actual output-to-target relation, assumptions, guarantees, and remaining obligations |
+| Model and finite instance | `HamiltonianAssemblySpec` and `HamiltonianSpec` plus parameters, size, geometry, boundaries, and sectors become a `HamiltonianInstantiationSpec` | Establish an explicit physical problem independently of solver encoding and expected phase |
+| Compilation and conformance | The finite problem becomes a basis/operator implementation and a checked `CompiledHamiltonian` | Conformance checks address agreement with the model; solver residuals alone do not check this |
+| Campaign and numerical execution | Requested observations, applicability, resources, and run choices become `RawNumericalRun` artifacts and achieved-quality assessments | Record coverage, convergence, failures, and actual execution; planning estimates are not measured quality |
+| Extraction and comparison | Raw data become `ObservableEstimate` records; prediction data enter downstream through `ObservableComparisonSpec` | Keep definition, normalization, uncertainty, gauge/label freedoms, competitors, and applicability explicit |
+| Analysis and assessment | Estimates and dependent data enter an `AnalysisFamily` and `EvidenceAssessment` | Preserve alternative analyses, shared-data dependence, missing evidence, and scope of each conclusion |
+| Research history and feedback | Artifacts and claims become retained relations, coverage views, and next questions | Preserve dependencies and selection denominators; reruns or new policies produce scoped successors |
+
+The semantic owners are
+[Theory and realization contracts, Sections 6--10](../THEORY_AND_REALIZATION_CONTRACTS.md),
+[Claims and evidence, Sections 9--13](../SCIENTIFIC_CLAIMS_AND_EVIDENCE.md), and
+[Knowledge governance, Sections 10 and 13--15](../KNOWLEDGE_BASE_AND_GOVERNANCE.md).
+These names do not imply that every draft format already has a qualified
+schema or writer. Several responsibilities may live in one small module. Reuse
+them before creating a new lattice contract, registry, or authority envelope.
+
+### Independent entries and many-to-many relations
+
+A study can start from a supplied verified target, a fully specified model,
+or a complementary construction. Numerical execution accepts a specified
+lattice problem without a target category and retains useful observations.
+Comparison can be added later, with its post-hoc origin recorded. Numerical
+data may also motivate new category candidates; those candidates still enter
+the exact theory loop and remain only compatible interpretations until the
+identification claim has adequate evidence.
+
+One target can have several models and construction routes. One model family
+can have different phase hypotheses in different parameter regions. Several
+mechanisms and analyses can coexist. Correspondences therefore bind a target,
+model, parameter and geometry scope, evidence, and unresolved alternatives;
+they are not a permanent category label on a model family.
+
+Construction seeds and lineage can cross the theory boundary as immutable
+inputs when useful. Algebraic or affine symmetry used in category generation,
+categorical symmetry, microscopic Hamiltonian symmetry, and an action used in
+a numerical representation are distinct objects. Record any map between them;
+do not inherit a physical symmetry from a shared name.
 
 ## 4. Development boundary with theory
 
@@ -154,6 +219,11 @@ conditions, comparison rules, and stopping criteria. Preserve amendments and
 exploratory analyses. Data used to tune a proposal or analysis do not become
 independent confirmation merely because the final configuration is frozen.
 Use the existing [selection-provenance requirements](../THEORY_AND_REALIZATION_CONTRACTS.md#10-search-selection-provenance).
+
+A mechanism's predicted scale may guide sizes or diagnostics. It must not
+silently fix the measured gap, force a favorable scaling ansatz, or justify
+discarding a disagreement. Record which choices used that prediction and test
+the adequacy of the resulting measurements and analyses on their own terms.
 
 In particular:
 
@@ -379,57 +449,159 @@ polarization, or a replacement extractor as mandatory for the first ED study.
 
 ## 8. Mechanisms, construction routes, and feedback
 
-General lattice Hamiltonians are the development mainline. Complementary
-routes remain scientifically useful in their own right and may also propose
-or explain lattice candidates:
+### Construction capabilities and complementary outputs
 
-| Route or output | Design responsibility |
-|---|---|
-| General lattice Hamiltonian | Drives the initial model contract, finite-instance compilation, automated ED, and numerical evidence path |
-| Coupled-wire model or construction | Retain wire degrees of freedom, couplings, controlled limits, and assumptions behind the proposed IR; a useful result need not first be converted into a two-dimensional lattice model |
-| Continuum many-body model, including FQHE candidates | Retain the physical Hamiltonian, geometry, Hilbert space, and any projection or cutoff; assess numerical evidence for that declared model and representation |
-| Topological action or K-matrix presentation | Retain the checked relation to the typed TQFT and any derivation assumptions; a presentation alone supplies no microscopic realization evidence |
+General lattice Hamiltonians are the physical development mainline. The route
+inventory retains specific scientific uses recovered by the
+[early-design audit](../reports/early-realization-design-preservation-audit-2026-09-04.md).
+It is a design map, not a claim that these constructors or numerical profiles
+are implemented. A selected backend must declare its required input structures,
+supported domain, actual output, exact guarantees, outstanding numerical
+obligations, and reasons it cannot proceed, using the existing construction
+and backend contracts.
 
-A branch can produce a proposal, a checked construction subclaim, or a scoped
-model result before a corresponding lattice candidate exists. Translation
-between a wire/continuum model and a lattice model requires an explicit map
-and assessment of its assumptions; a finite basis index alone does not supply
-that physical correspondence. Do not equate a continuum many-body Hamiltonian
-with an action that already describes its proposed topological IR.
+| Route | Scientific use and output | Input and evidence boundary |
+|---|---|---|
+| General interacting lattice models | Primary candidate families, direct proposals, mutations, hybrid constructions, and simpler interactions/local spaces | Explicit local degrees of freedom, operator algebra, geometry, couplings, and constraints; each finite study enters the shared numerical path |
+| Levin-Wen/string-net and quantum-double constructions | Controlled constructors, exact reference claims, calibration models, and anchors for deformation | Check the required fusion or group/cocycle input and the particular construction; identify its center/double output and its relation to the intended target |
+| Quadratic and free-Majorana constructions | Solvable reference models and proposal anchors within a declared class | Check the mapping, boundary conditions, gauge constraints, and physical-sector projection where applicable; a solvable auxiliary Hamiltonian is not automatically the physical model |
+| Walker-Wang constructions | A bulk construction result and a separate possible boundary-realization study | Check the unitary braided input and dimensional claim; retain bulk-only output when the boundary remains unresolved, without inferring a standalone lower-dimensional realization |
+| Coupled-wire constructions | A bounded construction grammar, controlled starting points, wire predictions, and studies toward more isotropic regimes | Define wire degrees of freedom and couplings; distinguish algebraic checks, relevance/IR assumptions, and evidence for continuation beyond the controlled window |
+| Continuum many-body models, including FQHE | Independent realization studies, parent-model controls, and possible chiral calibration cases | Specify the physical Hamiltonian, geometry, flux, filling, statistics, pseudopotentials where used, and projection/cutoff; a parent-state or zero-mode result does not establish a thermodynamic gap |
+| Model-wavefunction/conformal-block proposals and continuum-to-FCI studies | Candidate states or Hamiltonians, lattice realizations, and comparisons between constructions | State whether an explicit Hamiltonian and checked parent relation exist; justify projection/discretization and the physical comparison rather than transferring phase evidence from ancestry |
+| Parton, gauge-theory, strong-coupling, and perturbative-gadget approaches | Physical candidates and conditional derivations that can accompany them | Expose projection, fluctuations, approximations, error/control windows, and unverified steps; failure of one derivation does not by itself exclude the candidate phase |
+| Topological actions, Chern-Simons/BF, and K-matrix presentations | Independently useful typed TQFT presentations and conditional mechanism outputs | Check the presentation-to-target relation within its domain, including conventions and additional structures; writing an IR action supplies no microscopic realization evidence |
 
-Reuse target interpretation, claim scoping, evidence retention, and comparison
-semantics where appropriate. Keep model-specific physical inputs and method
-applicability explicit rather than requiring every branch to use a site-based
-lattice representation. Add executable support when a concrete branch study
-justifies it; this scope does not prescribe a universal model schema or a
-second execution framework.
+The controlled string-net example is grounded in
+[Levin and Wen, Section IV.2](https://arxiv.org/abs/cond-mat/0404617v2);
+the center-valued excitation description is stated in
+[Christian et al., abstract](https://arxiv.org/abs/2303.04711v1).
+`scientific-ref:Levin_Wen_string_net_construction@arxiv_cond_mat_0404617v2`
+`scientific-ref:Christian_et_al_string_net_center@arxiv_2303_04711v1`
+For the dimensional and input scope of the Walker-Wang construction, see
+[Walker and Wang, abstract](https://arxiv.org/abs/1104.2632v2).
+`scientific-ref:Walker_Wang_bulk_construction_scope@arxiv_1104_2632v2`
+The wire-construction and lattice/FCI starting-point roles are illustrated by
+[Teo and Kane, abstract](https://arxiv.org/abs/1111.2617v1).
+`scientific-ref:Teo_Kane_coupled_wire_construction@arxiv_1111_2617v1`
+These sources motivate capabilities, not universal route coverage or
+qualification of a repository implementation.
 
-An effective theory or mechanism is an optional companion. It may suggest a
-Hamiltonian, controlled limit, observable, or falsifier, and later explain
-observations. Its existence is not a prerequisite for proposing or studying a
-model.
+Center, Witt, and Lagrangian-algebra information can guide route selection
+when its supporting structures and premises have been checked. Dimension,
+fusion, or modular-data filters are not an algebra witness. The relevant
+mathematical boundary is recorded in
+[DMNO, Definition 4.6 and Corollary 4.1](https://arxiv.org/abs/1009.2117v2).
+`scientific-ref:DMNO_Lagrangian_algebra_center@arxiv_1009_2117v2`
+Likewise, a categorical operation such as stacking, gauging, or condensation
+needs a checked physical construction before it establishes a relation between
+Hamiltonians. A construction's refusal or an unavailable witness does not
+establish that no other physical route exists. The audit records the scoped
+obstructions and unsafe historical shortcuts that must not be restored.
+
+A complementary branch can produce a proposal, a checked construction
+subclaim, or a scoped model result before a corresponding lattice candidate
+exists. Translation between a wire/continuum model and a lattice model requires
+an explicit map and assessment of its assumptions. A continuum Hamiltonian
+whose IR is being investigated differs from an action already presenting the
+intended IR. An orbital index can define a numerical basis without defining a
+spatial site: orbital and spatial entanglement requests need their own physical
+interpretations. This does not add a subsystem contract for a lattice model
+whose local factors and spatial indexing are already defined.
+
+Reuse target interpretation, claim scoping, evidence retention, and applicable
+comparison semantics. A concrete branch may reuse ED kernels while requiring
+different physical inputs and extractors. Add such support when a selected
+study demonstrates the need; do not impose a universal site-based schema or
+build an independent evidence framework for each route.
+
+### Mechanisms and their four connections
+
+An effective theory or mechanism is an optional companion, with several
+companions allowed for one model. Retain each construction, parameter window,
+observable class, assumptions, and whether it preceded the measurements.
+
+| Connection | Information passed | Scientific use |
+|---|---|---|
+| Anchor | A controlled limit or reference model, with its own checks | Start a proposal or deformation study; verify the anchor and test continuation |
+| Prediction and falsifier | Expected observables, applicability scales, uncertainties, and possible failure signatures | Choose informative sizes, parameters, measurements, and resource estimates; keep predictions separate from observations |
+| Comparison and diagnosis | Measured observations and their numerical quality returned to each mechanism | Test predictions, locate failing assumptions or steps, and build validity maps by parameter window and observable class |
+| Presentation and correspondence | A typed relation to a target or effective description, with dependencies | Retain exact, conditional, or conjectural explanation without replacing the microscopic realization assessment |
 
 Separate exact checked subclaims, controlled approximations with stated error
 and parameter domains, and conjectural steps. A checked subclaim retains its
-own evidence grade and assumptions. It does not prove an unverified step from
-a microscopic Hamiltonian to its IR. A combined argument must expose those
-dependencies and avoid counting the same information twice.
+grade; it does not prove an unverified microscopic-to-IR step. A combined
+argument exposes shared dependencies and avoids counting predictions or reused
+data as independent measurements.
 
-Failure of a perturbative assumption can invalidate that argument without
-excluding the model's target phase. Numerical-quality acceptance does not use
-agreement with the mechanism. Conversely, a trustworthy mismatch can refute
-the mechanism's prediction within its domain. Model outcomes, mechanism
-outcomes, and operational states are separate.
+Failure of a perturbative assumption can invalidate that argument while the
+model and another companion remain viable. Before attributing a disagreement,
+check transcription, implementation, observation applicability, and numerical
+quality. A trustworthy mismatch may then refute a scoped prediction. Mechanism
+validity, realization evidence, and operational states remain distinct.
+Post-hoc explanations can be useful, with their origin and further tests visible.
 
-Known constructions, direct proposal, perturbation of an anchor, and searches
-for generic models are candidate methods. Experimental-platform restrictions,
-construction families, proposal quotas, and resource allocation are explicit
-study choices to evaluate during development. They do not define scientific
-success for every realization task.
+### Search strategy as a research question
 
-Evaluate search with scoped realization evidence, informative exclusions,
-remaining ambiguity, cost, and human intervention. Distinguish reproduction,
-a new microscopic realization, a new parameter region, and a new topological
-phase. Track both attempted and screened-out candidates. Numerical feedback
-can improve proposals and method selection without changing prior evidence or
-quietly relaxing confirmation criteria.
+Proposal methods can be deterministic, LLM-assisted, literature-informed, or
+human. Their origin has no acceptance authority. Family instantiation,
+mutation, hybridization, new-family proposals, anchor-and-deform search, and
+few-body simplification are candidate strategies, not a compulsory funnel.
+Family playbooks should summarize retained evidence, failed attempts, and
+applicability, rather than becoming uncheckable success stories.
+
+Compare mechanism-guided and direct proposal empirically under declared
+budgets, control arms, and adequate exploration. Calibrated inexpensive ED
+screens and later methods can guide resource allocation. Cost or tractability
+ranking is separate from physical rejection. A learned proxy is an acquisition
+tool, not a verifier, and its data and selection history remain visible.
+
+Evaluate scoped evidence yield, informative exclusions, unresolved cases,
+coverage, computational cost, and human intervention. Keep novelty, model
+equivalence, heuristic deduplication, and category identity distinct. Retain
+attempted and screened-out candidates and the denominator used in comparisons.
+Hold out suitable validation from proposal/analysis tuning; freezing a tuned
+configuration does not make its training observations independent evidence.
+No fixed proposal ratio or mandatory phase identification for every miss is
+inherited from the historical plan.
+
+Bounded searches for solvable models and opportunistic exact-structure
+recognizers can yield independent scientific results and new controls. State
+the recognized class and check its witness; a failed recognizer does not prove
+general unsolvability. Few-body, small-local-space, and platform-constrained
+realizations are separate optimization objectives. The historical cold-atom
+flagship remains an explicit prioritization question; general lattice priority
+neither makes it mandatory nor removes future platform-native measurements and
+experimental connections.
+
+### Retained knowledge and qualification across routes
+
+Retain model, target, construction, mechanism, observation, and assessment as
+related scientific subjects. A scoped coverage view over named target and
+route sets can distinguish checked construction, numerical support,
+counterevidence, obstruction within a declared domain, and unresolved work.
+It is a derived view of claims, not a universal realization census or a single
+score. Preserve both supporting and contrary evidence and untested regions.
+
+Dependency changes can require invalidation or reanalysis of affected claims.
+A changed acceptance policy can change coverage without changing the raw
+observations. Preserve old inputs, assessments, policies, and selection history
+alongside successors, following existing knowledge governance. Useful retained
+ED studies do not require activation of a public database writer.
+
+Qualification follows the capability and scientific error being tested. In
+addition to positive controls, select relevant tests of trivial or
+symmetry-breaking alternatives, near-critical finite-size ambiguity, accidental
+degeneracy, incomplete sector coverage, incorrect model assembly, and
+normalization or label/orientation ambiguity. Shared modular fingerprints,
+dependent observables, and adaptive false positives matter when qualifying
+target identification or search. Independent constructions and suitable chiral
+or fermionic examples broaden the corresponding domains when those methods
+are selected. Toric code alone cannot supply this coverage, and every control
+need not be implemented in the first increment.
+
+Qualification of a method and routine use of that qualified method are separate
+tasks. Independent checks should target plausible shared errors; two frontends
+with the same kernel do not establish independence. Numerical feedback improves
+subsequent proposals and measurement choices without rewriting past evidence
+or relaxing confirmation criteria to obtain the intended result.

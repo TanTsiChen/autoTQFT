@@ -28,10 +28,12 @@ framework completion or qualify a lattice realization. Concrete protocols and
 interfaces remain open under the
 [automated ED requirements](docs/design/realization-protocol.md#7-automated-ed-framework-and-incremental-design).
 The [early-design preservation audit](docs/reports/early-realization-design-preservation-audit-2026-09-04.md)
-finds that the integration design still omits specific construction, mechanism,
-search, and control uses, while several required evidence semantics already
-remain in the core contracts. Reconciliation of the capability map is pending;
-the audit does not qualify additional numerical methods.
+identified omitted construction, mechanism, search, and control uses. The
+[current design](docs/design/realization-protocol.md#3-logical-responsibilities-and-connections)
+now maps their scientific roles, many-to-many relations, and module handoffs
+to existing evidence contracts. This is a design reconciliation; the concrete
+ED consumer requirements, fork-contract gap mapping, supported profile, and
+interfaces still need review. No additional numerical method is qualified.
 The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
 
 The live theory implementation is:

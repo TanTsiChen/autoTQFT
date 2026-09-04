@@ -196,8 +196,8 @@ preserved as compatibility wrappers.
 
 The latest external-source cuts remove unattached Kac and GHY native-profile
 experiments and the process-local AnyonWiki exact-source parse/validity
-campaign. The current external boundary retains source universes and
-occurrence inventories, accepted semantics, the three-source union and
+campaign. The current external boundary retains source universes, accepted
+semantics, the three-source union and
 policy/scope, exact-negative checks, the generic modular comparator, targeted
 A1 bridges, and the shared Julia exact parser required by independent
 based-ring FP derivation. The historical 410-pair AnyonWiki validity result
@@ -220,9 +220,10 @@ independent replay, synthetic and real integration harnesses, and private
 schema. Its 2026-08-18 bounded source-semantic observation remains in ledger
 sequence 488 and its implementation remains Git-recoverable. The pre-cut
 synthetic replay passes; a current real replay is unavailable because the
-external AnyonWiki checkout is not configured. Retained AnyonWiki
+external AnyonWiki checkout is not configured. At that checkpoint the retained
+AnyonWiki
 source-universe, exact `S+h` occurrence, native-claim, source-semantics, and
-exact-negative controls pass. Its detached complete development gate passed at
+exact-negative controls passed. Its detached complete development gate passed at
 exact commit `b437481c` in 229.37 seconds with 2,807,660,544 bytes peak RSS and
 zero swaps.
 
@@ -308,6 +309,17 @@ arms ended nonterminally. The retained lower-level exact path is the owner for
 future fixed-workload R4 method experiments. Its exact detached development
 gate passed at commit `507531e6` in 233.34 seconds with 2,772,156,416 bytes
 peak RSS and zero swaps.
+
+P1-R106 candidate removes the self-consuming AnyonWiki `S+h`
+source-occurrence primary/replay/control cluster and its private schema: four
+executables and 3,450 source lines plus 318 schema lines. Its lossless
+46-record/97-block/410-pair observation remains in the ledger and Git; accepted
+source semantics, source-universe/native-claim owners, the shared Julia parser
+used by independent based-ring FP derivation, and immutable external data stay.
+Pre-cut synthetic replay and focused post-cut retained-boundary controls pass.
+The resulting 61-live/652-claim-scoped inventory has 713 executable sources
+and 299,305 physical source lines. A detached complete gate is still required,
+so P1-R105 remains the protected checkpoint.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

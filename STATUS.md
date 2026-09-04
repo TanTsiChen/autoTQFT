@@ -28,6 +28,11 @@ pending `retire`. P1-R105 removes one completed, unconsumed R4_005 presolve
 differential wrapper and its focused control: two executable sources and 2,243
 lines, plus one private schema. It does not remove the generic ring runner,
 exact solver/verifier, current profile modules, frozen input, or retained logs.
+The current P1-R106 candidate additionally removes four self-consuming
+AnyonWiki `S+h` source-occurrence executables and their private schema: 3,450
+source lines plus 318 schema lines. Its inventory is 713 executable sources
+and 299,305 lines; the protected checkpoint remains P1-R105 until a fresh
+detached complete gate passes.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -90,9 +95,9 @@ A1 constructor, independent formula replay, current R4_005 level-7 positive
 path, and external result roots remain.
 P1-R98 removes the completed AnyonWiki 353-page character-token,
 `SL2Z`-availability, and categorification-prose experiment. Its bounded 2026-08-18
-observation and producing source remain in the ledger and Git. Current
-AnyonWiki source-universe, exact `S+h` occurrence, native-claim, exact-negative,
-and three-database reference-scope paths remain.
+observation and producing source remain in the ledger and Git. At that
+checkpoint, the retained AnyonWiki source-universe, exact `S+h` occurrence,
+native-claim, exact-negative, and three-database reference-scope paths passed.
 P1-R99 removes only the self-consuming real 3,848-record reference-scope freeze
 harness and its structural control. The exact `d9f0fe35` run remains recorded,
 while the generic scope freeze/reopen owner, three source-universe generators,
@@ -175,6 +180,18 @@ profile/attempt/runner, and complete finite-symmetry controls pass. Its exact
 detached development gate passed at commit `507531e6` in 233.34 seconds with
 2,772,156,416 bytes peak RSS and zero swaps; P1-R105 is the current protected
 code checkpoint.
+
+P1-R106 candidate removes the completed lossless AnyonWiki `S+h`
+source-occurrence primary, independent replay, synthetic and real integration
+controls, and private schema: four executables and 3,450 source lines plus 318
+schema lines. The 46-record/97-block/410-pair observation remains in ledger
+sequence 492 and Git. The accepted `S+h` semantics, source universe, native
+claim path, shared Julia exact parser consumed by independent based-ring FP
+derivation, historical validity result, and immutable external data remain.
+The pre-cut synthetic primary/independent/adversarial control and focused
+post-cut retained-boundary controls pass. A current real replay is unavailable
+because the external checkout is not configured; the candidate awaits a fresh
+detached complete gate and is not yet a protected checkpoint.
 
 ## Scientific state by lane
 

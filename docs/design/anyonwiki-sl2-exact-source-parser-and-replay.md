@@ -28,12 +28,12 @@ The versioned
 [`anyonwiki-sl2-source-semantics@v1-candidate`](../../sources/anyonwiki_sl2_source_semantics_v1_candidate.json)
 profile binds that decision, the exact source evidence, the separately audited
 fourteen-condition source-datum profile, two separate scientific propositions, the complete comparison
-quantifier, and an all-false authority ceiling. The existing primary and
-independent
-[`S+h` source-occurrence inventory](../../prototype/anyonwiki_sl2_source_occurrence_inventory.py)
-already proves lossless physical accounting for the current 46 records, 97
-physical `S` blocks, and 410 associated `h` rows. It deliberately leaves every
-mathematical value unresolved.
+quantifier, and an all-false authority ceiling. The historical primary and
+independent `S+h` source-occurrence inventory at commit `0600b2d1` established
+lossless physical accounting for 46 records, 97 physical `S` blocks, and 410
+associated `h` rows. It deliberately left every mathematical value unresolved.
+P1-R106 retires that completed self-consuming implementation; the observation
+remains in the append-only ledger and Git.
 
 This design closes only the interface needed to turn supported page expressions
 into exact mathematical values with a distinct replay. It does not itself:

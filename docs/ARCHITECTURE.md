@@ -169,9 +169,19 @@ telemetry, and Git-bound evidence remain. The protected checkpoint has 717
 executable sources and 302,560 physical source lines. Its exact detached
 development gate passed at commit `507531e6`.
 
-The current external-source architecture retains source universes and
-occurrence inventories, accepted source semantics, the three-database
-union/policy/scope, exact-negative checks, the generic exact modular
+P1-R106 candidate removes the completed self-consuming AnyonWiki `S+h`
+source-occurrence primary/replay/control cluster and private schema. Its
+source-token accounting observation remains in the append-only ledger and Git;
+the accepted semantic profile, source universe, native-claim owner, shared
+Julia exact parser used by independent based-ring FP derivation, and immutable
+external data remain. The candidate inventory is 61 live-core plus 652
+claim-scoped sources, or 713 executable files and 299,305 lines. Full detached
+gate qualification remains pending, so this is not yet the protected
+checkpoint.
+
+The current external-source architecture retains source universes, accepted
+source semantics, the three-database union/policy/scope, exact-negative
+checks, the generic exact modular
 comparator, and targeted A1 bridge decisions. Kac and GHY process-local native
 profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
 not current layers. The shared Julia AnyonWiki exact parser remains only

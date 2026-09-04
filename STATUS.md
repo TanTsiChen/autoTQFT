@@ -22,30 +22,31 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R110 lifecycle inventory contains 704 executable sources and
-293,136 lines: 61 `live-core`, 643 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. It builds on protected P1-R109 by removing the four-source,
-2,981-line proposal-only genesis-migration implementation cluster, its proposal
-surface registry, and two private schemas. Its two valid project-environment
-pre-cut controls pass: the current-repository 1,953-item inventory in 46.53
-seconds and the synthetic all-root scanner in 1.43 seconds, both with zero
-swaps. No runtime, gate, writer, result, protected process, or product consumer
-used the cluster. ADR 0023 still requires zero-omission all-authoritative-root
-migration, exact dispositions and target resolution, and independent remint
-before M4; those are explicit open product requirements rather than current
-capabilities. The checkout has 7,354 tracked files. P1-R110's exact committed
-clean-safe-copy development gate passed at `525ecefa` in 229.68 seconds with
-2,495,315,968 bytes peak RSS and zero swaps, so P1-R110 is protected.
+The P1-R111 candidate lifecycle inventory contains 697 executable sources and
+290,108 lines: 61 `live-core`, 636 `claim-scoped`, 0 `historical`, and 0
+pending `retire`. It builds on protected P1-R110 by removing the completed
+seven-source, 3,029-line GHY residual/Lee--Yang proposal-generation cluster and
+three private schemas. No current runtime, ordinary gate, database, writer, or
+active computation consumes the cluster. Exact frozen-input replay at its
+bound producing revision covers all 22 residuals, 677 GHY records, 426 Kac
+records, two distinct Lee--Yang implementations, the exact `6 != 8`
+contradiction, and the still-`PENDING` dossier. The immutable evidence, Git
+revision, ledger, GHY source-universe owners, and generic external-error
+contract/admission remain. The 20 proposed WZW mappings, broken locator, and
+Lee--Yang disposition remain open until explicit human review and a consumed
+successor action. The checkout has 7,344 tracked files. P1-R110 remains the
+latest protected checkpoint; P1-R111's committed clean-safe-copy development
+gate is pending.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
-A fresh post-P1-R109 reverse-consumer, dynamic-binding, source-volume,
-artifact, and protected-computation audit selected the whole P1-R110
-genesis-migration prototype because it has no runtime, writer, database,
-released-manifest, result, or artifact consumer. This is a protected
-contraction, not completion of the full-repository refactor; further waves still
-wait for a whole replaceable consumer or a fixed-workload kernel cutover rather
-than accumulating tiny wrapper deletions.
+A fresh post-P1-R110 reverse-consumer, dynamic-binding, source-volume,
+artifact, and protected-computation audit selected the whole P1-R111 GHY
+proposal-generation cluster because its only lasting outputs are immutable,
+authority-free historical evidence. This is a contraction candidate, not
+completion of the full-repository refactor; further waves still require a
+whole replaceable consumer or a fixed-workload kernel cutover rather than
+accumulating tiny wrapper deletions.
 
 The Python/Julia boundary is now narrow for the active scalar vertical.
 Python owns control and evidence. Julia owns exact scalar materialization,
@@ -71,13 +72,14 @@ observed critical-pair queue of 280,728; batch 8 reached selected 16 and queue
 512,100. Both ended by signal 24 without a proposal, result, terminal
 accounting, or verifier output. The comparison therefore has no winner, but it
 is sufficient to reject batch-size tuning alone as the next R4 strategy. No
-R4 or Z5 heavy worker was restarted. One grouped Z14 replacement now runs from
-the clean persistent `4bd09738` snapshot into a fresh output root, with the
-actual compiler in one visible persistent `tmux` pane and one read-only watcher
-in a second pane. It began with a fresh complete 239-check exact-invariant
-replay and has shown continuing counted progress; no old 18/239 or 499/1,793
-partial state was reused. The ordinary Z14 control, both interrupted R4 full
-arms, and Z5 equivalence task remain stopped. The next R4 experiment must vary
+R4 or Z5 heavy worker was restarted. A grouped Z14 replacement later ran from
+the clean persistent `4bd09738` snapshot and returned all 239 exact-invariant
+checks before reaching `270/1,793` Cuntz checks. The 2026-09-04 host crash ended
+its worker and `tmux` session without `spec.json`, complete F, verifier output,
+identity, or a whole validated resume unit. Its frozen snapshot, input, launch
+command, and diagnostic transcript survive; the 270 internal checks cannot be
+reused. No heavy worker is currently active. The ordinary Z14 control, both
+interrupted R4 full arms, and Z5 equivalence task remain stopped. The next R4 experiment must vary
 a theory-motivated structural method on a fixed exact workload and retain
 terminal exact accounting; the bounded review below does not admit one yet.
 
@@ -663,13 +665,13 @@ a promising exact optimization and an observable full candidate, not full
 remains known-heavy—57,738 emitted F coordinates followed, if compilation
 returns, by 13,371,512 pentagon predicates—and no category is yet claimed.
 
-The admitted recovery now runs that exact `4bd09738` grouped implementation
-from a clean persistent snapshot and a fresh output root. It has one compiler
-pane and one read-only progress pane in `tmux`, began by replaying all 239
-persisted invariant checks, and has emitted continuing counted phase progress.
-It reuses no partial invariant or Cuntz state. Only a terminal complete spec
-followed by the existing qualified verifier and identity path can become
-category evidence.
+The recovery from exact `4bd09738` returned its complete 239-check invariant
+replay and reached `270/1,793` Cuntz checks before the 2026-09-04 host crash.
+Its progress proves that the grouped implementation was moving, but the run
+produced no complete spec or whole validated resume unit. It remains stopped;
+any replacement must begin at an allowed whole-unit boundary and be justified
+against current priorities. Only a terminal complete spec followed by the
+existing qualified verifier and identity path can become category evidence.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
@@ -682,11 +684,11 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R110 is the current protected checkpoint. It contains 704 executable
-sources and 293,136 physical source lines, including the same
-61-source/16,385-line live core. Its exact committed clean-safe-copy gate passed at commit
-`525ecefa` in 229.68 seconds with 2,495,315,968 bytes peak RSS and zero swaps;
-P1-R109 is its protected predecessor. The checkpoint remains well above the
+P1-R111 is the current candidate checkpoint. It contains 697 executable
+sources and 290,108 physical source lines, including the same
+61-source/16,385-line live core. P1-R110 remains protected by its exact
+clean-safe-copy gate at `525ecefa`; P1-R111's full gate is pending. The tree
+remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.
 

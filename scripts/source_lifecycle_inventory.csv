@@ -251,15 +251,8 @@ prototype/gen_verifier_report.py,claim-scoped
 prototype/gh_s_level.py,claim-scoped
 prototype/ghy_current_semantic_support_capture.py,claim-scoped
 prototype/ghy_current_semantic_support_capture_test.py,claim-scoped
-prototype/ghy_lee_yang_conflict.py,claim-scoped
-prototype/ghy_lee_yang_conflict_independent.py,claim-scoped
-prototype/ghy_lee_yang_dossier.py,claim-scoped
-prototype/ghy_lee_yang_dossier_test.py,claim-scoped
 prototype/ghy_online_capture.py,claim-scoped
 prototype/ghy_online_capture_test.py,claim-scoped
-prototype/ghy_residual_resolution.py,claim-scoped
-prototype/ghy_residual_resolution_independent.py,claim-scoped
-prototype/ghy_residual_resolution_test.py,claim-scoped
 prototype/identity.py,claim-scoped
 prototype/identity_domain_registry.py,claim-scoped
 prototype/identity_domain_registry_current_candidate.py,claim-scoped

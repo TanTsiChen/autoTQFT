@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R110 checkpoint is intentionally
+The executable layout at the P1-R111 candidate checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 643 claim-scoped sources are named experiments,
+- the remaining 636 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -231,6 +231,17 @@ zero unresolved records. The protected inventory is 61 live-core plus 643
 claim-scoped sources, or 704 executables and 293,136 physical source lines;
 its exact committed clean-safe-copy gate passed at `525ecefa` in 229.68 seconds
 with 2,495,315,968 bytes peak RSS and zero swaps.
+
+P1-R111 removes the completed GHY residual-resolution and Lee--Yang
+proposal-generation implementation, its controls, and three private schemas.
+The exact external artifacts remain immutable and reproduce at their bound
+`8994900a` revision; no current runtime, database, writer, ordinary gate, or
+active computation consumes the generators. The current architecture retains
+the GHY capture and source-universe owners plus the generic external-error
+contract/admission. Consequently every source residual and human decision
+remains explicit rather than being mistaken for a released mapping or error
+verdict. The candidate inventory is 61 live-core plus 636 claim-scoped, or 697
+executables and 290,108 physical source lines; its full gate is pending.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

@@ -1,0 +1,694 @@
+"""SOS lower bounds versus DMRG on the repository's example lattice models (experiment).
+
+Every case builds ONE exact Hamiltonian document (Pauli, or fermionic CAR compiled
+by Jordan--Wigner) faithful to the ``lattice_numerics`` model contracts, then:
+
+* SOS: the exact termwise certificate (always), and where affordable a numerical
+  SDP proposal rounded and repaired into an exactly replayed certificate;
+* DMRG: TeNPy finite two-site DMRG on the float image of the SAME operator,
+  converted word by word into an MPO (fixed particle number through Sz
+  conservation where the scope is a U(1) sector);
+* ED: a dense diagonalization cross-check for small sizes.
+
+Only the replayed SOS values are certified.  DMRG, ED, and unreplayed SDP
+objectives are untrusted numerical evidence and are labelled as such in the
+output.  Nothing here carries scientific authority.
+"""
+
+from __future__ import annotations
+
+import argparse
+from fractions import Fraction
+import json
+import math
+from pathlib import Path
+import sys
+import time
+from typing import Sequence
+
+import numpy as np
+
+import exact_real_field_candidate as RF
+import fermion_hamiltonian_candidate as FH
+import pauli_hamiltonian_candidate as PH
+import sdp_ground_energy_candidate as SDP
+import sdp_numerical_backend_candidate as NB
+
+F = Fraction
+
+
+class ComparisonDependencyMissing(RuntimeError):
+    """TeNPy or the SDP solver is not importable; an operational state."""
+
+
+def dmrg_available() -> bool:
+    try:
+        import tenpy  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Exact hard-core boson ladder algebra (bosons commute across sites: no strings)
+# ---------------------------------------------------------------------------
+
+def _ladder(site: int, count: int, field: RF.RealQuadraticTower, *, creation: bool):
+    half = field.embed("1/2")
+    return {PH.pauli_word(count, {site: "X"}): (half, field.zero()),
+            PH.pauli_word(count, {site: "Y"}): (field.zero(), -half if creation else half)}
+
+
+def _scale(operator, real, imaginary):
+    return {word: (real * a - imaginary * b, real * b + imaginary * a) for word, (a, b) in operator.items()}
+
+
+def _accumulate(total, operator, field):
+    for word, (real, imaginary) in operator.items():
+        current = total.get(word, (field.zero(), field.zero()))
+        total[word] = (current[0] + real, current[1] + imaginary)
+
+
+def boson_hopping(total, source, target, amplitude, count, field):
+    """``J b_target^dag b_source + conj(J) b_source^dag b_target`` with ``J = amplitude``."""
+    real, imaginary = amplitude
+    forward = PH.pauli_sum_product(_ladder(target, count, field, creation=True),
+                                   _ladder(source, count, field, creation=False), field)
+    backward = PH.pauli_sum_product(_ladder(source, count, field, creation=True),
+                                    _ladder(target, count, field, creation=False), field)
+    _accumulate(total, _scale(forward, real, imaginary), field)
+    _accumulate(total, _scale(backward, real, -imaginary), field)
+
+
+def boson_density_density(total, first, second, strength, count, field):
+    number_first = {PH.pauli_word(count, {}): (field.embed("1/2"), field.zero()),
+                    PH.pauli_word(count, {first: "Z"}): (field.embed("-1/2"), field.zero())}
+    number_second = {PH.pauli_word(count, {}): (field.embed("1/2"), field.zero()),
+                     PH.pauli_word(count, {second: "Z"}): (field.embed("-1/2"), field.zero())}
+    _accumulate(total, _scale(PH.pauli_sum_product(number_first, number_second, field), strength, field.zero()), field)
+
+
+def _real_terms(total):
+    terms = []
+    for word, (real, imaginary) in total.items():
+        if imaginary:
+            raise RuntimeError("boson Hamiltonian is not Hermitian: imaginary Pauli coefficient")
+        if real:
+            terms.append((real, word))
+    return terms
+
+
+# ---------------------------------------------------------------------------
+# lattice_numerics geometries (contract conventions, GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY)
+# ---------------------------------------------------------------------------
+
+def honeycomb_site(i, j, alpha, lx, ly):
+    return 2 * ((i % lx) + lx * (j % ly)) + (0 if alpha == "A" else 1)
+
+
+HONEYCOMB_NN_AB = [(0, 0), (-1, 0), (0, -1)]
+HONEYCOMB_THIRD_AB = [(-1, -1), (-1, 1), (1, -1)]
+HONEYCOMB_NNN_A_CW = [(1, -1), (-1, 0), (0, 1)]
+HONEYCOMB_NNN_B_CCW = [(1, -1), (-1, 0), (0, 1)]
+
+
+def honeycomb_records(lx, ly):
+    """Directed (source, target) records per class after torus reduction, multiplicity kept."""
+    records = {"NN_AB": [], "THIRD_NEIGHBOR_AB": [], "NNN_A_CW": [], "NNN_B_CCW": []}
+    for j in range(ly):
+        for i in range(lx):
+            a = honeycomb_site(i, j, "A", lx, ly)
+            b = honeycomb_site(i, j, "B", lx, ly)
+            for di, dj in HONEYCOMB_NN_AB:
+                records["NN_AB"].append((a, honeycomb_site(i + di, j + dj, "B", lx, ly)))
+            for di, dj in HONEYCOMB_THIRD_AB:
+                records["THIRD_NEIGHBOR_AB"].append((a, honeycomb_site(i + di, j + dj, "B", lx, ly)))
+            for di, dj in HONEYCOMB_NNN_A_CW:
+                records["NNN_A_CW"].append((a, honeycomb_site(i + di, j + dj, "A", lx, ly)))
+            for di, dj in HONEYCOMB_NNN_B_CCW:
+                records["NNN_B_CCW"].append((b, honeycomb_site(i + di, j + dj, "B", lx, ly)))
+    return records
+
+
+def pentagonal_phase():
+    """``cos(2 pi/5)`` and ``sin(2 pi/5)`` as exact elements of the pentagonal tower."""
+    field = RF.pentagonal_trigonometric_field()
+    cos = (field.sqrt_of_radicand(1) - 1) / 4
+    sin = field.sqrt_of_radicand(2) / 4
+    return field, cos, sin
+
+
+def honeycomb_hardcore_boson(lx, ly, *, t="1", t_prime="3/5", t_double_prime="-29/50", v1="0", model_snapshot=None):
+    """lattice_numerics ``honeycomb_hardcore_boson`` at ``phi = 0.4 pi`` (profile parameters by default)."""
+    field, cos, sin = pentagonal_phase()
+    count = 2 * lx * ly
+    t, tp, tpp, v = (field.embed(t), field.embed(t_prime), field.embed(t_double_prime), field.embed(v1))
+    records = honeycomb_records(lx, ly)
+    total = {}
+    for source, target in records["NN_AB"]:
+        boson_hopping(total, source, target, (-t, field.zero()), count, field)
+        if v:
+            boson_density_density(total, source, target, v, count, field)
+    for source, target in records["NNN_A_CW"]:                      # -t' e^{+i phi}
+        boson_hopping(total, source, target, (-tp * cos, -tp * sin), count, field)
+    for source, target in records["NNN_B_CCW"]:                     # -t' e^{-i phi}
+        boson_hopping(total, source, target, (-tp * cos, tp * sin), count, field)
+    for source, target in records["THIRD_NEIGHBOR_AB"]:
+        boson_hopping(total, source, target, (-tpp, field.zero()), count, field)
+    labels = ["%s%d,%d" % (alpha, i, j) for j in range(ly) for i in range(lx) for alpha in ("A", "B")]
+    binding = None if model_snapshot is None else {
+        "source_kind": "builtin", "model_id": "honeycomb_hardcore_boson", "source_uri": None,
+        "model_snapshot_sha256": model_snapshot,
+        "model_parameters": {"Lx": lx, "Ly": ly, "t": t, "t_prime": tp, "t_double_prime": tpp, "phi_over_pi": "2/5", "V1": v}}
+    return PH.make_hamiltonian(labels, _real_terms(total), family="honeycomb-hardcore-boson-haldane",
+                               geometry={"kind": "honeycomb-torus", "Lx": lx, "Ly": ly, "site_order": "2*(i+Lx*j)+basis"},
+                               boundary="periodic", parameters={"t": t, "t_prime": tp, "t_double_prime": tpp, "V1": v},
+                               coefficient_field=field, model_binding=binding)
+
+
+def honeycomb_spinless_fermion(lx, ly, *, t="1", t_prime="3/5", t_double_prime="-29/50", v1="1"):
+    """lattice_numerics ``honeycomb_spinless_fermion`` at ``phi = 0.4 pi``; returns (fermion doc, Pauli doc)."""
+    field, cos, sin = pentagonal_phase()
+    t, tp, tpp, v = (field.embed(t), field.embed(t_prime), field.embed(t_double_prime), field.embed(v1))
+    records = honeycomb_records(lx, ly)
+    hoppings, densities = [], []
+    for source, target in records["NN_AB"]:
+        hoppings.append((source, target, (-t, field.zero())))
+        if v:
+            densities.append((source, target, v))
+    for source, target in records["NNN_A_CW"]:
+        hoppings.append((source, target, (-tp * cos, -tp * sin)))
+    for source, target in records["NNN_B_CCW"]:
+        hoppings.append((source, target, (-tp * cos, tp * sin)))
+    for source, target in records["THIRD_NEIGHBOR_AB"]:
+        hoppings.append((source, target, (-tpp, field.zero())))
+    labels = ["%s%d,%d" % (alpha, i, j) for j in range(ly) for i in range(lx) for alpha in ("A", "B")]
+    fermion = FH.spinless_fermion_graph(labels, hoppings, densities=densities, family="honeycomb-spinless-fermion-haldane",
+                                        geometry={"kind": "honeycomb-torus", "Lx": lx, "Ly": ly, "mode_order": "2*(i+Lx*j)+basis"},
+                                        boundary="periodic", coefficient_field=field)
+    pauli, representation = FH.jordan_wigner_hamiltonian(fermion)
+    FH.replay_jordan_wigner(representation, fermion, pauli)
+    return fermion, pauli
+
+
+def checkerboard_site(i, j, alpha, lx, ly):
+    return 2 * ((i % lx) + lx * (j % ly)) + (0 if alpha == "A" else 1)
+
+
+CHECKERBOARD_NN_AB = [((0, 0), -1), ((-1, 0), 1), ((0, -1), 1), ((-1, -1), -1)]   # (di, dj), nu
+
+
+def checkerboard_hardcore_boson(lx, ly, *, t="-1", v1="8", v2="0"):
+    """lattice_numerics ``checkerboard_hardcore_boson`` at ``phi = pi/4`` with ``t' = 1/(2+sqrt2)``, ``t'' = -1/(2+2 sqrt2)``."""
+    field = RF.quadratic_field(2)
+    r2 = field.sqrt_of_radicand(1)
+    cos = sin = r2 / 2
+    t = field.embed(t)
+    tp = 1 / (2 + r2)
+    tpp = -1 / (2 + 2 * r2)
+    v_1, v_2 = field.embed(v1), field.embed(v2)
+    count = 2 * lx * ly
+    total = {}
+    for j in range(ly):
+        for i in range(lx):
+            a = checkerboard_site(i, j, "A", lx, ly)
+            b = checkerboard_site(i, j, "B", lx, ly)
+            for (di, dj), nu in CHECKERBOARD_NN_AB:                # -t e^{i nu phi} b_B^dag b_A + h.c.
+                target = checkerboard_site(i + di, j + dj, "B", lx, ly)
+                boson_hopping(total, a, target, (-t * cos, -t * sin * nu), count, field)
+                if v_1:
+                    boson_density_density(total, a, target, v_1, count, field)
+            nnn = [(a, checkerboard_site(i + 1, j, "A", lx, ly), tp),        # NNN_A_A1: +t'
+                   (a, checkerboard_site(i, j + 1, "A", lx, ly), -tp),       # NNN_A_A2: -t'
+                   (b, checkerboard_site(i + 1, j, "B", lx, ly), -tp),       # NNN_B_A1: -t'
+                   (b, checkerboard_site(i, j + 1, "B", lx, ly), tp)]        # NNN_B_A2: +t'
+            for source, target, amplitude in nnn:
+                boson_hopping(total, source, target, (amplitude, field.zero()), count, field)
+                if v_2:
+                    boson_density_density(total, source, target, v_2, count, field)
+            for source, target in ((a, checkerboard_site(i + 1, j + 1, "A", lx, ly)), (a, checkerboard_site(i + 1, j - 1, "A", lx, ly)),
+                                   (b, checkerboard_site(i + 1, j + 1, "B", lx, ly)), (b, checkerboard_site(i + 1, j - 1, "B", lx, ly))):
+                boson_hopping(total, source, target, (-tpp, field.zero()), count, field)
+    labels = ["%s%d,%d" % (alpha, i, j) for j in range(ly) for i in range(lx) for alpha in ("A", "B")]
+    return PH.make_hamiltonian(labels, _real_terms(total), family="checkerboard-hardcore-boson",
+                               geometry={"kind": "checkerboard-torus", "Lx": lx, "Ly": ly}, boundary="periodic",
+                               parameters={"t": t, "t_prime": tp, "t_double_prime": tpp, "V1": v_1, "V2": v_2},
+                               coefficient_field=field)
+
+
+def tfim_rectangle(lx, ly, *, j="1", h="1"):
+    """hu-branch DMRG example: ``-J sum Sz Sz - h sum Sx`` on an open rectangle, spin one-half."""
+    j, h = F(j), F(h)
+    n = lx * ly
+    site = lambda x, y: x + lx * y
+    terms = []
+    for y in range(ly):
+        for x in range(lx):
+            if x + 1 < lx:
+                terms.append((-j / 4, PH.pauli_word(n, {site(x, y): "Z", site(x + 1, y): "Z"})))
+            if y + 1 < ly:
+                terms.append((-j / 4, PH.pauli_word(n, {site(x, y): "Z", site(x, y + 1): "Z"})))
+            terms.append((-h / 2, PH.pauli_word(n, {site(x, y): "X"})))
+    return PH.make_hamiltonian(["%d,%d" % (x, y) for y in range(ly) for x in range(lx)], terms,
+                               family="transverse-field-ising-rectangle-spin-half",
+                               geometry={"kind": "open-rectangle", "Lx": lx, "Ly": ly}, boundary="open",
+                               parameters={"J": j, "h": h})
+
+
+def heisenberg_square(lx, ly, *, j1="1", j2="2/3", boundary="periodic"):
+    """hu spec example: spin one-half Heisenberg with ``J1`` on (1,0) bonds and ``J2 != J1`` on (0,1) bonds."""
+    j1, j2 = F(j1), F(j2)
+    n = lx * ly
+    site = lambda x, y: (x % lx) + lx * (y % ly)
+    terms = []
+    seen = set()
+    for y in range(ly):
+        for x in range(lx):
+            for (dx, dy), coupling in (((1, 0), j1), ((0, 1), j2)):
+                if boundary == "open" and (x + dx >= lx or y + dy >= ly):
+                    continue
+                a, b = site(x, y), site(x + dx, y + dy)
+                if a == b or (min(a, b), max(a, b), (dx, dy)) in seen:
+                    continue                     # circumference-two double bonds are excluded (spec: L >= 3)
+                seen.add((min(a, b), max(a, b), (dx, dy)))
+                for symbol in "XYZ":
+                    terms.append((coupling / 4, PH.pauli_word(n, {a: symbol, b: symbol})))
+    return PH.make_hamiltonian(["%d,%d" % (x, y) for y in range(ly) for x in range(lx)], terms,
+                               family="heisenberg-square-anisotropic-spin-half",
+                               geometry={"kind": "square", "Lx": lx, "Ly": ly}, boundary=boundary,
+                               parameters={"J1": j1, "J2": j2})
+
+
+# ---------------------------------------------------------------------------
+# Untrusted numerical sides: dense ED and TeNPy DMRG on the float image
+# ---------------------------------------------------------------------------
+
+_PAULI = {"I": np.eye(2), "X": np.array([[0, 1], [1, 0]]), "Y": np.array([[0, -1j], [1j, 0]]), "Z": np.diag([1.0, -1.0])}
+
+
+def dense_ground(hamiltonian, scope=None) -> float:
+    field = PH.hamiltonian_field(hamiltonian)
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    n = len(labels)
+    if n > 14:
+        raise ComparisonDependencyMissing("dense diagonalization skipped above 14 qubits")
+    matrix = np.zeros((2 ** n, 2 ** n), dtype=complex)
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        operator = np.array([[1.0]], dtype=complex)
+        for symbol in term["pauli_word"]:
+            operator = np.kron(operator, _PAULI[symbol])
+        matrix += PH.parse_scalar(term["coefficient"], field).to_float() * operator
+    if scope is not None and scope["kind"] == SDP.SCOPE_U1_SECTOR:
+        selected = {labels.index(label) for label in scope["number_operator"]["site_labels"]}
+        rows = [b for b in range(2 ** n) if sum((b >> (n - 1 - k)) & 1 for k in selected) == scope["particle_number"]]
+        matrix = matrix[np.ix_(rows, rows)]
+    return float(np.linalg.eigvalsh(matrix)[0])
+
+
+_LADDER_EXPANSION = {"I": [(1.0, "Id")], "X": [(1.0, "Sp"), (1.0, "Sm")], "Y": [(-1j, "Sp"), (1j, "Sm")], "Z": [(2.0, "Sz")]}
+
+
+def pauli_sum_to_ladder_monomials(hamiltonian, *, conserve_number: bool):
+    """Expand ``sum_w c_w P_w`` into ``{(sites, ops): coefficient}`` over ``Sp, Sm, Sz`` (Z = 2 Sz)."""
+    field = PH.hamiltonian_field(hamiltonian)
+    monomials = {}
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        coefficient = PH.parse_scalar(term["coefficient"], field).to_float()
+        word = term["pauli_word"]
+        expansions = [(1.0, (), ())]
+        for site, symbol in enumerate(word):
+            if symbol == "I":
+                continue
+            expansions = [(c * factor, sites + (site,), ops + (op,))
+                          for c, sites, ops in expansions for factor, op in _LADDER_EXPANSION[symbol]]
+        for c, sites, ops in expansions:
+            key = (sites, ops)
+            monomials[key] = monomials.get(key, 0.0) + coefficient * c
+    monomials = {key: value for key, value in monomials.items() if abs(value) > 1e-13}
+    if conserve_number:
+        for (sites, ops), value in monomials.items():
+            if ops.count("Sp") != ops.count("Sm"):
+                raise RuntimeError("operator does not conserve the particle number: %r" % (ops,))
+    return monomials
+
+
+def run_dmrg(hamiltonian, *, scope=None, chi_values: Sequence[int] = (16, 32, 64), max_sweeps: int = 40):
+    """TeNPy finite DMRG on the float image; returns ``[(chi, energy, sweeps, wall_seconds)]`` (untrusted)."""
+    try:
+        from tenpy.models.model import CouplingMPOModel
+        from tenpy.models.lattice import Chain
+        from tenpy.networks.site import SpinHalfSite
+        from tenpy.networks.mps import MPS
+        from tenpy.algorithms import dmrg
+        import tenpy
+    except ImportError as exc:
+        raise ComparisonDependencyMissing("TeNPy is not installed (pip install physics-tenpy)") from exc
+    try:
+        tenpy.tools.misc.setup_logging(to_stdout=None)
+    except Exception:
+        pass
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    n = len(labels)
+    sector = scope is not None and scope["kind"] == SDP.SCOPE_U1_SECTOR
+    monomials = pauli_sum_to_ladder_monomials(hamiltonian, conserve_number=sector)
+    # The identity word is a constant energy offset; an MPO coupling needs sites, so it is
+    # removed here and added back to every reported energy exactly.
+    constant = monomials.pop(((), ()), 0.0)
+    if abs(complex(constant).imag) > 1e-13:
+        raise RuntimeError("identity coefficient is not real")
+    constant = float(complex(constant).real)
+    is_complex = any(abs(value.imag) > 1e-13 for value in monomials.values())
+
+    class PauliSumModel(CouplingMPOModel):
+        def init_sites(self, model_params):
+            return SpinHalfSite(conserve="Sz" if sector else None)
+
+        def init_lattice(self, model_params):
+            return Chain(n, self.init_sites(model_params), bc="open", bc_MPS="finite")
+
+        def init_terms(self, model_params):
+            for (sites, ops), value in monomials.items():
+                strength = value if is_complex else value.real
+                if len(sites) == 1:
+                    self.add_onsite_term(strength, sites[0], ops[0])
+                else:
+                    self.add_multi_coupling_term(strength, list(sites), list(ops), "Id")
+
+    model = PauliSumModel({"L": n, "explicit_plus_hc": False, "sort_mpo_legs": False})
+    if sector:
+        number = scope["particle_number"]
+        selected = [labels.index(label) for label in scope["number_operator"]["site_labels"]]
+        occupied = set(selected[::2][:number]) if 2 * number <= len(selected) else set(selected[:number])
+        if len(occupied) < number:
+            occupied |= set(selected[1::2][:number - len(occupied)])
+        state = ["down" if k in occupied else "up" for k in range(n)]      # occupied = Z eigenvalue -1 = down
+    else:
+        state = ["up"] * n
+    psi = MPS.from_product_state(model.lat.mps_sites(), state, bc="finite", dtype=complex if is_complex else float)
+    results = []
+    for chi in chi_values:
+        options = {"mixer": True, "max_E_err": 1e-10, "max_sweeps": max_sweeps, "min_sweeps": 4,
+                   "trunc_params": {"chi_max": int(chi), "svd_min": 1e-12}, "combine": True}
+        started = time.time()
+        engine = dmrg.TwoSiteDMRGEngine(psi, model, options)
+        energy, psi = engine.run()
+        results.append({"chi_max": int(chi), "energy": float(energy) + constant, "sweeps": int(engine.sweeps),
+                        "wall_seconds": time.time() - started, "trusted": False})
+    return results
+
+
+# ---------------------------------------------------------------------------
+# SOS side
+# ---------------------------------------------------------------------------
+
+def local_support_blocks(hamiltonian, max_support=2):
+    """One Gram block per distinct term support of size <= max_support: all Pauli words on that support."""
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    supports = set()
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        support = tuple(k for k, symbol in enumerate(term["pauli_word"]) if symbol != "I")
+        if 0 < len(support) <= max_support:
+            supports.add(support)
+    blocks = []
+    for support in sorted(supports):
+        words = [PH.pauli_word(n, {})]
+        from itertools import product
+        for letters in product("IXYZ", repeat=len(support)):
+            if all(letter == "I" for letter in letters):
+                continue
+            words.append(PH.pauli_word(n, {site: letter for site, letter in zip(support, letters) if letter != "I"}))
+        blocks.append(words)
+    return blocks
+
+
+INTERIOR_POINT_MAX_WORDS = 70          # Clarabel above this largest-block size is too slow; SCS takes over
+INTERIOR_POINT_MAX_CONE_ENTRIES = 20_000   # ... or above this total embedded cone size (sum over blocks of (2n)^2)
+
+
+def adjacent_support_union_blocks(hamiltonian):
+    """One Gram block per pair of two-site term supports sharing a site: all Pauli words on the union.
+
+    These three-site blocks are the smallest ones that can express that two bonds compete for
+    one site (the Anderson-cluster level of the relaxation); two-site blocks cannot.
+    """
+    from itertools import product
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    supports = set()
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        support = tuple(k for k, symbol in enumerate(term["pauli_word"]) if symbol != "I")
+        if len(support) == 2:
+            supports.add(support)
+    unions = set()
+    supports = sorted(supports)
+    for first in supports:
+        for second in supports:
+            if first < second and set(first) & set(second):
+                unions.add(tuple(sorted(set(first) | set(second))))
+    blocks = []
+    for union in sorted(unions):
+        words = [PH.pauli_word(n, {})]
+        for letters in product("IXYZ", repeat=len(union)):
+            if all(letter == "I" for letter in letters):
+                continue
+            words.append(PH.pauli_word(n, {site: letter for site, letter in zip(union, letters) if letter != "I"}))
+        blocks.append(words)
+    return blocks
+
+
+def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
+            solver=None):
+    """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
+
+    ``solver=None`` selects Clarabel for small bases and SCS for larger ones; the choice is an
+    operational control and never affects what the exact replayer accepts."""
+    out = []
+    for level in levels:
+        started = time.time()
+        entry = {"level": level, "certified": False, "lower_bound": None, "numerical_objective": None,
+                 "basis_word_count": None, "wall_seconds": None, "note": None}
+        try:
+            if level == "termwise":
+                problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
+                best = None
+                multipliers_grid = ([[F(v)] for v in ("-4", "-2", "-1", "-1/2", "0", "1/2", "1", "2", "4")]
+                                    if problem["body"]["constraint_operators"] else [[]])
+                for multipliers in multipliers_grid:
+                    _, certificate = SDP.build_termwise_certificate(hamiltonian, problem, multipliers=multipliers)
+                    receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
+                    if receipt["body"]["status"] != SDP.STATUS_CERTIFIED_LOWER:
+                        raise RuntimeError(receipt["body"]["rejection_reason"])
+                    value = PH.parse_scalar(receipt["body"]["lower_bound"], PH.hamiltonian_field(hamiltonian))
+                    if best is None or value > best:
+                        best = value
+                entry.update(certified=True, lower_bound=best.to_float(),
+                             basis_word_count=problem["body"]["basis_policy"]["basis_word_count"])
+            else:
+                if not NB.solver_available():
+                    raise ComparisonDependencyMissing("cvxpy is not installed (requirements-sdp-solver.txt)")
+                if level == "sdp-support":
+                    problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
+                elif level.startswith("sdp-weight-"):
+                    problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope, pauli_weight_max=int(level.split("-")[-1]))
+                elif level == "sdp-local-blocks":
+                    problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope, gram_bases=local_support_blocks(hamiltonian))
+                elif level == "sdp-bond-pair-blocks":
+                    problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope, gram_bases=adjacent_support_union_blocks(hamiltonian))
+                else:
+                    raise ValueError("unknown SOS level %r" % level)
+                entry["basis_word_count"] = problem["body"]["basis_policy"]["basis_word_count"]
+                block_sizes = [len(block["basis_words"]) for block in problem["body"]["gram_blocks"]]
+                cone_entries = sum((2 * size) ** 2 for size in block_sizes)
+                chosen = solver or ("CLARABEL" if max(block_sizes) <= INTERIOR_POINT_MAX_WORDS
+                                    and cone_entries <= INTERIOR_POINT_MAX_CONE_ENTRIES else "SCS")
+                tolerance = 1e-8 if chosen == "CLARABEL" else 1e-6
+                entry["solver"] = chosen
+                proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
+                                               solver_max_iterations=50_000)
+                entry["numerical_objective"] = proposal["objective"]
+                certificate, receipt, log = NB.exact_certificate_from_proposal(
+                    problem, hamiltonian, proposal, denominator_limit=denominator_limit)
+                if receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER:
+                    entry.update(certified=True, lower_bound=PH.parse_scalar(
+                        receipt["body"]["lower_bound"], PH.hamiltonian_field(hamiltonian)).to_float())
+                else:
+                    entry["note"] = "exact replay rejected the repaired dual: " + str(receipt["body"]["rejection_reason"])
+        except (ComparisonDependencyMissing, NB.SDPSolverUnavailable, NB.SDPCertificateRepairFailed, SDP.SDPGroundEnergyRejected) as exc:
+            entry["note"] = "%s: %s" % (type(exc).__name__, exc)
+        entry["wall_seconds"] = time.time() - started
+        out.append(entry)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Cases
+# ---------------------------------------------------------------------------
+
+def build_case(name: str, size: str):
+    """Return (hamiltonian, scope, sos_levels, chi_values) for one case and size label."""
+    if name == "toric_code":
+        L = int(size)
+        return PH.toric_code(L, L), None, ["termwise"], (16, 32, 64)
+    if name == "tfim_rectangle":
+        lx, ly = map(int, size.split("x"))
+        n = lx * ly
+        levels = ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"] + (["sdp-weight-2"] if n <= 6 else [])
+        return tfim_rectangle(lx, ly), None, levels, (16, 32, 64)
+    if name == "heisenberg_square":
+        lx, ly = map(int, size.split("x"))
+        n = lx * ly
+        boundary = "periodic" if min(lx, ly) >= 3 else "open"
+        levels = ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"] + (["sdp-weight-2"] if n <= 6 else [])
+        return heisenberg_square(lx, ly, boundary=boundary), None, levels, (16, 32, 64)
+    if name == "honeycomb_hardcore_boson":
+        lx, ly = map(int, size.split("x"))
+        hamiltonian = honeycomb_hardcore_boson(lx, ly)
+        cells = lx * ly
+        if cells % 2:
+            raise ValueError("filling one half needs an even cell count")
+        scope = SDP.u1_sector_scope(hamiltonian, cells // 2)
+        return hamiltonian, scope, ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"], (32, 64, 128)
+    if name == "checkerboard_hardcore_boson":
+        lx, ly = map(int, size.split("x"))
+        hamiltonian = checkerboard_hardcore_boson(lx, ly)
+        cells = lx * ly
+        if cells % 4:
+            raise ValueError("filling one quarter needs a cell count divisible by four")
+        scope = SDP.u1_sector_scope(hamiltonian, cells // 4)
+        return hamiltonian, scope, ["termwise", "sdp-local-blocks", "sdp-bond-pair-blocks"], (32, 64, 128)
+    if name == "honeycomb_spinless_fermion":
+        lx, ly = map(int, size.split("x"))
+        cells = lx * ly
+        if cells % 3:
+            raise ValueError("filling one third needs a cell count divisible by three")
+        _, pauli = honeycomb_spinless_fermion(lx, ly)
+        scope = SDP.u1_sector_scope(pauli, cells // 3)
+        return pauli, scope, ["termwise"], (32, 64, 128)
+    raise ValueError("unknown case %r" % name)
+
+
+DEFAULT_SIZES = {
+    "toric_code": ["2", "3"],
+    "tfim_rectangle": ["2x2", "2x3", "3x3"],
+    "heisenberg_square": ["2x2", "2x3", "3x3"],
+    "honeycomb_hardcore_boson": ["2x2", "3x2"],
+    "checkerboard_hardcore_boson": ["2x2", "4x2"],
+    "honeycomb_spinless_fermion": ["3x2"],
+}
+CASE_TITLES = {
+    "toric_code": "toric code (hu built-in / xiao DMRG), torus L x L",
+    "tfim_rectangle": "transverse-field Ising (hu DMRG example), open rectangle",
+    "heisenberg_square": "Heisenberg J1=1, J2=2/3 (hu spec example)",
+    "honeycomb_hardcore_boson": "honeycomb hard-core boson Haldane, phi=0.4pi, nu=1/2 sector",
+    "checkerboard_hardcore_boson": "checkerboard hard-core boson, phi=pi/4, nu=1/4 sector",
+    "honeycomb_spinless_fermion": "honeycomb spinless fermion (Jordan-Wigner), phi=0.4pi, nu=1/3 sector",
+}
+
+
+def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
+             checkpoint: Path | None = None, partial: list | None = None) -> dict:
+    rows = []
+    for size in (sizes or DEFAULT_SIZES[name]):
+        started_case = time.time()
+        hamiltonian, scope, levels, default_chi = build_case(name, size)
+        n = len(hamiltonian["body"]["subject"]["site_labels"])
+        if quick:
+            levels = [level for level in levels if level in ("termwise", "sdp-weight-2", "sdp-local-blocks")]
+        row = {"size": size, "qubits": n, "terms": len(hamiltonian["body"]["subject"]["terms"]),
+               "hamiltonian_id": hamiltonian["hamiltonian_id"], "scope": scope or SDP.global_scope(),
+               "coefficient_field": hamiltonian["body"]["subject"]["coefficient_field"]}
+        try:
+            row["exact_diagonalization"] = dense_ground(hamiltonian, scope)
+        except ComparisonDependencyMissing as exc:
+            row["exact_diagonalization"] = None
+            row["exact_diagonalization_note"] = str(exc)
+        row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels)
+        try:
+            row["dmrg"] = run_dmrg(hamiltonian, scope=scope, chi_values=chi_values or default_chi)
+        except ComparisonDependencyMissing as exc:
+            row["dmrg"] = []
+            row["dmrg_note"] = str(exc)
+        row["wall_seconds"] = time.time() - started_case
+        rows.append(row)
+        print("[%s %s] qubits=%d ED=%s SOS=%s DMRG=%s (%.0fs)" % (
+            name, size, n, row["exact_diagonalization"],
+            [(e["level"], e["lower_bound"], e["numerical_objective"]) for e in row["sos"]],
+            [(d["chi_max"], round(d["energy"], 9)) for d in row["dmrg"]], row["wall_seconds"]), flush=True)
+        if checkpoint is not None and partial is not None:
+            checkpoint.write_text(json.dumps(partial + [{"case": name, "title": CASE_TITLES[name], "rows": rows}], indent=1))
+    return {"case": name, "title": CASE_TITLES[name], "rows": rows}
+
+
+def plot_results(results: Sequence[dict], path: Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    count = len(results)
+    columns = 3 if count > 4 else 2
+    lines = math.ceil(count / columns)
+    figure, axes = plt.subplots(lines, columns, figsize=(6.2 * columns, 4.4 * lines), squeeze=False)
+    level_style = {"termwise": ("tab:red", "termwise SOS (certified)"),
+                   "sdp-local-blocks": ("tab:orange", "local-block SDP (certified)"),
+                   "sdp-bond-pair-blocks": ("tab:purple", "bond-pair-block SDP (certified)"),
+                   "sdp-weight-2": ("tab:green", "weight-2 SDP (certified)"),
+                   "sdp-support": ("tab:olive", "support SDP (certified)")}
+    for axis, result in zip(axes.flat, results):
+        rows = result["rows"]
+        positions = list(range(len(rows)))
+        for x, row in zip(positions, rows):
+            for entry in row["sos"]:
+                color, label = level_style.get(entry["level"], ("gray", entry["level"]))
+                if entry["lower_bound"] is not None:
+                    axis.hlines(entry["lower_bound"], x - 0.35, x + 0.35, colors=color, linewidth=2.2, label=label)
+                if entry["numerical_objective"] is not None and not entry["certified"]:
+                    axis.scatter([x], [entry["numerical_objective"]], facecolors="none", edgecolors=color, s=70,
+                                 label=label.replace("(certified)", "(numerical, uncertified)"))
+            dmrg = row["dmrg"]
+            if dmrg:
+                offsets = np.linspace(-0.2, 0.2, len(dmrg))
+                for offset, entry in zip(offsets, dmrg):
+                    axis.scatter([x + offset], [entry["energy"]], marker="o", color="tab:blue", s=36 + 6 * math.log2(entry["chi_max"]),
+                                 alpha=0.85, label="DMRG (TeNPy, untrusted) chi=%d" % entry["chi_max"])
+            if row.get("exact_diagonalization") is not None:
+                axis.scatter([x], [row["exact_diagonalization"]], marker="x", color="black", s=80, zorder=5, label="exact diagonalization (check)")
+        axis.set_xticks(positions)
+        axis.set_xticklabels(["%s\n(%d qubits)" % (row["size"], row["qubits"]) for row in rows])
+        axis.set_title(result["title"], fontsize=9.5)
+        axis.set_ylabel("energy")
+        axis.grid(alpha=0.3)
+        handles, labels = axis.get_legend_handles_labels()
+        unique = dict(zip(labels, handles))
+        axis.legend(unique.values(), unique.keys(), fontsize=7, loc="best")
+    for axis in axes.flat[count:]:
+        axis.set_visible(False)
+    figure.suptitle("SOS certified lower bounds vs DMRG on the repository's example lattice models "
+                    "(same exact operator; DMRG/ED are untrusted numerical evidence)", fontsize=11)
+    figure.tight_layout(rect=(0, 0, 1, 0.96))
+    figure.savefig(path, dpi=140)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", required=True, help="output directory for results JSON and plot")
+    parser.add_argument("--cases", default=",".join(DEFAULT_SIZES), help="comma-separated case names")
+    parser.add_argument("--quick", action="store_true", help="skip the heavier SDP levels")
+    args = parser.parse_args(argv)
+    if not dmrg_available():
+        print("sos_dmrg_comparison: DEPENDENCY_MISSING TeNPy; DMRG columns will be empty", flush=True)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    results = []
+    checkpoint = out / "sos_dmrg_comparison_results.json"
+    for name in args.cases.split(","):
+        try:
+            results.append(run_case(name, quick=args.quick, checkpoint=checkpoint, partial=results))
+        except Exception as exc:  # a failed case is recorded, never silently dropped
+            print("[%s] FAILED: %s: %s" % (name, type(exc).__name__, exc), flush=True)
+            results.append({"case": name, "title": CASE_TITLES[name], "rows": [], "error": "%s: %s" % (type(exc).__name__, exc)})
+        checkpoint.write_text(json.dumps(results, indent=1))
+    plot_results(results, out / "sos_dmrg_comparison.png")
+    print("wrote", out / "sos_dmrg_comparison.png")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

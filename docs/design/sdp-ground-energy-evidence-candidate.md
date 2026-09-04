@@ -209,7 +209,10 @@ or projector models and otherwise loose.
 ## Numerical proposer
 
 `sdp_numerical_backend_candidate.py` is the untrusted numerical side.  It
-solves the compiled relaxation with Clarabel or SCS through `cvxpy`
+solves the compiled relaxation with Clarabel or SCS through `cvxpy`, modelled in
+vectorized form (one sparse linear system over the concatenated Gram variables,
+bound, and multipliers, and one PSD embedding variable per block linked by a
+sparse selection matrix, so problems with many blocks compile in memory)
 (optional dependencies pinned in `requirements-sdp-solver.txt`; the exact
 replayer never imports them), then
 
@@ -229,6 +232,99 @@ controls the certified value agrees with exact diagonalization to about
 `1e-4` for the weight-two transverse-field Ising chain, and within `5e-2` for
 the weight-two sector problems of a hard-core boson ring and a Jordan--Wigner
 fermion chain.
+
+## SOS versus DMRG on the example lattice models (experiment)
+
+`sos_dmrg_comparison_candidate.py` runs both sides on ONE exact operator for each
+example model family in the repository: the toric code (hu built-in, xiao DMRG),
+the transverse-field Ising rectangle (hu DMRG example), the anisotropic
+Heisenberg square (hu spec example), the honeycomb hard-core-boson Haldane model
+at `phi = 0.4 pi` and filling one half, the checkerboard hard-core-boson model at
+`phi = pi/4` and filling one quarter, and the honeycomb spinless fermion at
+filling one third through Jordan--Wigner.  The lattice geometries follow the
+`lattice_contract` support classes literally (`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`
+on small tori).
+
+* SOS side: the exact termwise certificate always; a "local-block" SDP whose Gram
+  blocks are all Pauli words on each two-site term support; a "bond-pair-block"
+  SDP whose blocks are all Pauli words on the union of two term supports sharing
+  a site (the smallest blocks that can express two bonds competing for one site,
+  the Anderson-cluster level); and the weight-two SDP where the basis stays
+  small enough.  Every reported SOS value is a replayed
+  certificate; unreplayed solver objectives are shown separately and marked
+  uncertified.  Clarabel is used for small bases and SCS above
+  `INTERIOR_POINT_MAX_WORDS` words; proposals are rounded to a fixed denominator
+  and repaired, and positivity is replayed exactly (minimum-degree elimination
+  for sparse Gram matrices, fraction-free Bareiss elimination otherwise).
+* DMRG side: TeNPy finite two-site DMRG on the float image of the same operator,
+  converted word by word into `Sp`/`Sm`/`Sz` couplings (the identity word is an
+  exact constant added back to the energy), with `Sz` conservation implementing
+  the fixed particle number of a sector scope.  ITensors.jl was not available in
+  this environment; both engines are untrusted variational proposers in the
+  repository's semantics.
+* ED: dense diagonalization up to fourteen qubits as a cross-check.
+
+SOS produces lower bounds and DMRG upper values, so they bracket the exact energy
+and are not expected to coincide; the gap measures the relaxation level, not an
+error.  For commuting stabilizer models the termwise bound is already exact
+(toric code: `-2 L^2`).  The per-model test
+(`sos_dmrg_comparison_candidate_test.py`) asserts only the bracket ordering and
+the DMRG-versus-ED agreement at tiny sizes, plus exactness where the relaxation
+is provably complete (weight two on four qubits).  It requires TeNPy and the
+solver environment and exits with `DEPENDENCY_MISSING` otherwise.
+
+Results of the 2026-09-04 run (energies; every SOS value is an exactly replayed
+certificate, DMRG at the largest bond dimension, ED dense where available; the
+bond-pair column was added in a second pass and is pending for the boson models):
+
+| model, size (qubits) | termwise | local-block | bond-pair block | weight-2 | DMRG | ED |
+|---|---|---|---|---|---|---|
+| toric code 2x2 (8) | -8 | -- | -- | -- | -8.000 | -8.000 |
+| toric code 3x3 (18) | -18 | -- | -- | -- | -18.000 | -- |
+| TFIM 2x2 (4) | -3 | -2.2362 | -2.1551 | -2.13611 | -2.13578 | -2.13578 |
+| TFIM 2x3 (6) | -4.75 | -3.4731 | -3.3247 | -3.24770 | -3.24696 | -3.24696 |
+| TFIM 3x3 (9) | -7.5 | -5.4090 | -5.1505 | -- | -4.94853 | -4.94853 |
+| Heisenberg 2x2 (4) | -2.5 | -2.5000 | -1.71655 | -1.71535 | -1.71525 | -1.71525 |
+| Heisenberg 2x3 (6) | -4.25 | -4.2501 | -2.8443 | -2.65589 | -2.65503 | -2.65503 |
+| Heisenberg 3x3 torus (9) | -11.25 | -11.2502 | -3.7673 | -3.8435 (numerical -3.6485) | -3.32623 | -3.32623 |
+| honeycomb boson 2x2, N=2 (8) | -23.41 | -11.7055 | pending | (numerical -4.740) | -4.74328 | -4.74328 |
+| honeycomb boson 3x2, N=3 (12) | -48.81 | -22.5340 | -- | -- | -7.16381 | -7.16381 |
+| checkerboard boson 2x2, N=1 (8) | -90.63 | -6.0009 | pending | -- | -2.00000 | -2.00000 |
+| checkerboard boson 4x2, N=2 (16) | -181.25 | -12.0013 | -- | -- | -4.09018 | -- |
+| honeycomb fermion 3x2, N=2 (12) | -55.81 | -- | -- | -- | -4.78058 | -4.78058 |
+
+The weight-two level is within `4e-4` of the exact energy on four qubits (where
+it is the full algebra, the residue is the fixed-denominator rounding) and within
+`9e-4` on six qubits.  On the 3x3 Heisenberg torus its unrounded optimum is
+`-3.6485` against exact `-3.3262`, so level two closes most but not all of the
+frustrated two-dimensional gap at nine sites, and its certified value `-3.8435`
+lost a further `0.2` to certification: the first-order solver returns a
+near-boundary Gram matrix, fixed-denominator rounding pushes a few eigenvalues
+slightly negative, and the uniform diagonal repair costs the bound the shift
+times the 352-word basis size.  Finer denominators (at higher replay cost) or a
+symmetry-reduced basis remove that loss; it is not a property of the
+relaxation.  The bond-pair-block level, one 64-word block per pair of bonds
+sharing a site, is the cheapest level that represents bond competition
+(monogamy): it moves the 3x3 Heisenberg bound from `-11.25` to `-3.767` and
+TFIM 3x3 from `-7.5` to `-5.15` in about a minute each, so it is the practical
+validation level for frustrated non-commuting models until symmetry reduction
+makes weight two affordable.  The local-block level improves on termwise wherever the
+Hamiltonian words on one bond do not already share a common eigenvector (it
+coincides with termwise for the isotropic Heisenberg bonds), and the termwise
+level alone is far below the sector energies of the boson and fermion models,
+whose density terms and Jordan--Wigner strings inflate the sum of absolute
+coefficients.  Closing those brackets needs the weight-two (or symmetry-reduced)
+relaxation at larger sizes, which the exact field replay currently makes the
+cost-limiting step.  A diagnostic on the 2x2 honeycomb boson confirms this: the
+termwise and local-block levels contain no Gram block coupling the multiplier's
+`Z` words to the hopping words, so they bound every particle-number sector at
+once (global exact minimum `-7.83` at `N = 4`), and termwise additionally sums
+one bond minimum per coupled pair (28 pairs, 7 per site) while the exact energy
+scales with the two particles.  The unreplayed weight-two SDP objective is
+`-4.740` in the `N = 2` sector (exact `-4.743`) and `-7.854` globally (exact
+`-7.831`), so the level-two relaxation closes the gap in both scopes; only the
+exact replay cost at 277 basis words in the degree-four field kept it out of
+the certified table.
 
 ## Verdict semantics
 

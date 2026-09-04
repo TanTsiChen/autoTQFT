@@ -207,6 +207,12 @@ def _to_float(x, depth, radicands):
         _to_float(radicands[depth - 1], depth - 1, radicands))
 
 
+def _leaf_denominator_lcm(x, depth):
+    if depth == 0:
+        return x.denominator
+    return math.lcm(_leaf_denominator_lcm(x[0], depth - 1), _leaf_denominator_lcm(x[1], depth - 1))
+
+
 def _value_json(x, depth):
     if depth == 0:
         return _rational_json(x)
@@ -422,6 +428,10 @@ class Scalar:
 
     def to_json(self):
         return _value_json(self.value, self.field.depth)
+
+    def denominator_lcm(self) -> int:
+        """Least common multiple of the denominators of all rational components."""
+        return _leaf_denominator_lcm(self.value, self.field.depth)
 
     def to_float(self) -> float:
         """Untrusted floating-point image for numerical proposers and reports only."""

@@ -96,44 +96,81 @@ def solve_relaxation(
 ) -> dict[str, object]:
     """Solve ``maximize L`` over Hermitian PSD Gram blocks and free multipliers.
 
-    Returns the untrusted numerical proposal: float Gram parts per block,
-    multipliers, the objective, and solver diagnostics.
+    The relaxation is modelled in vectorized form: one sparse linear system over
+    the concatenated upper-triangular Gram variables, the bound, and the
+    multipliers, plus one PSD variable per block (the real embedding
+    ``[[A, -B], [B, A]]``) linked to those variables by a sparse selection
+    matrix.  Returns the untrusted numerical proposal: float Gram parts per
+    block, multipliers, the objective, and solver diagnostics.
     """
     SDP.validate_sdp_problem(problem, hamiltonian)
     if solver not in SUPPORTED_SOLVERS:
         raise SDPSolverUnavailable("unsupported solver %r; choose one of %s" % (solver, SUPPORTED_SOLVERS))
     cp = _import_cvxpy()
+    import numpy as np
+    import scipy.sparse as sparse
     field = PH.hamiltonian_field(hamiltonian)
     body = problem["body"]
     blocks = body["gram_blocks"]
     operator_count = len(body["constraint_operators"])
-    embedded, real_parts, imaginary_parts, constraints = [], [], [], []
-    for block in blocks:
+    # Variable layout: per block, A[r][c] for r <= c (real), then B[r][c] for r < c (imaginary).
+    variable_index: dict[tuple[int, int, int, str], int] = {}
+    block_slices = []
+    column = 0
+    for ordinal, block in enumerate(blocks):
         n = len(block["basis_words"])
-        matrix = cp.Variable((2 * n, 2 * n), symmetric=True)
-        constraints.append(matrix >> 0)
-        real = matrix[:n, :n]
-        upper_right = matrix[:n, n:]
-        constraints.append(real == matrix[n:, n:])
-        constraints.append(upper_right == -upper_right.T)
-        embedded.append(matrix)
-        real_parts.append(real)
-        imaginary_parts.append(matrix[n:, :n])          # B = lower-left block of [[A, -B], [B, A]]
+        start_column = column
+        for r in range(n):
+            for c in range(r, n):
+                variable_index[(ordinal, r, c, SDP.GRAM_PART_REAL)] = column
+                column += 1
+        for r in range(n):
+            for c in range(r + 1, n):
+                variable_index[(ordinal, r, c, SDP.GRAM_PART_IMAGINARY)] = column
+                column += 1
+        block_slices.append((start_column, column))
+    variable_count = column
+    rows = body["coefficient_constraints"]
+    equation_count = len(rows)
+    row_indices, column_indices, values = [], [], []
+    bound_coefficients = np.zeros(equation_count)
+    multiplier_coefficients = np.zeros((equation_count, max(operator_count, 1)))
+    right_hand_side = np.zeros(equation_count)
+    for i, row in enumerate(rows):
+        for term in row["gram_terms"]:
+            row_indices.append(i)
+            column_indices.append(variable_index[(term["block"], term["row"], term["column"], term["part"])])
+            values.append(float(Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])))
+        bound_coefficients[i] = row["lower_bound_coefficient"]
+        for k, value in enumerate(row["multiplier_coefficients"]):
+            multiplier_coefficients[i, k] = _scalar_float(value, field)
+        right_hand_side[i] = _scalar_float(row["right_hand_side"], field)
+    system = sparse.csr_matrix((values, (row_indices, column_indices)), shape=(equation_count, variable_count))
+    x = cp.Variable(variable_count)
     lower = cp.Variable()
     multipliers = cp.Variable(operator_count) if operator_count else None
-    for row in body["coefficient_constraints"]:
-        expression = 0
-        for term in row["gram_terms"]:
-            coefficient = float(Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"]))
-            variable = (real_parts if term["part"] == SDP.GRAM_PART_REAL else imaginary_parts)[term["block"]]
-            expression = expression + coefficient * variable[term["row"], term["column"]]
-        if row["lower_bound_coefficient"]:
-            expression = expression + lower
-        for ordinal, value in enumerate(row["multiplier_coefficients"]):
-            coefficient = _scalar_float(value, field)
-            if coefficient:
-                expression = expression + coefficient * multipliers[ordinal]
-        constraints.append(expression == _scalar_float(row["right_hand_side"], field))
+    expression = system @ x + bound_coefficients * lower
+    if operator_count:
+        expression = expression + sparse.csr_matrix(multiplier_coefficients) @ multipliers
+    constraints = [expression == right_hand_side]
+    embeddings = []
+    for ordinal, block in enumerate(blocks):
+        n = len(block["basis_words"])
+        matrix = cp.Variable((2 * n, 2 * n), PSD=True)
+        constraints.append(matrix[:n, :n] == matrix[n:, n:])
+        constraints.append(matrix[:n, n:] == -matrix[n:, :n])
+        # Column-major vec index of entry (row, col) of the 2n x 2n embedding is col * 2n + row.
+        start_column, stop_column = block_slices[ordinal]
+        local_rows, local_columns = [], []
+        for (b, r, c, part), global_column in variable_index.items():
+            if b != ordinal:
+                continue
+            local_rows.append(global_column - start_column)
+            local_columns.append(c * (2 * n) + r if part == SDP.GRAM_PART_REAL else c * (2 * n) + (n + r))
+        selection = sparse.csr_matrix((np.ones(len(local_rows)), (local_rows, local_columns)),
+                                      shape=(stop_column - start_column, 4 * n * n))
+        constraints.append(selection @ cp.vec(matrix, order="F") == x[start_column:stop_column])
+        embeddings.append(matrix)
     program = cp.Problem(cp.Maximize(lower), constraints)
     started = time.time()
     options = {"verbose": False}
@@ -151,13 +188,21 @@ def solve_relaxation(
     wall = time.time() - started
     if program.status not in ("optimal", "optimal_inaccurate"):
         raise SDPCertificateRepairFailed("numerical solver returned status %r" % program.status)
+    real_parts, imaginary_parts = [], []
+    for ordinal, block in enumerate(blocks):
+        n = len(block["basis_words"])
+        embedding = np.asarray(embeddings[ordinal].value)
+        real = (embedding[:n, :n] + embedding[n:, n:]) / 2
+        imaginary = (embedding[n:, :n] - embedding[:n, n:]) / 2
+        real_parts.append(((real + real.T) / 2).tolist())
+        imaginary_parts.append(((imaginary - imaginary.T) / 2).tolist())
     return {
         "solver": solver,
         "solver_status": program.status,
         "objective": float(lower.value),
-        "multipliers": [float(v) for v in (multipliers.value if operator_count else [])],
-        "gram_real_parts": [part.value.tolist() for part in real_parts],
-        "gram_imaginary_parts": [part.value.tolist() for part in imaginary_parts],
+        "multipliers": [float(v) for v in (np.atleast_1d(multipliers.value) if operator_count else [])],
+        "gram_real_parts": real_parts,
+        "gram_imaginary_parts": imaginary_parts,
         "wall_seconds": wall,
         "controls": [
             {"name": "solver_tolerance", "semantic_role": CONTROL_ROLES["solver_tolerance"], "value": solver_tolerance},
@@ -171,9 +216,10 @@ def solve_relaxation(
 # ---------------------------------------------------------------------------
 
 def _rationalize(value: float, field: RF.RealQuadraticTower, limit: int) -> RF.Scalar:
+    """Round to the fixed denominator ``limit`` so every rounded entry shares one small denominator."""
     if not math.isfinite(value):
         raise SDPCertificateRepairFailed("numerical proposal contains a non-finite value")
-    return field.embed(Fraction(value).limit_denominator(limit))
+    return field.embed(Fraction(round(value * limit), limit))
 
 
 def _min_eigenvalue_real_embedding(real, imaginary) -> float:
@@ -276,14 +322,16 @@ def exact_certificate_from_proposal(
     for ordinal, (real, imaginary) in enumerate(zip(real_parts, imaginary_parts, strict=True)):
         n = len(real)
         epsilon = None
+        block_iterations = 0                      # the cap is per block: every block may need its own shift
         while not SDP.exact_hermitian_psd(real, imaginary):
             iterations += 1
-            if iterations > repair_iteration_cap:
+            block_iterations += 1
+            if block_iterations > repair_iteration_cap:
                 raise SDPCertificateRepairFailed(
-                    "Gram block %d could not be made positive semidefinite within the repair cap" % ordinal)
+                    "Gram block %d could not be made positive semidefinite within the per-block repair cap" % ordinal)
             if epsilon is None:
                 minimum = _min_eigenvalue_real_embedding(real, imaginary)
-                epsilon = field.embed(Fraction(max(-minimum, 0.0) * 1.25 + 1e-15).limit_denominator(denominator_limit * 1000))
+                epsilon = field.embed(Fraction(math.ceil((max(-minimum, 0.0) * 1.25 + 1e-15) * denominator_limit * 1000), denominator_limit * 1000))
                 if not epsilon:
                     epsilon = field.embed(Fraction(1, denominator_limit))
             else:
@@ -303,7 +351,7 @@ def exact_certificate_from_proposal(
         "numerical_objective": proposal["objective"],
         "certified_lower_bound_float": lower.to_float(),
         "residual_absorptions": absorbed,
-        "psd_repair_iterations": iterations,
+        "psd_repair_iterations": iterations,          # summed over blocks; the cap applies per block
         "psd_diagonal_shift_total": shift_total.to_float(),
         "controls": list(proposal.get("controls", [])) + [
             {"name": "denominator_limit", "semantic_role": CONTROL_ROLES["denominator_limit"], "value": denominator_limit},

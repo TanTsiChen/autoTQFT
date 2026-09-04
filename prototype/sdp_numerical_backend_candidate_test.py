@@ -125,6 +125,18 @@ def main() -> int:
     coarse_value = PH.parse_rational(receipt["body"]["lower_bound"])
     assert float(coarse_value) <= -np.sqrt(2) + 1e-9
     assert coarse["log"]["psd_repair_iterations"] >= 1 or coarse["log"]["residual_absorptions"] >= 1
+    # 7b. Many blocks, each needing its own positivity shift: the repair cap applies per block,
+    #     so a problem with more blocks than the cap is still repaired and certified.
+    many_blocks = SDP.compile_sdp_problem(heisenberg, gram_bases=[["II", "XX"], ["II", "YY"], ["II", "ZZ"]] * 25)
+    assert len(many_blocks["body"]["gram_blocks"]) == 75 > NB.MAX_REPAIR_ITERATIONS
+    fabricated = {"solver": "fabricated", "solver_status": "n/a", "objective": -3.0 - 0.02,
+                  "multipliers": [],
+                  "gram_real_parts": [[[1.0 / 75, 1.0 / 75 + 0.01], [1.0 / 75 + 0.01, 1.0 / 75]]] * 75,   # slightly indefinite blocks
+                  "gram_imaginary_parts": [[[0.0, 0.0], [0.0, 0.0]]] * 75, "controls": []}
+    certificate, receipt, log = NB.exact_certificate_from_proposal(many_blocks, heisenberg, fabricated, denominator_limit=10 ** 6)
+    assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER, receipt["body"]["rejection_reason"]
+    assert log["psd_repair_iterations"] > NB.MAX_REPAIR_ITERATIONS
+    assert float(PH.parse_rational(receipt["body"]["lower_bound"])) <= -3.0 + 1e-9
     # 8. Tampered proposals cannot pass: the exact replayer rejects a bound above the optimum.
     problem = SDP.compile_sdp_problem(heisenberg)
     proposal = NB.solve_relaxation(problem, heisenberg)

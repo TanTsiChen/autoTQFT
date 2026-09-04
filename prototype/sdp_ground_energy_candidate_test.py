@@ -133,6 +133,20 @@ def _psd_test() -> None:
     assert SDP.exact_hermitian_psd(identity2, [[F(0), F(0)], [F(0), F(0)]])
     assert not SDP.exact_hermitian_psd(identity2, [[F(0), F(1)], [F(1), F(0)]])
     assert not SDP.exact_hermitian_psd(identity2, [[F(0), F(1)]])
+    # Sparse (arrow) matrices take the minimum-degree path.
+    size = 40
+    arrow = [[F(0)] * size for _ in range(size)]
+    arrow[0][0] = F(size - 1, 2)
+    for j in range(1, size):
+        arrow[j][j] = F(1, 2)
+        arrow[0][j] = arrow[j][0] = F(1, 2)          # sum of rank-one blocks [[1/2,1/2],[1/2,1/2]]: PSD, singular
+    assert SDP.exact_rational_psd(arrow)
+    arrow[0][0] = F(size - 1, 2) - F(1, 1000)        # slightly below the Schur threshold: not PSD
+    assert not SDP.exact_rational_psd(arrow)
+    arrow[0][0] = F(size, 2)                          # strictly above: PSD
+    assert SDP.exact_rational_psd(arrow)
+    arrow[5][5] = F(-1, 2)
+    assert not SDP.exact_rational_psd(arrow)
     # Exact PSD over QQ(sqrt 2): [[1, r], [r, 1]] is PSD iff |r| <= 1.
     K = RF.quadratic_field(2)
     r2 = K.sqrt_of_radicand(1)

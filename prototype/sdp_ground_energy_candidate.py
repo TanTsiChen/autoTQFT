@@ -28,7 +28,9 @@ scientific-ref:Wang_et_al_ground_state_SDP@arxiv_2310_05844v5
 from __future__ import annotations
 
 import copy
+from fractions import Fraction
 from itertools import combinations, product
+import math
 from typing import Mapping, Sequence
 
 import canonical_identity as CI
@@ -655,44 +657,105 @@ def _parse_hermitian_block(
     return real, imaginary
 
 
-def exact_rational_psd(matrix: Sequence[Sequence[object]]) -> bool:
-    """Decide PSD over an exact ordered field using exact Schur complements.
+def _denominator_lcm(value: object) -> int:
+    if isinstance(value, RF.Scalar):
+        return value.denominator_lcm()
+    if isinstance(value, Fraction):
+        return value.denominator
+    if isinstance(value, int) and not isinstance(value, bool):
+        return 1
+    raise TypeError("exact PSD test needs Fraction, int, or field Scalar entries")
 
-    A PSD matrix with a zero diagonal entry has a zero row/column at that
-    index.  Hence a positive diagonal pivot can be chosen until the remaining
-    matrix is exactly zero; a negative diagonal entry or a nonzero remainder
-    with an all-zero diagonal is a certificate of non-PSD.  Non-square or
-    non-symmetric input is not PSD.  Entries may be ``Fraction`` or ``Scalar``
-    values of one field; every comparison is exact.
+
+def exact_rational_psd(matrix: Sequence[Sequence[object]]) -> bool:
+    """Decide PSD over an exact ordered field with fraction-free (Bareiss) elimination.
+
+    The matrix is first multiplied by the least common multiple of all rational
+    component denominators, which does not change positive semidefiniteness and
+    keeps every later entry an exact integer (or integral field element).  Each
+    elimination step uses a positive diagonal pivot ``p`` and the update
+    ``M_ij <- (p M_ij - M_ik M_kj) / q`` with ``q`` the previous pivot; the
+    quotient is exact and the trailing block equals a positive multiple of the
+    Schur complement, so its signs decide PSD.  A PSD matrix with a zero
+    diagonal entry has a zero row and column there, so when no positive pivot
+    remains the remainder must be exactly zero.  A negative diagonal entry, or a
+    nonzero remainder with an all-zero diagonal, refutes PSD.  Non-square or
+    non-symmetric input is not PSD.
     """
     current = [list(row) for row in matrix]
-    if any(len(row) != len(current) for row in current):
+    size = len(current)
+    if any(len(row) != size for row in current):
         return False
     if any(current[row][column] != current[column][row]
-           for row in range(len(current)) for column in range(len(current))):
+           for row in range(size) for column in range(size)):
         return False
-    while current:
-        if any(current[index][index] < 0 for index in range(len(current))):
+    if size == 0:
+        return True
+    nonzero_total = sum(1 for row in current for value in row if value)
+    if nonzero_total <= 4 * size:
+        return _sparse_exact_psd(current, size)
+    scale = 1
+    for row in current:
+        for value in row:
+            scale = math.lcm(scale, _denominator_lcm(value))
+    if scale != 1:
+        current = [[value * scale for value in row] for row in current]
+    previous = 1
+    for step in range(size):
+        if any(current[index][index] < 0 for index in range(step, size)):
             return False
-        pivot = next(
-            (index for index in range(len(current)) if current[index][index] > 0),
-            None,
-        )
-        if pivot is None:
-            return all(value == 0 for row in current for value in row)
-        if pivot:
-            order = [pivot] + [index for index in range(len(current)) if index != pivot]
-            current = [[current[row][column] for column in order] for row in order]
-        diagonal = current[0][0]
-        column = [current[index][0] for index in range(1, len(current))]
-        current = [
-            [
-                current[row + 1][column_index + 1]
-                - column[row] * column[column_index] / diagonal
-                for column_index in range(len(column))
-            ]
-            for row in range(len(column))
-        ]
+        pivot_index = next(
+            (index for index in range(step, size) if current[index][index] > 0), None)
+        if pivot_index is None:
+            return all(current[row][column] == 0
+                       for row in range(step, size) for column in range(step, size))
+        if pivot_index != step:
+            current[step], current[pivot_index] = current[pivot_index], current[step]
+            for row in current:
+                row[step], row[pivot_index] = row[pivot_index], row[step]
+        pivot = current[step][step]
+        column_entries = [current[row][step] for row in range(size)]
+        for row in range(step + 1, size):
+            left = column_entries[row]
+            current_row = current[row]
+            pivot_row = current[step]
+            for column in range(step + 1, size):
+                current_row[column] = (pivot * current_row[column] - left * pivot_row[column]) / previous
+        previous = pivot
+    return True
+
+
+def _sparse_exact_psd(current: list[list[object]], size: int) -> bool:
+    """Exact symmetric elimination with minimum-degree pivoting for sparse Gram matrices.
+
+    Chosen when the matrix has at most ``4 n`` nonzero entries (the termwise
+    certificate is an arrow matrix with ``3 n - 2``).  Each step removes a
+    positive diagonal pivot whose row has the fewest active nonzeros and updates
+    only the rows coupled to it: ``M_ij <- M_ij - M_ik M_kj / M_kk``.  The same
+    Schur-complement argument as the dense path decides PSD exactly; the pivot
+    order only bounds fill-in and denominator growth.
+    """
+    active = set(range(size))
+    nonzeros = [sum(1 for value in row if value) for row in current]
+    while active:
+        if any(current[index][index] < 0 for index in active):
+            return False
+        candidates = [index for index in active if current[index][index] > 0]
+        if not candidates:
+            return all(not current[row][column] for row in active for column in active)
+        pivot_index = min(candidates, key=lambda index: (nonzeros[index], index))
+        active.remove(pivot_index)
+        pivot = current[pivot_index][pivot_index]
+        coupled = [row for row in active if current[row][pivot_index]]
+        factors = {row: current[row][pivot_index] / pivot for row in coupled}
+        pivot_row = current[pivot_index]
+        for row in coupled:
+            current_row = current[row]
+            factor = factors[row]
+            for column in coupled:
+                current_row[column] = current_row[column] - factor * pivot_row[column]
+        for row in coupled:
+            nonzeros[row] = sum(1 for column in active if current[row][column])
     return True
 
 

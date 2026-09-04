@@ -633,8 +633,6 @@ prototype/solver_verifier_solution_domain.py,claim-scoped
 prototype/solver_verifier_solution_domain_test.py,claim-scoped
 prototype/solver_verifier_three_database_reference_scope.py,claim-scoped
 prototype/solver_verifier_three_database_reference_scope_test.py,claim-scoped
-prototype/solver_verifier_transport_batch.py,claim-scoped
-prototype/solver_verifier_transport_batch_test.py,claim-scoped
 prototype/source_blind_discover_own_canon_known_match_test.py,claim-scoped
 prototype/source_universe.py,claim-scoped
 prototype/source_universe_anyonwiki.py,claim-scoped

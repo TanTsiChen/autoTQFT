@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R98 checkpoint is intentionally
-asymmetric:
+The executable layout after the protected P1-R98 checkpoint and the P1-R99
+candidate cut is intentionally asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 689 claim-scoped sources are named experiments, exact kernels,
+- the remaining 687 claim-scoped sources are named experiments, exact kernels,
   or focused qualifications, not additional architecture stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
   must continue to contract by whole scientific consumer rather than by

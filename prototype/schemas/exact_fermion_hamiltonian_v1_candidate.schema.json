@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/exact_fermion_hamiltonian_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "hamiltonian_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "exact-fermion-hamiltonian@v1-candidate"
+    },
+    "hamiltonian_id": {
+      "type": "string",
+      "pattern": "^exact-fermion-hamiltonian-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "model_profile",
+        "model_binding",
+        "provenance",
+        "checks",
+        "authorities"
+      ],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algebra_profile",
+            "coefficient_field",
+            "mode_labels",
+            "terms"
+          ],
+          "properties": {
+            "algebra_profile": {
+              "const": "spinless-fermion-car@v1-candidate"
+            },
+            "coefficient_field": {
+              "$ref": "#/$defs/coefficientField"
+            },
+            "mode_labels": {
+              "description": "Ordered fermion modes; the order is the Jordan--Wigner string order and is identity-bearing.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "terms": {
+              "description": "Monomials of ladder operators applied left to right with complex coefficients; Hermiticity is decided on the exact Jordan--Wigner image.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "coefficient",
+                  "monomial"
+                ],
+                "properties": {
+                  "coefficient": {
+                    "$ref": "#/$defs/complexScalar"
+                  },
+                  "monomial": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "prefixItems": [
+                        {
+                          "enum": [
+                            "dag",
+                            "ann"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "model_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "operator_normalization",
+            "geometry",
+            "boundary",
+            "parameters"
+          ],
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operator_normalization": {
+              "const": "car-ladder-operators"
+            },
+            "geometry": {
+              "type": "object"
+            },
+            "boundary": {
+              "enum": [
+                "open",
+                "periodic",
+                "custom-finite"
+              ]
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        },
+        "model_binding": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_kind",
+                "model_id",
+                "source_uri",
+                "model_snapshot_sha256",
+                "model_parameters"
+              ],
+              "properties": {
+                "source_kind": {
+                  "enum": [
+                    "builtin",
+                    "repository",
+                    "external"
+                  ]
+                },
+                "model_id": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                    }
+                  ]
+                },
+                "source_uri": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^repo://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+                    }
+                  ]
+                },
+                "model_snapshot_sha256": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  ]
+                },
+                "model_parameters": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/$defs/scalar"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checks": {
+          "const": {
+            "finite_fock_space": true,
+            "coefficients_exact_in_declared_real_field": true,
+            "monomials_canonical_and_combined": true,
+            "hermitian_after_jordan_wigner": true
+          }
+        },
+        "authorities": {
+          "$ref": "#/$defs/authorities"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "towerElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/scalar"
+        },
+        "b": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rational"
+        },
+        {
+          "$ref": "#/$defs/towerElement"
+        }
+      ]
+    },
+    "coefficientField": {
+      "oneOf": [
+        {
+          "const": {
+            "kind": "QQ"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "radicands"
+          ],
+          "properties": {
+            "kind": {
+              "const": "real-quadratic-tower"
+            },
+            "radicands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "complexScalar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real",
+        "imaginary"
+      ],
+      "properties": {
+        "real": {
+          "$ref": "#/$defs/scalar"
+        },
+        "imaginary": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority",
+        "rv1_authority",
+        "phase_identification_authority",
+        "thermodynamic_limit_authority",
+        "correspondence_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {
+          "const": false
+        },
+        "rv1_authority": {
+          "const": false
+        },
+        "phase_identification_authority": {
+          "const": false
+        },
+        "thermodynamic_limit_authority": {
+          "const": false
+        },
+        "correspondence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

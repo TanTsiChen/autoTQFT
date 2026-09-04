@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Numerical SDP proposer controls: rounding, repair, and exact replay on small models.
+
+This suite REQUIRES the optional solver environment (requirements-sdp-solver.txt).
+Without it the suite exits with status 3 and prints DEPENDENCY_MISSING; it never
+reports a pass it did not earn.  The exact replayer suites do not need the solver.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction as F
+import sys
+
+import numpy as np
+
+import exact_real_field_candidate as RF
+import fermion_hamiltonian_candidate as FH
+import pauli_hamiltonian_candidate as PH
+import sdp_ground_energy_candidate as SDP
+import sdp_numerical_backend_candidate as NB
+
+
+def _dense(hamiltonian) -> np.ndarray:
+    matrices = {"I": np.eye(2), "X": np.array([[0, 1], [1, 0]]), "Y": np.array([[0, -1j], [1j, 0]]), "Z": np.diag([1.0, -1.0])}
+    field = PH.hamiltonian_field(hamiltonian)
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    result = np.zeros((2 ** n, 2 ** n), dtype=complex)
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        operator = np.array([[1.0]], dtype=complex)
+        for symbol in term["pauli_word"]:
+            operator = np.kron(operator, matrices[symbol])
+        result += PH.parse_scalar(term["coefficient"], field).to_float() * operator
+    return result
+
+
+def _ground(hamiltonian, scope=None) -> float:
+    matrix = _dense(hamiltonian)
+    if scope is None:
+        return float(np.linalg.eigvalsh(matrix)[0])
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    n = len(labels)
+    selected = {labels.index(label) for label in scope["number_operator"]["site_labels"]}
+    rows = [b for b in range(2 ** n) if sum((b >> (n - 1 - k)) & 1 for k in selected) == scope["particle_number"]]
+    return float(np.linalg.eigvalsh(matrix[np.ix_(rows, rows)])[0])
+
+
+def _certified(result, hamiltonian, reference, tolerance):
+    receipt = result["receipt"]
+    assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER, receipt["body"]["rejection_reason"]
+    lower = PH.parse_scalar(receipt["body"]["lower_bound"], PH.hamiltonian_field(hamiltonian))
+    value = lower.to_float()
+    assert value <= reference + 1e-9, (value, reference)                 # soundness (also exact by replay)
+    assert reference - value <= tolerance, (value, reference, tolerance)  # usefulness of the relaxation
+    assert SDP.replay_lower_bound_receipt(receipt, hamiltonian, result["problem"], result["certificate"]) == lower
+    assert result["certificate"]["body"]["method"].startswith(NB.NUMERICAL_METHOD_PREFIX)
+    assert result["log"]["solver_output_trusted"] is False
+    return value
+
+
+def _hard_core_boson_ring(n, t, V):
+    t, V = F(t), F(V)
+    terms = []
+    for i in range(n):
+        j = (i + 1) % n
+        terms += [(-t / 2, PH.pauli_word(n, {i: "X", j: "X"})), (-t / 2, PH.pauli_word(n, {i: "Y", j: "Y"}))]
+        terms += [(V / 4, PH.pauli_word(n, {})), (-V / 4, PH.pauli_word(n, {i: "Z"})),
+                  (-V / 4, PH.pauli_word(n, {j: "Z"})), (V / 4, PH.pauli_word(n, {i: "Z", j: "Z"}))]
+    return PH.make_hamiltonian([str(i) for i in range(n)], terms, family="hard-core-boson-ring",
+                               geometry={"kind": "ring", "sites": n}, boundary="periodic", parameters={"t": t, "V": V})
+
+
+def main() -> int:
+    if not NB.solver_available():
+        print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
+              "this is an operational state, not a pass")
+        return 3
+    solvers_used = set()
+    # 1. Two-site Heisenberg XX+YY+ZZ: the support relaxation is exact (-3).
+    heisenberg = PH.heisenberg_chain(2)
+    result = NB.certify_numerically(heisenberg)
+    _certified(result, heisenberg, _ground(heisenberg), 1e-6)
+    solvers_used.add(result["log"]["solver"])
+    # 2. Single qubit X + Z: weight-one basis reaches -sqrt 2 (irrational optimum, rational certificate).
+    xz = PH.make_hamiltonian(["0"], [(1, "X"), (1, "Z")], family="x-plus-z", geometry={}, boundary="open", parameters={})
+    result = NB.certify_numerically(xz, pauli_weight_max=1)
+    value = _certified(result, xz, -np.sqrt(2), 1e-6)
+    termwise = PH.parse_rational(SDP.build_termwise_certificate(xz)[1]["body"]["lower_bound"])
+    assert value > float(termwise)
+    # 3. TFIM chain of three sites, weight-two hierarchy, both solvers.
+    tfim = PH.transverse_field_ising_chain(3)
+    for solver in ("CLARABEL", "SCS"):
+        result = NB.certify_numerically(tfim, pauli_weight_max=2, solver=solver, solver_tolerance=1e-8 if solver == "CLARABEL" else 1e-7)
+        _certified(result, tfim, _ground(tfim), 1e-4)
+        solvers_used.add(solver)
+    # 4. Fixed particle number: hard-core boson ring, N = 2 of 4, multiplier as a free variable.
+    ring = _hard_core_boson_ring(4, 1, 2)
+    global_ground = _ground(ring)
+    scope = next(SDP.u1_sector_scope(ring, number) for number in range(5)
+                 if _ground(ring, SDP.u1_sector_scope(ring, number)) > global_ground + 0.05)
+    result = NB.certify_numerically(ring, energy_scope=scope, pauli_weight_max=2)
+    sector_ground = _ground(ring, scope)
+    sector_value = _certified(result, ring, sector_ground, 5e-2)
+    assert len(result["certificate"]["body"]["multipliers"]) == 1
+    assert sector_value > global_ground + 1e-3            # the sector bound exceeds the global ground energy
+    # 5. Real quadratic field: H = (X + Z)/sqrt 2 with exact ground energy -1.
+    K = RF.quadratic_field(2)
+    r2 = K.sqrt_of_radicand(1)
+    field_model = PH.make_hamiltonian(["0"], [(r2 / 2, "X"), (r2 / 2, "Z")], family="x-plus-z-over-sqrt2",
+                                      geometry={}, boundary="open", parameters={}, coefficient_field=K)
+    result = NB.certify_numerically(field_model, pauli_weight_max=1)
+    _certified(result, field_model, -1.0, 1e-6)
+    assert result["certificate"]["body"]["coefficient_field"] == K.to_json()
+    # 6. Spinless fermions through Jordan--Wigner, fixed N = 2 of 4, weight-two basis.
+    fermion = FH.spinless_fermion_chain(4, hopping_amplitude=1, density_coupling="1/2")
+    pauli, _ = FH.jordan_wigner_hamiltonian(fermion)
+    fermion_scope = SDP.u1_sector_scope(pauli, 2)
+    result = NB.certify_numerically(pauli, energy_scope=fermion_scope, pauli_weight_max=2)
+    _certified(result, pauli, _ground(pauli, fermion_scope), 5e-2)
+    # 7. Coarse rounding of the irrational X + Z optimum forces residual absorption and the
+    #    positivity repair path; the result is still exactly certified and still sound.
+    coarse = NB.certify_numerically(xz, pauli_weight_max=1, denominator_limit=7)
+    receipt = coarse["receipt"]
+    assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER, receipt["body"]["rejection_reason"]
+    assert coarse["log"]["residual_absorptions"] >= 1
+    coarse_value = PH.parse_rational(receipt["body"]["lower_bound"])
+    assert float(coarse_value) <= -np.sqrt(2) + 1e-9
+    assert coarse["log"]["psd_repair_iterations"] >= 1 or coarse["log"]["residual_absorptions"] >= 1
+    # 8. Tampered proposals cannot pass: the exact replayer rejects a bound above the optimum.
+    problem = SDP.compile_sdp_problem(heisenberg)
+    proposal = NB.solve_relaxation(problem, heisenberg)
+    proposal["objective"] = proposal["objective"] + 0.5
+    certificate, receipt, _ = NB.exact_certificate_from_proposal(problem, heisenberg, proposal)
+    assert receipt["body"]["status"] == SDP.STATUS_REJECTED or float(PH.parse_rational(receipt["body"]["lower_bound"])) <= -3 + 1e-9
+    # 9. Typed operational errors.
+    try:
+        NB.solve_relaxation(problem, heisenberg, solver="MOSEK")
+    except NB.SDPSolverUnavailable:
+        pass
+    else:
+        raise AssertionError("unsupported solver was accepted")
+    try:
+        NB.exact_certificate_from_proposal(problem, heisenberg, proposal, denominator_limit=0)
+    except NB.SDPCertificateRepairFailed:
+        pass
+    else:
+        raise AssertionError("invalid denominator limit was accepted")
+    print("sdp_numerical_backend_candidate_test: PASS solvers=%s heisenberg_exact=true irrational_optimum_rational_certificate=true "
+          "tfim_weight2=true u1_sector_multiplier_variable=true real_field=true jordan_wigner_sector=true "
+          "coarse_rounding_repaired=true solver_output_trusted=false" % ",".join(sorted(solvers_used)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

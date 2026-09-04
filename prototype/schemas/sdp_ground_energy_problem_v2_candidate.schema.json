@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sdp_ground_energy_problem_v2_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "problem_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sdp-ground-energy-problem@v2-candidate"
+    },
+    "problem_id": {
+      "type": "string",
+      "pattern": "^sdp-ground-energy-problem-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hamiltonian_id",
+        "coefficient_field",
+        "energy_scope",
+        "scope_invariance_replayed",
+        "constraint_operators",
+        "algebra_profile",
+        "formulation",
+        "objective",
+        "basis_policy",
+        "gram_blocks",
+        "coefficient_constraints",
+        "solver_boundary",
+        "authorities"
+      ],
+      "properties": {
+        "hamiltonian_id": {
+          "type": "string",
+          "pattern": "^exact-pauli-hamiltonian-sha256-[0-9a-f]{64}$"
+        },
+        "coefficient_field": {
+          "$ref": "#/$defs/coefficientField"
+        },
+        "energy_scope": {
+          "$ref": "#/$defs/energyScope"
+        },
+        "scope_invariance_replayed": {
+          "const": true
+        },
+        "constraint_operators": {
+          "description": "One exact Pauli sum per scope constraint; each vanishes identically on the scope subspace and enters the dual with a free real multiplier.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "terms"
+            ],
+            "properties": {
+              "role": {
+                "const": "vanishes-on-scope-subspace"
+              },
+              "terms": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "coefficient",
+                    "pauli_word"
+                  ],
+                  "properties": {
+                    "coefficient": {
+                      "$ref": "#/$defs/scalar"
+                    },
+                    "pauli_word": {
+                      "type": "string",
+                      "pattern": "^[IXYZ]+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "algebra_profile": {
+          "const": "qubit-pauli@v1-candidate"
+        },
+        "formulation": {
+          "const": "hermitian-pauli-sohs-dual-with-subspace-multipliers"
+        },
+        "objective": {
+          "const": "maximize-scoped-ground-energy-lower-bound"
+        },
+        "basis_policy": {
+          "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level in the Pauli-word hierarchy for the pauli-weight-bounded policy and null otherwise; it is never an operational stop.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "explicit_finite_proposition",
+            "hidden_truncation_applied",
+            "pauli_weight_max",
+            "basis_word_count"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "identity-and-hamiltonian-support",
+                "pauli-weight-bounded",
+                "caller-explicit-gram-bases"
+              ]
+            },
+            "explicit_finite_proposition": {
+              "const": true
+            },
+            "hidden_truncation_applied": {
+              "const": false
+            },
+            "pauli_weight_max": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "basis_word_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "pauli-weight-bounded"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "pauli_weight_max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "identity-and-hamiltonian-support",
+                      "caller-explicit-gram-bases"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "pauli_weight_max": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "gram_blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "block",
+              "basis_words",
+              "constraint"
+            ],
+            "properties": {
+              "block": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "basis_words": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[IXYZ]+$"
+                }
+              },
+              "constraint": {
+                "const": "positive-semidefinite"
+              }
+            }
+          }
+        },
+        "coefficient_constraints": {
+          "description": "One equation per Pauli word: sum of gram_terms plus lower_bound_coefficient times L plus sum_k multiplier_coefficients[k] times mu_k equals right_hand_side. Gram variables are A[row][column] (row <= column, part real) and B[row][column] (row < column, part imaginary) of each Hermitian Gram matrix.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pauli_word",
+              "gram_terms",
+              "lower_bound_coefficient",
+              "multiplier_coefficients",
+              "right_hand_side"
+            ],
+            "properties": {
+              "pauli_word": {
+                "type": "string",
+                "pattern": "^[IXYZ]+$"
+              },
+              "gram_terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "block",
+                    "row",
+                    "column",
+                    "part",
+                    "coefficient"
+                  ],
+                  "properties": {
+                    "block": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "row": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "column": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "part": {
+                      "enum": [
+                        "real",
+                        "imaginary"
+                      ]
+                    },
+                    "coefficient": {
+                      "$ref": "#/$defs/rational"
+                    }
+                  }
+                }
+              },
+              "lower_bound_coefficient": {
+                "enum": [
+                  0,
+                  1
+                ]
+              },
+              "multiplier_coefficients": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/scalar"
+                }
+              },
+              "right_hand_side": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        },
+        "solver_boundary": {
+          "const": {
+            "numeric_solver_output_trusted": false,
+            "optimal_status_is_certificate": false,
+            "exact_dual_replay_required": true,
+            "solver_dependency_required_for_replay": false
+          }
+        },
+        "authorities": {
+          "$ref": "#/$defs/authorities"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "towerElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/scalar"
+        },
+        "b": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "scalar": {
+      "description": "An exact element of the declared coefficient field (rational, or nested a + b sqrt(D_k) pairs). Depth consistency is enforced by the code validator.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rational"
+        },
+        {
+          "$ref": "#/$defs/towerElement"
+        }
+      ]
+    },
+    "coefficientField": {
+      "oneOf": [
+        {
+          "const": {
+            "kind": "QQ"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "radicands"
+          ],
+          "properties": {
+            "kind": {
+              "const": "real-quadratic-tower"
+            },
+            "radicands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "energyScope": {
+      "description": "The evidence scope. global-ground-energy has no constraint operators; u1-number-sector fixes N_hat = sum_s (I - Z_s)/2 over the listed sites (occupied = Z eigenvalue -1) to particle_number and requires exact [H, N_hat] = 0.",
+      "oneOf": [
+        {
+          "const": {
+            "kind": "global-ground-energy"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "number_operator",
+            "particle_number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "u1-number-sector"
+            },
+            "number_operator": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "occupied_z_eigenvalue",
+                "site_labels"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "occupation-sum"
+                },
+                "occupied_z_eigenvalue": {
+                  "const": -1
+                },
+                "site_labels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "particle_number": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority",
+        "rv1_authority",
+        "phase_identification_authority",
+        "thermodynamic_limit_authority",
+        "correspondence_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {
+          "const": false
+        },
+        "rv1_authority": {
+          "const": false
+        },
+        "phase_identification_authority": {
+          "const": false
+        },
+        "thermodynamic_limit_authority": {
+          "const": false
+        },
+        "correspondence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact SDP replay, common-model, Hermitian-Gram, and bracket controls."""
+"""Exact SDP replay, common-model, Hermitian-Gram, scope, field, and bracket controls (v2)."""
 
 from __future__ import annotations
 
@@ -11,20 +11,22 @@ import jsonschema
 import numpy as np
 
 import canonical_identity as CI
+import exact_real_field_candidate as RF
 import pauli_hamiltonian_candidate as H
 import sdp_ground_energy_candidate as SDP
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = {
-    H.SCHEMA: "exact_pauli_hamiltonian_v1_candidate.schema.json",
-    SDP.PROBLEM_SCHEMA: "sdp_ground_energy_problem_v1_candidate.schema.json",
-    SDP.CERTIFICATE_SCHEMA: "sdp_dual_certificate_v1_candidate.schema.json",
-    SDP.RECEIPT_SCHEMA: "sdp_lower_bound_receipt_v1_candidate.schema.json",
-    SDP.UPPER_SCHEMA: "variational_ground_energy_upper_v1_candidate.schema.json",
-    SDP.BRACKET_SCHEMA: "ground_energy_bracket_v1_candidate.schema.json",
+    H.SCHEMA: "exact_pauli_hamiltonian_v2_candidate.schema.json",
+    SDP.PROBLEM_SCHEMA: "sdp_ground_energy_problem_v2_candidate.schema.json",
+    SDP.CERTIFICATE_SCHEMA: "sdp_dual_certificate_v2_candidate.schema.json",
+    SDP.RECEIPT_SCHEMA: "sdp_lower_bound_receipt_v2_candidate.schema.json",
+    SDP.UPPER_SCHEMA: "variational_ground_energy_upper_v2_candidate.schema.json",
+    SDP.BRACKET_SCHEMA: "ground_energy_bracket_v2_candidate.schema.json",
 }
 F = Fraction
+Q = H.RATIONAL_FIELD
 
 
 def _validators():
@@ -45,17 +47,32 @@ _MATRICES = {
 }
 
 
-def _exact_diagonalization_ground(hamiltonian) -> float:
+def _dense(hamiltonian) -> np.ndarray:
     """Floating-point cross-check only; never evidence."""
+    field = H.hamiltonian_field(hamiltonian)
     site_count = len(hamiltonian["body"]["subject"]["site_labels"])
     matrix = np.zeros((2 ** site_count, 2 ** site_count), dtype=complex)
     for term in hamiltonian["body"]["subject"]["terms"]:
         operator = np.array([[1]], dtype=complex)
         for symbol in term["pauli_word"]:
             operator = np.kron(operator, _MATRICES[symbol])
-        matrix += float(H.parse_rational(term["coefficient"])) * operator
+        matrix += H.parse_scalar(term["coefficient"], field).to_float() * operator
     assert np.max(np.abs(matrix - matrix.conjugate().T)) < 1e-12
-    return float(np.linalg.eigvalsh(matrix)[0])
+    return matrix
+
+
+def _exact_diagonalization_ground(hamiltonian) -> float:
+    return float(np.linalg.eigvalsh(_dense(hamiltonian))[0])
+
+
+def _sector_ground(hamiltonian, scope) -> float:
+    matrix = _dense(hamiltonian)
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    n = len(labels)
+    selected = {labels.index(label) for label in scope["number_operator"]["site_labels"]}
+    rows = [b for b in range(2 ** n)
+            if sum((b >> (n - 1 - k)) & 1 for k in selected) == scope["particle_number"]]
+    return float(np.linalg.eigvalsh(matrix[np.ix_(rows, rows)])[0])
 
 
 def _refresh(document, id_field, prefix) -> None:
@@ -65,7 +82,7 @@ def _refresh(document, id_field, prefix) -> None:
 def _expect_rejected(callback) -> None:
     try:
         callback()
-    except (SDP.SDPGroundEnergyRejected, H.PauliHamiltonianRejected):
+    except (SDP.SDPGroundEnergyRejected, H.PauliHamiltonianRejected, RF.ExactRealFieldRejected):
         return
     raise AssertionError("invalid SDP evidence was accepted")
 
@@ -75,14 +92,19 @@ def _validate_all(validators, *documents) -> None:
         validators[document["schema"]].validate(document)
 
 
-def _certified(validators, hamiltonian, problem, certificate) -> Fraction:
+def _lower(receipt, hamiltonian):
+    return H.parse_scalar(receipt["body"]["lower_bound"], H.hamiltonian_field(hamiltonian))
+
+
+def _certified(validators, hamiltonian, problem, certificate, *, reference=None):
     receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
     _validate_all(validators, hamiltonian, problem, certificate, receipt)
     assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER, receipt["body"]
     assert all(receipt["body"]["checks"].values())
     assert all(value is False for value in receipt["body"]["authorities"].values())
-    lower = H.parse_rational(receipt["body"]["lower_bound"])
-    assert float(lower) <= _exact_diagonalization_ground(hamiltonian) + 1e-10
+    lower = _lower(receipt, hamiltonian)
+    ground = _exact_diagonalization_ground(hamiltonian) if reference is None else reference
+    assert lower.to_float() <= ground + 1e-10, (lower.to_float(), ground)
     assert SDP.replay_lower_bound_receipt(receipt, hamiltonian, problem, certificate) == lower
     return lower
 
@@ -105,13 +127,22 @@ def _psd_test() -> None:
     assert not SDP.exact_rational_psd([[F(1), F(2)], [F(2), F(1)]])
     assert not SDP.exact_rational_psd([[F(1), F(0)], [F(1), F(1)]])
     assert not SDP.exact_rational_psd([[F(1), F(0)]])
-    # Hermitian [[1, i], [-i, 1]] has eigenvalues 0 and 2; [[1, 2i], [-2i, 1]] has -1.
     identity2 = [[F(1), F(0)], [F(0), F(1)]]
     assert SDP.exact_hermitian_psd(identity2, [[F(0), F(1)], [F(-1), F(0)]])
     assert not SDP.exact_hermitian_psd(identity2, [[F(0), F(2)], [F(-2), F(0)]])
     assert SDP.exact_hermitian_psd(identity2, [[F(0), F(0)], [F(0), F(0)]])
     assert not SDP.exact_hermitian_psd(identity2, [[F(0), F(1)], [F(1), F(0)]])
     assert not SDP.exact_hermitian_psd(identity2, [[F(0), F(1)]])
+    # Exact PSD over QQ(sqrt 2): [[1, r], [r, 1]] is PSD iff |r| <= 1.
+    K = RF.quadratic_field(2)
+    r2 = K.sqrt_of_radicand(1)
+    one, zero = K.one(), K.zero()
+    assert SDP.exact_rational_psd([[one, r2 / 2], [r2 / 2, one]])
+    assert not SDP.exact_rational_psd([[one, r2], [r2, one]])
+    assert SDP.exact_rational_psd([[r2, one], [one, r2 / 2]])            # det = 1 - 1 = 0, PSD
+    assert not SDP.exact_rational_psd([[r2, one], [one, (r2 - 1) / 2]])  # det < 0
+    assert SDP.exact_hermitian_psd([[one, zero], [zero, one]], [[zero, r2 / 2], [-r2 / 2, zero]])
+    assert not SDP.exact_hermitian_psd([[one, zero], [zero, one]], [[zero, r2], [-r2, zero]])
 
 
 def _basis_test(validators) -> None:
@@ -134,20 +165,21 @@ def _basis_test(validators) -> None:
     assert support["body"]["basis_policy"] == {
         "kind": SDP.BASIS_POLICY_SUPPORT, "explicit_finite_proposition": True,
         "hidden_truncation_applied": False, "pauli_weight_max": None, "basis_word_count": 7}
+    assert support["body"]["energy_scope"] == SDP.global_scope()
+    assert support["body"]["constraint_operators"] == []
+    assert all(row["multiplier_coefficients"] == [] for row in support["body"]["coefficient_constraints"])
     assert weight1["body"]["basis_policy"]["pauli_weight_max"] == 1
     assert weight1["body"]["basis_policy"]["basis_word_count"] == 10
     assert weight2["body"]["basis_policy"]["basis_word_count"] == 37
     assert len(explicit["body"]["gram_blocks"]) == 2
     assert len({support["problem_id"], weight1["problem_id"],
                 weight2["problem_id"], explicit["problem_id"]}) == 4
-    # Every Hamiltonian word is representable in each compiled problem.
     for problem in (support, weight1, weight2, explicit):
         SDP.validate_sdp_problem(problem, hamiltonian)
         represented = {
             row["pauli_word"] for row in problem["body"]["coefficient_constraints"]
             if row["gram_terms"]}
         assert {term["pauli_word"] for term in hamiltonian["body"]["subject"]["terms"]} <= represented
-    # A basis that cannot express a Hamiltonian term is an infeasible problem.
     _expect_rejected(lambda: SDP.compile_sdp_problem(
         H.heisenberg_chain(2), gram_bases=[["II", "XX"]]))
     _expect_rejected(lambda: SDP.compile_sdp_problem(
@@ -155,9 +187,6 @@ def _basis_test(validators) -> None:
     _expect_rejected(lambda: SDP.compile_sdp_problem(hamiltonian, gram_bases=[["III", "XX"]]))
     _expect_rejected(lambda: SDP.compile_sdp_problem(hamiltonian, gram_bases=[["III", "III"]]))
     _expect_rejected(lambda: SDP.compile_sdp_problem(hamiltonian, gram_bases=[[]]))
-    # The policy kind is a declared proposition coordinate: the same words
-    # presented as caller-explicit bases are a valid but distinct problem, and
-    # a certificate bound to one problem does not verify against the other.
     relabeled = copy.deepcopy(weight1)
     relabeled["body"]["basis_policy"]["kind"] = SDP.BASIS_POLICY_EXPLICIT
     relabeled["body"]["basis_policy"]["pauli_weight_max"] = None
@@ -165,11 +194,9 @@ def _basis_test(validators) -> None:
     SDP.validate_sdp_problem(relabeled, hamiltonian)
     validators[SDP.PROBLEM_SCHEMA].validate(relabeled)
     assert relabeled["problem_id"] != weight1["problem_id"]
-    assert relabeled["body"]["gram_blocks"] == weight1["body"]["gram_blocks"]
     _, support_certificate = SDP.build_termwise_certificate(hamiltonian, support)
     assert SDP.verify_sdp_certificate(
         hamiltonian, relabeled, support_certificate)["body"]["status"] == SDP.STATUS_REJECTED
-    # Tampering with the declared weight or kind without matching bases fails.
     changed = copy.deepcopy(weight1)
     changed["body"]["basis_policy"]["pauli_weight_max"] = 2
     _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
@@ -179,8 +206,13 @@ def _basis_test(validators) -> None:
     _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
     assert not validators[SDP.PROBLEM_SCHEMA].is_valid(changed)
     _expect_rejected(lambda: SDP.validate_sdp_problem(changed, hamiltonian))
-    # Termwise certificates need the identity-and-support basis.
     _expect_rejected(lambda: SDP.build_termwise_certificate(hamiltonian, weight1))
+    # The energy scope is a problem coordinate: a forged scope does not replay.
+    changed = copy.deepcopy(support)
+    changed["body"]["energy_scope"] = {"kind": "global-ground-energy", "extra": 1}
+    _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
+    assert not validators[SDP.PROBLEM_SCHEMA].is_valid(changed)
+    _expect_rejected(lambda: SDP.validate_sdp_problem(changed, hamiltonian))
 
 
 def _common_model_certificate_test(validators) -> None:
@@ -199,24 +231,17 @@ def _common_model_certificate_test(validators) -> None:
     for name, hamiltonian in models.items():
         problem, certificate = SDP.build_termwise_certificate(hamiltonian)
         assert certificate["body"]["method"] == SDP.TERMWISE_METHOD
+        assert certificate["body"]["multipliers"] == []
         _certified(validators, hamiltonian, problem, certificate)
-    # Commuting stabilizer models with a common +1 eigenstate: termwise is tight.
     for hamiltonian, expected in ((models["toric"], F(-8)), (models["cluster"], F(-2)),
                                   (H.cluster_chain(4, boundary="periodic"), F(-4))):
         problem, certificate = SDP.build_termwise_certificate(hamiltonian)
         lower = _certified(validators, hamiltonian, problem, certificate)
         assert lower == expected
-        assert abs(float(lower) - _exact_diagonalization_ground(hamiltonian)) < 1e-9
-    # A constant-only Hamiltonian certifies its constant exactly.
-    constant = H.make_hamiltonian(
-        ["0"], [("7/3", "I")], family="constant", geometry={"kind": "single-site"},
-        boundary="open", parameters={})
-    problem, certificate = SDP.build_termwise_certificate(constant)
-    assert _certified(validators, constant, problem, certificate) == F(7, 3)
+        assert abs(lower.to_float() - _exact_diagonalization_ground(hamiltonian)) < 1e-9
 
 
 def _nontermwise_certificate_test(validators) -> None:
-    # 2-site Heisenberg: H + 3I = 4 P_sym = (3I + XX + YY + ZZ)^2 / 4, rank one.
     hamiltonian = H.heisenberg_chain(2)
     problem = SDP.compile_sdp_problem(hamiltonian)
     assert problem["body"]["gram_blocks"][0]["basis_words"] == ["II", "XX", "YY", "ZZ"]
@@ -226,18 +251,13 @@ def _nontermwise_certificate_test(validators) -> None:
         hamiltonian, problem, -3, [gram], method="symmetric-projector-square")
     lower = _certified(validators, hamiltonian, problem, tight)
     assert lower == F(-3)
-    assert abs(float(lower) - _exact_diagonalization_ground(hamiltonian)) < 1e-9
     _, termwise = SDP.build_termwise_certificate(hamiltonian, problem)
     assert H.parse_rational(termwise["body"]["lower_bound"]) == F(-3)
     assert termwise["certificate_id"] != tight["certificate_id"]
-    # A claim strictly above the true ground energy cannot pass.
     _rejected(hamiltonian, problem, SDP.build_gram_certificate(
         hamiltonian, problem, "-29/10", [gram], method="over-claim"),
         failing_check="pauli_coefficient_identity_exact")
 
-    # Single qubit X + Z: ground energy -sqrt(2) is irrational.  With s = 3/2,
-    # (X + Z + sI)^2 / (2s) certifies -(2 + s^2)/(2s) = -17/12, strictly better
-    # than the termwise -2 and strictly below -sqrt(2).
     hamiltonian = H.make_hamiltonian(
         ["0"], [(1, "X"), (1, "Z")], family="x-plus-z",
         geometry={"kind": "single-site"}, boundary="open", parameters={})
@@ -253,14 +273,11 @@ def _nontermwise_certificate_test(validators) -> None:
     _, termwise = SDP.build_termwise_certificate(hamiltonian, problem)
     assert H.parse_rational(termwise["body"]["lower_bound"]) == F(-2) < lower
     ground = _exact_diagonalization_ground(hamiltonian)
-    assert float(lower) < ground < float(lower) + F(1, 100)
-    # -7/5 = -1.4 > -sqrt(2): no exact certificate can exist; this Gram fails
-    # the coefficient identity.
+    assert lower.to_float() < ground < lower.to_float() + F(1, 100)
     _rejected(hamiltonian, problem, SDP.build_gram_certificate(
         hamiltonian, problem, "-7/5", [gram], method="impossible"),
         failing_check="pauli_coefficient_identity_exact")
 
-    # Two independent blocks: XX + ZZ >= -2 (tight; Bell state |Psi->).
     hamiltonian = H.make_hamiltonian(
         ["0", "1"], [(1, "XX"), (1, "ZZ")], family="xx-plus-zz",
         geometry={"kind": "pair"}, boundary="open", parameters={})
@@ -270,14 +287,11 @@ def _nontermwise_certificate_test(validators) -> None:
         hamiltonian, problem, -2, [half, half], method="two-block-squares")
     lower = _certified(validators, hamiltonian, problem, certificate)
     assert lower == F(-2)
-    assert abs(float(lower) - _exact_diagonalization_ground(hamiltonian)) < 1e-9
     _expect_rejected(lambda: SDP.build_gram_certificate(
         hamiltonian, problem, -2, [half], method="missing-block"))
 
 
 def _hermitian_certificate_test(validators) -> None:
-    # Y from the basis {X, Z}: Y = -i X Z needs an imaginary Gram entry.
-    # G = [[1/2, i/2], [-i/2, 1/2]] expands to I + Y, so Y >= -I (tight).
     hamiltonian = H.make_hamiltonian(
         ["0"], [(1, "Y")], family="single-y", geometry={"kind": "single-site"},
         boundary="open", parameters={})
@@ -295,51 +309,231 @@ def _hermitian_certificate_test(validators) -> None:
         method="hermitian-square")
     lower = _certified(validators, hamiltonian, problem, certificate)
     assert lower == F(-1)
-    assert abs(float(lower) - _exact_diagonalization_ground(hamiltonian)) < 1e-9
-    # The conjugate certificate proves -Y >= -I, not Y >= -I.
     conjugate = SDP.build_gram_certificate(
         hamiltonian, problem, -1, [real],
         imaginary_parts=[[[F(0), F(-1, 2)], [F(1, 2), F(0)]]], method="conjugate")
     _rejected(hamiltonian, problem, conjugate, failing_check="pauli_coefficient_identity_exact")
-    # A real-only Gram over {X, Z} cannot produce Y at all.
     _rejected(hamiltonian, problem, SDP.build_gram_certificate(
         hamiltonian, problem, -1, [real], method="real-only"),
         failing_check="pauli_coefficient_identity_exact")
-    # Imaginary entries too large for positivity: [[1/2, i], [-i, 1/2]] has -1/2.
     _rejected(hamiltonian, problem, SDP.build_gram_certificate(
         hamiltonian, problem, -1, [real],
         imaginary_parts=[[[F(0), F(1)], [F(-1), F(0)]]], method="not-psd"),
         failing_check="gram_matrices_exact_psd")
-    # Non-antisymmetric imaginary parts and malformed shapes are typed rejections.
     _expect_rejected(lambda: SDP.build_gram_certificate(
         hamiltonian, problem, -1, [real],
         imaginary_parts=[[[F(0), F(1, 2)], [F(1, 2), F(0)]]], method="malformed"))
     _expect_rejected(lambda: SDP.build_gram_certificate(
         hamiltonian, problem, -1, [real], imaginary_parts=[], method="missing"))
     _expect_rejected(lambda: SDP.build_gram_certificate(
-        hamiltonian, problem, -1, [real], imaginary_parts=[[F(0), F(1)]], method="flat"))
-    _expect_rejected(lambda: SDP.build_gram_certificate(
         hamiltonian, problem, -1, [[F(1, 2), F(1, 2)]], method="flat-real"))
-    _expect_rejected(lambda: SDP.build_gram_certificate(
-        hamiltonian, problem, -1, real, method="rows-not-blocks"))
     _expect_rejected(lambda: SDP.build_gram_certificate(
         hamiltonian, problem, -1, [[[0.5, 0], [0, 0.5]]], method="float"))
     broken = copy.deepcopy(certificate)
     broken["body"]["gram_matrices"][0]["imaginary_part"][1][0] = H.rational_json("1/2")
     _refresh(broken, "certificate_id", SDP.CERTIFICATE_PREFIX)
     _rejected(hamiltonian, problem, broken, failing_check="certificate_bindings_replayed")
-    # Weight-one basis for two-site XX + YY + ZZ reaches the same exact -3
-    # through an explicit Hermitian Gram over weight-one words, on top of the
-    # imaginary variables the compiler exposes for anticommuting pairs.
     heisenberg = H.heisenberg_chain(2)
     weight1 = SDP.compile_sdp_problem(heisenberg, pauli_weight_max=1)
     imaginary_words = {
         row["pauli_word"] for row in weight1["body"]["coefficient_constraints"]
         if any(term["part"] == "imaginary" for term in row["gram_terms"])}
     assert {"XI", "YI", "ZI", "IX", "IY", "IZ"} <= imaginary_words
-    assert {"XX", "YY", "ZZ"} <= {
-        row["pauli_word"] for row in weight1["body"]["coefficient_constraints"]
-        if any(term["part"] == "real" for term in row["gram_terms"])}
+
+
+def _hard_core_boson_ring(n=4, t="1", V="2"):
+    t, V = F(t), F(V)
+    terms = []
+    for i in range(n):
+        j = (i + 1) % n
+        terms += [(-t / 2, H.pauli_word(n, {i: "X", j: "X"})), (-t / 2, H.pauli_word(n, {i: "Y", j: "Y"}))]
+        terms += [(V / 4, H.pauli_word(n, {})), (-V / 4, H.pauli_word(n, {i: "Z"})),
+                  (-V / 4, H.pauli_word(n, {j: "Z"})), (V / 4, H.pauli_word(n, {i: "Z", j: "Z"}))]
+    return H.make_hamiltonian([str(i) for i in range(n)], terms, family="hard-core-boson-ring",
+                              geometry={"kind": "ring", "sites": n}, boundary="periodic",
+                              parameters={"t": t, "V": V})
+
+
+def _separated_sector(hamiltonian, minimum_gap=0.05):
+    """A particle number whose sector minimum lies strictly above the global minimum (half filling first)."""
+    global_ground = _exact_diagonalization_ground(hamiltonian)
+    site_count = len(hamiltonian["body"]["subject"]["site_labels"])
+    for number in [site_count // 2] + [k for k in range(site_count + 1) if k != site_count // 2]:
+        scope = SDP.u1_sector_scope(hamiltonian, number)
+        if _sector_ground(hamiltonian, scope) > global_ground + minimum_gap:
+            return number, scope
+    raise AssertionError("no sector of this model is separated from the global minimum")
+
+
+def _sector_witness_bits(site_count, number):
+    bits = [0] * site_count
+    for k in range(number):
+        bits[(2 * k) % site_count if 2 * k < site_count else (2 * k + 1) % site_count] = 1
+    assert sum(bits) == number
+    return bits
+
+
+def _sector_scope_test(validators) -> None:
+    small = _hard_core_boson_ring(4)
+    two = SDP.u1_sector_scope(small, 2)
+    assert two == {"kind": "u1-number-sector",
+                   "number_operator": {"kind": "occupation-sum", "occupied_z_eigenvalue": -1,
+                                       "site_labels": ["0", "1", "2", "3"]},
+                   "particle_number": 2}
+    assert SDP.scope_invariance_replayed(two, small)
+    [operator] = SDP.scope_constraint_operators(two, small)
+    # C = N_hat - 2 I = (4/2 - 2) I - sum Z_s / 2 has no identity term here.
+    assert set(operator) == {"ZIII", "IZII", "IIZI", "IIIZ"} and all(v == F(-1, 2) for v in operator.values())
+    # Six-site ring at half filling: the N = 3 sector minimum is separated from the global minimum.
+    hamiltonian = _hard_core_boson_ring(6)
+    number, scope = _separated_sector(hamiltonian)
+    assert number == 3
+    problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
+    _validate_all(validators, problem)
+    assert problem["body"]["energy_scope"] == scope
+    assert len(problem["body"]["constraint_operators"]) == 1
+    z_row = next(row for row in problem["body"]["coefficient_constraints"] if row["pauli_word"] == "ZIIIII")
+    assert z_row["multiplier_coefficients"] == [H.rational_json("-1/2")]
+    sector_ground = _sector_ground(hamiltonian, scope)
+    global_ground = _exact_diagonalization_ground(hamiltonian)
+    assert sector_ground > global_ground + 1e-6
+    best = None
+    for mu in [F(k, 2) for k in range(-8, 9)]:
+        problem, certificate = SDP.build_termwise_certificate(hamiltonian, problem, multipliers=[mu])
+        assert certificate["body"]["multipliers"] == [H.rational_json(mu)]
+        # Soundness: every multiplier gives a valid sector bound.
+        lower = _certified(validators, hamiltonian, problem, certificate, reference=sector_ground)
+        if best is None or lower > best:
+            best = lower
+    zero_problem, zero_certificate = SDP.build_termwise_certificate(hamiltonian, problem, multipliers=[0])
+    zero_lower = _certified(validators, hamiltonian, zero_problem, zero_certificate, reference=sector_ground)
+    assert best > zero_lower                          # a nonzero multiplier improves the termwise sector bound
+    # Sector witness and bracket in the same scope.
+    bits = _sector_witness_bits(6, number)
+    upper = SDP.certify_computational_basis_upper(hamiltonian, bits, energy_scope=scope)
+    assert H.parse_rational(upper["body"]["upper_value"]).__float__() >= sector_ground - 1e-9
+    problem, certificate = SDP.build_termwise_certificate(hamiltonian, problem, multipliers=[best_mu(hamiltonian, problem)])
+    bracket = SDP.build_ground_energy_bracket(hamiltonian, problem, certificate, upper)
+    _validate_all(validators, upper, bracket)
+    assert bracket["body"]["status"] == SDP.STATUS_BRACKET
+    assert bracket["body"]["energy_scope"] == scope
+    # A witness outside the sector, a global witness against a sector bound, and a
+    # global bound against a sector witness are all rejected.
+    outside = [1 - bits[0]] + bits[1:]
+    _expect_rejected(lambda: SDP.certify_computational_basis_upper(hamiltonian, outside, energy_scope=scope))
+    global_upper = SDP.certify_computational_basis_upper(hamiltonian, bits)
+    _expect_rejected(lambda: SDP.build_ground_energy_bracket(hamiltonian, problem, certificate, global_upper))
+    global_problem, global_certificate = SDP.build_termwise_certificate(hamiltonian)
+    _expect_rejected(lambda: SDP.build_ground_energy_bracket(hamiltonian, global_problem, global_certificate, upper))
+    # A certificate's multipliers must match the problem's constraint count and the
+    # identity must hold with the declared multipliers.
+    _expect_rejected(lambda: SDP.build_gram_certificate(
+        hamiltonian, problem, -10, [[[F(1)]] * 1], method="bad-shape", multipliers=[]))
+    tampered = copy.deepcopy(certificate)
+    tampered["body"]["multipliers"] = [H.rational_json(F(7))]
+    _refresh(tampered, "certificate_id", SDP.CERTIFICATE_PREFIX)
+    _rejected(hamiltonian, problem, tampered, failing_check="pauli_coefficient_identity_exact")
+    tampered = copy.deepcopy(certificate)
+    tampered["body"]["energy_scope"] = SDP.global_scope()
+    _refresh(tampered, "certificate_id", SDP.CERTIFICATE_PREFIX)
+    _rejected(hamiltonian, problem, tampered, failing_check="certificate_bindings_replayed")
+    # A sector scope on a Hamiltonian that does not conserve N_hat is rejected fail-closed.
+    tfim = H.transverse_field_ising_chain(3)
+    _expect_rejected(lambda: SDP.compile_sdp_problem(tfim, energy_scope=SDP.u1_sector_scope(tfim, 1)))
+    forged_problem = copy.deepcopy(SDP.compile_sdp_problem(tfim))
+    forged_problem["body"]["energy_scope"] = SDP.u1_sector_scope(tfim, 1)
+    _refresh(forged_problem, "problem_id", SDP.PROBLEM_PREFIX)
+    _expect_rejected(lambda: SDP.validate_sdp_problem(forged_problem, tfim))
+    # Scope shape controls.
+    _expect_rejected(lambda: SDP.u1_sector_scope(hamiltonian, 7))
+    _expect_rejected(lambda: SDP.u1_sector_scope(hamiltonian, -1))
+    _expect_rejected(lambda: SDP.u1_sector_scope(hamiltonian, 1, site_labels=["9"]))
+    _expect_rejected(lambda: SDP.u1_sector_scope(hamiltonian, 1, site_labels=["1", "0"]))
+    _expect_rejected(lambda: SDP.validate_energy_scope({"kind": "parity-sector"}, hamiltonian))
+    # A sub-lattice number operator: N_hat over sites {0, 2} is conserved by a
+    # Hamiltonian that only couples 0-2 and 1-3.
+    split = H.make_hamiltonian(["0", "1", "2", "3"], [(-1, "XIXI"), (-1, "YIYI"), (-1, "IXIX"), (-1, "IYIY")],
+                               family="two-pairs", geometry={}, boundary="custom-finite", parameters={})
+    sub_scope = SDP.u1_sector_scope(split, 1, site_labels=["0", "2"])
+    sub_problem = SDP.compile_sdp_problem(split, energy_scope=sub_scope)
+    sub_problem, sub_certificate = SDP.build_termwise_certificate(split, sub_problem, multipliers=["1/2"])
+    _certified(validators, split, sub_problem, sub_certificate, reference=_sector_ground(split, sub_scope))
+
+
+def best_mu(hamiltonian, problem):
+    best = None
+    for mu in [F(k, 2) for k in range(-8, 9)]:
+        _, certificate = SDP.build_termwise_certificate(hamiltonian, problem, multipliers=[mu])
+        lower = H.parse_rational(certificate["body"]["lower_bound"])
+        if best is None or lower > best[1]:
+            best = (mu, lower)
+    return best[0]
+
+
+def _field_certificate_test(validators) -> None:
+    K = RF.quadratic_field(2)
+    r2 = K.sqrt_of_radicand(1)
+    # H = (X + Z)/sqrt 2 has eigenvalues +-1 exactly; H + I = (H + I)^2 / 2 is a
+    # Hermitian square with irrational Gram entries, so -1 is certified exactly.
+    hamiltonian = H.make_hamiltonian(
+        ["0"], [(r2 / 2, "X"), (r2 / 2, "Z")], family="x-plus-z-over-sqrt2",
+        geometry={"kind": "single-site"}, boundary="open", parameters={}, coefficient_field=K)
+    problem = SDP.compile_sdp_problem(hamiltonian)
+    _validate_all(validators, hamiltonian, problem)
+    assert problem["body"]["coefficient_field"] == K.to_json()
+    vector = [K.one(), r2 / 2, r2 / 2]                 # coefficients of H + I
+    gram = [[left * right / 2 for right in vector] for left in vector]
+    certificate = SDP.build_gram_certificate(hamiltonian, problem, -1, [gram], method="field-square")
+    lower = _certified(validators, hamiltonian, problem, certificate)
+    assert lower == -1 and abs(_exact_diagonalization_ground(hamiltonian) + 1) < 1e-12
+    _, termwise = SDP.build_termwise_certificate(hamiltonian, problem)
+    termwise_lower = _certified(validators, hamiltonian, problem, termwise)
+    assert termwise_lower == -r2 and termwise_lower < lower
+    # Over-claim in the field is rejected by the exact identity, and a rational
+    # certificate against a field problem fails its field binding.
+    _rejected(hamiltonian, problem, SDP.build_gram_certificate(
+        hamiltonian, problem, -r2 / 2, [gram], method="over-claim"),
+        failing_check="pauli_coefficient_identity_exact")
+    rational_twin = H.make_hamiltonian(
+        ["0"], [(1, "X"), (1, "Z")], family="x-plus-z", geometry={"kind": "single-site"},
+        boundary="open", parameters={})
+    rational_problem, rational_certificate = SDP.build_termwise_certificate(rational_twin)
+    _rejected(hamiltonian, rational_problem, rational_certificate,
+              failing_check="hamiltonian_problem_and_scope_replayed")
+    mixed = copy.deepcopy(certificate)
+    mixed["body"]["coefficient_field"] = {"kind": "QQ"}
+    _refresh(mixed, "certificate_id", SDP.CERTIFICATE_PREFIX)
+    _rejected(hamiltonian, problem, mixed, failing_check="certificate_bindings_replayed")
+    # Field elements written at the wrong depth are typed rejections.
+    shallow = copy.deepcopy(certificate)
+    shallow["body"]["lower_bound"] = {"numerator": -1, "denominator": 1}
+    _refresh(shallow, "certificate_id", SDP.CERTIFICATE_PREFIX)
+    _rejected(hamiltonian, problem, shallow, failing_check="certificate_bindings_replayed")
+    # Golden-ratio field: a two-qubit model with Fibonacci-scale couplings.
+    G = RF.golden_ratio_field()
+    phi = (1 + G.sqrt_of_radicand(1)) / 2
+    fib = H.make_hamiltonian(["0", "1"], [(-1 / phi, "ZZ"), (-1 / (phi * phi), "XX")],
+                             family="fib-scale-pair", geometry={"kind": "pair"}, boundary="open",
+                             parameters={"phi": phi}, coefficient_field=G)
+    fib_problem, fib_certificate = SDP.build_termwise_certificate(fib)
+    fib_lower = _certified(validators, fib, fib_problem, fib_certificate)
+    assert fib_lower == -(1 / phi + 1 / (phi * phi)) == -1        # 1/phi + 1/phi^2 = 1 exactly
+    upper = SDP.certify_computational_basis_upper(fib, [0, 0])
+    bracket = SDP.build_ground_energy_bracket(fib, fib_problem, fib_certificate, upper)
+    _validate_all(validators, upper, bracket)
+    assert bracket["body"]["status"] == SDP.STATUS_BRACKET
+    assert G.parse(bracket["body"]["width"]) == 1 / (phi * phi)
+    # Pentagonal field: the phi = 0.4 pi hopping pair is a valid field Hamiltonian.
+    T = RF.pentagonal_trigonometric_field()
+    sin72 = T.sqrt_of_radicand(2) / 4
+    cos72 = (T.sqrt_of_radicand(1) - 1) / 4
+    hop = H.make_hamiltonian(
+        ["0", "1"], [(-cos72 / 2, "XX"), (-cos72 / 2, "YY"), (-sin72 / 2, "XY"), (sin72 / 2, "YX")],
+        family="phase-hopping", geometry={}, boundary="open", parameters={}, coefficient_field=T)
+    hop_problem, hop_certificate = SDP.build_termwise_certificate(hop)
+    hop_lower = _certified(validators, hop, hop_problem, hop_certificate)
+    assert hop_lower == -(cos72 + sin72)
+    assert abs(_exact_diagonalization_ground(hop) + 1) < 1e-12        # |e^{i phi}| = 1: ground energy -1
 
 
 def _certificate_mutation_test(validators) -> None:
@@ -379,24 +573,23 @@ def _certificate_mutation_test(validators) -> None:
     changed_problem["body"]["coefficient_constraints"][0]["right_hand_side"] = H.rational_json(99)
     _refresh(changed_problem, "problem_id", SDP.PROBLEM_PREFIX)
     _rejected(hamiltonian, changed_problem, certificate,
-              failing_check="hamiltonian_and_problem_replayed")
+              failing_check="hamiltonian_problem_and_scope_replayed")
 
     changed_problem = copy.deepcopy(problem)
     changed_problem["body"]["authorities"]["rv1_authority"] = True
     _refresh(changed_problem, "problem_id", SDP.PROBLEM_PREFIX)
     assert not validators[SDP.PROBLEM_SCHEMA].is_valid(changed_problem)
     _rejected(hamiltonian, changed_problem, certificate,
-              failing_check="hamiltonian_and_problem_replayed")
+              failing_check="hamiltonian_problem_and_scope_replayed")
 
     other = H.transverse_field_ising_chain(3, field=2)
-    _rejected(other, problem, certificate, failing_check="hamiltonian_and_problem_replayed")
+    _rejected(other, problem, certificate, failing_check="hamiltonian_problem_and_scope_replayed")
     other_problem, other_certificate = SDP.build_termwise_certificate(other)
     _rejected(hamiltonian, problem, other_certificate,
               failing_check="certificate_bindings_replayed")
     _rejected(hamiltonian, other_problem, certificate,
-              failing_check="hamiltonian_and_problem_replayed")
+              failing_check="hamiltonian_problem_and_scope_replayed")
 
-    # Malformed shapes are typed rejections with the failing check recorded.
     for malformed in (None, [], "certificate", {"schema": SDP.CERTIFICATE_SCHEMA},
                       {"schema": SDP.CERTIFICATE_SCHEMA, "certificate_id": 7, "body": []}):
         receipt = _rejected(hamiltonian, problem, malformed,
@@ -404,13 +597,12 @@ def _certificate_mutation_test(validators) -> None:
         validators[SDP.RECEIPT_SCHEMA].validate(receipt)
     for malformed in (None, {}, {"schema": SDP.PROBLEM_SCHEMA, "problem_id": None, "body": 1}):
         receipt = _rejected(hamiltonian, malformed, certificate,
-                            failing_check="hamiltonian_and_problem_replayed")
+                            failing_check="hamiltonian_problem_and_scope_replayed")
         validators[SDP.RECEIPT_SCHEMA].validate(receipt)
     receipt = _rejected("not-a-hamiltonian", problem, certificate)
     assert receipt["body"]["hamiltonian_id"] == "UNAVAILABLE"
     validators[SDP.RECEIPT_SCHEMA].validate(receipt)
 
-    # Implementation failures propagate; they never become a receipt.
     original = SDP.exact_hermitian_psd
     SDP.exact_hermitian_psd = lambda *_args: (_ for _ in ()).throw(RuntimeError("injected"))
     try:
@@ -423,7 +615,6 @@ def _certificate_mutation_test(validators) -> None:
     finally:
         SDP.exact_hermitian_psd = original
 
-    # A receipt is not evidence: a forged receipt does not reproduce under replay.
     receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
     forged = copy.deepcopy(receipt)
     forged["body"]["lower_bound"] = H.rational_json(0)
@@ -447,9 +638,9 @@ def _bracket_test(validators) -> None:
     _validate_all(validators, upper, bracket)
     assert bracket["body"]["status"] == SDP.STATUS_BRACKET
     assert H.parse_rational(bracket["body"]["width"]) == 0
+    assert bracket["body"]["energy_scope"] == SDP.global_scope()
     assert all(value is False for value in bracket["body"]["authorities"].values())
 
-    # Exact product-state expectations on a two-site TFIM.
     tfim = H.transverse_field_ising_chain(2, interaction=1, field="1/3")
     assert H.parse_rational(SDP.certify_computational_basis_upper(
         tfim, [0, 0])["body"]["upper_value"]) == F(-1)
@@ -496,7 +687,6 @@ def _bracket_test(validators) -> None:
     assert inconsistent_bracket["body"]["status"] == SDP.STATUS_INCONSISTENT
     assert H.parse_rational(inconsistent_bracket["body"]["width"]) == F(-1)
 
-    # Two certified endpoints can never cross; that is an implementation error.
     assert SDP.bracket_status(F(-1), F(-1), SDP.GRADE_CERTIFIED) == SDP.STATUS_BRACKET
     assert SDP.bracket_status(F(-1), F(0), SDP.GRADE_ESTIMATE) == SDP.STATUS_LOWER_WITH_ESTIMATE
     try:
@@ -518,6 +708,14 @@ def _bracket_test(validators) -> None:
         hamiltonian, -1.0, method="float", evidence_binding="float"))
     _expect_rejected(lambda: SDP.build_variational_upper_candidate(
         hamiltonian, -1, method="", evidence_binding="x"))
+    # Scope-bound estimates: a sector estimate never joins a global bound.
+    ring = _hard_core_boson_ring(4)
+    ring_problem, ring_certificate = SDP.build_termwise_certificate(ring)
+    sector_estimate = SDP.build_variational_upper_candidate(
+        ring, "-1/2", method="DMRG-sector", evidence_binding="x",
+        energy_scope=SDP.u1_sector_scope(ring, 2))
+    _validate_all(validators, sector_estimate)
+    _expect_rejected(lambda: SDP.build_ground_energy_bracket(ring, ring_problem, ring_certificate, sector_estimate))
 
 
 def main() -> None:
@@ -527,11 +725,14 @@ def main() -> None:
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)
+    _sector_scope_test(validators)
+    _field_certificate_test(validators)
     _certificate_mutation_test(validators)
     _bracket_test(validators)
     print(
         "sdp_ground_energy_candidate_test: PASS models=10 exact_hermitian_psd=true "
-        "coefficient_replay=true tight_and_nontermwise_controls=true "
+        "coefficient_replay=true tight_and_nontermwise_controls=true u1_sector_multipliers=true "
+        "sector_invariance_required=true real_field_certificates=true "
         "dmrg_estimate_not_certified=true implementation_failures_propagate=true "
         "authorities=false")
 

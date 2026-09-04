@@ -4,16 +4,19 @@ This module is deliberately authority-free.  It supplies one canonical finite-
 Hamiltonian subject shared by variational and SDP calculations; it does not
 claim a thermodynamic limit, a phase, a gap, or a theory/model correspondence.
 
-All coefficients are rational.  Floating-point model parameters are rejected
-instead of being silently promoted to exact scientific inputs.
+All coefficients are exact elements of one declared ordered real field: ``QQ``
+or a real quadratic tower (``exact_real_field_candidate``).  Floating-point
+model parameters are rejected instead of being silently promoted to exact
+scientific inputs.
 
-Identity semantics.  ``hamiltonian_id`` hashes the exact subject: algebra
-profile, the ordered site-label list, the energy scope, and the canonical
-combined term list.  Site labels are therefore identity-bearing coordinates:
-the same operator on a relabelled or reordered site set is a different
-subject, and joins between calculations require the same labelled subject.
-Model family, geometry, boundary, parameters, and provenance are annotations
-outside the identity.
+Identity semantics (v2).  ``hamiltonian_id`` hashes the exact subject: algebra
+profile, coefficient field, the ordered site-label list, and the canonical
+combined term list.  Site labels are identity-bearing coordinates: the same
+operator on a relabelled or reordered site set is a different subject.  The
+energy scope is NOT part of the operator; it is declared by each piece of
+evidence (see ``sdp_ground_energy_candidate``).  Model family, geometry,
+boundary, parameters, provenance, and the optional ``model_binding`` to a
+``lattice_numerics`` model snapshot are annotations outside the identity.
 
 Relation to the structural-analysis Pauli IR.  ``pauli_word`` strings over
 ``I``, ``X``, ``Y``, ``Z`` and ``x_sites``/``z_sites`` supports are in exact
@@ -24,16 +27,30 @@ lossless transformation once that lane's Hermitian phase convention is bound.
 from __future__ import annotations
 
 from fractions import Fraction
+import re
 from typing import Iterable, Mapping, Sequence
 
 import canonical_identity as CI
+import exact_real_field_candidate as RF
 
 
-SCHEMA = "exact-pauli-hamiltonian@v1-candidate"
+SCHEMA = "exact-pauli-hamiltonian@v2-candidate"
 ALGEBRA_PROFILE = "qubit-pauli@v1-candidate"
 ID_PREFIX = "exact-pauli-hamiltonian-sha256-"
 
+CHECKS = {
+    "finite_hilbert_space": True,
+    "coefficients_exact_in_declared_real_field": True,
+    "terms_canonical_and_combined": True,
+    "hamiltonian_hermitian": True,
+}
+MODEL_BINDING_SOURCE_KINDS = ("builtin", "repository", "external")
+
 _PAULIS = frozenset("IXYZ")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
+_REPOSITORY_URI = re.compile(
+    r"^repo://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$")
 _FALSE_AUTHORITIES = {
     "scientific_authority": False,
     "rv1_authority": False,
@@ -55,31 +72,53 @@ def _reject(message: str) -> None:
     raise PauliHamiltonianRejected(message)
 
 
+# ---------------------------------------------------------------------------
+# Exact scalars
+# ---------------------------------------------------------------------------
+
+RATIONAL_FIELD = RF.rational_field()
+
+
+def coefficient_field(declaration: object) -> RF.RealQuadraticTower:
+    """Parse a coefficient-field declaration, converting typed field errors."""
+    try:
+        return RF.RealQuadraticTower.from_json(declaration)
+    except RF.ExactRealFieldRejected as exc:
+        raise PauliHamiltonianRejected("coefficient field: " + str(exc)) from exc
+
+
+def as_scalar(value: object, field: RF.RealQuadraticTower, label: str = "scalar") -> RF.Scalar:
+    """Coerce an exact input (element, rational, rational string, or element JSON)."""
+    try:
+        return field.coerce(value, label)
+    except RF.ExactRealFieldRejected as exc:
+        raise PauliHamiltonianRejected(str(exc)) from exc
+
+
+def parse_scalar(value: object, field: RF.RealQuadraticTower, label: str = "scalar") -> RF.Scalar:
+    """Parse the canonical JSON of one element at the field's full depth."""
+    try:
+        return field.parse(value, label)
+    except RF.ExactRealFieldRejected as exc:
+        raise PauliHamiltonianRejected(str(exc)) from exc
+
+
+def scalar_json(value: RF.Scalar) -> object:
+    return value.to_json()
+
+
 def as_fraction(value: object, label: str = "rational") -> Fraction:
     """Parse an exact rational without accepting a binary floating-point value."""
-    if isinstance(value, bool) or isinstance(value, float):
-        _reject(label + " must be exact; bool and float are forbidden")
-    if isinstance(value, Fraction):
-        return value
-    if isinstance(value, int):
-        return Fraction(value)
-    if isinstance(value, str):
-        try:
-            return Fraction(value)
-        except (ValueError, ZeroDivisionError) as exc:
-            raise PauliHamiltonianRejected(label + " is not a rational string") from exc
-    if isinstance(value, (list, tuple)) and len(value) == 2:
-        numerator, denominator = value
-        if (
-            isinstance(numerator, bool)
-            or isinstance(denominator, bool)
-            or type(numerator) is not int
-            or type(denominator) is not int
-            or denominator == 0
-        ):
-            _reject(label + " rational pair must contain two integers and nonzero denominator")
-        return Fraction(numerator, denominator)
-    _reject(label + " must be int, Fraction, rational string, or [numerator, denominator]")
+    return as_scalar(value, RATIONAL_FIELD, label).as_rational()
+
+
+def rational_json(value: object) -> dict[str, int]:
+    number = as_fraction(value)
+    return {"numerator": number.numerator, "denominator": number.denominator}
+
+
+def parse_rational(value: object, label: str = "rational") -> Fraction:
+    return parse_scalar(value, RATIONAL_FIELD, label).as_rational()
 
 
 def exact_canonical_bytes(document: object, label: str) -> bytes:
@@ -94,28 +133,6 @@ def exact_canonical_bytes(document: object, label: str) -> bytes:
     except ValueError as exc:
         raise PauliHamiltonianRejected(
             label + " is not exact canonical JSON: " + str(exc)) from exc
-
-
-def rational_json(value: object) -> dict[str, int]:
-    number = as_fraction(value)
-    return {"numerator": number.numerator, "denominator": number.denominator}
-
-
-def parse_rational(value: object, label: str = "rational") -> Fraction:
-    if type(value) is not dict or set(value) != {"numerator", "denominator"}:
-        _reject(label + " must have exactly numerator and denominator")
-    numerator = value["numerator"]
-    denominator = value["denominator"]
-    if (
-        type(numerator) is not int
-        or type(denominator) is not int
-        or denominator <= 0
-    ):
-        _reject(label + " must be a normalized rational with positive denominator")
-    result = Fraction(numerator, denominator)
-    if result.numerator != numerator or result.denominator != denominator:
-        _reject(label + " is not normalized")
-    return result
 
 
 def pauli_word(site_count: int, operators: Mapping[int, str]) -> str:
@@ -176,15 +193,58 @@ def multiply_pauli_words(left: str, right: str) -> tuple[tuple[int, int], str]:
     return phase, "".join(output)
 
 
+def pauli_sum_product(
+    left: Mapping[str, tuple[RF.Scalar, RF.Scalar]],
+    right: Mapping[str, tuple[RF.Scalar, RF.Scalar]],
+    field: RF.RealQuadraticTower,
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    """Exact product of two Pauli sums with complex coefficients ``(real, imaginary)``."""
+    result: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
+    for left_word, (left_real, left_imaginary) in left.items():
+        for right_word, (right_real, right_imaginary) in right.items():
+            (phase_real, phase_imaginary), word = multiply_pauli_words(left_word, right_word)
+            product_real = left_real * right_real - left_imaginary * right_imaginary
+            product_imaginary = left_real * right_imaginary + left_imaginary * right_real
+            real = product_real * phase_real - product_imaginary * phase_imaginary
+            imaginary = product_real * phase_imaginary + product_imaginary * phase_real
+            current_real, current_imaginary = result.get(word, (field.zero(), field.zero()))
+            result[word] = (current_real + real, current_imaginary + imaginary)
+    return {word: value for word, value in result.items() if value[0] or value[1]}
+
+
+def pauli_sum_commutator(
+    left: Mapping[str, tuple[RF.Scalar, RF.Scalar]],
+    right: Mapping[str, tuple[RF.Scalar, RF.Scalar]],
+    field: RF.RealQuadraticTower,
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    forward = pauli_sum_product(left, right, field)
+    reverse = pauli_sum_product(right, left, field)
+    result = dict(forward)
+    for word, (real, imaginary) in reverse.items():
+        current_real, current_imaginary = result.get(word, (field.zero(), field.zero()))
+        result[word] = (current_real - real, current_imaginary - imaginary)
+    return {word: value for word, value in result.items() if value[0] or value[1]}
+
+
+def hamiltonian_pauli_sum(document: dict[str, object]) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
+    """The Hamiltonian as a complex-coefficient Pauli sum (imaginary parts zero)."""
+    field = hamiltonian_field(document)
+    return {
+        term["pauli_word"]: (parse_scalar(term["coefficient"], field), field.zero())
+        for term in document["body"]["subject"]["terms"]
+    }
+
+
 def _normalize_terms(
     site_count: int,
     terms: Iterable[tuple[object, str]],
+    field: RF.RealQuadraticTower,
 ) -> list[dict[str, object]]:
-    combined: dict[str, Fraction] = {}
+    combined: dict[str, RF.Scalar] = {}
     for ordinal, row in enumerate(terms, start=1):
         if not isinstance(row, (list, tuple)) or len(row) != 2:
             _reject("term %d must be [coefficient, Pauli word]" % ordinal)
-        coefficient = as_fraction(row[0], "term %d coefficient" % ordinal)
+        coefficient = as_scalar(row[0], field, "term %d coefficient" % ordinal)
         word = row[1]
         if (
             not isinstance(word, str)
@@ -192,15 +252,62 @@ def _normalize_terms(
             or any(symbol not in _PAULIS for symbol in word)
         ):
             _reject("term %d has an invalid Pauli word" % ordinal)
-        combined[word] = combined.get(word, Fraction(0)) + coefficient
+        combined[word] = combined.get(word, field.zero()) + coefficient
     normalized = [
-        {"coefficient": rational_json(coefficient), "pauli_word": word}
+        {"coefficient": scalar_json(coefficient), "pauli_word": word}
         for word, coefficient in sorted(combined.items())
         if coefficient
     ]
     if not normalized:
         _reject("Hamiltonian must contain at least one nonzero term")
     return normalized
+
+
+def validate_model_binding(binding: object) -> None:
+    """Validate the optional annotation binding a Hamiltonian to a lattice_numerics model.
+
+    The binding mirrors the ``model_source`` block of the ``lattice_numerics`` run
+    configuration: source kind, stable model identifier or repository URI, the
+    exact model snapshot bundle hash, and the exact model parameters used to
+    resolve the terms.  It is provenance outside the operator identity and
+    never records an absolute path, user, or host.
+    """
+    if binding is None:
+        return
+    expected = {"source_kind", "model_id", "source_uri", "model_snapshot_sha256", "model_parameters"}
+    if type(binding) is not dict or set(binding) != expected:
+        _reject("model binding has an invalid field set")
+    kind = binding["source_kind"]
+    if kind not in MODEL_BINDING_SOURCE_KINDS:
+        _reject("model binding source kind is unsupported")
+    model_id, uri, digest = binding["model_id"], binding["source_uri"], binding["model_snapshot_sha256"]
+    if model_id is not None and (not isinstance(model_id, str) or not _IDENTIFIER.fullmatch(model_id)):
+        _reject("model binding model_id must be a lattice_numerics identifier")
+    if uri is not None and (not isinstance(uri, str) or not _REPOSITORY_URI.fullmatch(uri)):
+        _reject("model binding source_uri must be a normalized repo:// URI")
+    if kind == "builtin" and (model_id is None or uri is not None):
+        _reject("a builtin model binding names a model_id and no source_uri")
+    if kind == "repository" and uri is None:
+        _reject("a repository model binding names a source_uri")
+    if kind == "external" and uri is not None:
+        _reject("an external model binding never records a source URI or path")
+    if digest is not None and (not isinstance(digest, str) or not _SHA256.fullmatch(digest)):
+        _reject("model binding snapshot hash must be 64 lowercase hex characters")
+    parameters = binding["model_parameters"]
+    if type(parameters) is not dict:
+        _reject("model binding parameters must be an object")
+    for name, value in parameters.items():
+        if not isinstance(name, str) or not name:
+            _reject("model binding parameter names must be nonempty strings")
+        if isinstance(value, (bool, float)):
+            _reject("model binding parameter %s must be exact" % name)
+        if type(value) is dict:
+            if set(value) == {"numerator", "denominator"}:
+                parse_rational(value, "model binding parameter " + name)
+            elif set(value) != {"a", "b"}:
+                _reject("model binding parameter %s must be an exact scalar or string" % name)
+        elif not isinstance(value, (int, str)):
+            _reject("model binding parameter %s must be exact" % name)
 
 
 def make_hamiltonian(
@@ -212,6 +319,8 @@ def make_hamiltonian(
     boundary: str,
     parameters: Mapping[str, object],
     provenance: str = "committed common-model constructor",
+    coefficient_field: object = None,
+    model_binding: object = None,
 ) -> dict[str, object]:
     labels = list(site_labels)
     if (
@@ -228,18 +337,22 @@ def make_hamiltonian(
         _reject("geometry must be an exact JSON object")
     if not isinstance(provenance, str) or not provenance:
         _reject("provenance must be a nonempty string")
+    if coefficient_field is None:
+        field = RATIONAL_FIELD
+    elif isinstance(coefficient_field, RF.RealQuadraticTower):
+        field = coefficient_field
+    else:
+        field = globals()["coefficient_field"](coefficient_field)
     normalized_parameters = {
-        name: rational_json(value)
+        name: scalar_json(as_scalar(value, field, "parameter " + str(name)))
         for name, value in sorted(parameters.items())
     }
+    validate_model_binding(model_binding)
     subject = {
         "algebra_profile": ALGEBRA_PROFILE,
+        "coefficient_field": field.to_json(),
         "site_labels": labels,
-        "energy_scope": {
-            "kind": "global-ground-energy",
-            "sector_constraints": [],
-        },
-        "terms": _normalize_terms(len(labels), terms),
+        "terms": _normalize_terms(len(labels), terms, field),
     }
     document = {
         "schema": SCHEMA,
@@ -253,18 +366,21 @@ def make_hamiltonian(
                 "boundary": boundary,
                 "parameters": normalized_parameters,
             },
+            "model_binding": None if model_binding is None else dict(model_binding),
             "provenance": provenance,
-            "checks": {
-                "finite_hilbert_space": True,
-                "coefficients_exact_rational": True,
-                "terms_canonical_and_combined": True,
-                "hamiltonian_hermitian": True,
-            },
+            "checks": dict(CHECKS),
             "authorities": dict(_FALSE_AUTHORITIES),
         },
     }
     validate_hamiltonian(document)
     return document
+
+
+def hamiltonian_field(document: dict[str, object]) -> RF.RealQuadraticTower:
+    try:
+        return coefficient_field(document["body"]["subject"]["coefficient_field"])
+    except (KeyError, TypeError):
+        _reject("Hamiltonian document lacks a coefficient field declaration")
 
 
 def validate_hamiltonian(document: object) -> None:
@@ -274,16 +390,19 @@ def validate_hamiltonian(document: object) -> None:
         _reject("Hamiltonian document has the wrong schema")
     body = document["body"]
     if type(body) is not dict or set(body) != {
-        "subject", "model_profile", "provenance", "checks", "authorities"
+        "subject", "model_profile", "model_binding", "provenance", "checks", "authorities"
     }:
         _reject("Hamiltonian body has an invalid field set")
     subject = body["subject"]
     if type(subject) is not dict or set(subject) != {
-        "algebra_profile", "site_labels", "energy_scope", "terms"
+        "algebra_profile", "coefficient_field", "site_labels", "terms"
     }:
         _reject("Hamiltonian subject has an invalid field set")
     if subject["algebra_profile"] != ALGEBRA_PROFILE:
         _reject("Hamiltonian algebra profile is unsupported")
+    field = coefficient_field(subject["coefficient_field"])
+    if subject["coefficient_field"] != field.to_json():
+        _reject("Hamiltonian coefficient field declaration is not canonical")
     labels = subject["site_labels"]
     if (
         type(labels) is not list
@@ -292,9 +411,6 @@ def validate_hamiltonian(document: object) -> None:
         or len(set(labels)) != len(labels)
     ):
         _reject("Hamiltonian site labels are invalid")
-    scope = subject["energy_scope"]
-    if scope != {"kind": "global-ground-energy", "sector_constraints": []}:
-        _reject("candidate v1 supports only the full finite Hilbert-space energy scope")
     terms = subject["terms"]
     if type(terms) is not list or not terms:
         _reject("Hamiltonian terms must be a nonempty list")
@@ -302,9 +418,11 @@ def validate_hamiltonian(document: object) -> None:
     for ordinal, term in enumerate(terms, start=1):
         if type(term) is not dict or set(term) != {"coefficient", "pauli_word"}:
             _reject("Hamiltonian term %d has an invalid field set" % ordinal)
-        coefficient = parse_rational(term["coefficient"], "Hamiltonian term coefficient")
-        if coefficient == 0:
+        coefficient = parse_scalar(term["coefficient"], field, "Hamiltonian term coefficient")
+        if not coefficient:
             _reject("Hamiltonian terms cannot contain zero coefficients")
+        if scalar_json(coefficient) != term["coefficient"]:
+            _reject("Hamiltonian term %d coefficient is not canonical" % ordinal)
         word = term["pauli_word"]
         if (
             not isinstance(word, str)
@@ -318,13 +436,8 @@ def validate_hamiltonian(document: object) -> None:
     expected_id = ID_PREFIX + CI.iterative_canonical_sha256(subject)
     if document["hamiltonian_id"] != expected_id:
         _reject("Hamiltonian identity does not match its exact subject")
-    if body["checks"] != {
-        "finite_hilbert_space": True,
-        "coefficients_exact_rational": True,
-        "terms_canonical_and_combined": True,
-        "hamiltonian_hermitian": True,
-    }:
-        _reject("Hamiltonian checks are not the candidate-v1 closed set")
+    if body["checks"] != CHECKS:
+        _reject("Hamiltonian checks are not the candidate-v2 closed set")
     model_profile = body["model_profile"]
     if type(model_profile) is not dict or set(model_profile) != {
         "family", "operator_normalization", "geometry", "boundary", "parameters"
@@ -343,7 +456,8 @@ def validate_hamiltonian(document: object) -> None:
     for name, value in model_profile["parameters"].items():
         if not isinstance(name, str) or not name:
             _reject("Hamiltonian parameter names must be nonempty strings")
-        parse_rational(value, "Hamiltonian parameter " + name)
+        parse_scalar(value, field, "Hamiltonian parameter " + name)
+    validate_model_binding(body["model_binding"])
     if not isinstance(body["provenance"], str) or not body["provenance"]:
         _reject("Hamiltonian provenance must be nonempty")
     if body["authorities"] != _FALSE_AUTHORITIES:

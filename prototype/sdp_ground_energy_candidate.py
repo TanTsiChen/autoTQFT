@@ -1,15 +1,26 @@
-"""Solver-neutral SDP lower-bound evidence for finite Pauli Hamiltonians.
+"""Solver-neutral SDP lower-bound evidence for finite Pauli Hamiltonians (v2 candidate).
 
 The numerical optimizer is an untrusted proposer.  A lower bound is accepted
-only when exact Gaussian-rational Hermitian Gram matrices are positive
-semidefinite and reproduce ``H - lower_bound * I`` coefficient by coefficient
-in the Pauli algebra.
+only when exact Hermitian Gram matrices over the Hamiltonian's declared real
+coefficient field are positive semidefinite and reproduce
+``H - L I - sum_k mu_k C_k`` coefficient by coefficient in the Pauli algebra.
+
+Energy scope is an evidence coordinate, not an operator property:
+
+* ``global-ground-energy`` -- no constraint operators; ``H - L I`` is a sum of
+  Hermitian squares, so every state has energy at least ``L``.
+* ``u1-number-sector`` -- one constraint operator ``C = N_hat - N I`` with
+  ``N_hat = sum_s (I - Z_s) / 2`` over the declared sites.  ``C`` vanishes on
+  every state of the sector, so ``H - L I - mu C = SOHS`` gives ``<H> >= L``
+  for every sector state; the problem compiler additionally requires
+  ``[H, N_hat] = 0`` exactly so that the sector is an invariant subspace and
+  the bound is a statement about the sector ground eigenvalue.
 
 The finite Gram bases are an explicit mathematical relaxation coordinate.  A
 larger basis may improve a bound; failure or a loose bound has no negative
 scientific meaning.  Every finite quantity here is either part of the stated
-proposition (the bases, ``pauli_weight_max``) or an exact transformation; no
-operational cap enters a verdict.
+proposition (the bases, ``pauli_weight_max``, the scope) or an exact
+transformation; no operational cap enters a verdict.
 
 scientific-ref:Wang_et_al_ground_state_SDP@arxiv_2310_05844v5
 """
@@ -17,19 +28,19 @@ scientific-ref:Wang_et_al_ground_state_SDP@arxiv_2310_05844v5
 from __future__ import annotations
 
 import copy
-from fractions import Fraction
 from itertools import combinations, product
-from typing import Sequence
+from typing import Mapping, Sequence
 
 import canonical_identity as CI
+import exact_real_field_candidate as RF
 import pauli_hamiltonian_candidate as PH
 
 
-PROBLEM_SCHEMA = "sdp-ground-energy-problem@v1-candidate"
-CERTIFICATE_SCHEMA = "sdp-dual-certificate@v1-candidate"
-RECEIPT_SCHEMA = "sdp-lower-bound-receipt@v1-candidate"
-UPPER_SCHEMA = "variational-ground-energy-upper@v1-candidate"
-BRACKET_SCHEMA = "ground-energy-bracket@v1-candidate"
+PROBLEM_SCHEMA = "sdp-ground-energy-problem@v2-candidate"
+CERTIFICATE_SCHEMA = "sdp-dual-certificate@v2-candidate"
+RECEIPT_SCHEMA = "sdp-lower-bound-receipt@v2-candidate"
+UPPER_SCHEMA = "variational-ground-energy-upper@v2-candidate"
+BRACKET_SCHEMA = "ground-energy-bracket@v2-candidate"
 
 PROBLEM_PREFIX = "sdp-ground-energy-problem-sha256-"
 CERTIFICATE_PREFIX = "sdp-dual-certificate-sha256-"
@@ -37,8 +48,14 @@ RECEIPT_PREFIX = "sdp-lower-bound-receipt-sha256-"
 UPPER_PREFIX = "variational-ground-energy-upper-sha256-"
 BRACKET_PREFIX = "ground-energy-bracket-sha256-"
 
-FORMULATION = "hermitian-pauli-sohs-dual"
-OBJECTIVE = "maximize-global-ground-energy-lower-bound"
+FORMULATION = "hermitian-pauli-sohs-dual-with-subspace-multipliers"
+OBJECTIVE = "maximize-scoped-ground-energy-lower-bound"
+
+SCOPE_GLOBAL = "global-ground-energy"
+SCOPE_U1_SECTOR = "u1-number-sector"
+NUMBER_OPERATOR_KIND = "occupation-sum"
+OCCUPIED_Z_EIGENVALUE = -1
+CONSTRAINT_ROLE = "vanishes-on-scope-subspace"
 
 # Basis policies are proposition coordinates, never operational limits.
 BASIS_POLICY_SUPPORT = "identity-and-hamiltonian-support"
@@ -69,6 +86,7 @@ SOLVER_BOUNDARY = {
 }
 RECEIPT_CLAIM_BOUNDARY = {
     "finite_hamiltonian_only": True,
+    "scope_is_declared_evidence_coordinate": True,
     "thermodynamic_limit_established": False,
     "spectral_gap_established": False,
     "phase_identified": False,
@@ -82,7 +100,7 @@ BRACKET_CLAIM_BOUNDARY = {
     "phase_identified": False,
 }
 RECEIPT_CHECKS = (
-    "hamiltonian_and_problem_replayed",
+    "hamiltonian_problem_and_scope_replayed",
     "certificate_bindings_replayed",
     "gram_matrices_exact_psd",
     "pauli_coefficient_identity_exact",
@@ -129,13 +147,143 @@ def _identity(document: dict[str, object]) -> str:
     return "I" * len(document["body"]["subject"]["site_labels"])
 
 
-def _hamiltonian_coefficients(
-    hamiltonian: dict[str, object],
-) -> dict[str, Fraction]:
+def _field(hamiltonian: dict[str, object]) -> RF.RealQuadraticTower:
+    return PH.hamiltonian_field(hamiltonian)
+
+
+def _hamiltonian_coefficients(hamiltonian: dict[str, object]) -> dict[str, RF.Scalar]:
+    field = _field(hamiltonian)
     return {
-        term["pauli_word"]: PH.parse_rational(term["coefficient"])
+        term["pauli_word"]: PH.parse_scalar(term["coefficient"], field)
         for term in hamiltonian["body"]["subject"]["terms"]
     }
+
+
+def _scalar(value: object, field: RF.RealQuadraticTower, label: str) -> RF.Scalar:
+    return PH.as_scalar(value, field, label)
+
+
+def _parse(value: object, field: RF.RealQuadraticTower, label: str) -> RF.Scalar:
+    return PH.parse_scalar(value, field, label)
+
+
+def _json(value: RF.Scalar) -> object:
+    return PH.scalar_json(value)
+
+
+# ---------------------------------------------------------------------------
+# Energy scopes and their constraint operators
+# ---------------------------------------------------------------------------
+
+def global_scope() -> dict[str, object]:
+    return {"kind": SCOPE_GLOBAL}
+
+
+def u1_sector_scope(
+    hamiltonian: dict[str, object],
+    particle_number: int,
+    site_labels: Sequence[str] | None = None,
+) -> dict[str, object]:
+    """The fixed-particle-number sector ``N_hat = sum_s (I - Z_s)/2 = particle_number``.
+
+    Occupation ``1`` is the ``Z = -1`` eigenstate.  ``site_labels`` defaults to
+    every Hamiltonian site (hard-core bosons or Jordan--Wigner fermion modes).
+    """
+    labels = list(hamiltonian["body"]["subject"]["site_labels"])
+    selected = labels if site_labels is None else list(site_labels)
+    scope = {
+        "kind": SCOPE_U1_SECTOR,
+        "number_operator": {
+            "kind": NUMBER_OPERATOR_KIND,
+            "occupied_z_eigenvalue": OCCUPIED_Z_EIGENVALUE,
+            "site_labels": selected,
+        },
+        "particle_number": particle_number,
+    }
+    validate_energy_scope(scope, hamiltonian)
+    return scope
+
+
+def validate_energy_scope(scope: object, hamiltonian: dict[str, object]) -> None:
+    if type(scope) is not dict or "kind" not in scope:
+        _reject("energy scope must be an object with a kind")
+    if scope["kind"] == SCOPE_GLOBAL:
+        if scope != global_scope():
+            _reject("global energy scope has extra fields")
+        return
+    if scope["kind"] != SCOPE_U1_SECTOR:
+        _reject("energy scope kind is unsupported")
+    if set(scope) != {"kind", "number_operator", "particle_number"}:
+        _reject("u1 sector scope has an invalid field set")
+    operator = scope["number_operator"]
+    if type(operator) is not dict or set(operator) != {
+        "kind", "occupied_z_eigenvalue", "site_labels"
+    }:
+        _reject("u1 sector number operator has an invalid field set")
+    if operator["kind"] != NUMBER_OPERATOR_KIND or operator["occupied_z_eigenvalue"] != OCCUPIED_Z_EIGENVALUE:
+        _reject("u1 sector number operator convention is unsupported")
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    selected = operator["site_labels"]
+    if (
+        type(selected) is not list or not selected
+        or any(label not in labels for label in selected)
+        or len(set(selected)) != len(selected)
+        or selected != [label for label in labels if label in set(selected)]
+    ):
+        _reject("u1 sector sites must be a nonempty subset of the Hamiltonian sites in "
+                "Hamiltonian order")
+    number = scope["particle_number"]
+    if type(number) is not int or isinstance(number, bool) or not 0 <= number <= len(selected):
+        _reject("u1 sector particle number must be an integer between 0 and the site count")
+
+
+def scope_constraint_operators(
+    scope: dict[str, object],
+    hamiltonian: dict[str, object],
+) -> list[dict[str, RF.Scalar]]:
+    """Exact Pauli sums that vanish identically on the scope subspace."""
+    validate_energy_scope(scope, hamiltonian)
+    if scope["kind"] == SCOPE_GLOBAL:
+        return []
+    field = _field(hamiltonian)
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    index = {label: ordinal for ordinal, label in enumerate(labels)}
+    selected = scope["number_operator"]["site_labels"]
+    site_count = len(labels)
+    half = field.embed("1/2")
+    operator: dict[str, RF.Scalar] = {}
+    constant = half * len(selected) - field.embed(scope["particle_number"])
+    if constant:
+        operator[_identity(hamiltonian)] = constant
+    for label in selected:
+        operator[PH.pauli_word(site_count, {index[label]: "Z"})] = -half
+    return [operator]
+
+
+def scope_invariance_replayed(scope: dict[str, object], hamiltonian: dict[str, object]) -> bool:
+    """``[H, C_k] = 0`` exactly for every constraint operator of the scope."""
+    field = _field(hamiltonian)
+    hamiltonian_sum = PH.hamiltonian_pauli_sum(hamiltonian)
+    for operator in scope_constraint_operators(scope, hamiltonian):
+        complex_operator = {word: (value, field.zero()) for word, value in operator.items()}
+        if PH.pauli_sum_commutator(hamiltonian_sum, complex_operator, field):
+            return False
+    return True
+
+
+def _constraint_operator_rows(
+    operators: Sequence[Mapping[str, RF.Scalar]],
+) -> list[dict[str, object]]:
+    return [
+        {
+            "role": CONSTRAINT_ROLE,
+            "terms": [
+                {"coefficient": _json(value), "pauli_word": word}
+                for word, value in sorted(operator.items())
+            ],
+        }
+        for operator in operators
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -143,50 +291,50 @@ def _hamiltonian_coefficients(
 # ---------------------------------------------------------------------------
 
 def pauli_weight(word: str) -> int:
-    """Number of non-identity sites of a Pauli word."""
-    if not isinstance(word, str) or any(symbol not in "IXYZ" for symbol in word):
-        _reject("Pauli weight requires a Pauli word over I, X, Y, Z")
+    if not isinstance(word, str) or not word or any(symbol not in PH._PAULIS for symbol in word):
+        _reject("Pauli weight requires a nonempty Pauli word")
     return sum(symbol != "I" for symbol in word)
 
 
 def weight_bounded_gram_basis(site_count: int, pauli_weight_max: int) -> list[str]:
-    """Every Pauli word of weight at most ``pauli_weight_max``, sorted.
+    """All Pauli words of weight at most ``pauli_weight_max``: the SOHS level.
 
-    ``pauli_weight_max`` is part of the relaxation proposition (the SOHS level
-    in the Pauli-word hierarchy), not a search or resource control.
+    The bound is part of the stated relaxation proposition, never an
+    operational cap.  The basis is closed under the identity and sorted so the
+    problem is canonical.
     """
     if type(site_count) is not int or site_count < 1:
-        _reject("weight-bounded basis requires a positive integer site count")
+        _reject("site_count must be a positive integer")
     if type(pauli_weight_max) is not int or not 1 <= pauli_weight_max <= site_count:
         _reject("pauli_weight_max must be an integer between 1 and the site count")
-    words = []
-    for weight in range(pauli_weight_max + 1):
+    words = {"I" * site_count}
+    for weight in range(1, pauli_weight_max + 1):
         for sites in combinations(range(site_count), weight):
-            for operators in product("XYZ", repeat=weight):
-                word = ["I"] * site_count
-                for site, operator in zip(sites, operators, strict=True):
-                    word[site] = operator
-                words.append("".join(word))
+            for letters in product("XYZ", repeat=weight):
+                words.add(PH.pauli_word(site_count, dict(zip(sites, letters))))
     return sorted(words)
 
 
 def _validate_block_words(blocks: Sequence[Sequence[str]], site_count: int) -> None:
-    if not blocks or any(type(block) is not list or not block for block in blocks):
-        _reject("SDP requires at least one nonempty Gram basis")
-    for block_ordinal, block in enumerate(blocks, start=1):
+    if not blocks:
+        _reject("SDP problem requires at least one Gram block")
+    for block in blocks:
+        if not block:
+            _reject("Gram block must contain at least one Pauli word")
+        if len(set(block)) != len(block):
+            _reject("Gram block words must be distinct")
         for word in block:
             if (
                 not isinstance(word, str)
                 or len(word) != site_count
-                or any(symbol not in "IXYZ" for symbol in word)
+                or any(symbol not in PH._PAULIS for symbol in word)
             ):
-                _reject("Gram block %d contains an invalid Pauli word" % block_ordinal)
-        if len(set(block)) != len(block):
-            _reject("Gram block %d contains duplicate basis words" % block_ordinal)
+                _reject("Gram block contains an invalid Pauli word")
 
 
 def _basis_blocks(
     hamiltonian: dict[str, object],
+    constraint_operators: Sequence[Mapping[str, RF.Scalar]],
     *,
     gram_bases: object = None,
     pauli_weight_max: object = None,
@@ -210,12 +358,11 @@ def _basis_blocks(
         kind = BASIS_POLICY_WEIGHT
         weight = pauli_weight_max
     else:
-        words = [identity]
-        words.extend(
-            word for word in sorted(_hamiltonian_coefficients(hamiltonian))
-            if word != identity
-        )
-        blocks = [words]
+        support = set(_hamiltonian_coefficients(hamiltonian))
+        for operator in constraint_operators:
+            support |= set(operator)
+        support.discard(identity)
+        blocks = [[identity] + sorted(support)]
         kind = BASIS_POLICY_SUPPORT
         weight = None
     _validate_block_words(blocks, site_count)
@@ -236,8 +383,9 @@ def _basis_blocks(
 def _coefficient_constraints(
     hamiltonian: dict[str, object],
     blocks: Sequence[Sequence[str]],
+    constraint_operators: Sequence[Mapping[str, RF.Scalar]],
 ) -> list[dict[str, object]]:
-    """Compile ``sum_b v_b^dagger G_b v_b + L I = H`` exactly.
+    """Compile ``sum_b v_b^dagger G_b v_b + L I + sum_k mu_k C_k = H`` exactly.
 
     Each Hermitian Gram matrix is ``G = A + iB`` with ``A`` real symmetric and
     ``B`` real antisymmetric.  The solver variables are ``A[r][c]`` for
@@ -245,9 +393,10 @@ def _coefficient_constraints(
     ``imaginary``).  With Hermitian Pauli words ``P_c P_r = (P_r P_c)^dagger``,
     so every variable contributes a real coefficient: ``A[r][c]`` contributes
     the anticommutator ``{P_r, P_c}`` and ``B[r][c]`` contributes
-    ``i [P_r, P_c]``.
+    ``i [P_r, P_c]``.  The multipliers ``mu_k`` are free real variables.
     """
-    expressions: dict[str, dict[tuple[int, int, int, str], Fraction]] = {}
+    field = _field(hamiltonian)
+    expressions: dict[str, dict[tuple[int, int, int, str], int]] = {}
 
     def add(word: str, key: tuple[int, int, int, str], real: int, imaginary: int) -> None:
         if imaginary:
@@ -255,7 +404,7 @@ def _coefficient_constraints(
                 "Hermitian Pauli Gram compilation produced an imaginary coefficient")
         if real:
             entries = expressions.setdefault(word, {})
-            entries[key] = entries.get(key, Fraction()) + real
+            entries[key] = entries.get(key, 0) + real
 
     for block_ordinal, basis in enumerate(blocks):
         for row in range(len(basis)):
@@ -279,8 +428,11 @@ def _coefficient_constraints(
                     reverse_imaginary - forward_imaginary, forward_real - reverse_real)
     coefficients = _hamiltonian_coefficients(hamiltonian)
     identity = _identity(hamiltonian)
+    words = set(expressions) | set(coefficients)
+    for operator in constraint_operators:
+        words |= set(operator)
     constraints = []
-    for word in sorted(set(expressions) | set(coefficients)):
+    for word in sorted(words):
         entries = [
             {
                 "block": block,
@@ -293,7 +445,13 @@ def _coefficient_constraints(
                 expressions.get(word, {}).items())
             if coefficient
         ]
-        if not entries and word != identity:
+        multiplier_coefficients = [
+            operator.get(word, field.zero()) for operator in constraint_operators
+        ]
+        if (
+            not entries and word != identity
+            and not any(multiplier_coefficients)
+        ):
             _reject(
                 "Gram bases cannot represent Hamiltonian term %s; the SDP is "
                 "infeasible and no certificate can exist for this problem" % word)
@@ -301,7 +459,8 @@ def _coefficient_constraints(
             "pauli_word": word,
             "gram_terms": entries,
             "lower_bound_coefficient": 1 if word == identity else 0,
-            "right_hand_side": PH.rational_json(coefficients.get(word, Fraction())),
+            "multiplier_coefficients": [_json(value) for value in multiplier_coefficients],
+            "right_hand_side": _json(coefficients.get(word, field.zero())),
         })
     return constraints
 
@@ -309,23 +468,33 @@ def _coefficient_constraints(
 def compile_sdp_problem(
     hamiltonian: dict[str, object],
     *,
+    energy_scope: dict[str, object] | None = None,
     gram_bases: Sequence[Sequence[str]] | None = None,
     pauli_weight_max: int | None = None,
 ) -> dict[str, object]:
-    """Compile one explicit finite SOHS relaxation for ``hamiltonian``.
+    """Compile one explicit finite SOHS relaxation for ``hamiltonian`` in a scope.
 
-    The default basis is the identity plus the Hamiltonian support.  A
-    ``pauli_weight_max`` selects the single block of all Pauli words of that
-    weight or less; ``gram_bases`` supplies explicit blocks.  The problem
-    document carries the complete coefficient-matching equations and is
-    solver-neutral.
+    The default basis is the identity plus the Hamiltonian and constraint
+    supports.  A ``pauli_weight_max`` selects the single block of all Pauli
+    words of that weight or less; ``gram_bases`` supplies explicit blocks.  The
+    problem document carries the complete coefficient-matching equations and
+    is solver-neutral.  A sector scope requires exact invariance ``[H, C] = 0``.
     """
     PH.validate_hamiltonian(hamiltonian)
+    scope = global_scope() if energy_scope is None else _copy(energy_scope)
+    validate_energy_scope(scope, hamiltonian)
+    if not scope_invariance_replayed(scope, hamiltonian):
+        _reject("Hamiltonian does not commute with the scope number operator; the "
+                "declared sector is not an invariant subspace")
+    operators = scope_constraint_operators(scope, hamiltonian)
     blocks, policy = _basis_blocks(
-        hamiltonian, gram_bases=gram_bases, pauli_weight_max=pauli_weight_max)
+        hamiltonian, operators, gram_bases=gram_bases, pauli_weight_max=pauli_weight_max)
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
-        "energy_scope": _copy(hamiltonian["body"]["subject"]["energy_scope"]),
+        "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
+        "energy_scope": scope,
+        "scope_invariance_replayed": True,
+        "constraint_operators": _constraint_operator_rows(operators),
         "algebra_profile": PH.ALGEBRA_PROFILE,
         "formulation": FORMULATION,
         "objective": OBJECTIVE,
@@ -334,7 +503,7 @@ def compile_sdp_problem(
             {"block": ordinal, "basis_words": list(basis), "constraint": "positive-semidefinite"}
             for ordinal, basis in enumerate(blocks)
         ],
-        "coefficient_constraints": _coefficient_constraints(hamiltonian, blocks),
+        "coefficient_constraints": _coefficient_constraints(hamiltonian, blocks, operators),
         "solver_boundary": dict(SOLVER_BOUNDARY),
         "authorities": dict(_FALSE_AUTHORITIES),
     }
@@ -345,6 +514,20 @@ def compile_sdp_problem(
     }
     validate_sdp_problem(document, hamiltonian)
     return document
+
+
+def problem_constraint_operators(
+    problem: dict[str, object],
+    hamiltonian: dict[str, object],
+) -> list[dict[str, RF.Scalar]]:
+    field = _field(hamiltonian)
+    operators = []
+    for row in problem["body"]["constraint_operators"]:
+        operators.append({
+            term["pauli_word"]: _parse(term["coefficient"], field, "constraint operator coefficient")
+            for term in row["terms"]
+        })
+    return operators
 
 
 def validate_sdp_problem(
@@ -358,16 +541,24 @@ def validate_sdp_problem(
         _reject("SDP problem has the wrong schema")
     body = problem["body"]
     expected_fields = {
-        "hamiltonian_id", "energy_scope", "algebra_profile", "formulation",
-        "objective", "basis_policy", "gram_blocks", "coefficient_constraints",
-        "solver_boundary", "authorities",
+        "hamiltonian_id", "coefficient_field", "energy_scope", "scope_invariance_replayed",
+        "constraint_operators", "algebra_profile", "formulation", "objective",
+        "basis_policy", "gram_blocks", "coefficient_constraints", "solver_boundary",
+        "authorities",
     }
     if type(body) is not dict or set(body) != expected_fields:
         _reject("SDP problem body has an invalid field set")
     if body["hamiltonian_id"] != hamiltonian["hamiltonian_id"]:
         _reject("SDP problem is bound to a different Hamiltonian")
-    if body["energy_scope"] != hamiltonian["body"]["subject"]["energy_scope"]:
-        _reject("SDP problem energy scope does not match the Hamiltonian")
+    if body["coefficient_field"] != hamiltonian["body"]["subject"]["coefficient_field"]:
+        _reject("SDP problem coefficient field does not match the Hamiltonian")
+    scope = body["energy_scope"]
+    validate_energy_scope(scope, hamiltonian)
+    if body["scope_invariance_replayed"] is not True or not scope_invariance_replayed(scope, hamiltonian):
+        _reject("SDP problem scope invariance does not replay")
+    operators = scope_constraint_operators(scope, hamiltonian)
+    if body["constraint_operators"] != _constraint_operator_rows(operators):
+        _reject("SDP problem constraint operators do not replay from the scope")
     if (
         body["algebra_profile"] != PH.ALGEBRA_PROFILE
         or body["formulation"] != FORMULATION
@@ -395,19 +586,19 @@ def validate_sdp_problem(
         _reject("SDP basis policy has an invalid field set")
     kind = policy["kind"]
     if kind == BASIS_POLICY_EXPLICIT:
-        checked_bases, expected_policy = _basis_blocks(hamiltonian, gram_bases=bases)
+        checked_bases, expected_policy = _basis_blocks(hamiltonian, operators, gram_bases=bases)
     elif kind == BASIS_POLICY_WEIGHT:
         checked_bases, expected_policy = _basis_blocks(
-            hamiltonian, pauli_weight_max=policy["pauli_weight_max"])
+            hamiltonian, operators, pauli_weight_max=policy["pauli_weight_max"])
     elif kind == BASIS_POLICY_SUPPORT:
-        checked_bases, expected_policy = _basis_blocks(hamiltonian)
+        checked_bases, expected_policy = _basis_blocks(hamiltonian, operators)
     else:
         _reject("SDP basis policy kind is unknown")
     if checked_bases != bases:
         _reject("SDP Gram bases are not canonical for their declared policy")
     if policy != expected_policy:
         _reject("SDP basis policy does not match the explicit bases")
-    if body["coefficient_constraints"] != _coefficient_constraints(hamiltonian, bases):
+    if body["coefficient_constraints"] != _coefficient_constraints(hamiltonian, bases, operators):
         _reject("SDP coefficient constraints do not replay from the Pauli algebra")
     if body["solver_boundary"] != SOLVER_BOUNDARY:
         _reject("SDP solver boundary is not fail-closed")
@@ -419,41 +610,42 @@ def validate_sdp_problem(
 
 
 # ---------------------------------------------------------------------------
-# Exact positive semidefiniteness
+# Exact positive semidefiniteness over the declared ordered field
 # ---------------------------------------------------------------------------
 
-def _zero_matrix(size: int) -> list[list[Fraction]]:
-    return [[Fraction() for _ in range(size)] for _ in range(size)]
+def _zero_matrix(size: int, field: RF.RealQuadraticTower) -> list[list[RF.Scalar]]:
+    return [[field.zero() for _ in range(size)] for _ in range(size)]
 
 
-def _matrix_json(matrix: object, label: str) -> list[list[dict[str, int]]]:
+def _matrix_json(matrix: object, field: RF.RealQuadraticTower, label: str) -> list[list[object]]:
     if type(matrix) not in (list, tuple) or any(
             type(row) not in (list, tuple) for row in matrix):
-        _reject(label + " must be a sequence of rows of exact rationals")
-    return [[PH.rational_json(value) for value in row] for row in matrix]
+        _reject(label + " must be a sequence of rows of exact field elements")
+    return [[_json(_scalar(value, field, label + " entry")) for value in row] for row in matrix]
 
 
-def _parse_square(value: object, size: int, label: str) -> list[list[Fraction]]:
+def _parse_square(value: object, size: int, field: RF.RealQuadraticTower, label: str) -> list[list[RF.Scalar]]:
     if type(value) is not list or len(value) != size:
         _reject(label + " has the wrong row count")
     matrix = []
     for row in value:
         if type(row) is not list or len(row) != size:
             _reject(label + " has the wrong column count")
-        matrix.append([PH.parse_rational(entry, label + " entry") for entry in row])
+        matrix.append([_parse(entry, field, label + " entry") for entry in row])
     return matrix
 
 
 def _parse_hermitian_block(
     value: object,
     size: int,
+    field: RF.RealQuadraticTower,
     label: str,
-) -> tuple[list[list[Fraction]], list[list[Fraction]]]:
+) -> tuple[list[list[RF.Scalar]], list[list[RF.Scalar]]]:
     """Parse ``G = A + iB`` with ``A`` symmetric and ``B`` antisymmetric."""
     if type(value) is not dict or set(value) != {"block", "real_part", "imaginary_part"}:
         _reject(label + " must contain exactly block, real_part, and imaginary_part")
-    real = _parse_square(value["real_part"], size, label + " real part")
-    imaginary = _parse_square(value["imaginary_part"], size, label + " imaginary part")
+    real = _parse_square(value["real_part"], size, field, label + " real part")
+    imaginary = _parse_square(value["imaginary_part"], size, field, label + " imaginary part")
     for row in range(size):
         for column in range(size):
             if real[row][column] != real[column][row]:
@@ -463,14 +655,15 @@ def _parse_hermitian_block(
     return real, imaginary
 
 
-def exact_rational_psd(matrix: Sequence[Sequence[Fraction]]) -> bool:
-    """Decide PSD over the rationals using exact Schur complements.
+def exact_rational_psd(matrix: Sequence[Sequence[object]]) -> bool:
+    """Decide PSD over an exact ordered field using exact Schur complements.
 
     A PSD matrix with a zero diagonal entry has a zero row/column at that
     index.  Hence a positive diagonal pivot can be chosen until the remaining
     matrix is exactly zero; a negative diagonal entry or a nonzero remainder
     with an all-zero diagonal is a certificate of non-PSD.  Non-square or
-    non-symmetric input is not PSD.
+    non-symmetric input is not PSD.  Entries may be ``Fraction`` or ``Scalar``
+    values of one field; every comparison is exact.
     """
     current = [list(row) for row in matrix]
     if any(len(row) != len(current) for row in current):
@@ -504,8 +697,8 @@ def exact_rational_psd(matrix: Sequence[Sequence[Fraction]]) -> bool:
 
 
 def exact_hermitian_psd(
-    real_part: Sequence[Sequence[Fraction]],
-    imaginary_part: Sequence[Sequence[Fraction]],
+    real_part: Sequence[Sequence[object]],
+    imaginary_part: Sequence[Sequence[object]],
 ) -> bool:
     """Decide PSD of ``A + iB`` exactly through its real embedding.
 
@@ -549,23 +742,32 @@ def build_gram_certificate(
     *,
     method: str,
     imaginary_parts: Sequence[Sequence[Sequence[object]]] | None = None,
+    multipliers: Sequence[object] | None = None,
 ) -> dict[str, object]:
     """Assemble, without verifying, a certificate document from exact matrices.
 
     ``real_parts`` holds one real symmetric square matrix per problem block;
     ``imaginary_parts`` optionally holds the matching antisymmetric imaginary
-    parts (all zero when omitted).  Verification is a separate step:
-    ``verify_sdp_certificate`` replays the result independently.
+    parts (all zero when omitted).  ``multipliers`` holds one exact multiplier
+    per constraint operator of the problem (all zero when omitted).
+    Verification is a separate step: ``verify_sdp_certificate`` replays the
+    result independently.
     """
     PH.validate_hamiltonian(hamiltonian)
     validate_sdp_problem(problem, hamiltonian)
+    field = _field(hamiltonian)
     blocks = problem["body"]["gram_blocks"]
     if type(real_parts) not in (list, tuple) or len(real_parts) != len(blocks):
         _reject("certificate needs exactly one real Gram part per problem block")
     if imaginary_parts is None:
-        imaginary_parts = [_zero_matrix(len(block["basis_words"])) for block in blocks]
+        imaginary_parts = [_zero_matrix(len(block["basis_words"]), field) for block in blocks]
     if type(imaginary_parts) not in (list, tuple) or len(imaginary_parts) != len(blocks):
         _reject("certificate needs exactly one imaginary Gram part per problem block")
+    operator_count = len(problem["body"]["constraint_operators"])
+    if multipliers is None:
+        multipliers = [field.zero()] * operator_count
+    if type(multipliers) not in (list, tuple) or len(multipliers) != operator_count:
+        _reject("certificate needs exactly one multiplier per constraint operator")
     if not isinstance(method, str) or not method:
         _reject("certificate method must be named")
     rows = []
@@ -574,18 +776,20 @@ def build_gram_certificate(
         label = "certificate Gram block %d" % ordinal
         document = {
             "block": ordinal,
-            "real_part": _matrix_json(real, label + " real part"),
-            "imaginary_part": _matrix_json(imaginary, label + " imaginary part"),
+            "real_part": _matrix_json(real, field, label + " real part"),
+            "imaginary_part": _matrix_json(imaginary, field, label + " imaginary part"),
         }
-        _parse_hermitian_block(document, len(block["basis_words"]), label)
+        _parse_hermitian_block(document, len(block["basis_words"]), field, label)
         rows.append(document)
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
         "problem_id": problem["problem_id"],
-        "energy_scope": _copy(hamiltonian["body"]["subject"]["energy_scope"]),
+        "coefficient_field": _copy(problem["body"]["coefficient_field"]),
+        "energy_scope": _copy(problem["body"]["energy_scope"]),
         "method": method,
         "optimality_claimed": False,
-        "lower_bound": PH.rational_json(lower_bound),
+        "lower_bound": _json(_scalar(lower_bound, field, "lower bound")),
+        "multipliers": [_json(_scalar(value, field, "multiplier")) for value in multipliers],
         "gram_matrices": rows,
         "authorities": dict(_FALSE_AUTHORITIES),
     }
@@ -599,29 +803,42 @@ def build_gram_certificate(
 def build_termwise_certificate(
     hamiltonian: dict[str, object],
     problem: dict[str, object] | None = None,
+    *,
+    multipliers: Sequence[object] | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Build the universal exact Pauli SOHS lower bound.
 
-    For ``H = c_I I + sum_P c_P P``, every Hermitian Pauli word satisfies
-    ``P^2 = I``.  Thus ``|c_P| I + c_P P = 2 |c_P| ((I + s P)/2)^2`` with
-    ``s = sign(c_P)`` is a Hermitian square and ``c_I - sum_P |c_P|`` is a
-    rigorous, if often loose, lower bound.  It is tight exactly when the
-    Hamiltonian terms share a common eigenvector with all signs favourable,
-    for example for consistent commuting stabilizer models.
+    For ``H' = H - sum_k mu_k C_k = c_I I + sum_P c_P P``, every Hermitian Pauli
+    word satisfies ``P^2 = I``.  Thus ``|c_P| I + c_P P = 2 |c_P| ((I + s P)/2)^2``
+    with ``s = sign(c_P)`` is a Hermitian square and ``c_I - sum_P |c_P|`` is a
+    rigorous, if often loose, lower bound.  It is tight exactly when the terms
+    share a common eigenvector with all signs favourable, for example for
+    consistent commuting stabilizer models.  With multipliers the bound holds
+    on the scope subspace; with none it is a global bound (valid in any scope).
     """
     PH.validate_hamiltonian(hamiltonian)
     selected_problem = problem or compile_sdp_problem(hamiltonian)
     validate_sdp_problem(selected_problem, hamiltonian)
     if selected_problem["body"]["basis_policy"]["kind"] != BASIS_POLICY_SUPPORT:
         _reject("termwise certificate builder requires the identity-and-support basis")
+    field = _field(hamiltonian)
+    operators = problem_constraint_operators(selected_problem, hamiltonian)
+    if multipliers is None:
+        multipliers = [field.zero()] * len(operators)
+    if len(multipliers) != len(operators):
+        _reject("termwise certificate needs one multiplier per constraint operator")
+    exact_multipliers = [_scalar(value, field, "multiplier") for value in multipliers]
     basis = selected_problem["body"]["gram_blocks"][0]["basis_words"]
     identity = _identity(hamiltonian)
-    coefficients = _hamiltonian_coefficients(hamiltonian)
-    gram = _zero_matrix(len(basis))
-    constant = coefficients.get(identity, Fraction())
-    absolute_sum = Fraction()
+    coefficients = dict(_hamiltonian_coefficients(hamiltonian))
+    for multiplier, operator in zip(exact_multipliers, operators, strict=True):
+        for word, value in operator.items():
+            coefficients[word] = coefficients.get(word, field.zero()) - multiplier * value
+    gram = _zero_matrix(len(basis), field)
+    constant = coefficients.get(identity, field.zero())
+    absolute_sum = field.zero()
     for index, word in enumerate(basis[1:], start=1):
-        coefficient = coefficients[word]
+        coefficient = coefficients.get(word, field.zero())
         magnitude = abs(coefficient)
         absolute_sum += magnitude
         gram[0][0] += magnitude / 2
@@ -630,7 +847,7 @@ def build_termwise_certificate(
         gram[index][index] += magnitude / 2
     certificate = build_gram_certificate(
         hamiltonian, selected_problem, constant - absolute_sum, [gram],
-        method=TERMWISE_METHOD)
+        method=TERMWISE_METHOD, multipliers=exact_multipliers)
     return selected_problem, certificate
 
 
@@ -638,7 +855,7 @@ def _certificate_matrices(
     certificate: object,
     problem: dict[str, object],
     hamiltonian: dict[str, object],
-) -> tuple[Fraction, list[tuple[list[list[Fraction]], list[list[Fraction]]]]]:
+) -> tuple[RF.Scalar, list[RF.Scalar], list[tuple[list[list[RF.Scalar]], list[list[RF.Scalar]]]]]:
     if type(certificate) is not dict or set(certificate) != {
         "schema", "certificate_id", "body"
     }:
@@ -647,8 +864,8 @@ def _certificate_matrices(
         _reject("SDP certificate has the wrong schema")
     body = certificate["body"]
     expected_fields = {
-        "hamiltonian_id", "problem_id", "energy_scope", "method",
-        "optimality_claimed", "lower_bound", "gram_matrices", "authorities",
+        "hamiltonian_id", "problem_id", "coefficient_field", "energy_scope", "method",
+        "optimality_claimed", "lower_bound", "multipliers", "gram_matrices", "authorities",
     }
     if type(body) is not dict or set(body) != expected_fields:
         _reject("SDP certificate body has an invalid field set")
@@ -656,15 +873,22 @@ def _certificate_matrices(
         _reject("SDP certificate is bound to a different Hamiltonian")
     if body["problem_id"] != problem["problem_id"]:
         _reject("SDP certificate is bound to a different problem")
-    if body["energy_scope"] != hamiltonian["body"]["subject"]["energy_scope"]:
-        _reject("SDP certificate energy scope does not match")
+    if body["coefficient_field"] != problem["body"]["coefficient_field"]:
+        _reject("SDP certificate coefficient field does not match")
+    if body["energy_scope"] != problem["body"]["energy_scope"]:
+        _reject("SDP certificate energy scope does not match the problem")
     if not isinstance(body["method"], str) or not body["method"]:
         _reject("SDP certificate method must be named")
     if type(body["optimality_claimed"]) is not bool:
         _reject("SDP certificate optimality flag must be Boolean")
     if body["optimality_claimed"]:
-        _reject("candidate v1 certifies feasibility, not SDP optimality")
-    lower_bound = PH.parse_rational(body["lower_bound"], "SDP lower bound")
+        _reject("candidate v2 certifies feasibility, not SDP optimality")
+    field = _field(hamiltonian)
+    lower_bound = _parse(body["lower_bound"], field, "SDP lower bound")
+    operator_count = len(problem["body"]["constraint_operators"])
+    if type(body["multipliers"]) is not list or len(body["multipliers"]) != operator_count:
+        _reject("SDP certificate multiplier count does not match the problem")
+    multipliers = [_parse(value, field, "SDP multiplier") for value in body["multipliers"]]
     rows = body["gram_matrices"]
     blocks = problem["body"]["gram_blocks"]
     if type(rows) is not list or len(rows) != len(blocks):
@@ -674,26 +898,27 @@ def _certificate_matrices(
         label = "SDP certificate Gram block %d" % ordinal
         if type(row) is not dict or row.get("block") != ordinal:
             _reject(label + " is not canonical")
-        matrices.append(_parse_hermitian_block(row, len(block["basis_words"]), label))
+        matrices.append(_parse_hermitian_block(row, len(block["basis_words"]), field, label))
     if body["authorities"] != _FALSE_AUTHORITIES:
         _reject("SDP certificate candidate cannot carry authority")
     if certificate["certificate_id"] != (
         CERTIFICATE_PREFIX + CI.iterative_canonical_sha256(body)
     ):
         _reject("SDP certificate identity does not match its body")
-    return lower_bound, matrices
+    return lower_bound, multipliers, matrices
 
 
 def _expand_grams(
     problem: dict[str, object],
-    matrices: Sequence[tuple[Sequence[Sequence[Fraction]], Sequence[Sequence[Fraction]]]],
-) -> dict[str, tuple[Fraction, Fraction]]:
+    matrices: Sequence[tuple[Sequence[Sequence[RF.Scalar]], Sequence[Sequence[RF.Scalar]]]],
+    field: RF.RealQuadraticTower,
+) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
     """Expand ``sum_b v_b^dagger G_b v_b`` over all ordered Pauli products.
 
     This replay uses only the certificate matrices and the basis words; it
     does not consult the compiled coefficient table.
     """
-    coefficients: dict[str, tuple[Fraction, Fraction]] = {}
+    coefficients: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
     for block, (real_part, imaginary_part) in zip(
             problem["body"]["gram_blocks"], matrices, strict=True):
         basis = block["basis_words"]
@@ -704,12 +929,12 @@ def _expand_grams(
                 if not gram_real and not gram_imaginary:
                     continue
                 (phase_real, phase_imaginary), word = PH.multiply_pauli_words(left, right)
-                real, imaginary = coefficients.get(word, (Fraction(), Fraction()))
+                real, imaginary = coefficients.get(word, (field.zero(), field.zero()))
                 coefficients[word] = (
                     real + gram_real * phase_real - gram_imaginary * phase_imaginary,
                     imaginary + gram_real * phase_imaginary + gram_imaginary * phase_real,
                 )
-    return {word: value for word, value in coefficients.items() if value != (0, 0)}
+    return {word: value for word, value in coefficients.items() if value[0] or value[1]}
 
 
 def _receipt(
@@ -717,8 +942,10 @@ def _receipt(
     problem_id: str | None,
     certificate_id: str | None,
     *,
+    coefficient_field: object,
+    energy_scope: object,
     status: str,
-    lower_bound: Fraction | None,
+    lower_bound: RF.Scalar | None,
     checks: dict[str, bool],
     rejection_reason: str | None,
 ) -> dict[str, object]:
@@ -726,8 +953,10 @@ def _receipt(
         "hamiltonian_id": hamiltonian_id,
         "problem_id": problem_id,
         "certificate_id": certificate_id,
+        "coefficient_field": _copy(coefficient_field),
+        "energy_scope": _copy(energy_scope),
         "status": status,
-        "lower_bound": None if lower_bound is None else PH.rational_json(lower_bound),
+        "lower_bound": None if lower_bound is None else _json(lower_bound),
         "checks": checks,
         "rejection_reason": rejection_reason,
         "claim_boundary": dict(RECEIPT_CLAIM_BOUNDARY),
@@ -745,6 +974,11 @@ def _document_id(document: object, field: str) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+def _document_body_field(document: object, field: str) -> object:
+    body = document.get("body") if isinstance(document, dict) else None
+    return body.get(field) if isinstance(body, dict) else None
+
+
 def verify_sdp_certificate(
     hamiltonian: object,
     problem: object,
@@ -759,36 +993,49 @@ def verify_sdp_certificate(
     hamiltonian_id = _document_id(hamiltonian, "hamiltonian_id") or "UNAVAILABLE"
     problem_id = _document_id(problem, "problem_id")
     certificate_id = _document_id(certificate, "certificate_id")
+    declared_field = _document_body_field(problem, "coefficient_field")
+    declared_scope = _document_body_field(problem, "energy_scope")
     checks = {name: False for name in RECEIPT_CHECKS}
     try:
         PH.validate_hamiltonian(hamiltonian)
         validate_sdp_problem(problem, hamiltonian)
-        checks["hamiltonian_and_problem_replayed"] = True
-        lower_bound, matrices = _certificate_matrices(
+        checks["hamiltonian_problem_and_scope_replayed"] = True
+        field = _field(hamiltonian)
+        lower_bound, multipliers, matrices = _certificate_matrices(
             certificate, problem, hamiltonian)
         checks["certificate_bindings_replayed"] = True
         if not all(exact_hermitian_psd(real, imaginary) for real, imaginary in matrices):
             _reject("one or more exact Gram matrices are not positive semidefinite")
         checks["gram_matrices_exact_psd"] = True
-        expanded = _expand_grams(problem, matrices)
+        expanded = _expand_grams(problem, matrices, field)
         target = {
-            word: (coefficient, Fraction())
+            word: (coefficient, field.zero())
             for word, coefficient in _hamiltonian_coefficients(hamiltonian).items()
         }
         identity = _identity(hamiltonian)
-        target_real, target_imaginary = target.get(identity, (Fraction(), Fraction()))
+        target_real, target_imaginary = target.get(identity, (field.zero(), field.zero()))
         target[identity] = (target_real - lower_bound, target_imaginary)
-        target = {word: value for word, value in target.items() if value != (0, 0)}
+        operators = problem_constraint_operators(problem, hamiltonian)
+        for multiplier, operator in zip(multipliers, operators, strict=True):
+            for word, value in operator.items():
+                real, imaginary = target.get(word, (field.zero(), field.zero()))
+                target[word] = (real - multiplier * value, imaginary)
+        target = {word: value for word, value in target.items() if value[0] or value[1]}
         if expanded != target:
-            _reject("Gram expansion does not equal H minus the claimed lower bound")
+            _reject("Gram expansion does not equal H minus the claimed lower bound and "
+                    "multiplier terms")
         checks["pauli_coefficient_identity_exact"] = True
         return _receipt(
             hamiltonian["hamiltonian_id"], problem["problem_id"],
-            certificate["certificate_id"], status=STATUS_CERTIFIED_LOWER,
+            certificate["certificate_id"],
+            coefficient_field=problem["body"]["coefficient_field"],
+            energy_scope=problem["body"]["energy_scope"],
+            status=STATUS_CERTIFIED_LOWER,
             lower_bound=lower_bound, checks=checks, rejection_reason=None)
-    except (SDPGroundEnergyRejected, PH.PauliHamiltonianRejected) as exc:
+    except (SDPGroundEnergyRejected, PH.PauliHamiltonianRejected, RF.ExactRealFieldRejected) as exc:
         return _receipt(
             hamiltonian_id, problem_id, certificate_id,
+            coefficient_field=declared_field, energy_scope=declared_scope,
             status=STATUS_REJECTED, lower_bound=None, checks=checks,
             rejection_reason=str(exc))
 
@@ -798,7 +1045,7 @@ def replay_lower_bound_receipt(
     hamiltonian: dict[str, object],
     problem: object,
     certificate: object,
-) -> Fraction:
+) -> RF.Scalar:
     """Re-verify the certificate and require the supplied receipt to match.
 
     A receipt whose content hash is internally consistent is not evidence by
@@ -820,24 +1067,29 @@ def build_variational_upper_candidate(
     *,
     method: str,
     evidence_binding: str,
+    energy_scope: dict[str, object] | None = None,
 ) -> dict[str, object]:
     """Record an unverified DMRG/PEPS/other variational energy estimate.
 
-    ``value`` must be an exact rational the caller states explicitly (for
-    example a decimal string); binary floating-point values are rejected
-    rather than silently promoted.
+    ``value`` must be an exact element of the coefficient field the caller
+    states explicitly (for example a decimal string); binary floating-point
+    values are rejected rather than silently promoted.
     """
     PH.validate_hamiltonian(hamiltonian)
+    scope = global_scope() if energy_scope is None else _copy(energy_scope)
+    validate_energy_scope(scope, hamiltonian)
+    field = _field(hamiltonian)
     if not isinstance(method, str) or not method:
         _reject("variational method must be named")
     if not isinstance(evidence_binding, str) or not evidence_binding:
         _reject("variational evidence binding must be nonempty")
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
-        "energy_scope": _copy(hamiltonian["body"]["subject"]["energy_scope"]),
+        "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
+        "energy_scope": scope,
         "method": method,
         "grade": GRADE_ESTIMATE,
-        "upper_value": PH.rational_json(value),
+        "upper_value": _json(_scalar(value, field, "variational upper value")),
         "evidence_binding": evidence_binding,
         "witness": None,
         "normalization_and_expectation_enclosure_replayed": False,
@@ -850,17 +1102,33 @@ def build_variational_upper_candidate(
     }
 
 
+def _witness_in_scope(scope: dict[str, object], hamiltonian: dict[str, object], bits: Sequence[int]) -> bool:
+    if scope["kind"] == SCOPE_GLOBAL:
+        return True
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    index = {label: ordinal for ordinal, label in enumerate(labels)}
+    occupied = sum(bits[index[label]] for label in scope["number_operator"]["site_labels"])
+    return occupied == scope["particle_number"]
+
+
 def certify_computational_basis_upper(
     hamiltonian: dict[str, object],
     bits: Sequence[int],
+    *,
+    energy_scope: dict[str, object] | None = None,
 ) -> dict[str, object]:
     """Certify the exact expectation of a normalized computational-basis state.
 
     The state ``|b_1 ... b_n>`` is exactly normalized; a Pauli word containing
     ``X`` or ``Y`` has zero expectation and a ``Z``-only word has eigenvalue
-    ``(-1)^(number of set bits under Z)``.
+    ``(-1)^(number of set bits under Z)``.  Bit ``1`` is the ``Z = -1``
+    (occupied) eigenstate, so a sector scope requires exactly
+    ``particle_number`` set bits on its sites.
     """
     PH.validate_hamiltonian(hamiltonian)
+    scope = global_scope() if energy_scope is None else _copy(energy_scope)
+    validate_energy_scope(scope, hamiltonian)
+    field = _field(hamiltonian)
     selected_bits = list(bits)
     site_count = len(hamiltonian["body"]["subject"]["site_labels"])
     if (
@@ -868,7 +1136,9 @@ def certify_computational_basis_upper(
         or any(type(bit) is not int or bit not in (0, 1) for bit in selected_bits)
     ):
         _reject("computational-basis witness must contain one 0/1 bit per site")
-    expectation = Fraction()
+    if not _witness_in_scope(scope, hamiltonian, selected_bits):
+        _reject("computational-basis witness lies outside the declared sector")
+    expectation = field.zero()
     for word, coefficient in _hamiltonian_coefficients(hamiltonian).items():
         if any(symbol in "XY" for symbol in word):
             continue
@@ -879,10 +1149,11 @@ def certify_computational_basis_upper(
         expectation += coefficient * eigenvalue
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
-        "energy_scope": _copy(hamiltonian["body"]["subject"]["energy_scope"]),
+        "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
+        "energy_scope": scope,
         "method": COMPUTATIONAL_BASIS_METHOD,
         "grade": GRADE_CERTIFIED,
-        "upper_value": PH.rational_json(expectation),
+        "upper_value": _json(expectation),
         "evidence_binding": "bits:" + "".join(str(bit) for bit in selected_bits),
         "witness": {
             "kind": "computational-basis-product-state",
@@ -901,14 +1172,14 @@ def certify_computational_basis_upper(
 def _validate_upper(
     upper: object,
     hamiltonian: dict[str, object],
-) -> tuple[Fraction, str]:
+) -> tuple[RF.Scalar, str, dict[str, object]]:
     if type(upper) is not dict or set(upper) != {"schema", "upper_evidence_id", "body"}:
         _reject("variational upper evidence has an invalid top-level field set")
     if upper["schema"] != UPPER_SCHEMA:
         _reject("variational upper evidence has the wrong schema")
     body = upper["body"]
     expected = {
-        "hamiltonian_id", "energy_scope", "method", "grade", "upper_value",
+        "hamiltonian_id", "coefficient_field", "energy_scope", "method", "grade", "upper_value",
         "evidence_binding", "witness", "normalization_and_expectation_enclosure_replayed",
         "authorities",
     }
@@ -916,8 +1187,9 @@ def _validate_upper(
         _reject("variational upper evidence body has an invalid field set")
     if body["hamiltonian_id"] != hamiltonian["hamiltonian_id"]:
         _reject("variational upper evidence is bound to a different Hamiltonian")
-    if body["energy_scope"] != hamiltonian["body"]["subject"]["energy_scope"]:
-        _reject("variational upper evidence energy scope does not match")
+    if body["coefficient_field"] != hamiltonian["body"]["subject"]["coefficient_field"]:
+        _reject("variational upper evidence coefficient field does not match")
+    validate_energy_scope(body["energy_scope"], hamiltonian)
     if body["grade"] not in {GRADE_ESTIMATE, GRADE_CERTIFIED}:
         _reject("variational upper evidence has an unknown grade")
     if not isinstance(body["method"], str) or not body["method"]:
@@ -933,7 +1205,8 @@ def _validate_upper(
         _reject("estimate cannot claim exact replay")
     if body["authorities"] != _FALSE_AUTHORITIES:
         _reject("variational upper candidate cannot carry authority")
-    value = PH.parse_rational(body["upper_value"], "variational upper value")
+    field = _field(hamiltonian)
+    value = _parse(body["upper_value"], field, "variational upper value")
     witness = body["witness"]
     if body["grade"] == GRADE_ESTIMATE:
         if witness is not None:
@@ -944,8 +1217,9 @@ def _validate_upper(
             or set(witness) != {"kind", "bits"}
             or witness["kind"] != "computational-basis-product-state"
         ):
-            _reject("candidate v1 recognizes only exact computational-basis upper witnesses")
-        replayed_upper = certify_computational_basis_upper(hamiltonian, witness["bits"])
+            _reject("candidate v2 recognizes only exact computational-basis upper witnesses")
+        replayed_upper = certify_computational_basis_upper(
+            hamiltonian, witness["bits"], energy_scope=body["energy_scope"])
         if replayed_upper["body"]["upper_value"] != body["upper_value"]:
             _reject("certified variational upper value does not replay from its witness")
         if (
@@ -955,26 +1229,29 @@ def _validate_upper(
             _reject("certified variational upper provenance does not match its witness")
     if upper["upper_evidence_id"] != UPPER_PREFIX + CI.iterative_canonical_sha256(body):
         _reject("variational upper identity does not match its body")
-    return value, body["grade"]
+    return value, body["grade"], body["energy_scope"]
 
 
 def _validate_certified_lower_receipt(
     receipt: object,
     hamiltonian: dict[str, object],
-) -> Fraction:
+) -> RF.Scalar:
     if type(receipt) is not dict or set(receipt) != {"schema", "receipt_id", "body"}:
         _reject("lower-bound receipt has an invalid top-level field set")
     if receipt["schema"] != RECEIPT_SCHEMA:
         _reject("lower-bound receipt has the wrong schema")
     body = receipt["body"]
     expected = {
-        "hamiltonian_id", "problem_id", "certificate_id", "status", "lower_bound",
-        "checks", "rejection_reason", "claim_boundary", "authorities",
+        "hamiltonian_id", "problem_id", "certificate_id", "coefficient_field", "energy_scope",
+        "status", "lower_bound", "checks", "rejection_reason", "claim_boundary", "authorities",
     }
     if type(body) is not dict or set(body) != expected:
         _reject("lower-bound receipt body has an invalid field set")
     if body["hamiltonian_id"] != hamiltonian["hamiltonian_id"]:
         _reject("lower-bound receipt is bound to a different Hamiltonian")
+    if body["coefficient_field"] != hamiltonian["body"]["subject"]["coefficient_field"]:
+        _reject("lower-bound receipt coefficient field does not match")
+    validate_energy_scope(body["energy_scope"], hamiltonian)
     if (
         body["status"] != STATUS_CERTIFIED_LOWER
         or body["lower_bound"] is None
@@ -990,10 +1267,10 @@ def _validate_certified_lower_receipt(
         _reject("lower-bound receipt cannot carry authority")
     if receipt["receipt_id"] != RECEIPT_PREFIX + CI.iterative_canonical_sha256(body):
         _reject("lower-bound receipt identity does not match its body")
-    return PH.parse_rational(body["lower_bound"], "bracket lower bound")
+    return _parse(body["lower_bound"], _field(hamiltonian), "bracket lower bound")
 
 
-def bracket_status(lower: Fraction, upper: Fraction, upper_grade: str) -> str:
+def bracket_status(lower: object, upper: object, upper_grade: str) -> str:
     """Decide the bracket status from two exact values and the upper grade.
 
     A certified upper value below a certified lower bound is mathematically
@@ -1020,24 +1297,27 @@ def build_ground_energy_bracket(
     certificate: object,
     upper_evidence: object,
 ) -> dict[str, object]:
-    """Join a freshly replayed lower bound with graded upper evidence."""
+    """Join a freshly replayed lower bound with graded upper evidence in one scope."""
     PH.validate_hamiltonian(hamiltonian)
     lower_receipt = verify_sdp_certificate(hamiltonian, problem, certificate)
     if lower_receipt["body"]["status"] != STATUS_CERTIFIED_LOWER:
         _reject("ground-energy bracket lower bound was rejected: "
                 + str(lower_receipt["body"]["rejection_reason"]))
     lower = _validate_certified_lower_receipt(lower_receipt, hamiltonian)
-    upper, upper_grade = _validate_upper(upper_evidence, hamiltonian)
+    upper, upper_grade, upper_scope = _validate_upper(upper_evidence, hamiltonian)
+    if upper_scope != lower_receipt["body"]["energy_scope"]:
+        _reject("ground-energy bracket requires lower and upper evidence in the same scope")
     status = bracket_status(lower, upper, upper_grade)
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
-        "energy_scope": _copy(hamiltonian["body"]["subject"]["energy_scope"]),
+        "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
+        "energy_scope": _copy(lower_receipt["body"]["energy_scope"]),
         "lower_receipt_id": lower_receipt["receipt_id"],
         "upper_evidence_id": upper_evidence["upper_evidence_id"],
         "status": status,
-        "lower_bound": PH.rational_json(lower),
-        "upper_value": PH.rational_json(upper),
-        "width": PH.rational_json(upper - lower),
+        "lower_bound": _json(lower),
+        "upper_value": _json(upper),
+        "width": _json(upper - lower),
         "upper_grade": upper_grade,
         "claim_boundary": dict(BRACKET_CLAIM_BOUNDARY),
         "authorities": dict(_FALSE_AUTHORITIES),

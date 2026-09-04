@@ -89,24 +89,29 @@ classification is not permission for bulk deletion.
 
 ### Exact SDP ground-energy evidence candidate
 
-An authority-free claim-scoped candidate lane: `pauli_hamiltonian_candidate.py`
-defines one exact finite Hamiltonian subject for common qubit-Pauli models, and
-`sdp_ground_energy_candidate.py` compiles a solver-neutral Hermitian
-sum-of-Hermitian-squares problem over explicit basis policies
-(identity-plus-support, Pauli-weight-bounded, or caller explicit), builds a
-universal strict termwise lower bound, replays exact Gaussian-rational Hermitian
-Gram certificates, and joins the result with separately graded variational
-upper evidence. Qudit, fermion, and orbital profiles fail explicitly as
-unsupported; only typed rejections become receipts. The candidate grants no
-RV1, phase, thermodynamic-limit, correspondence, admission, release, writer, or
-product authority, and its suites are G2 focused suites outside the static
-G0/G1 push inventory. See
+An authority-free claim-scoped candidate lane for exact sum-of-Hermitian-squares
+lower bounds on finite lattice Hamiltonians: `exact_real_field_candidate.py`
+supplies exact ordered real fields (`QQ` and real quadratic towers);
+`pauli_hamiltonian_candidate.py` defines one exact finite Hamiltonian subject
+over a declared field with an optional `lattice_numerics` model binding;
+`fermion_hamiltonian_candidate.py` compiles spinless fermions losslessly by
+Jordan--Wigner; `sdp_ground_energy_candidate.py` compiles a solver-neutral
+Hermitian Pauli SOHS relaxation in a declared scope (global or fixed U(1)
+particle number) and independently replays exact certificates;
+`sdp_numerical_backend_candidate.py` is the optional untrusted numerical
+proposer (`requirements-sdp-solver.txt`); and
+`lattice_numerics_energy_bound_bridge_candidate.py` emits the result in the
+`lattice_numerics` `artifact-base-v1` envelope. All carry false authorities, and
+their suites are G2 focused suites outside the static G0/G1 push inventory. See
 [the design note](../docs/design/sdp-ground-energy-evidence-candidate.md) and
 replay with:
 
 ```sh
+"$AUTOTQFT_PYTHON" prototype/exact_real_field_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/pauli_hamiltonian_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/fermion_hamiltonian_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/sdp_ground_energy_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/lattice_numerics_energy_bound_bridge_candidate_test.py
 ```
 
 ## Local environment

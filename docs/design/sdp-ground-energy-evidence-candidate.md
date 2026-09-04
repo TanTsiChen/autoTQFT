@@ -1,12 +1,15 @@
 # SDP ground-energy evidence candidate
 
-**Status:** authority-free implementation candidate; it does not open or alter
+**Status:** authority-free implementation candidate (v2 documents, 2026-09-04); it does not open or alter
 the frozen Track-R release gate, and its focused suites are G2 declared-scope
 suites, not entries of the static G0/G1 development-push inventory.
 
-**Scope:** exact finite qubit-Pauli Hamiltonians, solver-neutral SDP problems,
-exact Hermitian dual-certificate replay, and same-subject joins with
-variational energy evidence.
+**Scope:** exact finite qubit-Pauli Hamiltonians over `QQ` or a real quadratic
+tower, spinless fermions by exact Jordan--Wigner, global and fixed-particle-
+number energy scopes, solver-neutral SDP problems, an optional untrusted
+numerical proposer, exact Hermitian dual-certificate replay, same-scope joins
+with variational energy evidence, and a bridge to the `lattice_numerics`
+artifact envelope.
 
 ## Result
 
@@ -41,136 +44,191 @@ This candidate first separates the reusable Pauli algebra, finite Gram bases,
 solver boundary, and certificate replayer; model-specific symmetry reductions
 are deferred until each reduction has its own exact confirmer.
 
-## Exact Hamiltonian subject
+## Inputs and outputs, aligned with `lattice_numerics`
 
-`exact-pauli-hamiltonian@v1-candidate` contains:
+The `lattice_numerics` module (branch `hu/lattice-numerics-architecture`) takes
+as INPUT a Markdown Hamiltonian specification (`model.md` under
+`lattice_contract/hamiltonian_specs/STANDARD.md`, snapshotted with its cited
+contract files and bound by a bundle hash) plus a TOML/JSON run configuration
+(`run-config-base-v2`: run, `model_source`, workflow, resource, outputs, solver
+controls).  Its OUTPUT is a set of typed JSON artifacts in the
+`artifact-base-v1` envelope: run and producer identity, method, implementation
+hash and registry status, environment declaration, the exact
+`model_snapshot_sha256`, direct parent hashes, numerical controls with semantic
+roles (`physical_scope`, `lossless_transform`, `search_control`,
+`operational_stop`), status, limitations, hashed payloads, and a type-specific
+`data` object.  Its Markdown model input is human-readable and structurally
+validated only; no machine-readable term list is persisted.
+
+The SOS lane therefore sits one step downstream of a resolved term list:
+
+```text
+lattice_numerics model snapshot + parameters
+    -> exact term document (Pauli, or fermionic CAR compiled by Jordan--Wigner)
+       with model_binding = the run's model_source block
+    -> SDP problem in a declared energy scope (global, or U(1) number sector)
+    -> numerical proposer (optional) -> rounded and repaired exact certificate
+    -> exact replay -> receipt
+    -> certified-energy-bound-v1 artifact in the artifact-base-v1 envelope,
+       joining low-energy-spectrum-v1 energies as estimates
+```
+
+`lattice_numerics_energy_bound_bridge_candidate.py` emits that envelope as a
+`common`-method stage under `<run>/outputs/sos/`; its test validates the
+result against the vendored `artifact-base-v1` schema
+(`prototype/schemas/external/lattice_numerics/`, commit `8cda9f42`).  Spectrum
+energies enter as literal decimal estimates.  An estimate below the certified
+bound by more than its declared residual is a refuted estimate, never a
+refuted bound; without declared residuals the consistency outcome stays
+`UNRESOLVED`.  The environment declaration path in the envelope is a
+placeholder recorded in `limitations`, because the stage runs in the pinned
+Python environment rather than a Julia project.
+
+## Exact Hamiltonian subject (v2)
+
+`exact-pauli-hamiltonian@v2-candidate` contains:
 
 - an ordered finite site set;
-- a global-ground-energy scope with no implicit sector restriction;
+- a declared ordered real coefficient field: `QQ` or a real quadratic tower
+  `QQ(sqrt D_1)(sqrt D_2)...` (`exact_real_field_candidate`), whose radicands
+  are exactly checked to be positive non-squares so every comparison is exact;
 - canonical Pauli words over `I`, `X`, `Y`, and `Z`;
-- normalized rational coefficients; and
+- coefficients that are exact elements of the declared field; and
 - a content-derived identifier over exactly those scientific coordinates.
 
-Model family, geometry, boundary annotation, and provenance remain attached to
-the document, but two annotations describing the same ordered finite operator
-share the same Hamiltonian identifier. Site labels are identity-bearing: the
-same operator on a relabelled or reordered site set is a different subject,
-so every calculation that joins with the SDP bound must bind the same
-labelled subject. Floating-point values are rejected everywhere in the
-document, including inside annotations, as typed contract violations. The
-operator convention is Pauli matrices, not spin operators `S = sigma/2`; a
-caller must translate coefficients explicitly.
+The energy scope is no longer part of the operator: it is a coordinate of
+each piece of evidence.  Model family, geometry, boundary, parameters,
+provenance, and the optional `model_binding` (mirroring the `lattice_numerics`
+`model_source` block: source kind, model id or `repo://` URI, model snapshot
+hash, exact model parameters) remain annotations outside the identity.  Site
+labels are identity-bearing, the declared field is identity-bearing even when
+every coefficient is rational, and floating-point values are rejected
+everywhere.  The operator convention is Pauli matrices, not spin operators.
 
-The common constructor surface currently includes:
+The common constructor surface is unchanged (Heisenberg, J1--J2,
+transverse-field Ising, XY, XXZ, Kitaev honeycomb, toric code,
+cluster/stabilizer, explicit exchange graphs).  The fields needed by the
+repository's examples are provided by name: `QQ(sqrt 2)` (checkerboard
+`t' = 1/(2 + sqrt 2)` and the `pi/4` phase), `QQ(sqrt 5)` (Fibonacci scales,
+`cos(2 pi/5)`), `QQ(sqrt 5)(sqrt(10 + 2 sqrt 5))` (`sin(2 pi/5)`, the
+`phi = 0.4 pi` Haldane hopping), and `QQ(sqrt 5)(sqrt phi)` (unitary Fibonacci
+`F`-symbols).  Qudit local spaces and infinite bosonic Fock spaces remain out
+of scope.
 
-| family | geometry/boundary implemented |
-|---|---|
-| Heisenberg | open/periodic chain, open/periodic square, arbitrary explicit graph |
-| J1--J2 Heisenberg | open/periodic chain and square |
-| transverse-field Ising | open/periodic chain |
-| XY | open/periodic chain |
-| XXZ | open/periodic chain |
-| Kitaev | open honeycomb brick-wall cells; periodic cells at least 2 by 2 |
-| toric code | periodic square torus |
-| cluster/stabilizer | open/periodic cluster chain and explicit distinct commuting stabilizers |
+## Fermions by exact Jordan--Wigner
 
-Degenerate requests fail closed rather than emitting a different model: a
-periodic chain or lattice too short to define each bond once, a periodic
-honeycomb with a single cell row or column (its x or y bonds would wrap onto
-z-bond pairs), and repeated or identity stabilizer generators (their weights
-would silently merge into one term).
+`fermion_hamiltonian_candidate.py` presents a finite spinless-fermion operator
+as CAR monomials with complex coefficients over the declared field
+(`exact-fermion-hamiltonian@v1-candidate`) and compiles it losslessly to the
+Pauli subject under the convention `jordan-wigner-z-string@v1`:
+`c_j = Z_0 ... Z_{j-1} (X_j + i Y_j)/2`, occupied state `Z = -1`,
+`n_j = (I - Z_j)/2`.  The mode order is identity-bearing.  Hermiticity is
+decided on the exact Pauli image.  The local proof of the anticommutation
+relations is recorded in the module docstring, and the focused test replays
+them symbolically for up to four modes and cross-checks the full spectrum
+against an independent occupation-basis construction with explicit CAR signs.
+A `jordan-wigner-representation@v1-candidate` record binds the fermionic and
+Pauli identifiers, and `replay_jordan_wigner` recompiles the image.  Under this
+convention the fermion number is exactly the sector number operator below.
 
-The exact term IR itself is not limited to these constructors. Any finite
-qubit Hamiltonian with rational Pauli coefficients can enter through
-`make_hamiltonian`; `exchange_graph` covers arbitrary finite XX/YY/ZZ graphs.
-Qudit, fermion/CAR, and orbital/FQH profiles return
-`UNSUPPORTED_PROFILE` rather than passing through a qubit encoding silently.
+## Energy scopes and sector bounds
 
-The structural-analysis lane on the `codex/hamiltonian-structural-v1` branch
-carries its own exact `finite-qubit-pauli-sum@v1` IR with `x_sites`/`z_sites`
-term supports. The two representations are in exact bijection (`X` = x only,
-`Z` = z only, `Y` = both sites), so a converter is a lossless transformation
-once that lane's Hermitian phase convention is bound; until both lanes share
-`main`, neither identity is derived from the other.
+Two scopes are released:
+
+- `global-ground-energy`: no constraint operators.
+- `u1-number-sector`: `N_hat = sum_s (I - Z_s)/2` over declared sites equals a
+  fixed `particle_number`.  The problem compiler emits one constraint operator
+  `C = N_hat - N I`, which vanishes identically on the sector, and the dual
+  gains a free real multiplier `mu`:
+
+  ```text
+  H - L I - mu C = sum_b v_b^dagger G_b v_b,   G_b Hermitian PSD.
+  ```
+
+  For every sector state `<C> = 0`, so `<H> >= L`.  The compiler additionally
+  requires `[H, N_hat] = 0` exactly (replayed by Pauli-sum commutation), so the
+  sector is an invariant subspace and `L` bounds the sector ground eigenvalue;
+  a Hamiltonian that does not conserve the number fails closed.  Sector upper
+  witnesses must lie in the sector, and a bracket requires both sides in one
+  scope.  Hard-core bosons at fixed filling and Jordan--Wigner fermions at
+  fixed particle number are the intended consumers.
 
 ## SDP problem and exact certificate
 
-`sdp-ground-energy-problem@v1-candidate` encodes the Hermitian Pauli
-sum-of-Hermitian-squares dual
+`sdp-ground-energy-problem@v2-candidate` encodes the Hermitian Pauli
+sum-of-Hermitian-squares dual with subspace multipliers
 
 ```text
 maximize L
-subject to H - L I = sum_b v_b^dagger G_b v_b
+subject to H - L I - sum_k mu_k C_k = sum_b v_b^dagger G_b v_b
            G_b = A_b + i B_b is Hermitian positive semidefinite.
 ```
 
-Every `v_b` is an explicit finite list of Hermitian Pauli words. The Gram
-matrices are Gaussian-rational: `A_b` is real symmetric and `B_b` real
-antisymmetric. The solver variables are the upper triangle of `A_b` and the
-strict upper triangle of `B_b`. Because `P_c P_r = (P_r P_c)^dagger`, each
-`A[r][c]` contributes the anticommutator `{P_r, P_c}` and each `B[r][c]`
-contributes `i [P_r, P_c]`; both have real Pauli coefficients, so every
-compiled equation is real. A real-symmetric-only formulation would silently
-discard the imaginary variables and with them every anticommuting pair, so it
-could not even certify `Y >= -I` from the basis `{X, Z}`; the Hermitian form
-is the relaxation the cited construction actually uses.
+Every `v_b` is an explicit finite list of Hermitian Pauli words.  The Gram
+matrices live over the declared field: `A_b` is symmetric and `B_b`
+antisymmetric.  Because `P_c P_r = (P_r P_c)^dagger`, each `A[r][c]`
+contributes the anticommutator `{P_r, P_c}` and each `B[r][c]` contributes
+`i [P_r, P_c]`; every compiled equation is real and carries one coefficient
+per multiplier.  The Hermitian form is the relaxation the cited construction
+actually uses; a real-symmetric-only form could not certify `Y >= -I` from
+`{X, Z}`.
 
 The basis is part of the mathematical relaxation proposition, never an
-operational limit. Three policies are named explicitly:
+operational limit.  Three policies are named explicitly:
 
 - `identity-and-hamiltonian-support`: the identity word plus the Hamiltonian
-  support in one block (the default; it is not closed under products);
+  and constraint-operator supports in one block (the default);
 - `pauli-weight-bounded`: the single block of every Pauli word of weight at
   most `pauli_weight_max`, the SOHS level in the Pauli-word hierarchy;
 - `caller-explicit-gram-bases`: any explicit list of blocks.
 
 The compiler emits every coefficient-matching equation after exact reduction
 in the Pauli algebra and rejects a basis that cannot represent some
-Hamiltonian term at all: such a problem is infeasible and no certificate can
-exist for it, so emitting it would only defer the failure. The declared
-policy is a proposition coordinate; the same words presented under a different
-policy form a distinct problem with a distinct identifier. Solver status has
-no authority.
+Hamiltonian term at all.  The declared policy and the declared scope are
+proposition coordinates: the same words under a different policy or scope form
+a distinct problem with a distinct identifier.
 
-`sdp-dual-certificate@v1-candidate` supplies an exact rational lower bound and
-one exact Hermitian Gram matrix per block with explicit real and imaginary
-parts (explicit zeros are mandatory; an omitted imaginary part is not a zero
-imaginary part). The independent replayer:
+`sdp-dual-certificate@v2-candidate` supplies an exact lower bound, one exact
+multiplier per constraint operator, and one exact Hermitian Gram matrix per
+block (explicit zeros mandatory).  The independent replayer:
 
-1. revalidates the Hamiltonian and reconstructs the SDP equations from the
-   Hamiltonian and bases;
-2. checks every real part is exactly symmetric, every imaginary part exactly
-   antisymmetric, and every `A + iB` is positive semidefinite through the
-   exact real embedding `[[A, -B], [B, A]]` and rational Schur complements;
+1. revalidates the Hamiltonian, the scope, its invariance, and reconstructs the
+   SDP equations from the Hamiltonian, scope, and bases;
+2. checks exact symmetry/antisymmetry and positive semidefiniteness of every
+   `A + iB` through the exact real embedding `[[A, -B], [B, A]]` and Schur
+   complements over the declared ordered field;
 3. expands every ordered Gram entry through exact Pauli multiplication using
-   only the matrices and basis words, never the compiled coefficient table;
-   and
-4. requires literal coefficient equality with `H - L I`, including a zero
-   imaginary coefficient on every word.
+   only the matrices and basis words; and
+4. requires literal coefficient equality with `H - L I - sum_k mu_k C_k`,
+   including a zero imaginary coefficient on every word.
 
-The initial always-available certificate is the termwise bound. If
-`H = c_I I + sum_P c_P P`, then `P^2 = I` gives
+The always-available termwise certificate bounds `H' = H - sum_k mu_k C_k` by
+`c_I - sum_P |c_P|`; it is tight exactly for consistent commuting stabilizer
+or projector models and otherwise loose.
 
-```text
-H - (c_I - sum_P |c_P|) I = sum_P (|c_P| I + c_P P),
-```
+## Numerical proposer
 
-and every term on the right is a rank-one positive semidefinite Gram
-contribution. This is often loose, but it is strict, solver-free, and available
-for every supported common model; it is tight exactly when the terms share a
-common eigenvector with every sign favourable, for example for consistent
-commuting stabilizer models such as the toric code and cluster chain. A future
-numerical SDP backend can only improve the proposed bound; its rationalized
-dual must still pass the same exact replayer. Because SDP optima are generally
-irrational, a rational certificate certifies feasibility of a nearby value,
-never optimality, and `optimality_claimed` is constrained to `false`.
+`sdp_numerical_backend_candidate.py` is the untrusted numerical side.  It
+solves the compiled relaxation with Clarabel or SCS through `cvxpy`
+(optional dependencies pinned in `requirements-sdp-solver.txt`; the exact
+replayer never imports them), then
 
-The current candidate does not claim SDP optimality and ships no numerical
-solver. It also does not yet implement translation, point-group, spin-rotation,
-Fourier, chordal, or RDM reductions. Those optimizations can change the
-feasible relaxation if applied incorrectly, so each must enter with a
-round-trip equivalence check and model hypotheses rather than a family-name
-switch.
+1. rationalizes every Gram variable, multiplier, and the bound with a bounded
+   denominator (a `search_control`);
+2. makes each coefficient equation exact by absorbing its residual into one
+   Gram variable (or one multiplier) that appears only in that equation, which
+   is possible because each Gram entry pair produces exactly one Pauli word;
+3. makes each block exactly positive semidefinite by a diagonal shift, which
+   adds a multiple of the identity word and is paid for by lowering the bound;
+4. hands the result to the unchanged exact replayer.
+
+Solver status and optimality are recorded but carry no authority; an
+unavailable solver or a failed repair is an operational state.  On the small
+controls the certified value agrees with exact diagonalization to about
+`1e-6` for the two-site Heisenberg, `X + Z`, and `(X + Z)/sqrt 2` models, to
+`1e-4` for the weight-two transverse-field Ising chain, and within `5e-2` for
+the weight-two sector problems of a hard-core boson ring and a Jordan--Wigner
+fermion chain.
 
 ## Verdict semantics
 
@@ -222,8 +280,9 @@ All new artifacts carry false scientific, RV1, phase-identification,
 thermodynamic-limit, correspondence, admission, release, writer, and product
 authorities. A successful receipt says only:
 
-> for this exact finite Hamiltonian in this exact full-Hilbert-space scope,
-> the ground energy is no smaller than the replayed rational lower bound.
+> for this exact finite Hamiltonian in this exact declared scope (the full
+> Hilbert space, or one invariant U(1) number sector), the ground energy is no
+> smaller than the replayed exact lower bound.
 
 It does not establish a spectral gap, topological degeneracy, a TQFT,
 thermodynamic scaling, modular data, or a realization correspondence. Gap
@@ -235,22 +294,27 @@ problem; observable bounds need their own energy-assisted SDP contract.
 From a configured repository environment:
 
 ```sh
+"$AUTOTQFT_PYTHON" prototype/exact_real_field_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/pauli_hamiltonian_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/fermion_hamiltonian_candidate_test.py
 "$AUTOTQFT_PYTHON" prototype/sdp_ground_energy_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/lattice_numerics_energy_bound_bridge_candidate_test.py
 python3 scripts/scientific_reference_check.py
 ```
 
-The tests cover all listed common constructors, compare every termwise lower
-bound with small exact diagonalization and assert exact tightness on the
-commuting stabilizer models, validate every schema, and exercise the replayer
-beyond the termwise path: a tight rank-one certificate for the two-site
-Heisenberg singlet, a rational certificate for `X + Z` that beats the termwise
-bound while staying below the irrational ground energy `-sqrt(2)` (with the
-over-claim `-7/5` rejected), a two-block certificate, and a Hermitian-only
-certificate of `Y >= -I` from `{X, Z}` together with its conjugate, real-only,
-and non-PSD failures. Mutations cover Gram positivity, coefficient identities,
-bindings, policy relabelling, stale identifiers, authority fields, malformed
-shapes, forged receipts, injected implementation failures (which must
-propagate), and the rule that DMRG estimates cannot be relabelled as certified
-upper bounds. The floating-point diagonalization is a test cross-check only and
-is never evidence.
+and, in a separate environment with `requirements-sdp-solver.txt` installed,
+
+```sh
+python prototype/sdp_numerical_backend_candidate_test.py
+```
+
+which exits with status 3 and prints `DEPENDENCY_MISSING` when the solver is
+absent instead of reporting a pass.  The suites cover exact field arithmetic
+and sign decisions, all common constructors, field-sensitive identities,
+Jordan--Wigner anticommutation relations and spectrum cross-checks, sector
+soundness for every multiplier against sector diagonalization, sector
+invariance rejection, certificates with irrational Gram entries, rejection of
+wrong-field, wrong-scope, and tampered documents, numerical rounding and
+positivity repair, and the vendored-envelope validation of the bridge output.
+The floating-point diagonalizations are test cross-checks only and are never
+evidence.

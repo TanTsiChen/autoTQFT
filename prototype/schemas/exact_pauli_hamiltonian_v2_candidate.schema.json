@@ -1,25 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/exact_pauli_hamiltonian_v1_candidate.schema.json",
+  "$id": "https://example.invalid/exact_pauli_hamiltonian_v2_candidate.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "hamiltonian_id", "body"],
   "properties": {
-    "schema": {"const": "exact-pauli-hamiltonian@v1-candidate"},
+    "schema": {"const": "exact-pauli-hamiltonian@v2-candidate"},
     "hamiltonian_id": {"type": "string", "pattern": "^exact-pauli-hamiltonian-sha256-[0-9a-f]{64}$"},
     "body": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["subject", "model_profile", "provenance", "checks", "authorities"],
+      "required": ["subject", "model_profile", "model_binding", "provenance", "checks", "authorities"],
       "properties": {
         "subject": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["algebra_profile", "site_labels", "energy_scope", "terms"],
+          "required": ["algebra_profile", "coefficient_field", "site_labels", "terms"],
           "properties": {
             "algebra_profile": {"const": "qubit-pauli@v1-candidate"},
+            "coefficient_field": {"$ref": "#/$defs/coefficientField"},
             "site_labels": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "energy_scope": {"$ref": "#/$defs/energyScope"},
             "terms": {
               "type": "array",
               "minItems": 1,
@@ -28,7 +28,7 @@
                 "additionalProperties": false,
                 "required": ["coefficient", "pauli_word"],
                 "properties": {
-                  "coefficient": {"$ref": "#/$defs/rational"},
+                  "coefficient": {"$ref": "#/$defs/scalar"},
                   "pauli_word": {"type": "string", "pattern": "^[IXYZ]+$"}
                 }
               }
@@ -44,14 +44,32 @@
             "operator_normalization": {"const": "pauli-not-spin"},
             "geometry": {"type": "object"},
             "boundary": {"enum": ["open", "periodic", "custom-finite"]},
-            "parameters": {"type": "object", "additionalProperties": {"$ref": "#/$defs/rational"}}
+            "parameters": {"type": "object", "additionalProperties": {"$ref": "#/$defs/scalar"}}
           }
+        },
+        "model_binding": {
+          "description": "Optional provenance binding to a lattice_numerics model snapshot (mirrors the run-config model_source block). Outside the operator identity; never an absolute path, user, or host.",
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_kind", "model_id", "source_uri", "model_snapshot_sha256", "model_parameters"],
+              "properties": {
+                "source_kind": {"enum": ["builtin", "repository", "external"]},
+                "model_id": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}]},
+                "source_uri": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^repo://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"}]},
+                "model_snapshot_sha256": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]},
+                "model_parameters": {"type": "object", "additionalProperties": {"oneOf": [{"type": "integer"}, {"type": "string"}, {"$ref": "#/$defs/scalar"}]}}
+              }
+            }
+          ]
         },
         "provenance": {"type": "string", "minLength": 1},
         "checks": {
           "const": {
             "finite_hilbert_space": true,
-            "coefficients_exact_rational": true,
+            "coefficients_exact_in_declared_real_field": true,
             "terms_canonical_and_combined": true,
             "hamiltonian_hermitian": true
           }
@@ -67,11 +85,29 @@
       "required": ["numerator", "denominator"],
       "properties": {"numerator": {"type": "integer"}, "denominator": {"type": "integer", "minimum": 1}}
     },
-    "energyScope": {
+    "towerElement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "sector_constraints"],
-      "properties": {"kind": {"const": "global-ground-energy"}, "sector_constraints": {"type": "array", "maxItems": 0}}
+      "required": ["a", "b"],
+      "properties": {"a": {"$ref": "#/$defs/scalar"}, "b": {"$ref": "#/$defs/scalar"}}
+    },
+    "scalar": {
+      "description": "An exact element of the declared coefficient field: a normalized rational for QQ, or nested a + b sqrt(D_k) pairs down to rationals for a real quadratic tower. Depth consistency is enforced by the code validator.",
+      "oneOf": [{"$ref": "#/$defs/rational"}, {"$ref": "#/$defs/towerElement"}]
+    },
+    "coefficientField": {
+      "oneOf": [
+        {"const": {"kind": "QQ"}},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "radicands"],
+          "properties": {
+            "kind": {"const": "real-quadratic-tower"},
+            "radicands": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scalar"}}
+          }
+        }
+      ]
     },
     "authorities": {
       "type": "object",

@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ground_energy_bracket_v2_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bracket_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ground-energy-bracket@v2-candidate"
+    },
+    "bracket_id": {
+      "type": "string",
+      "pattern": "^ground-energy-bracket-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hamiltonian_id",
+        "coefficient_field",
+        "energy_scope",
+        "lower_receipt_id",
+        "upper_evidence_id",
+        "status",
+        "lower_bound",
+        "upper_value",
+        "width",
+        "upper_grade",
+        "claim_boundary",
+        "authorities"
+      ],
+      "properties": {
+        "hamiltonian_id": {
+          "type": "string",
+          "pattern": "^exact-pauli-hamiltonian-sha256-[0-9a-f]{64}$"
+        },
+        "coefficient_field": {
+          "$ref": "#/$defs/coefficientField"
+        },
+        "energy_scope": {
+          "$ref": "#/$defs/energyScope"
+        },
+        "lower_receipt_id": {
+          "type": "string",
+          "pattern": "^sdp-lower-bound-receipt-sha256-[0-9a-f]{64}$"
+        },
+        "upper_evidence_id": {
+          "type": "string",
+          "pattern": "^variational-ground-energy-upper-sha256-[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "CERTIFIED_FINITE_ENERGY_BRACKET",
+            "CERTIFIED_LOWER_WITH_UPPER_ESTIMATE",
+            "INCONSISTENT_EVIDENCE"
+          ]
+        },
+        "lower_bound": {
+          "$ref": "#/$defs/scalar"
+        },
+        "upper_value": {
+          "$ref": "#/$defs/scalar"
+        },
+        "width": {
+          "$ref": "#/$defs/scalar"
+        },
+        "upper_grade": {
+          "enum": [
+            "VARIATIONAL_UPPER_ESTIMATE",
+            "CERTIFIED_VARIATIONAL_UPPER"
+          ]
+        },
+        "claim_boundary": {
+          "const": {
+            "same_finite_hamiltonian": true,
+            "same_energy_scope": true,
+            "thermodynamic_limit_established": false,
+            "spectral_gap_established": false,
+            "phase_identified": false
+          }
+        },
+        "authorities": {
+          "$ref": "#/$defs/authorities"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "towerElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/scalar"
+        },
+        "b": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "scalar": {
+      "description": "An exact element of the declared coefficient field (rational, or nested a + b sqrt(D_k) pairs). Depth consistency is enforced by the code validator.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rational"
+        },
+        {
+          "$ref": "#/$defs/towerElement"
+        }
+      ]
+    },
+    "coefficientField": {
+      "oneOf": [
+        {
+          "const": {
+            "kind": "QQ"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "radicands"
+          ],
+          "properties": {
+            "kind": {
+              "const": "real-quadratic-tower"
+            },
+            "radicands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "energyScope": {
+      "description": "The evidence scope. global-ground-energy has no constraint operators; u1-number-sector fixes N_hat = sum_s (I - Z_s)/2 over the listed sites (occupied = Z eigenvalue -1) to particle_number and requires exact [H, N_hat] = 0.",
+      "oneOf": [
+        {
+          "const": {
+            "kind": "global-ground-energy"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "number_operator",
+            "particle_number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "u1-number-sector"
+            },
+            "number_operator": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "occupied_z_eigenvalue",
+                "site_labels"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "occupation-sum"
+                },
+                "occupied_z_eigenvalue": {
+                  "const": -1
+                },
+                "site_labels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "particle_number": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority",
+        "rv1_authority",
+        "phase_identification_authority",
+        "thermodynamic_limit_authority",
+        "correspondence_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {
+          "const": false
+        },
+        "rv1_authority": {
+          "const": false
+        },
+        "phase_identification_authority": {
+          "const": false
+        },
+        "thermodynamic_limit_authority": {
+          "const": false
+        },
+        "correspondence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

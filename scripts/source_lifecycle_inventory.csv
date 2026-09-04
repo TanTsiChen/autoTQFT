@@ -15,11 +15,6 @@ prototype/anyonwiki_exact_based_ring_fp_derivation_test.py,claim-scoped
 prototype/anyonwiki_fp_dimensions.py,claim-scoped
 prototype/anyonwiki_fp_dimensions_integration_test.py,claim-scoped
 prototype/anyonwiki_fp_dimensions_test.py,claim-scoped
-prototype/anyonwiki_grading_conflict.py,claim-scoped
-prototype/anyonwiki_grading_conflict_dossier.py,claim-scoped
-prototype/anyonwiki_grading_conflict_independent.py,claim-scoped
-prototype/anyonwiki_grading_conflict_integration_test.py,claim-scoped
-prototype/anyonwiki_grading_conflict_test.py,claim-scoped
 prototype/anyonwiki_sl2_source_occurrence_inventory.py,claim-scoped
 prototype/anyonwiki_sl2_source_occurrence_inventory_independent.py,claim-scoped
 prototype/anyonwiki_sl2_source_occurrence_inventory_integration_test.py,claim-scoped

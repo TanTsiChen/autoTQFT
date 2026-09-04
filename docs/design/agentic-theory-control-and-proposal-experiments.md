@@ -7,9 +7,10 @@ does not give a model scientific authority.
 ## Decision
 
 Core development and scientific adjudication remain in one context-bearing
-main workflow. An LLM endpoint is one replaceable proposal method. It may be
-called directly through a bounded experiment harness; it need not be a
-persistent subagent or autonomous repository actor.
+main workflow. An LLM is one replaceable proposal method. Development invokes
+local Codex directly under a zero-tool-use event contract; release later uses
+the separate tool-free API transport. Neither is a persistent subagent or
+autonomous repository actor.
 
 Delegation is reserved for a small independent module, exact-byte audit, or
 separate external reproduction with frozen inputs and outputs. Coupled theory
@@ -43,7 +44,8 @@ Its contract is implemented in:
 The fixed comparison has two four-slot arms:
 
 1. a deterministic enumerator control; and
-2. a real tool-free LLM-guided response.
+2. a real LLM-guided response: zero observed tool calls under the local Codex
+   development contract, and a separate tool-free API rerun at release.
 
 The model sees the finite parameter vocabulary but no external database rows,
 prior product catalogue, post-freeze answers, tools, or feedback round. It may
@@ -68,10 +70,11 @@ has no final observation, is not a completed calibration, and is never reused
 as resume data. Aggregate reopen re-reads each frozen candidate and parameter
 and joins both exact byte identities to the corresponding retained member.
 
-The focused fake transport qualifies the one-request body, failure behavior,
-strict output validation, and portable manifest only. A real-model observation
-exists only when a configured real endpoint produced a validated response and
-run manifest.
+The focused fake transports qualify request construction, failure behavior,
+strict output validation, local zero-tool event accounting, and the portable
+manifest only. A development real-model observation exists only when the
+ephemeral local Codex contract produced a validated response and run manifest.
+The later API observation is a separate release transport qualification.
 
 ## Success accounting
 
@@ -132,7 +135,7 @@ No feedback policy may let the proposer bypass exact completion or verification.
 ## Source and authority firewall
 
 For a source-blind experiment, bind the prompt/ruleset, allowed context,
-endpoint/model metadata, generation budget, returned bytes, and source
+transport/model metadata, generation budget, returned bytes, and source
 firewall. External comparison occurs only after terminal identity retention.
 
 The experiment artifacts have proposal/accounting authority only. They do not
@@ -150,7 +153,7 @@ establish:
 The controlling workflow may:
 
 - freeze a proposal experiment;
-- invoke the configured bounded endpoint;
+- invoke the configured bounded development or release transport;
 - validate and retain its raw proposal response;
 - pass each proposal to deterministic completion and exact verification;
 - record all terminal and nonterminal dispositions; and
@@ -165,8 +168,8 @@ state.
 
 A broader or persistent role is considered only after at least one real
 matched calibration and one held-out source-blind stratum show useful distinct
-verified yield at acceptable cost. The review must compare a simpler direct
-endpoint call against any proposed agent machinery.
+verified yield at acceptable cost. Release separately reruns the fixed model
+arm through its direct API contract.
 
 If extra orchestration does not improve the scientific experiment, keep the
 direct bounded call. A model-invocation framework is not a scientific

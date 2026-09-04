@@ -83,8 +83,9 @@ are never rewritten under attempt-resume policy.
 The decisions governing the current search and repository shape are
 [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
 [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md),
+[ADR 0053](docs/decisions/0053-scientific-mainline-repository-contraction.md),
 and
-[ADR 0053](docs/decisions/0053-scientific-mainline-repository-contraction.md).
+[ADR 0054](docs/decisions/0054-development-local-and-release-api-s1-transports.md).
 
 ## Local checks
 

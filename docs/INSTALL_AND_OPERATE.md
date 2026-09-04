@@ -122,19 +122,25 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
-Configure `AUTOTQFT_AGENT_ENDPOINT`, `AUTOTQFT_AGENT_MODEL`, and any required
-`AUTOTQFT_AGENT_API_KEY` only in `.autotqft/env.local`. Then make the single
-tool-free request into one fresh output root outside the repository:
+For development S1, put one local Codex command per line in the ignored
+`.autotqft/local-codex-commands`, in preferred order. Each command owns its own
+local Codex home and authentication; autoTQFT never reads either. A candidate
+is skipped only when it is absent or returns an explicit credit/quota failure.
+All other failures stop the run. Invoke the local contract with the exact model
+name shared by those commands and one fresh output root outside the repository:
 
 ```sh
 PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer \
+  --contract development-local \
+  --model "<local-codex-model-id>" \
   --output "$PROPOSER_OUTPUT"
 ```
 
 The command writes `response.json`, the exact raw model output, and
-`agent-run.json` last. It does not retry, construct category data, or enter
-any generic scheduler. With a real accepted response and matching manifest, run the
+`agent-run.json` last. It uses an ephemeral empty workspace and rejects any
+observed tool call. Credit-only command selection is local execution fallback,
+not proposal retry. With a real accepted response and matching manifest, run the
 fixed calibration into another fresh output root outside the repository:
 
 ```sh
@@ -152,6 +158,12 @@ CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
 
 The output is complete only when root-level `OBSERVATION.json` exists. A
 partial root from a failed attempt is diagnostic output, not resume input.
+
+At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,
+`AUTOTQFT_AGENT_MODEL`, and any required `AUTOTQFT_AGENT_API_KEY` only in the
+ignored local environment and rerun the same fixed proposal using
+`--contract release-api`. Never copy a Codex auth file into these variables or
+into the repository.
 
 Run a fixed supported finite-symmetry denominator only from a clean frozen
 safe copy, with a fresh external output root. A small review boundary can be

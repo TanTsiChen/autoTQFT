@@ -344,7 +344,7 @@ def main():
     print(
         "theory_symmetry_pointed_bicharacter_generated_calibration_test: "
         "PASS slots=4+4 duplicate_slots=2 complete_nfr=8 "
-        "retained_category_roots=8 openai_manifest_required=true "
+        "retained_category_roots=8 accepted_manifest_contract=true "
         "public_retained_bridge=%s authority=false" %
         str(exact_runtime_available).lower())
 

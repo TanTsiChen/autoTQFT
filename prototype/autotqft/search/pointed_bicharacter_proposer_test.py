@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 
 from . import pointed_bicharacter_calibration as CALIBRATION
@@ -31,6 +33,51 @@ class _Opener:
     def __call__(self, request, timeout):
         self.requests.append((request, timeout))
         return _HTTPResponse(json.dumps(self.envelope).encode("utf-8"))
+
+
+class _CodexRunner:
+    def __init__(self, document, *, exhausted=(), tool_event=False,
+                 failure=None, exhausted_after_item=()):
+        self.document = document
+        self.exhausted = frozenset(exhausted)
+        self.tool_event = tool_event
+        self.failure = failure
+        self.exhausted_after_item = frozenset(exhausted_after_item)
+        self.calls = []
+
+    def __call__(self, arguments, **options):
+        self.calls.append((list(arguments), dict(options)))
+        command = arguments[0]
+        if arguments[1:] == ["--version"]:
+            return subprocess.CompletedProcess(
+                arguments, 0, b"codex-cli 0.153.2\n", b"")
+        if command in self.exhausted:
+            return subprocess.CompletedProcess(
+                arguments, 1, b"", b"usage limit reached")
+        if command in self.exhausted_after_item:
+            return subprocess.CompletedProcess(
+                arguments, 1,
+                b'{"type":"item.completed","item":{"type":"reasoning"}}\n',
+                b"usage limit reached")
+        if self.failure is not None:
+            return subprocess.CompletedProcess(
+                arguments, self.failure, b"", b"operational failure")
+        output = Path(arguments[arguments.index("--output-last-message") + 1])
+        text = json.dumps(self.document, sort_keys=True)
+        output.write_text(text, encoding="utf-8")
+        item_type = "command_execution" if self.tool_event else "reasoning"
+        events = [
+            {"type": "thread.started", "thread_id": "test-only"},
+            {"type": "turn.started"},
+            {"type": "item.completed", "item": {
+                "id": "item-1", "type": item_type, "text": "test"}},
+            {"type": "item.completed", "item": {
+                "id": "item-2", "type": "agent_message", "text": text}},
+            {"type": "turn.completed", "usage": {}},
+        ]
+        stdout = b"\n".join(
+            json.dumps(event).encode("utf-8") for event in events) + b"\n"
+        return subprocess.CompletedProcess(arguments, 0, stdout, b"")
 
 
 def _clock(*values):
@@ -125,6 +172,77 @@ def main():
             "Bearer TEST_ONLY")
         assert b"TEST_ONLY" not in artifact_raw + raw_output + manifest_raw
 
+        local_output = Path(temporary) / "local-accepted"
+        local_runner = _CodexRunner(response, exhausted=("codex-5",))
+        local_result = PROPOSER.run_local_codex(
+            local_output, model=" local-model ",
+            codex_commands=("codex-5", "codex-4"),
+            environment={
+                "PATH": os.environ.get("PATH", ""),
+                "HOME": "/test-only-home",
+                "AUTOTQFT_AGENT_API_KEY": "TEST_ONLY",
+            },
+            _runner=local_runner, _clock=_clock(2000.0, 2002.5))
+        local_artifact_raw = local_result["response_path"].read_bytes()
+        local_manifest_raw = local_result["manifest_path"].read_bytes()
+        local_manifest = local_result["manifest"]
+        assert local_manifest["backend"] == "codex-cli-local/codex-4@0.153.2"
+        assert local_manifest["model"] == "local-model"
+        assert local_manifest["generation"]["configured_tools"] == list(
+            PROPOSER._LOCAL_CODEX_TOOLS)
+        assert local_manifest["generation"]["configured_max_output_tokens"] is None
+        assert local_manifest["generation"]["reported_usage"] is None
+        assert CALIBRATION._manifest_from_raw(
+            local_manifest_raw, local_artifact_raw) == local_manifest
+        execution_calls = [
+            call for call in local_runner.calls if "exec" in call[0]]
+        assert [call[0][0] for call in execution_calls] == [
+            "codex-5", "codex-4"]
+        selected_arguments, selected_options = execution_calls[-1]
+        for required in (
+                "--ephemeral", "--ignore-user-config", "--ignore-rules",
+                "--skip-git-repo-check", "--output-schema", "--json"):
+            assert required in selected_arguments
+        assert selected_arguments[selected_arguments.index("--sandbox") + 1] == (
+            "read-only")
+        assert selected_arguments[selected_arguments.index("--model") + 1] == (
+            "local-model")
+        assert "AUTOTQFT_AGENT_API_KEY" not in selected_options["env"]
+
+        tool_output = Path(temporary) / "local-tool-rejected"
+        _rejects(
+            lambda: PROPOSER.run_local_codex(
+                tool_output, model="local-model",
+                codex_commands=("codex-5",), environment={},
+                _runner=_CodexRunner(response, tool_event=True),
+                _clock=_clock(3000.0)),
+            "local Codex tool call")
+        assert not tool_output.exists()
+
+        failure_output = Path(temporary) / "local-failure"
+        failed_runner = _CodexRunner(response, failure=9)
+        _rejects(
+            lambda: PROPOSER.run_local_codex(
+                failure_output, model="local-model",
+                codex_commands=("codex-5", "codex-4"), environment={},
+                _runner=failed_runner, _clock=_clock(4000.0)),
+            "non-credit failure does not fail over")
+        assert len([call for call in failed_runner.calls if "exec" in call[0]]) == 1
+        assert not failure_output.exists()
+
+        partial_output = Path(temporary) / "local-partial"
+        partial_runner = _CodexRunner(
+            response, exhausted_after_item=("codex-5",))
+        _rejects(
+            lambda: PROPOSER.run_local_codex(
+                partial_output, model="local-model",
+                codex_commands=("codex-5", "codex-4"), environment={},
+                _runner=partial_runner, _clock=_clock(5000.0)),
+            "quota failure after generation does not fail over")
+        assert len([
+            call for call in partial_runner.calls if "exec" in call[0]]) == 1
+        assert not partial_output.exists()
+
         _rejects(
             lambda: PROPOSER.run(
                 output, endpoint="https://model.invalid/v1",
@@ -161,10 +279,10 @@ def main():
             model="fixed-model", _opener=opener),
         "repository-local output")
     print(
-        "pointed_bicharacter_proposer_test: matched V4 system/task prompts, "
-        "one tool-free request, strict response validation, provider usage, "
-        "portable manifest, raw-output hash, fresh external publication, "
-        "and malformed/existing/repository-local rejection passed")
+        "pointed_bicharacter_proposer_test: release API and development-local "
+        "Codex contracts, quota-only ordered failover, zero-tool event audit, "
+        "strict response validation, portable manifest, auth-environment "
+        "isolation, and malformed/failure/path rejection passed")
 
 
 _REPOSITORY_CHILD = PROPOSER._REPOSITORY / ".proposer-test-output"

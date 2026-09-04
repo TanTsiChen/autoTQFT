@@ -31,14 +31,15 @@ more cheaply.
 
 The current executable slice is:
 
-1. advance P1-A as the primary scientific-development lane. The complete
-   proposal-to-retained-category path is executable; real S1 now requires a
-   configured endpoint, model, and any required credential. Once configured,
-   run and review the fixed four-model/four-deterministic calibration before
-   freezing S2 or a permanent method allocation. Provider absence is an
-   external execution blocker, not a reason to add another proposal or search
-   framework;
-2. while real S1 is externally blocked, make P1-R the primary local code task.
+1. advance P1-A as the primary scientific-development lane. Run and review the
+   fixed four-local-Codex/four-deterministic S1 calibration before freezing S2
+   or a permanent method allocation. Development uses the local Codex CLI and
+   its private local login through the accepted source-blind zero-tool-use
+   contract; independent API credentials and the matched release transport are
+   deliberately deferred to product/release work and are not a development
+   blocker;
+2. between bounded P1-A executions, continue P1-R as the primary repository
+   code task.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
    compare its retained proposition with the current live owner, run a
    proposition-sized non-weakening control, and remove the obsolete cluster in
@@ -126,11 +127,10 @@ The current executable slice is:
    critical path.
 
 P1-A remains the primary scientific code-development lane. P1-R remains a
-required repository objective, and P1-R111 now contracts one completed
-proposal-generation cluster while retaining its immutable external evidence
-and open human decisions. While real S1 lacks its external provider, the local
-flow protects the current P1-R checkpoint and keeps R4/Z14 method decisions
-explicit; no heavy computation is currently active. None of those
+required repository objective. Development S1 uses local Codex directly;
+release-API credentials and transport qualification are later product work.
+The local flow protects the current P1-R checkpoint and keeps R4/Z14 method
+decisions explicit; no heavy computation is currently active. None of those
 promotes category search above the agreed rapid symmetry mainline or turns
 waiting time into more framework code.
 
@@ -506,8 +506,9 @@ Then:
 
 After the M0 publication:
 
-1. run the real four-plus-four model/deterministic calibration when a real
-   provider is configured;
+1. run the real four-plus-four local-Codex/deterministic development
+   calibration now; rerun the fixed model arm through the separate API
+   transport only at the later release node;
 2. measure complete verified yield, duplication, latency, and failure classes,
    without assigning a permanent proposer share;
 3. extend the symmetry parameter domain only where deterministic completion
@@ -532,8 +533,8 @@ known-family control. If a selected later pilot consumes the quotient, add the
 minimum coverage map from its canonical representatives to all 64 labelled
 points in that consumer. Do not retroactively shrink the completed denominator
 or infer a generic family quotient from this fixed-cover result. Opening S2
-and choosing a method mix still follow the real S1 calibration; absent provider
-configuration remains that experiment's only blocker.
+and choosing a development method mix still follow the local-Codex S1
+calibration. API configuration is not a development prerequisite.
 
 Exact commit `ebfc79d4` prepares a second pointed-quadratic constructor profile
 for the 64 compact parameters of `Z/2 x Z/4`. One fixed control reached

@@ -312,12 +312,17 @@ partition. It does not own family formulas, completion, verification,
 identity, release, or a generic workflow framework.
 
 The model arm is a claim-scoped direct call owned by
-`autotqft.search.pointed_bicharacter_proposer`. It sends one fixed tool-free
-request, validates the existing four-slot response, and writes the existing
-portable run manifest last. The same module directly owns the short system and
-task prompts for exactly four V4 matrix codes; it does not load a generated
-agent-role prompt. It is not a scheduler, retry system, agent role, or
-alternate completion/verifier/evidence path.
+`autotqft.search.pointed_bicharacter_proposer`. Its development contract runs
+one ephemeral local Codex process in a fresh empty workspace, ignores user and
+repository rules, requests the fixed response schema, and rejects any event
+other than reasoning and the single final message. A local ignored command
+list can order multiple Codex homes; only explicit credit/quota failure may
+advance to the next command. The project never reads or copies Codex auth.
+The release contract retains one tool-free OpenAI-compatible request with a
+separate credential. Both validate the same four-slot response and write the
+same portable manifest before entering the same completion, verifier,
+identity, and evidence owners. This is not a scheduler or alternate scientific
+vertical.
 
 The standalone `first_positive` Python/Julia wrapper is not an architecture
 layer. Its self-contained candidate experiment remains recoverable from Git;

@@ -129,7 +129,7 @@ must state that limitation.
 
 ### Exit
 
-- a real configured endpoint has produced the model arm;
+- the development-local Codex contract has produced the model arm;
 - response and run manifest are retained as proposal-only evidence;
 - all eight slots are accounted for through one downstream boundary;
 - the comparison is reproducible; and
@@ -142,11 +142,12 @@ yield per exact-completion and verification cost. Freeze its parameter space,
 proposal budgets, method mix, source firewall, and identity scope before
 opening it.
 
-While a real S1 provider is unavailable, a deterministic campaign over an
-already specified known-family denominator may calibrate complete-member cost,
+Between bounded S1 executions, a deterministic campaign over an already
+specified known-family denominator may calibrate complete-member cost,
 continuation, verifier/identity throughput, and duplicate structure through
 the same terminal path. That calibration is pre-S2 engineering evidence: it
-does not satisfy S1, open a source-blind target, or count as discovery.
+does not satisfy S1, open a source-blind target, or count as discovery. The
+separate API transport is qualified later at the product/release boundary.
 
 The exact-`ebfc79d4` `Z/2 x Z/4` pointed profile is the current pre-S2
 constructor candidate. Its 64 compact parameters are enumerated; the frozen

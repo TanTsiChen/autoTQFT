@@ -502,16 +502,6 @@
       "owner": "production"
     },
     {
-      "selector_id": "g1-legacy-acceptance-manifest",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"run_manifest.py\"",
-      "exact_proposition": "The registered legacy example fixtures produce their declared verifier-rung outcomes under the current exact fixture runner.",
-      "owner": "compatibility"
-    },
-    {
       "selector_id": "g1-negative-perturbation-qualification",
       "gates": [
         "G2"

@@ -103,7 +103,6 @@ CRITICAL_ENTRIES = {
     "coefficient_field_route_conductor": "lossless_route_switch",
     "external_numeric_minpoly_recognition_windows": "diagnostic_scope",
     "finite_external_convention_variant_sweep": "diagnostic_scope",
-    "legacy_python_solver_oracle_scope": "diagnostic_scope",
     "nocat_content_replay_and_remint_boundary": "capability_boundary",
     "legacy_kb_positive_authority_and_spine_routing_boundary":
         "capability_boundary",

@@ -185,7 +185,6 @@
       "current_scope": "legacy enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1); Julia L0 assigns only 0 or 1; production N>1 remains unsupported",
       "locations": [
         "prototype/fusion_rings.py",
-        "prototype/discover.py",
         "prototype/jl/src/Enumerate.jl",
         "docs/design/multiplicity.md",
         "docs/ROADMAP.md"
@@ -198,10 +197,6 @@
         {
           "path": "prototype/fusion_rings.py",
           "token": "for v in range(fusion_multiplicity_upper_bound + 1)"
-        },
-        {
-          "path": "prototype/discover.py",
-          "token": "def discover(rank, fusion_multiplicity_upper_bound=1, time_budget=0)"
         },
         {
           "path": "prototype/jl/src/Enumerate.jl",
@@ -575,7 +570,6 @@
         "prototype/db_verify_julia.py",
         "prototype/verify_db_roundtrip.py",
         "prototype/db_closed_loop.py",
-        "prototype/verifier_test_harness.py",
         "prototype/jl/solver_validate.jl",
         "prototype/external_multiplicity_census_preflight.py",
         "prototype/external_multiplicity_census_preflight_test.py"
@@ -608,10 +602,6 @@
         {
           "path": "prototype/db_closed_loop.py",
           "token": "lo, hi = (int(x) for x in sys.argv[1].split(\"-\"))"
-        },
-        {
-          "path": "prototype/verifier_test_harness.py",
-          "token": "\"rank_range\": [lo, hi]"
         },
         {
           "path": "prototype/jl/solver_validate.jl",
@@ -2704,11 +2694,8 @@
         "prototype/nocat_recert.py",
         "prototype/ops.py",
         "prototype/verify_parallel.py",
-        "prototype/singular_backend.py",
         "prototype/braided_campaign.py",
-        "prototype/discover.py",
         "prototype/kac_backend.py",
-        "prototype/verifier_test_harness.py",
         "prototype/jl/ring_runner.jl",
         "prototype/jl/src/MSolveEngine.jl"
       ],
@@ -2794,16 +2781,8 @@
           "token": "--aggregate-worker-tree-memory-envelope-gb"
         },
         {
-          "path": "prototype/discover.py",
-          "token": "`time_budget=0` to disable the operational limit"
-        },
-        {
           "path": "prototype/kac_backend.py",
           "token": "KAC_COMMAND_WATCHDOG_SECONDS"
-        },
-        {
-          "path": "prototype/verifier_test_harness.py",
-          "token": "p.join(None if time_budget == 0 else time_budget)"
         },
         {
           "path": "prototype/jl/ring_runner.jl",
@@ -2981,48 +2960,6 @@
       "required_tests": [
         "exact hexagon witness above conductor 60",
         "same witness replays after changing the route threshold"
-      ]
-    },
-    {
-      "id": "legacy_python_solver_oracle_scope",
-      "semantic_class": "diagnostic_scope",
-      "status": "active",
-      "summary": "The legacy SymPy categorification, braiding, and end-to-end discovery routes may under-enumerate algebraic solutions. They are proposal and regression oracles only; the Julia exact core is the production completeness authority.",
-      "current_scope": "legacy Python candidate generation with explicit count, stratum, and quotient blockers; no autonomous product authority",
-      "locations": [
-        "prototype/categorify.py",
-        "prototype/braid.py",
-        "prototype/completeness.py",
-        "prototype/braid_completeness.py",
-        "prototype/discover.py",
-        "prototype/completeness_semantics_test.py"
-      ],
-      "source_tokens": [
-        {
-          "path": "prototype/categorify.py",
-          "token": "NOT A COMPLETENESS ORACLE / NOT FOR PIPELINE USE"
-        },
-        {
-          "path": "prototype/braid.py",
-          "token": "NOT A COMPLETENESS ORACLE / NOT FOR PIPELINE USE"
-        },
-        {
-          "path": "prototype/discover.py",
-          "token": "The Julia exact-core pipeline is the production authority."
-        },
-        {
-          "path": "prototype/completeness_semantics_test.py",
-          "token": "Regression tests for completeness claims at legacy Python boundaries."
-        }
-      ],
-      "controls": [],
-      "miss_semantics": "A missing candidate, unsupported exact count, incomplete stratum cover, or undecided quotient remains UNRESOLVED and cannot remove an object or close a release window.",
-      "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Keep every legacy Python solver route outside product admission. Use it for proposals and differential diagnostics only, and require the manifest-bound Julia solver, exact verifier, replay, and quotient for every autonomous release claim.",
-      "required_tests": [
-        "zero-dimensionality without a certified distinct count remains unresolved",
-        "failed equivalence-witness search does not prove distinctness",
-        "legacy proposal misses cannot enter release accounting"
       ]
     },
     {

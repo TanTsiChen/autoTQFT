@@ -44,8 +44,10 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R99 is the current protected checkpoint.
-   Select another material unit only after a new reverse-consumer,
+   workload and named consumer. P1-R99 is the current protected checkpoint;
+   the P1-R100 legacy SymPy discovery-pipeline cut is the working candidate.
+   Qualify that exact candidate before selecting another material unit, and
+   then require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
@@ -170,10 +172,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R99 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 687 `claim-scoped`
-executable sources: 748 files and 313,338 physical source lines. This remains
-above both the 300-file and 120,000-line maintainability ceilings.
+P1-R99 is the current protected code checkpoint. The P1-R100 candidate
+lifecycle inventory has 61 `live-core` and 679 `claim-scoped` executable
+sources: 740 files and 311,427 physical source lines. This remains above both
+the 300-file and 120,000-line maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -225,12 +227,26 @@ union controls pass. Its detached complete development gate passed at exact
 commit `97d665fb` in 212.24 seconds with 2,886,320,128 bytes peak RSS and zero
 swaps.
 
+P1-R100 removes the isolated legacy SymPy categorification, braiding, and
+end-to-end discovery route together with its private completeness wrappers,
+fixture runner, subprocess backend, and harness: eight executables and 1,860
+source lines. The last direct rank-two run returned four verifier-positive
+presentations from two rings but marked both rings `UNRESOLVED`, so this route
+was neither a complete census nor a current release authority. The bounded
+non-multiplicity-free fusion-ring enumerator, characterization and identity
+helpers, current Julia exact core, and complete finite-symmetry vertical stay.
+Pre-cut fixture and semantic controls and post-cut retained-boundary,
+finite-symmetry, lifecycle, registry, and scientific-reference controls pass.
+The candidate still requires its exact detached development gate before it
+becomes the protected checkpoint.
+
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release
 nodes, and maintenance rules; per-unit P1-R chronology remains in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-Before selecting the next executable cluster, perform a fresh reverse-consumer,
+After qualifying P1-R100, before selecting the next executable cluster,
+perform a fresh reverse-consumer,
 dynamic-binding, source-volume, artifact, and protected-computation audit.
 Then:
 

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 748 executable sources
-and 313,338 lines: 61 `live-core`, 687 `claim-scoped`, 0 `historical`, and 0
+The P1-R100 candidate lifecycle inventory currently covers 740 executable
+sources and 311,427 lines: 61 `live-core`, 679 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -102,6 +102,18 @@ union selector, rank-three action consumer, and frozen scope identity remain.
 Its exact detached development gate passed at commit `97d665fb` in 212.24
 seconds with 2,886,320,128 bytes peak RSS and zero swaps; P1-R99 is therefore
 the current protected code checkpoint.
+
+The P1-R100 working candidate removes the isolated legacy SymPy
+categorification/braiding/discovery pipeline, its private completeness
+wrappers, fixture runner, subprocess backend, and harness: eight executables
+and 1,860 source lines. Its last direct rank-two run returned four verified
+presentations but explicitly left both input rings `UNRESOLVED`; it supplied
+neither a complete census nor current release authority. The bounded
+non-multiplicity-free ring enumerator, characterization and identity helpers,
+current Julia exact core, and complete finite-symmetry vertical remain.
+Pre-cut fixture and semantic controls and post-cut retained-boundary,
+finite-symmetry, lifecycle, registry, and scientific-reference controls pass.
+P1-R100 remains a candidate until its exact detached development gate returns.
 
 ## Scientific state by lane
 
@@ -396,8 +408,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R99 is the current protected code checkpoint. It contains 748 executable
-sources and 313,338 physical source lines, including the same
+P1-R99 remains the protected code checkpoint. The P1-R100 candidate contains
+740 executable sources and 311,427 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.
@@ -409,12 +421,13 @@ contraction removes the duplicated P1-R transcript from STATUS, ROADMAP, and
 ARCHITECTURE; exact per-unit propositions and controls remain in
 `tasks/ledger.jsonl`, dated reports, and Git.
 
-The next code unit requires a fresh reverse-consumer, dynamic-binding,
-source-volume, artifact, and protected-computation audit. Python continues to
-own control and evidence by default; Julia or another exact backend remains
-only for a named consumer and changes only through a fixed-workload exact-output
-and resource differential. Generic R4 solver-method review precedes any
-canonical-verifier migration.
+First qualify P1-R100 at its exact candidate commit. The next code unit then
+requires a fresh reverse-consumer, dynamic-binding, source-volume, artifact,
+and protected-computation audit. Python continues to own control and evidence
+by default; Julia or another exact backend remains only for a named consumer
+and changes only through a fixed-workload exact-output and resource
+differential. Generic R4 solver-method review precedes any canonical-verifier
+migration.
 
 ## Nonclaims and known gaps
 

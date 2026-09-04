@@ -14,7 +14,7 @@ stronger gates; a push pass grants neither.
     scripts/test_privacy_scan.sh          privacy-rule self-test
     scripts/privacy_scan.sh incremental   content scan against the verified frontier
     prototype/db_schema_test.py           contract schema gate
-    prototype/run_manifest.py             26-case fixture manifest (all four R2 rungs)
+    prototype/jl/development_push_scientific_kernel.jl  exact Julia kernel aggregate
     prototype/negative_test.py            80-case axiom-perturbation rejection
     prototype/metamorphic_test.py         18-invariant relabel/gauge/conjugate sweep
 

@@ -2,18 +2,15 @@
 """Regression guard: operational resources never become scientific boundaries."""
 
 import copy
-import inspect
 import json
 import os
 
 import coverage_audit as CA
-import discover
 import kac_backend
 import nocat_recert as NR
 import positive_strata as PS
 import ring_pipeline
 import s2_campaign
-import singular_backend
 import verify_parallel
 
 
@@ -26,19 +23,11 @@ def main():
     for helper in (
             ring_pipeline._timeout_seconds,
             s2_campaign._timeout_seconds,
-            singular_backend._timeout_seconds,
             kac_backend._watchdog_seconds):
         assert helper(0) is None
         assert helper(17) == 17
     assert verify_parallel._watchdog_seconds(0, "test") is None
     assert verify_parallel._watchdog_seconds(None, "test") is None
-    assert inspect.signature(discover.discover).parameters[
-        "time_budget"].default == 0
-    assert inspect.signature(singular_backend.lex_groebner).parameters[
-        "timeout"].default == 0
-    assert inspect.signature(singular_backend.zero_dimensional_count).parameters[
-        "timeout"].default == 0
-
     # Frozen manifests state the non-semantic policy, accept disabled outer
     # watchdogs, and require zero resource exits for closure.
     positive = json.load(open(os.path.join(

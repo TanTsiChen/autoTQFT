@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for completeness claims at legacy Python boundaries."""
+"""Regression tests for retained scientific completeness boundaries."""
 
 import itertools
 import json
@@ -8,12 +8,8 @@ import copy
 
 import sympy
 
-import braid as B
-import braid_completeness as BC
 import characterize as CH
-import completeness as C
 import coverage_audit as CA
-import discover as D
 import gh_s_level as GH
 import identity as ID
 import numberfield as NF
@@ -41,21 +37,6 @@ def _fixture(name):
 
 
 def main():
-    assert C._completion_gaps(True, True, True) == []
-    assert len(C._completion_gaps(False, True, True)) == 1
-    assert len(C._completion_gaps(True, False, True)) == 1
-    assert len(C._completion_gaps(True, True, False)) == 1
-
-    assert BC._count_completion_gap(True) is None
-    assert "not certified" in BC._count_completion_gap(False)
-
-    assert D._enumeration_closed(
-        {"outcome": "COMPLETE", "count_certified": True}, "COMPLETE", "NONE")
-    assert not D._enumeration_closed(
-        {"outcome": "COMPLETE", "count_certified": False}, "COMPLETE", "NONE")
-    assert not D._enumeration_closed(
-        {"outcome": "UNRESOLVED", "count_certified": True}, "COMPLETE", "NONE")
-
     # An engine-side radical count is valuable exact evidence, but it cannot
     # enter the release-facing completeness lane before an independent replay.
     assert not CA._hex_admitted(
@@ -367,25 +348,6 @@ def main():
     floating_r = copy.deepcopy(_fixture("semion"))
     floating_r["r_symbols"]["s|s|1"] = 1.0
     assert BRD.check(floating_r)["outcome"] == BRD.INPUT_INVALID
-
-    # A proposer cannot continue through an unresolved lower-rung certificate,
-    # and an unresolved modular classifier must stay three-valued in a witness.
-    original_braid_fc_check = B.FC.check
-    B.FC.check = lambda _spec: {"outcome": B.FC.UNRESOLVED, "detail": "forced"}
-    try:
-        assert B.solve(_fixture("semion"))["outcome"] == B.UNRESOLVED
-    finally:
-        B.FC.check = original_braid_fc_check
-
-    original_witness_mod_check = B.MOD.check
-    B.MOD.check = lambda _spec: {
-        "outcome": B.MOD.UNRESOLVED, "detail": "forced", "data": {}}
-    try:
-        witness = B._witness({}, _fixture("semion"))
-        assert witness["modular"] is None
-        assert witness["modular_outcome"] == B.MOD.UNRESOLVED
-    finally:
-        B.MOD.check = original_witness_mod_check
 
     # A legacy Boolean helper must not collapse an undecidable or approximate
     # equality into False; callers either consume the three-valued result or

@@ -868,6 +868,31 @@ prefix_probe = Solve._c4_exact_prefix_probe(
             for row in prefix_probe)
 @assert all(row["scientific_authority"] === false for row in prefix_probe)
 @assert all(row["resume_authority"] === false for row in prefix_probe)
+
+# The matched prefix differential must add every propagated M1 nonvanishing
+# condition through the existing Rabinowitsch constructor.  The affine ideal
+# <x> is proper, while <x, z*x-1> is exactly the unit ideal on x != 0.
+unit_zero = Solve.Presolve.SP(
+    Solve.Presolve.SM([(1, 1)]) => one(Solve.Presolve.Q))
+unit_zero_localized = Solve._localized_presolve_system(
+    [unit_zero], Any[], [1], 1, Set([1]);
+    generator_normalization = "none@v1")
+localized_prefix_probe = Solve._c4_exact_localized_prefix_probe(
+    unit_zero_localized, [1], [[1]];
+    stage_budget_seconds = 5)
+@assert length(localized_prefix_probe) == 1
+@assert localized_prefix_probe[1]["outcome"] == "unit_ideal_candidate"
+@assert localized_prefix_probe[1]["selected_original_indices"] == [1]
+@assert localized_prefix_probe[1]["selected_generators"] == 1
+@assert localized_prefix_probe[1]["localization_generators"] == 1
+@assert localized_prefix_probe[1]["localization_factor_count"] == 1
+@assert localized_prefix_probe[1]["total_generators"] == 2
+@assert localized_prefix_probe[1]["localization_model"] ==
+        "rabinowitsch_factors@v1"
+@assert localized_prefix_probe[1]["localization_unit_scope"] ==
+        "all_m1_1x1"
+@assert localized_prefix_probe[1]["scientific_authority"] === false
+@assert localized_prefix_probe[1]["resume_authority"] === false
 slimgb_prefix_probe = Solve._c4_exact_prefix_probe(
     Rprobe, [xprobe, xprobe - 1], [1, 2], [1, 2];
     stage_budget_seconds = 5, engine = "slimgb")

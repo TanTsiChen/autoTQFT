@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 761 executable sources
-and 324,525 lines: 61 `live-core`, 700 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 754 executable sources
+and 318,014 lines: 61 `live-core`, 693 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -70,8 +70,8 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through P1-R96 has removed the obsolete rank-eight
-development framework, causal/factorized symmetry and release frameworks,
+Repository contraction through the P1-R97 candidate has removed the obsolete
+rank-eight development framework, causal/factorized symmetry and release frameworks,
 flat Atlas/CR-1 Runtime and package chains, completed one-shot writers, and
 unconsumed external-profile campaigns. Their immutable artifacts, reports,
 ledger entries, and producing revisions remain; no compatibility wrapper or
@@ -86,6 +86,10 @@ independent based-ring FP derivation while retiring its process-local
 parse-profile and source-datum-validity campaign. The historical 410-pair
 validity observation remains bound to exact commit `32460841`; its current
 executable replay is deferred and has no source-truth or disposition authority.
+The P1-R97 candidate also removes the completed A1 levels-5-through-13
+manifest/run/resume harness and its level-specific replay adapter. The general
+A1 constructor, independent formula replay, current R4_005 level-7 positive
+path, and external result roots remain.
 
 ## Scientific state by lane
 
@@ -250,13 +254,17 @@ cluster and reruns the exact differential. Parent-F proof reuse and global
 
 ### A1 symmetry verification
 
-The retained levels 5--13 path differential finished with process exit 0. All
-nine accepted path candidates were exact-equal to their dense full-verifier
-results and full-positive; levels 5--12 were independently reopened complete
-units from the same campaign and level 13 was executed in the resumed run.
-This validates the narrow whole-level resume boundary for that campaign. The
-result remains candidate evidence with every release, product, admission,
-identity, and census authority false.
+The exact-`769664a` levels 5--13 campaign and path differential finished with
+process exit 0. All nine candidates were exact-equal to their dense
+full-verifier results and full-positive; levels 5--12 were independently
+reopened complete units and level 13 ran in the resumed differential. The
+P1-R97 candidate removes that completed experiment's current executable
+manifest/run/resume wrapper and level-specific replay adapter after their three
+focused controls pass. Git and the immutable external result roots retain the
+historical computation. The general A1 constructor and independent formula
+replay remain, as does the complete verified R4_005 level-7 even-subcategory
+path. No release, product, admission, identity, or census authority follows
+from the historical levels-5-through-13 result.
 
 ### Z14 and external sources
 
@@ -376,8 +384,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R96 is the current protected code checkpoint. The repository now contains
-761 executable sources and 324,525 physical source lines, including a
+P1-R96 is the current protected code checkpoint. The P1-R97 candidate contains
+754 executable sources and 318,014 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

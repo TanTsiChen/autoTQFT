@@ -44,10 +44,11 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R96 is the current protected checkpoint and
-   this document set is its contracted current-state view. Select the next
-   material unit only after a fresh reverse-consumer, dynamic-binding,
-   source-volume, artifact, and protected-computation audit;
+   workload and named consumer. P1-R96 is the current protected checkpoint;
+   the P1-R97 A1 levels-5-through-13 harness retirement is the current
+   candidate. Select another material unit only after that candidate passes its
+   detached gate and a new reverse-consumer, dynamic-binding, source-volume,
+   artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
    compute session is available. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
@@ -171,11 +172,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R96 is the current protected code checkpoint. The lifecycle inventory has
-61 `live-core` and 700 `claim-scoped` executable sources: 761 files and
-324,525 physical source lines. This is a material reduction from the
-pre-contraction tree, but it remains above both the 300-file and 120,000-line
-maintainability ceilings.
+P1-R96 is the current protected code checkpoint. The P1-R97 candidate lifecycle
+inventory has 61 `live-core` and 693 `claim-scoped` executable sources: 754
+files and 318,014 physical source lines. This remains above both the 300-file
+and 120,000-line maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
 component boundaries, selected exact verifier/identity kernels, and named R4,
@@ -193,6 +193,16 @@ A1 bridges, and the shared Julia exact parser required by independent
 based-ring FP derivation. The historical 410-pair AnyonWiki validity result
 remains bound to exact commit `32460841`; current executable replay of that
 campaign is deferred and no source-truth or disposition authority follows.
+
+P1-R97 removes the self-consuming A1 levels-5-through-13 candidate manifest,
+real-run harness, lane-local resume owner, level-specific independent replay
+adapter, tests, and private schemas. Their three cheap pre-cut controls pass.
+The completed exact-`769664a` external results remain immutable and
+authority-false; Git retains their producing code. The general A1 constructor,
+independent formula replay, R4_005 level-7 positive route, shared verifier, and
+current finite-symmetry vertical are outside the cut. The candidate becomes the
+protected checkpoint only after its focused retained controls and detached
+complete development gate pass.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

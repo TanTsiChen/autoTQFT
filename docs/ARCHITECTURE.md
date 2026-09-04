@@ -93,11 +93,11 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout after P1-R96 is intentionally asymmetric:
+The executable layout at the P1-R97 candidate is intentionally asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 700 claim-scoped sources are named experiments, exact kernels,
+- the remaining 693 claim-scoped sources are named experiments, exact kernels,
   or focused qualifications, not additional architecture stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
   must continue to contract by whole scientific consumer rather than by
@@ -108,9 +108,12 @@ independent C6/C7 mathematics selected by their claims, and the common
 finite-symmetry completion/verifier/identity/evidence boundaries. The former
 flat Atlas Runtime, CR-1 transport, layered release/package graphs, rank-eight
 development framework, causal/factorized symmetry framework, and one-shot
-profile campaigns are absent. No compatibility Runtime, reminted artifact, or
-parallel wrapper replaces them. A future G5 or other milestone selects the
-minimum current checks required by its own proposition.
+profile campaigns are absent. The completed A1 levels-5-through-13
+manifest/run/resume wrapper and its level-specific replay adapter are also
+absent; the general A1 constructor and independent formula replay remain. No
+compatibility Runtime, reminted artifact, or parallel wrapper replaces them. A
+future G5 or other milestone selects the minimum current checks required by its
+own proposition.
 
 The current external-source architecture retains source universes and
 occurrence inventories, accepted source semantics, the three-database

@@ -62,9 +62,9 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R112 is the current protected checkpoint;
-   its exact committed clean-safe-copy gate passed at `4a52f054` in 208.47
-   seconds with 2,881,257,472 bytes peak RSS and zero swaps.
+   workload and named consumer. P1-R113 is the current protected checkpoint;
+   its exact committed clean-safe-copy gate passed at `91aeaafa` in 211.80
+   seconds with 2,818,195,456 bytes peak RSS and zero swaps.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -86,7 +86,7 @@ The current executable slice is:
    frozen evidence, but no current consumer uses the generators; immutable
    artifacts, source universes, generic external-error admission, and every
    unresolved disposition remain. The repository-wide contraction is still
-   incomplete because the current post-S2 tree contains 635 claim-scoped
+   incomplete because the current P1-R113 tree contains 629 claim-scoped
    executable sources and the physical ceiling is unmet; the next wave begins
    when another whole consumer
    has a current owner or a fixed-workload language/kernel cutover can remove
@@ -95,14 +95,16 @@ The current executable slice is:
    Vec(S3) control retain its exact mathematical obstruction, while ADR 0045
    keeps the future external certificate and applicability requirement
    explicit. P1-R112's exact full gate and Vec(S3) negative control pass. The
-   completed S2 comparison now exposes a concrete roughly 4,000-line
-   rank-two/rank-three external-action duplication cluster. Audit that cluster
-   next with fixed rank-2, rank-3, and S2 rank-8 propositions; remove a
-   predecessor only in the same increment as the common replacement passes.
-   Exact comparison commit `38b5f858` passed the clean-safe-copy development
-   gate in 207.84 seconds with 2,914,615,296 bytes peak RSS and zero swaps;
+   completed S2 comparison exposed a concrete roughly 4,000-line
+   rank-two/rank-three external-action duplication cluster. P1-R113 replaces
+   only its consumed reference-input boundary with one compact owner and
+   physically removes the two old action routes and dossier schemas. Fixed
+   pre-cut rank-2/rank-3 controls, an exact post-cut S2 scientific-projection
+   differential, and the complete clean-safe-copy gate pass. The next P1-R
+   unit requires a fresh whole-consumer audit or fixed-workload
+   language/kernel cutover; do not grow a second framework;
 3. keep Z14 stopped until a fresh utility/cost review admits a replacement.
-   P1-R112 is now protected; that alone does not justify restarting Z14. The
+   P1-R113 is now protected; that alone does not justify restarting Z14. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact. Frozen commit
    `6e008955` reached 304/1,793 Cuntz endomorphism checks as the unchanged
@@ -235,10 +237,10 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R112 is the current protected checkpoint. Its lifecycle inventory has 61
-`live-core` and 632 `claim-scoped` executable sources: 693 files and 287,126
-physical source lines. Its exact clean-safe-copy gate passed at `4a52f054` in
-208.47 seconds with 2,881,257,472 bytes peak RSS and zero swaps. This remains above both
+P1-R113 is the current protected checkpoint. Its lifecycle inventory has 61
+`live-core` and 629 `claim-scoped` executable sources: 690 files and 286,093
+physical source lines. Its exact clean-safe-copy gate passed at `91aeaafa` in
+211.80 seconds with 2,818,195,456 bytes peak RSS and zero swaps. This remains above both
 the 300-file and 120,000-line maintainability ceilings. The sequence builds on
 P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
@@ -329,10 +331,11 @@ The completed exact-`d9f0fe35` run remains fixed in ledger sequence 568 with
 3,848 ordered occurrences, its scope ID and SHA-256, and no higher authority.
 The generic scope freeze/reopen owner, AnyonWiki/GHY/Kac source-universe
 generators, no-dedup union selector, rank-three action consumer, and frozen
-registration identities remain. The pre-cut structural and retained scope and
-union controls pass. Its detached complete development gate passed at exact
-commit `97d665fb` in 212.24 seconds with 2,886,320,128 bytes peak RSS and zero
-swaps.
+registration identities remained at that checkpoint. P1-R113 later removes
+the unconsumed action consumer while retaining the common reference-input
+boundary. The P1-R99 pre-cut structural and retained scope and union controls
+pass. Its detached complete development gate passed at exact commit
+`97d665fb` in 212.24 seconds with 2,886,320,128 bytes peak RSS and zero swaps.
 
 P1-R100 removes the isolated legacy SymPy categorification, braiding, and
 end-to-end discovery route together with its private completeness wrappers,
@@ -504,6 +507,16 @@ executables and 287,126 physical source lines. Its exact clean-safe-copy gate
 passed at `4a52f054` in 208.47 seconds with 2,881,257,472 bytes peak RSS and
 zero swaps; the exact Vec(S3) negative control passed in 230.62 seconds with
 1,009,909,760 bytes peak RSS and zero swaps.
+
+P1-R113 removes seven duplicated rank-two/rank-three three-database action
+executables and two private dossier schemas, and adds one 272-line
+reference-input owner for the still-consumed boundary. The net reduction is
+six executables and 3,399 physical source lines. The old rank-two and bounded
+rank-three controls pass before the cut; after it, the terminal S2 scientific
+projection is byte-identical and the exact complete gate passes. The current
+inventory is 61 live-core plus 629 claim-scoped sources, or 690 executables and
+286,093 physical source lines. Exact evidence is in the
+[P1-R113 report](reports/p1-r113-three-database-action-contraction-2026-09-04.md).
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

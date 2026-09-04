@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R112 checkpoint is intentionally
+The executable layout at the protected P1-R113 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 632 claim-scoped sources are named experiments,
+- the remaining 629 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -258,15 +258,25 @@ Its exact clean-safe-copy gate passed at `4a52f054` in 208.47 seconds with
 2,881,257,472 bytes peak RSS and zero swaps; the exact Vec(S3) negative control
 also passed on that commit.
 
+P1-R113 removes the duplicated rank-two/rank-three three-database action
+executors, their focused tests and integration harnesses, and two private
+dossier schemas. One compact claim-scoped reference-input owner retains only
+the exact scope reopening, source/rank binding, and complete-`N` subjects used
+by the terminal S2 comparison. The fixed pre-cut rank-two/rank-three controls,
+post-cut byte-identical S2 scientific projection, focused retained-boundary
+controls, and exact full gate pass. The protected inventory is 61 live-core
+plus 629 claim-scoped sources, or 690 executables and 286,093 physical source
+lines. No external disposition or scientific authority changes.
+
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, the live complete-N
 braided-commutativity obstruction, the generic exact modular
 comparator, and targeted A1 bridge decisions. The claim-scoped pointed S2
 consumer now deeply reopens terminal categories, reuses the frozen
 three-database rank/`N` scope and two-path complete based-ring fibre, and grants
-only necessary-exclusion and typed-unresolved authority. It is also the fixed
-rank-eight control for consolidating the duplicated older rank-two/rank-three
-action executors. Kac and GHY process-local native
+only necessary-exclusion and typed-unresolved authority. It also supplied the
+fixed rank-eight non-weakening control for P1-R113's removal of the duplicated
+older rank-two/rank-three action executors. Kac and GHY process-local native
 profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
 not current layers. ADR 0045's released exact-negative certificate and
 source-item applicability route remain queued. The shared Julia AnyonWiki

@@ -22,33 +22,26 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R112 lifecycle inventory contains 693 executable sources and
-287,126 lines: 61 `live-core`, 632 `claim-scoped`, 0 `historical`, and 0
-pending `retire`. It builds on protected P1-R111 by removing the unconsumed
-four-source, 2,982-line exact-negative certificate/applicability prototype,
-four private schemas, and its private reference-binding document. No current
-runtime, ordinary gate, database, writer, artifact, or active computation
-consumes that cluster. The live canonical verifier still rejects a proposed
-braided category when its complete exact fusion tensor is noncommutative, and
-the exact Vec(S3) control exercises that obstruction. ADR 0045's separately
-normalized, independently replayed certificate and source-item applicability
-remain an explicit future requirement before external negative admission; no
-current implementation or external-record disposition is claimed. The
-checkout has 7,335 tracked files. P1-R112's exact clean-safe-copy development
-gate passed at commit `4a52f054` in 208.47 seconds with 2,881,257,472 bytes
-peak RSS and zero swaps, so it is the latest protected checkpoint. The
-proposition-sized Vec(S3) control independently passed in 230.62 seconds with
-1,009,909,760 bytes peak RSS and zero swaps.
-The later S2 external-comparison increment is frozen at exact commit
-`38b5f858`. Its clean-safe-copy development gate passed in 207.84 seconds with
-2,914,615,296 bytes peak RSS and zero swaps. The current tree contains 61
-`live-core` plus 635 `claim-scoped` executable sources, or 696 sources and
-289,492 physical source lines. This increment deliberately exposes, rather
-than hides, its temporary cost: the claim-scoped comparison and control add
-807 source lines while reusing the older rank-two reference preparation. It is
-not a completed repository contraction. The next P1-R unit must consolidate
-the repeated rank-two/rank-three/S2 external-action machinery under fixed
-rank-2, rank-3, and rank-8 controls and physically remove superseded code.
+P1-R113 is the current protected checkpoint at exact commit `91aeaafa`. Its
+lifecycle inventory contains 690 executable sources and 286,093 physical
+source lines: 61 `live-core`, 629 `claim-scoped`, 0 `historical`, and 0 pending
+`retire`; the exact candidate tree has 7,333 tracked files. It follows the
+terminal S2 external comparison by replacing only the consumed reference-preparation
+boundary of the duplicated rank-two/rank-three action cluster with one compact
+272-line owner. Seven obsolete executables and two private dossier schemas are
+physically absent, with no compatibility wrapper or second action framework:
+the net reduction is six executables and 3,399 executable source lines.
+
+The pre-cut rank-two and bounded rank-three controls passed. Post-cut, the
+terminal S2 comparison's exact scientific projection is byte-identical to its
+pre-cut projection, while retained scope, complete-fibre, lifecycle, and
+scientific-reference controls pass. The exact clean-safe-copy development gate
+passed in 211.80 seconds with 2,818,195,456 bytes peak RSS and zero swaps.
+Details and exact digests are in the
+[P1-R113 contraction report](docs/reports/p1-r113-three-database-action-contraction-2026-09-04.md).
+P1-R112's live noncommutative-`N` verifier obstruction, Vec(S3) control, and
+ADR 0045 boundary remain unchanged; no external record was disposed by either
+cut.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
 the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
@@ -132,7 +125,9 @@ native-claim, exact-negative, and three-database reference-scope paths passed.
 P1-R99 removes only the self-consuming real 3,848-record reference-scope freeze
 harness and its structural control. The exact `d9f0fe35` run remains recorded,
 while the generic scope freeze/reopen owner, three source-universe generators,
-union selector, rank-three action consumer, and frozen scope identity remain.
+union selector, and frozen scope identity remained. P1-R113 later removed the
+unconsumed rank-three action consumer while retaining the common reference
+input boundary.
 Its exact detached development gate passed at commit `97d665fb` in 212.24
 seconds with 2,886,320,128 bytes peak RSS and zero swaps.
 
@@ -759,10 +754,10 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R112 is the current protected checkpoint. It contains 693 executable
-sources and 287,126 physical source lines, including the same
+P1-R113 is the current protected checkpoint. It contains 690 executable
+sources and 286,093 physical source lines, including the same
 61-source/16,385-line live core. Its exact clean-safe-copy gate passed at
-`4a52f054` in 208.47 seconds with 2,881,257,472 bytes peak RSS and zero swaps.
+`91aeaafa` in 211.80 seconds with 2,818,195,456 bytes peak RSS and zero swaps.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.
@@ -787,6 +782,15 @@ disposition, admission, and product authority all remain open. P1-R112's full
 clean-safe-copy gate passed at `4a52f054`; the exact Vec(S3) negative control
 also passed on that commit.
 
+P1-R113 removes the duplicated rank-two/rank-three three-database action
+executors, tests, integration harnesses, and dossier schemas. One compact
+claim-scoped owner retains only the reference-scope reopening, binding
+validation, rank action plan, and complete-`N` subject preparation consumed by
+the S2 comparison. The pre-cut rank-two/rank-three controls pass, the post-cut
+S2 scientific projection is byte-identical, and the exact full gate passes.
+Historical action artifacts and producing revisions remain unchanged. See the
+[dated contraction report](docs/reports/p1-r113-three-database-action-contraction-2026-09-04.md).
+
 The next code unit requires a fresh reverse-consumer, dynamic-binding,
 source-volume, artifact, and protected-computation audit. Python continues to
 own control and evidence by default; Julia or another exact backend remains
@@ -799,12 +803,13 @@ canonical-verifier migration.
 - No current result establishes a new category.
 - No selected family census, global equivalence quotient, or external novelty
   claim is complete.
-- The LLM proposal method has not yet completed the development-local S1
-  calibration; the separate release-API transport is intentionally deferred.
-- The `Z/2 x Z/4` pointed domain has one designated verifier-positive
-  development control and one verified orbit-mate sample, not a frozen S2
-  campaign, full-domain SP2 partition, proposal-method comparison, or external
-  novelty result.
+- Development-local S1 and held-out S2 are terminal bounded calibrations, but
+  neither establishes model advantage, a permanent LLM allocation, or a
+  release-API transport qualification.
+- The `Z/2 x Z/4` S2 trial sampled eight slots from 29 eligible held-out orbit
+  representatives; it is not a full-domain SP2 partition or novelty result.
+  Its rank/`N` external comparison leaves the sole nonempty compatible
+  AnyonWiki fibre unresolved and grants no exact-positive equivalence.
 - The completed finite G5 package and independent receipt remain named by
   exact IDs and reports, but a current project-storage audit did not locate
   their 4,666-byte and 2,614-byte canonical files. The package-specific

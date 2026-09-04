@@ -246,16 +246,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-normalized-spine-record",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"spine_record_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Normalized immutable spine records preserve exact role typing, content-derived identity, collision rejection, and no-authority defaults.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g0-kb-identity-v2-shape",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",

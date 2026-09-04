@@ -1125,8 +1125,8 @@
       "id": "truncated_digest_identity_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Released catalogue spine identities retain only 64 bits of SHA-256 and evidence-validity event identities retain only 96 bits, while the old preimages are presentation-dependent. Accepted ADR 0023 preserves the exact-envelope core and requires a canonical saturated gauge-lattice basis, registry-fixed identity domains, exact reference closure, separate object and append-only multi-origin record identity, and a released all-root migration universe. Product activation is deferred: local proposal primitives now implement only part of those amendments, so the current identifiers and proposal shapes cannot yet support an absolute exactly-once claim.",
-      "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, collision quarantine, and current-repository 1,953-item migration gate have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry now also binds scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. The normalized proposal gives origin, provenance, membership, relation, realization correspondence, and assembled record revisions independent OR/PV/MB/RL/RC/SR identities. It resolves every endpoint against exact envelope bytes, loads and replays evidence as the exact edge assertion, preserves category and symmetry origins together, rejects in-window symmetry without its separate matching category edge, keeps source-local presentation data edge-scoped, enforces mandatory same-layer membership/correspondence exclusivity, raises typed conflicts for unequal valid exclusive claims, and represents compatible additions through immutable acyclic supersession. Genesis-ready migration resolves every embedded target envelope byte-for-byte in a closed target set and rejects compatibility-only event-v2 targets. The all-root proposal mechanism separately binds an eleven-surface registry with admitted root-scanner and format-validator profiles, logical-root complete snapshots, exactly-once file classifications, registered format-aware complete item scans, full item and scan envelopes, scanner replay, and exact item accounting. It retains byte-identical distinct logical roots as separate provenance, rejects physical aliases and scanner-time mutation, and persists no machine paths. These paths remain unwired from production before a human-reviewed released successor profile. The all-root controls use synthetic roots only; no released registry or profile-validator set, product normalized-record persistence/snapshot writer, independent cross-language remint of the new identities, real disposition set, or released manifest over all real authoritative roots exists. The amended ADR 0023 scientific design was accepted on 2026-07-27, but production-v1 and the current KB are unchanged, and no item-specific disposition or independent full remint exists.",
+      "summary": "Released catalogue spine identities retain only 64 bits of SHA-256 and evidence-validity event identities retain only 96 bits, while the old preimages are presentation-dependent. Accepted ADR 0023 preserves the exact-envelope core and requires a canonical saturated gauge-lattice basis, registry-fixed identity domains, exact reference closure, separate object and append-only multi-origin record identity, and a released all-root migration universe. Product activation is deferred. The self-consuming normalized-record prototype is no longer a current executable capability, so product multi-origin reconciliation remains an explicit open requirement rather than an apparently implemented subsystem.",
+      "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, collision quarantine, and current-repository 1,953-item migration gate have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry also binds the reserved normalized-record domains, scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. Live finite-symmetry results separately retain each method-labelled proposal origin beside complete exact N/F/R, verifier receipt, and full SP2 identity, and campaign partitions preserve every member while deduplicating by complete SP2 envelope. That search evidence is not a product record model and does not implement append-only multi-origin reconciliation. The earlier normalized-record implementation and private schema are retained by their exact Git revision and historical report only; no current persistence or snapshot consumer existed. Genesis-ready migration still resolves every embedded target envelope byte-for-byte in a closed target set and rejects compatibility-only event-v2 targets. The all-root proposal mechanism separately binds an eleven-surface registry with admitted root-scanner and format-validator profiles, logical-root complete snapshots, exactly-once file classifications, registered format-aware complete item scans, full item and scan envelopes, scanner replay, and exact item accounting. These paths remain unwired from production before a human-reviewed released successor profile. No released registry or profile-validator set, product normalized-record implementation/persistence/snapshot writer, independent cross-language remint, real disposition set, or released manifest over all real authoritative roots exists. The amended ADR 0023 scientific design remains binding, but production-v1 and the current KB are unchanged.",
       "locations": [
         "prototype/jl/src/Spine.jl",
         "prototype/kb_spine.py",
@@ -1146,8 +1146,6 @@
         "prototype/kb_identity_v2_test.py",
         "prototype/spine_origin.py",
         "prototype/spine_origin_test.py",
-        "prototype/spine_record.py",
-        "prototype/spine_record_test.py",
         "prototype/canonical_identity_migration.py",
         "prototype/canonical_identity_migration_test.py",
         "prototype/migration_surface_registry_proposal.json",
@@ -1166,7 +1164,6 @@
         "prototype/schemas/scalar_refinement_bundle_proposal_v1.schema.json",
         "prototype/schemas/spine_v2_proposal.schema.json",
         "prototype/schemas/spine_origin_v1_proposal.schema.json",
-        "prototype/schemas/normalized_spine_records_v1_proposal.schema.json",
         "prototype/schemas/kb_evidence_validity_event_v2_proposal.schema.json",
         "prototype/schemas/kb_evidence_validity_event_v3_proposal.schema.json",
         "prototype/schemas/canonical_identity_migration_v1.schema.json",
@@ -1259,18 +1256,6 @@
           "token": "symmetry record self-selects a smaller L0 window"
         },
         {
-          "path": "prototype/spine_record.py",
-          "token": "def validate_record_set("
-        },
-        {
-          "path": "prototype/spine_record.py",
-          "token": "evidence replay does not establish the exact edge assertion"
-        },
-        {
-          "path": "prototype/spine_record_test.py",
-          "token": "normalized immutable edges, exact endpoint"
-        },
-        {
           "path": "prototype/canonical_identity_migration.py",
           "token": "def build_inventory(repo)"
         },
@@ -1338,7 +1323,7 @@
       "controls": [],
       "miss_semantics": "Any equal-ID/different-canonical-identity-envelope case is an integrity ambiguity and must quarantine. Equal exact object envelopes with different validated record/provenance data are not digest collisions; they require typed deterministic merge, conflict, or append-only supersession without losing an origin.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Keep the independently replayed canonical saturated gauge-character primitive, normalized record proposal, and all-root scanner mechanism isolated from legacy IDs until released successor profiles bind them. Review every real authoritative root, surface class, and format validator; release the content-bound identity/surface registries; wire the normalized record persistence/snapshot consumer without weakening exact endpoint, evidence, conflict, supersession, or provenance semantics; then publish and replay the all-root manifest. Preserve full domain-separated envelopes and different-object-envelope collision quarantine. Product activation remains deferred until real dispositions, independent remint, and complete rollout close.",
+      "autonomous_db_action": "Keep the independently replayed canonical saturated gauge-character primitive and all-root scanner mechanism isolated from legacy IDs until released successor profiles bind them. Before any product activation, implement the minimum consumed normalized record boundary required by ADR 0023 together with its persistence/snapshot consumer; it must preserve exact endpoints, evidence replay, conflicts, supersession, and every validated origin. Then review every real authoritative root, release the content-bound identity/surface registries, and publish and replay the all-root manifest. Preserve full domain-separated envelopes and different-object-envelope collision quarantine. Product activation remains deferred until real dispositions, independent remint, and complete rollout close.",
       "required_tests": [
         "synthetic equal-prefix different-content spine records are rejected both within one batch and against an existing spine file",
         "equal authoritative identity is idempotent only after canonical-byte equality is checked",

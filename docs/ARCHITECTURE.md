@@ -93,12 +93,11 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R108 checkpoint is intentionally
-asymmetric:
+The executable layout at the P1-R109 candidate is intentionally asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 649 claim-scoped sources are named experiments,
+- the remaining 647 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -200,6 +199,20 @@ protected inventory is 61 live-core plus 649 claim-scoped sources, or 710
 executables and 297,797 physical source lines. Its exact detached development
 gate passed at commit `e444d40a` in 216.90 seconds with 2,833,039,360 bytes peak
 RSS and zero swaps.
+
+P1-R109 removes the self-consuming normalized product spine-record prototype,
+its sole qualification, and its private schema. No current runtime, writer,
+database, retained-result, artifact, or protected worker consumes that
+cluster. The live evidence owner continues to retain every method-labelled
+proposal origin with complete exact N/F/R, verifier receipt, and full SP2
+identity, while the finite-symmetry campaign retains all members and
+deduplicates only by complete SP2 envelope. That is sufficient for the current
+scientific search loop but is deliberately not a product record model. ADR
+0023's append-only multi-origin reconciliation remains an explicit open M4
+requirement and must be implemented only with its approved consumer; Git and
+the dated report preserve the retired proposal mechanism. The candidate
+inventory is 61 live-core plus 647 claim-scoped sources, or 708 executables and
+296,118 physical source lines. Detached full-gate protection is pending.
 
 The current external-source architecture retains source universes, accepted
 source semantics, the three-database union/policy/scope, exact-negative

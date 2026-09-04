@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R102 checkpoint is intentionally
+The executable layout at the protected P1-R103 checkpoint is intentionally
 asymmetric:
 
 - the 61-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 666 claim-scoped sources are named experiments,
+- the remaining 664 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -144,6 +144,13 @@ axioms and group-name agreement, and exhaustive abstract versus
 degree-compatible relabelling. The three residuals remain historical pending
 candidates without source-truth, disposition, release, or product authority.
 The exact detached development gate passed at commit `2b779cea`.
+
+P1-R103 removes the unconsumed process-local presentation-transport batch
+envelope and its sole control. It did not own solver or verifier mathematics:
+after source-lineage validation it dispatched to the retained single-object
+fusion or parent-bound braiding verifier, and every serialized authority was
+false. The current verifier owners and complete finite-symmetry vertical remain.
+The exact detached development gate passed at commit `8b13d75b`.
 
 The current external-source architecture retains source universes and
 occurrence inventories, accepted source semantics, the three-database

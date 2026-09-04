@@ -44,7 +44,7 @@ The current executable slice is:
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
-   workload and named consumer. P1-R102 is the current protected checkpoint.
+   workload and named consumer. P1-R103 is the current protected checkpoint.
    Before selecting another material unit, require a new reverse-consumer,
    dynamic-binding, source-volume, artifact, and protected-computation audit;
 3. restart only the grouped Z14 continuation, and only when a visible durable
@@ -170,9 +170,9 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-P1-R102 is the current protected code checkpoint. Its lifecycle inventory has
-61 `live-core` and 666 `claim-scoped` executable
-sources: 727 files and 306,774 physical source lines. This remains above both
+P1-R103 is the current protected code checkpoint. Its lifecycle inventory has
+61 `live-core` and 664 `claim-scoped` executable
+sources: 725 files and 305,796 physical source lines. This remains above both
 the 300-file and 120,000-line maintainability ceilings.
 
 The live five-stage complete-category vertical, direct N and based-ring
@@ -267,6 +267,15 @@ relabelling. Historical candidate state remains `PENDING`; no external-error
 verdict or disposition exists. Its detached complete development gate passed
 at exact commit `2b779cea` in 224.44 seconds with 2,752,217,088 bytes peak RSS
 and zero swaps.
+
+P1-R103 removes the unconsumed exact presentation-transport batch envelope and
+its sole control: two executables and 978 source lines. That process-local
+envelope had no caller, gate, registry entry, retained artifact, or authority;
+after validating source lineage it delegated mathematical work to the retained
+single-object fusion or parent-bound braiding verifier. Those verifiers and the
+complete finite-symmetry vertical pass after removal. Its exact detached
+development gate passed at commit `8b13d75b` in 217.05 seconds with
+2,609,676,288 bytes peak RSS and zero swaps.
 
 This document contraction is the post-P1-R96 usability increment. Current
 documents keep scientific state, ownership, gaps, execution order, release

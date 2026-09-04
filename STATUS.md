@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The protected P1-R102 lifecycle inventory contains 727 executable sources and
-306,774 lines: 61 `live-core`, 666 `claim-scoped`, 0 `historical`, and 0
+The protected P1-R103 lifecycle inventory contains 725 executable sources and
+305,796 lines: 61 `live-core`, 664 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -70,7 +70,7 @@ runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
 
-Repository contraction through the protected P1-R102 checkpoint has removed
+Repository contraction through the protected P1-R103 checkpoint has removed
 the obsolete rank-eight development framework, causal/factorized symmetry and
 release frameworks, flat Atlas/CR-1 Runtime and package chains, completed
 one-shot writers, and unconsumed external-profile campaigns. Their immutable
@@ -138,8 +138,17 @@ same three abstractly isomorphic conflicts with zero degree-compatible
 relabellings. The three historical candidate conclusions remain `PENDING`; no
 human review, external-error verdict, or disposition is inferred. Its exact
 detached development gate passed at commit `2b779cea` in 224.44 seconds with
-2,752,217,088 bytes peak RSS and zero swaps; P1-R102 is the current
-protected code checkpoint.
+2,752,217,088 bytes peak RSS and zero swaps.
+
+P1-R103 removes the unconsumed exact presentation-transport batch envelope and
+its sole adversarial control: two executables and 978 source lines. The
+envelope could bind already-frozen source bytes to complete presentations and
+then dispatch the retained single-object fusion or braiding verifier, but it
+had no caller, gate, registry entry, persisted result, or scientific authority.
+The verifier implementations and the complete finite-symmetry
+proposal-to-retained-category vertical remain. Its exact detached development
+gate passed at commit `8b13d75b` in 217.05 seconds with 2,609,676,288 bytes
+peak RSS and zero swaps; P1-R103 is the current protected code checkpoint.
 
 ## Scientific state by lane
 
@@ -434,8 +443,8 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R102 is the protected code checkpoint. It contains 727 executable sources
-and 306,774 physical source lines, including the same
+P1-R103 is the protected code checkpoint. It contains 725 executable sources
+and 305,796 physical source lines, including the same
 61-source/16,386-line live core. This remains well above the 300-source and
 120,000-line maintainability ceilings, so physical contraction is still an
 active engineering axis alongside rapid symmetry search.

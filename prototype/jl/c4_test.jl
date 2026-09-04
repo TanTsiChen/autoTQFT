@@ -818,6 +818,27 @@ no_probe = Solve._c4_exact_standard_basis(
     Rprobe, [xprobe, xprobe - 1], "std", 5)
 @assert !Solve.Witness._unit_ideal_probe_isolated(
     Rprobe, [xprobe * yprobe], "std", 5)
+Rsupport, support_vars = Singular.polynomial_ring(
+    Singular.QQ, ["sa", "sb", "sc"]; ordering = :degrevlex)
+support_projection = Solve._c4_exact_support_projection(
+    Rsupport,
+    [support_vars[1]^2 + 2 * support_vars[3],
+     support_vars[1] * support_vars[3] - 3])
+@assert support_projection.applied
+@assert support_projection.ambient_variables == 3
+@assert support_projection.active_variables == [1, 3]
+@assert Singular.nvars(support_projection.ring) == 2
+projected_terms(generator) = Set(
+    (Tuple(Int.(exponents)), Rational{BigInt}(Singular.QQ(coefficient)))
+    for (exponents, coefficient) in zip(
+        Singular.exponent_vectors(generator),
+        Singular.coefficients(generator)))
+@assert projected_terms(support_projection.generators[1]) == Set([
+    ((2, 0), BigInt(1) // BigInt(1)),
+    ((0, 1), BigInt(2) // BigInt(1))])
+@assert projected_terms(support_projection.generators[2]) == Set([
+    ((1, 1), BigInt(1) // BigInt(1)),
+    ((0, 0), BigInt(-3) // BigInt(1))])
 prefix_probe = Solve._c4_exact_prefix_probe(
     Rprobe, [xprobe, xprobe - 1], [1, 2], [1, 2];
     stage_budget_seconds = 5)
@@ -826,6 +847,11 @@ prefix_probe = Solve._c4_exact_prefix_probe(
 @assert [row["selected_generators"] for row in prefix_probe] == [1, 2]
 @assert prefix_probe[1]["selected_original_indices"] == [1]
 @assert prefix_probe[2]["selected_original_indices"] == [1, 2]
+@assert [row["ambient_variables"] for row in prefix_probe] == [2, 2]
+@assert [row["active_variables"] for row in prefix_probe] == [1, 1]
+@assert all(row["active_variable_indices"] == [1] for row in prefix_probe)
+@assert all(row["support_projection"] == "exact_polynomial_subring@v1"
+            for row in prefix_probe)
 @assert all(row["scientific_authority"] === false for row in prefix_probe)
 @assert all(row["resume_authority"] === false for row in prefix_probe)
 slimgb_prefix_probe = Solve._c4_exact_prefix_probe(

@@ -117,6 +117,10 @@ explicit `full_diagnostics` request flag to activate the optional chain from
    Persist every failed or unexecuted branch with its reason. Two MES bases
    must bind the same candidate ground space. T additionally requires an
    independently validated microscopic mapping-class action.
+   Dispatch capabilities follow the selected manifest branch: MES/S routes
+   require valid spatial cuts, while mapping-class T routes do not. Every
+   selected route is authenticated and validated before dispatch; absence of
+   cuts cannot waive action, subspace, homology, or leakage validation.
 9. After the selected route branch completes or explicitly resolves to no
    branch, run the callable MES minima/branch, blind Modular-alignment,
    Modular-quality, and branchwise Verlinde post-processors wherever their

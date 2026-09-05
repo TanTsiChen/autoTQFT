@@ -117,6 +117,33 @@ function candidate_request(root)
   return (; request, source, candidates, grounds, left, right, s, validation)
 end
 
+function candidate_report_scenario(root; state_updates = Dict(), s_quality = nothing)
+  fixture = candidate_request(root)
+  request = deepcopy(fixture.request)
+  validation = deepcopy(fixture.validation["artifact"])
+  if s_quality !== nothing
+    s_document = deepcopy(fixture.s["artifact"])
+    s_document["data"]["quality_status"] = String(s_quality)
+    s_binding = seal(root, s_document; size_id = "size-anonymous")
+    request["modular_s"] = [s_binding]
+    validation["parent_artifacts"] = [
+      parent["artifact_id"] == s_document["artifact_id"] ? reference(s_binding) : parent
+      for parent in validation["parent_artifacts"]
+    ]
+  end
+  for ((candidate_id, observable), state) in state_updates
+    matches = [check for check in validation["data"]["checks"]
+      if get(check, "check_id", "") == "candidate_follow_up_state_v1" &&
+        get(check["observed"], "candidate_id", "") == candidate_id &&
+        get(check["observed"], "observable", "") == observable]
+    length(matches) == 1 || error("Scenario state does not select exactly one candidate observable.")
+    observed = only(matches)["observed"]
+    observed["evaluation_state"], observed["result_state"], observed["reason_code"] = state
+  end
+  request["evidence_validation"] = seal(root, validation)
+  return request
+end
+
 function cli(tool, arguments)
   active = Base.active_project()
   project = active===nothing ? String[] : ["--project=$(dirname(active))"]
@@ -140,6 +167,34 @@ end
       save_json(request_path,request)
       cli("assemble_numerical_validation_summary.jl",[request_path,summary_path])
     end
+    function render(summary)
+      markdown_relative = "$(RUN)/outputs/summary/numerical_validation_summary.md"
+      markdown_path = joinpath(root,markdown_relative)
+      render_request = Dict("summary"=>summary,"source_summary_file"=>summary_path,
+        "source_summary_path"=>summary_relative,"source_summary_sha256"=>bytes2hex(sha256(read(summary_path))),
+        "output_markdown_path"=>markdown_relative)
+      render_path = joinpath(root,"render.json")
+      save_json(render_path,render_request)
+      rendered=cli("render_numerical_validation_summary.jl",[render_path,markdown_path])
+      @test rendered.exitcode==0
+      rendered.exitcode==0 || error(rendered.stderr)
+      return read(markdown_path,String)
+    end
+    function complete_markdown(request)
+      result = assemble(request)
+      @test result.exitcode == 0
+      result.exitcode == 0 || error(result.stderr)
+      summary = JSON3.read(read(summary_path,String),Dict{String,Any})
+      @test summary["data"]["generation_status"] == "COMPLETE"
+      markdown = render(summary)
+      @test startswith(markdown, "# Numerical Results Summary\n")
+      @test occursin(
+        "Report status: Complete; calculation availability and quality are reported below.",
+        markdown,
+      )
+      @test !occursin("All requested results are available", markdown)
+      return summary, markdown
+    end
     result = assemble()
     @test result.exitcode==0
     result.exitcode==0 || error(result.stderr)
@@ -154,19 +209,51 @@ end
     @test Validator.validate_numerical_summary_artifact(summary,root)
     @test Validator.validate_direct_parent_schemas(summary,root)
 
-    markdown_relative = "$(RUN)/outputs/summary/numerical_validation_summary.md"
-    markdown_path = joinpath(root,markdown_relative)
-    render_request = Dict("summary"=>summary,"source_summary_file"=>summary_path,
-      "source_summary_path"=>summary_relative,"source_summary_sha256"=>bytes2hex(sha256(read(summary_path))),
-      "output_markdown_path"=>markdown_relative)
-    render_path = joinpath(root,"render.json")
-    save_json(render_path,render_request)
-    rendered=cli("render_numerical_validation_summary.jl",[render_path,markdown_path])
-    @test rendered.exitcode==0
-    rendered.exitcode==0 || error(rendered.stderr)
-    markdown=read(markdown_path,String)
+    markdown=render(summary)
     @test occursin("| 2 × 2 | q = 2 |",markdown)
     @test occursin("not run: resource limit",markdown)
+    @test summary["data"]["generation_status"] == "COMPLETE"
+    @test occursin(
+      "Report status: Complete; calculation availability and quality are reported below.",
+      markdown,
+    )
+    @test !occursin("All requested results are available",markdown)
+    @test occursin("Several candidate manifolds remain", markdown)
+
+    # Full file-backed reports preserve complete accounting without converting
+    # result availability, execution, or quality into a headline success claim.
+    all_available = candidate_report_scenario(root; state_updates = Dict(
+      ("size-anonymous.q3", "s") => ("NOT_REQUESTED", "UNRESOLVED", "NOT_REQUESTED"),
+    ))
+    _, all_available_markdown = complete_markdown(all_available)
+    @test occursin("calculated and accepted", all_available_markdown)
+    @test occursin("Several candidate manifolds remain", all_available_markdown)
+
+    execution_failed = candidate_report_scenario(root; state_updates = Dict(
+      ("size-anonymous.q3", "s") => ("FAILED", "UNRESOLVED", "IMPLEMENTATION_FAILURE"),
+    ))
+    _, failed_markdown = complete_markdown(execution_failed)
+    @test occursin("started; failed before completion", failed_markdown)
+    @test occursin("calculation started but stopped before completion", failed_markdown)
+
+    quality_failed = candidate_report_scenario(root;
+      s_quality = "OUTPUT_INVALID",
+      state_updates = Dict(
+        ("size-anonymous.q2", "s") =>
+          ("COMPLETED", "QUALITY_CHECK_FAILED", "QUALITY_CHECK_FAILED"),
+        ("size-anonymous.q3", "s") =>
+          ("NOT_REQUESTED", "UNRESOLVED", "NOT_REQUESTED"),
+      ),
+    )
+    _, quality_markdown = complete_markdown(quality_failed)
+    @test occursin("calculated; quality checks failed", quality_markdown)
+
+    # Restore the original sealed fixture before adverse provenance mutations.
+    f = candidate_request(root)
+    result = assemble()
+    @test result.exitcode == 0
+    result.exitcode == 0 || error(result.stderr)
+    summary = JSON3.read(read(summary_path,String),Dict{String,Any})
 
     changed=deepcopy(f.request)
     changed["modular_s"][1]["candidate_id"]="size-anonymous.q3"

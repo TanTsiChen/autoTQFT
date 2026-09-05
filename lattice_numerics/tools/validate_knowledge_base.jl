@@ -1163,6 +1163,13 @@ function validate_workflows!(
         route_value in unresolved_values &&
           add_error!(errors, relative_path, "unresolved route $(route_value) cannot have a branch")
         component = String(get(branch, "component", ""))
+        if get(route_group, "branch_execution_function", "") == "execute_candidate_branches"
+          without_cut = route_value in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
+            component == "modular_t_mapping_class"
+          get(branch, "requires_spatial_cut", nothing) === !without_cut || add_error!(
+            errors, relative_path, "candidate route spatial-cut requirement differs from its component",
+          )
+        end
         component in components || add_error!(
           errors,
           relative_path,

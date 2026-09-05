@@ -537,7 +537,10 @@ end
   @test occursin("No ground-state result was available.", empty_render.markdown)
   @test occursin("No Modular S or T matrix was available.", empty_render.markdown)
   @test occursin("The JSON file records why each result is missing.", empty_render.markdown)
-  @test occursin("Overall result: Finished, but some requested results are missing", empty_render.markdown)
+  @test occursin(
+    "Report status: Partial; some requested result states are still missing.",
+    empty_render.markdown,
+  )
   @test !occursin(r"\b(?:PARTIAL|UNAVAILABLE|UNRESOLVED)\b", empty_render.markdown)
 
   null_render = SummaryRendererForTest.render_numerical_summary(null_size_summary())
@@ -665,6 +668,14 @@ end
   @test SummaryRendererForTest.status_to_text("COMPLETED") == "Finished"
   @test SummaryRendererForTest.status_to_text("COMPLETE") ==
     "All requested results are available"
+  @test SummaryRendererForTest.report_status_text("COMPLETE") ==
+    "Complete; calculation availability and quality are reported below."
+  complete_markdown = SummaryRendererForTest.render_numerical_summary(compact_summary()).markdown
+  @test occursin(
+    "Report status: Complete; calculation availability and quality are reported below.",
+    complete_markdown,
+  )
+  @test !occursin("All requested results are available", complete_markdown)
 
   pattern = compact_summary()
   pattern["data"]["ground_state_degeneracy"]["size_dependence"][

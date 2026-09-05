@@ -161,6 +161,20 @@ function status_to_text(status; subject = :general, count = nothing)
   return "The saved result needs further review"
 end
 
+# generation_status records whether the report accounts for every requested
+# branch and result state. It is not an availability or scientific-success
+# verdict, so metadata needs wording specific to report completeness.
+function report_status_text(status)
+  code = status === nothing ? "UNAVAILABLE" : String(status)
+  code == "COMPLETE" &&
+    return "Complete; calculation availability and quality are reported below."
+  code == "PARTIAL" &&
+    return "Partial; some requested result states are still missing."
+  code == "UNAVAILABLE" &&
+    return "Unavailable; no complete result accounting was available."
+  return "Unrecognized report status; see the JSON file for the recorded value."
+end
+
 safe_string(value, fallback = "") = value === nothing ? fallback : String(value)
 safe_float(value, fallback = Inf) = value isa Real && !(value isa Bool) && isfinite(value) ?
   Float64(value) : fallback
@@ -267,7 +281,7 @@ function render_metadata!(io, data)
   sizes_text = isempty(sizes) ? "0" : join(markdown_escape.(sizes), ", ")
   println(io, "Model: ", markdown_escape(get(data, "model_id", "unknown")))
   println(io, "System sizes included in this report: ", sizes_text)
-  println(io, "Overall result: ", status_to_text(get(data, "generation_status", nothing)))
+  println(io, "Report status: ", report_status_text(get(data, "generation_status", nothing)))
 end
 
 ratio_text(record) = get(record, "splitting_to_gap_ratio", nothing) === nothing ? "Not available" : begin

@@ -365,30 +365,35 @@ unresolved_values = ["UNRESOLVED"]
 
 [[route_groups.branches]]
 route_value = "ORDER_6_MAPPING_CLASS_COMPOSITE"
+requires_spatial_cut = false
 component = "modular_t_mapping_class"
 depends_on = ["modular_route"]
 expected_artifacts = ["mapping-class-operator-v1", "modular-t-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "ORDER_4_MODULAR_S"
+requires_spatial_cut = true
 component = "modular_s_two_basis"
 depends_on = ["modular_route"]
 expected_artifacts = ["modular-s-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "TWO_CUT_MODULAR_S"
+requires_spatial_cut = true
 component = "two_cut_torus_fci_topology"
 depends_on = ["modular_route"]
 expected_artifacts = ["cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1", "modular-s-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "THREE_CUT_MODULAR_S"
+requires_spatial_cut = true
 component = "modular_s_three_basis"
 depends_on = ["modular_route"]
 expected_artifacts = ["cut-spec-v1", "mes-basis-v1", "modular-s-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "MAPPING_CLASS_WITHOUT_MES"
+requires_spatial_cut = false
 component = "modular_t_mapping_class"
 depends_on = ["modular_route"]
 expected_artifacts = ["mapping-class-operator-v1", "modular-t-v1", "validation-report-v1"]

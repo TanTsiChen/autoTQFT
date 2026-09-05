@@ -427,12 +427,66 @@ function candidate_branch_lineage(artifact,resolver;active=Set{String}())
     return branch
 end
 
-"""Execute independently by (physical size, candidate ground ID), retaining resource skips."""
+function _candidate_route_branch(group,reference,resolve,ground,size_id)
+    group["selector_artifact_type"]==reference["artifact_type"]=="modular-route-v1" &&
+        group["selector_field"]=="route" && group["exactly_one_when_selected"]===true ||
+        throw(ArgumentError("candidate dispatch requires the declared Modular route selector"))
+    route=resolve(reference)
+    route["artifact_type"]==reference["artifact_type"] && route["artifact_id"]==reference["artifact_id"] &&
+        route["model_snapshot_sha256"]==ground["model_snapshot_sha256"] ||
+        throw(ArgumentError("selected route identity differs from its candidate"))
+    # Routes can bind the candidate directly or through its same-dimension series.
+    ground_refs=filter(p -> p["artifact_type"]=="ground-space-v1",route["parent_artifacts"])
+    for parent in filter(p -> p["artifact_type"]=="ground-space-series-v1",route["parent_artifacts"])
+        series=resolve(parent)
+        series["model_snapshot_sha256"]==ground["model_snapshot_sha256"] &&
+            _data(series)["candidate_manifold_dimension"]==_data(ground)["dimension"] ||
+            throw(ArgumentError("selected route series differs from its candidate"))
+        points=filter(p -> p["size_id"]==size_id,_data(series)["size_points"])
+        length(points)==1 && only(points)["ground_space_artifact_id"]==ground["artifact_id"] ||
+            throw(ArgumentError("selected route series lacks its candidate ground space"))
+        append!(ground_refs,filter(p -> p["artifact_type"]=="ground-space-v1" &&
+            p["artifact_id"]==ground["artifact_id"],series["parent_artifacts"]))
+    end
+    !isempty(ground_refs) && all(p -> isequal(resolve(p),ground),ground_refs) ||
+        throw(ArgumentError("selected route has a different candidate ground parent"))
+    data=_data(route)
+    data[group["selector_field"]] in group["unresolved_values"] && return nothing
+    route["status"] in ("COMPLETED","PASS") && data["outcome"]=="SELECTED" ||
+        throw(ArgumentError("candidate dispatch requires a validated selected route"))
+    branches=filter(b -> b["route_value"]==data[group["selector_field"]],group["branches"])
+    length(branches)==1 || throw(ArgumentError("selected route must match exactly one manifest branch"))
+    branch=only(branches)
+    branch["requires_spatial_cut"] isa Bool || throw(ArgumentError("route cut requirement must be Boolean"))
+    without_cut=data["route"] in ("ORDER_6_MAPPING_CLASS_COMPOSITE","MAPPING_CLASS_WITHOUT_MES") &&
+        branch["component"]=="modular_t_mapping_class"
+    branch["requires_spatial_cut"]==!without_cut ||
+        throw(ArgumentError("manifest cut requirement differs from the selected scientific route"))
+    Set(data["expected_outputs"]) ⊆ Set(branch["expected_artifacts"]) ||
+        throw(ArgumentError("selected route outputs differ from its manifest branch"))
+    return branch
+end
+
+"""Execute independently by (physical size, candidate ground ID), retaining resource skips.
+
+For manifest dispatch, supply `route_group`, `selected_routes` keyed by candidate
+ground ID, and `validated_route_resolver`. The resolver authenticates parent bytes
+and runs the existing schema and scientific semantic validators before returning
+documents. The callback receives `(key, ground, selected_manifest_branch)`; its
+scientific outputs still require the existing artifact/lineage validation. Calls
+without route inputs retain the conservative MES capability requirements.
+"""
 function execute_candidate_branches(candidate_set,ground_spaces,callback;
-    capabilities,estimated_cost = candidate -> candidate["dimension"])
+    capabilities,estimated_cost = candidate -> candidate["dimension"],
+    route_group=nothing,selected_routes=nothing,validated_route_resolver=nothing)
+    route_mode=route_group!==nothing
+    all(x -> (x!==nothing)==route_mode,(selected_routes,validated_route_resolver)) ||
+        throw(ArgumentError("manifest dispatch requires both selected routes and their validated resolver"))
     data=_data(candidate_set)
     grounds=Dict(g["artifact_id"]=>g for g in ground_spaces)
     candidates=filter(c -> c["follow_up_status"]=="ELIGIBLE",data["candidates"])
+    route_mode && Set(keys(selected_routes))!=Set(_planned_ground_id(c) for c in candidates) &&
+        throw(ArgumentError("selected routes must cover exactly the eligible candidate grounds"))
     costs=Dict(c["candidate_id"]=>Float64(estimated_cost(c)) for c in candidates)
     all(v -> isfinite(v) && v>=0,values(costs)) || throw(ArgumentError("candidate cost must be finite and nonnegative"))
     sort!(candidates;by=c -> (costs[c["candidate_id"]],c["candidate_id"]))
@@ -446,9 +500,13 @@ function execute_candidate_branches(candidate_set,ground_spaces,callback;
         expected=only(filter(g -> g["artifact_id"]==id,
             materialize_candidate_ground_spaces(candidate_set;metadata=ground,parent_artifacts=ground["parent_artifacts"])))
         isequal(ground["data"],expected["data"]) || throw(ArgumentError("route ground differs from candidate prefix"))
+        branch=route_mode ? _candidate_route_branch(route_group,selected_routes[id],
+            validated_route_resolver,ground,data["size_id"]) : nothing
+        requires_cut=route_mode ? (branch!==nothing && branch["requires_spatial_cut"]) : true
         capability=capabilities(candidate,ground)
-        reason = !get(capability,"common_basis_eigenvectors",false) ? "COMMON_BASIS_STATES_UNAVAILABLE" :
-            !get(capability,"valid_cut",false) ? "CUT_GEOMETRY_NOT_AVAILABLE" :
+        reason = route_mode && branch===nothing ? "MODULAR_ROUTE_UNRESOLVED" :
+            !get(capability,"common_basis_eigenvectors",false) ? "COMMON_BASIS_STATES_UNAVAILABLE" :
+            requires_cut && !get(capability,"valid_cut",false) ? "CUT_GEOMETRY_NOT_AVAILABLE" :
             !get(capability,"resources_available",false) ? "RESOURCE_LIMIT" : nothing
         row=Dict{String,Any}("size_id"=>data["size_id"],"candidate_id"=>candidate["candidate_id"],
             "candidate_manifold_dimension"=>candidate["dimension"],"ground_space_artifact_id"=>id,
@@ -456,7 +514,8 @@ function execute_candidate_branches(candidate_set,ground_spaces,callback;
             "result_state"=>"UNRESOLVED","reason_code"=>reason,"result"=>nothing)
         if reason===nothing
             try
-                row["result"]=callback((data["size_id"],id),ground)
+                row["result"]=route_mode ? callback((data["size_id"],id),ground,branch) :
+                    callback((data["size_id"],id),ground)
                 if row["result"] isa AbstractDict
                     row["result_state"]=get(row["result"],"result_state","UNRESOLVED")
                     row["reason_code"]=get(row["result"],"reason_code",nothing)

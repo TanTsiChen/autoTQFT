@@ -108,6 +108,19 @@ execution helper is named by `branch_execution_component` and
 `branch_execution_function`. These declarations reuse callable components
 and do not define a second workflow engine.
 
+For candidate route dispatch, `execute_candidate_branches` consumes the selected
+`route_group` and `selected_routes` keyed by candidate ground ID. Its
+`validated_route_resolver` authenticates referenced file bytes and runs the
+existing schema and scientific semantic validators before returning documents.
+The selected route binds the same candidate ground directly or through its
+same-dimension ground-space series. Each manifest branch declares
+`requires_spatial_cut`: the MES/S routes require a valid cut; the two
+mapping-class T routes do not. Common-basis states and available resources
+remain required. The callback receives the selected manifest branch, and its
+mapping-class/T outputs retain all existing action, homology, lineage,
+dimension, leakage, and quality validation gates. An unresolved route invokes
+no branch. Calls without route inputs retain the conservative MES requirements.
+
 The ED candidate stage declares both `size_campaign` and
 `per_size_spectrum_metrics` as dependencies. Its `input_bindings` select one
 campaign spectrum per physical size, the metrics validation report's

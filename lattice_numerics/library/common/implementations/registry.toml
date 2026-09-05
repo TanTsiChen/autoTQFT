@@ -328,7 +328,7 @@ capability_id = "low_energy_manifold_candidates"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/campaign/LowEnergyManifoldCandidates.jl"
 entry_kind = "module"
-source_sha256 = "3257006d7c0a35e68293a99d1af950729fde74742c5c3495e008715a42d2287e"
+source_sha256 = "b073be64718f52329d4c7897a568c1c2bc71688e8ef39a26d1afce31e38e8c02"
 smoke_gate = "Declared search coverage, numerical multiplicity, conservative bounds, competing branches and manifest input identities replay"
 
 [[implementations]]

@@ -310,6 +310,13 @@ source without changing their thresholds. Candidate lineage is reconstructed
 through ground-space, MES, Modular, fusion, and same-dimension size-series
 parents. Incomplete coverage never launches primary MES or Modular S.
 
+Candidate route dispatch takes the selected manifest route group and validated
+route references, preserving their candidate ground and size-series identities.
+The manifest requires spatial cuts only for MES/S routes. Mapping-class T
+routes can run without cuts when their microscopic action is validated and
+common-basis states and resources are available. Output validation still
+checks the action, homology, candidate dimension, and subspace leakage.
+
 New spectrum producers bind `size_id` and `execution_method` in their existing
 `numerical_controls`. The latter records the normalized method family,
 nonempty academic display name, representation, verified symmetries,
@@ -361,6 +368,7 @@ The focused regressions are
 `lattice_numerics/harness/test/unit/low_energy_manifold_candidates.jl`,
 `lattice_numerics/harness/test/unit/method_planning.jl`,
 `lattice_numerics/harness/test/integration/candidate_artifact_cli.jl`,
+`lattice_numerics/harness/test/integration/candidate_route_dispatch.jl`,
 `lattice_numerics/harness/test/integration/candidate_summary_cli.jl`,
 `lattice_numerics/harness/test/integration/workflow_binding.jl`, and
 `lattice_numerics/harness/test/integration/model_acceptance_cli.jl`.

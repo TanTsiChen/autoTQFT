@@ -96,7 +96,14 @@ conclusion:
 | `NOT_APPLICABLE` | A registered route or quantity is genuinely inapplicable. |
 | `UNAVAILABLE` | No valid primary value survives. |
 
-Assembly may finish with `generation_status = PARTIAL` or `UNAVAILABLE`.
+Assembly may finish with `generation_status = COMPLETE`, `PARTIAL`, or
+`UNAVAILABLE`. This field describes report accounting, not scientific result
+availability or quality. The default Markdown therefore renders it as
+`Report status`. A complete report says that availability and quality are
+reported below; it does not claim that all requested scientific results are
+available. Explicitly accounted resource skips, execution failures, completed
+quality failures, and surviving candidate ambiguity can all appear in a
+complete report.
 
 ## Ground-state projection
 

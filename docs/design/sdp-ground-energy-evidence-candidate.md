@@ -195,6 +195,28 @@ remain independent positive cones; exact repair preserves that independence.
 The level combines these blocks with number localization. It does not claim
 full two-site RDM positivity, full N-representability, or hierarchy completeness.
 
+The explicit `sdp-u1-bond-coherence` and `sdp-u1-car-bond-coherence` levels
+retain the occupation-pair level and add independent four-word blocks
+`{a_i,Z_j a_i,a_j,Z_i a_j}` and their adjoints on every nonzero physical
+hopping bond. The exact Pauli subject determines all endpoints; the CAR
+profile verifies the full intervening JW string and does not count it as
+physical support. Unsupported higher-body terms are refused. All Hamiltonian
+multiplicities and coefficients remain unchanged. The additional cones imply
+`|<a_i^dagger a_j>|^2 <= <n_i(1-n_j)><(1-n_i)n_j>` by positivity of
+`q_i=a_i(1-n_j), q_j=a_j(1-n_i)`. Their eight diagonal squares sum to exactly
+`4 I` per pair; the adjoint blocks preserve the common-shift repair boundary.
+
+The `sdp-u1-path-coherence` and `sdp-u1-car-path-coherence` levels instead
+include EVERY pair at hopping-graph distance at most two. The radius is a
+declared local hierarchy coordinate, not a sampled subset. Local cones still
+have four words per charge, with no inter-pair Gram entries. Their count is
+O(n) at fixed hopping degree, although the retained old occupation-pair
+baseline already has O(n^2) separate diagonal blocks. A small torus of graph
+diameter two may include every pair; this remains independent two-mode cones,
+not a full-sector representation or a global quadratic D/Q/G cone. Zero
+extension embeds every old certificate in the new problem. These levels
+require a U(1) scope counting all sites, and remain explicit CLI choices.
+
 The explicit `sdp-u1-particle-degree-2` and `sdp-u1-car-degree-2` levels
 include I, all single creation/annihilation operators, all densities, and all
 distinct-mode quadratic products. They retain the full two-particle,
@@ -327,6 +349,19 @@ total-spin assumption or ED-derived constraint enters the selection.
 The [nine-spin triangle experiment](../reports/2026-09-05-heisenberg-triangle-sos.md)
 records the matched numerical proposals and exactly certified improvements.
 
+The explicit `sdp-u1-triangle-corners` level retains the entire triangle
+basis and adds separate full three-site charge-graded cones on every open
+two-bond wedge in the exact hopping support graph. Exact spin SU(2) invariance
+is checked, but no isotropic-state expectation or global-spin selection is
+imposed. Triangles are excluded from the added local list because their span
+is already present. On the 3x3 torus this adds all 36 corner triples, each
+with 64 words in seven charge blocks, largest size 20. Translations share
+these local cones rather than joining them to the global charge blocks.
+The cluster size stays three; this is not a full global weight-three basis.
+Zero extension proves inclusion of the previous relaxation. The full-site
+U(1) scope is required, and the checked real-Gram reduction is enabled by
+default as for the original triangle level.
+
 `--real-gram` is a separate lossless numerical reduction. It requires the
 Hamiltonian to be real in the computational basis, checked exactly by even
 Pauli-Y parity, and each sector constraint to have definite conjugation parity.
@@ -434,6 +469,16 @@ replayer never imports them), then
    bound; charge blocks use one common shift because ladder words are not
    unitary individually; and
 5. hands the result to the unchanged exact replayer.
+
+For explicit local charge bases, projection keeps charge-complete families
+independent. Consecutive non-diagonal blocks close a family only when every
+`+/-` completion of its support is present, with no repeated word and at most
+one block per charge. Diagonal I/Z blocks remain independent. This makes
+Pauli conversion and charge twirling invertible within a family; repeated
+operators in different local families never become the same Gram coordinate.
+Unsupported interleaved or incomplete families are refused by the proposer,
+not accepted with a different relaxation. Family counts are exposed during
+projection. The mathematical problem/certificate formats are unchanged.
 
 Solver status and optimality are recorded but carry no authority; an
 unavailable solver or a failed repair is an operational state.  On the small

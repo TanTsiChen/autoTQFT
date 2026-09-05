@@ -492,9 +492,78 @@ def check_structural_constraint_scope():
         assert p10 == p01 == 1 and coherence**2 == 4 > p10*p01
 
 
+def check_local_enrichment_bases():
+    from itertools import combinations
+    # The physical endpoints are recovered from exact H, including the CAR
+    # hopping whose JW string wraps across the chosen ordering.
+    for name in ("honeycomb_hardcore_boson", "checkerboard_hardcore_boson", "honeycomb_spinless_fermion"):
+        lx, ly = (4, 2) if name.startswith("checkerboard") else (3, 2)
+        h, scope, _, _ = C.build_case(name, "%dx%d" % (lx, ly))
+        n = 2*lx*ly
+        car = name.endswith("fermion")
+        edges = C.particle_hopping_edges(h, fermionic=car)
+        if name.startswith("checkerboard"):
+            expected = {tuple(sorted((i,j))) for records in (CB_NN_AB, CB_NNN, CB_NNNN)
+                        for _,i,j in generate_records([r[:4] for r in records], lx, ly) if i != j}
+        else:
+            expected = {tuple(sorted((i,j))) for records in (HC_NN_AB, HC_THIRD_AB, HC_NNN_A_CW, HC_NNN_B_CCW)
+                        for _,i,j in generate_records(records, lx, ly) if i != j}
+        assert set(edges) == expected
+        local = C.bond_coherence_gram_bases(n, edges, fermionic=car)
+        assert len(local) == 2*len(edges) and all(len(b) == 4 for b in local)
+        spans = {tuple(sorted(block)) for block in local}
+        assert len(spans) == len(local)
+        for dx in range(lx):
+            for dy in range(ly):
+                permutation = [2*((x+dx)%lx+lx*((y+dy)%ly))+a
+                               for y in range(ly) for x in range(lx) for a in range(2)]
+                for block in local:
+                    assert tuple(sorted(NB.lattice_word_permutation(word, permutation, fermionic=car)[1]
+                                        for word in block)) in spans
+        assert all({SDP.u1_charge(w) for w in block} == {(-1 if i%2 == 0 else 1)}
+                   for i,block in enumerate(local))
+        path_edges = set(C.particle_coherence_edges(h, fermionic=car, distance=2))
+        expected_paths = set(edges) | {tuple(sorted((i,j))) for i,j in combinations(range(n),2)
+                                      if any(tuple(sorted((i,k))) in expected and tuple(sorted((j,k))) in expected
+                                             for k in range(n) if k not in (i,j))}
+        assert path_edges == expected_paths
+    # Fixed graph distance must not become all pairs on larger samples.
+    ring = PH.make_hamiltonian([str(i) for i in range(8)],
+        [(1, PH.pauli_word(8,{i:letter,(i+1)%8:letter})) for i in range(8) for letter in "XY"],
+        family="coherence-distance-control",geometry={},boundary="periodic",parameters={})
+    assert len(C.particle_coherence_edges(ring,distance=1)) == 8
+    assert len(C.particle_coherence_edges(ring,distance=2)) == 16 < 28
+    h = C.heisenberg_square(3,3)
+    local = C.heisenberg_corner_gram_bases(h)
+    assert len(local) == 36*7 and sum(map(len,local)) == 36*64 and max(map(len,local)) == 20
+    edges = set(C.particle_hopping_edges(h))
+    supports = {tuple(sorted({i for w in group for i,s in enumerate(w) if s != "I"}))
+                for group in local}
+    assert len(supports) == 36
+    assert all(len(s) == 3 and sum(pair in edges for pair in combinations(s,2)) == 2 for s in supports)
+    assert C.heisenberg_corner_gram_bases(C.heisenberg_square(3,1)) == []
+    for kwargs in ({"site_count":0,"edges":[]}, {"site_count":3,"edges":[(0,0)]},
+                   {"site_count":3,"edges":[(0,3)]}, {"site_count":3,"edges":[(True,2)]}):
+        try:
+            C.bond_coherence_gram_bases(**kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid local coherence support accepted")
+    unsupported = PH.make_hamiltonian(["0","1","2"], [(1,"ZZZ")], family="unsupported-local-control",
+                                      geometry={}, boundary="open", parameters={})
+    try:
+        C.particle_hopping_edges(unsupported)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("higher-body term silently used as a two-body hopping graph")
+
+
 def main() -> int:
     check_remaining_model_symmetries()
     check_structural_constraint_scope()
+    check_local_enrichment_bases()
     check_particle_quadratic_basis()
     check_triangle_augmented_basis()
     honeycomb_2x2 = check_honeycomb_boson(2, 2, v1="0")          # comparison parameters (V1 = 0 profile)

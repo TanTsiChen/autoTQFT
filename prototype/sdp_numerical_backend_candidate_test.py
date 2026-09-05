@@ -95,6 +95,106 @@ def _occupation_positivity_control():
     _certified(result, pauli, _ground(pauli, fscope), 5e-3)
 
 
+def _local_enrichment_control():
+    # Hold H, N and solver fixed. Direct-bond coherence may be redundant;
+    # distance two is a genuinely stronger local level on this boson control.
+    for car in (False, True):
+        h = _hard_core_boson_ring(4, 1, 2)
+        if car:
+            f = FH.spinless_fermion_graph([str(i) for i in range(4)],
+                [(i,(i+1)%4,(-1, F(1,3))) for i in range(4)],
+                densities=[(i,(i+1)%4,2) for i in range(4)])
+            h, _ = FH.jordan_wigner_hamiltonian(f)
+        scope = SDP.u1_sector_scope(h, 2)
+        base = (C.fermion_linear_u1_gram_bases(4) if car else
+                SDP.u1_charge_graded_gram_bases(4,1,tuple(range(4)))) + C.occupation_pair_gram_bases(4)
+        outputs = []
+        for distance in (0,1,2):
+            local = (C.bond_coherence_gram_bases(4, C.particle_coherence_edges(h, fermionic=car, distance=distance),
+                                               fermionic=car) if distance else [])
+            p = SDP.compile_sdp_problem(h, energy_scope=scope, gram_bases=base+local,
+                                         u1_charge_graded=True, number_localizing=True)
+            r = NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000,
+                                   translation_shape=(4,1),translation_algebra="fermion" if car else "qubit")
+            cert, receipt, log = NB.exact_certificate_from_proposal(p,h,r,denominator_limit=10**8)
+            assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+            assert log["certified_lower_bound_float"] <= _ground(h,scope)+1e-9
+            if outputs:
+                assert r["objective"] >= outputs[-1][1]["objective"]-2e-6
+            outputs.append((p,r,cert))
+        weak, proposal, certificate = outputs[0]
+        strong, reduced, _ = outputs[-1]
+        if not car:
+            assert reduced["objective"] > proposal["objective"]+0.1
+        general = NB.solve_relaxation(strong,h,solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000)
+        assert abs(general["objective"]-reduced["objective"]) < 2e-6
+        assert sum(d*d for d in reduced["cone_dimensions"]) < sum(d*d for d in general["cone_dimensions"])
+        # Exact zero-extension proves old certificates remain feasible, not
+        # merely that a floating objective happened to improve.
+        field = PH.hamiltonian_field(h)
+        parse = lambda value: PH.parse_scalar(value,field)
+        body = certificate["body"]
+        real = [[[parse(v) for v in row] for row in g["real_part"]] for g in body["gram_matrices"]]
+        imaginary = [[[parse(v) for v in row] for row in g["imaginary_part"]] for g in body["gram_matrices"]]
+        for block in strong["body"]["gram_blocks"][len(real):]:
+            m = len(block["basis_words"])
+            real.append([[0]*m for _ in range(m)])
+            imaginary.append([[0]*m for _ in range(m)])
+        extended = SDP.build_gram_certificate(h,strong,parse(body["lower_bound"]),real,
+            imaginary_parts=imaginary,multipliers=[parse(v) for v in body["multipliers"]],
+            method="local-enrichment-zero-extension-control")
+        assert SDP.verify_sdp_certificate(h,strong,extended)["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        groups = NB._charge_projection_groups(strong)
+        assert groups[0] == [0,2]
+        assert all(len(group) == 2 for group in groups[1:7])
+        assert len(groups) == 14                # 1 global + 6 bond + 7 diagonal families
+        def failed_progress(message):
+            raise OSError("injected local-projection observer failure")
+        observed_cert, observed_receipt, _ = NB.exact_certificate_from_proposal(
+            strong,h,reduced,denominator_limit=10**8,progress=failed_progress)
+        assert observed_cert == outputs[-1][2]
+        assert observed_receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    # Local corner cones remain separate from the retained global triangle
+    # basis during projection, PSD repair, and exact replay.
+    h = C.heisenberg_square(2,2,boundary="open")
+    scope = SDP.u1_sector_scope(h,2)
+    base = C.triangle_augmented_u1_gram_bases(h)
+    local = C.heisenberg_corner_gram_bases(h)
+    weak = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=base,u1_charge_graded=True,number_localizing=True)
+    strong = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=base+local,u1_charge_graded=True,number_localizing=True)
+    old = NB.solve_relaxation(weak,h,real_gram=True,solver_tolerance=1e-8)
+    new = NB.solve_relaxation(strong,h,real_gram=True,solver_tolerance=1e-8)
+    assert new["objective"] >= old["objective"]-2e-6
+    cert, receipt, _ = NB.exact_certificate_from_proposal(strong,h,new,denominator_limit=10**8)
+    assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    assert PH.parse_scalar(receipt["body"]["lower_bound"],PH.hamiltonian_field(h)).to_float() <= _ground(h,scope)+1e-9
+    assert len(NB._charge_projection_groups(strong)) == 5
+    # Exercise the actual comparison-level routing and progress path before
+    # launching the larger torus. Injected solver failure remains nonterminal.
+    from contextlib import redirect_stderr
+    from io import StringIO
+    stream = StringIO()
+    with redirect_stderr(stream):
+        row = C.run_sos(h,scope=scope,levels=["sdp-u1-triangle-corners"],
+                        solver="CLARABEL",solver_tolerance=1e-8,denominator_limit=10**8)[0]
+    assert row["certified"] and row["exact"]["problem"] == strong
+    assert "corner triples=4" in stream.getvalue() and "charge-to-Pauli family=5/5 done" in stream.getvalue()
+    h = _hard_core_boson_ring(4,1,2)
+    scope = SDP.u1_sector_scope(h,2)
+    original_solver = NB.solve_relaxation
+    try:
+        def injected_failure(*args, **kwargs):
+            raise NB.SDPSolverUnavailable("injected local-enrichment solver failure")
+        NB.solve_relaxation = injected_failure
+        stream = StringIO()
+        with redirect_stderr(stream):
+            row = C.run_sos(h,scope=scope,levels=["sdp-u1-path-coherence"])[0]
+        assert not row["certified"] and row["exact"] is None
+        assert "hopping_distance=2 pairs=6" in stream.getvalue() and "failed type=SDPSolverUnavailable" in stream.getvalue()
+    finally:
+        NB.solve_relaxation = original_solver
+
+
 def _momentum_reduction_control():
     h = C.heisenberg_square(3, 1)
     scope = SDP.u1_sector_scope(h, 1)
@@ -494,6 +594,7 @@ def main() -> int:
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _local_enrichment_control()
     _momentum_reduction_control()
     _fermionic_translation_and_local_orbits_control()
     _exact_fourier_assembly_control()

@@ -869,37 +869,64 @@ def _charge_site_indices(problem: dict[str, object], hamiltonian: dict[str, obje
 
 
 def _charge_projection_groups(problem):
-    """Keep independent diagonal local blocks; merge ladder blocks for basis change.
+    """Keep independent local cones; join only a charge-complete basis family.
 
-    Overlapping local positive cones are independent, so their repeated I/Z
-    words must never be identified as one Gram variable during repair.
+    Within a family there is at most one block of each charge and no repeated
+    word. Its union must contain every +/- completion of each ladder support,
+    so Pauli conversion and U(1) twirling are invertible on that family.
+    Consecutive non-diagonal blocks close the smallest such family. Repeated
+    local words in LATER families remain independent Gram coordinates.
+    Unsupported interleaved families fail instead of merging local cones.
     """
+    from itertools import product
     blocks = problem["body"]["gram_blocks"]
     if problem["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_WEIGHT:
         return [list(range(len(blocks)))]
-    diagonal, ladder = [], []
+    diagonal, families = [], []
+    pending, words, required, charges = [], set(), set(), set()
     for index, block in enumerate(blocks):
         if all(set(word) <= set("IZ") for word in block["basis_words"]):
             diagonal.append([index])
-        else:
-            ladder.append(index)
-    return ([ladder] if ladder else []) + diagonal
+            continue
+        charge = SDP.u1_charge(block["basis_words"][0])
+        if charge in charges or words.intersection(block["basis_words"]):
+            raise SDPCertificateRepairFailed(
+                "explicit U(1) projection requires charge-complete nonoverlapping families in block order")
+        pending.append(index)
+        charges.add(charge)
+        words.update(block["basis_words"])
+        for word in block["basis_words"]:
+            required.update("".join(letters) for letters in product(
+                *("+-" if letter in "+-" else letter for letter in word)))
+        if words == required:
+            families.append(pending)
+            pending, words, required, charges = [], set(), set(), set()
+    if pending:
+        raise SDPCertificateRepairFailed("explicit U(1) projection family is not closed under Pauli basis change")
+    return families + diagonal
 
 
 def _charge_proposal_in_pauli_basis(
     problem: dict[str, object],
     hamiltonian: dict[str, object],
     proposal: dict[str, object],
+    progress=None,
 ):
     """Apply ``G_pauli = T^dagger G_charge T`` to an untrusted float proposal."""
     body = problem["body"]
     pauli_bases, real_parts, imaginary_parts = [], [], []
-    for group in _charge_projection_groups(problem):
+    groups = _charge_projection_groups(problem)
+    for ordinal, group in enumerate(groups, 1):
+        if progress is not None:
+            progress("exact projection: charge-to-Pauli family=%d/%d start" % (ordinal, len(groups)))
         pauli_words, pauli_gram = _charge_group_in_pauli_basis(
             problem, hamiltonian, proposal, group)
         pauli_bases.append(pauli_words)
         real_parts.append(pauli_gram.real.tolist())
         imaginary_parts.append(pauli_gram.imag.tolist())
+        if progress is not None:
+            progress("exact projection: charge-to-Pauli family=%d/%d done words=%d" %
+                     (ordinal, len(groups), len(pauli_words)))
     pauli_problem = SDP.compile_sdp_problem(
         hamiltonian, energy_scope=body["energy_scope"], gram_bases=pauli_bases,
         number_localizing=body.get("number_localizing", False),
@@ -1110,7 +1137,7 @@ def exact_certificate_from_proposal(
                 pass
     observe("exact projection: charge-to-Pauli transform start")
     projection_problem, projection_proposal = (
-        _charge_proposal_in_pauli_basis(problem, hamiltonian, proposal)
+        _charge_proposal_in_pauli_basis(problem, hamiltonian, proposal, progress=observe)
         if charge_graded else (problem, proposal)
     )
     observe("exact projection: rationalization and affine correction start")

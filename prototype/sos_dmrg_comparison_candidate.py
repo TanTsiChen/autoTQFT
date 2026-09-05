@@ -549,6 +549,122 @@ def occupation_pair_gram_bases(site_count: int) -> list[list[str]]:
             for i, j in combinations(range(site_count), 2)]
 
 
+def particle_hopping_edges(hamiltonian, *, fermionic=False):
+    """All nonzero physical hopping supports of a hopping/density Hamiltonian.
+
+    The Pauli subject, not geometry annotations, decides the graph. For CAR,
+    the exact JW string must fill the interval between the two X/Y endpoints;
+    it is not interpreted as additional physical sites. Unsupported higher
+    body terms fail closed. Torus multiplicities remain in H; duplicate
+    supports describe one local Gram constraint, not a change to H.
+    """
+    PH.validate_hamiltonian(hamiltonian)
+    if type(fermionic) is not bool:
+        raise ValueError("hopping graph requires a Boolean algebra selector")
+    edges = set()
+    for term in hamiltonian["body"]["subject"]["terms"]:
+        word = term["pauli_word"]
+        endpoints = tuple(i for i, letter in enumerate(word) if letter in "XY")
+        if not endpoints and word.count("Z") <= 2:
+            continue
+        if len(endpoints) != 2:
+            raise ValueError("local particle levels require only hopping, density, and density-pair terms")
+        i, j = endpoints
+        if any(letter != ("Z" if fermionic and i < k < j else "I")
+               for k, letter in enumerate(word) if k not in endpoints):
+            raise ValueError("hopping term does not have the declared qubit/CAR string structure")
+        edges.add(endpoints)
+    return sorted(edges)
+
+
+def bond_coherence_gram_bases(site_count, edges, *, fermionic=False):
+    """Two independent four-word charge cones on every selected physical bond.
+
+    Charge -1 uses {a_i, Z_j a_i, a_j, Z_i a_j}. It contains
+    q_i=a_i(1-n_j), q_j=a_j(1-n_i), whose moment positivity couples hopping
+    coherence to the probabilities P10 and P01. The adjoint charge +1 block
+    is retained too: the sum of all eight diagonal squares is exactly 4 I
+    per bond, so common-shift exact certificate repair remains applicable.
+    No cross-products between different bonds are added.
+    """
+    if type(site_count) is not int or site_count < 1 or type(fermionic) is not bool:
+        raise ValueError("bond coherence requires a positive site count and Boolean algebra selector")
+    selected = set()
+    for edge in edges:
+        if (type(edge) not in (list, tuple) or len(edge) != 2
+                or any(type(i) is not int or not 0 <= i < site_count for i in edge)
+                or edge[0] == edge[1]):
+            raise ValueError("bond coherence requires pairs of distinct valid sites")
+        selected.add(tuple(sorted(edge)))
+    blocks = []
+    for first, second in sorted(selected):
+        for charge in "-+":
+            words = []
+            for site, spectator in ((first, second), (second, first)):
+                word = list(("Z" * site if fermionic else "I" * site)
+                            + charge + "I" * (site_count-site-1))
+                words.append("".join(word))
+                # The spectator is distinct from the endpoint: Z either
+                # adds to the JW prefix or cancels one of its Z factors.
+                word[spectator] = "I" if word[spectator] == "Z" else "Z"
+                words.append("".join(word))
+            blocks.append(sorted(words))
+    return blocks
+
+
+def particle_coherence_edges(hamiltonian, *, fermionic=False, distance=1):
+    """Every unordered pair at hopping-graph distance <= 1 or <= 2.
+
+    Distance is an explicit finite hierarchy coordinate, not a sampled
+    support cutoff. For fixed hopping degree this adds O(n) local cones as
+    n grows, even when a small test torus happens to have diameter two.
+    """
+    if type(distance) is not int or distance not in (1, 2):
+        raise ValueError("local coherence distance must be the declared level 1 or 2")
+    edges = set(particle_hopping_edges(hamiltonian, fermionic=fermionic))
+    if distance == 2:
+        from itertools import combinations
+        neighbors = [set() for _ in hamiltonian["body"]["subject"]["site_labels"]]
+        for i,j in edges:
+            neighbors[i].add(j)
+            neighbors[j].add(i)
+        edges |= {pair for adjacent in neighbors for pair in combinations(sorted(adjacent), 2)}
+    return sorted(edges)
+
+
+def heisenberg_corner_gram_bases(hamiltonian):
+    """Full local three-spin cones on every open two-bond wedge, not globally.
+
+    Triangles are excluded because the triangle-augmented global basis
+    already contains their full local operator span. Every other connected
+    triple with exactly two hopping edges is included, without sampling.
+    Fixed three-site cones preserve spin/translation structure without
+    imposing SU(2)-averaged expectations on a fixed-Sz state.
+    """
+    from itertools import combinations, product
+    require_su2_invariance(hamiltonian)
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    edges = set(particle_hopping_edges(hamiltonian))
+    neighbors = [set() for _ in range(n)]
+    for i, j in edges:
+        neighbors[i].add(j)
+        neighbors[j].add(i)
+    supports = {tuple(sorted((center, first, second)))
+                for center in range(n) for first, second in combinations(sorted(neighbors[center]), 2)
+                if (first, second) not in edges}
+    blocks = []
+    for support in sorted(supports):
+        groups = {}
+        for letters in product("IZ+-", repeat=3):
+            word = ["I"] * n
+            for site, letter in zip(support, letters):
+                word[site] = letter
+            label = "".join(word)
+            groups.setdefault(SDP.u1_charge(label), []).append(label)
+        blocks.extend(sorted(groups[charge]) for charge in sorted(groups))
+    return blocks
+
+
 INTERIOR_POINT_MAX_WORDS = 70          # Clarabel above this largest-block size is too slow; SCS takes over
 INTERIOR_POINT_MAX_CONE_ENTRIES = 20_000   # ... or above this total embedded cone size (sum over blocks of (2n)^2)
 
@@ -622,7 +738,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     for level in levels:
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
-        use_real_gram = (level == "sdp-u1-triangle-weight-3" and
+        use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners") and
                          all(term["pauli_word"].count("Y") % 2 == 0
                              for term in hamiltonian["body"]["subject"]["terms"])) if real_gram is None else real_gram
         started = time.time()
@@ -652,6 +768,14 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     raise ComparisonDependencyMissing("cvxpy with Clarabel or SCS is not installed (requirements-sdp-solver.txt)")
                 compile_started = time.time()
                 _progress("sos level=%s compile start" % level)
+                if level in ("sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
+                             "sdp-u1-path-coherence", "sdp-u1-car-path-coherence", "sdp-u1-triangle-corners"):
+                    checked_scope = scope if scope is not None else SDP.global_scope()
+                    SDP.validate_energy_scope(checked_scope, hamiltonian)
+                    if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
+                            checked_scope["number_operator"]["site_labels"] !=
+                            hamiltonian["body"]["subject"]["site_labels"]):
+                        raise ValueError("local charge-enrichment levels require the full counted-site U(1) scope")
                 if level in ("sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     fermionic = level == "sdp-u1-car-degree-2"
@@ -660,18 +784,35 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         gram_bases=particle_quadratic_u1_gram_bases(n, fermionic=fermionic),
                         u1_charge_graded=True, number_localizing=True,
                         number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson")
-                elif level == "sdp-u1-triangle-weight-3":
+                elif level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners"):
+                    bases = triangle_augmented_u1_gram_bases(hamiltonian)
+                    if level == "sdp-u1-triangle-corners":
+                        local = heisenberg_corner_gram_bases(hamiltonian)
+                        _progress("local enrichment: corner triples=%d charge_blocks=%d largest_local_block=%d" %
+                                  (len(local)//7, len(local), max(map(len, local), default=0)))
+                        bases += local
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,
-                        gram_bases=triangle_augmented_u1_gram_bases(hamiltonian),
+                        gram_bases=bases,
                         u1_charge_graded=True, number_localizing=True)
-                elif level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs"):
+                elif level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs",
+                               "sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
+                               "sdp-u1-path-coherence", "sdp-u1-car-path-coherence"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
-                    bases = (fermion_linear_u1_gram_bases(n) if "car" in level else
+                    fermionic = "car" in level
+                    bases = (fermion_linear_u1_gram_bases(n) if fermionic else
                              SDP.u1_charge_graded_gram_bases(n, 1, tuple(range(n))))
+                    bases += occupation_pair_gram_bases(n)
+                    if level.endswith("coherence"):
+                        distance = 2 if level.endswith("path-coherence") else 1
+                        edges = particle_coherence_edges(hamiltonian, fermionic=fermionic, distance=distance)
+                        local = bond_coherence_gram_bases(n, edges, fermionic=fermionic)
+                        _progress("local enrichment: hopping_distance=%d pairs=%d charge_blocks=%d largest_local_block=4" %
+                                  (distance, len(edges), len(local)))
+                        bases += local
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,
-                        gram_bases=bases + occupation_pair_gram_bases(n),
+                        gram_bases=bases,
                         u1_charge_graded=True, number_localizing=True)
                 elif level.startswith("sdp-u1-localized-weight-"):
                     problem = SDP.compile_sdp_problem(

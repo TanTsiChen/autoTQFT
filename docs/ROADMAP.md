@@ -45,9 +45,12 @@ more cheaply.
    then integrated only a private coefficient-image seam in the existing Cuntz
    owner and repeated all 28 images and adjoints, 38,416 occurrences, 406
    coordinates, and 784 products within the fixed time, RSS, and swap gates.
-   Next, run one separately preregistered complete Cuntz-context trial without
-   F compilation or artifact-bridge cutover. Do not launch another model arm
-   or full Z14 compile merely because the rho integration is positive.
+   PRES11B then returned all unitary and rho-orthogonality relations but
+   exceeded the fixed time gate inside the ordinary `QQBar` range sum, before
+   covariance. PRES11C changes only that range relation to the accepted
+   grouped coefficient image and exposes its 28 natural products. Do not open
+   covariance, an artifact bridge, another model arm, or a full Z14 compile
+   merely because the rho integration is positive.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
    `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
    claim-scoped executables, 652 sources and 270,267 lines. Select a whole
@@ -204,9 +207,12 @@ invariant identities, returned exact term equality for all 406 coordinates
 and all 784 products, and passed its exact/resource gates. PRES11A then
 qualified the minimal default-off coefficient-image seam through the
 repository-owned rho formulas and orthogonality loop on the same complete
-denominator. It admits one separately preregistered full Cuntz-context trial,
-without F compilation or artifact-bridge cutover; only a later complete
-verified/identified category may reopen proposal allocation.
+denominator. PRES11B attempted the complete context, returned all 224 unitary
+and 784 rho-orthogonality relations, then exceeded the fixed time gate inside
+the ordinary `QQBar` range sum with covariance unstarted. PRES11C targets only
+that range relation through the accepted grouped evaluator. F compilation and
+artifact-bridge cutover remain closed; only a later complete verified and
+identified category may reopen proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 
@@ -219,8 +225,9 @@ See the
 [PRES8 rejection](reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
 [PRES9 rejection](reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
 [PRES10 differential](reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md),
+[PRES11A differential](reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md),
 and
-[PRES11A differential](reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md).
+[PRES11B rejection](reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

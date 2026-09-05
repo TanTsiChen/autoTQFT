@@ -270,8 +270,12 @@ differential returned the same 28 image/adjoint maps, 38,416 occurrences, 406
 coordinates, and 784 products through the repository-owned formula and
 orthogonality functions within the same resource gates. The relative-tower
 builder remains external: no artifact bridge, second Cuntz owner, public
-backend, or general arithmetic abstraction was added. The next architectural
-boundary is one external full-context trial before any cutover decision.
+backend, or general arithmetic abstraction was added. PRES11B then called the
+full context owner once. Its unitary and rho-orthogonality blocks returned, but
+the next ordinary `QQBar` range sum exceeded the fixed time gate before return;
+covariance never started. The next architectural boundary is therefore only
+to reuse the accepted private grouped evaluator for that range sum and expose
+per-image progress. An artifact bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

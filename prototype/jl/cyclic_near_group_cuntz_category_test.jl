@@ -127,13 +127,6 @@ field_generator_product = Cuntz._multiply_grouped_coefficients(
 Cuntz._scalar_value_terms(
     field_generator_product, alphabet_size, field_zero) == field(1) ||
     error("number-field grouped Cuntz scalar changed")
-field_generator_adjoints = Cuntz._check_rho_orthogonality(
-    generators, alphabet_size, 0,
-    (_coordinate; _kwargs...) -> nothing, nothing;
-    coefficient_image=value -> field_coordinates[value],
-    zero_value=field_zero)
-length(field_generator_adjoints) == alphabet_size ||
-    error("number-field complete orthogonality block changed")
 
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))

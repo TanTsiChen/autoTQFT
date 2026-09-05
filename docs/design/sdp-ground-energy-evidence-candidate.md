@@ -472,6 +472,39 @@ Zero extension proves inclusion of the previous relaxation. The full-site
 U(1) scope is required, and the checked real-Gram reduction is enabled by
 default as for the original triangle level.
 
+The opt-in `sdp-u1-connected-triples` level instead joins the complete
+weight-two span and every connected triple into one shared block per charge.
+The triple supports are every pair of incident hopping edges, including
+triangles and open corners. `sdp-u1-connected-plaquettes` additionally includes
+all four-vertex supports containing a four-cycle of that exact graph, with
+every nonidentity Pauli/ladder word on each support. These spans have 1,486
+and 2,215 words on the 3x3 Heisenberg torus. No nonlocal triple is added unless
+it has the declared graph support. At fixed graph degree and support size the
+added words scale linearly with sites, above the retained quadratic baseline;
+the shared Gram matrices and their cross-products still grow polynomially.
+Both levels preserve the full-site number sector and admit the existing
+translation and real-Gram reductions. They do not impose a singlet state or
+change the fixed-Sz problem into a global SU(2) relaxation.
+
+The opt-in `sdp-u1-shared-particle` and `sdp-u1-car-shared-particle` levels
+join the quadratic D/Q/G span, all occupation-pair words, and all distance-two
+conditional hopping words into one block per charge. Every previous star
+span is contained. Full number/hopping localizers remain. The CAR variant
+keeps exact JW strings; a string's length is not physical support size. On a
+diameter-two hard-core graph the span happens to equal full Pauli weight two,
+not the complete system algebra. The basis is independent of particle number;
+low-particle-number tests can be unusually easy and cannot establish accuracy
+at larger or fixed-density systems.
+
+These are genuine strengthenings, not lossless block reductions. For every
+old block b, its word-injection matrix P_b embeds its Gram G_b in the new
+charge block. The sum `sum_b P_b G_b P_b^dagger` is PSD and reproduces all old
+polynomial coefficients, even when words overlap. This proves inclusion;
+the shared cross-entries need not be sums of independently supported blocks.
+Focused controls replay this injection exactly and compare reduced/unreduced
+solves for spin, hard-core and CAR examples. No level is declared to reach
+`1e-4` before its own numerical solve and exact certificate are retained.
+
 `--real-gram` is a separate lossless numerical reduction. It requires the
 Hamiltonian to be real in the computational basis, checked exactly by even
 Pauli-Y parity, and each sector constraint to have definite conjugation parity.

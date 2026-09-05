@@ -793,6 +793,10 @@ def solve_relaxation(
     return {
         "solver": solver,
         "solver_status": program.status,
+        "solver_iterations": program.solver_stats.num_iters,
+        "native_residuals": ({key: float(program.solver_stats.extra_stats["info"][key])
+                              for key in ("res_pri", "res_dual", "gap")}
+                             if solver == "SCS" else None),
         "objective": float(lower.value),
         "multipliers": multiplier_values,
         "gram_real_parts": real_parts,

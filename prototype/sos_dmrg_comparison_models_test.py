@@ -391,6 +391,49 @@ def check_particle_quadratic_basis():
         assert len(pauli_words) == len(words) and reverse == words
 
 
+def check_shared_correlation_bases():
+    from itertools import combinations, product
+    h = C.heisenberg_square(3,3)
+    triples = C.connected_heisenberg_gram_bases(h)
+    plaquettes = C.connected_heisenberg_gram_bases(h,plaquettes=True)
+    flatten = lambda groups: {w for b in groups for w in b}
+    words = flatten(triples)
+    assert len(words) == 352 + 42*27
+    assert len(flatten(plaquettes)) == len(words)+9*81
+    assert flatten(C.triangle_augmented_u1_gram_bases(h)+C.heisenberg_corner_gram_bases(h)) == words
+    for groups in (triples,plaquettes):
+        all_words = flatten(groups)
+        assert len(all_words) == sum(map(len,groups))
+        assert all(len({SDP.u1_charge(w) for w in b}) == 1 for b in groups)
+        for dx,dy in product(range(3),repeat=2):
+            permutation = [(x+dx)%3+3*((y+dy)%3) for y in range(3) for x in range(3)]
+            assert {NB.lattice_word_permutation(w,permutation)[1] for w in all_words} == all_words
+    # No hidden complete weight-three expansion: a well separated triple
+    # on a larger rectangle is absent; every connected triple is present.
+    larger = C.connected_heisenberg_gram_bases(C.heisenberg_square(4,4))
+    supports = {tuple(i for i,a in enumerate(w) if a != "I") for w in flatten(larger)}
+    assert (0,1,2) in supports and (0,5,10) not in supports
+    for car in (False,True):
+        name = "honeycomb_spinless_fermion" if car else "honeycomb_hardcore_boson"
+        particle,_,_,_ = C.build_case(name,"3x2")
+        groups = C.shared_particle_gram_bases(particle,fermionic=car)
+        shared = flatten(groups)
+        old = (C.particle_quadratic_u1_gram_bases(12,fermionic=car)+C.occupation_pair_gram_bases(12)
+               +C.bond_coherence_gram_bases(12,C.particle_coherence_edges(particle,fermionic=car,distance=2),fermionic=car)
+               +C.star_coherence_gram_bases(particle,fermionic=car))
+        assert flatten(old) == shared and sum(map(len,groups)) == len(shared)
+        assert [SDP.u1_charge(b[0]) for b in groups] == [-2,-1,0,1,2]
+        for dx,dy in product(range(3),range(2)):
+            permutation = [2*((x+dx)%3+3*((y+dy)%2))+a for y in range(2) for x in range(3) for a in range(2)]
+            assert {NB.lattice_word_permutation(w,permutation,fermionic=car)[1] for w in shared} == shared
+        if not car:
+            assert shared == flatten(SDP.u1_charge_graded_gram_bases(12,2,tuple(range(12))))
+    # All cycle supports are selected independently of geometry annotations.
+    square = C.heisenberg_square(2,2,boundary="open")
+    assert len(flatten(C.connected_heisenberg_gram_bases(square,plaquettes=True))) == 4**4
+    assert len(flatten(C.connected_heisenberg_gram_bases(square))) < 4**4
+
+
 def check_remaining_model_symmetries():
     """Exact checks on the ACTUAL small-torus Hamiltonians, without a solve.
 
@@ -586,6 +629,7 @@ def check_local_enrichment_bases():
 
 
 def main() -> int:
+    check_shared_correlation_bases()
     check_remaining_model_symmetries()
     check_structural_constraint_scope()
     check_local_enrichment_bases()

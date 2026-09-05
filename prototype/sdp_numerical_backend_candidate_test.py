@@ -287,6 +287,76 @@ def _local_enrichment_control():
         NB.solve_relaxation = original_solver
 
 
+def _shared_correlation_control():
+    """Exact inclusion with overlapping old cones, and matched reduced solves."""
+    from contextlib import redirect_stderr
+    from io import StringIO
+    particles = [(False, _hard_core_boson_ring(4,1,2))]
+    fermion = FH.spinless_fermion_graph([str(i) for i in range(4)],
+        [(i,(i+1)%4,(-1,0)) for i in range(4)],densities=[(i,(i+1)%4,2) for i in range(4)])
+    particles.append((True,FH.jordan_wigner_hamiltonian(fermion)[0]))
+    cases = []
+    for car,h in particles:
+        old = ((C.fermion_linear_u1_gram_bases(4) if car else SDP.u1_charge_graded_gram_bases(4,1,tuple(range(4))))
+               +C.occupation_pair_gram_bases(4)
+               +C.bond_coherence_gram_bases(4,C.particle_coherence_edges(h,fermionic=car,distance=2),fermionic=car)
+               +C.star_coherence_gram_bases(h,fermionic=car))
+        cases.append((h,old,"sdp-u1-car-shared-particle" if car else "sdp-u1-shared-particle",(4,1),car))
+    h = C.heisenberg_square(2,2,boundary="periodic")
+    cases.append((h,C.triangle_augmented_u1_gram_bases(h)+C.heisenberg_corner_gram_bases(h),
+                  "sdp-u1-connected-triples",(2,2),False))
+    for h,old,level,shape,car in cases:
+        scope = SDP.u1_sector_scope(h,2)
+        weak = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=old,u1_charge_graded=True,number_localizing=True)
+        old_result = NB.certify_numerically(h,energy_scope=scope,gram_bases=old,u1_charge_graded=True,
+            number_localizing=True,solver="SCS",solver_tolerance=1e-8)
+        stream = StringIO()
+        with redirect_stderr(stream):
+            row = C.run_sos(h,scope=scope,levels=[level],solver="SCS",solver_tolerance=1e-8,
+                solver_max_iterations=10000,denominator_limit=10**8,translation_shape=shape,
+                translation_algebra="fermion" if car else "qubit")[0]
+        assert row["certified"] and row["lower_bound"] <= _ground(h,scope)+1e-9
+        assert row["numerical_objective"] >= old_result["log"]["numerical_objective"]-3e-6
+        assert row["solver_status"] in ("optimal","optimal_inaccurate")
+        assert row["solver_iterations"] > 0 and all(v >= 0 for v in row["native_residuals"].values())
+        assert "shared " in stream.getvalue() and "exact replay done status=CERTIFIED_LOWER_BOUND" in stream.getvalue()
+        strong = row["exact"]["problem"]
+        field = PH.hamiltonian_field(h)
+        parse = lambda v: PH.parse_scalar(v,field)
+        blocks = strong["body"]["gram_blocks"]
+        real = [[[field.zero() for _ in b["basis_words"]] for _ in b["basis_words"]] for b in blocks]
+        imag = [[[field.zero() for _ in b["basis_words"]] for _ in b["basis_words"]] for b in blocks]
+        targets = {SDP.u1_charge(b["basis_words"][0]):(i,{w:j for j,w in enumerate(b["basis_words"])})
+                   for i,b in enumerate(blocks)}
+        body = old_result["certificate"]["body"]
+        for block,gram in zip(weak["body"]["gram_blocks"],body["gram_matrices"]):
+            target,indices = targets[SDP.u1_charge(block["basis_words"][0])]
+            for r,w in enumerate(block["basis_words"]):
+                for c,v in enumerate(block["basis_words"]):
+                    real[target][indices[w]][indices[v]] += parse(gram["real_part"][r][c])
+                    imag[target][indices[w]][indices[v]] += parse(gram["imaginary_part"][r][c])
+        multipliers = [parse(v) for v in body["multipliers"]]
+        assert strong["body"]["constraint_operators"][:len(multipliers)] == weak["body"]["constraint_operators"]
+        multipliers += [field.zero()]*(len(strong["body"]["constraint_operators"])-len(multipliers))
+        injected = SDP.build_gram_certificate(h,strong,parse(body["lower_bound"]),real,
+            imaginary_parts=imag,multipliers=multipliers,method="shared-overlapping-cone-injection-control")
+        assert SDP.verify_sdp_certificate(h,strong,injected)["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        direct = NB.solve_relaxation(strong,h,solver="SCS",solver_tolerance=1e-8,
+                                    solver_max_iterations=10000,real_gram=level.endswith("triples"))
+        assert abs(direct["objective"]-row["numerical_objective"]) < 3e-6
+    original = NB.solve_relaxation
+    try:
+        def failed(*args,**kwargs):
+            raise NB.SDPSolverUnavailable("injected shared-correlation solver failure")
+        NB.solve_relaxation = failed
+        stream = StringIO()
+        with redirect_stderr(stream):
+            row = C.run_sos(h,scope=scope,levels=["sdp-u1-connected-plaquettes"])[0]
+        assert not row["certified"] and row["exact"] is None and "failed type=SDPSolverUnavailable" in stream.getvalue()
+    finally:
+        NB.solve_relaxation = original
+
+
 def _momentum_reduction_control():
     h = C.heisenberg_square(3, 1)
     scope = SDP.u1_sector_scope(h, 1)
@@ -840,6 +910,7 @@ def main() -> int:
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
+    _shared_correlation_control()
     _su2_optimality_control()
     solvers_used = set()
     _local_enrichment_control()

@@ -660,6 +660,67 @@ def star_coherence_gram_bases(hamiltonian, *, fermionic=False):
     return blocks
 
 
+def shared_particle_gram_bases(hamiltonian, *, fermionic=False):
+    """Join quadratic, occupation and distance-two coherence spans by charge.
+
+    Every old independent block embeds by a coordinate injection; summing
+    its injected PSD Gram matrices proves inclusion, even for overlapping
+    words. New cross-entries correlate different physical bonds. The basis
+    depends on the hopping graph, not particle number or an ED state, and
+    has O(n^2) words at fixed graph degree. CAR strings remain exact.
+    On a diameter-two hard-core graph this equals Pauli weight <= 2;
+    it is not a full-system or a full-sector operator basis.
+    """
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    bases = particle_quadratic_u1_gram_bases(n, fermionic=fermionic)
+    bases += occupation_pair_gram_bases(n)
+    bases += bond_coherence_gram_bases(n,
+        particle_coherence_edges(hamiltonian, fermionic=fermionic, distance=2), fermionic=fermionic)
+    groups = {}
+    for word in sorted({w for block in bases for w in block}):
+        groups.setdefault(SDP.u1_charge(word), []).append(word)
+    return [groups[q] for q in sorted(groups)]
+
+
+def connected_heisenberg_gram_bases(hamiltonian, *, plaquettes=False):
+    """Shared weight-two span plus EVERY connected triple, optionally 4-cycles.
+
+    Includes complete XYZ (equivalently Z/+/-) words on the selected supports.
+    All equal-charge cross-products remain in one Gram cone, unlike the
+    independent corner cones. A plaquette is any four-vertex support with a
+    graph cycle through all four vertices, derived from exact nonzero H.
+    Fixed support sizes 3/4, no complete-system algebra or spin assumption.
+    """
+    from itertools import combinations, product
+    if type(plaquettes) is not bool:
+        raise ValueError("plaquettes must be Boolean")
+    require_su2_invariance(hamiltonian)
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    neighbors = [set() for _ in range(n)]
+    for i, j in particle_hopping_edges(hamiltonian):
+        neighbors[i].add(j)
+        neighbors[j].add(i)
+    supports = {tuple(sorted((j, i, k))) for j, adjacent in enumerate(neighbors)
+                for i, k in combinations(sorted(adjacent), 2)}
+    if plaquettes:
+        # Each pair of opposite vertices and two common neighbors defines
+        # a four-cycle. Set semantics remove repetitions, never select a subset.
+        for i, j in combinations(range(n), 2):
+            supports.update(tuple(sorted((i, j, a, b)))
+                            for a, b in combinations(sorted(neighbors[i] & neighbors[j]), 2))
+    words = {w for block in SDP.u1_charge_graded_gram_bases(n, min(2, n), tuple(range(n))) for w in block}
+    for support in sorted(supports):
+        for letters in product("Z+-", repeat=len(support)):
+            word = ["I"] * n
+            for site, letter in zip(support, letters):
+                word[site] = letter
+            words.add("".join(word))
+    groups = {}
+    for word in sorted(words):
+        groups.setdefault(SDP.u1_charge(word), []).append(word)
+    return [groups[q] for q in sorted(groups)]
+
+
 def heisenberg_corner_gram_bases(hamiltonian):
     """Full local three-spin cones on every open two-bond wedge, not globally.
 
@@ -828,7 +889,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
         su2_level = level.startswith("sdp-su2-")
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
-        use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality") and
+        use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality",
+                                  "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes") and
                          all(term["pauli_word"].count("Y") % 2 == 0
                              for term in hamiltonian["body"]["subject"]["terms"])) if real_gram is None else real_gram
         if su2_level:
@@ -865,7 +927,9 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 if level in ("sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
                              "sdp-u1-path-coherence", "sdp-u1-car-path-coherence",
                              "sdp-u1-star-coherence", "sdp-u1-car-star-coherence", "sdp-u1-triangle-corners",
-                             "sdp-u1-star-optimality", "sdp-u1-car-star-optimality", "sdp-u1-triangle-optimality"):
+                             "sdp-u1-star-optimality", "sdp-u1-car-star-optimality", "sdp-u1-triangle-optimality",
+                             "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
+                             "sdp-u1-shared-particle", "sdp-u1-car-shared-particle"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
@@ -881,6 +945,21 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         hamiltonian, energy_scope=SDP.global_scope(), gram_bases=[words],
                         stationarity_probes=probes if level != "sdp-su2-triangle" else (),
                         ground_state_psd_bases=psd_bases if level.endswith("optimality") else (), progress=_progress)
+                elif level in ("sdp-u1-shared-particle", "sdp-u1-car-shared-particle"):
+                    fermionic = "car" in level
+                    bases = shared_particle_gram_bases(hamiltonian, fermionic=fermionic)
+                    _progress("shared particle correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope, gram_bases=bases,
+                        u1_charge_graded=True, number_localizing=True,
+                        number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson",
+                        progress=_progress)
+                elif level in ("sdp-u1-connected-triples", "sdp-u1-connected-plaquettes"):
+                    bases = connected_heisenberg_gram_bases(hamiltonian, plaquettes=level.endswith("plaquettes"))
+                    _progress("shared spin correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope, gram_bases=bases,
+                        u1_charge_graded=True, number_localizing=True, progress=_progress)
                 elif level in ("sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     fermionic = level == "sdp-u1-car-degree-2"
@@ -888,7 +967,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         hamiltonian, energy_scope=scope,
                         gram_bases=particle_quadratic_u1_gram_bases(n, fermionic=fermionic),
                         u1_charge_graded=True, number_localizing=True,
-                        number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson")
+                        number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson",
+                        progress=_progress)
                 elif level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality"):
                     bases = triangle_augmented_u1_gram_bases(hamiltonian)
                     if level == "sdp-u1-triangle-corners":
@@ -985,6 +1065,9 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                translation_algebra=translation_algebra, su2_graded=su2_level,
                                                progress=_progress)
                 entry["cone_dimensions"] = proposal["cone_dimensions"]
+                entry["solver_status"] = proposal["solver_status"]
+                entry["solver_iterations"] = proposal["solver_iterations"]
+                entry["native_residuals"] = proposal["native_residuals"]
                 entry["su2_multiplicity_blocks"] = proposal["su2_multiplicity_blocks"]
                 entry["solver_wall_seconds"] = proposal["wall_seconds"]
                 entry["solver_preparation_wall_seconds"] = proposal["preparation_wall_seconds"]

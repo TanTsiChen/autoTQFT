@@ -265,22 +265,27 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
                        != (0 if sign == 1 else denominator) for (x, y), sign in stabilizer):
                     continue                    # exact nontrivial stabilizer character has zero subspace
                 paired = real_gram and (kx, ky) != negative
-                normalization = math.sqrt((2 if paired else 1) / len(orbit))
+                # Column normalization is unnecessary for a PSD congruence.
+                # Unnormalized characters keep the common orders 1,2,3,4,6
+                # in QQ(sqrt(3)), allowing exact cancellation before conversion
+                # to solver floats (rather than amplifying tiny spurious rows).
                 cosine, sine = {}, {}
                 for destination, ((x, y), sign) in orbit.items():
                     phase = (kx * x * ly + ky * y * lx) % denominator
                     # Only analytically exact zeros are removed; no threshold.
-                    if (4 * phase) % denominator == 0:
-                        quarter = (4 * phase // denominator) % 4
-                        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[quarter]
+                    if (12 * phase) % denominator == 0:
+                        twelfth = (12 * phase // denominator) % 12
+                        root = math.sqrt(3) / 2
+                        c, s = ((1, 0), (root, 0.5), (0.5, root), (0, 1), (-0.5, root), (-root, 0.5),
+                                (-1, 0), (-root, -0.5), (-0.5, -root), (0, -1), (0.5, -root), (root, -0.5))[twelfth]
                     else:
                         angle = 2 * math.pi * phase / denominator
                         c, s = math.cos(angle), math.sin(angle)
                     value = c if real_gram else complex(c, s)
                     if value:
-                        cosine[destination] = sign * normalization * value
+                        cosine[destination] = sign * value
                     if paired and s:
-                        sine[destination] = sign * normalization * s
+                        sine[destination] = sign * s
                 columns.setdefault((kx, ky), []).append(cosine)
                 if paired:
                     columns[(kx, ky)].append(sine)
@@ -293,7 +298,9 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
                     rows.append(row)
                     cols.append(col)
                     values.append(value)
-            matrices.append(sparse.csr_matrix((values, (rows, cols)), shape=(len(words), len(basis))))
+            matrix = sparse.csr_matrix((values, (rows, cols)), shape=(len(words), len(basis)))
+            if matrix.shape[1]:
+                matrices.append(matrix)
         if sum(matrix.shape[1] for matrix in matrices) != len(words):
             raise SDPCertificateRepairFailed("translation character dimensions do not account for the full Gram basis")
         result[block_index] = matrices
@@ -302,11 +309,24 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
     return result, cone_ids
 
 
-def _translation_gram_map(blocks, variable_index, parities, congruences, cone_ids, *, real_gram=True):
+def _translation_gram_map(blocks, variable_index, parities, congruences, cone_ids, *, real_gram=True, exact_roots=False):
     """Sparse map from shared momentum/local cones to ALL original entries."""
     from array import array
     import scipy.sparse as sparse
     rows, columns, values = array("q"), array("q"), array("d")
+    root = math.sqrt(3) / 2
+    components = {0: (0, 0), 0.5: (1, 0), -0.5: (-1, 0), 1: (2, 0), -1: (-2, 0),
+                  root: (0, 1), -root: (0, -1)}
+    exact = exact_roots and all(z.real in components and z.imag in components
+                for group in congruences for matrix in group for z in matrix.data)
+    rational_values, radical_values = array("q"), array("q")
+    def product_parts(left, right):
+        a, b = left; c, d = right
+        return a*c + 3*b*d, a*d + b*c
+    def append(key, column, pair):
+        if pair[0] or pair[1]:
+            rows.append(variable_index[key]); columns.append(column)
+            rational_values.append(pair[0]); radical_values.append(pair[1])
     sizes = [0] * (1 + max(i for group in cone_ids for i in group))
     for transforms, ids in zip(congruences, cone_ids):
         for transform, i in zip(transforms, ids):
@@ -333,6 +353,29 @@ def _translation_gram_map(blocks, variable_index, parities, congruences, cone_id
                         for d, right in entries[c]:
                             i, j = min(a, d), max(a, d)
                             real_column = offset + i * m - i * (i + 1) // 2 + j
+                            if exact:
+                                rr = product_parts(components[left.real], components[right.real])
+                                ii = product_parts(components[left.imag], components[right.imag])
+                                ir = product_parts(components[left.imag], components[right.real])
+                                ri = product_parts(components[left.real], components[right.imag])
+                                re = (rr[0]+ii[0], rr[1]+ii[1])
+                                im = (ir[0]-ri[0], ir[1]-ri[1])
+                                if real_gram:
+                                    append((b, r, c, part), real_column, (sign*re[0], sign*re[1]))
+                                else:
+                                    append((b, r, c, SDP.GRAM_PART_REAL), real_column, re)
+                                    if r != c:
+                                        append((b, r, c, SDP.GRAM_PART_IMAGINARY), real_column, im)
+                                    if a != d:
+                                        imaginary_column = (offset + m*(m+1)//2 + i*(m-1)
+                                                            - i*(i-1)//2 + j-i-1)
+                                        orientation = 1 if a < d else -1
+                                        append((b, r, c, SDP.GRAM_PART_REAL), imaginary_column,
+                                               (-orientation*im[0], -orientation*im[1]))
+                                        if r != c:
+                                            append((b, r, c, SDP.GRAM_PART_IMAGINARY), imaginary_column,
+                                                   (orientation*re[0], orientation*re[1]))
+                                continue
                             if real_gram:
                                 rows.append(variable_index[(b, r, c, part)])
                                 columns.append(real_column)
@@ -353,7 +396,42 @@ def _translation_gram_map(blocks, variable_index, parities, congruences, cone_id
                                         rows.append(variable_index[(b, r, c, SDP.GRAM_PART_IMAGINARY)])
                                         columns.append(column)
                                         values.append(value.imag)
-    return sparse.csr_matrix((values, (rows, columns)), shape=(len(variable_index), variable_count)), sizes
+    shape = (len(variable_index), variable_count)
+    if exact:
+        # The represented map is (rational + sqrt(3)*radical)/4.
+        return (sparse.csr_matrix((rational_values, (rows, columns)), shape=shape),
+                sparse.csr_matrix((radical_values, (rows, columns)), shape=shape)), sizes
+    return sparse.csr_matrix((values, (rows, columns)), shape=shape), sizes
+
+
+def _assemble_translation_system(system, transform, *, binary_exact=True):
+    """Cancel exact QQ(sqrt(3)) Fourier coefficients BEFORE solver conversion.
+
+    Every rational Gram coefficient is represented exactly as a binary float
+    here. Bounded int64 arithmetic is used only after proving a conservative
+    no-overflow bound. Outside that kernel, the untrusted numerical proposer
+    falls back to ordinary floating assembly; the exact certificate still
+    decides validity. No row or small coefficient is thresholded away.
+    """
+    import numpy as np
+    if not isinstance(transform, tuple):
+        return system @ transform, "floating"
+    rational, radical = transform
+    if not binary_exact:
+        return system @ ((rational.astype(float) + math.sqrt(3)*radical)/4), "floating-coefficient-fallback"
+    fractions = [Fraction(float(v)) for v in system.data]
+    denominator = max((f.denominator for f in fractions), default=1)
+    integers = [f.numerator * (denominator // f.denominator) for f in fractions]
+    max_a = max(map(abs, integers), default=0)
+    max_t = max((abs(int(v)) for matrix in transform for v in matrix.data), default=0)
+    row_entries = max(np.diff(system.indptr), default=0)
+    if max(max_a, max_t, max_a*max_t*int(row_entries)) >= 2**63:
+        return system @ ((rational.astype(float) + math.sqrt(3)*radical)/4), "floating-overflow-fallback"
+    exact_system = system.copy()
+    exact_system.data = np.asarray(integers, dtype=np.int64)
+    first = (exact_system @ rational).astype(float)
+    second = (exact_system @ radical).astype(float)
+    return (first + math.sqrt(3)*second) / (4*denominator), "exact-QQ-sqrt3"
 
 
 # ---------------------------------------------------------------------------
@@ -456,6 +534,7 @@ def solve_relaxation(
     rows = body["coefficient_constraints"]
     equation_count = len(rows)
     row_indices, column_indices, values = [], [], []
+    gram_binary_exact = True
     bound_coefficients = np.zeros(equation_count)
     multiplier_coefficients = np.zeros((equation_count, max(operator_count, 1)))
     right_hand_side = np.zeros(equation_count)
@@ -468,7 +547,11 @@ def solve_relaxation(
                 continue                  # fixed to zero in the exactly rephased real basis
             row_indices.append(i)
             column_indices.append(variable_index[key])
-            values.append(float(Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])))
+            coefficient = Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])
+            value = float(coefficient)
+            if translation_shape is not None and Fraction(value) != coefficient:
+                gram_binary_exact = False
+            values.append(value)
         bound_coefficients[i] = row["lower_bound_coefficient"]
         for k, value in enumerate(row["multiplier_coefficients"]):
             multiplier_coefficients[i, k] = _scalar_float(value, field)
@@ -482,19 +565,31 @@ def solve_relaxation(
         congruences, cone_ids = _translation_congruences(
             problem, hamiltonian, translation_shape, real_gram=real_gram,
             fermionic=translation_algebra == "fermion")
-        transform, reduced_sizes = _translation_gram_map(blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram)
+        transform, reduced_sizes = _translation_gram_map(
+            blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
+            exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
         cone_dimensions = [(1 if real_gram else 2) * m for m in reduced_sizes]
-        system = system @ transform
+        system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
+        observe("numerical preparation: Fourier coefficient assembly=" + assembly)
         reduced_upper = []
         for m, dimension in zip(reduced_sizes, cone_dimensions):
-            matrix = cp.Variable((dimension, dimension), PSD=True)
-            positions = [c * dimension + r for r in range(m) for c in range(r, m)]
-            if not real_gram:
-                reduced_constraints += [matrix[:m, :m] == matrix[m:, m:], matrix[:m, m:] == -matrix[m:, :m]]
-                positions += [c * dimension + m + r for r in range(m) for c in range(r + 1, m)]
+            matrix = (cp.Variable((m, m), PSD=True) if real_gram else cp.Variable((m, m), hermitian=True))
+            positions = [c * m + r for r in range(m) for c in range(r, m)]
             selection = sparse.csr_matrix((np.ones(len(positions)), (np.arange(len(positions)), positions)),
-                                          shape=(len(positions), dimension * dimension))
-            reduced_upper.append(selection @ cp.vec(matrix, order="F"))
+                                          shape=(len(positions), m * m))
+            if real_gram:
+                reduced_upper.append(selection @ cp.vec(matrix, order="F"))
+            else:
+                # Hermitian variables encode A^T=A and B^T=-B directly.
+                # Do not introduce redundant equalities between the four
+                # blocks of a free 2m-dimensional real PSD matrix.
+                reduced_constraints.append(matrix >> 0)
+                reduced_upper.append(cp.real(selection @ cp.vec(matrix, order="F")))
+                positions = [c*m + r for r in range(m) for c in range(r+1, m)]
+                if positions:
+                    selection = sparse.csr_matrix((np.ones(len(positions)), (np.arange(len(positions)), positions)),
+                                                  shape=(len(positions), m*m))
+                    reduced_upper.append(cp.imag(selection @ cp.vec(matrix, order="F")))
             reduced_embeddings.append(matrix)
         x = cp.hstack(reduced_upper)
     else:
@@ -573,9 +668,6 @@ def solve_relaxation(
             embedding = np.zeros((n, n), dtype=float if real_gram else complex)
             for transform, cone_id in zip(congruences[ordinal], cone_ids[ordinal]):
                 value = np.asarray(reduced_embeddings[cone_id].value)
-                m = transform.shape[1]
-                if not real_gram:
-                    value = (value[:m, :m] + value[m:, m:]) / 2 + 1j * (value[m:, :m] - value[:m, m:]) / 2
                 embedding += transform @ value @ transform.conj().T
         if real_gram:
             phases = np.array([1j if parity else 1 for parity in parities[ordinal]])

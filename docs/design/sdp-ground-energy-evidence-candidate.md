@@ -373,6 +373,23 @@ numerical controls check shared local cones, signed pair stabilizers and
 exact certificates. No reflection symmetry is assumed from a lattice label,
 and opposite momenta are not identified for a chiral Hamiltonian.
 
+For translation groups whose exponent divides 12, Fourier coefficient
+matching is assembled as rational plus sqrt(3) times rational. Characters
+are unnormalized (column scaling is immaterial to a PSD congruence), so no
+orbit-normalization radicals enter the map. The rational Gram system and
+both Fourier components are multiplied with exact integer accumulation,
+after checking binary representability and an int64 no-overflow bound.
+Only then are coefficients converted to solver floats. This cancels exact
+zero rows; it does not threshold small coefficients, delete equations, or
+infer exactness from proximity to a root of unity. Other group exponents or
+unsupported arithmetic ranges use untrusted floating assembly and the same
+mandatory exact certificate replay. Complex reduced cones use directly
+parameterized Hermitian variables, avoiding redundant equalities between the
+four blocks of a freely parameterized real embedding. A reduced cone is not
+a solver-success guarantee: the 12-mode CAR control exposed an interior-point
+numerical failure even after exact zero-row cancellation. First-order and
+interior-point proposals remain separate, explicitly selected experiments.
+
 Translation reduction neither changes the selected operator span nor the
 energy scope. In particular it does not replace the odd Heisenberg torus's
 fixed-Sz problem by a global SU(2)-averaged one: those finite relaxations

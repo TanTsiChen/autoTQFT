@@ -104,6 +104,7 @@ def _momentum_reduction_control():
         groups, _ = NB._translation_congruences(p, h, (3, 1), real_gram=real)
         for group in groups:
             u = np.hstack([matrix.toarray() for matrix in group])
+            u = u / np.linalg.norm(u, axis=0)
             assert np.max(np.abs(u.conj().T @ u - np.eye(u.shape[0]))) < 1e-12
         general = NB.solve_relaxation(p, h, real_gram=real)
         reduced = NB.solve_relaxation(p, h, real_gram=real, translation_shape=(3, 1))
@@ -123,8 +124,8 @@ def _momentum_reduction_control():
                                  geometry={}, boundary="periodic", parameters={})
     cp = SDP.compile_sdp_problem(chiral, energy_scope=SDP.u1_sector_scope(chiral, 1),
                                  pauli_weight_max=2, u1_charge_graded=True, number_localizing=True)
-    general = NB.solve_relaxation(cp, chiral)
-    reduced = NB.solve_relaxation(cp, chiral, translation_shape=(3, 1))
+    general = NB.solve_relaxation(cp, chiral, solver_tolerance=1e-10)
+    reduced = NB.solve_relaxation(cp, chiral, translation_shape=(3, 1), solver_tolerance=1e-10)
     assert abs(general["objective"] - reduced["objective"]) < 1e-7
     assert abs(reduced["objective"] - (1 - 3 * np.sqrt(3))) < 1e-6
     # Odd-Y Pauli basis phases must also be inverted correctly after the
@@ -146,6 +147,7 @@ def _momentum_reduction_control():
         groups, _ = NB._translation_congruences(rp, ring, (3, 1, 2), real_gram=real)
         for block, group in zip(rp["body"]["gram_blocks"], groups):
             u = np.hstack([matrix.toarray() for matrix in group])
+            u = u / np.linalg.norm(u, axis=0)
             assert u.shape[1] == len(block["basis_words"])
             assert np.max(np.abs(u.conj().T @ u - np.eye(u.shape[0]))) < 1e-12
     # Valid SDP, but deliberately non-invariant selected span.
@@ -209,6 +211,7 @@ def _fermionic_translation_and_local_orbits_control():
         assert len(set(i for block in ids[3:] for i in block)) == 2
         for group in groups:
             transform = np.hstack([m.toarray() for m in group])
+            transform = transform / np.linalg.norm(transform, axis=0)
             assert np.max(np.abs(transform.conj().T @ transform - np.eye(transform.shape[0]))) < 1e-12
         general = NB.solve_relaxation(p, h)
         reduced = NB.solve_relaxation(p, h, translation_shape=(4, 1),
@@ -238,11 +241,42 @@ def _fermionic_translation_and_local_orbits_control():
         groups, _ = NB._translation_congruences(dqg, h, (4, 1), real_gram=False, fermionic=fermionic)
         for group in groups:
             transform = np.hstack([m.toarray() for m in group])
+            transform = transform / np.linalg.norm(transform, axis=0)
             assert np.max(np.abs(transform.conj().T @ transform - np.eye(transform.shape[0]))) < 1e-12
         if fermionic:
             plain = NB.solve_relaxation(dqg, h)
             momentum = NB.solve_relaxation(dqg, h, translation_shape=(4, 1), translation_algebra="fermion")
             assert abs(plain["objective"] - momentum["objective"]) < 1e-7
+
+
+def _exact_fourier_assembly_control():
+    import scipy.sparse as sparse
+    # Integer accumulation proves the first entry is ZERO. The second small
+    # but genuinely nonzero entry must remain: there is no zero threshold.
+    a = sparse.csr_matrix([[0.75, -0.25, -0.5, 0], [0, 0, 0, 2.**-60]])
+    q = sparse.csr_matrix([[4, 0], [4, 0], [4, 0], [0, 4]], dtype=np.int64)
+    zero = sparse.csr_matrix(q.shape, dtype=np.int64)
+    # The deliberately enormous common denominator triggers the safe float
+    # fallback instead of overflowing int64. It must not silently zero data.
+    out, method = NB._assemble_translation_system(a, (q, zero))
+    assert out[0, 0] == 0 and out[1, 1] == 2.**-60
+    assert method == "floating-overflow-fallback"
+    a = sparse.csr_matrix([[0.75, -0.25, -0.5, 0], [0, 0, 0, 2.**-30]])
+    out, method = NB._assemble_translation_system(a, (q, zero))
+    assert out[0, 0] == 0 and out[1, 1] == 2.**-30 and method == "exact-QQ-sqrt3"
+    out, method = NB._assemble_translation_system(a, (zero, q))
+    assert out[0, 0] == 0 and abs(out[1, 1] - np.sqrt(3)*2.**-30) < 1e-24
+    assert method == "exact-QQ-sqrt3"
+    # A fifth root lies outside this quadratic kernel; all its characters
+    # remain in the numerical fallback and still span the full basis.
+    h = _hard_core_boson_ring(5, 1, 2)
+    p = SDP.compile_sdp_problem(h, energy_scope=SDP.u1_sector_scope(h, 2),
+                               pauli_weight_max=1, u1_charge_graded=True)
+    groups, _ = NB._translation_congruences(p, h, (5, 1), real_gram=False)
+    for group in groups:
+        u = np.hstack([matrix.toarray() for matrix in group])
+        u = u / np.linalg.norm(u, axis=0)
+        assert np.max(np.abs(u.conj().T @ u - np.eye(u.shape[0]))) < 1e-12
 
 
 def _native_solver_progress_control():
@@ -441,6 +475,7 @@ def main() -> int:
     solvers_used = set()
     _momentum_reduction_control()
     _fermionic_translation_and_local_orbits_control()
+    _exact_fourier_assembly_control()
     _native_solver_progress_control()
     _particle_quadratic_control()
     _distributed_projection_control()

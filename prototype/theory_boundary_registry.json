@@ -449,11 +449,10 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "The frozen GHY source universe still contains 21 source-field-absent records and one source-parse conflict. Historical proposal evidence authenticates 20 WZW coordinates, one broken locator, and the Lee--Yang 6 != 8 cardinality contradiction, but none has comparison-mapping, source-correction, external-error, product, or writer authority. The completed proposal generators are retired; any disposition now requires an explicit human decision and the minimum consumed successor action.",
-      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The generic external-error contract still requires a strong exact grade and CONFIRMED human review, and its candidate admission layer still grants no record disposition or external-error authority.",
+      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The generic external-error dossier validator still requires a strong exact grade and CONFIRMED human review, but no current release admission consumer or five-disposition assembler exists; therefore no record disposition or external-error authority follows.",
       "locations": [
         "prototype/source_universe_ghy_online.py",
         "prototype/external_error_dossier.py",
-        "prototype/external_error_dossier_admission.py",
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
@@ -468,10 +467,6 @@
         {
           "path": "prototype/external_error_dossier.py",
           "token": "REVIEW_STATES = {\"PENDING\", \"CONFIRMED\", \"REJECTED\"}"
-        },
-        {
-          "path": "prototype/external_error_dossier_admission.py",
-          "token": "release_admissible()`` is never evidence"
         }
       ],
       "controls": [],
@@ -481,7 +476,7 @@
       "required_tests": [
         "every frozen unresolved record remains present exactly once with unchanged source parse state",
         "generic external-error validation rejects missing exact evidence and nonhuman or nonconfirmed review",
-        "candidate admission remains item-level OPEN with every disposition and authority false",
+        "the dossier-only grade/review predicate is never treated as admission or external-error evidence",
         "a future mapping or error disposition binds and replays the immutable historical evidence through a minimum consumed successor"
       ]
     },

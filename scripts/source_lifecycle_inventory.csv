@@ -212,8 +212,6 @@ prototype/external_a1_exact_presentation_bridge_decision_test.py,claim-scoped
 prototype/external_a1_levels_2_4_exact_presentation_bridge_decision.py,claim-scoped
 prototype/external_a1_levels_2_4_exact_presentation_bridge_decision_test.py,claim-scoped
 prototype/external_error_dossier.py,claim-scoped
-prototype/external_error_dossier_admission.py,claim-scoped
-prototype/external_error_dossier_admission_test.py,claim-scoped
 prototype/external_error_dossier_test.py,claim-scoped
 prototype/external_multiplicity_census_preflight.py,claim-scoped
 prototype/external_multiplicity_census_preflight_test.py,claim-scoped

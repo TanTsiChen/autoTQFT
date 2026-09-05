@@ -936,9 +936,13 @@ frozen five-pair experiment tested cross-pair QQBar product reuse: later pairs
 reused 57--64 percent of products, but the pair core improved only from
 196.425 to 191.355 seconds, 2.58 percent, with no material RSS change. The
 69-line candidate was removed and the retained Cuntz source/test again match
-the protected pre-audit bytes. The next performance question must target
-distinct signature cancellation or a common coefficient home and pass an
-exact fixed-workload differential before another full Z14 or LLM launch. See
+the protected pre-audit bytes. A separately preregistered external signed-
+cancellation diagnostic reduced every fixed pair from 38 to 22 remaining
+signature terms, but improved the five-pair core only from 196.425 to 134.200
+seconds, 1.46x rather than the required 2x. It therefore added no repository
+code. The next performance question is a bounded common algebraic coefficient-
+home feasibility audit, followed only if justified by the same exact fixed-
+workload differential before another full Z14 or LLM launch. See
 the [audit report](docs/reports/p1-a-held-out-question-and-z14-product-cache-audit-2026-09-04.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.

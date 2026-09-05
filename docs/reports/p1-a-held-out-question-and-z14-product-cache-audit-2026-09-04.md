@@ -27,6 +27,12 @@ did not materially change peak memory. It was therefore removed rather than
 becoming permanent complexity. The retained Cuntz source and focused control
 are byte-identical to the protected pre-audit checkpoint.
 
+A separately preregistered external diagnostic then cancelled equal exact
+products up to sign inside each coefficient signature. That reduced the
+remaining terms from 38 to 22 for every fixed pair, but the five-pair core
+improved only 1.46x, below the declared 2x retention threshold. No signed-
+cancellation implementation was added to the repository.
+
 This is a negative method result and a proposal-question decision. It is not
 a category result, a Z14 restart, an LLM experiment, a novelty result, a
 coefficient-home selection, or a release/product action.
@@ -112,6 +118,38 @@ are excluded. Their transcript SHA-256 values are
 and
 `0fde1c66d8ceb2523d3d1ecc48677f4e19d0b1d23745575df89f12f902cee4e1`.
 
+## Rejected signed-cancellation hypothesis
+
+The follow-up diagnostic used the same fixed exact Z14 artifact and the same
+five off-diagonal pairs. It changed no repository source. After computing the
+same 28 exact coefficient products and four coefficient signatures per pair,
+it combined equal products up to sign and cancelled their integer
+multiplicities before the remaining `QQBar` sum. Each pair reduced 38
+signature terms to 22, two of the four signatures cancelled completely, and
+the final Cuntz element remained the literal exact zero.
+
+| Pair | Protected baseline seconds | Signed-cancellation seconds | Speedup |
+| --- | ---: | ---: | ---: |
+| 1 x 15 | 30.600 | 18.834 | 1.62x |
+| 1 x 16 | 43.243 | 29.685 | 1.46x |
+| 1 x 17 | 39.156 | 28.952 | 1.35x |
+| 1 x 18 | 39.043 | 27.293 | 1.43x |
+| 1 x 19 | 44.382 | 29.436 | 1.51x |
+| **Five-pair core** | **196.425** | **134.200** | **1.46x** |
+
+The pair core decreased by 31.68 percent, but remained above the preregistered
+98.213-second retention ceiling. The setup-plus-pair interval was 179.177
+seconds versus the protected 242.212 seconds, or 1.35x faster. Whole-process
+wall time was 347.01 seconds versus 413.80 seconds, or 1.19x faster. Peak RSS
+was 1,623,015,424 bytes and the process used zero swaps. The external
+diagnostic transcript has SHA-256
+`615c590a0d7497b8f1bc8991bda13e7cc22271ee56ebb8e4ba57832bd01694d1`.
+
+This establishes that signed cancellation is mathematically real but still
+leaves distinct `QQBar` arithmetic as the dominant cost. Because it failed
+the fixed 2x gate, retaining a second multiplier implementation would weaken
+the repository's focus and maintainability for an insufficient gain.
+
 ## Scientific and code decision
 
 Product reuse was real but not the dominant cost. The observed long interval
@@ -122,10 +160,12 @@ gate is required for a reverted executable diff whose protected checkpoint
 already passed that gate; current documentation, ledger, lifecycle,
 scientific-reference, and privacy checks still run before closure.
 
-The next bounded method question is whether exact signed cancellation or a
-common algebraic coefficient home can reduce distinct signature evaluation by
-a material amount on a frozen Z14 pair while preserving complete exact Z3
-bytes. That question must be preregistered separately and must beat a declared
+Both product reuse and signed cancellation are now closed as insufficient
+local optimizations. The next bounded method question is whether constructing
+the coefficients in one explicit algebraic number field can avoid repeated
+`QQBar` normalization and factorization while preserving complete exact Z3
+bytes. It must begin as a small representation/conversion feasibility audit,
+then use the same frozen Z14 fixed-workload differential with a declared
 material threshold before any implementation is retained. A full Z14 compile
 still does not restart, and no further model response is requested, until a
 bounded terminal-cost result makes that scientifically useful.

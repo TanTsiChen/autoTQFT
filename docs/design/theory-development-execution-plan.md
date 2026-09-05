@@ -211,8 +211,11 @@ Z14 near-group seeds are the only implemented coordinate with genuine
 non-exhaustive proposal headroom, but their complete terminal cost is still
 too high. Cross-pair QQBar product caching is also rejected: despite 57--64
 percent reuse on later fixed pairs, the five-pair core improved by only 2.58
-percent. The next pre-S3 work is a separately frozen signed-cancellation or
-common-coefficient-home diagnostic, not another model response or full run.
+percent. A separately frozen signed-cancellation diagnostic reduced each
+pair's remaining signature terms from 38 to 22, but achieved only 1.46x on the
+five-pair core and failed its 2x retention gate. The next pre-S3 work is a
+bounded common-coefficient-home feasibility audit, not another model response
+or full run.
 
 ## Z5 — exact near-group closure
 

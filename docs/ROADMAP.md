@@ -104,8 +104,10 @@ The current executable slice is:
    headroom, but its complete terminal route is still too costly. A
    process-local cross-pair exact-product cache reused up to 64 percent of the
    measured products yet improved the five-pair core by only 2.58 percent, so
-   its 69-line candidate was removed. The next P1-A node is a separately
-   frozen exact signed-cancellation or common-coefficient-home diagnostic,
+   its 69-line candidate was removed. A separately frozen signed-cancellation
+   diagnostic then reduced 38 terms to 22 per pair but improved the five-pair
+   core only 1.46x, below its preregistered 2x threshold, so it added no code.
+   The next P1-A node is a bounded common-coefficient-home feasibility audit,
    not another model response or a full Z14 restart. See the
    [held-out question audit](reports/p1-a-held-out-question-and-z14-product-cache-audit-2026-09-04.md).
    Independent API credentials and the matched release transport remain

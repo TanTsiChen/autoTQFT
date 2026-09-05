@@ -204,7 +204,7 @@ _one_element() = _CuntzElement(Dict{_Monomial,Exact}(((), ()) => Q(1)))
 
 function _insert!(terms, key, value)
     iszero(value) && return terms
-    combined = get(terms, key, Q(0)) + value
+    combined = get(terms, key, zero(value)) + value
     iszero(combined) ? delete!(terms, key) : (terms[key] = combined)
     terms
 end
@@ -284,18 +284,21 @@ end
 const _CoefficientPair = Tuple{Int,Int}
 const _CoefficientSignature = Tuple{Vararg{NTuple{3,Int}}}
 
-"""Multiply after grouping exactly repeated coefficient sums.
+"""Evaluate grouped Cuntz word reduction in one exact coefficient image.
 
 The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
 `QQBar` sum after every matched term pair, this path first records the exact
 coefficient-pair multiset for each output word.  Equal multisets are evaluated
-once and their exact `QQBar` result is reused.  `Dict{Exact,...}` uses exact
-algebraic-number equality, so the grouping is an optimization only; it cannot
-identify unequal coefficients or replace the final exact zero test.
+once in the image selected by `coefficient_image`.  Classification always uses
+the source `QQBar` coefficients and exact algebraic-number equality, so this
+function does not infer or identify coordinates.  Its caller must supply an
+exact coefficient map and independently validate that map.
 """
-function _multiply_grouped_exact(
+function _multiply_grouped_coefficients(
         first::_CuntzElement,
         second::_CuntzElement;
+        coefficient_image=identity,
+        zero_value=Q(0),
         matched_contribution_advance=nothing,
         grouped_stage_advance=nothing)
     report(coordinate) = grouped_stage_advance === nothing ?
@@ -360,33 +363,37 @@ function _multiply_grouped_exact(
         "unique_signatures", length(signatures),
         "output_keys", length(contributions)))
 
-    products = Dict{_CoefficientPair,Exact}()
+    image_coefficients = map(coefficient_image, coefficients)
+    T = typeof(zero_value)
+    all(value -> value isa T, image_coefficients) ||
+        reject("grouped coefficient image changed its value type")
+    products = Dict{_CoefficientPair,T}()
     ordered_pairs = sort!(collect(product_pairs))
     for (ordinal, pair) in enumerate(ordered_pairs)
         report((
             "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", ordinal,
             "product_count", length(ordered_pairs)))
         products[pair] =
-            coefficients[pair[1]] * coefficients[pair[2]]
+            image_coefficients[pair[1]] * image_coefficients[pair[2]]
         report((
             "UNIQUE_COEFFICIENT_PRODUCT_RETURNED", ordinal,
             "product_count", length(ordered_pairs)))
     end
 
-    weighted_products = Dict{NTuple{3,Int},Exact}()
-    terms = Dict{_Monomial,Exact}()
+    weighted_products = Dict{NTuple{3,Int},T}()
+    terms = Dict{_Monomial,T}()
     ordered_signatures = sort!(collect(keys(signatures)))
     for (ordinal, signature) in enumerate(ordered_signatures)
         report((
             "ACTIVE_UNIQUE_COEFFICIENT_SIGNATURE", ordinal,
             "signature_count", length(ordered_signatures),
             "signature_terms", length(signature)))
-        value = Q(0)
+        value = zero_value
         for entry in signature
             left_id, right_id, multiplicity = entry
             weighted = get!(weighted_products, entry) do
                 product = products[(left_id, right_id)]
-                multiplicity == 1 ? product : Q(multiplicity) * product
+                multiplicity == 1 ? product : multiplicity * product
             end
             value += weighted
         end
@@ -407,7 +414,19 @@ function _multiply_grouped_exact(
         "unique_signatures", length(ordered_signatures),
         "output_keys", length(contributions),
         "retained_output_keys", length(terms)))
-    _CuntzElement(terms)
+    terms
+end
+
+"""Multiply after grouping exactly repeated `QQBar` coefficient sums."""
+function _multiply_grouped_exact(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing)
+    _CuntzElement(_multiply_grouped_coefficients(
+        first, second;
+        matched_contribution_advance=matched_contribution_advance,
+        grouped_stage_advance=grouped_stage_advance))
 end
 
 function _sum_elements(elements)
@@ -431,24 +450,28 @@ function _words(alphabet_size::Int, depth::Int)
     end
 end
 
-function _degree_expansion(
-        element::_CuntzElement, alphabet_size::Int, degree::Int)
+function _degree_expansion_terms(terms, alphabet_size::Int, degree::Int)
     selected = [((left, right), value)
-        for ((left, right), value) in element.terms
+        for ((left, right), value) in terms
         if length(left) - length(right) == degree]
-    isempty(selected) && return Dict{_Monomial,Exact}()
+    isempty(selected) && return empty(terms)
     target_left = maximum(length(key[1]) for (key, _value) in selected)
-    terms = Dict{_Monomial,Exact}()
+    expanded = empty(terms)
     for ((left, right), value) in selected
         extension = target_left - length(left)
         extension == target_left - degree - length(right) ||
             reject("Cuntz degree accounting changed")
         for suffix in _words(alphabet_size, extension)
-            _insert!(terms,
+            _insert!(expanded,
                 ((left..., suffix...), (right..., suffix...)), value)
         end
     end
-    terms
+    expanded
+end
+
+function _degree_expansion(
+        element::_CuntzElement, alphabet_size::Int, degree::Int)
+    _degree_expansion_terms(element.terms, alphabet_size, degree)
 end
 
 function _iszero_element(element::_CuntzElement, alphabet_size::Int)
@@ -462,15 +485,15 @@ function _assert_equal(first, second, alphabet_size, message)
     _iszero_element(_subtract(first, second), alphabet_size) || reject(message)
 end
 
-function _scalar_value(element::_CuntzElement, alphabet_size::Int)
+function _scalar_value_terms(terms, alphabet_size::Int, zero_value)
     for degree in unique(length(left) - length(right)
-            for (left, right) in keys(element.terms))
+            for (left, right) in keys(terms))
         degree == 0 && continue
-        isempty(_degree_expansion(element, alphabet_size, degree)) ||
+        isempty(_degree_expansion_terms(terms, alphabet_size, degree)) ||
             reject("path inner product is not scalar")
     end
-    expansion = _degree_expansion(element, alphabet_size, 0)
-    isempty(expansion) && return Q(0)
+    expansion = _degree_expansion_terms(terms, alphabet_size, 0)
+    isempty(expansion) && return zero_value
     depth = length(first(keys(expansion))[1])
     expected_diagonal_count = big(alphabet_size)^depth
     length(expansion) == expected_diagonal_count ||
@@ -484,6 +507,10 @@ function _scalar_value(element::_CuntzElement, alphabet_size::Int)
             reject("path inner product is not a scalar identity")
     end
     value
+end
+
+function _scalar_value(element::_CuntzElement, alphabet_size::Int)
+    _scalar_value_terms(element.terms, alphabet_size, Q(0))
 end
 
 function _rank_one(left::_Word, right::_Word, value=Q(1))

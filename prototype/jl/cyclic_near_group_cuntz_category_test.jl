@@ -6,6 +6,7 @@ include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 using .Solve
 using .CyclicNearGroupCuntzCategory
 using SHA
+import Nemo
 
 const Cuntz = CyclicNearGroupCuntzCategory
 
@@ -103,6 +104,29 @@ cancelling_grouped = Cuntz._multiply_grouped_exact(
     cancelling_left, cancelling_right)
 isempty(cancelling_baseline.terms) && isempty(cancelling_grouped.terms) ||
     error("grouped Cuntz multiplication changed exact cancellation")
+
+_, field_x = Nemo.polynomial_ring(Nemo.QQ, "field_x")
+field, field_sqrt_two = Nemo.number_field(
+    field_x^2 - 2, "field_sqrt_two"; cached=false)
+field_zero = field(0)
+field_coordinates = Dict{Cuntz.Exact,typeof(field_zero)}(
+    Cuntz.Q(1) => field(1),
+    sqrt_two => field_sqrt_two,
+    -sqrt_two => -field_sqrt_two,
+)
+field_cancellation = Cuntz._multiply_grouped_coefficients(
+    cancelling_left, cancelling_right;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero)
+isempty(field_cancellation) ||
+    error("number-field grouped Cuntz cancellation changed")
+field_generator_product = Cuntz._multiply_grouped_coefficients(
+    Cuntz._star(generators[1]), generators[1];
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero)
+Cuntz._scalar_value_terms(
+    field_generator_product, alphabet_size, field_zero) == field(1) ||
+    error("number-field grouped Cuntz scalar changed")
 
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))

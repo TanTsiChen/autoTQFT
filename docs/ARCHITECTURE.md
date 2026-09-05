@@ -273,9 +273,13 @@ builder remains external: no artifact bridge, second Cuntz owner, public
 backend, or general arithmetic abstraction was added. PRES11B then called the
 full context owner once. Its unitary and rho-orthogonality blocks returned, but
 the next ordinary `QQBar` range sum exceeded the fixed time gate before return;
-covariance never started. The next architectural boundary is therefore only
-to reuse the accepted private grouped evaluator for that range sum and expose
-per-image progress. An artifact bridge and compiler cutover remain closed.
+covariance never started. PRES11C reused the accepted private grouped evaluator
+and exposed all 28 range products. The exact relation and time gate passed, but
+materializing a roughly 240,000-term field sum raised peak RSS to 17.60 GB and
+failed the fixed 9.70 GB gate, so the source was withdrawn. The next
+architectural boundary is only product-local reclamation at those existing
+progress points; global regrouping is a later fallback, not a new framework.
+An artifact bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

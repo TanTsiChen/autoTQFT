@@ -47,10 +47,11 @@ more cheaply.
    coordinates, and 784 products within the fixed time, RSS, and swap gates.
    PRES11B then returned all unitary and rho-orthogonality relations but
    exceeded the fixed time gate inside the ordinary `QQBar` range sum, before
-   covariance. PRES11C changes only that range relation to the accepted
-   grouped coefficient image and exposes its 28 natural products. Do not open
-   covariance, an artifact bridge, another model arm, or a full Z14 compile
-   merely because the rho integration is positive.
+   covariance. PRES11C returned that exact range relation through the grouped
+   coefficient image and exposed its 28 natural products, but 17.60 GB peak
+   RSS failed the fixed 9.70 GB gate and the candidate was withdrawn. PRES11D
+   tests only product-local reclamation at those boundaries. Do not open
+   covariance, an artifact bridge, another model arm, or a full Z14 compile.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
    `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
    claim-scoped executables, 652 sources and 270,267 lines. Select a whole
@@ -209,10 +210,12 @@ qualified the minimal default-off coefficient-image seam through the
 repository-owned rho formulas and orthogonality loop on the same complete
 denominator. PRES11B attempted the complete context, returned all 224 unitary
 and 784 rho-orthogonality relations, then exceeded the fixed time gate inside
-the ordinary `QQBar` range sum with covariance unstarted. PRES11C targets only
-that range relation through the accepted grouped evaluator. F compilation and
-artifact-bridge cutover remain closed; only a later complete verified and
-identified category may reopen proposal allocation.
+the ordinary `QQBar` range sum with covariance unstarted. PRES11C then returned
+the exact range relation through the accepted grouped evaluator in 54.22
+seconds, but its 17.60 GB peak RSS failed the fixed 9.70 GB gate. Its source is
+withdrawn; PRES11D may only test natural-boundary reclamation. F compilation,
+covariance, and artifact-bridge cutover remain closed; only a later complete
+verified and identified category may reopen proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 
@@ -226,8 +229,9 @@ See the
 [PRES9 rejection](reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
 [PRES10 differential](reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md),
 [PRES11A differential](reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md),
+[PRES11B rejection](reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md),
 and
-[PRES11B rejection](reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md).
+[PRES11C rejection](reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

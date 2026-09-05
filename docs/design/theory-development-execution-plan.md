@@ -319,12 +319,15 @@ existing Cuntz rho-formula and orthogonality owners on the same complete safe-
 copy denominator. PRES11B attempted the separately preregistered full context:
 all unitary and rho-orthogonality checks returned, but the ordinary `QQBar`
 range sum exceeded the fixed time gate before it returned and covariance never
-started. PRES11C may change only that range relation to the accepted grouped
-coefficient image, with per-image progress and unchanged ordinary controls.
-Only a positive range terminal may justify a separate covariance/full-context
+started. PRES11C returned the exact range relation through the accepted grouped
+coefficient image, with all 28 products visible and the time gate positive,
+but failed the fixed memory gate at 17.60 GB and was withdrawn. PRES11D may
+test only product-local reclamation at those natural boundaries under the same
+denominator and gates. Global regrouping is the fallback only if that fails.
+Only a retained range terminal may justify a separate covariance/full-context
 trial; artifact-bridge cutover and F compilation remain later decisions. Any
-returned spec must still enter the existing qualified matrix verifier,
-identity, and retention path before it counts as a category.
+returned spec must still enter the qualified matrix verifier, identity, and
+retention path before it counts as a category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

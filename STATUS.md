@@ -61,16 +61,21 @@ artifact-bridge cutover. PRES11B ran that owner once: all 224 unitary and 784
 rho-orthogonality relations returned, but the ordinary `QQBar` range sum did
 not return before the conservative core lower bound reached 1,786.14 seconds
 against the fixed 1,317.65-second gate. It was stopped with 1,008/1,793 context
-relations complete and covariance unstarted. The next bounded proposition is
-therefore coefficient-image evaluation and per-image observation of that one
-range-sum relation, not an artifact bridge or F compile. See the
+relations complete and covariance unstarted. PRES11C evaluated that relation
+in the coefficient image and exposed all 28 natural products: the range sum
+returned exactly in 54.22 seconds and the 1,067.75-second core passed, but
+17,599,676,416 bytes peak RSS failed the fixed 9,703,620,608-byte gate. Its
+candidate was restored exactly at `270ec6ec`. PRES11D may test only natural-
+boundary reclamation of range-product temporaries; covariance, an artifact
+bridge, and F compile remain closed. See the
 [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
 [PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md),
 [PRES11A report](docs/reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md),
-and [PRES11B report](docs/reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md).
+[PRES11B report](docs/reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md),
+and [PRES11C report](docs/reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md).
 
 P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
 cluster and eight directly owned proposal/schema files. Its later frozen
@@ -132,9 +137,12 @@ seam into the existing Cuntz owner and repeated the complete denominator
 through repository-owned rho construction and orthogonality within every
 resource gate. PRES11B then isolated the next boundary: unitary and complete
 rho orthogonality returned, while the ordinary `QQBar` range sum exceeded the
-fixed full-context time gate before returning. PRES11C may change only that
-range-sum execution to the accepted coefficient image and expose its 28
-natural products. It does not open covariance, an artifact bridge, F compile,
+fixed full-context time gate before returning. PRES11C made all 28 products
+visible and returned the exact range relation inside the time gate, but its
+239,330-term intermediate field sum raised peak RSS to 17.60 GB and failed the
+fixed memory gate. The source is withdrawn. PRES11D tests only whether
+reclaiming product-local temporaries at those natural boundaries meets the
+unchanged gate; it does not open covariance, an artifact bridge, F compile,
 model arm, campaign, category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
@@ -521,15 +529,18 @@ coefficient-image seam through the repository's existing Cuntz rho and
 orthogonality owners under the same exact/resource denominator. PRES11B then
 attempted the separately preregistered full context and was performance-
 rejected inside its ordinary `QQBar` range sum, after unitary and rho
-orthogonality returned but before covariance. PRES11C therefore targets only
-that range relation through the existing grouped coefficient evaluator;
-bridge cutover and F compilation remain closed.
+orthogonality returned but before covariance. PRES11C returned that exact range
+relation in the coefficient image and under the time gate, but failed the
+memory gate and was withdrawn. PRES11D targets only product-local reclamation
+at the now-visible range-image boundaries; bridge cutover, covariance, and F
+compilation remain closed.
 See the
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
 [PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md),
 [PRES11A report](docs/reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md),
-and [PRES11B report](docs/reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md).
+[PRES11B report](docs/reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md),
+and [PRES11C report](docs/reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

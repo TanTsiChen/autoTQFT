@@ -499,6 +499,12 @@ def _sector_diagonal_repair_control():
     # replay and never allow an unphysical target to replace the incumbent.
     p = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=bases,u1_charge_graded=True,number_localizing=True)
     proposal = NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-8)
+    try:
+        NB.exact_certificate_from_proposal(p,h,dict(proposal,multipliers=proposal["multipliers"][:-1]))
+    except NB.SDPCertificateRepairFailed as exc:
+        assert "multiplier count" in str(exc)
+    else:
+        raise AssertionError("missing proposal multiplier silently treated as zero")
     cert,receipt,log = NB.exact_certificate_from_proposal(p,h,proposal,denominator_limit=10**8,
                                                        sector_diagonal_repair=True)
     assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER

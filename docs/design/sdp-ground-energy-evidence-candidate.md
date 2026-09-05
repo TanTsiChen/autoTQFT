@@ -701,6 +701,14 @@ labelled in the repair log. This changes certificate construction, not the
 relaxation. It can also be used by retained-certificate refinement below;
 the exact replayer and the acceptance conditions remain unchanged.
 
+Exact affine residual evaluation indexes every nonzero coefficient of the
+declared constraint operators by Pauli word. It does not multiply all absent
+coefficients by zero in every equation, including when the input uses legacy
+dense row encoding. The operator table and nonzero test are exact; no small
+coefficient is thresholded. Multiplier counts must still agree. A matched
+six-site pentagonal-field optimality proposal reproduces the frozen dense
+evaluation's complete certificate, receipt and repair log exactly.
+
 The proposer can also refine a fully retained charge certificate without
 repeating the numerical solve. It first replays the incumbent completely.
 For an explicitly requested exact search target T, subtracting

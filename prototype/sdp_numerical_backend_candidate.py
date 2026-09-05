@@ -953,6 +953,16 @@ def _rationalize_and_absorb_pauli(
         real_parts.append(exact_real)
         imaginary_parts.append(exact_imaginary)
     multipliers = [_rationalize(v, field, denominator_limit) for v in proposal["multipliers"]]
+    if len(multipliers) != len(operators):
+        raise SDPCertificateRepairFailed("proposal multiplier count does not match the declared constraints")
+    # The exact operator table is sparse even when the serialized coefficient
+    # rows use the legacy dense encoding. Avoid repeated tower arithmetic on
+    # exact zeros; retain every nonzero term and its original multiplier order.
+    multiplier_rows = {}
+    for k, operator in enumerate(operators):
+        for word, coefficient in operator.items():
+            if coefficient:
+                multiplier_rows.setdefault(word, []).append((k, coefficient))
     lower = _rationalize(proposal["objective"], field, denominator_limit)
     coefficients = SDP._hamiltonian_coefficients(hamiltonian)
     identity = SDP._identity(hamiltonian)
@@ -965,8 +975,8 @@ def _rationalize_and_absorb_pauli(
         value = coefficients.get(word, field.zero()) - offset.get(word, field.zero())
         if word == identity:
             value = value - lower
-        for multiplier, operator in zip(multipliers, operators, strict=True):
-            value = value - multiplier * operator.get(word, field.zero())
+        for k, coefficient in multiplier_rows.get(word, ()):
+            value = value - multipliers[k] * coefficient
         return value
 
     # 2a. rows without Gram terms are fixed through a multiplier (they constrain only mu).

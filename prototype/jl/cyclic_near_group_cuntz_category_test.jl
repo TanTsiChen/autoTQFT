@@ -19,6 +19,20 @@ function rejected_with(builder, fragment)
     end
 end
 
+function range_image_progress_matches(progress, image_count)
+    coordinates = [
+        event.coordinate for event in progress
+        if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
+            event.state == "PROGRESS" && event.coordinate isa Tuple &&
+            !isempty(event.coordinate) && event.coordinate[1] in (
+                "ACTIVE_RHO_RANGE_IMAGE", "RHO_RANGE_IMAGE_RETURNED")]
+    [(coordinate[1], coordinate[2]) for coordinate in coordinates] == [
+        (state, index) for index in 1:image_count for state in (
+            "ACTIVE_RHO_RANGE_IMAGE", "RHO_RANGE_IMAGE_RETURNED")
+    ] && all(coordinate[3:4] == ("image_count", image_count)
+             for coordinate in coordinates)
+end
+
 alphabet_size = 6
 generators = [Cuntz._generator(token) for token in 1:alphabet_size]
 for left in 1:alphabet_size, right in 1:alphabet_size
@@ -341,6 +355,8 @@ primary_active_endomorphism == [
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 6,
      "cached_rho_adjoint_count", 6),
 ] || error("Z3+3 active endomorphism observations changed")
+range_image_progress_matches(primary_progress, 6) ||
+    error("ordinary Z3+3 range-image progress changed")
 primary_active_blocks = [
     event for event in primary_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
@@ -425,8 +441,11 @@ n1_image = (
     finish=count -> (n1_image_occurrences[] = count),
     row_advance=(row, _count) -> push!(n1_image_rows, row),
 )
+n1_image_progress = Any[]
 n1_image_category = Cuntz._construct_validated_cyclic_near_group_category(
-    n1_invariants; coefficient_image=n1_image)
+    n1_invariants;
+    progress=event -> push!(n1_image_progress, event),
+    coefficient_image=n1_image)
 n1_image_category.fusion == n1_category.fusion &&
     n1_image_category.F == n1_category.F ||
     error("generic coefficient image changed the Z1 category")
@@ -438,6 +457,8 @@ n1_image_occurrences[] > 0 && !isempty(n1_image_values) ||
     error("generic coefficient-image accounting is empty")
 n1_image_rows == [1, 2] ||
     error("generic coefficient-image row progress changed")
+range_image_progress_matches(n1_image_progress, 2) ||
+    error("generic coefficient-image range progress changed")
 n1_category.labels == ["g0", "rho"] ||
     error("generic Z1+1 label order changed")
 entry_counts(n1_category) == (5, 5, 0) ||

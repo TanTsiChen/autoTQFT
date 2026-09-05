@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R120 at `d0a6497b` is the latest protected refactor code
-checkpoint, with P1-R119 at `dd74e4dc` as its predecessor. The lifecycle
-inventory now contains 672 executable sources and 276,966 physical source
-lines: 66 `live-core`, 606 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R121 at `4c58f469` is the latest protected refactor code
+checkpoint, with P1-R120 at `d0a6497b` as its predecessor. The lifecycle
+inventory now contains 670 executable sources and 275,968 physical source
+lines: 66 `live-core`, 604 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`.
 
 The subsequent fixed Z14 relative coefficient-home diagnostic is positive
@@ -54,6 +54,15 @@ novelty, LLM allocation, or release result. The complete clean-safe-copy gate
 passes in 235.54 seconds with 2,912,894,976 bytes peak RSS and zero swaps.
 Details are in the
 [odd-metaplectic feasibility report](docs/reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
+
+P1-R121 removes the unconsumed, unconditionally non-launch-ready claim-
+applicability candidate, its sole control, its private schema, and its lazy
+hooks in the retained theory-boundary gate. The current all-entry v1 gate
+remains the actual phase boundary. Existing candidate snapshots remain
+unchanged historical development evidence, not current executable inputs.
+Focused retained controls and the complete clean-safe-copy gate pass. Details
+are in the
+[P1-R121 contraction report](docs/reports/p1-r121-nonlaunchable-claim-applicability-contraction-2026-09-05.md).
 
 P1-R120 removes six unconsumed claim-scoped executables containing 2,609
 physical source lines: the shared exact-archive candidate owners for
@@ -990,12 +999,17 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R120 is the latest protected refactor code checkpoint. It removes the
-orphaned shared exact-archive candidate cluster after P1-R118 removed its last
-R4-specific consumers. The direct complete R4 proposal/verifier/C6/SP2 route
-and the retained independent C7 mathematics pass from a frozen safe copy. The
-current tree contains 672 executable sources and 276,966 lines, including a
-66-source live core. P1-R119 remains its protected predecessor.
+P1-R121 is the latest protected refactor code checkpoint. It removes the
+unconsumed non-launchable claim-applicability candidate and private schema
+while retaining the all-entry theory-boundary phase gate. The current tree
+contains 670 executable sources and 275,968 lines, including a 66-source live
+core. Its focused controls and complete frozen-safe-copy gate pass. P1-R120
+remains its protected predecessor.
+
+P1-R120 removes the orphaned shared exact-archive candidate cluster after
+P1-R118 removed its last R4-specific consumers. The direct complete R4
+proposal/verifier/C6/SP2 route and the retained independent C7 mathematics
+pass from a frozen safe copy.
 
 P1-R119 removes the unconsumed candidate external-error admission owner, its
 sole test, and two private schemas without weakening the retained dossier

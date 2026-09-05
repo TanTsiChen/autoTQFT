@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R120 code checkpoint is intentionally
+The executable layout at the protected P1-R121 code checkpoint is intentionally
 asymmetric:
 
 - the 66-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 606 claim-scoped sources are named experiments,
+- the remaining 604 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -462,6 +462,13 @@ references. The direct complete R4 proposal-to-verifier/C6/SP2 path remains
 the current proposition owner, while the distinct independent C7 mathematical
 implementation and its controls remain. No generic archive framework replaces
 the removed cluster.
+
+P1-R121 removes the separate claim-applicability candidate after confirming
+that its only executable consumer was its own test and that every result was
+explicitly non-launch-ready. The retained all-entry v1 disposition remains the
+current theory-boundary phase gate. Historical candidate snapshots are not
+promoted into current inputs, and no applicability framework replaces the
+deleted owner.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

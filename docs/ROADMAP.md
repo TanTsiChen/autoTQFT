@@ -122,12 +122,15 @@ The current executable slice is:
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
-   P1-R120 at `d0a6497b` is the latest protected refactor code checkpoint. It
-   removes the now-orphaned shared exact-archive candidate cluster without a
-   replacement framework. The direct complete R4 proposal/verifier/C6/SP2
-   route and retained independent C7 mathematics pass. The current inventory
-   is 66 live-core plus 606 claim-scoped executables: 672 sources and 276,966
-   lines. P1-R119 is the protected predecessor.
+   P1-R121 at `4c58f469` is the latest protected refactor code checkpoint. It
+   removes the unconsumed, unconditionally non-launch-ready claim-
+   applicability candidate and private schema without adding a replacement
+   framework. The actual all-entry theory-boundary phase gate remains. The
+   current inventory is 66 live-core plus 604 claim-scoped executables: 670
+   sources and 275,968 lines. P1-R120 is the protected predecessor.
+   P1-R120 at `d0a6497b` removes the now-orphaned shared exact-archive
+   candidate cluster while the direct complete R4 proposal/verifier/C6/SP2
+   route and retained independent C7 mathematics pass.
    P1-R119 at `dd74e4dc` removes the unconsumed candidate external-error
    admission owner, its sole test, and two private schemas while retaining the
    dossier, unresolved-source, and ADR 0031/0045 release requirements.
@@ -366,14 +369,19 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Latest protected P1-R checkpoint
 
-P1-R120 is the latest protected refactor code checkpoint. Its lifecycle
-inventory has 66 `live-core` and 606 `claim-scoped` executable sources: 672
-files and 276,966 physical source lines. It removes six unconsumed shared
-exact-archive candidate executables after P1-R118 removed their last
-R4-specific consumers. The current direct R4 proposal/verifier/C6/SP2 route
-and retained independent C7 mathematics pass from a frozen safe copy. This
-remains above both maintainability ceilings. P1-R119 is the protected
+P1-R121 is the latest protected refactor code checkpoint. Its lifecycle
+inventory has 66 `live-core` and 604 `claim-scoped` executable sources: 670
+files and 275,968 physical source lines. It removes the unconsumed,
+unconditionally non-launch-ready claim-applicability candidate, its control,
+private schema, and lazy gate hooks. The current all-entry theory-boundary
+phase gate remains and the complete frozen-safe-copy development gate passes.
+This remains above both maintainability ceilings. P1-R120 is the protected
 predecessor.
+
+P1-R120 removes six unconsumed shared exact-archive candidate executables after
+P1-R118 removed their last R4-specific consumers. The current direct R4
+proposal/verifier/C6/SP2 route and retained independent C7 mathematics pass
+from a frozen safe copy.
 
 P1-R119 removes the unconsumed candidate external-error admission owner, its
 sole test, and two private schemas while retaining the generic dossier

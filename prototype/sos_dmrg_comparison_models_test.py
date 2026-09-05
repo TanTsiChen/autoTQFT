@@ -23,6 +23,7 @@ import numpy as np
 
 import pauli_hamiltonian_candidate as PH
 import sdp_ground_energy_candidate as SDP
+import sdp_numerical_backend_candidate as NB
 import sos_dmrg_comparison_candidate as C
 
 
@@ -390,7 +391,79 @@ def check_particle_quadratic_basis():
         assert len(pauli_words) == len(words) and reverse == words
 
 
+def check_remaining_model_symmetries():
+    """Exact checks on the ACTUAL small-torus Hamiltonians, without a solve.
+
+    These test named actions, not a complete point-group classification.
+    In particular y -> -y is the identity at circumference two, not an
+    additional reflection reduction. CAR translations use mode signs.
+    """
+    profiles = [("heisenberg", 3, 3, C.heisenberg_square(3, 3), False),
+                ("honeycomb_boson", 3, 2, C.honeycomb_hardcore_boson(3, 2), False),
+                ("checkerboard", 4, 2, C.checkerboard_hardcore_boson(4, 2), False),
+                ("honeycomb_fermion", 3, 2, C.honeycomb_spinless_fermion(3, 2)[1], True)]
+    for name, lx, ly, h, fermionic in profiles:
+        n = len(h["body"]["subject"]["site_labels"])
+        cell_sites = n // (lx * ly)
+        field = PH.hamiltonian_field(h)
+        terms = {t["pauli_word"]: PH.parse_scalar(t["coefficient"], field)
+                 for t in h["body"]["subject"]["terms"]}
+        def invariant(permutation, conjugate=False):
+            transformed = {image: value * sign * ((-1) ** word.count("Y") if conjugate else 1)
+                           for word, value in terms.items()
+                           for sign, image in [NB.lattice_word_permutation(word, permutation, fermionic=fermionic)]}
+            return terms == transformed
+        def spatial(sx=1, sy=1, dx=0, dy=0, swap=0):
+            return [cell_sites * ((sx*x+dx) % lx + lx*((sy*y+dy) % ly)) + (a ^ swap)
+                    for y in range(ly) for x in range(lx) for a in range(cell_sites)]
+        # Every member of the finite translation group, not two sampled generators.
+        assert all(invariant(spatial(dx=x, dy=y)) for y in range(ly) for x in range(lx))
+        assert invariant(list(range(n)), conjugate=True) == (name == "heisenberg")
+        assert invariant(spatial(sx=-1)) == (name == "heisenberg")
+        if name == "heisenberg":
+            C.require_su2_invariance(h)
+            assert invariant(spatial(sy=-1))
+            exchange_axes = [y + lx*x for y in range(ly) for x in range(lx)]
+            assert not invariant(exchange_axes), "Jx != Jy forbids exchanging axes"
+        else:
+            assert spatial(sy=-1) == list(range(n))
+            assert invariant(spatial(sx=-1, sy=-1, swap=1)) == name.startswith("honeycomb")
+        print("model symmetry audit:", name, "translations", lx*ly, "CAR", fermionic,
+              "conjugation", invariant(list(range(n)), conjugate=True))
+
+
+def check_structural_constraint_scope():
+    # Spin-1/2 has no three-site antisymmetric subspace. This is an operator
+    # identity, unlike isotropic-state expectations which cannot be imposed
+    # in an arbitrary fixed-Sz state. It motivates an exchange-operator basis;
+    # it is already enforced by exact Pauli multiplication, not a new bound.
+    field = PH.RATIONAL_FIELD
+    identity = {"III": (field.one(), field.zero())}
+    exchanges = []
+    for i, j in ((0, 1), (1, 2), (0, 2)):
+        exchanges.append({word: (field.embed("1/2"), field.zero()) for word in
+                          ["III"] + [PH.pauli_word(3, {i: a, j: a}) for a in "XYZ"]})
+    residual = dict(identity)
+    for operator, sign in [(p, -1) for p in exchanges] + [
+            (PH.pauli_sum_product(exchanges[0], exchanges[1], field), 1),
+            (PH.pauli_sum_product(exchanges[1], exchanges[0], field), 1)]:
+        for word, (a, b) in operator.items():
+            r, s = residual.get(word, (field.zero(), field.zero()))
+            residual[word] = (r + sign*a, s + sign*b)
+    assert not any(a or b for a, b in residual.values())
+    # A ground-state positivity condition must respect the scope. For H=N
+    # in the N=1 sector, c|1> leaves the sector and <c^dag[H,c]> = -1.
+    # Thus a global-ground-state localizer cannot be copied to charged sector
+    # probes. Stationarity alone is valid for every eigenstate.
+    number = np.diag([0., 1.])
+    c = np.array([[0., 1.], [0., 0.]])
+    assert (c.T @ (number @ c - c @ number))[1, 1] == -1
+    assert (number @ c - c @ number)[1, 1] == 0
+
+
 def main() -> int:
+    check_remaining_model_symmetries()
+    check_structural_constraint_scope()
     check_particle_quadratic_basis()
     check_triangle_augmented_basis()
     honeycomb_2x2 = check_honeycomb_boson(2, 2, v1="0")          # comparison parameters (V1 = 0 profile)

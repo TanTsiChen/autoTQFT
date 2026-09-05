@@ -613,6 +613,10 @@ def _coefficient_constraints(
     """
     field = _field(hamiltonian)
     expressions: dict[str, dict[tuple[int, int, int, str], Fraction]] = {}
+    # Gram-basis products have rational coefficients independently of H's
+    # coefficient field. Keep this kernel in QQ, including for algebraic
+    # hopping phases; only the target and scope multipliers use H's field.
+    gram_field = PH.RATIONAL_FIELD
 
     def add(word: str, key: tuple[int, int, int, str], real: RF.Scalar, imaginary: RF.Scalar) -> None:
         if imaginary:
@@ -628,18 +632,18 @@ def _coefficient_constraints(
             entries[key] = entries.get(key, Fraction()) + rational
 
     for block_ordinal, basis in enumerate(blocks):
-        basis_operators = [gram_basis_operator(word, field, charge_graded=charge_graded) for word in basis]
+        basis_operators = [gram_basis_operator(word, gram_field, charge_graded=charge_graded) for word in basis]
         adjoints = [_operator_adjoint(operator) for operator in basis_operators]
         for row in range(len(basis)):
             for column in range(row, len(basis)):
-                forward = PH.pauli_sum_product(adjoints[row], basis_operators[column], field)
+                forward = PH.pauli_sum_product(adjoints[row], basis_operators[column], gram_field)
                 if row == column:
                     for word, (forward_real, forward_imaginary) in forward.items():
                         add(word, (block_ordinal, row, column, GRAM_PART_REAL),
                             forward_real, forward_imaginary)
                     continue
-                reverse = PH.pauli_sum_product(adjoints[column], basis_operators[row], field)
-                zero = field.zero()
+                reverse = PH.pauli_sum_product(adjoints[column], basis_operators[row], gram_field)
+                zero = gram_field.zero()
                 for word in set(forward) | set(reverse):
                     forward_real, forward_imaginary = forward.get(word, (zero, zero))
                     reverse_real, reverse_imaginary = reverse.get(word, (zero, zero))

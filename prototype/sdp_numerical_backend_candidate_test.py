@@ -95,6 +95,156 @@ def _occupation_positivity_control():
     _certified(result, pauli, _ground(pauli, fscope), 5e-3)
 
 
+def _momentum_reduction_control():
+    h = C.heisenberg_square(3, 1)
+    scope = SDP.u1_sector_scope(h, 1)
+    p = SDP.compile_sdp_problem(h, energy_scope=scope, pauli_weight_max=2,
+                               u1_charge_graded=True, number_localizing=True)
+    for real in (True, False):
+        groups, _ = NB._translation_congruences(p, h, (3, 1), real_gram=real)
+        for group in groups:
+            u = np.hstack([matrix.toarray() for matrix in group])
+            assert np.max(np.abs(u.conj().T @ u - np.eye(u.shape[0]))) < 1e-12
+        general = NB.solve_relaxation(p, h, real_gram=real)
+        reduced = NB.solve_relaxation(p, h, real_gram=real, translation_shape=(3, 1))
+        assert abs(general["objective"] - reduced["objective"]) < 1e-7
+        cert, receipt, log = NB.exact_certificate_from_proposal(p, h, reduced)
+        _certified({"problem": p, "certificate": cert, "receipt": receipt, "log": log},
+                   h, _ground(h, scope), 1e-5)
+        assert sum(v ** 2 for v in reduced["cone_dimensions"]) < sum(v ** 2 for v in general["cone_dimensions"])
+    # Non-real hopping selects a nonzero momentum. It must NOT be discarded
+    # or tied to the opposite momentum by an assumed time-reversal symmetry.
+    terms = []
+    for i in range(3):
+        j = (i + 1) % 3
+        for coefficient, letters in ((F(-1, 2), "XX"), (F(-1, 2), "YY"), (F(3, 2), "XY"), (F(-3, 2), "YX")):
+            terms.append((coefficient, PH.pauli_word(3, {i: letters[0], j: letters[1]})))
+    chiral = PH.make_hamiltonian(["0", "1", "2"], terms, family="chiral-momentum-control",
+                                 geometry={}, boundary="periodic", parameters={})
+    cp = SDP.compile_sdp_problem(chiral, energy_scope=SDP.u1_sector_scope(chiral, 1),
+                                 pauli_weight_max=2, u1_charge_graded=True, number_localizing=True)
+    general = NB.solve_relaxation(cp, chiral)
+    reduced = NB.solve_relaxation(cp, chiral, translation_shape=(3, 1))
+    assert abs(general["objective"] - reduced["objective"]) < 1e-7
+    assert abs(reduced["objective"] - (1 - 3 * np.sqrt(3))) < 1e-6
+    # Odd-Y Pauli basis phases must also be inverted correctly after the
+    # real momentum congruence, not only for real ladder basis operators.
+    tfim = PH.transverse_field_ising_chain(3, boundary="periodic")
+    tp = SDP.compile_sdp_problem(tfim, gram_bases=C.x_parity_graded_gram_bases(3, 2))
+    general = NB.solve_relaxation(tp, tfim, real_gram=True)
+    reduced = NB.solve_relaxation(tp, tfim, real_gram=True, translation_shape=(3, 1))
+    assert abs(general["objective"] - reduced["objective"]) < 1e-7
+    cert, receipt, log = NB.exact_certificate_from_proposal(tp, tfim, reduced)
+    _certified({"problem": tp, "certificate": cert, "receipt": receipt, "log": log},
+               tfim, _ground(tfim), 1e-5)
+    # Multiple sites per cell are preserved, not flattened into a different
+    # one-site translation. Every basis dimension must still be accounted for.
+    ring = _hard_core_boson_ring(6, 1, 2)
+    rp = SDP.compile_sdp_problem(ring, energy_scope=SDP.u1_sector_scope(ring, 3),
+                                 pauli_weight_max=1, u1_charge_graded=True, number_localizing=True)
+    for real in (True, False):
+        groups, _ = NB._translation_congruences(rp, ring, (3, 1, 2), real_gram=real)
+        for block, group in zip(rp["body"]["gram_blocks"], groups):
+            u = np.hstack([matrix.toarray() for matrix in group])
+            assert u.shape[1] == len(block["basis_words"])
+            assert np.max(np.abs(u.conj().T @ u - np.eye(u.shape[0]))) < 1e-12
+    # Valid SDP, but deliberately non-invariant selected span.
+    bases = [list(block["basis_words"]) for block in p["body"]["gram_blocks"]]
+    next(block for block in bases if "ZZI" in block).remove("ZZI")
+    broken = SDP.compile_sdp_problem(h, energy_scope=scope, gram_bases=bases, u1_charge_graded=True)
+    open_h = C.heisenberg_square(3, 1, boundary="open")
+    open_p = SDP.compile_sdp_problem(open_h, pauli_weight_max=1)
+    for problem, operator, shape in ((broken, h, (3, 1)), (open_p, open_h, (3, 1)), (p, h, (2, 2))):
+        try:
+            NB._translation_congruences(problem, operator, shape)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid translation reduction accepted")
+
+
+def _fermionic_translation_and_local_orbits_control():
+    from itertools import permutations, product
+    # Independent Fock-space permutation signs, used ONLY in this four-mode
+    # qualification control. The production operator action enumerates no states.
+    n = 4
+    matrices = {"I": np.eye(2), "Z": np.diag([1, -1]), "X": np.array([[0, 1], [1, 0]]),
+                "Y": np.array([[0, -1j], [1j, 0]]), "+": np.array([[0, 0], [1, 0]]),
+                "-": np.array([[0, 1], [0, 0]])}
+    dense = {}
+    for alphabet in ("IXYZ", "IZ+-"):
+        for letters in product(alphabet, repeat=n):
+            value = np.ones((1, 1))
+            for letter in letters:
+                value = np.kron(value, matrices[letter])
+            dense["".join(letters)] = value
+    for permutation in permutations(range(n)):
+        unitary = np.zeros((2 ** n, 2 ** n))
+        for state in range(2 ** n):
+            occupied = [i for i in range(n) if state & (1 << (n - i - 1))]
+            moved = [permutation[i] for i in occupied]
+            inversions = sum(a > b for i, a in enumerate(moved) for b in moved[i + 1:])
+            target = sum(1 << (n - i - 1) for i in moved)
+            unitary[target, state] = (-1) ** inversions
+        for word, value in dense.items():
+            sign, moved = NB.lattice_word_permutation(word, permutation, fermionic=True)
+            assert np.array_equal(unitary @ value @ unitary.T, sign * dense[moved]), (word, permutation)
+    for fermionic in (False, True):
+        if fermionic:
+            f = FH.spinless_fermion_graph([str(i) for i in range(n)],
+                [(i, (i + 1) % n, (-1, F(1, 3))) for i in range(n)],
+                densities=[(i, (i + 1) % n, 2) for i in range(n)])
+            h, _ = FH.jordan_wigner_hamiltonian(f)
+            base = C.fermion_linear_u1_gram_bases(n)
+        else:
+            h = _hard_core_boson_ring(n, 1, 2)
+            base = SDP.u1_charge_graded_gram_bases(n, 1, tuple(range(n)))
+        scope = SDP.u1_sector_scope(h, 2)
+        p = SDP.compile_sdp_problem(h, energy_scope=scope,
+            gram_bases=base + C.occupation_pair_gram_bases(n),
+            u1_charge_graded=True, number_localizing=True)
+        groups, ids = NB._translation_congruences(p, h, (4, 1), real_gram=False,
+                                                        fermionic=fermionic)
+        # Six pair blocks become two shared local cones: nearest and opposite.
+        assert len(set(i for block in ids[3:] for i in block)) == 2
+        for group in groups:
+            transform = np.hstack([m.toarray() for m in group])
+            assert np.max(np.abs(transform.conj().T @ transform - np.eye(transform.shape[0]))) < 1e-12
+        general = NB.solve_relaxation(p, h)
+        reduced = NB.solve_relaxation(p, h, translation_shape=(4, 1),
+                                     translation_algebra="fermion" if fermionic else "qubit")
+        assert abs(general["objective"] - reduced["objective"]) < 1e-7
+        assert sum(d*d for d in reduced["cone_dimensions"]) < sum(d*d for d in general["cone_dimensions"])
+        cert, receipt, log = NB.exact_certificate_from_proposal(p, h, reduced)
+        assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        assert PH.parse_scalar(receipt["body"]["lower_bound"], PH.hamiltonian_field(h)).to_float() <= _ground(h, scope) + 1e-9
+        if not fermionic:
+            real_reduced = NB.solve_relaxation(p, h, real_gram=True, translation_shape=(4, 1))
+            assert abs(real_reduced["objective"] - general["objective"]) < 1e-7
+            _, real_receipt, _ = NB.exact_certificate_from_proposal(p, h, real_reduced)
+            assert real_receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        if fermionic:
+            try:
+                NB._translation_congruences(p, h, (4, 1), real_gram=False)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("ordinary qubit permutation accepted as fermion translation")
+        # Quadratic charged sectors have nontrivial signed stabilizers (a
+        # translated pair can reverse its order). Every character is retained.
+        dqg = SDP.compile_sdp_problem(h, energy_scope=scope,
+            gram_bases=C.particle_quadratic_u1_gram_bases(n, fermionic=fermionic),
+            u1_charge_graded=True, number_localizing=True)
+        groups, _ = NB._translation_congruences(dqg, h, (4, 1), real_gram=False, fermionic=fermionic)
+        for group in groups:
+            transform = np.hstack([m.toarray() for m in group])
+            assert np.max(np.abs(transform.conj().T @ transform - np.eye(transform.shape[0]))) < 1e-12
+        if fermionic:
+            plain = NB.solve_relaxation(dqg, h)
+            momentum = NB.solve_relaxation(dqg, h, translation_shape=(4, 1), translation_algebra="fermion")
+            assert abs(plain["objective"] - momentum["objective"]) < 1e-7
+
+
 def _native_solver_progress_control():
     from contextlib import redirect_stdout
     from io import StringIO
@@ -115,6 +265,8 @@ def _native_solver_progress_control():
     def fail(message):
         raise RuntimeError("injected exact-observer failure")
     baseline = NB.exact_certificate_from_proposal(p, h, quiet)
+    failed_observer = NB.solve_relaxation(p, h, solver="SCS", progress=fail)
+    assert NB.exact_certificate_from_proposal(p, h, failed_observer)[:2] == baseline[:2]
     for proposal in (observed, disconnected):
         result = NB.exact_certificate_from_proposal(p, h, proposal, progress=fail)
         assert result[:2] == baseline[:2]
@@ -287,6 +439,8 @@ def main() -> int:
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _momentum_reduction_control()
+    _fermionic_translation_and_local_orbits_control()
     _native_solver_progress_control()
     _particle_quadratic_control()
     _distributed_projection_control()

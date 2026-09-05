@@ -51,6 +51,8 @@ CONTROL_ROLES = {
     "pauli_weight_max": "physical_scope",
     "u1_charge_graded": "physical_scope",
     "real_gram": "lossless_transform",
+    "translation_shape": "lossless_transform",
+    "translation_algebra": "lossless_transform",
 }
 
 
@@ -96,6 +98,264 @@ def _scalar_float(value: object, field: RF.RealQuadraticTower) -> float:
     return PH.parse_scalar(value, field).to_float()
 
 
+def lattice_word_permutation(word, permutation, *, fermionic=False):
+    """Exact signed image under a qubit or CAR MODE permutation.
+
+    In the CAR case b_i = (prod_{j<i} Z_j) c_i, hence its image has
+    Z support permutation({j<i}) XOR {j<permutation(i)}. Multiplication
+    in the original site order retains every Jordan--Wigner sign. This
+    acts on operators, not an enumerated occupation-sector state basis.
+    """
+    n = len(word)
+    if len(permutation) != n or sorted(permutation) != list(range(n)):
+        raise ValueError("site map must be a permutation")
+    if any(c not in "IXYZ+-" for c in word):
+        raise ValueError("unsupported operator word")
+    if not fermionic:
+        result = ["I"] * n
+        for i, j in enumerate(permutation):
+            result[j] = word[i]
+        return 1, "".join(result)
+    charge_word = not any(c in "XY" for c in word)
+    if not charge_word and any(c in "+-" for c in word):
+        raise ValueError("do not mix Pauli and ladder letters in one word")
+    result, phase = "I" * n, (1, 0)
+    for i, letter in enumerate(word):
+        if letter == "I":
+            continue
+        j = permutation[i]
+        image = ["I"] * n
+        if letter != "Z":
+            for k in set(permutation[:i]) ^ set(range(j)):
+                image[k] = "Z"
+        image[j] = letter
+        if charge_word:
+            updated, sign = [], 1
+            for a, b in zip(result, image):
+                if a == "I":
+                    updated.append(b)
+                elif b == "I":
+                    updated.append(a)
+                elif a == b == "Z":
+                    updated.append("I")
+                elif a == "Z" and b in "+-":
+                    updated.append(b)
+                    sign *= -1 if b == "+" else 1
+                elif b == "Z" and a in "+-":
+                    updated.append(a)
+                    sign *= 1 if a == "+" else -1
+                else:
+                    raise SDPCertificateRepairFailed("mode permutation collided ladder endpoints")
+            result, phase = "".join(updated), (phase[0] * sign, 0)
+        else:
+            (a, b), result = PH.multiply_pauli_words(result, "".join(image))
+            phase = (phase[0] * a - phase[1] * b, phase[0] * b + phase[1] * a)
+    if phase[1] or phase[0] not in (-1, 1):
+        raise SDPCertificateRepairFailed("mode permutation did not produce a real signed word")
+    return phase[0], result
+
+
+def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
+                                   fermionic=False):
+    """Momentum subspaces of an exactly checked qubit translation.
+
+    The site order is sites_per_cell*(x + Lx*y)+sublattice. The algebra is
+    explicit: CAR mode permutations retain JW signs. H, the counted site set,
+    the family of Gram spans and the signed
+    constraint list must be invariant. Orbits and stabilizer characters are
+    exact; trigonometric coordinates are untrusted numerical proposals only.
+    A general complex problem retains EVERY complex momentum independently.
+    A real problem keeps one unrestricted real PSD cone per {k,-k} subspace.
+    Both contain every translation-invariant Gram matrix, hence have the same optimum.
+    Translated local Gram blocks SHARE a representative PSD variable; they
+    are never merged into a larger PSD cone. A coset representative maps it
+    back to every original block. This contains every invariant Gram family
+    and is contained in the original feasible set, so the optimum is unchanged
+    even without further reducing a local block's stabilizer.
+    No coefficient equation or stabilizer-compatible character is dropped.
+    """
+    import scipy.sparse as sparse
+    if not isinstance(shape, (tuple, list)) or len(shape) not in (2, 3) or any(type(v) is not int or v < 1 for v in shape):
+        raise ValueError("qubit translation shape needs Lx,Ly and optional sites per cell")
+    lx, ly = shape[:2]
+    cell_sites = shape[2] if len(shape) == 3 else 1
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    if lx * ly * cell_sites != n:
+        raise ValueError("qubit translation shape does not match the declared site count")
+    coordinates = [(x, y) for y in range(ly) for x in range(lx)]
+    permutations = [[cell_sites * ((x + dx) % lx + lx * ((y + dy) % ly)) + a
+                     for x, y in coordinates for a in range(cell_sites)]
+                    for dx, dy in coordinates]
+    def permute(word, permutation):
+        return lattice_word_permutation(word, permutation, fermionic=fermionic)
+    def permute_operator(operator, permutation):
+        return {image: sign * value for word, value in operator.items()
+                for sign, image in [permute(word, permutation)]}
+    field = PH.hamiltonian_field(hamiltonian)
+    coefficients = {t["pauli_word"]: PH.parse_scalar(t["coefficient"], field)
+                    for t in hamiltonian["body"]["subject"]["terms"]}
+    operators = SDP.problem_constraint_operators(problem, hamiltonian)
+    signed_operators = {tuple(sorted((word, sign * value) for word, value in operator.items()))
+                        for operator in operators for sign in (1, -1)}
+    scope = problem["body"]["energy_scope"]
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    counted = ({labels.index(label) for label in scope["number_operator"]["site_labels"]}
+               if scope["kind"] == SDP.SCOPE_U1_SECTOR else set())
+    for permutation in permutations:
+        if permute_operator(coefficients, permutation) != coefficients:
+            raise ValueError("Hamiltonian is not invariant under the requested qubit translations")
+        if {permutation[i] for i in counted} != counted:
+            raise ValueError("number scope is not invariant under qubit translations")
+        for operator in operators:
+            if tuple(sorted(permute_operator(operator, permutation).items())) not in signed_operators:
+                raise ValueError("scope constraint list is not closed under qubit translations")
+    blocks = problem["body"]["gram_blocks"]
+    fingerprints = {tuple(sorted(b["basis_words"])): i for i, b in enumerate(blocks)}
+    if len(fingerprints) != len(blocks):
+        raise ValueError("translation reduction requires distinct declared Gram spans")
+    actions = []
+    for block in blocks:
+        block_actions = []
+        for permutation in permutations:
+            mapped = [permute(word, permutation) for word in block["basis_words"]]
+            fingerprint = tuple(sorted(word for sign, word in mapped))
+            if fingerprint not in fingerprints:
+                raise ValueError("Gram block family is not closed under the requested translations")
+            target = fingerprints[fingerprint]
+            target_index = {word: i for i, word in enumerate(blocks[target]["basis_words"])}
+            block_actions.append((target, [target_index[word] for sign, word in mapped],
+                                  [sign for sign, word in mapped]))
+        actions.append(block_actions)
+    result, cone_ids = [None] * len(blocks), [None] * len(blocks)
+    unseen_blocks = set(range(len(blocks)))
+    next_cone = 0
+    denominator = lx * ly
+    while unseen_blocks:
+        block_index = min(unseen_blocks)
+        block = blocks[block_index]
+        block_orbit = {target for target, positions, signs in actions[block_index]}
+        unseen_blocks.difference_update(block_orbit)
+        if len(block_orbit) > 1:
+            size = len(block["basis_words"])
+            for target, positions, signs in actions[block_index]:
+                if result[target] is None:
+                    result[target] = [sparse.csr_matrix((signs, (positions, list(range(size)))), shape=(size, size))]
+                    cone_ids[target] = [next_cone]
+            next_cone += 1
+            continue
+        words = block["basis_words"]
+        index = {word: i for i, word in enumerate(words)}
+        unseen = set(range(len(words)))
+        columns = {}
+        while unseen:
+            representative = min(unseen)
+            translated = [permute(words[representative], permutation) for permutation in permutations]
+            destinations = [index[word] for sign, word in translated]
+            orbit = {}
+            for coordinate, destination, (sign, word) in zip(coordinates, destinations, translated):
+                orbit.setdefault(destination, (coordinate, sign))
+            unseen.difference_update(orbit)
+            stabilizer = [(coordinate, sign) for coordinate, destination, (sign, word) in zip(coordinates, destinations, translated)
+                          if destination == representative]
+            for kx, ky in coordinates:
+                negative = ((-kx) % lx, (-ky) % ly)
+                if real_gram and (kx, ky) > negative:
+                    continue                    # real subspace contains BOTH characters
+                if any((2 * (kx * x * ly + ky * y * lx)) % (2 * denominator)
+                       != (0 if sign == 1 else denominator) for (x, y), sign in stabilizer):
+                    continue                    # exact nontrivial stabilizer character has zero subspace
+                paired = real_gram and (kx, ky) != negative
+                normalization = math.sqrt((2 if paired else 1) / len(orbit))
+                cosine, sine = {}, {}
+                for destination, ((x, y), sign) in orbit.items():
+                    phase = (kx * x * ly + ky * y * lx) % denominator
+                    # Only analytically exact zeros are removed; no threshold.
+                    if (4 * phase) % denominator == 0:
+                        quarter = (4 * phase // denominator) % 4
+                        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[quarter]
+                    else:
+                        angle = 2 * math.pi * phase / denominator
+                        c, s = math.cos(angle), math.sin(angle)
+                    value = c if real_gram else complex(c, s)
+                    if value:
+                        cosine[destination] = sign * normalization * value
+                    if paired and s:
+                        sine[destination] = sign * normalization * s
+                columns.setdefault((kx, ky), []).append(cosine)
+                if paired:
+                    columns[(kx, ky)].append(sine)
+        matrices = []
+        for momentum in sorted(columns):
+            basis = columns[momentum]
+            rows, cols, values = [], [], []
+            for col, vector in enumerate(basis):
+                for row, value in vector.items():
+                    rows.append(row)
+                    cols.append(col)
+                    values.append(value)
+            matrices.append(sparse.csr_matrix((values, (rows, cols)), shape=(len(words), len(basis))))
+        if sum(matrix.shape[1] for matrix in matrices) != len(words):
+            raise SDPCertificateRepairFailed("translation character dimensions do not account for the full Gram basis")
+        result[block_index] = matrices
+        cone_ids[block_index] = list(range(next_cone, next_cone + len(matrices)))
+        next_cone += len(matrices)
+    return result, cone_ids
+
+
+def _translation_gram_map(blocks, variable_index, parities, congruences, cone_ids, *, real_gram=True):
+    """Sparse map from shared momentum/local cones to ALL original entries."""
+    from array import array
+    import scipy.sparse as sparse
+    rows, columns, values = array("q"), array("q"), array("d")
+    sizes = [0] * (1 + max(i for group in cone_ids for i in group))
+    for transforms, ids in zip(congruences, cone_ids):
+        for transform, i in zip(transforms, ids):
+            sizes[i] = transform.shape[1]
+    offsets = []
+    offset = 0
+    for m in sizes:
+        offsets.append(offset)
+        offset += m * (m + 1) // 2 if real_gram else m * m
+    variable_count = offset
+    for b, (block, transforms) in enumerate(zip(blocks, congruences)):
+        n = len(block["basis_words"])
+        for transform, cone_id in zip(transforms, cone_ids[b]):
+            m = transform.shape[1]
+            offset = offsets[cone_id]
+            entries = [list(zip(transform.indices[transform.indptr[r]:transform.indptr[r + 1]],
+                                transform.data[transform.indptr[r]:transform.indptr[r + 1]])) for r in range(n)]
+            for r in range(n):
+                for c in range(r, n):
+                    imaginary = parities[b][r] != parities[b][c]
+                    part = SDP.GRAM_PART_IMAGINARY if imaginary else SDP.GRAM_PART_REAL
+                    sign = (-1 if parities[b][r] else 1) if imaginary else 1
+                    for a, left in entries[r]:
+                        for d, right in entries[c]:
+                            i, j = min(a, d), max(a, d)
+                            real_column = offset + i * m - i * (i + 1) // 2 + j
+                            if real_gram:
+                                rows.append(variable_index[(b, r, c, part)])
+                                columns.append(real_column)
+                                values.append(sign * left * right)
+                            else:
+                                coefficient = left * right.conjugate()
+                                contributions = [(real_column, coefficient)]
+                                if a != d:
+                                    imaginary_column = (offset + m * (m + 1) // 2 + i * (m - 1)
+                                                        - i * (i - 1) // 2 + j - i - 1)
+                                    contributions.append((imaginary_column, coefficient * (1j if a < d else -1j)))
+                                for column, value in contributions:
+                                    if value.real:
+                                        rows.append(variable_index[(b, r, c, SDP.GRAM_PART_REAL)])
+                                        columns.append(column)
+                                        values.append(value.real)
+                                    if r != c and value.imag:
+                                        rows.append(variable_index[(b, r, c, SDP.GRAM_PART_IMAGINARY)])
+                                        columns.append(column)
+                                        values.append(value.imag)
+    return sparse.csr_matrix((values, (rows, columns)), shape=(len(variable_index), variable_count)), sizes
+
+
 # ---------------------------------------------------------------------------
 # Numerical solve
 # ---------------------------------------------------------------------------
@@ -109,6 +369,9 @@ def solve_relaxation(
     solver_max_iterations: int = 200_000,
     real_gram: bool = False,
     solver_progress: bool = False,
+    translation_shape: Sequence[int] | None = None,
+    translation_algebra: str = "qubit",
+    progress=None,
 ) -> dict[str, object]:
     """Solve ``maximize L`` over Hermitian PSD Gram blocks and free multipliers.
 
@@ -123,7 +386,18 @@ def solve_relaxation(
     conjugation averaging permits an n-dimensional real cone with identical
     optimum and sets odd-constraint multipliers to zero.
     """
+    preparation_started = time.time()
+    def observe(message):
+        if progress is not None:
+            try:
+                progress(message)
+            except Exception:
+                pass
+    observe("numerical preparation: exact problem validation start")
     SDP.validate_sdp_problem(problem, hamiltonian)
+    observe("numerical preparation: exact problem validation done")
+    if translation_algebra not in ("qubit", "fermion"):
+        raise ValueError("translation algebra must be qubit or fermion")
     if type(real_gram) is not bool:
         raise ValueError("real_gram must be Boolean")
     if type(solver_progress) is not bool:
@@ -186,6 +460,8 @@ def solve_relaxation(
     multiplier_coefficients = np.zeros((equation_count, max(operator_count, 1)))
     right_hand_side = np.zeros(equation_count)
     for i, row in enumerate(rows):
+        if i % 2048 == 0:
+            observe("numerical preparation: coefficient rows=%d/%d" % (i, equation_count))
         for term in row["gram_terms"]:
             key = (term["block"], term["row"], term["column"], term["part"])
             if key not in variable_index:
@@ -198,17 +474,42 @@ def solve_relaxation(
             multiplier_coefficients[i, k] = _scalar_float(value, field)
         right_hand_side[i] = _scalar_float(row["right_hand_side"], field)
     system = sparse.csr_matrix((values, (row_indices, column_indices)), shape=(equation_count, variable_count))
-    x = cp.Variable(variable_count)
+    congruences = None
+    reduced_embeddings = []
+    reduced_constraints = []
+    if translation_shape is not None:
+        observe("numerical preparation: exact translation checks and shared-cone map start")
+        congruences, cone_ids = _translation_congruences(
+            problem, hamiltonian, translation_shape, real_gram=real_gram,
+            fermionic=translation_algebra == "fermion")
+        transform, reduced_sizes = _translation_gram_map(blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram)
+        cone_dimensions = [(1 if real_gram else 2) * m for m in reduced_sizes]
+        system = system @ transform
+        reduced_upper = []
+        for m, dimension in zip(reduced_sizes, cone_dimensions):
+            matrix = cp.Variable((dimension, dimension), PSD=True)
+            positions = [c * dimension + r for r in range(m) for c in range(r, m)]
+            if not real_gram:
+                reduced_constraints += [matrix[:m, :m] == matrix[m:, m:], matrix[:m, m:] == -matrix[m:, :m]]
+                positions += [c * dimension + m + r for r in range(m) for c in range(r + 1, m)]
+            selection = sparse.csr_matrix((np.ones(len(positions)), (np.arange(len(positions)), positions)),
+                                          shape=(len(positions), dimension * dimension))
+            reduced_upper.append(selection @ cp.vec(matrix, order="F"))
+            reduced_embeddings.append(matrix)
+        x = cp.hstack(reduced_upper)
+    else:
+        x = cp.Variable(variable_count)
+        cone_dimensions = [(1 if real_gram else 2) * len(block["basis_words"]) for block in blocks]
     lower = cp.Variable()
     multipliers = cp.Variable(operator_count) if operator_count else None
     expression = system @ x + bound_coefficients * lower
     if operator_count:
         expression = expression + sparse.csr_matrix(multiplier_coefficients) @ multipliers
-    constraints = [expression == right_hand_side]
+    constraints = [expression == right_hand_side] + reduced_constraints
     if odd_constraints:
         constraints.append(multipliers[odd_constraints] == 0)
     embeddings = []
-    for ordinal, block in enumerate(blocks):
+    for ordinal, block in enumerate(blocks if congruences is None else []):
         n = len(block["basis_words"])
         dimension = n if real_gram else 2 * n
         matrix = cp.Variable((dimension, dimension), PSD=True)
@@ -229,7 +530,10 @@ def solve_relaxation(
         constraints.append(selection @ cp.vec(matrix, order="F") == x[start_column:stop_column])
         embeddings.append(matrix)
     program = cp.Problem(cp.Maximize(lower), constraints)
+    observe("numerical preparation done: equations=%d PSD_cones=%d largest=%d cone_entries=%d; solver start" % (
+        equation_count, len(cone_dimensions), max(cone_dimensions), sum(d*d for d in cone_dimensions)))
     started = time.time()
+    preparation_wall = started - preparation_started
     options = {"verbose": False, "solver_verbose": solver_progress}
     if solver == "SCS":
         options.update({"eps": solver_tolerance, "max_iters": solver_max_iterations})
@@ -263,14 +567,25 @@ def solve_relaxation(
     real_parts, imaginary_parts = [], []
     for ordinal, block in enumerate(blocks):
         n = len(block["basis_words"])
-        embedding = np.asarray(embeddings[ordinal].value)
+        if congruences is None:
+            embedding = np.asarray(embeddings[ordinal].value)
+        else:
+            embedding = np.zeros((n, n), dtype=float if real_gram else complex)
+            for transform, cone_id in zip(congruences[ordinal], cone_ids[ordinal]):
+                value = np.asarray(reduced_embeddings[cone_id].value)
+                m = transform.shape[1]
+                if not real_gram:
+                    value = (value[:m, :m] + value[m:, m:]) / 2 + 1j * (value[m:, :m] - value[:m, m:]) / 2
+                embedding += transform @ value @ transform.conj().T
         if real_gram:
             phases = np.array([1j if parity else 1 for parity in parities[ordinal]])
             matrix = phases.conj()[:, None] * embedding * phases[None, :]
             real, imaginary = matrix.real, matrix.imag
-        else:
+        elif congruences is None:
             real = (embedding[:n, :n] + embedding[n:, n:]) / 2
             imaginary = (embedding[n:, :n] - embedding[:n, n:]) / 2
+        else:
+            real, imaginary = embedding.real, embedding.imag
         real_parts.append(((real + real.T) / 2).tolist())
         imaginary_parts.append(((imaginary - imaginary.T) / 2).tolist())
     multiplier_values = [float(v) for v in (np.atleast_1d(multipliers.value) if operator_count else [])]
@@ -284,10 +599,16 @@ def solve_relaxation(
         "gram_real_parts": real_parts,
         "gram_imaginary_parts": imaginary_parts,
         "wall_seconds": wall,
+        "preparation_wall_seconds": preparation_wall,
+        "cone_dimensions": cone_dimensions,
         "controls": [
             {"name": "solver_tolerance", "semantic_role": CONTROL_ROLES["solver_tolerance"], "value": solver_tolerance},
             {"name": "solver_max_iterations", "semantic_role": CONTROL_ROLES["solver_max_iterations"], "value": solver_max_iterations},
-        ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else []),
+        ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else [])
+          + ([{"name": "translation_shape", "semantic_role": CONTROL_ROLES["translation_shape"],
+               "value": list(translation_shape)},
+              {"name": "translation_algebra", "semantic_role": CONTROL_ROLES["translation_algebra"],
+               "value": translation_algebra}] if translation_shape is not None else []),
     }
 
 

@@ -43,10 +43,9 @@ QMBCertify specializes to one- and two-dimensional Heisenberg/J1--J2 models
 and reduces its moment problem using sparse monomial selection, sign sectors,
 translations/reflections, optional SU(2) relations, and finite-cluster RDM
 positivity. No source code was copied. The reusable lossless idea adopted here
-is symmetry decomposition: the fixed-number Pauli SOS is now decomposed by
-exact adjoint U(1) charge. RDM constraints would strengthen the relaxation and
-translation irreducible representations could reduce it further; neither is
-claimed by the present implementation.
+is symmetry decomposition: fixed-number Pauli SOS uses exact adjoint U(1)
+charge, translation characters and shared translation-equivalent local cones.
+No full RDM or full SU(2) irrep implementation is claimed.
 
 ## Inputs and outputs, aligned with `lattice_numerics`
 
@@ -305,6 +304,13 @@ the replayer. Qualification controls compare the interval path with the
 retained exact elimination, test rational and quadratic-tower Gram matrices,
 and cover singular and unresolved near-boundary inputs.
 
+The Gram coefficient compiler uses QQ for the basis-operator products even
+when H has algebraic hopping coefficients: Pauli/ladder multiplication has
+rational-complex coefficients independently of H's field. H, the constraint
+coefficients and the certificate remain in their original exact field. The
+retained eight-site honeycomb D/Q/G problem was reproduced byte for byte with
+this kernel, including every coefficient equation and its problem identifier.
+
 ## Numerical proposer
 
 The optional `sdp-u1-triangle-weight-3` comparison level retains every
@@ -335,6 +341,42 @@ neither drops matrix entries. Document formats are unchanged. The reduction
 is a recorded proposal control, not a relaxation-strength claim.
 The triangle comparison level enables this reduction automatically when H is
 real; other levels retain their former default unless `--real-gram` is given.
+
+`--translation-shape LxxLy` (or `LxxLyx(cell sites)`) optionally splits
+each Gram space into momentum subspaces with the declared ordinal site order
+`cell_sites*(x+Lx*y)+sublattice`. Before constructing numerical congruences it
+checks exact H invariance, invariance of the counted site set, closure of the
+signed constraint list, and closure of the Gram block FAMILY under the complete
+finite translation group. Orbit stabilizers decide compatible characters by
+integer arithmetic; their dimensions must account for the entire basis.
+Complex Hamiltonians retain every complex momentum separately. Real problems
+use real paired-momentum subspaces, retaining an unrestricted real cone on
+each pair: this contains every translation-invariant Gram and is a subset
+of the original PSD cone, so conjugation/group averaging proves equality of
+the optima. No coefficient equation is removed. Numerical Fourier entries
+remain untrusted; reconstruction, exact repair and complete replay use the
+original declared Gram matrices. Translation-equivalent local blocks share
+one representative PSD matrix, transported by signed coset representatives;
+they are never combined into a larger cone. Every invariant Gram family has
+this form, and every reconstructed block is PSD. Together with averaging of
+the original problem, this proves equality of the optimum. Full coefficient
+matching remains mandatory even when a representative has a nontrivial
+stabilizer and its shared variable is not itself stabilizer-averaged.
+
+`--translation-algebra qubit|fermion` explicitly selects qubit-site or CAR
+mode permutations. The latter maps every Pauli/ladder word with exact JW
+signs, using the identity `b_i = (prod_{j<i} Z_j) c_i`, without enumerating
+any occupation-sector basis. Signed stabilizer characters are included in
+the Fourier decomposition. A four-mode control checks every Pauli/ladder
+word under all 24 permutations against an independent Fock-sign unitary;
+numerical controls check shared local cones, signed pair stabilizers and
+exact certificates. No reflection symmetry is assumed from a lattice label,
+and opposite momenta are not identified for a chiral Hamiltonian.
+
+Translation reduction neither changes the selected operator span nor the
+energy scope. In particular it does not replace the odd Heisenberg torus's
+fixed-Sz problem by a global SU(2)-averaged one: those finite relaxations
+need not have equal optima, despite equality of their true ground energies.
 The comparison CLI exposes `--solver`, `--solver-tolerance` and
 `--solver-max-iterations`; the recorded iteration limit is passed unchanged
 to the selected solver. A numerical tolerance is not a certified energy gap.

@@ -473,6 +473,17 @@ def require_x_parity_invariance(hamiltonian) -> None:
             raise ValueError("Hamiltonian is not invariant under global X parity")
 
 
+def require_su2_invariance(hamiltonian) -> None:
+    """Check all three total-spin commutators, without assuming a ground spin."""
+    field = PH.hamiltonian_field(hamiltonian)
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    operator = PH.hamiltonian_pauli_sum(hamiltonian)
+    for symbol in "XYZ":
+        generator = {PH.pauli_word(n, {i: symbol}): (field.one(), field.zero()) for i in range(n)}
+        if PH.pauli_sum_commutator(operator, generator, field):
+            raise ValueError("Hamiltonian does not have the required exact SU(2) invariance")
+
+
 def fermion_linear_u1_gram_bases(site_count: int) -> list[list[str]]:
     """Degree-one CAR basis in Jordan--Wigner form, split by U(1) charge.
 
@@ -599,7 +610,8 @@ def adjacent_support_union_blocks(hamiltonian):
 
 
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
-            solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False):
+            solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False,
+            translation_shape=None, translation_algebra="qubit"):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -708,7 +720,12 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 solve_started = time.time()
                 proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
                                                solver_max_iterations=solver_max_iterations, real_gram=use_real_gram,
-                                               solver_progress=solver_progress)
+                                               solver_progress=solver_progress,
+                                               translation_shape=translation_shape,
+                                               translation_algebra=translation_algebra, progress=_progress)
+                entry["cone_dimensions"] = proposal["cone_dimensions"]
+                entry["solver_wall_seconds"] = proposal["wall_seconds"]
+                entry["solver_preparation_wall_seconds"] = proposal["preparation_wall_seconds"]
                 entry["numerical_objective"] = proposal["objective"]
                 _progress("sos level=%s solve done objective=%.12g elapsed=%.1fs; exact rounding+replay start" % (
                     level, proposal["objective"], time.time() - solve_started))
@@ -728,6 +745,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
             _progress("sos level=%s failed type=%s elapsed=%.1fs" % (
                 level, type(exc).__name__, time.time() - started))
             entry["note"] = "%s: %s" % (type(exc).__name__, exc)
+        except Exception as exc:
+            _progress("sos level=%s failed type=%s elapsed=%.1fs" % (
+                level, type(exc).__name__, time.time() - started))
+            raise                         # observation does not turn a bug into a verdict
         entry["wall_seconds"] = time.time() - started
         out.append(entry)
     return out
@@ -839,7 +860,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
              sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=None,
              solver=None, solver_tolerance=None, solver_max_iterations=50_000,
-             solver_progress=False,
+             solver_progress=False, translation_shape=None, translation_algebra="qubit",
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -861,7 +882,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
         row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels,
                              denominator_limit=denominator_limit, real_gram=real_gram, solver=solver,
                              solver_tolerance=solver_tolerance, solver_max_iterations=solver_max_iterations,
-                             solver_progress=solver_progress)
+                             solver_progress=solver_progress, translation_shape=translation_shape,
+                             translation_algebra=translation_algebra)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:
@@ -954,6 +976,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--solver-tolerance", type=float, help="numerical search tolerance, not a certification guarantee")
     parser.add_argument("--solver-max-iterations", type=int, default=50_000, help="explicit operational iteration stop")
     parser.add_argument("--solver-progress", action="store_true", help="print native solver iterations to the run log")
+    parser.add_argument("--translation-shape", help="LxxLy or LxxLyx(cell sites); exact translation checks, momentum blocks and shared local cones")
+    parser.add_argument("--translation-algebra", choices=("qubit", "fermion"), default="qubit",
+                        help="translation acts on qubits or CAR modes (including Jordan-Wigner signs)")
     parser.add_argument("--denominator-limit", type=int, default=10 ** 6,
                         help="rational certificate rounding denominator (search control)")
     args = parser.parse_args(argv)
@@ -977,6 +1002,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                                     solver=args.solver, solver_tolerance=args.solver_tolerance,
                                     solver_max_iterations=args.solver_max_iterations,
                                     solver_progress=args.solver_progress,
+                                    translation_shape=tuple(map(int, args.translation_shape.split("x")))
+                                    if args.translation_shape else None,
+                                    translation_algebra=args.translation_algebra,
                                     checkpoint=checkpoint,
                                     partial=results, retain_dir=out / "exact"))
             if any(not entry["certified"] for row in results[-1]["rows"] for entry in row["sos"]):

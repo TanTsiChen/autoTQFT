@@ -18,6 +18,7 @@ import fermion_hamiltonian_candidate as FH
 import pauli_hamiltonian_candidate as PH
 import sdp_ground_energy_candidate as SDP
 import sdp_numerical_backend_candidate as NB
+import sos_dmrg_comparison_candidate as C
 
 
 def _dense(hamiltonian) -> np.ndarray:
@@ -69,12 +70,38 @@ def _hard_core_boson_ring(n, t, V):
                                geometry={"kind": "ring", "sites": n}, boundary="periodic", parameters={"t": t, "V": V})
 
 
+def _occupation_positivity_control():
+    # Strong repulsion makes unphysical negative pair probabilities costly.
+    # Compare identical H, filling, solver and base span; only add the relations.
+    hamiltonian = _hard_core_boson_ring(4, 1, 8)
+    scope = SDP.u1_sector_scope(hamiltonian, 1)
+    base = SDP.u1_charge_graded_gram_bases(4, 1, tuple(range(4)))
+    weak = NB.certify_numerically(hamiltonian, energy_scope=scope, pauli_weight_max=1, u1_charge_graded=True)
+    strong = NB.certify_numerically(hamiltonian, energy_scope=scope,
+                                   gram_bases=base + C.occupation_pair_gram_bases(4),
+                                   u1_charge_graded=True, number_localizing=True)
+    _certified(strong, hamiltonian, _ground(hamiltonian, scope), 5e-3)
+    assert strong["log"]["numerical_objective"] > weak["log"]["numerical_objective"] + 1
+    assert len(strong["certificate"]["body"]["multipliers"]) == 5
+    # Same local positivity on a true CAR/Jordan--Wigner model.
+    fermion = FH.spinless_fermion_graph([str(i) for i in range(4)],
+        [(i, (i + 1) % 4, (-1, 0)) for i in range(4)],
+        densities=[(i, (i + 1) % 4, 8) for i in range(4)])
+    pauli, _ = FH.jordan_wigner_hamiltonian(fermion)
+    fscope = SDP.u1_sector_scope(pauli, 1)
+    result = NB.certify_numerically(pauli, energy_scope=fscope,
+        gram_bases=C.fermion_linear_u1_gram_bases(4) + C.occupation_pair_gram_bases(4),
+        u1_charge_graded=True, number_localizing=True)
+    _certified(result, pauli, _ground(pauli, fscope), 5e-3)
+
+
 def main() -> int:
     if not NB.solver_available():
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _occupation_positivity_control()
     # 1. Two-site Heisenberg XX+YY+ZZ: the support relaxation is exact (-3).
     heisenberg = PH.heisenberg_chain(2)
     result = NB.certify_numerically(heisenberg)

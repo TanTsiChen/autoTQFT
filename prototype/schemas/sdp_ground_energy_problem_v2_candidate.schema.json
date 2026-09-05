@@ -95,6 +95,10 @@
         "objective": {
           "const": "maximize-scoped-ground-energy-lower-bound"
         },
+        "number_localizing": {
+          "const": true,
+          "description": "Include C Z_i=0 for every counted site, with C=N-N0; absence preserves the legacy scalar constraint only."
+        },
         "basis_policy": {
           "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level for either weight-bounded policy and null otherwise. A U(1)-charge-graded policy is an exact basis change and symmetry block decomposition of its declared finite operator space; only the weight-bounded variant claims the same space as the corresponding Pauli-weight relaxation. The weight is never an operational stop.",
           "type": "object",

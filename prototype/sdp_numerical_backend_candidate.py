@@ -351,16 +351,52 @@ def _charge_site_indices(problem: dict[str, object], hamiltonian: dict[str, obje
     return [labels.index(label) for label in scope["number_operator"]["site_labels"]]
 
 
+def _charge_projection_groups(problem):
+    """Keep independent diagonal local blocks; merge ladder blocks for basis change.
+
+    Overlapping local positive cones are independent, so their repeated I/Z
+    words must never be identified as one Gram variable during repair.
+    """
+    blocks = problem["body"]["gram_blocks"]
+    if problem["body"]["basis_policy"]["kind"] == SDP.BASIS_POLICY_U1_CHARGE_WEIGHT:
+        return [list(range(len(blocks)))]
+    diagonal, ladder = [], []
+    for index, block in enumerate(blocks):
+        if all(set(word) <= set("IZ") for word in block["basis_words"]):
+            diagonal.append([index])
+        else:
+            ladder.append(index)
+    return ([ladder] if ladder else []) + diagonal
+
+
 def _charge_proposal_in_pauli_basis(
     problem: dict[str, object],
     hamiltonian: dict[str, object],
     proposal: dict[str, object],
 ):
     """Apply ``G_pauli = T^dagger G_charge T`` to an untrusted float proposal."""
+    body = problem["body"]
+    pauli_bases, real_parts, imaginary_parts = [], [], []
+    for group in _charge_projection_groups(problem):
+        pauli_words, pauli_gram = _charge_group_in_pauli_basis(
+            problem, hamiltonian, proposal, group)
+        pauli_bases.append(pauli_words)
+        real_parts.append(pauli_gram.real.tolist())
+        imaginary_parts.append(pauli_gram.imag.tolist())
+    pauli_problem = SDP.compile_sdp_problem(
+        hamiltonian, energy_scope=body["energy_scope"], gram_bases=pauli_bases,
+        number_localizing=body.get("number_localizing", False))
+    converted = dict(proposal)
+    converted["gram_real_parts"] = real_parts
+    converted["gram_imaginary_parts"] = imaginary_parts
+    return pauli_problem, converted
+
+
+def _charge_group_in_pauli_basis(problem, hamiltonian, proposal, group):
     import numpy as np
     field = PH.hamiltonian_field(hamiltonian)
     body = problem["body"]
-    charge_words = [word for block in body["gram_blocks"] for word in block["basis_words"]]
+    charge_words = [word for index in group for word in body["gram_blocks"][index]["basis_words"]]
     pauli_words = sorted({
         pauli_word
         for word in charge_words
@@ -381,16 +417,15 @@ def _charge_proposal_in_pauli_basis(
     if reverse_words != declared_charge_words:
         raise SDPCertificateRepairFailed(
             "explicit U(1) Gram bases are not closed under the exact Pauli basis change")
-    pauli_problem = SDP.compile_sdp_problem(
-        hamiltonian, energy_scope=body["energy_scope"], gram_bases=[pauli_words])
     pauli_index = {word: ordinal for ordinal, word in enumerate(pauli_words)}
     transformation = np.zeros((len(charge_words), len(pauli_words)), dtype=complex)
     row = 0
     full_charge_gram = np.zeros((len(charge_words), len(charge_words)), dtype=complex)
     offset = 0
-    for block, real, imaginary in zip(
-            body["gram_blocks"], proposal["gram_real_parts"],
-            proposal["gram_imaginary_parts"], strict=True):
+    for index in group:
+        block = body["gram_blocks"][index]
+        real = proposal["gram_real_parts"][index]
+        imaginary = proposal["gram_imaginary_parts"][index]
         size = len(block["basis_words"])
         block_matrix = np.asarray(real, dtype=float) + 1j * np.asarray(imaginary, dtype=float)
         if block_matrix.shape != (size, size):
@@ -404,10 +439,7 @@ def _charge_proposal_in_pauli_basis(
             row += 1
         offset += size
     pauli_gram = transformation.conj().T @ full_charge_gram @ transformation
-    converted = dict(proposal)
-    converted["gram_real_parts"] = [pauli_gram.real.tolist()]
-    converted["gram_imaginary_parts"] = [pauli_gram.imag.tolist()]
-    return pauli_problem, converted
+    return pauli_words, pauli_gram
 
 
 def _pauli_gram_in_charge_blocks(
@@ -417,7 +449,7 @@ def _pauli_gram_in_charge_blocks(
     pauli_real,
     pauli_imaginary,
 ):
-    """Exactly twirl one Pauli Gram matrix into the declared charge blocks.
+    """Exactly twirl the Pauli projection groups into the declared charge blocks.
 
     If ``v_pauli = S v_charge``, this computes the equal-charge diagonal of
     ``S^dagger G_pauli S``.  Dropping unequal-charge entries is exact U(1)
@@ -426,15 +458,21 @@ def _pauli_gram_in_charge_blocks(
     """
     field = PH.hamiltonian_field(hamiltonian)
     zero = (field.zero(), field.zero())
-    pauli_words = pauli_problem["body"]["gram_blocks"][0]["basis_words"]
     selected_sites = _charge_site_indices(problem, hamiltonian)
-    sources: dict[str, list[tuple[int, tuple[RF.Scalar, RF.Scalar]]]] = {}
-    for index, pauli_word in enumerate(pauli_words):
-        for charge_word, coefficient in SDP.pauli_word_in_u1_basis(
-                pauli_word, selected_sites, field).items():
-            sources.setdefault(charge_word, []).append((index, coefficient))
+    group_of_block = {block: group for group, blocks in enumerate(_charge_projection_groups(problem))
+                      for block in blocks}
+    group_sources = []
+    for pauli_block in pauli_problem["body"]["gram_blocks"]:
+        sources = {}
+        for index, pauli_word in enumerate(pauli_block["basis_words"]):
+            for charge_word, coefficient in SDP.pauli_word_in_u1_basis(
+                    pauli_word, selected_sites, field).items():
+                sources.setdefault(charge_word, []).append((index, coefficient))
+        group_sources.append(sources)
     real_parts, imaginary_parts = [], []
-    for block in problem["body"]["gram_blocks"]:
+    for ordinal, block in enumerate(problem["body"]["gram_blocks"]):
+        group = group_of_block[ordinal]
+        sources = group_sources[group]
         words = block["basis_words"]
         size = len(words)
         exact_real = [[field.zero() for _ in range(size)] for _ in range(size)]
@@ -446,8 +484,8 @@ def _pauli_gram_in_charge_blocks(
                     conjugate_left = (left_coefficient[0], -left_coefficient[1])
                     for right_index, right_coefficient in sources[right_word]:
                         gram_entry = (
-                            pauli_real[left_index][right_index],
-                            pauli_imaginary[left_index][right_index],
+                            pauli_real[group][left_index][right_index],
+                            pauli_imaginary[group][left_index][right_index],
                         )
                         value = _complex_add(
                             value,
@@ -554,7 +592,7 @@ def exact_certificate_from_proposal(
     if charge_graded:
         real_parts, imaginary_parts = _pauli_gram_in_charge_blocks(
             problem, hamiltonian, projection_problem,
-            pauli_real[0], pauli_imaginary[0])
+            pauli_real, pauli_imaginary)
         real_parts, imaginary_parts, lower, shift_total, iterations = _repair_charge_psd(
             problem, hamiltonian, real_parts, imaginary_parts, lower,
             field, denominator_limit, repair_iteration_cap)
@@ -592,6 +630,7 @@ def certify_numerically(
     pauli_weight_max: int | None = None,
     gram_bases: Sequence[Sequence[str]] | None = None,
     u1_charge_graded: bool = False,
+    number_localizing: bool = False,
     solver: str = DEFAULT_SOLVER,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
     solver_tolerance: float = 1e-9,
@@ -599,7 +638,8 @@ def certify_numerically(
     """Compile, solve numerically, round and repair, and replay exactly in one call."""
     problem = SDP.compile_sdp_problem(
         hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max,
-        gram_bases=gram_bases, u1_charge_graded=u1_charge_graded)
+        gram_bases=gram_bases, u1_charge_graded=u1_charge_graded,
+        number_localizing=number_localizing)
     proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance)
     certificate, receipt, log = exact_certificate_from_proposal(
         problem, hamiltonian, proposal, denominator_limit=denominator_limit)

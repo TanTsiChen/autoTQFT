@@ -165,6 +165,24 @@ Two scopes are released:
   scope.  Hard-core bosons at fixed filling and Jordan--Wigner fermions at
   fixed particle number are the intended consumers.
 
+An optional `number_localizing: true` problem field adds all `C Z_i` for
+counted sites. The default omits that field and preserves legacy problem
+bytes. These Hermitian operators annihilate every vector in the declared
+sector because `[C,Z_i]=0`; they need not commute with H. They imply
+`<C n_i>=0`, `sum_{j != i}<n_i n_j>=(N0-1)<n_i>` and `<C^2>=0`.
+The compiler and exact verifier reconstruct the complete list from the scope;
+caller-supplied arbitrary equalities are not accepted.
+
+The occupation-pair level supplements the U(1) charge-one (or CAR-linear)
+blocks with a separate neutral `{I,Z_i,Z_j,Z_i Z_j}` Gram block for EVERY
+unordered pair. The four two-site occupation projectors belong to this span
+and square to themselves, so their probabilities must be nonnegative in the
+primal moment relaxation. This is stronger than the weight-one density
+covariance matrix alone. The pair blocks can overlap in operator words but
+remain independent positive cones; exact repair preserves that independence.
+The level combines these blocks with number localization. It does not claim
+full two-site RDM positivity, full N-representability, or hierarchy completeness.
+
 ## SDP problem and exact certificate
 
 `sdp-ground-energy-problem@v2-candidate` encodes the Hermitian Pauli
@@ -300,9 +318,13 @@ on small tori).
   of every spin multiplet and hence a global ground state.  Hard-core-boson
   rows use their declared fixed-filling sector and U(1)-charge blocks.  The
   spinless-fermion row uses the explicit degree-one CAR/Jordan--Wigner basis
-  described above.  Weight two is used through nine qubits and for the
-  eight-qubit boson rows; the 12- and 16-qubit boson rows use weight one so that
-  exact replay remains practical. Every reported SOS value is a replayed
+  described above. Heisenberg uses number-localized weight two through nine
+  qubits. Honeycomb bosons use localized weight two at eight sites and the
+  occupation-pair level above that size. Checkerboard bosons use the
+  occupation-pair level, and the fermion row combines CAR-linear blocks with
+  occupation pairs. TFIM retains its Z2 weight-two level through nine qubits.
+  `--levels` explicitly selects a comparison level; `--denominator-limit`
+  controls certificate rounding. Every reported SOS value is a replayed
   certificate; unreplayed solver objectives are shown separately and marked
   uncertified.  Clarabel is used for small bases and SCS above
   `INTERIOR_POINT_MAX_WORDS` words; proposals are rounded to a fixed denominator

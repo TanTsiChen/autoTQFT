@@ -465,6 +465,40 @@ def _u1_charge_basis_test(validators) -> None:
     _expect_rejected(lambda: SDP.validate_sdp_problem(changed, hamiltonian))
 
 
+def _number_localizing_test(validators):
+    hamiltonian = _hard_core_boson_ring(4)
+    field = H.hamiltonian_field(hamiltonian)
+    for selected in (["0", "1", "2", "3"], ["0", "2"]):
+        # Test the vanishing polynomials on EVERY computational basis vector
+        # for full and subset number operators, at all possible occupations.
+        for number in range(len(selected) + 1):
+            scope = SDP.u1_sector_scope(hamiltonian, number, site_labels=selected)
+            operators = SDP.scope_constraint_operators(scope, hamiltonian, number_localizing=True)
+            assert len(operators) == len(selected) + 1
+            for state in range(16):
+                bits = [(state >> (3 - i)) & 1 for i in range(4)]
+                charge = sum(bits[int(label)] for label in selected) - number
+                values = [sum(coefficient * (-1) ** sum(bits[i] for i, letter in enumerate(word) if letter == "Z")
+                              for word, coefficient in operator.items()) for operator in operators]
+                assert values == [field.embed(charge)] + [field.embed(charge * (-1) ** bits[int(label)])
+                                                         for label in selected]
+    scope = SDP.u1_sector_scope(hamiltonian, 2)
+    localized = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope,
+                                        pauli_weight_max=1, u1_charge_graded=True, number_localizing=True)
+    _validate_all(validators, localized)
+    legacy = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope, pauli_weight_max=1, u1_charge_graded=True)
+    assert legacy["problem_id"] != localized["problem_id"]
+    changed = copy.deepcopy(localized)
+    changed["body"]["constraint_operators"][1]["terms"][0]["coefficient"] = H.rational_json(7)
+    _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
+    _expect_rejected(lambda: SDP.validate_sdp_problem(changed, hamiltonian))
+    changed = copy.deepcopy(localized)
+    del changed["body"]["number_localizing"]
+    _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
+    _expect_rejected(lambda: SDP.validate_sdp_problem(changed, hamiltonian))
+    _expect_rejected(lambda: SDP.compile_sdp_problem(hamiltonian, number_localizing=True))
+
+
 def _sector_witness_bits(site_count, number):
     bits = [0] * site_count
     for k in range(number):
@@ -823,6 +857,7 @@ def main() -> None:
     _psd_test()
     _basis_test(validators)
     _u1_charge_basis_test(validators)
+    _number_localizing_test(validators)
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)

@@ -259,10 +259,15 @@ def validate_energy_scope(scope: object, hamiltonian: dict[str, object]) -> None
 def scope_constraint_operators(
     scope: dict[str, object],
     hamiltonian: dict[str, object],
+    *, number_localizing: bool = False,
 ) -> list[dict[str, RF.Scalar]]:
     """Exact Pauli sums that vanish identically on the scope subspace."""
     validate_energy_scope(scope, hamiltonian)
+    if type(number_localizing) is not bool:
+        _reject("number_localizing must be Boolean")
     if scope["kind"] == SCOPE_GLOBAL:
+        if number_localizing:
+            _reject("number localization requires a fixed-number scope")
         return []
     field = _field(hamiltonian)
     labels = hamiltonian["body"]["subject"]["site_labels"]
@@ -276,7 +281,19 @@ def scope_constraint_operators(
         operator[_identity(hamiltonian)] = constant
     for label in selected:
         operator[PH.pauli_word(site_count, {index[label]: "Z"})] = -half
-    return [operator]
+    operators = [operator]
+    if number_localizing:
+        # Z_i commutes with C=N-N0, and C Z_i annihilates every sector vector.
+        # Together with C these imply C n_i=0 and C^2=0, not just <C>=0.
+        for label in selected:
+            site = index[label]
+            localized = {}
+            for word, coefficient in operator.items():
+                letters = list(word)
+                letters[site] = "I" if letters[site] == "Z" else "Z"
+                localized["".join(letters)] = coefficient
+            operators.append(localized)
+    return operators
 
 
 def scope_invariance_replayed(scope: dict[str, object], hamiltonian: dict[str, object]) -> bool:
@@ -653,6 +670,7 @@ def compile_sdp_problem(
     gram_bases: Sequence[Sequence[str]] | None = None,
     pauli_weight_max: int | None = None,
     u1_charge_graded: bool = False,
+    number_localizing: bool = False,
 ) -> dict[str, object]:
     """Compile one explicit finite SOHS relaxation for ``hamiltonian`` in a scope.
 
@@ -671,7 +689,7 @@ def compile_sdp_problem(
     if not scope_invariance_replayed(scope, hamiltonian):
         _reject("Hamiltonian does not commute with the scope number operator; the "
                 "declared sector is not an invariant subspace")
-    operators = scope_constraint_operators(scope, hamiltonian)
+    operators = scope_constraint_operators(scope, hamiltonian, number_localizing=number_localizing)
     blocks, policy = _basis_blocks(
         hamiltonian, operators, energy_scope=scope, gram_bases=gram_bases,
         pauli_weight_max=pauli_weight_max, u1_charge_graded=u1_charge_graded)
@@ -695,6 +713,8 @@ def compile_sdp_problem(
         "solver_boundary": dict(SOLVER_BOUNDARY),
         "authorities": dict(_FALSE_AUTHORITIES),
     }
+    if number_localizing:
+        body["number_localizing"] = True
     document = {
         "schema": PROBLEM_SCHEMA,
         "problem_id": PROBLEM_PREFIX + CI.iterative_canonical_sha256(body),
@@ -734,6 +754,10 @@ def validate_sdp_problem(
         "basis_policy", "gram_blocks", "coefficient_constraints", "solver_boundary",
         "authorities",
     }
+    if type(body) is dict and "number_localizing" in body:
+        if body["number_localizing"] is not True:
+            _reject("number_localizing is absent or exactly true")
+        expected_fields.add("number_localizing")
     if type(body) is not dict or set(body) != expected_fields:
         _reject("SDP problem body has an invalid field set")
     if body["hamiltonian_id"] != hamiltonian["hamiltonian_id"]:
@@ -744,7 +768,8 @@ def validate_sdp_problem(
     validate_energy_scope(scope, hamiltonian)
     if body["scope_invariance_replayed"] is not True or not scope_invariance_replayed(scope, hamiltonian):
         _reject("SDP problem scope invariance does not replay")
-    operators = scope_constraint_operators(scope, hamiltonian)
+    operators = scope_constraint_operators(scope, hamiltonian,
+                                          number_localizing=body.get("number_localizing", False))
     if body["constraint_operators"] != _constraint_operator_rows(operators):
         _reject("SDP problem constraint operators do not replay from the scope")
     if (

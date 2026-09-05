@@ -492,6 +492,20 @@ def fermion_linear_u1_gram_bases(site_count: int) -> list[list[str]]:
     return [sorted(minus), sorted(neutral), sorted(plus)]
 
 
+def occupation_pair_gram_bases(site_count: int) -> list[list[str]]:
+    """All two-site occupation projectors via independent neutral 4-word blocks.
+
+    The span {I,Z_i,Z_j,Z_i Z_j} contains n_i n_j, n_i(1-n_j),
+    (1-n_i)n_j and (1-n_i)(1-n_j). Since each is a projector,
+    its positivity is an SOS consequence in these blocks. All pairs are
+    included, including pairs with no Hamiltonian bond.
+    """
+    from itertools import combinations
+    return [[PH.pauli_word(site_count, letters) for letters in
+             ({}, {i: "Z"}, {j: "Z"}, {i: "Z", j: "Z"})]
+            for i, j in combinations(range(site_count), 2)]
+
+
 INTERIOR_POINT_MAX_WORDS = 70          # Clarabel above this largest-block size is too slow; SCS takes over
 INTERIOR_POINT_MAX_CONE_ENTRIES = 20_000   # ... or above this total embedded cone size (sum over blocks of (2n)^2)
 
@@ -561,7 +575,20 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
             else:
                 if not NB.solver_available():
                     raise ComparisonDependencyMissing("cvxpy with Clarabel or SCS is not installed (requirements-sdp-solver.txt)")
-                if level == "sdp-support":
+                if level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs"):
+                    n = len(hamiltonian["body"]["subject"]["site_labels"])
+                    bases = (fermion_linear_u1_gram_bases(n) if "car" in level else
+                             SDP.u1_charge_graded_gram_bases(n, 1, tuple(range(n))))
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        gram_bases=bases + occupation_pair_gram_bases(n),
+                        u1_charge_graded=True, number_localizing=True)
+                elif level.startswith("sdp-u1-localized-weight-"):
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        pauli_weight_max=int(level.split("-")[-1]),
+                        u1_charge_graded=True, number_localizing=True)
+                elif level == "sdp-support":
                     problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
                 elif level.startswith("sdp-u1-charge-weight-"):
                     problem = SDP.compile_sdp_problem(
@@ -607,6 +634,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 replay_started = time.time()
                 certificate, receipt, log = NB.exact_certificate_from_proposal(
                     problem, hamiltonian, proposal, denominator_limit=denominator_limit)
+                entry["certificate_repair"] = log
                 entry["exact"] = {"problem": problem, "certificate": certificate, "receipt": receipt}
                 _progress("sos level=%s exact replay done status=%s elapsed=%.1fs" % (
                     level, receipt["body"]["status"], time.time() - replay_started))
@@ -646,7 +674,7 @@ def build_case(name: str, size: str):
         # SU(2) invariance implies that the minimal-|Sz| sector contains a representative
         # of every spin multiplet, hence also a global ground state.
         scope = SDP.u1_sector_scope(hamiltonian, n // 2)
-        levels = ["sdp-u1-charge-weight-%d" % (2 if n <= 9 else 1)]
+        levels = ["sdp-u1-localized-weight-%d" % (2 if n <= 9 else 1)]
         return hamiltonian, scope, levels, (16, 32, 64)
     if name == "honeycomb_hardcore_boson":
         lx, ly = map(int, size.split("x"))
@@ -655,7 +683,7 @@ def build_case(name: str, size: str):
         if cells % 2:
             raise ValueError("filling one half needs an even cell count")
         scope = SDP.u1_sector_scope(hamiltonian, cells // 2)
-        levels = ["sdp-u1-charge-weight-%d" % (2 if 2 * cells <= 8 else 1)]
+        levels = ["sdp-u1-localized-weight-2" if 2 * cells <= 8 else "sdp-u1-occupation-pairs"]
         return hamiltonian, scope, levels, (32, 64, 128)
     if name == "checkerboard_hardcore_boson":
         lx, ly = map(int, size.split("x"))
@@ -664,7 +692,7 @@ def build_case(name: str, size: str):
         if cells % 4:
             raise ValueError("filling one quarter needs a cell count divisible by four")
         scope = SDP.u1_sector_scope(hamiltonian, cells // 4)
-        levels = ["sdp-u1-charge-weight-%d" % (2 if 2 * cells <= 8 else 1)]
+        levels = ["sdp-u1-occupation-pairs"]
         return hamiltonian, scope, levels, (32, 64, 128)
     if name == "honeycomb_spinless_fermion":
         lx, ly = map(int, size.split("x"))
@@ -673,7 +701,7 @@ def build_case(name: str, size: str):
             raise ValueError("filling one third needs a cell count divisible by three")
         _, pauli = honeycomb_spinless_fermion(lx, ly)
         scope = SDP.u1_sector_scope(pauli, cells // 3)
-        return pauli, scope, ["sdp-u1-charge-fermion-degree-1"], (32, 64, 128)
+        return pauli, scope, ["sdp-u1-car-occupation-pairs"], (32, 64, 128)
     raise ValueError("unknown case %r" % name)
 
 
@@ -722,12 +750,14 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 
 
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
-             sos_only=False,
+             sos_only=False, levels_override=None, denominator_limit=10 ** 6,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
         started_case = time.time()
         hamiltonian, scope, levels, default_chi = build_case(name, size)
+        if levels_override is not None:
+            levels = list(levels_override)
         n = len(hamiltonian["body"]["subject"]["site_labels"])
         if quick:
             levels = [level for level in levels if level != "sdp-bond-pair-blocks"]
@@ -739,7 +769,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
         except ComparisonDependencyMissing as exc:
             row["exact_diagonalization"] = None
             row["exact_diagonalization_note"] = str(exc)
-        row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels)
+        row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels,
+                             denominator_limit=denominator_limit)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:
@@ -778,6 +809,9 @@ def plot_results(results: Sequence[dict], path: Path) -> None:
                    "sdp-z2-x-parity-weight-1": ("tab:cyan", "Z2-blocked weight-1 SDP (certified)"),
                    "sdp-z2-x-parity-weight-2": ("tab:cyan", "Z2-blocked weight-2 SDP (certified)"),
                    "sdp-u1-charge-fermion-degree-1": ("tab:brown", "U(1)-blocked CAR degree-1 SDP (certified)"),
+                   "sdp-u1-occupation-pairs": ("tab:green", "U(1) occupation pairs (certified)"),
+                   "sdp-u1-car-occupation-pairs": ("tab:brown", "U(1) CAR occupation pairs (certified)"),
+                   "sdp-u1-localized-weight-2": ("tab:olive", "U(1) localized weight-2 (certified)"),
                    "sdp-support": ("tab:olive", "support SDP (certified)")}
     for axis, result in zip(axes.flat, results):
         rows = result["rows"]
@@ -821,6 +855,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sizes", help="comma-separated sizes for a single selected case")
     parser.add_argument("--quick", action="store_true", help="skip the heavier SDP levels")
     parser.add_argument("--sos-only", action="store_true", help="run SOS only and skip repeated ED/DMRG cross-checks")
+    parser.add_argument("--levels", help="explicit comma-separated SOS levels; included in the retained result")
+    parser.add_argument("--denominator-limit", type=int, default=10 ** 6,
+                        help="rational certificate rounding denominator (search control)")
     args = parser.parse_args(argv)
     selected_cases = args.cases.split(",")
     if args.sizes and len(selected_cases) != 1:
@@ -836,8 +873,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     for name in selected_cases:
         try:
             results.append(run_case(name, sizes=selected_sizes, quick=args.quick, sos_only=args.sos_only,
+                                    levels_override=args.levels.split(",") if args.levels else None,
+                                    denominator_limit=args.denominator_limit,
                                     checkpoint=checkpoint,
                                     partial=results, retain_dir=out / "exact"))
+            if any(not entry["certified"] for row in results[-1]["rows"] for entry in row["sos"]):
+                failures.append(name)
         except Exception as exc:  # a failed case is recorded, never silently dropped, and fails the run
             print("[%s] FAILED: %s: %s" % (name, type(exc).__name__, exc), flush=True)
             failures.append(name)

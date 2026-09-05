@@ -19,6 +19,7 @@
     "body": {
       "type": "object",
       "additionalProperties": false,
+      "dependentRequired": {"number_hopping_localizing": ["number_localizing"]},
       "required": [
         "hamiltonian_id",
         "coefficient_field",
@@ -98,6 +99,10 @@
         "number_localizing": {
           "const": true,
           "description": "Include C Z_i=0 for every counted site, with C=N-N0; absence preserves the legacy scalar constraint only."
+        },
+        "number_hopping_localizing": {
+          "enum": ["hard-core-boson", "jordan-wigner-fermion"],
+          "description": "Include C times both Hermitian hopping quadratures for every counted pair, using the declared operator algebra. Requires number_localizing; only exactly zero polynomials are omitted."
         },
         "basis_policy": {
           "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level for either weight-bounded policy and null otherwise. A U(1)-charge-graded policy is an exact basis change and symmetry block decomposition of its declared finite operator space; only the weight-bounded variant claims the same space as the corresponding Pauli-weight relaxation. The weight is never an operational stop.",

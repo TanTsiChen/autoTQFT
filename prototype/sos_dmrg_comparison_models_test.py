@@ -360,7 +360,38 @@ def check_triangle_augmented_basis():
     assert C.triangle_augmented_u1_gram_bases(square) == SDP.u1_charge_graded_gram_bases(4, 2, tuple(range(4)))
 
 
+def check_particle_quadratic_basis():
+    from itertools import combinations, product
+    field = PH.RATIONAL_FIELD
+    for fermionic in (False, True):
+        for n in (2, 4, 12, 16, 32):
+            bases = C.particle_quadratic_u1_gram_bases(n, fermionic=fermionic)
+            assert sum(map(len, bases)) == 2 * n * n + n + 1
+            assert [len(block) for block in bases] == [n * (n - 1) // 2, n, n * n + 1, n, n * (n - 1) // 2]
+            assert [SDP.u1_charge(block[0]) for block in bases] == [-2, -1, 0, 1, 2]
+        n = 4
+        bases = C.particle_quadratic_u1_gram_bases(n, fermionic=fermionic)
+        words = {word for block in bases for word in block}
+        # Check actual products of degree-one CAR/hard-core operators, up to
+        # an irrelevant individual basis sign. Fermionic strings cannot be
+        # silently replaced by a hard-core-boson endpoint operator.
+        for i, j in combinations(range(n), 2):
+            for a, b in product("+-", repeat=2):
+                left = ("Z" if fermionic else "I") * i + a + "I" * (n - i - 1)
+                right = ("Z" if fermionic else "I") * j + b + "I" * (n - j - 1)
+                actual = PH.pauli_sum_product(SDP.gram_basis_operator(left, field, charge_graded=True),
+                    SDP.gram_basis_operator(right, field, charge_graded=True), field)
+                word = "I" * i + a + ("Z" if fermionic else "I") * (j - i - 1) + b + "I" * (n - j - 1)
+                assert word in words
+                expected = SDP.gram_basis_operator(word, field, charge_graded=True)
+                assert actual == expected or actual == {w: (-r, -s) for w, (r, s) in expected.items()}
+        pauli_words = {p for word in words for p in SDP.gram_basis_operator(word, field, charge_graded=True)}
+        reverse = {word for p in pauli_words for word in SDP.pauli_word_in_u1_basis(p, tuple(range(n)), field)}
+        assert len(pauli_words) == len(words) and reverse == words
+
+
 def main() -> int:
+    check_particle_quadratic_basis()
     check_triangle_augmented_basis()
     honeycomb_2x2 = check_honeycomb_boson(2, 2, v1="0")          # comparison parameters (V1 = 0 profile)
     check_honeycomb_boson(2, 2, v1="1/2")                        # exercises the density path

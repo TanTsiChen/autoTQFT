@@ -529,6 +529,47 @@ def _number_localizing_test(validators):
     _expect_rejected(lambda: SDP.compile_sdp_problem(hamiltonian, number_localizing=True))
 
 
+def _number_hopping_localizing_test(validators):
+    h = _hard_core_boson_ring(4)
+    for selected in (["0", "1", "2", "3"], ["0", "2"]):
+        for number in range(len(selected) + 1):
+            scope = SDP.u1_sector_scope(h, number, site_labels=selected)
+            states = [b for b in range(16) if sum((b >> (3 - int(i))) & 1 for i in selected) == number]
+            for algebra in ("hard-core-boson", "jordan-wigner-fermion"):
+                ops = SDP.scope_constraint_operators(scope, h, number_localizing=True,
+                                                      number_hopping_localizing=algebra)
+                expected = 1 + len(selected) ** 2
+                if len(selected) == 2 and number == 1:
+                    expected -= 2       # both hopping localizers are identically zero
+                assert len(ops) == expected
+                for operator in ops:
+                    document = H.make_hamiltonian(["0", "1", "2", "3"],
+                        [(coefficient, word) for word, coefficient in operator.items()],
+                        family="localizer-control", geometry={}, boundary="open", parameters={})
+                    matrix = _dense(document)
+                    assert np.array_equal(matrix, matrix.conj().T)
+                    assert not np.any(matrix[:, states])   # annihilates vectors, not only diagonal expectations
+    scope = SDP.u1_sector_scope(h, 2)
+    p = SDP.compile_sdp_problem(h, energy_scope=scope, pauli_weight_max=2,
+                               u1_charge_graded=True, number_localizing=True,
+                               number_hopping_localizing="hard-core-boson")
+    _validate_all(validators, p)
+    for mutation in ("algebra", "delete", "flag"):
+        changed = copy.deepcopy(p)
+        if mutation == "algebra":
+            changed["body"]["number_hopping_localizing"] = "jordan-wigner-fermion"
+        elif mutation == "delete":
+            changed["body"]["constraint_operators"].pop()
+        else:
+            del changed["body"]["number_hopping_localizing"]
+        _refresh(changed, "problem_id", SDP.PROBLEM_PREFIX)
+        _expect_rejected(lambda: SDP.validate_sdp_problem(changed, h))
+    _expect_rejected(lambda: SDP.compile_sdp_problem(h, energy_scope=scope,
+        number_hopping_localizing="hard-core-boson"))
+    _expect_rejected(lambda: SDP.compile_sdp_problem(h, energy_scope=scope,
+        number_localizing=True, number_hopping_localizing="unsupported"))
+
+
 def _sector_witness_bits(site_count, number):
     bits = [0] * site_count
     for k in range(number):
@@ -889,6 +930,7 @@ def main() -> None:
     _basis_test(validators)
     _u1_charge_basis_test(validators)
     _number_localizing_test(validators)
+    _number_hopping_localizing_test(validators)
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)

@@ -259,12 +259,16 @@ def validate_energy_scope(scope: object, hamiltonian: dict[str, object]) -> None
 def scope_constraint_operators(
     scope: dict[str, object],
     hamiltonian: dict[str, object],
-    *, number_localizing: bool = False,
+    *, number_localizing: bool = False, number_hopping_localizing: str | None = None,
 ) -> list[dict[str, RF.Scalar]]:
     """Exact Pauli sums that vanish identically on the scope subspace."""
     validate_energy_scope(scope, hamiltonian)
     if type(number_localizing) is not bool:
         _reject("number_localizing must be Boolean")
+    if number_hopping_localizing not in (None, "hard-core-boson", "jordan-wigner-fermion"):
+        _reject("unsupported number_hopping_localizing algebra")
+    if number_hopping_localizing is not None and not number_localizing:
+        _reject("hopping localization requires number_localizing")
     if scope["kind"] == SCOPE_GLOBAL:
         if number_localizing:
             _reject("number localization requires a fixed-number scope")
@@ -293,6 +297,25 @@ def scope_constraint_operators(
                 letters[site] = "I" if letters[site] == "Z" else "Z"
                 localized["".join(letters)] = coefficient
             operators.append(localized)
+    if number_hopping_localizing is not None:
+        # Both endpoints are counted, so each Hermitian hopping B commutes
+        # with C. Thus C B annihilates every vector of this sector, including
+        # for a number operator on a strict subset of sites. JW strings on
+        # intervening sites are retained in the fermionic profile.
+        from itertools import combinations
+        complex_c = {word: (value, field.zero()) for word, value in operator.items()}
+        for first, second in combinations(sorted(index[label] for label in selected), 2):
+            middle = ({site: "Z" for site in range(first + 1, second)}
+                      if number_hopping_localizing == "jordan-wigner-fermion" else {})
+            for letters, signs in ((("XX", "YY"), (1, 1)), (("XY", "YX"), (1, -1))):
+                hopping = {PH.pauli_word(site_count, middle | {first: pair[0], second: pair[1]}):
+                           (half * sign, field.zero()) for pair, sign in zip(letters, signs)}
+                product = PH.pauli_sum_product(complex_c, hopping, field)
+                if any(imaginary for _, imaginary in product.values()):
+                    _reject("number-hopping localizer is not Hermitian")
+                localized = {word: real for word, (real, _) in product.items() if real}
+                if localized:        # remove only an exactly zero polynomial
+                    operators.append(localized)
     return operators
 
 
@@ -671,6 +694,7 @@ def compile_sdp_problem(
     pauli_weight_max: int | None = None,
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
+    number_hopping_localizing: str | None = None,
 ) -> dict[str, object]:
     """Compile one explicit finite SOHS relaxation for ``hamiltonian`` in a scope.
 
@@ -689,7 +713,8 @@ def compile_sdp_problem(
     if not scope_invariance_replayed(scope, hamiltonian):
         _reject("Hamiltonian does not commute with the scope number operator; the "
                 "declared sector is not an invariant subspace")
-    operators = scope_constraint_operators(scope, hamiltonian, number_localizing=number_localizing)
+    operators = scope_constraint_operators(scope, hamiltonian, number_localizing=number_localizing,
+                                          number_hopping_localizing=number_hopping_localizing)
     blocks, policy = _basis_blocks(
         hamiltonian, operators, energy_scope=scope, gram_bases=gram_bases,
         pauli_weight_max=pauli_weight_max, u1_charge_graded=u1_charge_graded)
@@ -715,6 +740,8 @@ def compile_sdp_problem(
     }
     if number_localizing:
         body["number_localizing"] = True
+    if number_hopping_localizing is not None:
+        body["number_hopping_localizing"] = number_hopping_localizing
     document = {
         "schema": PROBLEM_SCHEMA,
         "problem_id": PROBLEM_PREFIX + CI.iterative_canonical_sha256(body),
@@ -758,6 +785,10 @@ def validate_sdp_problem(
         if body["number_localizing"] is not True:
             _reject("number_localizing is absent or exactly true")
         expected_fields.add("number_localizing")
+    if type(body) is dict and "number_hopping_localizing" in body:
+        if body["number_hopping_localizing"] not in ("hard-core-boson", "jordan-wigner-fermion"):
+            _reject("number_hopping_localizing must declare its supported algebra")
+        expected_fields.add("number_hopping_localizing")
     if type(body) is not dict or set(body) != expected_fields:
         _reject("SDP problem body has an invalid field set")
     if body["hamiltonian_id"] != hamiltonian["hamiltonian_id"]:
@@ -769,7 +800,8 @@ def validate_sdp_problem(
     if body["scope_invariance_replayed"] is not True or not scope_invariance_replayed(scope, hamiltonian):
         _reject("SDP problem scope invariance does not replay")
     operators = scope_constraint_operators(scope, hamiltonian,
-                                          number_localizing=body.get("number_localizing", False))
+                                          number_localizing=body.get("number_localizing", False),
+                                          number_hopping_localizing=body.get("number_hopping_localizing"))
     if body["constraint_operators"] != _constraint_operator_rows(operators):
         _reject("SDP problem constraint operators do not replay from the scope")
     if (

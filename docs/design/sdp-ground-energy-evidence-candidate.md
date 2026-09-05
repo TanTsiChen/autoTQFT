@@ -173,6 +173,16 @@ sector because `[C,Z_i]=0`; they need not commute with H. They imply
 The compiler and exact verifier reconstruct the complete list from the scope;
 caller-supplied arbitrary equalities are not accepted.
 
+An optional `number_hopping_localizing` algebra selector additionally emits
+`C B` for both Hermitian quadratures of every hopping between counted sites.
+It requires `number_localizing`; the profiles are `hard-core-boson` and
+`jordan-wigner-fermion`. The latter retains the full intervening JW string.
+Each B commutes with C, including for a subset number operator, hence C B
+annihilates every sector vector. Only identically zero polynomials are omitted.
+The verifier reconstructs all these constraints from the scope and profile.
+This expresses number contraction identities directly instead of relying on
+the PSD matrix's exactly null C direction to imply them at a numerical limit.
+
 The occupation-pair level supplements the U(1) charge-one (or CAR-linear)
 blocks with a separate neutral `{I,Z_i,Z_j,Z_i Z_j}` Gram block for EVERY
 unordered pair. The four two-site occupation projectors belong to this span
@@ -182,6 +192,22 @@ covariance matrix alone. The pair blocks can overlap in operator words but
 remain independent positive cones; exact repair preserves that independence.
 The level combines these blocks with number localization. It does not claim
 full two-site RDM positivity, full N-representability, or hierarchy completeness.
+
+The explicit `sdp-u1-particle-degree-2` and `sdp-u1-car-degree-2` levels
+include I, all single creation/annihilation operators, all densities, and all
+distinct-mode quadratic products. They retain the full two-particle,
+two-hole and particle-hole Gram blocks (D/Q/G), including coherences between
+different pairs, and the number/hopping localizers above. The basis has
+`2 n^2+n+1` words for n modes, with charge-block sizes
+`n(n-1)/2, n, n^2+1, n, n(n-1)/2`. This degree is fixed independently of
+particle number and total system size; no full-sector basis or ED input is
+used. In the fermionic profile the quadratic words contain JW strings
+between endpoints; replacing them by endpoint-only operators would change
+the algebra. The hard-core profile is contained in full Pauli weight two,
+but the new localizers can improve numerical conditioning and dual attainment.
+There is no claim that fixed degree two reaches a prescribed precision for
+arbitrary fillings or models. A six-site N=3 control exercises the same degree
+outside the two-particle case.
 
 ## SDP problem and exact certificate
 
@@ -278,14 +304,16 @@ The [nine-spin triangle experiment](../reports/2026-09-05-heisenberg-triangle-so
 records the matched numerical proposals and exactly certified improvements.
 
 `--real-gram` is a separate lossless numerical reduction. It requires the
-Hamiltonian and sector constraints to be real in the computational basis,
-checked exactly by even Pauli-Y parity. Each basis word is first multiplied
+Hamiltonian to be real in the computational basis, checked exactly by even
+Pauli-Y parity, and each sector constraint to have definite conjugation parity.
+Each basis word is first multiplied
 by `i^(Y-count mod 2)` to make it real; the charge ladders are already real.
 Complex conjugation preserves the identity and PSD, so averaging in this
 phased basis permits an `n x n` real cone instead of a `2n x 2n` embedding.
 The proposal inverts the diagonal unitary gauge and retains every coefficient
-equation; the original Gram matrices can have imaginary entries. Non-real H
-or constraints are refused. The exact PSD checker independently reconstructs
+equation; the original Gram matrices can have imaginary entries. Multipliers
+of conjugation-odd constraints average to zero and are fixed exactly to zero
+in the proposal. Non-real H or mixed-parity constraints are refused. The exact PSD checker independently reconstructs
 a consistent real/imaginary phase gauge when one exists, otherwise uses the
 complete real embedding. Both paths decide the same exact PSD proposition;
 neither drops matrix entries. Document formats are unchanged. The reduction

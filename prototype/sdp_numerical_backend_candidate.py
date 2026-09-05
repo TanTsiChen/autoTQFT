@@ -117,9 +117,10 @@ def solve_relaxation(
     ``[[A, -B], [B, A]]``) linked to those variables by a sparse selection
     matrix.  Returns the untrusted numerical proposal: float Gram parts per
     block, multipliers, the objective, and solver diagnostics. ``real_gram``
-    requires real H and constraints. Each basis word is made real by the
-    exact phase i^(Y-count mod 2), then conjugation averaging permits an
-    n-dimensional real cone with identical optimum.
+    requires real H and conjugation-even or conjugation-odd constraints.
+    Each basis word is made real by the exact phase i^(Y-count mod 2), then
+    conjugation averaging permits an n-dimensional real cone with identical
+    optimum and sets odd-constraint multipliers to zero.
     """
     SDP.validate_sdp_problem(problem, hamiltonian)
     if type(real_gram) is not bool:
@@ -128,14 +129,20 @@ def solve_relaxation(
         raise ValueError("solver_tolerance must be finite and positive")
     if type(solver_max_iterations) is not int or solver_max_iterations < 1:
         raise ValueError("solver_max_iterations must be a positive integer")
+    odd_constraints = []
     if real_gram:
-        # H and C_k must be real. Multiplying each imaginary Pauli basis
-        # word by i makes the basis real too. This diagonal unitary change
-        # is inverted in the proposal; no coefficient equations are sampled.
+        # Multiplying each imaginary Pauli basis word by i makes it real.
+        # Under conjugation, a purely imaginary Hermitian localizer changes
+        # sign, so its real multiplier averages to zero. No equation is dropped.
         words = [term["pauli_word"] for term in hamiltonian["body"]["subject"]["terms"]]
-        words += [term["pauli_word"] for op in problem["body"]["constraint_operators"] for term in op["terms"]]
         if any(word.count("Y") % 2 for word in words):
-            raise ValueError("real Gram reduction requires real H and constraints")
+            raise ValueError("real Gram reduction requires real H")
+        for k, operator in enumerate(problem["body"]["constraint_operators"]):
+            parities = {term["pauli_word"].count("Y") % 2 for term in operator["terms"]}
+            if len(parities) != 1:
+                raise ValueError("real Gram reduction requires conjugation-definite constraints")
+            if 1 in parities:
+                odd_constraints.append(k)
     if solver not in SUPPORTED_SOLVERS:
         raise SDPSolverUnavailable("unsupported solver %r; choose one of %s" % (solver, SUPPORTED_SOLVERS))
     cp = _import_cvxpy()
@@ -195,6 +202,8 @@ def solve_relaxation(
     if operator_count:
         expression = expression + sparse.csr_matrix(multiplier_coefficients) @ multipliers
     constraints = [expression == right_hand_side]
+    if odd_constraints:
+        constraints.append(multipliers[odd_constraints] == 0)
     embeddings = []
     for ordinal, block in enumerate(blocks):
         n = len(block["basis_words"])
@@ -246,11 +255,14 @@ def solve_relaxation(
             imaginary = (embedding[n:, :n] - embedding[:n, n:]) / 2
         real_parts.append(((real + real.T) / 2).tolist())
         imaginary_parts.append(((imaginary - imaginary.T) / 2).tolist())
+    multiplier_values = [float(v) for v in (np.atleast_1d(multipliers.value) if operator_count else [])]
+    for k in odd_constraints:
+        multiplier_values[k] = 0.0
     return {
         "solver": solver,
         "solver_status": program.status,
         "objective": float(lower.value),
-        "multipliers": [float(v) for v in (np.atleast_1d(multipliers.value) if operator_count else [])],
+        "multipliers": multiplier_values,
         "gram_real_parts": real_parts,
         "gram_imaginary_parts": imaginary_parts,
         "wall_seconds": wall,
@@ -425,7 +437,8 @@ def _charge_proposal_in_pauli_basis(
         imaginary_parts.append(pauli_gram.imag.tolist())
     pauli_problem = SDP.compile_sdp_problem(
         hamiltonian, energy_scope=body["energy_scope"], gram_bases=pauli_bases,
-        number_localizing=body.get("number_localizing", False))
+        number_localizing=body.get("number_localizing", False),
+        number_hopping_localizing=body.get("number_hopping_localizing"))
     converted = dict(proposal)
     converted["gram_real_parts"] = real_parts
     converted["gram_imaginary_parts"] = imaginary_parts
@@ -671,6 +684,7 @@ def certify_numerically(
     gram_bases: Sequence[Sequence[str]] | None = None,
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
+    number_hopping_localizing: str | None = None,
     real_gram: bool = False,
     solver: str = DEFAULT_SOLVER,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
@@ -680,7 +694,7 @@ def certify_numerically(
     problem = SDP.compile_sdp_problem(
         hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max,
         gram_bases=gram_bases, u1_charge_graded=u1_charge_graded,
-        number_localizing=number_localizing)
+        number_localizing=number_localizing, number_hopping_localizing=number_hopping_localizing)
     proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance,
                                 real_gram=real_gram)
     certificate, receipt, log = exact_certificate_from_proposal(

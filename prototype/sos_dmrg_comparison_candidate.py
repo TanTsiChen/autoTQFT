@@ -495,6 +495,35 @@ def fermion_linear_u1_gram_bases(site_count: int) -> list[list[str]]:
     return [sorted(minus), sorted(neutral), sorted(plus)]
 
 
+def particle_quadratic_u1_gram_bases(site_count: int, *, fermionic: bool = False) -> list[list[str]]:
+    """Fixed degree <= 2 particle SOS (D/Q/G), never a full-sector basis.
+
+    Include I, all a_i and a_i^dagger, all n_i, and all distinct-mode
+    quadratic products. The charges are -2,-1,0,1,2; the neutral block
+    includes all hopping coherences, not just occupations. There are
+    2 n^2+n+1 words independently of the selected particle number. For
+    fermions, multiplying CAR operators leaves a JW Z string BETWEEN the
+    two endpoints (an individual word's overall sign does not change its
+    Gram span). Same-mode products lie in span{I,Z_i}.
+    """
+    from itertools import combinations, product
+    if type(site_count) is not int or site_count < 1 or type(fermionic) is not bool:
+        raise ValueError("particle quadratic basis requires a positive site count and Boolean algebra selector")
+    words = {word for block in (fermion_linear_u1_gram_bases(site_count) if fermionic else
+             SDP.u1_charge_graded_gram_bases(site_count, 1, tuple(range(site_count)))) for word in block}
+    for first, second in combinations(range(site_count), 2):
+        for left, right in product("+-", repeat=2):
+            letters = ["I"] * site_count
+            letters[first], letters[second] = left, right
+            if fermionic:
+                letters[first + 1:second] = ["Z"] * (second - first - 1)
+            words.add("".join(letters))
+    groups = {}
+    for word in sorted(words):
+        groups.setdefault(SDP.u1_charge(word), []).append(word)
+    return [groups[charge] for charge in sorted(groups)]
+
+
 def occupation_pair_gram_bases(site_count: int) -> list[list[str]]:
     """All two-site occupation projectors via independent neutral 4-word blocks.
 
@@ -611,7 +640,15 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     raise ComparisonDependencyMissing("cvxpy with Clarabel or SCS is not installed (requirements-sdp-solver.txt)")
                 compile_started = time.time()
                 _progress("sos level=%s compile start" % level)
-                if level == "sdp-u1-triangle-weight-3":
+                if level in ("sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
+                    n = len(hamiltonian["body"]["subject"]["site_labels"])
+                    fermionic = level == "sdp-u1-car-degree-2"
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        gram_bases=particle_quadratic_u1_gram_bases(n, fermionic=fermionic),
+                        u1_charge_graded=True, number_localizing=True,
+                        number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson")
+                elif level == "sdp-u1-triangle-weight-3":
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,
                         gram_bases=triangle_augmented_u1_gram_bases(hamiltonian),

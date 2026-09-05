@@ -95,6 +95,38 @@ def _occupation_positivity_control():
     _certified(result, pauli, _ground(pauli, fscope), 5e-3)
 
 
+def _particle_quadratic_control():
+    h = _hard_core_boson_ring(4, 1, 8)
+    scope = SDP.u1_sector_scope(h, 2)
+    kwargs = {"energy_scope": scope, "gram_bases": C.particle_quadratic_u1_gram_bases(4),
+              "u1_charge_graded": True, "number_localizing": True,
+              "number_hopping_localizing": "hard-core-boson"}
+    general = NB.certify_numerically(h, **kwargs, solver_tolerance=1e-10)
+    real = NB.certify_numerically(h, **kwargs, real_gram=True, solver_tolerance=1e-10)
+    assert abs(general["log"]["numerical_objective"] - real["log"]["numerical_objective"]) < 1e-7
+    _certified(general, h, _ground(h, scope), 1e-4)
+    _certified(real, h, _ground(h, scope), 1e-4)
+    # Same fixed degree on a larger-particle sector; no degree=N selection.
+    h6 = _hard_core_boson_ring(6, 1, 2)
+    scope6 = SDP.u1_sector_scope(h6, 3)
+    result = NB.certify_numerically(h6, energy_scope=scope6,
+        gram_bases=C.particle_quadratic_u1_gram_bases(6), u1_charge_graded=True,
+        number_localizing=True, number_hopping_localizing="hard-core-boson",
+        real_gram=True, solver_tolerance=1e-9)
+    _certified(result, h6, _ground(h6, scope6), 1.0)  # soundness control, not a precision claim
+    # Non-real CAR model: both hopping quadratures and the JW strings matter.
+    fermion = FH.spinless_fermion_graph([str(i) for i in range(4)],
+        [(i, (i + 1) % 4, (-1, F(1, 3))) for i in range(4)],
+        densities=[(i, (i + 1) % 4, 3) for i in range(4)])
+    fh, _ = FH.jordan_wigner_hamiltonian(fermion)
+    fs = SDP.u1_sector_scope(fh, 2)
+    result = NB.certify_numerically(fh, energy_scope=fs,
+        gram_bases=C.particle_quadratic_u1_gram_bases(4, fermionic=True),
+        u1_charge_graded=True, number_localizing=True,
+        number_hopping_localizing="jordan-wigner-fermion", solver_tolerance=1e-10)
+    _certified(result, fh, _ground(fh, fs), 1e-4)
+
+
 def _distributed_projection_control():
     h = PH.make_hamiltonian(["0"], [(1, "X")], family="projection-control",
                             geometry={}, boundary="open", parameters={})
@@ -205,6 +237,7 @@ def main() -> int:
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _particle_quadratic_control()
     _distributed_projection_control()
     _real_triangle_control()
     _triangle_progress_control()

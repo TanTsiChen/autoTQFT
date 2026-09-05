@@ -84,13 +84,12 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-P1-R116 is the latest protected refactor checkpoint. It makes
-`ScalarIdentity.jl` the sole Julia owner of the shared current based-ring,
-canonical-pullback, saturated-lattice, and SP2 mathematics while retaining
-only distinct legacy catalogue and short-ID behavior in `Spine.jl`. Its exact
-consumer differential and full safe-copy gate pass, and it removes 444 lines.
-The later fixed metaplectic science increment brings the current tree to 691
-executable sources and 285,893 lines, still far above both exit ceilings. The
+P1-R117 is the latest protected refactor checkpoint. It removes the closed
+proposal-only A1 S0 cluster, retains its exact fusion rule in the complete S1
+owner, and passes the pre-cut S0/S1 N differential, complete S1 replay, and
+full safe-copy gate. The current tree contains 688 executable sources and
+284,007 lines, still far above both exit ceilings. P1-R116 remains the
+protected sole-owner Julia scalar-identity predecessor. The
 next cut begins from a fresh whole-consumer, dynamic-binding, artifact, and
 protected-computation audit; chronological or tiny wrapper deletion is not an
 acceptable substitute.

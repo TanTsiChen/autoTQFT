@@ -93,19 +93,13 @@ The current executable slice is:
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
-   P1-R116 at `b201018b` remains the latest protected refactor checkpoint. It
-   makes
-   live `ScalarIdentity.jl` the sole Julia source owner of current canonical
-   based-ring, saturated-lattice, and SP2 mathematics; retained `Spine.jl`
-   compatibility consumers delegate to it while distinct legacy short-ID and
-   multi-member catalogue logic remains isolated. The cut removes 444 physical
-   source lines, and its exact-output consumer controls plus clean-safe-copy
-   development gate pass. Its inventory is 62 live-core plus 625 claim-scoped
-   executables, 687 sources and 284,892 lines. The later metaplectic science
-   increment brings the current head to 66 live-core plus 625 claim-scoped
-   executables, 691 sources and 285,893 lines; the next contraction audit must
-   account for those consumers rather than treating the refactor checkpoint as
-   the current tree.
+   P1-R117 at `3dac6d8d` is the latest protected refactor checkpoint. It
+   removes the unconsumed proposal-only A1 S0 cluster, moves only its exact
+   fusion rule into complete A1 S1, and verifies exact pre-cut S0/S1 N
+   equality plus the complete post-cut S1 and full-gate propositions. The
+   current inventory is 66 live-core plus 622 claim-scoped executables: 688
+   sources and 284,007 lines. P1-R116 remains the protected predecessor and
+   sole-owner Julia scalar-identity checkpoint.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
    compare its retained proposition with the current live owner, run a
    proposition-sized non-weakening control, and remove the obsolete cluster in
@@ -328,15 +322,15 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Latest protected P1-R checkpoint
 
-P1-R116 is the latest protected refactor checkpoint. Its lifecycle inventory
-has 62
-`live-core` and 625 `claim-scoped` executable sources: 687 files and 284,892
-physical source lines. It makes `ScalarIdentity.jl` the sole Julia source
-owner of current canonical based-ring, saturated-lattice, and SP2 mathematics
-while preserving distinct `Spine.jl` compatibility roles. The cut removes 444
-lines, and its exact clean-safe-copy gate passed at `b201018b` in 215.42
-seconds with 2,905,751,552 bytes peak RSS and zero swaps. This remains above
-both the 300-file and 120,000-line maintainability ceilings. The sequence
+P1-R117 is the latest protected refactor checkpoint. Its lifecycle inventory
+has 66 `live-core` and 622 `claim-scoped` executable sources: 688 files and
+284,007 physical source lines. It removes the closed A1 S0 proposal-only
+cluster while retaining the exact fusion rule and complete category
+proposition in S1. The complete S1 control passed in 171.87 seconds and the
+clean-safe-copy gate passed at `3dac6d8d` in 219.95 seconds with 2,803,171,328
+bytes peak RSS and zero swaps. This remains above both the 300-file and
+120,000-line maintainability ceilings. P1-R116 is the protected sole-owner
+Julia scalar-identity predecessor. The sequence
 builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete

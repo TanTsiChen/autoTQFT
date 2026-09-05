@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R116 at `b201018b` remains the latest protected refactor
-checkpoint, with P1-R115 at `2b9f0589` as its predecessor. The lifecycle
-inventory now contains 691 executable sources and 285,893 physical source
-lines: 66 `live-core`, 625 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R117 at `3dac6d8d` is the latest protected refactor
+checkpoint, with P1-R116 at `b201018b` as its predecessor. The lifecycle
+inventory now contains 688 executable sources and 284,007 physical source
+lines: 66 `live-core`, 622 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`.
 
 The bounded odd-metaplectic feasibility increment fixes only the rank-six
@@ -41,6 +41,17 @@ novelty, LLM allocation, or release result. The complete clean-safe-copy gate
 passes in 235.54 seconds with 2,912,894,976 bytes peak RSS and zero swaps.
 Details are in the
 [odd-metaplectic feasibility report](docs/reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
+
+P1-R117 removes the superseded proposal-only A1 S0 producer, replay, test,
+private schema, and pilot manifest. Its only outside callers used a private
+fusion-row helper; the small exact rule now belongs to complete A1 S1, which
+checks every primary N table against it. Pre-cut S0 and S1 fusion rows agree
+exactly at levels one through four. Post-cut, the complete S1 independent
+`N/F/R`, twist, pentagon, both-hexagon, modular, identity, persistence, and
+dual-origin controls pass, as does the complete clean-safe-copy gate. The old
+S0 artifact/API is not claimed byte-identical and remains in Git rather than a
+compatibility wrapper. Details are in the
+[P1-R117 contraction report](docs/reports/p1-r117-superseded-a1-s0-contraction-2026-09-04.md).
 
 The bounded braided-TY E3 feasibility increment replaces the V4-only formula
 owner with one dimension-general elementary-2 owner, retains byte-identical
@@ -889,15 +900,14 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R116 remains the latest protected refactor checkpoint. It contains 687
-executable sources and 284,892 physical source lines, including the
-62-source live core. It follows P1-R115 and makes `ScalarIdentity.jl` the sole
-Julia source owner of current canonical based-ring, saturated-lattice, and
-SP2 mathematics while retaining distinct `Spine.jl` compatibility roles.
-The cut removes 444 lines. Its exact clean-safe-copy gate passed at `b201018b`
-in 215.42 seconds with 2,905,751,552 bytes peak RSS and zero swaps.
-The later fixed odd-metaplectic science increment brings the current tree to
-691 executable sources and 285,893 lines, including a 66-source live core.
+P1-R117 is the latest protected refactor checkpoint. It removes the
+unconsumed proposal-only A1 S0 cluster while moving its small exact fusion rule
+to the retained complete S1 owner and checking every S1 primary N table
+against that rule. The pre-cut S0/S1 N differential, complete post-cut S1
+release control, three migrated SAT/LRAT consumers, and exact clean-safe-copy
+gate pass. The current tree contains 688 executable sources and 284,007 lines,
+including a 66-source live core. P1-R116 remains its protected predecessor and
+the sole-owner Julia scalar-identity checkpoint.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.

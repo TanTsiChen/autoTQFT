@@ -425,6 +425,15 @@ current SP2 implementation. The fixed exact-output consumer suite and complete
 clean-safe-copy gate pass at `b201018b`; do not recreate the removed kernel or
 treat this source cutover as an identity-format migration.
 
+P1-R117 removes the separate proposal-only A1 S0 producer, replay, test,
+private schema, and pilot manifest. Complete A1 S1 is the retained owner for
+levels one through four: it emits exact `N/F/R`, independently reconstructs
+the q-6j and ribbon formulas, checks dimensions and twists, proves pentagon
+and both hexagons, and reaches modular classification and SP2 identity. The
+small exact A1 fusion rule is public there and validates every primary N
+table; the three former private-helper consumers now call it directly. The old
+S0 artifact format remains in Git and is not preserved behind a wrapper.
+
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one
 pre-run plan, conservative reuse of a whole independently reopened member

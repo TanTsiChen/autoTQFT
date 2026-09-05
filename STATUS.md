@@ -74,9 +74,13 @@ its fixed core passed, but 14,015,692,800 bytes peak RSS still failed the
 PRES11F's external structural diagnostic then reproduced all 499,408 range
 contributions and 247,156 words without a field-valued result dictionary. They
 reduce to 31,052 unique coefficient pairs and 6,493 exact signatures; purely
-formal sibling collapse is insufficient. PRES11G now tests a compact,
-exact-value-aware Cuntz quotient reduction. Covariance, an artifact bridge,
-and F compile remain closed. See the
+formal sibling collapse is insufficient. PRES11G's exact value-aware compact
+quotient reduced the range to scalar one in 23.27 seconds, and reduced peak RSS
+to 9,754,804,224 bytes, but missed the unchanged memory gate by 51,183,616
+bytes, or 0.53 percent; it was restored at `d395bf66`. PRES11H now tests the
+same quotient while feeding each unique exact pair product directly into
+signature accumulators instead of retaining complete exact product tables.
+Covariance, an artifact bridge, and F compile remain closed. See the
 [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
@@ -87,7 +91,8 @@ and F compile remain closed. See the
 [PRES11C report](docs/reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md),
 [PRES11D report](docs/reports/p1-a-z14-range-image-boundary-reclamation-rejection-2026-09-05.md),
 [PRES11E report](docs/reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md),
-and [PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md).
+[PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
+and [PRES11G report](docs/reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md).
 
 P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
 cluster and eight directly owned proposal/schema files. Its later frozen
@@ -158,9 +163,12 @@ coefficient-pair aggregation cut the isolated range time by 57.86 percent and
 peak RSS by 7.92 percent versus PRES11D, but its 14.02 GB peak still failed the
 fixed gate and was withdrawn. PRES11F found only 6,493 unique coefficient
 signatures behind 247,156 output words, but also proved that coefficient-blind
-formal collapse is insufficient. PRES11G tests exact value interning plus a
-compact Cuntz-quotient reduction; it does not open covariance, an artifact
-bridge, F compile, model arm, campaign, category claim, or novelty claim.
+formal collapse is insufficient. PRES11G then reduced compact exact-value
+labels to scalar one and passed its time gate, but its 9.75 GB peak missed the
+fixed memory gate by 0.53 percent and was withdrawn. PRES11H changes only the
+exact pair-product lifetime inside that private evaluator; it does not open
+covariance, an artifact bridge, F compile, model arm, campaign, category claim,
+or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -553,9 +561,11 @@ natural-boundary collection but still failed the gate. PRES11E's global
 pre-materialization grouping returned the exact relation and materially
 improved range time, but 14.02 GB peak RSS still failed the gate and the
 candidate was withdrawn. PRES11F was limited to a structural diagnostic before
-any quotient-aware streaming implementation. That diagnostic is positive for
-one compact exact-value-aware implementation, now PRES11G; bridge cutover,
-covariance, and F compilation remain closed.
+any quotient-aware implementation. PRES11G then proved that exact value
+interning plus bottom-up compact quotient reduction reaches scalar one, but its
+9.75 GB peak failed the fixed memory gate by 0.53 percent and the candidate was
+withdrawn. PRES11H keeps that mathematics and removes the complete exact pair-
+product tables; bridge cutover, covariance, and F compilation remain closed.
 See the
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
@@ -565,7 +575,8 @@ See the
 [PRES11C report](docs/reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md),
 [PRES11D report](docs/reports/p1-a-z14-range-image-boundary-reclamation-rejection-2026-09-05.md),
 [PRES11E report](docs/reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md),
-and [PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md).
+[PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
+and [PRES11G report](docs/reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

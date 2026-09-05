@@ -55,9 +55,12 @@ more cheaply.
    and reduced peak RSS to 14.02 GB, but still failed the same memory gate and
    was withdrawn. PRES11F profiled the same range without a field-valued result
    dictionary: 247,156 words share only 6,493 exact coefficient signatures,
-   while formal sibling collapse alone is insufficient. PRES11G tests compact
-   exact-value labels and quotient reduction. Do not open covariance, an
-   artifact bridge, another model arm, or a full Z14 compile.
+   while formal sibling collapse alone is insufficient. PRES11G's compact
+   exact-value quotient reached scalar one and passed the time gate, but its
+   9.75 GB peak missed the fixed memory gate by 0.53 percent and was withdrawn.
+   PRES11H now removes the complete exact pair-product tables while preserving
+   the same equations and quotient. Do not open covariance, an artifact bridge,
+   another model arm, or a full Z14 compile.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
    `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
    claim-scoped executables, 652 sources and 270,267 lines. Select a whole
@@ -225,8 +228,11 @@ before field materialization; the exact range and time gate passed, but its
 14.02 GB peak failed the memory gate and the source was restored. PRES11F was a
 bounded external diagnostic of the quotient-reduction shape: it found 31,052
 unique coefficient pairs and 6,493 signatures behind 247,156 range words.
-PRES11G may now test a compact exact-value-aware quotient evaluator under the
-unchanged gates. F compilation, covariance, and artifact-bridge cutover remain
+PRES11G's compact exact-value-aware evaluator reduced the relation to scalar
+one in 23.27 seconds, but its 9,754,804,224-byte maximum RSS missed the fixed
+gate by 0.53 percent and was restored. PRES11H may now evaluate each unique
+pair once directly into signature accumulators, without retaining exact pair-
+product tables. F compilation, covariance, and artifact-bridge cutover remain
 closed; only a later complete verified and identified category may reopen
 proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
@@ -246,8 +252,9 @@ See the
 [PRES11C rejection](reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md),
 [PRES11D rejection](reports/p1-a-z14-range-image-boundary-reclamation-rejection-2026-09-05.md),
 [PRES11E rejection](reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md),
+[PRES11F diagnostic](reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
 and
-[PRES11F diagnostic](reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md).
+[PRES11G rejection](reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

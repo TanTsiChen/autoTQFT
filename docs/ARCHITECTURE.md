@@ -285,9 +285,13 @@ still failed the same memory gate and was withdrawn. The next architectural
 boundary is not another arithmetic framework or batching variant. PRES11F's
 source-side diagnostic found that 247,156 output words share 6,493 coefficient
 signatures; purely formal sibling reduction is insufficient, but retaining one
-field value per word is unnecessary. PRES11G may intern the exactly evaluated
-signature values, keep compact word labels, and reduce the same Cuntz scalar
-quotient bottom-up. An artifact bridge and compiler cutover remain closed.
+field value per word is unnecessary. PRES11G then interned 60 nonzero exact
+values and reduced the compact Cuntz quotient to scalar one, but its 9.75 GB
+peak missed the fixed memory gate by 0.53 percent, so the implementation was
+withdrawn. PRES11H keeps the same private quotient algorithm but feeds each
+unique pair product directly into signature accumulators rather than retaining
+complete exact product tables. An artifact bridge and compiler cutover remain
+closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

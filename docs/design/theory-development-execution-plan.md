@@ -330,10 +330,13 @@ the memory gate, so the candidate was withdrawn. PRES11F then measured the
 complete output-word, signature, degree, and quotient-expansion shape without
 a field-valued result dictionary. It found 31,052 unique coefficient pairs and
 6,493 signatures behind 247,156 output words, while coefficient-blind collapse
-alone was insufficient. PRES11G may evaluate those signatures once, intern
-exactly equal values, and reduce compact word labels in the Cuntz quotient
-under the same exact/resource gates. Only a retained range terminal may justify
-a separate covariance/full-context trial; artifact-bridge cutover and F
+alone was insufficient. PRES11G then evaluated and interned those exact values
+and reduced the compact Cuntz quotient to scalar one. Its time gate passed, but
+its 9.75 GB peak missed the fixed memory gate by 0.53 percent, so its source was
+restored. PRES11H may preserve that quotient proof while accumulating each
+unique pair product directly into its affected signatures, without complete
+exact pair-product tables. Only a retained range terminal may justify a
+separate covariance/full-context trial; artifact-bridge cutover and F
 compilation remain later decisions. Any
 returned spec must still enter the qualified matrix verifier, identity, and
 retention path before it counts as a category.

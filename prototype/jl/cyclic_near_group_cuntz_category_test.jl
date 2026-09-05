@@ -400,6 +400,44 @@ validate_cyclic_near_group_invariants(n1_invariants)
 n1_progress = Any[]
 n1_category = construct_cyclic_near_group_category(
     n1_invariants; progress=event -> push!(n1_progress, event))
+n1_image_events = Tuple{String,Int,Int}[]
+n1_image_rows = Int[]
+n1_image_occurrences = Ref(0)
+n1_image_values = Set{Cuntz.Exact}()
+n1_sqrt_delta = sqrt(n1_delta)
+n1_sqrt_n = sqrt(Cuntz.Q(1))
+n1_image = (
+    invariants=n1_invariants,
+    inverse_delta=inv(n1_delta),
+    inverse_sqrt_delta=inv(n1_sqrt_delta),
+    inverse_sqrt_n=inv(n1_sqrt_n),
+    inverse_sqrt_n_sqrt_delta=inv(n1_sqrt_n * n1_sqrt_delta),
+    conjugate_a_c=[conj(n1_invariants.a[1] * n1_invariants.c)],
+    source=identity,
+    register_source=_value -> nothing,
+    register_derived=value -> push!(n1_image_values, value),
+    source_lookup=identity,
+    source_zero=Cuntz.Q(0),
+    lookup=identity,
+    zero=Cuntz.Q(0),
+    advance=(state, ordinal, count) ->
+        push!(n1_image_events, (state, ordinal, count)),
+    finish=count -> (n1_image_occurrences[] = count),
+    row_advance=(row, _count) -> push!(n1_image_rows, row),
+)
+n1_image_category = Cuntz._construct_validated_cyclic_near_group_category(
+    n1_invariants; coefficient_image=n1_image)
+n1_image_category.fusion == n1_category.fusion &&
+    n1_image_category.F == n1_category.F ||
+    error("generic coefficient image changed the Z1 category")
+n1_image_events == [
+    (state, ordinal, 2)
+    for ordinal in 1:2 for state in ("STARTED", "RETURNED")] ||
+    error("generic coefficient-image progress changed")
+n1_image_occurrences[] > 0 && !isempty(n1_image_values) ||
+    error("generic coefficient-image accounting is empty")
+n1_image_rows == [1, 2] ||
+    error("generic coefficient-image row progress changed")
 n1_category.labels == ["g0", "rho"] ||
     error("generic Z1+1 label order changed")
 entry_counts(n1_category) == (5, 5, 0) ||

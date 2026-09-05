@@ -781,46 +781,128 @@ function _unitary(invariants, s_generators, t_generators, g)
     _sum_elements(terms)
 end
 
+function _record_rho_coefficient_image!(state, canonical, mapped, label)
+    length(canonical.terms) == length(mapped) ||
+        reject("$label coefficient-image term count changed")
+    keys(canonical.terms) == keys(mapped) ||
+        reject("$label coefficient-image support changed")
+    for (key, value) in mapped
+        state.source(value) == canonical.terms[key] ||
+            reject("$label source term changed")
+        state.register_derived(value)
+    end
+    nothing
+end
+
 function _rho_generator_images(
-        invariants, s_generators, t_generators, unitary_adjoints)
+        invariants, s_generators, t_generators, unitary_adjoints;
+        coefficient_image=nothing)
     n = invariants.order
     delta = invariants.delta
     sqrt_delta = sqrt(delta)
     sqrt_n = sqrt(Q(n))
+    inverse_delta = inv(delta)
+    inverse_sqrt_delta = inv(sqrt_delta)
+    inverse_sqrt_n = inv(sqrt_n)
+    inverse_sqrt_n_sqrt_delta = inv(sqrt_n * sqrt_delta)
+    conjugate_a_c = [
+        conj(invariants.a[z + 1] * invariants.c)
+        for z in 0:(n - 1)]
+    mapped_images = coefficient_image === nothing ? nothing : Any[]
     images = _CuntzElement[]
     for g in 0:(n - 1)
+        coefficient_image === nothing ||
+            coefficient_image.advance("STARTED", g + 1, 2n)
         summands = _CuntzElement[]
         for h in 0:(n - 1)
+            coefficient = inverse_delta * invariants.pairing[g + 1, h + 1]
             push!(summands, _scale(
-                inv(delta) * invariants.pairing[g + 1, h + 1],
-                s_generators[h + 1]))
+                coefficient, s_generators[h + 1]))
+            if coefficient_image !== nothing
+                mapped = coefficient_image.inverse_delta *
+                    coefficient_image.invariants.pairing[g + 1, h + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                coefficient_image.register_source(mapped)
+            end
         end
         for x in 0:(n - 1)
             y = mod(-(g + x), n)
+            coefficient = inverse_sqrt_delta *
+                invariants.a[mod(g + x, n) + 1]
             push!(summands, _scale(
-                inv(sqrt_delta) * invariants.a[mod(g + x, n) + 1],
+                coefficient,
                 _multiply(t_generators[x + 1], t_generators[y + 1])))
+            if coefficient_image !== nothing
+                mapped = coefficient_image.inverse_sqrt_delta *
+                    coefficient_image.invariants.a[mod(g + x, n) + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                coefficient_image.register_source(mapped)
+            end
         end
-        push!(images, _multiply(
-            _sum_elements(summands), unitary_adjoints[g + 1]))
+        source_sum = _sum_elements(summands)
+        image = _multiply(source_sum, unitary_adjoints[g + 1])
+        push!(images, image)
+        if coefficient_image !== nothing
+            mapped = _multiply_grouped_coefficients(
+                source_sum, unitary_adjoints[g + 1];
+                coefficient_image=coefficient_image.source_lookup,
+                zero_value=coefficient_image.source_zero)
+            _record_rho_coefficient_image!(
+                coefficient_image, image, mapped, "rho image $(g + 1)")
+            push!(mapped_images, mapped)
+            coefficient_image.advance("RETURNED", g + 1, 2n)
+        end
     end
     for z in 0:(n - 1)
+        image_index = n + z + 1
+        coefficient_image === nothing ||
+            coefficient_image.advance("STARTED", image_index, 2n)
         summands = _CuntzElement[]
+        mapped_terms = coefficient_image === nothing ? nothing :
+            Dict{_Monomial,typeof(coefficient_image.source_zero)}()
         for h in 0:(n - 1), x in 0:(n - 1)
             coefficient =
                 conj(invariants.pairing[x + 1, h + 1]) *
-                invariants.c / (sqrt_n * sqrt_delta) *
+                invariants.c * inverse_sqrt_n_sqrt_delta *
                 invariants.pairing[z + 1, x + 1]
             push!(summands, _rank_one(
                 (_token_s(n, h),), (_token_t(n, x),), coefficient))
+            if coefficient_image !== nothing
+                mapped =
+                    conj(coefficient_image.invariants.pairing[x + 1, h + 1]) *
+                    coefficient_image.invariants.c *
+                    coefficient_image.inverse_sqrt_n_sqrt_delta *
+                    coefficient_image.invariants.pairing[z + 1, x + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                _insert!(mapped_terms,
+                    ((_token_s(n, h),), (_token_t(n, x),)), mapped)
+            end
         end
-        for x in 0:(n - 1), h in 0:(n - 1)
-            bprime = conj(invariants.a[z + 1] * invariants.c) /
-                sqrt_n * invariants.pairing[z + 1, x + 1]
-            coefficient = invariants.pairing[x + 1, h + 1] * bprime
-            push!(summands, _rank_one(
-                (_token_t(n, x), _token_s(n, h)),
-                (_token_s(n, h),), coefficient))
+        for x in 0:(n - 1)
+            bprime = conjugate_a_c[z + 1] * inverse_sqrt_n *
+                invariants.pairing[z + 1, x + 1]
+            mapped_bprime = coefficient_image === nothing ? nothing :
+                coefficient_image.conjugate_a_c[z + 1] *
+                coefficient_image.inverse_sqrt_n *
+                coefficient_image.invariants.pairing[z + 1, x + 1]
+            for h in 0:(n - 1)
+                coefficient = invariants.pairing[x + 1, h + 1] * bprime
+                push!(summands, _rank_one(
+                    (_token_t(n, x), _token_s(n, h)),
+                    (_token_s(n, h),), coefficient))
+                if coefficient_image !== nothing
+                    mapped = coefficient_image.invariants.pairing[
+                        x + 1, h + 1] * mapped_bprime
+                    coefficient_image.source(mapped) == coefficient ||
+                        reject("rho source coefficient image changed")
+                    _insert!(mapped_terms,
+                        ((_token_t(n, x), _token_s(n, h)),
+                         (_token_s(n, h),)), mapped)
+                end
+            end
         end
         for w in 0:(n - 1), x in 0:(n - 1)
             y = mod(w + x, n)
@@ -831,8 +913,39 @@ function _rho_generator_images(
             push!(summands, _rank_one(
                 (_token_t(n, w), _token_t(n, x)),
                 (_token_t(n, y),), coefficient))
+            if coefficient_image !== nothing
+                mapped = coefficient_image.invariants.a[x + 1] *
+                    coefficient_image.invariants.b[mod(z - x, n) + 1] *
+                    coefficient_image.invariants.pairing[z + 1, y + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                _insert!(mapped_terms,
+                    ((_token_t(n, w), _token_t(n, x)),
+                     (_token_t(n, y),)), mapped)
+            end
         end
-        push!(images, _sum_elements(summands))
+        image = _sum_elements(summands)
+        push!(images, image)
+        if coefficient_image !== nothing
+            _record_rho_coefficient_image!(
+                coefficient_image, image, mapped_terms,
+                "rho image $image_index")
+            push!(mapped_images, mapped_terms)
+            coefficient_image.advance("RETURNED", image_index, 2n)
+        end
+    end
+    if coefficient_image !== nothing
+        for (image_index, (source, mapped)) in enumerate(
+                zip(_star.(images), mapped_images))
+            mapped_adjoint = Dict(
+                (right, left) => conj(value)
+                for ((left, right), value) in mapped)
+            _record_rho_coefficient_image!(
+                coefficient_image, source, mapped_adjoint,
+                "rho adjoint $image_index")
+        end
+        coefficient_image.finish(
+            2 * sum(length(mapped) for mapped in mapped_images; init=0))
     end
     images
 end
@@ -886,7 +999,61 @@ function _apply_images(element::_CuntzElement, images)
     _sum_elements(terms)
 end
 
-function _build_context(invariants, advance, progress)
+function _check_rho_orthogonality(
+        rho_images, rho_adjoints, alphabet_size, advance, progress,
+        coefficient_image)
+    for left in 1:alphabet_size, right in 1:alphabet_size
+        pair_profile = (
+            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
+            "left_terms", length(rho_adjoints[left].terms),
+            "right_terms", length(rho_images[right].terms))
+        progress === nothing || advance((
+            pair_profile..., "GROUPED_EXACT_MULTIPLY",
+            "matched_contributions_classified", 0);
+            observe_only=true, periodic_only=true)
+        matched_advance = progress === nothing ? nothing :
+            completed -> advance((
+                pair_profile..., "GROUPED_EXACT_MULTIPLY",
+                "matched_contributions_classified", completed);
+                observe_only=true, periodic_only=true)
+        grouped_advance = progress === nothing ? nothing :
+            coordinate -> advance((pair_profile..., coordinate...);
+                observe_only=true, periodic_only=true)
+        scalar, term_count = if coefficient_image === nothing
+            product = _multiply_grouped_exact(
+                rho_adjoints[left], rho_images[right];
+                matched_contribution_advance=matched_advance,
+                grouped_stage_advance=grouped_advance)
+            (_scalar_value(product, alphabet_size), length(product.terms))
+        else
+            terms = _multiply_grouped_coefficients(
+                rho_adjoints[left], rho_images[right];
+                coefficient_image=coefficient_image.lookup,
+                zero_value=coefficient_image.zero,
+                matched_contribution_advance=matched_advance,
+                grouped_stage_advance=grouped_advance)
+            (_scalar_value_terms(terms, alphabet_size, coefficient_image.zero),
+             length(terms))
+        end
+        progress === nothing || advance((
+            pair_profile..., "SCALAR_REDUCTION", "product_terms", term_count);
+            observe_only=true, periodic_only=true)
+        expected = coefficient_image === nothing ?
+            (left == right ? Q(1) : Q(0)) :
+            (left == right ? one(coefficient_image.zero) : coefficient_image.zero)
+        scalar == expected ||
+            reject("rho images do not preserve Cuntz orthogonality")
+        advance(("RHO_ORTHOGONALITY", left, right))
+        if coefficient_image !== nothing && right == alphabet_size
+            GC.gc(true)
+            coefficient_image.row_advance(left, alphabet_size)
+        end
+    end
+    nothing
+end
+
+function _build_context(
+        invariants, advance, progress; coefficient_image=nothing)
     n = invariants.order
     alphabet_size = 2 * n
     s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
@@ -933,7 +1100,8 @@ function _build_context(invariants, advance, progress)
         "cached_unitary_adjoint_count", length(unitary_adjoints));
         observe_only=true)
     rho_images = _rho_generator_images(
-        invariants, s_generators, t_generators, unitary_adjoints)
+        invariants, s_generators, t_generators, unitary_adjoints;
+        coefficient_image=coefficient_image)
     rho_adjoints = _star.(rho_images)
     context = (
         invariants = invariants,
@@ -950,36 +1118,9 @@ function _build_context(invariants, advance, progress)
         "cached_rho_adjoint_count", length(rho_adjoints),
         "cached_unitary_adjoint_count", length(unitary_adjoints));
         observe_only=true)
-    for left in 1:alphabet_size, right in 1:alphabet_size
-        pair_profile = (
-            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
-            "left_terms", length(rho_adjoints[left].terms),
-            "right_terms", length(rho_images[right].terms))
-        progress === nothing || advance((
-            pair_profile..., "GROUPED_EXACT_MULTIPLY",
-            "matched_contributions_classified", 0);
-            observe_only=true, periodic_only=true)
-        matched_contribution_advance = progress === nothing ? nothing :
-            completed -> advance((
-                pair_profile..., "GROUPED_EXACT_MULTIPLY",
-                "matched_contributions_classified", completed);
-                observe_only=true, periodic_only=true)
-        grouped_stage_advance = progress === nothing ? nothing :
-            coordinate -> advance((pair_profile..., coordinate...);
-                observe_only=true, periodic_only=true)
-        product = _multiply_grouped_exact(
-            rho_adjoints[left], rho_images[right];
-            matched_contribution_advance=matched_contribution_advance,
-            grouped_stage_advance=grouped_stage_advance)
-        progress === nothing || advance((
-            pair_profile..., "SCALAR_REDUCTION",
-            "product_terms", length(product.terms));
-            observe_only=true, periodic_only=true)
-        _scalar_value(product, alphabet_size) ==
-            (left == right ? Q(1) : Q(0)) ||
-            reject("rho images do not preserve Cuntz orthogonality")
-        advance(("RHO_ORTHOGONALITY", left, right))
-    end
+    _check_rho_orthogonality(
+        rho_images, rho_adjoints, alphabet_size, advance, progress,
+        coefficient_image)
     advance((
         "ACTIVE_RHO_RANGE_SUM",
         "image_count", length(rho_images),
@@ -1085,12 +1226,16 @@ function _construct_validated_cyclic_near_group_category(
         invariants;
         ring=nothing,
         category=nothing,
-        progress=nothing)
+        progress=nothing,
+        coefficient_image=nothing)
     _require_invariant_fields(invariants)
     n = invariants.order
     context_checks = 9 * n^2 + 2 * n + 1
     context = _run_counted_progress_stage(
-        advance -> _build_context(invariants, advance, progress), progress,
+        advance -> _build_context(
+            invariants, advance, progress;
+            coefficient_image=coefficient_image),
+        progress,
         "CUNTZ_ENDOMORPHISM_REPLAY", context_checks)
     objects = collect(0:n)
     rho = n

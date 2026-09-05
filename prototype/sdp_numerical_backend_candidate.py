@@ -7,8 +7,9 @@ and repairs it so that the unchanged exact replayer
 
 1. every Gram variable, multiplier, and the bound are rationalized with a
    bounded denominator (a search control; it never enters a verdict);
-2. each ordinary-Pauli coefficient equation is made exact by absorbing its
-   residual into one Gram variable (or one multiplier) from that equation;
+2. each ordinary-Pauli coefficient equation is made exact by distributing its
+   residual over its Gram entries with minimum Frobenius norm (or adjusting
+   a multiplier when no Gram entry occurs);
 3. a U(1)-charge-blocked proposal is changed back to the ordinary Pauli basis
    for step 2 and then exactly twirled back into fixed-charge blocks; and
 4. every Gram block is made exactly positive semidefinite by a diagonal shift
@@ -116,23 +117,25 @@ def solve_relaxation(
     ``[[A, -B], [B, A]]``) linked to those variables by a sparse selection
     matrix.  Returns the untrusted numerical proposal: float Gram parts per
     block, multipliers, the objective, and solver diagnostics. ``real_gram``
-    requires an exactly real operator basis, H and constraints; conjugation
-    averaging then permits an n-dimensional real cone with identical optimum.
+    requires real H and constraints. Each basis word is made real by the
+    exact phase i^(Y-count mod 2), then conjugation averaging permits an
+    n-dimensional real cone with identical optimum.
     """
     SDP.validate_sdp_problem(problem, hamiltonian)
     if type(real_gram) is not bool:
         raise ValueError("real_gram must be Boolean")
+    if type(solver_tolerance) not in (int, float) or not math.isfinite(solver_tolerance) or solver_tolerance <= 0:
+        raise ValueError("solver_tolerance must be finite and positive")
+    if type(solver_max_iterations) is not int or solver_max_iterations < 1:
+        raise ValueError("solver_max_iterations must be a positive integer")
     if real_gram:
-        # I, X, Z and the charge ladders are real matrices. A Pauli word
-        # changes sign under conjugation exactly when it has an odd Y count.
-        # If every basis operator, H and C_k is real, conjugating a feasible
-        # Gram certificate and averaging replaces G by Re(G), preserving
-        # PSD and the entire operator identity. No equations are sampled.
+        # H and C_k must be real. Multiplying each imaginary Pauli basis
+        # word by i makes the basis real too. This diagonal unitary change
+        # is inverted in the proposal; no coefficient equations are sampled.
         words = [term["pauli_word"] for term in hamiltonian["body"]["subject"]["terms"]]
         words += [term["pauli_word"] for op in problem["body"]["constraint_operators"] for term in op["terms"]]
-        words += [word for block in problem["body"]["gram_blocks"] for word in block["basis_words"]]
         if any(word.count("Y") % 2 for word in words):
-            raise ValueError("real Gram reduction requires real H, constraints and basis operators")
+            raise ValueError("real Gram reduction requires real H and constraints")
     if solver not in SUPPORTED_SOLVERS:
         raise SDPSolverUnavailable("unsupported solver %r; choose one of %s" % (solver, SUPPORTED_SOLVERS))
     cp = _import_cvxpy()
@@ -144,6 +147,7 @@ def solve_relaxation(
     field = PH.hamiltonian_field(hamiltonian)
     body = problem["body"]
     blocks = body["gram_blocks"]
+    parities = [[word.count("Y") % 2 for word in block["basis_words"]] for block in blocks]
     operator_count = len(body["constraint_operators"])
     # Variable layout: per block, A[r][c] for r <= c (real), then B[r][c] for r < c (imaginary).
     variable_index: dict[tuple[int, int, int, str], int] = {}
@@ -154,7 +158,9 @@ def solve_relaxation(
         start_column = column
         for r in range(n):
             for c in range(r, n):
-                variable_index[(ordinal, r, c, SDP.GRAM_PART_REAL)] = column
+                part = (SDP.GRAM_PART_IMAGINARY if real_gram and parities[ordinal][r] != parities[ordinal][c]
+                        else SDP.GRAM_PART_REAL)
+                variable_index[(ordinal, r, c, part)] = column
                 column += 1
         if not real_gram:
             for r in range(n):
@@ -171,10 +177,11 @@ def solve_relaxation(
     right_hand_side = np.zeros(equation_count)
     for i, row in enumerate(rows):
         for term in row["gram_terms"]:
-            if real_gram and term["part"] == SDP.GRAM_PART_IMAGINARY:
-                continue                  # exactly fixed to zero by conjugation averaging
+            key = (term["block"], term["row"], term["column"], term["part"])
+            if key not in variable_index:
+                continue                  # fixed to zero in the exactly rephased real basis
             row_indices.append(i)
-            column_indices.append(variable_index[(term["block"], term["row"], term["column"], term["part"])])
+            column_indices.append(variable_index[key])
             values.append(float(Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])))
         bound_coefficients[i] = row["lower_bound_coefficient"]
         for k, value in enumerate(row["multiplier_coefficients"]):
@@ -198,13 +205,14 @@ def solve_relaxation(
             constraints.append(matrix[:n, n:] == -matrix[n:, :n])
         # Column-major vec index of entry (row, col) of the 2n x 2n embedding is col * 2n + row.
         start_column, stop_column = block_slices[ordinal]
-        local_rows, local_columns = [], []
+        local_rows, local_columns, local_values = [], [], []
         for (b, r, c, part), global_column in variable_index.items():
             if b != ordinal:
                 continue
             local_rows.append(global_column - start_column)
-            local_columns.append(c * dimension + r if part == SDP.GRAM_PART_REAL else c * dimension + (n + r))
-        selection = sparse.csr_matrix((np.ones(len(local_rows)), (local_rows, local_columns)),
+            local_columns.append(c * dimension + r if real_gram or part == SDP.GRAM_PART_REAL else c * dimension + (n + r))
+            local_values.append((-1 if parities[b][r] else 1) if real_gram and part == SDP.GRAM_PART_IMAGINARY else 1)
+        selection = sparse.csr_matrix((local_values, (local_rows, local_columns)),
                                       shape=(stop_column - start_column, dimension * dimension))
         constraints.append(selection @ cp.vec(matrix, order="F") == x[start_column:stop_column])
         embeddings.append(matrix)
@@ -215,7 +223,7 @@ def solve_relaxation(
         options.update({"eps": solver_tolerance, "max_iters": solver_max_iterations})
     else:
         options.update({"tol_gap_abs": solver_tolerance, "tol_gap_rel": solver_tolerance,
-                        "tol_feas": solver_tolerance, "max_iter": min(solver_max_iterations, 10_000)})
+                        "tol_feas": solver_tolerance, "max_iter": solver_max_iterations})
     import warnings
     with warnings.catch_warnings():
         # The "solution may be inaccurate" warning duplicates program.status, which is
@@ -229,8 +237,13 @@ def solve_relaxation(
     for ordinal, block in enumerate(blocks):
         n = len(block["basis_words"])
         embedding = np.asarray(embeddings[ordinal].value)
-        real = embedding if real_gram else (embedding[:n, :n] + embedding[n:, n:]) / 2
-        imaginary = np.zeros((n, n)) if real_gram else (embedding[n:, :n] - embedding[:n, n:]) / 2
+        if real_gram:
+            phases = np.array([1j if parity else 1 for parity in parities[ordinal]])
+            matrix = phases.conj()[:, None] * embedding * phases[None, :]
+            real, imaginary = matrix.real, matrix.imag
+        else:
+            real = (embedding[:n, :n] + embedding[n:, n:]) / 2
+            imaginary = (embedding[n:, :n] - embedding[:n, n:]) / 2
         real_parts.append(((real + real.T) / 2).tolist())
         imaginary_parts.append(((imaginary - imaginary.T) / 2).tolist())
     return {
@@ -326,7 +339,10 @@ def _rationalize_and_absorb_pauli(
         if pivot is None:
             raise SDPCertificateRepairFailed("word %s has neither Gram terms nor multiplier terms" % word)
         multipliers[pivot] = multipliers[pivot] + residual / PH.parse_scalar(row["multiplier_coefficients"][pivot], field)
-    # 2b. absorb every remaining residual into one Gram variable of its own row.
+    # 2b. A Pauli Gram variable occurs in exactly one coefficient row. Thus
+    # these corrections do not disturb other equations. Minimize the sum of
+    # squared Frobenius norms: an off-diagonal variable has weight two and a
+    # diagonal variable weight one. Delta_j = residual (c_j/w_j)/sum(c_j^2/w_j).
     absorbed = 0
     expansion = SDP._expand_grams(problem, list(zip(real_parts, imaginary_parts)), field)
     for row in rows:
@@ -339,17 +355,19 @@ def _rationalize_and_absorb_pauli(
         residual = target(word) - current_real
         if not residual:
             continue
-        term = row["gram_terms"][0]
-        coefficient = Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])
-        delta = residual / coefficient
-        r, c, block = term["row"], term["column"], term["block"]
-        if term["part"] == SDP.GRAM_PART_REAL:
-            real_parts[block][r][c] = real_parts[block][r][c] + delta
-            if r != c:
-                real_parts[block][c][r] = real_parts[block][c][r] + delta
-        else:
-            imaginary_parts[block][r][c] = imaginary_parts[block][r][c] + delta
-            imaginary_parts[block][c][r] = imaginary_parts[block][c][r] - delta
+        terms = [(term, Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"]),
+                  1 if term["row"] == term["column"] else 2) for term in row["gram_terms"]]
+        norm = sum(coefficient ** 2 / weight for _, coefficient, weight in terms)
+        for term, coefficient, weight in terms:
+            delta = residual * (coefficient / (weight * norm))
+            r, c, block = term["row"], term["column"], term["block"]
+            if term["part"] == SDP.GRAM_PART_REAL:
+                real_parts[block][r][c] = real_parts[block][r][c] + delta
+                if r != c:
+                    real_parts[block][c][r] = real_parts[block][c][r] + delta
+            else:
+                imaginary_parts[block][r][c] = imaginary_parts[block][r][c] + delta
+                imaginary_parts[block][c][r] = imaginary_parts[block][c][r] - delta
         absorbed += 1
     return real_parts, imaginary_parts, multipliers, lower, absorbed
 

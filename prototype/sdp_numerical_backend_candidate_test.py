@@ -95,6 +95,33 @@ def _occupation_positivity_control():
     _certified(result, pauli, _ground(pauli, fscope), 5e-3)
 
 
+def _distributed_projection_control():
+    h = PH.make_hamiltonian(["0"], [(1, "X")], family="projection-control",
+                            geometry={}, boundary="open", parameters={})
+    p = SDP.compile_sdp_problem(h, gram_bases=[["I", "X", "Y", "Z"]])
+    proposal = {"solver": "control", "solver_status": "untrusted-control", "objective": -3.0,
+                "multipliers": [], "gram_real_parts": [np.zeros((4, 4)).tolist()],
+                "gram_imaginary_parts": [np.zeros((4, 4)).tolist()]}
+    cert, receipt, log = NB.exact_certificate_from_proposal(p, h, proposal)
+    assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    assert log["psd_repair_iterations"] == 0
+    gram = cert["body"]["gram_matrices"][0]
+    field = PH.hamiltonian_field(h)
+    real = [[PH.parse_scalar(v, field) for v in row] for row in gram["real_part"]]
+    imaginary = [[PH.parse_scalar(v, field) for v in row] for row in gram["imaginary_part"]]
+    assert all(real[i][i] == field.embed(F(3, 4)) for i in range(4))
+    assert real[0][1] == field.embed(F(1, 4))
+    assert imaginary[2][3] == field.embed(F(-1, 4))
+    for control in ({"solver_tolerance": 0}, {"solver_tolerance": float("nan")},
+                    {"solver_max_iterations": 0}, {"solver_max_iterations": True}):
+        try:
+            NB.solve_relaxation(p, h, **control)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid solver control accepted")
+
+
 def _real_triangle_control():
     # One complete three-site operator algebra, but separate U(1) charges.
     h = C.heisenberg_square(3, 1)
@@ -111,14 +138,25 @@ def _real_triangle_control():
     _certified({"problem": problem, "certificate": cert, "receipt": receipt, "log": log},
                h, _ground(h, scope), 1e-5)
     assert {"name": "real_gram", "semantic_role": "lossless_transform", "value": True} in log["controls"]
-    # Ordinary real Pauli bases also work; a real H alone is insufficient.
+    # Imaginary Pauli basis words are allowed after an exact i phase gauge.
     xz = PH.make_hamiltonian(["0"], [(1, "X"), (1, "Z")], family="real-control",
                              geometry={}, boundary="open", parameters={})
     result = NB.certify_numerically(xz, gram_bases=[["I", "X", "Z"]], real_gram=True)
     _certified(result, xz, -np.sqrt(2), 1e-6)
+    result = NB.certify_numerically(xz, gram_bases=[["I", "X", "Y", "Z"]], real_gram=True)
+    _certified(result, xz, -np.sqrt(2), 1e-6)
+    tfim = PH.transverse_field_ising_chain(3)
+    p = SDP.compile_sdp_problem(tfim, gram_bases=C.x_parity_graded_gram_bases(3, 2))
+    phased = NB.solve_relaxation(p, tfim, real_gram=True, solver_tolerance=1e-10)
+    general = NB.solve_relaxation(p, tfim, solver_tolerance=1e-10)
+    assert abs(phased["objective"] - general["objective"]) < 1e-7
+    assert any(np.any(block) for block in phased["gram_imaginary_parts"])
+    cert, receipt, log = NB.exact_certificate_from_proposal(p, tfim, phased)
+    _certified({"problem": p, "certificate": cert, "receipt": receipt, "log": log},
+               tfim, _ground(tfim), 1e-5)
     imaginary_h = PH.make_hamiltonian(["0"], [(1, "Y")], family="imaginary-control",
                                       geometry={}, boundary="open", parameters={})
-    for operator, gram in ((imaginary_h, [["I", "X", "Z"]]), (xz, [["I", "X", "Y", "Z"]])):
+    for operator, gram in ((imaginary_h, [["I", "X", "Z"]]), (imaginary_h, [["I", "X", "Y", "Z"]])):
         p = SDP.compile_sdp_problem(operator, gram_bases=gram)
         try:
             NB.solve_relaxation(p, operator, real_gram=True)
@@ -167,6 +205,7 @@ def main() -> int:
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _distributed_projection_control()
     _real_triangle_control()
     _triangle_progress_control()
     _occupation_positivity_control()
@@ -247,7 +286,9 @@ def main() -> int:
     #     so a problem with more blocks than the cap is still repaired and certified.
     many_blocks = SDP.compile_sdp_problem(heisenberg, gram_bases=[["II", "XX"], ["II", "YY"], ["II", "ZZ"]] * 25)
     assert len(many_blocks["body"]["gram_blocks"]) == 75 > NB.MAX_REPAIR_ITERATIONS
-    fabricated = {"solver": "fabricated", "solver_status": "n/a", "objective": -3.0 - 0.02,
+    # Above the exact optimum: even minimum-norm affine projection leaves
+    # all 75 identical blocks indefinite, so every block must be repaired.
+    fabricated = {"solver": "fabricated", "solver_status": "n/a", "objective": -3.0 + 0.02,
                   "multipliers": [],
                   "gram_real_parts": [[[1.0 / 75, 1.0 / 75 + 0.01], [1.0 / 75 + 0.01, 1.0 / 75]]] * 75,   # slightly indefinite blocks
                   "gram_imaginary_parts": [[[0.0, 0.0], [0.0, 0.0]]] * 75, "controls": []}

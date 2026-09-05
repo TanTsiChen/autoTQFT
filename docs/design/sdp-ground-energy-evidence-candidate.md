@@ -277,18 +277,24 @@ total-spin assumption or ED-derived constraint enters the selection.
 The [nine-spin triangle experiment](../reports/2026-09-05-heisenberg-triangle-sos.md)
 records the matched numerical proposals and exactly certified improvements.
 
-`--real-gram` is a separate lossless numerical reduction. It requires every
-basis operator, Hamiltonian and sector constraint to be real in the
-computational basis (checked exactly by even Pauli-Y parity; the charge
-ladders are real). Complex conjugation preserves the identity and PSD, so
-averaging a certificate and its conjugate permits real symmetric Gram
-matrices. The solver then uses an `n x n` real cone instead of a `2n x 2n`
-embedding, fixing imaginary variables to zero while retaining every
-coefficient equation. It refuses unsupported non-real inputs. The exact
-problem/certificate format and verifier are unchanged; the reduction is a
-recorded proposal control, not a relaxation-strength claim.
+`--real-gram` is a separate lossless numerical reduction. It requires the
+Hamiltonian and sector constraints to be real in the computational basis,
+checked exactly by even Pauli-Y parity. Each basis word is first multiplied
+by `i^(Y-count mod 2)` to make it real; the charge ladders are already real.
+Complex conjugation preserves the identity and PSD, so averaging in this
+phased basis permits an `n x n` real cone instead of a `2n x 2n` embedding.
+The proposal inverts the diagonal unitary gauge and retains every coefficient
+equation; the original Gram matrices can have imaginary entries. Non-real H
+or constraints are refused. The exact PSD checker independently reconstructs
+a consistent real/imaginary phase gauge when one exists, otherwise uses the
+complete real embedding. Both paths decide the same exact PSD proposition;
+neither drops matrix entries. Document formats are unchanged. The reduction
+is a recorded proposal control, not a relaxation-strength claim.
 The triangle comparison level enables this reduction automatically when H is
 real; other levels retain their former default unless `--real-gram` is given.
+The comparison CLI exposes `--solver`, `--solver-tolerance` and
+`--solver-max-iterations`; the recorded iteration limit is passed unchanged
+to the selected solver. A numerical tolerance is not a certified energy gap.
 
 `sdp_numerical_backend_candidate.py` is the untrusted numerical side.  It
 solves the compiled relaxation with Clarabel or SCS through `cvxpy`, modelled in
@@ -300,8 +306,12 @@ replayer never imports them), then
 
 1. rationalizes every Gram variable, multiplier, and the bound with a bounded
    denominator (a `search_control`);
-2. makes each ordinary-Pauli coefficient equation exact by absorbing its
-   residual into one Gram variable (or one multiplier) from that equation;
+2. makes each ordinary-Pauli coefficient equation exact by distributing its
+   residual over all its Gram variables with minimum total squared Frobenius
+   norm (diagonal weight one, off-diagonal weight two), or adjusting a
+   multiplier when the equation has no Gram variable; each Pauli Gram
+   variable belongs to only one equation, so these corrections do not disturb
+   the other rows;
 3. for a U(1)-graded proposal, transforms the numerical Gram matrix to the
    ordinary Pauli basis for that affine projection and then transforms it back
    exactly and drops unequal-charge entries by U(1) twirling;

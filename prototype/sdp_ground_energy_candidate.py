@@ -1009,6 +1009,38 @@ def exact_hermitian_psd(
                 return False
     if all(value == 0 for row in imaginary_part for value in row):
         return exact_rational_psd(real_part)
+    # Exact diagonal-unitary gauge: if every nonzero entry is purely real or
+    # imaginary and its parity graph is consistent, i^p A (-i)^p is real.
+    # This avoids doubling e.g. a rephased Pauli Gram matrix. A mixed entry or
+    # inconsistent cycle merely selects the complete real-embedding path.
+    parity = [None] * size
+    gaugeable = True
+    for root in range(size):
+        if parity[root] is not None:
+            continue
+        parity[root] = 0
+        queue = [root]
+        while queue and gaugeable:
+            row = queue.pop()
+            for column in range(size):
+                real, imaginary = real_part[row][column], imaginary_part[row][column]
+                if real and imaginary:
+                    gaugeable = False
+                    break
+                if not real and not imaginary:
+                    continue
+                wanted = parity[row] ^ bool(imaginary)
+                if parity[column] is None:
+                    parity[column] = wanted
+                    queue.append(column)
+                elif parity[column] != wanted:
+                    gaugeable = False
+                    break
+    if gaugeable:
+        real_matrix = [[real_part[r][c] if parity[r] == parity[c] else
+                        imaginary_part[r][c] * (-1 if parity[r] else 1)
+                        for c in range(size)] for r in range(size)]
+        return exact_rational_psd(real_matrix)
     embedded = []
     for row in range(size):
         embedded.append(list(real_part[row]) + [-value for value in imaginary_part[row]])

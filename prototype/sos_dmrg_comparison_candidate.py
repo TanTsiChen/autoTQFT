@@ -570,7 +570,7 @@ def adjacent_support_union_blocks(hamiltonian):
 
 
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
-            solver=None, real_gram=None):
+            solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -664,13 +664,13 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     level, len(problem["body"]["coefficient_constraints"]), time.time() - compile_started))
                 chosen = solver or ("CLARABEL" if max(block_sizes) <= INTERIOR_POINT_MAX_WORDS
                                     and cone_entries <= INTERIOR_POINT_MAX_CONE_ENTRIES else "SCS")
-                tolerance = 1e-8 if chosen == "CLARABEL" else 1e-6
+                tolerance = solver_tolerance if solver_tolerance is not None else (1e-8 if chosen == "CLARABEL" else 1e-6)
                 entry["solver"] = chosen
                 _progress("sos level=%s blocks=%d largest_block=%d words=%d cone_entries=%d real_gram=%s solver=%s solve start" % (
                     level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, use_real_gram, chosen))
                 solve_started = time.time()
                 proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
-                                               solver_max_iterations=50_000, real_gram=use_real_gram)
+                                               solver_max_iterations=solver_max_iterations, real_gram=use_real_gram)
                 entry["numerical_objective"] = proposal["objective"]
                 _progress("sos level=%s solve done objective=%.12g elapsed=%.1fs; exact rounding+replay start" % (
                     level, proposal["objective"], time.time() - solve_started))
@@ -800,6 +800,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
              sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=None,
+             solver=None, solver_tolerance=None, solver_max_iterations=50_000,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -819,7 +820,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
             row["exact_diagonalization"] = None
             row["exact_diagonalization_note"] = str(exc)
         row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels,
-                             denominator_limit=denominator_limit, real_gram=real_gram)
+                             denominator_limit=denominator_limit, real_gram=real_gram, solver=solver,
+                             solver_tolerance=solver_tolerance, solver_max_iterations=solver_max_iterations)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:
@@ -908,6 +910,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--real-gram", action="store_true", default=None,
                         help="exact conjugation reduction; automatic for a real-H triangle level; otherwise opt-in")
     parser.add_argument("--levels", help="explicit comma-separated SOS levels; included in the retained result")
+    parser.add_argument("--solver", choices=NB.SUPPORTED_SOLVERS, help="override the size-based solver selection")
+    parser.add_argument("--solver-tolerance", type=float, help="numerical search tolerance, not a certification guarantee")
+    parser.add_argument("--solver-max-iterations", type=int, default=50_000, help="explicit operational iteration stop")
     parser.add_argument("--denominator-limit", type=int, default=10 ** 6,
                         help="rational certificate rounding denominator (search control)")
     args = parser.parse_args(argv)
@@ -928,6 +933,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                                     levels_override=args.levels.split(",") if args.levels else None,
                                     denominator_limit=args.denominator_limit,
                                     real_gram=args.real_gram,
+                                    solver=args.solver, solver_tolerance=args.solver_tolerance,
+                                    solver_max_iterations=args.solver_max_iterations,
                                     checkpoint=checkpoint,
                                     partial=results, retain_dir=out / "exact"))
             if any(not entry["certified"] for row in results[-1]["rows"] for entry in row["sos"]):

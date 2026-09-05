@@ -160,6 +160,36 @@ def _psd_test() -> None:
     assert not SDP.exact_hermitian_psd([[one, zero], [zero, one]], [[zero, r2], [-r2, zero]])
 
 
+def _hermitian_phase_gauge_test() -> None:
+    from itertools import product
+    # Exact PSD and indefinite controls for every diagonal i-phase assignment,
+    # including zero rows and disconnected components.
+    for diagonal, expected in ((F(4), True), (F(0), False)):
+        base = [[diagonal if r == c else F(1) if (r < 3 and c < 3) else F(0)
+                 for c in range(4)] for r in range(4)]
+        for parities in product((0, 1), repeat=4):
+            real = [[base[r][c] if parities[r] == parities[c] else F(0)
+                     for c in range(4)] for r in range(4)]
+            imaginary = [[base[r][c] * (1 if parities[c] else -1)
+                          if parities[r] != parities[c] else F(0)
+                          for c in range(4)] for r in range(4)]
+            assert SDP.exact_hermitian_psd(real, imaginary) is expected
+    # A mixed real/imaginary entry and an inconsistent imaginary triangle
+    # require the complete embedding, not rejection or a dropped component.
+    for off_real, off_imaginary in (
+        ([[0, 1], [1, 0]], [[0, 1], [-1, 0]]),
+        ([[0, 0, 0], [0, 0, 0], [0, 0, 0]], [[0, 1, 1], [-1, 0, 1], [-1, -1, 0]]),
+    ):
+        n = len(off_real)
+        for diagonal, expected in ((F(4), True), (F(1), False)):
+            real = [[diagonal if r == c else F(off_real[r][c]) for c in range(n)] for r in range(n)]
+            imaginary = [[F(v) for v in row] for row in off_imaginary]
+            embedded = [real[r] + [-v for v in imaginary[r]] for r in range(n)]
+            embedded += [imaginary[r] + real[r] for r in range(n)]
+            assert SDP.exact_rational_psd(embedded) is expected
+            assert SDP.exact_hermitian_psd(real, imaginary) is expected
+
+
 def _basis_test(validators) -> None:
     assert SDP.pauli_weight("IXYI") == 2
     assert SDP.weight_bounded_gram_basis(2, 1) == [
@@ -855,6 +885,7 @@ def _bracket_test(validators) -> None:
 def main() -> None:
     validators = _validators()
     _psd_test()
+    _hermitian_phase_gauge_test()
     _basis_test(validators)
     _u1_charge_basis_test(validators)
     _number_localizing_test(validators)

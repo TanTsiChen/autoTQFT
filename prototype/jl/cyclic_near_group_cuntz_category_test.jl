@@ -19,6 +19,22 @@ function rejected_with(builder, fragment)
     end
 end
 
+function range_image_progress_matches(progress, image_count)
+    coordinates = [
+        event.coordinate for event in progress
+        if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
+            event.state == "PROGRESS" && event.coordinate isa Tuple &&
+            !isempty(event.coordinate) && event.coordinate[1] in (
+                "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+                "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED")]
+    [(coordinate[1], coordinate[2]) for coordinate in coordinates] == [
+        (state, index) for index in 1:image_count for state in (
+            "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+            "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED")
+    ] && all(coordinate[3:4] == ("image_count", image_count)
+             for coordinate in coordinates)
+end
+
 alphabet_size = 6
 generators = [Cuntz._generator(token) for token in 1:alphabet_size]
 for left in 1:alphabet_size, right in 1:alphabet_size
@@ -111,6 +127,7 @@ field, field_sqrt_two = Nemo.number_field(
 field_zero = field(0)
 field_coordinates = Dict{Cuntz.Exact,typeof(field_zero)}(
     Cuntz.Q(1) => field(1),
+    Cuntz.Q(-1) => field(-1),
     sqrt_two => field_sqrt_two,
     -sqrt_two => -field_sqrt_two,
 )
@@ -127,6 +144,47 @@ field_generator_product = Cuntz._multiply_grouped_coefficients(
 Cuntz._scalar_value_terms(
     field_generator_product, alphabet_size, field_zero) == field(1) ||
     error("number-field grouped Cuntz scalar changed")
+
+global_products = (
+    (Cuntz._star(generators[1]), generators[1]),
+    (Cuntz._star(generators[2]), generators[2]),
+    (Cuntz._scale(Cuntz.Q(-1), Cuntz._star(generators[1])),
+     generators[1]),
+)
+global_product_progress = Any[]
+global_field_sum = Cuntz._multiply_grouped_coefficients(
+    global_products;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero,
+    product_stage_advance=stage ->
+        push!(global_product_progress, stage))
+independent_field_sum = Dict{Cuntz._Monomial,typeof(field_zero)}()
+for (first, second) in global_products
+    for (key, value) in Cuntz._multiply_grouped_coefficients(
+            first, second;
+            coefficient_image=value -> field_coordinates[value],
+            zero_value=field_zero)
+        Cuntz._insert!(independent_field_sum, key, value)
+    end
+end
+Cuntz._scalar_value_terms(
+    global_field_sum, alphabet_size, field_zero) == field(1) &&
+    global_field_sum == independent_field_sum ||
+    error("global grouped Cuntz sum changed exact cross-product aggregation")
+global_product_progress == Any[
+    (state="STARTED", ordinal=1, count=3, left_terms=1, right_terms=1,
+     matched_contributions=0, accumulated_output_keys=0),
+    (state="RETURNED", ordinal=1, count=3, left_terms=1, right_terms=1,
+     matched_contributions=1, accumulated_output_keys=1),
+    (state="STARTED", ordinal=2, count=3, left_terms=1, right_terms=1,
+     matched_contributions=0, accumulated_output_keys=1),
+    (state="RETURNED", ordinal=2, count=3, left_terms=1, right_terms=1,
+     matched_contributions=1, accumulated_output_keys=1),
+    (state="STARTED", ordinal=3, count=3, left_terms=1, right_terms=1,
+     matched_contributions=0, accumulated_output_keys=1),
+    (state="RETURNED", ordinal=3, count=3, left_terms=1, right_terms=1,
+     matched_contributions=1, accumulated_output_keys=1),
+] || error("global grouped Cuntz product accounting changed")
 
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))
@@ -425,8 +483,11 @@ n1_image = (
     finish=count -> (n1_image_occurrences[] = count),
     row_advance=(row, _count) -> push!(n1_image_rows, row),
 )
+n1_image_progress = Any[]
 n1_image_category = Cuntz._construct_validated_cyclic_near_group_category(
-    n1_invariants; coefficient_image=n1_image)
+    n1_invariants;
+    progress=event -> push!(n1_image_progress, event),
+    coefficient_image=n1_image)
 n1_image_category.fusion == n1_category.fusion &&
     n1_image_category.F == n1_category.F ||
     error("generic coefficient image changed the Z1 category")
@@ -438,6 +499,8 @@ n1_image_occurrences[] > 0 && !isempty(n1_image_values) ||
     error("generic coefficient-image accounting is empty")
 n1_image_rows == [1, 2] ||
     error("generic coefficient-image row progress changed")
+range_image_progress_matches(n1_image_progress, 2) ||
+    error("generic coefficient-image range progress changed")
 n1_category.labels == ["g0", "rho"] ||
     error("generic Z1+1 label order changed")
 entry_counts(n1_category) == (5, 5, 0) ||

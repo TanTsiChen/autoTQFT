@@ -284,7 +284,7 @@ end
 const _CoefficientPair = Tuple{Int,Int}
 const _CoefficientSignature = Tuple{Vararg{NTuple{3,Int}}}
 
-"""Evaluate grouped Cuntz word reduction in one exact coefficient image.
+"""Evaluate one or more grouped Cuntz products in one exact coefficient image.
 
 The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
 `QQBar` sum after every matched term pair, this path first records the exact
@@ -295,12 +295,12 @@ function does not infer or identify coordinates.  Its caller must supply an
 exact coefficient map and independently validate that map.
 """
 function _multiply_grouped_coefficients(
-        first::_CuntzElement,
-        second::_CuntzElement;
+        element_pairs;
         coefficient_image=identity,
         zero_value=Q(0),
         matched_contribution_advance=nothing,
-        grouped_stage_advance=nothing)
+        grouped_stage_advance=nothing,
+        product_stage_advance=nothing)
     report(coordinate) = grouped_stage_advance === nothing ?
         nothing : grouped_stage_advance(coordinate)
     coefficient_ids = Dict{Exact,Int}()
@@ -314,35 +314,59 @@ function _multiply_grouped_coefficients(
         end
         identifier
     end
-    left_terms = [
-        (key, coefficient_id(value)) for (key, value) in first.terms]
-    right_terms = [
-        (key, coefficient_id(value)) for (key, value) in second.terms]
-
     contributions = Dict{_Monomial,Dict{_CoefficientPair,Int}}()
     matched_count = 0
-    for ((u, v), left_id) in left_terms
-        for ((x, y), right_id) in right_terms
-            if _matching_prefix(v, x)
-                tail = _suffix(x, length(v))
-                key = ((u..., tail...), y)
-            elseif _matching_prefix(x, v)
-                tail = _suffix(v, length(x))
-                key = (u, (y..., tail...))
-            else
-                continue
-            end
-            pair = (left_id, right_id)
-            counts = get!(contributions, key) do
-                Dict{_CoefficientPair,Int}()
-            end
-            counts[pair] = get(counts, pair, 0) + 1
-            matched_count += 1
-            if matched_contribution_advance !== nothing &&
-                    matched_count % 64 == 0
-                matched_contribution_advance(matched_count)
+    product_count = length(element_pairs)
+    for (product_index, (first, second)) in enumerate(element_pairs)
+        left_term_count = length(first.terms)
+        right_term_count = length(second.terms)
+        product_stage_advance === nothing || product_stage_advance((
+            state="STARTED",
+            ordinal=product_index,
+            count=product_count,
+            left_terms=left_term_count,
+            right_terms=right_term_count,
+            matched_contributions=0,
+            accumulated_output_keys=length(contributions),
+        ))
+        left_terms = [
+            (key, coefficient_id(value)) for (key, value) in first.terms]
+        right_terms = [
+            (key, coefficient_id(value)) for (key, value) in second.terms]
+        product_matched_count = 0
+        for ((u, v), left_id) in left_terms
+            for ((x, y), right_id) in right_terms
+                if _matching_prefix(v, x)
+                    tail = _suffix(x, length(v))
+                    key = ((u..., tail...), y)
+                elseif _matching_prefix(x, v)
+                    tail = _suffix(v, length(x))
+                    key = (u, (y..., tail...))
+                else
+                    continue
+                end
+                pair = (left_id, right_id)
+                counts = get!(contributions, key) do
+                    Dict{_CoefficientPair,Int}()
+                end
+                counts[pair] = get(counts, pair, 0) + 1
+                matched_count += 1
+                product_matched_count += 1
+                if matched_contribution_advance !== nothing &&
+                        matched_count % 64 == 0
+                    matched_contribution_advance(matched_count)
+                end
             end
         end
+        product_stage_advance === nothing || product_stage_advance((
+            state="RETURNED",
+            ordinal=product_index,
+            count=product_count,
+            left_terms=left_term_count,
+            right_terms=right_term_count,
+            matched_contributions=product_matched_count,
+            accumulated_output_keys=length(contributions),
+        ))
     end
 
     signatures = Dict{_CoefficientSignature,Vector{_Monomial}}()
@@ -415,6 +439,13 @@ function _multiply_grouped_coefficients(
         "output_keys", length(contributions),
         "retained_output_keys", length(terms)))
     terms
+end
+
+function _multiply_grouped_coefficients(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        kwargs...)
+    _multiply_grouped_coefficients(((first, second),); kwargs...)
 end
 
 """Multiply after grouping exactly repeated `QQBar` coefficient sums."""
@@ -1126,11 +1157,53 @@ function _build_context(
         "image_count", length(rho_images),
         "cached_rho_adjoint_count", length(rho_adjoints));
         observe_only=true)
-    range_sum = _sum_elements(
-        _multiply(rho_images[index], rho_adjoints[index])
-        for index in eachindex(rho_images))
-    _assert_equal(range_sum, _one_element(), alphabet_size,
-        "rho images do not preserve the Cuntz range sum")
+    if coefficient_image === nothing
+        range_sum = _sum_elements(
+            _multiply(rho_images[index], rho_adjoints[index])
+            for index in eachindex(rho_images))
+        _assert_equal(range_sum, _one_element(), alphabet_size,
+            "rho images do not preserve the Cuntz range sum")
+    else
+        product_advance = progress === nothing ? nothing :
+            function(stage)
+                coordinate = if stage.state == "STARTED"
+                    (
+                        "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+                        stage.ordinal,
+                        "image_count", stage.count,
+                        "image_terms", stage.left_terms,
+                        "adjoint_terms", stage.right_terms,
+                    )
+                elseif stage.state == "RETURNED"
+                    (
+                        "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+                        stage.ordinal,
+                        "image_count", stage.count,
+                        "matched_contributions",
+                        stage.matched_contributions,
+                        "accumulated_output_keys",
+                        stage.accumulated_output_keys,
+                    )
+                else
+                    reject("grouped range product state changed")
+                end
+                advance(coordinate; observe_only=true)
+            end
+        grouped_advance = progress === nothing ? nothing :
+            coordinate -> advance((
+                "ACTIVE_RHO_RANGE_GLOBAL_GROUPING", coordinate...);
+                observe_only=true, periodic_only=true)
+        range_terms = _multiply_grouped_coefficients(
+            collect(zip(rho_images, rho_adjoints));
+            coefficient_image=coefficient_image.lookup,
+            zero_value=coefficient_image.zero,
+            grouped_stage_advance=grouped_advance,
+            product_stage_advance=product_advance)
+        _scalar_value_terms(
+            range_terms, alphabet_size,
+            coefficient_image.zero) == one(coefficient_image.zero) ||
+            reject("rho images do not preserve the Cuntz range sum")
+    end
     advance(("RHO_RANGE_SUM",))
 
     generators = vcat(s_generators, t_generators)

@@ -375,11 +375,15 @@ and opposite momenta are not identified for a chiral Hamiltonian.
 
 For translation groups whose exponent divides 12, Fourier coefficient
 matching is assembled as rational plus sqrt(3) times rational. Characters
-are unnormalized (column scaling is immaterial to a PSD congruence), so no
-orbit-normalization radicals enter the map. The rational Gram system and
+are initially unnormalized, so no orbit-normalization radicals enter the
+exact map. The rational Gram system and
 both Fourier components are multiplied with exact integer accumulation,
 after checking binary representability and an int64 no-overflow bound.
-Only then are coefficients converted to solver floats. This cancels exact
+Only then are coefficients converted to solver floats and multiplied by the
+positive diagonal scaling for unit-norm character columns. Reconstruction
+uses the same normalized congruences. This restores numerical conditioning
+without combining rounded character entries before cancellation. It is an
+invertible PSD congruence, not an additional constraint. This cancels exact
 zero rows; it does not threshold small coefficients, delete equations, or
 infer exactness from proximity to a root of unity. Other group exponents or
 unsupported arithmetic ranges use untrusted floating assembly and the same

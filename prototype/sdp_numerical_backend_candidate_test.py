@@ -267,6 +267,27 @@ def _exact_fourier_assembly_control():
     out, method = NB._assemble_translation_system(a, (zero, q))
     assert out[0, 0] == 0 and abs(out[1, 1] - np.sqrt(3)*2.**-30) < 1e-24
     assert method == "exact-QQ-sqrt3"
+    # Restoring orthonormal coordinates must preserve exact cancellations,
+    # shared-cone coordinates, and BOTH parts of a complex Gram matrix.
+    character = sparse.csr_matrix([[1, 0], [0, 1], [0, -1], [0, 1j]])
+    groups = [[character], [character[[2, 0, 3, 1], :]]]
+    for real_gram in (False, True):
+        selected = groups if not real_gram else [[matrix.real for matrix in group] for group in groups]
+        normalized, scale = NB._normalize_translation_coordinates(selected, [[0], [0]], real_gram=real_gram)
+        gram = np.array([[2, 0.2 if real_gram else 0.2+0.3j],
+                         [0.2 if real_gram else 0.2-0.3j, 1]])
+        packed = [gram[0, 0].real, gram[0, 1].real, gram[1, 1].real]
+        if not real_gram:
+            packed += [gram[0, 1].imag]
+        scaled = scale * packed
+        equivalent = np.array([[scaled[0], scaled[1]+(0 if real_gram else 1j*scaled[3])],
+                               [scaled[1]-(0 if real_gram else 1j*scaled[3]), scaled[2]]])
+        for before, after in zip(selected, normalized):
+            f, u = before[0].toarray(), after[0].toarray()
+            assert np.max(np.abs(u.conj().T @ u - np.eye(2))) < 1e-12
+            assert np.max(np.abs(u @ gram @ u.conj().T - f @ equivalent @ f.conj().T)) < 1e-12
+        exact_zero = sparse.csr_matrix((1, len(scale))) @ sparse.diags(scale)
+        assert exact_zero.nnz == 0
     # A fifth root lies outside this quadratic kernel; all its characters
     # remain in the numerical fallback and still span the full basis.
     h = _hard_core_boson_ring(5, 1, 2)

@@ -434,6 +434,36 @@ def _assemble_translation_system(system, transform, *, binary_exact=True):
     return (first + math.sqrt(3)*second) / (4*denominator), "exact-QQ-sqrt3"
 
 
+def _normalize_translation_coordinates(congruences, cone_ids, *, real_gram):
+    """Condition PSD coordinates AFTER exact Fourier coefficient cancellation.
+
+    If F is an unnormalized character matrix and D contains inverse column
+    norms, the normalized reconstruction is (F D) X (F D)^*. Thus the packed
+    upper Gram coordinates are scaled by D_ii D_jj. Apply this diagonal map
+    only after assembling A W: it cannot create a spurious nonzero row by
+    combining rounded Fourier entries. Shared local cones use the same D.
+    """
+    import numpy as np
+    import scipy.sparse as sparse
+    inverse_norms = [None] * (1 + max(i for group in cone_ids for i in group))
+    for matrices, ids in zip(congruences, cone_ids):
+        for matrix, cone_id in zip(matrices, ids):
+            if inverse_norms[cone_id] is None:
+                norms = np.sqrt(np.asarray(matrix.conjugate().multiply(matrix).sum(axis=0)).real.ravel())
+                if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+                    raise SDPCertificateRepairFailed("translation has an invalid character column norm")
+                inverse_norms[cone_id] = 1 / norms
+    packed = []
+    for inverse in inverse_norms:
+        m = len(inverse)
+        packed.extend(inverse[i] * inverse[j] for i in range(m) for j in range(i, m))
+        if not real_gram:
+            packed.extend(inverse[i] * inverse[j] for i in range(m) for j in range(i+1, m))
+    normalized = [[matrix @ sparse.diags(inverse_norms[i]) for matrix, i in zip(matrices, ids)]
+                  for matrices, ids in zip(congruences, cone_ids)]
+    return normalized, np.asarray(packed)
+
+
 # ---------------------------------------------------------------------------
 # Numerical solve
 # ---------------------------------------------------------------------------
@@ -570,7 +600,11 @@ def solve_relaxation(
             exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
         cone_dimensions = [(1 if real_gram else 2) * m for m in reduced_sizes]
         system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
-        observe("numerical preparation: Fourier coefficient assembly=" + assembly)
+        congruences, coordinate_scale = _normalize_translation_coordinates(
+            congruences, cone_ids, real_gram=real_gram)
+        system = system @ sparse.diags(coordinate_scale)
+        observe("numerical preparation: Fourier coefficient assembly=" + assembly
+                + "; column normalization after cancellation")
         reduced_upper = []
         for m, dimension in zip(reduced_sizes, cone_dimensions):
             matrix = (cp.Variable((m, m), PSD=True) if real_gram else cp.Variable((m, m), hermitian=True))

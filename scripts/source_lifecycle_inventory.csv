@@ -620,8 +620,6 @@ prototype/symmetry_a1_s1_crosspath.py,claim-scoped
 prototype/symmetry_a1_s1_crosspath_test.py,claim-scoped
 prototype/symmetry_a1_s1_test.py,claim-scoped
 prototype/theory_agent_run_manifest.py,claim-scoped
-prototype/theory_boundary_claim_applicability_candidate.py,claim-scoped
-prototype/theory_boundary_claim_applicability_candidate_test.py,claim-scoped
 prototype/theory_boundary_gate.py,claim-scoped
 prototype/theory_boundary_gate_test.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped

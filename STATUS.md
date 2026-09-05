@@ -928,6 +928,19 @@ any replacement must begin at an allowed whole-unit boundary and be justified
 against current priorities. Only a terminal complete spec followed by the
 existing qualified verifier and identity path can become category evidence.
 
+The next held-out proposal audit now identifies Z14 seed selection as the only
+implemented coordinate with real non-exhaustive LLM headroom; the current
+finite symmetry/family choices are deterministic-floor-saturated controls.
+That does not open Z14 because terminal exact-category cost remains high. A
+frozen five-pair experiment tested cross-pair QQBar product reuse: later pairs
+reused 57--64 percent of products, but the pair core improved only from
+196.425 to 191.355 seconds, 2.58 percent, with no material RSS change. The
+69-line candidate was removed and the retained Cuntz source/test again match
+the protected pre-audit bytes. The next performance question must target
+distinct signature cancellation or a common coefficient home and pass an
+exact fixed-workload differential before another full Z14 or LLM launch. See
+the [audit report](docs/reports/p1-a-held-out-question-and-z14-product-cache-audit-2026-09-04.md).
+
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
 LLM/symmetry chain.

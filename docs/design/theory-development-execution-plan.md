@@ -41,7 +41,7 @@ stage-shaped live vertical (M0, closed)
         |
         +--> Z5 selected exact partition
         |
-        +--> active grouped Z14 continuation (isolated frozen compute)
+        +--> stopped grouped Z14 method boundary (fixed-workload evidence)
         |
         +--> R4 fixed-workload method boundary --> category experiments (C1)
 
@@ -204,9 +204,15 @@ local-Codex arms each return 8/24 exact slots, four exact tuples, four complete
 verifier-positive `N/F` presentations, and the same two Corollary-5 classes.
 The model arm uses 12,567 residual evaluations versus 12,515 for the
 mechanical arm. Close this prompt/coordinate without a campaign, permanent
-allocation, or Z14 transfer claim. The next pre-S3 work is a held-out
-structured-question audit: measure the deterministic invariant/orbit floor and
-complete-terminal cost before freezing another model response.
+allocation, or Z14 transfer claim. The held-out structured-question audit then
+rejects the current finite pointed, TY, metaplectic, GAP-Rep, A1, and finite
+family-origin choices as deterministic-floor-saturated known-family controls.
+Z14 near-group seeds are the only implemented coordinate with genuine
+non-exhaustive proposal headroom, but their complete terminal cost is still
+too high. Cross-pair QQBar product caching is also rejected: despite 57--64
+percent reuse on later fixed pairs, the five-pair core improved by only 2.58
+percent. The next pre-S3 work is a separately frozen signed-cancellation or
+common-coefficient-home diagnostic, not another model response or full run.
 
 ## Z5 — exact near-group closure
 
@@ -433,12 +439,12 @@ and deeply reopened the same fixed-route exact invariant after its independent
 frozen commits `6e008955` and `4bd09738` were interrupted by the 2026-09-03
 host reboot at 304/1,793 and 499/1,793 Cuntz checks. Neither wrote a complete
 spec, verifier result, identity, or retained category, and their logs are not
-resume state. The admitted replacement now uses only the grouped candidate
-from the clean persistent `4bd09738` snapshot and a fresh output root. Its
-compiler and one read-only watcher occupy separate visible `tmux` panes; it
-restarted the complete 239-check invariant replay from zero and reuses no
-interrupted partial state. It may overlap S1/P1-R work but cannot block either. A
-positive exact spec must still enter the existing qualified general
+resume state. A later grouped replacement restarted the complete 239-check
+invariant replay and reached 270/1,793 before the 2026-09-04 host crash; it
+also wrote no complete spec and supplies no resume unit. Z14 is now stopped.
+A five-pair fixed-workload successor rejects cross-pair exact-product caching
+as a material improvement, so no replacement worker is admitted yet. Any
+later positive exact spec must still enter the existing qualified general
 matrix-pentagon verifier. No diagnostic output, progress event, or invariant
 artifact is a category or partial scientific checkpoint.
 

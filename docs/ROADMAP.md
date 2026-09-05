@@ -96,9 +96,18 @@ The current executable slice is:
    verifier-positive presentations, and two classes, while using 12,567
    versus 12,515 residual evaluations. Close this measured method hypothesis:
    it shows no success, class-coverage, or cost advantage and does not transfer
-   to Z14 or set a permanent model share. The next P1-A node is a fresh
-   held-out structured-question audit with deterministic-floor headroom and a
-   cheap complete terminal route; freeze it before another model response.
+   to Z14 or set a permanent model share. The subsequent held-out
+   structured-question audit rejects the current finite pointed, TY,
+   metaplectic, GAP-Rep, A1, and finite family-origin choices as
+   deterministic-floor-saturated known-family controls. Cyclic Z14 seed
+   proposal is the only implemented coordinate with genuine non-exhaustive
+   headroom, but its complete terminal route is still too costly. A
+   process-local cross-pair exact-product cache reused up to 64 percent of the
+   measured products yet improved the five-pair core by only 2.58 percent, so
+   its 69-line candidate was removed. The next P1-A node is a separately
+   frozen exact signed-cancellation or common-coefficient-home diagnostic,
+   not another model response or a full Z14 restart. See the
+   [held-out question audit](reports/p1-a-held-out-question-and-z14-product-cache-audit-2026-09-04.md).
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -195,6 +204,12 @@ The current executable slice is:
    Performance selection remains
    conditional on exact fixed-workload differentials and the terminal full
    result, never timing alone.
+   The latest fixed five-pair differential rejects cross-pair exact-product
+   caching as that replacement: despite substantial cache hits it changes the
+   pair core by only 2.58 percent and peak memory negligibly, so the candidate
+   code was removed. Any successor must address distinct QQBar signature
+   evaluation or the coefficient home and show a material fixed-workload
+   gain before a complete run is admitted.
    If that compilation returns, continue its exact spec into the existing
    qualified matrix-pentagon verifier rather than starting another solver arm.
    The thin consumer is positive on a `Z1+1` exact control, the generalized

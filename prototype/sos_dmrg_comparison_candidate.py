@@ -570,7 +570,7 @@ def adjacent_support_union_blocks(hamiltonian):
 
 
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
-            solver=None, real_gram=False):
+            solver=None, real_gram=None):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -579,6 +579,11 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     the exact replayer accepts."""
     out = []
     for level in levels:
+        # The triangle level has real ladder words and Z-only localizers.
+        # Auto-reduce only if H is real too; the backend checks all three.
+        use_real_gram = (level == "sdp-u1-triangle-weight-3" and
+                         all(term["pauli_word"].count("Y") % 2 == 0
+                             for term in hamiltonian["body"]["subject"]["terms"])) if real_gram is None else real_gram
         started = time.time()
         entry = {"level": level, "certified": False, "lower_bound": None, "numerical_objective": None,
                  "basis_word_count": None, "wall_seconds": None, "note": None, "exact": None}
@@ -654,7 +659,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     raise ValueError("unknown SOS level %r" % level)
                 entry["basis_word_count"] = problem["body"]["basis_policy"]["basis_word_count"]
                 block_sizes = [len(block["basis_words"]) for block in problem["body"]["gram_blocks"]]
-                cone_entries = sum(((1 if real_gram else 2) * size) ** 2 for size in block_sizes)
+                cone_entries = sum(((1 if use_real_gram else 2) * size) ** 2 for size in block_sizes)
                 _progress("sos level=%s compile done equations=%d elapsed=%.1fs" % (
                     level, len(problem["body"]["coefficient_constraints"]), time.time() - compile_started))
                 chosen = solver or ("CLARABEL" if max(block_sizes) <= INTERIOR_POINT_MAX_WORDS
@@ -662,10 +667,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 tolerance = 1e-8 if chosen == "CLARABEL" else 1e-6
                 entry["solver"] = chosen
                 _progress("sos level=%s blocks=%d largest_block=%d words=%d cone_entries=%d real_gram=%s solver=%s solve start" % (
-                    level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, real_gram, chosen))
+                    level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, use_real_gram, chosen))
                 solve_started = time.time()
                 proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
-                                               solver_max_iterations=50_000, real_gram=real_gram)
+                                               solver_max_iterations=50_000, real_gram=use_real_gram)
                 entry["numerical_objective"] = proposal["objective"]
                 _progress("sos level=%s solve done objective=%.12g elapsed=%.1fs; exact rounding+replay start" % (
                     level, proposal["objective"], time.time() - solve_started))
@@ -712,7 +717,8 @@ def build_case(name: str, size: str):
         # SU(2) invariance implies that the minimal-|Sz| sector contains a representative
         # of every spin multiplet, hence also a global ground state.
         scope = SDP.u1_sector_scope(hamiltonian, n // 2)
-        levels = ["sdp-u1-localized-weight-%d" % (2 if n <= 9 else 1)]
+        levels = (["sdp-u1-triangle-weight-3"] if (lx, ly) == (3, 3) else
+                  ["sdp-u1-localized-weight-%d" % (2 if n <= 9 else 1)])
         return hamiltonian, scope, levels, (16, 32, 64)
     if name == "honeycomb_hardcore_boson":
         lx, ly = map(int, size.split("x"))
@@ -793,7 +799,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 
 
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
-             sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=False,
+             sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=None,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -899,7 +905,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sizes", help="comma-separated sizes for a single selected case")
     parser.add_argument("--quick", action="store_true", help="skip the heavier SDP levels")
     parser.add_argument("--sos-only", action="store_true", help="run SOS only and skip repeated ED/DMRG cross-checks")
-    parser.add_argument("--real-gram", action="store_true", help="exact conjugation reduction; requires real H, constraints and basis")
+    parser.add_argument("--real-gram", action="store_true", default=None,
+                        help="exact conjugation reduction; automatic for a real-H triangle level; otherwise opt-in")
     parser.add_argument("--levels", help="explicit comma-separated SOS levels; included in the retained result")
     parser.add_argument("--denominator-limit", type=int, default=10 ** 6,
                         help="rational certificate rounding denominator (search control)")

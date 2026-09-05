@@ -132,11 +132,12 @@ def _triangle_progress_control():
     from contextlib import redirect_stderr
     from io import StringIO
     h = C.heisenberg_square(3, 1)
-    kwargs = {"scope": SDP.u1_sector_scope(h, 1), "levels": ["sdp-u1-triangle-weight-3"], "real_gram": True}
+    kwargs = {"scope": SDP.u1_sector_scope(h, 1), "levels": ["sdp-u1-triangle-weight-3"]}
     log = StringIO()
     with redirect_stderr(log):
         observed = C.run_sos(h, **kwargs)[0]
     assert observed["certified"] and "compile done equations=" in log.getvalue()
+    assert "real_gram=True" in log.getvalue()
     assert "solve done objective=" in log.getvalue() and "exact replay done status=" in log.getvalue()
     class BrokenObserver:
         def write(self, value):

@@ -274,6 +274,8 @@ weight-two relaxation but is not the full weight-three level. On the 3x3
 periodic Heisenberg rectangle, the six triangles are its three rows and three
 columns; the basis has 514 words in blocks `6,54,117,160,117,54,6`. No ground
 total-spin assumption or ED-derived constraint enters the selection.
+The [nine-spin triangle experiment](../reports/2026-09-05-heisenberg-triangle-sos.md)
+records the matched numerical proposals and exactly certified improvements.
 
 `--real-gram` is a separate lossless numerical reduction. It requires every
 basis operator, Hamiltonian and sector constraint to be real in the
@@ -285,6 +287,8 @@ embedding, fixing imaginary variables to zero while retaining every
 coefficient equation. It refuses unsupported non-real inputs. The exact
 problem/certificate format and verifier are unchanged; the reduction is a
 recorded proposal control, not a relaxation-strength claim.
+The triangle comparison level enables this reduction automatically when H is
+real; other levels retain their former default unless `--real-gram` is given.
 
 `sdp_numerical_backend_candidate.py` is the untrusted numerical side.  It
 solves the compiled relaxation with Clarabel or SCS through `cvxpy`, modelled in
@@ -338,7 +342,8 @@ on small tori).
   of every spin multiplet and hence a global ground state.  Hard-core-boson
   rows use their declared fixed-filling sector and U(1)-charge blocks.  The
   spinless-fermion row uses the explicit degree-one CAR/Jordan--Wigner basis
-  described above. Heisenberg uses number-localized weight two through nine
+  described above. Heisenberg uses the triangle-augmented level on the 3x3
+  torus and number-localized weight two on the other examples through nine
   qubits. The comparison's `V1=0` honeycomb bosons use the occupation-pair
   level at eight sites and charge weight one above that size; localized
   weight two remains an explicit option, not a stability guarantee.

@@ -78,7 +78,7 @@ def main() -> int:
     _, _, tfim_3x3_levels, _ = C.build_case("tfim_rectangle", "3x3")
     _, _, heisenberg_3x3_levels, _ = C.build_case("heisenberg_square", "3x3")
     assert tfim_3x3_levels == ["sdp-z2-x-parity-weight-2"]
-    assert heisenberg_3x3_levels == ["sdp-u1-localized-weight-2"]
+    assert heisenberg_3x3_levels == ["sdp-u1-triangle-weight-3"]
     assert C.build_case("honeycomb_hardcore_boson", "2x2")[2] == ["sdp-u1-occupation-pairs"]
     assert C.build_case("honeycomb_hardcore_boson", "3x2")[2] == ["sdp-u1-charge-weight-1"]
     assert [len(block) for block in C.fermion_linear_u1_gram_bases(4)] == [4, 5, 4]

@@ -526,6 +526,19 @@ single fixed odd-metaplectic `so(5)_2` member described above; it establishes
 another complete non-pointed route but deliberately does not open a parameter
 campaign or assign an LLM share.
 
+The subsequent source-blind `Z3+3` near-group information-floor diagnostic
+uses no new runner or schema. At exact detached commit `10b16378`, all six
+exact base branches and four existing mechanical polar directions per branch
+returned in one bounded run. Eight of 24 slots reconstructed exact invariants;
+four distinct tuples each compiled to complete `19/263/0` presentations and
+passed all 5,346 matrix pentagons. Exact Corollary-5 replay partitioned them
+into two classes, so the mechanical arm already saturates the distinct-class
+floor. Keep this out of identity-yield and discovery claims. Its sixteen
+bounded misses make it useful only for the next equal-slot success/cost
+calibration with a clean-context local-Codex arm under the same
+complete-category terminal boundary. See the
+[dated report](docs/reports/z3-near-group-deterministic-information-floor-2026-09-04.md).
+
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty
 workspace, with user configuration/rules excluded, read-only execution,

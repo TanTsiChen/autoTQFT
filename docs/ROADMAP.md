@@ -85,9 +85,17 @@ The current executable slice is:
    atomic retention, and public reopen through the common path. This is a
    second non-pointed complete route, not permission to expose the tiny
    classified parameter set to an LLM or open a campaign. With its report and
-   full gate closed, audit a broader structured symmetry ansatz whose
-   proposal coordinate can change completion or identity yield; freeze the
-   deterministic information floor before assigning any model slots.
+   full gate closed, the first broader proposal-question audit measured the
+   existing source-blind `Z3+3` near-group seed surface. Its 24 mechanical
+   slots produced eight exact successes, four distinct invariant tuples, four
+   complete verifier-positive `19/263/0` presentations, and two exact
+   Corollary-5 classes in 66.15 seconds. The mechanical arm already reaches
+   both classes, so this is not an identity-yield target. Admit it only as the
+   next matched seed-method calibration: freeze 24 clean-context model
+   directions without exposing the mechanical outcomes or class answer, then
+   compare exact-success rate and residual-evaluation cost under the same
+   complete-category path. Do not infer transfer to Z14 or a permanent model
+   share from this control.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
@@ -741,9 +749,21 @@ formulas. It emits complete `58/725/47` `N/F/R`; the unchanged verifier checks
 65,946 pentagons and 7,224 hexagons before SP2, atomic retention, and public
 reopen. The constructor itself checks fusion associativity and exact F-matrix
 orthogonality but claims no category verdict. Keep the remaining classified
-parameters, generic family code, and campaign routing closed. The next P1-A
-decision is a broader proposal-question audit with a measured deterministic
-information floor, not automatic LLM execution. See the
+parameters, generic family code, and campaign routing closed.
+
+The following `Z3+3` near-group information-floor diagnostic runs all six
+exact base branches with four existing mechanical polar seeds each. Eight of
+24 slots exactify, four different invariant tuples compile to complete
+`19/263/0` presentations and pass 5,346 pentagons apiece, and exact
+Corollary-5 comparison gives two classes. Since the mechanical arm already
+reaches both classes, reject this target for identity-yield comparison. Its
+sixteen bounded misses and 12,515 total numerical residual evaluations
+nevertheless leave a cheap, directly Z14-relevant success/cost proposal
+question. The next P1-A node is one equally sized clean-context model arm on
+this frozen denominator, with all successful outputs still required to
+complete and verify. See the
+[Z3 deterministic-floor report](reports/z3-near-group-deterministic-information-floor-2026-09-04.md)
+and the
 [odd-metaplectic feasibility report](reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,

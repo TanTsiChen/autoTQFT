@@ -197,6 +197,17 @@ must be capable of changing completion success, cost, or complete distinct
 identity yield beyond that floor. Otherwise retain the ansatz as a
 deterministic control and do not spend model slots.
 
+The source-blind cyclic `Z3+3` seed diagnostic supplies the first such
+success/cost calibration surface. All 24 mechanical slots are terminal: eight
+reconstruct exact invariants, four distinct tuples compile and pass the full
+matrix-pentagon verifier, and exact Corollary-5 comparison reduces them to the
+two known classes. This saturates the identity floor but not the solver-success
+floor. Freeze one equal 24-slot clean-context model arm next, withholding the
+mechanical outcomes and exact class answer. Count only exact survivors that
+also compile to complete `N/F` and verify; compare success and numerical work,
+not novelty or identity yield. Any transfer to `Z14+14` is a later separately
+frozen proposition.
+
 ## Z5 — exact near-group closure
 
 ### Known input

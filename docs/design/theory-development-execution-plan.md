@@ -321,10 +321,12 @@ all unitary and rho-orthogonality checks returned, but the ordinary `QQBar`
 range sum exceeded the fixed time gate before it returned and covariance never
 started. PRES11C returned the exact range relation through the accepted grouped
 coefficient image, with all 28 products visible and the time gate positive,
-but failed the fixed memory gate at 17.60 GB and was withdrawn. PRES11D may
-test only product-local reclamation at those natural boundaries under the same
-denominator and gates. Global regrouping is the fallback only if that fails.
-Only a retained range terminal may justify a separate covariance/full-context
+but failed the fixed memory gate at 17.60 GB and was withdrawn. PRES11D
+natural-boundary collection reduced peak RSS to 15.22 GB but also failed and
+was withdrawn. PRES11E may test only one global coefficient-pair aggregation
+across the 28 products before field materialization, through the same private
+evaluator and under the same denominator and gates. Only a retained range
+terminal may justify a separate covariance/full-context
 trial; artifact-bridge cutover and F compilation remain later decisions. Any
 returned spec must still enter the qualified matrix verifier, identity, and
 retention path before it counts as a category.

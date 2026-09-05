@@ -84,11 +84,11 @@ The inventory gate rejects unclassified source, a flat `prototype/*.py` live
 owner, live imports/includes of non-live source, non-live package initializers,
 live `sys.path` mutation, and live cross-stage private calls.
 
-At protected checkpoint P1-R122, the 66-source/17,993-line live core owns the
-proposal-to-retained-result vertical and repository gates. The remaining 594
-claim-scoped sources and 255,470 lines are named laboratory experiments,
+At protected checkpoint P1-R123, the 66-source/17,993-line live core owns the
+proposal-to-retained-result vertical and repository gates. The remaining 586
+claim-scoped sources and 252,274 lines are named laboratory experiments,
 qualifications, or independent kernels, not extra architecture stages. The
-whole executable checkout is 660 sources and 273,463 lines, above the P1-R
+whole executable checkout is 652 sources and 270,267 lines, above the P1-R
 ceilings of 300 sources and 120,000 lines.
 
 Lifecycle classification prevents dependency drift but does not grant a
@@ -113,13 +113,12 @@ comparison, and targeted A1 bridge decisions. Unresolved source records remain
 unresolved. No repository cut may turn an archived observation into source
 truth, external-error disposition, novelty, release, or product authority.
 
-P1-R122 is the latest checkpoint. It retires the stopped profiled R4 campaign
-implementations while preserving their external observations and producing
-revisions, and retains ordinary causal attempts plus the direct complete R4
-proposal/verifier/C6/SP2 route. P1-R121 removed the unconsumed, explicitly
-non-launch-ready claim-applicability candidate while retaining the all-entry
-theory-boundary phase gate. Detailed chronology and controls belong to their
-dated reports, not this live architecture owner.
+P1-R123 is the latest checkpoint. It retires the proposal-only Atlas MC1--MC4
+registry cluster while retaining the identity-domain successor and current
+scientific vertical. P1-R122 retired the stopped profiled R4 campaign while
+retaining ordinary causal attempts and the direct complete R4
+proposal/verifier/C6/SP2 route. Detailed chronology and controls belong to
+their dated reports, not this live architecture owner.
 
 ## 4. Proposal lanes and methods
 

@@ -84,15 +84,13 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-P1-R122 is the latest protected refactor code checkpoint. It retires ten
-stopped R4 profile/campaign executables and their dormant generic hook while
-preserving external observations and producing revisions. The ordinary causal
-attempt and direct complete R4 proposal/verifier/C6/SP2 controls remain
-positive. The current tree contains 660 executable sources and 273,463 lines,
-still far above both exit ceilings. P1-R121 remains the protected predecessor.
-The next cut begins from a fresh whole-consumer, dynamic-binding, artifact, and
-protected-computation audit; chronological or tiny wrapper deletion is not an
-acceptable substitute.
+P1-R123 is the latest protected refactor code checkpoint. It retires the
+proposal-only Atlas MC1--MC4 registry cluster while retaining the
+identity-domain successor and current scientific vertical. The current tree
+contains 652 executable sources and 270,267 lines, still far above both exit
+ceilings. P1-R122 remains the protected predecessor. The next cut begins from
+a fresh whole-consumer, dynamic-binding, artifact, and protected-computation
+audit; chronological or tiny wrapper deletion is not an acceptable substitute.
 
 ## S1 — matched symmetry proposal calibration
 

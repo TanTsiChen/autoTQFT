@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R122 at `45f146da` is the latest protected refactor code
-checkpoint, with P1-R121 at `4c58f469` as its predecessor. The lifecycle
-inventory contains 660 executable sources and 273,463 physical source lines:
-66 `live-core`, 594 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R123 at `ceb0c73f` is the latest protected refactor code
+checkpoint, with P1-R122 at `45f146da` as its predecessor. The lifecycle
+inventory contains 652 executable sources and 270,267 physical source lines:
+66 `live-core`, 586 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`. This remains above the P1-R ceilings of 300 executable sources and
 120,000 lines.
 
@@ -42,12 +42,12 @@ result and negative integration result, not compiler field selection or a
 complete Z14 category. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md)
 and [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
 
-P1-R122 retires ten stopped R4 profile/campaign executables and the dormant
-profiled hook from the generic attempt owner. Their external nonterminal work
-bytes and producing Git revisions remain unchanged; they are not current
-resume units or scientific results. Ordinary causal attempts and the direct
-complete R4 proposal/verifier/C6/SP2 route remain positive. See the
-[P1-R122 report](docs/reports/p1-r122-stopped-r4-profile-route-contraction-2026-09-05.md).
+P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
+cluster and eight directly owned proposal/schema files. Its later frozen
+snapshots remain historical at their producing revisions, not current APIs or
+databases. The complete symmetry vertical, theory boundary, identity domain,
+and direct complete R4 path remain positive. See the
+[P1-R123 report](docs/reports/p1-r123-proposal-only-atlas-registry-contraction-2026-09-05.md).
 
 Python owns the active control and evidence path. Julia remains only where the
 selected exact scalar construction, solver, verifier, identity, or independent
@@ -487,8 +487,8 @@ closure, classified every executable source, contracted the ordinary gate, and
 reconciled current documentation. It was an extraction and qualification
 boundary, not completion of physical repository contraction.
 
-P1-R122 is the latest protected refactor code checkpoint. The tree contains 66
-live-core and 594 claim-scoped executables, 660 sources and 273,463 physical
+P1-R123 is the latest protected refactor code checkpoint. The tree contains 66
+live-core and 586 claim-scoped executables, 652 sources and 270,267 physical
 source lines. The checkout therefore remains well above the 300-source and
 120,000-line maintainability ceilings. Classification prevents dependency
 drift but is not permission for deletion.
@@ -500,7 +500,7 @@ remove the predecessor without a compatibility wrapper. Released data,
 historical evidence, dated reports, and exact producing revisions are outside
 the deletion boundary. Python/Julia changes follow the same rule.
 
-The [P1-R122 report](docs/reports/p1-r122-stopped-r4-profile-route-contraction-2026-09-05.md)
+The [P1-R123 report](docs/reports/p1-r123-proposal-only-atlas-registry-contraction-2026-09-05.md)
 records the latest cut. Earlier contraction evidence remains in the dated P1-R
 reports and append-only task ledger rather than this current-state owner.
 

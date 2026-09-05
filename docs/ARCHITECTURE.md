@@ -261,9 +261,12 @@ relative merges but independent high-precision relation recovery for 406
 derived coefficients failed its time gate. PRES9 then proved that the raw
 source atoms do not themselves share the derived coefficients' degree-48
 home: separately adjoining `sqrt(delta)` raises the absolute degree to 96.
-PRES10 therefore keeps this final quadratic extension relative and propagates
-the same source coordinates through the same formulas, with exact equality
-against the ordinary QQBar term maps before any integration is considered.
+PRES10 kept this final quadratic extension relative and propagated the same
+source coordinates through the same formulas. All ordinary `QQBar` term maps,
+406 derived coordinates, and 784 exact products agreed within the fixed time,
+memory, and swap gates. The result permits only a separately tested local
+integration in this existing evaluator; it does not permit a second Cuntz
+owner or a general arithmetic abstraction.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

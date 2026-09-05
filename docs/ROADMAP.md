@@ -40,10 +40,13 @@ more cheaply.
    recognition of all 406 derived coordinates on its fixed time gate. PRES9
    rejected the assumption that all raw source values share the proved
    degree-48 derived-coefficient field: raw `sqrt(delta)` raises the absolute
-   degree to 96. PRES10 now qualifies exact constructive propagation in a
-   degree-48-by-2 relative tower across the same complete workload.
-   Do not launch another model arm or full Z14 run merely because the
-   arithmetic result is positive.
+   degree to 96. PRES10 has now returned exact constructive propagation in a
+   degree-48-by-2 relative tower across the same complete workload: all 406
+   coordinates and 784 products passed within the fixed time, RSS, and swap
+   gates. Next, integrate only this representation into the existing Cuntz
+   owner and repeat the same fixed differential. Do not launch another model
+   arm or full Z14 run merely because the external arithmetic result is
+   positive.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
    `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
    claim-scoped executables, 652 sources and 270,267 lines. Select a whole
@@ -194,14 +197,14 @@ PRES8's independent direct-coordinate route was stopped after coordinate 164
 began because its fixed fivefold complete-core gate had already failed by more
 than sixfold at checkpoint 128. PRES9 showed that separately adjoining the raw
 `sqrt(delta)` atom raises the otherwise degree-48 source field to degree 96;
-the ensuing absolute-root phase also crossed the memory gate. PRES10 keeps
-that quadratic extension relative, derives conjugates through the validated
-invariant identities, requires exact term equality while propagating all 406
-coordinates, and then replays the complete block. Only a positive
-exact/resource terminal may admit a separately tested minimal integration;
-only a later complete verified/identified category may reopen proposal
-allocation. API transport, credentials, novelty, family quotient, and product
-release remain separate later propositions.
+the ensuing absolute-root phase also crossed the memory gate. PRES10 kept that
+quadratic extension relative, derived conjugates through the validated
+invariant identities, returned exact term equality for all 406 coordinates
+and all 784 products, and passed its exact/resource gates. It admits one
+separately tested minimal integration in the existing Cuntz owner; only a
+later complete verified/identified category may reopen proposal allocation.
+API transport, credentials, novelty, family quotient, and product release
+remain separate later propositions.
 
 See the
 [V4 calibration](reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md),
@@ -210,8 +213,9 @@ See the
 [PRES6 differential](reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 differential](reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 rejection](reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
+[PRES9 rejection](reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
 and
-[PRES9 rejection](reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md).
+[PRES10 differential](reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

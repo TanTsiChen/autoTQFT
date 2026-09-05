@@ -46,12 +46,17 @@ came after coordinate 164 began. This rejects only that per-derived-value
 performance route. PRES9 then showed that the raw source alphabet is degree
 96 rather than degree 48: adjoining `sqrt(delta)` separately discards a
 cancellation present in the derived rho coefficients, and its absolute-root
-phase also exceeded the fixed memory gate. PRES10 therefore keeps the
-successful degree-48 base and `sqrt(delta)` as a relative quadratic layer,
-without degree-96 absolutization. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
+phase also exceeded the fixed memory gate. PRES10 kept the successful
+degree-48 base and `sqrt(delta)` as a relative quadratic layer, without
+degree-96 absolutization. It returned exact equality for all 28 rho images and
+adjoints, all 406 derived coordinates, and all 784 Kronecker products in a
+958.07-second core with 9,106,767,872 bytes maximum RSS and zero swaps,
+passing every fixed gate. This admits only a separately tested minimal
+integration in the existing owner. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
-and [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md).
+[PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
+and [PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md).
 
 P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
 cluster and eight directly owned proposal/schema files. Its later frozen
@@ -105,10 +110,12 @@ The complete 28-by-28 differential is mathematically positive but exceeds its
 resource gate. Direct recognition of every derived coordinate then failed its
 fixed time gate in PRES8. PRES9's raw-source constructor reached degree 48
 before `sqrt(delta)` but degree 96 after adjoining it, and exceeded the memory
-gate during the unnecessary absolute-root phase. The bounded PRES10 successor
-keeps that last quadratic extension relative while deriving and replaying the
-same paired exact values through the same Cuntz formulas. It does not open a
-model arm, full compile, campaign, category claim, or novelty claim.
+gate during the unnecessary absolute-root phase. PRES10 kept that last
+quadratic extension relative and returned the same paired exact values through
+the same Cuntz formulas across the complete fixed workload, within its time,
+memory, and swap gates. The next boundary is one minimal integration in the
+existing Cuntz owner; it does not yet open a model arm, full compile, campaign,
+category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -487,11 +494,14 @@ passed. PRES7 then proved all 406 complete-block coefficients lie in one
 degree-48 home and returned all 784 exact rho-orthogonality checks, but its
 17.12 GB high-water mark failed the fixed 9.70 GB integration gate. The helper
 candidate is withdrawn. PRES8's direct expression of 406 separately derived
-coordinates was also rejected after irreversibly failing its time gate. Before
-any full Z14 or LLM launch, PRES10 must test constructive propagation in a
-degree-48-by-2 relative tower across the same complete denominator. See the
-[PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md)
-and [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md).
+coordinates was also rejected after irreversibly failing its time gate.
+PRES10 has now qualified constructive propagation in a degree-48-by-2
+relative tower across the complete denominator. Before any full Z14 or LLM
+launch, one separately tested minimal integration must retain the existing
+Cuntz owner and repeat the fixed exact/resource denominator. See the
+[PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
+[PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
+and [PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

@@ -311,12 +311,14 @@ independent relation recovery for all 406 already-contained coefficients.
 PRES8 rejected the latter route on time after at least 163 exact coordinate
 replays. PRES9 found that separately adjoining raw `sqrt(delta)` raises the
 otherwise degree-48 source field to degree 96 and crosses the memory gate in
-absolute-root work. PRES10 keeps that quadratic extension relative, derives
-conjugates through validated identities, and propagates all coefficients
-through the formulas before replaying the 784 products under the same exact,
-time, memory, and accounting gates. Any later
-returned spec must enter the existing qualified matrix verifier, identity,
-and retention path before it counts as a category.
+absolute-root work. PRES10 kept that quadratic extension relative, derived
+conjugates through validated identities, and returned all 406 coordinates and
+784 products under the same exact, time, memory, and accounting gates. The
+next bounded step is a minimal integration in the existing Cuntz owner
+followed by the same complete safe-copy differential. Only after that terminal
+may one fresh complete Z14 compile be considered. Any returned spec must still
+enter the existing qualified matrix verifier, identity, and retention path
+before it counts as a category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

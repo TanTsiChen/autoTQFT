@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R119 at `dd74e4dc` is the latest protected refactor code
-checkpoint, with P1-R118 at `680e9faf` as its predecessor. The lifecycle
-inventory now contains 678 executable sources and 279,575 physical source
-lines: 66 `live-core`, 612 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R120 at `d0a6497b` is the latest protected refactor code
+checkpoint, with P1-R119 at `dd74e4dc` as its predecessor. The lifecycle
+inventory now contains 672 executable sources and 276,966 physical source
+lines: 66 `live-core`, 606 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`.
 
 The bounded odd-metaplectic feasibility increment fixes only the rank-six
@@ -41,6 +41,16 @@ novelty, LLM allocation, or release result. The complete clean-safe-copy gate
 passes in 235.54 seconds with 2,912,894,976 bytes peak RSS and zero swaps.
 Details are in the
 [odd-metaplectic feasibility report](docs/reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
+
+P1-R120 removes six unconsumed claim-scoped executables containing 2,609
+physical source lines: the shared exact-archive candidate owners for
+independent C6, independent C7, local verification, and SP2 identity, their
+sole focused control, and the C7 archive-source closure control. Their former
+R4-specific consumers were already removed in P1-R118. The current direct
+R4 proposal/verifier/C6/SP2 route and the retained independent C7 mathematical
+implementation remain positive; no replacement archive framework is added.
+Details are in the
+[P1-R120 contraction report](docs/reports/p1-r120-orphaned-exact-archive-core-contraction-2026-09-04.md).
 
 P1-R119 removes the unconsumed generic external-error admission-receipt
 prototype, its sole control, and two private schemas: 2,055 lines total, with
@@ -967,13 +977,18 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R119 is the latest protected refactor code checkpoint. It removes the
-unconsumed candidate external-error admission owner, its sole test, and two
-private schemas without weakening the retained dossier validator, unresolved
-source-universe accounting, or ADR 0031/0045 release requirements. Its focused
-pre/post boundaries and exact clean-safe-copy gate pass. The current tree
-contains 678 executable sources and 279,575 lines, including a 66-source live
-core. P1-R118 remains its protected predecessor.
+P1-R120 is the latest protected refactor code checkpoint. It removes the
+orphaned shared exact-archive candidate cluster after P1-R118 removed its last
+R4-specific consumers. The direct complete R4 proposal/verifier/C6/SP2 route
+and the retained independent C7 mathematics pass from a frozen safe copy. The
+current tree contains 672 executable sources and 276,966 lines, including a
+66-source live core. P1-R119 remains its protected predecessor.
+
+P1-R119 removes the unconsumed candidate external-error admission owner, its
+sole test, and two private schemas without weakening the retained dossier
+validator, unresolved source-universe accounting, or ADR 0031/0045 release
+requirements. Its focused pre/post boundaries and exact clean-safe-copy gate
+pass.
 
 P1-R118 removes the four
 R4-specific archive/wrapper layers and their tests/schemas while retaining one

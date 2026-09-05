@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R119 code checkpoint is intentionally
+The executable layout at the protected P1-R120 code checkpoint is intentionally
 asymmetric:
 
 - the 66-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 612 claim-scoped sources are named experiments,
+- the remaining 606 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -453,6 +453,15 @@ v2 dossier validator still owns the exact theorem/replay/audit/review shape,
 source-universe owners retain unresolved records, and ADRs 0031 and 0045 still
 require a content-bound released admission and five-disposition assembler.
 Those release mechanisms are implemented only when a current consumer exists.
+
+P1-R120 removes the shared exact-archive candidate owners for independent C6,
+independent C7, local verification, and SP2 identity, together with their sole
+focused control and the archive-source C7 closure control. Their R4-specific
+callers were already removed in P1-R118, leaving only self-tests and inventory
+references. The direct complete R4 proposal-to-verifier/C6/SP2 path remains
+the current proposition owner, while the distinct independent C7 mathematical
+implementation and its controls remain. No generic archive framework replaces
+the removed cluster.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

@@ -390,6 +390,77 @@ def _sparse_multiplier_control():
     assert row["certified"] and row["exact"]["problem"] == sparse
 
 
+def _shared_density_optimality_control():
+    from contextlib import redirect_stderr
+    from io import StringIO
+    for car in (False,True):
+        h = _hard_core_boson_ring(4,1,2)
+        if car:
+            f = FH.spinless_fermion_graph([str(i) for i in range(4)],
+                [(i,(i+1)%4,(-1,F(1,3))) for i in range(4)],
+                densities=[(i,(i+1)%4,2) for i in range(4)])
+            h,_ = FH.jordan_wigner_hamiltonian(f)
+        scope = SDP.u1_sector_scope(h,2)
+        probes,old_bases = C.particle_optimality_probes(h,fermionic=car)
+        same,bases = C.particle_optimality_probes(h,fermionic=car,shared_density=True)
+        assert same == probes and len(bases) == 1 and len(bases[0]) == 4
+        assert all(set(b) <= set(bases[0]) for b in old_bases)
+        assert all(SDP.u1_charge(w) == 0 for w in bases[0])
+        common = dict(energy_scope=scope,gram_bases=C.shared_particle_gram_bases(h,fermionic=car),
+            u1_charge_graded=True,number_localizing=True,
+            number_hopping_localizing="jordan-wigner-fermion" if car else "hard-core-boson",
+            stationarity_probes=probes,sparse_multipliers=True)
+        old = SDP.compile_sdp_problem(h,**common,ground_state_psd_bases=old_bases)
+        new = SDP.compile_sdp_problem(h,**common,ground_state_psd_bases=bases)
+        # Each arbitrary Hermitian bond matrix embeds by word injection into
+        # the common density matrix. Compare the exact D expansions, including
+        # imaginary entries; overlaps add, rather than duplicating coordinates.
+        field = PH.hamiltonian_field(h)
+        old_real,old_imag = [],[]
+        new_real = [[field.zero() for _ in bases[0]] for _ in bases[0]]
+        new_imag = [[field.zero() for _ in bases[0]] for _ in bases[0]]
+        for b in old_bases:
+            re = [[field.embed(2),field.one()],[field.one(),field.embed(3)]]
+            im = [[field.zero(),field.one()],[-field.one(),field.zero()]]
+            assert SDP.exact_hermitian_psd(re,im)
+            old_real.append(re); old_imag.append(im)
+            for i,w in enumerate(b):
+                for j,v in enumerate(b):
+                    new_real[bases[0].index(w)][bases[0].index(v)] += re[i][j]
+                    new_imag[bases[0].index(w)][bases[0].index(v)] += im[i][j]
+        def extra(problem):
+            return {"body":dict(problem["body"],gram_blocks=problem["body"]["gram_blocks"][SDP.ordinary_gram_block_count(problem):])}
+        assert SDP.exact_hermitian_psd(new_real,new_imag)
+        assert SDP._expand_grams(extra(old),list(zip(old_real,old_imag)),field,hamiltonian=h) == \
+               SDP._expand_grams(extra(new),[(new_real,new_imag)],field,hamiltonian=h)
+        weak = NB.solve_relaxation(old,h,solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000)
+        full = NB.solve_relaxation(new,h,solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000)
+        with redirect_stderr(StringIO()):
+            entry = C.run_sos(h,scope=scope,levels=["sdp-u1-car-shared-particle-optimality" if car
+                             else "sdp-u1-shared-particle-optimality"],solver="SCS",solver_tolerance=1e-8,
+                             solver_max_iterations=10000,translation_shape=(4,1),
+                             translation_algebra="fermion" if car else "qubit",sparse_multipliers=True,
+                             denominator_limit=10**8,sector_diagonal_repair=True)[0]
+        assert entry["certified"] and entry["exact"]["problem"] == new
+        assert abs(entry["numerical_objective"]-full["objective"]) < 2e-6
+        assert entry["numerical_objective"] >= weak["objective"]-2e-6
+        assert entry["lower_bound"] <= _ground(h,scope)+1e-9
+        assert entry["exact"]["receipt"] == SDP.verify_sdp_certificate(h,new,entry["exact"]["certificate"])
+    original = NB.solve_relaxation
+    try:
+        def failed(*args,**kwargs):
+            raise NB.SDPSolverUnavailable("injected shared-density-optimality failure")
+        NB.solve_relaxation = failed
+        stream = StringIO()
+        with redirect_stderr(stream):
+            row = C.run_sos(h,scope=scope,levels=["sdp-u1-car-shared-particle-optimality"],
+                            sparse_multipliers=True,sector_diagonal_repair=True)[0]
+        assert not row["certified"] and row["exact"] is None
+        assert "shared density optimality:" in stream.getvalue() and "failed type=SDPSolverUnavailable" in stream.getvalue()
+    finally:
+        NB.solve_relaxation = original
+
+
 def _sector_diagonal_repair_control():
     from copy import deepcopy
     h = _hard_core_boson_ring(4,1,2)
@@ -1068,6 +1139,7 @@ def main() -> int:
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
+    _shared_density_optimality_control()
     _sector_diagonal_repair_control()
     _real_momentum_irrep_control()
     _sparse_multiplier_control()

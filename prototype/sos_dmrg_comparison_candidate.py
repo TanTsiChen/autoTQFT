@@ -795,12 +795,14 @@ def heisenberg_optimality_probes(hamiltonian, *, number_sector=False):
     return probes, psd_bases
 
 
-def particle_optimality_probes(hamiltonian, *, fermionic=False):
+def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=False):
     """Number-preserving density/hopping stationarity and bond-density PSD.
 
     Both Hermitian hopping quadratures retain the full JW string for CAR.
-    The PSD probes are {Z_i,Z_j} on every actual hopping bond; no charged
-    creation/annihilation operator is used for sector-ground optimality.
+    The PSD probes are {Z_i,Z_j} on every actual hopping bond, or a single
+    shared {Z_i: all i} span. Every bond matrix is a principal submatrix of
+    the latter, whose cross-bond entries are retained. No charged probe or
+    full occupation-sector basis is used for sector-ground optimality.
     """
     n = len(hamiltonian["body"]["subject"]["site_labels"])
     probes = [{PH.pauli_word(n, {i: "Z"}): F(1)} for i in range(n)]
@@ -812,6 +814,8 @@ def particle_optimality_probes(hamiltonian, *, fermionic=False):
                        {PH.pauli_word(n, middle | {i: "X", j: "Y"}): F(1),
                         PH.pauli_word(n, middle | {i: "Y", j: "X"}): F(-1)}))
         bases.append(sorted(PH.pauli_word(n, {site: "Z"}) for site in (i, j)))
+    if shared_density:
+        bases = [sorted(PH.pauli_word(n, {i: "Z"}) for i in range(n))]
     return probes, bases
 
 
@@ -889,6 +893,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     for level in levels:
         if sparse_multipliers and level not in (
                 "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
             raise ValueError("sparse multiplier encoding is exposed for shared/connected and quadratic levels")
@@ -935,7 +940,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                              "sdp-u1-star-coherence", "sdp-u1-car-star-coherence", "sdp-u1-triangle-corners",
                              "sdp-u1-star-optimality", "sdp-u1-car-star-optimality", "sdp-u1-triangle-optimality",
                              "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
-                             "sdp-u1-shared-particle", "sdp-u1-car-shared-particle"):
+                             "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                             "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
@@ -951,14 +957,21 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         hamiltonian, energy_scope=SDP.global_scope(), gram_bases=[words],
                         stationarity_probes=probes if level != "sdp-su2-triangle" else (),
                         ground_state_psd_bases=psd_bases if level.endswith("optimality") else (), progress=_progress)
-                elif level in ("sdp-u1-shared-particle", "sdp-u1-car-shared-particle"):
+                elif level in ("sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                               "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality"):
                     fermionic = "car" in level
                     bases = shared_particle_gram_bases(hamiltonian, fermionic=fermionic)
                     _progress("shared particle correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
+                    probes, psd_bases = (particle_optimality_probes(hamiltonian,fermionic=fermionic,shared_density=True)
+                                        if level.endswith("optimality") else ((),()))
+                    if psd_bases:
+                        _progress("shared density optimality: number_preserving_probes=%d stationarity_probes=%d" %
+                                  (len(psd_bases[0]),len(probes)))
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope, gram_bases=bases,
                         u1_charge_graded=True, number_localizing=True,
                         number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson",
+                        stationarity_probes=probes,ground_state_psd_bases=psd_bases,
                         sparse_multipliers=sparse_multipliers, progress=_progress)
                 elif level in ("sdp-u1-connected-triples", "sdp-u1-connected-plaquettes"):
                     bases = connected_heisenberg_gram_bases(hamiltonian, plaquettes=level.endswith("plaquettes"))

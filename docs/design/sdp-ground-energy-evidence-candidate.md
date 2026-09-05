@@ -512,6 +512,22 @@ not the complete system algebra. The basis is independent of particle number;
 low-particle-number tests can be unusually easy and cannot establish accuracy
 at larger or fixed-density systems.
 
+The `sdp-u1-shared-particle-optimality` and
+`sdp-u1-car-shared-particle-optimality` variants keep those same ordinary
+charge blocks and number/hopping localizers, add the declared density and
+hopping stationarity probes, and use one ground-state optimality matrix
+`D[Q]` on `Q = {Z_i: every counted site i}`. This n-dimensional probe span
+contains every previous two-density bond span. Embedding and summing bond
+dual PSD matrices in this common span exactly reproduces the old D expansion;
+the new cross-bond entries can strengthen the relaxation. All probes preserve
+N. This is positivity in a sector ground state, not operator positivity on
+all states, and not a full occupation-sector or full n-site operator basis.
+Only the extra density-perturbation subspace is complete here; these variants
+do not claim all ground-state optimality constraints. Translation reduction
+retains the whole D matrix, including its complex entries. Focused controls
+replay old/new D expansions for arbitrary PSD bond multipliers, compare
+reduced and unreduced boson/CAR solves, and replay the final certificate.
+
 These are genuine strengthenings, not lossless block reductions. For every
 old block b, its word-injection matrix P_b embeds its Gram G_b in the new
 charge block. The sum `sum_b P_b G_b P_b^dagger` is PSD and reproduces all old

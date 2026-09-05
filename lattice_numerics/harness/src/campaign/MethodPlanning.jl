@@ -1,8 +1,11 @@
 module MethodPlanning
 
 using ..Feasibility: FeasibilityCandidate, CapabilityRequest, SymmetryVerification
+using SHA
+using TOML
+import JSON3
 
-export build_method_candidates
+export build_method_candidates, symmetry_evidence_sha256
 
 _get(record, key, default) = record isa AbstractDict ? get(record, String(key), default) : get(record, key, default)
 _required(record, key) = something(_get(record, key, nothing))
@@ -15,6 +18,112 @@ const _METHOD_NAMES = Dict(
     "stabilizer_formalism" => "stabilizer method",
     "dmrg" => "density-matrix renormalization group",
 )
+
+"""Bind a decomposition receipt to complete current-Hamiltonian symmetry evidence."""
+function symmetry_evidence_sha256(symmetries::AbstractVector{SymmetryVerification})
+    records = [Dict(string(field) => getfield(symmetry, field)
+        for field in fieldnames(SymmetryVerification)) for symmetry in sort(collect(symmetries); by = s -> s.symmetry_id)]
+    io = IOBuffer()
+    TOML.print(io, Dict("symmetries" => records); sorted = true)
+    return bytes2hex(sha256(take!(io)))
+end
+
+function _decomposition_integer(value)
+    value isa Integer && !(value isa Bool) && return BigInt(value)
+    value isa AbstractString && occursin(r"^[0-9]+$", value) && return parse(BigInt, value)
+    throw(ArgumentError("decomposition dimensions and costs must be exact integers"))
+end
+
+function _verified_decomposition(size, runtime, request, symmetries, scalar_bytes, repository_root)
+    fallback(reason) = (verified = false, evidence = Dict{String,Any}("status" => reason))
+    declaration = _get(size, :symmetry_decomposition, nothing)
+    declaration === nothing && return fallback("DECOMPOSITION_EVIDENCE_MISSING")
+    repository_root === nothing && return fallback("DECOMPOSITION_EVIDENCE_UNAVAILABLE")
+    try
+        record = _required(declaration, :record)
+        source = _required(declaration, :verification_source)
+        Set(keys(record)) == Set(["sector_decomposition_id", "hamiltonian_identity", "size_id",
+            "implementation_identity", "full_hilbert_dimension", "verified_symmetries_used",
+            "symmetry_evidence_sha256", "sector_bound_verified", "sector_dimensions",
+            "largest_sector_dimension", "largest_working_dimension", "representation",
+            "common_basis_reconstruction_cost", "bytes_per_amplitude", "stored_state_count"]) ||
+            return fallback("DECOMPOSITION_PROOF_INVALID")
+        source["artifact_type"] == "validation-report-v1" || return fallback("DECOMPOSITION_PROOF_INVALID")
+        relative = source["path"]
+        relative isa AbstractString && occursin(
+            r"^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/outputs/[A-Za-z0-9][A-Za-z0-9._/-]*\.json$", relative) &&
+            !any(in(("", ".", "..")), split(relative, '/')) || return fallback("DECOMPOSITION_PROOF_INVALID")
+        root = realpath(repository_root)
+        path = root
+        for part in split(relative, '/')
+            path = joinpath(path, part)
+            islink(path) && return fallback("DECOMPOSITION_PROOF_INVALID")
+        end
+        isfile(path) || return fallback("DECOMPOSITION_EVIDENCE_UNAVAILABLE")
+        raw = read(path)
+        bytes2hex(sha256(raw)) == source["sha256"] || return fallback("DECOMPOSITION_PROOF_HASH_MISMATCH")
+        report = JSON3.read(String(raw), Dict{String,Any})
+        all(report[key] == source[key] for key in ("artifact_id", "artifact_type")) ||
+            return fallback("DECOMPOSITION_PROOF_INVALID")
+        report["schema_version"] == "validation-report-v1" && report["status"] in ("PASS", "COMPLETED") &&
+            report["producer"]["kind"] == "validator" && report["data"]["outcome"] == "PASS" &&
+            report["data"]["cross_file_checks_passed"] === true || return fallback("DECOMPOSITION_PROOF_INVALID")
+        checker = report["implementation"]["implementation_id"]
+        checker isa AbstractString && occursin(r"^[a-z0-9][a-z0-9._-]*$", checker) &&
+            checker != _get(runtime, :implementation_identity, "") || return fallback("DECOMPOSITION_NOT_INDEPENDENT")
+        any(parent -> any(word -> occursin(word, lowercase(String(parent["artifact_type"]) * " " * String(parent["path"]))),
+            ("benchmark", "oracle", "candidate-topology", "candidate_topology")), get(report, "parent_artifacts", [])) &&
+            return fallback("DECOMPOSITION_PROOF_INVALID")
+        checks = report["data"]["checks"]
+        decomposition_checks = filter(check -> check["check_id"] == "complete_symmetry_sector_decomposition_v1", checks)
+        reconstruction_checks = filter(check -> check["check_id"] == "common_basis_reconstruction_cost_v1", checks)
+        length(decomposition_checks) == 1 && length(reconstruction_checks) == 1 &&
+            only(decomposition_checks)["status"] == "PASS" && only(reconstruction_checks)["status"] == "PASS" ||
+            return fallback("DECOMPOSITION_PROOF_INVALID")
+        # The independent report authenticates the complete observed record. A changed
+        # claim cannot grant a smaller dimension by merely retaining a PASS Boolean.
+        isequal(only(decomposition_checks)["observed"], record) || return fallback("DECOMPOSITION_RECORD_MISMATCH")
+        record["sector_bound_verified"] === true &&
+            record["hamiltonian_identity"] == request.hamiltonian_identity &&
+            record["size_id"] == _required(size, :size_id) &&
+            record["implementation_identity"] == _get(runtime, :implementation_identity, "") &&
+            _decomposition_integer(record["bytes_per_amplitude"]) == scalar_bytes &&
+            _decomposition_integer(record["stored_state_count"]) == _required(size, :stored_state_count) &&
+            record["symmetry_evidence_sha256"] == symmetry_evidence_sha256(symmetries) &&
+            sort(String.(record["verified_symmetries_used"])) == sort([s.symmetry_id for s in symmetries]) ||
+            return fallback("DECOMPOSITION_BINDING_MISMATCH")
+        id = String(record["sector_decomposition_id"])
+        occursin(r"^[a-z0-9][a-z0-9._-]*$", id) || return fallback("DECOMPOSITION_PROOF_INVALID")
+        full_dimension = _decomposition_integer(record["full_hilbert_dimension"])
+        full_dimension == _decomposition_integer(_required(size, :full_hilbert_dimension)) ||
+            return fallback("DECOMPOSITION_BINDING_MISMATCH")
+        sector_dimensions = [_decomposition_integer(value) for value in values(record["sector_dimensions"])]
+        all(id -> id isa AbstractString && occursin(r"^[a-z0-9][a-z0-9._-]*$", id), keys(record["sector_dimensions"])) &&
+            !isempty(sector_dimensions) && all(>=(0), sector_dimensions) && sum(sector_dimensions) == full_dimension ||
+            return fallback("DECOMPOSITION_DIMENSIONS_INVALID")
+        largest_sector = _decomposition_integer(record["largest_sector_dimension"])
+        working_dimension = _decomposition_integer(record["largest_working_dimension"])
+        largest_sector == maximum(sector_dimensions) && 1 <= largest_sector <= working_dimension <= full_dimension ||
+            return fallback("DECOMPOSITION_DIMENSIONS_INVALID")
+        cost = record["common_basis_reconstruction_cost"]
+        Set(keys(cost)) == Set(["memory_bytes", "work_units"]) || return fallback("DECOMPOSITION_RECONSTRUCTION_INVALID")
+        isequal(only(reconstruction_checks)["observed"], cost) || return fallback("DECOMPOSITION_RECONSTRUCTION_INVALID")
+        reconstruction_memory = _decomposition_integer(cost["memory_bytes"])
+        reconstruction_work = _decomposition_integer(cost["work_units"])
+        min(reconstruction_memory, reconstruction_work) >= 0 || return fallback("DECOMPOSITION_RECONSTRUCTION_INVALID")
+        representation = String(record["representation"])
+        !isempty(strip(representation)) && !occursin(r"[\x00-\x1f\x7f]|(?:^|[\s\"'=])(?:/|~/|[A-Za-z]:[\\/])", representation) ||
+            return fallback("DECOMPOSITION_PROOF_INVALID")
+        evidence = Dict{String,Any}("status" => "VERIFIED", "verification_source" =>
+            Dict(key => source[key] for key in ("artifact_id", "artifact_type", "path", "sha256")),
+            "verifier_implementation_identity" => checker, "record" => deepcopy(record))
+        return (; verified = true, evidence, id, largest_sector, working_dimension,
+            reconstruction_memory, reconstruction_work, representation)
+    catch error
+        error isa InterruptException && rethrow()
+        return fallback("DECOMPOSITION_PROOF_INVALID")
+    end
+end
 
 """Build method alternatives from normalized physical capabilities, never a model label.
 
@@ -31,8 +140,16 @@ produce concrete implementation requirements; they do not become executable beca
 resource estimate exists. Regenerate candidates after implementation/runtime preparation,
 then use `plan_execution` to independently smoke-test every executable alternative.
 Non-Krylov package methods require their own memory/work derivation.
+
+An optional `size.symmetry_decomposition` contains `record` and a repository-relative
+`verification_source` reference to an independently produced validation-report-v1.
+With `repository_root`, its byte hash and two passing checks authenticate complete
+sector dimensions and reconstruction costs. The record binds the size, Hamiltonian,
+implementation, and `symmetry_evidence_sha256`; dimensions sum to the full space.
+Missing or mismatched proof preserves full conservative dimensions. Only the symmetry
+method consumes the decomposition; common-basis storage retains the existing lower bound.
 """
-function build_method_candidates(capabilities, size; request::CapabilityRequest)
+function build_method_candidates(capabilities, size; request::CapabilityRequest, repository_root = nothing)
     local_dimension = Int(_required(capabilities, :local_hilbert_dimension))
     local_dimension > 0 || throw(ArgumentError("local Hilbert dimension must be positive"))
     statistics = String(_required(capabilities, :particle_statistics))
@@ -113,6 +230,17 @@ function build_method_candidates(capabilities, size; request::CapabilityRequest)
             memory = _get(runtime, :memory_estimate, nothing)
             work = _get(runtime, :work_estimate, nothing)
             derivation = String(_get(runtime, :estimate_derivation, ""))
+            decomposition = family == "symmetry_resolved_lanczos" ?
+                _verified_decomposition(size, runtime, request, symmetries, scalar_bytes, repository_root) :
+                (verified = false, evidence = nothing)
+            if decomposition.verified
+                # Every sector is processed; a smaller working block does not reduce
+                # the complete sector work or erase full common-basis reconstruction.
+                complete_work = full_dimension * Int(_required(size, :krylov_iteration_limit)) +
+                    (request.requires_common_basis_reconstruction ? decomposition.reconstruction_work : 0)
+                work = max(something(work, complete_work), complete_work)
+                isempty(derivation) && (derivation = "Sequential independently verified sectors retain all sector work and common-basis reconstruction.")
+            end
             if family == "full_diagonalization"
                 memory = something(memory, 3 * full_dimension^2 * scalar_bytes)
                 work = something(work, full_dimension^3)
@@ -127,7 +255,15 @@ function build_method_candidates(capabilities, size; request::CapabilityRequest)
                 shape_family = String(_required(size, :shape_family)),
                 commensurability_class = String(_required(size, :commensurability_class)),
                 shortest_noncontractible_cycle = _required(size, :shortest_noncontractible_cycle),
-                full_hilbert_dimension = full_dimension, largest_sector_dimension = full_dimension,
+                full_hilbert_dimension = full_dimension,
+                largest_sector_dimension = decomposition.verified ? decomposition.largest_sector : full_dimension,
+                largest_working_dimension = decomposition.verified ? decomposition.working_dimension : full_dimension,
+                sector_bound_verified = family != "symmetry_resolved_lanczos" || decomposition.verified,
+                sector_decomposition_id = decomposition.verified ? decomposition.id : nothing,
+                sector_decomposition_evidence = decomposition.evidence,
+                common_basis_memory_estimate = decomposition.verified ? decomposition.reconstruction_memory : nothing,
+                representation = decomposition.verified ? decomposition.representation : "finite_basis",
+                resource_strategy = decomposition.verified ? :verified_symmetry_blocks : :direct,
                 krylov_vector_count = Int(_required(size, :krylov_vector_count)),
                 stored_state_count = Int(_required(size, :stored_state_count)),
                 krylov_iteration_limit = Int(_required(size, :krylov_iteration_limit)),
@@ -152,6 +288,7 @@ function build_method_candidates(capabilities, size; request::CapabilityRequest)
                 "representation_scalar_domain" => scalar_domain,
                 "representation_scalar_domain_verified" => scalar_verified,
                 "bytes_per_amplitude" => scalar_bytes,
+                "sector_decomposition_evidence" => decomposition.evidence,
                 "verified_commuting_projector_structure" => projector,
                 "required_outputs" => "requested observables, residuals, complete basis/sector mappings, and independent small-system checks"))
         end

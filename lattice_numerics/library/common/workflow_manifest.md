@@ -108,6 +108,16 @@ execution helper is named by `branch_execution_component` and
 `branch_execution_function`. These declarations reuse callable components
 and do not define a second workflow engine.
 
+The ED candidate stage declares both `size_campaign` and
+`per_size_spectrum_metrics` as dependencies. Its `input_bindings` select one
+campaign spectrum per physical size, the metrics validation report's
+`low_energy_coverage_v1` check, and `execution_method` from the same spectrum's
+sealed numerical controls. Its `executor_function` names
+`execute_candidate_workflow_stages`, which authenticates those bindings and
+dispatches the declared enumeration and ground-space materialization
+functions through the existing artifact writer. Coverage or method metadata
+cannot be supplied as unsealed substitutes for these inputs.
+
 Candidate-series `group_by` is
 `["candidate_manifold_dimension", "shape_family_id"]`, additionally requiring
 validated sector correspondence where applicable. It never forms a Cartesian

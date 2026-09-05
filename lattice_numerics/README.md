@@ -14,7 +14,7 @@ repository, or an external `model.md` file. The model description states the
 Hamiltonian and physical setup. The command or calculation request states which
 numerical results to compute.
 
-The project can report exact lowest-eigenspace multiplicity, candidate
+The project can report lowest-level multiplicity within numerical tolerance, candidate
 quasi-degenerate low-energy manifolds, the excitation gap, Modular S
 and T matrices, fusion rules, and how those results change with system size
 when the selected method supplies the required data. The normal result is saved
@@ -108,7 +108,7 @@ lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 
 The Markdown contains compact run metadata and exactly two scientific topics:
 
-1. exact lowest-level multiplicity and every candidate low-energy manifold
+1. lowest-level multiplicity within numerical tolerance and every candidate low-energy manifold
    at each size, internal multiplet splitting divided
    by the excitation gap when applicable, and size dependence; and
 2. Modular S and T availability, one presentation representative when unique,

@@ -1056,6 +1056,22 @@ function validate_workflows!(
         raw_stage["completion_policy"] == "always_after_dependencies_terminal" ||
           add_error!(errors, relative_path, "unsupported stage completion policy")
       end
+      if stage_id == "low_energy_manifold_candidates"
+        Set(dependencies[stage_id]) == Set(["size_campaign", "per_size_spectrum_metrics"]) ||
+          add_error!(errors, relative_path, "candidate enumeration must depend on campaign spectra and validated metrics")
+        get(raw_stage, "executor_function", "") == "execute_candidate_workflow_stages" ||
+          add_error!(errors, relative_path, "candidate stages lack their manifest input adapter")
+        bindings = get(raw_stage, "input_bindings", Dict())
+        get(bindings, "spectrum", Dict()) == Dict("from_stage"=>"size_campaign", "artifact_type"=>"low-energy-spectrum-v1",
+          "cardinality"=>"one_per_physical_size", "campaign_entry_field"=>"low_energy_spectrum_artifact_id") ||
+          add_error!(errors, relative_path, "candidate spectrum binding must identify one campaign spectrum per physical size")
+        get(bindings, "coverage", Dict()) == Dict("from_stage"=>"per_size_spectrum_metrics", "artifact_type"=>"validation-report-v1",
+          "check_id"=>"low_energy_coverage_v1", "source_control"=>"low_energy_coverage") ||
+          add_error!(errors, relative_path, "candidate coverage binding must identify its sealed validation check")
+        get(bindings, "execution_method", Dict()) == Dict("from_stage"=>"size_campaign", "artifact_type"=>"low-energy-spectrum-v1",
+          "source_control"=>"execution_method", "same_source_as"=>"spectrum") ||
+          add_error!(errors, relative_path, "candidate method binding must reference the same sealed spectrum")
+      end
     end
     known_stage_ids = Set(stage_ids)
     optional_stage_ids = Set(

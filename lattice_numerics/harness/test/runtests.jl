@@ -25,6 +25,7 @@ import .LatticeNumericsHarness
   include("integration/workspace_lifecycle_cli.jl")
   include("integration/model_acceptance_cli.jl")
   include("integration/candidate_artifact_cli.jl")
+  include("integration/candidate_summary_cli.jl")
   include("integration/workflow_binding.jl")
   include("integration/report_validation.jl")
   include("integration/export_validation.jl")

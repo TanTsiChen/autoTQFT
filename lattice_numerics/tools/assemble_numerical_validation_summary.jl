@@ -64,6 +64,8 @@ function numerical_summary_main(args)
     "component_id" => "numerical_validation_summary_assembler",
     "component_version" => "1",
   )
+  output = length(args) == 2 ? args[2] : "-"
+  repository_root = summary_repository_root(output)
   artifact = LatticeNumericsHarness.assemble_numerical_validation_summary_artifact(
     request["summary_metadata"];
     ground_space_series = get(request, "ground_space_series", nothing),
@@ -78,9 +80,11 @@ function numerical_summary_main(args)
     candidate_ground_spaces = get(request, "candidate_ground_spaces", Any[]),
     ground_space_series_branches = get(request, "ground_space_series_branches", Any[]),
     modular_data_series_branches = get(request, "modular_data_series_branches", Any[]),
+    finite_size_scaling_branches = get(request, "finite_size_scaling_branches", Any[]),
+    candidate_lineage_artifacts = get(request, "candidate_lineage_artifacts", Any[]),
+    repository_root = repository_root,
     envelope_metadata = envelope_metadata,
   )
-  output = length(args) == 2 ? args[2] : "-"
   output == "-" || basename(abspath(output)) ==
     "numerical_validation_summary.json" || error(
       "Summary JSON output must use the canonical summary filename.",

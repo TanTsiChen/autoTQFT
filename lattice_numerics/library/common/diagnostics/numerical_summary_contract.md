@@ -6,7 +6,7 @@ The numerical-validation summary is the concise, source-bound projection
 surfaced for an ordinary lattice-numerics run. It reports two scientific
 subjects only:
 
-1. exact lowest-eigenspace multiplicity, candidate low-energy manifolds,
+1. lowest-level multiplicity within numerical tolerance, candidate low-energy manifolds,
    splitting-to-gap ratios, and their size
    dependence; and
 2. Modular S, Modular T, validated fusion rules, and their size dependence.
@@ -106,12 +106,21 @@ physical `size_id`, `L1`, `L2`, `N_sites`, `size_metric_value`, and
 `candidate_ground_spaces`. These bind the existing experimental summary v1
 additively; historical inputs and immutable diagnostic replay are unchanged.
 
-Each size reports `exact_ground_eigenspace_multiplicity` separately from
+The historical field name `exact_ground_eigenspace_multiplicity` now denotes
+the lowest-level multiplicity within the recorded numerical tolerance, with
+`multiplicity_resolution_status` and `multiplicity_tolerance`. Its value is null
+when residual intervals or missing low-energy evidence leave the count unresolved.
+The default report never presents this numerical count as proof of exact equality.
+Each size reports this multiplicity separately from
 `candidate_manifolds[].dimension`. A numerically unique lowest eigenvalue can
 coexist with an eligible multi-state manifold. Every enumerated candidate,
 including rejected or unresolved prefixes, retains its dimension, ratios,
 follow-up status, reasons, and exact candidate-set locator. Unresolved coverage
 does not erase measurable candidate ratios or authorize primary MES/S.
+`enumeration_complete`, `search_scope_complete`, and source-backed enumeration
+reasons distinguish an incomplete declared search window from a completed screen
+with no eligible candidate. Every row preserves `planned_ground_space_artifact_id`;
+`ground_space_artifact_id` is null until an actual matching ground artifact is bound.
 
 Each size also records a normalized `method_family_id`, a nonempty academic
 `display_name`, its representation and verified symmetries, and a direct
@@ -124,6 +133,15 @@ replace per-size metadata.
 `ground_space_series_branches` contains independent existing v1 series with
 one candidate dimension and compatible geometry each. The concise
 `candidate_size_dependence` projections never join different dimensions.
+`finite_size_scaling_branches` supplies existing scaling artifacts for these
+series. Each series declares the scaling artifact as an exact direct parent.
+Each scaling artifact seals one `candidate_branch_binding` numerical control
+whose value contains `ground_space_series_artifact_id`,
+`candidate_manifold_dimension`, and `shape_family_id`. Scaling data points must
+match the selected series' physical sizes, scientific parent identities and
+quantity values. Missing, reused, cross-dimension or cross-geometry scaling
+bindings fail validation. The default report retains each branch's fit,
+limiting estimate and confidence interval without recomputing the fit.
 
 For legacy inputs, each per-size record contains finite-system identity, degeneracy,
 the splitting-to-gap ratio, an optional conservative upper bound, a status,
@@ -160,27 +178,46 @@ Candidate-aware records use `candidate_manifold_results[]`, with one entry per
 source candidate and independent `s`, `t`, and `fusion` results. Only a single
 candidate branch may also have a flat projection. Every calculation binds its
 candidate-specific ground-space identity, including exact parent path and hash.
+For S, this identity may be inherited through its separate MES parents; a
+redundant direct ground parent is not required. `candidate_lineage_artifacts`
+supplies scientific parent bindings needed for in-memory assembly. The CLI
+also follows file-backed parents under the repository root, verifies every
+SHA-256 and inline document against the file, and uses the same recursive
+`candidate_branch_lineage` check as artifact validation. Mixed MES branches,
+models, dimensions, or ground-space chains fail.
 Fusion binds its actual source S rather than a caller-provided candidate label.
 Orphan ground spaces, unassigned results, mixed dimensions, and omitted
 candidate entries fail validation. Joint S/T compatibility is branch-specific.
 
 The optional `modular_data_series_branches` input retains independent
 dimension-specific v1 series. Candidate-specific Modular route bindings may
-refer to the corresponding ground space or its branch series. A candidate-set
-binding may also carry `follow_up_requests[candidate_id][s|t|fusion]` with a
-Boolean `requested` and structured `reason_code`, preserving not-requested,
-resource-limited, unavailable common-basis states, and unavailable spatial-cut
-reasons. A completed scientific result takes precedence over request metadata.
-Absent follow-up evidence is reported as not run without inventing a resource
-or common-basis failure.
+refer to the corresponding ground space or its branch series. Unsealed
+`binding.follow_up_requests` and caller-supplied Modular candidate labels are
+rejected. Every candidate observable instead requires one passed
+`candidate_follow_up_state_v1` check in the covering `validation-report-v1`.
+Its `observed` object seals `size_id`, `candidate_id`, `dimension`, `observable`
+(`s`, `t`, or `fusion`), `evaluation_state`, `result_state`, and `reason_code`.
+Each observable stores a direct `state_source` at `/data/checks/i/observed`;
+validation replays the entire state triple and branch identity. This applies
+to default missing, rejected, resource-limited and failed states as well as
+completed results. Operational reasons are never inferred from missing files.
+A completed scientific result must agree with the sealed state observation.
 
 For each observable, `evaluation_state` distinguishes `NOT_REQUESTED`,
-`NOT_RUN`, and `COMPLETED`; `result_state` distinguishes `AVAILABLE`,
+`NOT_RUN`, `COMPLETED`, and `FAILED`; `result_state` distinguishes `AVAILABLE`,
 `AMBIGUOUS`, `QUALITY_CHECK_FAILED`, `UNRESOLVED`, and `NOT_APPLICABLE`.
 `reason_code` and direct `evaluation_refs` preserve why a result is absent or
 diagnostic. An independent fusion result with `request_state.evaluated = true`
 and `outcome = UNAVAILABLE` is always a completed failed calculation, even if
-S conventions remain unresolved. Failure never becomes "not evaluated".
+S conventions remain unresolved. A completed scientific quality failure never becomes "not evaluated".
+`FAILED` means execution started but stopped before producing a completed
+scientific result; its sealed reason is independent of result quality.
+Section and overall `COMPLETE/PARTIAL` states derive from complete enumeration,
+retained candidate inventories and terminal or explicitly explained follow-up
+states. `FOLLOW_UP_NOT_RUN` leaves a request pending. Multiple surviving
+candidates, completed quality failures and explicitly recorded execution failures
+can form a complete report. Validation replays section, overall and validation-gate
+states; numerical ambiguity alone does not imply missing output.
 All quality metrics remain accessible through the unchanged scientific source;
 no threshold is relaxed and no reference matrix substitutes for a result.
 
@@ -356,7 +393,7 @@ The high-level Markdown structure is:
 ```
 
 Metadata appears on three short lines. Candidate-aware ground tables use
-Size, Exact lowest-level multiplicity, Candidate low-energy manifold, ratio,
+Size, Lowest-level multiplicity within numerical tolerance, Candidate low-energy manifold, ratio,
 Follow-up calculation, and Numerical method columns. The Modular table adds a
 Candidate manifold column. Each candidate has a compact row; method names
 remain independent across sizes. Eligibility is separate from whether the

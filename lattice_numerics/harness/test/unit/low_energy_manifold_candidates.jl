@@ -34,9 +34,9 @@ function spectrum(energies;coverage="LOW_ENERGY_COVERED",converged=length(energi
         "enumerated_sectors"=>["fixed-number"],"expected_sectors"=>["fixed-number"],"global_guard_passed"=>true,"requested_state_count"=>length(energies),"converged_state_count"=>converged)))
     m
 end
-function fixture(energies;kwargs...)
+function fixture(energies;maximum_dimension=max(2,length(energies)-1),kwargs...)
     source=spectrum(energies;kwargs...)
-    data=enumerate_low_energy_manifolds(source;size_id="size-anonymous",maximum_dimension=5,execution_method=method())
+    data=enumerate_low_energy_manifolds(source;size_id="size-anonymous",maximum_dimension=maximum_dimension,execution_method=method())
     candidates=candidate_set_envelope(data;metadata=metadata("candidates.anonymous"),parent_artifacts=[ref(source)])
     grounds=materialize_candidate_ground_spaces(candidates;metadata=metadata("unused"),parent_artifacts=[ref(candidates),ref(source)])
     (source=source,candidates=candidates,grounds=grounds)
@@ -101,6 +101,7 @@ end
         q=g["data"]["dimension"];push!(attempts,q);q==2 && error("failed numerical job");Dict("result_state"=>"AVAILABLE")
     end;capabilities=(c,g)->Dict("common_basis_eigenvectors"=>true,"valid_cut"=>true,"resources_available"=>true))
     @test attempts==[2,3]
+    @test failed[1]["evaluation_state"]=="FAILED"
     @test failed[1]["reason_code"]=="IMPLEMENTATION_FAILED"
     @test failed[2]["result_state"]=="AVAILABLE"
     @test_throws ArgumentError enumerate_low_energy_manifolds(f.source;size_id="wrong-size",maximum_dimension=3,execution_method=method())
@@ -125,6 +126,66 @@ end
     @test all(c->c["follow_up_status"]=="UNRESOLVED",data["candidates"])
     @test_throws ArgumentError enumerate_low_energy_manifolds(f.source;size_id="size-anonymous",maximum_dimension=3,
         execution_method=method(),expected_sectors=["invented"])
+end
+@testset "Declared search window and planned ground identities" begin
+    truncated=fixture([0,1,2,3];maximum_dimension=5)
+    d=truncated.candidates["data"]
+    @test !d["enumeration_complete"]
+    @test !d["search_scope_complete"]
+    @test d["evaluated_maximum_dimension"]==3
+    @test "SEARCH_WINDOW_TRUNCATED" in d["reasons"]
+    @test d["outcome"]=="UNRESOLVED"
+    @test isempty(truncated.grounds)
+    @test validate_candidate_set(truncated.candidates,truncated.source)
+    bad=deepcopy(truncated.candidates);bad["data"]["enumeration_complete"]=true;bad["data"]["outcome"]="NO_ELIGIBLE_MULTISTATE_CANDIDATE"
+    @test_throws ArgumentError validate_candidate_set(bad,truncated.source)
+    # An unresolved larger search window does not erase a valid smaller prefix.
+    partial=fixture([0,0.010565533,0.569813943,0.569813943+1e-12];maximum_dimension=5)
+    @test partial.candidates["data"]["outcome"]=="UNRESOLVED"
+    @test only(partial.grounds)["data"]["dimension"]==2
+    @test all(c->haskey(c,"planned_ground_space_artifact_id") && !haskey(c,"ground_space_artifact_id"),partial.candidates["data"]["candidates"])
+    @test only(partial.grounds)["artifact_id"]==partial.candidates["data"]["candidates"][1]["planned_ground_space_artifact_id"]
+    # The omitted fifth level could isolate the entire four-state prefix.
+    possible_four=fixture([0,1e-4,2e-4,3e-4];maximum_dimension=4)
+    @test possible_four.candidates["data"]["outcome"]=="UNRESOLVED"
+    completed=fixture([0,1e-4,2e-4,3e-4,1.0];maximum_dimension=4)
+    @test completed.candidates["data"]["enumeration_complete"]
+    @test only(completed.grounds)["data"]["dimension"]==4
+    legacy=deepcopy(completed.candidates)
+    for field in ("evaluated_maximum_dimension","search_scope_complete","reasons")
+        delete!(legacy["data"],field)
+    end
+    for field in ("resolution_status","reason_code","observed_multiplicity")
+        delete!(legacy["data"]["exact_ground_eigenspace"],field)
+    end
+    for candidate in legacy["data"]["candidates"]
+        candidate["ground_space_artifact_id"]=pop!(candidate,"planned_ground_space_artifact_id")
+    end
+    @test validate_candidate_set(legacy,completed.source)
+end
+@testset "Lowest-level multiplicity has numerical resolution" begin
+    precise=fixture([0,0,1.,2.])
+    @test precise.candidates["data"]["exact_ground_eigenspace"]["multiplicity"]==2
+    @test precise.candidates["data"]["exact_ground_eigenspace"]["resolution_status"]=="RESOLVED"
+    source=spectrum([0,5e-11,1.,2.])
+    source["data"]["residuals"][1:2]=[1e-9,1e-9]
+    data=enumerate_low_energy_manifolds(source;size_id="size-anonymous",maximum_dimension=3,execution_method=method())
+    exact=data["exact_ground_eigenspace"]
+    @test exact["multiplicity"]===nothing
+    @test exact["observed_multiplicity"]==2
+    @test exact["resolution_status"]=="UNRESOLVED"
+    @test isempty(exact["member_indices"])
+    @test exact["reason_code"]=="LOWEST_LEVEL_MULTIPLICITY_UNRESOLVED_BY_RESIDUALS"
+    set=candidate_set_envelope(data;metadata=metadata("candidates.unresolved-multiplicity"),parent_artifacts=[ref(source)])
+    @test validate_candidate_set(set,source)
+    bad=deepcopy(set);bad["data"]["exact_ground_eigenspace"]["multiplicity"]=2
+    @test_throws ArgumentError validate_candidate_set(bad,source)
+    source["data"]["energies"][2]=2e-10
+    data=enumerate_low_energy_manifolds(source;size_id="size-anonymous",maximum_dimension=3,execution_method=method())
+    @test data["exact_ground_eigenspace"]["observed_multiplicity"]==1
+    @test data["exact_ground_eigenspace"]["multiplicity"]===nothing
+    @test fixture([0.,0.];maximum_dimension=2).candidates["data"]["exact_ground_eigenspace"]["multiplicity"]===nothing
+    @test fixture([0.,0.];maximum_dimension=2,coverage="COMPLETE_FINITE_SPACE").candidates["data"]["exact_ground_eigenspace"]["multiplicity"]==2
 end
 @testset "Candidate ground, MES, S, and fusion identity" begin
     f=fixture([0,0.001,0.02,1.0])

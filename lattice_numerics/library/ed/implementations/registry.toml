@@ -78,7 +78,7 @@ capability_id = "ed_feasibility_estimation"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/campaign/Feasibility.jl"
 entry_kind = "module"
-source_sha256 = "8e3d1bf3bd175a2f2addf47e56ab3970da7284953606e624cd738fed7a0d24a8"
+source_sha256 = "64a97c400ee7289071eb7bf0d985f1435830d700868783f5963ef6c49916ab1c"
 smoke_gate = "Exact dimensions and conservative vector, Krylov, and state-storage estimates replay"
 
 [[implementations]]

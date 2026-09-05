@@ -144,7 +144,10 @@ using TOML
 
   @test stages["method_candidates"]["component"] == "capability_method_planning"
   @test stages["feasibility"]["depends_on"] == ["method_candidates"]
-  @test stages["low_energy_manifold_candidates"]["depends_on"] == ["per_size_spectrum_metrics"]
+  @test stages["low_energy_manifold_candidates"]["depends_on"] == ["size_campaign", "per_size_spectrum_metrics"]
+  @test stages["low_energy_manifold_candidates"]["input_bindings"]["spectrum"]["cardinality"] == "one_per_physical_size"
+  @test stages["low_energy_manifold_candidates"]["input_bindings"]["execution_method"]["same_source_as"] == "spectrum"
+  @test stages["low_energy_manifold_candidates"]["executor_function"] == "execute_candidate_workflow_stages"
   @test stages["candidate_ground_spaces"]["depends_on"] == ["low_energy_manifold_candidates"]
   @test stages["candidate_ground_spaces"]["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"]
   @test stages["modular_route"]["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"]
@@ -312,4 +315,106 @@ using TOML
     "modular-t-v1",
     "validation-report-v1",
   ])
+end
+
+module CandidateWorkflowBindingTests
+using Test, TOML, SHA, JSON3
+using ..LatticeNumericsHarness
+using ..LowEnergyManifoldCandidateTests: fixture, metadata
+
+@testset "Manifest dispatch binds sealed campaign spectra to both candidate stages" begin
+  root = LatticeNumericsHarness.find_repository_root()
+  manifest = TOML.parsefile(joinpath(root, "lattice_numerics/library/ed/workflows/topological_order_diagnosis/manifest.toml"))
+  mktempdir() do temporary
+    function save(artifact)
+      path = "lattice_numerics/work/anonymous/ed/anonymous-run/outputs/$(artifact["artifact_id"]).json"
+      full = joinpath(temporary, path)
+      mkpath(dirname(full))
+      write(full, JSON3.write(artifact) * "\n")
+      Dict{String,Any}("artifact_id"=>artifact["artifact_id"], "artifact_type"=>artifact["artifact_type"],
+        "path"=>path, "sha256"=>bytes2hex(sha256(read(full))))
+    end
+    source = fixture([0, 0.001, 0.02, 1.0]).source
+    spectrum_ref = save(source)
+    strict = merge(metadata("strict-ground.anonymous"), Dict("schema_version"=>"ground-space-v1",
+      "artifact_type"=>"ground-space-v1", "status"=>"COMPLETED", "parent_artifacts"=>[spectrum_ref],
+      "data"=>Dict("outcome"=>"PASS", "dimension"=>1, "member_indices"=>[0],
+        "energy_spread"=>0.0, "separation_to_next"=>0.001, "clustering_criterion"=>"numerical_equality")))
+    strict_ref = save(strict)
+    entry = Dict{String,Any}("size_id"=>"size-anonymous", "model_parameters"=>Dict("coupling"=>1.0),
+      "L1"=>2, "L2"=>2, "N_cells"=>4, "N_sites"=>4, "N_particles"=>1,
+      "physical_area"=>4.0, "shortest_noncontractible_cycle"=>2.0, "second_noncontractible_cycle"=>2.0,
+      "aspect_ratio"=>1.0, "shape_family_id"=>"square", "commensurability_class"=>"same",
+      "full_hilbert_dimension"=>4, "estimated_largest_sector_dimension"=>4,
+      "estimated_vector_bytes"=>64, "estimated_krylov_bytes"=>256, "estimated_state_storage_bytes"=>256,
+      "resource_profile_id"=>"test", "probe_id"=>"test", "role"=>"spectrum", "run_id"=>source["run_id"],
+      "implementation_source_sha256"=>source["implementation"]["source_sha256"],
+      "implementation_family_id"=>"anonymous-diagonalization", "terminal_status"=>"COMPLETED",
+      "low_energy_spectrum_artifact_id"=>source["artifact_id"], "ground_space_artifact_id"=>strict["artifact_id"])
+    campaign = merge(metadata("campaign.anonymous"), Dict("schema_version"=>"ed-size-campaign-v1",
+      "artifact_type"=>"ed-size-campaign-v1", "status"=>"COMPLETED", "parent_artifacts"=>[spectrum_ref, strict_ref],
+      "data"=>Dict("campaign_id"=>"anonymous", "model_snapshot_sha256"=>source["model_snapshot_sha256"],
+        "physical_parameter_set_sha256"=>repeat("d",64), "boundary_topology"=>"torus",
+        "size_metric_definition"=>Dict("primary_metric"=>"shortest_noncontractible_cycle", "fallback_metric"=>"sqrt_N_cells",
+          "selected_metric"=>"shortest_noncontractible_cycle", "physical_metric_available"=>true, "units"=>"lattice spacing"),
+        "shape_family_policy"=>"same shape", "commensurability_policy"=>"same class",
+        "implementation_source_sha256"=>source["implementation"]["source_sha256"],
+        "implementation_family_id"=>"anonymous-diagonalization", "environment_id"=>source["environment"]["environment_id"],
+        "spectrum_size_set"=>["size-anonymous"], "modular_size_set"=>String[], "entries"=>[entry])))
+    campaign_ref = save(campaign)
+    coverage = only(c["value"] for c in source["numerical_controls"] if c["name"] == "low_energy_coverage")
+    # The declared predecessor runs the actual metrics function before sealing its check.
+    metrics = analyze_spectrum(source["data"]["energies"], source["data"]["residuals"]; q=1,
+      enumerated_sectors=coverage["enumerated_sectors"], expected_sectors=coverage["expected_sectors"],
+      global_guard_passed=coverage["global_guard_passed"], requested_state_count=coverage["requested_state_count"],
+      converged_state_count=coverage["converged_state_count"])
+    @test metrics.coverage.complete
+    validation = merge(metadata("coverage.anonymous"), Dict("schema_version"=>"validation-report-v1",
+      "artifact_type"=>"validation-report-v1", "status"=>"PASS", "parent_artifacts"=>[spectrum_ref],
+      "data"=>Dict("outcome"=>"PASS", "cross_file_checks_passed"=>true, "checks"=>[
+        Dict("check_id"=>"low_energy_coverage_v1", "status"=>"PASS", "observed"=>Dict(
+          "size_id"=>"size-anonymous", "spectrum_artifact_id"=>source["artifact_id"],
+          "spectrum_sha256"=>spectrum_ref["sha256"], "coverage_inputs"=>coverage))])))
+    validation["producer"]["kind"] = "validator"
+    validation_ref = save(validation)
+    metadata_for(size_id, spectrum) = metadata("candidates.$size_id")
+    execute(doc=manifest; binding=campaign_ref, checks=[validation_ref]) =
+      execute_candidate_workflow_stages(doc, binding; repository_root=temporary,
+        coverage_bindings=checks, maximum_dimension=3, metadata_for, persist=save)
+    result = execute()
+    @test result.executed_stages == ["low_energy_manifold_candidates", "candidate_ground_spaces"]
+    @test length(result.candidate_sets) == 1
+    @test validation_ref in only(result.candidate_sets)["artifact"]["parent_artifacts"]
+    @test [g["artifact"]["data"]["dimension"] for g in result.ground_spaces] == [2, 3]
+    @test length(unique(g["artifact_id"] for g in result.ground_spaces)) == 2
+    for ground in result.ground_spaces
+      @test validate_candidate_ground_space(ground["artifact"], only(result.candidate_sets)["artifact"], source)
+    end
+    broken = deepcopy(manifest)
+    stage = only(s for s in broken["stages"] if s["stage_id"] == "low_energy_manifold_candidates")
+    stage["depends_on"] = ["per_size_spectrum_metrics"]
+    @test_throws ArgumentError execute(broken)
+    broken = deepcopy(manifest)
+    stage = only(s for s in broken["stages"] if s["stage_id"] == "low_energy_manifold_candidates")
+    delete!(stage["input_bindings"], "execution_method")
+    @test_throws KeyError execute(broken)
+    @test_throws ArgumentError execute(; checks=Any[])
+    wrong_producer = deepcopy(validation)
+    wrong_producer["producer"]["kind"] = "numerical_run"
+    @test_throws ArgumentError execute(; checks=[save(wrong_producer)])
+    save(validation)
+    duplicate = deepcopy(campaign)
+    push!(duplicate["data"]["entries"], deepcopy(entry))
+    @test_throws ArgumentError execute(; binding=save(duplicate))
+    save(campaign)
+    wrong = deepcopy(validation)
+    wrong["data"]["checks"][1]["observed"]["coverage_inputs"]["converged_state_count"] = 3
+    @test_throws ArgumentError execute(; checks=[save(wrong)])
+    save(validation)
+    changed = deepcopy(source)
+    only(c for c in changed["numerical_controls"] if c["name"] == "execution_method")["value"]["display_name"] = "unsealed method"
+    save(changed)
+    @test_throws ArgumentError execute()
+  end
+end
 end

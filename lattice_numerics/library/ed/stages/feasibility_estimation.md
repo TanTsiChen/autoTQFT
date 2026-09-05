@@ -12,6 +12,35 @@ applicability-matched local-space and symmetry adapters, candidate
 implementation families, requested observables, and a fresh sanitized resource
 probe. Compare alternatives at each size; no model identifier selects a method.
 
+`MethodPlanning.build_method_candidates(...; request, repository_root)` accepts
+an optional `size.symmetry_decomposition` containing `record` and
+`verification_source`. The source is an existing `validation-report-v1` parent
+reference with its artifact ID, repository-relative path, and exact file SHA-256.
+It must come from an independent validator implementation and contain passing
+`complete_symmetry_sector_decomposition_v1` and
+`common_basis_reconstruction_cost_v1` checks. Their `observed` values bind the
+complete decomposition record and its reconstruction cost respectively.
+
+The record declares `sector_decomposition_id`, `hamiltonian_identity`, `size_id`,
+`implementation_identity`, `full_hilbert_dimension`, `verified_symmetries_used`,
+`symmetry_evidence_sha256`, `sector_bound_verified`, `sector_dimensions`,
+`largest_sector_dimension`, `largest_working_dimension`, `representation`,
+`bytes_per_amplitude`, `stored_state_count`, and
+`common_basis_reconstruction_cost` (`memory_bytes` and `work_units`). The symmetry
+hash is produced by `MethodPlanning.symmetry_evidence_sha256` from the complete
+current-Hamiltonian verification records. The independent numerical validator
+owns the sector-basis and reconstruction checks; the planner authenticates its
+receipt, checks these bindings, and replays the integer sum and maximum of sector
+dimensions. A PASS label or a method name alone cannot reduce the estimate.
+
+Only the symmetry-resolved candidate consumes a verified decomposition. Other
+methods retain the full dimension. Missing, stale, or altered proof falls back
+to full conservative dimensions and records the reason. Full common-basis state
+storage remains a lower bound, and sequential-sector work includes every sector.
+The chosen proof, dimensions, reconstruction costs, and source hash remain in
+the existing workflow plan. Static feasibility still requires independent smoke
+evidence before the candidate may be selected for production.
+
 ## Transformation
 
 For every proposed size, validate boundary conditions, physical parameters,

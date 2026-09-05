@@ -304,7 +304,7 @@ capability_id = "numerical_validation_summary_assembler"
 status = "experimental"
 entry_point = "lattice_numerics/tools/assemble_numerical_validation_summary.jl"
 entry_kind = "cli"
-source_sha256 = "910154189d15c580bd62fac93f9c2de3965bd285177dd56cb55bc3ff148b8a18"
+source_sha256 = "1e3ce30c4475f701d24df306dfafd628b1c022b5b94243f7f6b39703a6a640f4"
 smoke_gate = "Ground ratios replay, classified display results select their own sizes, unclassified fusion branches remain at every size, and benchmark sources fail closed"
 
 [[implementations]]
@@ -328,15 +328,15 @@ capability_id = "low_energy_manifold_candidates"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/campaign/LowEnergyManifoldCandidates.jl"
 entry_kind = "module"
-source_sha256 = "4ce2f7211fdc136f31983ba8f0a89beb04ac0e4f39535a4be51bd99cc3367947"
-smoke_gate = "Every covered prefix, strict multiplicity, conservative bounds, competing branches and cross-file identities replay"
+source_sha256 = "3257006d7c0a35e68293a99d1af950729fde74742c5c3495e008715a42d2287e"
+smoke_gate = "Declared search coverage, numerical multiplicity, conservative bounds, competing branches and manifest input identities replay"
 
 [[implementations]]
 capability_id = "capability_method_planning"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/campaign/MethodPlanning.jl"
 entry_kind = "module"
-source_sha256 = "7792216d259ba83b75bfcdaac5ef096ba72927e86de4de94cc80d9b671e047d3"
+source_sha256 = "36070054613a61ee65db91cf3f38f493ae495b3f7639b6934797f6b4700f5ecb"
 smoke_gate = "Anonymous capability records select only executable alternatives with independent smoke checks"
 
 [[implementations]]

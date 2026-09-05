@@ -7,6 +7,8 @@ import JSON3
 module ValidationHarness
 const VALIDATION_HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 include(joinpath(VALIDATION_HARNESS_ROOT, "src", "diagnostics", "SourceResolver.jl"))
+include(joinpath(VALIDATION_HARNESS_ROOT, "src", "campaign", "SpectrumMetrics.jl"))
+include(joinpath(VALIDATION_HARNESS_ROOT, "src", "campaign", "LowEnergyManifoldCandidates.jl"))
 include(joinpath(VALIDATION_HARNESS_ROOT, "src", "reporting", "NumericalSummary.jl"))
 include(joinpath(VALIDATION_HARNESS_ROOT, "src", "validation", "NumericalSummaryValidation.jl"))
 end
@@ -530,6 +532,7 @@ end
     @test_throws ErrorException validate(summary, root)
 
     projection["status"] = "PARTIAL"
+    summary["data"]["generation_status"] = "PARTIAL"
     projection["size_dependence"]["degeneracy_consistency"] = "UNRESOLVED"
     projection["size_dependence"]["ratio_trend_status"] = "INSUFFICIENT_DATA"
     @test validate(summary, root)
@@ -575,6 +578,7 @@ end
       record["splitting_to_gap_ratio"] = nothing
       delete!(record, "splitting_to_gap_ratio_upper")
       projection["status"] = "PARTIAL"
+      summary["data"]["generation_status"] = "PARTIAL"
       projection["size_dependence"]["degeneracy_consistency"] = "UNRESOLVED"
       projection["size_dependence"]["ratio_trend_status"] = "INSUFFICIENT_DATA"
       rewrite_parent!(root, summary, "ground-series.valid", ground)
@@ -594,6 +598,7 @@ end
     q1 = projection["per_size"][1]
     q1["status"] = "INSUFFICIENT_DATA"
     projection["status"] = "PARTIAL"
+    summary["data"]["generation_status"] = "PARTIAL"
     projection["size_dependence"]["degeneracy_consistency"] = "UNRESOLVED"
     projection["size_dependence"]["ratio_trend_status"] = "INSUFFICIENT_DATA"
     rewrite_parent!(root, summary, "ground-series.valid", ground)
@@ -774,6 +779,24 @@ end
       "shape_families"
     ])["rows"][1]["t_alignment"]
     alignment["reference_size_id"] = "size-3"
+  end
+end
+
+@testset "source inventory and aggregate state cannot hide omitted evidence" begin
+  expect_invalid() do _, summary, _
+    delete!(summary["data"]["sources"], "ground-series.valid")
+  end
+  expect_invalid() do _, summary, _
+    source = pop!(summary["data"]["sources"], "validation.valid")
+    summary["data"]["sources"]["renamed-source"] = source
+  end
+  expect_invalid() do _, summary, _
+    summary["data"]["generation_status"] = "PARTIAL"
+  end
+  for key in ("status", "outcome", "cross_file_checks_passed")
+    expect_invalid() do _, summary, _
+      summary["data"]["source_selection_policy"]["validation_gate"][key] = key == "cross_file_checks_passed" ? false : "UNRESOLVED"
+    end
   end
 end
 

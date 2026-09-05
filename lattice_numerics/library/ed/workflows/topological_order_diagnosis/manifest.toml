@@ -130,10 +130,29 @@ depends_on = ["per_size_ground_spaces"]
 [[stages]]
 stage_id = "low_energy_manifold_candidates"
 component = "low_energy_manifold_candidates"
-depends_on = ["per_size_spectrum_metrics"]
+depends_on = ["size_campaign", "per_size_spectrum_metrics"]
 optional = true
 iteration_key = ["size_id"]
 entry_function = "enumerate_low_energy_manifolds"
+executor_function = "execute_candidate_workflow_stages"
+
+[stages.input_bindings.spectrum]
+from_stage = "size_campaign"
+artifact_type = "low-energy-spectrum-v1"
+cardinality = "one_per_physical_size"
+campaign_entry_field = "low_energy_spectrum_artifact_id"
+
+[stages.input_bindings.coverage]
+from_stage = "per_size_spectrum_metrics"
+artifact_type = "validation-report-v1"
+check_id = "low_energy_coverage_v1"
+source_control = "low_energy_coverage"
+
+[stages.input_bindings.execution_method]
+from_stage = "size_campaign"
+artifact_type = "low-energy-spectrum-v1"
+source_control = "execution_method"
+same_source_as = "spectrum"
 
 [[stages]]
 stage_id = "candidate_ground_spaces"

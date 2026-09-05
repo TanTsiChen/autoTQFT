@@ -89,7 +89,7 @@ sha256 = "7f84e3aac97b6db04cad84ff06cb6c86b872c66a25fb252c4c0b6fa83f5306ec"
 [[schemas]]
 schema_id = "numerical-validation-summary-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
-sha256 = "6de1f5d76f3ded694b85351d7e303f9a0cbe8466e629372108793153ee3539e2"
+sha256 = "4ad6172efef24d8bb15a8803609a96f9eebbba6bab04dfea7e750dae91d4b075"
 
 [[schemas]]
 schema_id = "numerical-summary-rendering-receipt-v1"
@@ -109,4 +109,4 @@ sha256 = "d26ff83b8206499ef76f47482c499f4ba3943b2d543c518a62edee8eef2cd5be"
 [[schemas]]
 schema_id = "low-energy-manifold-candidates-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/low-energy-manifold-candidates-v1.schema.json"
-sha256 = "ce156f5c83dbebcfb226ec9b59246e9a2175eabcfc5fecc0a0b2ea1e81bf5e78"
+sha256 = "69ec5b4b2ee38f1d83f6de5501c3aa63fb45b7c6eed1338b64f2d1c3c658479a"

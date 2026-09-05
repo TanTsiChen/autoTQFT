@@ -183,6 +183,8 @@ struct FeasibilityCandidate
     estimate_derivation::String
     uses_krylov_basis::Bool
     executability_state::Symbol
+    sector_decomposition_id::Union{Nothing,String}
+    sector_decomposition_evidence::Union{Nothing,Dict{String,Any}}
 
     function FeasibilityCandidate(
         size_id::AbstractString,
@@ -224,6 +226,8 @@ struct FeasibilityCandidate
         estimate_derivation::AbstractString = "",
         uses_krylov_basis::Bool = true,
         executability_state::Symbol = implementation_available ? :EXECUTABLE : :NEEDS_RUNTIME_ENVIRONMENT,
+        sector_decomposition_id = nothing,
+        sector_decomposition_evidence = nothing,
     )
         isempty(size_id) && throw(ArgumentError("size_id must be nonempty"))
         all(>(0), lattice_size) || throw(ArgumentError("lattice dimensions must be positive"))
@@ -249,6 +253,12 @@ struct FeasibilityCandidate
             throw(ArgumentError("invalid executability state"))
         executability_state != :EXECUTABLE || implementation_available ||
             throw(ArgumentError("an executable candidate needs an available implementation"))
+        sector_decomposition_id === nothing || (sector_decomposition_id isa AbstractString &&
+            !isempty(sector_decomposition_id) && sector_bound_verified &&
+            sector_decomposition_evidence isa AbstractDict) ||
+            throw(ArgumentError("a decomposition identity requires verified bound evidence"))
+        sector_decomposition_evidence === nothing || sector_decomposition_evidence isa AbstractDict ||
+            throw(ArgumentError("decomposition evidence must be a dictionary"))
         resource_strategy in (:direct, :verified_symmetry_blocks, :matrix_free,
             :on_the_fly_transitions, :restarted_krylov, :sequential_sectors,
             :external_software, :equivalent_representation, :authorized_resource) ||
@@ -294,6 +304,8 @@ struct FeasibilityCandidate
             String(estimate_derivation),
             uses_krylov_basis,
             executability_state,
+            sector_decomposition_id === nothing ? nothing : String(sector_decomposition_id),
+            sector_decomposition_evidence === nothing ? nothing : deepcopy(Dict{String,Any}(sector_decomposition_evidence)),
         )
     end
 end
@@ -375,6 +387,8 @@ function resource_estimate(candidate::FeasibilityCandidate; smoke = nothing, saf
         largest_working_dimension = dimension,
         uses_krylov_basis = candidate.uses_krylov_basis,
         sector_bound = candidate.sector_bound_verified ? :verified : :conservative_upper_bound,
+        sector_decomposition_id = candidate.sector_decomposition_id,
+        sector_decomposition_evidence = deepcopy(candidate.sector_decomposition_evidence),
         vector_bytes = vector_bytes,
         krylov_bytes = krylov_bytes,
         state_storage_bytes = state_storage_bytes,
@@ -952,6 +966,8 @@ function write_workflow_plan!(repository_root, workflow_plan_path, result, reque
             "method_family" => candidate.method_family,
             "executability_state" => string(record.executability_state),
             "declared_executability_state" => string(candidate.executability_state),
+            "sector_decomposition_id" => _plan_value(candidate.sector_decomposition_id),
+            "sector_decomposition_evidence" => _plan_value(candidate.sector_decomposition_evidence),
             "uses_krylov_basis" => candidate.uses_krylov_basis,
             "implementation_source" => string(candidate.implementation_source),
             "implementation_identity" => candidate.implementation_identity,

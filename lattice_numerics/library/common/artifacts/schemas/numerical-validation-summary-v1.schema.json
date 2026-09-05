@@ -195,7 +195,10 @@
           "pattern": "^/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*$"
         },
         "exact_ground_eigenspace_multiplicity": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 1
         },
         "candidate_manifolds": {
@@ -209,6 +212,28 @@
         },
         "method_source": {
           "$ref": "#/$defs/sourceRef"
+        },
+        "multiplicity_resolution_status": {
+          "enum": [
+            "RESOLVED",
+            "UNRESOLVED"
+          ]
+        },
+        "multiplicity_tolerance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "enumeration_complete": {
+          "type": "boolean"
+        },
+        "search_scope_complete": {
+          "type": "boolean"
+        },
+        "enumeration_reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonemptyString"
+          }
         }
       },
       "anyOf": [
@@ -223,7 +248,12 @@
             "exact_ground_eigenspace_multiplicity",
             "candidate_manifolds",
             "method",
-            "method_source"
+            "method_source",
+            "multiplicity_resolution_status",
+            "multiplicity_tolerance",
+            "enumeration_complete",
+            "search_scope_complete",
+            "enumeration_reason_codes"
           ]
         }
       ]
@@ -338,7 +368,8 @@
           "enum": [
             "NOT_REQUESTED",
             "NOT_RUN",
-            "COMPLETED"
+            "COMPLETED",
+            "FAILED"
           ]
         },
         "result_state": {
@@ -356,6 +387,9 @@
         },
         "evaluation_refs": {
           "$ref": "#/$defs/sourceRefs"
+        },
+        "state_source": {
+          "$ref": "#/$defs/sourceRef"
         }
       }
     },
@@ -384,7 +418,8 @@
           "enum": [
             "NOT_REQUESTED",
             "NOT_RUN",
-            "COMPLETED"
+            "COMPLETED",
+            "FAILED"
           ]
         },
         "result_state": {
@@ -402,6 +437,9 @@
         },
         "evaluation_refs": {
           "$ref": "#/$defs/sourceRefs"
+        },
+        "state_source": {
+          "$ref": "#/$defs/sourceRef"
         }
       }
     },
@@ -474,7 +512,8 @@
           "enum": [
             "NOT_REQUESTED",
             "NOT_RUN",
-            "COMPLETED"
+            "COMPLETED",
+            "FAILED"
           ]
         },
         "result_state": {
@@ -492,6 +531,9 @@
         },
         "evaluation_refs": {
           "$ref": "#/$defs/sourceRefs"
+        },
+        "state_source": {
+          "$ref": "#/$defs/sourceRef"
         }
       }
     },
@@ -731,14 +773,22 @@
         "follow_up_status",
         "reason_codes",
         "source_id",
-        "source_locator"
+        "source_locator",
+        "planned_ground_space_artifact_id"
       ],
       "properties": {
         "candidate_id": {
           "$ref": "#/$defs/identifier"
         },
         "ground_space_artifact_id": {
-          "$ref": "#/$defs/identifier"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "dimension": {
           "type": "integer",
@@ -778,12 +828,16 @@
           "enum": [
             "NOT_REQUESTED",
             "NOT_RUN",
-            "COMPLETED"
+            "COMPLETED",
+            "FAILED"
           ]
         },
         "follow_up_reason_code": {
           "type": "string",
           "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "planned_ground_space_artifact_id": {
+          "$ref": "#/$defs/identifier"
         }
       }
     },
@@ -828,7 +882,8 @@
         "s",
         "t",
         "fusion",
-        "follow_up_status"
+        "follow_up_status",
+        "planned_ground_space_artifact_id"
       ],
       "properties": {
         "candidate_id": {
@@ -839,7 +894,14 @@
           "minimum": 1
         },
         "ground_space_artifact_id": {
-          "$ref": "#/$defs/identifier"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "source_id": {
           "$ref": "#/$defs/identifier"
@@ -849,13 +911,49 @@
           "pattern": "^/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*$"
         },
         "s": {
-          "$ref": "#/$defs/matrixProjection"
+          "allOf": [
+            {
+              "$ref": "#/$defs/matrixProjection"
+            },
+            {
+              "required": [
+                "evaluation_state",
+                "result_state",
+                "reason_code",
+                "state_source"
+              ]
+            }
+          ]
         },
         "t": {
-          "$ref": "#/$defs/tProjection"
+          "allOf": [
+            {
+              "$ref": "#/$defs/tProjection"
+            },
+            {
+              "required": [
+                "evaluation_state",
+                "result_state",
+                "reason_code",
+                "state_source"
+              ]
+            }
+          ]
         },
         "fusion": {
-          "$ref": "#/$defs/fusionProjection"
+          "allOf": [
+            {
+              "$ref": "#/$defs/fusionProjection"
+            },
+            {
+              "required": [
+                "evaluation_state",
+                "result_state",
+                "reason_code",
+                "state_source"
+              ]
+            }
+          ]
         },
         "joint_st_compatibility": {
           "enum": [
@@ -867,6 +965,9 @@
         "follow_up_status": {
           "type": "string",
           "minLength": 1
+        },
+        "planned_ground_space_artifact_id": {
+          "$ref": "#/$defs/identifier"
         }
       }
     },

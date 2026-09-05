@@ -79,7 +79,8 @@ using .SpectrumMetrics: analyze_spectrum, conservative_bounds, coverage_receipt,
   residual_role_summary
 using .LowEnergyManifoldCandidates: enumerate_low_energy_manifolds, candidate_set_envelope,
   materialize_candidate_ground_spaces, validate_candidate_set,
-  validate_candidate_ground_space, candidate_branch_lineage, execute_candidate_branches
+  validate_candidate_ground_space, candidate_branch_lineage, execute_candidate_branches,
+  execute_candidate_workflow_stages
 using .MethodPlanning: build_method_candidates
 using .CampaignIndex: CampaignEntry, CampaignIndexData, build_campaign_index,
   campaign_entries, select_campaign_entries
@@ -141,7 +142,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   analyze_spectrum, conservative_bounds, coverage_receipt, residual_role_summary,
   enumerate_low_energy_manifolds, candidate_set_envelope, materialize_candidate_ground_spaces,
   validate_candidate_set, validate_candidate_ground_space, candidate_branch_lineage,
-  execute_candidate_branches, build_method_candidates,
+  execute_candidate_branches, execute_candidate_workflow_stages, build_method_candidates,
   CampaignEntry, CampaignIndexData, build_campaign_index, campaign_entries,
   select_campaign_entries, ALLOWED_TRANSFORMATIONS, SectorTransform, SectorFingerprint,
   apply_transform, replay_correspondence, select_correspondence,

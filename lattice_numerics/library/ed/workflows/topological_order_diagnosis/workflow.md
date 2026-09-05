@@ -87,12 +87,18 @@ explicit `full_diagnostics` request flag to activate the optional chain from
    least one state above every candidate group, measure symmetry fingerprints,
    and use the callable spectrum post-processor to compute per-size `delta`,
    edge `g`, bottom-to-excited `G`, residual-role summaries, and conservative
-   uncertainty bounds. Independently record the exact lowest-eigenspace
-   multiplicity. Enumerate every low-energy prefix from q=2 through the
+   uncertainty bounds. Independently record lowest-level multiplicity within
+   numerical tolerance, retaining uncertainty when residual intervals cross
+   the equality threshold. Enumerate every low-energy prefix from q=2 through the
    declared search maximum with a converged first excluded state. Preserve
    rejected and unresolved prefixes, and materialize one `ground-space-v1`
-   for every candidate passing the predeclared follow-up policy. An exactly
+   for every candidate passing the predeclared follow-up policy. A numerically
    unique lowest state never suppresses a covered multi-state candidate.
+   Insufficient states for the declared maximum leave overall enumeration
+   unresolved without discarding already eligible smaller prefixes. The
+   manifest binds the campaign spectrum and execution method plus the preceding
+   metrics stage's sealed coverage validation for each size; the candidate
+   executor authenticates these inputs before enumeration and materialization.
 6. Use the callable correspondence, spectrum-series, and scaling modules to
    assemble separate same-dimension, compatible-shape candidate series with
    validated sector correspondence, test commensurability classes, fit finite-size trends without overfitting, and

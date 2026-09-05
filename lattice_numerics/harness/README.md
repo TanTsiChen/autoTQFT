@@ -137,7 +137,7 @@ lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 
 The structured artifact keeps each full source identity once in a top-level
 registry and uses compact source ID plus locator references. Its Markdown has
-only compact metadata, exact lowest-level multiplicity, every candidate
+only compact metadata, lowest-level multiplicity within numerical tolerance, every candidate
 low-energy manifold and its splitting-to-gap results,
 Modular S and T, validated sparse fusion rules, reference-size dependence, and
 explicit limitations. It never supplies a phase guess or a narrative
@@ -299,7 +299,13 @@ Concise-output and workspace coverage is integrated through:
 enumerates every eligible prefix from one ordered spectrum, separately
 records numerical equality of the lowest levels, and materializes the
 existing ground-space format for each follow-up candidate. The declared
-maximum is a search control; ratio policies are read from the common policy
+maximum is a search control: every prefix through that maximum needs its
+converged first excluded state before enumeration is complete. A shorter
+window remains unresolved while retaining every already eligible candidate.
+Lowest-level multiplicity is measured within numerical tolerance and remains
+unresolved when residual intervals cross that tolerance. Candidate records
+carry planned ground-space IDs; summaries add actual IDs only for materialized
+and supplied files. Ratio policies are read from the common policy
 source without changing their thresholds. Candidate lineage is reconstructed
 through ground-space, MES, Modular, fusion, and same-dimension size-series
 parents. Incomplete coverage never launches primary MES or Modular S.
@@ -314,11 +320,27 @@ retains measured candidates as unresolved. The candidate set replays all
 values from this hashed source; a caller cannot change the equality tolerance
 while retaining the predeclared equality policy.
 
+`execute_candidate_workflow_stages` reads the candidate stage's declared
+spectrum, coverage, and method bindings from the workflow manifest. It
+authenticates the campaign and one spectrum per physical size, plus the
+preceding metrics stage's `low_energy_coverage_v1` validation check, then
+dispatches enumeration and ground-space materialization. A caller supplies
+run metadata and the existing transactional artifact writer through
+`metadata_for` and `persist`; the adapter authenticates every written result
+before returning it. No model-specific runner or additional artifact format
+is required.
+
 `lattice_numerics/harness/src/campaign/MethodPlanning.jl` generates method
 candidates from anonymous physical and runtime capabilities. An estimate-only
 candidate cannot be selected; executable alternatives still need independent
 small-system smoke checks. Requested observables and common-basis state
 reconstruction constrain applicability before resource ranking.
+Verified symmetry decomposition records bind the full dimension, complete
+sector inventory, largest working dimension, reconstruction cost, and an
+independent validation report. The planner authenticates that report with
+`repository_root` before using smaller sector dimensions. Missing or changed
+evidence falls back to full-space costs, while reconstructed common-basis
+states retain their full-space storage cost.
 Runtime records declare `representation_scalar_domain` and
 `bytes_per_amplitude`; unknown representation storage defaults to complex
 16-byte amplitudes. Real 8-byte storage requires an explicitly verified real
@@ -338,10 +360,15 @@ is rehashed to detect later modification by validation or rendering commands.
 The focused regressions are
 `lattice_numerics/harness/test/unit/low_energy_manifold_candidates.jl`,
 `lattice_numerics/harness/test/unit/method_planning.jl`,
-`lattice_numerics/harness/test/integration/candidate_artifact_cli.jl`, and
+`lattice_numerics/harness/test/integration/candidate_artifact_cli.jl`,
+`lattice_numerics/harness/test/integration/candidate_summary_cli.jl`,
+`lattice_numerics/harness/test/integration/workflow_binding.jl`, and
 `lattice_numerics/harness/test/integration/model_acceptance_cli.jl`.
 They run through `lattice_numerics/harness/test/runtests.jl` together with the
 existing summary, Modular, and legacy compatibility regressions.
+The candidate summary integration uses actual sealed files and both summary
+CLIs to verify S-to-MES-to-ground provenance without a direct S-to-ground
+parent, including mixed-candidate and changed-state-source rejection.
 
 Invoke a reviewed acceptance request with:
 

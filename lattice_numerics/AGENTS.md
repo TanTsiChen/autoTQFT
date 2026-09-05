@@ -174,8 +174,8 @@ criteria remain in a separate post-seal appendix.
 
 When validated scientific parents exist, the default surfaced result consists
 only of the concise numerical-validation JSON and Markdown under
-`outputs/summary/`. It separately reports per-size exact lowest-eigenspace
-multiplicity, every candidate quasi-degenerate low-energy manifold, and
+`outputs/summary/`. It separately reports per-size lowest-level multiplicity
+within numerical tolerance, every candidate quasi-degenerate low-energy manifold, and
 splitting-to-gap information, compact Modular S/T availability, at most one
 presentation representative of each matrix type, sparse fusion rules that
 pass their recorded gates, reference-size dependence, metadata, and
@@ -237,12 +237,18 @@ A submitted job, zero exit code, or existing output file is not completion.
 Candidate follow-up is keyed by physical size and candidate ground-space ID.
 Enumerate all covered prefixes under the declared policy, preserve rejected
 and unresolved candidates, and independently run every eligible branch for
-which the requested capabilities and resources exist. A one-state exact
-lowest eigenspace never blocks a multi-state candidate. Ground-space and
+which the requested capabilities and resources exist. A one-state lowest
+eigenspace within numerical tolerance never blocks a multi-state candidate. Ground-space and
 Modular size series require the same candidate dimension, compatible shape,
 and validated sector correspondence where required. Keep evaluation state
 separate from quality: completed failed Modular or fusion calculations must
-never be described as not evaluated. Each size retains its selected method.
+never be described as not evaluated. An implementation exception is a failed
+attempt, not a completed scientific result. Each size retains its selected method.
+Incomplete coverage of the declared candidate search maximum remains
+unresolved even when a smaller candidate passes. Preserve planned ground-space
+IDs separately from IDs of materialized files. Bind every follow-up state and
+reason to a sealed parent; report completeness measures accounting, separately
+from ambiguity in the physical result.
 
 Tracked model acceptance uses `lattice_numerics/tools/run_model_acceptance.jl`
 as one child of `run_in_fresh_workspace.jl`. Complete and close every blocking
@@ -304,11 +310,12 @@ Lanczos method, symmetry-resolved Lanczos method, matrix-free
 Hamiltonian-vector multiplication, stabilizer formalism, density-matrix
 renormalization group, and minimum-entanglement-state search. Do not call an
 unspecified algorithm an "exact solver" or "generic backend". Define q as the
-candidate low-energy manifold dimension, separately from exact finite-matrix
-lowest-eigenspace multiplicity; delta as the maximum splitting inside
+candidate low-energy manifold dimension, separately from lowest-level
+multiplicity within numerical tolerance; delta as the maximum splitting inside
 that candidate, Delta as the gap to the next computed state, and delta/Delta as
 the dimensionless finite-size splitting ratio before their first table.
-Define other scientific terminology on first use. Show physical sizes and
+If residual intervals cross the equality threshold, report multiplicity as
+unresolved. Define other scientific terminology on first use. Show physical sizes and
 geometry instead of internal shape-family IDs.
 
 The main report states the calculation, numerical method, physical results,

@@ -9,6 +9,8 @@ const REPOSITORY_ROOT = normpath(joinpath(HARNESS_ROOT, "..", ".."))
 
 module SummaryHarness
 const SUMMARY_HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
+include(joinpath(SUMMARY_HARNESS_ROOT, "src", "campaign", "SpectrumMetrics.jl"))
+include(joinpath(SUMMARY_HARNESS_ROOT, "src", "campaign", "LowEnergyManifoldCandidates.jl"))
 include(joinpath(SUMMARY_HARNESS_ROOT, "src", "reporting", "NumericalSummary.jl"))
 end
 
@@ -1662,26 +1664,79 @@ end
     ground_space_series = ground, modular_s = sources, fusion_rules = [fusions[2]], modular_data_series = series)
 end
 
-function candidate_summary_artifact(metadata; kwargs...)
+const LAST_CANDIDATE_BINDINGS = Ref{Any}(nothing)
+
+function candidate_summary_artifact(metadata; test_state_overrides = Dict(), kwargs...)
   options = Dict{Symbol, Any}(pairs(kwargs))
+  lineage = copy(get(options, :candidate_lineage_artifacts, Any[]))
+  for candidate in get(options, :candidate_manifold_sets, Any[])
+    append!(lineage, get(candidate, "test_lineage_artifacts", Any[]))
+  end
+  # These fixtures create actual, separate MES parents for the recursive branch contract.
+  for source in get(options, :modular_s, Any[])
+    artifact = source["artifact"]
+    if !any(p -> p["artifact_type"] in ("mes-basis-v1", "mes-basis-v2"), artifact["parent_artifacts"])
+      parent = only(p for p in artifact["parent_artifacts"] if p["artifact_type"] == "ground-space-v1")
+      for cut in ("a", "b")
+        mes = summary_binding(summary_artifact("mes-basis-v2", "mes.$(artifact["artifact_id"]).$cut",
+          Dict("ground_space_artifact_id" => parent["artifact_id"], "dimension" => length(artifact["data"]["result_matrix"]["real"])); parents = [parent]))
+        push!(lineage, mes)
+        push!(artifact["parent_artifacts"], SummaryForTest.parent_reference(mes, "MES"))
+      end
+      source["test_lineage_artifacts"] = lineage[end-1:end]
+    else
+      append!(lineage, get(source, "test_lineage_artifacts", Any[]))
+    end
+  end
+  options[:candidate_lineage_artifacts] = unique(b -> b["artifact"]["artifact_id"], lineage)
   scientific = Any[]
   for key in (:candidate_manifold_sets, :candidate_ground_spaces, :ground_space_series_branches,
-      :modular_data_series_branches, :modular_s, :modular_t, :fusion_rules, :modular_routes)
+      :modular_data_series_branches, :modular_s, :modular_t, :fusion_rules, :modular_routes,
+      :candidate_lineage_artifacts, :finite_size_scaling_branches)
     append!(scientific, get(options, key, Any[]))
   end
-  options[:evidence_validation] = validation_binding(scientific)
+  checks = Any[Dict{String, Any}("check_id" => "scientific-parent-closure", "status" => "PASS")]
+  for binding in sort(get(options, :candidate_manifold_sets, Any[]); by = b -> b["artifact"]["data"]["size_id"])
+    data = binding["artifact"]["data"]
+    for c in data["candidates"]
+      gid = SummaryForTest.planned_ground_id(c)
+      sb = [b for b in get(options, :modular_s, Any[]) if any(p -> p["artifact_id"] == gid, b["artifact"]["parent_artifacts"])]
+      tb = [b for b in get(options, :modular_t, Any[]) if any(p -> p["artifact_id"] == gid, b["artifact"]["parent_artifacts"])]
+      fb = [b for b in get(options, :fusion_rules, Any[]) if get(b["artifact"]["data"], "source_s_artifact_id", nothing) in [b["artifact"]["artifact_id"] for b in sb]]
+      sections = Dict("s" => SummaryForTest.project_s_for_size(sb), "t" => SummaryForTest.project_t_for_size(tb),
+        "fusion" => SummaryForTest.project_fusion_for_size(sb; fusion_bindings = fb))
+      for observable in ("s", "t", "fusion")
+        section = sections[observable]
+        haskey(section, "evaluation_state") || SummaryForTest.evaluation_projection!(section, observable == "s" ? sb : observable == "t" ? tb : fb; observable)
+        state = Dict{String, Any}("size_id" => data["size_id"], "candidate_id" => c["candidate_id"],
+          "dimension" => c["dimension"], "observable" => observable)
+        for key in ("evaluation_state", "result_state", "reason_code")
+          state[key] = section[key]
+        end
+        if state["evaluation_state"] != "COMPLETED"
+          state["evaluation_state"] = c["follow_up_status"] == "ELIGIBLE" ? "NOT_RUN" : "NOT_REQUESTED"
+          state["reason_code"] = c["follow_up_status"] == "ELIGIBLE" ? "FOLLOW_UP_NOT_RUN" : "NOT_REQUESTED"
+        end
+        merge!(state, get(test_state_overrides, (c["candidate_id"], observable), Dict()))
+        push!(checks, Dict("check_id" => "candidate_follow_up_state_v1", "status" => "PASS", "observed" => state))
+      end
+    end
+  end
+  options[:evidence_validation] = validation_binding(scientific; checks)
+  LAST_CANDIDATE_BINDINGS[] = vcat(scientific, [options[:evidence_validation]])
   return SummaryForTest.assemble_numerical_validation_summary_artifact(metadata; options...)
 end
 
 function candidate_summary_fixture(energies; size_id = "size-1", L = 4,
     family_id = "symmetry_resolved_restarted_lanczos",
-    display_name = "symmetry-resolved restarted Lanczos method", coverage = "LOW_ENERGY_COVERED")
+    display_name = "symmetry-resolved restarted Lanczos method", coverage = "LOW_ENERGY_COVERED",
+    maximum_dimension = length(energies) - 1, residuals = fill(1.0e-12, length(energies)))
   h = ArtifactValidationForTest.LatticeNumericsHarness
   method = Dict{String, Any}("method_family_id" => family_id, "display_name" => display_name,
     "representation" => "common occupation basis", "verified_symmetries_used" => ["particle_number"],
     "implementation_id" => "anonymous-diagonalization", "environment_id" => "diagnostics")
   source = summary_artifact("low-energy-spectrum-v1", "spectrum.$(size_id)", Dict{String, Any}(
-    "energies" => Float64.(energies), "residuals" => fill(1.0e-12, length(energies)),
+    "energies" => Float64.(energies), "residuals" => residuals,
     "state_mappings" => [Dict("sorted_index" => i, "discovery_index" => i) for i in 0:length(energies)-1],
     "coverage_status" => coverage, "next_state_evidence" => "independently checked stored states"))
   source["implementation"] = Dict("implementation_id" => method["implementation_id"])
@@ -1694,18 +1749,19 @@ function candidate_summary_fixture(energies; size_id = "size-1", L = 4,
       "global_guard_passed" => true, "requested_state_count" => length(energies), "converged_state_count" => length(energies)))
   ]
   data = h.LowEnergyManifoldCandidates.enumerate_low_energy_manifolds(source;
-    size_id, maximum_dimension = length(energies) - 1, execution_method = method)
+    size_id, maximum_dimension, execution_method = method)
   candidates = summary_artifact("low-energy-manifold-candidates-v1", "candidates.$(size_id)", data;
     parents = [summary_parent(source["artifact_type"], source["artifact_id"])])
   binding = summary_binding(candidates; size_id, L1 = L, L2 = L, N_sites = L^2,
     size_metric_value = Float64(L), shape_family_id = "square")
-  grounds = [summary_binding(summary_artifact("ground-space-v1", c["ground_space_artifact_id"],
+  grounds = [summary_binding(summary_artifact("ground-space-v1", SummaryForTest.planned_ground_id(c),
     Dict("dimension" => c["dimension"], "member_indices" => c["member_indices"],
       "energy_spread" => c["multiplet_width"], "separation_to_next" => c["edge_excitation_gap"],
       "clustering_criterion" => "quasi_degenerate_low_energy_candidate_v1", "outcome" => "PASS");
-    parents = [summary_parent(candidates["artifact_type"], candidates["artifact_id"])]))
+    parents = [summary_parent(candidates["artifact_type"], candidates["artifact_id"]), summary_parent(source["artifact_type"], source["artifact_id"])]))
     for c in data["candidates"] if c["follow_up_status"] == "ELIGIBLE"]
-  return (candidates = binding, grounds = grounds)
+  binding["test_lineage_artifacts"] = [summary_binding(source)]
+  return (candidates = binding, grounds = grounds, source = summary_binding(source))
 end
 
 @testset "candidate summary separates exact multiplicity and finite-size manifolds" begin
@@ -1724,7 +1780,7 @@ end
   @test row["candidate_manifolds"][1]["splitting_to_gap_ratio"] ≈ 0.018892378 atol = 2.0e-9
   result = only(data["modular_data"]["per_size"])
   @test !haskey(result, "s")
-  parents = vcat([fixture.candidates], fixture.grounds, [source, failed_fusion])
+  parents = LAST_CANDIDATE_BINDINGS[]
   context = (registry = Dict(b["artifact"]["artifact_id"] => b["artifact"] for b in parents),
     sources = Dict(b["artifact"]["artifact_id"] => SummaryForTest.parent_reference(b, "test source") for b in parents))
   @test h.NumericalSummaryValidation.validate_ground(data["ground_state_degeneracy"], Set(["size-1"]), context)
@@ -1747,10 +1803,16 @@ end
   fusion = result["candidate_manifold_results"][1]["fusion"]
   @test fusion["evaluation_state"] == "COMPLETED"
   @test fusion["result_state"] == "QUALITY_CHECK_FAILED"
+  complete_failure = candidate_summary_artifact(summary_metadata();
+    candidate_manifold_sets = [fixture.candidates], candidate_ground_spaces = fixture.grounds,
+    modular_s = [source], fusion_rules = [failed_fusion], test_state_overrides = Dict(
+      ("size-1.q2", "t") => Dict("evaluation_state" => "NOT_REQUESTED", "result_state" => "UNRESOLVED", "reason_code" => "NOT_REQUESTED")))
+  @test complete_failure["data"]["generation_status"] == "COMPLETE"
+  @test complete_failure["data"]["modular_data"]["per_size"][1]["candidate_manifold_results"][1]["fusion"]["result_state"] == "QUALITY_CHECK_FAILED"
   schema = joinpath(REPOSITORY_ROOT, "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json")
   @test ArtifactValidationForTest.validate_registered_schema(artifact, schema) === nothing
   markdown = h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown
-  @test occursin("Exact lowest-level multiplicity", markdown)
+  @test occursin("Lowest-level multiplicity within numerical tolerance", markdown)
   @test occursin("| 4 × 4 | 1 | q = 2 |", markdown)
   @test occursin("calculated; no branch passed", markdown)
   @test occursin("Fusion coefficients were calculated", markdown)
@@ -1777,11 +1839,11 @@ end
   first_size = candidate_summary_fixture([0, 0.001, 0.1, 20.0])
   second_size = candidate_summary_fixture([0, 0.001, 0.1, 20.0]; size_id = "size-2", L = 5,
     family_id = "stabilizer_formalism", display_name = "stabilizer method")
-  first_size.candidates["follow_up_requests"] = Dict("size-1.q2" => Dict("s" => Dict("requested" => false)),
-    "size-1.q3" => Dict("s" => Dict("reason_code" => "RESOURCE_LIMIT")))
+  overrides = Dict(("size-1.q2", "s") => Dict("evaluation_state" => "NOT_REQUESTED", "reason_code" => "NOT_REQUESTED"),
+    ("size-1.q3", "s") => Dict("reason_code" => "RESOURCE_LIMIT"))
   artifact = candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
     candidate_manifold_sets = [first_size.candidates, second_size.candidates],
-    candidate_ground_spaces = vcat(first_size.grounds, second_size.grounds))
+    candidate_ground_spaces = vcat(first_size.grounds, second_size.grounds), test_state_overrides = overrides)
   markdown = h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown
   @test occursin("Several candidate manifolds remain", markdown)
   @test occursin("symmetry-resolved restarted Lanczos method", markdown)
@@ -1792,7 +1854,7 @@ end
   @test !occursin("S matrix at the largest", markdown)
   markdown_lines = split(markdown, '\n')
   for header in (
-      "| Size | Exact lowest-level multiplicity | Candidate low-energy manifold | δ/Δ | Follow-up calculation | Numerical method |",
+      "| Size | Lowest-level multiplicity within numerical tolerance | Candidate low-energy manifold | δ/Δ | Follow-up calculation | Numerical method |",
       "| Size | Candidate manifold | Modular S | Modular T | Fusion rules |")
     header_line = findfirst(==(header), markdown_lines)
     @test header_line !== nothing
@@ -1814,9 +1876,13 @@ end
     f = candidate_summary_fixture(spectrum; coverage)
     output = candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [f.candidates])
     text = h.NumericalSummaryRenderer.render_numerical_summary(output).markdown
-    @test occursin("No multi-state candidate passed the numerical follow-up screen", text)
-    @test occursin("no eligible multi-state low-energy manifold", text)
-    coverage == "INCOMPLETE" && @test occursin("missing sector coverage", text)
+    if coverage == "INCOMPLETE"
+      @test !occursin("No multi-state candidate passed", text)
+      @test occursin("incomplete", text)
+    else
+      @test occursin("No multi-state candidate passed the numerical follow-up screen", text)
+      @test occursin("no eligible multi-state low-energy manifold", text)
+    end
   end
 end
 
@@ -1863,6 +1929,157 @@ end
       @test occursin(expected, renderer.section_status_text(section, "unused", subject))
     end
   end
+end
+
+function candidate_validation_context()
+  parents = LAST_CANDIDATE_BINDINGS[]
+  return (registry = Dict(b["artifact"]["artifact_id"] => b["artifact"] for b in parents),
+    sources = Dict(b["artifact"]["artifact_id"] => SummaryForTest.parent_reference(b, "test source") for b in parents))
+end
+
+@testset "sealed candidate accounting separates completion from numerical ambiguity" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  fixture = candidate_summary_fixture([0, 0.001, 0.1, 20.0])
+  states = Dict((c["candidate_id"], k) => Dict("evaluation_state" => "NOT_REQUESTED", "result_state" => "UNRESOLVED", "reason_code" => "NOT_REQUESTED")
+    for c in fixture.candidates["artifact"]["data"]["candidates"] for k in ("s", "t", "fusion"))
+  artifact = candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [fixture.candidates], test_state_overrides = states)
+  data = artifact["data"]
+  @test data["generation_status"] == "COMPLETE"
+  @test data["ground_state_degeneracy"]["status"] == "COMPLETE"
+  @test data["modular_data"]["status"] == "COMPLETE"
+  @test length(data["modular_data"]["per_size"][1]["candidate_manifold_results"]) == 2
+  context = candidate_validation_context()
+  @test h.NumericalSummaryValidation.validate_modular(data["modular_data"], Set(["size-1"]), context)
+  @test h.NumericalSummaryValidation.validate_completion(data, context)
+  for change! in (
+      d -> (d["generation_status"] = "PARTIAL"),
+      d -> (d["source_selection_policy"]["validation_gate"]["status"] = "UNRESOLVED"),
+      d -> (d["source_selection_policy"]["validation_gate"]["outcome"] = "FAIL"),
+      d -> (d["source_selection_policy"]["validation_gate"]["cross_file_checks_passed"] = false))
+    modified = deepcopy(data); change!(modified)
+    @test_throws ErrorException h.NumericalSummaryValidation.validate_completion(modified, context)
+  end
+  for change! in (
+      s -> (s["reason_code"] = "RESOURCE_LIMIT"),
+      s -> delete!(s, "evaluation_state"),
+      s -> delete!(s, "state_source"),
+      s -> (s["state_source"]["source_locator"] = "/data/checks/4/observed"))
+    mutated = deepcopy(data["modular_data"])
+    change!(mutated["per_size"][1]["candidate_manifold_results"][1]["s"])
+    @test_throws Exception h.NumericalSummaryValidation.validate_modular(mutated, Set(["size-1"]), context)
+  end
+  forged = deepcopy(fixture.candidates)
+  forged["follow_up_requests"] = Dict("size-1.q2" => Dict("s" => Dict("reason_code" => "RESOURCE_LIMIT")))
+  @test_throws ErrorException candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [forged])
+  states[("size-1.q2", "s")] = Dict("evaluation_state" => "FAILED", "result_state" => "UNRESOLVED", "reason_code" => "IMPLEMENTATION_FAILURE")
+  failed = candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [fixture.candidates], test_state_overrides = states)
+  @test failed["data"]["generation_status"] == "COMPLETE"
+  @test failed["data"]["ground_state_degeneracy"]["per_size"][1]["candidate_manifolds"][1]["follow_up_evaluation_state"] == "FAILED"
+  @test occursin("started; failed before completion", h.NumericalSummaryRenderer.render_numerical_summary(failed).markdown)
+  context = candidate_validation_context()
+  @test h.NumericalSummaryValidation.validate_modular(failed["data"]["modular_data"], Set(["size-1"]), context)
+  pending = candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [fixture.candidates])
+  @test pending["data"]["modular_data"]["status"] == "PARTIAL"
+  @test pending["data"]["generation_status"] == "PARTIAL"
+  pending_complete = deepcopy(pending["data"]); pending_complete["generation_status"] = "COMPLETE"
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_completion(pending_complete, candidate_validation_context())
+  forged_status = deepcopy(pending["data"]["modular_data"]); forged_status["status"] = "COMPLETE"
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_modular(forged_status, Set(["size-1"]), candidate_validation_context())
+end
+
+@testset "candidate search limits and unresolved numerical multiplicity remain visible" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  for fixture in (candidate_summary_fixture([0, 0.001, 0.1, 20.0]; maximum_dimension = 5),
+      candidate_summary_fixture([0, 5e-11, 1.0, 2.0]; residuals = [1e-9, 1e-9, 1e-12, 1e-12]))
+    artifact = candidate_summary_artifact(summary_metadata(); candidate_manifold_sets = [fixture.candidates])
+    record = only(artifact["data"]["ground_state_degeneracy"]["per_size"])
+    markdown = h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown
+    @test !occursin("No multi-state candidate passed", markdown)
+    @test occursin("Lowest-level multiplicity within numerical tolerance", markdown)
+    @test all(c -> c["ground_space_artifact_id"] === nothing, record["candidate_manifolds"])
+    @test all(c -> c["planned_ground_space_artifact_id"] !== nothing, record["candidate_manifolds"])
+    if !record["search_scope_complete"]
+      @test occursin("More low-energy states are required", markdown)
+      @test artifact["data"]["generation_status"] == "PARTIAL"
+    else
+      @test record["exact_ground_eigenspace_multiplicity"] === nothing
+      @test record["multiplicity_resolution_status"] == "UNRESOLVED"
+      @test occursin("| 4 × 4 | unresolved | q = 2 |", markdown)
+    end
+    schema = joinpath(REPOSITORY_ROOT, "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json")
+    @test ArtifactValidationForTest.validate_registered_schema(artifact, schema) === nothing
+  end
+end
+
+@testset "candidate scaling fits bind one dimension geometry and ground series" begin
+  h = ArtifactValidationForTest.LatticeNumericsHarness
+  fixtures = [candidate_summary_fixture([0, 0.001, 0.1, 20.0]; size_id = "size-$i", L = i + 3) for i in 1:2]
+  series, scalings = Any[], Any[]
+  for q in (2, 3)
+    scaling = scaling_binding(status = "QUANTITATIVE", estimate = q / 100, interval = [q / 200, q / 50])
+    scaling["artifact"]["artifact_id"] = "finite-scaling.q$q"
+    scaling["path"] = "$(SUMMARY_RUN_PREFIX)/finite-scaling.q$q.json"
+    ground = summary_binding(ground_series_from_specs([ground_spec("size-$i", Float64(i + 3), (i + 3)^2; q,
+      ground_space_artifact_id = "ground.size-$i.q$q") for i in 1:2]; artifact_id = "ground-series.q$q", scaling_id = scaling["artifact"]["artifact_id"]))
+    ground["artifact"]["data"]["candidate_manifold_dimension"] = q
+    scaling["artifact"]["numerical_controls"] = [Dict("name" => "candidate_branch_binding", "semantic_role" => "physical_scope", "value" => Dict(
+      "candidate_manifold_dimension" => q, "shape_family_id" => "square", "ground_space_series_artifact_id" => ground["artifact"]["artifact_id"]))]
+    points = Any[]
+    for (point, metric) in zip(ground["artifact"]["data"]["size_points"], ground["artifact"]["data"]["per_size_metrics"])
+      point["low_energy_spectrum_artifact_id"] = "spectrum.$(point["size_id"])"
+      point["commensurability_class"] = "compatible"
+      for (key, kind) in (("low_energy_spectrum_artifact_id", "low-energy-spectrum-v1"),
+          ("ground_space_artifact_id", "ground-space-v1"))
+        parent = summary_parent(kind, point[key])
+        push!(ground["artifact"]["parent_artifacts"], deepcopy(parent))
+        push!(scaling["artifact"]["parent_artifacts"], deepcopy(parent))
+      end
+      fit_point = Dict{String, Any}(key => point[key] for key in ("size_id", "low_energy_spectrum_artifact_id",
+        "ground_space_artifact_id", "size_metric_value", "N_sites", "shape_family_id", "commensurability_class"))
+      fit_point["value"] = metric["width_to_gap_ratio"]
+      fit_point["uncertainty"] = 0.01
+      push!(points, fit_point)
+    end
+    scaling["artifact"]["data"]["quantities"][1]["data_points"] = points
+    push!(series, ground); push!(scalings, scaling)
+  end
+  artifact = candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
+    candidate_manifold_sets = [f.candidates for f in fixtures], ground_space_series_branches = series, finite_size_scaling_branches = scalings)
+  section = artifact["data"]["ground_state_degeneracy"]
+  @test [b["size_dependence"]["thermodynamic_estimate"] for b in section["candidate_size_dependence"]] == [0.02, 0.03]
+  @test [b["size_dependence"]["confidence_interval"] for b in section["candidate_size_dependence"]] == [[0.01, 0.04], [0.015, 0.06]]
+  context = candidate_validation_context()
+  @test h.NumericalSummaryValidation.validate_candidate_dependence(section, context, "ground-space-series-v1")
+  @test occursin("confidence interval", h.NumericalSummaryRenderer.render_numerical_summary(artifact).markdown)
+  modified = deepcopy(section)
+  modified["candidate_size_dependence"][1]["size_dependence"]["thermodynamic_estimate"] = 0.3
+  @test_throws ErrorException h.NumericalSummaryValidation.validate_candidate_dependence(modified, context, "ground-space-series-v1")
+  for key in ("candidate_manifold_dimension", "shape_family_id", "ground_space_series_artifact_id")
+    changed = deepcopy(scalings)
+    changed[1]["artifact"]["numerical_controls"][1]["value"][key] = key == "candidate_manifold_dimension" ? 3 : "another-branch"
+    @test_throws ErrorException candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
+      candidate_manifold_sets = [f.candidates for f in fixtures], ground_space_series_branches = series, finite_size_scaling_branches = changed)
+  end
+  for (key, value) in (("ground_space_artifact_id", "ground.size-1.q3"),
+      ("low_energy_spectrum_artifact_id", "spectrum.another"), ("size_id", "another-size"),
+      ("shape_family_id", "another-shape"), ("commensurability_class", "incompatible"),
+      ("N_sites", 99), ("size_metric_value", 99.0), ("value", 0.9))
+    changed = deepcopy(scalings)
+    changed[1]["artifact"]["data"]["quantities"][1]["data_points"][1][key] = value
+    @test_throws ErrorException candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
+      candidate_manifold_sets = [f.candidates for f in fixtures], ground_space_series_branches = series, finite_size_scaling_branches = changed)
+  end
+  for change! in (
+      b -> pop!(b["artifact"]["data"]["quantities"][1]["data_points"]),
+      b -> (b["artifact"]["data"]["quantities"][1]["data_points"][2] = deepcopy(b["artifact"]["data"]["quantities"][1]["data_points"][1])),
+      b -> (b["artifact"]["parent_artifacts"][1]["sha256"] = repeat("c", 64)))
+    changed = deepcopy(scalings)
+    change!(changed[1])
+    @test_throws ErrorException candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
+      candidate_manifold_sets = [f.candidates for f in fixtures], ground_space_series_branches = series, finite_size_scaling_branches = changed)
+  end
+  @test_throws ErrorException candidate_summary_artifact(summary_metadata(["size-1", "size-2"]);
+    candidate_manifold_sets = [f.candidates for f in fixtures], ground_space_series_branches = series, finite_size_scaling_branches = scalings[1:1])
 end
 
 end

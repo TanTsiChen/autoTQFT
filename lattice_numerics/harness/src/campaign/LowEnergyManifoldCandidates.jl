@@ -2,12 +2,13 @@ module LowEnergyManifoldCandidates
 
 using TOML
 using SHA
+import JSON3
 using ..SpectrumMetrics
 
 export enumerate_low_energy_manifolds, candidate_set_envelope,
        materialize_candidate_ground_spaces, validate_candidate_set,
        validate_candidate_ground_space, candidate_branch_lineage,
-       execute_candidate_branches
+       execute_candidate_branches, execute_candidate_workflow_stages
 
 const POLICY_PATH = normpath(joinpath(@__DIR__, "../../../library/common/conventions/numerical-policies.toml"))
 const CANDIDATE_TYPE = "low-energy-manifold-candidates-v1"
@@ -17,6 +18,8 @@ _identifier(value) = occursin(r"^[a-z0-9][a-z0-9._-]*$", String(value)) ? String
     throw(ArgumentError("invalid scientific identifier"))
 _data(artifact) = artifact["data"]
 _policies() = TOML.parsefile(POLICY_PATH)["policies"]
+_planned_ground_id(candidate) = get(candidate,"planned_ground_space_artifact_id",
+    get(candidate,"ground_space_artifact_id",nothing))
 function _control(spectrum,name)
     controls=filter(c -> get(c,"name",nothing)==name,get(spectrum,"numerical_controls",Any[]))
     length(controls)<=1 || throw(ArgumentError("duplicate spectrum control $name"))
@@ -39,6 +42,40 @@ function _method(method, spectrum)
     declared !== nothing && isequal(result,declared) ||
         throw(ArgumentError("execution method must match its recorded spectrum method"))
     return result
+end
+
+"""Resolve equality within the declared tolerance, accounting for residual intervals."""
+function _numerical_multiplicity(energies,residuals,tolerance;
+    source_covered,converged_state_count,complete_finite_space)
+    observed=count(e -> Float64(e)-Float64(first(energies))<=tolerance,energies)
+    boundary_present=observed<length(energies)
+    last_required=boundary_present ? observed+1 : observed
+    reason = !source_covered ? "LOWEST_LEVEL_COVERAGE_UNRESOLVED" :
+        converged_state_count<last_required ? "LOWEST_LEVEL_STATES_NOT_CONVERGED" :
+        !boundary_present && !complete_finite_space ? "LOWEST_LEVEL_EXCLUDED_STATE_MISSING" : nothing
+    if reason===nothing
+        for index in 2:last_required
+            difference=Float64(energies[index])-Float64(first(energies))
+            uncertainty=Float64(residuals[index])+Float64(first(residuals))
+            lower=max(0.0,difference-uncertainty)
+            upper=difference+uncertainty
+            resolved=index<=observed ? upper<=tolerance : lower>tolerance
+            if !resolved
+                reason="LOWEST_LEVEL_MULTIPLICITY_UNRESOLVED_BY_RESIDUALS"
+                break
+            end
+        end
+    end
+    return Dict{String,Any}(
+        "multiplicity"=>reason===nothing ? observed : nothing,
+        "observed_multiplicity"=>observed,
+        "resolution_status"=>reason===nothing ? "RESOLVED" : "UNRESOLVED",
+        "reason_code"=>reason,
+        "member_indices"=>reason===nothing ? collect(0:observed-1) : Int[],
+        "criterion_id"=>"numerical_eigenvalue_multiplicity_v1",
+        "criterion_value"=>Float64(energies[observed])-Float64(first(energies)),
+        "criterion_threshold"=>tolerance,
+    )
 end
 
 """Enumerate every resolved lowest-energy prefix; eligibility is a recorded search control."""
@@ -75,7 +112,6 @@ function enumerate_low_energy_manifolds(spectrum;
     followup["require_complete_coverage"] === true || throw(ArgumentError("candidate follow-up requires complete coverage"))
     ratio_ids = ["spectrum_ratio_reference_grade_v1", "spectrum_ratio_finite_size_screen_v1"]
     followup["required_ratio_policy_id"] in ratio_ids || throw(ArgumentError("unknown follow-up ratio policy"))
-    multiplicity = count(e -> Float64(e)-Float64(first(energies)) <= tolerance, energies)
     coverage_evidence = _control(spectrum,"low_energy_coverage")
     fallback = coverage_evidence === nothing ? Dict{String,Any}() : coverage_evidence
     enumerated_sectors === nothing && (enumerated_sectors=get(fallback,"enumerated_sectors",String[]))
@@ -122,7 +158,7 @@ function enumerate_low_energy_manifolds(spectrum;
         (b.gap_lower === nothing || b.gap_lower <= 0) && push!(reasons,"CONSERVATIVE_EDGE_GAP_UNRESOLVED")
         selected_screen == "FAIL" && push!(reasons,"FOLLOW_UP_RATIO_SCREEN_FAILED")
         push!(candidates,Dict{String,Any}(
-            "candidate_id"=>"$size.q$q", "ground_space_artifact_id"=>"ground.$size.q$q",
+            "candidate_id"=>"$size.q$q", "planned_ground_space_artifact_id"=>"ground.$size.q$q",
             "dimension"=>q,"member_indices"=>collect(0:q-1),
             "multiplet_width"=>b.splitting,"edge_excitation_gap"=>b.gap,"width_to_gap_ratio"=>b.ratio,
             "multiplet_width_upper"=>b.delta_upper,"edge_excitation_gap_lower"=>b.gap_lower,
@@ -133,16 +169,21 @@ function enumerate_low_energy_manifolds(spectrum;
         ))
     end
     eligible = count(c -> c["follow_up_status"] == "ELIGIBLE",candidates)
-    complete = last_prefix >= 2 && q_max >= last_prefix && source_covered && global_guard_passed &&
+    search_scope_complete = converged_state_count > maximum_dimension
+    complete = search_scope_complete && source_covered && global_guard_passed &&
         isempty(setdiff(expected_sectors,enumerated_sectors)) && requested_state_count <= length(energies)
-    outcome = eligible > 1 ? "MULTIPLE_ELIGIBLE_CANDIDATES" : eligible == 1 ? "UNIQUE_ELIGIBLE_CANDIDATE" :
-        !complete || any(c -> c["follow_up_status"] == "UNRESOLVED",candidates) ? "UNRESOLVED" : "NO_ELIGIBLE_MULTISTATE_CANDIDATE"
+    outcome = !complete ? "UNRESOLVED" : eligible > 1 ? "MULTIPLE_ELIGIBLE_CANDIDATES" : eligible == 1 ? "UNIQUE_ELIGIBLE_CANDIDATE" :
+        any(c -> c["follow_up_status"] == "UNRESOLVED",candidates) ? "UNRESOLVED" : "NO_ELIGIBLE_MULTISTATE_CANDIDATE"
+    reasons=String[]
+    search_scope_complete || push!(reasons,"SEARCH_WINDOW_TRUNCATED")
+    source_covered || push!(reasons,"SOURCE_LOW_ENERGY_COVERAGE_UNRESOLVED")
+    multiplicity = _numerical_multiplicity(energies,residuals,tolerance;
+        source_covered=source_covered && global_guard_passed && isempty(setdiff(expected_sectors,enumerated_sectors)),
+        converged_state_count,complete_finite_space=source["coverage_status"]=="COMPLETE_FINITE_SPACE")
     return Dict{String,Any}(
         "size_id"=>size,"source_spectrum_artifact_id"=>spectrum["artifact_id"],
         "execution_method"=>_method(execution_method,spectrum),
-        "exact_ground_eigenspace"=>Dict("multiplicity"=>multiplicity,"member_indices"=>collect(0:multiplicity-1),
-            "criterion_id"=>"numerical_eigenvalue_multiplicity_v1","criterion_value"=>Float64(energies[multiplicity])-Float64(first(energies)),
-            "criterion_threshold"=>tolerance),
+        "exact_ground_eigenspace"=>multiplicity,
         "enumeration_policy"=>Dict{String,Any}("policy_id"=>"low_energy_prefix_enumeration_v1","policy_version"=>"1",
             "maximum_dimension"=>Int(maximum_dimension),"converged_maximum_dimension"=>max(0,q_max),
             "reference_grade_policy_id"=>ratio_ids[1],"finite_size_screen_policy_id"=>ratio_ids[2],
@@ -150,6 +191,7 @@ function enumerate_low_energy_manifolds(spectrum;
             "reference_grade_policy"=>deepcopy(policies[ratio_ids[1]]),"finite_size_screen_policy"=>deepcopy(policies[ratio_ids[2]]),
             "follow_up_policy"=>deepcopy(followup),"equality_policy"=>deepcopy(equality)),
         "coverage_inputs"=>input,"candidates"=>candidates,"enumeration_complete"=>complete,"outcome"=>outcome,
+        "evaluated_maximum_dimension"=>max(0,last_prefix),"search_scope_complete"=>search_scope_complete,"reasons"=>reasons,
     )
 end
 
@@ -169,7 +211,7 @@ end
 
 function candidate_set_envelope(data;metadata,parent_artifacts)
     parents = collect(parent_artifacts)
-    allowed = Set(["low-energy-spectrum-v1","run-manifest-v1","ed-size-campaign-v1","ed-size-campaign-v2"])
+    allowed = Set(["low-energy-spectrum-v1","run-manifest-v1","ed-size-campaign-v1","ed-size-campaign-v2","validation-report-v1"])
     all(p -> p["artifact_type"] in allowed,parents) || throw(ArgumentError("candidate set has a forbidden parent"))
     spectra = filter(p -> p["artifact_type"] == "low-energy-spectrum-v1",parents)
     length(spectra)==1 && only(spectra)["artifact_id"]==data["source_spectrum_artifact_id"] ||
@@ -187,6 +229,19 @@ function validate_candidate_set(candidate_set,spectrum)
         execution_method=d["execution_method"],equality_tolerance=d["exact_ground_eigenspace"]["criterion_threshold"],
         enumerated_sectors=c["enumerated_sectors"],expected_sectors=c["expected_sectors"],global_guard_passed=c["global_guard_passed"],
         requested_state_count=c["requested_state_count"],converged_state_count=c["converged_state_count"])
+    # Old candidate files remain readable when their assertions still replay.
+    # Incorrect historical completeness or unresolved multiplicity is not admitted.
+    for field in ("evaluated_maximum_dimension","search_scope_complete","reasons")
+        haskey(d,field) || delete!(replay,field)
+    end
+    for field in ("observed_multiplicity","resolution_status","reason_code")
+        haskey(d["exact_ground_eigenspace"],field) || delete!(replay["exact_ground_eigenspace"],field)
+    end
+    for (stored,current) in zip(d["candidates"],replay["candidates"])
+        if !haskey(stored,"planned_ground_space_artifact_id") && haskey(stored,"ground_space_artifact_id")
+            current["ground_space_artifact_id"]=pop!(current,"planned_ground_space_artifact_id")
+        end
+    end
     isequal(d,replay) || throw(ArgumentError("candidate set does not replay from its spectrum and declared policies"))
     return true
 end
@@ -208,7 +263,7 @@ function materialize_candidate_ground_spaces(candidate_set;metadata,parent_artif
         ground_data = Dict{String,Any}("outcome"=>"PASS","dimension"=>candidate["dimension"],
             "member_indices"=>copy(candidate["member_indices"]),"energy_spread"=>candidate["multiplet_width"],
             "separation_to_next"=>candidate["edge_excitation_gap"],"clustering_criterion"=>CRITERION)
-        m=Dict{String,Any}(String(k)=>v for (k,v) in pairs(metadata));m["artifact_id"]=candidate["ground_space_artifact_id"]
+        m=Dict{String,Any}(String(k)=>v for (k,v) in pairs(metadata));m["artifact_id"]=_planned_ground_id(candidate)
         push!(output,_envelope(ground_data,"ground-space-v1",m,parents))
     end
     return output
@@ -220,7 +275,7 @@ function validate_candidate_ground_space(ground,candidate_set,spectrum)
     parents=ground["parent_artifacts"]
     sets=filter(p -> p["artifact_type"]==CANDIDATE_TYPE,parents)
     length(sets)==1 && only(sets)["artifact_id"]==candidate_set["artifact_id"] || throw(ArgumentError("candidate ground set identity differs"))
-    matches=filter(c -> c["ground_space_artifact_id"]==ground["artifact_id"],_data(candidate_set)["candidates"])
+    matches=filter(c -> _planned_ground_id(c)==ground["artifact_id"],_data(candidate_set)["candidates"])
     length(matches)==1 || throw(ArgumentError("ground is not listed in its candidate set"))
     expected=materialize_candidate_ground_spaces(candidate_set;metadata=ground,parent_artifacts=parents)
     matches=filter(g -> g["artifact_id"]==ground["artifact_id"],expected)
@@ -299,7 +354,7 @@ function candidate_branch_lineage(artifact,resolver;active=Set{String}())
         spectrum_refs=filter(p -> p["artifact_type"]=="low-energy-spectrum-v1",parents)
         length(spectrum_refs)==1 || throw(ArgumentError("candidate ground requires exactly one spectrum"))
         validate_candidate_ground_space(artifact,set,resolver(only(spectrum_refs)))
-        c=only(filter(c -> c["ground_space_artifact_id"]==id,_data(set)["candidates"]))
+        c=only(filter(c -> _planned_ground_id(c)==id,_data(set)["candidates"]))
         return (size_id=_data(set)["size_id"],candidate_id=c["candidate_id"],dimension=c["dimension"],
             ground_space_artifact_id=id,candidate_set_artifact_id=set["artifact_id"])
     end
@@ -321,7 +376,12 @@ function candidate_branch_lineage(artifact,resolver;active=Set{String}())
     length(unique(branches))==1 || throw(ArgumentError("scientific output mixes candidate ground-space branches"))
     branch=first(branches)
     if type in ("mes-basis-v1","mes-basis-v2")
-        _data(artifact)["ground_space_artifact_id"]==branch.ground_space_artifact_id || throw(ArgumentError("MES candidate ground identity differs"))
+        grounds=filter(p -> p["artifact_type"]=="ground-space-v1",parents)
+        length(grounds)==1 && only(grounds)["artifact_id"]==branch.ground_space_artifact_id ||
+            throw(ArgumentError("MES requires its unique candidate ground parent"))
+        # The immutable v1 format carries this identity only in its parent ref.
+        type=="mes-basis-v2" && _data(artifact)["ground_space_artifact_id"]!=branch.ground_space_artifact_id &&
+            throw(ArgumentError("MES candidate ground identity differs"))
         haskey(_data(artifact),"dimension") && _data(artifact)["dimension"]!=branch.dimension &&
             throw(ArgumentError("MES candidate dimension differs"))
     elseif type in ("modular-s-v1","modular-s-v2")
@@ -378,7 +438,7 @@ function execute_candidate_branches(candidate_set,ground_spaces,callback;
     sort!(candidates;by=c -> (costs[c["candidate_id"]],c["candidate_id"]))
     output=Dict{String,Any}[]
     for candidate in candidates
-        id=candidate["ground_space_artifact_id"]
+        id=_planned_ground_id(candidate)
         haskey(grounds,id) || throw(ArgumentError("eligible candidate ground artifact is missing"))
         ground=grounds[id]
         ground["model_snapshot_sha256"]==candidate_set["model_snapshot_sha256"] ||
@@ -403,6 +463,7 @@ function execute_candidate_branches(candidate_set,ground_spaces,callback;
                 end
             catch error
                 error isa InterruptException && rethrow()
+                row["evaluation_state"]="FAILED"
                 row["reason_code"]="IMPLEMENTATION_FAILED"
                 row["result_state"]="UNRESOLVED"
                 # Exception text belongs to ignored run logs; never copy paths or host data.
@@ -412,6 +473,123 @@ function execute_candidate_branches(candidate_set,ground_spaces,callback;
         push!(output,row)
     end
     return output
+end
+
+"""Execute the two declared candidate stages over sealed campaign outputs.
+
+`persist` is the existing run writer: it returns a typed path/hash reference,
+which is immediately read back. This adapter only binds these two stages;
+it does not execute a solver or interpret other workflow components.
+"""
+function execute_candidate_workflow_stages(manifest, campaign_binding;
+    repository_root, coverage_bindings, maximum_dimension, metadata_for, persist)
+    stages = Dict(String(s["stage_id"]) => s for s in manifest["stages"])
+    enumeration = stages["low_energy_manifold_candidates"]
+    grounds_stage = stages["candidate_ground_spaces"]
+    Set(enumeration["depends_on"]) == Set(["size_campaign", "per_size_spectrum_metrics"]) ||
+        throw(ArgumentError("candidate enumeration must bind both campaign and spectrum metrics"))
+    enumeration["component"] == grounds_stage["component"] == "low_energy_manifold_candidates" ||
+        throw(ArgumentError("candidate stages require their registered component"))
+    enumeration["entry_function"] == "enumerate_low_energy_manifolds" &&
+        enumeration["executor_function"] == "execute_candidate_workflow_stages" &&
+        grounds_stage["entry_function"] == "materialize_candidate_ground_spaces" &&
+        grounds_stage["depends_on"] == ["low_energy_manifold_candidates"] ||
+        throw(ArgumentError("candidate stage entrypoints or order differ from their contract"))
+    inputs = enumeration["input_bindings"]
+    inputs["spectrum"] == Dict("from_stage"=>"size_campaign", "artifact_type"=>"low-energy-spectrum-v1",
+        "cardinality"=>"one_per_physical_size", "campaign_entry_field"=>"low_energy_spectrum_artifact_id") ||
+        throw(ArgumentError("candidate spectrum input binding is incomplete"))
+    inputs["coverage"] == Dict("from_stage"=>"per_size_spectrum_metrics", "artifact_type"=>"validation-report-v1",
+        "check_id"=>"low_energy_coverage_v1", "source_control"=>"low_energy_coverage") ||
+        throw(ArgumentError("candidate coverage input binding is incomplete"))
+    inputs["execution_method"] == Dict("from_stage"=>"size_campaign", "artifact_type"=>"low-energy-spectrum-v1",
+        "source_control"=>"execution_method", "same_source_as"=>"spectrum") ||
+        throw(ArgumentError("candidate method must come from the same sealed spectrum"))
+    root = realpath(repository_root)
+    function read_sealed(reference)
+        relative = String(reference["path"])
+        isabspath(relative) && throw(ArgumentError("stage source paths must be repository relative"))
+        path = normpath(joinpath(root, relative))
+        inside(p) = startswith(p, root * Base.Filesystem.path_separator)
+        inside(path) && isfile(path) && !islink(path) && inside(realpath(path)) ||
+            throw(ArgumentError("stage source is missing or escapes the repository"))
+        bytes = read(path)
+        bytes2hex(sha256(bytes)) == reference["sha256"] || throw(ArgumentError("stage source hash differs"))
+        artifact = JSON3.read(String(bytes), Dict{String,Any})
+        for field in ("artifact_id", "artifact_type")
+            haskey(reference, field) && artifact[field] != reference[field] &&
+                throw(ArgumentError("stage source identity differs"))
+        end
+        haskey(reference, "artifact") && !isequal(reference["artifact"], artifact) &&
+            throw(ArgumentError("stage binding differs from its sealed file"))
+        return artifact
+    end
+    typed_ref(binding, artifact) = Dict("artifact_id"=>artifact["artifact_id"], "artifact_type"=>artifact["artifact_type"],
+        "path"=>binding["path"], "sha256"=>binding["sha256"])
+    function save(artifact)
+        reference = persist(artifact)
+        isequal(read_sealed(reference), artifact) || throw(ArgumentError("candidate stage output readback differs"))
+        return merge(typed_ref(reference, artifact), Dict("artifact"=>artifact))
+    end
+    campaign = read_sealed(campaign_binding)
+    campaign["artifact_type"] in ("ed-size-campaign-v1", "ed-size-campaign-v2") ||
+        throw(ArgumentError("candidate stage requires a size campaign output"))
+    campaign["data"]["model_snapshot_sha256"] == campaign["model_snapshot_sha256"] ||
+        throw(ArgumentError("campaign model identity differs from its envelope"))
+    entries = [e for e in campaign["data"]["entries"] if e["size_id"] in campaign["data"]["spectrum_size_set"]]
+    length(unique(e["size_id"] for e in entries)) == length(entries) &&
+        Set(e["size_id"] for e in entries) == Set(campaign["data"]["spectrum_size_set"]) ||
+        throw(ArgumentError("campaign must provide one spectrum entry per physical size"))
+    receipts = [read_sealed(binding) for binding in coverage_bindings]
+    used_receipts = Set{String}()
+    candidate_sets, ground_spaces = Any[], Any[]
+    enumerate_stage = getfield(@__MODULE__, Symbol(enumeration["entry_function"]))
+    materialize_stage = getfield(@__MODULE__, Symbol(grounds_stage["entry_function"]))
+    for entry in sort(entries; by=e -> String(e["size_id"]))
+        size_id = entry["size_id"]
+        sources = filter(p -> p["artifact_type"] == inputs["spectrum"]["artifact_type"] &&
+            p["artifact_id"] == entry[inputs["spectrum"]["campaign_entry_field"]], campaign["parent_artifacts"])
+        length(sources) == 1 || throw(ArgumentError("campaign size lacks its unique spectrum parent"))
+        spectrum_ref = only(sources)
+        spectrum = read_sealed(spectrum_ref)
+        spectrum["model_snapshot_sha256"] == campaign["model_snapshot_sha256"] &&
+            spectrum["run_id"] == entry["run_id"] || throw(ArgumentError("campaign spectrum model or run differs"))
+        coverage = _control(spectrum, inputs["coverage"]["source_control"])
+        method = _control(spectrum, inputs["execution_method"]["source_control"])
+        coverage === nothing && throw(ArgumentError("sealed spectrum lacks coverage controls"))
+        method === nothing && throw(ArgumentError("sealed spectrum lacks execution method"))
+        matches = [(index, report, check) for (index, report) in enumerate(receipts) for check in get(report["data"], "checks", Any[])
+            if get(check, "check_id", nothing) == inputs["coverage"]["check_id"] &&
+                get(get(check, "observed", Dict()), "size_id", nothing) == size_id]
+        length(matches) == 1 || throw(ArgumentError("size requires one validated coverage record"))
+        receipt_index, report, check = only(matches)
+        report["artifact_type"] == report["schema_version"] == "validation-report-v1" &&
+            report["producer"]["kind"] == "validator" && report["status"] == "PASS" && check["status"] == "PASS" &&
+            report["data"]["outcome"] == "PASS" && report["data"]["cross_file_checks_passed"] === true &&
+            report["model_snapshot_sha256"] == spectrum["model_snapshot_sha256"] ||
+            throw(ArgumentError("coverage validation identity or status differs"))
+        observed = check["observed"]
+        observed["spectrum_artifact_id"] == spectrum["artifact_id"] && observed["spectrum_sha256"] == spectrum_ref["sha256"] &&
+            isequal(observed["coverage_inputs"], coverage) && any(p -> isequal(p, spectrum_ref), report["parent_artifacts"]) ||
+            throw(ArgumentError("coverage validation is not bound to the selected spectrum"))
+        push!(used_receipts, report["artifact_id"])
+        data = enumerate_stage(spectrum; size_id, maximum_dimension, execution_method=method)
+        metadata = metadata_for(size_id, spectrum)
+        candidates = candidate_set_envelope(data; metadata,
+            parent_artifacts=[spectrum_ref, typed_ref(campaign_binding, campaign),
+                typed_ref(coverage_bindings[receipt_index], report)])
+        validate_candidate_set(candidates, spectrum)
+        binding = save(candidates)
+        push!(candidate_sets, binding)
+        for ground in materialize_stage(candidates; metadata,
+            parent_artifacts=[typed_ref(binding, candidates), spectrum_ref])
+            validate_candidate_ground_space(ground, candidates, spectrum)
+            push!(ground_spaces, save(ground))
+        end
+    end
+    used_receipts == Set(r["artifact_id"] for r in receipts) || throw(ArgumentError("unused coverage validation supplied"))
+    return (; candidate_sets, ground_spaces,
+        executed_stages=["low_energy_manifold_candidates", "candidate_ground_spaces"])
 end
 
 end # module

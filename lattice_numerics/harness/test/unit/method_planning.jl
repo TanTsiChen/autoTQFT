@@ -1,4 +1,7 @@
 using Test
+using TOML
+using SHA
+import JSON3
 
 isdefined(@__MODULE__, :Feasibility) ||
     include(joinpath(@__DIR__, "..", "..", "src", "campaign", "Feasibility.jl"))
@@ -26,6 +29,154 @@ function anonymous_method_inputs(; observables = ["lowest_eigenvalues"], reconst
         shortest_noncontractible_cycle = 2, full_hilbert_dimension = 15,
         krylov_vector_count = 4, stored_state_count = 3, krylov_iteration_limit = 20)
     return (; capabilities, size, request)
+end
+
+function anonymous_sector_proof(root, size, request, sector_dimensions; memory, work = 0)
+    record = Dict{String,Any}("sector_decomposition_id" => "sectors-" * size.size_id,
+        "hamiltonian_identity" => request.hamiltonian_identity, "size_id" => size.size_id,
+        "implementation_identity" => "anonymous-symmetry_resolved_lanczos",
+        "bytes_per_amplitude" => 16, "stored_state_count" => size.stored_state_count,
+        "full_hilbert_dimension" => size.full_hilbert_dimension,
+        "verified_symmetries_used" => [s.symmetry_id for s in request.verified_symmetries],
+        "symmetry_evidence_sha256" => MethodPlanning.symmetry_evidence_sha256(request.verified_symmetries),
+        "sector_bound_verified" => true, "sector_dimensions" =>
+            Dict("sector-$(index)" => value for (index, value) in enumerate(sector_dimensions)),
+        "largest_sector_dimension" => maximum(sector_dimensions),
+        "largest_working_dimension" => maximum(sector_dimensions),
+        "representation" => "verified symmetry-sector basis",
+        "common_basis_reconstruction_cost" => Dict("memory_bytes" => memory, "work_units" => work))
+    report = Dict{String,Any}("artifact_type" => "validation-report-v1", "schema_version" => "validation-report-v1",
+        "artifact_id" => "verification-" * size.size_id, "run_id" => "anonymous-run", "method" => "ed",
+        "status" => "PASS", "producer" => Dict("kind" => "validator", "component_id" => "independent-sector-checker", "component_version" => "1"),
+        "implementation" => Dict("implementation_id" => "independent-sector-checker", "version" => "1",
+            "source_sha256" => repeat("a", 64), "registry_status" => "run_local"),
+        "environment" => Dict("environment_id" => "diagnostics", "declaration_path" => "lattice_numerics/environments/diagnostics/Project.toml"),
+        "model_snapshot_sha256" => repeat("b", 64), "parent_artifacts" => [], "numerical_controls" => [],
+        "payloads" => [], "limitations" => [], "data" => Dict("outcome" => "PASS", "cross_file_checks_passed" => true,
+            "checks" => [Dict("check_id" => "complete_symmetry_sector_decomposition_v1", "status" => "PASS",
+                "observed" => deepcopy(record), "criterion" => "Independent complete sector-basis replay"),
+                Dict("check_id" => "common_basis_reconstruction_cost_v1", "status" => "PASS",
+                    "observed" => deepcopy(record["common_basis_reconstruction_cost"]),
+                    "criterion" => "Independent reconstruction storage and work replay")]))
+    relative = "lattice_numerics/work/anonymous/ed/anonymous-run/outputs/verification-$(size.size_id).json"
+    path = joinpath(root, relative)
+    mkpath(dirname(path))
+    write(path, JSON3.write(report))
+    source = Dict("artifact_id" => report["artifact_id"], "artifact_type" => report["artifact_type"],
+        "path" => relative, "sha256" => bytes2hex(sha256(read(path))))
+    return (; declaration = Dict("record" => record, "verification_source" => source), report, path)
+end
+
+@testset "Verified symmetry dimensions drive automatic method selection" begin
+    inputs = anonymous_method_inputs(; observables = ["lowest_eigenvalues", "mes"])
+    capabilities = deepcopy(inputs.capabilities)
+    plain_runtime = deepcopy(first(capabilities["available_runtime_capabilities"]))
+    plain_runtime["method_family"] = "lanczos"
+    plain_runtime["implementation_identity"] = "anonymous-lanczos"
+    push!(capabilities["available_runtime_capabilities"], plain_runtime)
+    target_size = merge(inputs.size, (; full_hilbert_dimension = 10_000_000))
+    small_size = merge(inputs.size, (; size_id = "anonymous-smoke", full_hilbert_dimension = 100))
+    mktempdir() do temporary
+        root = realpath(temporary)
+        proof = anonymous_sector_proof(root, target_size, inputs.request, [fill(650_000, 15); 250_000];
+            memory = 700_000_000, work = 2_000_000)
+        smoke_proof = anonymous_sector_proof(root, small_size, inputs.request, [fill(7, 14); 2]; memory = 7_000, work = 20)
+        size = merge(target_size, (; symmetry_decomposition = proof.declaration))
+        small = merge(small_size, (; symmetry_decomposition = smoke_proof.declaration))
+        build(input = size; request = inputs.request, records = capabilities) =
+            MethodPlanning.build_method_candidates(records, input; request, repository_root = root)
+        candidates = build().candidates
+        full = only(filter(c -> c.method_family == "lanczos", candidates))
+        sector = only(filter(c -> c.method_family == "symmetry_resolved_lanczos", candidates))
+        @test full.largest_sector_dimension == full.largest_working_dimension == 10_000_000
+        @test sector.largest_sector_dimension == sector.largest_working_dimension == 650_000
+        @test sector.sector_bound_verified
+        @test sector.sector_decomposition_id == proof.declaration["record"]["sector_decomposition_id"]
+        @test sector.common_basis_memory_estimate == 700_000_000
+        estimate = Feasibility.resource_estimate(sector; requires_common_basis_reconstruction = true)
+        @test estimate.state_storage_dimension == 10_000_000
+        @test estimate.common_basis_memory_estimate_bytes == 700_000_000
+        @test estimate.work_units == 10_000_000 * target_size.krylov_iteration_limit + 2_000_000
+        @test estimate.total_memory_bytes == 752_000_000
+        @test Feasibility.resource_estimate(full; requires_common_basis_reconstruction = true).total_memory_bytes == 1_440_000_000
+        budget = Feasibility.ResourceBudget(1_000_000_000; probe_id = "anonymous-probe")
+        smokes = build(small).candidates
+        calls = String[]
+        selected = Feasibility.plan_execution(candidates, budget, inputs.request; smoke_candidates = smokes,
+            run_smoke = (target, legal) -> begin
+                push!(calls, target.candidate_id)
+                prediction = Feasibility.resource_estimate(legal; requires_common_basis_reconstruction = true)
+                Feasibility.SmokeMeasurement(; candidate_id = target.candidate_id,
+                    implementation_identity = target.implementation_identity, environment_id = target.environment_id,
+                    hamiltonian_identity = inputs.request.hamiltonian_identity, size_id = legal.size_id,
+                    smallest_legal_size_verified = true, independent_check_passed = true, functional_test_passed = true,
+                    elapsed_seconds = 0.01, peak_memory_bytes = prediction.total_memory_bytes,
+                    estimated_memory_bytes = prediction.total_memory_bytes, estimated_work_units = prediction.work_units)
+            end)
+        @test calls == [sector.candidate_id]
+        @test selected.selected_candidate_ids == [sector.candidate_id]
+        @test selected.satisfied
+        @test only(selected.selected).candidate.executability_state == :EXECUTABLE
+        @test !Feasibility.evaluate_feasibility(sector, budget; request = inputs.request).feasible
+        plan_relative = "lattice_numerics/work/anonymous/ed/anonymous-run/inputs/workflow_plan.toml"
+        mkpath(dirname(joinpath(root, plan_relative)))
+        Feasibility.write_workflow_plan!(root, plan_relative, selected, inputs.request)
+        saved = only(filter(c -> c["candidate_id"] == sector.candidate_id,
+            TOML.parsefile(joinpath(root, plan_relative))["method_selection"]["candidates"]))
+        @test saved["sector_decomposition_id"] == sector.sector_decomposition_id
+        @test saved["sector_decomposition_evidence"]["verification_source"] == proof.declaration["verification_source"]
+
+        fallback(candidate_input = size; kwargs...) = only(filter(c -> c.method_family == "symmetry_resolved_lanczos",
+            build(candidate_input; kwargs...).candidates))
+        absent = fallback(target_size)
+        @test absent.largest_working_dimension == 10_000_000 && !absent.sector_bound_verified
+        @test !Feasibility.evaluate_feasibility(absent, budget; request = inputs.request).feasible
+        @test fallback(merge(size, (; stored_state_count = 4))).largest_working_dimension == 10_000_000
+        wider_runtime = deepcopy(capabilities)
+        only(filter(r -> r["method_family"] == "symmetry_resolved_lanczos",
+            wider_runtime["available_runtime_capabilities"]))["bytes_per_amplitude"] = 32
+        @test fallback(; records = wider_runtime).largest_working_dimension == 10_000_000
+        for mutate in (record -> record["largest_sector_dimension"] = 1,
+            record -> record["largest_working_dimension"] = 1,
+            record -> record["hamiltonian_identity"] = "another-H",
+            record -> record["symmetry_evidence_sha256"] = repeat("0", 64),
+            record -> record["common_basis_reconstruction_cost"]["memory_bytes"] = 0,
+            record -> record["sector_bound_verified"] = false)
+            changed = deepcopy(proof.declaration)
+            mutate(changed["record"])
+            conservative = fallback(merge(target_size, (; symmetry_decomposition = changed)))
+            @test conservative.largest_working_dimension == conservative.largest_sector_dimension == 10_000_000
+            @test !conservative.sector_bound_verified
+        end
+        # Mutating even the verified file cannot retain the original proof reference.
+        bytes = read(proof.path)
+        write(proof.path, String(bytes) * "\n")
+        @test fallback().sector_decomposition_evidence["status"] == "DECOMPOSITION_PROOF_HASH_MISMATCH"
+        write(proof.path, bytes)
+        # Even a newly hashed receipt must satisfy the direct integer identities.
+        for mutate in (record -> record["sector_dimensions"]["sector-1"] -= 1,
+            record -> record["largest_working_dimension"] = 1)
+            changed = deepcopy(proof.declaration)
+            mutate(changed["record"])
+            rewritten = deepcopy(proof.report)
+            rewritten["data"]["checks"][1]["observed"] = deepcopy(changed["record"])
+            write(proof.path, JSON3.write(rewritten))
+            changed["verification_source"]["sha256"] = bytes2hex(sha256(read(proof.path)))
+            @test fallback(merge(target_size, (; symmetry_decomposition = changed))).sector_decomposition_evidence["status"] ==
+                "DECOMPOSITION_DIMENSIONS_INVALID"
+        end
+        write(proof.path, bytes)
+        changed_report = deepcopy(proof.report)
+        changed_report["implementation"]["implementation_id"] = sector.implementation_identity
+        write(proof.path, JSON3.write(changed_report))
+        same_checker = deepcopy(proof.declaration)
+        same_checker["verification_source"]["sha256"] = bytes2hex(sha256(read(proof.path)))
+        @test fallback(merge(target_size, (; symmetry_decomposition = same_checker))).sector_decomposition_evidence["status"] ==
+            "DECOMPOSITION_NOT_INDEPENDENT"
+        write(proof.path, bytes)
+        rm(proof.path)
+        @test fallback().largest_working_dimension == 10_000_000
+    end
 end
 
 @testset "Representation storage stays conservative for real Hamiltonians" begin

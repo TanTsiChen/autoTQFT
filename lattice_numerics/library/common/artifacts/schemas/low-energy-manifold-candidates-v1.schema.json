@@ -90,7 +90,10 @@
               ],
               "properties": {
                 "multiplicity": {
-                  "type": "integer",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
                   "minimum": 1
                 },
                 "member_indices": {
@@ -111,8 +114,58 @@
                 "criterion_threshold": {
                   "type": "number",
                   "minimum": 0
+                },
+                "observed_multiplicity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "resolution_status": {
+                  "enum": [
+                    "RESOLVED",
+                    "UNRESOLVED"
+                  ]
+                },
+                "reason_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
                 }
-              }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "multiplicity": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "multiplicity"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "resolution_status",
+                      "reason_code",
+                      "observed_multiplicity"
+                    ],
+                    "properties": {
+                      "resolution_status": {
+                        "const": "UNRESOLVED"
+                      },
+                      "reason_code": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "member_indices": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                }
+              ]
             },
             "enumeration_policy": {
               "type": "object",
@@ -218,7 +271,6 @@
                 "additionalProperties": false,
                 "required": [
                   "candidate_id",
-                  "ground_space_artifact_id",
                   "dimension",
                   "member_indices",
                   "multiplet_width",
@@ -328,8 +380,34 @@
                       "minLength": 1
                     },
                     "uniqueItems": true
+                  },
+                  "planned_ground_space_artifact_id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]*$"
                   }
-                }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "planned_ground_space_artifact_id"
+                    ],
+                    "not": {
+                      "required": [
+                        "ground_space_artifact_id"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "ground_space_artifact_id"
+                    ],
+                    "not": {
+                      "required": [
+                        "planned_ground_space_artifact_id"
+                      ]
+                    }
+                  }
+                ]
               }
             },
             "enumeration_complete": {
@@ -342,6 +420,21 @@
                 "NO_ELIGIBLE_MULTISTATE_CANDIDATE",
                 "UNRESOLVED"
               ]
+            },
+            "evaluated_maximum_dimension": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "search_scope_complete": {
+              "type": "boolean"
+            },
+            "reasons": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }

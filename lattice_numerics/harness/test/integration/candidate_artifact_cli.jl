@@ -64,6 +64,38 @@ end
   end
 end
 
+@testset "Candidate search and numerical resolution survive schema validation" begin
+  mktempdir() do root
+    target=joinpath(root,ARTIFACT_ROOT)
+    mkpath(target)
+    cp(joinpath(REPOSITORY_ROOT,ARTIFACT_ROOT,"schemas"),joinpath(target,"schemas"))
+    cp(joinpath(REPOSITORY_ROOT,ARTIFACT_ROOT,"artifact-types.toml"),joinpath(target,"artifact-types.toml"))
+    source=fixture([0,5e-11,1.,2.]).source
+    source["data"]["residuals"][1:2]=[1e-9,1e-9]
+    source_ref=save_parent(root,source)
+    data=enumerate_low_energy_manifolds(source;size_id="size-anonymous",maximum_dimension=5,execution_method=method())
+    candidates=candidate_set_envelope(data;metadata=metadata("candidate-resolution"),parent_artifacts=[source_ref])
+    set_ref=save_parent(root,candidates)
+    @test Validator.run_validator(set_ref["path"];repository_root=root)===nothing
+    @test candidates["data"]["exact_ground_eigenspace"]["multiplicity"]===nothing
+    @test candidates["data"]["outcome"]=="UNRESOLVED"
+    @test candidates["data"]["candidates"][1]["follow_up_status"]=="ELIGIBLE"
+    changed=deepcopy(candidates)
+    changed["data"]["candidates"][1]["ground_space_artifact_id"]="ground.not-created"
+    save_parent(root,changed)
+    @test_throws ErrorException Validator.run_validator(set_ref["path"];repository_root=root)
+    changed=deepcopy(candidates)
+    changed["data"]["exact_ground_eigenspace"]["multiplicity"]=2
+    save_parent(root,changed)
+    @test_throws ArgumentError Validator.run_validator(set_ref["path"];repository_root=root)
+    changed=deepcopy(candidates)
+    changed["data"]["search_scope_complete"]=true
+    changed["data"]["enumeration_complete"]=true
+    save_parent(root,changed)
+    @test_throws ArgumentError Validator.run_validator(set_ref["path"];repository_root=root)
+  end
+end
+
 @testset "Candidate series rows preserve physical source assignments" begin
   mktempdir() do root
     source_refs, ground_refs, s_refs, t_refs = Any[], Any[], Any[], Any[]

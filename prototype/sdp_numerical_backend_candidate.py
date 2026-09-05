@@ -1084,30 +1084,56 @@ def _repair_pauli_psd(real_parts, imaginary_parts, lower, field, denominator_lim
 
 def _repair_charge_psd(problem, hamiltonian, real_parts, imaginary_parts, lower,
                        field, denominator_limit, cap, progress=None):
-    """Repair every charge block by one common shift with exact scalar replay."""
-    expansion = SDP.uniform_gram_diagonal_expansion(problem, hamiltonian)
+    """Repair independent charge-complete families, paying their exact squares.
+
+    A charged word is not unitary: a separate shift of just one charged
+    block need not be scalar. Within each complete +/- family, expand ALL
+    diagonal squares exactly and require a positive multiple of identity.
+    This avoids charging every local cone for another family's PSD defect.
+    The repair cap applies per family, as the Pauli cap applies per block.
+    """
     identity = "I" * len(hamiltonian["body"]["subject"]["site_labels"])
-    if set(expansion) != {identity} or expansion[identity][1] or expansion[identity][0] <= 0:
-        raise SDPCertificateRepairFailed(
-            "uniform U(1)-block diagonal shift did not replay as a positive scalar identity")
-    scalar = expansion[identity][0]
     shift_total = field.zero()
     iterations = 0
-    epsilon = None
-    while any(not SDP.exact_hermitian_psd(real, imaginary, progress=progress)
-              for real, imaginary in zip(real_parts, imaginary_parts, strict=True)):
-        iterations += 1
-        if iterations > cap:
+    families = _charge_projection_groups(problem)
+    for ordinal, group in enumerate(families):
+        if progress is not None:
+            progress("exact repair: charge family=%d/%d diagonal expansion start" % (ordinal+1,len(families)))
+        expansion = {}
+        for index in group:
+            for word in problem["body"]["gram_blocks"][index]["basis_words"]:
+                operator = SDP.gram_basis_operator(word,field,charge_graded=True)
+                adjoint = {w:(r,-i) for w,(r,i) in operator.items()}
+                for w,(r,i) in PH.pauli_sum_product(adjoint,operator,field).items():
+                    old_r,old_i = expansion.get(w,(field.zero(),field.zero()))
+                    expansion[w] = (old_r+r,old_i+i)
+        expansion = {w:value for w,value in expansion.items() if value[0] or value[1]}
+        if set(expansion) != {identity} or expansion[identity][1] or expansion[identity][0] <= 0:
             raise SDPCertificateRepairFailed(
-                "charge blocks could not be made positive semidefinite within the common-shift repair cap")
-        epsilon = (_initial_shift(real_parts, imaginary_parts, field, denominator_limit)
-                   if epsilon is None else epsilon * 2)
-        for real in real_parts:
-            for index in range(len(real)):
-                real[index][index] = real[index][index] + epsilon
-        paid = epsilon * scalar
-        shift_total = shift_total + paid
-        lower = lower - paid
+                "charge-family diagonal squares did not replay as a positive scalar identity")
+        scalar = expansion[identity][0]
+        group_real = [real_parts[index] for index in group]
+        group_imaginary = [imaginary_parts[index] for index in group]
+        epsilon = None
+        family_iterations = 0
+        while any(not SDP.exact_hermitian_psd(real, imaginary, progress=progress)
+                  for real, imaginary in zip(group_real,group_imaginary,strict=True)):
+            iterations += 1
+            family_iterations += 1
+            if family_iterations > cap:
+                raise SDPCertificateRepairFailed(
+                    "charge family %d exceeded the per-family PSD repair cap" % ordinal)
+            epsilon = (_initial_shift(group_real,group_imaginary,field,denominator_limit)
+                       if epsilon is None else epsilon*2)
+            for real in group_real:
+                for index in range(len(real)):
+                    real[index][index] = real[index][index]+epsilon
+            paid = epsilon*scalar
+            shift_total = shift_total+paid
+            lower = lower-paid
+        if progress is not None:
+            progress("exact repair: charge family=%d/%d done shifts=%d" %
+                     (ordinal+1,len(families),family_iterations))
     return real_parts, imaginary_parts, lower, shift_total, iterations
 
 
@@ -1168,6 +1194,7 @@ def exact_certificate_from_proposal(
         "certified_lower_bound_float": lower.to_float(),
         "residual_absorptions": absorbed,
         "psd_repair_iterations": iterations,
+        "psd_repair_cap_scope": "charge-complete-family" if charge_graded else "pauli-block",
         "psd_diagonal_shift_total": shift_total.to_float(),
         "controls": list(proposal.get("controls", [])) + [
             {"name": "denominator_limit", "semantic_role": CONTROL_ROLES["denominator_limit"], "value": denominator_limit},
@@ -1177,6 +1204,72 @@ def exact_certificate_from_proposal(
         "solver_output_trusted": False,
     }
     return certificate, receipt, log
+
+
+def refine_charge_certificate(hamiltonian, problem, certificate, *, target_lower_bound,
+                              denominator_limit=DEFAULT_DENOMINATOR_LIMIT,
+                              repair_iteration_cap=MAX_REPAIR_ITERATIONS, progress=None):
+    """Polish a reopened exact certificate without restarting its SDP solve.
+
+    Subtract a scalar identity from ALL Gram blocks and increase L by the
+    exactly expanded diagonal sum. The polynomial identity is unchanged,
+    but PSD may fail. Independent charge-family repair restores PSD, then
+    full replay decides the candidate. The target is a search parameter,
+    never an assumed bound or eigenvalue. A weaker candidate cannot replace
+    the valid incumbent. No partial solver or verifier state is resumed.
+    """
+    def observe(message):
+        if progress is not None:
+            try:
+                progress(message)
+            except Exception:
+                pass
+    if (type(denominator_limit) is not int or denominator_limit < 1
+            or type(repair_iteration_cap) is not int or repair_iteration_cap < 1):
+        raise SDPCertificateRepairFailed("refinement requires positive integer rounding and per-family repair controls")
+    observe("certificate refinement: incumbent full replay start")
+    incumbent_receipt = SDP.verify_sdp_certificate(hamiltonian,problem,certificate,progress=observe)
+    if incumbent_receipt["body"]["status"] != SDP.STATUS_CERTIFIED_LOWER:
+        raise SDPCertificateRepairFailed("refinement input certificate did not replay")
+    observe("certificate refinement: incumbent full replay done; exact shift start")
+    if not SDP.basis_policy_is_u1_charge_graded(problem["body"]["basis_policy"]["kind"]):
+        raise SDPCertificateRepairFailed("charge refinement requires a declared U(1)-graded problem")
+    field = PH.hamiltonian_field(hamiltonian)
+    old_lower = PH.parse_scalar(certificate["body"]["lower_bound"],field)
+    target = field.embed(target_lower_bound)
+    if target < old_lower:
+        raise SDPCertificateRepairFailed("refinement target must not lower the incumbent")
+    diagonal = SDP.uniform_gram_diagonal_expansion(problem,hamiltonian)
+    identity = "I"*len(hamiltonian["body"]["subject"]["site_labels"])
+    if set(diagonal) != {identity} or diagonal[identity][1] or diagonal[identity][0] <= 0:
+        raise SDPCertificateRepairFailed("refinement diagonal shift is not a positive scalar identity")
+    delta = (target-old_lower)/diagonal[identity][0]
+    real = [[[PH.parse_scalar(v,field) for v in row] for row in block["real_part"]]
+            for block in certificate["body"]["gram_matrices"]]
+    imaginary = [[[PH.parse_scalar(v,field) for v in row] for row in block["imaginary_part"]]
+                 for block in certificate["body"]["gram_matrices"]]
+    for matrix in real:
+        for i in range(len(matrix)):
+            matrix[i][i] = matrix[i][i]-delta
+    observe("certificate refinement: exact shift done; per-family repair start")
+    real,imaginary,lower,paid,iterations = _repair_charge_psd(
+        problem,hamiltonian,real,imaginary,target,field,denominator_limit,repair_iteration_cap,progress=observe)
+    candidate = SDP.build_gram_certificate(hamiltonian,problem,lower,real,imaginary_parts=imaginary,
+        multipliers=[PH.parse_scalar(v,field) for v in certificate["body"]["multipliers"]],
+        method="exact-charge-family-certificate-refinement-v1")
+    observe("certificate refinement: candidate full replay start")
+    receipt = SDP.verify_sdp_certificate(hamiltonian,problem,candidate,progress=observe)
+    if receipt["body"]["status"] != SDP.STATUS_CERTIFIED_LOWER:
+        raise SDPCertificateRepairFailed("refined certificate failed exact replay")
+    improved = lower > old_lower
+    observe("certificate refinement: candidate full replay done; incumbent_improved=%s" % improved)
+    return (candidate if improved else certificate, receipt if improved else incumbent_receipt, {
+        "source_certificate_id":certificate["certificate_id"], "target_lower_bound":target.to_json(),
+        "candidate_lower_bound":lower.to_json(), "incumbent_improved":improved,
+        "psd_diagonal_shift_total":paid.to_float(), "psd_repair_iterations":iterations,
+        "psd_repair_cap_scope":"charge-complete-family", "repair_iteration_cap":repair_iteration_cap,
+        "denominator_limit":denominator_limit, "numerical_solve_repeated":False,
+    })
 
 
 def certify_numerically(

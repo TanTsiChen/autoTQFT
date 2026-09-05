@@ -481,8 +481,9 @@ replayer never imports them), then
    exactly and drops unequal-charge entries by U(1) twirling;
 4. makes the Gram matrices exactly positive semidefinite by a diagonal shift
    whose full operator expansion is replayed and paid for by lowering the
-   bound; charge blocks use one common shift because ladder words are not
-   unitary individually; and
+   bound; charge blocks use a common shift within each independent
+   charge-complete family because ladder words are not unitary individually;
+   separate families no longer pay for the worst block's defect; and
 5. hands the result to the unchanged exact replayer.
 
 For explicit local charge bases, projection keeps charge-complete families
@@ -494,6 +495,25 @@ operators in different local families never become the same Gram coordinate.
 Unsupported interleaved or incomplete families are refused by the proposer,
 not accepted with a different relaxation. Family counts are exposed during
 projection. The mathematical problem/certificate formats are unchanged.
+
+For PSD repair, every family's diagonal sum is reconstructed from the exact
+operators `Q^dagger Q` and must be a positive scalar identity. A failure to
+establish this causes a proposer failure, never a scalar assumption. Only
+that family's matrices receive its shift, with the exact scalar loss paid in
+the lower bound. The explicit repair-iteration cap is per family, and the
+repair log labels this scope; total iterations can exceed the per-family
+cap. Full PSD and operator-identity replay still decide the certificate.
+
+The proposer can also refine a fully retained charge certificate without
+repeating the numerical solve. It first replays the incumbent completely.
+For an explicitly requested exact search target T, subtracting
+`delta=(T-L)/scalar` from every Gram diagonal and replacing L by T preserves
+the polynomial identity; PSD is no longer assumed. Per-family repair then
+restores PSD, followed by a full new certificate replay. The valid incumbent
+is retained if the candidate is weaker. The target has no spectral or
+optimality authority. This is a new certificate proposal from immutable
+complete evidence, not a resume of partial solver/verifier state; original
+artifacts are never modified.
 
 Solver status and optimality are recorded but carry no authority; an
 unavailable solver or a failed repair is an operational state.  On the small

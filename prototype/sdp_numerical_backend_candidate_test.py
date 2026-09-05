@@ -151,12 +151,60 @@ def _local_enrichment_control():
         assert groups[0] == [0,2]
         assert all(len(group) == 2 for group in groups[1:11])
         assert len(groups) == 18     # 1 global + 6 bond + 4 star + 7 diagonal families
+        # One negative local star must not shift unrelated cones. A single
+        # shift is sufficient here; its exact price is 7*epsilon, not the
+        # sum of diagonal squares of the whole many-block problem.
+        affected = groups[7]
+        real = [[[field.one() if i == j else field.zero() for j in range(len(block["basis_words"]))]
+                 for i in range(len(block["basis_words"]))] for block in strong["body"]["gram_blocks"]]
+        imaginary = [[[field.zero() for _ in row] for row in matrix] for matrix in real]
+        for i in range(len(real[affected[0]])):
+            real[affected[0]][i][i] = -field.one()
+        from copy import deepcopy
+        before = deepcopy(real)
+        repaired,_,lower,paid,iterations = NB._repair_charge_psd(
+            strong,h,real,imaginary,field.zero(),field,10**8,1)
+        epsilon = repaired[affected[0]][0][0]+field.one()
+        assert paid == 7*epsilon and lower == -paid and iterations == 1
+        assert all(repaired[i] == before[i] for i in range(len(real)) if i not in affected)
+        assert all(SDP.exact_hermitian_psd(r,i) for r,i in zip(repaired,imaginary))
         def failed_progress(message):
             raise OSError("injected local-projection observer failure")
         observed_cert, observed_receipt, _ = NB.exact_certificate_from_proposal(
             strong,h,reduced,denominator_limit=10**8,progress=failed_progress)
         assert observed_cert == outputs[-1][2]
         assert observed_receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        # Refine immutable exact evidence, not an interrupted numerical
+        # iterate. Undo a known overpayment without solving another SDP.
+        body = observed_cert["body"]
+        original_lower = parse(body["lower_bound"])
+        real = [[[parse(v) for v in row] for row in g["real_part"]] for g in body["gram_matrices"]]
+        imaginary = [[[parse(v) for v in row] for row in g["imaginary_part"]] for g in body["gram_matrices"]]
+        added = field.embed(F(1,100))
+        for matrix in real:
+            for i in range(len(matrix)):
+                matrix[i][i] += added
+        scalar = SDP.uniform_gram_diagonal_expansion(strong,h)["IIII"][0]
+        weakened = SDP.build_gram_certificate(h,strong,original_lower-added*scalar,real,
+            imaginary_parts=imaginary,multipliers=[parse(v) for v in body["multipliers"]],
+            method="deliberate-common-shift-overpayment-control")
+        refined,receipt,log = NB.refine_charge_certificate(h,strong,weakened,target_lower_bound=original_lower)
+        assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER and log["incumbent_improved"]
+        assert parse(refined["body"]["lower_bound"]) == original_lower
+        assert refined["body"]["gram_matrices"] == observed_cert["body"]["gram_matrices"]
+        repeated,_,_ = NB.refine_charge_certificate(h,strong,weakened,target_lower_bound=original_lower,
+                                                   progress=failed_progress)
+        assert repeated == refined
+        kept,_,log = NB.refine_charge_certificate(h,strong,observed_cert,target_lower_bound=original_lower+100)
+        assert kept == observed_cert and not log["incumbent_improved"]  # target is not trusted
+        tampered = deepcopy(weakened)
+        tampered["body"]["lower_bound"] = field.one().to_json()
+        try:
+            NB.refine_charge_certificate(h,strong,tampered,target_lower_bound=original_lower)
+        except NB.SDPCertificateRepairFailed:
+            pass
+        else:
+            raise AssertionError("unreplayed incumbent accepted by refinement")
         # Independently expand the new families' diagonal sums, including
         # CAR strings, rather than relying on repair to catch a wrong sum.
         identity_h = PH.make_hamiltonian([str(i) for i in range(4)], [(1,"IIII")],
@@ -176,6 +224,25 @@ def _local_enrichment_control():
         assert row["certified"] and row["exact"]["problem"] == strong
         assert "hopping_stars=4 charge_blocks=8 largest_local_block=7" in stream.getvalue()
         assert "charge-to-Pauli family=18/18 done" in stream.getvalue()
+        assert "exact repair: charge family=18/18 done" in stream.getvalue()
+        assert row["certificate_repair"]["psd_repair_cap_scope"] == "charge-complete-family"
+    # On a six-site control the star cross-entries themselves tighten the
+    # path level. The fixed seven-word local blocks are not a full-sector
+    # construction, and the remaining ED gap must not be hidden.
+    h = _hard_core_boson_ring(6,1,2)
+    scope = SDP.u1_sector_scope(h,3)
+    bases = (SDP.u1_charge_graded_gram_bases(6,1,tuple(range(6))) + C.occupation_pair_gram_bases(6)
+             + C.bond_coherence_gram_bases(6,C.particle_coherence_edges(h,distance=2)))
+    bounds = []
+    for extra in ([],C.star_coherence_gram_bases(h)):
+        p = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=bases+extra,
+                                     u1_charge_graded=True,number_localizing=True)
+        r = NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000,
+                               translation_shape=(6,1))
+        _, receipt, log = NB.exact_certificate_from_proposal(p,h,r,denominator_limit=10**8)
+        assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        bounds.append(log["certified_lower_bound_float"])
+    assert bounds[1] > bounds[0]+0.5 and bounds[1] < _ground(h,scope)-0.1
     # Local corner cones remain separate from the retained global triangle
     # basis during projection, PSD repair, and exact replay.
     h = C.heisenberg_square(2,2,boundary="open")

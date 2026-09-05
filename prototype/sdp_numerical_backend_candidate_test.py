@@ -390,6 +390,60 @@ def _sparse_multiplier_control():
     assert row["certified"] and row["exact"]["problem"] == sparse
 
 
+def _real_momentum_irrep_control():
+    from contextlib import redirect_stderr
+    from io import StringIO
+    sizes,pairs = [1,4,3,6],{1,3}
+    mapping, dimensions = NB._real_momentum_irrep_map(sizes,pairs)
+    packed, expected = [], []
+    for k,m in enumerate(dimensions):
+        factor = np.arange(1,m*m+1).reshape(m,m).astype(complex)
+        if k in pairs:
+            factor += 1j*np.eye(m)
+        matrix = factor @ factor.conj().T
+        packed.extend(matrix[i,j].real for i in range(m) for j in range(i,m))
+        if k in pairs:
+            packed.extend(matrix[i,j].imag for i in range(m) for j in range(i+1,m))
+            real = NB._realify_momentum_matrix(matrix)
+            rotation = np.kron(np.eye(m),np.array([[0,-1],[1,0]]))
+            assert np.array_equal(rotation @ real,real @ rotation)
+            # Exact integer factorization: this tests PSD and all imaginary
+            # multiplicity directions, not just a diagonal/real subfamily.
+            factor_real = NB._realify_momentum_matrix(factor)
+            assert np.array_equal(real,factor_real @ factor_real.T)
+        else:
+            real = matrix.real
+        expected.extend(real[i,j] for i in range(len(real)) for j in range(i,len(real)))
+    assert np.array_equal(mapping @ packed,expected)
+    for n in (3,4,6):
+        h = _hard_core_boson_ring(n,1,2)
+        scope = SDP.u1_sector_scope(h,n//2)
+        p = SDP.compile_sdp_problem(h,energy_scope=scope,pauli_weight_max=2,u1_charge_graded=True,
+                                   number_localizing=True,sparse_multipliers=True)
+        kwargs = dict(solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000,
+                      real_gram=True,translation_shape=(n,1))
+        old = NB.solve_relaxation(p,h,**kwargs)
+        new = NB.solve_relaxation(p,h,**kwargs,real_momentum_irreps=True)
+        assert abs(old["objective"]-new["objective"]) < 3e-6,(n,old["objective"],new["objective"])
+        cert,receipt,_ = NB.exact_certificate_from_proposal(p,h,new,denominator_limit=10**8)
+        assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        assert PH.parse_scalar(cert["body"]["lower_bound"],PH.hamiltonian_field(h)).to_float() <= _ground(h,scope)+1e-9
+        assert new["real_momentum_irrep_pairs"]
+    with redirect_stderr(StringIO()):
+        row = C.run_sos(h,scope=scope,levels=["sdp-u1-shared-particle"],solver="SCS",solver_tolerance=1e-8,
+            solver_max_iterations=10000,denominator_limit=10**8,translation_shape=(6,1),real_gram=True,
+            real_momentum_irreps=True,sparse_multipliers=True)[0]
+    assert row["certified"] and row["real_momentum_irrep_pairs"]
+    for options in ({"real_gram":False,"translation_shape":(6,1)}, {"real_gram":True},
+                    {"real_gram":True,"translation_shape":(6,1),"su2_graded":True}):
+        try:
+            NB.solve_relaxation(p,h,real_momentum_irreps=True,**options)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid real momentum irrep scope accepted")
+
+
 def _momentum_reduction_control():
     h = C.heisenberg_square(3, 1)
     scope = SDP.u1_sector_scope(h, 1)
@@ -943,6 +997,7 @@ def main() -> int:
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
+    _real_momentum_irrep_control()
     _sparse_multiplier_control()
     _shared_correlation_control()
     _su2_optimality_control()

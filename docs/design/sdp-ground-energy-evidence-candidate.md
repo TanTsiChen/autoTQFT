@@ -571,6 +571,26 @@ exact certificates. No reflection symmetry is assumed from a lattice label,
 and opposite momenta are not identified for a chiral Hamiltonian.
 
 For translation groups whose exponent divides 12, Fourier coefficient
+matching retains its existing exact arithmetic path. The optional
+`--real-momentum-irreps` refinement requires real Gram coordinates and an
+exactly validated translation action. Within each non-self-conjugate momentum
+pair the cosine/sine columns are ordered `c0,s0,c1,s1,...`. Instead of an
+unrestricted real symmetric matrix on this 2m-dimensional space, the proposer
+uses the complete Hermitian m-dimensional multiplicity K, with realification
+`R(K)[even,even]=R(K)[odd,odd]=Re K`,
+`R(K)[even,odd]=-Im K`, `R(K)[odd,even]=Im K`.
+This is the full real commutant of that character pair and is PSD exactly when
+K is PSD. Complex imaginary multiplicities are retained. Group averaging
+proves equality of optima with the former unrestricted-pair relaxation.
+Self-conjugate momenta and translated local cones retain real PSD variables.
+An exact integer packed-coordinate map is composed before Fourier cancellation;
+the complete original coefficient row set and exact certificate replay remain.
+This reduces redundant variables, not the declared operator span or hierarchy.
+The option is separate from continuous SU(2) reduction. Focused controls check
+integer realification/factorization, all imaginary directions, matched
+old/new solves at cyclic orders 3,4,6, exact certificates and invalid options.
+
+For translation groups whose exponent divides 12, Fourier coefficient
 matching is assembled as rational plus sqrt(3) times rational. Characters
 are initially unnormalized, so no orbit-normalization radicals enter the
 exact map. The rational Gram system and

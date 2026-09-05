@@ -877,7 +877,7 @@ def adjacent_support_union_blocks(hamiltonian):
 
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
             solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False,
-            translation_shape=None, translation_algebra="qubit", sparse_multipliers=False):
+            translation_shape=None, translation_algebra="qubit", sparse_multipliers=False, real_momentum_irreps=False):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -1069,8 +1069,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                solver_progress=solver_progress,
                                                translation_shape=translation_shape,
                                                translation_algebra=translation_algebra, su2_graded=su2_level,
+                                               real_momentum_irreps=real_momentum_irreps,
                                                progress=_progress)
                 entry["cone_dimensions"] = proposal["cone_dimensions"]
+                entry["real_momentum_irrep_pairs"] = proposal["real_momentum_irrep_pairs"]
                 entry["solver_status"] = proposal["solver_status"]
                 entry["solver_iterations"] = proposal["solver_iterations"]
                 entry["native_residuals"] = proposal["native_residuals"]
@@ -1212,6 +1214,7 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
              sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=None,
              solver=None, solver_tolerance=None, solver_max_iterations=50_000,
              solver_progress=False, translation_shape=None, translation_algebra="qubit", sparse_multipliers=False,
+             real_momentum_irreps=False,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -1234,7 +1237,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
                              denominator_limit=denominator_limit, real_gram=real_gram, solver=solver,
                              solver_tolerance=solver_tolerance, solver_max_iterations=solver_max_iterations,
                              solver_progress=solver_progress, translation_shape=translation_shape,
-                             translation_algebra=translation_algebra, sparse_multipliers=sparse_multipliers)
+                             translation_algebra=translation_algebra, sparse_multipliers=sparse_multipliers,
+                             real_momentum_irreps=real_momentum_irreps)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:
@@ -1329,6 +1333,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--solver-progress", action="store_true", help="print native solver iterations to the run log")
     parser.add_argument("--sparse-multipliers", action="store_true",
                         help="exact sparse coefficient encoding for shared/connected and quadratic levels; same SDP")
+    parser.add_argument("--real-momentum-irreps", action="store_true",
+                        help="Hermitian multiplicities for real paired momenta; requires real Gram and translations")
     parser.add_argument("--translation-shape", help="LxxLy or LxxLyx(cell sites); exact translation checks, momentum blocks and shared local cones")
     parser.add_argument("--translation-algebra", choices=("qubit", "fermion"), default="qubit",
                         help="translation acts on qubits or CAR modes (including Jordan-Wigner signs)")
@@ -1359,6 +1365,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                     if args.translation_shape else None,
                                     translation_algebra=args.translation_algebra,
                                     sparse_multipliers=args.sparse_multipliers,
+                                    real_momentum_irreps=args.real_momentum_irreps,
                                     checkpoint=checkpoint,
                                     partial=results, retain_dir=out / "exact"))
             if any(not entry["certified"] for row in results[-1]["rows"] for entry in row["sos"]):

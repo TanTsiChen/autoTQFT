@@ -53,6 +53,7 @@ CONTROL_ROLES = {
     "real_gram": "lossless_transform",
     "translation_shape": "lossless_transform",
     "translation_algebra": "lossless_transform",
+    "real_momentum_irreps": "lossless_transform",
     "su2_graded": "lossless_transform",
 }
 
@@ -157,7 +158,7 @@ def lattice_word_permutation(word, permutation, *, fermionic=False):
 
 
 def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
-                                   fermionic=False):
+                                   fermionic=False, return_pairs=False):
     """Momentum subspaces of an exactly checked qubit translation.
 
     The site order is sites_per_cell*(x + Lx*y)+sublattice. The algebra is
@@ -230,6 +231,7 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
     result, cone_ids = [None] * len(blocks), [None] * len(blocks)
     unseen_blocks = set(range(len(blocks)))
     next_cone = 0
+    paired_cones = set()
     denominator = lx * ly
     while unseen_blocks:
         block_index = min(unseen_blocks)
@@ -301,13 +303,66 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
                     values.append(value)
             matrix = sparse.csr_matrix((values, (rows, cols)), shape=(len(words), len(basis)))
             if matrix.shape[1]:
+                if real_gram and momentum != ((-momentum[0]) % lx, (-momentum[1]) % ly):
+                    paired_cones.add(next_cone+len(matrices))
                 matrices.append(matrix)
         if sum(matrix.shape[1] for matrix in matrices) != len(words):
             raise SDPCertificateRepairFailed("translation character dimensions do not account for the full Gram basis")
         result[block_index] = matrices
         cone_ids[block_index] = list(range(next_cone, next_cone + len(matrices)))
         next_cone += len(matrices)
-    return result, cone_ids
+    return (result, cone_ids, paired_cones) if return_pairs else (result, cone_ids)
+
+
+def _real_momentum_irrep_map(sizes, paired_cones):
+    """Exact integer map from Hermitian multiplicities to real momentum pairs.
+
+    Columns of a paired character are c0,s0,c1,s1,... . The real invariant
+    matrix is R(K) with R[even,even]=R[odd,odd]=Re K,
+    R[even,odd]=-Im K and R[odd,even]=Im K. R(K) is PSD iff K is PSD.
+    It commutes with the common two-dimensional character rotation; this is
+    the entire commutant on each nonreal character pair, not a real-only K.
+    Self-conjugate momenta and shared local cones remain real symmetric.
+    """
+    import numpy as np
+    import scipy.sparse as sparse
+    rows, columns, values = [], [], []
+    old_offset = new_offset = 0
+    reduced_sizes = []
+    for cone_id, d in enumerate(sizes):
+        paired = cone_id in paired_cones
+        if paired and d % 2:
+            raise SDPCertificateRepairFailed("paired momentum has an odd real dimension")
+        m = d//2 if paired else d
+        reduced_sizes.append(m)
+        for r in range(d):
+            for c in range(r,d):
+                old = old_offset+r*d-r*(r+1)//2+c
+                i,j = (r//2,c//2) if paired else (r,c)
+                if not paired or r%2 == c%2:
+                    new = new_offset+i*m-i*(i+1)//2+j
+                    coefficient = 1
+                else:
+                    if i == j:
+                        continue
+                    new = new_offset+m*(m+1)//2+i*(m-1)-i*(i-1)//2+j-i-1
+                    coefficient = -1 if r%2 == 0 else 1
+                rows.append(old); columns.append(new); values.append(coefficient)
+        old_offset += d*(d+1)//2
+        new_offset += m*m if paired else m*(m+1)//2
+    return sparse.csr_matrix((np.asarray(values,dtype=np.int64),(rows,columns)),
+                             shape=(old_offset,new_offset)), reduced_sizes
+
+
+def _realify_momentum_matrix(matrix):
+    """Reconstruct the interleaved real representation of a Hermitian matrix."""
+    import numpy as np
+    m = len(matrix)
+    result = np.zeros((2*m,2*m))
+    result[::2,::2] = result[1::2,1::2] = matrix.real
+    result[::2,1::2] = -matrix.imag
+    result[1::2,::2] = matrix.imag
+    return result
 
 
 def _translation_gram_map(blocks, variable_index, parities, congruences, cone_ids, *, real_gram=True, exact_roots=False):
@@ -435,7 +490,7 @@ def _assemble_translation_system(system, transform, *, binary_exact=True):
     return (first + math.sqrt(3)*second) / (4*denominator), "exact-QQ-sqrt3"
 
 
-def _normalize_translation_coordinates(congruences, cone_ids, *, real_gram):
+def _normalize_translation_coordinates(congruences, cone_ids, *, real_gram, paired_cones=()):
     """Condition PSD coordinates AFTER exact Fourier coefficient cancellation.
 
     If F is an unnormalized character matrix and D contains inverse column
@@ -455,10 +510,12 @@ def _normalize_translation_coordinates(congruences, cone_ids, *, real_gram):
                     raise SDPCertificateRepairFailed("translation has an invalid character column norm")
                 inverse_norms[cone_id] = 1 / norms
     packed = []
-    for inverse in inverse_norms:
+    for cone_id, inverse in enumerate(inverse_norms):
+        if cone_id in paired_cones:
+            inverse = inverse[::2]  # sine/cosine norms are exactly equal for a nonreal character
         m = len(inverse)
         packed.extend(inverse[i] * inverse[j] for i in range(m) for j in range(i, m))
-        if not real_gram:
+        if not real_gram or cone_id in paired_cones:
             packed.extend(inverse[i] * inverse[j] for i in range(m) for j in range(i+1, m))
     normalized = [[matrix @ sparse.diags(inverse_norms[i]) for matrix, i in zip(matrices, ids)]
                   for matrices, ids in zip(congruences, cone_ids)]
@@ -529,6 +586,7 @@ def solve_relaxation(
     translation_shape: Sequence[int] | None = None,
     translation_algebra: str = "qubit",
     su2_graded: bool = False,
+    real_momentum_irreps: bool = False,
     progress=None,
 ) -> dict[str, object]:
     """Solve ``maximize L`` over Hermitian PSD Gram blocks and free multipliers.
@@ -560,6 +618,9 @@ def solve_relaxation(
         raise ValueError("real_gram must be Boolean")
     if type(su2_graded) is not bool:
         raise ValueError("su2_graded must be Boolean")
+    if type(real_momentum_irreps) is not bool or (real_momentum_irreps and
+            (not real_gram or translation_shape is None or su2_graded)):
+        raise ValueError("real_momentum_irreps requires a real-Gram translation problem")
     if su2_graded and (real_gram or translation_shape is not None):
         raise ValueError("SU(2) multiplicity cones currently require complex Gram coordinates without a translation map")
     if type(solver_progress) is not bool:
@@ -648,6 +709,7 @@ def solve_relaxation(
     congruences = None
     reduced_embeddings = []
     reduced_constraints = []
+    paired_cones = set()
     su2_spins = None
     if translation_shape is not None or su2_graded:
         if su2_graded:
@@ -661,30 +723,45 @@ def solve_relaxation(
             assembly = "exact-field-SU2-highest-weight"
         else:
             observe("numerical preparation: exact translation checks and shared-cone map start")
-            congruences, cone_ids = _translation_congruences(
+            congruences, cone_ids, selected_pairs = _translation_congruences(
                 problem, hamiltonian, translation_shape, real_gram=real_gram,
-                fermionic=translation_algebra == "fermion")
+                fermionic=translation_algebra == "fermion", return_pairs=True)
             transform, reduced_sizes = _translation_gram_map(
                 blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
                 exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
+            if real_momentum_irreps:
+                paired_cones = selected_pairs
+                irrep_map, reduced_sizes = _real_momentum_irrep_map(reduced_sizes,paired_cones)
+                observe("real momentum irreps: paired_cones=%d packed_columns=%d->%d; all coefficient rows retained" %
+                        (len(paired_cones),irrep_map.shape[0],irrep_map.shape[1]))
+                if isinstance(transform,tuple):
+                    # An irrep variable is injected in at most two old entries.
+                    # Bound each exact int64 accumulation before multiplying.
+                    if any(max((abs(int(v)) for v in t.data),default=0) *
+                           int(max(np.diff(t.indptr),default=0)) >= 2**63 for t in transform):
+                        raise SDPCertificateRepairFailed("real momentum exact map exceeds int64 accumulation range")
+                    transform = tuple(t @ irrep_map for t in transform)
+                else:
+                    transform = transform @ irrep_map
             if isinstance(transform,tuple) and not gram_binary_exact:
                 system = _assemble_field_translation_system(problem,hamiltonian,variable_index,transform,progress=observe)
                 assembly = "exact-H-field-with-sqrt3"
             else:
                 system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
             congruences, coordinate_scale = _normalize_translation_coordinates(
-                congruences, cone_ids, real_gram=real_gram)
-        cone_dimensions = [(1 if real_gram else 2) * m for m in reduced_sizes]
+                congruences, cone_ids, real_gram=real_gram, paired_cones=paired_cones)
+        cone_dimensions = [(1 if real_gram and i not in paired_cones else 2) * m for i,m in enumerate(reduced_sizes)]
         system = system @ sparse.diags(coordinate_scale)
         observe("numerical preparation: symmetry coefficient assembly=" + assembly
                 + "; column normalization after cancellation")
         reduced_upper = []
-        for m, dimension in zip(reduced_sizes, cone_dimensions):
-            matrix = (cp.Variable((m, m), PSD=True) if real_gram else cp.Variable((m, m), hermitian=True))
+        for cone_id,(m, dimension) in enumerate(zip(reduced_sizes, cone_dimensions)):
+            real_cone = real_gram and cone_id not in paired_cones
+            matrix = (cp.Variable((m, m), PSD=True) if real_cone else cp.Variable((m, m), hermitian=True))
             positions = [c * m + r for r in range(m) for c in range(r, m)]
             selection = sparse.csr_matrix((np.ones(len(positions)), (np.arange(len(positions)), positions)),
                                           shape=(len(positions), m * m))
-            if real_gram:
+            if real_cone:
                 reduced_upper.append(selection @ cp.vec(matrix, order="F"))
             else:
                 # Hermitian variables encode A^T=A and B^T=-B directly.
@@ -775,6 +852,8 @@ def solve_relaxation(
             embedding = np.zeros((n, n), dtype=float if real_gram else complex)
             for transform, cone_id in zip(congruences[ordinal], cone_ids[ordinal]):
                 value = np.asarray(reduced_embeddings[cone_id].value)
+                if cone_id in paired_cones:
+                    value = _realify_momentum_matrix(value)
                 embedding += transform @ value @ transform.conj().T
         if real_gram:
             phases = np.array([1j if parity else 1 for parity in parities[ordinal]])
@@ -804,6 +883,7 @@ def solve_relaxation(
         "wall_seconds": wall,
         "preparation_wall_seconds": preparation_wall,
         "cone_dimensions": cone_dimensions,
+        "real_momentum_irrep_pairs": sorted(paired_cones),
         "su2_multiplicity_blocks": ([{"spin": j, "multiplicity": m} for j, m in zip(su2_spins, reduced_sizes)]
                                      if su2_graded else None),
         "controls": [
@@ -811,6 +891,8 @@ def solve_relaxation(
             {"name": "solver_max_iterations", "semantic_role": CONTROL_ROLES["solver_max_iterations"], "value": solver_max_iterations},
         ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else [])
           + ([{"name": "su2_graded", "semantic_role": CONTROL_ROLES["su2_graded"], "value": True}] if su2_graded else [])
+          + ([{"name": "real_momentum_irreps", "semantic_role": "lossless_transform", "value": True}]
+             if real_momentum_irreps else [])
           + ([{"name": "translation_shape", "semantic_role": CONTROL_ROLES["translation_shape"],
                "value": list(translation_shape)},
               {"name": "translation_algebra", "semantic_role": CONTROL_ROLES["translation_algebra"],

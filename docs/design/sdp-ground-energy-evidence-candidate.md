@@ -668,6 +668,23 @@ the lower bound. The explicit repair-iteration cap is per family, and the
 repair log labels this scope; total iterations can exceed the per-family
 cap. Full PSD and operator-identity replay still decide the certificate.
 
+The opt-in `--sector-diagonal-repair` instead proves, separately for every
+ordinary charge block, the exact polynomial identity
+`sum_a Q_a^dagger Q_a = s_b I + sum_k alpha_bk C_k`, with `s_b >= 0`.
+Only declared subspace-annihilating diagonal equalities enter this proof;
+stationarity is not a sector identity. An unresolved block is refused, never
+assigned a price by sampling states. Adding `epsilon I` to that Gram block
+is compensated by `L <- L - epsilon s_b` and
+`mu_k <- mu_k - epsilon alpha_bk`. Other charge blocks need not pay for its
+defect. For the complete quadratic D/linear/G/linear/Q spans on n modes or
+hard-core sites, the exact fixed-N costs are respectively
+`N(N-1)/2`, `N`, `1+n+N(n-N)`, `n-N`, `(n-N)(n-N-1)/2`.
+These identities hold at all allowed N, including zero-cost endpoint blocks;
+no occupation-sector basis is constructed. The per-block operational cap is
+labelled in the repair log. This changes certificate construction, not the
+relaxation. It can also be used by retained-certificate refinement below;
+the exact replayer and the acceptance conditions remain unchanged.
+
 The proposer can also refine a fully retained charge certificate without
 repeating the numerical solve. It first replays the incumbent completely.
 For an explicitly requested exact search target T, subtracting

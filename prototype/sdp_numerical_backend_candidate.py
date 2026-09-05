@@ -1306,6 +1306,93 @@ def _repair_charge_psd(problem, hamiltonian, real_parts, imaginary_parts, lower,
     return real_parts, imaginary_parts, lower, shift_total, iterations
 
 
+def _sector_diagonal_costs(problem, hamiltonian):
+    """Prove each ordinary block's diagonal sum is scalar modulo scope equalities.
+
+    Only subspace-annihilating, diagonal operators enter: stationarity and
+    ground-state optimality are NOT sector identities. Exact column reduction
+    keeps an explicit identity S_b = s_b I + sum_k alpha_bk C_k; an unresolved
+    sum is unsupported, never approximated by its expectation in a test state.
+    """
+    if problem["body"]["energy_scope"]["kind"] != SDP.SCOPE_U1_SECTOR:
+        raise SDPCertificateRepairFailed("sector-diagonal repair requires a number sector")
+    if SDP.ordinary_gram_block_count(problem) != len(problem["body"]["gram_blocks"]):
+        raise SDPCertificateRepairFailed("sector-diagonal costs apply only to ordinary SOS blocks")
+    identity = "I"*len(hamiltonian["body"]["subject"]["site_labels"])
+    operators = SDP.problem_constraint_operators(problem,hamiltonian)
+    selected = [i for i,(metadata,operator) in enumerate(zip(problem["body"]["constraint_operators"],operators))
+                if metadata["role"] == SDP.CONSTRAINT_ROLE and all(set(w) <= set("IZ") for w in operator)]
+    vectors = [{identity:Fraction(1)}]+[{w:v.as_rational() for w,v in operators[i].items()} for i in selected]
+    def subtract(target, vector, coefficient):
+        for w,v in vector.items():
+            value = target.get(w,Fraction(0))-coefficient*v
+            if value: target[w] = value
+            else: target.pop(w,None)
+    pivots = {}
+    for j,vector in enumerate(vectors):
+        reduced = dict(vector)
+        coordinates = [Fraction(int(i == j)) for i in range(len(vectors))]
+        for pivot,(polynomial,coefficients) in sorted(pivots.items()):
+            value = reduced.get(pivot,Fraction(0))
+            subtract(reduced,polynomial,value)
+            coordinates = [a-value*b for a,b in zip(coordinates,coefficients)]
+        if reduced:
+            pivot = min(reduced)
+            value = reduced[pivot]
+            pivots[pivot] = ({w:v/value for w,v in reduced.items()},[v/value for v in coordinates])
+    costs = []
+    for block in problem["body"]["gram_blocks"]:
+        expansion = {}
+        for word in block["basis_words"]:
+            operator = SDP.gram_basis_operator(word,PH.RATIONAL_FIELD,charge_graded=True)
+            adjoint = {w:(r,-i) for w,(r,i) in operator.items()}
+            for w,(r,i) in PH.pauli_sum_product(adjoint,operator,PH.RATIONAL_FIELD).items():
+                if i:
+                    raise SDPCertificateRepairFailed("diagonal square expansion is not Hermitian")
+                expansion[w] = expansion.get(w,Fraction(0))+r.as_rational()
+        reduced = {w:v for w,v in expansion.items() if v}
+        coordinates = [Fraction(0)]*len(vectors)
+        for pivot,(polynomial,coefficients) in sorted(pivots.items()):
+            value = reduced.get(pivot,Fraction(0))
+            subtract(reduced,polynomial,value)
+            coordinates = [a+value*b for a,b in zip(coordinates,coefficients)]
+        if reduced or coordinates[0] < 0:
+            raise SDPCertificateRepairFailed("block diagonal sum is not a nonnegative scalar modulo declared scope equalities")
+        # Replay the polynomial identity independently of the elimination state.
+        replay = {}
+        for coefficient,vector in zip(coordinates,vectors):
+            subtract(replay,vector,-coefficient)
+        if replay != {w:v for w,v in expansion.items() if v}:
+            raise SDPCertificateRepairFailed("sector diagonal decomposition did not replay")
+        costs.append((coordinates[0],dict(zip(selected,coordinates[1:]))))
+    return costs
+
+
+def _repair_sector_charge_psd(problem, hamiltonian, real, imaginary, multipliers, lower,
+                              field, denominator_limit, cap, progress=None):
+    costs = _sector_diagonal_costs(problem,hamiltonian)
+    paid,iterations = field.zero(),0
+    for b,((scalar,coefficients),matrix,imag) in enumerate(zip(costs,real,imaginary,strict=True)):
+        if progress:
+            progress("sector-diagonal repair: block=%d/%d exact_sector_cost=%s start" % (b+1,len(costs),scalar))
+        shifts,epsilon = 0,None
+        while not SDP.exact_hermitian_psd(matrix,imag,progress=progress):
+            shifts += 1; iterations += 1
+            if shifts > cap:
+                raise SDPCertificateRepairFailed("sector charge block exceeded the per-block repair cap")
+            epsilon = (_initial_shift([matrix],[imag],field,denominator_limit) if epsilon is None else 2*epsilon)
+            for i in range(len(matrix)):
+                matrix[i][i] += epsilon
+            lower -= epsilon*scalar
+            paid += epsilon*scalar
+            # H-L-mu*C gains epsilon*(scalar I + alpha C) on its left.
+            for k,alpha in coefficients.items():
+                multipliers[k] -= epsilon*alpha
+        if progress:
+            progress("sector-diagonal repair: block=%d/%d done shifts=%d" % (b+1,len(costs),shifts))
+    return real,imaginary,multipliers,lower,paid,iterations
+
+
 def exact_certificate_from_proposal(
     problem: dict[str, object],
     hamiltonian: dict[str, object],
@@ -1313,6 +1400,7 @@ def exact_certificate_from_proposal(
     *,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
     repair_iteration_cap: int = MAX_REPAIR_ITERATIONS,
+    sector_diagonal_repair: bool = False,
     progress=None,
 ) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
     """Round, project exactly, repair positivity, and return certificate evidence."""
@@ -1324,6 +1412,8 @@ def exact_certificate_from_proposal(
     field = PH.hamiltonian_field(hamiltonian)
     charge_graded = SDP.basis_policy_is_u1_charge_graded(
         problem["body"]["basis_policy"]["kind"])
+    if type(sector_diagonal_repair) is not bool or (sector_diagonal_repair and not charge_graded):
+        raise SDPCertificateRepairFailed("sector_diagonal_repair requires a U(1)-graded problem")
     def observe(message):
         if progress is not None:
             try:
@@ -1379,9 +1469,14 @@ def exact_certificate_from_proposal(
         real_parts, imaginary_parts = _pauli_gram_in_charge_blocks(
             ordinary_problem, hamiltonian, projection_problem,
             pauli_real, pauli_imaginary)
-        real_parts, imaginary_parts, lower, shift_total, iterations = _repair_charge_psd(
-            ordinary_problem, hamiltonian, real_parts, imaginary_parts, lower,
-            field, denominator_limit, repair_iteration_cap, progress=observe)
+        if sector_diagonal_repair:
+            real_parts, imaginary_parts, multipliers, lower, shift_total, iterations = _repair_sector_charge_psd(
+                ordinary_problem,hamiltonian,real_parts,imaginary_parts,multipliers,lower,
+                field,denominator_limit,repair_iteration_cap,progress=observe)
+        else:
+            real_parts, imaginary_parts, lower, shift_total, iterations = _repair_charge_psd(
+                ordinary_problem, hamiltonian, real_parts, imaginary_parts, lower,
+                field, denominator_limit, repair_iteration_cap, progress=observe)
     else:
         real_parts, imaginary_parts, lower, shift_total, iterations = _repair_pauli_psd(
             pauli_real, pauli_imaginary, lower, field,
@@ -1402,12 +1497,14 @@ def exact_certificate_from_proposal(
         "residual_absorptions": absorbed,
         "psd_repair_iterations": iterations,
         "ground_state_psd_repair_iterations": extra_iterations,
-        "psd_repair_cap_scope": "charge-complete-family" if charge_graded else "pauli-block",
+        "psd_repair_cap_scope": ("sector-charge-block" if sector_diagonal_repair else
+                                 "charge-complete-family" if charge_graded else "pauli-block"),
         "psd_diagonal_shift_total": shift_total.to_float(),
         "controls": list(proposal.get("controls", [])) + [
             {"name": "denominator_limit", "semantic_role": CONTROL_ROLES["denominator_limit"], "value": denominator_limit},
             {"name": "repair_iteration_cap", "semantic_role": CONTROL_ROLES["repair_iteration_cap"], "value": repair_iteration_cap},
-        ],
+        ] + ([{"name":"sector_diagonal_repair","semantic_role":"search_control","value":True}]
+             if sector_diagonal_repair else []),
         "u1_charge_twirling_replayed": charge_graded,
         "solver_output_trusted": False,
     }
@@ -1416,12 +1513,13 @@ def exact_certificate_from_proposal(
 
 def refine_charge_certificate(hamiltonian, problem, certificate, *, target_lower_bound,
                               denominator_limit=DEFAULT_DENOMINATOR_LIMIT,
-                              repair_iteration_cap=MAX_REPAIR_ITERATIONS, progress=None):
+                              repair_iteration_cap=MAX_REPAIR_ITERATIONS, sector_diagonal_repair=False, progress=None):
     """Polish a reopened exact certificate without restarting its SDP solve.
 
     Subtract a scalar identity from ALL Gram blocks and increase L by the
     exactly expanded diagonal sum. The polynomial identity is unchanged,
-    but PSD may fail. Independent charge-family repair restores PSD, then
+    but PSD may fail. Independent charge-family repair (or opt-in exact
+    per-charge sector repair) restores PSD, then
     full replay decides the candidate. The target is a search parameter,
     never an assumed bound or eigenvalue. A weaker candidate cannot replace
     the valid incumbent. No partial solver or verifier state is resumed.
@@ -1435,6 +1533,8 @@ def refine_charge_certificate(hamiltonian, problem, certificate, *, target_lower
     if (type(denominator_limit) is not int or denominator_limit < 1
             or type(repair_iteration_cap) is not int or repair_iteration_cap < 1):
         raise SDPCertificateRepairFailed("refinement requires positive integer rounding and per-family repair controls")
+    if type(sector_diagonal_repair) is not bool:
+        raise SDPCertificateRepairFailed("sector_diagonal_repair must be Boolean")
     observe("certificate refinement: incumbent full replay start")
     if SDP.ordinary_gram_block_count(problem) != len(problem["body"]["gram_blocks"]):
         raise SDPCertificateRepairFailed("charge refinement does not implement ground-state PSD multiplier shifts")
@@ -1461,12 +1561,18 @@ def refine_charge_certificate(hamiltonian, problem, certificate, *, target_lower
     for matrix in real:
         for i in range(len(matrix)):
             matrix[i][i] = matrix[i][i]-delta
-    observe("certificate refinement: exact shift done; per-family repair start")
-    real,imaginary,lower,paid,iterations = _repair_charge_psd(
-        problem,hamiltonian,real,imaginary,target,field,denominator_limit,repair_iteration_cap,progress=observe)
+    multipliers = [PH.parse_scalar(v,field) for v in certificate["body"]["multipliers"]]
+    observe("certificate refinement: exact shift done; PSD repair start")
+    if sector_diagonal_repair:
+        real,imaginary,multipliers,lower,paid,iterations = _repair_sector_charge_psd(
+            problem,hamiltonian,real,imaginary,multipliers,target,field,denominator_limit,repair_iteration_cap,progress=observe)
+    else:
+        real,imaginary,lower,paid,iterations = _repair_charge_psd(
+            problem,hamiltonian,real,imaginary,target,field,denominator_limit,repair_iteration_cap,progress=observe)
     candidate = SDP.build_gram_certificate(hamiltonian,problem,lower,real,imaginary_parts=imaginary,
-        multipliers=[PH.parse_scalar(v,field) for v in certificate["body"]["multipliers"]],
-        method="exact-charge-family-certificate-refinement-v1")
+        multipliers=multipliers,
+        method="exact-sector-charge-certificate-refinement-v1" if sector_diagonal_repair else
+               "exact-charge-family-certificate-refinement-v1")
     observe("certificate refinement: candidate full replay start")
     receipt = SDP.verify_sdp_certificate(hamiltonian,problem,candidate,progress=observe)
     if receipt["body"]["status"] != SDP.STATUS_CERTIFIED_LOWER:
@@ -1477,7 +1583,8 @@ def refine_charge_certificate(hamiltonian, problem, certificate, *, target_lower
         "source_certificate_id":certificate["certificate_id"], "target_lower_bound":target.to_json(),
         "candidate_lower_bound":lower.to_json(), "incumbent_improved":improved,
         "psd_diagonal_shift_total":paid.to_float(), "psd_repair_iterations":iterations,
-        "psd_repair_cap_scope":"charge-complete-family", "repair_iteration_cap":repair_iteration_cap,
+        "psd_repair_cap_scope":"sector-charge-block" if sector_diagonal_repair else "charge-complete-family",
+        "repair_iteration_cap":repair_iteration_cap,
         "denominator_limit":denominator_limit, "numerical_solve_repeated":False,
     })
 
@@ -1498,6 +1605,7 @@ def certify_numerically(
     solver: str = DEFAULT_SOLVER,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
     solver_tolerance: float = 1e-9,
+    sector_diagonal_repair: bool = False,
 ) -> dict[str, object]:
     """Compile, solve numerically, round and repair, and replay exactly in one call."""
     problem = SDP.compile_sdp_problem(
@@ -1508,7 +1616,8 @@ def certify_numerically(
     proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance,
                                 real_gram=real_gram, su2_graded=su2_graded)
     certificate, receipt, log = exact_certificate_from_proposal(
-        problem, hamiltonian, proposal, denominator_limit=denominator_limit)
+        problem, hamiltonian, proposal, denominator_limit=denominator_limit,
+        sector_diagonal_repair=sector_diagonal_repair)
     if pauli_weight_max is not None:
         log["controls"].append({"name": "pauli_weight_max", "semantic_role": CONTROL_ROLES["pauli_weight_max"], "value": pauli_weight_max})
     if u1_charge_graded:

@@ -390,6 +390,77 @@ def _sparse_multiplier_control():
     assert row["certified"] and row["exact"]["problem"] == sparse
 
 
+def _sector_diagonal_repair_control():
+    from copy import deepcopy
+    h = _hard_core_boson_ring(4,1,2)
+    field = PH.hamiltonian_field(h)
+    identity_h = PH.make_hamiltonian([str(i) for i in range(4)],[(1,"IIII")],
+        family="sector-diagonal-cost-control",geometry={},boundary="open",parameters={})
+    for car in (False,True):
+        for number in range(5):
+            p = SDP.compile_sdp_problem(identity_h,energy_scope=SDP.u1_sector_scope(identity_h,number),
+                gram_bases=C.particle_quadratic_u1_gram_bases(4,fermionic=car),u1_charge_graded=True,
+                number_localizing=True,sparse_multipliers=True)
+            assert [s for s,c in NB._sector_diagonal_costs(p,identity_h)] == [
+                F(number*(number-1),2),number,5+number*(4-number),4-number,F((4-number)*(3-number),2)]
+    scope = SDP.u1_sector_scope(h,2)
+    bases = C.particle_quadratic_u1_gram_bases(4)
+    p = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=bases,u1_charge_graded=True,number_localizing=True)
+    real = [[[field.embed(-1 if b == 0 else 1) if i == j else field.zero() for j in range(len(block))]
+             for i in range(len(block))] for b,block in enumerate(bases)]
+    imaginary = [[[field.zero() for _ in row] for row in block] for block in real]
+    expansion = SDP._expand_grams(p,list(zip(real,imaginary)),field)
+    test_h = PH.make_hamiltonian([str(i) for i in range(4)],[(r,w) for w,(r,i) in expansion.items()],
+        family="sector-diagonal-repair-control",geometry={},boundary="open",parameters={})
+    p = SDP.compile_sdp_problem(test_h,energy_scope=SDP.u1_sector_scope(test_h,2),gram_bases=bases,
+                                u1_charge_graded=True,number_localizing=True)
+    before = deepcopy(real)
+    result = NB._repair_sector_charge_psd(p,test_h,real,imaginary,[field.zero()]*5,
+                                         field.zero(),field,10**8,2)
+    real,imaginary,multipliers,lower,paid,iterations = result
+    epsilon = real[0][0][0]+field.one()
+    assert paid == epsilon and lower == -epsilon and iterations == 1
+    assert real[1:] == before[1:]   # No shift paid on unrelated charge blocks.
+    cert = SDP.build_gram_certificate(test_h,p,lower,real,imaginary_parts=imaginary,multipliers=multipliers,
+                                     method="exact-sector-diagonal-isolated-defect-control")
+    assert SDP.verify_sdp_certificate(test_h,p,cert)["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    # Full actual rounding and refinement paths preserve complete certificate
+    # replay and never allow an unphysical target to replace the incumbent.
+    p = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=bases,u1_charge_graded=True,number_localizing=True)
+    proposal = NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-8)
+    cert,receipt,log = NB.exact_certificate_from_proposal(p,h,proposal,denominator_limit=10**8,
+                                                       sector_diagonal_repair=True)
+    assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    assert log["psd_repair_cap_scope"] == "sector-charge-block"
+    def failed_observer(message): raise OSError("injected sector-repair observer failure")
+    same = NB.exact_certificate_from_proposal(p,h,proposal,denominator_limit=10**8,
+                                             sector_diagonal_repair=True,progress=failed_observer)
+    assert same[:2] == (cert,receipt)
+    target = F(str(proposal["objective"]))
+    if target < PH.parse_scalar(cert["body"]["lower_bound"],field).as_rational():
+        target = PH.parse_scalar(cert["body"]["lower_bound"],field).as_rational()
+    new,replay,info = NB.refine_charge_certificate(h,p,cert,target_lower_bound=target,sector_diagonal_repair=True)
+    assert replay["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    assert PH.parse_scalar(new["body"]["lower_bound"],field) >= PH.parse_scalar(cert["body"]["lower_bound"],field)
+    assert info["psd_repair_cap_scope"] == "sector-charge-block"
+    from contextlib import redirect_stderr
+    from io import StringIO
+    with redirect_stderr(StringIO()):
+        entry = C.run_sos(h,scope=scope,levels=["sdp-u1-particle-degree-2"],solver="SCS",
+                          solver_tolerance=1e-8,denominator_limit=10**8,sector_diagonal_repair=True)[0]
+    assert entry["certified"] and entry["exact"]["receipt"]["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    assert entry["certificate_repair"]["psd_repair_cap_scope"] == "sector-charge-block"
+    # An individual pair occupation block is actually scalar (4 I); this
+    # control instead supplies one local star, whose weighted occupations
+    # are not scalar on the sector. Do not invent a scalar price for it.
+    unsupported = SDP.compile_sdp_problem(h,energy_scope=scope,
+        gram_bases=SDP.u1_charge_graded_gram_bases(4,1,tuple(range(4)))+C.star_coherence_gram_bases(h),
+        u1_charge_graded=True,number_localizing=True)
+    try: NB._sector_diagonal_costs(unsupported,h)
+    except NB.SDPCertificateRepairFailed: pass
+    else: raise AssertionError("nonconstant sector diagonal silently assigned a scalar price")
+
+
 def _real_momentum_irrep_control():
     from contextlib import redirect_stderr
     from io import StringIO
@@ -997,6 +1068,7 @@ def main() -> int:
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
+    _sector_diagonal_repair_control()
     _real_momentum_irrep_control()
     _sparse_multiplier_control()
     _shared_correlation_control()

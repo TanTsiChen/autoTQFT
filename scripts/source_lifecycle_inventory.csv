@@ -454,7 +454,6 @@ prototype/jl/src/Verify.jl,claim-scoped
 prototype/jl/src/Witness.jl,claim-scoped
 prototype/jl/sweep_verify.jl,claim-scoped
 prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped
-prototype/jl/symmetry_a1_s0_replay.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_generate.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_replay.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_spine_identity.jl,claim-scoped
@@ -631,8 +630,6 @@ prototype/spine_origin_v2.py,claim-scoped
 prototype/spine_origin_v2_test.py,claim-scoped
 prototype/st_intake.py,claim-scoped
 prototype/store.py,claim-scoped
-prototype/symmetry_a1_s0.py,claim-scoped
-prototype/symmetry_a1_s0_test.py,claim-scoped
 prototype/symmetry_a1_s1.py,claim-scoped
 prototype/symmetry_a1_s1_campaign.py,claim-scoped
 prototype/symmetry_a1_s1_crosspath.py,claim-scoped

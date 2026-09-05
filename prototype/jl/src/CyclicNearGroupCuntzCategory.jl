@@ -284,23 +284,11 @@ end
 const _CoefficientPair = Tuple{Int,Int}
 const _CoefficientSignature = Tuple{Vararg{NTuple{3,Int}}}
 
-"""Evaluate grouped Cuntz word reduction in one exact coefficient image.
-
-The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
-`QQBar` sum after every matched term pair, this path first records the exact
-coefficient-pair multiset for each output word.  Equal multisets are evaluated
-once in the image selected by `coefficient_image`.  Classification always uses
-the source `QQBar` coefficients and exact algebraic-number equality, so this
-function does not infer or identify coordinates.  Its caller must supply an
-exact coefficient map and independently validate that map.
-"""
-function _multiply_grouped_coefficients(
-        first::_CuntzElement,
-        second::_CuntzElement;
-        coefficient_image=identity,
-        zero_value=Q(0),
+function _group_coefficient_signatures(
+        element_pairs;
         matched_contribution_advance=nothing,
-        grouped_stage_advance=nothing)
+        grouped_stage_advance=nothing,
+        product_stage_advance=nothing)
     report(coordinate) = grouped_stage_advance === nothing ?
         nothing : grouped_stage_advance(coordinate)
     coefficient_ids = Dict{Exact,Int}()
@@ -314,35 +302,60 @@ function _multiply_grouped_coefficients(
         end
         identifier
     end
-    left_terms = [
-        (key, coefficient_id(value)) for (key, value) in first.terms]
-    right_terms = [
-        (key, coefficient_id(value)) for (key, value) in second.terms]
 
     contributions = Dict{_Monomial,Dict{_CoefficientPair,Int}}()
     matched_count = 0
-    for ((u, v), left_id) in left_terms
-        for ((x, y), right_id) in right_terms
-            if _matching_prefix(v, x)
-                tail = _suffix(x, length(v))
-                key = ((u..., tail...), y)
-            elseif _matching_prefix(x, v)
-                tail = _suffix(v, length(x))
-                key = (u, (y..., tail...))
-            else
-                continue
-            end
-            pair = (left_id, right_id)
-            counts = get!(contributions, key) do
-                Dict{_CoefficientPair,Int}()
-            end
-            counts[pair] = get(counts, pair, 0) + 1
-            matched_count += 1
-            if matched_contribution_advance !== nothing &&
-                    matched_count % 64 == 0
-                matched_contribution_advance(matched_count)
+    product_count = length(element_pairs)
+    for (product_index, (first, second)) in enumerate(element_pairs)
+        left_term_count = length(first.terms)
+        right_term_count = length(second.terms)
+        product_stage_advance === nothing || product_stage_advance((
+            state="STARTED",
+            ordinal=product_index,
+            count=product_count,
+            left_terms=left_term_count,
+            right_terms=right_term_count,
+            matched_contributions=0,
+            accumulated_output_keys=length(contributions),
+        ))
+        left_terms = [
+            (key, coefficient_id(value)) for (key, value) in first.terms]
+        right_terms = [
+            (key, coefficient_id(value)) for (key, value) in second.terms]
+        product_matched_count = 0
+        for ((u, v), left_id) in left_terms
+            for ((x, y), right_id) in right_terms
+                if _matching_prefix(v, x)
+                    tail = _suffix(x, length(v))
+                    key = ((u..., tail...), y)
+                elseif _matching_prefix(x, v)
+                    tail = _suffix(v, length(x))
+                    key = (u, (y..., tail...))
+                else
+                    continue
+                end
+                pair = (left_id, right_id)
+                counts = get!(contributions, key) do
+                    Dict{_CoefficientPair,Int}()
+                end
+                counts[pair] = get(counts, pair, 0) + 1
+                matched_count += 1
+                product_matched_count += 1
+                if matched_contribution_advance !== nothing &&
+                        matched_count % 64 == 0
+                    matched_contribution_advance(matched_count)
+                end
             end
         end
+        product_stage_advance === nothing || product_stage_advance((
+            state="RETURNED",
+            ordinal=product_index,
+            count=product_count,
+            left_terms=left_term_count,
+            right_terms=right_term_count,
+            matched_contributions=product_matched_count,
+            accumulated_output_keys=length(contributions),
+        ))
     end
 
     signatures = Dict{_CoefficientSignature,Vector{_Monomial}}()
@@ -363,58 +376,267 @@ function _multiply_grouped_coefficients(
         "unique_signatures", length(signatures),
         "output_keys", length(contributions)))
 
-    image_coefficients = map(coefficient_image, coefficients)
+    (
+        coefficients=coefficients,
+        signatures=signatures,
+        ordered_pairs=sort!(collect(product_pairs)),
+        ordered_signatures=sort!(collect(keys(signatures))),
+        matched_contributions=matched_count,
+        output_keys=length(contributions),
+    )
+end
+
+function _evaluate_coefficient_signatures(
+        grouped;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    image_coefficients = map(coefficient_image, grouped.coefficients)
     T = typeof(zero_value)
     all(value -> value isa T, image_coefficients) ||
         reject("grouped coefficient image changed its value type")
-    products = Dict{_CoefficientPair,T}()
-    ordered_pairs = sort!(collect(product_pairs))
-    for (ordinal, pair) in enumerate(ordered_pairs)
+
+    # Invert the integer signature plan before entering exact field arithmetic.
+    # A pair product can then update every signature that consumes it and die
+    # immediately; no complete exact product table is needed.
+    incidences = [Tuple{Int,Int}[] for _ in grouped.ordered_pairs]
+    for (signature_index, signature) in
+            enumerate(grouped.ordered_signatures)
+        for (left_id, right_id, multiplicity) in signature
+            multiplicity >= 1 ||
+                reject("grouped coefficient multiplicity changed")
+            pair = (left_id, right_id)
+            pair_index = searchsortedfirst(grouped.ordered_pairs, pair)
+            pair_index <= length(grouped.ordered_pairs) &&
+                    grouped.ordered_pairs[pair_index] == pair ||
+                reject("grouped coefficient pair accounting changed")
+            push!(incidences[pair_index], (signature_index, multiplicity))
+        end
+    end
+    foreach(incidence -> sort!(incidence; by=row -> (row[2], row[1])),
+        incidences)
+
+    values = fill(zero_value, length(grouped.ordered_signatures))
+    for (ordinal, pair) in enumerate(grouped.ordered_pairs)
         report((
             "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", ordinal,
-            "product_count", length(ordered_pairs)))
-        products[pair] =
+            "product_count", length(grouped.ordered_pairs)))
+        product =
             image_coefficients[pair[1]] * image_coefficients[pair[2]]
+        prior_multiplicity = 0
+        weighted = product
+        for (signature_index, multiplicity) in incidences[ordinal]
+            if multiplicity != prior_multiplicity
+                weighted = multiplicity == 1 ?
+                    product : multiplicity * product
+                prior_multiplicity = multiplicity
+            end
+            values[signature_index] += weighted
+        end
         report((
             "UNIQUE_COEFFICIENT_PRODUCT_RETURNED", ordinal,
-            "product_count", length(ordered_pairs)))
+            "product_count", length(grouped.ordered_pairs)))
     end
+    values
+end
 
-    weighted_products = Dict{NTuple{3,Int},T}()
+"""Evaluate grouped Cuntz word reduction in one exact coefficient image.
+
+The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
+`QQBar` sum after every matched term pair, this path first records the exact
+coefficient-pair multiset for each output word.  Equal multisets are evaluated
+once in the image selected by `coefficient_image`.  Classification always uses
+the source `QQBar` coefficients and exact algebraic-number equality, so this
+function does not infer or identify coordinates.  Its caller must supply an
+exact coefficient map and independently validate that map.
+"""
+function _multiply_grouped_coefficients(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    grouped = _group_coefficient_signatures(
+        ((first, second),);
+        matched_contribution_advance=matched_contribution_advance,
+        grouped_stage_advance=grouped_stage_advance)
+    values = _evaluate_coefficient_signatures(
+        grouped;
+        coefficient_image=coefficient_image,
+        zero_value=zero_value,
+        grouped_stage_advance=grouped_stage_advance)
+    T = typeof(zero_value)
     terms = Dict{_Monomial,T}()
-    ordered_signatures = sort!(collect(keys(signatures)))
-    for (ordinal, signature) in enumerate(ordered_signatures)
-        report((
-            "ACTIVE_UNIQUE_COEFFICIENT_SIGNATURE", ordinal,
-            "signature_count", length(ordered_signatures),
-            "signature_terms", length(signature)))
-        value = zero_value
-        for entry in signature
-            left_id, right_id, multiplicity = entry
-            weighted = get!(weighted_products, entry) do
-                product = products[(left_id, right_id)]
-                multiplicity == 1 ? product : multiplicity * product
-            end
-            value += weighted
-        end
+    for (signature, value) in zip(grouped.ordered_signatures, values)
         if !iszero(value)
-            for key in signatures[signature]
+            for key in grouped.signatures[signature]
                 terms[key] = value
             end
         end
-        report((
-            "UNIQUE_COEFFICIENT_SIGNATURE_RETURNED", ordinal,
-            "signature_count", length(ordered_signatures)))
     end
     report((
         "GROUPED_EXACT_MULTIPLY_RETURNED",
-        "matched_contributions", matched_count,
-        "unique_operand_coefficients", length(coefficients),
-        "unique_operand_pairs", length(ordered_pairs),
-        "unique_signatures", length(ordered_signatures),
-        "output_keys", length(contributions),
+        "matched_contributions", grouped.matched_contributions,
+        "unique_operand_coefficients", length(grouped.coefficients),
+        "unique_operand_pairs", length(grouped.ordered_pairs),
+        "unique_signatures", length(grouped.ordered_signatures),
+        "output_keys", grouped.output_keys,
         "retained_output_keys", length(terms)))
     terms
+end
+
+function _intern_compact_value!(identifiers::Dict{T,Int}, values::Vector{T},
+        value::T) where T
+    iszero(value) && return 0
+    identifier = get(identifiers, value, 0)
+    if identifier == 0
+        push!(values, value)
+        identifier = length(values)
+        identifiers[value] = identifier
+    end
+    identifier
+end
+
+function _reduce_compact_cuntz_terms!(terms, values, value_ids,
+        alphabet_size::Int;
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    initial_terms = length(terms)
+    rounds = 0
+    collapsed_families = 0
+    while true
+        families = Dict{_Monomial,Tuple{Int,Int,Bool}}()
+        for ((left, right), identifier) in terms
+            isempty(left) && continue
+            isempty(right) && continue
+            token = last(left)
+            token == last(right) || continue
+            1 <= token <= alphabet_size || continue
+            parent = (left[1:(end - 1)], right[1:(end - 1)])
+            prior_identifier, child_count, consistent =
+                get(families, parent, (identifier, 0, true))
+            families[parent] = (
+                prior_identifier,
+                child_count + 1,
+                consistent && prior_identifier == identifier)
+        end
+        complete = [
+            (parent, state[1])
+            for (parent, state) in families
+            if state[2] == alphabet_size && state[3]]
+        isempty(complete) && break
+        deepest = maximum(
+            length(parent[1]) + length(parent[2])
+            for (parent, _identifier) in complete)
+        selected = [
+            (parent, identifier)
+            for (parent, identifier) in complete
+            if length(parent[1]) + length(parent[2]) == deepest]
+        for (parent, child_identifier) in selected
+            for token in 1:alphabet_size
+                child = ((parent[1]..., token), (parent[2]..., token))
+                haskey(terms, child) ||
+                    reject("compact Cuntz sibling accounting changed")
+                delete!(terms, child)
+            end
+            parent_identifier = get(terms, parent, 0)
+            combined_identifier = if parent_identifier == 0
+                child_identifier
+            else
+                _intern_compact_value!(
+                    value_ids, values,
+                    values[parent_identifier] + values[child_identifier])
+            end
+            if combined_identifier == 0
+                delete!(terms, parent)
+            else
+                terms[parent] = combined_identifier
+            end
+        end
+        rounds += 1
+        collapsed_families += length(selected)
+        report((
+            "COMPACT_CUNTZ_REDUCTION_PROGRESS",
+            "round", rounds,
+            "collapsed_families", length(selected),
+            "remaining_keys", length(terms)))
+    end
+    degrees = sort!(unique(
+        length(left) - length(right) for (left, right) in keys(terms)))
+    report((
+        "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+        "initial_nonzero_output_keys", initial_terms,
+        "reduction_rounds", rounds,
+        "collapsed_families", collapsed_families,
+        "retained_keys", length(terms),
+        "retained_degrees", Tuple(degrees)))
+    degrees
+end
+
+function _scalar_value_grouped_coefficients(
+        element_pairs, alphabet_size::Int;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing,
+        product_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    grouped = _group_coefficient_signatures(
+        element_pairs;
+        matched_contribution_advance=matched_contribution_advance,
+        grouped_stage_advance=grouped_stage_advance,
+        product_stage_advance=product_stage_advance)
+    # Reclaim the completed contribution dictionaries before exact evaluation.
+    GC.gc(true)
+    signature_values = _evaluate_coefficient_signatures(
+        grouped;
+        coefficient_image=coefficient_image,
+        zero_value=zero_value,
+        grouped_stage_advance=grouped_stage_advance)
+    T = typeof(zero_value)
+    value_ids = Dict{T,Int}()
+    values = T[]
+    terms = Dict{_Monomial,Int}()
+    nonzero_signatures = 0
+    for (signature, value) in zip(
+            grouped.ordered_signatures, signature_values)
+        identifier = _intern_compact_value!(value_ids, values, value)
+        identifier == 0 && continue
+        nonzero_signatures += 1
+        for key in grouped.signatures[signature]
+            terms[key] = identifier
+        end
+    end
+    report((
+        "GROUPED_EXACT_VALUE_INTERNING_RETURNED",
+        "matched_contributions", grouped.matched_contributions,
+        "unique_operand_coefficients", length(grouped.coefficients),
+        "unique_operand_pairs", length(grouped.ordered_pairs),
+        "unique_signatures", length(grouped.ordered_signatures),
+        "nonzero_signatures", nonzero_signatures,
+        "unique_nonzero_values", length(values),
+        "output_keys", grouped.output_keys,
+        "nonzero_output_keys", length(terms)))
+    # Only compact word labels and their exact intern table survive this point.
+    grouped = nothing
+    signature_values = nothing
+    GC.gc(true)
+    degrees = _reduce_compact_cuntz_terms!(
+        terms, values, value_ids, alphabet_size;
+        grouped_stage_advance=grouped_stage_advance)
+    all(iszero, degrees) ||
+        reject("path inner product is not scalar")
+    isempty(terms) && return zero_value
+    length(terms) == 1 && haskey(terms, ((), ())) ||
+        reject("path inner product is not a scalar identity")
+    values[terms[((), ())]]
 end
 
 """Multiply after grouping exactly repeated `QQBar` coefficient sums."""
@@ -1126,11 +1348,61 @@ function _build_context(
         "image_count", length(rho_images),
         "cached_rho_adjoint_count", length(rho_adjoints));
         observe_only=true)
-    range_sum = _sum_elements(
-        _multiply(rho_images[index], rho_adjoints[index])
-        for index in eachindex(rho_images))
-    _assert_equal(range_sum, _one_element(), alphabet_size,
-        "rho images do not preserve the Cuntz range sum")
+    if coefficient_image === nothing
+        range_sum = _sum_elements(
+            _multiply(rho_images[index], rho_adjoints[index])
+            for index in eachindex(rho_images))
+        _assert_equal(range_sum, _one_element(), alphabet_size,
+            "rho images do not preserve the Cuntz range sum")
+    else
+        product_advance = progress === nothing ? nothing :
+            function(stage)
+                coordinate = if stage.state == "STARTED"
+                    (
+                        "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+                        stage.ordinal,
+                        "image_count", stage.count,
+                        "image_terms", stage.left_terms,
+                        "adjoint_terms", stage.right_terms,
+                    )
+                elseif stage.state == "RETURNED"
+                    (
+                        "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+                        stage.ordinal,
+                        "image_count", stage.count,
+                        "matched_contributions",
+                        stage.matched_contributions,
+                        "accumulated_output_keys",
+                        stage.accumulated_output_keys,
+                    )
+                else
+                    reject("grouped range product state changed")
+                end
+                advance(coordinate; observe_only=true)
+            end
+        terminal_stages = Set((
+            "GROUPED_EXACT_CLASSIFICATION_RETURNED",
+            "GROUPED_EXACT_VALUE_INTERNING_RETURNED",
+            "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+        ))
+        grouped_advance = progress === nothing ? nothing :
+            function(coordinate)
+                terminal = coordinate[1] in terminal_stages
+                tag = terminal ?
+                    "RHO_RANGE_GLOBAL_STAGE_RETURNED" :
+                    "ACTIVE_RHO_RANGE_GLOBAL_STAGE"
+                advance((tag, coordinate...);
+                    observe_only=true, periodic_only=!terminal)
+            end
+        range_scalar = _scalar_value_grouped_coefficients(
+            collect(zip(rho_images, rho_adjoints)), alphabet_size;
+            coefficient_image=coefficient_image.lookup,
+            zero_value=coefficient_image.zero,
+            grouped_stage_advance=grouped_advance,
+            product_stage_advance=product_advance)
+        range_scalar == one(coefficient_image.zero) ||
+            reject("rho images do not preserve the Cuntz range sum")
+    end
     advance(("RHO_RANGE_SUM",))
 
     generators = vcat(s_generators, t_generators)

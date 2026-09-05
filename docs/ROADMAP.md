@@ -90,12 +90,15 @@ The current executable slice is:
    slots produced eight exact successes, four distinct invariant tuples, four
    complete verifier-positive `19/263/0` presentations, and two exact
    Corollary-5 classes in 66.15 seconds. The mechanical arm already reaches
-   both classes, so this is not an identity-yield target. Admit it only as the
-   next matched seed-method calibration: freeze 24 clean-context model
-   directions without exposing the mechanical outcomes or class answer, then
-   compare exact-success rate and residual-evaluation cost under the same
-   complete-category path. Do not infer transfer to Z14 or a permanent model
-   share from this control.
+   both classes, so this is not an identity-yield target. The subsequent
+   source-blind 24-slot local-Codex arm is now terminal under the same complete
+   path. It ties the mechanical arm at eight exact slots, four tuples, four
+   verifier-positive presentations, and two classes, while using 12,567
+   versus 12,515 residual evaluations. Close this measured method hypothesis:
+   it shows no success, class-coverage, or cost advantage and does not transfer
+   to Z14 or set a permanent model share. The next P1-A node is a fresh
+   held-out structured-question audit with deterministic-floor headroom and a
+   cheap complete terminal route; freeze it before another model response.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;

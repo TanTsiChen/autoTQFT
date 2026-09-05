@@ -539,6 +539,18 @@ calibration with a clean-context local-Codex arm under the same
 complete-category terminal boundary. See the
 [dated report](docs/reports/z3-near-group-deterministic-information-floor-2026-09-04.md).
 
+The matched `Z3+3` seed-method calibration is also terminal at exact detached
+commit `62897847`. A frozen zero-tool local-Codex response supplied the same
+24-slot denominator without access to the mechanical outcomes or exact class
+answer. Both arms returned 8/24 exact slots, four distinct exact tuples, four
+complete verifier-positive `19/263/0` presentations, and the same two exact
+Corollary-5 classes. The model arm used 12,567 residual evaluations versus
+12,515 for the mechanical arm, so the frozen method hypothesis has no measured
+success, class-coverage, or cost advantage. No repository runner/schema,
+campaign, permanent model share, Z14 transfer claim, or category row was
+added. See the
+[matched report](docs/reports/z3-near-group-matched-s3-calibration-2026-09-04.md).
+
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty
 workspace, with user configuration/rules excluded, read-only execution,

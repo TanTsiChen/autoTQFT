@@ -284,6 +284,27 @@ end
 const _CoefficientPair = Tuple{Int,Int}
 const _CoefficientSignature = Tuple{Vararg{NTuple{3,Int}}}
 
+mutable struct _GroupedExactProductCache
+    coefficient_ids::Dict{Exact,Int}
+    coefficients::Vector{Exact}
+    products::Dict{_CoefficientPair,Exact}
+end
+
+_GroupedExactProductCache() = _GroupedExactProductCache(
+    Dict{Exact,Int}(), Exact[], Dict{_CoefficientPair,Exact}())
+
+function _coefficient_id!(cache::_GroupedExactProductCache, value::Exact)
+    identifier = get(cache.coefficient_ids, value, 0)
+    identifier != 0 && return identifier
+    push!(cache.coefficients, value)
+    identifier = length(cache.coefficients)
+    cache.coefficient_ids[value] = identifier
+    identifier
+end
+
+_commutative_pair(left::Int, right::Int) =
+    left <= right ? (left, right) : (right, left)
+
 """Multiply after grouping exactly repeated coefficient sums.
 
 The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
@@ -297,24 +318,22 @@ function _multiply_grouped_exact(
         first::_CuntzElement,
         second::_CuntzElement;
         matched_contribution_advance=nothing,
-        grouped_stage_advance=nothing)
+        grouped_stage_advance=nothing,
+        product_cache=nothing)
     report(coordinate) = grouped_stage_advance === nothing ?
         nothing : grouped_stage_advance(coordinate)
-    coefficient_ids = Dict{Exact,Int}()
-    coefficients = Exact[]
-    coefficient_id = function(value)
-        identifier = get(coefficient_ids, value, 0)
-        if identifier == 0
-            push!(coefficients, value)
-            identifier = length(coefficients)
-            coefficient_ids[value] = identifier
-        end
-        identifier
-    end
+    cache = product_cache === nothing ?
+        _GroupedExactProductCache() : product_cache
+    cache isa _GroupedExactProductCache ||
+        reject("grouped exact product cache has the wrong type")
     left_terms = [
-        (key, coefficient_id(value)) for (key, value) in first.terms]
+        (key, _coefficient_id!(cache, value))
+        for (key, value) in first.terms]
     right_terms = [
-        (key, coefficient_id(value)) for (key, value) in second.terms]
+        (key, _coefficient_id!(cache, value))
+        for (key, value) in second.terms]
+    operand_ids = Set{Int}(last(term) for term in left_terms)
+    union!(operand_ids, (last(term) for term in right_terms))
 
     contributions = Dict{_Monomial,Dict{_CoefficientPair,Int}}()
     matched_count = 0
@@ -329,7 +348,10 @@ function _multiply_grouped_exact(
             else
                 continue
             end
-            pair = (left_id, right_id)
+            # QQBar is a commutative field, so the two operand orders have
+            # one exact product.  The Cuntz word reduction above remains
+            # directional and unchanged.
+            pair = _commutative_pair(left_id, right_id)
             counts = get!(contributions, key) do
                 Dict{_CoefficientPair,Int}()
             end
@@ -355,23 +377,35 @@ function _multiply_grouped_exact(
     report((
         "GROUPED_EXACT_CLASSIFICATION_RETURNED",
         "matched_contributions", matched_count,
-        "unique_operand_coefficients", length(coefficients),
+        "unique_operand_coefficients", length(operand_ids),
         "unique_operand_pairs", length(product_pairs),
         "unique_signatures", length(signatures),
         "output_keys", length(contributions)))
 
-    products = Dict{_CoefficientPair,Exact}()
     ordered_pairs = sort!(collect(product_pairs))
+    fresh_product_count = 0
+    reused_product_count = 0
     for (ordinal, pair) in enumerate(ordered_pairs)
+        if haskey(cache.products, pair)
+            reused_product_count += 1
+            continue
+        end
         report((
             "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", ordinal,
             "product_count", length(ordered_pairs)))
-        products[pair] =
-            coefficients[pair[1]] * coefficients[pair[2]]
+        cache.products[pair] =
+            cache.coefficients[pair[1]] * cache.coefficients[pair[2]]
+        fresh_product_count += 1
         report((
             "UNIQUE_COEFFICIENT_PRODUCT_RETURNED", ordinal,
             "product_count", length(ordered_pairs)))
     end
+    report((
+        "GROUPED_EXACT_PRODUCT_CACHE_RETURNED",
+        "fresh_products", fresh_product_count,
+        "reused_products", reused_product_count,
+        "retained_products", length(cache.products),
+        "retained_coefficients", length(cache.coefficients)))
 
     weighted_products = Dict{NTuple{3,Int},Exact}()
     terms = Dict{_Monomial,Exact}()
@@ -385,7 +419,7 @@ function _multiply_grouped_exact(
         for entry in signature
             left_id, right_id, multiplicity = entry
             weighted = get!(weighted_products, entry) do
-                product = products[(left_id, right_id)]
+                product = cache.products[(left_id, right_id)]
                 multiplicity == 1 ? product : Q(multiplicity) * product
             end
             value += weighted
@@ -402,7 +436,7 @@ function _multiply_grouped_exact(
     report((
         "GROUPED_EXACT_MULTIPLY_RETURNED",
         "matched_contributions", matched_count,
-        "unique_operand_coefficients", length(coefficients),
+        "unique_operand_coefficients", length(operand_ids),
         "unique_operand_pairs", length(ordered_pairs),
         "unique_signatures", length(ordered_signatures),
         "output_keys", length(contributions),
@@ -923,6 +957,7 @@ function _build_context(invariants, advance, progress)
         "cached_rho_adjoint_count", length(rho_adjoints),
         "cached_unitary_adjoint_count", length(unitary_adjoints));
         observe_only=true)
+    grouped_exact_product_cache = _GroupedExactProductCache()
     for left in 1:alphabet_size, right in 1:alphabet_size
         pair_profile = (
             "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
@@ -943,7 +978,8 @@ function _build_context(invariants, advance, progress)
         product = _multiply_grouped_exact(
             rho_adjoints[left], rho_images[right];
             matched_contribution_advance=matched_contribution_advance,
-            grouped_stage_advance=grouped_stage_advance)
+            grouped_stage_advance=grouped_stage_advance,
+            product_cache=grouped_exact_product_cache)
         progress === nothing || advance((
             pair_profile..., "SCALAR_REDUCTION",
             "product_terms", length(product.terms));

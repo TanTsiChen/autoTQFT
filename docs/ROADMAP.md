@@ -76,31 +76,44 @@ The current executable slice is:
    owner with one dimension-general elementary-2 implementation. Its 896
    labelled parameters form sixteen `GL(3,2)` orbits; one fixed member reaches
    complete `88/722/71` `N/F/R`, qualified verification, SP2, atomic retention,
-   and public reopen in about 110 seconds. This makes the denominator
-   computationally usable but does not open S3. First decide whether a bounded
-   proposal question gives the model scientific information beyond arbitrary
-   selection among a classified family; otherwise retain E3 as a stress/control
-   family and choose a broader ansatz.
+   and public reopen in about 110 seconds. The completed question audit rejects
+   E3 for an LLM identity-yield pilot: a cheap invariant leaves only two orbits
+   per fibre, while the four-slot deterministic floor can select four distinct
+   fibres. E3 therefore remains a stress/control family. The next fixed
+   odd-metaplectic `so(5)_2` feasibility member at `f18d8e4e` now reaches
+   complete `58/725/47` `N/F/R`, 65,946 pentagons, 7,224 hexagons, SP2,
+   atomic retention, and public reopen through the common path. This is a
+   second non-pointed complete route, not permission to expose the tiny
+   classified parameter set to an LLM or open a campaign. With its report and
+   full gate closed, audit a broader structured symmetry ansatz whose
+   proposal coordinate can change completion or identity yield; freeze the
+   deterministic information floor before assigning any model slots.
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
-   P1-R116 at `b201018b` is the current protected refactor checkpoint. It makes
+   P1-R116 at `b201018b` remains the latest protected refactor checkpoint. It
+   makes
    live `ScalarIdentity.jl` the sole Julia source owner of current canonical
    based-ring, saturated-lattice, and SP2 mathematics; retained `Spine.jl`
    compatibility consumers delegate to it while distinct legacy short-ID and
    multi-member catalogue logic remains isolated. The cut removes 444 physical
    source lines, and its exact-output consumer controls plus clean-safe-copy
-   development gate pass. The inventory is now 62 live-core plus 625
-   claim-scoped executables, 687 sources and 284,892 lines.
+   development gate pass. Its inventory is 62 live-core plus 625 claim-scoped
+   executables, 687 sources and 284,892 lines. The later metaplectic science
+   increment brings the current head to 66 live-core plus 625 claim-scoped
+   executables, 691 sources and 285,893 lines; the next contraction audit must
+   account for those consumers rather than treating the refactor checkpoint as
+   the current tree.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
    compare its retained proposition with the current live owner, run a
    proposition-sized non-weakening control, and remove the obsolete cluster in
    the same increment. Do not prefer tiny wrapper cuts merely to advance a
    refactor counter, and do not migrate Julia to Python without one fixed exact
    workload and named consumer. P1-R115 is the protected predecessor, while
-   `acba2fbf` remains the current scientific-kernel checkpoint. P1-R115 removes
+   `acba2fbf` remains the protected rank-16 scientific-kernel checkpoint.
+   P1-R115 removes
    the closed residual own-canon known-match
    predecessor and two controls: three claim-scoped executables and 1,221
    source lines. The live complete-category path, retained causal-survivor and
@@ -313,9 +326,10 @@ kept after cutover, and generic solver review precedes canonical-verifier
 migration. The current preservation evidence and execution gate are recorded
 in the [2026-08-30 capability-preservation audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md).
 
-#### Current P1-R checkpoint
+#### Latest protected P1-R checkpoint
 
-P1-R116 is the current protected checkpoint. Its lifecycle inventory has 62
+P1-R116 is the latest protected refactor checkpoint. Its lifecycle inventory
+has 62
 `live-core` and 625 `claim-scoped` executable sources: 687 files and 284,892
 physical source lines. It makes `ScalarIdentity.jl` the sole Julia source
 owner of current canonical based-ring, saturated-lattice, and SP2 mathematics
@@ -720,8 +734,23 @@ The independently checked denominator has 896 labelled points and sixteen
 is atomically retained, and reopens publicly. The retained run takes 110.15
 seconds, peaks at 6,515,343,360 bytes RSS, and uses zero swaps; SP2 remains the
 dominant stage. This closes feasibility only. The next P1-A node is a
-proposal-question/matched-control review, not automatic campaign code. See the
+proposal-question/matched-control review, not automatic campaign code. That
+review is now terminal: the self-braiding multiset partitions the sixteen
+orbits into eight two-member fibres, so the deterministic floor can guarantee
+four distinct fibres and an E3 model arm has no identity-yield headroom. Keep
+E3 as a stress/control family. See the
 [E3 feasibility report](reports/braided-ty-e3-pre-s3-feasibility-2026-09-04.md).
+
+The successor fixed odd-metaplectic control implements only the rank-six
+`so(5)_2` member `(p,r,kappa,lambda)=(2,1,1,1)` from the exact published
+formulas. It emits complete `58/725/47` `N/F/R`; the unchanged verifier checks
+65,946 pentagons and 7,224 hexagons before SP2, atomic retention, and public
+reopen. The constructor itself checks fusion associativity and exact F-matrix
+orthogonality but claims no category verdict. Keep the remaining classified
+parameters, generic family code, and campaign routing closed. The next P1-A
+decision is a broader proposal-question audit with a measured deterministic
+information floor, not automatic LLM execution. See the
+[odd-metaplectic feasibility report](reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
 
 The frozen A1 level-14 A0 JSON is an authority-free performance denominator,
 not an active search owner. Its dedicated real harness and executable manifest

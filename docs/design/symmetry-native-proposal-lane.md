@@ -76,8 +76,8 @@ not eliminate complete verification in the search path.
 ## Maintained finite-symmetry reference path
 
 The live implementation under `prototype/autotqft/` supports small
-finite-symmetry scalar families, pointed-V4 controls, and one pre-S2
-`Z/2 x Z/4` pointed-quadratic constructor profile:
+finite-symmetry scalar families, pointed controls, elementary-2 braided
+Tambara--Yamagami controls, and one fixed odd-metaplectic formula member:
 
 - `search` validates parameters and constructs exact family data;
 - `completion` accounts for the complete presentation;
@@ -85,16 +85,33 @@ finite-symmetry scalar families, pointed-V4 controls, and one pre-S2
 - `identity` computes exact SP2 identity; and
 - `evidence` retains and publicly reopens the result.
 
-These known examples qualify the common path. Real-model calibration state and
-the next selected stratum are owned by [status](../../STATUS.md) and the
+These known examples qualify the common path. Campaign activation remains a
+separate decision from constructor availability. Real-model calibration state
+and the next selected stratum are owned by [status](../../STATUS.md) and the
 [roadmap](../ROADMAP.md).
 
 The `Z/2 x Z/4` profile enumerates its 64 compact source parameters and exactly
 partitions their quadratic traces into 30 automorphism orbits. One designated
-control and one nontrivial mate have traversed the complete retained path and
-share an SP2 identity. It is not a campaign or a source-blind experiment.
+control and one nontrivial mate first qualified the complete retained path. The
+later held-out four-plus-four S2 trial used only the other 29 representatives:
+all eight slots completed, each arm yielded four distinct SP2 identities, and
+two identities were shared between arms. It remains a bounded source-blind
+observation, not a full-family campaign, method-advantage, or novelty verdict.
 Constructor-domain coverage, verifier-positive member coverage, full SP2
 partition coverage, and external novelty remain separate denominators.
+
+The shared elementary-2 Tambara--Yamagami owner retains every V4 complete spec
+byte-for-byte and adds a fixed complete E3 control. E3's sixteen parameter
+orbits are computationally usable, but a cheap self-braiding invariant leaves
+only two orbits per fibre. The deterministic four-slot floor can guarantee
+four distinct fibres, so this denominator is retained for stress/regression
+rather than used as an LLM identity-yield campaign.
+
+The odd-metaplectic owner admits only `so(5)_2` with
+`(p,r,kappa,lambda)=(2,1,1,1)`. It binds the published exact formulas and
+complete spec digest, then uses the same verifier, identity, and evidence
+owners as every other finite-symmetry member. It establishes fixed-member
+feasibility only; no generic metaplectic family or campaign exists.
 
 One claim-scoped finite-symmetry campaign owner may freeze and execute a whole
 supported constructor denominator. Each member remains an ordinary retained

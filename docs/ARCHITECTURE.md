@@ -370,6 +370,20 @@ It is absent from the family campaign registry: its sixteen parameter orbits
 and usable fixed-member runtime authorize pre-S3 feasibility only, not a
 campaign, model allocation, family quotient, or novelty claim.
 
+The live `search.metaplectic` owner is an even narrower fixed-formula path. It
+admits only the odd-metaplectic `so(5)_2` parameter
+`(p,r,kappa,lambda)=(2,1,1,1)` and binds the parameter, formula source,
+implementation closure, complete-coordinate counts, and exact spec digest.
+Completion invokes the existing `backends.julia_process` boundary to run
+`OddMetaplecticSO5.jl`, which materializes the published exact `N/F/R` table
+and performs only formula-local associativity and orthogonality checks. The
+ordinary canonical verifier remains the sole pentagon/hexagon verdict owner;
+the ordinary identity and evidence stages remain the sole SP2, atomic
+retention, and reopen owners. This adds neither a generic metaplectic family,
+campaign, proposal transport, solver shortcut, nor second process framework.
+The process adapter is live because both a current completion path and the
+bounded Z14 research path consume the same scrubbed Julia invocation contract.
+
 `Z/4 x Z/4` is not a live profile. Its fixed rank-16 resource diagnostic uses
 the generic two-factor formula outside repository routing, then invokes the
 existing scalar verifier and identity kernels directly. The verifier closes

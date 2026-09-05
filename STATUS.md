@@ -12,9 +12,9 @@ order.
 
 The live theory implementation is:
 
-- 27 Python live-core sources (about 6,800 lines) under
+- 30 Python live-core sources (7,962 lines) under
   `prototype/autotqft/`;
-- 14 Julia live-core sources (about 4,200 lines) in the selected exact-kernel
+- 16 Julia live-core sources (4,667 lines) in the selected exact-kernel
   closure;
 - explicit stages for search, completion, verification, identity, and evidence;
 - no flat `prototype/*.py` live owner;
@@ -22,12 +22,26 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The braided-TY E3 implementation checkpoint is `c7aa7439`, with shared
-six-family regression coverage at `d1dacad1`; P1-R116 at `b201018b` is the
-current protected refactor checkpoint, with P1-R115 at `2b9f0589` as its
-predecessor. The lifecycle inventory now contains 687 executable sources and
-284,892 physical source lines: 62
-`live-core`, 625 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The current scientific code checkpoint is the fixed odd-metaplectic member at
+`f18d8e4e`. P1-R116 at `b201018b` remains the latest protected refactor
+checkpoint, with P1-R115 at `2b9f0589` as its predecessor. The lifecycle
+inventory now contains 691 executable sources and 285,893 physical source
+lines: 66 `live-core`, 625 `claim-scoped`, 0 `historical`, and 0 pending
+`retire`.
+
+The bounded odd-metaplectic feasibility increment fixes only the rank-six
+`so(5)_2` member `(p,r,kappa,lambda)=(2,1,1,1)` from the published exact
+formulas. It materializes complete exact `58/725/47` `N/F/R`, passes 65,946
+pentagon and 7,224 hexagon predicates in the unchanged canonical verifier,
+receives an SP2 identity, is retained atomically, and passes fresh public
+reopen. The fixed constructor checks all 1,296 fusion-associativity instances
+and 315 exact orthogonal F matrices but owns no coherence verdict. This proves
+one non-pointed exact formula path, not a family campaign, classification,
+novelty, LLM allocation, or release result. The complete clean-safe-copy gate
+passes in 235.54 seconds with 2,912,894,976 bytes peak RSS and zero swaps.
+Details are in the
+[odd-metaplectic feasibility report](docs/reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
+
 The bounded braided-TY E3 feasibility increment replaces the V4-only formula
 owner with one dimension-general elementary-2 owner, retains byte-identical
 complete V4 specs, and sends one fixed non-pointed rank-nine E3 member through
@@ -491,9 +505,15 @@ passes 101,952 pentagons and 16,272 hexagons, receives
 `SP2-sha256-3c6aa848afab994e8a8ecfdf366c8b56cc070d41e74771581c952befc6f37b66`,
 is atomically retained, and passes fresh public reopen. The retained run takes
 110.15 seconds with 6,515,343,360 bytes peak RSS and zero swaps; the exact
-clean-safe-copy gate also passes. This closes pre-S3 feasibility only. S3
-requires a separate proposal-question and matched-control review; no campaign
-or permanent proposer share has been selected.
+clean-safe-copy gate also passes. This closes its pre-S3 feasibility only. A
+subsequent invariant audit rejects E3 as the next LLM question: a self-braiding
+invariant already separates the sixteen parameter orbits into eight two-member
+fibres, so the four-slot deterministic floor can guarantee four distinct
+identities without SP2 and leaves no identity-yield headroom for a model arm.
+E3 remains a complete stress/control family. The selected successor is the
+single fixed odd-metaplectic `so(5)_2` member described above; it establishes
+another complete non-pointed route but deliberately does not open a parameter
+campaign or assign an LLM share.
 
 S1 retains two explicit transports under one response and downstream
 contract. Development uses an ephemeral local Codex CLI in a fresh empty
@@ -869,13 +889,15 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R116 is the current protected refactor checkpoint. It contains 687
+P1-R116 remains the latest protected refactor checkpoint. It contains 687
 executable sources and 284,892 physical source lines, including the
 62-source live core. It follows P1-R115 and makes `ScalarIdentity.jl` the sole
 Julia source owner of current canonical based-ring, saturated-lattice, and
 SP2 mathematics while retaining distinct `Spine.jl` compatibility roles.
 The cut removes 444 lines. Its exact clean-safe-copy gate passed at `b201018b`
 in 215.42 seconds with 2,905,751,552 bytes peak RSS and zero swaps.
+The later fixed odd-metaplectic science increment brings the current tree to
+691 executable sources and 285,893 lines, including a 66-source live core.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.

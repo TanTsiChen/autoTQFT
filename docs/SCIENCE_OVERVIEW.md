@@ -92,6 +92,10 @@ An LLM is expected to be most useful for compact parameters, structured
 ansätze, decompositions, or heuristics. It does not remove the need to compute
 complete `F/R`. Its allocation is learned from terminal verified and distinct
 identity yield, cost, and failure classes; no permanent percentage is assumed.
+Before assigning model slots, measure the deterministic orbit and cheap-
+invariant floor. A finite family whose deterministic arm already saturates the
+slot-level identity-yield ceiling is a control, not an informative LLM
+proposal question.
 
 GAP is useful for finite groups, characters, cohomology, orbits, and
 representations. It is not assumed to replace a generic symbolic pentagon

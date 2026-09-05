@@ -34,7 +34,8 @@ No method receives validity, identity, novelty, writer, or release authority.
 ```text
 stage-shaped live vertical (M0, closed)
         |
-        +--> symmetry method calibration (S1) --> source-blind stratum (S2)
+        +--> symmetry calibration (S1) --> source-blind stratum (S2)
+        |                                  --> non-pointed question audit
         |
         +--> repository contraction (P1-R, concurrent)
         |
@@ -83,17 +84,16 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-P1-R107 removed only the retired generic detached operations
-layer. Exact C4/NOCAT environment freezing moves to `nocat_recert.py`, while
-claim-specific execution/resume, frozen safe copies, visible `tmux`, ordinary
-Git publication, and all mathematical kernels remain. This is repository
-contraction, not a change to the proposal-completion-verification chain.
-
-P1-R108 removes the separate unconsumed agent-profile/generated-prompt adapter
-cluster. The typed artifact contracts and bounded direct S1 request owner stay;
-no generic agent role, vendor projection, or stale prompt is required to run
-the scientific vertical. Its exact detached full gate passed at commit
-`e444d40a`; P1-R108 is the protected checkpoint.
+P1-R116 is the latest protected refactor checkpoint. It makes
+`ScalarIdentity.jl` the sole Julia owner of the shared current based-ring,
+canonical-pullback, saturated-lattice, and SP2 mathematics while retaining
+only distinct legacy catalogue and short-ID behavior in `Spine.jl`. Its exact
+consumer differential and full safe-copy gate pass, and it removes 444 lines.
+The later fixed metaplectic science increment brings the current tree to 691
+executable sources and 285,893 lines, still far above both exit ceilings. The
+next cut begins from a fresh whole-consumer, dynamic-binding, artifact, and
+protected-computation audit; chronological or tiny wrapper deletion is not an
+acceptable substitute.
 
 ## S1 — matched symmetry proposal calibration
 
@@ -159,10 +159,12 @@ Exact plan
 `symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27`
 binds that denominator, source firewall, proposal information, method rules,
 complete-category success contract, and absence of permanent method share.
-It is not registered as a full-family campaign and has not opened model
-generation or category execution. Implement the minimum plan-consuming
-response/proposer boundary next; every selected slot must then use the existing
-completion, verifier, SP2, retention, and public-reopen path.
+It is not registered as a full-family campaign. Its minimum response consumer
+accepted one frozen zero-tool local-Codex response, and all four model plus four
+deterministic slots then used the existing completion, verifier, SP2,
+retention, and public-reopen path. Both arms produced four distinct identities,
+with two shared and two arm-only identities per arm. This single observation
+does not establish model advantage or a permanent allocation.
 
 Extend constructors only when the compact parameter deterministically yields
 complete exact data. Reject cheap structural impossibilities before exact
@@ -171,6 +173,30 @@ a family-specific shortcut around verification or identity.
 
 A terminal S2 result can be a source-blind verified candidate. Novelty still
 requires a separately scoped external comparison.
+
+## Pre-S3 — non-pointed symmetry question selection
+
+The first non-pointed control generalizes the shared braided
+Tambara--Yamagami formulas from V4 to `E3=(Z/2)^3`. Its 896 labelled points
+form sixteen `GL(3,2)` orbits, and one fixed rank-nine member completes and
+passes the common exact terminal path. A later self-braiding audit partitions
+the sixteen orbits into eight two-member fibres. A four-slot deterministic arm
+can therefore guarantee four distinct fibres before SP2, so E3 supplies no
+identity-yield headroom for a four-slot model arm. Keep it as a complete
+stress/control family rather than opening S3 there.
+
+The next bounded control fixes only odd-metaplectic `so(5)_2` at
+`(p,r,kappa,lambda)=(2,1,1,1)`. Published formulas materialize complete exact
+`58/725/47` `N/F/R`; the unchanged verifier checks 65,946 pentagons and 7,224
+hexagons before SP2, atomic retention, and public reopen. This qualifies a
+second non-pointed exact-formula route. It does not authorize a generic
+metaplectic family, campaign, or LLM parameter choice.
+
+Before any S3 execution, select a broader structured ansatz and measure the
+deterministic orbit and cheap-invariant floor. The model-visible coordinate
+must be capable of changing completion success, cost, or complete distinct
+identity yield beyond that floor. Otherwise retain the ansatz as a
+deterministic control and do not spend model slots.
 
 ## Z5 — exact near-group closure
 

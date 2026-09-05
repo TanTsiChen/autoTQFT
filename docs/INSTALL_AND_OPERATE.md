@@ -114,6 +114,7 @@ vertical can be checked with:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
@@ -317,6 +318,12 @@ Store the sole frozen snapshot under persistent local work storage, for example
 `$AUTOTQFT_WORK/checkouts/<task>-<commit>`. Do not use a system temporary
 directory for the only copy of a known-long task's checkout; temporary
 checkouts are reserved for bounded disposable gates and probes.
+
+After loading machine-local configuration inside a safe copy, resolve and
+check `AUTOTQFT_DATA`, `AUTOTQFT_WORK`, `JULIA_DEPOT_PATH`, and
+`JULIA_VERIFY_PROJECT` explicitly. Each must name the intended existing
+external directory or that safe copy's Julia project; a path derived from the
+primary worktree's current directory is not a valid binding.
 
 Before launch, record:
 

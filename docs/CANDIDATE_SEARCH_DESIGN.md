@@ -98,6 +98,17 @@ terminal and publicly reopened. Both arms produced four distinct SP2
 identities, with two identities shared; this is one development observation,
 not a method-advantage or novelty verdict.
 
+The next non-pointed question audit demonstrates why constructor availability
+does not imply an LLM allocation. Braided-TY E3 has sixteen exact parameter
+orbits, but a cheap self-braiding invariant partitions them into eight
+two-member fibres. Four deterministic slots can guarantee four distinct
+fibres, which is already the maximum four-slot identity yield. E3 therefore
+remains a complete stress/control family. A successor fixed odd-metaplectic
+`so(5)_2` member completes exact `N/F/R` and passes the common terminal path,
+but its tiny classified parameter set is likewise not exposed as a model
+choice. The next proposal denominator must be selected only after measuring
+this deterministic information floor.
+
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 
 ## Allocation and scoring
@@ -215,8 +226,10 @@ The maintained vertical is under:
 Claim-scoped generic solvers and past campaigns remain in the flat prototype
 corpus. Do not add compatibility imports from the live package to those files.
 The shared pointed-quadratic owner currently contains the frozen V4 profile
-and the pre-S2 `Z/2 x Z/4` profile; it is one constructor implementation, not
-two scientific workflows.
+and the held-out `Z/2 x Z/4` profile; it is one constructor implementation, not
+two scientific workflows. The shared braided-TY owner covers V4 and fixed E3
+controls, while the odd-metaplectic owner covers only one fixed published
+member. Neither constructor's presence opens a campaign or family census.
 
 ## Deliberate nondecisions
 

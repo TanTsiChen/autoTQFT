@@ -115,13 +115,21 @@ The current executable slice is:
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
-   P1-R118 at `680e9faf` is the latest protected refactor code checkpoint. It
+   P1-R119 at `dd74e4dc` is the latest protected refactor code checkpoint. It
+   removes the unconsumed candidate external-error admission owner, its sole
+   test, and two private schemas without adding a replacement mechanism. The
+   retained dossier validator, unresolved source-universe accounting, and ADR
+   0031/0045 release requirements remain; focused controls and the full gate
+   pass. The current inventory is 66 live-core plus 612 claim-scoped
+   executables: 678 sources and 279,575 lines. P1-R118 is the protected
+   predecessor.
+   P1-R118 at `680e9faf`
    replaces four R4_005-specific archive/wrapper layers with one direct
    complete proposal-to-verifier/C6/SP2 control. The same complete exact
    `30/335/23` `N/F/R`, ordinary verifier outcome, independent C6 outcomes,
    and fusion/braided SP2 IDs pass, as does the full gate. The current
-   inventory is 66 live-core plus 614 claim-scoped executables: 680 sources
-   and 281,194 lines. P1-R117 remains the protected predecessor.
+   inventory was 66 live-core plus 614 claim-scoped executables: 680 sources
+   and 281,194 lines.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
    compare its retained proposition with the current live owner, run a
    proposition-sized non-weakening control, and remove the obsolete cluster in
@@ -350,16 +358,22 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Latest protected P1-R checkpoint
 
-P1-R118 is the latest protected refactor code checkpoint. Its lifecycle
-inventory has 66 `live-core` and 614 `claim-scoped` executable sources: 680
-files and 281,194 physical source lines. It removes eight R4-specific
+P1-R119 is the latest protected refactor code checkpoint. Its lifecycle
+inventory has 66 `live-core` and 612 `claim-scoped` executable sources: 678
+files and 279,575 physical source lines. It removes the unconsumed candidate
+external-error admission owner, its sole test, and two private schemas while
+retaining the generic dossier validator, unresolved source-universe records,
+and the stronger ADR 0031/0045 release requirements. The clean-safe-copy gate
+passed at `dd74e4dc` in 215.93 seconds with 2,897,903,616 bytes peak RSS and
+zero swaps. This remains above both maintainability ceilings. P1-R118 is the
+protected predecessor.
+
+P1-R118 removes eight R4-specific
 archive/wrapper executables and four private schemas while retaining one
 direct complete R4_005 control through ordinary verification, fresh
 independent C6, and byte-identical SP2. The complete focused control passed in
 68.93 seconds and the clean-safe-copy gate passed at `680e9faf` in 232.04
-seconds with 2,913,959,936 bytes peak RSS and zero swaps. This remains above
-both the 300-file and 120,000-line maintainability ceilings. P1-R117 is the
-protected predecessor. The sequence
+seconds with 2,913,959,936 bytes peak RSS and zero swaps. The sequence
 builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete

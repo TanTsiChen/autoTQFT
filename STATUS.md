@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R118 at `680e9faf` is the latest protected refactor code
-checkpoint, with P1-R117 at `3dac6d8d` as its predecessor. The lifecycle
-inventory now contains 680 executable sources and 281,194 physical source
-lines: 66 `live-core`, 614 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R119 at `dd74e4dc` is the latest protected refactor code
+checkpoint, with P1-R118 at `680e9faf` as its predecessor. The lifecycle
+inventory now contains 678 executable sources and 279,575 physical source
+lines: 66 `live-core`, 612 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`.
 
 The bounded odd-metaplectic feasibility increment fixes only the rank-six
@@ -41,6 +41,17 @@ novelty, LLM allocation, or release result. The complete clean-safe-copy gate
 passes in 235.54 seconds with 2,912,894,976 bytes peak RSS and zero swaps.
 Details are in the
 [odd-metaplectic feasibility report](docs/reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
+
+P1-R119 removes the unconsumed generic external-error admission-receipt
+prototype, its sole control, and two private schemas: 2,055 lines total, with
+no replacement mechanism. The retained v2 dossier validator still enforces
+the exact theorem, independent replay, our-side audit, control, and human-
+expert review structure; the GHY source universe still retains every missing
+or conflicting record as unresolved. ADR 0031/0045 requirements for released
+source inventory, content/runtime closure, authenticated review, and five-
+disposition assembly remain open. Focused retained-boundary controls and the
+complete clean-safe-copy gate pass. Details are in the
+[P1-R119 contraction report](docs/reports/p1-r119-external-error-admission-contraction-2026-09-04.md).
 
 P1-R118 reduces the R4_005 A1 level-7 even-subcategory route to one direct
 proposal-to-verifier control. The retained source-blind proposal still emits
@@ -956,13 +967,19 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R118 is the latest protected refactor code checkpoint. It removes the four
+P1-R119 is the latest protected refactor code checkpoint. It removes the
+unconsumed candidate external-error admission owner, its sole test, and two
+private schemas without weakening the retained dossier validator, unresolved
+source-universe accounting, or ADR 0031/0045 release requirements. Its focused
+pre/post boundaries and exact clean-safe-copy gate pass. The current tree
+contains 678 executable sources and 279,575 lines, including a 66-source live
+core. P1-R118 remains its protected predecessor.
+
+P1-R118 removes the four
 R4-specific archive/wrapper layers and their tests/schemas while retaining one
 direct complete R4_005 proposal, ordinary exact verification, fresh
 independent C6, and byte-identical SP2 identity control. Its pre-cut five-stage
-baseline, post-cut complete control, and exact clean-safe-copy gate pass. The
-current tree contains 680 executable sources and 281,194 lines, including a
-66-source live core. P1-R117 remains its protected predecessor.
+baseline, post-cut complete control, and exact clean-safe-copy gate pass.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.

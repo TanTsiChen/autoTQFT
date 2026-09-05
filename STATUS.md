@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-09-04.
+Last structural review: 2026-09-05.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -28,6 +28,19 @@ checkpoint, with P1-R119 at `dd74e4dc` as its predecessor. The lifecycle
 inventory now contains 672 executable sources and 276,966 physical source
 lines: 66 `live-core`, 606 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`.
+
+The subsequent fixed Z14 relative coefficient-home diagnostic is positive
+without retaining source code. From frozen commit `52e97463`, one exact
+degree-48 field replays all 331 selected operand coordinates and all six fixed
+Cuntz products exactly. The five off-diagonal pair core falls from 218.141
+seconds under `QQBar` to 0.349 seconds in the field, a 625.09x same-run
+speedup. Field construction and coordinate replay cost 5,175.121 and 201.315
+seconds, respectively; their protected-baseline break-even point is about 138
+off-diagonal pairs, below the complete block's 756. This is a positive method
+result, not a complete Z14 category or implementation authority. The next
+P1-A increment is a separately preregistered, minimal integration differential
+inside the existing Cuntz owner. Details are in the
+[relative coefficient-home report](docs/reports/z14-relative-coefficient-home-feasibility-2026-09-05.md).
 
 The bounded odd-metaplectic feasibility increment fixes only the rank-six
 `so(5)_2` member `(p,r,kappa,lambda)=(2,1,1,1)` from the published exact

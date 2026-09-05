@@ -107,9 +107,16 @@ The current executable slice is:
    its 69-line candidate was removed. A separately frozen signed-cancellation
    diagnostic then reduced 38 terms to 22 per pair but improved the five-pair
    core only 1.46x, below its preregistered 2x threshold, so it added no code.
-   The next P1-A node is a bounded common-coefficient-home feasibility audit,
-   not another model response or a full Z14 restart. See the
-   [held-out question audit](reports/p1-a-held-out-question-and-z14-product-cache-audit-2026-09-04.md).
+   The subsequent bounded common-coefficient-home diagnostic is positive at
+   its fixed scope. One exact degree-48 field replays 331 operand coordinates
+   and six selected Cuntz products exactly; its five off-diagonal pair core is
+   625.09x faster than same-run `QQBar`. Construction plus replay costs about
+   89.6 minutes but conservatively amortizes near 138 off-diagonal pairs,
+   below the full block's 756. This grants method-feasibility evidence only.
+   The next P1-A node is a separately preregistered minimal integration
+   differential in the existing Cuntz owner, not another model response, a
+   second arithmetic framework, or a full Z14 restart. See the
+   [relative coefficient-home report](reports/z14-relative-coefficient-home-feasibility-2026-09-05.md).
    Independent API credentials and the matched release transport remain
    deliberately deferred to
    product/release work and are not a development blocker;

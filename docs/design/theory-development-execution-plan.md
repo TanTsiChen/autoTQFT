@@ -214,7 +214,14 @@ percent. A separately frozen signed-cancellation diagnostic reduced each
 pair's remaining signature terms from 38 to 22, but achieved only 1.46x on the
 five-pair core and failed its 2x retention gate. The next pre-S3 work is a
 bounded common-coefficient-home feasibility audit, not another model response
-or full run.
+or full run. That diagnostic is now positive: one exact degree-48 field
+replays all 331 selected coordinates and six fixed scalar results, and reduces
+the five off-diagonal pair core from 218.141 seconds to 0.349 seconds. Its
+5,175.121-second construction and 201.315-second replay conservatively
+amortize within the complete 756-pair off-diagonal block. The next pre-S3 node
+is therefore a separately preregistered minimal coefficient-generic
+integration differential inside the existing Cuntz owner. It must not add a
+parallel arithmetic framework or launch a full Z14 compile.
 
 ## Z5 — exact near-group closure
 

@@ -31,14 +31,16 @@ inventory contains 670 executable sources and 275,968 physical source lines:
 120,000 lines.
 
 The accepted Z14 PRES6 increment keeps one grouped Cuntz word-reduction owner
-and makes only its private coefficient evaluator generic. On the fixed six-pair
-workload it replays all 331 selected coefficients exactly, preserves the
-diagonal result and five exact off-diagonal zeros, and reduces the off-diagonal
-core from 195.699 seconds under `QQBar` to 0.236 seconds in the degree-48 home:
-828.56x. Construction plus coordinate replay costs about 89.3 minutes; peak
-RSS is 8,680,554,496 bytes with zero worker swaps. This is an accepted local
-arithmetic seam, not compiler field selection or a complete Z14 category. See
-the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md).
+and makes only its private coefficient evaluator generic. On its six-pair
+workload the degree-48 field is 828.56x faster than `QQBar`. PRES7 then
+replayed the complete 406-value coefficient alphabet and all 784 rho inner
+products exactly, with a 608.11x fixed off-diagonal sample speedup, but reached
+17,117,741,056 bytes maximum RSS against its fixed 9,703,620,608-byte gate.
+The complete-loop candidate was therefore withdrawn at `3355f3d5`, whose
+source/test blobs exactly restore accepted PRES6. This is a positive arithmetic
+result and negative integration result, not compiler field selection or a
+complete Z14 category. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md)
+and [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
 
 P1-R121 removes only an unconsumed, unconditionally non-launch-ready
 claim-applicability candidate, its control, private schema, and lazy gate
@@ -87,9 +89,11 @@ implemented coordinate with genuine non-exhaustive proposal headroom. Its
 complete exact-category cost is the blocker. Cross-pair `QQBar` caching and
 signed cancellation failed their fixed gates; the exact relative
 coefficient-home diagnostic and minimal shared-evaluator differential passed.
-The next bounded P1-A node is one compiler-level complete 28-by-28
-rho-orthogonality differential using the same exact home. It does not open a
-model arm, full compile, campaign, category claim, or novelty claim.
+The complete 28-by-28 differential is mathematically positive but exceeds its
+resource gate. The next bounded P1-A node tests direct exact coordinate
+expression in the already-proved degree-48 home and bounded reclamation across
+the same complete block. It does not open a model arm, full compile, campaign,
+category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -101,8 +105,9 @@ Detailed denominators, exact identities, runtimes, and nonclaims remain in the
 [V4 calibration report](docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md),
 [S2 control report](docs/reports/pointed-z2-z4-pre-s2-control-2026-09-02.md),
 [Z3 matched report](docs/reports/z3-near-group-matched-s3-calibration-2026-09-04.md),
+[Z14 PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 and
-[Z14 PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md).
+[Z14 PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
 
 ### Z5 near-group lane
 
@@ -456,22 +461,17 @@ any replacement must begin at an allowed whole-unit boundary and be justified
 against current priorities. Only a terminal complete spec followed by the
 existing qualified verifier and identity path can become category evidence.
 
-The next held-out proposal audit now identifies Z14 seed selection as the only
+The held-out proposal audit identifies Z14 seed selection as the only
 implemented coordinate with real non-exhaustive LLM headroom; the current
 finite symmetry/family choices are deterministic-floor-saturated controls.
-That does not open Z14 because terminal exact-category cost remains high. A
-frozen five-pair experiment tested cross-pair QQBar product reuse: later pairs
-reused 57--64 percent of products, but the pair core improved only from
-196.425 to 191.355 seconds, 2.58 percent, with no material RSS change. The
-69-line candidate was removed and the retained Cuntz source/test again match
-the protected pre-audit bytes. A separately preregistered external signed-
-cancellation diagnostic reduced every fixed pair from 38 to 22 remaining
-signature terms, but improved the five-pair core only from 196.425 to 134.200
-seconds, 1.46x rather than the required 2x. It therefore added no repository
-code. The next performance question is a bounded common algebraic coefficient-
-home feasibility audit, followed only if justified by the same exact fixed-
-workload differential before another full Z14 or LLM launch. See
-the [audit report](docs/reports/p1-a-held-out-question-and-z14-product-cache-audit-2026-09-04.md).
+Cross-pair product caching and signed cancellation failed their fixed gates,
+while the relative coefficient-home feasibility and PRES6 shared evaluator
+passed. PRES7 then proved all 406 complete-block coefficients lie in one
+degree-48 home and returned all 784 exact rho-orthogonality checks, but its
+17.12 GB high-water mark failed the fixed 9.70 GB integration gate. The helper
+candidate is withdrawn. Before any full Z14 or LLM launch, test direct exact
+coordinate expression plus bounded pair-batch reclamation on that same
+complete denominator. See the [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

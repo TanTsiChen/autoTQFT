@@ -201,8 +201,10 @@ The minimal coefficient-generic evaluator differential inside the existing
 Cuntz owner is terminal positive. It preserves the ordinary `QQBar` path and
 exact Z3 controls, adds no second arithmetic framework, replays the fixed
 six-pair Z14 workload exactly, and passes its speed, memory, and zero-swap
-gates. The next pre-S3 node is a separately preregistered complete 28-by-28
-rho-orthogonality differential using one exact coefficient home. A positive
+gates. The complete 28-by-28 successor then passes every exact
+rho-orthogonality check and its speed gate but fails its fixed memory gate, so
+its helper is withdrawn. The next pre-S3 node is an external fixed-workload
+direct-coordinate and bounded-reclamation differential. A positive arithmetic
 result still does not authorize a model arm, category claim, or novelty claim.
 
 ## Z5 — exact near-group closure
@@ -305,12 +307,14 @@ matrix-pentagon predicates.
 
 The positive relative coefficient-home diagnostic and accepted minimal
 shared-evaluator differential address this bottleneck on a fixed six-pair
-workload. The next node is a separately preregistered compiler-level use of one
-exact coefficient home across the complete 28-by-28 rho-orthogonality block,
-with complete scalar equality and fixed resource gates. Only after that
-bounded node may one fresh complete Z14 compile be considered. Any returned
-spec must enter the existing qualified matrix verifier, identity, and
-retention path before it counts as a category.
+workload. The complete 28-by-28 successor returns every exact scalar and a
+large speedup, but its 17.12 GB high-water mark fails the fixed integration
+gate. Before one fresh complete Z14 compile may be considered, a separately
+preregistered external differential must avoid repeated factorization for all
+406 already-contained coefficients and bound memory across all 784 products
+without changing their exact/accounting result. Any later returned spec must
+enter the existing qualified matrix verifier, identity, and retention path
+before it counts as a category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

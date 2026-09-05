@@ -58,9 +58,12 @@ more cheaply.
    while formal sibling collapse alone is insufficient. PRES11G's compact
    exact-value quotient reached scalar one and passed the time gate, but its
    9.75 GB peak missed the fixed memory gate by 0.53 percent and was withdrawn.
-   PRES11H now removes the complete exact pair-product tables while preserving
-   the same equations and quotient. Do not open covariance, an artifact bridge,
-   another model arm, or a full Z14 compile.
+   PRES11H removed those tables and accumulated each pair directly into 6,493
+   signatures, but its exact scalar-one result peaked at 9.80 GB and also
+   failed. The next bounded proposition may evaluate the measured 75,409
+   signature-local entries one signature at a time and immediately intern the
+   result. Do not open covariance, an artifact bridge, another model arm, or a
+   full Z14 compile.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
    `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
    claim-scoped executables, 652 sources and 270,267 lines. Select a whole
@@ -230,11 +233,13 @@ bounded external diagnostic of the quotient-reduction shape: it found 31,052
 unique coefficient pairs and 6,493 signatures behind 247,156 range words.
 PRES11G's compact exact-value-aware evaluator reduced the relation to scalar
 one in 23.27 seconds, but its 9,754,804,224-byte maximum RSS missed the fixed
-gate by 0.53 percent and was restored. PRES11H may now evaluate each unique
-pair once directly into signature accumulators, without retaining exact pair-
-product tables. F compilation, covariance, and artifact-bridge cutover remain
-closed; only a later complete verified and identified category may reopen
-proposal allocation.
+gate by 0.53 percent and was restored. PRES11H then removed the pair-product
+tables but retained 6,493 field accumulators; its 9,796,435,968-byte peak
+missed the same gate by 0.96 percent and it too was restored. A successor may
+instead stream each of the fixed 75,409 signature entries through one live
+accumulator and immediately exact-intern the result. F compilation, covariance,
+and artifact-bridge cutover remain closed; only a later complete verified and
+identified category may reopen proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 
@@ -253,8 +258,9 @@ See the
 [PRES11D rejection](reports/p1-a-z14-range-image-boundary-reclamation-rejection-2026-09-05.md),
 [PRES11E rejection](reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md),
 [PRES11F diagnostic](reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
+[PRES11G rejection](reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md),
 and
-[PRES11G rejection](reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md).
+[PRES11H rejection](reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

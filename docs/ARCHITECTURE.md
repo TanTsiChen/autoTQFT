@@ -288,10 +288,13 @@ signatures; purely formal sibling reduction is insufficient, but retaining one
 field value per word is unnecessary. PRES11G then interned 60 nonzero exact
 values and reduced the compact Cuntz quotient to scalar one, but its 9.75 GB
 peak missed the fixed memory gate by 0.53 percent, so the implementation was
-withdrawn. PRES11H keeps the same private quotient algorithm but feeds each
-unique pair product directly into signature accumulators rather than retaining
-complete exact product tables. An artifact bridge and compiler cutover remain
-closed.
+withdrawn. PRES11H kept the same private quotient algorithm and fed each
+unique pair product directly into 6,493 signature accumulators, but the same
+scalar-one result peaked at 9.80 GB and also failed the fixed gate. The next
+bounded representation may evaluate the fixed 75,409 signature-local entries
+one signature at a time, immediately intern the result, and retain neither
+product tables, incidence inversion, nor a complete exact signature-result
+vector. An artifact bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

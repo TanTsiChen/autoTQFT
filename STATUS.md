@@ -534,12 +534,12 @@ reports and append-only task ledger rather than this current-state owner.
   proposal, verifier output, or controlled performance claim. Their dormant
   specialized implementations are retired; reopening generic R4 requires a
   new theory-motivated exact decomposition rather than reviving those intents.
-- The old Atlas validator-component ladder is not a current reproducible
-  writer path. Its 47-descriptor frozen artifact remains immutable historical
-  evidence, not a current component registry. Selected N callbacks are direct,
-  E3 binds its exact current implementation closure locally, and obsolete
-  aggregate Runtime/release/CR-1 graphs remain absent. A fresh composite E3
-  native result still requires configured LRAT producer/reference executables.
+- The proposal-only Atlas MC1--MC4 profile/subject/claim/component registry
+  cluster is retired. Its later 47-descriptor frozen artifact remains
+  historical evidence at its producing revision, not a current component
+  registry or writer path. Selected N callbacks are direct, E3 binds its exact
+  current implementation closure locally, and a fresh composite E3 native
+  result still requires configured LRAT producer/reference executables.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

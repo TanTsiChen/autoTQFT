@@ -121,38 +121,25 @@ fiber coverage, source-integrity disposition, and final-union closure are fixed
 separately by
 [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
 
-## Retained claim-scoped implementation snapshot
+## Retired proposal-only Atlas registry snapshot
 
-`prototype/atlas_profile_registry.py` and its proposal JSON/schema implement
-the first executable MC-1 through MC-3 registry slice. It freezes the exact
-subject/profile DAG, dual-parent ribbon path, same-child UMTC join,
-open-world semantics, six core
-predicates, and seventeen core data definitions without issuing a claim,
-verdict, or KB write. It is intentionally incapable of self-release and does
-not modify the append-only historical profile registry.
-The immutable proposal-4 identity registry remains byte-for-byte unchanged;
-the content-bound successor proposal resolves the currently enumerated Atlas
-domains from a portable base hash. The subject/artifact contract declares
-exact subject parents, required N/F/R/pivotal/balanced artifact types, their
-exact endpoint/join profiles, and the compatible-unitary metric same-child
-binding. Those relations are not enforced by released artifact validators yet.
-The human-reviewed proposal-v2 ribbon identity binds only the exact balanced
-and induced spherical children; convention-locked Drinfeld lineage remains a
-mandatory exact relation/admission premise, not an identity coordinate. A real
-scalar refinement fixture control remints spherical/ribbon view identities,
-structurally checks both ribbon parents and lineage, and proves that a
-superseded v1 proposal key remints only after every stored endpoint and lineage
-reference agrees with the validated artifact. It does not independently
-reconstruct F/R coherence, v1 is no longer a current registry profile, and no
-wrapper has product authority. General primary-artifact value validators and
-matrix support remain open.
-<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
-The retained `prototype/atlas_claim_contract_registry.py` is legacy
-contract data for the upstream flat CR-1 differential, not a current product
-owner.
-The physical DAG codec and successor assembly/session sources remain only
+P1-R123 retires the closed MC1--MC4 profile, subject/artifact, claim-contract,
+and validator-component registry executables, their focused controls, and
+their directly owned v1 proposal/schema bytes. Their executable dependency
+graph was internal to the cluster; no live scientific stage, ordinary gate,
+retained result, released validator, writer, or product path consumed it.
+
+The exact profile, parent, ribbon-lineage, same-child, artifact-role, and
+open-world requirements remain design constraints in the accepted ADRs. Later
+frozen candidate snapshots and reports remain historical observations at
+their producing Git revisions; they are not a current component registry,
+replay API, or database. A future product increment must compile the minimum
+approved contract from live retained results rather than restore this proposal
+framework.
+
+The separate physical DAG codec and successor assembly/session sources remain
 because upstream CR-1 candidate records and historical artifacts bind their
-exact bytes; they have no scientific, writer, or product authority and form a
+exact bytes. They have no scientific, writer, or product authority and form a
 later source-closed P1-R review boundary. The obsolete downstream scalar/A1
 release Runtime and its projection/audit graph were removed in P1-R74 rather
 than refreshed.

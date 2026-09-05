@@ -17,8 +17,6 @@ prototype/anyonwiki_fp_dimensions_test.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics_integration_test.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics_test.py,claim-scoped
-prototype/atlas_claim_contract_registry.py,claim-scoped
-prototype/atlas_claim_contract_registry_test.py,claim-scoped
 prototype/atlas_f_primary_artifact.py,claim-scoped
 prototype/atlas_f_primary_artifact_test.py,claim-scoped
 prototype/atlas_f_scalar_subject.py,claim-scoped
@@ -32,8 +30,6 @@ prototype/atlas_n_based_ring_independent.py,claim-scoped
 prototype/atlas_n_primary_artifact.py,claim-scoped
 prototype/atlas_n_primary_artifact_test.py,claim-scoped
 prototype/atlas_primary_artifact_replay_progress_test.py,claim-scoped
-prototype/atlas_profile_registry.py,claim-scoped
-prototype/atlas_profile_registry_test.py,claim-scoped
 prototype/atlas_r_primary_artifact.py,claim-scoped
 prototype/atlas_r_primary_artifact_test.py,claim-scoped
 prototype/atlas_r_scalar_subject.py,claim-scoped
@@ -45,10 +41,6 @@ prototype/atlas_refinement_subject_identity_test.py,claim-scoped
 prototype/atlas_scalar_subject_parent_replay_progress_test.py,claim-scoped
 prototype/atlas_subject_artifact_current_candidate.py,claim-scoped
 prototype/atlas_subject_artifact_current_candidate_test.py,claim-scoped
-prototype/atlas_subject_artifact_registry.py,claim-scoped
-prototype/atlas_subject_artifact_registry_test.py,claim-scoped
-prototype/atlas_validator_component_registry.py,claim-scoped
-prototype/atlas_validator_component_registry_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/exact_runtime.py,live-core

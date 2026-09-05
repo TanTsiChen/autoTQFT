@@ -459,6 +459,37 @@ def check_structural_constraint_scope():
     c = np.array([[0., 1.], [0., 0.]])
     assert (c.T @ (number @ c - c @ number))[1, 1] == -1
     assert (number @ c - c @ number)[1, 1] == 0
+    # A bounded two-mode coherence constraint is stronger than checking
+    # occupation probabilities and one-body positivity separately. This is
+    # a local algebra control, NOT a claimed feasible point of the complete
+    # old fixed-N relaxation or an implemented new SOS level.
+    identity = np.eye(4, dtype=int)
+    annihilation = np.array([[0, 1], [0, 0]])
+    for fermionic in (False, True):
+        first = np.kron(annihilation, np.eye(2, dtype=int))
+        second = np.kron(np.diag([1, -1]) if fermionic else np.eye(2, dtype=int), annihilation)
+        n_first, n_second = first.T @ first, second.T @ second
+        q_first, q_second = first @ (identity-n_second), second @ (identity-n_first)
+        assert np.array_equal(q_first.T @ q_first, n_first @ (identity-n_second))
+        assert np.array_equal(q_second.T @ q_second, n_second @ (identity-n_first))
+        assert np.array_equal(q_first.T @ q_second, first.T @ second)
+        assert np.array_equal(2*q_first, first + (identity-2*n_second) @ first)
+        assert np.array_equal(2*q_second, second + (identity-2*n_first) @ second)
+        # Unnormalized trace-10 functional: all entries and checks below are
+        # integers. Its diagonal probabilities are nonnegative, and particle
+        # and hole one-body matrices are PSD, but its local coherence is not.
+        rho = np.diag([4, 1, 1, 4])
+        rho[1, 2] = rho[2, 1] = 2
+        ops = (first, second)
+        particles = np.array([[np.trace(rho @ a.T @ b) for b in ops] for a in ops])
+        holes = np.array([[np.trace(rho @ a @ b.T) for b in ops] for a in ops])
+        for gram in (particles, holes):
+            assert gram[0, 0] == gram[1, 1] == 5
+            assert gram[0, 0]*gram[1, 1] - gram[0, 1]*gram[1, 0] == 21
+        p10 = np.trace(rho @ n_first @ (identity-n_second))
+        p01 = np.trace(rho @ n_second @ (identity-n_first))
+        coherence = np.trace(rho @ first.T @ second)
+        assert p10 == p01 == 1 and coherence**2 == 4 > p10*p01
 
 
 def main() -> int:

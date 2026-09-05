@@ -46,6 +46,9 @@ positivity. No source code was copied. The reusable lossless idea adopted here
 is symmetry decomposition: fixed-number Pauli SOS uses exact adjoint U(1)
 charge, translation characters and shared translation-equivalent local cones.
 No full RDM or full SU(2) irrep implementation is claimed.
+The [four-model structural audit](../reports/2026-09-05-structured-sos-model-audit.md)
+records exact symmetry assumptions, matched costs, conditioning failures,
+and remaining local-constraint directions without claiming 1e-4 accuracy.
 
 ## Inputs and outputs, aligned with `lattice_numerics`
 

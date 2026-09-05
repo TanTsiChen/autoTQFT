@@ -104,13 +104,13 @@ The current executable slice is:
    product/release work and are not a development blocker;
 2. between bounded P1-A executions, continue P1-R as the primary repository
    code task.
-   P1-R117 at `3dac6d8d` is the latest protected refactor checkpoint. It
-   removes the unconsumed proposal-only A1 S0 cluster, moves only its exact
-   fusion rule into complete A1 S1, and verifies exact pre-cut S0/S1 N
-   equality plus the complete post-cut S1 and full-gate propositions. The
-   current inventory is 66 live-core plus 622 claim-scoped executables: 688
-   sources and 284,007 lines. P1-R116 remains the protected predecessor and
-   sole-owner Julia scalar-identity checkpoint.
+   P1-R118 at `680e9faf` is the latest protected refactor code checkpoint. It
+   replaces four R4_005-specific archive/wrapper layers with one direct
+   complete proposal-to-verifier/C6/SP2 control. The same complete exact
+   `30/335/23` `N/F/R`, ordinary verifier outcome, independent C6 outcomes,
+   and fusion/braided SP2 IDs pass, as does the full gate. The current
+   inventory is 66 live-core plus 614 claim-scoped executables: 680 sources
+   and 281,194 lines. P1-R117 remains the protected predecessor.
    Select a whole, materially sized, unconsumed scientific consumer cluster;
    compare its retained proposition with the current live owner, run a
    proposition-sized non-weakening control, and remove the obsolete cluster in
@@ -122,9 +122,9 @@ The current executable slice is:
    the closed residual own-canon known-match
    predecessor and two controls: three claim-scoped executables and 1,221
    source lines. The live complete-category path, retained causal-survivor and
-   Spine identities, current R4_005 stages, and exact clean-safe-copy gate
-   remain positive. Its protected inventory was 62 live-core plus 624
-   claim-scoped executables, 686 sources and 284,758 lines.
+   Spine identities, the then-current five R4_005 stages, and exact
+   clean-safe-copy gate remain positive. Its protected inventory was 62
+   live-core plus 624 claim-scoped executables, 686 sources and 284,758 lines.
    P1-R108 removes the whole unconsumed agent-profile/generated-adapter cluster
    while retaining typed proposal/audit contracts, the direct S1 proposer,
    deterministic adjudication, historical proposal artifacts, immutable
@@ -333,15 +333,16 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Latest protected P1-R checkpoint
 
-P1-R117 is the latest protected refactor checkpoint. Its lifecycle inventory
-has 66 `live-core` and 622 `claim-scoped` executable sources: 688 files and
-284,007 physical source lines. It removes the closed A1 S0 proposal-only
-cluster while retaining the exact fusion rule and complete category
-proposition in S1. The complete S1 control passed in 171.87 seconds and the
-clean-safe-copy gate passed at `3dac6d8d` in 219.95 seconds with 2,803,171,328
-bytes peak RSS and zero swaps. This remains above both the 300-file and
-120,000-line maintainability ceilings. P1-R116 is the protected sole-owner
-Julia scalar-identity predecessor. The sequence
+P1-R118 is the latest protected refactor code checkpoint. Its lifecycle
+inventory has 66 `live-core` and 614 `claim-scoped` executable sources: 680
+files and 281,194 physical source lines. It removes eight R4-specific
+archive/wrapper executables and four private schemas while retaining one
+direct complete R4_005 control through ordinary verification, fresh
+independent C6, and byte-identical SP2. The complete focused control passed in
+68.93 seconds and the clean-safe-copy gate passed at `680e9faf` in 232.04
+seconds with 2,913,959,936 bytes peak RSS and zero swaps. This remains above
+both the 300-file and 120,000-line maintainability ceilings. P1-R117 is the
+protected predecessor. The sequence
 builds on P1-R105's retirement of
 the self-consuming R4_005 two-arm presolve wrapper and P1-R106's retirement of
 the completed AnyonWiki `S+h` occurrence cluster, then removes the obsolete

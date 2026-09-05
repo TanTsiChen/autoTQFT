@@ -93,12 +93,12 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
-The executable layout at the protected P1-R115 checkpoint is intentionally
+The executable layout at the protected P1-R118 code checkpoint is intentionally
 asymmetric:
 
-- the 62-source live core owns the proposal-to-retained-result vertical and its
+- the 66-source live core owns the proposal-to-retained-result vertical and its
   repository gates;
-- the remaining 624 claim-scoped sources are named experiments,
+- the remaining 614 claim-scoped sources are named experiments,
   exact kernels, or focused qualifications, not additional architecture
   stages; and
 - the flat `prototype/` namespace remains transitional laboratory debt and
@@ -433,6 +433,18 @@ and both hexagons, and reaches modular classification and SP2 identity. The
 small exact A1 fusion rule is public there and validates every primary N
 table; the three former private-helper consumers now call it directly. The old
 S0 artifact format remains in Git and is not preserved behind a wrapper.
+
+P1-R118 removes the four R4_005-specific local-verification, independent-C6,
+identity, and independent-C7 archive wrappers together with their tests and
+private schemas. Their current mathematical proposition is smaller than that
+archival protocol stack: the retained source-blind A1-even proposal emits one
+complete exact `N/F/R` object; the general closed-scalar verifier proves it;
+the shared independent-C6 kernel replays F and R in a fresh process; and the
+family-neutral complete-scalar identity owner reproduces the fixed fusion and
+braided SP2 envelopes. One focused control owns that direct chain. The old
+physical archive formats and complete-minimizer-fibre C7 result remain
+historical evidence with their exact Git implementation, not current APIs or
+an immutable database migration target.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

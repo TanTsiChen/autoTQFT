@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R117 at `3dac6d8d` is the latest protected refactor
-checkpoint, with P1-R116 at `b201018b` as its predecessor. The lifecycle
-inventory now contains 688 executable sources and 284,007 physical source
-lines: 66 `live-core`, 622 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R118 at `680e9faf` is the latest protected refactor code
+checkpoint, with P1-R117 at `3dac6d8d` as its predecessor. The lifecycle
+inventory now contains 680 executable sources and 281,194 physical source
+lines: 66 `live-core`, 614 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`.
 
 The bounded odd-metaplectic feasibility increment fixes only the rank-six
@@ -41,6 +41,20 @@ novelty, LLM allocation, or release result. The complete clean-safe-copy gate
 passes in 235.54 seconds with 2,912,894,976 bytes peak RSS and zero swaps.
 Details are in the
 [odd-metaplectic feasibility report](docs/reports/odd-metaplectic-so5-pre-s3-feasibility-2026-09-04.md).
+
+P1-R118 reduces the R4_005 A1 level-7 even-subcategory route to one direct
+proposal-to-verifier control. The retained source-blind proposal still emits
+complete exact `30/335/23` `N/F/R` and replays its proposal bytes without
+Julia; the general verifier again proves all 16,886 pentagons and 1,968
+hexagons; the shared independent C6 kernel separately proves F and R; and the
+current complete-scalar identity owner reproduces the same fusion and braided
+SP2 identities. Eight R4-specific archive/wrapper executables and four private
+schemas are gone, for a net reduction of 2,813 executable lines. The old
+R4-specific physical archives and independent-C7 minimizer-fibre result remain
+unchanged historical scientific-development evidence and Git-replayable code;
+their private formats are no longer current APIs. The focused exact control
+and complete clean-safe-copy gate pass. Details are in the
+[P1-R118 contraction report](docs/reports/p1-r118-r4-positive-execution-contraction-2026-09-04.md).
 
 P1-R117 removes the superseded proposal-only A1 S0 producer, replay, test,
 private schema, and pilot manifest. Its only outside callers used a private
@@ -73,10 +87,10 @@ bytes or authority. Details are in the
 
 P1-R115 removes the closed residual own-canon known-match predecessor and its
 two controls, while the complete finite-symmetry category vertical, retained
-causal-survivor and Spine identities, all five current R4_005 stages, and the
-exact clean-safe-copy gate remain positive. It intentionally removes the
-ability to rerun that old comparison implementation; frozen data/results and
-Git history remain, and a future reference comparison must use the live
+causal-survivor and Spine identities, all five then-current R4_005 stages,
+and the exact clean-safe-copy gate remain positive. It intentionally removes
+the ability to rerun that old comparison implementation; frozen data/results
+and Git history remain, and a future reference comparison must use the live
 owners. Details are in the
 [P1-R115 contraction report](docs/reports/p1-r115-residual-own-canon-known-match-contraction-2026-09-04.md).
 
@@ -925,14 +939,13 @@ closure, bound every executable source to lifecycle review, contracted the
 ordinary gate, and reconciled current documentation. It was an extraction and
 qualification boundary, not completion of repository contraction.
 
-P1-R117 is the latest protected refactor checkpoint. It removes the
-unconsumed proposal-only A1 S0 cluster while moving its small exact fusion rule
-to the retained complete S1 owner and checking every S1 primary N table
-against that rule. The pre-cut S0/S1 N differential, complete post-cut S1
-release control, three migrated SAT/LRAT consumers, and exact clean-safe-copy
-gate pass. The current tree contains 688 executable sources and 284,007 lines,
-including a 66-source live core. P1-R116 remains its protected predecessor and
-the sole-owner Julia scalar-identity checkpoint.
+P1-R118 is the latest protected refactor code checkpoint. It removes the four
+R4-specific archive/wrapper layers and their tests/schemas while retaining one
+direct complete R4_005 proposal, ordinary exact verification, fresh
+independent C6, and byte-identical SP2 identity control. Its pre-cut five-stage
+baseline, post-cut complete control, and exact clean-safe-copy gate pass. The
+current tree contains 680 executable sources and 281,194 lines, including a
+66-source live core. P1-R117 remains its protected predecessor.
 The tree remains well above the
 300-source and 120,000-line maintainability ceilings, so physical contraction
 is still an active engineering axis alongside rapid symmetry search.

@@ -84,12 +84,13 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-P1-R117 is the latest protected refactor checkpoint. It removes the closed
-proposal-only A1 S0 cluster, retains its exact fusion rule in the complete S1
-owner, and passes the pre-cut S0/S1 N differential, complete S1 replay, and
-full safe-copy gate. The current tree contains 688 executable sources and
-284,007 lines, still far above both exit ceilings. P1-R116 remains the
-protected sole-owner Julia scalar-identity predecessor. The
+P1-R118 is the latest protected refactor code checkpoint. It removes the four
+R4_005-specific archive/wrapper layers and their private schemas, but the
+retained direct route still reconstructs complete exact `30/335/23` `N/F/R`,
+passes the ordinary exact verifier and fresh independent C6, and reproduces
+the same fusion/braided SP2 identities. The current tree contains 680
+executable sources and 281,194 lines, still far above both exit ceilings.
+P1-R117 remains the protected predecessor. The
 next cut begins from a fresh whole-consumer, dynamic-binding, artifact, and
 protected-computation audit; chronological or tiny wrapper deletion is not an
 acceptable substitute.

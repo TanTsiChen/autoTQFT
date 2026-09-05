@@ -441,6 +441,10 @@ do not promise an absolute total-energy gap of `1e-4`. U(1) and global SU(2)
 levels must be compared separately: for SU(2)-invariant spin-half H, minimal
 |Sz| contains a member of every spin multiplet, hence the true ground energies
 coincide, but their truncated SDP optima need not.
+The [QMBCertify audit and bounded comparison](../reports/2026-09-05-ground-optimality-su2.md)
+records the actual results, including the unchanged best Heisenberg incumbent
+and the exact-field Fourier follow-up. Implementation is not a `1e-4`
+precision result.
 
 ## Numerical proposer
 

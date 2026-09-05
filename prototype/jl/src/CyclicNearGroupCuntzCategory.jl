@@ -886,6 +886,53 @@ function _apply_images(element::_CuntzElement, images)
     _sum_elements(terms)
 end
 
+"""Check the complete rho-orthogonality block in one exact coefficient image."""
+function _check_rho_orthogonality(
+        rho_images, alphabet_size, unitary_adjoint_count, advance, progress;
+        coefficient_image=identity,
+        zero_value=Q(0))
+    rho_adjoints = _star.(rho_images)
+    advance((
+        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
+        "pair_checks", alphabet_size^2,
+        "cached_rho_adjoint_count", length(rho_adjoints),
+        "cached_unitary_adjoint_count", unitary_adjoint_count);
+        observe_only=true)
+    for left in 1:alphabet_size, right in 1:alphabet_size
+        pair_profile = (
+            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
+            "left_terms", length(rho_adjoints[left].terms),
+            "right_terms", length(rho_images[right].terms))
+        progress === nothing || advance((
+            pair_profile..., "GROUPED_EXACT_MULTIPLY",
+            "matched_contributions_classified", 0);
+            observe_only=true, periodic_only=true)
+        matched_contribution_advance = progress === nothing ? nothing :
+            completed -> advance((
+                pair_profile..., "GROUPED_EXACT_MULTIPLY",
+                "matched_contributions_classified", completed);
+                observe_only=true, periodic_only=true)
+        grouped_stage_advance = progress === nothing ? nothing :
+            coordinate -> advance((pair_profile..., coordinate...);
+                observe_only=true, periodic_only=true)
+        terms = _multiply_grouped_coefficients(
+            rho_adjoints[left], rho_images[right];
+            coefficient_image=coefficient_image,
+            zero_value=zero_value,
+            matched_contribution_advance=matched_contribution_advance,
+            grouped_stage_advance=grouped_stage_advance)
+        progress === nothing || advance((
+            pair_profile..., "SCALAR_REDUCTION",
+            "product_terms", length(terms));
+            observe_only=true, periodic_only=true)
+        _scalar_value_terms(terms, alphabet_size, zero_value) ==
+            (left == right ? one(zero_value) : zero_value) ||
+            reject("rho images do not preserve Cuntz orthogonality")
+        advance(("RHO_ORTHOGONALITY", left, right))
+    end
+    rho_adjoints
+end
+
 function _build_context(invariants, advance, progress)
     n = invariants.order
     alphabet_size = 2 * n
@@ -934,7 +981,6 @@ function _build_context(invariants, advance, progress)
         observe_only=true)
     rho_images = _rho_generator_images(
         invariants, s_generators, t_generators, unitary_adjoints)
-    rho_adjoints = _star.(rho_images)
     context = (
         invariants = invariants,
         alphabet_size = alphabet_size,
@@ -944,42 +990,8 @@ function _build_context(invariants, advance, progress)
         rho_images = rho_images,
     )
 
-    advance((
-        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-        "pair_checks", alphabet_size^2,
-        "cached_rho_adjoint_count", length(rho_adjoints),
-        "cached_unitary_adjoint_count", length(unitary_adjoints));
-        observe_only=true)
-    for left in 1:alphabet_size, right in 1:alphabet_size
-        pair_profile = (
-            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
-            "left_terms", length(rho_adjoints[left].terms),
-            "right_terms", length(rho_images[right].terms))
-        progress === nothing || advance((
-            pair_profile..., "GROUPED_EXACT_MULTIPLY",
-            "matched_contributions_classified", 0);
-            observe_only=true, periodic_only=true)
-        matched_contribution_advance = progress === nothing ? nothing :
-            completed -> advance((
-                pair_profile..., "GROUPED_EXACT_MULTIPLY",
-                "matched_contributions_classified", completed);
-                observe_only=true, periodic_only=true)
-        grouped_stage_advance = progress === nothing ? nothing :
-            coordinate -> advance((pair_profile..., coordinate...);
-                observe_only=true, periodic_only=true)
-        product = _multiply_grouped_exact(
-            rho_adjoints[left], rho_images[right];
-            matched_contribution_advance=matched_contribution_advance,
-            grouped_stage_advance=grouped_stage_advance)
-        progress === nothing || advance((
-            pair_profile..., "SCALAR_REDUCTION",
-            "product_terms", length(product.terms));
-            observe_only=true, periodic_only=true)
-        _scalar_value(product, alphabet_size) ==
-            (left == right ? Q(1) : Q(0)) ||
-            reject("rho images do not preserve Cuntz orthogonality")
-        advance(("RHO_ORTHOGONALITY", left, right))
-    end
+    rho_adjoints = _check_rho_orthogonality(
+        rho_images, alphabet_size, length(unitary_adjoints), advance, progress)
     advance((
         "ACTIVE_RHO_RANGE_SUM",
         "image_count", length(rho_images),

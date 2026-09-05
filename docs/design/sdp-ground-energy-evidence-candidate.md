@@ -49,6 +49,9 @@ No full RDM or full SU(2) irrep implementation is claimed.
 The [four-model structural audit](../reports/2026-09-05-structured-sos-model-audit.md)
 records exact symmetry assumptions, matched costs, conditioning failures,
 and remaining local-constraint directions without claiming 1e-4 accuracy.
+The [local-enrichment experiment](../reports/2026-09-05-local-sos-enrichment.md)
+records the added bond/path/star/corner cones and independent charge-family
+repair, including inconclusive numerical solves and the remaining gaps.
 
 ## Inputs and outputs, aligned with `lattice_numerics`
 

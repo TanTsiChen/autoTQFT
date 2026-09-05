@@ -1126,11 +1126,42 @@ function _build_context(
         "image_count", length(rho_images),
         "cached_rho_adjoint_count", length(rho_adjoints));
         observe_only=true)
-    range_sum = _sum_elements(
-        _multiply(rho_images[index], rho_adjoints[index])
-        for index in eachindex(rho_images))
-    _assert_equal(range_sum, _one_element(), alphabet_size,
-        "rho images do not preserve the Cuntz range sum")
+    image_count = length(rho_images)
+    zero_value = coefficient_image === nothing ? Q(0) : coefficient_image.zero
+    range_terms = Dict{_Monomial,typeof(zero_value)}()
+    for index in eachindex(rho_images)
+        advance((
+            "ACTIVE_RHO_RANGE_IMAGE", index,
+            "image_count", image_count,
+            "image_terms", length(rho_images[index].terms),
+            "adjoint_terms", length(rho_adjoints[index].terms));
+            observe_only=true)
+        product_terms = if coefficient_image === nothing
+            _multiply(rho_images[index], rho_adjoints[index]).terms
+        else
+            _multiply_grouped_coefficients(
+                rho_images[index], rho_adjoints[index];
+                coefficient_image=coefficient_image.lookup,
+                zero_value=zero_value)
+        end
+        for (key, value) in product_terms
+            _insert!(range_terms, key, value)
+        end
+        advance((
+            "RHO_RANGE_IMAGE_RETURNED", index,
+            "image_count", image_count,
+            "product_terms", length(product_terms),
+            "accumulated_terms", length(range_terms));
+            observe_only=true)
+    end
+    if coefficient_image === nothing
+        _assert_equal(_CuntzElement(range_terms), _one_element(),
+            alphabet_size, "rho images do not preserve the Cuntz range sum")
+    else
+        _scalar_value_terms(
+            range_terms, alphabet_size, zero_value) == one(zero_value) ||
+            reject("rho images do not preserve the Cuntz range sum")
+    end
     advance(("RHO_RANGE_SUM",))
 
     generators = vcat(s_generators, t_generators)

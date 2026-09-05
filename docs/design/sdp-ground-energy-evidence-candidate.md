@@ -290,6 +290,21 @@ otherwise, including for projectors that are not Pauli-diagonal: for
 `P = (I + (X + Z)/sqrt 2)/2` the ground energy is `0` while the termwise bound
 is `1/2 - 1/sqrt 2`.
 
+Dense exact PSD checks first try integer-interval Schur elimination at 128
+and 256 fractional bits. Every field entry has a rigorously outward-rounded
+dyadic enclosure: rational leaves use integer floor/ceiling division, and
+positive tower radicals use integer square roots. Every Schur update encloses
+the exact update; a strictly positive lower pivot permits elimination.
+All positive pivots prove positive definiteness, while a negative upper
+diagonal after positive pivots refutes semidefiniteness. An interval containing
+zero gives no verdict. Inconclusive cases always continue to complete exact
+fraction-free elimination, including singular PSD and arbitrarily small
+negative eigenvalues. Thus these bit counts are acceleration parameters, not
+tolerances in a scientific acceptance test. No numerical eigenvalue enters
+the replayer. Qualification controls compare the interval path with the
+retained exact elimination, test rational and quadratic-tower Gram matrices,
+and cover singular and unresolved near-boundary inputs.
+
 ## Numerical proposer
 
 The optional `sdp-u1-triangle-weight-3` comparison level retains every
@@ -323,6 +338,11 @@ real; other levels retain their former default unless `--real-gram` is given.
 The comparison CLI exposes `--solver`, `--solver-tolerance` and
 `--solver-max-iterations`; the recorded iteration limit is passed unchanged
 to the selected solver. A numerical tolerance is not a certified energy gap.
+`--solver-progress` exposes native iterations without changing mathematical
+controls. Exact projection phases, PSD block numbers, and completed interval
+or fraction-free pivots are observable. Disconnected Python output streams
+and failing exact-observer callbacks do not change certificate/receipt bytes;
+the focused controls exercise observed, unobserved and failed observers.
 
 `sdp_numerical_backend_candidate.py` is the untrusted numerical side.  It
 solves the compiled relaxation with Clarabel or SCS through `cvxpy`, modelled in

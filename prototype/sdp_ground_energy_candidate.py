@@ -923,8 +923,76 @@ def _denominator_lcm(value: object) -> int:
     raise TypeError("exact PSD test needs Fraction, int, or field Scalar entries")
 
 
-def exact_rational_psd(matrix: Sequence[Sequence[object]]) -> bool:
-    """Decide PSD over an exact ordered field with fraction-free (Bareiss) elimination.
+def _observe(progress, message):
+    if progress is not None:
+        try:
+            progress(message)
+        except Exception:
+            pass        # observation has no authority over mathematical bytes
+
+
+def _interval_psd(matrix: Sequence[Sequence[object]], bits: int = 128, *, progress=None) -> bool | None:
+    """Rigorous integer-interval Schur elimination, or None when inconclusive.
+
+    All endpoints enclose the EXACT matrix/Schur complement in units 2^-bits.
+    A pivot with positive lower endpoint justifies the next Schur complement.
+    All positive pivots prove PD; a negative upper diagonal after positive
+    pivots refutes PSD. A zero-containing pivot is UNKNOWN, never rejection.
+    This is an acceleration only: the caller retains complete exact elimination
+    for singular or insufficiently resolved cases. No floating-point eigenvalue
+    enters either outcome.
+    """
+    n = len(matrix)
+    scale = 1 << bits
+    lower, upper = [], []
+    for row in matrix:
+        intervals = []
+        for value in row:
+            if isinstance(value, RF.Scalar):
+                intervals.append(value.dyadic_enclosure(bits))
+            elif isinstance(value, (int, Fraction)) and not isinstance(value, bool):
+                rational = Fraction(value)
+                numerator = rational.numerator * scale
+                intervals.append((numerator // rational.denominator, -((-numerator) // rational.denominator)))
+            else:
+                raise TypeError("interval PSD needs exact field or rational entries")
+        lower.append([v[0] for v in intervals])
+        upper.append([v[1] for v in intervals])
+    for step in range(n):
+        if step % 32 == 0:
+            _observe(progress, "interval PSD bits=%d completed_pivots=%d/%d" % (bits, step, n))
+        if any(upper[i][i] < 0 for i in range(step, n)):
+            return False
+        pivot = max(range(step, n), key=lambda i: lower[i][i])
+        if lower[pivot][pivot] <= 0:
+            return None
+        if pivot != step:
+            for matrix_part in (lower, upper):
+                matrix_part[step], matrix_part[pivot] = matrix_part[pivot], matrix_part[step]
+                for row in matrix_part:
+                    row[step], row[pivot] = row[pivot], row[step]
+        plo, phi = lower[step][step], upper[step][step]
+        for r in range(step + 1, n):
+            alo, ahi = lower[r][step], upper[r][step]
+            for c in range(r, n):
+                blo, bhi = lower[c][step], upper[c][step]
+                products = (alo * blo, alo * bhi, ahi * blo, ahi * bhi)
+                lo, hi = min(products), max(products)
+                if r == c and alo <= 0 <= ahi:
+                    lo = 0       # tighter interval for the square of one entry
+                qlo = lo // (phi if lo >= 0 else plo)
+                qhi = -((-hi) // (plo if hi >= 0 else phi))
+                lower[r][c] -= qhi
+                upper[r][c] -= qlo
+                lower[c][r], upper[c][r] = lower[r][c], upper[r][c]
+    return True
+
+
+def exact_rational_psd(matrix: Sequence[Sequence[object]], *, progress=None) -> bool:
+    """Decide PSD over an exact ordered field, with rigorous interval acceleration.
+
+    Dense matrices first try bounded-precision integer-interval elimination.
+    An inconclusive result always falls through to the complete algorithm below.
 
     The matrix is first multiplied by the least common multiple of all rational
     component denominators, which does not change positive semidefiniteness and
@@ -950,6 +1018,13 @@ def exact_rational_psd(matrix: Sequence[Sequence[object]]) -> bool:
     nonzero_total = sum(1 for row in current for value in row if value)
     if nonzero_total <= 4 * size:
         return _sparse_exact_psd(current, size)
+    if size >= 24:
+        for bits in (128, 256):
+            decision = (_interval_psd(current, bits) if progress is None else
+                        _interval_psd(current, bits, progress=progress))
+            if decision is not None:
+                return decision
+        _observe(progress, "interval PSD inconclusive; complete fraction-free elimination start")
     scale = 1
     for row in current:
         for value in row:
@@ -958,6 +1033,8 @@ def exact_rational_psd(matrix: Sequence[Sequence[object]]) -> bool:
         current = [[value * scale for value in row] for row in current]
     previous = 1
     for step in range(size):
+        if step % 16 == 0:
+            _observe(progress, "fraction-free PSD completed_pivots=%d/%d" % (step, size))
         if any(current[index][index] < 0 for index in range(step, size)):
             return False
         pivot_index = next(
@@ -1018,6 +1095,7 @@ def _sparse_exact_psd(current: list[list[object]], size: int) -> bool:
 def exact_hermitian_psd(
     real_part: Sequence[Sequence[object]],
     imaginary_part: Sequence[Sequence[object]],
+    *, progress=None,
 ) -> bool:
     """Decide PSD of ``A + iB`` exactly through its real embedding.
 
@@ -1040,7 +1118,7 @@ def exact_hermitian_psd(
             if imaginary_part[row][column] != -imaginary_part[column][row]:
                 return False
     if all(value == 0 for row in imaginary_part for value in row):
-        return exact_rational_psd(real_part)
+        return exact_rational_psd(real_part, progress=progress)
     # Exact diagonal-unitary gauge: if every nonzero entry is purely real or
     # imaginary and its parity graph is consistent, i^p A (-i)^p is real.
     # This avoids doubling e.g. a rephased Pauli Gram matrix. A mixed entry or
@@ -1072,13 +1150,13 @@ def exact_hermitian_psd(
         real_matrix = [[real_part[r][c] if parity[r] == parity[c] else
                         imaginary_part[r][c] * (-1 if parity[r] else 1)
                         for c in range(size)] for r in range(size)]
-        return exact_rational_psd(real_matrix)
+        return exact_rational_psd(real_matrix, progress=progress)
     embedded = []
     for row in range(size):
         embedded.append(list(real_part[row]) + [-value for value in imaginary_part[row]])
     for row in range(size):
         embedded.append(list(imaginary_part[row]) + list(real_part[row]))
-    return exact_rational_psd(embedded)
+    return exact_rational_psd(embedded, progress=progress)
 
 
 # ---------------------------------------------------------------------------
@@ -1367,6 +1445,7 @@ def verify_sdp_certificate(
     hamiltonian: object,
     problem: object,
     certificate: object,
+    *, progress=None,
 ) -> dict[str, object]:
     """Independently replay an exact dual certificate and fail closed.
 
@@ -1388,9 +1467,15 @@ def verify_sdp_certificate(
         lower_bound, multipliers, matrices = _certificate_matrices(
             certificate, problem, hamiltonian)
         checks["certificate_bindings_replayed"] = True
-        if not all(exact_hermitian_psd(real, imaginary) for real, imaginary in matrices):
-            _reject("one or more exact Gram matrices are not positive semidefinite")
+        for index, (real, imaginary) in enumerate(matrices):
+            _observe(progress, "verify PSD block=%d/%d dimension=%d start" % (index + 1, len(matrices), len(real)))
+            positive = (exact_hermitian_psd(real, imaginary) if progress is None else
+                        exact_hermitian_psd(real, imaginary, progress=progress))
+            if not positive:
+                _reject("one or more exact Gram matrices are not positive semidefinite")
+            _observe(progress, "verify PSD block=%d/%d done" % (index + 1, len(matrices)))
         checks["gram_matrices_exact_psd"] = True
+        _observe(progress, "verify full operator identity start")
         expanded = _expand_grams(problem, matrices, field)
         target = {
             word: (coefficient, field.zero())
@@ -1409,6 +1494,7 @@ def verify_sdp_certificate(
             _reject("Gram expansion does not equal H minus the claimed lower bound and "
                     "multiplier terms")
         checks["pauli_coefficient_identity_exact"] = True
+        _observe(progress, "verify full operator identity done terms=%d" % len(expanded))
         return _receipt(
             hamiltonian["hamiltonian_id"], problem["problem_id"],
             certificate["certificate_id"],

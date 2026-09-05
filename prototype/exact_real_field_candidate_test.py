@@ -120,7 +120,30 @@ def _random_identity_test() -> None:
         assert (x * x).square_root() == abs(x)
 
 
+def _dyadic_enclosure_test():
+    fields = (RF.rational_field(), RF.quadratic_field(2), RF.pentagonal_trigonometric_field(),
+              RF.RealQuadraticTower(["1/10000000000000000000000000000000000000000000000000000003"]))
+    original = RF.Scalar.to_float
+    try:
+        RF.Scalar.to_float = lambda *_: (_ for _ in ()).throw(AssertionError("interval used a float"))
+        for field in fields:
+            values = [field.zero(), field.embed(F(-7, 3)), field.embed(F(1, 2 ** 300)), field.embed(2 ** 300)]
+            for k in range(1, field.depth + 1):
+                root = field.sqrt_of_radicand(k)
+                values += [root, -root, (root - 1) / 7, root * 2 ** 100 - F(5, 9)]
+            for value in values:
+                for bits in (1, 8, 128, 256):
+                    lo, hi = value.dyadic_enclosure(bits)
+                    assert type(lo) is int and type(hi) is int
+                    assert field.embed(F(lo, 1 << bits)) <= value <= field.embed(F(hi, 1 << bits))
+            for bad in (0, -1, True, 1.5):
+                _expect_rejected(lambda: field.one().dyadic_enclosure(bad))
+    finally:
+        RF.Scalar.to_float = original
+
+
 def main() -> None:
+    _dyadic_enclosure_test()
     _rational_field_test()
     _quadratic_field_test()
     _tower_test()

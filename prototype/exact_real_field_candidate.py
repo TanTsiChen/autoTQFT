@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 import math
+from functools import lru_cache
 from typing import Sequence
 
 
@@ -197,6 +198,37 @@ def _square_root(x, depth, radicands):
                 candidate = _neg(candidate, depth)
             return candidate
     return None
+
+
+def _dyadic_value_enclosure(value, depth, roots, scale):
+    """Integer endpoints enclosing a value in units of 1/scale; no floats."""
+    if depth == 0:
+        numerator = value.numerator * scale
+        return numerator // value.denominator, -((-numerator) // value.denominator)
+    a, b = value
+    alo, ahi = _dyadic_value_enclosure(a, depth - 1, roots, scale)
+    if _is_zero(b, depth - 1):
+        return alo, ahi
+    blo, bhi = _dyadic_value_enclosure(b, depth - 1, roots, scale)
+    rlo, rhi = roots[depth - 1]
+    products = (blo * rlo, blo * rhi, bhi * rlo, bhi * rhi)
+    return alo + min(products) // scale, ahi - ((-max(products)) // scale)
+
+
+@lru_cache(maxsize=64)
+def _dyadic_root_enclosures(radicands, bits):
+    scale = 1 << bits
+    roots = []
+    for depth, radicand in enumerate(radicands):
+        lo, hi = _dyadic_value_enclosure(radicand, depth, roots, scale)
+        # The field constructor has proved each radicand positive. A coarse
+        # enclosure may nevertheless have a negative lower endpoint.
+        lower = math.isqrt(max(lo, 0) * scale)
+        upper = math.isqrt(hi * scale)
+        if upper * upper != hi * scale:
+            upper += 1
+        roots.append((lower, upper))
+    return tuple(roots)
 
 
 def _to_float(x, depth, radicands):
@@ -432,6 +464,19 @@ class Scalar:
     def denominator_lcm(self) -> int:
         """Least common multiple of the denominators of all rational components."""
         return _leaf_denominator_lcm(self.value, self.field.depth)
+
+    def dyadic_enclosure(self, bits: int) -> tuple[int, int]:
+        """Return integers l,u proving l/2^bits <= self <= u/2^bits.
+
+        Rational endpoints use directed integer division; positive radicals
+        use directed integer square roots. Interval arithmetic encloses every
+        operation in the tower. The width is not promised to be one unit:
+        cancellations or large coefficients can produce wider enclosures.
+        """
+        if type(bits) is not int or bits < 1:
+            _reject("dyadic precision must be a positive integer")
+        roots = _dyadic_root_enclosures(tuple(self.field._radicands), bits)
+        return _dyadic_value_enclosure(self.value, self.field.depth, roots, 1 << bits)
 
     def to_float(self) -> float:
         """Untrusted floating-point image for numerical proposers and reports only."""

@@ -95,6 +95,56 @@ def _occupation_positivity_control():
     _certified(result, pauli, _ground(pauli, fscope), 5e-3)
 
 
+def _native_solver_progress_control():
+    from contextlib import redirect_stdout
+    from io import StringIO
+    h = PH.heisenberg_chain(2)
+    p = SDP.compile_sdp_problem(h)
+    quiet = NB.solve_relaxation(p, h, solver="SCS")
+    output = StringIO()
+    with redirect_stdout(output):
+        observed = NB.solve_relaxation(p, h, solver="SCS", solver_progress=True)
+    assert "iter" in output.getvalue() and "status" in output.getvalue()
+    class BrokenObserver:
+        def write(self, value):
+            raise OSError("observer disconnected")
+        def flush(self):
+            raise OSError("observer disconnected")
+    with redirect_stdout(BrokenObserver()):
+        disconnected = NB.solve_relaxation(p, h, solver="SCS", solver_progress=True)
+    def fail(message):
+        raise RuntimeError("injected exact-observer failure")
+    baseline = NB.exact_certificate_from_proposal(p, h, quiet)
+    for proposal in (observed, disconnected):
+        result = NB.exact_certificate_from_proposal(p, h, proposal, progress=fail)
+        assert result[:2] == baseline[:2]
+    assert SDP.verify_sdp_certificate(h, p, baseline[0], progress=fail) == baseline[1]
+    from contextlib import redirect_stderr
+    ring = _hard_core_boson_ring(4, 1, 8)
+    options = {"scope": SDP.u1_sector_scope(ring, 2), "levels": ["sdp-u1-particle-degree-2"],
+               "solver": "SCS", "solver_tolerance": 1e-9, "solver_progress": True,
+               "denominator_limit": 10 ** 9}
+    output = StringIO()
+    with redirect_stdout(output), redirect_stderr(output):
+        observed = C.run_sos(ring, **options)[0]
+    assert observed["certified"] and "verify PSD block=" in output.getvalue()
+    assert "verify full operator identity done" in output.getvalue()
+    with redirect_stdout(BrokenObserver()), redirect_stderr(BrokenObserver()):
+        disconnected = C.run_sos(ring, **options)[0]
+    assert observed["exact"] == disconnected["exact"]
+    original = NB.solve_relaxation
+    try:
+        def fail_solver(*args, **kwargs):
+            raise NB.SDPSolverUnavailable("injected particle solver failure")
+        NB.solve_relaxation = fail_solver
+        with redirect_stdout(output), redirect_stderr(output):
+            failed = C.run_sos(ring, **options)[0]
+        assert not failed["certified"] and failed["exact"] is None
+        assert "failed type=SDPSolverUnavailable" in output.getvalue()
+    finally:
+        NB.solve_relaxation = original
+
+
 def _particle_quadratic_control():
     h = _hard_core_boson_ring(4, 1, 8)
     scope = SDP.u1_sector_scope(h, 2)
@@ -237,6 +287,7 @@ def main() -> int:
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _native_solver_progress_control()
     _particle_quadratic_control()
     _distributed_projection_control()
     _real_triangle_control()

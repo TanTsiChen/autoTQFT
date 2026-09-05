@@ -108,6 +108,7 @@ def solve_relaxation(
     solver_tolerance: float = 1e-9,
     solver_max_iterations: int = 200_000,
     real_gram: bool = False,
+    solver_progress: bool = False,
 ) -> dict[str, object]:
     """Solve ``maximize L`` over Hermitian PSD Gram blocks and free multipliers.
 
@@ -125,6 +126,8 @@ def solve_relaxation(
     SDP.validate_sdp_problem(problem, hamiltonian)
     if type(real_gram) is not bool:
         raise ValueError("real_gram must be Boolean")
+    if type(solver_progress) is not bool:
+        raise ValueError("solver_progress must be Boolean")
     if type(solver_tolerance) not in (int, float) or not math.isfinite(solver_tolerance) or solver_tolerance <= 0:
         raise ValueError("solver_tolerance must be finite and positive")
     if type(solver_max_iterations) is not int or solver_max_iterations < 1:
@@ -227,14 +230,29 @@ def solve_relaxation(
         embeddings.append(matrix)
     program = cp.Problem(cp.Maximize(lower), constraints)
     started = time.time()
-    options = {"verbose": False}
+    options = {"verbose": False, "solver_verbose": solver_progress}
     if solver == "SCS":
         options.update({"eps": solver_tolerance, "max_iters": solver_max_iterations})
     else:
         options.update({"tol_gap_abs": solver_tolerance, "tol_gap_rel": solver_tolerance,
                         "tol_feas": solver_tolerance, "max_iter": solver_max_iterations})
     import warnings
-    with warnings.catch_warnings():
+    from contextlib import redirect_stdout
+    import sys
+    class SafeObserver:
+        def __init__(self, stream):
+            self.stream = stream
+        def write(self, value):
+            try:
+                return self.stream.write(value)
+            except Exception:
+                return len(value)
+        def flush(self):
+            try:
+                self.stream.flush()
+            except Exception:
+                pass
+    with warnings.catch_warnings(), redirect_stdout(SafeObserver(sys.stdout)):
         # The "solution may be inaccurate" warning duplicates program.status, which is
         # recorded in the proposal; the exact replayer decides acceptance regardless.
         warnings.simplefilter("ignore", UserWarning)
@@ -565,7 +583,7 @@ def _initial_shift(real_parts, imaginary_parts, field, denominator_limit):
     return epsilon or field.embed(Fraction(1, denominator_limit))
 
 
-def _repair_pauli_psd(real_parts, imaginary_parts, lower, field, denominator_limit, cap):
+def _repair_pauli_psd(real_parts, imaginary_parts, lower, field, denominator_limit, cap, progress=None):
     """Repair ordinary unitary-Pauli blocks independently."""
     shift_total = field.zero()
     iterations = 0
@@ -573,7 +591,7 @@ def _repair_pauli_psd(real_parts, imaginary_parts, lower, field, denominator_lim
         n = len(real)
         epsilon = None
         block_iterations = 0                      # the cap is per block: every block may need its own shift
-        while not SDP.exact_hermitian_psd(real, imaginary):
+        while not SDP.exact_hermitian_psd(real, imaginary, progress=progress):
             iterations += 1
             block_iterations += 1
             if block_iterations > cap:
@@ -591,7 +609,7 @@ def _repair_pauli_psd(real_parts, imaginary_parts, lower, field, denominator_lim
 
 
 def _repair_charge_psd(problem, hamiltonian, real_parts, imaginary_parts, lower,
-                       field, denominator_limit, cap):
+                       field, denominator_limit, cap, progress=None):
     """Repair every charge block by one common shift with exact scalar replay."""
     expansion = SDP.uniform_gram_diagonal_expansion(problem, hamiltonian)
     identity = "I" * len(hamiltonian["body"]["subject"]["site_labels"])
@@ -602,7 +620,7 @@ def _repair_charge_psd(problem, hamiltonian, real_parts, imaginary_parts, lower,
     shift_total = field.zero()
     iterations = 0
     epsilon = None
-    while any(not SDP.exact_hermitian_psd(real, imaginary)
+    while any(not SDP.exact_hermitian_psd(real, imaginary, progress=progress)
               for real, imaginary in zip(real_parts, imaginary_parts, strict=True)):
         iterations += 1
         if iterations > cap:
@@ -626,6 +644,7 @@ def exact_certificate_from_proposal(
     *,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
     repair_iteration_cap: int = MAX_REPAIR_ITERATIONS,
+    progress=None,
 ) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
     """Round, project exactly, repair positivity, and return certificate evidence."""
     SDP.validate_sdp_problem(problem, hamiltonian)
@@ -636,28 +655,38 @@ def exact_certificate_from_proposal(
     field = PH.hamiltonian_field(hamiltonian)
     charge_graded = SDP.basis_policy_is_u1_charge_graded(
         problem["body"]["basis_policy"]["kind"])
+    def observe(message):
+        if progress is not None:
+            try:
+                progress(message)
+            except Exception:
+                pass
+    observe("exact projection: charge-to-Pauli transform start")
     projection_problem, projection_proposal = (
         _charge_proposal_in_pauli_basis(problem, hamiltonian, proposal)
         if charge_graded else (problem, proposal)
     )
+    observe("exact projection: rationalization and affine correction start")
     pauli_real, pauli_imaginary, multipliers, lower, absorbed = _rationalize_and_absorb_pauli(
         projection_problem, hamiltonian, projection_proposal, denominator_limit)
     if charge_graded:
+        observe("exact projection: inverse basis transform and U(1) twirl start")
         real_parts, imaginary_parts = _pauli_gram_in_charge_blocks(
             problem, hamiltonian, projection_problem,
             pauli_real, pauli_imaginary)
         real_parts, imaginary_parts, lower, shift_total, iterations = _repair_charge_psd(
             problem, hamiltonian, real_parts, imaginary_parts, lower,
-            field, denominator_limit, repair_iteration_cap)
+            field, denominator_limit, repair_iteration_cap, progress=observe)
     else:
         real_parts, imaginary_parts, lower, shift_total, iterations = _repair_pauli_psd(
             pauli_real, pauli_imaginary, lower, field,
-            denominator_limit, repair_iteration_cap)
+            denominator_limit, repair_iteration_cap, progress=observe)
+    observe("exact projection and PSD repair done; certificate assembly start")
     certificate = SDP.build_gram_certificate(
         hamiltonian, problem, lower, real_parts, imaginary_parts=imaginary_parts,
         multipliers=multipliers,
         method="%s:%s" % (NUMERICAL_METHOD_PREFIX, proposal["solver"]))
-    receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
+    receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate, progress=observe)
     log = {
         "solver": proposal["solver"],
         "solver_status": proposal["solver_status"],

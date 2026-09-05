@@ -50,10 +50,12 @@ more cheaply.
    covariance. PRES11C returned that exact range relation through the grouped
    coefficient image and exposed its 28 natural products, but 17.60 GB peak
    RSS failed the fixed 9.70 GB gate. PRES11D boundary collection lowered the
-   peak to 15.22 GB but still failed and was withdrawn. PRES11E tests only
-   global coefficient-pair aggregation before field materialization. Do not
-   open covariance, an artifact bridge, another model arm, or a full Z14
-   compile.
+   peak to 15.22 GB but still failed and was withdrawn. PRES11E global
+   coefficient-pair aggregation returned the exact relation in 24.98 seconds
+   and reduced peak RSS to 14.02 GB, but still failed the same memory gate and
+   was withdrawn. PRES11F first profiles quotient-aware reduction without a
+   field-valued result dictionary. Do not open covariance, an artifact bridge,
+   another model arm, or a full Z14 compile.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
    `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
    claim-scoped executables, 652 sources and 270,267 lines. Select a whole
@@ -216,10 +218,13 @@ the ordinary `QQBar` range sum with covariance unstarted. PRES11C then returned
 the exact range relation through the accepted grouped evaluator in 54.22
 seconds, but its 17.60 GB peak RSS failed the fixed 9.70 GB gate. PRES11D
 natural-boundary collection reduced the peak to 15.22 GB but also failed and
-was withdrawn. PRES11E may only aggregate all 28 exact coefficient-pair maps
-before field materialization. F compilation, covariance, and artifact-bridge
-cutover remain closed; only a later complete verified and identified category
-may reopen proposal allocation.
+was withdrawn. PRES11E globally aggregated all 28 exact coefficient-pair maps
+before field materialization; the exact range and time gate passed, but its
+14.02 GB peak failed the memory gate and the source was restored. PRES11F is a
+bounded external diagnostic of the quotient-reduction shape before another
+implementation. F compilation, covariance, and artifact-bridge cutover remain
+closed; only a later complete verified and identified category may reopen
+proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 
@@ -235,8 +240,9 @@ See the
 [PRES11A differential](reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md),
 [PRES11B rejection](reports/p1-a-z14-full-cuntz-context-range-sum-rejection-2026-09-05.md),
 [PRES11C rejection](reports/p1-a-z14-coefficient-image-range-sum-memory-rejection-2026-09-05.md),
+[PRES11D rejection](reports/p1-a-z14-range-image-boundary-reclamation-rejection-2026-09-05.md),
 and
-[PRES11D rejection](reports/p1-a-z14-range-image-boundary-reclamation-rejection-2026-09-05.md).
+[PRES11E rejection](reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

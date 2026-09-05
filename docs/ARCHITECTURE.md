@@ -278,9 +278,13 @@ and exposed all 28 range products. The exact relation and time gate passed, but
 materializing a roughly 240,000-term field sum raised peak RSS to 17.60 GB and
 failed the fixed 9.70 GB gate, so the source was withdrawn. PRES11D reclaimed
 at those existing progress points and reduced peak RSS to 15.22 GB, but still
-failed and was withdrawn. The next architectural boundary is one shared
-grouped-evaluation owner accumulating all 28 coefficient-pair multisets before
-field materialization, not a new arithmetic framework. An artifact bridge and
+failed and was withdrawn. PRES11E used one shared grouped-evaluation owner to
+accumulate all 28 coefficient-pair multisets before field materialization. It
+returned the exact range in 24.98 seconds and reduced peak RSS to 14.02 GB, but
+still failed the same memory gate and was withdrawn. The next architectural
+boundary is not another arithmetic framework or batching variant: first
+measure whether the existing Cuntz scalar quotient can be checked exactly
+without retaining the complete field-valued term map. An artifact bridge and
 compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific

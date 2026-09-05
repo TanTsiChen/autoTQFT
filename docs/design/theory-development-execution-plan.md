@@ -323,11 +323,14 @@ started. PRES11C returned the exact range relation through the accepted grouped
 coefficient image, with all 28 products visible and the time gate positive,
 but failed the fixed memory gate at 17.60 GB and was withdrawn. PRES11D
 natural-boundary collection reduced peak RSS to 15.22 GB but also failed and
-was withdrawn. PRES11E may test only one global coefficient-pair aggregation
-across the 28 products before field materialization, through the same private
-evaluator and under the same denominator and gates. Only a retained range
-terminal may justify a separate covariance/full-context
-trial; artifact-bridge cutover and F compilation remain later decisions. Any
+was withdrawn. PRES11E globally aggregated coefficient-pair multiplicities
+across all 28 products before field materialization. The exact range returned
+in 24.98 seconds and its time gate passed, but 14.02 GB peak RSS still failed
+the memory gate, so the candidate was withdrawn. PRES11F first measures the
+complete output-word, signature, degree, and quotient-expansion shape without
+a field-valued result dictionary. Only a later retained range terminal may
+justify a separate covariance/full-context trial; artifact-bridge cutover and
+F compilation remain later decisions. Any
 returned spec must still enter the qualified matrix verifier, identity, and
 retention path before it counts as a category.
 

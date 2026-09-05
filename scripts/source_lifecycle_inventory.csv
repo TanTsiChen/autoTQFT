@@ -26,7 +26,6 @@ prototype/atlas_f_scalar_subject_test.py,claim-scoped
 prototype/atlas_fr_context_subject.py,claim-scoped
 prototype/atlas_fr_independent_c7.py,claim-scoped
 prototype/atlas_fr_independent_c7_progress_test.py,claim-scoped
-prototype/atlas_fr_independent_c7_source_closure_test.py,claim-scoped
 prototype/atlas_fr_independent_c7_test.py,claim-scoped
 prototype/atlas_fr_receipt_backed_subject.py,claim-scoped
 prototype/atlas_n_based_ring_independent.py,claim-scoped
@@ -127,11 +126,6 @@ prototype/canonical_identity.py,claim-scoped
 prototype/canonical_identity_test.py,claim-scoped
 prototype/category_l0_canon.py,claim-scoped
 prototype/category_l0_canon_test.py,claim-scoped
-prototype/category_l0_exact_independent_c6_archive_core_candidate.py,claim-scoped
-prototype/category_l0_exact_independent_c6_archive_core_candidate_test.py,claim-scoped
-prototype/category_l0_exact_independent_c7_archive_core_candidate.py,claim-scoped
-prototype/category_l0_exact_local_verification_archive_core_candidate.py,claim-scoped
-prototype/category_l0_exact_sp2_identity_archive_core_candidate.py,claim-scoped
 prototype/category_l0_obstruction_independent_assurance_candidate_test.py,claim-scoped
 prototype/category_l0_obstruction_partition_candidate.py,claim-scoped
 prototype/category_l0_obstruction_partition_candidate_test.py,claim-scoped

@@ -38,8 +38,10 @@ more cheaply.
    headroom. Its complete rho-orthogonality field differential is exact and
    fast but failed its memory gate. PRES8 then rejected independent direct
    recognition of all 406 derived coordinates on its fixed time gate. PRES9
-   now qualifies exact constructive propagation from the 34 non-rational
-   source scalars across the same complete workload.
+   rejected the assumption that all raw source values share the proved
+   degree-48 derived-coefficient field: raw `sqrt(delta)` raises the absolute
+   degree to 96. PRES10 now qualifies exact constructive propagation in a
+   degree-48-by-2 relative tower across the same complete workload.
    Do not launch another model arm or full Z14 run merely because the
    arithmetic result is positive.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
@@ -190,10 +192,12 @@ checks and a 608.11x fixed off-diagonal sample speedup, but its
 complete-loop helper was withdrawn; accepted PRES6 remains the code boundary.
 PRES8's independent direct-coordinate route was stopped after coordinate 164
 began because its fixed fivefold complete-core gate had already failed by more
-than sixfold at checkpoint 128. PRES9 is the external successor: construct the
-34 non-rational source coordinates once, derive conjugates through the
-validated invariant identities, require exact term equality while propagating
-all 406 coordinates, and then replay the complete block. Only a positive
+than sixfold at checkpoint 128. PRES9 showed that separately adjoining the raw
+`sqrt(delta)` atom raises the otherwise degree-48 source field to degree 96;
+the ensuing absolute-root phase also crossed the memory gate. PRES10 keeps
+that quadratic extension relative, derives conjugates through the validated
+invariant identities, requires exact term equality while propagating all 406
+coordinates, and then replays the complete block. Only a positive
 exact/resource terminal may admit a separately tested minimal integration;
 only a later complete verified/identified category may reopen proposal
 allocation. API transport, credentials, novelty, family quotient, and product
@@ -205,8 +209,9 @@ See the
 [Z3 matched calibration](reports/z3-near-group-matched-s3-calibration-2026-09-04.md),
 [PRES6 differential](reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 differential](reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
+[PRES8 rejection](reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
 and
-[PRES8 rejection](reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md).
+[PRES9 rejection](reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

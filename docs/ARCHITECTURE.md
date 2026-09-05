@@ -258,10 +258,12 @@ default compiler coefficient backend. Construction cost and the complete
 28-by-28 rho-orthogonality block require separate fixed differentials. PRES7
 proved the complete exact block but failed its memory gate; PRES8 avoided most
 relative merges but independent high-precision relation recovery for 406
-derived coefficients failed its time gate. PRES9 therefore constructs only
-the 34 non-rational source coordinates and propagates them through the same
-formulas, with exact equality against the ordinary QQBar term maps before any
-integration is considered.
+derived coefficients failed its time gate. PRES9 then proved that the raw
+source atoms do not themselves share the derived coefficients' degree-48
+home: separately adjoining `sqrt(delta)` raises the absolute degree to 96.
+PRES10 therefore keeps this final quadratic extension relative and propagates
+the same source coordinates through the same formulas, with exact equality
+against the ordinary QQBar term maps before any integration is considered.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

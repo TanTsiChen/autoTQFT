@@ -264,9 +264,14 @@ home: separately adjoining `sqrt(delta)` raises the absolute degree to 96.
 PRES10 kept this final quadratic extension relative and propagated the same
 source coordinates through the same formulas. All ordinary `QQBar` term maps,
 406 derived coordinates, and 784 exact products agreed within the fixed time,
-memory, and swap gates. The result permits only a separately tested local
-integration in this existing evaluator; it does not permit a second Cuntz
-owner or a general arithmetic abstraction.
+memory, and swap gates. PRES11A then added only a private, default-off
+coefficient-image seam to the existing Cuntz owner. A frozen complete
+differential returned the same 28 image/adjoint maps, 38,416 occurrences, 406
+coordinates, and 784 products through the repository-owned formula and
+orthogonality functions within the same resource gates. The relative-tower
+builder remains external: no artifact bridge, second Cuntz owner, public
+backend, or general arithmetic abstraction was added. The next architectural
+boundary is one external full-context trial before any cutover decision.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

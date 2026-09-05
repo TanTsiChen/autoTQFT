@@ -51,12 +51,18 @@ degree-48 base and `sqrt(delta)` as a relative quadratic layer, without
 degree-96 absolutization. It returned exact equality for all 28 rho images and
 adjoints, all 406 derived coordinates, and all 784 Kronecker products in a
 958.07-second core with 9,106,767,872 bytes maximum RSS and zero swaps,
-passing every fixed gate. This admits only a separately tested minimal
-integration in the existing owner. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
+passing every fixed gate. PRES11A has now completed the admitted minimal
+integration: the repository's sole rho-formula and orthogonality owners
+returned the same 28 images and adjoints, 38,416 occurrences, 406 exact
+coordinates, and 784 products in a 1,053.92-second core with
+8,587,624,448 bytes maximum RSS and zero swaps. It permits only a separately
+preregistered complete Cuntz-context trial, without F compilation or an
+artifact-bridge cutover. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
-and [PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md).
+[PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md),
+and [PRES11A report](docs/reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md).
 
 P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
 cluster and eight directly owned proposal/schema files. Its later frozen
@@ -113,9 +119,12 @@ before `sqrt(delta)` but degree 96 after adjoining it, and exceeded the memory
 gate during the unnecessary absolute-root phase. PRES10 kept that last
 quadratic extension relative and returned the same paired exact values through
 the same Cuntz formulas across the complete fixed workload, within its time,
-memory, and swap gates. The next boundary is one minimal integration in the
-existing Cuntz owner; it does not yet open a model arm, full compile, campaign,
-category claim, or novelty claim.
+memory, and swap gates. PRES11A then moved only the optional coefficient-image
+seam into the existing Cuntz owner and repeated the complete denominator
+through repository-owned rho construction and orthogonality within every
+resource gate. The next boundary is a separately preregistered full Cuntz-
+context trial; it does not yet open an artifact bridge, F compile, model arm,
+campaign, category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -495,13 +504,17 @@ degree-48 home and returned all 784 exact rho-orthogonality checks, but its
 17.12 GB high-water mark failed the fixed 9.70 GB integration gate. The helper
 candidate is withdrawn. PRES8's direct expression of 406 separately derived
 coordinates was also rejected after irreversibly failing its time gate.
-PRES10 has now qualified constructive propagation in a degree-48-by-2
-relative tower across the complete denominator. Before any full Z14 or LLM
-launch, one separately tested minimal integration must retain the existing
-Cuntz owner and repeat the fixed exact/resource denominator. See the
+PRES10 qualified constructive propagation in a degree-48-by-2 relative tower
+across the complete denominator. PRES11A then qualified the minimal private
+coefficient-image seam through the repository's existing Cuntz rho and
+orthogonality owners under the same exact/resource denominator. Before any
+full Z14 or LLM launch, one separately preregistered full Cuntz-context trial
+must return without adding an artifact bridge or performing F compilation.
+See the
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
-and [PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md).
+[PRES10 report](docs/reports/p1-a-z14-relative-tower-propagation-differential-2026-09-05.md),
+and [PRES11A report](docs/reports/p1-a-z14-minimal-cuntz-coefficient-image-integration-differential-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

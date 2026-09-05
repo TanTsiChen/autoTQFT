@@ -527,12 +527,37 @@ def check_local_enrichment_bases():
                                       if any(tuple(sorted((i,k))) in expected and tuple(sorted((j,k))) in expected
                                              for k in range(n) if k not in (i,j))}
         assert path_edges == expected_paths
+        stars = C.star_coherence_gram_bases(h, fermionic=car)
+        assert len(stars) == 2*n
+        star_spans = {tuple(block) for block in stars}
+        assert len(star_spans) == 2*n
+        for center in range(n):
+            incident = [edge for edge in edges if center in edge]
+            bond_blocks = C.bond_coherence_gram_bases(n, incident, fermionic=car)
+            for q in (0,1):
+                block = stars[2*center+q]
+                assert len(block) == 1+3*len(incident)
+                assert set(block) == {w for pair in bond_blocks[q::2] for w in pair}
+                assert {SDP.u1_charge(w) for w in block} == {(-1 if q == 0 else 1)}
+        for dx in range(lx):
+            for dy in range(ly):
+                permutation = [2*((x+dx)%lx+lx*((y+dy)%ly))+a
+                               for y in range(ly) for x in range(lx) for a in range(2)]
+                assert all(tuple(sorted(NB.lattice_word_permutation(w,permutation,fermionic=car)[1]
+                                        for w in block)) in star_spans for block in stars)
     # Fixed graph distance must not become all pairs on larger samples.
     ring = PH.make_hamiltonian([str(i) for i in range(8)],
         [(1, PH.pauli_word(8,{i:letter,(i+1)%8:letter})) for i in range(8) for letter in "XY"],
         family="coherence-distance-control",geometry={},boundary="periodic",parameters={})
     assert len(C.particle_coherence_edges(ring,distance=1)) == 8
     assert len(C.particle_coherence_edges(ring,distance=2)) == 16 < 28
+    stars = C.star_coherence_gram_bases(ring)
+    assert len(stars) == 16 and all(len(block) == 7 for block in stars)
+    # A disconnected edge and isolated site need no new star cone: these
+    # exact duplicate bond constraints remain present in the path baseline.
+    edge = PH.make_hamiltonian(["0","1","2"], [(1,"XXI"),(1,"YYI")],
+        family="coherence-star-duplicate-control",geometry={},boundary="open",parameters={})
+    assert C.star_coherence_gram_bases(edge) == []
     h = C.heisenberg_square(3,3)
     local = C.heisenberg_corner_gram_bases(h)
     assert len(local) == 36*7 and sum(map(len,local)) == 36*64 and max(map(len,local)) == 20

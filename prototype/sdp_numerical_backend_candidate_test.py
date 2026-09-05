@@ -109,9 +109,12 @@ def _local_enrichment_control():
         base = (C.fermion_linear_u1_gram_bases(4) if car else
                 SDP.u1_charge_graded_gram_bases(4,1,tuple(range(4)))) + C.occupation_pair_gram_bases(4)
         outputs = []
-        for distance in (0,1,2):
+        for level in (0,1,2,"star"):
+            distance = 2 if level == "star" else level
             local = (C.bond_coherence_gram_bases(4, C.particle_coherence_edges(h, fermionic=car, distance=distance),
                                                fermionic=car) if distance else [])
+            if level == "star":
+                local += C.star_coherence_gram_bases(h, fermionic=car)
             p = SDP.compile_sdp_problem(h, energy_scope=scope, gram_bases=base+local,
                                          u1_charge_graded=True, number_localizing=True)
             r = NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-8,solver_max_iterations=10000,
@@ -133,7 +136,7 @@ def _local_enrichment_control():
         # merely that a floating objective happened to improve.
         field = PH.hamiltonian_field(h)
         parse = lambda value: PH.parse_scalar(value,field)
-        body = certificate["body"]
+        body = outputs[-2][2]["body"]  # Entire path level embeds in the star level.
         real = [[[parse(v) for v in row] for row in g["real_part"]] for g in body["gram_matrices"]]
         imaginary = [[[parse(v) for v in row] for row in g["imaginary_part"]] for g in body["gram_matrices"]]
         for block in strong["body"]["gram_blocks"][len(real):]:
@@ -146,14 +149,33 @@ def _local_enrichment_control():
         assert SDP.verify_sdp_certificate(h,strong,extended)["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
         groups = NB._charge_projection_groups(strong)
         assert groups[0] == [0,2]
-        assert all(len(group) == 2 for group in groups[1:7])
-        assert len(groups) == 14                # 1 global + 6 bond + 7 diagonal families
+        assert all(len(group) == 2 for group in groups[1:11])
+        assert len(groups) == 18     # 1 global + 6 bond + 4 star + 7 diagonal families
         def failed_progress(message):
             raise OSError("injected local-projection observer failure")
         observed_cert, observed_receipt, _ = NB.exact_certificate_from_proposal(
             strong,h,reduced,denominator_limit=10**8,progress=failed_progress)
         assert observed_cert == outputs[-1][2]
         assert observed_receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        # Independently expand the new families' diagonal sums, including
+        # CAR strings, rather than relying on repair to catch a wrong sum.
+        identity_h = PH.make_hamiltonian([str(i) for i in range(4)], [(1,"IIII")],
+            family="star-diagonal-sum-control",geometry={},boundary="open",parameters={},coefficient_field=field)
+        for first in range(0,8,2):
+            stars = C.star_coherence_gram_bases(h, fermionic=car)[first:first+2]
+            star_problem = SDP.compile_sdp_problem(identity_h,energy_scope=SDP.u1_sector_scope(identity_h,2),gram_bases=stars,
+                                                  u1_charge_graded=True)
+            assert SDP.uniform_gram_diagonal_expansion(star_problem,identity_h) == {"IIII": (7*field.one(),field.zero())}
+        from contextlib import redirect_stderr
+        from io import StringIO
+        stream = StringIO()
+        with redirect_stderr(stream):
+            row = C.run_sos(h,scope=scope,levels=["sdp-u1-car-star-coherence" if car else "sdp-u1-star-coherence"],
+                solver="SCS",solver_tolerance=1e-8,denominator_limit=10**8,
+                translation_shape=(4,1),translation_algebra="fermion" if car else "qubit")[0]
+        assert row["certified"] and row["exact"]["problem"] == strong
+        assert "hopping_stars=4 charge_blocks=8 largest_local_block=7" in stream.getvalue()
+        assert "charge-to-Pauli family=18/18 done" in stream.getvalue()
     # Local corner cones remain separate from the retained global triangle
     # basis during projection, PSD repair, and exact replay.
     h = C.heisenberg_square(2,2,boundary="open")
@@ -186,11 +208,14 @@ def _local_enrichment_control():
         def injected_failure(*args, **kwargs):
             raise NB.SDPSolverUnavailable("injected local-enrichment solver failure")
         NB.solve_relaxation = injected_failure
-        stream = StringIO()
-        with redirect_stderr(stream):
-            row = C.run_sos(h,scope=scope,levels=["sdp-u1-path-coherence"])[0]
-        assert not row["certified"] and row["exact"] is None
-        assert "hopping_distance=2 pairs=6" in stream.getvalue() and "failed type=SDPSolverUnavailable" in stream.getvalue()
+        for level in ("sdp-u1-path-coherence", "sdp-u1-star-coherence"):
+            stream = StringIO()
+            with redirect_stderr(stream):
+                row = C.run_sos(h,scope=scope,levels=[level])[0]
+            assert not row["certified"] and row["exact"] is None
+            assert "hopping_distance=2 pairs=6" in stream.getvalue() and "failed type=SDPSolverUnavailable" in stream.getvalue()
+            if level.endswith("star-coherence"):
+                assert "hopping_stars=4" in stream.getvalue()
     finally:
         NB.solve_relaxation = original_solver
 

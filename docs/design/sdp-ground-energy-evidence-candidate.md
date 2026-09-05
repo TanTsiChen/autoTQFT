@@ -217,6 +217,21 @@ not a full-sector representation or a global quadratic D/Q/G cone. Zero
 extension embeds every old certificate in the new problem. These levels
 require a U(1) scope counting all sites, and remain explicit CLI choices.
 
+The `sdp-u1-star-coherence` and `sdp-u1-car-star-coherence` levels retain
+the entire path-coherence level and couple all bonds incident to each
+physical hopping center j. The new minus block is
+`{a_j} union {a_i, Z_j a_i, Z_i a_j : i adjacent to j}`, with its adjoint
+plus block. All neighbors enter, without sampling. Cross-products between
+different incident bonds introduce conditional three-site correlations absent
+from independent pair cones. A degree-d center has `1+3d` words per charge;
+the two diagonal sums total `(1+3d) I`. Degree-zero centers add nothing and
+degree-one stars are exactly the existing pair cone, so these duplicates are
+omitted. At fixed hopping degree the added cone count is O(n), with bounded
+cone sizes; the old occupation-pair baseline remains O(n^2). This does not
+introduce a full local-cluster operator algebra, global quadratic D/Q/G
+blocks, or a fixed-particle-sector basis. Exact zero extension preserves all
+old certificates. CAR prefixes remain algebraic strings, not physical stars.
+
 The explicit `sdp-u1-particle-degree-2` and `sdp-u1-car-degree-2` levels
 include I, all single creation/annihilation operators, all densities, and all
 distinct-mode quadratic products. They retain the full two-particle,

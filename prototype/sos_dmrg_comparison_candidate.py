@@ -632,6 +632,34 @@ def particle_coherence_edges(hamiltonian, *, fermionic=False, distance=1):
     return sorted(edges)
 
 
+def star_coherence_gram_bases(hamiltonian, *, fermionic=False):
+    """Couple ALL incident hopping bonds in one charge cone per center.
+
+    At center j of degree d >= 2 the minus basis is
+    {a_j} union {a_i, Z_j a_i, Z_i a_j : i adjacent to j}, of size 1+3d.
+    Its adjoint is a separate plus block. Cross-products correlate different
+    incident bonds and three physical sites, including with exact CAR signs.
+    The two blocks' diagonal squares sum to (1+3d) I. Degree-zero centers add
+    nothing; degree-one stars equal an already retained bond cone and are
+    omitted as exact duplicates, not as a selected subset of correlations.
+    At fixed hopping degree the new cone sizes are bounded and count is O(n).
+    """
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    neighbors = [set() for _ in range(n)]
+    for i, j in particle_hopping_edges(hamiltonian, fermionic=fermionic):
+        neighbors[i].add(j)
+        neighbors[j].add(i)
+    blocks = []
+    for center, adjacent in enumerate(neighbors):
+        if len(adjacent) < 2:
+            continue
+        incident = bond_coherence_gram_bases(n, [(center,i) for i in sorted(adjacent)],
+                                            fermionic=fermionic)
+        blocks.extend(sorted({word for block in incident[charge::2] for word in block})
+                      for charge in (0,1))
+    return blocks
+
+
 def heisenberg_corner_gram_bases(hamiltonian):
     """Full local three-spin cones on every open two-bond wedge, not globally.
 
@@ -769,7 +797,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 compile_started = time.time()
                 _progress("sos level=%s compile start" % level)
                 if level in ("sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
-                             "sdp-u1-path-coherence", "sdp-u1-car-path-coherence", "sdp-u1-triangle-corners"):
+                             "sdp-u1-path-coherence", "sdp-u1-car-path-coherence",
+                             "sdp-u1-star-coherence", "sdp-u1-car-star-coherence", "sdp-u1-triangle-corners"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
@@ -797,18 +826,24 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         u1_charge_graded=True, number_localizing=True)
                 elif level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs",
                                "sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
-                               "sdp-u1-path-coherence", "sdp-u1-car-path-coherence"):
+                               "sdp-u1-path-coherence", "sdp-u1-car-path-coherence",
+                               "sdp-u1-star-coherence", "sdp-u1-car-star-coherence"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     fermionic = "car" in level
                     bases = (fermion_linear_u1_gram_bases(n) if fermionic else
                              SDP.u1_charge_graded_gram_bases(n, 1, tuple(range(n))))
                     bases += occupation_pair_gram_bases(n)
                     if level.endswith("coherence"):
-                        distance = 2 if level.endswith("path-coherence") else 1
+                        distance = 1 if level.endswith("bond-coherence") else 2
                         edges = particle_coherence_edges(hamiltonian, fermionic=fermionic, distance=distance)
                         local = bond_coherence_gram_bases(n, edges, fermionic=fermionic)
                         _progress("local enrichment: hopping_distance=%d pairs=%d charge_blocks=%d largest_local_block=4" %
                                   (distance, len(edges), len(local)))
+                        bases += local
+                    if level.endswith("star-coherence"):
+                        local = star_coherence_gram_bases(hamiltonian, fermionic=fermionic)
+                        _progress("local enrichment: hopping_stars=%d charge_blocks=%d largest_local_block=%d" %
+                                  (len(local)//2, len(local), max(map(len, local), default=0)))
                         bases += local
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,

@@ -39,8 +39,14 @@ products exactly, with a 608.11x fixed off-diagonal sample speedup, but reached
 The complete-loop candidate was therefore withdrawn at `3355f3d5`, whose
 source/test blobs exactly restore accepted PRES6. This is a positive arithmetic
 result and negative integration result, not compiler field selection or a
-complete Z14 category. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md)
-and [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
+complete Z14 category. PRES8 then tested direct FLINT coordinate recognition
+inside the already known degree-48 home. By checkpoint 128/406 it had exceeded
+the fixed complete-core time gate more than sixfold; the user-requested stop
+came after coordinate 164 began. This rejects only that per-derived-value
+performance route. PRES9 now tests exact constructive propagation from the 34
+non-rational source scalars. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
+[PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
+and [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md).
 
 P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
 cluster and eight directly owned proposal/schema files. Its later frozen
@@ -91,10 +97,12 @@ complete exact-category cost is the blocker. Cross-pair `QQBar` caching and
 signed cancellation failed their fixed gates; the exact relative
 coefficient-home diagnostic and minimal shared-evaluator differential passed.
 The complete 28-by-28 differential is mathematically positive but exceeds its
-resource gate. The next bounded P1-A node tests direct exact coordinate
-expression in the already-proved degree-48 home and bounded reclamation across
-the same complete block. It does not open a model arm, full compile, campaign,
-category claim, or novelty claim.
+resource gate. Direct recognition of every derived coordinate then failed its
+fixed time gate in PRES8. The bounded PRES9 successor constructs only the 34
+non-rational source coordinates, derives conjugation from the already verified
+invariant equations, and propagates paired exact values through the same Cuntz
+formulas before the complete block. It does not open a model arm, full compile,
+campaign, category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -472,9 +480,12 @@ while the relative coefficient-home feasibility and PRES6 shared evaluator
 passed. PRES7 then proved all 406 complete-block coefficients lie in one
 degree-48 home and returned all 784 exact rho-orthogonality checks, but its
 17.12 GB high-water mark failed the fixed 9.70 GB integration gate. The helper
-candidate is withdrawn. Before any full Z14 or LLM launch, test direct exact
-coordinate expression plus bounded pair-batch reclamation on that same
-complete denominator. See the [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
+candidate is withdrawn. PRES8's direct expression of 406 separately derived
+coordinates was also rejected after irreversibly failing its time gate. Before
+any full Z14 or LLM launch, PRES9 must test constructive propagation from the
+36-value source alphabet across the same complete denominator. See the
+[PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md)
+and [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

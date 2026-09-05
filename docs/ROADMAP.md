@@ -36,8 +36,10 @@ more cheaply.
    strong deterministic floors. Z14 cyclic near-group seed selection is the
    current implemented coordinate with genuine non-exhaustive proposal
    headroom. Its complete rho-orthogonality field differential is exact and
-   fast but failed its memory gate. Next qualify direct exact coordinate
-   expression and bounded block reclamation on the same complete workload.
+   fast but failed its memory gate. PRES8 then rejected independent direct
+   recognition of all 406 derived coordinates on its fixed time gate. PRES9
+   now qualifies exact constructive propagation from the 34 non-rational
+   source scalars across the same complete workload.
    Do not launch another model arm or full Z14 run merely because the
    arithmetic result is positive.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
@@ -186,20 +188,25 @@ The next complete 28-by-28 differential returned all 784 exact Kronecker-delta
 checks and a 608.11x fixed off-diagonal sample speedup, but its
 17,117,741,056-byte maximum RSS failed the fixed 9,703,620,608-byte gate. Its
 complete-loop helper was withdrawn; accepted PRES6 remains the code boundary.
-Preregister next one external differential that recovers all 406 coordinates
-directly in the already-proved degree-48 home and bounds allocation across the
-same complete block. Only a later positive exact/resource terminal may admit
-one fresh complete Z14 compile; only a complete verified/identified category
-may reopen proposal allocation. API transport, credentials, novelty, family
-quotient, and product release remain separate later propositions.
+PRES8's independent direct-coordinate route was stopped after coordinate 164
+began because its fixed fivefold complete-core gate had already failed by more
+than sixfold at checkpoint 128. PRES9 is the external successor: construct the
+34 non-rational source coordinates once, derive conjugates through the
+validated invariant identities, require exact term equality while propagating
+all 406 coordinates, and then replay the complete block. Only a positive
+exact/resource terminal may admit a separately tested minimal integration;
+only a later complete verified/identified category may reopen proposal
+allocation. API transport, credentials, novelty, family quotient, and product
+release remain separate later propositions.
 
 See the
 [V4 calibration](reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md),
 [S2 control](reports/pointed-z2-z4-pre-s2-control-2026-09-02.md),
 [Z3 matched calibration](reports/z3-near-group-matched-s3-calibration-2026-09-04.md),
 [PRES6 differential](reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
+[PRES7 differential](reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 and
-[PRES7 differential](reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
+[PRES8 rejection](reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

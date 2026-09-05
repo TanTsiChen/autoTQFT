@@ -306,11 +306,15 @@ shared-evaluator differential address this bottleneck on a fixed six-pair
 workload. The complete 28-by-28 successor returns every exact scalar and a
 large speedup, but its 17.12 GB high-water mark fails the fixed integration
 gate. Before one fresh complete Z14 compile may be considered, a separately
-preregistered external differential must avoid repeated factorization for all
-406 already-contained coefficients and bound memory across all 784 products
-without changing their exact/accounting result. Any later returned spec must
-enter the existing qualified matrix verifier, identity, and retention path
-before it counts as a category.
+preregistered external differential must avoid repeated factorization and
+independent relation recovery for all 406 already-contained coefficients.
+PRES8 rejected the latter route on time after at least 163 exact coordinate
+replays. PRES9 instead binds the 36-value source alphabet, constructs its 34
+non-rational coordinates, derives conjugates through validated identities,
+and propagates all coefficients through the formulas before replaying the 784
+products under the same exact, time, memory, and accounting gates. Any later
+returned spec must enter the existing qualified matrix verifier, identity,
+and retention path before it counts as a category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

@@ -255,9 +255,13 @@ coefficient-generic, the ordinary `QQBar` wrapper consumes it, all selected
 coordinates and six scalar results replay exactly, and the five off-diagonal
 field core is 828.56x faster than same-run `QQBar`. This does not select a
 default compiler coefficient backend. Construction cost and the complete
-28-by-28 rho-orthogonality block require a separate fixed differential. The
-observed remaining setup bottleneck is repeated exact factorization after the
-field stabilizes, not certified root isolation.
+28-by-28 rho-orthogonality block require separate fixed differentials. PRES7
+proved the complete exact block but failed its memory gate; PRES8 avoided most
+relative merges but independent high-precision relation recovery for 406
+derived coefficients failed its time gate. PRES9 therefore constructs only
+the 34 non-rational source coordinates and propagates them through the same
+formulas, with exact equality against the ordinary QQBar term maps before any
+integration is considered.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

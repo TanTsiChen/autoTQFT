@@ -326,11 +326,15 @@ natural-boundary collection reduced peak RSS to 15.22 GB but also failed and
 was withdrawn. PRES11E globally aggregated coefficient-pair multiplicities
 across all 28 products before field materialization. The exact range returned
 in 24.98 seconds and its time gate passed, but 14.02 GB peak RSS still failed
-the memory gate, so the candidate was withdrawn. PRES11F first measures the
+the memory gate, so the candidate was withdrawn. PRES11F then measured the
 complete output-word, signature, degree, and quotient-expansion shape without
-a field-valued result dictionary. Only a later retained range terminal may
-justify a separate covariance/full-context trial; artifact-bridge cutover and
-F compilation remain later decisions. Any
+a field-valued result dictionary. It found 31,052 unique coefficient pairs and
+6,493 signatures behind 247,156 output words, while coefficient-blind collapse
+alone was insufficient. PRES11G may evaluate those signatures once, intern
+exactly equal values, and reduce compact word labels in the Cuntz quotient
+under the same exact/resource gates. Only a retained range terminal may justify
+a separate covariance/full-context trial; artifact-bridge cutover and F
+compilation remain later decisions. Any
 returned spec must still enter the qualified matrix verifier, identity, and
 retention path before it counts as a category.
 

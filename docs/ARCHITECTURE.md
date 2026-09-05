@@ -282,10 +282,12 @@ failed and was withdrawn. PRES11E used one shared grouped-evaluation owner to
 accumulate all 28 coefficient-pair multisets before field materialization. It
 returned the exact range in 24.98 seconds and reduced peak RSS to 14.02 GB, but
 still failed the same memory gate and was withdrawn. The next architectural
-boundary is not another arithmetic framework or batching variant: first
-measure whether the existing Cuntz scalar quotient can be checked exactly
-without retaining the complete field-valued term map. An artifact bridge and
-compiler cutover remain closed.
+boundary is not another arithmetic framework or batching variant. PRES11F's
+source-side diagnostic found that 247,156 output words share 6,493 coefficient
+signatures; purely formal sibling reduction is insufficient, but retaining one
+field value per word is unnecessary. PRES11G may intern the exactly evaluated
+signature values, keep compact word labels, and reduce the same Cuntz scalar
+quotient bottom-up. An artifact bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

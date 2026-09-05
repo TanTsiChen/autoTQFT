@@ -9,21 +9,30 @@ authority.
 from __future__ import annotations
 
 import hashlib
+import os
+from pathlib import Path
+import subprocess
 
 import jsonschema
 
+from autotqft.backends import julia_process as JULIA_PROCESS
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
+from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 
 
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
+_PROTOTYPE = Path(__file__).resolve().parents[2]
+_REPO = _PROTOTYPE.parent
+_METAPLECTIC_DRIVER = _PROTOTYPE / "jl" / "odd_metaplectic_so5_generate.jl"
 
 
 class FiniteSymmetryCompletionRejected(ValueError):
@@ -109,7 +118,7 @@ def load_pointed_bicharacter_candidate(candidate_raw, root):
 
 def _complete_finite_symmetry_parameter_category(
         candidate_raw, *, root, source_mode, constructor, label,
-        origin_suffix, completion_detail):
+        origin_suffix, completion_detail, materialize=None):
     (
         candidate, candidate_reference, frozen_candidate_raw,
         parameter, parameter_reference, parameter_raw,
@@ -129,7 +138,9 @@ def _complete_finite_symmetry_parameter_category(
         equivalence_profile="no-equivalence-claim@v1",
         source_mode=source_mode)
     try:
-        construction = constructor.construct(parameter)
+        construction = (
+            constructor.construct(parameter) if materialize is None else
+            materialize(parameter))
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionUnavailable(
             label + " constructor did not materialize a proposal") from exc
@@ -252,3 +263,34 @@ def complete_pointed_quadratic_z3_z3(
         completion_detail=(
             "one frozen Z3 x Z3 quadratic-form parameter materialized one "
             "complete unverified exact N/F/R presentation"))
+
+
+def _materialize_odd_metaplectic_so5(parameter):
+    environment = VERIFY_ENVIRONMENT.scrub_source_blind(os.environ)
+    try:
+        command = JULIA_PROCESS.configured_julia_command(
+            environment, _METAPLECTIC_DRIVER, repo=_REPO)
+        completed = subprocess.run(
+            command, cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=None, check=False)
+        if completed.returncode != 0:
+            raise RuntimeError("formula materializer returned nonzero")
+        primary = CI.loads_exact_json(completed.stdout.decode("utf-8"))
+        return METAPLECTIC.construct_from_primary(parameter, primary)
+    except (OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
+        raise FiniteSymmetryCompletionUnavailable(
+            "odd metaplectic SO(5) formula materializer is unavailable") \
+            from exc
+
+
+def complete_odd_metaplectic_so5(
+        candidate_raw, *, root, source_mode="source_blind_discovery"):
+    """Materialize the fixed exact odd-metaplectic feasibility member."""
+    return _complete_finite_symmetry_parameter_category(
+        candidate_raw, root=root, source_mode=source_mode,
+        constructor=METAPLECTIC, label="odd metaplectic SO(5)",
+        origin_suffix=lambda _parameter: "p2-r1-kappa1-lambda1",
+        completion_detail=(
+            "one fixed odd-metaplectic SO(5) formula parameter materialized "
+            "one complete unverified exact N/F/R presentation"),
+        materialize=_materialize_odd_metaplectic_so5)

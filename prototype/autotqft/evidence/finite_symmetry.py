@@ -36,6 +36,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
+from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
@@ -124,6 +125,11 @@ _FAMILIES = MappingProxyType({
         "constructor": POINTED_Z3_Z3.CONSTRUCTOR,
         "complete": COMPLETION.complete_pointed_quadratic_z3_z3,
         "route": POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
+    }),
+    METAPLECTIC.PARAMETER_SCHEMA: MappingProxyType({
+        "constructor": METAPLECTIC,
+        "complete": COMPLETION.complete_odd_metaplectic_so5,
+        "route": METAPLECTIC.CONSTRUCTOR_ROUTE,
     }),
 })
 

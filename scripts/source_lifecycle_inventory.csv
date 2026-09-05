@@ -53,7 +53,7 @@ prototype/atlas_validator_component_registry_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/exact_runtime.py,live-core
-prototype/autotqft/backends/julia_process.py,claim-scoped
+prototype/autotqft/backends/julia_process.py,live-core
 prototype/autotqft/backends/julia_process_test.py,claim-scoped
 prototype/autotqft/completion/__init__.py,live-core
 prototype/autotqft/completion/contract.py,live-core
@@ -79,6 +79,8 @@ prototype/autotqft/search/cyclic_near_group_z14_trial.py,claim-scoped
 prototype/autotqft/search/cyclic_near_group_z14_trial_test.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign_test.py,claim-scoped
+prototype/autotqft/search/metaplectic.py,live-core
+prototype/autotqft/search/metaplectic_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter.py,live-core
 prototype/autotqft/search/pointed_bicharacter_calibration.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_calibration_test.py,claim-scoped
@@ -355,6 +357,7 @@ prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment_test.jl,claim-scoped
+prototype/jl/odd_metaplectic_so5_generate.jl,live-core
 prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped
 prototype/jl/r4_certify.jl,claim-scoped
@@ -435,6 +438,7 @@ prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
 prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
 prototype/jl/src/MatrixFusionSchemeArtifacts.jl,claim-scoped
 prototype/jl/src/MatrixGaugeWitnessDualBasis.jl,claim-scoped
+prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingRunnerV2Contract.jl,claim-scoped

@@ -11,7 +11,8 @@ module Exact
 using Nemo, Hecke
 const QQb = QQBarField()
 export qqbar_from, qqbar_from_root_index, exact_root_index,
-       serialize_qqbar, is_zero_exact, cnum, QQb, ExactInputError
+       serialize_qqbar, standard_primitive_root,
+       is_zero_exact, cnum, QQb, ExactInputError
 
 """A proved violation of the exact algebraic-value input contract.
 
@@ -37,6 +38,30 @@ end
 const ROOT_SELECTOR_RADIUS = 1.0e-12
 const ROOT_SELECTOR_SEPARATION = 16.0 * ROOT_SELECTOR_RADIUS
 const EXACT_ROOT_ORDER = "real_imag_lex_exact@v1"
+
+"""Return the exact root `exp(2*pi*i/order)` without a numeric selector."""
+function standard_primitive_root(order::Integer)
+    order isa Bool &&
+        throw(ExactInputError("cyclotomic order must be an integer"))
+    3 <= order <= typemax(Int) ||
+        throw(ExactInputError("cyclotomic order is outside the supported range"))
+    selected_order = Int(order)
+    Zx, x = polynomial_ring(ZZ, "x")
+    roots_exact = roots(QQb, cyclotomic(selected_order, x))
+    upper = filter(root -> imag(root) > 0, roots_exact)
+    isempty(upper) &&
+        throw(ExactInputError(
+            "cyclotomic polynomial has no upper-half-plane root"))
+    maximum_real = maximum(real(root) for root in upper)
+    selected = filter(root -> real(root) == maximum_real, upper)
+    length(selected) == 1 ||
+        throw(ExactInputError(
+            "the standard positive cyclotomic embedding is not unique"))
+    zeta = only(selected)
+    zeta^selected_order == 1 ||
+        throw(ExactInputError("selected root has the wrong order"))
+    zeta
+end
 
 function _exact_root_lt(a, b)
     real(a) == real(b) ?

@@ -344,7 +344,7 @@ def main():
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=6 complete=true qualified_verifier=true identity=true "
+        "families=7 complete=true qualified_verifier=true identity=true "
         "production_vertical=1 atomic=true resume=false authority=false")
 
 

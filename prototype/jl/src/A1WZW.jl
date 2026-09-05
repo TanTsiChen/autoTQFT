@@ -26,6 +26,7 @@ The independent verifier owns those verdicts.
 module A1WZW
 
 using Nemo
+using ..Exact: standard_primitive_root
 
 export construct_values, fusion_outputs, fusion_coefficient,
        standard_primitive_root
@@ -52,23 +53,6 @@ function _level(value)
         throw(ArgumentError(
             "A1 level makes the exact cyclotomic order unaddressable"))
     level
-end
-
-"""The exact root `exp(2*pi*i/order)` selected without a numerical verdict."""
-function standard_primitive_root(order::Int)
-    _require(order >= 3, "cyclotomic order must be at least three")
-    Zx, x = polynomial_ring(ZZ, "x")
-    roots_exact = roots(QQBAR, cyclotomic(order, x))
-    upper = filter(root -> imag(root) > 0, roots_exact)
-    _require(!isempty(upper), "cyclotomic polynomial has no upper-half-plane root")
-    maximum_real = maximum(real(root) for root in upper)
-    selected = filter(root -> real(root) == maximum_real, upper)
-    _require(
-        length(selected) == 1,
-        "the standard positive cyclotomic embedding is not unique")
-    zeta = only(selected)
-    _require(zeta^order == 1, "selected root has the wrong order")
-    return zeta
 end
 
 """All fusion outputs of doubled spins `left` and `right` at level `k`."""

@@ -13,6 +13,7 @@ from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty as BRAIDED_TY
+from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
@@ -31,6 +32,7 @@ SUPPORTED_CONSTRUCTOR_ROUTES = frozenset({
     POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
     POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
     POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
+    METAPLECTIC.CONSTRUCTOR_ROUTE,
 })
 
 

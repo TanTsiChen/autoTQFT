@@ -49,6 +49,7 @@ CONTROL_ROLES = {
     "repair_iteration_cap": "operational_stop",
     "pauli_weight_max": "physical_scope",
     "u1_charge_graded": "physical_scope",
+    "real_gram": "lossless_transform",
 }
 
 
@@ -105,6 +106,7 @@ def solve_relaxation(
     solver: str = DEFAULT_SOLVER,
     solver_tolerance: float = 1e-9,
     solver_max_iterations: int = 200_000,
+    real_gram: bool = False,
 ) -> dict[str, object]:
     """Solve ``maximize L`` over Hermitian PSD Gram blocks and free multipliers.
 
@@ -113,9 +115,24 @@ def solve_relaxation(
     multipliers, plus one PSD variable per block (the real embedding
     ``[[A, -B], [B, A]]``) linked to those variables by a sparse selection
     matrix.  Returns the untrusted numerical proposal: float Gram parts per
-    block, multipliers, the objective, and solver diagnostics.
+    block, multipliers, the objective, and solver diagnostics. ``real_gram``
+    requires an exactly real operator basis, H and constraints; conjugation
+    averaging then permits an n-dimensional real cone with identical optimum.
     """
     SDP.validate_sdp_problem(problem, hamiltonian)
+    if type(real_gram) is not bool:
+        raise ValueError("real_gram must be Boolean")
+    if real_gram:
+        # I, X, Z and the charge ladders are real matrices. A Pauli word
+        # changes sign under conjugation exactly when it has an odd Y count.
+        # If every basis operator, H and C_k is real, conjugating a feasible
+        # Gram certificate and averaging replaces G by Re(G), preserving
+        # PSD and the entire operator identity. No equations are sampled.
+        words = [term["pauli_word"] for term in hamiltonian["body"]["subject"]["terms"]]
+        words += [term["pauli_word"] for op in problem["body"]["constraint_operators"] for term in op["terms"]]
+        words += [word for block in problem["body"]["gram_blocks"] for word in block["basis_words"]]
+        if any(word.count("Y") % 2 for word in words):
+            raise ValueError("real Gram reduction requires real H, constraints and basis operators")
     if solver not in SUPPORTED_SOLVERS:
         raise SDPSolverUnavailable("unsupported solver %r; choose one of %s" % (solver, SUPPORTED_SOLVERS))
     cp = _import_cvxpy()
@@ -139,10 +156,11 @@ def solve_relaxation(
             for c in range(r, n):
                 variable_index[(ordinal, r, c, SDP.GRAM_PART_REAL)] = column
                 column += 1
-        for r in range(n):
-            for c in range(r + 1, n):
-                variable_index[(ordinal, r, c, SDP.GRAM_PART_IMAGINARY)] = column
-                column += 1
+        if not real_gram:
+            for r in range(n):
+                for c in range(r + 1, n):
+                    variable_index[(ordinal, r, c, SDP.GRAM_PART_IMAGINARY)] = column
+                    column += 1
         block_slices.append((start_column, column))
     variable_count = column
     rows = body["coefficient_constraints"]
@@ -153,6 +171,8 @@ def solve_relaxation(
     right_hand_side = np.zeros(equation_count)
     for i, row in enumerate(rows):
         for term in row["gram_terms"]:
+            if real_gram and term["part"] == SDP.GRAM_PART_IMAGINARY:
+                continue                  # exactly fixed to zero by conjugation averaging
             row_indices.append(i)
             column_indices.append(variable_index[(term["block"], term["row"], term["column"], term["part"])])
             values.append(float(Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])))
@@ -171,9 +191,11 @@ def solve_relaxation(
     embeddings = []
     for ordinal, block in enumerate(blocks):
         n = len(block["basis_words"])
-        matrix = cp.Variable((2 * n, 2 * n), PSD=True)
-        constraints.append(matrix[:n, :n] == matrix[n:, n:])
-        constraints.append(matrix[:n, n:] == -matrix[n:, :n])
+        dimension = n if real_gram else 2 * n
+        matrix = cp.Variable((dimension, dimension), PSD=True)
+        if not real_gram:
+            constraints.append(matrix[:n, :n] == matrix[n:, n:])
+            constraints.append(matrix[:n, n:] == -matrix[n:, :n])
         # Column-major vec index of entry (row, col) of the 2n x 2n embedding is col * 2n + row.
         start_column, stop_column = block_slices[ordinal]
         local_rows, local_columns = [], []
@@ -181,9 +203,9 @@ def solve_relaxation(
             if b != ordinal:
                 continue
             local_rows.append(global_column - start_column)
-            local_columns.append(c * (2 * n) + r if part == SDP.GRAM_PART_REAL else c * (2 * n) + (n + r))
+            local_columns.append(c * dimension + r if part == SDP.GRAM_PART_REAL else c * dimension + (n + r))
         selection = sparse.csr_matrix((np.ones(len(local_rows)), (local_rows, local_columns)),
-                                      shape=(stop_column - start_column, 4 * n * n))
+                                      shape=(stop_column - start_column, dimension * dimension))
         constraints.append(selection @ cp.vec(matrix, order="F") == x[start_column:stop_column])
         embeddings.append(matrix)
     program = cp.Problem(cp.Maximize(lower), constraints)
@@ -207,8 +229,8 @@ def solve_relaxation(
     for ordinal, block in enumerate(blocks):
         n = len(block["basis_words"])
         embedding = np.asarray(embeddings[ordinal].value)
-        real = (embedding[:n, :n] + embedding[n:, n:]) / 2
-        imaginary = (embedding[n:, :n] - embedding[:n, n:]) / 2
+        real = embedding if real_gram else (embedding[:n, :n] + embedding[n:, n:]) / 2
+        imaginary = np.zeros((n, n)) if real_gram else (embedding[n:, :n] - embedding[:n, n:]) / 2
         real_parts.append(((real + real.T) / 2).tolist())
         imaginary_parts.append(((imaginary - imaginary.T) / 2).tolist())
     return {
@@ -222,7 +244,7 @@ def solve_relaxation(
         "controls": [
             {"name": "solver_tolerance", "semantic_role": CONTROL_ROLES["solver_tolerance"], "value": solver_tolerance},
             {"name": "solver_max_iterations", "semantic_role": CONTROL_ROLES["solver_max_iterations"], "value": solver_max_iterations},
-        ],
+        ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else []),
     }
 
 
@@ -631,6 +653,7 @@ def certify_numerically(
     gram_bases: Sequence[Sequence[str]] | None = None,
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
+    real_gram: bool = False,
     solver: str = DEFAULT_SOLVER,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
     solver_tolerance: float = 1e-9,
@@ -640,7 +663,8 @@ def certify_numerically(
         hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max,
         gram_bases=gram_bases, u1_charge_graded=u1_charge_graded,
         number_localizing=number_localizing)
-    proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance)
+    proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance,
+                                real_gram=real_gram)
     certificate, receipt, log = exact_certificate_from_proposal(
         problem, hamiltonian, proposal, denominator_limit=denominator_limit)
     if pauli_weight_max is not None:

@@ -95,12 +95,79 @@ def _occupation_positivity_control():
     _certified(result, pauli, _ground(pauli, fscope), 5e-3)
 
 
+def _real_triangle_control():
+    # One complete three-site operator algebra, but separate U(1) charges.
+    h = C.heisenberg_square(3, 1)
+    scope = SDP.u1_sector_scope(h, 1)
+    bases = C.triangle_augmented_u1_gram_bases(h)
+    assert sum(map(len, bases)) == 64
+    problem = SDP.compile_sdp_problem(h, energy_scope=scope, gram_bases=bases,
+                                      u1_charge_graded=True, number_localizing=True)
+    hermitian = NB.solve_relaxation(problem, h)
+    real = NB.solve_relaxation(problem, h, real_gram=True)
+    assert abs(real["objective"] - hermitian["objective"]) < 1e-6
+    assert all(not np.any(block) for block in real["gram_imaginary_parts"])
+    cert, receipt, log = NB.exact_certificate_from_proposal(problem, h, real)
+    _certified({"problem": problem, "certificate": cert, "receipt": receipt, "log": log},
+               h, _ground(h, scope), 1e-5)
+    assert {"name": "real_gram", "semantic_role": "lossless_transform", "value": True} in log["controls"]
+    # Ordinary real Pauli bases also work; a real H alone is insufficient.
+    xz = PH.make_hamiltonian(["0"], [(1, "X"), (1, "Z")], family="real-control",
+                             geometry={}, boundary="open", parameters={})
+    result = NB.certify_numerically(xz, gram_bases=[["I", "X", "Z"]], real_gram=True)
+    _certified(result, xz, -np.sqrt(2), 1e-6)
+    imaginary_h = PH.make_hamiltonian(["0"], [(1, "Y")], family="imaginary-control",
+                                      geometry={}, boundary="open", parameters={})
+    for operator, gram in ((imaginary_h, [["I", "X", "Z"]]), (xz, [["I", "X", "Y", "Z"]])):
+        p = SDP.compile_sdp_problem(operator, gram_bases=gram)
+        try:
+            NB.solve_relaxation(p, operator, real_gram=True)
+        except ValueError as exc:
+            assert "requires real" in str(exc)
+        else:
+            raise AssertionError("invalid real-Gram reduction accepted")
+
+
+def _triangle_progress_control():
+    from contextlib import redirect_stderr
+    from io import StringIO
+    h = C.heisenberg_square(3, 1)
+    kwargs = {"scope": SDP.u1_sector_scope(h, 1), "levels": ["sdp-u1-triangle-weight-3"], "real_gram": True}
+    log = StringIO()
+    with redirect_stderr(log):
+        observed = C.run_sos(h, **kwargs)[0]
+    assert observed["certified"] and "compile done equations=" in log.getvalue()
+    assert "solve done objective=" in log.getvalue() and "exact replay done status=" in log.getvalue()
+    class BrokenObserver:
+        def write(self, value):
+            raise OSError("observer disconnected")
+        def flush(self):
+            raise OSError("observer disconnected")
+    with redirect_stderr(BrokenObserver()):
+        disconnected = C.run_sos(h, **kwargs)[0]
+    assert disconnected["exact"] == observed["exact"]
+    original = NB.solve_relaxation
+    try:
+        def fail(*args, **options):
+            raise NB.SDPSolverUnavailable("injected triangle control failure")
+        NB.solve_relaxation = fail
+        log = StringIO()
+        with redirect_stderr(log):
+            failed = C.run_sos(h, **kwargs)[0]
+        assert not failed["certified"] and failed["exact"] is None
+        assert "failed type=SDPSolverUnavailable" in log.getvalue()
+    finally:
+        NB.solve_relaxation = original
+
+
 def main() -> int:
     if not NB.solver_available():
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
     solvers_used = set()
+    _real_triangle_control()
+    _triangle_progress_control()
     _occupation_positivity_control()
     # 1. Two-site Heisenberg XX+YY+ZZ: the support relaxation is exact (-3).
     heisenberg = PH.heisenberg_chain(2)

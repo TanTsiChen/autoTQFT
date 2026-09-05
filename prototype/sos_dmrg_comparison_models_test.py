@@ -325,7 +325,43 @@ def check_heisenberg_minimal_sz_contains_global_ground():
         assert abs(global_ground - sector_ground) < 1e-11, (size, global_ground, sector_ground)
 
 
+def check_triangle_augmented_basis():
+    from itertools import product
+    h, _, _, _ = C.build_case("heisenberg_square", "3x3")
+    blocks = C.triangle_augmented_u1_gram_bases(h)
+    assert [len(block) for block in blocks] == [6, 54, 117, 160, 117, 54, 6]
+    words = {word for block in blocks for word in block}
+    original = {word for block in SDP.u1_charge_graded_gram_bases(9, 2, tuple(range(9))) for word in block}
+    assert original <= words and len(words - original) == 162
+    triangles = {(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8)}
+    expected = set()
+    for sites in triangles:
+        for letters in product("Z+-", repeat=3):
+            word = ["I"] * 9
+            for site, letter in zip(sites, letters):
+                word[site] = letter
+            expected.add("".join(word))
+    assert words - original == expected
+    assert all(len({SDP.u1_charge(word) for word in block}) == 1 for block in blocks)
+    # Exact invertible Pauli span and full lattice translation/reflection orbits.
+    field = PH.hamiltonian_field(h)
+    paulis = {p for w in words for p in SDP.gram_basis_operator(w, field, charge_graded=True)}
+    assert len(paulis) == len(words)
+    assert {q for p in paulis for q in SDP.pauli_word_in_u1_basis(p, tuple(range(9)), field)} == words
+    for dx, dy, reflect in product(range(3), range(3), (False, True)):
+        permutation = [(((-x if reflect else x) + dx) % 3) + 3 * ((y + dy) % 3)
+                       for y in range(3) for x in range(3)]
+        for word in words:
+            translated = ["I"] * 9
+            for i, j in enumerate(permutation):
+                translated[j] = word[i]
+            assert "".join(translated) in words
+    square = C.heisenberg_square(2, 2, boundary="open")
+    assert C.triangle_augmented_u1_gram_bases(square) == SDP.u1_charge_graded_gram_bases(4, 2, tuple(range(4)))
+
+
 def main() -> int:
+    check_triangle_augmented_basis()
     honeycomb_2x2 = check_honeycomb_boson(2, 2, v1="0")          # comparison parameters (V1 = 0 profile)
     check_honeycomb_boson(2, 2, v1="1/2")                        # exercises the density path
     honeycomb_3x2 = check_honeycomb_boson(3, 2, v1="0")

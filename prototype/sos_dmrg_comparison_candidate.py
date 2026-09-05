@@ -45,7 +45,10 @@ class ComparisonDependencyMissing(RuntimeError):
 
 def _progress(message: str) -> None:
     """Pre-call and return events for every expensive transition (stderr only; never scientific bytes)."""
-    print("[progress %s] %s" % (time.strftime("%H:%M:%S"), message), file=sys.stderr, flush=True)
+    try:
+        print("[progress %s] %s" % (time.strftime("%H:%M:%S"), message), file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass                         # a disconnected observer must not change the calculation
 
 
 def dmrg_available() -> bool:
@@ -510,6 +513,32 @@ INTERIOR_POINT_MAX_WORDS = 70          # Clarabel above this largest-block size 
 INTERIOR_POINT_MAX_CONE_ENTRIES = 20_000   # ... or above this total embedded cone size (sum over blocks of (2n)^2)
 
 
+def triangle_augmented_u1_gram_bases(hamiltonian):
+    """All weight <= 2 words, plus all weight-three words on every bond triangle.
+
+    Triangle selection uses the exact two-site term support graph, not model
+    annotations, ED or a chosen subset of triangles. The span is charge-closed
+    and includes the old weight-two span. Cross-products are NOT dropped.
+    """
+    from itertools import combinations, product
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    edges = {tuple(i for i, letter in enumerate(term["pauli_word"]) if letter != "I")
+             for term in hamiltonian["body"]["subject"]["terms"]}
+    triangles = [sites for sites in combinations(range(n), 3)
+                 if all(pair in edges for pair in combinations(sites, 2))]
+    words = {word for block in SDP.u1_charge_graded_gram_bases(n, min(2, n), tuple(range(n))) for word in block}
+    for sites in triangles:
+        for letters in product("Z+-", repeat=3):
+            word = ["I"] * n
+            for site, letter in zip(sites, letters):
+                word[site] = letter
+            words.add("".join(word))
+    groups = {}
+    for word in sorted(words):
+        groups.setdefault(SDP.u1_charge(word), []).append(word)
+    return [groups[charge] for charge in sorted(groups)]
+
+
 def adjacent_support_union_blocks(hamiltonian):
     """One Gram block per pair of two-site term supports sharing a site: all Pauli words on the union.
 
@@ -541,7 +570,7 @@ def adjacent_support_union_blocks(hamiltonian):
 
 
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
-            solver=None):
+            solver=None, real_gram=False):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -575,7 +604,14 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
             else:
                 if not NB.solver_available():
                     raise ComparisonDependencyMissing("cvxpy with Clarabel or SCS is not installed (requirements-sdp-solver.txt)")
-                if level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs"):
+                compile_started = time.time()
+                _progress("sos level=%s compile start" % level)
+                if level == "sdp-u1-triangle-weight-3":
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=scope,
+                        gram_bases=triangle_augmented_u1_gram_bases(hamiltonian),
+                        u1_charge_graded=True, number_localizing=True)
+                elif level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     bases = (fermion_linear_u1_gram_bases(n) if "car" in level else
                              SDP.u1_charge_graded_gram_bases(n, 1, tuple(range(n))))
@@ -618,16 +654,18 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     raise ValueError("unknown SOS level %r" % level)
                 entry["basis_word_count"] = problem["body"]["basis_policy"]["basis_word_count"]
                 block_sizes = [len(block["basis_words"]) for block in problem["body"]["gram_blocks"]]
-                cone_entries = sum((2 * size) ** 2 for size in block_sizes)
+                cone_entries = sum(((1 if real_gram else 2) * size) ** 2 for size in block_sizes)
+                _progress("sos level=%s compile done equations=%d elapsed=%.1fs" % (
+                    level, len(problem["body"]["coefficient_constraints"]), time.time() - compile_started))
                 chosen = solver or ("CLARABEL" if max(block_sizes) <= INTERIOR_POINT_MAX_WORDS
                                     and cone_entries <= INTERIOR_POINT_MAX_CONE_ENTRIES else "SCS")
                 tolerance = 1e-8 if chosen == "CLARABEL" else 1e-6
                 entry["solver"] = chosen
-                _progress("sos level=%s blocks=%d largest_block=%d words=%d cone_entries=%d solver=%s solve start" % (
-                    level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, chosen))
+                _progress("sos level=%s blocks=%d largest_block=%d words=%d cone_entries=%d real_gram=%s solver=%s solve start" % (
+                    level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, real_gram, chosen))
                 solve_started = time.time()
                 proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
-                                               solver_max_iterations=50_000)
+                                               solver_max_iterations=50_000, real_gram=real_gram)
                 entry["numerical_objective"] = proposal["objective"]
                 _progress("sos level=%s solve done objective=%.12g elapsed=%.1fs; exact rounding+replay start" % (
                     level, proposal["objective"], time.time() - solve_started))
@@ -755,7 +793,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 
 
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
-             sos_only=False, levels_override=None, denominator_limit=10 ** 6,
+             sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=False,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -775,7 +813,7 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
             row["exact_diagonalization"] = None
             row["exact_diagonalization_note"] = str(exc)
         row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels,
-                             denominator_limit=denominator_limit)
+                             denominator_limit=denominator_limit, real_gram=real_gram)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:
@@ -817,6 +855,7 @@ def plot_results(results: Sequence[dict], path: Path) -> None:
                    "sdp-u1-occupation-pairs": ("tab:green", "U(1) occupation pairs (certified)"),
                    "sdp-u1-car-occupation-pairs": ("tab:brown", "U(1) CAR occupation pairs (certified)"),
                    "sdp-u1-localized-weight-2": ("tab:olive", "U(1) localized weight-2 (certified)"),
+                   "sdp-u1-triangle-weight-3": ("tab:purple", "U(1) triangle-augmented weight-2 (certified)"),
                    "sdp-support": ("tab:olive", "support SDP (certified)")}
     for axis, result in zip(axes.flat, results):
         rows = result["rows"]
@@ -860,6 +899,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sizes", help="comma-separated sizes for a single selected case")
     parser.add_argument("--quick", action="store_true", help="skip the heavier SDP levels")
     parser.add_argument("--sos-only", action="store_true", help="run SOS only and skip repeated ED/DMRG cross-checks")
+    parser.add_argument("--real-gram", action="store_true", help="exact conjugation reduction; requires real H, constraints and basis")
     parser.add_argument("--levels", help="explicit comma-separated SOS levels; included in the retained result")
     parser.add_argument("--denominator-limit", type=int, default=10 ** 6,
                         help="rational certificate rounding denominator (search control)")
@@ -880,6 +920,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             results.append(run_case(name, sizes=selected_sizes, quick=args.quick, sos_only=args.sos_only,
                                     levels_override=args.levels.split(",") if args.levels else None,
                                     denominator_limit=args.denominator_limit,
+                                    real_gram=args.real_gram,
                                     checkpoint=checkpoint,
                                     partial=results, retain_dir=out / "exact"))
             if any(not entry["certified"] for row in results[-1]["rows"] for entry in row["sos"]):

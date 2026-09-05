@@ -266,6 +266,26 @@ is `1/2 - 1/sqrt 2`.
 
 ## Numerical proposer
 
+The optional `sdp-u1-triangle-weight-3` comparison level retains every
+weight-at-most-two operator and adds every three-site `Z/+/-` word on every
+triangle of the exact Hamiltonian's two-site support graph. Equal charges are
+grouped globally, including all cross-products. Thus it contains the former
+weight-two relaxation but is not the full weight-three level. On the 3x3
+periodic Heisenberg rectangle, the six triangles are its three rows and three
+columns; the basis has 514 words in blocks `6,54,117,160,117,54,6`. No ground
+total-spin assumption or ED-derived constraint enters the selection.
+
+`--real-gram` is a separate lossless numerical reduction. It requires every
+basis operator, Hamiltonian and sector constraint to be real in the
+computational basis (checked exactly by even Pauli-Y parity; the charge
+ladders are real). Complex conjugation preserves the identity and PSD, so
+averaging a certificate and its conjugate permits real symmetric Gram
+matrices. The solver then uses an `n x n` real cone instead of a `2n x 2n`
+embedding, fixing imaginary variables to zero while retaining every
+coefficient equation. It refuses unsupported non-real inputs. The exact
+problem/certificate format and verifier are unchanged; the reduction is a
+recorded proposal control, not a relaxation-strength claim.
+
 `sdp_numerical_backend_candidate.py` is the untrusted numerical side.  It
 solves the compiled relaxation with Clarabel or SCS through `cvxpy`, modelled in
 vectorized form (one sparse linear system over the concatenated Gram variables,

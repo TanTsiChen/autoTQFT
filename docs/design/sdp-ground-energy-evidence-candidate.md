@@ -394,6 +394,12 @@ through the U(1) basis change; graded stationarity is limited to exactly
 number-neutral constraints. Final replay checks the original matrices and
 the complete Pauli identity independently of compiled coefficient rows.
 
+Translation assembly for nonbinary rational or algebraic D coefficients reads
+the original exact coefficient rows. It cancels in `F+F sqrt(3)` for the
+supported Fourier characters, reducing in F first when sqrt(3) already belongs
+to H's field. A coefficient such as 1/6 no longer forces floating assembly.
+Other Fourier-character fields retain their explicitly untrusted fallback.
+
 `sdp_su2_reduction_candidate.py` decomposes each declared Pauli support into
 all adjoint spin-one tensor-product irreps. Exact rational highest-weight
 kernels and complete ladder chains retain every multiplicity and magnetic

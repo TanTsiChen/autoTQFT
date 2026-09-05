@@ -465,6 +465,54 @@ def _normalize_translation_coordinates(congruences, cone_ids, *, real_gram):
     return normalized, np.asarray(packed)
 
 
+def _assemble_field_translation_system(problem, hamiltonian, variable_index, transform, *, progress=None):
+    """Exact coefficient-field times QQ(sqrt(3)) cancellation for optimality.
+
+    Unlike ordinary Q†Q coefficients, D contains H (including 1/6 and
+    algebraic phases). Recovering those values from binary floats is not
+    exact. Read the canonical coefficient rows instead. A+B sqrt(3) is zero
+    iff A=B=0 when sqrt(3) is outside H's field; otherwise reduce in that
+    field before testing zero. All original equations remain represented.
+    """
+    import scipy.sparse as sparse
+    field = PH.hamiltonian_field(hamiltonian)
+    rational, radical = transform
+    root_in_field = field.embed(3).square_root()
+    rows, columns, values = [], [], []
+    equations = problem["body"]["coefficient_constraints"]
+    for ordinal, equation in enumerate(equations):
+        if progress is not None and ordinal % 1024 == 0:
+            progress("exact-field Fourier coefficient rows=%d/%d" % (ordinal, len(equations)))
+        first, second = {}, {}
+        for term in equation["gram_terms"]:
+            key = (term["block"],term["row"],term["column"],term["part"])
+            if key not in variable_index:
+                continue  # explicitly fixed zero by the real-Gram reduction
+            index = variable_index[key]
+            document = term["coefficient"]
+            coefficient = (Fraction(document["numerator"],document["denominator"])
+                           if set(document) == {"numerator","denominator"} else PH.as_scalar(document,field))
+            for matrix, entries in ((rational,first),(radical,second)):
+                for position in range(matrix.indptr[index],matrix.indptr[index+1]):
+                    col = int(matrix.indices[position])
+                    entries[col] = entries.get(col,0)+coefficient*int(matrix.data[position])
+        for col in first.keys() | second.keys():
+            a, b = first.get(col,0), second.get(col,0)
+            if root_in_field is not None:
+                combined = field.coerce(a)+field.coerce(b)*root_in_field
+                if not combined:
+                    continue
+                value = combined.to_float()/4
+            else:
+                if not a and not b:
+                    continue
+                real = a.to_float() if isinstance(a,RF.Scalar) else float(a)
+                imaginary_root = b.to_float() if isinstance(b,RF.Scalar) else float(b)
+                value = (real+math.sqrt(3)*imaginary_root)/4
+            rows.append(ordinal); columns.append(col); values.append(value)
+    return sparse.csr_matrix((values,(rows,columns)),shape=(len(equations),rational.shape[1]))
+
+
 # ---------------------------------------------------------------------------
 # Numerical solve
 # ---------------------------------------------------------------------------
@@ -619,7 +667,11 @@ def solve_relaxation(
             transform, reduced_sizes = _translation_gram_map(
                 blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
                 exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
-            system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
+            if isinstance(transform,tuple) and not gram_binary_exact:
+                system = _assemble_field_translation_system(problem,hamiltonian,variable_index,transform,progress=observe)
+                assembly = "exact-H-field-with-sqrt3"
+            else:
+                system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
             congruences, coordinate_scale = _normalize_translation_coordinates(
                 congruences, cone_ids, real_gram=real_gram)
         cone_dimensions = [(1 if real_gram else 2) * m for m in reduced_sizes]

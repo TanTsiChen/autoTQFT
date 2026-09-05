@@ -443,6 +443,29 @@ def _fermionic_translation_and_local_orbits_control():
 
 def _exact_fourier_assembly_control():
     import scipy.sparse as sparse
+    # Nonbinary coefficients must be recovered from exact source rows, not
+    # floats; field elements also cancel before Fourier normalization.
+    for field in (PH.RATIONAL_FIELD, RF.quadratic_field(2), RF.quadratic_field(3)):
+        h = PH.make_hamiltonian(["0"],[(field.one(),"Z")],family="field-assembly",
+            geometry={},boundary="open",parameters={},coefficient_field=field)
+        keys = {(0,i,i,SDP.GRAM_PART_REAL):i for i in range(4)}
+        factor = field.one() if field.depth == 0 else field.sqrt_of_radicand(1)
+        def term(i,coefficient):
+            return {"block":0,"row":i,"column":i,"part":SDP.GRAM_PART_REAL,
+                    "coefficient":coefficient.to_json()}
+        rows = [{"gram_terms":[term(0,factor/10),term(1,factor/5),term(2,-3*factor/10)]},
+                {"gram_terms":[term(3,field.embed(F(1,10**40)))]}]
+        q = sparse.csr_matrix([[4,0],[4,0],[4,0],[0,4]],dtype=np.int64)
+        zero = sparse.csr_matrix(q.shape,dtype=np.int64)
+        out = NB._assemble_field_translation_system({"body":{"coefficient_constraints":rows}},h,keys,(q,zero))
+        assert out[0,0] == 0 and out[1,1] == 1e-40 and out.nnz == 1
+        if field.depth and factor*factor == 3:
+            # sqrt(3) already belongs to H's field: A and B are not independent.
+            rows = [{"gram_terms":[term(0,factor/7),term(1,-field.one()/7)]}]
+            q = sparse.csr_matrix([[4],[0],[0],[0]],dtype=np.int64)
+            r = sparse.csr_matrix([[0],[4],[0],[0]],dtype=np.int64)
+            out = NB._assemble_field_translation_system({"body":{"coefficient_constraints":rows}},h,keys,(q,r))
+            assert out.nnz == 0
     # Integer accumulation proves the first entry is ZERO. The second small
     # but genuinely nonzero entry must remain: there is no zero threshold.
     a = sparse.csr_matrix([[0.75, -0.25, -0.5, 0], [0, 0, 0, 2.**-60]])

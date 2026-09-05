@@ -693,6 +693,67 @@ def heisenberg_corner_gram_bases(hamiltonian):
     return blocks
 
 
+def heisenberg_optimality_probes(hamiltonian, *, number_sector=False):
+    """All connected-triple scalar chiralities and nonidentity two-site bond probes.
+
+    Chirality is spin-rotation invariant and odd under complex conjugation,
+    so i[H,chirality] is a real scalar constraint not already forced to zero
+    by conjugation averaging. Bond PSD probes have fixed local support two;
+    their commutators depend only on incident interactions, not all sites.
+    """
+    from itertools import combinations, permutations, product
+    require_su2_invariance(hamiltonian)
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    edges = particle_hopping_edges(hamiltonian)
+    neighbors = [set() for _ in range(n)]
+    for i, j in edges:
+        neighbors[i].add(j); neighbors[j].add(i)
+    triples = {tuple(sorted((j, i, k))) for j, adjacent in enumerate(neighbors)
+               for i, k in combinations(sorted(adjacent), 2)}
+    probes = []
+    for support in sorted(triples):
+        probe = {}
+        for perm in permutations(range(3)):
+            sign = (-1)**sum(perm[a] > perm[b] for a in range(3) for b in range(a+1, 3))
+            probe[PH.pauli_word(n, dict(zip(support, ("XYZ"[a] for a in perm))))] = F(sign)
+        probes.append(probe)
+    # Identity gives an identically zero ground-expectation diagonal and is
+    # not part of this PSD probe profile. The retained 15-dimensional span is
+    # SU(2)-closed; stationarity is declared independently above.
+    psd_bases = [sorted(PH.pauli_word(n, dict(zip((i, j), letters)))
+                        for letters in product("IXYZ", repeat=2) if letters != ("I", "I")) for i, j in edges]
+    if number_sector:
+        psd_bases = []
+        for i, j in edges:
+            basis = []
+            for a, b in (("I", "Z"), ("Z", "I"), ("Z", "Z"), ("+", "-"), ("-", "+")):
+                word = ["I"]*n
+                word[i], word[j] = a, b
+                basis.append("".join(word))
+            psd_bases.append(sorted(basis))
+    return probes, psd_bases
+
+
+def particle_optimality_probes(hamiltonian, *, fermionic=False):
+    """Number-preserving density/hopping stationarity and bond-density PSD.
+
+    Both Hermitian hopping quadratures retain the full JW string for CAR.
+    The PSD probes are {Z_i,Z_j} on every actual hopping bond; no charged
+    creation/annihilation operator is used for sector-ground optimality.
+    """
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    probes = [{PH.pauli_word(n, {i: "Z"}): F(1)} for i in range(n)]
+    bases = []
+    for i, j in particle_hopping_edges(hamiltonian, fermionic=fermionic):
+        middle = {k: "Z" for k in range(i+1, j)} if fermionic else {}
+        probes.extend(({PH.pauli_word(n, middle | {i: "X", j: "X"}): F(1),
+                        PH.pauli_word(n, middle | {i: "Y", j: "Y"}): F(1)},
+                       {PH.pauli_word(n, middle | {i: "X", j: "Y"}): F(1),
+                        PH.pauli_word(n, middle | {i: "Y", j: "X"}): F(-1)}))
+        bases.append(sorted(PH.pauli_word(n, {site: "Z"}) for site in (i, j)))
+    return probes, bases
+
+
 INTERIOR_POINT_MAX_WORDS = 70          # Clarabel above this largest-block size is too slow; SCS takes over
 INTERIOR_POINT_MAX_CONE_ENTRIES = 20_000   # ... or above this total embedded cone size (sum over blocks of (2n)^2)
 
@@ -764,15 +825,20 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     the exact replayer accepts."""
     out = []
     for level in levels:
+        su2_level = level.startswith("sdp-su2-")
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
-        use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners") and
+        use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality") and
                          all(term["pauli_word"].count("Y") % 2 == 0
                              for term in hamiltonian["body"]["subject"]["terms"])) if real_gram is None else real_gram
+        if su2_level:
+            use_real_gram = False
         started = time.time()
         entry = {"level": level, "certified": False, "lower_bound": None, "numerical_objective": None,
                  "basis_word_count": None, "wall_seconds": None, "note": None, "exact": None}
         try:
+            if su2_level and real_gram:
+                raise ValueError("SU(2) levels do not yet combine with the separate real-Gram reduction")
             if level == "termwise":
                 problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
                 best = None
@@ -798,14 +864,24 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 _progress("sos level=%s compile start" % level)
                 if level in ("sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
                              "sdp-u1-path-coherence", "sdp-u1-car-path-coherence",
-                             "sdp-u1-star-coherence", "sdp-u1-car-star-coherence", "sdp-u1-triangle-corners"):
+                             "sdp-u1-star-coherence", "sdp-u1-car-star-coherence", "sdp-u1-triangle-corners",
+                             "sdp-u1-star-optimality", "sdp-u1-car-star-optimality", "sdp-u1-triangle-optimality"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
                             checked_scope["number_operator"]["site_labels"] !=
                             hamiltonian["body"]["subject"]["site_labels"]):
                         raise ValueError("local charge-enrichment levels require the full counted-site U(1) scope")
-                if level in ("sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
+                if level in ("sdp-su2-triangle", "sdp-su2-triangle-stationary", "sdp-su2-triangle-optimality"):
+                    require_su2_invariance(hamiltonian)
+                    words = sorted({p for block in triangle_augmented_u1_gram_bases(hamiltonian) for w in block
+                                    for p in SDP.gram_basis_operator(w, PH.RATIONAL_FIELD, charge_graded=True)})
+                    probes, psd_bases = heisenberg_optimality_probes(hamiltonian)
+                    problem = SDP.compile_sdp_problem(
+                        hamiltonian, energy_scope=SDP.global_scope(), gram_bases=[words],
+                        stationarity_probes=probes if level != "sdp-su2-triangle" else (),
+                        ground_state_psd_bases=psd_bases if level.endswith("optimality") else (), progress=_progress)
+                elif level in ("sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     fermionic = level == "sdp-u1-car-degree-2"
                     problem = SDP.compile_sdp_problem(
@@ -813,42 +889,49 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         gram_bases=particle_quadratic_u1_gram_bases(n, fermionic=fermionic),
                         u1_charge_graded=True, number_localizing=True,
                         number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson")
-                elif level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners"):
+                elif level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality"):
                     bases = triangle_augmented_u1_gram_bases(hamiltonian)
                     if level == "sdp-u1-triangle-corners":
                         local = heisenberg_corner_gram_bases(hamiltonian)
                         _progress("local enrichment: corner triples=%d charge_blocks=%d largest_local_block=%d" %
                                   (len(local)//7, len(local), max(map(len, local), default=0)))
                         bases += local
+                    probes, psd_bases = (heisenberg_optimality_probes(hamiltonian,number_sector=True)
+                                         if level.endswith("optimality") else ((), ()))
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,
                         gram_bases=bases,
-                        u1_charge_graded=True, number_localizing=True)
+                        u1_charge_graded=True, number_localizing=True,
+                        stationarity_probes=probes, ground_state_psd_bases=psd_bases, progress=_progress)
                 elif level in ("sdp-u1-occupation-pairs", "sdp-u1-car-occupation-pairs",
                                "sdp-u1-bond-coherence", "sdp-u1-car-bond-coherence",
                                "sdp-u1-path-coherence", "sdp-u1-car-path-coherence",
-                               "sdp-u1-star-coherence", "sdp-u1-car-star-coherence"):
+                               "sdp-u1-star-coherence", "sdp-u1-car-star-coherence",
+                               "sdp-u1-star-optimality", "sdp-u1-car-star-optimality"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     fermionic = "car" in level
                     bases = (fermion_linear_u1_gram_bases(n) if fermionic else
                              SDP.u1_charge_graded_gram_bases(n, 1, tuple(range(n))))
                     bases += occupation_pair_gram_bases(n)
-                    if level.endswith("coherence"):
+                    if level.endswith(("coherence", "optimality")):
                         distance = 1 if level.endswith("bond-coherence") else 2
                         edges = particle_coherence_edges(hamiltonian, fermionic=fermionic, distance=distance)
                         local = bond_coherence_gram_bases(n, edges, fermionic=fermionic)
                         _progress("local enrichment: hopping_distance=%d pairs=%d charge_blocks=%d largest_local_block=4" %
                                   (distance, len(edges), len(local)))
                         bases += local
-                    if level.endswith("star-coherence"):
+                    if level.endswith(("star-coherence", "star-optimality")):
                         local = star_coherence_gram_bases(hamiltonian, fermionic=fermionic)
                         _progress("local enrichment: hopping_stars=%d charge_blocks=%d largest_local_block=%d" %
                                   (len(local)//2, len(local), max(map(len, local), default=0)))
                         bases += local
+                    probes, psd_bases = (particle_optimality_probes(hamiltonian, fermionic=fermionic)
+                                         if level.endswith("optimality") else ((), ()))
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,
                         gram_bases=bases,
-                        u1_charge_graded=True, number_localizing=True)
+                        u1_charge_graded=True, number_localizing=True,
+                        stationarity_probes=probes, ground_state_psd_bases=psd_bases, progress=_progress)
                 elif level.startswith("sdp-u1-localized-weight-"):
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope,
@@ -883,6 +966,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 else:
                     raise ValueError("unknown SOS level %r" % level)
                 entry["basis_word_count"] = problem["body"]["basis_policy"]["basis_word_count"]
+                entry["energy_scope"] = problem["body"]["energy_scope"]
                 block_sizes = [len(block["basis_words"]) for block in problem["body"]["gram_blocks"]]
                 cone_entries = sum(((1 if use_real_gram else 2) * size) ** 2 for size in block_sizes)
                 _progress("sos level=%s compile done equations=%d elapsed=%.1fs" % (
@@ -898,8 +982,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                solver_max_iterations=solver_max_iterations, real_gram=use_real_gram,
                                                solver_progress=solver_progress,
                                                translation_shape=translation_shape,
-                                               translation_algebra=translation_algebra, progress=_progress)
+                                               translation_algebra=translation_algebra, su2_graded=su2_level,
+                                               progress=_progress)
                 entry["cone_dimensions"] = proposal["cone_dimensions"]
+                entry["su2_multiplicity_blocks"] = proposal["su2_multiplicity_blocks"]
                 entry["solver_wall_seconds"] = proposal["wall_seconds"]
                 entry["solver_preparation_wall_seconds"] = proposal["preparation_wall_seconds"]
                 entry["numerical_objective"] = proposal["objective"]

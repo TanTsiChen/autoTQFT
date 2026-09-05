@@ -546,6 +546,7 @@ prototype/sdp_ground_energy_candidate.py,claim-scoped
 prototype/sdp_ground_energy_candidate_test.py,claim-scoped
 prototype/sdp_numerical_backend_candidate.py,claim-scoped
 prototype/sdp_numerical_backend_candidate_test.py,claim-scoped
+prototype/sdp_su2_reduction_candidate.py,claim-scoped
 prototype/singular_native_protocol_telemetry.py,claim-scoped
 prototype/singular_native_protocol_telemetry_test.py,claim-scoped
 prototype/solver_verifier_bounded_candidate_batch.py,claim-scoped

@@ -27,6 +27,11 @@ scientific meaning.  Every finite quantity here is either part of the stated
 proposition (the bases, ``pauli_weight_max``, the scope) or an exact
 transformation; no operational cap enters a verdict.
 
+Optional ground-state optimality adds explicitly typed eigenstate-expectation
+commutators and local PSD forms D_rc=Q_r^dag H Q_c-{Q_r^dag Q_c,H}/2. These
+are justified by the ground expectation, not by an operator positivity claim.
+For a fixed-number scope all PSD probes must preserve that sector exactly.
+
 scientific-ref:Wang_et_al_ground_state_SDP@arxiv_2310_05844v5
 """
 
@@ -56,6 +61,7 @@ UPPER_PREFIX = "variational-ground-energy-upper-sha256-"
 BRACKET_PREFIX = "ground-energy-bracket-sha256-"
 
 FORMULATION = "hermitian-pauli-sohs-dual-with-subspace-multipliers"
+OPTIMALITY_FORMULATION = "hermitian-pauli-ground-state-optimality-dual"
 OBJECTIVE = "maximize-scoped-ground-energy-lower-bound"
 
 SCOPE_GLOBAL = "global-ground-energy"
@@ -63,6 +69,8 @@ SCOPE_U1_SECTOR = "u1-number-sector"
 NUMBER_OPERATOR_KIND = "occupation-sum"
 OCCUPIED_Z_EIGENVALUE = -1
 CONSTRAINT_ROLE = "vanishes-on-scope-subspace"
+STATIONARITY_ROLE = "vanishes-in-energy-eigenstate-expectation"
+GROUND_STATE_FORM = "ground-state-local-optimality"
 
 # Basis policies are proposition coordinates, never operational limits.
 BASIS_POLICY_SUPPORT = "identity-and-hamiltonian-support"
@@ -332,10 +340,11 @@ def scope_invariance_replayed(scope: dict[str, object], hamiltonian: dict[str, o
 
 def _constraint_operator_rows(
     operators: Sequence[Mapping[str, RF.Scalar]],
+    *, role: str = CONSTRAINT_ROLE,
 ) -> list[dict[str, object]]:
     return [
         {
-            "role": CONSTRAINT_ROLE,
+            "role": role,
             "terms": [
                 {"coefficient": _json(value), "pauli_word": word}
                 for word, value in sorted(operator.items())
@@ -343,6 +352,101 @@ def _constraint_operator_rows(
         }
         for operator in operators
     ]
+
+
+def stationarity_constraints(hamiltonian, probes):
+    """Canonical Hermitian probes A and the nonzero Hermitian sums i[H,A].
+
+    These vanish in eigenstate EXPECTATION, not as subspace operators. Probes
+    are explicit real Pauli sums; no approximate commutator is admitted.
+    """
+    if type(probes) not in (list, tuple):
+        _reject("stationarity probes must be an explicit list of Hermitian Pauli sums")
+    field = _field(hamiltonian)
+    n = len(_identity(hamiltonian))
+    canonical, operators = [], []
+    for probe in probes:
+        if not isinstance(probe, Mapping) or not probe:
+            _reject("each stationarity probe must be a nonempty Pauli coefficient map")
+        parsed = {}
+        for word, value in probe.items():
+            if not isinstance(word, str) or len(word) != n or any(s not in "IXYZ" for s in word):
+                _reject("invalid stationarity probe word")
+            coefficient = PH.as_scalar(value, field)
+            if coefficient:
+                parsed[word] = coefficient
+        if not parsed:
+            _reject("zero stationarity probe")
+        canonical.append([{ "pauli_word": w, "coefficient": _json(v)} for w, v in sorted(parsed.items())])
+        commutator = PH.pauli_sum_commutator(
+            PH.hamiltonian_pauli_sum(hamiltonian),
+            {w: (v, field.zero()) for w, v in parsed.items()}, field)
+        if any(real for real, _ in commutator.values()):
+            raise SDPGroundEnergyContradiction("Hermitian stationarity probe has a non-anti-Hermitian commutator")
+        operator = {w: -imaginary for w, (_, imaginary) in commutator.items() if imaginary}
+        if operator:
+            operators.append(operator)
+    return canonical, operators
+
+
+def problem_stationarity_probes(problem):
+    """Exact inputs, suitable for recompilation without changing H or scope."""
+    return [{t["pauli_word"]: t["coefficient"] for t in probe}
+            for probe in problem["body"].get("ground_state_optimality", {}).get("stationarity_probes", [])]
+
+
+def ordinary_gram_block_count(problem):
+    return problem["body"].get("ground_state_optimality", {}).get(
+        "psd_block_start", len(problem["body"]["gram_blocks"]))
+
+
+def _validate_ground_state_bases(hamiltonian, scope, bases, *, charge_graded):
+    if type(bases) not in (list, tuple):
+        _reject("ground-state PSD bases must be an explicit list")
+    if bases:
+        _validate_block_words(bases, len(_identity(hamiltonian)), charge_graded=charge_graded)
+    field = _field(hamiltonian)
+    constraints = scope_constraint_operators(scope, hamiltonian)
+    if constraints:
+        number = {w: (v, field.zero()) for w, v in constraints[0].items()}
+        for basis in bases:
+            for word in basis:
+                operator = gram_basis_operator(word, field, charge_graded=charge_graded)
+                if PH.pauli_sum_commutator(number, operator, field):
+                    _reject("ground-state PSD probes must preserve the declared number sector")
+
+
+def _validate_stationarity_grading(hamiltonian, scope, operators, *, charge_graded):
+    if not charge_graded or not operators:
+        return
+    field = _field(hamiltonian)
+    number = {w: (v, field.zero()) for w, v in scope_constraint_operators(scope, hamiltonian)[0].items()}
+    for operator in operators:
+        if PH.pauli_sum_commutator(number, {w: (v, field.zero()) for w, v in operator.items()}, field):
+            _reject("U(1)-graded stationarity requires number-neutral constraint operators")
+
+
+def gram_quadratic_entry(left, right, field, *, hamiltonian_sum=None):
+    """Q_left^dag Q_right, or the Hermitian-matrix local optimality entry.
+
+    D_rc = (Q_r^dag[H,Q_c] + [Q_r^dag,H]Q_c)/2. In a ground state,
+    <D_rc> = <Q_r^dag(H-E0)Q_c>. This matrix is PSD globally, or for
+    sector-preserving probes in a sector ground state. D itself is NOT an
+    operator-valued PSD matrix. The symmetric expression needs no unknown E0.
+    """
+    adjoint = _operator_adjoint(left)
+    if hamiltonian_sum is None:
+        return PH.pauli_sum_product(adjoint, right, field)
+    first = PH.pauli_sum_product(adjoint, PH.pauli_sum_commutator(hamiltonian_sum, right, field), field)
+    second = PH.pauli_sum_product(PH.pauli_sum_commutator(adjoint, hamiltonian_sum, field), right, field)
+    zero = field.zero()
+    result = {}
+    for word in set(first) | set(second):
+        a, b = first.get(word, (zero, zero))
+        c, d = second.get(word, (zero, zero))
+        if a + c or b + d:
+            result[word] = ((a + c) / 2, (b + d) / 2)
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -599,6 +703,8 @@ def _coefficient_constraints(
     constraint_operators: Sequence[Mapping[str, RF.Scalar]],
     *,
     charge_graded: bool = False,
+    psd_block_start: int | None = None,
+    progress=None,
 ) -> list[dict[str, object]]:
     """Compile ``sum_b v_b^dagger G_b v_b + L I + sum_k mu_k C_k = H`` exactly.
 
@@ -612,10 +718,10 @@ def _coefficient_constraints(
     ``i(Q_r^dag Q_c - Q_c^dag Q_r)``.  The multipliers are free real variables.
     """
     field = _field(hamiltonian)
-    expressions: dict[str, dict[tuple[int, int, int, str], Fraction]] = {}
-    # Gram-basis products have rational coefficients independently of H's
+    expressions = {}
+    # Ordinary Gram-basis products have rational coefficients independently of H's
     # coefficient field. Keep this kernel in QQ, including for algebraic
-    # hopping phases; only the target and scope multipliers use H's field.
+    # hopping phases. Optimality forms additionally contain H's coefficients.
     gram_field = PH.RATIONAL_FIELD
 
     def add(word: str, key: tuple[int, int, int, str], real: RF.Scalar, imaginary: RF.Scalar) -> None:
@@ -623,26 +729,28 @@ def _coefficient_constraints(
             raise SDPGroundEnergyContradiction(
                 "Hermitian Pauli Gram compilation produced an imaginary coefficient")
         if real:
-            try:
-                rational = real.as_rational()
-            except RF.ExactRealFieldRejected as exc:
-                raise SDPGroundEnergyContradiction(
-                    "Gram basis transformation produced a non-rational coefficient") from exc
             entries = expressions.setdefault(word, {})
-            entries[key] = entries.get(key, Fraction()) + rational
+            entries[key] = entries.get(key, real.field.zero()) + real
 
     for block_ordinal, basis in enumerate(blocks):
+        optimality = psd_block_start is not None and block_ordinal >= psd_block_start
+        gram_field = field if optimality else PH.RATIONAL_FIELD
+        h_sum = PH.hamiltonian_pauli_sum(hamiltonian) if optimality else None
         basis_operators = [gram_basis_operator(word, gram_field, charge_graded=charge_graded) for word in basis]
-        adjoints = [_operator_adjoint(operator) for operator in basis_operators]
         for row in range(len(basis)):
+            if row % 32 == 0:
+                _observe(progress, "Gram coefficient block=%d/%d completed_pairs=%d/%d" % (
+                    block_ordinal+1, len(blocks), row*len(basis)-row*(row-1)//2,
+                    len(basis)*(len(basis)+1)//2))
             for column in range(row, len(basis)):
-                forward = PH.pauli_sum_product(adjoints[row], basis_operators[column], gram_field)
+                forward = gram_quadratic_entry(basis_operators[row], basis_operators[column], gram_field,
+                                               hamiltonian_sum=h_sum)
                 if row == column:
                     for word, (forward_real, forward_imaginary) in forward.items():
                         add(word, (block_ordinal, row, column, GRAM_PART_REAL),
                             forward_real, forward_imaginary)
                     continue
-                reverse = PH.pauli_sum_product(adjoints[column], basis_operators[row], gram_field)
+                reverse = _operator_adjoint(forward)
                 zero = gram_field.zero()
                 for word in set(forward) | set(reverse):
                     forward_real, forward_imaginary = forward.get(word, (zero, zero))
@@ -651,6 +759,9 @@ def _coefficient_constraints(
                         forward_real + reverse_real, forward_imaginary + reverse_imaginary)
                     add(word, (block_ordinal, row, column, GRAM_PART_IMAGINARY),
                         reverse_imaginary - forward_imaginary, forward_real - reverse_real)
+        pairs = len(basis)*(len(basis)+1)//2
+        _observe(progress, "Gram coefficient block=%d/%d completed_pairs=%d/%d done" % (
+            block_ordinal+1, len(blocks), pairs, pairs))
     coefficients = _hamiltonian_coefficients(hamiltonian)
     identity = _identity(hamiltonian)
     words = set(expressions) | set(coefficients)
@@ -664,7 +775,7 @@ def _coefficient_constraints(
                 "row": row,
                 "column": column,
                 "part": part,
-                "coefficient": PH.rational_json(coefficient),
+                "coefficient": _json(coefficient),
             }
             for (block, row, column, part), coefficient in sorted(
                 expressions.get(word, {}).items())
@@ -699,6 +810,9 @@ def compile_sdp_problem(
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
     number_hopping_localizing: str | None = None,
+    stationarity_probes: Sequence[Mapping] = (),
+    ground_state_psd_bases: Sequence[Sequence[str]] = (),
+    progress=None,
 ) -> dict[str, object]:
     """Compile one explicit finite SOHS relaxation for ``hamiltonian`` in a scope.
 
@@ -719,26 +833,37 @@ def compile_sdp_problem(
                 "declared sector is not an invariant subspace")
     operators = scope_constraint_operators(scope, hamiltonian, number_localizing=number_localizing,
                                           number_hopping_localizing=number_hopping_localizing)
+    constraint_rows = _constraint_operator_rows(operators)
+    canonical_probes, stationary = stationarity_constraints(hamiltonian, stationarity_probes)
+    operators += stationary
+    constraint_rows += _constraint_operator_rows(stationary, role=STATIONARITY_ROLE)
     blocks, policy = _basis_blocks(
         hamiltonian, operators, energy_scope=scope, gram_bases=gram_bases,
         pauli_weight_max=pauli_weight_max, u1_charge_graded=u1_charge_graded)
     charge_graded = basis_policy_is_u1_charge_graded(policy["kind"])
+    _validate_stationarity_grading(hamiltonian, scope, stationary, charge_graded=charge_graded)
+    _validate_ground_state_bases(hamiltonian, scope, ground_state_psd_bases, charge_graded=charge_graded)
+    psd_block_start = len(blocks)
+    blocks += [list(basis) for basis in ground_state_psd_bases]
+    policy["basis_word_count"] = sum(map(len, blocks))
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
         "coefficient_field": _copy(hamiltonian["body"]["subject"]["coefficient_field"]),
         "energy_scope": scope,
         "scope_invariance_replayed": True,
-        "constraint_operators": _constraint_operator_rows(operators),
+        "constraint_operators": constraint_rows,
         "algebra_profile": PH.ALGEBRA_PROFILE,
         "formulation": FORMULATION,
         "objective": OBJECTIVE,
         "basis_policy": policy,
         "gram_blocks": [
-            {"block": ordinal, "basis_words": list(basis), "constraint": "positive-semidefinite"}
+            {"block": ordinal, "basis_words": list(basis), "constraint": "positive-semidefinite",
+             **({"quadratic_form": GROUND_STATE_FORM} if ordinal >= psd_block_start else {})}
             for ordinal, basis in enumerate(blocks)
         ],
         "coefficient_constraints": _coefficient_constraints(
-            hamiltonian, blocks, operators, charge_graded=charge_graded),
+            hamiltonian, blocks, operators, charge_graded=charge_graded,
+            psd_block_start=psd_block_start, progress=progress),
         "solver_boundary": dict(SOLVER_BOUNDARY),
         "authorities": dict(_FALSE_AUTHORITIES),
     }
@@ -746,12 +871,16 @@ def compile_sdp_problem(
         body["number_localizing"] = True
     if number_hopping_localizing is not None:
         body["number_hopping_localizing"] = number_hopping_localizing
+    if canonical_probes or ground_state_psd_bases:
+        body["formulation"] = OPTIMALITY_FORMULATION
+        body["ground_state_optimality"] = {"stationarity_probes": canonical_probes,
+                                            "psd_block_start": psd_block_start}
     document = {
         "schema": PROBLEM_SCHEMA,
         "problem_id": PROBLEM_PREFIX + CI.iterative_canonical_sha256(body),
         "body": body,
     }
-    validate_sdp_problem(document, hamiltonian)
+    validate_sdp_problem(document, hamiltonian, progress=progress)
     return document
 
 
@@ -772,6 +901,7 @@ def problem_constraint_operators(
 def validate_sdp_problem(
     problem: object,
     hamiltonian: dict[str, object],
+    *, progress=None,
 ) -> None:
     PH.validate_hamiltonian(hamiltonian)
     if type(problem) is not dict or set(problem) != {"schema", "problem_id", "body"}:
@@ -793,6 +923,18 @@ def validate_sdp_problem(
         if body["number_hopping_localizing"] not in ("hard-core-boson", "jordan-wigner-fermion"):
             _reject("number_hopping_localizing must declare its supported algebra")
         expected_fields.add("number_hopping_localizing")
+    if type(body) is dict and "ground_state_optimality" in body:
+        optimality = body["ground_state_optimality"]
+        if (type(optimality) is not dict or set(optimality) != {"stationarity_probes", "psd_block_start"}
+                or type(optimality["stationarity_probes"]) is not list
+                or type(optimality["psd_block_start"]) is not int
+                or optimality["psd_block_start"] < 1):
+            _reject("ground-state optimality metadata is not canonical")
+        for probe in optimality["stationarity_probes"]:
+            if (type(probe) is not list or not probe or any(type(t) is not dict or
+                    set(t) != {"pauli_word", "coefficient"} for t in probe)):
+                _reject("stationarity probe metadata is not canonical")
+        expected_fields.add("ground_state_optimality")
     if type(body) is not dict or set(body) != expected_fields:
         _reject("SDP problem body has an invalid field set")
     if body["hamiltonian_id"] != hamiltonian["hamiltonian_id"]:
@@ -806,11 +948,17 @@ def validate_sdp_problem(
     operators = scope_constraint_operators(scope, hamiltonian,
                                           number_localizing=body.get("number_localizing", False),
                                           number_hopping_localizing=body.get("number_hopping_localizing"))
-    if body["constraint_operators"] != _constraint_operator_rows(operators):
-        _reject("SDP problem constraint operators do not replay from the scope")
+    constraint_rows = _constraint_operator_rows(operators)
+    canonical_probes, stationary = stationarity_constraints(hamiltonian, problem_stationarity_probes(problem))
+    if "ground_state_optimality" in body and canonical_probes != body["ground_state_optimality"]["stationarity_probes"]:
+        _reject("stationarity probes are not canonical")
+    operators += stationary
+    constraint_rows += _constraint_operator_rows(stationary, role=STATIONARITY_ROLE)
+    if body["constraint_operators"] != constraint_rows:
+        _reject("SDP problem constraint operators do not replay from the scope and exact commutators")
     if (
         body["algebra_profile"] != PH.ALGEBRA_PROFILE
-        or body["formulation"] != FORMULATION
+        or body["formulation"] != (OPTIMALITY_FORMULATION if "ground_state_optimality" in body else FORMULATION)
         or body["objective"] != OBJECTIVE
     ):
         _reject("SDP problem formulation is unsupported")
@@ -822,19 +970,31 @@ def validate_sdp_problem(
         _reject("SDP basis policy has an invalid field set")
     kind = policy["kind"]
     charge_graded = basis_policy_is_u1_charge_graded(kind)
+    _validate_stationarity_grading(hamiltonian, scope, stationary, charge_graded=charge_graded)
     gram_blocks = body["gram_blocks"]
     if type(gram_blocks) is not list or not gram_blocks:
         _reject("SDP problem has no Gram blocks")
+    psd_block_start = ordinary_gram_block_count(problem)
+    if psd_block_start > len(gram_blocks):
+        _reject("ground-state PSD block boundary exceeds the block count")
+    if "ground_state_optimality" in body and not canonical_probes and psd_block_start == len(gram_blocks):
+        _reject("empty ground-state optimality metadata must be omitted")
     bases = []
     for ordinal, block in enumerate(gram_blocks):
         if (
             type(block) is not dict
-            or set(block) != {"block", "basis_words", "constraint"}
+            or set(block) != ({"block", "basis_words", "constraint"} |
+                             ({"quadratic_form"} if ordinal >= psd_block_start else set()))
             or block["block"] != ordinal
             or block["constraint"] != "positive-semidefinite"
         ):
             _reject("SDP Gram block metadata is not canonical")
+        if ordinal >= psd_block_start and block["quadratic_form"] != GROUND_STATE_FORM:
+            _reject("unsupported ground-state quadratic form")
         bases.append(block["basis_words"])
+    optimality_bases = bases[psd_block_start:]
+    _validate_ground_state_bases(hamiltonian, scope, optimality_bases, charge_graded=charge_graded)
+    bases = bases[:psd_block_start]
     if kind == BASIS_POLICY_EXPLICIT:
         checked_bases, expected_policy = _basis_blocks(
             hamiltonian, operators, energy_scope=scope, gram_bases=bases)
@@ -857,10 +1017,12 @@ def validate_sdp_problem(
         _reject("SDP basis policy kind is unknown")
     if checked_bases != bases:
         _reject("SDP Gram bases are not canonical for their declared policy")
+    expected_policy["basis_word_count"] += sum(map(len, optimality_bases))
     if policy != expected_policy:
         _reject("SDP basis policy does not match the explicit bases")
     if body["coefficient_constraints"] != _coefficient_constraints(
-            hamiltonian, bases, operators, charge_graded=charge_graded):
+            hamiltonian, bases + optimality_bases, operators, charge_graded=charge_graded,
+            psd_block_start=psd_block_start, progress=progress):
         _reject("SDP coefficient constraints do not replay from the Pauli algebra")
     if body["solver_boundary"] != SOLVER_BOUNDARY:
         _reject("SDP solver boundary is not fail-closed")
@@ -1121,6 +1283,26 @@ def exact_hermitian_psd(
                 return False
             if imaginary_part[row][column] != -imaginary_part[column][row]:
                 return False
+    # Reordered exact direct sums are PSD iff EVERY component is PSD. This
+    # exploits, e.g., the discrete spin-rotation zeros of a reconstructed
+    # SU(2) Gram without trusting a numerical symmetry label or threshold.
+    unseen, components = set(range(size)), []
+    while unseen:
+        root = min(unseen)
+        unseen.remove(root)
+        component, pending = [root], [root]
+        while pending:
+            row = pending.pop()
+            adjacent = [c for c in unseen if real_part[row][c] or imaginary_part[row][c]]
+            unseen.difference_update(adjacent)
+            component.extend(adjacent)
+            pending.extend(adjacent)
+        components.append(sorted(component))
+    if len(components) > 1:
+        _observe(progress, "exact Hermitian PSD direct-sum dimensions=" + str([len(c) for c in components]))
+        return all(exact_hermitian_psd([[real_part[r][c] for c in component] for r in component],
+                                      [[imaginary_part[r][c] for c in component] for r in component],
+                                      progress=progress) for component in components)
     if all(value == 0 for row in imaginary_part for value in row):
         return exact_rational_psd(real_part, progress=progress)
     # Exact diagonal-unitary gauge: if every nonzero entry is purely real or
@@ -1345,6 +1527,7 @@ def _expand_grams(
     problem: dict[str, object],
     matrices: Sequence[tuple[Sequence[Sequence[RF.Scalar]], Sequence[Sequence[RF.Scalar]]]],
     field: RF.RealQuadraticTower,
+    *, hamiltonian: dict[str, object] | None = None,
 ) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
     """Expand ``sum_b v_b^dagger G_b v_b`` over the exact Pauli algebra.
 
@@ -1359,16 +1542,19 @@ def _expand_grams(
     for block, (real_part, imaginary_part) in zip(
             problem["body"]["gram_blocks"], matrices, strict=True):
         basis = block["basis_words"]
+        optimality = block.get("quadratic_form") == GROUND_STATE_FORM
+        if optimality and hamiltonian is None:
+            _reject("ground-state quadratic-form expansion requires the original Hamiltonian")
+        h_sum = PH.hamiltonian_pauli_sum(hamiltonian) if optimality else None
         operators = [gram_basis_operator(word, field, charge_graded=charge_graded) for word in basis]
-        adjoints = [_operator_adjoint(operator) for operator in operators]
         for row in range(len(basis)):
             for column in range(len(basis)):
                 gram_real = real_part[row][column]
                 gram_imaginary = imaginary_part[row][column]
                 if not gram_real and not gram_imaginary:
                     continue
-                operator_product = PH.pauli_sum_product(
-                    adjoints[row], operators[column], field)
+                operator_product = gram_quadratic_entry(operators[row], operators[column], field,
+                                                        hamiltonian_sum=h_sum)
                 for word, (phase_real, phase_imaginary) in operator_product.items():
                     real, imaginary = coefficients.get(word, (field.zero(), field.zero()))
                     coefficients[word] = (
@@ -1400,7 +1586,7 @@ def uniform_gram_diagonal_expansion(
              for row in range(size)],
             _zero_matrix(size, field),
         ))
-    return _expand_grams(problem, matrices, field)
+    return _expand_grams(problem, matrices, field, hamiltonian=hamiltonian)
 
 
 def _receipt(
@@ -1480,7 +1666,7 @@ def verify_sdp_certificate(
             _observe(progress, "verify PSD block=%d/%d done" % (index + 1, len(matrices)))
         checks["gram_matrices_exact_psd"] = True
         _observe(progress, "verify full operator identity start")
-        expanded = _expand_grams(problem, matrices, field)
+        expanded = _expand_grams(problem, matrices, field, hamiltonian=hamiltonian)
         target = {
             word: (coefficient, field.zero())
             for word, coefficient in _hamiltonian_coefficients(hamiltonian).items()

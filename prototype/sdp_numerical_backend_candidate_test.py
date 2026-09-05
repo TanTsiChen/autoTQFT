@@ -680,11 +680,144 @@ def _triangle_progress_control():
         NB.solve_relaxation = original
 
 
+def _su2_optimality_control():
+    import sdp_su2_reduction_candidate as SU2
+    from itertools import product
+    from math import cos, sin
+    # Exact dimensions/ranks and finite rotations on a nontrivial 3-site
+    # operator span. This dense matrix lives in operator coordinates only.
+    basis = ["".join(w) for w in product("XYZ", repeat=3)]
+    irreps = SU2.operator_irreps(basis)
+    assert {j:len(channels) for j, channels in irreps.items()} == {0:1, 1:3, 2:2, 3:1}
+    columns = [np.array([complex(*column.get(i, (0, 0))) for i in range(len(basis))])
+               for channels in irreps.values() for channel in channels for column in channel]
+    assert np.linalg.matrix_rank(np.stack(columns, axis=1), tol=1e-10) == 27
+    # A generic PSD multiplicity matrix includes off-diagonal multiplicities.
+    rng = np.random.default_rng(734)
+    gram = np.zeros((27, 27), dtype=complex)
+    from math import comb
+    for j, channels in irreps.items():
+        z = rng.normal(size=(len(channels), len(channels)))+1j*rng.normal(size=(len(channels), len(channels)))
+        g = z @ z.conj().T
+        for r in range(2*j+1):
+            transform = np.array([[complex(*c[r].get(i, (0, 0))) for c in channels] for i in range(27)])
+            gram += transform @ g @ transform.conj().T / comb(2*j, r)
+    for axis in (0, 1, 2):
+        rotation = np.eye(3)
+        a, b = [i for i in range(3) if i != axis]
+        rotation[a, a] = rotation[b, b] = cos(0.371)
+        rotation[a, b], rotation[b, a] = -sin(0.371), sin(0.371)
+        action = np.kron(np.kron(rotation, rotation), rotation)
+        assert np.max(np.abs(action @ gram @ action.T - gram)) < 1e-11
+    # Reduced and unreduced are the SAME relaxation, including PSD optimality.
+    h = PH.make_hamiltonian(["0","1"], [(1,"XX"),(1,"YY"),(1,"ZZ")],
+                           family="su2-test",geometry={},boundary="open",parameters={})
+    problem = SDP.compile_sdp_problem(h,pauli_weight_max=1,ground_state_psd_bases=[["XI","YI","ZI"]])
+    results = [NB.solve_relaxation(problem,h,su2_graded=flag,solver="CLARABEL") for flag in (False,True)]
+    assert abs(results[0]["objective"]-results[1]["objective"]) < 1e-7
+    assert results[1]["su2_multiplicity_blocks"] == [
+        {"spin":0,"multiplicity":1},{"spin":1,"multiplicity":2},{"spin":1,"multiplicity":1}]
+    for proposal in results:
+        certificate, receipt, log = NB.exact_certificate_from_proposal(problem,h,proposal)
+        _certified(dict(problem=problem,certificate=certificate,receipt=receipt,log=log), h, -3, 1e-6)
+    def broken_observer(message):
+        raise OSError("observation failure control")
+    silent = NB.solve_relaxation(problem,h,su2_graded=True,solver="CLARABEL",progress=broken_observer)
+    quiet_cert = NB.exact_certificate_from_proposal(problem,h,silent,progress=broken_observer)[0]
+    assert quiet_cert == certificate
+    non_su2 = PH.make_hamiltonian(["0"],[(1,"Z")],family="non-su2",geometry={},boundary="open",parameters={})
+    for invalid_h, invalid_p in (
+        (h,SDP.compile_sdp_problem(h,energy_scope=SDP.u1_sector_scope(h,1),pauli_weight_max=1)),
+        (h,SDP.compile_sdp_problem(h,gram_bases=[["II","XX","YY","ZZ"]])),
+        (non_su2,SDP.compile_sdp_problem(non_su2,pauli_weight_max=1))):
+        try:
+            SU2.su2_congruences(invalid_p,invalid_h)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid SU(2) scope/span accepted")
+    # Independent dense expectation check on a noncommuting, frustrated ring.
+    n = 4
+    terms = [(F(1,4),PH.pauli_word(n,{i:a,j:a}))
+             for i,j in ((0,1),(1,2),(2,3),(3,0),(0,2)) for a in "XYZ"]
+    h = PH.make_hamiltonian(list(map(str,range(n))),terms,family="frustrated-control",geometry={},boundary="open",parameters={})
+    probes, psd = C.heisenberg_optimality_probes(h)
+    # Independent dense evaluation of EVERY local-optimality matrix in a
+    # true ground state; this check does not use coefficient compilation.
+    dense_h = _dense(h)
+    energies, states = np.linalg.eigh(dense_h)
+    psi = states[:,0]
+    matrices = {"I":np.eye(2),"X":np.array([[0,1],[1,0]]),
+                "Y":np.array([[0,-1j],[1j,0]]),"Z":np.diag([1,-1])}
+    def dense_operator(operator):
+        value = np.zeros_like(dense_h)
+        for word,(re,im) in operator.items():
+            term = np.array([[1]],dtype=complex)
+            for a in word:
+                term = np.kron(term,matrices[a])
+            value += complex(re.to_float(),im.to_float())*term
+        return value
+    field = PH.hamiltonian_field(h)
+    for basis_words in psd:
+        qs = [SDP.gram_basis_operator(w,field,charge_graded=False) for w in basis_words]
+        dense_qs = [dense_operator(q) for q in qs]
+        expectation = np.zeros((len(qs),len(qs)),dtype=complex)
+        for r,q in enumerate(qs):
+            for c,u in enumerate(qs):
+                entry = dense_operator(SDP.gram_quadratic_entry(q,u,field,hamiltonian_sum=PH.hamiltonian_pauli_sum(h)))
+                direct = dense_qs[r].conj().T@dense_h@dense_qs[c]
+                product_q = dense_qs[r].conj().T@dense_qs[c]
+                direct -= (dense_h@product_q+product_q@dense_h)/2
+                assert np.max(np.abs(entry-direct)) < 1e-12
+                expectation[r,c] = np.vdot(psi,entry@psi)
+        assert np.linalg.eigvalsh(expectation)[0] > -1e-12
+    base = SDP.compile_sdp_problem(h,pauli_weight_max=2)
+    strong = SDP.compile_sdp_problem(h,pauli_weight_max=2,stationarity_probes=probes,ground_state_psd_bases=psd)
+    old = NB.solve_relaxation(base,h,su2_graded=True,solver="CLARABEL")
+    new = NB.solve_relaxation(strong,h,su2_graded=True,solver="CLARABEL")
+    assert new["objective"] >= old["objective"]-1e-7
+    # Redundant ground-optimality cones can return optimal_inaccurate; this
+    # numerical tolerance is NOT the certified-bound soundness check below.
+    assert new["objective"] <= _ground(h)+1e-6
+    certificate, receipt, log = NB.exact_certificate_from_proposal(strong,h,new)
+    _certified(dict(problem=strong,certificate=certificate,receipt=receipt,log=log),h,_ground(h),1e-5)
+    # U(1) optimality remains sector-preserving through charge projection and
+    # translation cone sharing, including CAR signs on hopping probes.
+    for fermionic in (False, True):
+        if fermionic:
+            model = FH.spinless_fermion_graph(list(map(str,range(4))),
+                [(i,(i+1)%4,(-1,0)) for i in range(4)],densities=[(i,(i+1)%4,2) for i in range(4)])
+            particle, _ = FH.jordan_wigner_hamiltonian(model)
+        else:
+            particle = _hard_core_boson_ring(4,1,2)
+        scope = SDP.u1_sector_scope(particle,2)
+        stationary, psd = C.particle_optimality_probes(particle,fermionic=fermionic)
+        bases = (C.fermion_linear_u1_gram_bases(4) if fermionic else SDP.u1_charge_graded_gram_bases(4,1,range(4)))
+        bases += C.occupation_pair_gram_bases(4)
+        bases += C.bond_coherence_gram_bases(4,C.particle_coherence_edges(particle,fermionic=fermionic,distance=2),fermionic=fermionic)
+        bases += C.star_coherence_gram_bases(particle,fermionic=fermionic)
+        problem = SDP.compile_sdp_problem(particle,energy_scope=scope,gram_bases=bases,
+            u1_charge_graded=True,number_localizing=True,stationarity_probes=stationary,ground_state_psd_bases=psd)
+        proposal = NB.solve_relaxation(problem,particle,solver="SCS",solver_tolerance=1e-7,translation_shape=(4,1),
+                                      translation_algebra="fermion" if fermionic else "qubit")
+        certificate, receipt, log = NB.exact_certificate_from_proposal(problem,particle,proposal)
+        assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER, receipt["body"]["rejection_reason"]
+        value = SDP.replay_lower_bound_receipt(receipt,particle,problem,certificate).to_float()
+        assert value <= _ground(particle,scope)+1e-9
+        assert proposal["objective"]-value < 1e-5
+        baseline = SDP.compile_sdp_problem(particle,energy_scope=scope,gram_bases=bases,
+            u1_charge_graded=True,number_localizing=True)
+        old = NB.solve_relaxation(baseline,particle,solver="SCS",solver_tolerance=1e-7,translation_shape=(4,1),
+                                  translation_algebra="fermion" if fermionic else "qubit")
+        assert proposal["objective"] >= old["objective"]-1e-6
+
+
 def main() -> int:
     if not NB.solver_available():
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
+    _su2_optimality_control()
     solvers_used = set()
     _local_enrichment_control()
     _momentum_reduction_control()

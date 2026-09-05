@@ -50,7 +50,7 @@
           "const": true
         },
         "constraint_operators": {
-          "description": "One exact Pauli sum per scope constraint; each vanishes identically on the scope subspace and enters the dual with a free real multiplier.",
+          "description": "Exact scope-annihilating operators or explicitly typed eigenstate-expectation commutators, each with a free real multiplier. The latter need not vanish as operators on the scope subspace.",
           "type": "array",
           "items": {
             "type": "object",
@@ -61,7 +61,7 @@
             ],
             "properties": {
               "role": {
-                "const": "vanishes-on-scope-subspace"
+                "enum": ["vanishes-on-scope-subspace", "vanishes-in-energy-eigenstate-expectation"]
               },
               "terms": {
                 "type": "array",
@@ -91,7 +91,7 @@
           "const": "qubit-pauli@v1-candidate"
         },
         "formulation": {
-          "const": "hermitian-pauli-sohs-dual-with-subspace-multipliers"
+          "enum": ["hermitian-pauli-sohs-dual-with-subspace-multipliers", "hermitian-pauli-ground-state-optimality-dual"]
         },
         "objective": {
           "const": "maximize-scoped-ground-energy-lower-bound"
@@ -103,6 +103,19 @@
         "number_hopping_localizing": {
           "enum": ["hard-core-boson", "jordan-wigner-fermion"],
           "description": "Include C times both Hermitian hopping quadratures for every counted pair, using the declared operator algebra. Requires number_localizing; only exactly zero polynomials are omitted."
+        },
+        "ground_state_optimality": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stationarity_probes", "psd_block_start"],
+          "properties": {
+            "stationarity_probes": {
+              "type": "array",
+              "items": {"$ref": "#/properties/body/properties/constraint_operators/items/properties/terms"}
+            },
+            "psd_block_start": {"type": "integer", "minimum": 1}
+          },
+          "description": "Exact Hermitian A inputs for i[H,A] and the boundary after ordinary SOHS blocks. Subsequent PSD multipliers contract D_rc=Q_r^dag H Q_c-{Q_r^dag Q_c,H}/2. Sector scopes require every Q to preserve that sector."
         },
         "basis_policy": {
           "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level for either weight-bounded policy and null otherwise. A U(1)-charge-graded policy is an exact basis change and symmetry block decomposition of its declared finite operator space; only the weight-bounded variant claims the same space as the corresponding Pauli-weight relaxation. The weight is never an operational stop.",
@@ -217,6 +230,9 @@
               },
               "constraint": {
                 "const": "positive-semidefinite"
+              },
+              "quadratic_form": {
+                "const": "ground-state-local-optimality"
               }
             }
           }
@@ -272,7 +288,7 @@
                       ]
                     },
                     "coefficient": {
-                      "$ref": "#/$defs/rational"
+                      "$ref": "#/$defs/scalar"
                     }
                   }
                 }

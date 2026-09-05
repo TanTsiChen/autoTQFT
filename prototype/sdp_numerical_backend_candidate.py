@@ -2,7 +2,7 @@
 
 The backend solves the compiled relaxation with an interior-point or
 first-order SDP solver, then rounds the numerical dual to exact field elements
-and repairs it so that the unchanged exact replayer
+and repairs it so that the exact replayer
 (``sdp_ground_energy_candidate.verify_sdp_certificate``) can accept it:
 
 1. every Gram variable, multiplier, and the bound are rationalized with a
@@ -53,6 +53,7 @@ CONTROL_ROLES = {
     "real_gram": "lossless_transform",
     "translation_shape": "lossless_transform",
     "translation_algebra": "lossless_transform",
+    "su2_graded": "lossless_transform",
 }
 
 
@@ -210,7 +211,7 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
             if tuple(sorted(permute_operator(operator, permutation).items())) not in signed_operators:
                 raise ValueError("scope constraint list is not closed under qubit translations")
     blocks = problem["body"]["gram_blocks"]
-    fingerprints = {tuple(sorted(b["basis_words"])): i for i, b in enumerate(blocks)}
+    fingerprints = {(b.get("quadratic_form"), tuple(sorted(b["basis_words"]))): i for i, b in enumerate(blocks)}
     if len(fingerprints) != len(blocks):
         raise ValueError("translation reduction requires distinct declared Gram spans")
     actions = []
@@ -218,7 +219,7 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
         block_actions = []
         for permutation in permutations:
             mapped = [permute(word, permutation) for word in block["basis_words"]]
-            fingerprint = tuple(sorted(word for sign, word in mapped))
+            fingerprint = (block.get("quadratic_form"), tuple(sorted(word for sign, word in mapped)))
             if fingerprint not in fingerprints:
                 raise ValueError("Gram block family is not closed under the requested translations")
             target = fingerprints[fingerprint]
@@ -479,6 +480,7 @@ def solve_relaxation(
     solver_progress: bool = False,
     translation_shape: Sequence[int] | None = None,
     translation_algebra: str = "qubit",
+    su2_graded: bool = False,
     progress=None,
 ) -> dict[str, object]:
     """Solve ``maximize L`` over Hermitian PSD Gram blocks and free multipliers.
@@ -502,12 +504,16 @@ def solve_relaxation(
             except Exception:
                 pass
     observe("numerical preparation: exact problem validation start")
-    SDP.validate_sdp_problem(problem, hamiltonian)
+    SDP.validate_sdp_problem(problem, hamiltonian, progress=observe)
     observe("numerical preparation: exact problem validation done")
     if translation_algebra not in ("qubit", "fermion"):
         raise ValueError("translation algebra must be qubit or fermion")
     if type(real_gram) is not bool:
         raise ValueError("real_gram must be Boolean")
+    if type(su2_graded) is not bool:
+        raise ValueError("su2_graded must be Boolean")
+    if su2_graded and (real_gram or translation_shape is not None):
+        raise ValueError("SU(2) multiplicity cones currently require complex Gram coordinates without a translation map")
     if type(solver_progress) is not bool:
         raise ValueError("solver_progress must be Boolean")
     if type(solver_tolerance) not in (int, float) or not math.isfinite(solver_tolerance) or solver_tolerance <= 0:
@@ -577,9 +583,13 @@ def solve_relaxation(
                 continue                  # fixed to zero in the exactly rephased real basis
             row_indices.append(i)
             column_indices.append(variable_index[key])
-            coefficient = Fraction(term["coefficient"]["numerator"], term["coefficient"]["denominator"])
-            value = float(coefficient)
-            if translation_shape is not None and Fraction(value) != coefficient:
+            exact_coefficient = PH.as_scalar(term["coefficient"], field)
+            value = exact_coefficient.to_float()
+            try:
+                coefficient = exact_coefficient.as_rational()
+                if Fraction(value) != coefficient:
+                    gram_binary_exact = False
+            except RF.ExactRealFieldRejected:
                 gram_binary_exact = False
             values.append(value)
         bound_coefficients[i] = row["lower_bound_coefficient"]
@@ -590,20 +600,31 @@ def solve_relaxation(
     congruences = None
     reduced_embeddings = []
     reduced_constraints = []
-    if translation_shape is not None:
-        observe("numerical preparation: exact translation checks and shared-cone map start")
-        congruences, cone_ids = _translation_congruences(
-            problem, hamiltonian, translation_shape, real_gram=real_gram,
-            fermionic=translation_algebra == "fermion")
-        transform, reduced_sizes = _translation_gram_map(
-            blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
-            exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
+    su2_spins = None
+    if translation_shape is not None or su2_graded:
+        if su2_graded:
+            import sdp_su2_reduction_candidate as SU2
+            observe("numerical preparation: exact full SU(2) decomposition start")
+            exact, cone_ids, reduced_sizes, su2_spins = SU2.su2_congruences(problem, hamiltonian)
+            observe("numerical preparation: SU(2) irreps complete; exact coefficient assembly start")
+            packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
+            system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
+            congruences, coordinate_scale = SU2.numerical_congruences(exact, cone_ids, reduced_sizes)
+            assembly = "exact-field-SU2-highest-weight"
+        else:
+            observe("numerical preparation: exact translation checks and shared-cone map start")
+            congruences, cone_ids = _translation_congruences(
+                problem, hamiltonian, translation_shape, real_gram=real_gram,
+                fermionic=translation_algebra == "fermion")
+            transform, reduced_sizes = _translation_gram_map(
+                blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
+                exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
+            system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
+            congruences, coordinate_scale = _normalize_translation_coordinates(
+                congruences, cone_ids, real_gram=real_gram)
         cone_dimensions = [(1 if real_gram else 2) * m for m in reduced_sizes]
-        system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
-        congruences, coordinate_scale = _normalize_translation_coordinates(
-            congruences, cone_ids, real_gram=real_gram)
         system = system @ sparse.diags(coordinate_scale)
-        observe("numerical preparation: Fourier coefficient assembly=" + assembly
+        observe("numerical preparation: symmetry coefficient assembly=" + assembly
                 + "; column normalization after cancellation")
         reduced_upper = []
         for m, dimension in zip(reduced_sizes, cone_dimensions):
@@ -727,10 +748,13 @@ def solve_relaxation(
         "wall_seconds": wall,
         "preparation_wall_seconds": preparation_wall,
         "cone_dimensions": cone_dimensions,
+        "su2_multiplicity_blocks": ([{"spin": j, "multiplicity": m} for j, m in zip(su2_spins, reduced_sizes)]
+                                     if su2_graded else None),
         "controls": [
             {"name": "solver_tolerance", "semantic_role": CONTROL_ROLES["solver_tolerance"], "value": solver_tolerance},
             {"name": "solver_max_iterations", "semantic_role": CONTROL_ROLES["solver_max_iterations"], "value": solver_max_iterations},
         ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else [])
+          + ([{"name": "su2_graded", "semantic_role": CONTROL_ROLES["su2_graded"], "value": True}] if su2_graded else [])
           + ([{"name": "translation_shape", "semantic_role": CONTROL_ROLES["translation_shape"],
                "value": list(translation_shape)},
               {"name": "translation_algebra", "semantic_role": CONTROL_ROLES["translation_algebra"],
@@ -763,6 +787,7 @@ def _rationalize_and_absorb_pauli(
     hamiltonian: dict[str, object],
     proposal: dict[str, object],
     denominator_limit: int,
+    *, fixed_operator_offset=None,
 ):
     """Project a numerical ordinary-Pauli proposal onto the exact affine space."""
     if SDP.basis_policy_is_u1_charge_graded(
@@ -794,9 +819,12 @@ def _rationalize_and_absorb_pauli(
     coefficients = SDP._hamiltonian_coefficients(hamiltonian)
     identity = SDP._identity(hamiltonian)
     rows = body["coefficient_constraints"]
+    offset = fixed_operator_offset or {}
+    if set(offset) - {row["pauli_word"] for row in rows}:
+        raise SDPCertificateRepairFailed("optimality offset is outside the ordinary affine repair span")
 
     def target(word: str) -> RF.Scalar:
-        value = coefficients.get(word, field.zero())
+        value = coefficients.get(word, field.zero()) - offset.get(word, field.zero())
         if word == identity:
             value = value - lower
         for multiplier, operator in zip(multipliers, operators, strict=True):
@@ -930,7 +958,8 @@ def _charge_proposal_in_pauli_basis(
     pauli_problem = SDP.compile_sdp_problem(
         hamiltonian, energy_scope=body["energy_scope"], gram_bases=pauli_bases,
         number_localizing=body.get("number_localizing", False),
-        number_hopping_localizing=body.get("number_hopping_localizing"))
+        number_hopping_localizing=body.get("number_hopping_localizing"),
+        stationarity_probes=SDP.problem_stationarity_probes(problem))
     converted = dict(proposal)
     converted["gram_real_parts"] = real_parts
     converted["gram_imaginary_parts"] = imaginary_parts
@@ -1161,27 +1190,64 @@ def exact_certificate_from_proposal(
                 progress(message)
             except Exception:
                 pass
+    ordinary_problem, ordinary_proposal = problem, proposal
+    fixed_real, fixed_imaginary, offset = [], [], {}
+    extra_iterations = 0
+    start = SDP.ordinary_gram_block_count(problem)
+    if start < len(problem["body"]["gram_blocks"]):
+        # PSD multipliers of D cannot be shifted by paying a scalar trace.
+        # Freeze their EXACT repaired matrices first and absorb their full
+        # operator expansion in the ordinary SOHS affine correction below.
+        observe("exact projection: ground-state PSD multipliers rationalization start")
+        for re, im in zip(proposal["gram_real_parts"][start:], proposal["gram_imaginary_parts"][start:], strict=True):
+            n = len(re)
+            fixed_real.append([[_rationalize((re[r][c]+re[c][r])/2, field, denominator_limit)
+                                for c in range(n)] for r in range(n)])
+            fixed_imaginary.append([[_rationalize((im[r][c]-im[c][r])/2, field, denominator_limit)
+                                     for c in range(n)] for r in range(n)])
+        # Only the matrix repair is used here; its fictitious unitary-Pauli
+        # energy accounting is discarded and replaced by the D expansion.
+        fixed_real, fixed_imaginary, _, _, extra_iterations = _repair_pauli_psd(
+            fixed_real, fixed_imaginary, field.zero(), field, denominator_limit,
+            repair_iteration_cap, progress=observe)
+        partial = {"body": dict(problem["body"], gram_blocks=problem["body"]["gram_blocks"][start:])}
+        expansion = SDP._expand_grams(partial, list(zip(fixed_real, fixed_imaginary)), field,
+                                      hamiltonian=hamiltonian)
+        if any(i for r, i in expansion.values()):
+            raise SDPCertificateRepairFailed("optimality multiplier expansion is not Hermitian")
+        offset = {w: r for w, (r, _) in expansion.items() if r}
+        ordinary_problem = SDP.compile_sdp_problem(
+            hamiltonian, energy_scope=problem["body"]["energy_scope"],
+            gram_bases=[b["basis_words"] for b in problem["body"]["gram_blocks"][:start]],
+            u1_charge_graded=charge_graded,
+            number_localizing=problem["body"].get("number_localizing", False),
+            number_hopping_localizing=problem["body"].get("number_hopping_localizing"),
+            stationarity_probes=SDP.problem_stationarity_probes(problem))
+        ordinary_proposal = dict(proposal, gram_real_parts=proposal["gram_real_parts"][:start],
+                                  gram_imaginary_parts=proposal["gram_imaginary_parts"][:start])
     observe("exact projection: charge-to-Pauli transform start")
     projection_problem, projection_proposal = (
-        _charge_proposal_in_pauli_basis(problem, hamiltonian, proposal, progress=observe)
-        if charge_graded else (problem, proposal)
+        _charge_proposal_in_pauli_basis(ordinary_problem, hamiltonian, ordinary_proposal, progress=observe)
+        if charge_graded else (ordinary_problem, ordinary_proposal)
     )
     observe("exact projection: rationalization and affine correction start")
     pauli_real, pauli_imaginary, multipliers, lower, absorbed = _rationalize_and_absorb_pauli(
-        projection_problem, hamiltonian, projection_proposal, denominator_limit)
+        projection_problem, hamiltonian, projection_proposal, denominator_limit, fixed_operator_offset=offset)
     if charge_graded:
         observe("exact projection: inverse basis transform and U(1) twirl start")
         real_parts, imaginary_parts = _pauli_gram_in_charge_blocks(
-            problem, hamiltonian, projection_problem,
+            ordinary_problem, hamiltonian, projection_problem,
             pauli_real, pauli_imaginary)
         real_parts, imaginary_parts, lower, shift_total, iterations = _repair_charge_psd(
-            problem, hamiltonian, real_parts, imaginary_parts, lower,
+            ordinary_problem, hamiltonian, real_parts, imaginary_parts, lower,
             field, denominator_limit, repair_iteration_cap, progress=observe)
     else:
         real_parts, imaginary_parts, lower, shift_total, iterations = _repair_pauli_psd(
             pauli_real, pauli_imaginary, lower, field,
             denominator_limit, repair_iteration_cap, progress=observe)
     observe("exact projection and PSD repair done; certificate assembly start")
+    real_parts += fixed_real
+    imaginary_parts += fixed_imaginary
     certificate = SDP.build_gram_certificate(
         hamiltonian, problem, lower, real_parts, imaginary_parts=imaginary_parts,
         multipliers=multipliers,
@@ -1194,6 +1260,7 @@ def exact_certificate_from_proposal(
         "certified_lower_bound_float": lower.to_float(),
         "residual_absorptions": absorbed,
         "psd_repair_iterations": iterations,
+        "ground_state_psd_repair_iterations": extra_iterations,
         "psd_repair_cap_scope": "charge-complete-family" if charge_graded else "pauli-block",
         "psd_diagonal_shift_total": shift_total.to_float(),
         "controls": list(proposal.get("controls", [])) + [
@@ -1228,6 +1295,8 @@ def refine_charge_certificate(hamiltonian, problem, certificate, *, target_lower
             or type(repair_iteration_cap) is not int or repair_iteration_cap < 1):
         raise SDPCertificateRepairFailed("refinement requires positive integer rounding and per-family repair controls")
     observe("certificate refinement: incumbent full replay start")
+    if SDP.ordinary_gram_block_count(problem) != len(problem["body"]["gram_blocks"]):
+        raise SDPCertificateRepairFailed("charge refinement does not implement ground-state PSD multiplier shifts")
     incumbent_receipt = SDP.verify_sdp_certificate(hamiltonian,problem,certificate,progress=observe)
     if incumbent_receipt["body"]["status"] != SDP.STATUS_CERTIFIED_LOWER:
         raise SDPCertificateRepairFailed("refinement input certificate did not replay")
@@ -1281,6 +1350,9 @@ def certify_numerically(
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
     number_hopping_localizing: str | None = None,
+    stationarity_probes=(),
+    ground_state_psd_bases=(),
+    su2_graded: bool = False,
     real_gram: bool = False,
     solver: str = DEFAULT_SOLVER,
     denominator_limit: int = DEFAULT_DENOMINATOR_LIMIT,
@@ -1290,9 +1362,10 @@ def certify_numerically(
     problem = SDP.compile_sdp_problem(
         hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max,
         gram_bases=gram_bases, u1_charge_graded=u1_charge_graded,
-        number_localizing=number_localizing, number_hopping_localizing=number_hopping_localizing)
+        number_localizing=number_localizing, number_hopping_localizing=number_hopping_localizing,
+        stationarity_probes=stationarity_probes, ground_state_psd_bases=ground_state_psd_bases)
     proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance,
-                                real_gram=real_gram)
+                                real_gram=real_gram, su2_graded=su2_graded)
     certificate, receipt, log = exact_certificate_from_proposal(
         problem, hamiltonian, proposal, denominator_limit=denominator_limit)
     if pauli_weight_max is not None:

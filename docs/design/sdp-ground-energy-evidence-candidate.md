@@ -45,7 +45,9 @@ translations/reflections, optional SU(2) relations, and finite-cluster RDM
 positivity. No source code was copied. The reusable lossless idea adopted here
 is symmetry decomposition: fixed-number Pauli SOS uses exact adjoint U(1)
 charge, translation characters and shared translation-equivalent local cones.
-No full RDM or full SU(2) irrep implementation is claimed.
+Full continuous adjoint SU(2) multiplicity blocks are additionally available
+for declared spin-invariant global problems, separately from fixed-Sz U(1)
+relaxations. No full-system RDM implementation is used by these levels.
 The [four-model structural audit](../reports/2026-09-05-structured-sos-model-audit.md)
 records exact symmetry assumptions, matched costs, conditioning failures,
 and remaining local-constraint directions without claiming 1e-4 accuracy.
@@ -347,12 +349,92 @@ the replayer. Qualification controls compare the interval path with the
 retained exact elimination, test rational and quadratic-tower Gram matrices,
 and cover singular and unresolved near-boundary inputs.
 
-The Gram coefficient compiler uses QQ for the basis-operator products even
+The ordinary Gram coefficient compiler uses QQ for the basis-operator products even
 when H has algebraic hopping coefficients: Pauli/ladder multiplication has
 rational-complex coefficients independently of H's field. H, the constraint
 coefficients and the certificate remain in their original exact field. The
 retained eight-site honeycomb D/Q/G problem was reproduced byte for byte with
 this kernel, including every coefficient equation and its problem identifier.
+
+## Ground-state optimality and continuous SU(2)
+
+The opt-in `ground_state_optimality` problem field extends the proof, not the
+Hamiltonian or a solver stopping tolerance. Legacy documents without it retain
+their formulation and bytes. New documents use
+`hermitian-pauli-ground-state-optimality-dual` and retain:
+
+- Explicit Hermitian Pauli probes A for the equations `<i[H,A]>=0`. Each
+  resulting nonzero commutator has the role
+  `vanishes-in-energy-eigenstate-expectation`, distinct from an operator that
+  annihilates an entire number sector. Only exactly zero commutators are
+  omitted; their original probes remain in the problem. The compiler and
+  validator reconstruct these equations from the original H.
+- Explicit PSD probe bases Q and the boundary `psd_block_start` after ordinary
+  SOHS blocks. Every subsequent block is marked
+  `quadratic_form=ground-state-local-optimality`. Its operator matrix is
+  `D_rc=(Q_r^dag[H,Q_c]+[Q_r^dag,H]Q_c)/2`.
+
+For a ground eigenvector of energy E0, `<D_rc>=<Q_r^dag(H-E0)Q_c>` is PSD.
+For a sector ground state this requires every Q to preserve the sector;
+the exact number-commutator check enforces that condition. Charged creation
+or annihilation probes are rejected here, though they remain valid in
+ordinary SOHS blocks. D is not an operator-valued PSD matrix on all states.
+The certificate identity is
+`H-L-sum(mu C)-sum(lambda i[H,A])=ordinary SOHS+sum(G_rc D_rc)` with every
+Gram/multiplier matrix PSD. Taking the ground expectation proves E0>=L.
+There is no assumed ground energy, spin, frustration-free condition, or ED
+input. Gram coefficients for D inherit H's exact coefficient field.
+
+The numerical repair freezes exactly PSD rationalized D multipliers first,
+then absorbs their complete operator expansion in the ordinary SOHS affine
+projection. It does not treat a shift of D's Gram as a scalar identity shift.
+An offset outside the declared repair span is an operational failure, never
+an omitted equation or accepted bound. Original-H stationarity is retained
+through the U(1) basis change; graded stationarity is limited to exactly
+number-neutral constraints. Final replay checks the original matrices and
+the complete Pauli identity independently of compiled coefficient rows.
+
+`sdp_su2_reduction_candidate.py` decomposes each declared Pauli support into
+all adjoint spin-one tensor-product irreps. Exact rational highest-weight
+kernels and complete ladder chains retain every multiplicity and magnetic
+component. For `q_r=ad(S_-)^r h/r!`, an invariant Gram is
+`sum_r q_r^dag G_J q_r/binom(2J,r)`. All `G_J` are unrestricted Hermitian
+PSD multiplicity matrices; coefficient cancellation is exact before floating
+normalization. Highest-weight dimensions and ladder identities are replayed.
+This is continuous SU(2), not just spin-axis permutations or an assumption of
+a singlet. Rotationally incomplete spans, non-SU(2) H, fixed-Sz scopes, and
+non-scalar constraint lists are outside this implementation's qualified
+reduction domain and are rejected. Full constraint multiplets, a simultaneous
+translation/SU(2) decomposition, and a separate antiunitary reduction of the
+multiplicity blocks are not yet implemented. Final certificates reconstruct
+the original Gram coordinates; exact zero-pattern direct sums accelerate
+their PSD replay without numerical thresholds.
+
+The comparison profiles are explicit:
+
+- `sdp-su2-triangle`: global energy, the same Pauli span as the old
+  triangle-augmented basis. Its 514 words on 3x3 decompose into multiplicities
+  43,63,48,6 at J=0,1,2,3; `(2J+1)`-weighted dimensions sum to 514.
+- `sdp-su2-triangle-stationary` adds scalar chirality probes on every connected
+  triple. `sdp-su2-triangle-optimality` also adds every bond's 15 nonidentity
+  two-site Pauli probes, decomposed into multiplicities 1,3,1 at J=0,1,2.
+- `sdp-u1-triangle-optimality` keeps the old number-localized triangle level
+  and adds the same stationarity plus each bond's five nonidentity neutral
+  probes `Z_i,Z_j,Z_i Z_j,+_i -_j,-_i +_j`. It can retain translations and
+  the real-Gram reduction; it does not change the original sector.
+- `sdp-u1-star-optimality` and `sdp-u1-car-star-optimality` keep the old star
+  levels. They add every site's density and both hopping quadratures on
+  every hopping bond as stationarity probes, plus `{Z_i,Z_j}` PSD probes on
+  every hopping bond. CAR quadratures keep complete Jordan--Wigner strings.
+
+Probe support is bounded and selection is complete within each named profile;
+no full-system or full-sector operator basis is used. The global triangle
+span grows polynomially at fixed degree. Symmetry reduction alone preserves
+the optimum; optimality constraints can strengthen a finite relaxation but
+do not promise an absolute total-energy gap of `1e-4`. U(1) and global SU(2)
+levels must be compared separately: for SU(2)-invariant spin-half H, minimal
+|Sz| contains a member of every spin multiplet, hence the true ground energies
+coincide, but their truncated SDP optima need not.
 
 ## Numerical proposer
 

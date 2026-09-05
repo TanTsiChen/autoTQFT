@@ -966,6 +966,59 @@ def _bracket_test(validators) -> None:
     _expect_rejected(lambda: SDP.build_ground_energy_bracket(ring, ring_problem, ring_certificate, sector_estimate))
 
 
+def _ground_state_optimality_test(validators):
+    # Exact direct-sum PSD acceleration must visit a late negative component.
+    assert SDP.exact_hermitian_psd([[2,0,1],[0,3,0],[1,0,2]], [[0]*3 for _ in range(3)])
+    assert not SDP.exact_hermitian_psd([[2,0,1],[0,-1,0],[1,0,2]], [[0]*3 for _ in range(3)])
+    h = H.make_hamiltonian(["0"], [(1, "Z")], family="optimality-control",
+                           geometry={}, boundary="open", parameters={})
+    problem = SDP.compile_sdp_problem(h, pauli_weight_max=1,
+        stationarity_probes=[{"X": 1}, {"Z": 1}], ground_state_psd_bases=[["X", "Y"]])
+    _validate_all(validators, problem)
+    # i[Z,X]=-2Y, while [Z,Z]=0 is omitted exactly, not by a tolerance.
+    assert SDP.problem_constraint_operators(problem, h) == [{"Y": Q.embed(-2)}]
+    assert problem["body"]["constraint_operators"][0]["role"] == SDP.STATIONARITY_ROLE
+    assert len(problem["body"]["ground_state_optimality"]["stationarity_probes"]) == 2
+    x = SDP.gram_basis_operator("X", Q, charge_graded=False)
+    d = SDP.gram_quadratic_entry(x, x, Q, hamiltonian_sum=H.hamiltonian_pauli_sum(h))
+    assert d == {"Z": (Q.embed(-2), Q.zero())}
+    # D has ground expectation +2 but excited expectation -2. It must NOT
+    # be interpreted as an ordinary PSD operator or a scope identity.
+    assert np.vdot(np.array([0, 1]), -2*_MATRICES["Z"]@np.array([0, 1])) == 2
+    assert np.vdot(np.array([1, 0]), -2*_MATRICES["Z"]@np.array([1, 0])) == -2
+    scope = SDP.u1_sector_scope(h, 0)  # sector ground is the global excited state
+    _expect_rejected(lambda: SDP.compile_sdp_problem(h, energy_scope=scope,
+        pauli_weight_max=1, ground_state_psd_bases=[["X"]]))
+    _expect_rejected(lambda: SDP.compile_sdp_problem(h, energy_scope=scope,
+        pauli_weight_max=1, u1_charge_graded=True, ground_state_psd_bases=[["+"]]))
+    neutral = SDP.compile_sdp_problem(h, energy_scope=scope,
+        pauli_weight_max=1, u1_charge_graded=True, ground_state_psd_bases=[["Z"]])
+    _validate_all(validators, neutral)
+    _expect_rejected(lambda: SDP.compile_sdp_problem(h, energy_scope=scope,
+        pauli_weight_max=1, u1_charge_graded=True, stationarity_probes=[{"X": 1}]))
+    for mutation in ("role", "coefficient", "boundary", "form"):
+        bad = copy.deepcopy(problem)
+        if mutation == "role":
+            bad["body"]["constraint_operators"][0]["role"] = SDP.CONSTRAINT_ROLE
+        elif mutation == "coefficient":
+            bad["body"]["constraint_operators"][0]["terms"][0]["coefficient"] = H.rational_json(-3)
+        elif mutation == "boundary":
+            bad["body"]["ground_state_optimality"]["psd_block_start"] = 2
+        else:
+            del bad["body"]["gram_blocks"][-1]["quadratic_form"]
+        _refresh(bad, "problem_id", SDP.PROBLEM_PREFIX)
+        _expect_rejected(lambda: SDP.validate_sdp_problem(bad, h))
+    # Optimality coefficients inherit H's exact field, unlike ordinary Q†Q.
+    field = RF.quadratic_field(2)
+    algebraic = H.make_hamiltonian(["0"], [(field.sqrt_of_radicand(1), "Z")],
+        family="optimality-field", geometry={}, boundary="open", parameters={}, coefficient_field=field)
+    ap = SDP.compile_sdp_problem(algebraic, pauli_weight_max=1, ground_state_psd_bases=[["X"]])
+    _validate_all(validators, ap)
+    terms = [t for row in ap["body"]["coefficient_constraints"] for t in row["gram_terms"] if t["block"] == 1]
+    assert len(terms) == 1
+    assert H.parse_scalar(terms[0]["coefficient"], field) == -2*field.sqrt_of_radicand(1)
+
+
 def main() -> None:
     validators = _validators()
     _psd_test()
@@ -982,6 +1035,7 @@ def main() -> None:
     _field_certificate_test(validators)
     _certificate_mutation_test(validators)
     _bracket_test(validators)
+    _ground_state_optimality_test(validators)
     print(
         "sdp_ground_energy_candidate_test: PASS models=10 exact_hermitian_psd=true "
         "coefficient_replay=true u1_charge_blocks=true tight_and_nontermwise_controls=true u1_sector_multipliers=true "

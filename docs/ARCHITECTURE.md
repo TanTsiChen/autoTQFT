@@ -74,241 +74,51 @@ remain release-review items, not hidden current authority.
 Every executable source has one class in
 `scripts/source_lifecycle_inventory.csv`:
 
-- `live-core`: current owner used by an active scientific or repository path;
+- `live-core`: a current owner used by an active scientific or repository
+  path;
 - `claim-scoped`: a named experiment, qualification, mutation, or milestone;
-- `historical`: supported frozen replay with no current import; or
-- `retire`: a reviewed predecessor waiting for physical removal.
+- `historical`: a supported frozen replay with no current import; or
+- `retire`: a reviewed predecessor awaiting physical removal.
 
 The inventory gate rejects unclassified source, a flat `prototype/*.py` live
 owner, live imports/includes of non-live source, non-live package initializers,
 live `sys.path` mutation, and live cross-stage private calls.
 
-The large flat `prototype/` tree is transitional claim/history laboratory
-debt, not the architecture or desired end state of the current vertical.
-Lifecycle classification prevents it from silently re-entering live code, but
-classification alone neither makes the repository focused nor grants a
-retention reason. It is not bulk-moved or deleted from static reachability
-alone: source-bound artifacts, dynamic includes, and selected independent
-replay consumers must be resolved first. After that review, an obsolete whole
-owner/backend/glue/test chain is removed rather than preserved behind a
-wrapper or merely moved to another historical directory.
+At protected checkpoint P1-R121, the 66-source/17,993-line live core owns the
+proposal-to-retained-result vertical and repository gates. The remaining 604
+claim-scoped sources and 257,975 lines are named laboratory experiments,
+qualifications, or independent kernels, not extra architecture stages. The
+whole executable checkout is 670 sources and 275,968 lines, above the P1-R
+ceilings of 300 sources and 120,000 lines.
 
-The executable layout at the protected P1-R121 code checkpoint is intentionally
-asymmetric:
+Lifecycle classification prevents dependency drift but does not grant a
+retention or deletion reason. A physical cut begins with a whole scientific
+consumer, backend, glue, and test boundary. Its static, dynamic, artifact,
+gate, protected-process, and historical dependencies are mapped; the retained
+owner is checked against the same proposition; then the predecessor is removed
+without a wrapper. A fixed-workload language/kernel cutover follows the same
+rule. File age, naming, reachability, or line count alone is insufficient.
 
-- the 66-source live core owns the proposal-to-retained-result vertical and its
-  repository gates;
-- the remaining 604 claim-scoped sources are named experiments,
-  exact kernels, or focused qualifications, not additional architecture
-  stages; and
-- the flat `prototype/` namespace remains transitional laboratory debt and
-  must continue to contract by whole scientific consumer rather than by
-  filename or line count.
+Released database bytes, retained scientific artifacts, dated reports, ADRs,
+and append-only ledger events remain at their evidence boundaries. Git history
+does not replace current scientific capability, but it preserves retired
+implementations for exact historical replay when a dated claim requires it.
+Schemas, fixtures, `kb/`, and generated data are not executable owners and
+are audited separately.
 
-P1-R114 removes two orphaned claim-scoped Julia batch identity roots after
-pre/post controls of the live `ScalarIdentity` route, retained Spine semantics,
-Python identity checks, and the complete finite-symmetry vertical. It adds no
-replacement batch framework. A later exact two-member differential rejected
-process-local orbit-context/lattice reuse because its 0.72-percent aggregate
-time gain came with about 63-percent higher peak RSS. The candidate outputs
-were byte-identical and independently validated, but the live route was
-restored exactly and exposes no prepared-context or persistent-cache API.
-The later fixed-workload optimization therefore stayed inside orbit
-canonicalization: it streams candidates and avoids repeatedly serializing
-common support/lattice material without changing the identity format.
+The retained external-source architecture consists of source universes,
+accepted source semantics, three-database union/policy/scope, the live
+complete-N braided-commutativity obstruction, generic exact modular
+comparison, and targeted A1 bridge decisions. Unresolved source records remain
+unresolved. No repository cut may turn an archived observation into source
+truth, external-error disposition, novelty, release, or product authority.
 
-P1-R115 removes only the subsequently closed residual own-canon known-match
-leaf and its two controls. That deliberately retires the current executable
-replay of the old comparison while retaining its frozen data/results and exact
-Git history. New reference comparison must consume the live completion,
-verification, identity, and evidence owners; no compatibility wrapper replaces
-the deleted stack. The protected inventory is 62 live-core plus 624
-claim-scoped executables, or 686 sources and 284,758 lines.
-
-Current consumers use direct N and based-ring component owners, the shared
-independent C6/C7 mathematics selected by their claims, and the common
-finite-symmetry completion/verifier/identity/evidence boundaries. The former
-flat Atlas Runtime, CR-1 transport, layered release/package graphs, rank-eight
-development framework, causal/factorized symmetry framework, and one-shot
-profile campaigns are absent. The completed A1 levels-5-through-13
-manifest/run/resume wrapper and its level-specific replay adapter are also
-absent; the general A1 constructor and independent formula replay remain. No
-compatibility Runtime, reminted artifact, or parallel wrapper replaces them. A
-future G5 or other milestone selects the minimum current checks required by its
-own proposition.
-
-P1-R100 also removes the isolated legacy SymPy
-categorification/braiding/discovery route. That route could retain positive
-proposals but could not certify its returned solution count or close a census;
-it is therefore not an architecture stage or a completeness authority. The
-separate bounded fusion-ring enumerator remains for its finite
-non-multiplicity-free window, and current completion, verification, identity,
-and evidence still flow through the stage-shaped vertical and selected Julia
-exact kernels. The exact detached development gate passed at commit
-`9f8ea094`.
-
-P1-R101 removes the dedicated AnyonWiki FP-conflict
-certificate/dossier/review orchestration rather than preserving it as another
-external-source architecture layer. Its accepted assertion-scoped human
-report and exact producing revisions remain. The reusable source-universe,
-exact Python and independent Julia/Nemo FP derivations, and generic typed
-external-error admission boundary stay current. This changes no source truth,
-record disposition, release, or product authority. The exact detached
-development gate passed at commit `f277cbf5`.
-
-P1-R102 removes the dedicated AnyonWiki universal-grading conflict
-certificate/dossier layer. Its exact proposition is now checked directly in
-the retained based-ring exact-structure integration: registered clean source
-snapshot, independent page parse, two source-blind exact-N derivations, group
-axioms and group-name agreement, and exhaustive abstract versus
-degree-compatible relabelling. The three residuals remain historical pending
-candidates without source-truth, disposition, release, or product authority.
-The exact detached development gate passed at commit `2b779cea`.
-
-P1-R103 removes the unconsumed process-local presentation-transport batch
-envelope and its sole control. It did not own solver or verifier mathematics:
-after source-lineage validation it dispatched to the retained single-object
-fusion or parent-bound braiding verifier, and every serialized authority was
-false. The current verifier owners and complete finite-symmetry vertical remain.
-The exact detached development gate passed at commit `8b13d75b`.
-
-P1-R104 removes the unconsumed structured-ansatz N-only exactifier, finite
-batch envelope, authority-free observation, focused controls, and private
-schemas. That cluster did not own a completion or verifier stage: it checked a
-fusion tensor as an exact based ring and emitted only an N-only proposal. The
-generic proposal envelope still permits structured ansatz inputs, and selected
-families still reach complete exact N/F/R through the common live stages. The
-exact detached development gate passed at commit `2ba6860a`.
-
-P1-R105 removes only the self-consuming R4_005 presolve-differential
-launcher, focused control, and private schema. It was an experiment-specific
-control/persistence envelope around retained exact owners, not a completion,
-solver, verifier, or identity stage. The generic ring runner, R4 input,
-current exact and toric profiles, minimal whole-unit resume boundary,
-telemetry, and Git-bound evidence remain. The protected checkpoint has 717
-executable sources and 302,560 physical source lines. Its exact detached
-development gate passed at commit `507531e6`.
-
-P1-R106 removes the completed self-consuming AnyonWiki `S+h`
-source-occurrence primary/replay/control cluster and private schema. Its
-source-token accounting observation remains in the append-only ledger and Git;
-the accepted semantic profile, source universe, native-claim owner, shared
-Julia exact parser used by independent based-ring FP derivation, and immutable
-external data remain. The protected inventory is 61 live-core plus 652
-claim-scoped sources, or 713 executable files and 299,305 lines. The exact
-detached development gate passed at commit `9f44b801` in 240.25 seconds with
-2,877,718,528 bytes peak RSS and zero swaps.
-
-P1-R107 removes the obsolete generic detached operations controller and its
-self-contained control rather than retaining a second process supervisor
-beside `tmux`. The C4/NOCAT environment-freeze function moves once to the
-claim owner that validates and consumes its algorithm manifest. Claim-specific
-drivers continue to own execution and conservative whole-unit resume; ordinary
-Git and the native hook own publication. No solver, verifier, identity,
-immutable result, frozen snapshot, or scientific authority changes. The
-protected inventory is 61 live-core plus 650 claim-scoped sources, or 711
-executables and 297,892 physical source lines. Its exact detached development
-gate passed at commit `a029d33c`.
-
-P1-R108 removes the unconsumed generic agent-profile adapter cluster: its
-profile source, generated prompts, vendor projections, and sole generator.
-Typed proposal and audit contracts remain under `harness/contracts/`; the live
-S1 proposer owns its own exact request messages and enters the ordinary
-deterministic completion/verifier/identity/evidence chain. Historical proposal
-receipts and frozen snapshots retain their original labels and bytes. The
-protected inventory is 61 live-core plus 649 claim-scoped sources, or 710
-executables and 297,797 physical source lines. Its exact detached development
-gate passed at commit `e444d40a` in 216.90 seconds with 2,833,039,360 bytes peak
-RSS and zero swaps.
-
-P1-R109 removes the self-consuming normalized product spine-record prototype,
-its sole qualification, and its private schema. No current runtime, writer,
-database, retained-result, artifact, or protected worker consumes that
-cluster. The live evidence owner continues to retain every method-labelled
-proposal origin with complete exact N/F/R, verifier receipt, and full SP2
-identity, while the finite-symmetry campaign retains all members and
-deduplicates only by complete SP2 envelope. That is sufficient for the current
-scientific search loop but is deliberately not a product record model. ADR
-0023's append-only multi-origin reconciliation remains an explicit open M4
-requirement and must be implemented only with its approved consumer; Git and
-the dated report preserve the retired proposal mechanism. The protected
-inventory is 61 live-core plus 647 claim-scoped sources, or 708 executables and
-296,118 physical source lines. Its exact clean safe-copy development gate
-passed at commit `9578d0e8` in 234.61 seconds with 2,903,441,408 bytes peak RSS
-and zero swaps.
-
-P1-R110 removes the separate proposal-only genesis-migration implementation
-cluster: the current-worktree old-identity inventory/plan owner, the synthetic
-all-root scanner/manifest owner, their sole controls, proposal surface
-registry, and private schemas. Both pre-cut propositions pass, but no current
-runtime, ordinary gate, writer, released manifest, result, protected worker,
-or product consumer calls them. Their historical self-consistency remains in
-Git and the append-only ledger. This does not waive ADR 0023: M4 still requires
-a minimum consumed implementation that binds every then-authoritative root,
-replays registered complete scanners, assigns every item an exact disposition,
-resolves every target envelope, independently remints identities, and reaches
-zero unresolved records. The protected inventory is 61 live-core plus 643
-claim-scoped sources, or 704 executables and 293,136 physical source lines;
-its exact committed clean-safe-copy gate passed at `525ecefa` in 229.68 seconds
-with 2,495,315,968 bytes peak RSS and zero swaps.
-
-P1-R111 removes the completed GHY residual-resolution and Lee--Yang
-proposal-generation implementation, its controls, and three private schemas.
-The exact external artifacts remain immutable and reproduce at their bound
-`8994900a` revision; no current runtime, database, writer, ordinary gate, or
-active computation consumes the generators. The current architecture retains
-the GHY capture and source-universe owners plus the generic external-error
-contract/admission. Consequently every source residual and human decision
-remains explicit rather than being mistaken for a released mapping or error
-verdict. The protected inventory is 61 live-core plus 636 claim-scoped, or 697
-executables and 290,108 physical source lines. Its exact clean-safe-copy gate
-passed at `86f8072f` in 204.25 seconds with 2,901,934,080 bytes peak RSS and
-zero swaps.
-
-P1-R112 removes the unconsumed external exact-negative certificate and
-source-item applicability prototype, its four private schemas, and private
-reference binding. It does not remove the mathematical obstruction: the live
-canonical verifier still compares every coefficient of complete exact `N`
-against the reversed product and the complete Vec(S3) control exercises the
-negative result. ADR 0045 remains the normative future external-admission
-contract; its released certificate/applicability implementation and every
-external disposition remain open. The protected inventory is 61 live-core
-plus 632 claim-scoped, or 693 executables and 287,126 physical source lines.
-Its exact clean-safe-copy gate passed at `4a52f054` in 208.47 seconds with
-2,881,257,472 bytes peak RSS and zero swaps; the exact Vec(S3) negative control
-also passed on that commit.
-
-P1-R113 removes the duplicated rank-two/rank-three three-database action
-executors, their focused tests and integration harnesses, and two private
-dossier schemas. One compact claim-scoped reference-input owner retains only
-the exact scope reopening, source/rank binding, and complete-`N` subjects used
-by the terminal S2 comparison. The fixed pre-cut rank-two/rank-three controls,
-post-cut byte-identical S2 scientific projection, focused retained-boundary
-controls, and exact full gate pass. The protected inventory is 61 live-core
-plus 629 claim-scoped sources, or 690 executables and 286,093 physical source
-lines. No external disposition or scientific authority changes.
-
-The current external-source architecture retains source universes, accepted
-source semantics, the three-database union/policy/scope, the live complete-N
-braided-commutativity obstruction, the generic exact modular
-comparator, and targeted A1 bridge decisions. The claim-scoped pointed S2
-consumer now deeply reopens terminal categories, reuses the frozen
-three-database rank/`N` scope and two-path complete based-ring fibre, and grants
-only necessary-exclusion and typed-unresolved authority. It also supplied the
-fixed rank-eight non-weakening control for P1-R113's removal of the duplicated
-older rank-two/rank-three action executors. Kac and GHY process-local native
-profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
-not current layers. ADR 0045's released exact-negative certificate and
-source-item applicability route remain queued. The shared Julia AnyonWiki
-exact parser remains only
-because independent based-ring FP derivation consumes it. The complete
-historical 410-pair validity observation remains bound to its producing
-revision and reports; current executable replay is deferred and carries no
-source-truth or disposition authority.
-
-Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
-executable owners. Released or completed database bytes are never rewritten by
-repository contraction.
+P1-R121 is the latest checkpoint. It removes an unconsumed, explicitly
+non-launch-ready claim-applicability candidate while retaining the all-entry
+theory-boundary phase gate. P1-R120 removed orphaned exact-archive candidates
+while retaining the direct complete R4 proposal/verifier/C6/SP2 route and the
+distinct independent C7 mathematics. Detailed chronology and controls belong
+to their dated reports, not this live architecture owner.
 
 ## 4. Proposal lanes and methods
 
@@ -319,198 +129,51 @@ coordinates: category | symmetry
 methods: deterministic | LLM | GAP | literature-informed | human | other
 ```
 
-The first rapid path implements finite symmetry families for which a small
-parameter deterministically yields complete exact category data. A model may
-suggest the parameter; it never supplies a validity verdict. The generic
-category lane may solve pentagon/braiding systems, but every normal-return
-candidate enters the same complete verification and identity boundary.
+A proposal method has no validity, identity, equivalence, novelty, release, or
+writer authority. Every accepted slot enters the same complete materialization,
+qualified verification, SP2, retention, and reopen boundary.
 
-The matched pointed-V4 model calibration is an aggregate consumer of the
-public `autotqft.evidence.finite_symmetry.run_real` entrypoint, not another
-scientific vertical. Its plan/accounting code compares proposal methods; each
-successful slot is independently retained and publicly reopened by the common
-bridge before the aggregate observation can exist.
+The rapid symmetry coordinate has three compact exact-construction owners:
 
-The live `search.pointed_quadratic` owner has two immutable profiles over the
-same exact finite-abelian construction: the established V4 calibration and a
-64-point `Z/2 x Z/4` domain. The latter has one designated control and one
-selected orbit mate through the common bridge, plus an exact 30-orbit
-parameter audit. `search.pointed_quadratic_s2` owns its frozen held-out
-denominator, matched four-plus-four proposal plan, eligible-only response
-validation, proposal prompt, and root-last eight-slot accounting. It reuses
-the local zero-tool transport in `search.pointed_bicharacter_proposer` and
-delegates each slot to `evidence.finite_symmetry`; it does not duplicate
-completion, verification, identity, retention, or campaign ownership. The
-domain remains intentionally absent from `finite_symmetry_campaign`.
-Supporting and freezing this bounded proposal plan does not produce a
-category, a full family partition, a proposer-method verdict, or a permanent
-allocation. Its completed eight-slot execution produced retained complete
-categories only through the common bridge and still grants no full-family,
-method-advantage, novelty, admission, or release authority.
+- `search.pointed_quadratic` covers the V4 control and the finite
+  `Z/2 x Z/4` domain; `search.pointed_quadratic_s2` owns the frozen
+  held-out four-plus-four comparison and delegates every slot to the common
+  vertical;
+- `search.pointed_quadratic_z3_z3` adds only the exact odd-root parameter
+  encoding around the same generic quadratic formulas and is a bounded
+  feasibility control; and
+- `search.braided_ty` and `search.metaplectic` own the dimension-general
+  elementary-2 TY formulas and one fixed `so(5)_2` formula route,
+  respectively.
 
-The live `search.pointed_quadratic_z3_z3` adapter is a bounded exception to
-changing that source-bound owner: it imports the existing generic
-quadratic-form formulas, supplies only the `Z/3 x Z/3` parameter state and
-exact primitive-third-root encoding, and binds both source files into its
-implementation closure. This preserves the frozen V4 and `Z/2 x Z/4`
-identities while avoiding a second mathematical implementation. It is routed
-through the same completion, verification, identity, and evidence owners and
-is absent from all campaigns. Its one complete control and five-orbit audit
-authorize feasibility only.
+These owners produce complete data, not search conclusions. Their current
+finite parameter spaces are deterministic-floor-saturated controls and remain
+outside broader campaigns. `Z/4 x Z/4` is not a live profile; its fixed
+rank-16 objects are performance subjects for the existing identity kernel.
 
-The live `search.braided_ty` owner now covers braided
-Tambara--Yamagami coordinates over both `V4=(Z/2)^2` and `E3=(Z/2)^3` without
-duplicating their mathematics. One dimension-general elementary-2 core owns
-the group law, bicharacter, quadratic refinement, Gauss sum, associator, and
-braiding; thin strict contracts bind each finite denominator. The established
-V4 module-level interface and all 64 complete specs remain byte-identical.
-E3 adds a 896-point source denominator and a fixed complete rank-nine control
-through the existing completion, verification, identity, and evidence owners.
-It is absent from the family campaign registry: its sixteen parameter orbits
-and usable fixed-member runtime authorize pre-S3 feasibility only, not a
-campaign, model allocation, family quotient, or novelty claim.
+`ScalarIdentity.jl` is the sole Julia owner of current canonical based-ring
+layout, saturated F and joint F/R lattice signatures, canonical coordinate
+pullback, and registered SP2 minting. Claim-scoped `Spine.jl` retains only
+distinct legacy catalogue/routing propositions. Fixed rank-16 improvements
+stay inside the existing kernel and preserve exact output plus independent
+Python replay; they do not create another identity or language framework.
 
-The live `search.metaplectic` owner is an even narrower fixed-formula path. It
-admits only the odd-metaplectic `so(5)_2` parameter
-`(p,r,kappa,lambda)=(2,1,1,1)` and binds the parameter, formula source,
-implementation closure, complete-coordinate counts, and exact spec digest.
-Completion invokes the existing `backends.julia_process` boundary to run
-`OddMetaplecticSO5.jl`, which materializes the published exact `N/F/R` table
-and performs only formula-local associativity and orthogonality checks. The
-ordinary canonical verifier remains the sole pentagon/hexagon verdict owner;
-the ordinary identity and evidence stages remain the sole SP2, atomic
-retention, and reopen owners. This adds neither a generic metaplectic family,
-campaign, proposal transport, solver shortcut, nor second process framework.
-The process adapter is live because both a current completion path and the
-bounded Z14 research path consume the same scrubbed Julia invocation contract.
+The claim-scoped finite-symmetry campaign aggregates independently retained
+members through `autotqft.evidence.finite_symmetry.run_real`; it does not own
+family formulas or duplicate the vertical. The development model arm is a
+direct, zero-tool local Codex call owned by
+`search.pointed_bicharacter_proposer`. A local ignored command list may
+advance across configured Codex commands only on explicit quota failure; the
+project never reads or copies Codex auth. Release later uses the same response
+contract over a separate API transport and credential.
 
-`Z/4 x Z/4` is not a live profile. Its fixed rank-16 resource diagnostic uses
-the generic two-factor formula outside repository routing, then invokes the
-existing scalar verifier and identity kernels directly. The verifier closes
-cheaply, while the generic SP2 owner materializes dense saturated F and joint
-F/R kernel bases and a 67.6 MB identity kernel. The independent Python
-validator accepts those bytes. This exact subject is an algorithm differential
-for the existing identity owner, not permission to add a family route,
-campaign, compact-identity shortcut, second equivalence relation, or weaker
-replay path.
-
-The first fixed-subject optimization changes only how the existing Julia
-producer establishes a basis it has just constructed. Over the pinned PID
-`ZZ`, the kernel operation returns a basis of the integer kernel; row-Hermite
-canonicalization preserves that lattice. The producer therefore retains
-shape, rank, HNF, annihilation, and independence checks without immediately
-replaying dense Smith form. The public supplied-basis validator still performs
-the full saturation test, and the Python replay remains independent. Exact
-rank-16 kernel bytes and SP2 are unchanged. This is a kernel implementation
-improvement, not another identity owner or Python/Julia framework layer.
-
-The accepted successor at `acba2fbf` streams the exact automorphism orbit.
-It uses a compact immutable support key, retains only the least invariant
-vector per support layout, and serializes the common saturated basis once per
-layout. Full canonical signatures are still compared across layouts, and the
-independent Python validator is unchanged. Fixed p11/p13 output bytes remain
-identical while both time and memory fall materially. This does not alter the
-identity representation or activate `Z/4 x Z/4`; the residual 67 MB
-SP2-mint/canonicalization cost is a separate fixed-workload question.
-
-P1-R116 removes the duplicated Julia orbit-identity kernel.
-`ScalarIdentity.jl` is now the sole Julia source owner of current canonical
-based-ring layout, saturated F and joint F/R lattice signatures, canonical
-coordinate pullback, and registered SP2 minting. Claim-scoped `Spine.jl`
-imports that owner and keeps only small same-signature entries needed by named
-C4, Atlas, C7, causal-survivor, refinement, and compatibility consumers. Its
-remaining legacy short-ID, multi-member orbit, catalogue-routing, and evidence
-folding logic is a different compatibility proposition and is not a second
-current SP2 implementation. The fixed exact-output consumer suite and complete
-clean-safe-copy gate pass at `b201018b`; do not recreate the removed kernel or
-treat this source cutover as an identity-format migration.
-
-P1-R117 removes the separate proposal-only A1 S0 producer, replay, test,
-private schema, and pilot manifest. Complete A1 S1 is the retained owner for
-levels one through four: it emits exact `N/F/R`, independently reconstructs
-the q-6j and ribbon formulas, checks dimensions and twists, proves pentagon
-and both hexagons, and reaches modular classification and SP2 identity. The
-small exact A1 fusion rule is public there and validates every primary N
-table; the three former private-helper consumers now call it directly. The old
-S0 artifact format remains in Git and is not preserved behind a wrapper.
-
-P1-R118 removes the four R4_005-specific local-verification, independent-C6,
-identity, and independent-C7 archive wrappers together with their tests and
-private schemas. Their current mathematical proposition is smaller than that
-archival protocol stack: the retained source-blind A1-even proposal emits one
-complete exact `N/F/R` object; the general closed-scalar verifier proves it;
-the shared independent-C6 kernel replays F and R in a fresh process; and the
-family-neutral complete-scalar identity owner reproduces the fixed fusion and
-braided SP2 envelopes. One focused control owns that direct chain. The old
-physical archive formats and complete-minimizer-fibre C7 result remain
-historical evidence with their exact Git implementation, not current APIs or
-an immutable database migration target.
-
-P1-R119 removes the unconsumed candidate external-error admission-receipt
-owner, its sole test, and its two private schemas. The architecture retains no
-generic admission wrapper merely because a future release may need one. The
-v2 dossier validator still owns the exact theorem/replay/audit/review shape,
-source-universe owners retain unresolved records, and ADRs 0031 and 0045 still
-require a content-bound released admission and five-disposition assembler.
-Those release mechanisms are implemented only when a current consumer exists.
-
-P1-R120 removes the shared exact-archive candidate owners for independent C6,
-independent C7, local verification, and SP2 identity, together with their sole
-focused control and the archive-source C7 closure control. Their R4-specific
-callers were already removed in P1-R118, leaving only self-tests and inventory
-references. The direct complete R4 proposal-to-verifier/C6/SP2 path remains
-the current proposition owner, while the distinct independent C7 mathematical
-implementation and its controls remain. No generic archive framework replaces
-the removed cluster.
-
-P1-R121 removes the separate claim-applicability candidate after confirming
-that its only executable consumer was its own test and that every result was
-explicitly non-launch-ready. The retained all-entry v1 disposition remains the
-current theory-boundary phase gate. Historical candidate snapshots are not
-promoted into current inputs, and no applicability framework replaces the
-deleted owner.
-
-The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
-finite constructor denominator through that same public bridge. It adds one
-pre-run plan, conservative reuse of a whole independently reopened member
-inside the identical incomplete campaign, and one root-last terminal SP2
-partition. It does not own family formulas, completion, verification,
-identity, release, or a generic workflow framework.
-
-The model arm is a claim-scoped direct call owned by
-`autotqft.search.pointed_bicharacter_proposer`. Its development contract runs
-one ephemeral local Codex process in a fresh empty workspace, ignores user and
-repository rules, requests the fixed response schema, and rejects any event
-other than reasoning and the single final message. A local ignored command
-list can order multiple Codex homes; only explicit credit/quota failure may
-advance to the next command. The project never reads or copies Codex auth.
-The release contract retains one tool-free OpenAI-compatible request with a
-separate credential. Both validate the same four-slot response and write the
-same portable manifest before entering the same completion, verifier,
-identity, and evidence owners. This is not a scheduler or alternate scientific
-vertical.
-
-The standalone `first_positive` Python/Julia wrapper is not an architecture
-layer. Its self-contained candidate experiment remains recoverable from Git;
-current category-coordinate work uses the causal attempt boundary that archives
-every normal-return proposal before exact batch verification. The exact solver
-and ring runner are retained independently of either wrapper.
-
-The frozen A1 level-14 A0 JSON remains an authority-free performance
-denominator; its executable generator/test are retired. It has no dedicated
-execution architecture: a future selected stress run must use the retained A1
-constructor and cross the minimum current completion, verifier, and evidence
-boundaries instead of restoring the retired parallel persistence harness.
-
-The frozen released-L0 rank-five manifest likewise remains an exact input
-denominator, not an active search owner. Its never-run parallel
-execution/persistence wrapper is absent. A future selected rank-five
-experiment must use the minimum current completion, verifier, identity, and
-evidence boundaries.
-
-GAP is useful for group, cohomology, orbit, and representation computations.
-It is not assumed to replace a symbolic pentagon solver. Backend selection is
-made per exact proposition and fixed workload.
+The category coordinate uses the retained causal attempt boundary: exact
+solver/ring-runner normal returns are archived and completely accounted before
+batch verification. R4 and Z14 claim-scoped experiments consume these or
+narrow exact Cuntz/compiler owners; they are not additional live architecture
+stages. GAP may support group, cohomology, orbit, or representation
+subproblems, but is not presumed to solve generic symbolic pentagon systems.
+Backend selection remains proposition- and fixed-workload-specific.
 
 ## 5. Trust boundaries
 

@@ -177,53 +177,32 @@ requires a separately scoped external comparison.
 
 ## Pre-S3 — non-pointed symmetry question selection
 
-The first non-pointed control generalizes the shared braided
-Tambara--Yamagami formulas from V4 to `E3=(Z/2)^3`. Its 896 labelled points
-form sixteen `GL(3,2)` orbits, and one fixed rank-nine member completes and
-passes the common exact terminal path. A later self-braiding audit partitions
-the sixteen orbits into eight two-member fibres. A four-slot deterministic arm
-can therefore guarantee four distinct fibres before SP2, so E3 supplies no
-identity-yield headroom for a four-slot model arm. Keep it as a complete
-stress/control family rather than opening S3 there.
+The complete braided-TY `E3=(Z/2)^3` and fixed odd-metaplectic
+`so(5)_2` controls qualify two non-pointed exact-formula routes through the
+common verifier, SP2, retention, and reopen boundary. Their compact parameter
+spaces are already covered by strong deterministic orbit/invariant floors, so
+neither is an LLM search target.
 
-The next bounded control fixes only odd-metaplectic `so(5)_2` at
-`(p,r,kappa,lambda)=(2,1,1,1)`. Published formulas materialize complete exact
-`58/725/47` `N/F/R`; the unchanged verifier checks 65,946 pentagons and 7,224
-hexagons before SP2, atomic retention, and public reopen. This qualifies a
-second non-pointed exact-formula route. It does not authorize a generic
-metaplectic family, campaign, or LLM parameter choice.
+The matched source-blind `Z3+3` seed experiment also closes without model
+advantage: its mechanical and local-Codex arms each return 8/24 exact slots,
+four verifier-positive complete presentations, and the same two exact
+Corollary-5 classes at comparable residual cost. It is a control, not evidence
+for a permanent model share or transfer to Z14.
 
-Before any S3 execution, select a broader structured ansatz and measure the
-deterministic orbit and cheap-invariant floor. The model-visible coordinate
-must be capable of changing completion success, cost, or complete distinct
-identity yield beyond that floor. Otherwise retain the ansatz as a
-deterministic control and do not spend model slots.
+The held-out question audit leaves cyclic Z14 seed selection as the only
+implemented coordinate with genuine non-exhaustive proposal headroom. Its
+terminal exact-category cost is the blocker. Cross-pair QQBar caching and
+signed-cancellation failed their fixed performance gates. One exact degree-48
+coefficient home then replayed all 331 selected coordinates and six fixed
+products exactly, reducing the five off-diagonal core from 218.141 seconds to
+0.349 seconds after construction.
 
-The source-blind cyclic `Z3+3` seed diagnostic and matched calibration close
-the first such success/cost surface. The mechanical and clean-context
-local-Codex arms each return 8/24 exact slots, four exact tuples, four complete
-verifier-positive `N/F` presentations, and the same two Corollary-5 classes.
-The model arm uses 12,567 residual evaluations versus 12,515 for the
-mechanical arm. Close this prompt/coordinate without a campaign, permanent
-allocation, or Z14 transfer claim. The held-out structured-question audit then
-rejects the current finite pointed, TY, metaplectic, GAP-Rep, A1, and finite
-family-origin choices as deterministic-floor-saturated known-family controls.
-Z14 near-group seeds are the only implemented coordinate with genuine
-non-exhaustive proposal headroom, but their complete terminal cost is still
-too high. Cross-pair QQBar product caching is also rejected: despite 57--64
-percent reuse on later fixed pairs, the five-pair core improved by only 2.58
-percent. A separately frozen signed-cancellation diagnostic reduced each
-pair's remaining signature terms from 38 to 22, but achieved only 1.46x on the
-five-pair core and failed its 2x retention gate. The next pre-S3 work is a
-bounded common-coefficient-home feasibility audit, not another model response
-or full run. That diagnostic is now positive: one exact degree-48 field
-replays all 331 selected coordinates and six fixed scalar results, and reduces
-the five off-diagonal pair core from 218.141 seconds to 0.349 seconds. Its
-5,175.121-second construction and 201.315-second replay conservatively
-amortize within the complete 756-pair off-diagonal block. The next pre-S3 node
-is therefore a separately preregistered minimal coefficient-generic
-integration differential inside the existing Cuntz owner. It must not add a
-parallel arithmetic framework or launch a full Z14 compile.
+The current pre-S3 node is the preregistered minimal coefficient-generic
+evaluator differential inside the existing Cuntz owner. It must preserve the
+ordinary QQBar path and exact Z3 controls, add no second arithmetic framework,
+and pass the same six-pair Z14 workload by exact equality, material speedup,
+memory, and zero-swap gates. A positive result still does not authorize a full
+compile, model arm, campaign, category claim, or novelty claim.
 
 ## Z5 — exact near-group closure
 
@@ -256,217 +235,86 @@ join unless a second incompatible consumer proves it necessary.
 
 ## R4 — practical exact-algebra boundary
 
-The scoped `R4_005` existence question already has a complete verified witness.
-The remaining objective is to make generic rank-four computation scientifically
-interpretable and practically transferable.
+The scoped `R4_005` existence question already has a complete verified
+witness. The open problem is practical, transferable generic rank-four exact
+computation; timeout, nonreturn, or a growing Gröbner queue is never a category
+nonexistence result.
 
 ### Fixed-workload method
 
-For each candidate strategy:
+Every candidate strategy must freeze the same exact polynomial system,
+localization, field, monomial order, and certification boundary; expose
+pre-call, native-internal, return, and failure events; retain complete terminal
+attempt accounting; and compare exact output, wall time, CPU, memory, and
+observability without weakening the downstream verifier.
 
-1. freeze the identical polynomial system, localization, monomial order,
-   field, and expected certification boundary;
-2. expose pre-call, native internal, return, and failure events;
-3. record basis/queue/degree/protocol movement where available;
-4. retain exact terminal output and complete attempt accounting; and
-5. compare wall time, CPU, memory, and observability without weakening the
-   downstream verifier.
+The current bounded evidence rules out the following as immediate full-run
+choices:
 
-Candidate strategies include proved structural reduction, decomposition,
-incremental Gröbner routes, current Singular variants, and an external CAS
-only where it can consume the same exact proposition. GAP may help group,
-cohomology, orbit, or representation subproblems; it is not presumed to solve
-generic pentagon equations.
+- the raw and M1-normalized primal graphs are too dense for simple graph
+  splitting or heuristic block order;
+- the exact direct-identity gauge chart trades fewer terms/degrees for more
+  variables and larger induced width, so shape alone selects no winner;
+- identical direct-chart prefixes make neither `std` nor `slimgb` return
+  the fixed prefix-12 boundary within 300 seconds;
+- exact active-subring restriction preserves the same timeout;
+- pure Laurent/Smith treatment is invalid because most active coordinates are
+  nonunits and the incidence graph remains connected;
+- exhaustive support strata leave 7,438,284 compatible assignments and 543
+  cover cubes, too many independent Gröbner workloads; and
+- matched complete-M1 localization and the installed Singular alternatives
+  supply no ready practical route.
 
-The fixed `R4_005` raw and M1-normalized primal graphs are already about 96.3%
-dense. Deterministic minimum-degree and minimum-fill diagnostics retain
-induced width 109, and their first 16 variables touch nearly all generators
-and nonconstant terms while closing only four generators. This bounded result
-removes simple graph decomposition and heuristic block order from the next
-full-run candidates. The next precursor must instead measure an exact
-symmetry/gauge quotient or an alternate exact engine against the identical
-normalized presentation. No engine failure is a nonexistence result.
-
-The first exact gauge precursor closes the six non-M1 gauge directions from
-40 direct-identity hits and zero bounded Gröbner probes. It also establishes
-that the based-ring label automorphism group is trivial. The resulting chart
-is not uniformly smaller than the default: it has 163 versus 119 normalized
-variables and width 145 versus 109, but 18,046 versus 25,206 terms, maximum
-degree 65 versus 81, and total monomial degree 258,574 versus 594,614. These
-are competing structural objectives, not a runtime verdict. Before a full
-run, use a terminal bounded exact differential to choose a chart objective,
-or adapt an alternate engine to the identical normalized presentation and
-first prove low-rank exact-output agreement.
-
-The first differential is executable without a campaign wrapper. With
-statistics-only mode explicitly selected, the ordinary ring runner evaluates
-a strictly increasing ladder from `AUTOTQFT_C4_EXACT_PREFIX_PROBE`. Each
-term-count-selected prefix enters the existing killable exact Singular child
-under `AUTOTQFT_C4_EXACT_PROBE_BUDGET`; structured `UNRESOLVED` evidence
-records its exact prefix scope, generator indices, shape, outcome, and
-duration. A timeout is operational, a unit result is only a certificate
-candidate, and no row may be resumed or projected to the complete R4 ideal.
-
-At frozen commit `7f01a298`, both chart arms closed normally. Default prefixes
-4 and 8 returned proper subideals in 0.216 and 52.795 seconds, while the
-direct-identity prefixes returned in 0.221 and 0.172 seconds; both prefix-12
-calls reached the same 300-second operational timeout and both ring results
-were `UNRESOLVED`. The prefix-8 separation favors direct as the next bounded
-method input, but the prefixes are chart-specific subideals and their selected
-generators differ after the first four. Therefore it is not a controlled
-same-ideal speed ratio, full-chart victory, or permission for a full run. The
-next method unit consumes the identical normalized direct presentation under
-a terminal budget and proves low-rank exact-output agreement where an
-alternate engine is introduced. Only refine the prefix frontier if that result
-would change the method choice.
-
-At exact commit `0600b2d1`, that same-presentation comparison closed for
-Singular `std` and `slimgb`. Both used the identical direct-chart prefix-8 and
-prefix-12 generator indices. Both returned a proper subideal at prefix 8 and
-reached the same 300-second operational timeout at prefix 12; both terminal
-ring results were `UNRESOLVED` and equal after removing engine/timing fields.
-The engine toggle is therefore not the next method. The next bounded unit must
-derive and replay an equivalence-preserving algebraic reduction of the fixed
-direct prefix-12 presentation, or adapt another CAS to those exact bytes after
-low-rank qualification. It does not start a complete R4 run.
-
-At exact commit `e72f4f7b`, the first such reduction moved each prefix into the
-exact polynomial subring on its variable support. The same prefix-8 indices
-used 35 of 163 ambient variables and returned the same proper-subideal outcome
-in 0.313 seconds. The same prefix-12 indices used 39 variables but still timed
-out in 306.596 seconds, so the terminal ring result remained `UNRESOLVED`.
-Faithful polynomial-ring extension makes the transformation exact, but the
-fixed experiment supplies no runtime improvement at the selected boundary.
-The following units therefore inspect those twelve binomials against the exact
-M1-unit/nonunit split and compare the same prefix after complete M1
-localization. They do not extend the timeout or launch a full R4 worker.
-
-That split is now measured rather than assumed. The twelve fixed generators
-are all binomials, but their 39 active coordinates contain only 13 exact M1
-units and 26 nonunits; no generator lies wholly in the known-unit torus. Eight
-binomials retain a common monomial factor, only four are coprime toric-form
-rows, and the complete generator-variable incidence graph is connected and
-highly coupled. Consequently neither component-wise standard bases nor the
-pure Laurent-character/Smith route is the next method. The prefix itself is an
-affine-basis workload and does not encode the M1 localization merely because
-the unit indices are reported. This selected exact per-term support accounting
-and a matched direct-chart Rabinowitsch differential on the identical
-localized proposition as the final bounded checks below. Neither may force a
-nonunit to be invertible, use a toric saturation as the affine ideal, or start
-another full R4 computation.
-
-The exact term-support record at `30609fac` closes the first support-cost
-question. Of the 67,108,864 zero/nonzero assignments on the 26 nonunits,
-7,438,284 satisfy all twelve support equalities; one exact disjoint cover has
-543 cubes. Thus support logic removes about 88.92% of assignments but still
-does not support one Gröbner computation per surviving stratum or cube. The
-count concerns only support compatibility, not solutions, and the prefix is
-only twelve of 5,542 selected reduced equations.
-
-The fallback matched localization has also run at `976f0160`. The same twelve
-indices give an affine 12-generator/24-term/39-active-variable presentation
-and, after the existing production normalization, an exact complete-M1
-Rabinowitsch 15-generator/34-term/56-active-variable presentation. Both
-reached operational timeout under the same one-second child request and the
-parent closed `UNRESOLVED`. The installed Singular libraries add no ready
-specialized cellular decomposition: generic saturation/primary decomposition
-still depends on standard bases, the binomial-resolution library solves a
-different problem, and the external Normaliz lattice interface is unavailable
-and narrower than the replayed rational-character machinery already present.
-
-This is the current bounded R4 capability boundary, not a generic R4 result.
-Do not extend the timeout or add an adapter. Reopen implementation when there
-is a theory-motivated exact cellular/decomposition argument that preserves the
-complete M1-localized variety, replays every transformation, and first closes
-low-rank plus this fixed-prefix denominator.
+The next implementation requires a theory-motivated exact
+cellular/decomposition or symmetry reduction that preserves the complete
+M1-localized variety, replays every transformation, and first closes low-rank
+controls plus the fixed R4 prefix. GAP may support group/cohomology/orbit
+subproblems but is not a generic pentagon solver. Do not extend timeouts, add a
+solver adapter, or launch another full arm before that bounded differential.
 
 ### Exit
 
-- at least one practical supported route, or a bounded documented capability
-  limit, is established on the selected workload;
-- repeated multi-hour silence is eliminated or explicitly isolated to a
-  genuinely opaque native call with dimensions and liveness evidence;
-- a new researcher can reproduce the comparison; and
-- no algorithmic failure is reported as category nonexistence.
+- one practical exact route or a sharply bounded documented capability limit;
+- stage observability that prevents multi-hour unexplained silence;
+- reproducible fixed inputs and terminal accounting; and
+- no inference from operational failure to mathematical nonexistence.
 
 ## Z14 — first larger source-blind target
 
-The selected Z14 target was opened only after all of these were frozen and tested:
+The selected source-blind target binds an exact 144-slot plan, source firewall,
+finite proposal budgets, complete accounting, and the ordinary downstream
+verification/identity/evidence path. Only a whole completed slot may be
+reopened as attempt recovery; numerical iterations, partial compilation, and
+symbolic intermediates are not resume units.
 
-- exact target bytes and source firewall;
-- proposal arms and finite budgets;
-- full denominator/accounting contract;
-- small-input and fake-failure observability controls;
-- measured concurrency/memory plan;
-- whole-unit local resume eligibility; and
-- exact downstream verification, identity, and retention route.
+The first four deterministic directions all ended in bounded coarse numerical
+misses. Exact cyclic automorphisms then reduced the 36 labelled branches to
+twelve solver-coverage orbits, and a phase-to-linear refinement produced one
+fixed survivor whose 7,032-byte exact invariant artifact independently replays
+all 239 source equations.
 
-No partial numerical iteration, compiler output, or symbolic state is a resume
-unit. Z14 work runs in its own safe copy and visible `tmux` session without
-blocking main-worktree development.
+Cuntz compilation, not proposal transport, is the current bottleneck. Earlier
+ordinary/grouped frozen workers reached 304/1,793, 499/1,793, and 270/1,793
+internal checks before host interruptions; none wrote a complete spec,
+verifier result, identity, retained category, or valid resume unit. Their logs
+are diagnostic evidence only. The grouped exact reduction makes the dominant
+rho-orthogonality work observable and preserves the exact Z3 regression, but
+order fourteen still has 57,738 emitted F coordinates and 13,371,512
+matrix-pentagon predicates.
 
-The 2026-09-01 input boundary freezes a mechanical-only 144-slot plan, finite
-coarse/fine budgets, intended progress throttle, serial execution, one fresh
-slot, and at most four new slots per identical resume. Python rederives the
-exact plan/proposal; the Julia exact branch/seed kernels independently match
-all encoded directions, and fake resource-limit controls pass. The minimal
-Python single-slot execution/checkpoint owner now exists through the shared
-backend adapter, and focused failure/mutation plus real Julia deep-reopen
-interface controls pass. Exact implementation commit `0b0e0753` then passed
-the frozen-safe-copy full gate before global ordinal 1 ran in visible `tmux`.
-It returned a complete `COARSE_NUMERICAL_MISS` checkpoint after 80 iterations
-and 4,241 residual evaluations, and an identical invocation deeply reopened
-that checkpoint without a new numerical evaluation. This closes only the
-single-slot execution/resume preflight.
+The positive relative coefficient-home diagnostic and current minimal shared-
+evaluator differential address this bottleneck on a fixed six-pair workload.
+If that differential is accepted, the next node is a separately preregistered
+compiler-level use of one exact coefficient home with complete coordinate
+replay and fixed resource gates. Only after that bounded node may one fresh
+complete Z14 compile be considered. Any returned spec must enter the existing
+qualified matrix verifier, identity, and retention path before it counts as a
+category.
 
-The 2026-09-01 science review selected the other three mechanical directions
-of the same first exact branch, together with ordinal 1, as the minimum useful
-route sample. The same owner now implements a fixed serial `sample-start` then
-`sample-resume` path: fresh remains capped at one new slot, resume remains
-capped at four, only a contiguous complete prefix may be reused, and there is
-no aggregate checkpoint or partial numerical reuse. Focused controls pass;
-exact commit `88a08b57` passed the frozen-safe-copy suite and completed the
-real sample. All four directions stopped at the coarse 80-iteration and
-4,241-residual-evaluation limits; none entered fine refinement,
-exactification, compilation, or verification. A final identical resume deeply
-reopened all four checkpoints and evaluated zero new slots. The other 140
-slots and the LLM arm remained closed pending fixed seed/refinement-route
-analysis; no campaign framework was generalized.
-
-The 2026-09-02 review completed that analysis without changing the frozen
-sample. Exact cyclic automorphisms reduce the 36 labelled base branches to
-twelve solver-coverage orbits. The existing Julia exactification owner now has
-two untrusted constrained routes: phase refinement preserves the known
-modulus/conjugation equations, while linear-first refinement derives the full
-numerical equation-(3.3) affine space. A matched representative control showed
-that direct linear-first refinement is cheaper but loses phase survivors;
-therefore the selected next hypothesis is a phase-to-linear hybrid, not
-replacement of the phase route and not expansion of the old denominator.
-
-One adaptively selected survivor first passed all 239 exact invariant residuals
-in an unretained diagnostic. The clean `68c22497` execution atomically wrote
-and deeply reopened the same fixed-route exact invariant after its independent
-239/239 persistence replay. The later ordinary and grouped Cuntz-F workers at
-frozen commits `6e008955` and `4bd09738` were interrupted by the 2026-09-03
-host reboot at 304/1,793 and 499/1,793 Cuntz checks. Neither wrote a complete
-spec, verifier result, identity, or retained category, and their logs are not
-resume state. A later grouped replacement restarted the complete 239-check
-invariant replay and reached 270/1,793 before the 2026-09-04 host crash; it
-also wrote no complete spec and supplies no resume unit. Z14 is now stopped.
-A five-pair fixed-workload successor rejects cross-pair exact-product caching
-as a material improvement, so no replacement worker is admitted yet. Any
-later positive exact spec must still enter the existing qualified general
-matrix-pentagon verifier. No diagnostic output, progress event, or invariant
-artifact is a category or partial scientific checkpoint.
-
-The existing compiler now exposes one narrow persisted-artifact consumer. It
-performs the complete exact invariant replay once in the fresh compiler
-process, then gives only that returned tuple to the private construction
-worker; other callers cannot opt out of the public validation path. Its
-complete-F serialization and the unchanged matrix verifier both expose fixed
-denominators. At order fourteen these are 57,738 F coordinates and 13,371,512
-pentagon predicates, so the real continuation is a frozen safe-copy heavy
-test, not an inline main-worktree command.
+All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
+`tmux` session with one watcher. Main-worktree development continues
+independently; no running snapshot is hot-patched and no partial result is
+promoted into a checkpoint.
 
 ## C1 — broader category-coordinate development
 

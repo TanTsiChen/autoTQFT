@@ -30,15 +30,15 @@ inventory contains 670 executable sources and 275,968 physical source lines:
 `retire`. This remains above the P1-R ceilings of 300 executable sources and
 120,000 lines.
 
-The latest terminal Z14 method diagnostic constructs one exact degree-48
-coefficient home, replays all 331 selected operand coordinates and six fixed
-Cuntz products exactly, and makes the five off-diagonal product core 625.09x
-faster than same-run `QQBar`. Construction plus coordinate replay costs about
-89.6 minutes and conservatively amortizes near 138 off-diagonal pairs. This is
-method-feasibility evidence, not a complete Z14 category or implementation
-authority. The current preregistered P1-A increment is the minimal
-coefficient-generic evaluator differential in the existing Cuntz owner. See
-the [relative coefficient-home report](docs/reports/z14-relative-coefficient-home-feasibility-2026-09-05.md).
+The accepted Z14 PRES6 increment keeps one grouped Cuntz word-reduction owner
+and makes only its private coefficient evaluator generic. On the fixed six-pair
+workload it replays all 331 selected coefficients exactly, preserves the
+diagonal result and five exact off-diagonal zeros, and reduces the off-diagonal
+core from 195.699 seconds under `QQBar` to 0.236 seconds in the degree-48 home:
+828.56x. Construction plus coordinate replay costs about 89.3 minutes; peak
+RSS is 8,680,554,496 bytes with zero worker swaps. This is an accepted local
+arithmetic seam, not compiler field selection or a complete Z14 category. See
+the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md).
 
 P1-R121 removes only an unconsumed, unconditionally non-launch-ready
 claim-applicability candidate, its control, private schema, and lazy gate
@@ -84,11 +84,12 @@ deterministic floor before another arm is admitted.
 
 The held-out question audit identifies cyclic Z14 seed selection as the only
 implemented coordinate with genuine non-exhaustive proposal headroom. Its
-complete exact-category cost is the blocker. Cross-pair QQBar caching and
-signed-cancellation failed their fixed performance gates; the exact relative
-coefficient-home diagnostic passed. The current P1-A node is therefore the
-minimal shared-coefficient evaluator differential described above. It does not
-open a model arm, full compile, campaign, category claim, or novelty claim.
+complete exact-category cost is the blocker. Cross-pair `QQBar` caching and
+signed cancellation failed their fixed gates; the exact relative
+coefficient-home diagnostic and minimal shared-evaluator differential passed.
+The next bounded P1-A node is one compiler-level complete 28-by-28
+rho-orthogonality differential using the same exact home. It does not open a
+model arm, full compile, campaign, category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -101,7 +102,7 @@ Detailed denominators, exact identities, runtimes, and nonclaims remain in the
 [S2 control report](docs/reports/pointed-z2-z4-pre-s2-control-2026-09-02.md),
 [Z3 matched report](docs/reports/z3-near-group-matched-s3-calibration-2026-09-04.md),
 and
-[Z14 coefficient-home report](docs/reports/z14-relative-coefficient-home-feasibility-2026-09-05.md).
+[Z14 PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md).
 
 ### Z5 near-group lane
 

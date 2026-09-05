@@ -177,24 +177,24 @@ classes at comparable residual cost. Do not transfer that result to Z14.
 
 Cyclic Z14 seed selection is the remaining implemented coordinate with genuine
 non-exhaustive proposal headroom. Its complete terminal route is too costly to
-open a model arm. The positive exact coefficient-home diagnostic selects the
-current preregistered shared-evaluator differential. Acceptance requires exact
-coordinate/product replay, the retained QQBar and Z3 behavior, at least the
-fixed speed threshold, bounded RSS, zero swap, and no second arithmetic
-framework.
+open a model arm. The exact coefficient-home diagnostic and minimal shared
+Cuntz evaluator differential both pass: the retained seam preserves all 331
+selected coordinates and six exact products while the field off-diagonal core
+is 828.56x faster than same-run `QQBar`, with bounded RSS and zero worker swap.
 
-If that node passes, preregister one compiler-level coefficient-home
-differential on a fixed denominator. Only a positive exact terminal result may
-admit one fresh complete Z14 compile; only a complete verified/identified
-category may reopen proposal allocation. API transport, credentials, novelty,
-family quotient, and product release remain separate later propositions.
+Preregister next one compiler-level coefficient-home differential over the
+complete fixed 28-by-28 rho-orthogonality block. Only a positive exact terminal
+result may admit one fresh complete Z14 compile; only a complete
+verified/identified category may reopen proposal allocation. API transport,
+credentials, novelty, family quotient, and product release remain separate
+later propositions.
 
 See the
 [V4 calibration](reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md),
 [S2 control](reports/pointed-z2-z4-pre-s2-control-2026-09-02.md),
 [Z3 matched calibration](reports/z3-near-group-matched-s3-calibration-2026-09-04.md),
 and
-[coefficient-home diagnostic](reports/z14-relative-coefficient-home-feasibility-2026-09-05.md).
+[PRES6 differential](reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

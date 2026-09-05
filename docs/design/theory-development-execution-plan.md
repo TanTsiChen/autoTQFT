@@ -197,12 +197,13 @@ coefficient home then replayed all 331 selected coordinates and six fixed
 products exactly, reducing the five off-diagonal core from 218.141 seconds to
 0.349 seconds after construction.
 
-The current pre-S3 node is the preregistered minimal coefficient-generic
-evaluator differential inside the existing Cuntz owner. It must preserve the
-ordinary QQBar path and exact Z3 controls, add no second arithmetic framework,
-and pass the same six-pair Z14 workload by exact equality, material speedup,
-memory, and zero-swap gates. A positive result still does not authorize a full
-compile, model arm, campaign, category claim, or novelty claim.
+The minimal coefficient-generic evaluator differential inside the existing
+Cuntz owner is terminal positive. It preserves the ordinary `QQBar` path and
+exact Z3 controls, adds no second arithmetic framework, replays the fixed
+six-pair Z14 workload exactly, and passes its speed, memory, and zero-swap
+gates. The next pre-S3 node is a separately preregistered complete 28-by-28
+rho-orthogonality differential using one exact coefficient home. A positive
+result still does not authorize a model arm, category claim, or novelty claim.
 
 ## Z5 — exact near-group closure
 
@@ -302,14 +303,14 @@ rho-orthogonality work observable and preserves the exact Z3 regression, but
 order fourteen still has 57,738 emitted F coordinates and 13,371,512
 matrix-pentagon predicates.
 
-The positive relative coefficient-home diagnostic and current minimal shared-
-evaluator differential address this bottleneck on a fixed six-pair workload.
-If that differential is accepted, the next node is a separately preregistered
-compiler-level use of one exact coefficient home with complete coordinate
-replay and fixed resource gates. Only after that bounded node may one fresh
-complete Z14 compile be considered. Any returned spec must enter the existing
-qualified matrix verifier, identity, and retention path before it counts as a
-category.
+The positive relative coefficient-home diagnostic and accepted minimal
+shared-evaluator differential address this bottleneck on a fixed six-pair
+workload. The next node is a separately preregistered compiler-level use of one
+exact coefficient home across the complete 28-by-28 rho-orthogonality block,
+with complete scalar equality and fixed resource gates. Only after that
+bounded node may one fresh complete Z14 compile be considered. Any returned
+spec must enter the existing qualified matrix verifier, identity, and
+retention path before it counts as a category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

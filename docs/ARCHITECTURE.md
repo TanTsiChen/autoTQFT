@@ -248,16 +248,16 @@ every matched Cuntz-word contribution and does not create a second compiler,
 verification route, checkpoint type, or authority boundary. Fixed-workload
 exact differentials select such an optimization; elapsed time alone does not.
 
-The fixed Z14 representation diagnostic establishes that the same grouped
-word reduction can carry its selected coefficients in one exact degree-48
-number field: all coordinates and six scalar results replay exactly, while the
-five off-diagonal pair core is 625.09x faster than same-run `QQBar`. This does
-not select a second Cuntz implementation or a default coefficient backend.
-Any retained integration must make the existing grouped arithmetic minimally
-coefficient-generic, keep `QQBar` as the exact differential, and separately
-qualify construction cost and complete-block behavior. The observed remaining
-setup bottleneck is repeated exact factorization after the field stabilizes,
-not certified root isolation.
+The fixed Z14 representation diagnostic and retained PRES6 differential
+establish that the same grouped word reduction can carry its selected
+coefficients in one exact degree-48 number field. The private evaluator is
+coefficient-generic, the ordinary `QQBar` wrapper consumes it, all selected
+coordinates and six scalar results replay exactly, and the five off-diagonal
+field core is 828.56x faster than same-run `QQBar`. This does not select a
+default compiler coefficient backend. Construction cost and the complete
+28-by-28 rho-orthogonality block require a separate fixed differential. The
+observed remaining setup bottleneck is repeated exact factorization after the
+field stabilizes, not certified root isolation.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

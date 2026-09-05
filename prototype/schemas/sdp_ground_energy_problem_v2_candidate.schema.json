@@ -104,6 +104,7 @@
           "enum": ["hard-core-boson", "jordan-wigner-fermion"],
           "description": "Include C times both Hermitian hopping quadratures for every counted pair, using the declared operator algebra. Requires number_localizing; only exactly zero polynomials are omitted."
         },
+        "sparse_multipliers": {"const": true},
         "ground_state_optimality": {
           "type": "object",
           "additionalProperties": false,
@@ -248,9 +249,9 @@
               "pauli_word",
               "gram_terms",
               "lower_bound_coefficient",
-              "multiplier_coefficients",
               "right_hand_side"
             ],
+            "oneOf": [{"required": ["multiplier_coefficients"]}, {"required": ["multiplier_terms"]}],
             "properties": {
               "pauli_word": {
                 "type": "string",
@@ -303,6 +304,17 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/scalar"
+                }
+              },
+              "multiplier_terms": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["operator", "coefficient"],
+                  "properties": {
+                    "operator": {"type": "integer", "minimum": 0},
+                    "coefficient": {"$ref": "#/$defs/scalar"}
+                  }
                 }
               },
               "right_hand_side": {

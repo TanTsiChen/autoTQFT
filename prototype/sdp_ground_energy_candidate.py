@@ -704,6 +704,7 @@ def _coefficient_constraints(
     *,
     charge_graded: bool = False,
     psd_block_start: int | None = None,
+    sparse_multipliers: bool = False,
     progress=None,
 ) -> list[dict[str, object]]:
     """Compile ``sum_b v_b^dagger G_b v_b + L I + sum_k mu_k C_k = H`` exactly.
@@ -767,6 +768,11 @@ def _coefficient_constraints(
     words = set(expressions) | set(coefficients)
     for operator in constraint_operators:
         words |= set(operator)
+    multiplier_rows = {}
+    for k, operator in enumerate(constraint_operators):
+        for word, value in operator.items():
+            if value:
+                multiplier_rows.setdefault(word, []).append((k, value))
     constraints = []
     for word in sorted(words):
         entries = [
@@ -781,12 +787,10 @@ def _coefficient_constraints(
                 expressions.get(word, {}).items())
             if coefficient
         ]
-        multiplier_coefficients = [
-            operator.get(word, field.zero()) for operator in constraint_operators
-        ]
+        multiplier_terms = multiplier_rows.get(word, [])
         if (
             not entries and word != identity
-            and not any(multiplier_coefficients)
+            and not multiplier_terms
         ):
             _reject(
                 "Gram bases cannot represent Hamiltonian term %s; the SDP is "
@@ -795,10 +799,24 @@ def _coefficient_constraints(
             "pauli_word": word,
             "gram_terms": entries,
             "lower_bound_coefficient": 1 if word == identity else 0,
-            "multiplier_coefficients": [_json(value) for value in multiplier_coefficients],
+            **({"multiplier_terms": [{"operator": k, "coefficient": _json(value)} for k,value in multiplier_terms]}
+               if sparse_multipliers else
+               {"multiplier_coefficients": [_json(operator.get(word, field.zero())) for operator in constraint_operators]}),
             "right_hand_side": _json(coefficients.get(word, field.zero())),
         })
     return constraints
+
+
+def coefficient_multiplier_items(row):
+    """Iterate exact (operator index, coefficient JSON) pairs of a validated row.
+
+    Sparse encoding omits exactly zero coefficients, never an equation or a
+    multiplier variable. Full regeneration in validate_sdp_problem determines
+    the canonical index order and every nonzero value.
+    """
+    if "multiplier_terms" in row:
+        return ((term["operator"],term["coefficient"]) for term in row["multiplier_terms"])
+    return enumerate(row["multiplier_coefficients"])
 
 
 def compile_sdp_problem(
@@ -812,6 +830,7 @@ def compile_sdp_problem(
     number_hopping_localizing: str | None = None,
     stationarity_probes: Sequence[Mapping] = (),
     ground_state_psd_bases: Sequence[Sequence[str]] = (),
+    sparse_multipliers: bool = False,
     progress=None,
 ) -> dict[str, object]:
     """Compile one explicit finite SOHS relaxation for ``hamiltonian`` in a scope.
@@ -826,6 +845,8 @@ def compile_sdp_problem(
     requires exact invariance ``[H, C] = 0``.
     """
     PH.validate_hamiltonian(hamiltonian)
+    if type(sparse_multipliers) is not bool:
+        _reject("sparse_multipliers must be Boolean")
     scope = global_scope() if energy_scope is None else _copy(energy_scope)
     validate_energy_scope(scope, hamiltonian)
     if not scope_invariance_replayed(scope, hamiltonian):
@@ -863,12 +884,14 @@ def compile_sdp_problem(
         ],
         "coefficient_constraints": _coefficient_constraints(
             hamiltonian, blocks, operators, charge_graded=charge_graded,
-            psd_block_start=psd_block_start, progress=progress),
+            psd_block_start=psd_block_start, sparse_multipliers=sparse_multipliers, progress=progress),
         "solver_boundary": dict(SOLVER_BOUNDARY),
         "authorities": dict(_FALSE_AUTHORITIES),
     }
     if number_localizing:
         body["number_localizing"] = True
+    if sparse_multipliers:
+        body["sparse_multipliers"] = True
     if number_hopping_localizing is not None:
         body["number_hopping_localizing"] = number_hopping_localizing
     if canonical_probes or ground_state_psd_bases:
@@ -919,6 +942,10 @@ def validate_sdp_problem(
         if body["number_localizing"] is not True:
             _reject("number_localizing is absent or exactly true")
         expected_fields.add("number_localizing")
+    if type(body) is dict and "sparse_multipliers" in body:
+        if body["sparse_multipliers"] is not True:
+            _reject("sparse_multipliers is absent or exactly true")
+        expected_fields.add("sparse_multipliers")
     if type(body) is dict and "number_hopping_localizing" in body:
         if body["number_hopping_localizing"] not in ("hard-core-boson", "jordan-wigner-fermion"):
             _reject("number_hopping_localizing must declare its supported algebra")
@@ -1020,9 +1047,23 @@ def validate_sdp_problem(
     expected_policy["basis_word_count"] += sum(map(len, optimality_bases))
     if policy != expected_policy:
         _reject("SDP basis policy does not match the explicit bases")
+    if body.get("sparse_multipliers",False):
+        for row in body["coefficient_constraints"]:
+            if type(row) is not dict or type(row.get("multiplier_terms")) is not list:
+                _reject("sparse coefficient rows require explicit multiplier_terms")
+            indices = []
+            for term in row["multiplier_terms"]:
+                if (type(term) is not dict or set(term) != {"operator","coefficient"}
+                        or type(term["operator"]) is not int or not 0 <= term["operator"] < len(operators)):
+                    _reject("sparse multiplier index is invalid")
+                if not _parse(term["coefficient"],_field(hamiltonian),"sparse multiplier"):
+                    _reject("sparse multiplier rows omit exactly zero entries")
+                indices.append(term["operator"])
+            if indices != sorted(set(indices)):
+                _reject("sparse multiplier indices must be sorted and unique")
     if body["coefficient_constraints"] != _coefficient_constraints(
             hamiltonian, bases + optimality_bases, operators, charge_graded=charge_graded,
-            psd_block_start=psd_block_start, progress=progress):
+            psd_block_start=psd_block_start, sparse_multipliers=body.get("sparse_multipliers",False), progress=progress):
         _reject("SDP coefficient constraints do not replay from the Pauli algebra")
     if body["solver_boundary"] != SOLVER_BOUNDARY:
         _reject("SDP solver boundary is not fail-closed")

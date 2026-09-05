@@ -355,6 +355,39 @@ def _shared_correlation_control():
         assert not row["certified"] and row["exact"] is None and "failed type=SDPSolverUnavailable" in stream.getvalue()
     finally:
         NB.solve_relaxation = original
+    # A different filling: improvement must not rest only on N=2 tests.
+    h = _hard_core_boson_ring(6,1,2)
+    scope = SDP.u1_sector_scope(h,3)
+    with redirect_stderr(StringIO()):
+        row = C.run_sos(h,scope=scope,levels=["sdp-u1-shared-particle"],solver="SCS",solver_tolerance=1e-8,
+            solver_max_iterations=10000,denominator_limit=10**8,translation_shape=(6,1),real_gram=True)[0]
+    assert row["certified"] and 0 <= _ground(h,scope)-row["lower_bound"] < 1e-4
+    assert row["basis_word_count"] == 142 < 4**6
+
+
+def _sparse_multiplier_control():
+    h = _hard_core_boson_ring(4,1,2)
+    scope = SDP.u1_sector_scope(h,2)
+    bases = C.shared_particle_gram_bases(h)
+    common = dict(energy_scope=scope,gram_bases=bases,u1_charge_graded=True,number_localizing=True,
+                  number_hopping_localizing="hard-core-boson")
+    dense = SDP.compile_sdp_problem(h,**common)
+    sparse = SDP.compile_sdp_problem(h,**common,sparse_multipliers=True)
+    a = NB.solve_relaxation(dense,h,solver="SCS",solver_tolerance=1e-8,translation_shape=(4,1))
+    b = NB.solve_relaxation(sparse,h,solver="SCS",solver_tolerance=1e-8,translation_shape=(4,1))
+    timing = {"wall_seconds","preparation_wall_seconds"}
+    assert {k:v for k,v in a.items() if k not in timing} == {k:v for k,v in b.items() if k not in timing}
+    first = NB.exact_certificate_from_proposal(dense,h,a,denominator_limit=10**8)
+    second = NB.exact_certificate_from_proposal(sparse,h,b,denominator_limit=10**8)
+    assert first[1]["body"]["status"] == second[1]["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+    for key in ("gram_matrices","multipliers","lower_bound"):
+        assert first[0]["body"][key] == second[0]["body"][key]
+    from contextlib import redirect_stderr
+    from io import StringIO
+    with redirect_stderr(StringIO()):
+        row = C.run_sos(h,scope=scope,levels=["sdp-u1-shared-particle"],solver="SCS",solver_tolerance=1e-8,
+                       denominator_limit=10**8,translation_shape=(4,1),sparse_multipliers=True)[0]
+    assert row["certified"] and row["exact"]["problem"] == sparse
 
 
 def _momentum_reduction_control():
@@ -910,6 +943,7 @@ def main() -> int:
         print("sdp_numerical_backend_candidate_test: DEPENDENCY_MISSING cvxpy (install requirements-sdp-solver.txt); "
               "this is an operational state, not a pass")
         return 3
+    _sparse_multiplier_control()
     _shared_correlation_control()
     _su2_optimality_control()
     solvers_used = set()

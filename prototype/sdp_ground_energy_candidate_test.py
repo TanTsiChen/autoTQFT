@@ -1019,8 +1019,50 @@ def _ground_state_optimality_test(validators):
     assert H.parse_scalar(terms[0]["coefficient"], field) == -2*field.sqrt_of_radicand(1)
 
 
+def _sparse_multiplier_test(validators):
+    for field in (Q, RF.quadratic_field(2)):
+        coupling = field.one() if field == Q else field.embed(2).square_root()
+        h = H.make_hamiltonian(["0","1","2"],[(coupling,"XXI"),(coupling,"YYI"),
+            (field.embed(1),"IZZ")],family="sparse-coefficient-control",geometry={},boundary="open",
+            parameters={},coefficient_field=field)
+        common = dict(energy_scope=SDP.u1_sector_scope(h,1),pauli_weight_max=2,u1_charge_graded=True,
+                      number_localizing=True,number_hopping_localizing="hard-core-boson")
+        dense = SDP.compile_sdp_problem(h,**common)
+        sparse = SDP.compile_sdp_problem(h,**common,sparse_multipliers=True)
+        validators[SDP.PROBLEM_SCHEMA].validate(sparse)
+        restored = copy.deepcopy(sparse["body"])
+        restored.pop("sparse_multipliers")
+        for row in restored["coefficient_constraints"]:
+            values = [field.zero().to_json() for _ in restored["constraint_operators"]]
+            for k,v in SDP.coefficient_multiplier_items(row):
+                values[k] = v
+            row.pop("multiplier_terms")
+            row["multiplier_coefficients"] = values
+        assert restored == dense["body"]
+        assert CI.iterative_canonical_sha256(restored) == dense["problem_id"].removeprefix(SDP.PROBLEM_PREFIX)
+        index = next(i for i,row in enumerate(sparse["body"]["coefficient_constraints"]) if row["multiplier_terms"])
+        for mutation in ("omit","zero","duplicate","index","bool-index","false-flag","dense-too"):
+            changed = copy.deepcopy(sparse)
+            row = changed["body"]["coefficient_constraints"][index]
+            if mutation == "omit": row["multiplier_terms"].pop()
+            elif mutation == "zero": row["multiplier_terms"][0]["coefficient"] = field.zero().to_json()
+            elif mutation == "duplicate": row["multiplier_terms"].append(copy.deepcopy(row["multiplier_terms"][0]))
+            elif mutation == "index": row["multiplier_terms"][0]["operator"] = len(restored["constraint_operators"])
+            elif mutation == "bool-index": row["multiplier_terms"][0]["operator"] = False
+            elif mutation == "false-flag": changed["body"]["sparse_multipliers"] = False
+            else: row["multiplier_coefficients"] = []
+            changed["problem_id"] = SDP.PROBLEM_PREFIX+CI.iterative_canonical_sha256(changed["body"])
+            try:
+                SDP.validate_sdp_problem(changed,h)
+            except SDP.SDPGroundEnergyRejected:
+                pass
+            else:
+                raise AssertionError("sparse mutation accepted: "+mutation)
+
+
 def main() -> None:
     validators = _validators()
+    _sparse_multiplier_test(validators)
     _psd_test()
     _hermitian_phase_gauge_test()
     _interval_psd_test()

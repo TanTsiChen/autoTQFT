@@ -877,7 +877,7 @@ def adjacent_support_union_blocks(hamiltonian):
 
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
             solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False,
-            translation_shape=None, translation_algebra="qubit"):
+            translation_shape=None, translation_algebra="qubit", sparse_multipliers=False):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -886,6 +886,11 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     the exact replayer accepts."""
     out = []
     for level in levels:
+        if sparse_multipliers and level not in (
+                "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
+                "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
+            raise ValueError("sparse multiplier encoding is exposed for shared/connected and quadratic levels")
         su2_level = level.startswith("sdp-su2-")
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
@@ -953,13 +958,14 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         hamiltonian, energy_scope=scope, gram_bases=bases,
                         u1_charge_graded=True, number_localizing=True,
                         number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson",
-                        progress=_progress)
+                        sparse_multipliers=sparse_multipliers, progress=_progress)
                 elif level in ("sdp-u1-connected-triples", "sdp-u1-connected-plaquettes"):
                     bases = connected_heisenberg_gram_bases(hamiltonian, plaquettes=level.endswith("plaquettes"))
                     _progress("shared spin correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope, gram_bases=bases,
-                        u1_charge_graded=True, number_localizing=True, progress=_progress)
+                        u1_charge_graded=True, number_localizing=True,
+                        sparse_multipliers=sparse_multipliers, progress=_progress)
                 elif level in ("sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
                     n = len(hamiltonian["body"]["subject"]["site_labels"])
                     fermionic = level == "sdp-u1-car-degree-2"
@@ -968,7 +974,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         gram_bases=particle_quadratic_u1_gram_bases(n, fermionic=fermionic),
                         u1_charge_graded=True, number_localizing=True,
                         number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson",
-                        progress=_progress)
+                        sparse_multipliers=sparse_multipliers, progress=_progress)
                 elif level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality"):
                     bases = triangle_augmented_u1_gram_bases(hamiltonian)
                     if level == "sdp-u1-triangle-corners":
@@ -1205,7 +1211,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
              sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=None,
              solver=None, solver_tolerance=None, solver_max_iterations=50_000,
-             solver_progress=False, translation_shape=None, translation_algebra="qubit",
+             solver_progress=False, translation_shape=None, translation_algebra="qubit", sparse_multipliers=False,
              checkpoint: Path | None = None, partial: list | None = None, retain_dir: Path | None = None) -> dict:
     rows = []
     for size in (sizes or DEFAULT_SIZES[name]):
@@ -1228,7 +1234,7 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
                              denominator_limit=denominator_limit, real_gram=real_gram, solver=solver,
                              solver_tolerance=solver_tolerance, solver_max_iterations=solver_max_iterations,
                              solver_progress=solver_progress, translation_shape=translation_shape,
-                             translation_algebra=translation_algebra)
+                             translation_algebra=translation_algebra, sparse_multipliers=sparse_multipliers)
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:
@@ -1321,6 +1327,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--solver-tolerance", type=float, help="numerical search tolerance, not a certification guarantee")
     parser.add_argument("--solver-max-iterations", type=int, default=50_000, help="explicit operational iteration stop")
     parser.add_argument("--solver-progress", action="store_true", help="print native solver iterations to the run log")
+    parser.add_argument("--sparse-multipliers", action="store_true",
+                        help="exact sparse coefficient encoding for shared/connected and quadratic levels; same SDP")
     parser.add_argument("--translation-shape", help="LxxLy or LxxLyx(cell sites); exact translation checks, momentum blocks and shared local cones")
     parser.add_argument("--translation-algebra", choices=("qubit", "fermion"), default="qubit",
                         help="translation acts on qubits or CAR modes (including Jordan-Wigner signs)")
@@ -1350,6 +1358,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                     translation_shape=tuple(map(int, args.translation_shape.split("x")))
                                     if args.translation_shape else None,
                                     translation_algebra=args.translation_algebra,
+                                    sparse_multipliers=args.sparse_multipliers,
                                     checkpoint=checkpoint,
                                     partial=results, retain_dir=out / "exact"))
             if any(not entry["certified"] for row in results[-1]["rows"] for entry in row["sos"]):

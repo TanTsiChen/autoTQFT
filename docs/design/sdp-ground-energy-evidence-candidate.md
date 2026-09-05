@@ -312,6 +312,22 @@ Hamiltonian term at all.  The declared policy and the declared scope are
 proposition coordinates: the same words under a different policy or scope form
 a distinct problem with a distinct identifier.
 
+The optional `sparse_multipliers: true` encoding replaces each row's dense
+`multiplier_coefficients` array by sorted nonzero `multiplier_terms`, containing
+the exact `operator` index and field `coefficient`. Absent indices mean exactly
+zero, not unknown or numerically small. Every multiplier variable, Gram term
+and coefficient equation remains; no equation set is clipped. Full exact
+regeneration rejects missing nonzeros, explicit zeros, duplicate/invalid
+indices, and mixed encodings. Legacy documents without the flag retain
+byte-identical dense encoding. Expanding a sparse body recovers its dense
+body exactly; the encoding flag and resulting problem identity differ.
+The numerical compiler and affine repair consume either representation, and
+their matched controls retain identical Gram matrices and lower bounds.
+`--sparse-multipliers` exposes this lossless storage option for the shared,
+connected and quadratic comparison levels. This avoids allocating and hashing
+millions of repeated exact zero scalar objects in particle-sector problems;
+it does not strengthen their mathematical relaxation.
+
 `sdp-dual-certificate@v2-candidate` supplies an exact lower bound, one exact
 multiplier per constraint operator, and one exact Hermitian Gram matrix per
 block (explicit zeros mandatory).  The independent replayer:

@@ -641,7 +641,7 @@ def solve_relaxation(
                 gram_binary_exact = False
             values.append(value)
         bound_coefficients[i] = row["lower_bound_coefficient"]
-        for k, value in enumerate(row["multiplier_coefficients"]):
+        for k, value in SDP.coefficient_multiplier_items(row):
             multiplier_coefficients[i, k] = _scalar_float(value, field)
         right_hand_side[i] = _scalar_float(row["right_hand_side"], field)
     system = sparse.csr_matrix((values, (row_indices, column_indices)), shape=(equation_count, variable_count))
@@ -895,11 +895,12 @@ def _rationalize_and_absorb_pauli(
         residual = target(word)          # expansion is zero for such a word
         if not residual:
             continue
-        pivot = next((k for k, value in enumerate(row["multiplier_coefficients"])
+        pivot = next(((k,PH.parse_scalar(value,field)) for k,value in SDP.coefficient_multiplier_items(row)
                       if PH.parse_scalar(value, field)), None)
         if pivot is None:
             raise SDPCertificateRepairFailed("word %s has neither Gram terms nor multiplier terms" % word)
-        multipliers[pivot] = multipliers[pivot] + residual / PH.parse_scalar(row["multiplier_coefficients"][pivot], field)
+        k, coefficient = pivot
+        multipliers[k] = multipliers[k] + residual / coefficient
     # 2b. A Pauli Gram variable occurs in exactly one coefficient row. Thus
     # these corrections do not disturb other equations. Minimize the sum of
     # squared Frobenius norms: an off-diagonal variable has weight two and a
@@ -1015,6 +1016,7 @@ def _charge_proposal_in_pauli_basis(
         hamiltonian, energy_scope=body["energy_scope"], gram_bases=pauli_bases,
         number_localizing=body.get("number_localizing", False),
         number_hopping_localizing=body.get("number_hopping_localizing"),
+        sparse_multipliers=body.get("sparse_multipliers",False),
         stationarity_probes=SDP.problem_stationarity_probes(problem))
     converted = dict(proposal)
     converted["gram_real_parts"] = real_parts
@@ -1278,6 +1280,7 @@ def exact_certificate_from_proposal(
             u1_charge_graded=charge_graded,
             number_localizing=problem["body"].get("number_localizing", False),
             number_hopping_localizing=problem["body"].get("number_hopping_localizing"),
+            sparse_multipliers=problem["body"].get("sparse_multipliers",False),
             stationarity_probes=SDP.problem_stationarity_probes(problem))
         ordinary_proposal = dict(proposal, gram_real_parts=proposal["gram_real_parts"][:start],
                                   gram_imaginary_parts=proposal["gram_imaginary_parts"][:start])

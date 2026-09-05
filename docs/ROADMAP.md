@@ -40,9 +40,9 @@ more cheaply.
    expression and bounded block reclamation on the same complete workload.
    Do not launch another model arm or full Z14 run merely because the
    arithmetic result is positive.
-2. **P1-R: contract the repository between bounded science nodes.** P1-R121 at
-   `4c58f469` is the protected code checkpoint: 66 live-core plus 604
-   claim-scoped executables, 670 sources and 275,968 lines. Select a whole
+2. **P1-R: contract the repository between bounded science nodes.** P1-R122 at
+   `45f146da` is the protected code checkpoint: 66 live-core plus 594
+   claim-scoped executables, 660 sources and 273,463 lines. Select a whole
    obsolete consumer or fixed-workload kernel cutover, prove that the retained
    owner is not scientifically weaker, and remove the predecessor without a
    wrapper. The current documentation-chronology contraction is independent of
@@ -98,11 +98,11 @@ complete only when the physical checkout is at most 300 executable sources and
 120,000 physical source lines, or a later reviewed engineering decision changes
 that ceiling.
 
-The current checkpoint is P1-R121 at `4c58f469`:
+The current checkpoint is P1-R122 at `45f146da`:
 
 - 66 live-core sources and 17,993 live-core lines;
-- 604 claim-scoped sources and 257,975 claim-scoped lines; and
-- 670 executable sources and 275,968 lines in total.
+- 594 claim-scoped sources and 255,470 claim-scoped lines; and
+- 660 executable sources and 273,463 lines in total.
 
 This remains far above both ceilings. Lifecycle classification prevents code
 from silently entering the live graph; it does not justify retention or
@@ -136,13 +136,13 @@ performance need. Language migration occurs inside the same fixed-workload
 cutover, solver review precedes verifier migration, and no parallel replacement
 framework survives acceptance.
 
-P1-R121 removed an unconsumed, unconditionally non-launch-ready claim-
-applicability candidate while retaining the actual all-entry theory-boundary
-gate. P1-R120 is its protected predecessor and removed orphaned exact-archive
-candidate owners while retaining the direct complete R4
-proposal/verifier/C6/SP2 path and distinct independent C7 mathematics. Earlier
-units and exact controls are indexed by the
-[P1-R121 report](reports/p1-r121-nonlaunchable-claim-applicability-contraction-2026-09-05.md)
+P1-R122 retired the stopped R4 profile/campaign implementation lineage while
+preserving its external work bytes and exact producing revisions. It retained
+ordinary causal attempts and the direct complete R4 proposal/verifier/C6/SP2
+path. P1-R121 is its protected predecessor and removed the unconsumed
+claim-applicability candidate while retaining the all-entry theory-boundary
+gate. Earlier units and exact controls are indexed by the
+[P1-R122 report](reports/p1-r122-stopped-r4-profile-route-contraction-2026-09-05.md)
 and the
 [capability-preservation audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md).
 

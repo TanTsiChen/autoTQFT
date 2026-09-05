@@ -84,17 +84,15 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-P1-R121 is the latest protected refactor code checkpoint. It removes the
-unconsumed, unconditionally non-launch-ready claim-applicability candidate,
-its control, private schema, and lazy gate hooks while retaining the actual
-all-entry theory-boundary phase gate. The current tree contains 670 executable
-sources and 275,968 lines, still far above both exit ceilings. P1-R120 remains
-the protected predecessor; it removed the six orphaned shared exact-archive
-candidate executables while the direct complete R4 proposal/verifier/C6/SP2
-path and independent C7 mathematics remained positive. The next cut begins
-from a fresh whole-consumer, dynamic-binding, artifact, and protected-
-computation audit; chronological or tiny wrapper deletion is not an acceptable
-substitute.
+P1-R122 is the latest protected refactor code checkpoint. It retires ten
+stopped R4 profile/campaign executables and their dormant generic hook while
+preserving external observations and producing revisions. The ordinary causal
+attempt and direct complete R4 proposal/verifier/C6/SP2 controls remain
+positive. The current tree contains 660 executable sources and 273,463 lines,
+still far above both exit ceilings. P1-R121 remains the protected predecessor.
+The next cut begins from a fresh whole-consumer, dynamic-binding, artifact, and
+protected-computation audit; chronological or tiny wrapper deletion is not an
+acceptable substitute.
 
 ## S1 — matched symmetry proposal calibration
 

@@ -84,11 +84,11 @@ The inventory gate rejects unclassified source, a flat `prototype/*.py` live
 owner, live imports/includes of non-live source, non-live package initializers,
 live `sys.path` mutation, and live cross-stage private calls.
 
-At protected checkpoint P1-R121, the 66-source/17,993-line live core owns the
-proposal-to-retained-result vertical and repository gates. The remaining 604
-claim-scoped sources and 257,975 lines are named laboratory experiments,
+At protected checkpoint P1-R122, the 66-source/17,993-line live core owns the
+proposal-to-retained-result vertical and repository gates. The remaining 594
+claim-scoped sources and 255,470 lines are named laboratory experiments,
 qualifications, or independent kernels, not extra architecture stages. The
-whole executable checkout is 670 sources and 275,968 lines, above the P1-R
+whole executable checkout is 660 sources and 273,463 lines, above the P1-R
 ceilings of 300 sources and 120,000 lines.
 
 Lifecycle classification prevents dependency drift but does not grant a
@@ -113,12 +113,13 @@ comparison, and targeted A1 bridge decisions. Unresolved source records remain
 unresolved. No repository cut may turn an archived observation into source
 truth, external-error disposition, novelty, release, or product authority.
 
-P1-R121 is the latest checkpoint. It removes an unconsumed, explicitly
+P1-R122 is the latest checkpoint. It retires the stopped profiled R4 campaign
+implementations while preserving their external observations and producing
+revisions, and retains ordinary causal attempts plus the direct complete R4
+proposal/verifier/C6/SP2 route. P1-R121 removed the unconsumed, explicitly
 non-launch-ready claim-applicability candidate while retaining the all-entry
-theory-boundary phase gate. P1-R120 removed orphaned exact-archive candidates
-while retaining the direct complete R4 proposal/verifier/C6/SP2 route and the
-distinct independent C7 mathematics. Detailed chronology and controls belong
-to their dated reports, not this live architecture owner.
+theory-boundary phase gate. Detailed chronology and controls belong to their
+dated reports, not this live architecture owner.
 
 ## 4. Proposal lanes and methods
 

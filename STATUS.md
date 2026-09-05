@@ -23,10 +23,10 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R121 at `4c58f469` is the latest protected refactor code
-checkpoint, with P1-R120 at `d0a6497b` as its predecessor. The lifecycle
-inventory contains 670 executable sources and 275,968 physical source lines:
-66 `live-core`, 604 `claim-scoped`, 0 `historical`, and 0 pending
+`f18d8e4e`. P1-R122 at `45f146da` is the latest protected refactor code
+checkpoint, with P1-R121 at `4c58f469` as its predecessor. The lifecycle
+inventory contains 660 executable sources and 273,463 physical source lines:
+66 `live-core`, 594 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`. This remains above the P1-R ceilings of 300 executable sources and
 120,000 lines.
 
@@ -42,11 +42,12 @@ result and negative integration result, not compiler field selection or a
 complete Z14 category. See the [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md)
 and [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md).
 
-P1-R121 removes only an unconsumed, unconditionally non-launch-ready
-claim-applicability candidate, its control, private schema, and lazy gate
-hooks. The all-entry theory-boundary gate and complete frozen-safe-copy
-development gate remain positive. See the
-[P1-R121 report](docs/reports/p1-r121-nonlaunchable-claim-applicability-contraction-2026-09-05.md).
+P1-R122 retires ten stopped R4 profile/campaign executables and the dormant
+profiled hook from the generic attempt owner. Their external nonterminal work
+bytes and producing Git revisions remain unchanged; they are not current
+resume units or scientific results. Ordinary causal attempts and the direct
+complete R4 proposal/verifier/C6/SP2 route remain positive. See the
+[P1-R122 report](docs/reports/p1-r122-stopped-r4-profile-route-contraction-2026-09-05.md).
 
 Python owns the active control and evidence path. Julia remains only where the
 selected exact scalar construction, solver, verifier, identity, or independent
@@ -141,7 +142,9 @@ existence as the reason to wait for generic Gröbner enumeration.
 The generic search remains important for enumeration, algorithm choice,
 performance, and handover. The inherited batch8-mstd, toric-v8fix, and v9
 fallback observations are all stopped and nonterminal; their partial Singular
-state is not a resume unit and will not be reused. A later matched bounded pair
+state is not a resume unit and will not be reused. Their specialized current-
+code campaign implementations were retired at P1-R122 while exact producing
+revisions and external work bytes were preserved. A later matched bounded pair
 on frozen commit `dd353f38` held the R4_005 input, 5,490 original pentagon
 generators, presolve, term ordering, normalization, runtime, and projection
 fixed while changing only exact-GB batch size. Batch 4 completed selected-4
@@ -484,8 +487,8 @@ closure, classified every executable source, contracted the ordinary gate, and
 reconciled current documentation. It was an extraction and qualification
 boundary, not completion of physical repository contraction.
 
-P1-R121 is the latest protected refactor code checkpoint. The tree contains 66
-live-core and 604 claim-scoped executables, 670 sources and 275,968 physical
+P1-R122 is the latest protected refactor code checkpoint. The tree contains 66
+live-core and 594 claim-scoped executables, 660 sources and 273,463 physical
 source lines. The checkout therefore remains well above the 300-source and
 120,000-line maintainability ceilings. Classification prevents dependency
 drift but is not permission for deletion.
@@ -497,7 +500,7 @@ remove the predecessor without a compatibility wrapper. Released data,
 historical evidence, dated reports, and exact producing revisions are outside
 the deletion boundary. Python/Julia changes follow the same rule.
 
-The [P1-R121 report](docs/reports/p1-r121-nonlaunchable-claim-applicability-contraction-2026-09-05.md)
+The [P1-R122 report](docs/reports/p1-r122-stopped-r4-profile-route-contraction-2026-09-05.md)
 records the latest cut. Earlier contraction evidence remains in the dated P1-R
 reports and append-only task ledger rather than this current-state owner.
 
@@ -527,11 +530,10 @@ reports and append-only task ledger rather than this current-state owner.
   not an independent exact reevaluation of every invariant value. Release
   review must select the final implementation/evaluator binding and any
   claim-required independent C7 replay.
-- The stopped R4 toric-v8 observation has no terminal result, and its long
-  2,048-generator standard-basis phase exposed no solver movement after the
-  last native criterion line. The bounded v9 successor has crossed its
-  declared toric budget into the unchanged exact fallback but still has no
-  terminal proposal, result, verifier output, or controlled performance claim.
+- The stopped R4 toric-v8 and bounded-v9 observations have no terminal result,
+  proposal, verifier output, or controlled performance claim. Their dormant
+  specialized implementations are retired; reopening generic R4 requires a
+  new theory-motivated exact decomposition rather than reviving those intents.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path. Its 47-descriptor frozen artifact remains immutable historical
   evidence, not a current component registry. Selected N callbacks are direct,

@@ -683,7 +683,12 @@ def build_case(name: str, size: str):
         if cells % 2:
             raise ValueError("filling one half needs an even cell count")
         scope = SDP.u1_sector_scope(hamiltonian, cells // 2)
-        levels = ["sdp-u1-localized-weight-2" if 2 * cells <= 8 else "sdp-u1-occupation-pairs"]
+        # This comparison profile has V1=0. Small occupation blocks give a
+        # more stable certificate at eight sites; at twelve sites the added
+        # pair constraints did not improve the optimum. Keep the cheaper
+        # charge-weight-one default above eight sites (explicit levels remain
+        # available). See the 2026-09-05 model-relations experiment.
+        levels = ["sdp-u1-occupation-pairs" if 2 * cells <= 8 else "sdp-u1-charge-weight-1"]
         return hamiltonian, scope, levels, (32, 64, 128)
     if name == "checkerboard_hardcore_boson":
         lx, ly = map(int, size.split("x"))

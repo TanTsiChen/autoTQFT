@@ -79,6 +79,8 @@ def main() -> int:
     _, _, heisenberg_3x3_levels, _ = C.build_case("heisenberg_square", "3x3")
     assert tfim_3x3_levels == ["sdp-z2-x-parity-weight-2"]
     assert heisenberg_3x3_levels == ["sdp-u1-localized-weight-2"]
+    assert C.build_case("honeycomb_hardcore_boson", "2x2")[2] == ["sdp-u1-occupation-pairs"]
+    assert C.build_case("honeycomb_hardcore_boson", "3x2")[2] == ["sdp-u1-charge-weight-1"]
     assert [len(block) for block in C.fermion_linear_u1_gram_bases(4)] == [4, 5, 4]
     # Toric code: termwise SOS is exact and tight; DMRG reaches it.
     exact, best, _ = _check_case("toric_code", "2", levels=["termwise"], chi_values=(8, 16), sdp_tolerance=1e-12)   # exactly tight
@@ -95,7 +97,7 @@ def main() -> int:
     # -1, 0, +1 have 32, 33, and 32 words.  Weight two would have 4,561 words here.
     honeycomb_4x4, scope_4x4, levels_4x4, _ = C.build_case("honeycomb_hardcore_boson", "4x4")
     assert scope_4x4["particle_number"] == 8
-    assert "sdp-u1-occupation-pairs" in levels_4x4
+    assert "sdp-u1-charge-weight-1" in levels_4x4
     assert [len(block) for block in SDP.u1_charge_graded_gram_bases(32, 1, tuple(range(32)))] == [32, 33, 32]
 
     # A failed expensive proposal has an explicit progress terminal and remains an ordinary

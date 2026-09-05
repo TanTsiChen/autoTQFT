@@ -309,7 +309,7 @@ filling one third through Jordan--Wigner.  The lattice geometries follow the
 `lattice_contract` support classes literally (`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`
 on small tori).
 
-* SOS side: one strongest affordable symmetry-aware level is selected for each
+* SOS side: one measured, affordable symmetry-aware level is selected for each
   small-model row.  The toric code uses its exact commuting-stabilizer termwise
   certificate.  TFIM splits the Pauli weight basis into the two characters of
   global `prod_i X_i` parity.  The spatially anisotropic but spin-isotropic
@@ -319,8 +319,12 @@ on small tori).
   rows use their declared fixed-filling sector and U(1)-charge blocks.  The
   spinless-fermion row uses the explicit degree-one CAR/Jordan--Wigner basis
   described above. Heisenberg uses number-localized weight two through nine
-  qubits. Honeycomb bosons use localized weight two at eight sites and the
-  occupation-pair level above that size. Checkerboard bosons use the
+  qubits. The comparison's `V1=0` honeycomb bosons use the occupation-pair
+  level at eight sites and charge weight one above that size; localized
+  weight two remains an explicit option, not a stability guarantee.
+  The [model-relations experiment](../reports/2026-09-05-sos-model-relations.md)
+  records the measured tradeoffs and retains stronger older certificates.
+  Checkerboard bosons use the
   occupation-pair level, and the fermion row combines CAR-linear blocks with
   occupation pairs. TFIM retains its Z2 weight-two level through nine qubits.
   `--levels` explicitly selects a comparison level; `--denominator-limit`

@@ -253,6 +253,24 @@ def check_checkerboard(lx, ly, *, v2):
     return hamiltonian
 
 
+def check_checkerboard_4x2_two_particle_sector():
+    """Independent 120-dimensional check; never form the full 16-site matrix."""
+    hamiltonian, scope, _, _ = C.build_case("checkerboard_hardcore_boson", "4x2")
+    assert scope["particle_number"] == 2
+    r2 = math.sqrt(2)
+    one_body, densities = checkerboard_one_body_and_densities(
+        4, 2, t=-1.0, tp=1 / (2 + r2), tpp=-1 / (2 + 2 * r2), phi=math.pi / 4, v1=8.0, v2=0.0)
+    states = sector_states(16, 2)
+    assert len(states) == 120
+    expected = many_body_block(16, one_body, densities, states, fermionic=False)
+    actual = pauli_block(hamiltonian, states)
+    assert np.allclose(actual, expected, atol=1e-12, rtol=0)
+    energy = np.linalg.eigvalsh(expected)[0]
+    assert abs(energy - np.linalg.eigvalsh(actual)[0]) < 1e-12
+    assert abs(energy - (-4.090177876380009)) < 1e-11
+    return float(energy)
+
+
 # ---------------------------------------------------------------------------
 # Fillings, binding, sector-coverage refusal, identity locks
 # ---------------------------------------------------------------------------
@@ -316,6 +334,7 @@ def main() -> int:
     checkerboard_2x2 = check_checkerboard(2, 2, v2="0")
     check_checkerboard(2, 2, v2="1/3")
     checkerboard_multiplicities(4, 2)
+    check_checkerboard_4x2_two_particle_sector()
     honeycomb_multiplicities(3, 3)
     check_fillings()
     check_heisenberg_minimal_sz_contains_global_ground()
@@ -333,7 +352,7 @@ def main() -> int:
         assert document["hamiltonian_id"] == LOCKED_IDENTITIES[key], (key, document["hamiltonian_id"])
     print("sos_dmrg_comparison_models_test: PASS reconstruction=occupation_basis_from_contract_tables "
           "models=honeycomb_boson(2x2,3x2),honeycomb_fermion(2x2,3x2),checkerboard(2x2) all_sectors=true "
-          "multiplicities=contract fillings=N_c/2,N_c/4,N_c/3 heisenberg_su2_minimal_sz_matches_global=true "
+          "checkerboard_4x2_N2_dimension=120 multiplicities=contract fillings=N_c/2,N_c/4,N_c/3 heisenberg_su2_minimal_sz_matches_global=true "
           "binding_json=true partial_sector_dmrg=refused identities=locked")
     return 0
 

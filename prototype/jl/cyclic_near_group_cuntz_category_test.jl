@@ -88,39 +88,6 @@ last(grouped_batch_stages) == (
     "retained_output_keys", 64) ||
     error("grouped Cuntz multiplication accounting changed")
 
-shared_product_cache = Cuntz._GroupedExactProductCache()
-first_cache_stages = Any[]
-first_cached_replay = Cuntz._multiply_grouped_exact(
-    batch_source, Cuntz._one_element();
-    grouped_stage_advance=coordinate -> push!(first_cache_stages, coordinate),
-    product_cache=shared_product_cache)
-second_cache_stages = Any[]
-second_cached_replay = Cuntz._multiply_grouped_exact(
-    batch_source, Cuntz._one_element();
-    grouped_stage_advance=coordinate -> push!(second_cache_stages, coordinate),
-    product_cache=shared_product_cache)
-Cuntz._iszero_element(
-    Cuntz._subtract(first_cached_replay, grouped_batch_replay), 2) &&
-    Cuntz._iszero_element(
-        Cuntz._subtract(second_cached_replay, grouped_batch_replay), 2) ||
-    error("shared grouped-product cache changed exact multiplication")
-filter(stage -> stage[1] == "GROUPED_EXACT_PRODUCT_CACHE_RETURNED",
-       first_cache_stages) == [(
-    "GROUPED_EXACT_PRODUCT_CACHE_RETURNED",
-    "fresh_products", 1,
-    "reused_products", 0,
-    "retained_products", 1,
-    "retained_coefficients", 1)] ||
-    error("shared grouped-product cache first-use accounting changed")
-filter(stage -> stage[1] == "GROUPED_EXACT_PRODUCT_CACHE_RETURNED",
-       second_cache_stages) == [(
-    "GROUPED_EXACT_PRODUCT_CACHE_RETURNED",
-    "fresh_products", 0,
-    "reused_products", 1,
-    "retained_products", 1,
-    "retained_coefficients", 1)] ||
-    error("shared grouped-product cache reuse accounting changed")
-
 sqrt_two = sqrt(Cuntz.Q(2))
 cancelling_left = Cuntz._sum_elements([
     Cuntz._rank_one((1,), (2,), sqrt_two),

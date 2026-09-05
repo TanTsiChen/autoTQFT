@@ -128,23 +128,171 @@ Cuntz._scalar_value_terms(
     field_generator_product, alphabet_size, field_zero) == field(1) ||
     error("number-field grouped Cuntz scalar changed")
 
+stream_signatures = [
+    ((1, 1, 2), (2, 2, 1)),
+    ((1, 2, 1), (1, 3, 1)),
+    ((2, 2, 1), (2, 3, 2)),
+    ((1, 1, 4), (2, 2, 1)),
+]
+stream_words = [((ordinal,), (ordinal,)) for ordinal in 1:4]
+stream_grouped = (
+    coefficients=[Cuntz.Q(1), sqrt_two, -sqrt_two],
+    ordered_pairs=[(1, 1), (1, 2), (1, 3), (2, 2), (2, 3)],
+    ordered_signatures=stream_signatures,
+    signatures=Dict(
+        signature => [word]
+        for (signature, word) in zip(stream_signatures, stream_words)),
+)
+stream_events = Any[]
+stream_compact = Cuntz._stream_compact_coefficient_signatures(
+    stream_grouped;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero,
+    grouped_stage_advance=coordinate -> push!(stream_events, coordinate))
+stream_direct_values = map(stream_signatures) do signature
+    value = field_zero
+    for (left_id, right_id, multiplicity) in signature
+        value += multiplicity *
+            field_coordinates[stream_grouped.coefficients[left_id]] *
+            field_coordinates[stream_grouped.coefficients[right_id]]
+    end
+    value
+end
+for (word, direct_value) in zip(stream_words, stream_direct_values)
+    if iszero(direct_value)
+        !haskey(stream_compact.terms, word) ||
+            error("streamed compact signature retained an exact zero")
+    else
+        haskey(stream_compact.terms, word) &&
+            stream_compact.values[stream_compact.terms[word]] == direct_value ||
+            error("streamed compact signature changed an exact value")
+    end
+end
+stream_compact.signature_entries == 8 ||
+    error("streamed compact signature-entry denominator changed")
+stream_returned_events = [
+    event for event in stream_events
+    if event[1] == "UNIQUE_COEFFICIENT_SIGNATURE_RETURNED"]
+[event[2] for event in stream_returned_events] == collect(1:4) &&
+    [event[8] for event in stream_returned_events] == [2, 4, 6, 8] &&
+    all(event -> event[10] == 8, stream_returned_events) ||
+    error("streamed compact signature progress accounting changed")
+all(event -> event[1] != "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", stream_events) ||
+    error("streamed compact path retained a product-table stage")
+rejected_with(
+    () -> Cuntz._stream_compact_coefficient_signatures(
+        (; stream_grouped...,
+         ordered_pairs=stream_grouped.ordered_pairs[1:end - 1]);
+        coefficient_image=value -> field_coordinates[value],
+        zero_value=field_zero),
+    "pair accounting changed") ||
+    error("streamed compact path accepted an incomplete pair plan")
+rejected_with(
+    () -> Cuntz._stream_compact_coefficient_signatures(
+        (; stream_grouped...,
+         ordered_signatures=[((1, 1, 0),)],
+         signatures=Dict(((1, 1, 0),) => [stream_words[1]]));
+        coefficient_image=value -> field_coordinates[value],
+        zero_value=field_zero),
+    "multiplicity changed") ||
+    error("streamed compact path accepted nonpositive multiplicity")
+perturbed_signature = ((1, 1, 5), (2, 2, 1))
+perturbed_compact = Cuntz._stream_compact_coefficient_signatures(
+    (; stream_grouped...,
+     ordered_signatures=[perturbed_signature],
+     signatures=Dict(perturbed_signature => [stream_words[1]]));
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero)
+perturbed_compact.values[perturbed_compact.terms[stream_words[1]]] !=
+    stream_direct_values[1] ||
+    error("streamed compact path ignored a multiplicity perturbation")
+
+field_compact_stages = Any[]
+Cuntz._scalar_value_grouped_coefficients(
+    ((Cuntz._star(generators[1]), generators[1]),), alphabet_size;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero,
+    grouped_stage_advance=
+        coordinate -> push!(field_compact_stages, coordinate)) == field(1) ||
+    error("compact number-field grouped Cuntz scalar changed")
+last(field_compact_stages) == (
+    "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+    "initial_nonzero_output_keys", 1,
+    "reduction_rounds", 0,
+    "collapsed_families", 0,
+    "retained_keys", 1,
+    "retained_degrees", (0,)) ||
+    error("compact grouped Cuntz terminal accounting changed")
+
+global_products = (
+    (Cuntz._star(generators[1]), generators[1]),
+    (Cuntz._star(generators[2]), generators[2]),
+    (Cuntz._scale(Cuntz.Q(-1), Cuntz._star(generators[1])),
+     generators[1]),
+)
+global_materialized = Cuntz._sum_elements(
+    Cuntz._multiply_grouped_exact(left, right)
+    for (left, right) in global_products)
+global_product_stages = Any[]
+global_compact = Cuntz._scalar_value_grouped_coefficients(
+    global_products, alphabet_size;
+    product_stage_advance=stage -> push!(global_product_stages, stage))
+global_compact == Cuntz._scalar_value(global_materialized, alphabet_size) ==
+    Cuntz.Q(1) ||
+    error("compact global product aggregation changed exact scalar")
+length(global_product_stages) == 6 &&
+    [stage.state for stage in global_product_stages] ==
+        ["STARTED", "RETURNED", "STARTED", "RETURNED",
+         "STARTED", "RETURNED"] &&
+    [stage.matched_contributions
+     for stage in global_product_stages if stage.state == "RETURNED"] ==
+        [1, 1, 1] &&
+    [stage.accumulated_output_keys for stage in global_product_stages] ==
+        [0, 1, 1, 1, 1, 1] ||
+    error("compact global product-boundary accounting changed")
+
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))
     for left in 1:alphabet_size, right in 1:alphabet_size)
 Cuntz._scalar_value(depth_two_identity, alphabet_size) == Cuntz.Q(1) ||
     error("sparse fixed-depth scalar identity recognition changed")
+Cuntz._scalar_value_grouped_coefficients(
+    ((depth_two_identity, Cuntz._one_element()),), alphabet_size) ==
+    Cuntz.Q(1) ||
+    error("compact fixed-depth scalar identity recognition changed")
+parent_cancellation = Cuntz._subtract(
+    Cuntz._one_element(),
+    Cuntz._sum_elements(
+        Cuntz._rank_one((token,), (token,))
+        for token in 1:alphabet_size))
+Cuntz._scalar_value_grouped_coefficients(
+    ((parent_cancellation, Cuntz._one_element()),), alphabet_size) ==
+    Cuntz._scalar_value(parent_cancellation, alphabet_size) == Cuntz.Q(0) ||
+    error("compact sibling-to-parent coefficient addition changed")
 incomplete_depth_two_identity = Cuntz._subtract(
     depth_two_identity, Cuntz._rank_one((1, 1), (1, 1)))
 rejected_with(
     () -> Cuntz._scalar_value(incomplete_depth_two_identity, alphabet_size),
     "not a scalar identity") ||
     error("incomplete fixed-depth scalar identity was accepted")
+rejected_with(
+    () -> Cuntz._scalar_value_grouped_coefficients(
+        ((incomplete_depth_two_identity, Cuntz._one_element()),),
+        alphabet_size),
+    "not a scalar identity") ||
+    error("compact scalar check accepted altered contribution data")
 off_diagonal_depth_two = Cuntz._add(
     depth_two_identity, Cuntz._rank_one((1, 1), (1, 2)))
 rejected_with(
     () -> Cuntz._scalar_value(off_diagonal_depth_two, alphabet_size),
     "not a scalar identity") ||
     error("off-diagonal fixed-depth scalar identity was accepted")
+rejected_with(
+    () -> Cuntz._scalar_value_grouped_coefficients(
+        ((Cuntz._rank_one((1,), ()), Cuntz._one_element()),),
+        alphabet_size),
+    "not scalar") ||
+    error("compact scalar check accepted a nonzero Cuntz degree")
 
 function entry_counts(category)
     (
@@ -425,8 +573,11 @@ n1_image = (
     finish=count -> (n1_image_occurrences[] = count),
     row_advance=(row, _count) -> push!(n1_image_rows, row),
 )
+n1_image_progress = Any[]
 n1_image_category = Cuntz._construct_validated_cyclic_near_group_category(
-    n1_invariants; coefficient_image=n1_image)
+    n1_invariants;
+    coefficient_image=n1_image,
+    progress=event -> push!(n1_image_progress, event))
 n1_image_category.fusion == n1_category.fusion &&
     n1_image_category.F == n1_category.F ||
     error("generic coefficient image changed the Z1 category")
@@ -438,6 +589,30 @@ n1_image_occurrences[] > 0 && !isempty(n1_image_values) ||
     error("generic coefficient-image accounting is empty")
 n1_image_rows == [1, 2] ||
     error("generic coefficient-image row progress changed")
+n1_range_boundaries = [
+    event.coordinate for event in n1_image_progress
+    if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
+        event.state == "PROGRESS" && event.coordinate isa Tuple &&
+        !isempty(event.coordinate) && event.coordinate[1] in (
+            "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+            "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+            "RHO_RANGE_GLOBAL_STAGE_RETURNED")]
+[coordinate[1] for coordinate in n1_range_boundaries] == [
+    "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+    "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+    "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+    "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+    "RHO_RANGE_GLOBAL_STAGE_RETURNED",
+    "RHO_RANGE_GLOBAL_STAGE_RETURNED",
+    "RHO_RANGE_GLOBAL_STAGE_RETURNED",
+] || error("generic range progress boundaries changed")
+[coordinate[2] for coordinate in n1_range_boundaries[1:4]] == [1, 1, 2, 2] ||
+    error("generic range product ordinals changed")
+[coordinate[2] for coordinate in n1_range_boundaries[5:7]] == [
+    "GROUPED_EXACT_CLASSIFICATION_RETURNED",
+    "GROUPED_EXACT_VALUE_INTERNING_RETURNED",
+    "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+] || error("generic range terminal stages changed")
 n1_category.labels == ["g0", "rho"] ||
     error("generic Z1+1 label order changed")
 entry_counts(n1_category) == (5, 5, 0) ||

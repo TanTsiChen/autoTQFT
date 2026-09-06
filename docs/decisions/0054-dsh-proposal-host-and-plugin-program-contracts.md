@@ -107,9 +107,11 @@ after a canary denial proves the policy is active.
 
 ### D7 — The run surface is a dsh profile; the manifest is written last
 
-`dsh --profile autotqft-run "<task>"` boots base, the bundle, and the run
-surface with startup-only patches inside a named `tmux` session with a fresh
-`DSH_HOME` and telemetry disabled. The `accounting` plugin folds durable
+A TypeScript launcher in the workspace prepares a fresh `DSH_HOME`, the
+profile, the route, an empty workspace, and the run root, refuses to run
+outside a named `tmux` session, and execs
+`dsh --profile autotqft-run "<task>"`, which boots base, the bundle, and the
+run surface with startup-only patches and telemetry disabled. The `accounting` plugin folds durable
 session events and tool results into a ledger; the worker keeps a ledger by
 candidate id; the run surface joins them, copies the session JSONL, and
 writes `autotqft-dsh-run@v1` last. Method labels carry the feedback-round
@@ -134,10 +136,11 @@ repository as ordinary reviewed source with lifecycle and tests.
 
 ### D10 — The standalone S1 runner is retained as an independent control
 
-`autotqft.search.pointed_bicharacter_proposer` stays claim-scoped with the
-named evidence role of independent request implementation; the
-finite-symmetry program's LLM mode must reproduce its request bytes under a
-focused equality control.
+`autotqft.search.pointed_bicharacter_proposer` stays claim-scoped as the
+only tool-free calibration arm and the independent request implementation.
+The dsh finite-symmetry LLM arm runs with tools on and is a distinct method
+label; a focused control requires its task prompt and stratum bytes to equal
+the standalone runner's, while its system prompt necessarily differs.
 
 ### D11 — Scheduling and layout
 
@@ -174,7 +177,8 @@ Phase 1 is complete when: both contracts validate their examples and are
 enforced by the worker and plugins; scripted mock-model tests with the real
 registry pass and one real four-slot relay run produces a conforming
 manifest with a visible canary denial and a demonstrated
-`profile_drift`; the finite-symmetry program reproduces the S1 request bytes;
+`profile_drift`; the dsh finite-symmetry arm's task prompt and stratum bytes equal the
+standalone runner's;
 the ordinary gate passes with `.ts` sources classified; and documentation
 names dsh as the single proposal host beside the direct stage entrypoints.
 

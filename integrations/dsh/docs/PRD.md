@@ -81,6 +81,7 @@ proposing run; no Python-side harness code.
 | **tool** | a `defineTool` registration in the `tools` plugin, one per program verb, named `autotqft_<program>_<verb>`; schemas derived from the program manifest |
 | **policy** | the `policy` plugin: `tools/pre-execute` decisions, `restrict()`, `guard()`, budget counters |
 | **run surface** | the `run-surface` plugin: parses `dsh --profile autotqft-run "<task>"`, creates one Agent, folds `session/event` and `tools/result` into the manifest, exits with the outcome |
+| **launcher** | `pnpm autotqft-run --program <name> --run-root <dir> "<task>"`: a TypeScript script in the workspace that prepares `DSH_HOME`, profile, route, workspace, and run root, refuses to run outside `tmux`, and execs the run profile |
 | **run manifest** | `autotqft-dsh-run@v1`, written last into the run root |
 
 ## 6. Architecture
@@ -218,7 +219,9 @@ nothing from there and the dynamic Cordis toolset is not mounted.
   keeps.
 - **Budget:** counters (slots, validation requests, verifier CPU seconds,
   wall seconds) are `policy` plugin state, checkpointed to the run root after
-  every change, never resumed across runs.
+  every change, never resumed across runs. Default validation budget equals
+  the slot count; the verifier CPU cap comes from the program manifest. The
+  tool-free standalone runner has no validation by construction.
 - **Worker containment:** the worker runs with the dsh process's privileges
   outside the sandbox; it opens the run root read-write, the checkout
   read-only, and nothing else; the repository's data-path guard applies to
@@ -244,10 +247,11 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
 
 ## 11. One candidate, traced
 
-1. Operator (or a launch script) creates the run root, a fresh `DSH_HOME`
-   with the `autotqft-run` profile and relay route, and an empty workspace,
-   then starts `tmux` and runs `dsh --profile autotqft-run "<task>"` with
-   `AUTOTQFT_PROGRAM=finite-symmetry`.
+1. Inside a named `tmux` session the operator runs
+   `pnpm autotqft-run --program finite-symmetry --run-root <dir> "<task>"`;
+   the launcher creates the run root, a fresh `DSH_HOME` with the
+   `autotqft-run` profile and relay route, and an empty workspace, then
+   execs `dsh --profile autotqft-run "<task>"`.
 2. Boot: `worker` spawns the Python worker, `tools` registers
    `autotqft_finite_symmetry_{describe,stratum,propose,materialize,validate}`,
    `policy` restricts and guards, `run-surface` runs the canary, then creates
@@ -264,13 +268,13 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-1 | Bundle installs with `dsh plugin add ./integrations/dsh/packages/bundle`; `--dump-config` shows exactly the specified rows | M |
+| FR-1 | Bundle installs with `dsh plugin add ./integrations/dsh/packages/bundle`; `--dump-config` shows exactly the specified rows; the launcher prepares a run end to end and refuses outside `tmux` | M |
 | FR-2 | Worker service spawns one Python process per session, speaks JSON-RPC, disposes to quiescence, fails loud on a missing interpreter or checkout | M |
 | FR-3 | Tools for program 3 are derived from its manifest; every canonical output carries the untrusted-authority literal | M |
 | FR-4 | Policy restricts, guards, and denies as in §9; denials appear as `tool/result` errors; canary required | M |
 | FR-5 | Run surface writes a conforming manifest last, exit code by outcome, `accounting_mismatch` and `profile_drift` typed | M |
 | FR-6 | Relay route through `llm-pi-ai`; route and model recorded; no DeepSeek credential needed | M |
-| FR-7 | Program 3 LLM mode reproduces the standalone S1 request bytes under a byte-equality control; the standalone runner stays as the independent control | M |
+| FR-7 | The dsh finite-symmetry LLM arm is a new method label (tools on); its task prompt and stratum bytes equal the standalone S1 runner's under a focused control; the standalone runner remains the only tool-free calibration arm | M |
 | FR-8 | `autotqft-web` profile for exploration; cannot write a manifest | S |
 | FR-9 | Program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported`-returning verbs | S |
 | FR-10 | Free-exploration manifest and `propose_program` quarantine | S |

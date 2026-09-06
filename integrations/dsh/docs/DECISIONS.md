@@ -41,7 +41,11 @@ edited. The repository-level acceptance is
 | 27 | `autotqft-web` reads a frozen snapshot of the checkout with `rings/`, `symmetry/`, `kb/`, and `sources/` removed, mounted read-only | human | nothing; full checkout |
 | 28 | Decision 9 confirmed: separate method label per feedback-round count, verifier CPU reported separately | human | one label with count; feedback runs never set allocation |
 
+| 29 | The dsh finite-symmetry LLM arm runs with tools on and is a new method label; it does not reproduce the tool-free four-plus-four calibration. The standalone S1 runner remains the only tool-free arm and the calibration comparison stays with it. The equality control against the standalone runner covers the task prompt and stratum bytes (the user message), not the system prompt, which dsh assembles with tool schemas | human | zero-tool single-step mode in dsh; both modes |
+| 30 | A TypeScript launcher in the workspace (`pnpm autotqft-run --program <name> --run-root <dir> "<task>"`) prepares fresh `DSH_HOME`, profile, `settings.yaml` route, empty workspace, and run root from `.autotqft/env.local` names, refuses to run outside `tmux`, then execs `dsh --profile autotqft-run` | human | shell script; manual steps |
+| 31 | Default validation budget: the tool-free standalone arm has 0 by construction; a dsh run may validate at most one candidate per proposal slot; verifier CPU cap per program manifest | human (answer given as "0 in calibration mode, equal to slots otherwise"; reconciled with 29 by the drafter) | always slots; unlimited |
+| 32 | Names confirmed: npm scope `@autotqft/dsh-*`, worker module `autotqft.dshworker`, profiles `autotqft-run` and `autotqft-web`; `ask_user_question` never visible in accounted runs | human | — |
+
 ## Open
 
-- npm scope for the plugin packages: `@autotqft/dsh-*` (drafter proposal); Python worker module name `autotqft.dshworker` (drafter proposal).
-- Whether `ask_user_question` is denied in SDK runs (drafter: yes, it cannot be answered).
+None.

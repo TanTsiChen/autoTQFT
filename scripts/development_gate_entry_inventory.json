@@ -116,6 +116,16 @@
    "composite_components": []
   },
   {
+   "entry_id": "g0-dsh-yield-report",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/dsh_yield_report_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "The dsh yield report groups autotqft-dsh-run manifests by program and method label and counts runs, candidates, allowed and denied validation requests, terminal positives, distinct identities among the scanned runs, and verifier CPU per terminal positive without granting any authority.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
    "entry_id": "g0-scientific-reference-check-mutations",
    "shell_group": "direct",
    "working_directory": ".",

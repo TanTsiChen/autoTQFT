@@ -50,7 +50,7 @@ def list_retained(params, worker, program):
 })
 def propose(params, worker, program):
     """Propose Deligne products of pairs of retained roots; writes one theory-candidate@v1 per pair."""
-    del program
+    program_name = program.manifest["name"]
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
@@ -88,7 +88,7 @@ def propose(params, worker, program):
         (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
         envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, CONSTRUCTOR.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
         (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
-        record = {"ordinal": ordinal, "pair": [left_id, right_id], "candidate_record_id": envelope["candidate_record_id"],
+        record = {"ordinal": ordinal, "program": program_name, "pair": [left_id, right_id], "candidate_record_id": envelope["candidate_record_id"],
                   "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed"}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}

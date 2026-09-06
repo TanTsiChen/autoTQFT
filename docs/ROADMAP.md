@@ -107,14 +107,16 @@ The current executable slice is:
    resume a relabelling; and
 6. keep external-database exhaustion and product activation outside this
    critical path; and
-7. run the accepted DeepSeek Harness integration
+7. keep the DeepSeek Harness integration
    ([ADR 0054](decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
-   [requirements](../integrations/dsh/docs/PRD.md)) as a secondary lane:
-   Phase 1 (workspace, bundle, worker, tools, policy, accounting, run
-   surface, finite-symmetry program), Phase 2 (web profile, stacking,
-   remaining programs as `unsupported` verbs), and Phase 3 (gauging and
-   extension constructors where the verifier domain permits). It yields to P1-A and P1-R
-   for main-workflow time and never touches a running computation.
+   [requirements](../integrations/dsh/docs/PRD.md)) as a secondary lane at
+   its minimum viable state (Phases 1, 2, and 4 landed; Phase 3 has the
+   extension constructor and a proposal-only gauging program). Its next
+   steps are an identity kernel that finishes rank-16 pointed products or a
+   smaller-rank constructor so stacking reaches a positive terminal, a
+   boson-condensation constructor for gauging, and the allocation
+   controller (Phase 5). It yields to P1-A and P1-R for main-workflow time
+   and never touches a running computation.
 
 P1-A remains the primary scientific code-development lane. P1-R remains a
 required repository objective, but the completed reverse audit makes another

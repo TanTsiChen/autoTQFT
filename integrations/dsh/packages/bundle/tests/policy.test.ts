@@ -34,11 +34,20 @@ describe('autotqft policy and tools', () => {
   it('registers one tool per verb and forwards to the worker', async () => {
     const { ctx, calls, execute } = await compose()
     const names = ctx.tools.schemas().map(s => s.name).filter(n => n !== CANARY_TOOL).sort()
-    expect(names).toEqual(['autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_validate', 'autotqft_list_programs'])
+    expect(names).toEqual(['autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_lookup', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_validate', 'autotqft_list_programs'])
     const result = await execute('autotqft_finite_symmetry_propose', { slots: 2 })
     expect(result.isError).not.toBe(true)
     expect(calls).toContainEqual(['finite-symmetry.propose', { slots: 2 }])
     expect(text(result)).toContain('theory-candidate-sha256:')
+  })
+
+  it('denies a verb whose firewall class exceeds the program class', async () => {
+    const { ctx, execute, calls } = await compose()
+    expect(ctx.autotqftPolicy.allowed.has('autotqft_finite_symmetry_lookup')).toBe(false)
+    const result = await execute('autotqft_finite_symmetry_lookup', {})
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain('firewall class external_rows above program class source_blind')
+    expect(calls.filter(c => c[0] === 'finite-symmetry.lookup')).toHaveLength(0)
   })
 
   it('denies the canary and any tool outside the allowlist', async () => {

@@ -2,10 +2,14 @@
  * `ctx.autotqftWorker`: one Python worker per session, spawned through
  * `ctx.subprocess`, speaking newline-delimited JSON-RPC 2.0 on stdio. The
  * service exposes typed `call()` plus the `hello` facts; it owns process
- * lifetime and disposes the child to quiescence with the plugin.
+ * lifetime and disposes the child to quiescence with the plugin. The child's
+ * stderr (progress events, tracebacks) goes to `<run root>/worker.log`, never
+ * to the terminal that may be rendering a user interface.
  * @module @autotqft/dsh-bundle/worker
  */
 
+import { createWriteStream, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Context, Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
@@ -53,6 +57,7 @@ interface Pending {
   resolve: (value: unknown) => void
   reject: (error: Error) => void
   timer: NodeJS.Timeout
+  release: () => void
 }
 
 /** The worker bridge service. */
@@ -68,11 +73,14 @@ export default class AutotqftWorker extends Service {
   private readonly abort = new AbortController()
   /** Resolves once the child answered `hello`; dependent plugins await it before reading programs. */
   readonly ready: Promise<WorkerHello>
+  /** Where the child's stderr is appended, or `null` when there is no run root. */
+  readonly logPath: string | null
 
   constructor(ctx: Context, readonly config: Config) {
     super(ctx, 'autotqftWorker')
+    this.logPath = config.runRoot === '' ? null : join(config.runRoot, 'worker.log')
     this.ready = this.launch()
-    ctx.effect(() => () => { void this.shutdown() })
+    ctx.effect(() => () => this.shutdown())
   }
 
   /** Identity facts returned by the worker's `hello`, bound into run manifests. */
@@ -97,11 +105,15 @@ export default class AutotqftWorker extends Service {
       AUTOTQFT_RUN_ROOT: this.config.runRoot,
       AUTOTQFT_PROGRAM: this.config.program,
       PYTHONDONTWRITEBYTECODE: '1',
+      ...process.env.AUTOTQFT_IDENTITY_WALL_SECONDS === undefined ? {} : { AUTOTQFT_IDENTITY_WALL_SECONDS: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS },
+      ...process.env.AUTOTQFT_RETAINED_ROOTS === undefined ? {} : { AUTOTQFT_RETAINED_ROOTS: process.env.AUTOTQFT_RETAINED_ROOTS },
     }
+    // The trailing marker is ignored by the worker; it lets an operator find
+    // and stop this run's process tree by run root (`pgrep -f`).
     this.handle = this.ctx.subprocess.spawn({
-      argv: [this.config.python, '-B', '-m', 'autotqft.dshworker'],
+      argv: [this.config.python, '-B', '-m', 'autotqft.dshworker', '--run-root', this.config.runRoot === '' ? '-' : this.config.runRoot],
       cwd: this.config.checkout,
-      stdio: { stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' },
+      stdio: { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' },
       graceMs: 5000,
       signal: this.abort.signal,
       env,
@@ -110,15 +122,31 @@ export default class AutotqftWorker extends Service {
     if (stdout === undefined || this.handle.stdin === undefined) {
       throw new Error('autotqft worker spawn returned no stdio pipes')
     }
+    const stderr = this.handle.stderr
+    if (stderr !== undefined) {
+      if (this.logPath === null) stderr.pipe(process.stderr, { end: false })
+      else {
+        mkdirSync(this.config.runRoot, { recursive: true })
+        stderr.pipe(createWriteStream(this.logPath, { flags: 'a' }))
+      }
+    }
     const lines = createInterface({ input: stdout, crlfDelay: Infinity })
     lines.on('line', line => this.onLine(line))
-    void this.handle.done.then(outcome => {
-      if (this.exitState === 'running') this.exitState = outcome.signal === null ? 'crashed' : 'killed'
+    const settle = (reason: string): void => {
       for (const [id, entry] of this.pending) {
         clearTimeout(entry.timer)
-        entry.reject(new WorkerError({ class: 'implementation_failure', reason: `worker exited before answering request ${String(id)}` }, -32000))
+        entry.release()
+        entry.reject(new WorkerError({ class: 'implementation_failure', reason: `${reason} before answering request ${String(id)}` }, -32000))
       }
       this.pending.clear()
+    }
+    this.handle.done.then(outcome => {
+      if (this.exitState === 'running') this.exitState = outcome.signal === null ? 'crashed' : 'killed'
+      settle('worker exited')
+    }, (error: unknown) => {
+      // Spawn-level failure (missing interpreter, EACCES): fail loud, never hang behind the request timer.
+      if (this.exitState === 'running') this.exitState = 'crashed'
+      settle(`worker could not be spawned (${error instanceof Error ? error.message : String(error)})`)
     })
     this.helloFacts = (await this.call('hello', {})) as WorkerHello
     return this.helloFacts
@@ -128,12 +156,15 @@ export default class AutotqftWorker extends Service {
   async shutdown(): Promise<void> {
     if (this.handle === undefined) return
     if (this.exitState === 'running') {
+      // Issue the request while still `running`, then mark disposal before the
+      // exit is observed so a clean exit is never recorded as a crash.
+      const farewell = this.call('shutdown', {}, 5000)
+      this.exitState = 'disposed'
       try {
-        await this.call('shutdown', {}, 5000)
+        await farewell
       } catch {
         // The child may already be gone; escalation below covers it.
       }
-      this.exitState = 'disposed'
     }
     this.abort.abort()
     await this.handle.done.catch(() => undefined)
@@ -145,20 +176,33 @@ export default class AutotqftWorker extends Service {
    * @param method - verb name (`hello`, `list_programs`, `<program>.<verb>`, `shutdown`).
    * @param params - JSON arguments already validated by the tool schema.
    * @param timeoutMs - optional per-call override.
+   * @param signal - the caller's cancellation; an abort rejects the call as `unresolved`
+   *   (the child finishes or refuses on its own; a late reply is dropped).
    * @returns the worker's canonical JSON result.
    */
-  call(method: string, params: Record<string, unknown>, timeoutMs = this.config.requestTimeoutMs): Promise<unknown> {
+  call(method: string, params: Record<string, unknown>, timeoutMs = this.config.requestTimeoutMs, signal?: AbortSignal): Promise<unknown> {
     const stdin = this.handle?.stdin
     if (stdin === undefined || this.exitState !== 'running') {
       return Promise.reject(new WorkerError({ class: 'implementation_failure', reason: 'autotqft worker is not running' }, -32000))
     }
+    if (signal?.aborted === true) {
+      return Promise.reject(new WorkerError({ class: 'unresolved', reason: `worker request ${method} was cancelled before dispatch` }, -32002))
+    }
     const id = this.nextId++
     return new Promise<unknown>((resolve, reject) => {
+      const onAbort = (): void => {
+        this.pending.delete(id)
+        clearTimeout(timer)
+        reject(new WorkerError({ class: 'unresolved', reason: `worker request ${method} was cancelled by the caller` }, -32002))
+      }
+      const release = (): void => { signal?.removeEventListener('abort', onAbort) }
       const timer = setTimeout(() => {
         this.pending.delete(id)
+        release()
         reject(new WorkerError({ class: 'unresolved', reason: `worker request ${method} exceeded ${String(timeoutMs)} ms` }, -32001))
       }, timeoutMs)
-      this.pending.set(id, { resolve, reject, timer })
+      signal?.addEventListener('abort', onAbort, { once: true })
+      this.pending.set(id, { resolve, reject, timer, release })
       stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
     })
   }
@@ -176,6 +220,7 @@ export default class AutotqftWorker extends Service {
     if (entry === undefined) return
     this.pending.delete(frame.id)
     clearTimeout(entry.timer)
+    entry.release()
     if (frame.error !== undefined) {
       const data = frame.error.data as Partial<WorkerErrorData> | undefined
       entry.reject(new WorkerError({

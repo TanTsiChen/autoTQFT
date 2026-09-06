@@ -260,6 +260,37 @@ Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily
 supported now.
 
+## DeepSeek Harness surface
+
+The proposal host is the external DeepSeek Harness (`dsh`), pinned by
+`.agents/skills/deepseek-harness/references/pin.json`. Everything about
+building, launching, and testing it is owned by
+[integrations/dsh/README.md](../integrations/dsh/README.md). In short:
+
+```sh
+source .autotqft/env.local
+export AUTOTQFT_DSH_BIN="$HOME/<work>/dsh-cli/node_modules/.bin/dsh"   # the pinned CLI, machine-local
+cd integrations/dsh && corepack pnpm install && ./node_modules/.bin/tsc -b
+node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
+  --route relay-openai --model <model> --effort high \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" "<task>"     # accounted run, inside tmux
+node packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
+  --route relay-openai --model <model> --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%s)"   # browser surface
+python integrations/dsh/e2e/dsh_e2e.py --model <model> --effort high            # interactive end-to-end test
+python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   # yield by program and method label
+```
+
+`--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
+wall budget for the exact identity subprocess; exhaustion is reported as the
+typed nonresult `unresolved`, never as a verdict.
+Relay routes come from environment variable names only (`ANTHROPIC_BASE_URL`,
+`ANTHROPIC_AUTH_TOKEN`, `AUTOTQFT_ANTHROPIC_MODEL`, `AUTOTQFT_CODEX_BASE_URL`,
+`AUTOTQFT_CODEX_MODEL`, `OPENAI_API_KEY`); `DSH_HOME` always lives under the
+run root outside the checkout; telemetry is disabled by the launcher. A run
+root without `autotqft-dsh-run.json` is a failed attempt. Nothing produced on
+this surface carries scientific, execution, resume, writer, or product
+authority.
+
 ## Heavy computations
 
 A route is known-long when prior runs reached long wall time, it enters an

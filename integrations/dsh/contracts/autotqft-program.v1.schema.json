@@ -223,13 +223,26 @@
   {
    "properties": {
     "verbs": {
-     "contains": {
-      "properties": {
-       "role": {
-        "const": "propose"
+     "anyOf": [
+      {
+       "contains": {
+        "properties": {
+         "role": {
+          "const": "propose"
+         }
+        }
+       }
+      },
+      {
+       "contains": {
+        "properties": {
+         "role": {
+          "const": "propose_program"
+         }
+        }
        }
       }
-     }
+     ]
     }
    }
   },

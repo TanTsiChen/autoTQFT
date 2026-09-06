@@ -66,7 +66,7 @@ def stratum(params, worker, program):
 })
 def propose(params, worker, program):
     """Fill proposal slots with matrix codes from the stratum and write one theory-candidate@v1 document per slot."""
-    del program
+    program_name = program.manifest["name"]
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
@@ -97,7 +97,7 @@ def propose(params, worker, program):
             "symmetry_coordinate", kind, ruleset)
         candidate_file = stem + "-candidate.json"
         (root / candidate_file).write_bytes(CI.canonical_bytes(envelope))
-        record = {"ordinal": ordinal, "matrix_code": code,
+        record = {"ordinal": ordinal, "program": program_name, "matrix_code": code,
                   "candidate_record_id": envelope["candidate_record_id"],
                   "artifact": "candidates/" + candidate_file,
                   "outcome": "proposed"}

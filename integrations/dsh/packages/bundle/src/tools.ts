@@ -1,7 +1,8 @@
 /**
  * Derives one `defineTool` registration per worker verb of the programs the
  * worker serves. Tool bodies forward to the worker and return its canonical
- * value; a worker refusal becomes a typed tool error the model can read.
+ * value; a worker refusal becomes a typed tool error the model can read; the
+ * dispatch's cancellation signal is forwarded so an aborted call settles.
  * @module @autotqft/dsh-bundle/tools
  */
 
@@ -54,11 +55,11 @@ export async function apply(ctx: Context): Promise<void> {
   await worker.ready
   ctx.tools.register(defineTool({
     name: LIST_PROGRAMS_TOOL,
-    description: 'List every autoTQFT proposal program with its coordinate, firewall class, and constructor state. Programs without a constructor register no propose/materialize/validate tools. [untrusted proposal method, no validity authority]',
+    description: 'List every autoTQFT proposal program with its coordinate, firewall class, constructor state, verbs, and whether it is served in this session. Programs without a constructor register describe and propose only; their propose returns the typed nonresult unsupported. [untrusted proposal method, no validity authority]',
     parameters: {},
     output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
-    async execute() {
-      return await worker.call('list_programs', {}) as never
+    async execute(_args, exec) {
+      return await worker.call('list_programs', {}, undefined, exec.signal) as never
     },
   }))
   for (const program of worker.programs) {
@@ -74,14 +75,12 @@ export async function apply(ctx: Context): Promise<void> {
         },
         async execute(args, exec) {
           try {
-            return await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>) as never
+            return await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal) as never
           } catch (error) {
             if (error instanceof WorkerError) {
               throw new Error(`${error.data.class}: ${error.data.reason}`)
             }
             throw error
-          } finally {
-            void exec
           }
         },
       }))

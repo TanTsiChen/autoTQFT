@@ -14,6 +14,6 @@
       inject: [autotqftRunStartup]
       config:
         task: !!js ctx.autotqftRunStartup.task
-        route: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
-        model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+        profile: !!js process.env.AUTOTQFT_DSH_PROFILE ?? 'autotqft-run'
+        dshHome: !!js process.env.DSH_HOME ?? ''
         tmuxSession: !!js process.env.AUTOTQFT_TMUX_SESSION ?? ''

@@ -7,18 +7,51 @@
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "exports": {
-    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
-    "./worker": { "types": "./lib/worker.d.ts", "default": "./lib/worker.js" },
-    "./tools": { "types": "./lib/tools.d.ts", "default": "./lib/tools.js" },
-    "./policy": { "types": "./lib/policy.d.ts", "default": "./lib/policy.js" },
-    "./accounting": { "types": "./lib/accounting.d.ts", "default": "./lib/accounting.js" },
-    "./run-surface": { "types": "./lib/run-surface.d.ts", "default": "./lib/run-surface.js" },
-    "./run-startup": { "types": "./lib/run-startup.d.ts", "default": "./lib/run-startup.js" },
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./worker": {
+      "types": "./lib/worker.d.ts",
+      "default": "./lib/worker.js"
+    },
+    "./tools": {
+      "types": "./lib/tools.d.ts",
+      "default": "./lib/tools.js"
+    },
+    "./policy": {
+      "types": "./lib/policy.d.ts",
+      "default": "./lib/policy.js"
+    },
+    "./accounting": {
+      "types": "./lib/accounting.d.ts",
+      "default": "./lib/accounting.js"
+    },
+    "./run-surface": {
+      "types": "./lib/run-surface.d.ts",
+      "default": "./lib/run-surface.js"
+    },
+    "./run-startup": {
+      "types": "./lib/run-startup.d.ts",
+      "default": "./lib/run-startup.js"
+    },
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./web-workspace": {
+      "types": "./lib/web-workspace.d.ts",
+      "default": "./lib/web-workspace.js"
+    }
   },
-  "files": ["lib/*.js", "lib/*.d.ts", "cordis.patch.yml"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "files": [
+    "lib/*.js",
+    "lib/*.d.ts",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "dependencies": {
     "commander": "^14.0.0"
   },
@@ -34,6 +67,7 @@
     "@deepseek-ai/dsh-subprocess": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-system-prompt": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-tools": "^0.1.2-rc.1",
-    "@deepseek-ai/schemastery": "*"
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-workspace": "^0.1.2-rc.1"
   }
 }

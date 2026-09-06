@@ -1,4 +1,4 @@
-"""Focused controls for the dsh worker: hello facts, refusals, propose, materialize."""
+"""Focused controls for the dsh worker: hello facts, refusals, propose, materialize, quarantine, stdin hygiene."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
+import threading
 import unittest
 
 from autotqft import dshworker as WORKER
@@ -39,10 +41,12 @@ class DshWorkerTest(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 4, "method": "other.describe", "params": {}},
                 {"jsonrpc": "2.0", "id": 5, "method": "finite-symmetry.validate", "params": {"candidate_record_id": "theory-candidate-sha256:" + "0" * 64}},
                 {"jsonrpc": "2.0", "id": 6, "method": "ledger", "params": {}},
+                {"jsonrpc": "2.0", "id": 7, "method": "list_programs", "params": {}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             hello = replies[1]["result"]
             self.assertEqual(hello["module"], "autotqft.dshworker")
+            self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
                              ["describe", "stratum", "propose", "materialize", "validate"])
@@ -56,7 +60,16 @@ class DshWorkerTest(unittest.TestCase):
             ledger = replies[6]["result"]
             self.assertEqual(len(ledger["candidates"]), 3)
             self.assertEqual(ledger["validations"], [])
+            listed = {p["name"]: p for p in replies[7]["result"]["programs"]}
+            self.assertEqual(set(listed), {"rings", "symmetry", "finite-symmetry", "gauging", "extension",
+                                           "stacking", "orbifold", "free-exploration"})
+            self.assertTrue(listed["finite-symmetry"]["served_in_this_session"])
+            self.assertFalse(listed["rings"]["served_in_this_session"])
+            self.assertEqual(listed["rings"]["constructor_state"], "proposal_only")
             self.assertEqual(replies[9]["result"], {"ok": True})
+            on_disk = json.loads((Path(root) / "worker" / "ledger.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(on_disk["candidates"]), 3)
+            self.assertEqual(on_disk["authority"], WORKER.AUTHORITY)
             # materialize in a second session over the same run root is refused: ledger is per session
             replies = _serve(root, "finite-symmetry", [
                 {"jsonrpc": "2.0", "id": 1, "method": "finite-symmetry.materialize",
@@ -86,6 +99,46 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(replies[3]["result"]["outcome"], "complete_materialization_only")
             self.assertTrue(replies[3]["result"]["construction_id"].startswith("symmetry-pointed-bicharacter-construction-sha256-"))
 
+    def test_extension_program_proposes_and_materializes_z2_z4(self):
+        with tempfile.TemporaryDirectory() as root:
+            replies = _serve(root, "extension", [
+                {"jsonrpc": "2.0", "id": 1, "method": "extension.describe", "params": {}},
+                {"jsonrpc": "2.0", "id": 2, "method": "extension.propose", "params": {"slots": 2}},
+                {"jsonrpc": "2.0", "id": 3, "method": "extension.propose", "params": {"slots": 1, "parameter_codes": ["p00-q0"]}},
+                {"jsonrpc": "2.0", "id": 4, "method": "extension.propose", "params": {"slots": 1, "extension_group": "Z3 x Z9"}},
+                {"jsonrpc": "2.0", "id": 5, "method": "extension.materialize", "params": {"candidate_record_id": "later"}},
+                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
+            ])
+            self.assertEqual(replies[1]["result"]["supported_extensions"], ["Z2 x Z4"])
+            self.assertEqual(replies[2]["result"]["ruleset"], "deterministic-z2-z4-quadratic-form-enumeration@v1")
+            self.assertEqual([c["outcome"] for c in replies[2]["result"]["candidates"]], ["proposed", "proposed"])
+            self.assertEqual(replies[3]["result"]["candidates"][0]["parameter_code"], "p00-q0")
+            self.assertEqual(replies[4]["error"]["data"]["class"], "unsupported")
+            self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
+            # A fresh session over a fresh root: the first slot's record id is content-bound, so it is known in advance.
+            record_id = replies[2]["result"]["candidates"][0]["candidate_record_id"]
+            replies = _serve(root + "/m", "extension", [
+                {"jsonrpc": "2.0", "id": 2, "method": "extension.propose", "params": {"slots": 1}},
+                {"jsonrpc": "2.0", "id": 3, "method": "extension.materialize", "params": {"candidate_record_id": record_id}},
+                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
+            ])
+            self.assertEqual(replies[3]["result"]["outcome"], "complete_materialization_only")
+            self.assertEqual(replies[3]["result"]["rank"], 8)
+
+    def test_proposal_only_programs_refuse_as_unsupported(self):
+        for program in ("rings", "symmetry", "gauging", "orbifold"):
+            with tempfile.TemporaryDirectory() as root:
+                replies = _serve(root, program, [
+                    {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
+                    {"jsonrpc": "2.0", "id": 2, "method": program + ".describe", "params": {}},
+                    {"jsonrpc": "2.0", "id": 3, "method": program + ".propose", "params": {"slots": 1, "sketch": "a sketch"}},
+                    {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
+                ])
+                self.assertEqual([v["name"] for v in replies[1]["result"]["programs"][0]["verbs"]], ["describe", "propose"])
+                self.assertEqual(replies[2]["result"]["constructor_state"], "proposal_only")
+                self.assertEqual(replies[3]["error"]["data"]["class"], "unsupported")
+                self.assertFalse((Path(root) / "candidates").exists())
+
     def test_unknown_program_refuses_before_any_verb(self):
         with tempfile.TemporaryDirectory() as root:
             replies = _serve(root, "no-such-program", [
@@ -94,15 +147,139 @@ class DshWorkerTest(unittest.TestCase):
             ])
             self.assertEqual(replies[1]["error"]["data"]["class"], "invalid_request")
 
-    def test_free_exploration_serves_constructor_backed_programs_only(self):
+    def test_free_exploration_serves_constructor_backed_programs_and_quarantine(self):
         with tempfile.TemporaryDirectory() as root:
+            manifest = json.loads((Path(WORKER.__file__).parent / "search" / "programs" / "rings" / "program.json").read_text())
             replies = _serve(root, "free-exploration", [
                 {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
+                {"jsonrpc": "2.0", "id": 2, "method": "free-exploration.describe", "params": {}},
+                {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.propose", "params": {"slots": 1}},
+                {"jsonrpc": "2.0", "id": 4, "method": "free-exploration.propose_program",
+                 "params": {"name": "near-group-z3", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "def propose(): pass\n", "rationale": "why"}},
+                {"jsonrpc": "2.0", "id": 5, "method": "free-exploration.propose_program",
+                 "params": {"name": "rings", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "x"}},
+                {"jsonrpc": "2.0", "id": 6, "method": "free-exploration.propose_program",
+                 "params": {"name": "Bad Name", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "x"}},
+                {"jsonrpc": "2.0", "id": 7, "method": "rings.propose", "params": {"slots": 1}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
-            names = [p["name"] for p in replies[1]["result"]["programs"]]
-            self.assertIn("finite-symmetry", names)
-            self.assertTrue(all(p["constructor_state"] == "exists" for p in replies[1]["result"]["programs"]))
+            programs = {p["name"]: p for p in replies[1]["result"]["programs"]}
+            self.assertEqual(set(programs), {"finite-symmetry", "stacking", "extension", "free-exploration"})
+            self.assertTrue(all(p["constructor_state"] == "exists" for n, p in programs.items() if n != "free-exploration"))
+            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"], ["extension", "finite-symmetry", "stacking"])
+            self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
+            quarantine = replies[4]["result"]
+            self.assertEqual(quarantine["path"], "program-proposals/near-group-z3")
+            self.assertTrue(quarantine["quarantined"] and not quarantine["loaded"])
+            written = json.loads((Path(root) / "program-proposals" / "near-group-z3" / "program.json").read_text())
+            self.assertEqual(written["constructor_state"], "proposal_only")
+            self.assertEqual(written["lifecycle"], "claim-scoped")
+            self.assertEqual(written["name"], "near-group-z3")
+            self.assertTrue((Path(root) / "program-proposals" / "near-group-z3" / "verbs.py.txt").is_file())
+            self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
+            self.assertEqual(replies[6]["error"]["data"]["class"], "invalid_request")
+            self.assertEqual(replies[7]["error"]["data"]["class"], "invalid_request")
+
+    def test_refusals_survive_the_module_entry_point(self):
+        """Run the worker exactly as dsh does (python -m) and check typed refusals are not implementation failures."""
+        import subprocess
+        with tempfile.TemporaryDirectory() as root:
+            frames = [
+                {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
+                {"jsonrpc": "2.0", "id": 2, "method": "finite-symmetry.propose", "params": {"slots": 99}},
+                {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.materialize", "params": {"candidate_record_id": "nope"}},
+                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
+            ]
+            env = dict(os.environ, AUTOTQFT_RUN_ROOT=root, AUTOTQFT_PROGRAM="finite-symmetry",
+                       PYTHONPATH=os.fspath(Path(WORKER.__file__).resolve().parents[1]))
+            completed = subprocess.run(
+                [sys.executable, "-B", "-m", "autotqft.dshworker"], input="".join(json.dumps(f) + "\n" for f in frames),
+                capture_output=True, text=True, env=env, timeout=120, check=False)
+            self.assertEqual(completed.returncode, 0, completed.stderr[-500:])
+            replies = {f["id"]: f for f in (json.loads(l) for l in completed.stdout.splitlines() if l.startswith("{"))}
+            self.assertEqual(replies[1]["result"]["selected_program"], "finite-symmetry")
+            self.assertEqual(replies[2]["error"]["data"]["class"], "invalid_request")
+            self.assertEqual(replies[3]["error"]["data"]["class"], "invalid_request")
+            self.assertEqual(replies[9]["result"], {"ok": True})
+        with tempfile.TemporaryDirectory() as root:
+            env = dict(os.environ, AUTOTQFT_RUN_ROOT=root, AUTOTQFT_PROGRAM="rings",
+                       PYTHONPATH=os.fspath(Path(WORKER.__file__).resolve().parents[1]))
+            completed = subprocess.run(
+                [sys.executable, "-B", "-m", "autotqft.dshworker"],
+                input=json.dumps({"jsonrpc": "2.0", "id": 2, "method": "rings.propose", "params": {"slots": 1}}) + "\n"
+                + json.dumps({"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}}) + "\n",
+                capture_output=True, text=True, env=env, timeout=120, check=False)
+            replies = {f["id"]: f for f in (json.loads(l) for l in completed.stdout.splitlines() if l.startswith("{"))}
+            self.assertEqual(replies[2]["error"]["data"]["class"], "unsupported")
+
+    def test_validation_outcome_classes_follow_the_exception_chain(self):
+        from autotqft.search.programs import validate as VALIDATE
+        from autotqft.evidence import finite_symmetry as BRIDGE
+        from autotqft.verification import finite_symmetry as VERIFICATION
+        from autotqft.identity import complete_scalar as IDENTITY
+
+        def chained(outer, inner):
+            try:
+                try:
+                    raise inner
+                except Exception as cause:
+                    raise outer from cause
+            except Exception as exc:
+                return exc
+
+        def rejected():
+            return BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry candidate did not reach one verified result")
+
+        cases = [
+            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("completion has the wrong finite-symmetry verifier binding")), "unsupported"),
+            (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
+            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
+            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome DISPROVED)")), "verifier_rejection"),
+            (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "verifier_rejection"),
+            (chained(rejected(), MemoryError()), "unresolved"),
+        ]
+        for exc, expected in cases:
+            outcome, reason = VALIDATE.classify(exc)
+            self.assertEqual(outcome, expected, reason)
+            self.assertNotIn("Traceback", reason)
+        self.assertEqual(VALIDATE.stage_of(cases[1][0]), "identity")
+        self.assertEqual(VALIDATE.stage_of(cases[3][0]), "verification")
+        self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "retention")
+
+    def test_reader_survives_a_nonblocking_stdin_descriptor(self):
+        """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""
+        read_fd, write_fd = os.pipe()
+        os.set_blocking(read_fd, False)
+        frames = [
+            {"jsonrpc": "2.0", "id": 1, "method": "list_programs", "params": {}},
+            {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
+        ]
+
+        def writer():
+            import time
+            time.sleep(0.2)
+            for frame in frames:
+                os.write(write_fd, (json.dumps(frame) + "\n").encode("utf-8"))
+                time.sleep(0.2)
+            os.close(write_fd)
+
+        thread = threading.Thread(target=writer)
+        thread.start()
+        stdout = io.StringIO()
+        previous = os.environ.get("AUTOTQFT_PROGRAM")
+        os.environ["AUTOTQFT_PROGRAM"] = "finite-symmetry"
+        try:
+            with os.fdopen(read_fd, "r", encoding="utf-8") as stdin:
+                WORKER.serve(stdin, stdout)
+        finally:
+            thread.join()
+            if previous is None:
+                os.environ.pop("AUTOTQFT_PROGRAM", None)
+            else:
+                os.environ["AUTOTQFT_PROGRAM"] = previous
+        replies = {f["id"]: f for f in (json.loads(l) for l in stdout.getvalue().splitlines())}
+        self.assertIn(1, replies)
+        self.assertEqual(replies[9]["result"], {"ok": True})
 
 
 if __name__ == "__main__":

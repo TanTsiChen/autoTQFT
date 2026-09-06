@@ -5,11 +5,18 @@ Speaks newline-delimited JSON-RPC 2.0 on stdio.  Dispatches program verbs to
 Returns record ids, run-root paths, typed outcomes, and identity status only;
 exact bytes stay in the run root.  Every result carries the untrusted
 authority literal and no verb can write scientific state.
+
+Process hygiene: an exact backend child that shares this process's standard
+descriptors can flip them to non-blocking mode; the request reader therefore
+reasserts blocking mode on every read.  When run as a module the JSON-RPC
+channel is a private duplicate of the original stdout and the ordinary
+stdout is redirected onto stderr, so stray prints never corrupt a frame.
 """
 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -22,6 +29,7 @@ from autotqft.search import programs as PROGRAMS
 
 
 AUTHORITY = "untrusted_proposal_only_no_verdict_no_writer"
+FREE_EXPLORATION = "free-exploration"
 _HERE = Path(__file__).resolve()
 _REPO = _HERE.parents[2]
 
@@ -39,7 +47,7 @@ def _git(*args):
     try:
         return subprocess.run(
             ["git", *args], cwd=_REPO, capture_output=True, text=True,
-            check=True, timeout=30).stdout.strip()
+            check=True, timeout=30, stdin=subprocess.DEVNULL).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -49,14 +57,18 @@ class Worker:
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         self.registry = PROGRAMS.registry()
-        self.ledger = {"candidates": [], "validations": [], "errors": []}
+        self.ledger = {"program": program, "candidates": [], "validations": [],
+                       "program_proposals": [], "errors": []}
         if self.run_root is not None:
             self.run_root.mkdir(parents=True, exist_ok=True)
 
     def _served(self):
-        if self.program == "free-exploration":
-            return [p for p in self.registry.values()
-                    if p.manifest["constructor_state"] == "exists"]
+        if self.program == FREE_EXPLORATION:
+            served = [p for p in self.registry.values()
+                      if p.manifest["constructor_state"] == "exists"]
+            if FREE_EXPLORATION in self.registry:
+                served.append(self.registry[FREE_EXPLORATION])
+            return served
         try:
             return [self.registry[self.program]]
         except KeyError as exc:
@@ -72,19 +84,44 @@ class Worker:
             "python_version": platform.python_version(),
             "checkout_commit": commit,
             "dirty_tree": dirty,
+            "selected_program": self.program,
             "programs": [p.advertise() for p in self._served()],
         }
 
     def list_programs(self, _params):
-        return {"authority": AUTHORITY, "programs": [
+        served = {p.manifest["name"] for p in self._served_or_empty()}
+        return {"authority": AUTHORITY, "selected_program": self.program, "programs": [
             {"name": p.manifest["name"], "coordinate": p.manifest["coordinate"],
              "constructor_state": p.manifest["constructor_state"],
              "firewall_class": p.manifest["firewall_class"],
+             "verbs": [v["name"] for v in p.manifest["verbs"]],
+             "served_in_this_session": p.manifest["name"] in served,
              "description": p.manifest["description"]}
             for p in self.registry.values()]}
 
+    def _served_or_empty(self):
+        try:
+            return self._served()
+        except WorkerRefused:
+            return []
+
     def ledger_view(self, _params):
-        return {"authority": AUTHORITY, **self.ledger}
+        """The ledger without local tracebacks (those stay in the on-disk copy)."""
+        view = dict(self.ledger)
+        view["errors"] = [{k: v for k, v in e.items() if k != "traceback"}
+                          for e in self.ledger["errors"]]
+        return {"authority": AUTHORITY, **view}
+
+    def checkpoint(self):
+        """Write the on-disk ledger after every request; the manifest falls back to it."""
+        if self.run_root is None:
+            return
+        directory = self.run_root / "worker"
+        directory.mkdir(parents=True, exist_ok=True)
+        staged = directory / "ledger.json.tmp"
+        staged.write_text(json.dumps({"authority": AUTHORITY, **self.ledger}, sort_keys=True, indent=1) + "\n",
+                          encoding="utf-8")
+        os.replace(staged, directory / "ledger.json")
 
     def dispatch(self, method, params):
         if method == "hello":
@@ -109,10 +146,46 @@ def _error(cls, reason, code):
     return {"code": code, "message": reason, "data": {"class": cls, "reason": reason}}
 
 
+def _reassert_blocking(*streams):
+    """Undo a child's O_NONBLOCK flip on a descriptor this process shares."""
+    for stream in streams:
+        try:
+            os.set_blocking(stream.fileno(), True)
+        except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
+            continue
+
+
+def _frames(stdin):
+    """Yield one request line at a time from a descriptor or any text stream."""
+    try:
+        fd = stdin.fileno()
+    except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
+        fd = None
+    if fd is None:
+        for line in stdin:
+            yield line
+        return
+    buffer = b""
+    while True:
+        _reassert_blocking(stdin)
+        try:
+            chunk = os.read(fd, 65536)
+        except (BlockingIOError, InterruptedError):
+            continue
+        if not chunk:
+            if buffer:
+                yield buffer.decode("utf-8", "replace")
+            return
+        buffer += chunk
+        while b"\n" in buffer:
+            line, buffer = buffer.split(b"\n", 1)
+            yield line.decode("utf-8", "replace")
+
+
 def serve(stdin=sys.stdin, stdout=sys.stdout):
     worker = Worker(os.environ.get("AUTOTQFT_RUN_ROOT", ""),
                     os.environ.get("AUTOTQFT_PROGRAM", "finite-symmetry"))
-    for line in stdin:
+    for line in _frames(stdin):
         line = line.strip()
         if not line:
             continue
@@ -121,25 +194,31 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
             request_id = frame.get("id")
             method = frame["method"]
             params = frame.get("params") or {}
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, AttributeError):
             continue
         if method == "shutdown":
+            worker.checkpoint()
             _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": {"ok": True}})
             return 0
         try:
             result = worker.dispatch(method, params)
             reply = {"jsonrpc": "2.0", "id": request_id, "result": result}
-        except WorkerRefused as exc:
-            worker.ledger["errors"].append({"method": method, "class": exc.cls, "reason": exc.reason})
-            reply = {"jsonrpc": "2.0", "id": request_id, "error": _error(exc.cls, exc.reason, -32010)}
-        except Exception as exc:  # implementation failure: traceback stays local
-            worker.ledger["errors"].append({
-                "method": method, "class": "implementation_failure",
-                "reason": type(exc).__name__, "traceback": traceback.format_exc()})
-            reply = {"jsonrpc": "2.0", "id": request_id,
-                     "error": _error("implementation_failure",
-                                     "worker verb failed: " + type(exc).__name__, -32011)}
+        except Exception as exc:
+            if _is_refusal(exc):
+                # A typed nonresult; the class survives a __main__ import of this module.
+                worker.ledger["errors"].append({"method": method, "class": exc.cls, "reason": exc.reason})
+                reply = {"jsonrpc": "2.0", "id": request_id, "error": _error(exc.cls, exc.reason, -32010)}
+            else:  # implementation failure: traceback stays local
+                worker.ledger["errors"].append({
+                    "method": method, "class": "implementation_failure",
+                    "reason": type(exc).__name__, "traceback": traceback.format_exc()})
+                reply = {"jsonrpc": "2.0", "id": request_id,
+                         "error": _error("implementation_failure",
+                                         "worker verb failed: " + type(exc).__name__, -32011)}
+        _reassert_blocking(stdin, stdout, sys.stderr)
+        worker.checkpoint()
         _emit(stdout, reply)
+    worker.checkpoint()
     return 0
 
 
@@ -148,5 +227,21 @@ def _emit(stdout, reply):
     stdout.flush()
 
 
+def main():
+    """Serve on a private duplicate of stdout; ordinary stdout joins stderr."""
+    protocol = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", buffering=1)
+    sys.stdout.flush()
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    return serve(sys.stdin, protocol)
+
+
+def _is_refusal(exc):
+    """A WorkerRefused from any import path of this module (``__main__`` or package)."""
+    return type(exc).__name__ == "WorkerRefused" and isinstance(getattr(exc, "cls", None), str) \
+        and isinstance(getattr(exc, "reason", None), str)
+
+
 if __name__ == "__main__":
-    sys.exit(serve())
+    # Run through the package module so verbs and the server share one class namespace.
+    from autotqft import dshworker as CANONICAL
+    sys.exit(CANONICAL.main())

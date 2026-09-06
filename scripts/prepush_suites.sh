@@ -71,6 +71,8 @@ echo "suite: check_environment_test.py"
 "$PY" scripts/check_environment_test.py
 echo "suite: scripts/hooks/prepush_gate_test.py"
 "$PY" scripts/hooks/prepush_gate_test.py
+echo "suite: dsh_yield_report_test.py"
+"$PY" scripts/dsh_yield_report_test.py
 echo "suite: scientific_reference_check_test.py"
 "$PY" scripts/scientific_reference_check_test.py
 echo "suite: scientific_reference_check.py"

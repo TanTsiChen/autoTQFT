@@ -20,4 +20,13 @@ You are an untrusted proposer. The exact owners decide every outcome.
    retention on one candidate; budgeted per run.
 
 A stacked product is a known construction, never novelty. Prefer pairs with
-distinct identity classes if you want distinct product identities.
+distinct identity classes if you want distinct product identities. Deterministic
+enumeration lists pairs in identity order, so the first pair is the smallest
+retained root with itself.
+
+Known limit: the exact identity kernel does not finish for rank-16 products
+in this version. A `validate` result with `verification_proved: true`,
+`stage_reached: identity`, and outcome `unresolved` means the exact verifier
+proved the product and the identity stage stopped under its declared wall
+budget; report it exactly that way. It is neither a rejection nor a retained
+root.

@@ -1,9 +1,30 @@
-# Profile patch for autotqft-web: exploratory browser surface over
+# Profile patch for autotqft-web: the browser surface over
 # @deepseek-ai/dsh-base + @deepseek-ai/dsh-web-app + @autotqft/dsh-bundle.
-# Re-enables read-only discovery over the frozen snapshot the operator mounts as
-# the workspace; validation asks for approval; nothing here is accounted.
-- { id: tool-fs, disabled: false }
-- { id: tool-fs-search, disabled: false, config: { sampleOverCapGlobResults: false } }
+# Installed by the launcher into $DSH_HOME/profiles/autotqft-web/cordis.patch.yml.
+# Browser sessions compose from the `autotqft` agent preset (skills and todo
+# only; the autotqft_* tools are process-wide); validation asks for approval;
+# the scratch workspace is pre-registered; nothing here is accounted and no
+# run manifest is written.
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+# The directory picker stays the web bundle's `-auto` row (native on a local
+# darwin/win32 launch, in-app browsing under SSH or a non-loopback bind); the
+# scratch workspace is pre-registered below so no session needs the picker.
+
+- id: agent-presets
+  config:
+    default: autotqft
+
 - id: autotqft-policy
   config:
     mode: ask
+
+- insert:
+    - id: autotqft-web-workspace
+      name: '@autotqft/dsh-bundle/web-workspace'
+      config:
+        path: !!js process.env.AUTOTQFT_WORKSPACE ?? process.cwd()
+        title: autoTQFT scratch

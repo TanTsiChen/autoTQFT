@@ -15,6 +15,8 @@ export const PROGRAM: WorkerProgram = {
     { name: 'describe', role: 'describe', firewall_class: 'none', description: 'Describe the program.', parameters: { type: 'object', properties: {} }, output_schema: { type: 'object' } },
     { name: 'propose', role: 'propose', firewall_class: 'source_blind', description: 'Propose slots.', parameters: { type: 'object', properties: { slots: { type: 'integer', minimum: 1, maximum: 4 } }, required: ['slots'] }, output_schema: { type: 'object' } },
     { name: 'validate', role: 'validate', firewall_class: 'none', description: 'Validate one candidate.', parameters: { type: 'object', properties: { candidate_record_id: { type: 'string' } }, required: ['candidate_record_id'] }, output_schema: { type: 'object' } },
+    // A verb above its program's firewall class: registered by the tools plugin but never allowed by the policy.
+    { name: 'lookup', role: 'knowledge', firewall_class: 'external_rows', description: 'Read external rows.', parameters: { type: 'object', properties: {} }, output_schema: { type: 'object' } },
   ],
 }
 

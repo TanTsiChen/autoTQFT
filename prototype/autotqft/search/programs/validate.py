@@ -1,16 +1,106 @@
 """The one validation verb: route a candidate through the public evidence bridge.
 
 Completion, verification, identity, and evidence decide; this module only
-reports the typed terminal outcome and identity status back to the worker.
+reports the typed outcome back to the worker.  The bridge raises one
+rejection type for every non-terminal end; the outcome class is recovered
+from the exception chain so that a resource, runtime, or domain stop is
+reported as ``unresolved`` or ``unsupported`` and never as a verifier
+rejection (a typed nonresult is not a mathematical statement).
 """
 
 from __future__ import annotations
 
+import json
 import os
+import re
+import resource
 import time
 
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.search.programs import AUTHORITY, parameters
+
+_STAGES = ("completion", "verification", "identity", "retention")
+_DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
+_NONRESULT_OUTCOMES = re.compile(r"\b(UNRESOLVED|IMPLEMENTATION_FAILURE|UNSUPPORTED|INPUT_INCOMPLETE)\b")
+
+
+def _children_cpu_seconds():
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return usage.ru_utime + usage.ru_stime
+
+
+def _identity_of(output):
+    """Read the retained identity envelope (id and domain only) from RESULT.json."""
+    result = json.loads((output / "RESULT.json").read_text(encoding="utf-8"))
+    identity = result["body"]["braided_category_identity"]
+    return {"id": identity["id"], "domain": identity["domain"]}
+
+
+def _chain(exc):
+    seen = []
+    while exc is not None and exc not in seen and len(seen) < 12:
+        seen.append(exc)
+        exc = exc.__cause__ if exc.__cause__ is not None else exc.__context__
+    return seen
+
+
+def classify(exc):
+    """Map the bridge's exception chain onto an outcome class and a one-line reason.
+
+    ``verifier_rejection`` is reserved for a typed exact rejection of the
+    candidate (a disproved or invalid presentation).  Runtime unavailability,
+    resource exhaustion, kernel disagreement, and unsupported domains are
+    nonresults.
+    """
+    chain = _chain(exc)
+    messages = " | ".join(str(e) for e in chain)
+    reason = _reason(chain)
+    if _DOMAIN_MESSAGES.search(messages):
+        return "unsupported", reason
+    if any(isinstance(e, (RuntimeError, OSError, MemoryError, TimeoutError)) for e in chain) or \
+            _NONRESULT_OUTCOMES.search(messages):
+        return "unresolved", reason
+    return "verifier_rejection", reason
+
+
+_OWNER_PREFIXES = ("FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend")
+
+
+def _reason(chain):
+    """One line from the deepest owner-typed exception; a foreign exception contributes its class name only (no paths, no commands)."""
+    typed = [e for e in chain if type(e).__name__.startswith(_OWNER_PREFIXES)]
+    innermost = chain[-1]
+    if typed:
+        owner = typed[-1]
+        tail = "" if owner is innermost else " (%s)" % type(innermost).__name__
+        return "%s: %s%s" % (type(owner).__name__, str(owner)[:160], tail)
+    return type(innermost).__name__
+
+
+_STAGE_BY_EXCEPTION = (
+    ("CompleteScalarIdentity", "identity"),
+    ("FiniteSymmetryVerification", "verification"),
+    ("ClosedScalar", "verification"),
+    ("FiniteSymmetryCompletion", "completion"),
+)
+
+
+def stage_of(exc):
+    """The pipeline stage the bridge stopped in, read from its exception chain.
+
+    The evidence owner runs completion, verification, identity, and retention
+    in order and wraps the first failure; the innermost typed exception names
+    the stage.  An identity or retention failure therefore implies the exact
+    verifier already returned PROVED for the presentation.
+    """
+    names = [type(e).__name__ for e in _chain(exc)]
+    messages = " | ".join(str(e) for e in _chain(exc))
+    for prefix, stage in _STAGE_BY_EXCEPTION:
+        if any(name.startswith(prefix) for name in names):
+            return stage
+    if "result root" in messages or "reopen" in messages or "publication" in messages:
+        return "retention"
+    return "completion" if "candidate" in messages or "parameter" in messages or "proposal" in messages else "verification"
 
 
 @parameters({
@@ -31,35 +121,46 @@ def validate_candidate(params, worker, program):
     output.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
     cpu0 = time.process_time()
+    children0 = _children_cpu_seconds()
     entry = {"ordinal": ordinal, "candidate_record_id": record_id, "requested_by": "model",
-             "stage": "verification", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0}
+             "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
+             "verifier_cpu_seconds": 0.0, "verification_proved": False}
+    budget = os.environ.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "").strip()
+    entry["identity_wall_budget_seconds"] = float(budget) if budget else None
     worker.ledger["validations"].append(entry)
+    worker.checkpoint()  # the in-flight validation is visible on disk while the owners run
     try:
         summary = BRIDGE.run_real(
             record["artifact"].split("/", 1)[1],
             source_root=os.fspath(worker.run_root / "candidates"),
             output_directory=os.fspath(output))
-    except BRIDGE.FiniteSymmetryVerifiedCategoryRejected as exc:
-        entry["outcome"] = "verifier_rejection"
-        entry["reason"] = type(exc).__name__
-        record["outcome"] = "verifier_rejection"
-    except Exception as exc:  # unresolved: runtime, backend, or resource failure
-        entry["outcome"] = "unresolved"
-        entry["reason"] = type(exc).__name__
-        record["outcome"] = "unresolved"
+        identity = _identity_of(output)
+    except Exception as exc:  # the bridge's typed end; class and stage recovered from the chain
+        entry["outcome"], entry["reason"] = classify(exc)
+        entry["stage"] = stage_of(exc)
+        entry["verification_proved"] = entry["stage"] in ("identity", "retention")
+        record["outcome"] = entry["outcome"]
     else:
         entry["outcome"] = "verifier_positive_identity_terminal"
+        entry["stage"] = "retention"
+        entry["verification_proved"] = True
         entry["retained_root_reference"] = summary["result_id"]
-        entry["identity"] = summary["body"]["braided_category_identity"]
+        entry["identity"] = identity
         entry["retained_root"] = "validations/%04d" % ordinal
         record["outcome"] = "verifier_positive_identity_terminal"
         record["retained_root_reference"] = entry["retained_root_reference"]
+        record["identity_id"] = identity["id"]
     finally:
         entry["seconds"] = round(time.time() - started, 3)
         entry["cpu_seconds"] = round(time.process_time() - cpu0, 3)
+        entry["verifier_cpu_seconds"] = round(_children_cpu_seconds() - children0, 3)
     return {"authority": AUTHORITY, "candidate_record_id": record_id, "outcome": entry["outcome"],
+            "stage_reached": entry["stage"], "verification_proved": entry["verification_proved"],
+            "reason": entry.get("reason"),
             "retained_root_reference": entry.get("retained_root_reference"),
-            "identity": ({"status": "computed", "braided_category_identity": entry["identity"]}
+            "identity": ({"status": "computed", **entry["identity"]}
                          if entry.get("retained_root_reference") else {"status": "not_computed"}),
             "retained_root": entry.get("retained_root"),
-            "seconds": entry["seconds"]}
+            "seconds": entry["seconds"],
+            "verifier_cpu_seconds": entry["verifier_cpu_seconds"],
+            "identity_wall_budget_seconds": entry["identity_wall_budget_seconds"]}

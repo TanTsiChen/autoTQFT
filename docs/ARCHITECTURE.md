@@ -260,6 +260,27 @@ task prompts for exactly four V4 matrix codes; it does not load a generated
 agent-role prompt. It is not a scheduler, retry system, agent role, or
 alternate completion/verifier/evidence path.
 
+The DeepSeek Harness proposal host (ADR 0054; `integrations/dsh/`) is the
+tools-on model arm and the interactive exploration surface. Its live Python
+owners are `autotqft.dshworker` (one worker per harness process over stdio
+JSON-RPC), `autotqft.search.programs` (program manifests and verbs: the
+constructor-backed `finite-symmetry`, `extension`, and `stacking`, the
+proposal-only `rings`, `symmetry`, `gauging`, and `orbifold` whose `propose`
+is the typed nonresult `unsupported`, and `free-exploration` with its
+quarantined `propose_program`), and `autotqft.search.stacked_scalar` (the
+Deligne-product constructor, bound into the finite-symmetry verifier route
+set and the verified-category result schema). The TypeScript bundle owns
+the harness side only: tools derived from the manifests, the native firewall
+and validation budget, accounting, the accounted run surface that writes
+`autotqft-dsh-run@v1` last, and the browser surface. Every validation goes
+through the same public `run_real` bridge; the worker reports the typed
+outcome, the stage reached, and whether the exact verifier proved the
+presentation, classifying resource and runtime stops as `unresolved` and
+domain refusals as `unsupported`, never as rejections. A declared identity
+wall budget (`AUTOTQFT_IDENTITY_WALL_SECONDS`) is an operational stop typed
+as unavailable, not a verdict. The exact SP2 identity kernel is currently
+the binding limit for rank-16 pointed products.
+
 The standalone `first_positive` Python/Julia wrapper is not an architecture
 layer. Its self-contained candidate experiment remains recoverable from Git;
 current category-coordinate work uses the causal attempt boundary that archives

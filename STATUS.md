@@ -23,11 +23,19 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
-`dsh-v0.1.2-rc.1`, as the proposal host. Requirements, a decision log, and
-the `autotqft-program@v1` and `autotqft-dsh-run@v1` contracts are under
-`integrations/dsh/`; Phases 1 through 3 are authorized as a secondary lane and
-implementation has started on branch `dsh-support`. No dsh-side code is
-live-core yet and no scientific authority changed.
+`dsh-v0.1.2-rc.1`, as the proposal host. On branch `dsh-support` the
+integration under `integrations/dsh/` is at its minimum viable state: one
+bundle (worker bridge, program tools, native firewall and budget,
+accounting, accounted run surface, browser surface), eight program manifests
+(`finite-symmetry`, `extension`, and `stacking` constructor-backed; `rings`,
+`symmetry`, `gauging`, `orbifold` proposal-only with a typed `unsupported`
+propose; `free-exploration` with quarantined program proposals), a yield
+report, and an interactive end-to-end test that drives the browser surface
+for every program. One full end-to-end run passed on this machine; the
+stacked rank-16 product is proved by the exact verifier but its SP2 identity
+exceeds the identity kernel, so stacking has no positive terminal yet. No
+dsh-side output carries scientific, execution, resume, writer, or product
+authority.
 
 The protected P1-R108 lifecycle inventory contains 710 executable sources and
 297,797 lines: 61 `live-core`, 649 `claim-scoped`, 0 `historical`, and 0

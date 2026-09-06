@@ -13,6 +13,10 @@ import json
 import os
 from pathlib import Path
 
+from autotqft.evidence import finite_symmetry as BRIDGE
+
+_REOPENED = {}
+
 
 def _roots(worker):
     candidates = []
@@ -40,10 +44,19 @@ def retained_roots(worker):
             continue
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
-        if not body.get("qualified_exact_verification_proved") or not body.get("scalar_sp2_identity_established"):
+        # Only the evidence owner says what a retained root is; a reopen that
+        # fails is a skipped directory, never a verdict about its contents.
+        key = os.fspath(directory)
+        if key not in _REOPENED:
+            try:
+                _REOPENED[key] = BRIDGE.reopen(key).get("disposition") == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
+            except Exception:
+                _REOPENED[key] = False
+        if not _REOPENED[key]:
             continue
         rows.append({
             "result_id": result.get("result_id"),
+            "reopened_by_evidence_owner": True,
             "directory": os.fspath(directory),
             "constructor_route": body.get("constructor_route"),
             "parameter_schema": body.get("parameter_schema"),
@@ -58,4 +71,4 @@ def retained_roots(worker):
 
 
 def public_view(row):
-    return {k: row[k] for k in ("result_id", "constructor_route", "parameter_schema", "rank", "identity_id", "identity_domain", "rational_only")}
+    return {k: row[k] for k in ("result_id", "constructor_route", "parameter_schema", "rank", "identity_id", "identity_domain", "rational_only", "reopened_by_evidence_owner")}

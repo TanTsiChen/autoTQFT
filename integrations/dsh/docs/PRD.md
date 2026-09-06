@@ -333,49 +333,66 @@ Unchanged: no category certified, no verifier qualified or extended, no
 method share chosen, no novelty, no writer, no product, no reprioritization
 of running Z14, R4, or Z5 work.
 
-## 16. Implementation status and handoff (2026-09-06)
+## 16. Implementation status (2026-09-06, second session)
 
-Done and verified on this machine (commits de906ce9 and the closing commit
-of this branch):
+Done and verified on this machine (branch `dsh-support`):
 
-- Workspace `integrations/dsh` with one npm package `@autotqft/dsh-bundle`
-  (modules worker, tools, policy, accounting, run-startup, run-surface,
-  launch). Builds with `tsc -b`; five vitest tests pass; the bundle installs
-  into a fresh profile and `--dump-config` shows every patched row.
-- Python worker `autotqft.dshworker` and program registry; programs
-  `finite-symmetry` (constructor exists) and `stacking` (Deligne product
-  constructor `autotqft.search.stacked_scalar`, registered with the
-  completion owner and the evidence bridge); `list_programs`; retained-root
-  inventory; program skills under `.agents/skills/program-*`.
-- One accounted real relay run through `dsh --profile autotqft-run`
-  (route `relay-anthropic`, model `claude-sonnet-5`): the model described,
-  proposed four slots, validated the first candidate, the real verifier
-  retained a root, the canary was denied, and `autotqft-dsh-run.json` was
-  written last with `completed`. Feedback-round count 1.
-- Gate: `dshworker_test.py` in G1; `scripts/dsh_bundle_vitest.sh` as the
-  G2 selector; `.ts` classified in the lifecycle inventory; structural
-  checks and privacy scan pass.
+- The five known defects of the first session are fixed: the worker exit
+  after a validation (a backend child flipped the shared stdin to
+  non-blocking; the worker's reader now reasserts blocking mode, decision
+  50), stderr and stray stdout routed to `worker.log` and an on-disk
+  `worker/ledger.json` with a manifest fallback (51), the program skills
+  visible in a real run, and the manifest bound to real bundle digests, wall
+  and CPU seconds, verifier CPU, and the run contract (54).
+- Route serving: only routes with a model are emitted; `relay-openai` speaks
+  the Responses protocol and advertises reasoning efforts; `--effort` is a
+  launch parameter (52, 53).
+- Programs: `finite-symmetry`, `extension` (Z2 x Z4 quadratic forms), and
+  `stacking` are constructor-backed; `rings`, `symmetry`, `gauging`, and
+  `orbifold` are proposal-only with a typed `unsupported` propose;
+  `free-exploration` unions the constructor-backed programs and writes
+  `propose_program` proposals into quarantine (55, 56).
+- The stacked route is bound into the verifier's declared domain and the
+  result schema; validation outcomes are classified from the exception chain
+  with `stage_reached` and `verification_proved`; a declared identity wall
+  budget exists (61 to 63).
+- `autotqft-web` composes the dsh browser surface with the `autotqft` agent
+  preset, a pre-registered scratch workspace, and approval-gated validation
+  (57, 65).
+- Interactive end-to-end test `e2e/dsh_e2e.py`: Playwright operates the
+  browser like a person for every program in a named tmux session; one full
+  run over all eight programs passed twice with the operator's relay model
+  at high reasoning effort on the OpenAI-protocol relay; the retained report
+  `e2e-reports/final-20260906-165450` records finite-symmetry 68 s and
+  extension 79 s to a retained root reopened by the evidence owner, stacking
+  371 s with the exact verifier proving the rank-16 product and identity
+  `unresolved` under a 240 s budget, free exploration 166 s to a retained
+  root plus the quarantined proposal `near-group-z3`, and the four
+  proposal-only programs answering `unsupported` in 24 to 38 s; every run
+  root, browser, tmux session, and worker process group was cleaned up
+  (58, 66).
+- Yield report `scripts/dsh_yield_report.py` (G0 entry); version pin test in
+  the G2 vitest selector; ordinary gate green; privacy scan green.
 
-Known defects to fix first in the next session:
+Known limits, recorded honestly:
 
-1. In the real run the `validate` tool result was an error after 29.65 s
-   although the verifier retained the root, and the worker was recorded as
-   `crashed`; the base bundle's `timeout-policy` row is the prime suspect
-   (its default was not yet read). Raise or disable it for `autotqft_*`
-   validation tools in the bundle patch and honor `exec.signal` in the tool.
-2. The stacked candidate's real validation was run once before the
-   constructor's unit-input fix; rerun it (expected to reach a terminal
-   verifier outcome, rank 16, 3,375 F and 225 R coordinates).
-3. The program skill was not visible from the scratch workspace in the
-   first real run; the launcher now copies `program-*` skills into the
-   run's `$DSH_HOME/skills`; unverified in a real run.
-4. `worker_ledger` in the manifest was `null` because the worker had
-   exited; the manifest should fall back to the worker's on-disk ledger.
-5. Manifest fields `bundles`, `budget`, and `terminal.seconds/cpu` are
-   placeholders; bind bundle digests and wall/CPU accounting.
+1. The exact SP2 identity kernel does not finish for rank-16 pointed
+   products (the canonical orbit context over the rank-16 ring); stacking
+   has no positive terminal until the kernel scales or a smaller-rank
+   constructor exists.
+2. Gauging (program 4) stays proposal-only: a boson-condensation constructor
+   needs pointed profiles for the quotient groups that do not exist yet.
+3. Completion of a rank-32 product takes about five minutes of Python
+   (constructor and schema validation); acceptable for the demo, not tuned.
+4. Identity `distinct`/`duplicate` in the manifest is within-run only;
+   off-stratum slots without a record id are counted in the worker ledger
+   only; the ledger join raises `accounting_mismatch` only for a missing
+   ledger or digest (64).
 
-Remaining MVP scope after those fixes: `autotqft-web` profile boot with the
-web patch; free-exploration manifest; `propose_program` verb and quarantine;
-yield report `scripts/dsh_yield_report.py`; pointed-only gauging and
-extension constructors (Phase 3); README and INSTALL updates for the
-launcher; ADR 0054 completion-condition review.
+ADR 0054 Phase-1 completion conditions not yet met, recorded as outstanding:
+
+- the S1 byte-equality control (FR-7): no test yet asserts that a dsh
+  calibration task prompt and the stratum bytes equal the standalone
+  runner's; the dsh arm remains a separate tools-on method label;
+- `profile_drift` is detected (decision 67) and unit-tested, but no real run
+  has been deliberately drifted to demonstrate the terminal end to end.

@@ -250,12 +250,8 @@ function _matching_prefix(first::_Word, second::_Word)
     all(first[index] == second[index] for index in eachindex(first))
 end
 
-function _multiply(
-        first::_CuntzElement,
-        second::_CuntzElement;
-        matched_batch_advance=nothing)
+function _multiply(first::_CuntzElement, second::_CuntzElement)
     terms = Dict{_Monomial,Exact}()
-    matched_count = 0
     for ((u, v), left_value) in first.terms
         for ((x, y), right_value) in second.terms
             if _matching_prefix(v, x)
@@ -268,14 +264,6 @@ function _multiply(
                 continue
             end
             _insert!(terms, key, left_value * right_value)
-            if matched_batch_advance !== nothing
-                matched_count += 1
-                # This is only an observation batch: every coefficient
-                # product still executes and the scientific denominator is
-                # owned by the caller.
-                matched_count % 64 == 0 &&
-                    matched_batch_advance(matched_count)
-            end
         end
     end
     _CuntzElement(terms)
@@ -1405,8 +1393,7 @@ function _check_rho_orthogonality_and_range(
     nothing
 end
 
-function _check_rho_covariance(
-        context, unitary_adjoints, advance, progress)
+function _check_rho_covariance(context, unitary_adjoints, advance)
     n = context.invariants.order
     alphabet_size = context.alphabet_size
     unitaries = context.unitaries
@@ -1423,52 +1410,16 @@ function _check_rho_covariance(
         "rho_max_terms",
         maximum(length(image.terms) for image in rho_images));
         observe_only=true)
-    observe_covariance = function(
-            relation, g, token, stage, completed_inner, inner_total)
-        progress === nothing && return nothing
-        advance((
-            "ACTIVE_RHO_COVARIANCE", g, token,
-            "relation", relation,
-            "stage", stage,
-            "completed_inner", completed_inner,
-            "inner_total", inner_total);
-            observe_only=true, periodic_only=true)
-    end
     for g in 0:(n - 1), token in 1:alphabet_size
-        rho_term_count = length(rho_images[token].terms)
-        observe_covariance(
-            "ALPHA_RHO", g, token, "ALPHA_ACTION", 0, rho_term_count)
         _assert_equal(
             _alpha(context, g, rho_images[token]), rho_images[token],
             alphabet_size, "alpha_g rho = rho covariance failed")
         advance(("ALPHA_RHO_COVARIANCE", g, token))
-        observe_covariance(
-            "RHO_ALPHA", g, token, "APPLY_IMAGES", 0, 1)
         rho_after_alpha = _apply_images(
             _alpha(context, g, generators[token]), rho_images)
-        first_product_advance = progress === nothing ? nothing :
-            completed -> observe_covariance(
-                "RHO_ALPHA", g, token, "UNITARY_RHO",
-                completed, rho_term_count)
-        observe_covariance(
-            "RHO_ALPHA", g, token, "UNITARY_RHO", 0, rho_term_count)
-        unitary_rho = _multiply(
-            unitaries[g + 1], rho_images[token];
-            matched_batch_advance=first_product_advance)
-        second_product_total = length(unitary_rho.terms)
-        second_product_advance = progress === nothing ? nothing :
-            completed -> observe_covariance(
-                "RHO_ALPHA", g, token,
-                "UNITARY_RHO_UNITARY_ADJOINT",
-                completed, second_product_total)
-        observe_covariance(
-            "RHO_ALPHA", g, token, "UNITARY_RHO_UNITARY_ADJOINT",
-            0, second_product_total)
         conjugated_rho = _multiply(
-            unitary_rho, unitary_adjoints[g + 1];
-            matched_batch_advance=second_product_advance)
-        observe_covariance(
-            "RHO_ALPHA", g, token, "EXACT_EQUALITY", 0, rho_term_count)
+            _multiply(unitaries[g + 1], rho_images[token]),
+            unitary_adjoints[g + 1])
         _assert_equal(
             rho_after_alpha, conjugated_rho, alphabet_size,
             "rho alpha_g = Ad(U_g) rho covariance failed")
@@ -1544,7 +1495,7 @@ function _build_context(
     coefficient_image = nothing
     GC.gc(true)
 
-    _check_rho_covariance(context, unitary_adjoints, advance, progress)
+    _check_rho_covariance(context, unitary_adjoints, advance)
     context
 end
 

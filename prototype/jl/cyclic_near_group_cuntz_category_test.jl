@@ -56,16 +56,6 @@ Cuntz._iszero_element(Cuntz._subtract(
 
 batch_source = Cuntz._sum_elements(
     Cuntz._rank_one(word, ()) for word in Cuntz._words(2, 6))
-batch_observations = Int[]
-batch_replay = Cuntz._multiply(
-    batch_source, Cuntz._one_element();
-    matched_batch_advance=count -> push!(batch_observations, count))
-batch_observations == [64] ||
-    error("Cuntz matched-product observation batch changed")
-Cuntz._iszero_element(
-    Cuntz._subtract(batch_replay, batch_source), 2) ||
-    error("Cuntz matched-product observation changed exact multiplication")
-
 grouped_batch_observations = Int[]
 grouped_batch_stages = Any[]
 grouped_batch_replay = Cuntz._multiply_grouped_exact(
@@ -682,9 +672,7 @@ Cuntz._build_context(
                 periodic_only::Bool=false)
             if observe_only
                 coordinate isa Tuple && !isempty(coordinate) &&
-                    coordinate[1] in (
-                        "ACTIVE_RHO_COVARIANCE_BLOCK",
-                        "ACTIVE_RHO_COVARIANCE") &&
+                    coordinate[1] == "ACTIVE_RHO_COVARIANCE_BLOCK" &&
                     push!(n1_covariance_observations,
                         (coordinate, periodic_only))
             else
@@ -695,21 +683,14 @@ Cuntz._build_context(
         _event -> nothing)
 n1_context_count[] == 12 ||
     error("generic covariance observation changed the context denominator")
-count(observation -> observation[1][1] ==
-        "ACTIVE_RHO_COVARIANCE_BLOCK", n1_covariance_observations) == 1 ||
+n1_covariance_observations == [(
+    ("ACTIVE_RHO_COVARIANCE_BLOCK",
+     "pair_checks", 2,
+     "relation_checks", 4,
+     "unitary_max_terms", 2,
+     "rho_min_terms", 3,
+     "rho_max_terms", 4), false)] ||
     error("generic covariance block observation changed")
-covariance_inner_observations = [
-    observation for observation in n1_covariance_observations
-    if observation[1][1] == "ACTIVE_RHO_COVARIANCE"]
-length(covariance_inner_observations) == 10 &&
-    all(observation[2] for observation in covariance_inner_observations) &&
-    [observation[1][7] for observation in covariance_inner_observations] ==
-        repeat([
-            "ALPHA_ACTION", "APPLY_IMAGES", "UNITARY_RHO",
-            "UNITARY_RHO_UNITARY_ADJOINT", "EXACT_EQUALITY"], 2) &&
-    all(observation[1][9] == 0
-        for observation in covariance_inner_observations) ||
-    error("generic covariance inner observations changed")
 n1_active_blocks = [
     event for event in n1_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&

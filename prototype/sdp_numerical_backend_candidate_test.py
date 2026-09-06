@@ -302,6 +302,12 @@ def _shared_correlation_control():
                +C.bond_coherence_gram_bases(4,C.particle_coherence_edges(h,fermionic=car,distance=2),fermionic=car)
                +C.star_coherence_gram_bases(h,fermionic=car))
         cases.append((h,old,"sdp-u1-car-shared-particle" if car else "sdp-u1-shared-particle",(4,1),car))
+        # A complete certificate on the old shared span must inject into
+        # every higher density level, including the unchanged localizers.
+        shared = C.shared_particle_gram_bases(h, fermionic=car)
+        for degree in (3, 4):
+            prefix = "sdp-u1-car" if car else "sdp-u1"
+            cases.append((h, shared, prefix+"-shared-particle-density-"+str(degree), (4,1), car))
     h = C.heisenberg_square(2,2,boundary="periodic")
     cases.append((h,C.triangle_augmented_u1_gram_bases(h)+C.heisenberg_corner_gram_bases(h),
                   "sdp-u1-connected-triples",(2,2),False))

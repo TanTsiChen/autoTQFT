@@ -660,7 +660,7 @@ def star_coherence_gram_bases(hamiltonian, *, fermionic=False):
     return blocks
 
 
-def shared_particle_gram_bases(hamiltonian, *, fermionic=False):
+def shared_particle_gram_bases(hamiltonian, *, fermionic=False, density_degree=2):
     """Join quadratic, occupation and distance-two coherence spans by charge.
 
     Every old independent block embeds by a coordinate injection; summing
@@ -668,14 +668,24 @@ def shared_particle_gram_bases(hamiltonian, *, fermionic=False):
     words. New cross-entries correlate different physical bonds. The basis
     depends on the hopping graph, not particle number or an ED state, and
     has O(n^2) words at fixed graph degree. CAR strings remain exact.
-    On a diameter-two hard-core graph this equals Pauli weight <= 2;
-    it is not a full-system or a full-sector operator basis.
+    At density_degree=2 on a diameter-two hard-core graph this equals
+    Pauli weight <= 2. Higher declared density degrees additionally include
+    EVERY Z product on supports up to that size in the shared neutral cone.
+    These levels are nested and independent of particle number. They do not
+    add all off-diagonal words of that degree or enumerate sector states.
     """
     n = len(hamiltonian["body"]["subject"]["site_labels"])
+    if type(density_degree) is not int or density_degree not in (2, 3, 4):
+        raise ValueError("density_degree must be the declared hierarchy level 2, 3, or 4")
     bases = particle_quadratic_u1_gram_bases(n, fermionic=fermionic)
     bases += occupation_pair_gram_bases(n)
     bases += bond_coherence_gram_bases(n,
         particle_coherence_edges(hamiltonian, fermionic=fermionic, distance=2), fermionic=fermionic)
+    if density_degree > 2:
+        from itertools import combinations
+        bases.append(["".join("Z" if i in support else "I" for i in range(n))
+                      for degree in range(3, min(density_degree, n) + 1)
+                      for support in combinations(range(n), degree)])
     groups = {}
     for word in sorted({w for block in bases for w in block}):
         groups.setdefault(SDP.u1_charge(word), []).append(word)
@@ -893,6 +903,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     for level in levels:
         if sparse_multipliers and level not in (
                 "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
+                "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                 "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
@@ -941,6 +953,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                              "sdp-u1-star-optimality", "sdp-u1-car-star-optimality", "sdp-u1-triangle-optimality",
                              "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                              "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                             "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
+                             "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                              "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
@@ -958,9 +972,13 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                         stationarity_probes=probes if level != "sdp-su2-triangle" else (),
                         ground_state_psd_bases=psd_bases if level.endswith("optimality") else (), progress=_progress)
                 elif level in ("sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
+                               "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
+                               "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                                "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality"):
                     fermionic = "car" in level
-                    bases = shared_particle_gram_bases(hamiltonian, fermionic=fermionic)
+                    density_degree = int(level.rsplit("-", 1)[1]) if "-density-" in level else 2
+                    bases = shared_particle_gram_bases(hamiltonian, fermionic=fermionic,
+                                                       density_degree=density_degree)
                     _progress("shared particle correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
                     probes, psd_bases = (particle_optimality_probes(hamiltonian,fermionic=fermionic,shared_density=True)
                                         if level.endswith("optimality") else ((),()))

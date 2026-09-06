@@ -434,6 +434,37 @@ def check_shared_correlation_bases():
     assert len(flatten(C.connected_heisenberg_gram_bases(square))) < 4**4
 
 
+def check_density_hierarchy():
+    from itertools import combinations, product
+    for car in (False, True):
+        name = "honeycomb_spinless_fermion" if car else "honeycomb_hardcore_boson"
+        h, _, _, _ = C.build_case(name, "3x2")
+        previous = {w for b in C.shared_particle_gram_bases(h, fermionic=car) for w in b}
+        for degree in (3, 4):
+            groups = C.shared_particle_gram_bases(h, fermionic=car, density_degree=degree)
+            words = {w for b in groups for w in b}
+            added = {PH.pauli_word(12, dict.fromkeys(s, "Z"))
+                     for s in combinations(range(12), degree)}
+            assert words == previous | added
+            assert len(words) == sum(map(len, groups))
+            assert all(len({SDP.u1_charge(w) for w in b}) == 1 for b in groups)
+            for dx, dy in product(range(3), range(2)):
+                permutation = [2*((x+dx)%3+3*((y+dy)%2))+a
+                               for y in range(2) for x in range(3) for a in range(2)]
+                assert {NB.lattice_word_permutation(w, permutation, fermionic=car)[1]
+                        for w in words} == words
+            if not car:
+                assert len(words) == (851 if degree == 3 else 1346)
+            previous = words
+        for invalid in (True, 1, 5, 3.0, "3"):
+            try:
+                C.shared_particle_gram_bases(h, density_degree=invalid)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("undeclared density hierarchy accepted")
+
+
 def check_remaining_model_symmetries():
     """Exact checks on the ACTUAL small-torus Hamiltonians, without a solve.
 
@@ -629,6 +660,7 @@ def check_local_enrichment_bases():
 
 
 def main() -> int:
+    check_density_hierarchy()
     check_shared_correlation_bases()
     check_remaining_model_symmetries()
     check_structural_constraint_scope()

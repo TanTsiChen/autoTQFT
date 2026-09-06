@@ -512,6 +512,19 @@ not the complete system algebra. The basis is independent of particle number;
 low-particle-number tests can be unusually easy and cannot establish accuracy
 at larger or fixed-density systems.
 
+The opt-in `sdp-u1-shared-particle-density-3` and `-density-4` levels
+(also with the `sdp-u1-car-` prefix) retain that entire shared span and add
+every product of up to three or four distinct Z operators to its neutral
+Gram block. The integer density degree is independent of particle number.
+These are nested density hierarchies, not complete Pauli weight-three/four
+hierarchies: all former certificates inject by zero extension while the new
+cross entries correlate higher density products with the retained hopping
+operators. All number/hopping localizers and original Hamiltonian terms
+remain. Translation acts on the complete selected span, including the CAR
+signs of the old words. On twelve hard-core sites the spans have 851 and
+1,346 words, versus 631 at degree two. No sector states or ED data select
+the words, and inclusion alone implies no fixed-level accuracy guarantee.
+
 The `sdp-u1-shared-particle-optimality` and
 `sdp-u1-car-shared-particle-optimality` variants keep those same ordinary
 charge blocks and number/hopping localizers, add the declared density and

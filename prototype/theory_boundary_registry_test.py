@@ -2,7 +2,7 @@
 
 This does not prove that an arbitrary new numeric literal is harmless.  It
 does make the repository's explicit theory-control surfaces closed-world:
-every AUTOTQFT token in the production Julia core, governed strata driver,
+every AUTOTQFT token in the production Julia core, retained campaign runners,
 profiler, or witness replay must be classified either as an input control or
 as a non-input output-protocol marker, and every boundary-like Python
 command-line option must acquire one semantic classification before the
@@ -359,11 +359,9 @@ def main():
         content = open(path, encoding="utf-8").read()
         assert not AMBIGUOUS_PUBLIC_BOUND.search(content), relative
 
-    # Profiling knobs must not leak into the production runner/core or the
-    # governed positive-strata executable.
+    # Profiling knobs must not leak into the retained production runner/core.
     production_paths = [
         os.path.join(REPO, "prototype", "jl", "ring_runner.jl"),
-        os.path.join(REPO, "prototype", "jl", "s2_certify.jl"),
         *glob.glob(os.path.join(REPO, "prototype", "jl", "src", "*.jl")),
     ]
     production_text = "\n".join(

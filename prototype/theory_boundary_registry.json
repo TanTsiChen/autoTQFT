@@ -55,7 +55,6 @@
   "audited_environment_surfaces": [
     "prototype/jl/src/*.jl",
     "prototype/jl/ring_runner.jl",
-    "prototype/jl/s2_certify.jl",
     "prototype/jl/c4_candidate_profile.jl",
     "prototype/jl/witness_replay.jl"
   ],
@@ -1945,12 +1944,10 @@
       "id": "positive_strata_proposer_controls",
       "semantic_class": "proposer_control",
       "status": "active",
-      "summary": "The historical positive-strata lane uses finite degree/exponent ladders, generator-core routing, and knife-only mode to find empty-stratum witnesses.",
+      "summary": "The frozen historical positive-strata evidence records finite degree/exponent ladders, generator-core routing, and knife-only mode; no current campaign launcher or product authority is retained.",
       "current_scope": "manifest degrees 2,3,4,6,8; powers 1,2,4,8,16; witness_smax 16; knife_only=true",
       "locations": [
-        "prototype/jl/s2_certify.jl",
         "prototype/jl/src/Solve.jl",
-        "prototype/positive_strata.py",
         "prototype/campaigns/positive_strata_v1.json"
       ],
       "source_tokens": [
@@ -1967,20 +1964,10 @@
           "token": "length(fixed) <= 2 ? \"per_pivot\" : \"product_then_pivots\""
         }
       ],
-      "controls": [
-        "AUTOTQFT_KNIFE_DB",
-        "AUTOTQFT_KNIFE_ONLY",
-        "AUTOTQFT_KNIFE_S",
-        "AUTOTQFT_STRATA_BOUNDED_GB",
-        "AUTOTQFT_STRATA_COVER",
-        "AUTOTQFT_STRATA_GAUGE",
-        "AUTOTQFT_STRATA_GENERATOR_CORE",
-        "AUTOTQFT_STRATA_GENERATOR_CORE_THRESHOLD",
-        "AUTOTQFT_STRATA_WITNESS_SMAX"
-      ],
+      "controls": [],
       "miss_semantics": "A knife miss or surviving pivot is a full-ideal child-chart obligation. knife_only may close its named emptiness subcampaign but never global positive-F enumeration.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Retain as a development subcampaign only; the clean product path must enumerate every surviving full-ideal child chart.",
+      "autonomous_db_action": "Treat the frozen manifest and result as historical evidence only. A future current campaign must select and bind a reviewed launcher and must enumerate every surviving full-ideal child chart.",
       "required_tests": [
         "survivor becomes an explicit child-chart residual",
         "knife miss never emits EMPTY",
@@ -2641,7 +2628,6 @@
       "current_scope": "many development manifests use 1800 or 3600 seconds and an advisory 8 GiB envelope; zero or absent optional watchdog values disable their declared operational stops; final validation is required to relax or disable installed stops",
       "locations": [
         "prototype/ring_pipeline.py",
-        "prototype/s2_campaign.py",
         "prototype/nocat_recert.py",
         "prototype/verify_parallel.py",
         "prototype/braided_campaign.py",
@@ -2650,30 +2636,6 @@
         "prototype/jl/src/MSolveEngine.jl"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "return None if budget == 0 else budget"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "JULIA_HEAP_HINT"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--jobs"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--budget"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--mem-envelope-gb"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--mem-floor-gb"
-        },
         {
           "path": "prototype/nocat_recert.py",
           "token": "budget = execution.get(\"budget_seconds\")"

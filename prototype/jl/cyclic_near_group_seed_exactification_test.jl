@@ -139,6 +139,36 @@ end
     @test limited.status == :EVALUATION_LIMIT
     @test limited.iterations == 0
     @test limited.residual_evaluations == 1
+    @test limited.maximum_residual == maximum(abs,
+        numeric_b_equation_residuals(branch, limited.approximation;
+            precision_bits=256))
+
+    # A source equation can exceed the target even though both of its real
+    # components pass. Exercise that boundary through the public proposer.
+    setprecision(BigFloat, 512) do
+        target = ldexp(one(BigFloat), -32)
+        perturbation = Complex{BigFloat}(target, target)
+        boundary_seed = copy(exact_approximation)
+        boundary_seed[2] += perturbation
+        residuals = numeric_b_equation_residuals(
+            branch, boundary_seed; precision_bits=512)
+        component_max = max(maximum(abs ∘ real, residuals),
+                            maximum(abs ∘ imag, residuals))
+        complex_max = maximum(abs, residuals)
+        @test complex_max > component_max * big"1.01"
+        boundary_seed[2] = exact_approximation[2] + perturbation *
+            (2target / (component_max + complex_max))
+        boundary_residuals = numeric_b_equation_residuals(
+            branch, boundary_seed; precision_bits=512)
+        @test max(maximum(abs ∘ real, boundary_residuals),
+                  maximum(abs ∘ imag, boundary_residuals)) < target
+        @test maximum(abs, boundary_residuals) > target
+        boundary = refine_b_seed(branch, boundary_seed;
+            precision_bits=512, target_bits=32,
+            maximum_iterations=1, maximum_residual_evaluations=1)
+        @test boundary.status == :EVALUATION_LIMIT
+        @test boundary.maximum_residual == maximum(abs, boundary_residuals)
+    end
     @test_throws SeedExactificationRejected numeric_b_equation_residuals(
         branch, exact_approximation[1:2])
     @test_throws SeedExactificationRejected refine_b_seed(

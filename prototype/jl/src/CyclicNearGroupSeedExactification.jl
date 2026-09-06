@@ -319,6 +319,16 @@ end
 _maximum_absolute(values) =
     isempty(values) ? zero(BigFloat) : maximum(abs, values)
 
+# The optimizer stacks real and imaginary parts, but its accuracy target is
+# the modulus of each source equation, not the largest component separately.
+function _maximum_complex_residual(real_components)
+    iseven(length(real_components)) ||
+        reject("internal complex residual shape changed")
+    isempty(real_components) && return zero(BigFloat)
+    maximum(hypot(real_components[index], real_components[index + 1])
+        for index in 1:2:length(real_components))
+end
+
 function _finite_difference_jacobian(
         evaluator, variables, residuals, difference_scale)
     rows = length(residuals)
@@ -540,7 +550,7 @@ function _refine_parameterized_seed(
     end
     residuals = evaluator(variables)
     residual_norm = norm(residuals)
-    maximum_residual = _maximum_absolute(residuals)
+    maximum_residual = _maximum_complex_residual(residuals)
     target = ldexp(one(BigFloat), -target_bits)
     damping = BigFloat(initial_damping)
     finite_difference_bits isa Int &&
@@ -634,7 +644,7 @@ function _refine_parameterized_seed(
                 approximation = candidate_approximation
                 residuals = candidate_residuals
                 residual_norm = candidate_norm
-                maximum_residual = _maximum_absolute(residuals)
+                maximum_residual = _maximum_complex_residual(residuals)
                 damping = max(damping / 4, eps(BigFloat))
                 accepted = true
                 accepted_steps += 1

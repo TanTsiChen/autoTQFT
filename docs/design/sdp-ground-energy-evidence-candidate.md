@@ -1223,6 +1223,15 @@ table or skip-verification option is introduced. The algebraic full19 control
 has identical complete problem bytes before and after this change and under
 two independent Python hash seeds; the complete exact rejection suite passes.
 
+Exact Pauli-sum multiplication checks all coefficient fields, then omits
+only zero quadrature products. The commutator kernel uses the Pauli reverse
+phase to cancel commuting word pairs before coefficient multiplication;
+anticommuting pairs contribute twice the forward product. Every pair still
+passes word validation. Exact tensor-matrix controls over rational and
+pentagonal fields qualify complex phases and cancellation, while complete
+algebraic local-optimality problem bytes remain unchanged. No coefficient
+threshold or equation removal is introduced.
+
 ## Exact spectral algebra with a positive SOS multiplier
 
 `sdp-krylov-sos-multiplier` is a separate candidate method, with its own

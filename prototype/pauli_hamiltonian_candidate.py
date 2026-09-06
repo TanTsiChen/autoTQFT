@@ -199,16 +199,41 @@ def pauli_sum_product(
     field: RF.RealQuadraticTower,
 ) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
     """Exact product of two Pauli sums with complex coefficients ``(real, imaginary)``."""
+    return _pauli_sum_multiply(left, right, field, commutator=False)
+
+
+def _pauli_sum_multiply(left, right, field, *, commutator):
+    # Check every coefficient field before exploiting zero quadratures. A
+    # vanishing component must not conceal an incompatible input field.
+    left = [(word, field.embed(real), field.embed(imaginary))
+            for word, (real, imaginary) in left.items()]
+    right = [(word, field.embed(real), field.embed(imaginary))
+             for word, (real, imaginary) in right.items()]
+    zero = field.zero()
     result: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
-    for left_word, (left_real, left_imaginary) in left.items():
-        for right_word, (right_real, right_imaginary) in right.items():
+    for left_word, left_real, left_imaginary in left:
+        for right_word, right_real, right_imaginary in right:
             (phase_real, phase_imaginary), word = multiply_pauli_words(left_word, right_word)
-            product_real = left_real * right_real - left_imaginary * right_imaginary
-            product_imaginary = left_real * right_imaginary + left_imaginary * right_real
-            real = product_real * phase_real - product_imaginary * phase_imaginary
-            imaginary = product_real * phase_imaginary + product_imaginary * phase_real
-            current_real, current_imaginary = result.get(word, (field.zero(), field.zero()))
-            result[word] = (current_real + real, current_imaginary + imaginary)
+            # For Pauli words the reverse product differs only by the sign
+            # of its imaginary phase. Commuting pairs cancel exactly before
+            # any algebraic coefficient multiplication.
+            if commutator and not phase_imaginary:
+                continue
+            real = left_real * right_real if left_real and right_real else zero
+            if left_imaginary and right_imaginary:
+                real = real - left_imaginary * right_imaginary
+            imaginary = left_real * right_imaginary if left_real and right_imaginary else zero
+            if left_imaginary and right_real:
+                imaginary = imaginary + left_imaginary * right_real
+            if phase_imaginary:
+                real, imaginary = (-imaginary, real) if phase_imaginary == 1 else (imaginary, -real)
+            elif phase_real == -1:
+                real, imaginary = -real, -imaginary
+            if commutator:
+                real, imaginary = real * 2, imaginary * 2
+            current = result.get(word)
+            result[word] = ((current[0] + real, current[1] + imaginary)
+                            if current is not None else (real, imaginary))
     return {word: value for word, value in result.items() if value[0] or value[1]}
 
 
@@ -217,13 +242,7 @@ def pauli_sum_commutator(
     right: Mapping[str, tuple[RF.Scalar, RF.Scalar]],
     field: RF.RealQuadraticTower,
 ) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
-    forward = pauli_sum_product(left, right, field)
-    reverse = pauli_sum_product(right, left, field)
-    result = dict(forward)
-    for word, (real, imaginary) in reverse.items():
-        current_real, current_imaginary = result.get(word, (field.zero(), field.zero()))
-        result[word] = (current_real - real, current_imaginary - imaginary)
-    return {word: value for word, value in result.items() if value[0] or value[1]}
+    return _pauli_sum_multiply(left, right, field, commutator=True)
 
 
 def hamiltonian_pauli_sum(document: dict[str, object]) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:

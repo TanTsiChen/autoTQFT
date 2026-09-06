@@ -52,6 +52,48 @@ def _pauli_algebra_test() -> None:
     assert H.pauli_sum_product(raise_, lower, Q) == {"I": (one / 2, zero), "Z": (-one / 2, zero)}
 
 
+def _complex_sum_matrix_control() -> None:
+    """Exact 4x4 tensor matrices qualify sparse complex multiplication."""
+    from itertools import product
+    for field in (H.RATIONAL_FIELD, RF.pentagonal_trigonometric_field()):
+        z, o = field.zero(), field.one()
+        def add(a, b): return a[0]+b[0], a[1]+b[1]
+        def mul(a, b): return a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]
+        local = {"I": [[(o,z),(z,z)],[(z,z),(o,z)]],
+                 "X": [[(z,z),(o,z)],[(o,z),(z,z)]],
+                 "Y": [[(z,z),(z,-o)],[(z,o),(z,z)]],
+                 "Z": [[(o,z),(z,z)],[(z,z),(-o,z)]]}
+        tensors = {a+b: [[mul(local[a][i//2][j//2],local[b][i%2][j%2])
+                          for j in range(4)] for i in range(4)]
+                   for a,b in product("IXYZ",repeat=2)}
+        def matrix(terms):
+            out=[[(z,z) for _ in range(4)] for _ in range(4)]
+            for w,c in terms.items():
+                for i in range(4):
+                    for j in range(4): out[i][j]=add(out[i][j],mul(c,tensors[w][i][j]))
+            return out
+        def matmul(a,b):
+            return [[tuple(sum((mul(a[i][k],b[k][j])[part] for k in range(4)),z)
+                           for part in range(2)) for j in range(4)] for i in range(4)]
+        r=field.sqrt_of_radicand(2) if field.depth else o
+        values=[(z,z),(o,z),(z,-r),(r/o,r+o),(-r,o/3)]
+        left={w:values[k%len(values)] for k,w in enumerate(tensors)}
+        right={w:values[(3*k+2)%len(values)] for k,w in enumerate(tensors)}
+        a,b=matrix(left),matrix(right)
+        ab,ba=matmul(a,b),matmul(b,a)
+        assert matrix(H.pauli_sum_product(left,right,field))==ab
+        difference=[[tuple(ab[i][j][k]-ba[i][j][k] for k in range(2))
+                     for j in range(4)] for i in range(4)]
+        assert matrix(H.pauli_sum_commutator(left,right,field))==difference
+        assert H.pauli_sum_commutator(left,left,field)=={}
+    # Even an exactly zero coefficient must retain its declared field check.
+    q=H.RATIONAL_FIELD; other=RF.quadratic_field(2)
+    for operation in (H.pauli_sum_product,H.pauli_sum_commutator):
+        try: operation({"I":(q.one(),other.zero())},{"I":(q.one(),q.zero())},q)
+        except RF.ExactRealFieldRejected: pass
+        else: raise AssertionError("zero quadrature concealed a different field")
+
+
 def _canonicalization_test(validator) -> None:
     first = H.make_hamiltonian(
         ["a", "b"], [(1, "XX"), ("1/2", "ZZ"), (-1, "XX"), (2, "YY")],
@@ -289,6 +331,7 @@ def _negative_test(validator) -> None:
 def main() -> None:
     validator = _validator()
     _pauli_algebra_test()
+    _complex_sum_matrix_control()
     _canonicalization_test(validator)
     _field_hamiltonian_test(validator)
     _common_models_test(validator)

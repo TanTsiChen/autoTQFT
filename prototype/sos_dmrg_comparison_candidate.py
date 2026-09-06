@@ -819,6 +819,34 @@ def heisenberg_scalar_pair_ground_basis(site_count):
     return sorted(words)
 
 
+def heisenberg_scalar_plaquette_ground_bases(hamiltonian):
+    """Full neutral ambient spans on EVERY four-cycle of the exact bond graph.
+
+    The numerical proposal selects the complete 13 nonidentity SU(2) scalars
+    in each 69-word ambient block. All ambient D equations remain in replay.
+    """
+    from itertools import combinations,product
+    require_su2_invariance(hamiltonian)
+    n=len(hamiltonian["body"]["subject"]["site_labels"])
+    neighbors=[set() for _ in range(n)]
+    for i,j in particle_hopping_edges(hamiltonian):
+        neighbors[i].add(j);neighbors[j].add(i)
+    supports={tuple(sorted((i,j,a,b))) for i,j in combinations(range(n),2)
+              for a,b in combinations(sorted(neighbors[i]&neighbors[j]),2)}
+    if not supports:
+        raise ValueError("scalar-plaquette optimality requires a four-cycle")
+    bases=[]
+    for support in sorted(supports):
+        words=[]
+        for letters in product("IZ+-",repeat=4):
+            if letters==("I",)*4 or letters.count("+")!=letters.count("-"):continue
+            word=["I"]*n
+            for i,a in zip(support,letters):word[i]=a
+            words.append("".join(word))
+        bases.append(sorted(words))
+    return bases
+
+
 def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=False, local_hopping=False,
                               dressed_hopping=True):
     """Number-preserving density/hopping stationarity and bond-density PSD.
@@ -952,11 +980,11 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
                 "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
-                "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality",
+                "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
             raise ValueError("sparse multiplier encoding is exposed for shared/connected and quadratic levels")
         su2_level = level.startswith("sdp-su2-")
-        joint_su2 = level in ("sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality")
+        joint_su2 = level in ("sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality")
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
         use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality",
@@ -1013,15 +1041,16 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 if joint_su2:
                     require_su2_invariance(hamiltonian)
                     n=len(hamiltonian["body"]["subject"]["site_labels"])
-                    if level=="sdp-su2-weight-3-scalar-optimality" and any(
+                    if level in ("sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality") and any(
                             SDP.pauli_weight(t["pauli_word"])>2 for t in hamiltonian["body"]["subject"]["terms"]):
                         raise ValueError("scalar-pair optimality profile requires two-local H")
-                    bases=(SDP.u1_charge_graded_gram_bases(n,3,tuple(range(n))) if level in ("sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality") else
+                    bases=(SDP.u1_charge_graded_gram_bases(n,3,tuple(range(n))) if level in ("sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality") else
                            connected_heisenberg_gram_bases(hamiltonian,plaquettes=level.endswith("plaquettes")))
                     problem=SDP.compile_sdp_problem(hamiltonian,energy_scope=SDP.global_scope(),
                         gram_bases=bases,u1_charge_graded=True,sparse_multipliers=sparse_multipliers,
-                        ground_state_psd_bases=([heisenberg_scalar_pair_ground_basis(n)]
-                            if level=="sdp-su2-weight-3-scalar-optimality" else ()),progress=_progress)
+                        ground_state_psd_bases=([heisenberg_scalar_pair_ground_basis(n)]+
+                            (heisenberg_scalar_plaquette_ground_bases(hamiltonian) if level=="sdp-su2-weight-3-plaquette-optimality" else [])
+                            if level in ("sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality") else ()),progress=_progress)
                 elif level in ("sdp-su2-triangle", "sdp-su2-triangle-stationary", "sdp-su2-triangle-optimality"):
                     require_su2_invariance(hamiltonian)
                     words = sorted({p for block in triangle_augmented_u1_gram_bases(hamiltonian) for w in block
@@ -1168,7 +1197,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                solver_progress=solver_progress,
                                                translation_shape=translation_shape,
                                                translation_algebra=translation_algebra, su2_graded=su2_level,
-                                               scalar_ground_probes=level=="sdp-su2-weight-3-scalar-optimality",
+                                               scalar_ground_probes=level in ("sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality"),
                                                real_momentum_irreps=real_momentum_irreps,
                                                progress=_progress)
                 entry["cone_dimensions"] = proposal["cone_dimensions"]

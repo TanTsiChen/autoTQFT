@@ -1163,6 +1163,90 @@ def _free_operator_translation_control():
         else: raise AssertionError("incomplete translation equation table accepted")
 
 
+def _scalar_plaquette_ground_control():
+    import sdp_su2_reduction_candidate as SU2
+    from contextlib import redirect_stderr
+    from io import StringIO
+    from copy import deepcopy
+    h=C.heisenberg_square(2,2,boundary="periodic")
+    local=C.heisenberg_scalar_plaquette_ground_bases(h)
+    assert len(local)==1 and len(local[0])==69
+    p=SDP.compile_sdp_problem(h,pauli_weight_max=3,u1_charge_graded=True,
+        ground_state_psd_bases=[C.heisenberg_scalar_pair_ground_basis(4)]+local)
+    exact,ids,sizes,spins=SU2.su2_congruences(p,h,translation_shape=(2,2),scalar_ground_probes=True)
+    assert sizes[ids[-1][0]]==13 and len(exact[-1])==4
+    variable_index={}
+    for b,block in enumerate(p["body"]["gram_blocks"]):
+        n=len(block["basis_words"])
+        for r in range(n):
+            for c in range(r,n):variable_index[b,r,c,SDP.GRAM_PART_REAL]=len(variable_index)
+        for r in range(n):
+            for c in range(r+1,n):variable_index[b,r,c,SDP.GRAM_PART_IMAGINARY]=len(variable_index)
+    packed,count=SU2.packed_gram_map(p["body"]["gram_blocks"],variable_index,exact,ids,sizes)
+    full=SU2.assemble_system(p,h,variable_index,packed,count)
+    orbits=SU2.invariant_row_orbits(p,h,(2,2))
+    folded=SU2.assemble_joint_system(p,h,variable_index,exact,ids,sizes,row_orbits=orbits)
+    for row,(target,sign) in enumerate(orbits["membership"]):
+        if target<0:assert full.getrow(row).nnz==0
+        else:assert (full.getrow(row)!=sign*folded.getrow(target)).nnz==0
+    # Independent Pauli commutators verify every reconstructed scalar column;
+    # exact rational rank separates all 13 channels, including chirality.
+    field=PH.hamiltonian_field(h)
+    columns=exact[-1][0][0]
+    for i,left in enumerate(columns):
+        for j,right in enumerate(columns):
+            inner=sum(value[0]*right.get(r,(F(0),F(0)))[0]*F(1,2**(local[0][r].count("+")+local[0][r].count("-")))
+                      for r,value in left.items())
+            assert inner>0 if i==j else inner==0
+    for column in columns:
+        operator={}
+        for r,(a,b) in column.items():
+            assert b==0
+            for word,(re,im) in SDP.gram_basis_operator(local[0][r],field,charge_graded=True).items():
+                x,y=operator.get(word,(field.zero(),field.zero()))
+                operator[word]=(x+a*re,y+a*im)
+        operator={w:z for w,z in operator.items() if any(z)}
+        SU2.require_invariant_operator(operator,4,field)
+    ungrouped=NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-9,solver_max_iterations=20000,
+                                 su2_graded=True,scalar_ground_probes=True)
+    grouped=NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-9,solver_max_iterations=20000,
+                               su2_graded=True,scalar_ground_probes=True,translation_shape=(2,2))
+    assert abs(ungrouped["objective"]-grouped["objective"])<1e-7
+    with redirect_stderr(StringIO()):
+        row=C.run_sos(h,scope=SDP.u1_sector_scope(h,2),levels=["sdp-su2-weight-3-plaquette-optimality"],
+            solver="SCS",solver_tolerance=1e-9,solver_max_iterations=20000,
+            translation_shape=(2,2),denominator_limit=10**9)[0]
+    assert row["certified"] and row["scalar_ground_probes"]
+    assert len(row["exact"]["problem"]["body"]["gram_blocks"])==len(p["body"]["gram_blocks"])
+    assert row["lower_bound"]<=_ground(h,SDP.u1_sector_scope(h,2))+1e-9
+    assert row["exact"]["receipt"]==SDP.verify_sdp_certificate(h,row["exact"]["problem"],row["exact"]["certificate"])
+    bad=deepcopy(p);bad["body"]["gram_blocks"][-1]["basis_words"].pop()
+    try:SU2.su2_congruences(bad,h,translation_shape=(2,2),scalar_ground_probes=True)
+    except ValueError:pass
+    else:raise AssertionError("incomplete local scalar ambient span accepted")
+    # A translated family with a nontrivial support stabilizer: triangular
+    # prism has three four-cycles and six translations. Qualify the local map
+    # directly, including the full invariant family image for arbitrary PSDs.
+    h6=C.heisenberg_square(3,2,boundary="periodic")
+    bases=C.heisenberg_scalar_plaquette_ground_bases(h6)
+    blocks=[dict(basis_words=b,quadratic_form=SDP.GROUND_STATE_FORM) for b in bases]
+    local_exact,local_ids,local_sizes=SU2._local_scalar_ground_congruences(blocks,6,(3,2),0)
+    assert len(bases)==3 and local_sizes==[13]
+    transforms,_=SU2.numerical_congruences(local_exact,local_ids,local_sizes)
+    rng=np.random.default_rng(842)
+    z=rng.normal(size=(13,13))+1j*rng.normal(size=(13,13));g=z @ z.conj().T
+    grams=[sum(t @ g @ t.conj().T for t in group) for group in transforms]
+    for step in ([1,2,0,4,5,3],[3,4,5,0,1,2]):
+        for b,basis in enumerate(bases):
+            images=[NB.lattice_word_permutation(w,step)[1] for w in basis]
+            target=next(i for i,other in enumerate(bases) if set(other)==set(images))
+            positions=[bases[target].index(w) for w in images]
+            assert np.max(np.abs(grams[b]-grams[target][np.ix_(positions,positions)]))<1e-10
+    try:SU2._local_scalar_ground_congruences(blocks[:-1],6,(3,2),0)
+    except ValueError:pass
+    else:raise AssertionError("incomplete translated local D family accepted")
+
+
 def _scalar_pair_ground_control():
     import sdp_su2_reduction_candidate as SU2
     from itertools import combinations
@@ -1492,6 +1576,7 @@ def main() -> int:
     _shared_correlation_control()
     _joint_su2_translation_control()
     _scalar_pair_ground_control()
+    _scalar_plaquette_ground_control()
     _free_operator_translation_control()
     _su2_optimality_control()
     solvers_used = set()

@@ -382,6 +382,26 @@ optimality in that sector. It refuses unexplained global free multipliers.
 The full ordinary weight-three hierarchy and this scalar proposal restriction
 are explicit choices, with no ground spin, ED input or accuracy guarantee.
 
+`sdp-su2-weight-3-plaquette-optimality` retains that complete ordinary
+weight-three span and global scalar-pair D block, then adds one local D block
+on every four-cycle support of the exact nonzero bond graph. Each block has
+all 69 nonidentity neutral ladder words; the numerical proposal explicitly
+selects all 13 independent SU(2) scalars. Exact spin-zero templates on each
+support generate six pair channels, four three-site chirality channels and
+three four-site contraction channels. Hermitian complex multiplicities retain
+every cross term. These are scalar probes, not a claimed SU(2) decomposition
+of the unrestricted neutral ambient space. Local probes need not individually
+be Hermitian; a phase change of a chirality channel preserves its Gram span.
+
+Translations share local cones only after averaging every support-stabilizer
+image with its exact positive rational weight. Every ambient equation is
+retained in the original-sector certificate. For two-local H, a local D entry
+on four sites involves at most five sites, already inside the ordinary
+weight-three product span. The nine-site square has nine such supports and
+one shared 13-dimensional local cone. Missing ambient words, duplicate local
+blocks and incomplete translated block families are rejected. This is a
+nested enrichment of the scalar-pair proposal, with no accuracy guarantee.
+
 The compiler emits every coefficient-matching equation after exact reduction
 in the Pauli algebra and rejects a basis that cannot represent some
 Hamiltonian term at all.  The declared policy and the declared scope are

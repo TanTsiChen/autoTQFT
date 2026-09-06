@@ -680,8 +680,8 @@ the verifier opaque.
 ### Scoped SOS precision work
 
 For the remaining fixed-model `1e-4` comparisons, run the qualified joint
-SU(2)/translation proposal with full weight-three ordinary words and scalar
-spin-pair ground optimality for Heisenberg, and nested bare/full local hopping
+SU(2)/translation proposal with full weight-three ordinary words, global scalar
+spin-pair and local four-cycle scalar ground optimality for Heisenberg, and nested bare/full local hopping
 optimality for hard-core honeycomb. The completed connected-plaquette result
 improves the Heisenberg certificate but still misses the target; retain it as
 the incumbent while testing the new declared proposal span.

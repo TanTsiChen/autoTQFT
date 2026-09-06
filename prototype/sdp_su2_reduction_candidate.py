@@ -267,11 +267,71 @@ def _translation_irreps(basis, irreps, problem, hamiltonian, shape, *, progress=
     return result
 
 
+def _local_scalar_ground_congruences(blocks, site_count, shape, start_cone):
+    """All local spin-zero channels, with complete translation-family averaging."""
+    from itertools import combinations
+    bases=[b["basis_words"] for b in blocks]
+    columns=[]
+    for block,basis in zip(blocks,bases):
+        if block.get("quadratic_form")!=SDP.GROUND_STATE_FORM:
+            raise ValueError("local scalar proposal requires ground-optimality form")
+        support=tuple(i for i in range(site_count) if any(w[i]!="I" for w in basis))
+        if len(support)!=4:raise ValueError("local scalar ground proposal requires four-site support")
+        expected={"".join(dict(zip(support,letters)).get(i,"I") for i in range(site_count))
+                  for letters in product("IZ+-",repeat=4)
+                  if letters!=("I",)*4 and letters.count("+")==letters.count("-")}
+        if set(basis)!=expected:raise ValueError("local scalar ambient span must be complete neutral nonidentity words")
+        index={w:i for i,w in enumerate(basis)};channels=[]
+        for degree in (2,3,4):
+            for sites in combinations(support,degree):
+                for spin,components in highest_weight_templates(degree):
+                    if spin:continue
+                    column={}
+                    for word,value in components[0].items():
+                        full="".join(dict(zip(sites,word)).get(i,"I") for i in range(site_count))
+                        column[index[full]]=(value,F(0))
+                    channels.append(column)
+        if len(channels)!=13:raise RuntimeError("incomplete four-site scalar channels")
+        columns.append(channels)
+    if shape is None:
+        return [[(c,F(1))] for c in columns], [[start_cone+i] for i in range(len(blocks))], [13]*len(blocks)
+    lx,ly=shape[:2];cells=shape[2] if len(shape)==3 else 1
+    actions=[[cells*((x+dx)%lx+lx*((y+dy)%ly))+a
+              for y in range(ly) for x in range(lx) for a in range(cells)]
+             for dy in range(ly) for dx in range(lx)]
+    def translate(word,action):
+        out=["I"]*site_count
+        for i,a in enumerate(word):out[action[i]]=a
+        return "".join(out)
+    fingerprints={tuple(sorted(basis)):i for i,basis in enumerate(bases)}
+    if len(fingerprints)!=len(bases):raise ValueError("duplicate local scalar ambient blocks")
+    result=[[] for _ in blocks];ids=[[] for _ in blocks];sizes=[];unseen=set(range(len(blocks)))
+    while unseen:
+        representative=min(unseen);basis=bases[representative];mapped=[]
+        for action in actions:
+            words=[translate(w,action) for w in basis]
+            if tuple(sorted(words)) not in fingerprints:
+                raise ValueError("local scalar block family is not translation closed")
+            target=fingerprints[tuple(sorted(words))]
+            index={w:i for i,w in enumerate(bases[target])}
+            mapped.append((target,[index[w] for w in words]))
+        orbit={target for target,_ in mapped}
+        unseen.difference_update(orbit)
+        weight=F(len(orbit),len(actions))  # exact stabilizer average
+        cone=start_cone+len(sizes);sizes.append(13)
+        for target,positions in mapped:
+            result[target].append(([{positions[r]:v for r,v in column.items()}
+                                    for column in columns[representative]],weight))
+            ids[target].append(cone)
+    return result,ids,sizes
+
+
 def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=None, scalar_ground_probes=False):
     """Exact rational congruences and positive weights; never assume a singlet.
 
-    scalar_ground_probes explicitly restricts a neutral ambient D block to
-    scalar spin-pair probes; reduction is lossless within that declared span.
+    scalar_ground_probes explicitly selects global spin-pair probes and,
+    when declared, all scalars on local four-site neutral D blocks.
+    Reduction is lossless within each explicitly restricted scalar span.
     """
     if type(scalar_ground_probes) is not bool:
         raise ValueError("scalar_ground_probes must be Boolean")
@@ -293,8 +353,8 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
         ordinary_count=SDP.ordinary_gram_block_count(problem)
         blocks=all_blocks[:ordinary_count]
         if scalar_ground_probes:
-            if len(all_blocks)!=ordinary_count+1:
-                raise ValueError("scalar-pair proposal requires exactly one ground-optimality block")
+            if len(all_blocks)<ordinary_count+1:
+                raise ValueError("scalar proposal requires a global pair ground-optimality block")
         elif ordinary_count!=len(all_blocks):
             raise ValueError("joint SU(2)/charge reduction requires ordinary blocks unless scalar-pair probes are declared")
         charges = [SDP.u1_charge(b["basis_words"][0]) for b in blocks]
@@ -324,7 +384,7 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
                 cone_ids[target].append(cone)
         if scalar_ground_probes:
             from itertools import combinations
-            ground=all_blocks[-1]
+            ground=all_blocks[ordinary_count]
             if ground.get("quadratic_form")!=SDP.GROUND_STATE_FORM:
                 raise ValueError("scalar-pair proposal requires the ground-optimality form")
             basis=ground["basis_words"]; index={w:i for i,w in enumerate(basis)}
@@ -352,6 +412,13 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
             if progress is not None:
                 progress("scalar-pair ground proposal: probes=%d ambient_words=%d; explicit restriction" %
                          (len(channels),len(basis)))
+            local=all_blocks[ordinary_count+1:]
+            if local:
+                matrices,ids,local_sizes=_local_scalar_ground_congruences(local,n,translation_shape,len(sizes))
+                exact.extend(matrices);cone_ids.extend(ids);sizes.extend(local_sizes);spins.extend([0]*len(local_sizes))
+                if progress is not None:
+                    progress("local scalar ground proposal: blocks=%d probes_per_block=13 ambient_words_per_block=69 shared_cones=%d" %
+                             (len(local),len(local_sizes)))
         return exact, cone_ids, sizes, spins
     if scalar_ground_probes:
         raise ValueError("scalar-pair proposal requires charge-graded ordinary and ground blocks")

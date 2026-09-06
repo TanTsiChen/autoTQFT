@@ -20,6 +20,9 @@ plus `tasks/checkpoint.json`. The ledger/checkpoint preserve detailed backlog
 and coordination context; they do not override current priority. Reconcile any
 disagreement instead of silently choosing the most recent-looking paragraph.
 
+For finite lattice SOS energy work, use the task-specific
+[SOS skill](.claude/skills/sos-lattice-energy/SKILL.md) and its linked contract.
+
 ## Scientific invariants
 
 ### Correctness and scope

@@ -100,8 +100,11 @@ Hermitian Pauli SOHS relaxation in a declared scope (global or fixed U(1)
 particle number) and independently replays exact certificates;
 `sdp_numerical_backend_candidate.py` is the optional untrusted numerical
 proposer (`requirements-sdp-solver.txt`); and
-`lattice_numerics_energy_bound_bridge_candidate.py` emits the result in the
-`lattice_numerics` `artifact-base-v1` envelope.
+`lattice_numerics_energy_bound_bridge_candidate.py` consumes the shared
+model/run configuration and emits the result in the `lattice_numerics`
+`artifact-base-v1` envelope, with an ED-style timing/result sidecar.
+Use the [common run command](../docs/INSTALL_AND_OPERATE.md#sos-common-stage)
+and [SOS skill](../.claude/skills/sos-lattice-energy/SKILL.md) for new models.
 `sos_dmrg_comparison_candidate.py` is the experiment comparing the certified
 bounds with TeNPy DMRG on the example lattice models; it needs the solver and
 TeNPy environment, while `sos_dmrg_comparison_models_test.py` reconstructs the

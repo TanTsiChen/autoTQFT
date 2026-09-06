@@ -135,6 +135,21 @@ def _automatic_method_controls():
     assert selected["complete_particle_dimension"] == 9075135300
     assert selected["level"] == "sdp-u1-localized-weight-1"
     assert C.select_sos_method(h, scope=scope, max_basis_words=1)["level"] == "termwise"
+    # Geometry metadata does not authorize a translation of disordered terms.
+    # A symmetry-preserving but spatially nonuniform bond in a new exact subject.
+    import pauli_hamiltonian_candidate as PH
+    disordered = PH.make_hamiltonian(["a", "b", "c", "d"],
+        [("1", w) for w in ("XXII", "YYII", "ZZII")], family="disordered-spin",
+        geometry={"Lx": 2, "Ly": 2}, boundary="periodic", parameters={})
+    plan = C.select_sos_method(disordered)
+    assert plan["controls"]["translation_shape"] == (1, 1, 4)
+    assert plan["declined_routes"][0]["route"] == "inferred-translation"
+    try:
+        C.select_sos_method(disordered, translation_shape=(2, 2))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("explicit invalid translation accepted")
     # Two unseen small operators exercise actual automatic construction and exact replay.
     import pauli_hamiltonian_candidate as PH
     small = C.heisenberg_square(2, 2, boundary="open")

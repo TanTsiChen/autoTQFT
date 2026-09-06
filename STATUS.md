@@ -692,6 +692,17 @@ old retained hashes were reopened. The complete exact suite and ordinary
 development gate passed. Superseded workers have been stopped; no computation
 remains necessary for these four comparison targets.
 
+The SOS branch also has a shared model/run-config consumer and automatic
+structural method selection, with an experimental common energy-bound artifact
+and an ED-style timing/result sidecar. Inputs use the unchanged ED/DMRG
+`run.toml` convention plus an explicitly resolved exact operator and scope.
+The [integration report](docs/reports/2026-09-07-sos-common-run-integration.md)
+records focused controls and faster checkerboard complete-particle routing.
+The [SOS skill](.claude/skills/sos-lattice-energy/SKILL.md) captures method and
+cost decisions for later models. This is a usable claim-scoped candidate
+workflow, not a released general solver, an upstream ED/DMRG dispatcher, or a
+precision guarantee for new sizes.
+
 ## Active-mainline extraction and repository-contraction status
 
 M0 established the stage-shaped live vertical, narrowed the selected Julia

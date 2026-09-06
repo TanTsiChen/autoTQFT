@@ -3,8 +3,8 @@
 Every case builds ONE exact Hamiltonian document (Pauli, or fermionic CAR compiled
 by Jordan--Wigner) faithful to the ``lattice_numerics`` model contracts, then:
 
-* SOS: the exact termwise certificate (always), and where affordable a numerical
-  SDP proposal rounded and repaired into an exactly replayed certificate;
+* SOS: structural method selection (or explicit levels), with complete exact
+  replay of a termwise, finite-Gram, complete-particle or spectral certificate;
 * DMRG: TeNPy finite two-site DMRG on the float image of the SAME operator,
   converted word by word into an MPO (fixed particle number through Sz
   conservation where the scope is a U(1) sector);
@@ -1100,13 +1100,37 @@ def select_sos_method(hamiltonian, *, scope=None, operator_algebra="auto", trans
     geometry = hamiltonian["body"]["model_profile"]["geometry"]
     if operator_algebra == "fermion":
         geometry = geometry.get("source_geometry", geometry)
+    explicit_translation = translation_shape is not None
+    rejected = []
     if translation_shape is None and hamiltonian["body"]["model_profile"]["boundary"] == "periodic":
         lx, ly = geometry.get("Lx"), geometry.get("Ly")
         if type(lx) is int and type(ly) is int and lx > 0 and ly > 0 and n % (lx * ly) == 0:
             translation_shape = (lx, ly, n // (lx * ly))
+    if translation_shape is not None:
+        if (type(translation_shape) not in (tuple, list) or len(translation_shape) not in (2, 3)
+                or any(type(v) is not int or v < 1 for v in translation_shape)
+                or math.prod(translation_shape) != n):
+            raise ValueError("translation shape must match every site")
+        lx, ly = translation_shape[:2]
+        cell = translation_shape[2] if len(translation_shape) == 3 else 1
+        coefficients = {t["pauli_word"]: PH.parse_scalar(t["coefficient"], field)
+                        for t in hamiltonian["body"]["subject"]["terms"]}
+        counted = ({labels.index(label) for label in scope["number_operator"]["site_labels"]}
+                   if scope["kind"] == SDP.SCOPE_U1_SECTOR else set())
+        for dx, dy in ((1 % lx, 0), (0, 1 % ly)):
+            permutation = [cell * ((x + dx) % lx + lx * ((y + dy) % ly)) + a
+                           for y in range(ly) for x in range(lx) for a in range(cell)]
+            transformed = {image: sign * value for word, value in coefficients.items()
+                           for sign, image in [NB.lattice_word_permutation(word, permutation,
+                                                   fermionic=operator_algebra == "fermion")]}
+            if transformed != coefficients or {permutation[i] for i in counted} != counted:
+                if explicit_translation:
+                    raise ValueError("explicit translations do not preserve the exact Hamiltonian and scope")
+                rejected.append({"route": "inferred-translation", "reason": "geometry translations do not preserve exact terms and scope"})
+                translation_shape = None
+                break
     # An absent lattice action means identity translation, never an assumed symmetry.
     shape = tuple(translation_shape) if translation_shape is not None else (1, 1, n)
-    rejected = []
     def selected(level, reason, controls=None):
         return {"policy": "structural-sos-selection-v1", "level": level, "reason": reason,
                 "site_count": n, "operator_algebra": operator_algebra, "complete_particle_dimension": dimension,

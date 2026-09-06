@@ -1,10 +1,15 @@
-# Vendored lattice_numerics artifact envelope schema
+# Vendored lattice_numerics contracts
 
-`artifact-base-v1.schema.json` is a byte-exact copy of
-`lattice_numerics/library/common/artifacts/schemas/artifact-base-v1.schema.json`
-from the `hu/lattice-numerics-architecture` branch at commit `8cda9f42`
-(sha256 `efcf3740aa7757979b68cb69ccf9ce3592041446fcf59d931f87dba4b7fa04bf`).
+These are byte-exact copies of `lattice_numerics/library/common/artifacts/schemas/`
+on `hu/lattice-numerics-architecture` at commit `8cda9f42`.
 
-It is vendored so the SOS energy-bound bridge test can validate the envelope it
-emits without checking out that branch. It grants no authority and is not a
-release of the `lattice_numerics` contract; the branch remains the owner.
+| File | SHA-256 |
+| --- | --- |
+| `artifact-base-v1.schema.json` | `efcf3740aa7757979b68cb69ccf9ce3592041446fcf59d931f87dba4b7fa04bf` |
+| `run-config-base-v2.schema.json` | `e1c86876f4b09fcaf5b96cd979762149e124d4f64348871d4a44c701f564ffb7` |
+| `low-energy-spectrum-v1.schema.json` | `2a8869628c3fd6cc4a2255a982740176a54c8eb104534b8759aebb19fa05e249` |
+
+They let the SOS consumer validate unchanged run configurations, spectrum
+references and emitted envelopes without checking out that branch. No network
+schema resolution is needed. They grant no authority or upstream release;
+the reference branch remains the contract owner.

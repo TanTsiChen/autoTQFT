@@ -237,6 +237,17 @@ Git preserves old living documents. Released scientific artifacts, databases,
 ADRs, and dated reports are preserved at their own historical boundary and
 must not be rewritten to match new code.
 
+## SOS accuracy and computation cost
+
+The lattice-energy work showed that small complete particle sectors and exact
+spectral algebra can outperform repeated enrichment of a local SDP. Estimate
+complete dimensions, distinguish relaxation error from certificate repair,
+and reuse retained same-subject numerical references. The actionable method
+and run guidance lives in the
+[SOS skill](.claude/skills/sos-lattice-energy/SKILL.md); instance-specific
+measurements live in the linked reports. A small-model success is not a
+fixed-filling scalability result or a certified numerical upper bound.
+
 ## Human decisions remain explicit
 
 Product L0/L1/L2 scope, admission, trust selection, signatures, writer

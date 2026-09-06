@@ -103,9 +103,41 @@ checks, controls, parents, and limitations; any mismatch is a rejection.
 Spectrum energies enter as literal decimal estimates.  An estimate below the certified
 bound by more than its declared residual is a refuted estimate, never a
 refuted bound; without declared residuals the consistency outcome stays
-`UNRESOLVED`.  The environment declaration path in the envelope is a
-placeholder recorded in `limitations`, because the stage runs in the pinned
-Python environment rather than a Julia project.
+`UNRESOLVED`. The environment declaration is
+`lattice_numerics/environments/sos-python/Project.toml`: a Python descriptor
+at the filename required by the common envelope, with pinned dependencies
+in `requirements-sos.txt`. Runtime versions are recorded in the run sidecar.
+
+The same module consumes the unchanged ED/DMRG `run-config-base-v2` in
+`run.toml` or `run.json`. It replays the exact model dependency-bundle hash,
+loads explicit `inputs/exact_hamiltonian.json` and `inputs/energy_scope.json`,
+and checks operator/scope invariance. It neither interprets model Markdown
+as operator terms nor changes the parent ED/DMRG configuration. An unbound
+exact operator acquires the validated model binding in memory; its original
+input bytes and subject identity remain recorded. See the
+[operating command](../INSTALL_AND_OPERATE.md#sos-common-stage).
+
+The common run stage uses `auto` structural selection and retains exact
+problem/certificate/receipt documents before opening an optional spectrum
+reference. That reference must validate against the common envelope and
+`low-energy-spectrum-v1`, match the model bundle, and bind the exact
+`hamiltonian_id` and `energy_scope` in numerical controls. The minimum listed
+energy remains an untrusted estimate even if spectrum coverage is incomplete.
+A missing/mismatched reference leaves target comparison `UNRESOLVED` while
+allowing the independently certified lower bound to be exported.
+
+The operational `sos-result-v1` sidecar records run/resource/environment,
+input paths and hashes, selected complete method dimensions, solver overrides,
+per-level bounds, artifact hashes, validation and timing. Its ED-style
+`smoke_seconds` or `production_seconds` measures construction including the
+first exact replay; `validation_seconds` measures export and fresh validation.
+`total_seconds` also includes input preparation and evidence retention, through
+result assembly before final sidecar I/O. These are wall times, not additive
+CPU counters. It labels comparison as `WITHIN_TARGET`, `OUTSIDE_TARGET`,
+`INCONSISTENT_ESTIMATE`, or `UNRESOLVED`, using exact arithmetic for the
+absolute total-energy difference to the replayed bound and the target.
+A comparison pass does not certify a two-sided bracket. Output attempts are
+fresh; an existing SOS directory is never overwritten or partially resumed.
 
 ## Exact Hamiltonian subject (v2)
 
@@ -943,32 +975,30 @@ filling one third through Jordan--Wigner.  The lattice geometries follow the
 `lattice_contract` support classes literally (`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`
 on small tori).
 
-* SOS side: one measured, affordable symmetry-aware level is selected for each
-  small-model row.  The toric code uses its exact commuting-stabilizer termwise
-  certificate.  TFIM splits the Pauli weight basis into the two characters of
-  global `prod_i X_i` parity.  The spatially anisotropic but spin-isotropic
-  Heisenberg model uses the fixed minimal-`|Sz|` sector and U(1)-charge blocks;
-  exact SU(2) invariance guarantees that this sector contains a representative
-  of every spin multiplet and hence a global ground state.  Hard-core-boson
-  rows use their declared fixed-filling sector and U(1)-charge blocks.  The
-  spinless-fermion row uses the explicit degree-one CAR/Jordan--Wigner basis
-  described above. Heisenberg uses the triangle-augmented level on the 3x3
-  torus and number-localized weight two on the other examples through nine
-  qubits. The comparison's `V1=0` honeycomb bosons use the occupation-pair
-  level at eight sites and charge weight one above that size; localized
-  weight two remains an explicit option, not a stability guarantee.
-  The [model-relations experiment](../reports/2026-09-05-sos-model-relations.md)
-  records the measured tradeoffs and retains stronger older certificates.
-  Checkerboard bosons use the
-  occupation-pair level, and the fermion row combines CAR-linear blocks with
-  occupation pairs. TFIM retains its Z2 weight-two level through nine qubits.
-  `--levels` explicitly selects a comparison level; `--denominator-limit`
-  controls certificate rounding. Every reported SOS value is a replayed
-  certificate; unreplayed solver objectives are shown separately and marked
-  uncertified.  Clarabel is used for small bases and SCS above
-  `INTERIOR_POINT_MAX_WORDS` words; proposals are rounded to a fixed denominator
-  and repaired, and positivity is replayed exactly (minimum-degree elimination
-  for sparse Gram matrices, fraction-free Bareiss elimination otherwise).
+* SOS side: `auto` selects a structural route using exact operator symmetries
+  and complete dimensions, independently of numerical references or model
+  names. Small rational SU(2)-invariant operators use spectral algebra with
+  a positive SOS multiplier when the complete `4^n` Pauli word count fits the
+  selection budget. Small fixed-number hard-core sectors use complete particle
+  SOS when supported and `binomial(n,N)` fits its budget. These are distinct
+  proof families, not ordinary local SDP convergence.
+  Commuting operators use termwise certificates. Fixed-number fermions use
+  degree-two CAR with sparse multipliers and checked translations within the
+  basis budget, or the cheaper CAR/occupation-pair level. Other operators use
+  affordable number-localized or parity-graded Pauli hierarchies; a basis
+  budget too small even for those selects an explicit termwise bound.
+  The selected Heisenberg minimal-`|Sz|` scope contains a global ground-state
+  representative by exact SU(2) invariance. A general model's sector has no
+  such inferred global meaning. Selection budgets choose complete methods;
+  they never truncate coefficient equations or promise accuracy/runtime.
+  Explicit `--levels` remain available. Numerical SDP profiles use Clarabel
+  for small bases and SCS for larger ones, exact rational/field repair and
+  complete positivity replay. The established interacting fermion profile
+  uses SCS, tolerance `1e-8`, denominator limit `1e9` and 30000 iterations.
+  Spectral and complete-particle tolerances select a candidate search width
+  rather than a numerical PSD acceptance threshold. A public
+  `verify_energy_lower_bound` dispatches to the complete verifier of each
+  declared proof family; bracket/bridge consumers use the same dispatch.
 * DMRG side: TeNPy finite two-site DMRG on the float image of the same operator,
   converted word by word into `Sp`/`Sm`/`Sz` couplings (the identity word is an
   exact constant added back to the energy), with `Sz` conservation implementing

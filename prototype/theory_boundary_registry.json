@@ -3102,7 +3102,8 @@
       "locations": [
         "prototype/sos_dmrg_comparison_candidate.py",
         "prototype/sdp_numerical_backend_candidate.py",
-        "docs/design/sdp-ground-energy-evidence-candidate.md"
+        "docs/design/sdp-ground-energy-evidence-candidate.md",
+        "prototype/lattice_numerics_energy_bound_bridge_candidate.py"
       ],
       "source_tokens": [
         {
@@ -3111,6 +3112,14 @@
         },
         {
           "path": "prototype/sos_dmrg_comparison_candidate.py",
+          "token": "--solver-tolerance"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--denominator-limit"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
           "token": "--solver-tolerance"
         }
       ],
@@ -3132,11 +3141,16 @@
       "current_scope": "Finite numerical SOS attempts with explicit solver-max-iterations; an independently exact-replayed certificate is required regardless of solver status.",
       "locations": [
         "prototype/sos_dmrg_comparison_candidate.py",
-        "prototype/sdp_numerical_backend_candidate.py"
+        "prototype/sdp_numerical_backend_candidate.py",
+        "prototype/lattice_numerics_energy_bound_bridge_candidate.py"
       ],
       "source_tokens": [
         {
           "path": "prototype/sos_dmrg_comparison_candidate.py",
+          "token": "--solver-max-iterations"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
           "token": "--solver-max-iterations"
         }
       ],
@@ -3148,6 +3162,42 @@
         "injected solver failure preserves an uncertified result",
         "untrusted solver status cannot mint a certificate",
         "native progress and observer failure controls"
+      ]
+    },
+    {
+      "id": "sos_structural_method_selection",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "Complete dimension thresholds select an SOS formulation before allocation; the chosen hierarchy can change bound strength but never its complete certificate denominator.",
+      "current_scope": "Automatic finite-lattice SOS selection from complete Pauli algebra size, complete number-sector size and distinct Gram basis size; no runtime or target-accuracy guarantee.",
+      "locations": [
+        "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+        "prototype/sos_dmrg_comparison_candidate.py",
+        "docs/design/sdp-ground-energy-evidence-candidate.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--max-particle-dimension"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--max-pauli-words"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--max-basis-words"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A weaker selected hierarchy or unavailable structural route does not refute the model or establish precision; only fully replayed bounds are exported and unmet comparison targets stay explicit.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain the complete selected formulation and its controls, validate every coefficient and PSD obligation, and keep energy evidence separate from category or database authority.",
+      "required_tests": [
+        "four established structural routes selected without reference data",
+        "large complete dimensions choose an affordable full hierarchy without allocation",
+        "insufficient basis budget chooses an explicit termwise bound",
+        "invalid inferred translations fall back and explicit invalid translations are rejected"
       ]
     }
   ]

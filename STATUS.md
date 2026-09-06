@@ -90,7 +90,14 @@ quotient returned in a 1,098.74-second core with
 13.70 percent memory headroom. Commit `084a5eab` is retained. This qualifies
 the range integration only; the remaining 784 covariance relations require a
 separate post-range/full-context proposition, while an artifact bridge and F
-compile remain closed. See the
+compile remain closed. PRES11J then returned that exact 1,009-relation prefix
+and entered covariance, but its 11,866,849,280-byte maximum RSS exceeded the
+fixed 9,703,620,608-byte gate by 22.29 percent. Its external callback also
+failed at the first covariance coordinate because that exact callback had not
+been exercised in the small preflight. The memory gate independently rejects
+the monolithic full-context scheme. PRES11K now tests only whether meaningful
+relation-phase scopes can release range-only adjoints before covariance; it
+must execute the exact external callback on Z3 before any new Z14 run. See the
 [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
@@ -104,7 +111,8 @@ compile remain closed. See the
 [PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
 [PRES11G report](docs/reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md),
 [PRES11H report](docs/reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md),
-and [PRES11I report](docs/reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md).
+[PRES11I report](docs/reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md),
+and [PRES11J report](docs/reports/p1-a-z14-full-context-covariance-entry-memory-rejection-2026-09-05.md).
 
 P1-R124 retires five unconsumed historical positive-strata campaign launch and
 test sources while preserving the frozen manifest, result fixture, shared
@@ -182,9 +190,11 @@ pair-product tables but retained one field accumulator per signature; its
 9.80 GB peak also failed and the candidate was withdrawn. PRES11I's
 signature-local evaluation with immediate exact interning preserves the same
 scalar-one result and passes the fixed gate at 8.37 GB maximum RSS. The
-retained range result opens only a separate 784-relation covariance/full-
-context proposition. It does not open an artifact bridge, F compile, model
-arm, campaign, category claim, or novelty claim.
+PRES11J monolithic continuation reached covariance but failed at 11.87 GB
+maximum RSS. PRES11K therefore tests only relation-phase liveness separation,
+with an exact external-callback Z3 preflight before any Z14 run. The retained
+range result still does not open an artifact bridge, F compile, model arm,
+campaign, category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -585,8 +595,11 @@ the same quotient, but retaining all signature accumulators raised peak RSS to
 9.80 GB and also failed. PRES11I now streams the fixed 75,409 signature entries
 through one live signature accumulator with immediate exact interning. It
 retains the same quotient, passes the unchanged gate at 8.37 GB maximum RSS,
-and opens only a separate covariance/full-context proposition; bridge cutover
-and F compilation remain closed.
+and opens only a separate covariance/full-context proposition. PRES11J
+returned the complete prefix but its monolithic continuation failed the
+unchanged memory gate at 11.87 GB. PRES11K isolates the existing range and
+covariance relation lifetimes before one new full-context attempt; bridge
+cutover and F compilation remain closed.
 See the
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
@@ -599,7 +612,8 @@ See the
 [PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
 [PRES11G report](docs/reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md),
 [PRES11H report](docs/reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md),
-and [PRES11I report](docs/reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md).
+[PRES11I report](docs/reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md),
+and [PRES11J report](docs/reports/p1-a-z14-full-context-covariance-entry-memory-rejection-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

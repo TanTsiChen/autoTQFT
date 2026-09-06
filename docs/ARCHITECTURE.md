@@ -297,7 +297,12 @@ incidence inversion, nor a complete exact signature-result vector. The same
 scalar-one quotient returned with 8.37 GB maximum RSS, 13.70 percent below the
 unchanged gate, so this private evaluator is retained at `084a5eab`. The next
 architectural boundary is the existing 784-relation covariance tail needed to
-complete the context; an artifact bridge and compiler cutover remain closed.
+complete the context. PRES11J reached that tail but its monolithic context
+peaked at 11.87 GB and failed the fixed 9.70 GB gate. PRES11K may extract only
+a private adjoint-owning orthogonality/range phase and a private covariance
+phase, with one collection between them. This is object-lifetime separation,
+not a second formula owner or arithmetic framework; an artifact bridge and
+compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

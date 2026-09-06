@@ -63,11 +63,13 @@ more cheaply.
    failed. PRES11I now streams the measured 75,409 signature entries through
    one signature accumulator and immediately interns each terminal value. The
    same scalar-one quotient returned in a 1,098.74-second core with 8.37 GB
-   maximum RSS and zero swaps, passing every fixed gate. The next bounded
-   proposition is the existing 784-relation covariance tail needed to complete
-   the 1,793-relation context. Inspect and preflight that tail before one
-   frozen run; do not combine it with an artifact bridge, another model arm,
-   or F compilation.
+   maximum RSS and zero swaps, passing every fixed gate. PRES11J returned that
+   exact prefix and entered the existing 784-relation covariance tail, but its
+   monolithic context peaked at 11.87 GB and failed the unchanged 9.70 GB
+   gate. PRES11K now separates only the meaningful range and covariance
+   relation lifetimes. Execute its exact external callback on Z3 and pass a
+   frozen full development gate before one Z14 run; do not combine it with an
+   artifact bridge, another model arm, or F compilation.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R124 at
    `76126648` is the protected code checkpoint: 66 live-core plus 581
    claim-scoped executables, 647 sources and 268,826 lines. Select a whole
@@ -244,10 +246,13 @@ streams each of the fixed 75,409 signature entries through one live signature
 accumulator and immediately exact-interns the result. Its 8,373,862,400-byte
 peak passes the unchanged memory gate with 13.70 percent headroom, while all
 range counts and the scalar-one quotient remain exact. The retained result
-opens only a separately preregistered post-range/full-context proposition for
-the remaining 784 covariance relations. F compilation and artifact-bridge
-cutover remain closed; only a later complete verified and identified category
-may reopen proposal allocation.
+opened one separately preregistered post-range/full-context proposition for
+the remaining 784 covariance relations. PRES11J reached that block but failed
+the fixed memory gate at 11.87 GB, so it is closed. PRES11K changes only the
+relation-phase lifetimes and must pass the exact-callback Z3 preflight before
+one new Z14 trial. F compilation and artifact-bridge cutover remain closed;
+only a later complete verified and identified category may reopen proposal
+allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 

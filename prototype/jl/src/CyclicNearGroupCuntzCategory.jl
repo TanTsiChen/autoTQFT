@@ -1328,71 +1328,15 @@ function _check_rho_orthogonality(
     nothing
 end
 
-function _build_context(
-        invariants, advance, progress; coefficient_image=nothing)
-    n = invariants.order
-    alphabet_size = 2 * n
-    s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
-    t_generators = [_generator(_token_t(n, z)) for z in 0:(n - 1)]
-    unitaries = [_unitary(
-        invariants, s_generators, t_generators, g)
-        for g in 0:(n - 1)]
-    # Adjoint construction conjugates every exact coefficient.  These
-    # elements are not mutated during one construction context, so compute
-    # each adjoint once and reuse it in every retained equation.
-    unitary_adjoints = _star.(unitaries)
-
-    advance((
-        "ACTIVE_UNITARY_RELATION_BLOCK",
-        "relation_checks", n^2 + 2 * n,
-        "cached_unitary_adjoint_count", length(unitary_adjoints));
-        observe_only=true)
-    for g in 0:(n - 1)
-        _assert_equal(
-            _multiply(unitary_adjoints[g + 1], unitaries[g + 1]),
-            _one_element(), alphabet_size,
-            "U representation left unitarity failed")
-        advance(("U_LEFT_UNITARITY", g))
-        _assert_equal(
-            _multiply(unitaries[g + 1], unitary_adjoints[g + 1]),
-            _one_element(), alphabet_size,
-            "U representation right unitarity failed")
-        advance(("U_RIGHT_UNITARITY", g))
-    end
-    for g in 0:(n - 1), h in 0:(n - 1)
-        _assert_equal(
-            _multiply(unitaries[g + 1], unitaries[h + 1]),
-            unitaries[mod(g + h, n) + 1], alphabet_size,
-            "U representation product failed")
-        advance(("U_PRODUCT", g, h))
-    end
-
-    # Fail closed on the complete U relations before constructing the larger
-    # rho images.  The next non-counting landmark separates this setup from
-    # the retained rho equations without changing their denominator.
-    advance((
-        "ACTIVE_RHO_IMAGE_CONSTRUCTION",
-        "image_count", alphabet_size,
-        "cached_unitary_adjoint_count", length(unitary_adjoints));
-        observe_only=true)
-    rho_images = _rho_generator_images(
-        invariants, s_generators, t_generators, unitary_adjoints;
-        coefficient_image=coefficient_image)
+function _check_rho_orthogonality_and_range(
+        rho_images, alphabet_size, unitary_adjoint_count,
+        advance, progress, coefficient_image)
     rho_adjoints = _star.(rho_images)
-    context = (
-        invariants = invariants,
-        alphabet_size = alphabet_size,
-        s_generators = s_generators,
-        t_generators = t_generators,
-        unitaries = unitaries,
-        rho_images = rho_images,
-    )
-
     advance((
         "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
         "pair_checks", alphabet_size^2,
         "cached_rho_adjoint_count", length(rho_adjoints),
-        "cached_unitary_adjoint_count", length(unitary_adjoints));
+        "cached_unitary_adjoint_count", unitary_adjoint_count);
         observe_only=true)
     _check_rho_orthogonality(
         rho_images, rho_adjoints, alphabet_size, advance, progress,
@@ -1458,8 +1402,16 @@ function _build_context(
             reject("rho images do not preserve the Cuntz range sum")
     end
     advance(("RHO_RANGE_SUM",))
+    nothing
+end
 
-    generators = vcat(s_generators, t_generators)
+function _check_rho_covariance(
+        context, unitary_adjoints, advance, progress)
+    n = context.invariants.order
+    alphabet_size = context.alphabet_size
+    unitaries = context.unitaries
+    rho_images = context.rho_images
+    generators = vcat(context.s_generators, context.t_generators)
     advance((
         "ACTIVE_RHO_COVARIANCE_BLOCK",
         "pair_checks", n * alphabet_size,
@@ -1522,6 +1474,77 @@ function _build_context(
             "rho alpha_g = Ad(U_g) rho covariance failed")
         advance(("RHO_ALPHA_COVARIANCE", g, token))
     end
+    nothing
+end
+
+function _build_context(
+        invariants, advance, progress; coefficient_image=nothing)
+    n = invariants.order
+    alphabet_size = 2 * n
+    s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
+    t_generators = [_generator(_token_t(n, z)) for z in 0:(n - 1)]
+    unitaries = [_unitary(
+        invariants, s_generators, t_generators, g)
+        for g in 0:(n - 1)]
+    # Adjoint construction conjugates every exact coefficient.  These
+    # elements are not mutated during one construction context, so compute
+    # each adjoint once and reuse it in every retained equation.
+    unitary_adjoints = _star.(unitaries)
+
+    advance((
+        "ACTIVE_UNITARY_RELATION_BLOCK",
+        "relation_checks", n^2 + 2 * n,
+        "cached_unitary_adjoint_count", length(unitary_adjoints));
+        observe_only=true)
+    for g in 0:(n - 1)
+        _assert_equal(
+            _multiply(unitary_adjoints[g + 1], unitaries[g + 1]),
+            _one_element(), alphabet_size,
+            "U representation left unitarity failed")
+        advance(("U_LEFT_UNITARITY", g))
+        _assert_equal(
+            _multiply(unitaries[g + 1], unitary_adjoints[g + 1]),
+            _one_element(), alphabet_size,
+            "U representation right unitarity failed")
+        advance(("U_RIGHT_UNITARITY", g))
+    end
+    for g in 0:(n - 1), h in 0:(n - 1)
+        _assert_equal(
+            _multiply(unitaries[g + 1], unitaries[h + 1]),
+            unitaries[mod(g + h, n) + 1], alphabet_size,
+            "U representation product failed")
+        advance(("U_PRODUCT", g, h))
+    end
+
+    # Fail closed on the complete U relations before constructing the larger
+    # rho images.  The next non-counting landmark separates this setup from
+    # the retained rho equations without changing their denominator.
+    advance((
+        "ACTIVE_RHO_IMAGE_CONSTRUCTION",
+        "image_count", alphabet_size,
+        "cached_unitary_adjoint_count", length(unitary_adjoints));
+        observe_only=true)
+    rho_images = _rho_generator_images(
+        invariants, s_generators, t_generators, unitary_adjoints;
+        coefficient_image=coefficient_image)
+    context = (
+        invariants = invariants,
+        alphabet_size = alphabet_size,
+        s_generators = s_generators,
+        t_generators = t_generators,
+        unitaries = unitaries,
+        rho_images = rho_images,
+    )
+
+    _check_rho_orthogonality_and_range(
+        rho_images, alphabet_size, length(unitary_adjoints),
+        advance, progress, coefficient_image)
+    # Range-only adjoints and coefficient-image callbacks have left their
+    # private phase; reclaim them before specializing covariance.
+    coefficient_image = nothing
+    GC.gc(true)
+
+    _check_rho_covariance(context, unitary_adjoints, advance, progress)
     context
 end
 

@@ -86,7 +86,7 @@ function _emit_progress(
         residual_evaluations=nothing, jacobian_builds=nothing,
         accepted_steps=nothing, last_step_norm=nothing,
         residual_decrease=nothing, optimizer_variable_count=nothing,
-        finite_difference_bits=nothing)
+        finite_difference_bits=nothing, jacobian_method=nothing)
     progress === nothing && return nothing
     try
         progress((
@@ -106,6 +106,7 @@ function _emit_progress(
             residual_decrease = residual_decrease,
             optimizer_variable_count = optimizer_variable_count,
             finite_difference_bits = finite_difference_bits,
+            jacobian_method = jacobian_method,
             elapsed_nanoseconds = Int(time_ns() - started_ns),
             scientific_authority = false,
             execution_authority = false,
@@ -348,7 +349,7 @@ end
 
 function _require_refinement_options(
         precision_bits, target_bits, maximum_iterations,
-        maximum_residual_evaluations, initial_damping)
+        maximum_residual_evaluations, initial_damping, jacobian_method)
     _require_precision(precision_bits)
     target_bits isa Int && !(target_bits isa Bool) &&
         32 <= target_bits < precision_bits ||
@@ -360,7 +361,11 @@ function _require_refinement_options(
         !(maximum_residual_evaluations isa Bool) &&
         maximum_residual_evaluations >= 1 ||
         reject("maximum_residual_evaluations must be a positive Int")
-    initial_damping > 0 || reject("initial_damping must be positive")
+    initial_damping isa Real && !(initial_damping isa Bool) &&
+        isfinite(initial_damping) && initial_damping > 0 ||
+        reject("initial_damping must be finite and positive")
+    jacobian_method in (:analytic, :central) ||
+        reject("jacobian_method must be :analytic or :central")
     nothing
 end
 
@@ -490,7 +495,81 @@ function _linear_b_parameterization(branch, parameters, seed, precision_bits)
         _linear_real_residuals(parameters, unpacker(initial_parameters), order))
     linear_error <= ldexp(one(BigFloat), -div(precision_bits, 3)) ||
         reject("linear source-equation parameterization lost precision")
-    initial_parameters, unpacker
+    initial_parameters, unpacker, _complex_tangents(basis, order)
+end
+
+function _complex_tangents(real_basis, order)
+    tangents = zeros(Complex{BigFloat}, order, size(real_basis, 2))
+    for column in axes(real_basis, 2), g in 2:order
+        tangents[g, column] = Complex{BigFloat}(
+            real_basis[2g - 3, column], real_basis[2g - 2, column])
+    end
+    tangents
+end
+
+function _phase_tangents(b, order)
+    tangents = zeros(Complex{BigFloat}, order, div(order - 1, 2))
+    for g in axes(tangents, 2)
+        tangents[g + 1, g] = im * b[g + 1]
+        negative = mod(-g, order) + 1
+        tangents[negative, g] = -im * b[negative]
+    end
+    tangents
+end
+
+# Wirtinger derivatives of every source equation. Along a real parameter
+# direction db, dr = direct*db + conjugate*conj(db). In particular the
+# anti-linear Fourier/conjugation terms cannot use a complex-step derivative.
+function _b_equation_derivatives(parameters, b, n)
+    count = Target.b_equation_denominator(n)
+    direct = zeros(Complex{BigFloat}, count, n)
+    conjugate = zeros(Complex{BigFloat}, count, n)
+    direct[1, 1] = 1
+    fourier_factor = sqrt(BigFloat(n)) * parameters.c
+    row = 1
+    for x in 0:(n - 1)
+        for g in 0:(n - 1)
+            direct[row + 1, g + 1] = conj(parameters.pairing[x + 1, g + 1])
+            direct[row + 3, g + 1] = conj(b[mod(g - x, n) + 1])
+            conjugate[row + 3, g + 1] = b[mod(g + x, n) + 1]
+        end
+        conjugate[row + 1, x + 1] = -fourier_factor
+        direct[row + 2, mod(-x, n) + 1] = parameters.a[x + 1]
+        conjugate[row + 2, x + 1] = -1
+        row += 3
+        for y in 0:(n - 1)
+            row += 1
+            for g in 0:(n - 1)
+                direct[row, g + 1] =
+                    b[mod(g - x + y, n) + 1] * conj(b[mod(g - x, n) + 1]) +
+                    b[mod(g - y + x, n) + 1] * conj(b[mod(g - y, n) + 1])
+                conjugate[row, g + 1] =
+                    b[mod(g + x, n) + 1] * b[mod(g + y, n) + 1]
+            end
+            pairing = conj(parameters.pairing[x + 1, y + 1])
+            direct[row, x + 1] -= pairing * b[y + 1]
+            direct[row, y + 1] -= pairing * b[x + 1]
+        end
+    end
+    row == count || reject("derivative residual denominator changed")
+    direct, conjugate
+end
+
+function _analytic_jacobian(parameters, b, tangents, order)
+    direct, conjugate = _b_equation_derivatives(parameters, b, order)
+    rows = size(direct, 1)
+    jacobian = zeros(BigFloat, 2rows, size(tangents, 2))
+    for column in axes(tangents, 2), g in axes(tangents, 1)
+        tangent = tangents[g, column]
+        iszero(tangent) && continue
+        for row in 1:rows
+            value = direct[row, g] * tangent +
+                conjugate[row, g] * conj(tangent)
+            jacobian[2row - 1, column] += real(value)
+            jacobian[2row, column] += imag(value)
+        end
+    end
+    jacobian
 end
 
 function _cyclic_phase_b(parameters, phase_radians, order, self_inverse_sign)
@@ -540,7 +619,8 @@ function _refine_parameterized_seed(
         branch, parameters, initial_variables, unpacker;
         precision_bits, target_bits, maximum_iterations,
         maximum_residual_evaluations, initial_damping, progress,
-        phase, stop_at_parameter_resolution, finite_difference_bits)
+        phase, stop_at_parameter_resolution, finite_difference_bits,
+        jacobian_method, tangent_builder)
     variables = copy(initial_variables)
     approximation = unpacker(variables)
     residual_evaluations = Ref(0)
@@ -557,6 +637,8 @@ function _refine_parameterized_seed(
         1 <= finite_difference_bits < precision_bits ||
         reject("finite-difference bits must lie below working precision")
     difference_scale = ldexp(one(BigFloat), -finite_difference_bits)
+    reported_difference_bits =
+        jacobian_method == :central ? finite_difference_bits : nothing
     last_step_norm = BigFloat(Inf)
     residual_decrease = zero(BigFloat)
     jacobian_builds = 0
@@ -573,7 +655,8 @@ function _refine_parameterized_seed(
             accepted_steps=accepted_steps, last_step_norm=last_step_norm,
             residual_decrease=residual_decrease,
             optimizer_variable_count=length(variables),
-            finite_difference_bits=finite_difference_bits)
+            finite_difference_bits=reported_difference_bits,
+            jacobian_method=String(jacobian_method))
         BSeedRefinement(
             status, approximation, iterations, residual_norm,
             maximum_residual, last_step_norm, precision_bits,
@@ -589,7 +672,8 @@ function _refine_parameterized_seed(
         last_step_norm=last_step_norm,
         residual_decrease=residual_decrease,
         optimizer_variable_count=length(variables),
-        finite_difference_bits=finite_difference_bits)
+        finite_difference_bits=reported_difference_bits,
+        jacobian_method=String(jacobian_method))
 
     if maximum_residual <= target
         last_step_norm = zero(BigFloat)
@@ -597,12 +681,18 @@ function _refine_parameterized_seed(
     end
 
     for iteration in 1:maximum_iterations
-        jacobian_cost = 2 * length(variables)
-        residual_evaluations[] + jacobian_cost <=
+        jacobian_cost = jacobian_method == :central ? 2 * length(variables) : 0
+        residual_evaluations[] < maximum_residual_evaluations &&
+            residual_evaluations[] + jacobian_cost <=
             maximum_residual_evaluations ||
             return finish(:EVALUATION_LIMIT, iteration - 1)
-        jacobian = _finite_difference_jacobian(
-            evaluator, variables, residuals, difference_scale)
+        jacobian = if jacobian_method == :central
+            _finite_difference_jacobian(
+                evaluator, variables, residuals, difference_scale)
+        else
+            _analytic_jacobian(parameters, approximation,
+                tangent_builder(approximation), branch.order)
+        end
         jacobian_builds += 1
         normal = transpose(jacobian) * jacobian
         gradient = transpose(jacobian) * residuals
@@ -619,7 +709,7 @@ function _refine_parameterized_seed(
             candidate_step = try
                 -(regularized \ gradient)
             catch error
-                error isa InterruptException && rethrow()
+                error isa SingularException || rethrow()
                 BigFloat[]
             end
             if length(candidate_step) != length(variables) ||
@@ -648,8 +738,9 @@ function _refine_parameterized_seed(
                 damping = max(damping / 4, eps(BigFloat))
                 accepted = true
                 accepted_steps += 1
-                # A central difference resolves derivatives to order h^2.
-                # The target-squared decrease guard stops a nonzero local
+                # Keep the same conservative step-resolution boundary in
+                # the matched analytic/central differential. The target-
+                # squared decrease guard stops a nonzero local
                 # minimum without truncating a survivor above target accuracy.
                 stagnated = stop_at_parameter_resolution &&
                     (norm(candidate_step) <= difference_scale^2 *
@@ -671,7 +762,8 @@ function _refine_parameterized_seed(
             accepted_steps=accepted_steps, last_step_norm=last_step_norm,
             residual_decrease=residual_decrease,
             optimizer_variable_count=length(variables),
-            finite_difference_bits=finite_difference_bits)
+            finite_difference_bits=reported_difference_bits,
+            jacobian_method=String(jacobian_method))
 
         evaluation_limit && return finish(:EVALUATION_LIMIT, iteration)
         maximum_residual <= target && return finish(:CONVERGED, iteration)
@@ -688,16 +780,21 @@ end
 real and imaginary residuals.  `CONVERGED` means only that this heuristic
 numeric objective crossed `2^-target_bits`; exactification is a separate and
 mandatory operation.
+
+The default `jacobian_method=:analytic` differentiates every polynomial and
+anti-linear term. `:central` retains the finite-difference control used by
+frozen v1 trial plans. Residual evaluations and Jacobian builds are counted
+separately; an analytic build does not consume hidden residual evaluations.
 """
 function refine_b_seed(
         branch::Target.CyclicNearGroupBranch, seed;
         precision_bits=512, target_bits=min(128, div(precision_bits, 3)),
         maximum_iterations=80, maximum_residual_evaluations=10_000,
         initial_damping=BigFloat("1e-6"),
-        progress=nothing)
+        progress=nothing, jacobian_method=:analytic)
     _require_refinement_options(
         precision_bits, target_bits, maximum_iterations,
-        maximum_residual_evaluations, initial_damping)
+        maximum_residual_evaluations, initial_damping, jacobian_method)
 
     setprecision(BigFloat, precision_bits) do
         values = _require_seed(branch, seed)
@@ -707,6 +804,8 @@ function refine_b_seed(
         variables = _pack_variables(values)
         unpacker = candidate ->
             _unpack_variables(candidate, b_zero, branch.order)
+        tangents = _complex_tangents(
+            Matrix{BigFloat}(I, length(variables), length(variables)), branch.order)
         _refine_parameterized_seed(
             branch, parameters, variables, unpacker;
             precision_bits=precision_bits, target_bits=target_bits,
@@ -715,6 +814,8 @@ function refine_b_seed(
             initial_damping=initial_damping, progress=progress,
             phase="CYCLIC_NEAR_GROUP_NUMERICAL_SEED_REFINEMENT",
             stop_at_parameter_resolution=false,
+            jacobian_method=jacobian_method,
+            tangent_builder=(_ -> tangents),
             finite_difference_bits=
                 min(96, max(48, div(precision_bits, 4))))
     end
@@ -724,8 +825,8 @@ end
 
 This route keeps `b(0)`, every nonzero modulus, equation-3.3 conjugation, and
 the even-order self-inverse sign fixed at every numerical iterate. All full
-source residuals remain in the objective. A `STALLED` return at the central-
-difference resolution is only a local numerical observation and has no
+source residuals remain in the objective. A `STALLED` return at the shared
+step-resolution boundary is only a local numerical observation and has no
 negative or category authority.
 """
 function refine_cyclic_phase_seed(
@@ -733,10 +834,11 @@ function refine_cyclic_phase_seed(
         self_inverse_sign=0, precision_bits=512,
         target_bits=min(128, div(precision_bits, 3)),
         maximum_iterations=80, maximum_residual_evaluations=10_000,
-        initial_damping=BigFloat("1e-6"), progress=nothing)
+        initial_damping=BigFloat("1e-6"), progress=nothing,
+        jacobian_method=:analytic)
     _require_refinement_options(
         precision_bits, target_bits, maximum_iterations,
-        maximum_residual_evaluations, initial_damping)
+        maximum_residual_evaluations, initial_damping, jacobian_method)
     setprecision(BigFloat, precision_bits) do
         selected_turns, selected_sign = _phase_seed_inputs(
             branch, phase_turns, self_inverse_sign)
@@ -754,6 +856,8 @@ function refine_cyclic_phase_seed(
             initial_damping=initial_damping, progress=progress,
             phase="CYCLIC_NEAR_GROUP_PHASE_SEED_REFINEMENT",
             stop_at_parameter_resolution=true,
+            jacobian_method=jacobian_method,
+            tangent_builder=(b -> _phase_tangents(b, branch.order)),
             finite_difference_bits=finite_difference_bits)
     end
 end
@@ -770,15 +874,16 @@ function refine_linear_b_seed(
         branch::Target.CyclicNearGroupBranch, seed;
         precision_bits=512, target_bits=min(128, div(precision_bits, 3)),
         maximum_iterations=80, maximum_residual_evaluations=10_000,
-        initial_damping=BigFloat("1e-6"), progress=nothing)
+        initial_damping=BigFloat("1e-6"), progress=nothing,
+        jacobian_method=:analytic)
     _require_refinement_options(
         precision_bits, target_bits, maximum_iterations,
-        maximum_residual_evaluations, initial_damping)
+        maximum_residual_evaluations, initial_damping, jacobian_method)
     setprecision(BigFloat, precision_bits) do
         values = _require_seed(branch, seed)
         parameters = _numeric_branch(branch, precision_bits)
         values[1] = -inv(parameters.delta)
-        variables, unpacker = _linear_b_parameterization(
+        variables, unpacker, tangents = _linear_b_parameterization(
             branch, parameters, values, precision_bits)
         finite_difference_bits = _constrained_difference_bits(
             precision_bits, target_bits)
@@ -790,6 +895,8 @@ function refine_linear_b_seed(
             initial_damping=initial_damping, progress=progress,
             phase="CYCLIC_NEAR_GROUP_LINEAR_SEED_REFINEMENT",
             stop_at_parameter_resolution=true,
+            jacobian_method=jacobian_method,
+            tangent_builder=(_ -> tangents),
             finite_difference_bits=finite_difference_bits)
     end
 end

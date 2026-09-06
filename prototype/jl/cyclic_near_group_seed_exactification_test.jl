@@ -2,6 +2,7 @@
 
 using Nemo
 using Test
+using LinearAlgebra
 
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
@@ -97,8 +98,18 @@ end
         progress=event -> push!(refinement_progress, event))
     @test refinement.status == :CONVERGED
     @test refinement.maximum_residual <= ldexp(big"1.0", -120)
-    @test refinement.residual_evaluations >= 1 +
-          2 * 2 * (branch.order - 1) * refinement.jacobian_builds
+    @test refinement.residual_evaluations >= 1 + refinement.accepted_steps
+    @test first(refinement_progress).jacobian_method == "analytic"
+    @test first(refinement_progress).finite_difference_bits === nothing
+    central = refine_b_seed(branch, perturbed;
+        precision_bits=512, target_bits=120, maximum_iterations=40,
+        jacobian_method=:central)
+    @test central.status == :CONVERGED
+    @test maximum(abs, central.approximation - refinement.approximation) <
+        ldexp(big"1.0", -115)
+    @test refinement.residual_evaluations < central.residual_evaluations
+    @test central.residual_evaluations >= 1 +
+        2 * 2 * (branch.order - 1) * central.jacobian_builds
     @test refinement.accepted_steps <= refinement.jacobian_builds
     @test abs(refinement.approximation[1] +
           approximate([inv(branch.delta)], 512)[1]) < big"1e-70"
@@ -173,6 +184,10 @@ end
         branch, exact_approximation[1:2])
     @test_throws SeedExactificationRejected refine_b_seed(
         branch, perturbed; precision_bits=64)
+    @test_throws SeedExactificationRejected refine_b_seed(
+        branch, perturbed; jacobian_method=:unknown)
+    @test_throws SeedExactificationRejected refine_b_seed(
+        branch, perturbed; initial_damping=Inf)
     @test_throws SeedExactificationRejected refine_linear_b_seed(
         branch, perturbed[1:2])
     @test_throws SeedExactificationRejected refine_linear_b_seed(
@@ -239,7 +254,12 @@ end
         maximum_residual_evaluations=4_500,
         progress=event -> push!(z5_phase_progress, event))
     @test z5_phase.status == :CONVERGED
-    @test z5_phase.residual_evaluations < z5_coarse.residual_evaluations
+    z5_phase_central = refine_cyclic_phase_seed(z5_branch, [0, 1 // 4];
+        precision_bits=256, target_bits=72,
+        maximum_iterations=80, maximum_residual_evaluations=4_500,
+        jacobian_method=:central)
+    @test z5_phase_central.status == :CONVERGED
+    @test z5_phase.residual_evaluations < z5_phase_central.residual_evaluations
     @test first(z5_phase_progress).optimizer_variable_count == 2
     @test last(z5_phase_progress).state == "RETURNED"
     @test all(
@@ -420,6 +440,43 @@ end
         z5_branch, [0, 1])
     @test_throws SeedExactificationRejected cyclic_phase_b_seed(
         enumerate_cyclic_near_group_branches(1)[1], [])
+
+    # Derivative qualification visits every row and every real parameter at
+    # non-solutions. It detects missing conjugate terms and colliding indices
+    # (x=y, x=0, and self-inverse coordinates), not only derivative values at
+    # an already converged root.
+    setprecision(BigFloat, 256) do
+        E = CyclicNearGroupSeedExactification
+        for candidate in (z5_branch, z14_branch)
+            n = candidate.order
+            parameters = E._numeric_branch(candidate, 256)
+            seed = Complex{BigFloat}[
+                Complex{BigFloat}(g // 17, (g^2 + 1) // 101) for g in 0:(n - 1)]
+            variables = E._pack_variables(seed)
+            unpack = z -> E._unpack_variables(z, seed[1], n)
+            tangents = E._complex_tangents(
+                Matrix{BigFloat}(I, length(variables), length(variables)), n)
+            linear_variables, linear_unpack, linear_tangents =
+                E._linear_b_parameterization(candidate, parameters, seed, 256)
+            turns = [BigFloat(g) / 13 for g in 0:(div(n - 1, 2) - 1)]
+            phase_variables = 2big(pi) .* turns
+            phase_unpack = z -> E._cyclic_phase_b(parameters, z, n, 0)
+            cases = (
+                (variables, unpack, tangents),
+                (linear_variables, linear_unpack, linear_tangents),
+                (phase_variables, phase_unpack, E._phase_tangents(phase_unpack(phase_variables), n)),
+            )
+            for (coordinates, decoder, tangent) in cases
+                evaluator = z -> E._real_residual_vector(parameters, decoder(z), n)
+                residual = evaluator(coordinates)
+                analytic = E._analytic_jacobian(parameters, decoder(coordinates), tangent, n)
+                central = E._finite_difference_jacobian(
+                    evaluator, coordinates, residual, ldexp(big"1.0", -80))
+                @test size(analytic) == (2b_equation_denominator(n), length(coordinates))
+                @test isempty(analytic) || maximum(abs, analytic - central) < ldexp(big"1.0", -140)
+            end
+        end
+    end
 end
 
 println("cyclic_near_group_seed_exactification_test: PASS")

@@ -96,6 +96,10 @@ end
     @test validated_checkpoint.row.global_ordinal == 1
     @test body["terminal_state"] == "EXACT_INVARIANT_RECONSTRUCTED"
     @test body["coarse_refinement"]["status"] == "CONVERGED"
+    numerical_events = [event for event in events
+        if event.phase == "CYCLIC_NEAR_GROUP_NUMERICAL_SEED_REFINEMENT"]
+    @test !isempty(numerical_events)
+    @test all(event -> event.jacobian_method == "central", numerical_events)
     @test body["fine_refinement"]["status"] == "CONVERGED"
     @test body["exactification"][
         "all_exact_residuals_literal_zero"] === true

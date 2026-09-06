@@ -600,6 +600,8 @@ function _evaluate_seed_slot_checkpoint(
     route["numerical_solver_ruleset"] ==
         "deterministic-central-finite-difference-damped-least-squares@v1" ||
         reject("numerical solver ruleset changed")
+    # A frozen v1 plan names central differences explicitly; changing the
+    # public refinement default must not silently change this experiment.
     initial_damping = try
         BigFloat(route["initial_damping_decimal"])
     catch error
@@ -617,6 +619,7 @@ function _evaluate_seed_slot_checkpoint(
         maximum_residual_evaluations=
             route["coarse_maximum_residual_evaluations"],
         initial_damping=initial_damping,
+        jacobian_method=:central,
         progress=slot_progress)
     if coarse.status != :CONVERGED
         return _slot_checkpoint_document(
@@ -633,6 +636,7 @@ function _evaluate_seed_slot_checkpoint(
         maximum_residual_evaluations=
             route["fine_maximum_residual_evaluations"],
         initial_damping=initial_damping,
+        jacobian_method=:central,
         progress=slot_progress)
     if fine.status != :CONVERGED
         return _slot_checkpoint_document(

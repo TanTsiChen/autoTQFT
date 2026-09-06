@@ -411,8 +411,8 @@ block (explicit zeros mandatory).  The independent replayer:
 1. revalidates the Hamiltonian, the scope, its invariance, and reconstructs the
    SDP equations from the Hamiltonian, scope, and bases;
 2. checks exact symmetry/antisymmetry and positive semidefiniteness of every
-   `A + iB` through the exact real embedding `[[A, -B], [B, A]]` and Schur
-   complements over the declared ordered field;
+   `A + iB` through rigorous complex Schur intervals, with complete exact
+   real-embedding elimination over the declared ordered field as fallback;
 3. expands every ordered Gram entry through exact Pauli multiplication using
    only the matrices and basis words; and
 4. requires literal coefficient equality with `H - L I - sum_k mu_k C_k`,
@@ -440,6 +440,23 @@ tolerances in a scientific acceptance test. No numerical eigenvalue enters
 the replayer. Qualification controls compare the interval path with the
 retained exact elimination, test rational and quadratic-tower Gram matrices,
 and cover singular and unresolved near-boundary inputs.
+
+After exact direct-sum and diagonal-unitary real-gauge checks, mixed complex
+matrices of dimension at least 12 use complex interval Schur complements
+directly. For a positive real pivot, the update product is
+`(x+iy)(u-iv)=(xu+yv)+i(yu-xv)`. Both components use outward integer product
+and quotient bounds; diagonal products use squared-interval bounds and the
+imaginary diagonal stays exactly zero. Simultaneous row/column permutations
+and conjugate interval mirroring preserve the enclosure. This avoids doubling
+the matrix dimension. An inconclusive result at both precisions falls back
+to the complete real embedding. Progress exposes start, exact entry count,
+pivot count and return decision/time; observer failure cannot change a verdict.
+Independent controls compare with complete real fraction-free elimination,
+including mixed complex rank-one PSD and a negative perturbation of size
+`2^-300`. An algebraic hopping proposal retains identical certificate, receipt
+and repair-log bytes. A deterministic diagonally dominant 180-dimensional
+complex control took 2.372 seconds versus 6.317 seconds for its 360-dimensional
+real embedding; this is a kernel measurement, not a whole-model speed claim.
 
 The ordinary Gram coefficient compiler uses QQ for the basis-operator products even
 when H has algebraic hopping coefficients: Pauli/ladder multiplication has

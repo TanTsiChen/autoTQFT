@@ -233,6 +233,49 @@ def _interval_psd_test() -> None:
     assert SDP._interval_psd([[F(0), F(1)], [F(1), F(0)]]) is None
 
 
+def _interval_hermitian_psd_test() -> None:
+    import random
+    rng = random.Random(41329)
+    for field,n in ((Q,13),(RF.quadratic_field(2),5),(RF.pentagonal_trigonometric_field(),4)):
+        root = field.sqrt_of_radicand(field.depth) if field.depth else field.one()
+        a = [[field.embed(rng.randint(-3,3))+root*F(rng.randint(-2,2),7)
+              for _ in range(n)] for _ in range(n)]
+        b = [[field.embed(F(rng.randint(-4,4),5)) for _ in range(n)] for _ in range(n)]
+        real = [[sum((a[k][r]*a[k][c]+b[k][r]*b[k][c] for k in range(n)),field.zero())+
+                 (field.embed(F(1,2**40)) if r==c else field.zero()) for c in range(n)] for r in range(n)]
+        imaginary = [[sum((a[k][r]*b[k][c]-b[k][r]*a[k][c] for k in range(n)),field.zero())
+                      for c in range(n)] for r in range(n)]
+        for negative in (False,True):
+            re = copy.deepcopy(real)
+            if negative:re[0][1] = re[1][0] = field.embed(100000)
+            embedded = [list(re[r])+[-v for v in imaginary[r]] for r in range(n)] + \
+                       [list(imaginary[r])+list(re[r]) for r in range(n)]
+            # Independent representation and complete fraction-free arithmetic,
+            # disabling the old real interval acceleration for qualification.
+            old = SDP._interval_psd
+            try:
+                SDP._interval_psd = lambda *_args,**_kwargs:None
+                baseline = SDP.exact_rational_psd(embedded)
+            finally:SDP._interval_psd = old
+            assert baseline == (not negative)
+            assert SDP._interval_hermitian_psd(re,imaginary) == baseline
+            assert SDP.exact_hermitian_psd(re,imaginary) == baseline
+    # Mixed complex rank-one matrices force a true complete fallback, including
+    # a negative Schur complement too small for either interval precision.
+    n = 13
+    real = [[F((r+1)*(c+1)+(-1)**(r+c)) for c in range(n)] for r in range(n)]
+    imaginary = [[F((r+1)*(-1)**c-(-1)**r*(c+1)) for c in range(n)] for r in range(n)]
+    for epsilon in (F(0),F(-1,2**300)):
+        re = copy.deepcopy(real);re[-1][-1] += epsilon
+        assert SDP._interval_hermitian_psd(re,imaginary) is None
+        assert SDP._interval_hermitian_psd(re,imaginary,256) is None
+        assert SDP.exact_hermitian_psd(re,imaginary) == (epsilon==0)
+    re = [[F(2 if r==c else 0) for c in range(2)] for r in range(2)]
+    im = [[F(0),F(1)],[-F(1),F(0)]]
+    def failed_observer(message): raise OSError("injected complex interval observer failure")
+    assert SDP._interval_hermitian_psd(re,im,progress=failed_observer) is True
+
+
 def _basis_test(validators) -> None:
     assert SDP.pauli_weight("IXYI") == 2
     assert SDP.weight_bounded_gram_basis(2, 1) == [
@@ -1137,6 +1180,7 @@ def main() -> None:
     _psd_test()
     _hermitian_phase_gauge_test()
     _interval_psd_test()
+    _interval_hermitian_psd_test()
     _basis_test(validators)
     _u1_charge_basis_test(validators)
     _number_localizing_test(validators)

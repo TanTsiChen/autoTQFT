@@ -42,6 +42,7 @@ from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations, product
 import math
+import time
 from typing import Mapping, Sequence
 
 import canonical_identity as CI
@@ -1382,12 +1383,81 @@ def _sparse_exact_psd(current: list[list[object]], size: int) -> bool:
     return True
 
 
+def _interval_hermitian_psd(real, imaginary, bits=128, *, progress=None):
+    """Rigorous complex Schur complements without doubling the dimension.
+
+    Input Hermiticity is checked by the caller. Real pivots and both parts of
+    z_r conjugate(z_c)/p are enclosed with outward integer rounding. True
+    proves PD, False refutes PSD, and None delegates to complete elimination.
+    """
+    n = len(real)
+    started = time.monotonic()
+    _observe(progress,"interval Hermitian PSD start bits=%d dimension=%d input_entries=%d" % (bits,n,2*n*n))
+    def returned(value, completed):
+        _observe(progress,"interval Hermitian PSD return bits=%d decision=%s completed_pivots=%d/%d elapsed=%.3fs" %
+                 (bits,{True:"PD",False:"NOT_PSD",None:"INCONCLUSIVE"}[value],completed,n,time.monotonic()-started))
+        return value
+    scale = 1 << bits
+    def enclosure(value):
+        if isinstance(value, RF.Scalar):
+            return value.dyadic_enclosure(bits)
+        if not isinstance(value,(int,Fraction)) or isinstance(value,bool):
+            raise TypeError("interval Hermitian PSD needs exact field or rational entries")
+        value = Fraction(value)
+        numerator = value.numerator*scale
+        return numerator//value.denominator, -((-numerator)//value.denominator)
+    bounds = []
+    for part in (real,imaginary):
+        intervals = [[enclosure(v) for v in row] for row in part]
+        bounds.extend(([[v[0] for v in row] for row in intervals],
+                       [[v[1] for v in row] for row in intervals]))
+    real_lo, real_hi, imag_lo, imag_hi = bounds
+    for step in range(n):
+        if step % 32 == 0:
+            _observe(progress,"interval Hermitian PSD bits=%d completed_pivots=%d/%d" % (bits,step,n))
+        if any(real_hi[i][i] < 0 for i in range(step,n)):
+            return returned(False,step)
+        pivot = max(range(step,n),key=lambda i:real_lo[i][i])
+        if real_lo[pivot][pivot] <= 0:
+            return returned(None,step)
+        if pivot != step:
+            for part in bounds:
+                part[step],part[pivot] = part[pivot],part[step]
+                for row in part:
+                    row[step],row[pivot] = row[pivot],row[step]
+        plo,phi = real_lo[step][step],real_hi[step][step]
+        for r in range(step+1,n):
+            xlo,xhi,ylo,yhi = real_lo[r][step],real_hi[r][step],imag_lo[r][step],imag_hi[r][step]
+            for c in range(r,n):
+                ulo,uhi,vlo,vhi = real_lo[c][step],real_hi[c][step],imag_lo[c][step],imag_hi[c][step]
+                xx = (xlo*ulo,xlo*uhi,xhi*ulo,xhi*uhi)
+                yy = (ylo*vlo,ylo*vhi,yhi*vlo,yhi*vhi)
+                lo = (0 if r==c and xlo<=0<=xhi else min(xx)) + (0 if r==c and ylo<=0<=yhi else min(yy))
+                hi = max(xx)+max(yy)
+                qlo = lo//(phi if lo>=0 else plo)
+                qhi = -((-hi)//(plo if hi>=0 else phi))
+                real_lo[r][c] -= qhi
+                real_hi[r][c] -= qlo
+                real_lo[c][r],real_hi[c][r] = real_lo[r][c],real_hi[r][c]
+                if r==c:
+                    continue             # Hermitian diagonal is exactly real
+                yx = (ylo*ulo,ylo*uhi,yhi*ulo,yhi*uhi)
+                xy = (xlo*vlo,xlo*vhi,xhi*vlo,xhi*vhi)
+                lo,hi = min(yx)-max(xy),max(yx)-min(xy)
+                qlo = lo//(phi if lo>=0 else plo)
+                qhi = -((-hi)//(plo if hi>=0 else phi))
+                imag_lo[r][c] -= qhi
+                imag_hi[r][c] -= qlo
+                imag_lo[c][r],imag_hi[c][r] = -imag_hi[r][c],-imag_lo[r][c]
+    return returned(True,n)
+
+
 def exact_hermitian_psd(
     real_part: Sequence[Sequence[object]],
     imaginary_part: Sequence[Sequence[object]],
     *, progress=None,
 ) -> bool:
-    """Decide PSD of ``A + iB`` exactly through its real embedding.
+    """Decide PSD of ``A + iB`` by complex intervals and exact real embedding.
 
     For ``z = x + iy``, ``z^dagger (A + iB) z = (x, y)^T [[A, -B], [B, A]]
     (x, y)`` whenever ``A`` is symmetric and ``B`` antisymmetric, so the
@@ -1461,6 +1531,12 @@ def exact_hermitian_psd(
                         imaginary_part[r][c] * (-1 if parity[r] else 1)
                         for c in range(size)] for r in range(size)]
         return exact_rational_psd(real_matrix, progress=progress)
+    if size >= 12:
+        for bits in (128,256):
+            decision = _interval_hermitian_psd(real_part,imaginary_part,bits,progress=progress)
+            if decision is not None:
+                return decision
+        _observe(progress,"interval Hermitian PSD inconclusive; complete real embedding start")
     embedded = []
     for row in range(size):
         embedded.append(list(real_part[row]) + [-value for value in imaginary_part[row]])

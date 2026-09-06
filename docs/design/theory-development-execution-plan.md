@@ -342,13 +342,15 @@ interns each terminal value. It retained the exact scalar-one quotient in a
 fixed gate. This retained range terminal now admits a separately
 preregistered covariance/full-context proposition for the remaining 784 of
 1,793 context relations. PRES11J returned the prefix and entered covariance,
-but its 11.87 GB peak failed the fixed 9.70 GB gate. PRES11K therefore changes
-only the natural lifetimes of range-only adjoints and covariance callback
-state. Its exact external callback must complete Z3, and its frozen candidate
-must pass the full development gate, before one Z14 run. Artifact-bridge
-cutover and F compilation remain later decisions. Any returned spec must still
-enter the qualified matrix verifier, identity, and retention path before it
-counts as a category.
+but its 11.87 GB peak failed the fixed 9.70 GB gate. PRES11K changed only the
+natural relation lifetimes and passed exact Z3 plus frozen development gates.
+Its Z14 run then peaked at 10.98 GB and returned 663 covariance relations
+before the 900-second tail gate closed. The next proposition keeps the private
+phases and relation-level dynamic progress but removes only the unnecessary
+inner-batch covariance callback surface. Artifact-bridge cutover and F
+compilation remain later decisions. Any returned spec must still enter the
+qualified matrix verifier, identity, and retention path before it counts as a
+category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

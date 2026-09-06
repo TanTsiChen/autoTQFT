@@ -66,10 +66,13 @@ more cheaply.
    maximum RSS and zero swaps, passing every fixed gate. PRES11J returned that
    exact prefix and entered the existing 784-relation covariance tail, but its
    monolithic context peaked at 11.87 GB and failed the unchanged 9.70 GB
-   gate. PRES11K now separates only the meaningful range and covariance
-   relation lifetimes. Execute its exact external callback on Z3 and pass a
-   frozen full development gate before one Z14 run; do not combine it with an
-   artifact bridge, another model arm, or F compilation.
+   gate. PRES11K separated the meaningful relation lifetimes and passed its
+   exact Z3 and frozen development gates, but its Z14 run peaked at 10.98 GB
+   and returned 663/784 covariance relations before the 900-second tail gate
+   closed. The next bounded differential keeps the entry landmark and counted
+   relation progress but removes only the 10,192 active/8,232 inner-batch
+   callback surface; do not combine it with an artifact bridge, another model
+   arm, or F compilation.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R124 at
    `76126648` is the protected code checkpoint: 66 live-core plus 581
    claim-scoped executables, 647 sources and 268,826 lines. Select a whole
@@ -248,11 +251,13 @@ peak passes the unchanged memory gate with 13.70 percent headroom, while all
 range counts and the scalar-one quotient remain exact. The retained result
 opened one separately preregistered post-range/full-context proposition for
 the remaining 784 covariance relations. PRES11J reached that block but failed
-the fixed memory gate at 11.87 GB, so it is closed. PRES11K changes only the
-relation-phase lifetimes and must pass the exact-callback Z3 preflight before
-one new Z14 trial. F compilation and artifact-bridge cutover remain closed;
-only a later complete verified and identified category may reopen proposal
-allocation.
+the fixed memory gate at 11.87 GB, so it is closed. PRES11K changed only the
+relation-phase lifetimes and passed the exact-callback Z3 preflight, but its
+Z14 run failed both the 10.98 GB peak and 663/784-at-901.57-seconds covariance
+observations. The successor removes only unnecessary inner covariance
+telemetry while preserving exact relation-level progress. F compilation and
+artifact-bridge cutover remain closed; only a later complete verified and
+identified category may reopen proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 
@@ -273,8 +278,10 @@ See the
 [PRES11F diagnostic](reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
 [PRES11G rejection](reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md),
 [PRES11H rejection](reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md),
+[PRES11I differential](reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md),
+[PRES11J rejection](reports/p1-a-z14-full-context-covariance-entry-memory-rejection-2026-09-05.md),
 and
-[PRES11I differential](reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md).
+[PRES11K rejection](reports/p1-a-z14-relation-phase-liveness-rejection-2026-09-05.md).
 
 ### P1-B — close the selected Z5 scientific partition
 

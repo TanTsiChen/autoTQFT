@@ -298,11 +298,14 @@ scalar-one quotient returned with 8.37 GB maximum RSS, 13.70 percent below the
 unchanged gate, so this private evaluator is retained at `084a5eab`. The next
 architectural boundary is the existing 784-relation covariance tail needed to
 complete the context. PRES11J reached that tail but its monolithic context
-peaked at 11.87 GB and failed the fixed 9.70 GB gate. PRES11K may extract only
-a private adjoint-owning orthogonality/range phase and a private covariance
-phase, with one collection between them. This is object-lifetime separation,
-not a second formula owner or arithmetic framework; an artifact bridge and
-compiler cutover remain closed.
+peaked at 11.87 GB and failed the fixed 9.70 GB gate. PRES11K extracted only a
+private adjoint-owning orthogonality/range phase and a private covariance phase
+with one collection between them. Its Z14 run remained exact through range and
+663 covariance relations, but peaked at 10.98 GB and crossed the 900-second
+tail gate. The phase split is not accepted as a complete-context route. Its
+successor may retain the natural scopes while removing only inner-batch
+covariance callbacks; this is still one formula owner, not a second arithmetic
+framework. An artifact bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

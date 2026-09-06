@@ -124,11 +124,16 @@ node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
 ```
 
 The process exits 0 when the manifest's terminal state is `completed` and
-1 otherwise. `--no-tmux-check` allows a bounded local probe outside tmux;
-`--keep-home` keeps the per-run `DSH_HOME` (it is deleted after the manifest
-by default). The validation budget equals the largest `slots` maximum among
-the served programs (16); a `validate` beyond it is denied as
-`budget_exhausted`.
+1 otherwise. `--no-tmux-check` allows a bounded local probe outside tmux
+(never an evidence run); `--keep-home` keeps the per-run `DSH_HOME` (it is
+deleted after the manifest by default). `--slots N` is the run's proposal
+budget (default 4): `propose` calls are admitted within it and charged for
+the candidates actually written; the validation budget defaults to one per
+slot; a call beyond either is denied as `budget_exhausted`. `--s1-task`
+sends the frozen S1 calibration request as the task (finite-symmetry only;
+the manifest records `session.task_sha256`). `--allocation <file>` applies
+an `autotqft-dsh-allocation@v1` split between deterministic and
+model-selected proposals.
 
 Read the manifest with any JSON tool, or summarize many runs:
 
@@ -150,7 +155,8 @@ runs, and verifier CPU per terminal positive.
   validations/NNNN/           one retained root per positive validation (RESULT.json, SPEC.json, receipts, kernels)
   worker/ledger.json          the worker's ledger, checkpointed after every request and before each validation
   worker.log                  the owners' progress events and any traceback
-  policy/budget.json          validation and denial counters
+  policy/budget.json          proposal, validation, and denial counters (and the allocation, when one applies)
+  session/contract-violations.json   present only when the manifest violated its contract (terminal accounting_mismatch)
   session/session.jsonl       the dsh session log (accounted runs); session/tool-ledger.json
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
@@ -210,7 +216,8 @@ matches `e2e-reports`.
 | variable | who sets it | meaning |
 |---|---|---|
 | `AUTOTQFT_PYTHON`, `AUTOTQFT_WORK` | `.autotqft/env.local` | repository interpreter; writable work root for run roots |
-| `AUTOTQFT_DSH_BIN` | operator | the pinned `dsh` CLI executable |
+| `AUTOTQFT_DSH_BIN`, `AUTOTQFT_DSH_CHECKOUT` | `.autotqft/env.local` | the pinned `dsh` CLI executable; the pinned source clone |
+| `AUTOTQFT_SLOTS`, `AUTOTQFT_ALLOCATION` | operator (`--slots`, `--allocation`) | proposal budget; allocation document path |
 | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `AUTOTQFT_ANTHROPIC_MODEL` | shell / env.local | route `relay-anthropic` (a model name is needed unless it is the selected route) |
 | `AUTOTQFT_CODEX_BASE_URL`, `OPENAI_API_KEY`, `AUTOTQFT_CODEX_MODEL` | env.local | route `relay-openai` (Responses protocol at the base URL) |
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |

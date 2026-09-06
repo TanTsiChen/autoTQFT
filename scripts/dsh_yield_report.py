@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -78,9 +79,15 @@ def identity_ids(run_dir, body):
     return ids
 
 
+def tools_digest(label):
+    return hashlib.sha256(json.dumps(sorted(label.get("configured_tools") or [])).encode("utf-8")).hexdigest()[:8]
+
+
 def group_key(body):
+    """One row per method label: program, route, model, ruleset, effort, feedback-round count, and configured tools (ADR 0054 D7; decisions 9 and 28)."""
     label = body["program"]["method_label"]
-    return (body["program"]["name"], label.get("route") or "-", label.get("model") or "-", label["ruleset"], body["dsh"].get("reasoning_effort") or "-")
+    return (body["program"]["name"], label.get("route") or "-", label.get("model") or "-", label["ruleset"], body["dsh"].get("reasoning_effort") or "-",
+            int(label.get("feedback_round_count", 0)), tools_digest(label))
 
 
 def report(paths):
@@ -93,13 +100,17 @@ def report(paths):
         key = group_key(body)
         group = groups.setdefault(key, {
             "program": key[0], "route": key[1], "model": key[2], "ruleset": key[3], "reasoning_effort": key[4],
-            "runs": 0, "completed_runs": 0, "candidates": 0, "validation_requests": 0, "validation_denials": 0,
+            "feedback_round_count": key[5], "configured_tools_sha8": key[6],
+            "runs": 0, "completed_runs": 0, "candidates": 0, "deterministic_candidates": 0, "model_candidates": 0,
+            "validation_requests": 0, "validation_denials": 0,
             "terminal_positive": 0, "verifier_rejections": 0, "unresolved": 0, "identity_ids": set(),
-            "verifier_cpu_seconds": 0.0, "wall_seconds": 0.0, "feedback_rounds": 0, "run_records": [],
+            "verifier_cpu_seconds": 0.0, "wall_seconds": 0.0, "run_records": [],
         })
         group["runs"] += 1
         group["completed_runs"] += 1 if body["terminal"]["state"] == "completed" else 0
         group["candidates"] += len(body.get("candidates", []))
+        group["deterministic_candidates"] += sum(1 for c in body.get("candidates", []) if c.get("producer_kind") == "deterministic_enumerator")
+        group["model_candidates"] += sum(1 for c in body.get("candidates", []) if c.get("producer_kind") == "untrusted_worker")
         for request in body.get("validation_requests", []):
             if request["policy_decision"] == "deny":
                 group["validation_denials"] += 1
@@ -114,7 +125,6 @@ def report(paths):
         group["identity_ids"].update(identity_ids(Path(path).parent, body))
         group["verifier_cpu_seconds"] += float(body["terminal"].get("verifier_cpu_seconds", 0.0))
         group["wall_seconds"] += float(body["terminal"].get("seconds", 0.0))
-        group["feedback_rounds"] += int(body["program"]["method_label"].get("feedback_round_count", 0))
         group["run_records"].append(document.get("run_record_id"))
     rows = []
     for key in sorted(groups):
@@ -131,14 +141,15 @@ def report(paths):
 
 
 def render(rows):
-    columns = ["program", "route", "model", "reasoning_effort", "runs", "completed_runs", "candidates", "validation_requests",
+    columns = ["program", "route", "model", "reasoning_effort", "feedback_round_count", "runs", "completed_runs", "candidates",
+               "deterministic_candidates", "model_candidates", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
                "verifier_cpu_seconds", "verifier_cpu_per_terminal_positive"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
-    lines.append("authority: none. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
+    lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
     return "\n".join(lines)
 
 

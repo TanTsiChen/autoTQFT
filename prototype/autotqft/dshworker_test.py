@@ -49,7 +49,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
-                             ["describe", "stratum", "propose", "materialize", "validate"])
+                             ["describe", "stratum", "task", "propose", "materialize", "validate"])
             proposed = replies[2]["result"]["candidates"]
             self.assertEqual([c["outcome"] for c in proposed], ["proposed", "proposed"])
             self.assertTrue(all(c["candidate_record_id"].startswith("theory-candidate-sha256:") for c in proposed))
@@ -217,6 +217,7 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.evidence import finite_symmetry as BRIDGE
         from autotqft.verification import finite_symmetry as VERIFICATION
         from autotqft.identity import complete_scalar as IDENTITY
+        from autotqft.completion import finite_symmetry as COMPLETION
 
         def chained(outer, inner):
             try:
@@ -235,7 +236,12 @@ class DshWorkerTest(unittest.TestCase):
             (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
             (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
             (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome DISPROVED)")), "verifier_rejection"),
-            (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "verifier_rejection"),
+            # An untyped failure is a nonresult, never a verdict on the candidate (decision 69).
+            (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "unresolved"),
+            (chained(rejected(), COMPLETION.FiniteSymmetryCompletionRejected("finite-symmetry parameter is outside the frozen stratum")), "verifier_rejection"),
+            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome INPUT_INVALID)")), "verifier_rejection"),
+            (chained(rejected(), KeyError("spec")), "unresolved"),
+            (rejected(), "unresolved"),
             (chained(rejected(), MemoryError()), "unresolved"),
         ]
         for exc, expected in cases:
@@ -280,6 +286,47 @@ class DshWorkerTest(unittest.TestCase):
         replies = {f["id"]: f for f in (json.loads(l) for l in stdout.getvalue().splitlines())}
         self.assertIn(1, replies)
         self.assertEqual(replies[9]["result"], {"ok": True})
+
+    def test_run_manifest_contract_is_enforced_by_the_worker(self):
+        example = Path(__file__).resolve().parents[2] / "integrations" / "dsh" / "contracts" / "examples" / "v4_s1_fake_provider.autotqft-dsh-run.json"
+        manifest = json.loads(example.read_text(encoding="utf-8"))
+        worker = WORKER.Worker("", "finite-symmetry")
+        verdict = worker.dispatch("validate_run_manifest", {"manifest": manifest})
+        self.assertEqual((verdict["conforms"], verdict["errors"]), (True, []))
+        broken = json.loads(json.dumps(manifest))
+        broken["body"]["terminal"]["state"] = "weird"
+        del broken["body"]["session"]["canary_denied"]
+        broken["body"]["validation_requests"][0]["stage"] = "guessing"
+        verdict = worker.dispatch("validate_run_manifest", {"manifest": broken})
+        self.assertFalse(verdict["conforms"])
+        self.assertEqual(len(verdict["errors"]), 3)
+        self.assertTrue(any("canary_denied" in e for e in verdict["errors"]))
+        with self.assertRaises(WORKER.WorkerRefused):
+            worker.dispatch("validate_run_manifest", {"manifest": "no"})
+
+    def test_program_manifests_are_validated_against_the_contract_at_load(self):
+        from autotqft.search import programs as PROGRAMS
+        for program in PROGRAMS.registry().values():
+            self.assertEqual(PROGRAMS.contract_errors(program.manifest, PROGRAMS.PROGRAM_SCHEMA), [])
+        with tempfile.TemporaryDirectory() as root:
+            bad = Path(root) / "bad"
+            bad.mkdir()
+            manifest = dict(PROGRAMS.registry()["finite-symmetry"].manifest)
+            manifest["heavy"] = "no"
+            (bad / "program.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                PROGRAMS.Program(bad)
+            self.assertIn("does not satisfy autotqft-program@v1", str(caught.exception))
+
+    def test_frozen_s1_task_is_served_with_its_digests(self):
+        from autotqft.search import finite_symmetry_task as TASK
+        worker = WORKER.Worker("", "finite-symmetry")
+        served = worker.dispatch("finite-symmetry.task", {})
+        self.assertEqual(served["task_prompt"], TASK.task_prompt())
+        self.assertEqual(served["task_prompt_sha256"], TASK.sha256_text(served["task_prompt"]))
+        self.assertIn("Frozen constructor stratum:\n" + TASK.stratum_text(), served["task_prompt"])
+        self.assertEqual(served["authority"], WORKER.AUTHORITY)
+
 
 
 if __name__ == "__main__":

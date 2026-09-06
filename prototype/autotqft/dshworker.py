@@ -123,6 +123,20 @@ class Worker:
                           encoding="utf-8")
         os.replace(staged, directory / "ledger.json")
 
+    def validate_run_manifest(self, params):
+        """Check a run manifest against the committed `autotqft-dsh-run@v1` contract before it is written.
+
+        Returns the violations; it never writes, and conformance is not a
+        scientific statement.  The run surface records a non-empty list as the
+        typed terminal ``accounting_mismatch``.
+        """
+        manifest = params.get("manifest")
+        if not isinstance(manifest, dict):
+            raise WorkerRefused("invalid_request", "manifest must be an object")
+        errors = PROGRAMS.contract_errors(manifest, PROGRAMS.RUN_SCHEMA)
+        return {"authority": AUTHORITY, "conforms": not errors, "errors": errors[:20],
+                "schema": "autotqft-dsh-run@v1", "schema_sha256": hashlib.sha256(PROGRAMS.RUN_SCHEMA.read_bytes()).hexdigest()}
+
     def dispatch(self, method, params):
         if method == "hello":
             return self.hello(params)
@@ -130,6 +144,8 @@ class Worker:
             return self.list_programs(params)
         if method == "ledger":
             return self.ledger_view(params)
+        if method == "validate_run_manifest":
+            return self.validate_run_manifest(params)
         if "." not in method:
             raise WorkerRefused("invalid_request", "unknown method " + method)
         program_name, verb = method.split(".", 1)

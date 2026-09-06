@@ -72,7 +72,7 @@ ordinary autoTQFT environment (`source .autotqft/env.local`).
 cd integrations/dsh
 corepack pnpm install          # workspace dependencies, pinned dsh packages as devDependencies
 ./node_modules/.bin/tsc -b     # builds packages/bundle/lib
-./node_modules/.bin/vitest run # keyless policy, tool, and version-pin tests
+./node_modules/.bin/vitest run # keyless policy, tool, version-pin tests and the composition smoke (needs env.local sourced)
 ```
 
 An accounted run, inside a named `tmux` session:
@@ -82,10 +82,16 @@ source .autotqft/env.local
 export AUTOTQFT_DSH_BIN="$AUTOTQFT_WORK/../dsh-cli/node_modules/.bin/dsh"   # wherever the pinned CLI lives
 cd integrations/dsh
 node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
-  --route relay-openai --model <model-id> --effort high \
+  --route relay-openai --model <model-id> --effort high --slots 4 \
   --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" \
   "Read the program skill, then propose two slots and validate the first one."
 ```
+
+`--s1-task` replaces the task text with the frozen S1 calibration request
+(the bytes the standalone tool-free runner sends; the manifest records the
+digest), `--slots` sets the run's proposal budget (default 4), and
+`--allocation <file>` applies an `autotqft-dsh-allocation@v1` split written
+by `scripts/dsh_allocation_controller.py`.
 
 The launcher creates a fresh `DSH_HOME` under the run root, installs the
 bundle into the profile with startup-only patches, copies the `program-*`
@@ -118,15 +124,17 @@ Options shared by both modes: `--route relay-anthropic|relay-openai`,
 `--model`, `--effort low|medium|high`, `--identity-budget <seconds>` (a
 declared wall budget for the exact identity subprocess; exhaustion is the
 typed nonresult `unresolved` at stage `identity`, never a verdict),
-`--dsh-home`, `--no-tmux-check` (run mode probes only).
+`--dsh-patch <file>` (one dsh `--patch` overlay; the composition smoke
+mounts its keyless model this way), `--dsh-home`, `--no-tmux-check` (run
+mode probes only; never for evidence runs).
 
-Known limit: the exact SP2 identity kernel does not finish for the rank-16
-Deligne product of the V4 root with itself (the smallest product the
-retained roots allow); the qualified exact verifier proves that product in
-about 35 s. Stacking therefore reaches `verification_proved: true` with
+Known limit: the rank-16 Deligne product of the V4 root with itself (the
+smallest product the retained roots allow) is proved by the qualified exact
+verifier in about 35 s and its canonical based-ring layout now takes under
+a second, but the identity kernel's character-lattice stage does not yet
+finish for it. Stacking therefore reaches `verification_proved: true` with
 outcome `unresolved` at stage `identity` under a budget, and no positive
-terminal until the identity kernel scales or a smaller-rank constructor
-exists.
+terminal until that stage scales.
 
 ## Interactive end-to-end test
 
@@ -171,9 +179,12 @@ ordinary gate because it spends real model calls and verifier CPU.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py       # G1 entry of the ordinary gate
+(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/search/finite_symmetry_task_control_test.py)  # G1: S1 byte-equality control
 "$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py           # G0 entry of the ordinary gate
-./scripts/dsh_bundle_vitest.sh                                   # G2 selector: bundle tests and the dsh version pin
-python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"    # yield by (program, route, model, ruleset, effort)
+"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py  # G0 entry of the ordinary gate
+./scripts/dsh_bundle_vitest.sh                                   # G2 selector: bundle tests, version pin, composition smoke
+python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"    # yield by the whole method label
+python3 scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
 Nothing here grants scientific, execution, resume, writer, or product

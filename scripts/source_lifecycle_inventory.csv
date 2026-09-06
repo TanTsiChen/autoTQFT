@@ -11,6 +11,7 @@ integrations/dsh/packages/bundle/src/run-surface.ts,live-core
 integrations/dsh/packages/bundle/src/tools.ts,live-core
 integrations/dsh/packages/bundle/src/web-workspace.ts,live-core
 integrations/dsh/packages/bundle/src/worker.ts,live-core
+integrations/dsh/packages/bundle/tests/composition.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/drift.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/fake-worker.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped
@@ -96,6 +97,8 @@ prototype/autotqft/search/cyclic_near_group_z14_trial.py,claim-scoped
 prototype/autotqft/search/cyclic_near_group_z14_trial_test.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign_test.py,claim-scoped
+prototype/autotqft/search/finite_symmetry_task.py,live-core
+prototype/autotqft/search/finite_symmetry_task_control_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter.py,live-core
 prototype/autotqft/search/pointed_bicharacter_calibration.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_calibration_test.py,claim-scoped
@@ -416,6 +419,7 @@ prototype/jl/s2_certify.jl,claim-scoped
 prototype/jl/scalar_braiding_quotient_progress_test.jl,claim-scoped
 prototype/jl/scalar_closed_driver.jl,live-core
 prototype/jl/scalar_fusion_quotient_progress_test.jl,claim-scoped
+prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
 prototype/jl/scalar_identity_driver.jl,live-core
 prototype/jl/scalar_identity_test.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
@@ -722,6 +726,8 @@ scripts/check_environment_test.py,claim-scoped
 scripts/dashboard.py,live-core
 scripts/development_gate_entry_inventory.py,live-core
 scripts/development_gate_entry_inventory_test.py,claim-scoped
+scripts/dsh_allocation_controller.py,live-core
+scripts/dsh_allocation_controller_test.py,claim-scoped
 scripts/dsh_bundle_vitest.sh,claim-scoped
 scripts/dsh_yield_report.py,live-core
 scripts/dsh_yield_report_test.py,claim-scoped

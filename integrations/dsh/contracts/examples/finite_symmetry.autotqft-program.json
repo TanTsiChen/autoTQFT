@@ -7,114 +7,20 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Finite symmetry plus cohomology proposal program. Deterministic mode enumerates the frozen pointed-V4 bicharacter stratum; LLM mode reproduces the standalone S1 request bytes. Emits theory-candidate@v1 documents; complete scalar N/F/R is materialized by the completion owner and decided by the qualified verifier through the public evidence bridge.",
+ "description": "Finite symmetry plus cohomology proposal program over the frozen pointed-V4 sign-bicharacter stratum. Propose selects matrix codes (deterministically or as supplied by the model); materialize constructs the complete scalar N/F/R presentation without verification; validate routes one candidate through the public evidence bridge. Emits theory-candidate@v1 documents only.",
  "verbs": [
-  {
-   "name": "describe_program",
-   "role": "describe",
-   "firewall_class": "none",
-   "module": "autotqft.search.programs.finite_symmetry",
-   "function": "describe",
-   "output_schema": {
-    "type": "object",
-    "required": [
-     "authority"
-    ],
-    "properties": {
-     "authority": {
-      "const": "untrusted_proposal_only_no_verdict_no_writer"
-     }
-    }
-   }
-  },
-  {
-   "name": "stratum",
-   "role": "knowledge",
-   "firewall_class": "source_blind",
-   "module": "autotqft.search.programs.finite_symmetry",
-   "function": "stratum",
-   "output_schema": {
-    "type": "object",
-    "required": [
-     "authority"
-    ],
-    "properties": {
-     "authority": {
-      "const": "untrusted_proposal_only_no_verdict_no_writer"
-     }
-    }
-   }
-  },
-  {
-   "name": "propose",
-   "role": "propose",
-   "firewall_class": "source_blind",
-   "module": "autotqft.search.programs.finite_symmetry",
-   "function": "propose",
-   "output_schema": {
-    "type": "object",
-    "required": [
-     "authority"
-    ],
-    "properties": {
-     "authority": {
-      "const": "untrusted_proposal_only_no_verdict_no_writer"
-     }
-    }
-   }
-  },
-  {
-   "name": "materialize",
-   "role": "materialize",
-   "firewall_class": "none",
-   "module": "autotqft.search.programs.finite_symmetry",
-   "function": "materialize",
-   "output_schema": {
-    "type": "object",
-    "required": [
-     "authority"
-    ],
-    "properties": {
-     "authority": {
-      "const": "untrusted_proposal_only_no_verdict_no_writer"
-     }
-    }
-   }
-  },
-  {
-   "name": "validate",
-   "role": "validate",
-   "firewall_class": "none",
-   "module": "autotqft.search.programs.validate",
-   "function": "validate_candidate",
-   "output_schema": {
-    "type": "object",
-    "required": [
-     "authority"
-    ],
-    "properties": {
-     "authority": {
-      "const": "untrusted_proposal_only_no_verdict_no_writer"
-     }
-    }
-   }
-  }
+  {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "describe", "output_schema": {"type": "object"}},
+  {"name": "stratum", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "stratum", "output_schema": {"type": "object"}},
+  {"name": "task", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "task", "output_schema": {"type": "object"}},
+  {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "propose", "output_schema": {"type": "object"}},
+  {"name": "materialize", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "materialize", "output_schema": {"type": "object"}},
+  {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}}
  ],
- "allowed_dsh_tools": [
-  "skill",
-  "todo_write"
- ],
+ "allowed_dsh_tools": ["skill", "todo_write"],
  "skill": ".agents/skills/program-finite-symmetry/SKILL.md",
- "backends": [
-  "julia_process"
- ],
- "denominator": {
-  "kind": "finite",
-  "count": 16
- },
+ "backends": ["julia_process"],
+ "denominator": {"kind": "finite", "count": 8},
  "output_profile": "scalar-N/F/R",
- "theorem_dependencies": [
-  "pointed braided fusion categories over an elementary abelian 2-group in the selected stratum are classified by bicharacters with trivial associator"
- ],
+ "theorem_dependencies": ["pointed braided fusion categories over an elementary abelian 2-group in the selected stratum are classified by bicharacters with trivial associator"],
  "constructor_state": "exists"
 }

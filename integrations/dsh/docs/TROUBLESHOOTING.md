@@ -53,6 +53,18 @@ command (the e2e driver does this) or put it in `.autotqft/env.local`.
 **`autotqft-run: run root must be fresh`**. The launcher never reuses a run
 root; pick a new directory.
 
+**`autotqft-run: route <r> has no base URL in the environment`** for a
+keyless route such as `autotqft-mock`. A route the environment does not
+provide is accepted only together with `--dsh-patch`, whose overlay must
+register the adapter.
+
+**Every `propose` after the first is denied `budget_exhausted` although no
+candidate was written.** Before decision 72 the proposal budget was charged
+when a call was admitted, so a malformed first call spent the run's slots;
+the policy now charges on the tool result for the candidates the worker
+wrote. An empty `matrix_codes`/`parameter_codes`/`pairs` list means
+deterministic enumeration (decision 72).
+
 **`patch: name mismatch for <row> ... skipping`** in the boot output. A
 non-insert patch row named a different plugin than the row it targets; dsh
 skips it silently otherwise. Override by `config` or `disabled`, or disable
@@ -163,9 +175,23 @@ built before deletion, so this means the profile directory was not where
 the launcher installs it).
 
 **`terminal.state: profile_drift`.** The installed `@autotqft/dsh-bundle`
-patch differs from the checkout's `packages/bundle/cordis.patch.yml`, or the
-allowed tool roster differs from what the served manifests declare. Rebuild
-and relaunch; do not edit a run's `DSH_HOME`.
+patch or the installed profile patch differs from the checkout's, the
+allowed tool roster differs from what the served manifests declare, or the
+dsh registry holds a tool outside that roster (the stderr line names it,
+for example `registered tools ["bash"]`). A `--dsh-patch` overlay or a
+base-bundle change that re-enables a tool is the usual cause; the bundle
+patch disables the base rows `tool-jobs`, `tool-subagent-control`,
+`tool-subagent-list-agents`, and `plan-mode` for this reason. Rebuild and
+relaunch; do not edit a run's `DSH_HOME`.
+
+**`terminal.state: accounting_mismatch` with `session/contract-violations.json`.**
+The worker checked the manifest body against
+`contracts/autotqft-dsh-run.v1.schema.json` and listed violations; the
+manifest was still written. Fix the surface (or the contract, as a reviewed
+change) and rerun; never hand-edit the manifest.
+
+**`hello` fails with "program manifest ... does not satisfy autotqft-program@v1".**
+The registry validates every `program.json` at load; fix the manifest.
 
 **`autotqft-run: the worker could not name the checkout commit`.** `git
 rev-parse` failed in the checkout (not a git checkout, or git missing); an

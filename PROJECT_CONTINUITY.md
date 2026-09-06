@@ -233,6 +233,21 @@ own process group survives the parent's terminal. Give exact backends their
 own descriptors, reassert the parent's mode before reads, and stop process
 groups, not sessions.
 
+### Charge a budget for what was produced, not for what was asked
+
+A budget charged when a call is admitted spends the run on a malformed
+first attempt and denies the corrected retry. Admit within the remaining
+budget, charge on the result for what the worker actually wrote, and let a
+refused call cost nothing.
+
+### Exhaustive canonicalization dies on ties
+
+A canonical form computed by enumerating every relabeling of tied labels is
+factorial in the tie class; the rank-16 group ring has fifteen identical
+labels and never finishes. A pruned search must return the identical
+canonical form (stabilizer-orbit and bound pruning) and be qualified against
+the exhaustive one on small cases before it replaces it.
+
 ### Cleanup globs must not match evidence
 
 A pattern that removes run roots must not match the report directory beside

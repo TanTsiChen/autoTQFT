@@ -12,8 +12,30 @@ import importlib
 import json
 from pathlib import Path
 
+import jsonschema
+
 _HERE = Path(__file__).resolve().parent
+_REPO = _HERE.parents[3]
 AUTHORITY = "untrusted_proposal_only_no_verdict_no_writer"
+CONTRACTS = _REPO / "integrations" / "dsh" / "contracts"
+PROGRAM_SCHEMA = CONTRACTS / "autotqft-program.v1.schema.json"
+RUN_SCHEMA = CONTRACTS / "autotqft-dsh-run.v1.schema.json"
+_SCHEMAS = {}
+
+
+def contract(path):
+    """Load one committed contract schema once."""
+    key = Path(path)
+    if key not in _SCHEMAS:
+        _SCHEMAS[key] = json.loads(key.read_text(encoding="utf-8"))
+    return _SCHEMAS[key]
+
+
+def contract_errors(document, schema_path):
+    """Every violation of a committed contract, as short strings (empty when it conforms)."""
+    validator = jsonschema.Draft202012Validator(contract(schema_path))
+    return ["%s: %s" % ("/".join(str(p) for p in e.absolute_path) or "<root>", e.message[:160])
+            for e in sorted(validator.iter_errors(document), key=lambda e: list(e.absolute_path))]
 
 
 class Program:
@@ -25,6 +47,10 @@ class Program:
             raise ValueError("program manifest schema changed: " + str(directory))
         if self.manifest.get("authority") != AUTHORITY:
             raise ValueError("program manifest authority changed: " + str(directory))
+        errors = contract_errors(self.manifest, PROGRAM_SCHEMA)
+        if errors:
+            # An invalid manifest is never served: the worker fails loud at hello.
+            raise ValueError("program manifest %s does not satisfy autotqft-program@v1: %s" % (directory.name, "; ".join(errors[:3])))
         self.manifest_sha256 = hashlib.sha256(raw).hexdigest()
         self._verbs = {v["name"]: v for v in self.manifest["verbs"]}
 

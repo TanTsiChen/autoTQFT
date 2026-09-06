@@ -286,7 +286,7 @@ function _exact_permutations(values::Vector{T}) where {T}
     permutations
 end
 
-function _canonical_based_ring_layout(labels, unit, Nrows)
+function _canonical_based_ring_layout_exhaustive(labels, unit, Nrows)
     labels isa AbstractVector &&
         all(label isa AbstractString for label in labels) &&
         unit isa AbstractString ||
@@ -428,6 +428,625 @@ function _canonical_based_ring_layout(labels, unit, Nrows)
     (
         payload = payload,
         canonical_to_source = copy(inverse),
+    )
+end
+
+# Exact pruned canonicalization.
+#
+# The relabeling space is exactly the one enumerated by
+# `_canonical_based_ring_layout_exhaustive`: the unit at position 1, the
+# self-dual labels at positions 2..1+s in any order, and the dual pairs at
+# the following consecutive position pairs in any order and either
+# orientation.  A pair slot receives a non-self-dual label and its dual is
+# placed on the partner slot at once.
+#
+# The search is a depth-first assignment of source labels to positions
+# with two exact prunings.
+#   * Bound (`_scan_against_best!`): the cell vector is scanned in index
+#     order against the best vector found so far.  Every completion of a
+#     node is either already larger than the best vector or agrees with it
+#     on the scanned prefix; agreement restricts which label each open
+#     position may still receive, and a label or position left with one
+#     option is committed to the node as a forced placement.  A cell that
+#     must exceed the best value prunes the node; the first cell that may
+#     fall below it chooses the position to branch on.
+#   * Orbit (`_orbit_representatives`): an automorphism that fixes every
+#     assigned label maps a branch onto a branch with the same multiset of
+#     cell vectors, so only one representative per orbit of the pointwise
+#     stabilizer is explored and its leaves are counted with the orbit
+#     size.  The candidate set of a branch is closed under that stabilizer
+#     because every domain restriction is derived from assigned labels.
+#
+# Two minimizers differ by a based-ring automorphism (unit fixed, duals
+# preserved), so the number of minimizing relabelings equals the group
+# order.  The group is enumerated by the same assignment search in
+# equality mode (every determined cell must match the vector of the base
+# relabeling); the weighted minimizer count is then required to equal that
+# order, which cross-checks the orbit weights against the group.
+
+struct _BasedRingLayoutDomain
+    labels::Vector{String}
+    unit::Int
+    rank::Int
+    coefficient::Array{BigInt,3}
+    dual::Vector{Int}
+    self_dual::Vector{Int}
+    dual_pairs::Vector{Tuple{Int,Int}}
+    decisions::Vector{Tuple{Int,Bool}}
+    partner::Vector{Int}
+    cells::Vector{NTuple{3,Int}}
+end
+
+mutable struct _LayoutAssignment
+    inverse::Vector{Int}
+    position::Vector{Int}
+    assigned::Vector{Int}
+    nodes::Int
+end
+
+mutable struct _LexminLayoutState
+    assignment::_LayoutAssignment
+    best_vector::Union{Nothing,Vector{BigInt}}
+    best_inverse::Vector{Int}
+    best_count::Int
+    domain_table::Matrix{Bool}
+end
+
+function _based_ring_layout_domain(labels, unit, Nrows)
+    labels isa AbstractVector &&
+        all(label isa AbstractString for label in labels) &&
+        unit isa AbstractString ||
+        error("based-ring labels and unit must be strings")
+    labels = String.(labels)
+    unit = String(unit)
+    !isempty(labels) && length(Set(labels)) == length(labels) &&
+        unit in labels ||
+        error("invalid based-ring identity labels/unit")
+    rank = length(labels)
+    index = Dict(label => i for (i, label) in enumerate(labels))
+    coefficient = zeros(BigInt, rank, rank, rank)
+    seen = falses(rank, rank, rank)
+    for row in Nrows
+        row isa AbstractVector && length(row) == 4 ||
+            error("malformed sparse fusion row")
+        all(row[i] isa AbstractString for i in 1:3) ||
+            error("fusion-row labels must be strings")
+        a, b, c = String(row[1]), String(row[2]), String(row[3])
+        haskey(index, a) && haskey(index, b) && haskey(index, c) ||
+            error("fusion row uses an unknown label")
+        row[4] isa Integer && !(row[4] isa Bool) ||
+            error("fusion coefficient is not an exact integer")
+        value = BigInt(row[4])
+        value > 0 ||
+            error("sparse fusion coefficient must be positive")
+        key = (index[a], index[b], index[c])
+        seen[key...] &&
+            error("duplicate sparse fusion coefficient")
+        seen[key...] = true
+        coefficient[key...] = value
+    end
+    unit_index = index[unit]
+    for a in 1:rank, b in 1:rank
+        coefficient[unit_index, a, b] == (a == b ? 1 : 0) ||
+            error("left-unit fusion rows are invalid")
+        coefficient[a, unit_index, b] == (a == b ? 1 : 0) ||
+            error("right-unit fusion rows are invalid")
+    end
+    dual = zeros(Int, rank)
+    for a in 1:rank
+        partners = Int[
+            b for b in 1:rank if coefficient[a, b, unit_index] == 1]
+        length(partners) == 1 &&
+            all(coefficient[a, b, unit_index] in (0, 1) for b in 1:rank) ||
+            error("fusion-unit pairing does not define a simple dual")
+        dual[a] = only(partners)
+    end
+    dual[unit_index] == unit_index &&
+        all(dual[dual[a]] == a for a in 1:rank) ||
+        error("fusion-unit pairing is not an involution")
+    self_dual = Int[
+        a for a in 1:rank if a != unit_index && dual[a] == a]
+    dual_pairs = Tuple{Int,Int}[
+        (a, dual[a]) for a in 1:rank if a != unit_index && a < dual[a]]
+    length(self_dual) + 2length(dual_pairs) == rank - 1 ||
+        error("dual-orbit partition is incomplete")
+    first_pair = 2 + length(self_dual)
+    decisions = vcat(
+        Tuple{Int,Bool}[(t, false) for t in 2:(1 + length(self_dual))],
+        Tuple{Int,Bool}[
+            (first_pair + 2index, true)
+            for index in 0:(length(dual_pairs) - 1)])
+    partner = zeros(Int, rank)
+    for (t, is_pair) in decisions
+        is_pair || continue
+        partner[t] = t + 1
+        partner[t + 1] = t
+    end
+    cells = NTuple{3,Int}[
+        (a, b, c) for a in 2:rank for b in 2:rank for c in 2:rank]
+    _BasedRingLayoutDomain(
+        labels, unit_index, rank, coefficient, dual, self_dual,
+        dual_pairs, decisions, partner, cells)
+end
+
+_cell_index(rank, a, b, c) =
+    ((a - 2) * (rank - 1) + (b - 2)) * (rank - 1) + (c - 1)
+
+_layout_cell_vector(domain, inverse) = BigInt[
+    domain.coefficient[inverse[a], inverse[b], inverse[c]]
+    for (a, b, c) in domain.cells]
+
+function _lexicographic_cmp(x::Vector{BigInt}, y::Vector{BigInt})
+    length(x) == length(y) ||
+        error("cell vectors of different length are incomparable")
+    for i in eachindex(x)
+        x[i] < y[i] && return -1
+        x[i] > y[i] && return 1
+    end
+    0
+end
+
+function _new_layout_assignment(domain)
+    inverse = zeros(Int, domain.rank)
+    position = zeros(Int, domain.rank)
+    inverse[1] = domain.unit
+    position[domain.unit] = 1
+    _LayoutAssignment(inverse, position, Int[], 0)
+end
+
+function _assign_layout!(assignment, t, label)
+    assignment.inverse[t] == 0 && assignment.position[label] == 0 ||
+        error("canonical relabeling assigns an occupied position or label")
+    assignment.inverse[t] = label
+    assignment.position[label] = t
+    push!(assignment.assigned, t)
+end
+
+function _unassign_layout!(assignment, t)
+    pop!(assignment.assigned) == t ||
+        error("canonical relabeling unassigns out of order")
+    assignment.position[assignment.inverse[t]] = 0
+    assignment.inverse[t] = 0
+end
+
+# Unassigned source labels admissible at the next decision, in source order.
+_layout_candidates(domain, position, is_pair) = is_pair ?
+    Int[
+        a for a in 1:domain.rank
+        if a != domain.unit && domain.dual[a] != a && position[a] == 0] :
+    Int[a for a in domain.self_dual if position[a] == 0]
+
+# Every cell that became determined by assigning position `n` (all three
+# positions assigned, at least one equal to `n`) must equal the target.
+function _new_cells_match(domain, target, assignment, n)
+    rank = domain.rank
+    coefficient = domain.coefficient
+    inverse = assignment.inverse
+    assigned = assignment.assigned
+    x = inverse[n]
+    for b in assigned, c in assigned
+        coefficient[x, inverse[b], inverse[c]] ==
+            target[_cell_index(rank, n, b, c)] || return false
+    end
+    for a in assigned
+        a == n && continue
+        for c in assigned
+            coefficient[inverse[a], x, inverse[c]] ==
+                target[_cell_index(rank, a, n, c)] || return false
+        end
+    end
+    for a in assigned
+        a == n && continue
+        for b in assigned
+            b == n && continue
+            coefficient[inverse[a], inverse[b], x] ==
+                target[_cell_index(rank, a, b, n)] || return false
+        end
+    end
+    true
+end
+
+function _equal_layout_search!(found, domain, target, assignment, depth)
+    assignment.nodes += 1
+    if depth > length(domain.decisions)
+        push!(found, copy(assignment.inverse))
+        return
+    end
+    t, is_pair = domain.decisions[depth]
+    for label in _layout_candidates(domain, assignment.position, is_pair)
+        _assign_layout!(assignment, t, label)
+        consistent = _new_cells_match(domain, target, assignment, t)
+        if consistent && is_pair
+            _assign_layout!(assignment, t + 1, domain.dual[label])
+            _new_cells_match(domain, target, assignment, t + 1) &&
+                _equal_layout_search!(
+                    found, domain, target, assignment, depth + 1)
+            _unassign_layout!(assignment, t + 1)
+        elseif consistent
+            _equal_layout_search!(
+                found, domain, target, assignment, depth + 1)
+        end
+        _unassign_layout!(assignment, t)
+    end
+end
+
+# All relabelings of the layout space whose cell vector equals `target`.
+function _layout_relabelings_with_vector(domain, target)
+    found = Vector{Vector{Int}}()
+    assignment = _new_layout_assignment(domain)
+    _equal_layout_search!(found, domain, target, assignment, 1)
+    found, assignment.nodes
+end
+
+# The based-ring automorphism group as label-index permutations: the
+# relabelings sharing the cell vector of the base relabeling
+# (unit, self-dual labels, dual pairs in source order) form the coset
+# base ∘ Aut.
+function _based_ring_layout_automorphisms(domain)
+    base = vcat(
+        Int[domain.unit], domain.self_dual,
+        Int[x for pair in domain.dual_pairs for x in pair])
+    length(base) == domain.rank ||
+        error("base relabeling is incomplete")
+    base_position = invperm(base)
+    found, nodes = _layout_relabelings_with_vector(
+        domain, _layout_cell_vector(domain, base))
+    automorphisms = Vector{Int}[
+        Int[inverse[base_position[l]] for l in 1:domain.rank]
+        for inverse in found]
+    automorphisms, nodes
+end
+
+_pointwise_stabilizer(automorphisms, fixed) = Vector{Int}[
+    automorphism for automorphism in automorphisms
+    if all(automorphism[l] == l for l in fixed)]
+
+# Orbit representatives (smallest source index) and orbit sizes of the
+# candidate labels under the given automorphisms, in source order.
+function _orbit_representatives(candidates, automorphisms, rank)
+    parent = collect(1:rank)
+    function root(x)
+        while parent[x] != x
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        end
+        x
+    end
+    for automorphism in automorphisms, x in candidates
+        y = automorphism[x]
+        y in candidates ||
+            error("stabilizer does not preserve the candidate set")
+        rx, ry = root(x), root(y)
+        rx == ry && continue
+        parent[max(rx, ry)] = min(rx, ry)
+    end
+    sizes = Dict{Int,Int}()
+    for x in candidates
+        sizes[root(x)] = get(sizes, root(x), 0) + 1
+    end
+    representatives = Int[x for x in candidates if root(x) == x]
+    representatives, Int[sizes[x] for x in representatives]
+end
+
+# Cells determined exactly by assigning `new_positions`, in cell order.
+function _newly_determined_cells(assignment, new_positions)
+    positions = sort(vcat(assignment.assigned, collect(new_positions)))
+    NTuple{3,Int}[
+        (a, b, c)
+        for a in positions for b in positions for c in positions
+        if a in new_positions || b in new_positions || c in new_positions]
+end
+
+# Position domains conditional on agreement with the best vector.
+#
+# `domain_table[g, c]` is true while the unassigned label `g` may still be
+# placed on the unassigned position `c` by a completion whose cell vector
+# agrees with the best vector on the scanned prefix.  A dual pair is one
+# decision: `g` on a pair slot means `dual[g]` on the partner slot, so both
+# entries are always updated together.
+function _reset_position_domains!(domain, state)
+    assignment = state.assignment
+    table = state.domain_table
+    for c in 1:domain.rank, g in 1:domain.rank
+        table[g, c] = assignment.inverse[c] == 0 &&
+            assignment.position[g] == 0 && g != domain.unit &&
+            ((domain.partner[c] == 0) == (domain.dual[g] == g))
+    end
+end
+
+function _forbid_placement!(domain, table, g, c)
+    table[g, c] = false
+    partner = domain.partner[c]
+    partner == 0 || (table[domain.dual[g], partner] = false)
+end
+
+# Commit `g` on `c` (and its dual on the partner slot) as a forced
+# assignment of the current node and clear the affected domains.
+function _force_placement!(domain, state, forced, g, c)
+    assignment = state.assignment
+    table = state.domain_table
+    partner = domain.partner[c]
+    if partner == 0
+        _assign_layout!(assignment, c, g)
+        push!(forced, c)
+    else
+        left, right = partner > c ? (c, partner) : (partner, c)
+        left_label = left == c ? g : domain.dual[g]
+        _assign_layout!(assignment, left, left_label)
+        push!(forced, left)
+        _assign_layout!(assignment, right, domain.dual[left_label])
+        push!(forced, right)
+    end
+    for p in 1:domain.rank
+        table[g, p] = false
+        table[domain.dual[g], p] = false
+    end
+    for h in 1:domain.rank
+        table[h, c] = false
+        partner == 0 || (table[h, partner] = false)
+    end
+end
+
+# Naked and hidden singles: an unassigned position with one admissible
+# label, or an unassigned label with one admissible position, is forced.
+# Returns false when a domain is empty, i.e. no completion agrees with the
+# best vector on the scanned prefix.
+function _propagate_singles!(domain, state, forced)
+    assignment = state.assignment
+    table = state.domain_table
+    rank = domain.rank
+    changed = true
+    while changed
+        changed = false
+        for c in 2:rank
+            assignment.inverse[c] == 0 || continue
+            count = 0
+            single = 0
+            for g in 1:rank
+                table[g, c] || continue
+                count += 1
+                single = g
+            end
+            count == 0 && return false
+            if count == 1
+                _force_placement!(domain, state, forced, single, c)
+                changed = true
+            end
+        end
+        for g in 1:rank
+            g != domain.unit && assignment.position[g] == 0 || continue
+            count = 0
+            single = 0
+            for c in 2:rank
+                table[g, c] || continue
+                count += 1
+                single = c
+            end
+            count == 0 && return false
+            if count == 1
+                _force_placement!(domain, state, forced, g, single)
+                changed = true
+            end
+        end
+    end
+    true
+end
+
+# Value of the cell with exactly one unassigned position when label `g`
+# is placed there (`x`, `y`, `z` are the assigned labels, 0 = unassigned).
+_unknown_cell_value(coefficient, x, y, z, g) =
+    x == 0 ? coefficient[g, y, z] :
+    (y == 0 ? coefficient[x, g, z] : coefficient[x, y, g])
+
+# Scan the cell vector in order against the best vector, restricting
+# position domains to completions that agree with it.
+#
+# Invariant while the scan continues: every completion of the node either
+# is already larger than the best vector or agrees with it on the scanned
+# prefix and respects the domains and forced placements.  Hence
+#   * a determined cell (three assigned positions) above the best value
+#     prunes the node, and one below it ends the scan (:below);
+#   * a cell with exactly two assigned positions ranges over the domain of
+#     the third: every admissible value above the best prunes, some value
+#     below it ends the scan (:stop), otherwise the domain is restricted
+#     to the labels attaining the best value;
+#   * a cell with fewer than two assigned positions is only known to be
+#     >= 0, so it ends the scan (:stop) unless the best value is zero.
+# A forced placement restarts the scan (:forced) so that the cells it
+# determines are compared as well; a scan that reaches the end returns
+# :complete.  The second element is the position to branch on.
+function _scan_against_best!(domain, state, forced)
+    best = state.best_vector::Vector{BigInt}
+    assignment = state.assignment
+    inverse = assignment.inverse
+    coefficient = domain.coefficient
+    table = state.domain_table
+    rank = domain.rank
+    for (i, (a, b, c)) in enumerate(domain.cells)
+        x, y, z = inverse[a], inverse[b], inverse[c]
+        assigned = (x != 0) + (y != 0) + (z != 0)
+        if assigned == 3
+            value = coefficient[x, y, z]
+            value > best[i] && return (:prune, 0)
+            value < best[i] && return (:below, 0)
+        elseif assigned == 2
+            u = x == 0 ? a : (y == 0 ? b : c)
+            minimum = nothing
+            for g in 1:rank
+                table[g, u] || continue
+                value = _unknown_cell_value(coefficient, x, y, z, g)
+                (minimum === nothing || value < minimum) &&
+                    (minimum = value)
+            end
+            minimum === nothing && return (:prune, 0)
+            minimum > best[i] && return (:prune, 0)
+            minimum < best[i] && return (:stop, u)
+            restricted = false
+            for g in 1:rank
+                table[g, u] &&
+                    _unknown_cell_value(coefficient, x, y, z, g) != best[i] ||
+                    continue
+                _forbid_placement!(domain, table, g, u)
+                restricted = true
+            end
+            if restricted
+                before = length(forced)
+                _propagate_singles!(domain, state, forced) ||
+                    return (:prune, 0)
+                length(forced) > before && return (:forced, 0)
+            end
+        else
+            iszero(best[i]) ||
+                return (:stop, x == 0 ? a : (y == 0 ? b : c))
+        end
+    end
+    (:complete, 0)
+end
+
+function _undo_forced!(assignment, forced)
+    for t in Iterators.reverse(forced)
+        _unassign_layout!(assignment, t)
+    end
+end
+
+function _lexmin_layout_search!(state, domain, stabilizer, weight)
+    assignment = state.assignment
+    assignment.nodes += 1
+    rank = domain.rank
+    forced = Int[]
+    branch = 0
+    if state.best_vector !== nothing
+        _reset_position_domains!(domain, state)
+        outcome = :forced
+        while outcome == :forced
+            outcome, branch = _scan_against_best!(domain, state, forced)
+        end
+        if outcome == :prune
+            _undo_forced!(assignment, forced)
+            return
+        end
+    end
+    if length(assignment.assigned) == rank - 1
+        vector = _layout_cell_vector(domain, assignment.inverse)
+        if state.best_vector === nothing ||
+                _lexicographic_cmp(vector, state.best_vector) < 0
+            state.best_vector = vector
+            state.best_inverse = copy(assignment.inverse)
+            state.best_count = weight
+        elseif vector == state.best_vector
+            state.best_count += weight
+        end
+        _undo_forced!(assignment, forced)
+        return
+    end
+    if branch == 0
+        branch = findfirst(==(0), assignment.inverse)
+    end
+    partner = domain.partner[branch]
+    partner != 0 && partner < branch && (branch = partner)
+    new_positions = partner == 0 ? (branch,) : (branch, partner)
+    candidates = state.best_vector === nothing ?
+        Int[
+            g for g in 1:rank
+            if g != domain.unit && assignment.position[g] == 0 &&
+                ((partner == 0) == (domain.dual[g] == g))] :
+        Int[g for g in 1:rank if state.domain_table[g, branch]]
+    node_stabilizer = isempty(forced) ? stabilizer :
+        _pointwise_stabilizer(
+            stabilizer, Int[assignment.inverse[t] for t in forced])
+    representatives, orbit_sizes =
+        _orbit_representatives(candidates, node_stabilizer, rank)
+    cells = _newly_determined_cells(assignment, new_positions)
+    place!(label) = begin
+        _assign_layout!(assignment, branch, label)
+        partner == 0 ||
+            _assign_layout!(assignment, partner, domain.dual[label])
+    end
+    remove!() = begin
+        partner == 0 || _unassign_layout!(assignment, partner)
+        _unassign_layout!(assignment, branch)
+    end
+    sort_keys = Vector{BigInt}[]
+    for label in representatives
+        place!(label)
+        push!(sort_keys, BigInt[
+            domain.coefficient[
+                assignment.inverse[a],
+                assignment.inverse[b],
+                assignment.inverse[c]]
+            for (a, b, c) in cells])
+        remove!()
+    end
+    order = sort(
+        collect(eachindex(representatives));
+        lt = (i, j) -> begin
+            c = _lexicographic_cmp(sort_keys[i], sort_keys[j])
+            c < 0 || (c == 0 && representatives[i] < representatives[j])
+        end)
+    for k in order
+        label = representatives[k]
+        place!(label)
+        fixed = partner == 0 ? (label,) : (label, domain.dual[label])
+        _lexmin_layout_search!(
+            state, domain, _pointwise_stabilizer(node_stabilizer, fixed),
+            weight * orbit_sizes[k])
+        remove!()
+    end
+    _undo_forced!(assignment, forced)
+end
+
+function _based_ring_layout_payload(domain, inverse, vector, automorphism_order)
+    rank = domain.rank
+    source_to_canonical = invperm(inverse)
+    canonical_rows = Any[]
+    for a in 1:rank, b in 1:rank, c in 1:rank
+        value = domain.coefficient[inverse[a], inverse[b], inverse[c]]
+        iszero(value) ||
+            push!(canonical_rows, Any[
+                string(a), string(b), string(c), value])
+    end
+    payload = Dict{String,Any}(
+        "schema" => BASED_RING_KEY_SCHEMA,
+        "canonicalization" => BASED_RING_CANONICALIZATION,
+        "rank" => rank,
+        "labels" => string.(1:rank),
+        "unit" => "1",
+        "dual_pair_count" => length(domain.dual_pairs),
+        "dual" => String[
+            string(source_to_canonical[domain.dual[inverse[target]]])
+            for target in 1:rank],
+        "canonical_cell_vector" => vector,
+        "automorphism_order" => automorphism_order,
+        "N" => canonical_rows,
+    )
+    (
+        payload = payload,
+        canonical_to_source = String[domain.labels[l] for l in inverse],
+    )
+end
+
+function _canonical_based_ring_layout(labels, unit, Nrows)
+    domain = _based_ring_layout_domain(labels, unit, Nrows)
+    automorphisms, automorphism_nodes =
+        _based_ring_layout_automorphisms(domain)
+    state = _LexminLayoutState(
+        _new_layout_assignment(domain), nothing, Int[], 0,
+        falses(domain.rank, domain.rank))
+    _lexmin_layout_search!(state, domain, automorphisms, 1)
+    state.best_vector === nothing &&
+        error("based-ring canonicalization found no relabeling")
+    state.best_count == length(automorphisms) ||
+        error("based-ring canonicalization minimizer count " *
+              "disagrees with the automorphism group order")
+    layout = _based_ring_layout_payload(
+        domain, state.best_inverse, state.best_vector::Vector{BigInt},
+        length(automorphisms))
+    (
+        payload = layout.payload,
+        canonical_to_source = layout.canonical_to_source,
+        search_nodes = (
+            automorphism = automorphism_nodes,
+            lexmin = state.assignment.nodes),
     )
 end
 

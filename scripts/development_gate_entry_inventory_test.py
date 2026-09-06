@@ -65,11 +65,11 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 40,
+        "entry_count": 42,
         "claim_scoped_selector_count": 11,
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 37,
+            "python": 39,
             "shell": 2,
             "julia": 1,
         },
@@ -415,7 +415,7 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 40-entry ordering, "
+        "development_gate_entry_inventory_test: exact 42-entry ordering, "
         "transition-free schema, 11 retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "

@@ -11,6 +11,7 @@
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "stratum", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "stratum", "output_schema": {"type": "object"}},
+  {"name": "task", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "task", "output_schema": {"type": "object"}},
   {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "propose", "output_schema": {"type": "object"}},
   {"name": "materialize", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "materialize", "output_schema": {"type": "object"}},
   {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}}
@@ -18,7 +19,7 @@
  "allowed_dsh_tools": ["skill", "todo_write"],
  "skill": ".agents/skills/program-finite-symmetry/SKILL.md",
  "backends": ["julia_process"],
- "denominator": {"kind": "finite", "count": 16},
+ "denominator": {"kind": "finite", "count": 8},
  "output_profile": "scalar-N/F/R",
  "theorem_dependencies": ["pointed braided fusion categories over an elementary abelian 2-group in the selected stratum are classified by bicharacters with trivial associator"],
  "constructor_state": "exists"

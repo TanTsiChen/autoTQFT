@@ -48,7 +48,9 @@
    "max_output_tokens": 4096,
    "wall_seconds": 1800,
    "max_validation_requests": 2,
-   "max_verifier_cpu_seconds": 600
+   "max_verifier_cpu_seconds": 600,
+   "proposal_slots_used": 4,
+   "proposal_denials": 0
   },
   "candidates": [
    {
@@ -59,7 +61,9 @@
     "identity": {
      "status": "distinct",
      "retained_root_reference": "finite-symmetry-result-sha256:bbbb000000000000000000000000000000000000000000000000000000000001"
-    }
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
    },
    {
     "ordinal": 2,
@@ -69,7 +73,9 @@
     "identity": {
      "status": "duplicate",
      "retained_root_reference": "finite-symmetry-result-sha256:bbbb000000000000000000000000000000000000000000000000000000000001"
-    }
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
    },
    {
     "ordinal": 3,
@@ -79,7 +85,9 @@
     "identity": {
      "status": "not_computed",
      "retained_root_reference": null
-    }
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
    },
    {
     "ordinal": 4,
@@ -90,7 +98,9 @@
     "identity": {
      "status": "not_computed",
      "retained_root_reference": null
-    }
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
    }
   ],
   "terminal": {
@@ -151,7 +161,17 @@
     "module_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
     "python_version": "3.12.3",
     "exit_state": "disposed"
-   }
+   },
+   "registered_tools": [
+    "autotqft_finite_symmetry_describe",
+    "autotqft_finite_symmetry_materialize",
+    "autotqft_finite_symmetry_propose",
+    "autotqft_finite_symmetry_stratum",
+    "autotqft_finite_symmetry_validate",
+    "autotqft_policy_canary",
+    "skill",
+    "todo_write"
+   ]
   },
   "session": {
    "session_id": "v4-s1-example",
@@ -162,18 +182,20 @@
    "tool_calls": 5,
    "turn_end_kind": "completed",
    "policy_denials": 0,
-   "canary_denied": true
+   "canary_denied": true,
+   "task_sha256": "7e87d1d1934d5fdff5bd76a00dbd3aa97e3611bcd9bfca81f5363e5194cd515a"
   },
   "validation_requests": [
    {
     "ordinal": 1,
     "candidate_record_id": "theory-candidate-sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
     "requested_by": "model",
-    "stage": "verification",
+    "stage": "retention",
     "outcome": "verifier_positive_identity_terminal",
     "seconds": 180.2,
     "cpu_seconds": 170.9,
-    "policy_decision": "allow"
+    "policy_decision": "allow",
+    "verification_proved": true
    }
   ]
  }

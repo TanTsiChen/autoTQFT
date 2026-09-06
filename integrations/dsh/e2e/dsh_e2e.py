@@ -255,7 +255,11 @@ def summarize(ledger, expect):
     if expect == "verifier":
         state["satisfied"] = state["positive"] >= 1
     elif expect == "verifier_proved":
-        state["satisfied"] = any(p.get("seconds", 0) > 0 for p in proved)
+        # The exact verifier proved the product and the chain either reached a
+        # retained root or stopped as the typed nonresult `unresolved` inside
+        # the identity stage (a wall budget); any other end is a failure.
+        state["satisfied"] = state["positive"] >= 1 or any(
+            p.get("seconds", 0) > 0 and p.get("outcome") == "unresolved" and p.get("stage") == "identity" for p in proved)
     elif expect == "verifier+quarantine":
         state["satisfied"] = state["positive"] >= 1 and bool(proposals)
     else:
@@ -359,7 +363,8 @@ def run_program(entry, index, args, report_root, retained_dirs):
                 shutil.copytree(run_root / state["retained_root"], keep / Path(state["retained_root"]).name, dirs_exist_ok=True)
                 retained_dirs.append(os.fspath(keep))
         if entry["expect"] == "verifier_proved":
-            result["steps"].append("exact verifier proved the product; identity stage ended as %s under a %d s wall budget" % (state["validations"][-1][0], entry["identity_budget"]))
+            ended = next((v for v in state["validations"] if v[2]), state["validations"][-1])
+            result["steps"].append("exact verifier proved the product; the chain ended as %s at stage %s under a %d s wall budget" % (ended[0], ended[1], entry["identity_budget"]))
         if entry["expect"] == "verifier+quarantine":
             proposal = run_root / "program-proposals" / state["program_proposals"][0] / "program.json"
             if not proposal.is_file():

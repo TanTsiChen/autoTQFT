@@ -235,6 +235,62 @@
       "max_verifier_cpu_seconds": {
        "type": "number",
        "minimum": 0
+      },
+      "proposal_slots_used": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "proposal_denials": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "allocation": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "file",
+        "sha256",
+        "controller",
+        "changed",
+        "deterministic_slots",
+        "model_slots",
+        "deterministic_slots_used",
+        "model_slots_used"
+       ],
+       "properties": {
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "controller": {
+         "type": "string",
+         "minLength": 1
+        },
+        "changed": {
+         "type": "boolean"
+        },
+        "deterministic_slots": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "model_slots": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "deterministic_slots_used": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "model_slots_used": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "description": "the autotqft-dsh-allocation@v1 document the policy enforced as per-method proposal caps (ADR 0051 D3); absent when the run had no allocation"
       }
      }
     },
@@ -311,6 +367,17 @@
         "type": "string",
         "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
         "description": "the program whose propose verb wrote the candidate (free exploration unions several)"
+       },
+       "ruleset": {
+        "type": "string",
+        "minLength": 1,
+        "description": "the producer ruleset the propose verb recorded for this slot (deterministic enumeration or model selection)"
+       },
+       "producer_kind": {
+        "enum": [
+         "deterministic_enumerator",
+         "untrusted_worker"
+        ]
        }
       },
       "allOf": [
@@ -581,6 +648,15 @@
          ]
         }
        }
+      },
+      "registered_tools": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "description": "every tool name the dsh registry held when the canary ran; the roster the policy allowed is a subset, and any name outside the declared roster plus the profile's permitted base tools is profile_drift"
       }
      }
     },
@@ -636,6 +712,11 @@
       },
       "canary_denied": {
        "const": true
+      },
+      "task_sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$",
+       "description": "sha256 of the task text the session received; equals the standalone S1 runner's task digest under the byte-equality control"
       }
      }
     },
@@ -673,7 +754,8 @@
         "enum": [
          "completion",
          "verification",
-         "identity"
+         "identity",
+         "retention"
         ]
        },
        "outcome": {
@@ -701,6 +783,10 @@
          "allow",
          "deny"
         ]
+       },
+       "verification_proved": {
+        "type": "boolean",
+        "description": "the qualified exact verifier returned PROVED before the stage that ended this request (an identity or retention stop still means the presentation was proved)"
        }
       }
      }

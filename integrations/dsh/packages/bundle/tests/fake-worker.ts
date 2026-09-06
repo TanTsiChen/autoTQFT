@@ -33,7 +33,8 @@ export function fakeWorker(runRoot: string): { calls: Array<[string, Record<stri
       calls.push([method, params])
       if (method === 'finite-symmetry.propose') {
         if (params.slots === 99) throw new WorkerError({ class: 'invalid_request', reason: 'slots out of range' }, -32010)
-        return { authority: 'untrusted_proposal_only_no_verdict_no_writer', candidates: [{ ordinal: 1, candidate_record_id: 'theory-candidate-sha256:' + '1'.repeat(64), outcome: 'proposed' }] }
+        const slots = typeof params.slots === 'number' ? params.slots : 1
+        return { authority: 'untrusted_proposal_only_no_verdict_no_writer', candidates: Array.from({ length: slots }, (_, i) => ({ ordinal: i + 1, candidate_record_id: 'theory-candidate-sha256:' + String(i + 1).repeat(64), outcome: 'proposed' })) }
       }
       if (method === 'finite-symmetry.validate') return { authority: 'untrusted_proposal_only_no_verdict_no_writer', outcome: 'verifier_rejection' }
       return { authority: 'untrusted_proposal_only_no_verdict_no_writer', ok: true }

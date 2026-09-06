@@ -10,6 +10,7 @@ import os
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
+from autotqft.search import finite_symmetry_task as TASK
 from autotqft.search import pointed_bicharacter as CONSTRUCTOR
 from autotqft.search.programs import AUTHORITY, parameters
 
@@ -56,6 +57,14 @@ def stratum(params, worker, program):
     return {"authority": AUTHORITY, "stratum": CONSTRUCTOR.stratum_document()}
 
 
+@parameters({"type": "object", "properties": {}})
+def task(params, worker, program):
+    """Return the frozen S1 calibration request (task prompt bytes and digests) shared with the standalone tool-free runner."""
+    del params, worker, program
+    return {"authority": AUTHORITY, "task_prompt": TASK.task_prompt(), **TASK.digests(),
+            "note": "the same bytes the standalone tool-free S1 runner sends; this arm additionally has these tools (method label tools-on)"}
+
+
 @parameters({
     "type": "object",
     "properties": {
@@ -73,7 +82,7 @@ def propose(params, worker, program):
     codes = params.get("matrix_codes")
     ruleset = PRODUCER_RULESET
     kind = PRODUCER_KIND
-    if codes is None:
+    if codes is None or codes == []:  # an omitted or empty list is deterministic enumeration
         codes = [p["body"]["matrix_code"] for p in CONSTRUCTOR.all_parameters()][:slots]
         ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
     if not isinstance(codes, list) or len(codes) != slots or any(type(c) is not str for c in codes):
@@ -100,7 +109,7 @@ def propose(params, worker, program):
         record = {"ordinal": ordinal, "program": program_name, "matrix_code": code,
                   "candidate_record_id": envelope["candidate_record_id"],
                   "artifact": "candidates/" + candidate_file,
-                  "outcome": "proposed"}
+                  "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record))
         out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}

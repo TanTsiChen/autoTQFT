@@ -44,13 +44,21 @@ def _chain(exc):
     return seen
 
 
+_EXACT_REJECTIONS = ("FiniteSymmetryCompletionRejected",)
+_RECEIPT_REJECTION = re.compile(r"receipt outcome (DISPROVED|INPUT_INVALID)\b")
+
+
 def classify(exc):
     """Map the bridge's exception chain onto an outcome class and a one-line reason.
 
     ``verifier_rejection`` is reserved for a typed exact rejection of the
-    candidate (a disproved or invalid presentation).  Runtime unavailability,
-    resource exhaustion, kernel disagreement, and unsupported domains are
-    nonresults.
+    candidate: the exact constructor refused the parameter
+    (``FiniteSymmetryCompletionRejected``) or the qualified verifier's receipt
+    says ``DISPROVED`` or ``INPUT_INVALID``.  Everything else is a nonresult:
+    ``unsupported`` for a domain the binding does not cover and
+    ``unresolved`` for runtime unavailability, resource exhaustion, kernel
+    disagreement, contract drift, and any failure the chain does not type.
+    A nonresult is never a mathematical statement about the candidate.
     """
     chain = _chain(exc)
     messages = " | ".join(str(e) for e in chain)
@@ -60,7 +68,9 @@ def classify(exc):
     if any(isinstance(e, (RuntimeError, OSError, MemoryError, TimeoutError)) for e in chain) or \
             _NONRESULT_OUTCOMES.search(messages):
         return "unresolved", reason
-    return "verifier_rejection", reason
+    if any(type(e).__name__ in _EXACT_REJECTIONS for e in chain) or _RECEIPT_REJECTION.search(messages):
+        return "verifier_rejection", reason
+    return "unresolved", reason
 
 
 _OWNER_PREFIXES = ("FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend")
@@ -126,7 +136,10 @@ def validate_candidate(params, worker, program):
              "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
              "verifier_cpu_seconds": 0.0, "verification_proved": False}
     budget = os.environ.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "").strip()
-    entry["identity_wall_budget_seconds"] = float(budget) if budget else None
+    try:
+        entry["identity_wall_budget_seconds"] = float(budget) if budget else None
+    except ValueError:
+        raise WorkerRefused("invalid_request", "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number: " + budget[:40]) from None
     worker.ledger["validations"].append(entry)
     worker.checkpoint()  # the in-flight validation is visible on disk while the owners run
     try:

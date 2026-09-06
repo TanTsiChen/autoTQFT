@@ -77,7 +77,7 @@ def propose(params, worker, program):
     table = _by_code()
     codes = params.get("parameter_codes")
     ruleset, kind = PRODUCER_RULESET, PRODUCER_KIND
-    if codes is None:
+    if codes is None or codes == []:  # an omitted or empty list is deterministic enumeration
         codes = list(table)[:slots]
         ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
     if not isinstance(codes, list) or len(codes) != slots or any(type(c) is not str for c in codes):
@@ -101,7 +101,7 @@ def propose(params, worker, program):
             os.fspath(root), payload_file, CONSTRUCTOR.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
         (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
         record = {"ordinal": ordinal, "program": program_name, "parameter_code": code, "candidate_record_id": envelope["candidate_record_id"],
-                  "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed"}
+                  "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "extension_group": SUPPORTED_EXTENSIONS[0], "candidates": out}
 

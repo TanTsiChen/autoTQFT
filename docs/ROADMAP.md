@@ -109,14 +109,15 @@ The current executable slice is:
    critical path; and
 7. keep the DeepSeek Harness integration
    ([ADR 0054](decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
-   [requirements](../integrations/dsh/docs/PRD.md)) as a secondary lane at
-   its minimum viable state (Phases 1, 2, and 4 landed; Phase 3 has the
-   extension constructor and a proposal-only gauging program). Its next
-   steps are an identity kernel that finishes rank-16 pointed products or a
-   smaller-rank constructor so stacking reaches a positive terminal, a
-   boson-condensation constructor for gauging, and the allocation
-   controller (Phase 5). It yields to P1-A and P1-R for main-workflow time
-   and never touches a running computation.
+   [requirements](../integrations/dsh/docs/PRD.md)) as a secondary lane.
+   Phases 1, 3, 4, and 5 have durable exit evidence (report of
+   2026-09-07); Phase 3's deliverable stays partial (extension is the
+   existing Z2 x Z4 constructor, gauging has no constructor). Phase 2
+   needs the identity kernel's character-lattice stage to finish for
+   rank-16 pointed products now that the canonical layout does; after
+   that, one accounted stacking run to a retained root. It yields to P1-A
+   and P1-R for main-workflow time and never touches a running
+   computation.
 
 P1-A remains the primary scientific code-development lane. P1-R remains a
 required repository objective, but the completed reverse audit makes another

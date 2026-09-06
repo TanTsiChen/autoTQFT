@@ -24,18 +24,29 @@ The live theory implementation is:
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. On branch `dsh-support` the
-integration under `integrations/dsh/` is at its minimum viable state: one
-bundle (worker bridge, program tools, native firewall and budget,
-accounting, accounted run surface, browser surface), eight program manifests
-(`finite-symmetry`, `extension`, and `stacking` constructor-backed; `rings`,
-`symmetry`, `gauging`, `orbifold` proposal-only with a typed `unsupported`
-propose; `free-exploration` with quarantined program proposals), a yield
-report, and an interactive end-to-end test that drives the browser surface
-for every program. One full end-to-end run passed on this machine; the
-stacked rank-16 product is proved by the exact verifier but its SP2 identity
-exceeds the identity kernel, so stacking has no positive terminal yet. No
-dsh-side output carries scientific, execution, resume, writer, or product
-authority.
+integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
+evidence for ADR 0054 Phase 1 and PRD Phases 1, 3, 4, and 5 (dated report
+`docs/reports/dsh-phase-exit-2026-09-07.md`): one bundle (worker bridge,
+program tools, native firewall with task-slot, validation, and allocation
+budgets, accounting, an accounted run surface whose manifest the worker
+checks against its contract, and the browser surface), eight program
+manifests (`finite-symmetry`, `extension`, and `stacking`
+constructor-backed; `rings`, `symmetry`, `gauging`, `orbifold`
+proposal-only; `free-exploration` with quarantined program proposals), the
+frozen S1 request shared byte-for-byte with the standalone tool-free runner
+and pinned by a G1 control, a composition smoke that boots the real profile
+with a scripted model and demonstrates `profile_drift`, the yield report by
+method label, and the allocation controller (ADR 0051 D3) whose first
+allocation change (1 deterministic, 3 model-selected slots of 4) rests on
+two four-slot calibration runs and was enforced in a third. Accounted
+evidence runs of finite-symmetry, extension, and free exploration completed
+inside named tmux sessions with retained roots kept. Phase 2 (one stacked
+candidate through the full chain) is not yet met: the identity kernel's
+canonical layout, which never finished at rank 16, is replaced by an exact
+pruned search qualified against the exhaustive one on 21 rings, and the
+rank-16 product now passes that stage; its character-lattice stage is the
+remaining limit under investigation. No dsh-side output carries scientific,
+execution, resume, writer, or product authority.
 
 The protected P1-R108 lifecycle inventory contains 710 executable sources and
 297,797 lines: 61 `live-core`, 649 `claim-scoped`, 0 `historical`, and 0

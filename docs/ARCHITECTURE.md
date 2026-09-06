@@ -269,17 +269,24 @@ proposal-only `rings`, `symmetry`, `gauging`, and `orbifold` whose `propose`
 is the typed nonresult `unsupported`, and `free-exploration` with its
 quarantined `propose_program`), and `autotqft.search.stacked_scalar` (the
 Deligne-product constructor, bound into the finite-symmetry verifier route
-set and the verified-category result schema). The TypeScript bundle owns
-the harness side only: tools derived from the manifests, the native firewall
-and validation budget, accounting, the accounted run surface that writes
-`autotqft-dsh-run@v1` last, and the browser surface. Every validation goes
-through the same public `run_real` bridge; the worker reports the typed
-outcome, the stage reached, and whether the exact verifier proved the
-presentation, classifying resource and runtime stops as `unresolved` and
-domain refusals as `unsupported`, never as rejections. A declared identity
-wall budget (`AUTOTQFT_IDENTITY_WALL_SECONDS`) is an operational stop typed
-as unavailable, not a verdict. The exact SP2 identity kernel is currently
-the binding limit for rank-16 pointed products.
+set and the verified-category result schema). `autotqft.search.finite_symmetry_task` owns the frozen S1 request bytes
+that the claim-scoped standalone runner and the dsh finite-symmetry arm
+both send (the S1 byte-equality control). The TypeScript bundle owns the
+harness side only: tools derived from the manifests, the native firewall
+with the task-slot and validation budgets and the per-method allocation
+caps, accounting, the accounted run surface that has the worker check the
+manifest against its contract and writes `autotqft-dsh-run@v1` last, and
+the browser surface. `scripts/dsh_yield_report.py` reads manifests by
+method label; `scripts/dsh_allocation_controller.py` (ADR 0051 D3) moves
+discretionary proposal slots between deterministic enumeration and model
+selection from terminal outcomes only. Every validation goes through the
+same public `run_real` bridge; the worker reports the typed outcome, the
+stage reached, and whether the exact verifier proved the presentation,
+classifying resource, runtime, contract, and untyped stops as `unresolved`
+and domain refusals as `unsupported`; only a typed exact rejection is
+`verifier_rejection`. A declared identity wall budget
+(`AUTOTQFT_IDENTITY_WALL_SECONDS`) is an operational stop typed as
+unavailable, not a verdict.
 
 The standalone `first_positive` Python/Julia wrapper is not an architecture
 layer. Its self-contained candidate experiment remains recoverable from Git;

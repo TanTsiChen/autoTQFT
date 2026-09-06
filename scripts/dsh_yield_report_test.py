@@ -87,7 +87,8 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertIsNone(other["verifier_cpu_per_terminal_positive"])
         self.assertEqual(other["reasoning_effort"], "-")
         table = module.render(rows)
-        self.assertIn("| finite-symmetry | relay-test | gpt-x | high | 3 |", table)
+        self.assertIn("| finite-symmetry | relay-test | gpt-x | high | 1 | 3 |", table)
+        self.assertEqual(fs["feedback_round_count"], 1)
         self.assertIn("authority: none", table)
 
     def test_example_manifest_is_a_valid_input(self):

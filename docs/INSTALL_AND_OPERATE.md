@@ -273,17 +273,22 @@ source .autotqft/env.local
 export AUTOTQFT_DSH_BIN="$HOME/<work>/dsh-cli/node_modules/.bin/dsh"   # the pinned CLI, machine-local
 cd integrations/dsh && corepack pnpm install && ./node_modules/.bin/tsc -b
 node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
-  --route relay-openai --model <model> --effort high \
-  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" "<task>"     # accounted run, inside tmux
+  --route relay-openai --model <model> --effort high --slots 4 \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" "<task>"     # accounted run, inside tmux (--s1-task for the frozen S1 request)
 node packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
   --route relay-openai --model <model> --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%s)"   # browser surface
-python integrations/dsh/e2e/dsh_e2e.py --model <model> --effort high            # interactive end-to-end test
-python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   # yield by program and method label
+python integrations/dsh/e2e/dsh_e2e.py --model <model> --route relay-openai --effort high   # interactive end-to-end test
+python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   # yield by method label
+python3 scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the
-typed nonresult `unresolved`, never as a verdict.
+typed nonresult `unresolved`, never as a verdict. `--slots` is the run's
+proposal budget, `--allocation` applies a controller-written split, and
+`--dsh-patch` mounts one overlay (the composition smoke's keyless model).
+`AUTOTQFT_DSH_BIN` (the pinned CLI) and `AUTOTQFT_DSH_CHECKOUT` (the pinned
+source clone) belong in `.autotqft/env.local`.
 Relay routes come from environment variable names only (`ANTHROPIC_BASE_URL`,
 `ANTHROPIC_AUTH_TOKEN`, `AUTOTQFT_ANTHROPIC_MODEL`, `AUTOTQFT_CODEX_BASE_URL`,
 `AUTOTQFT_CODEX_MODEL`, `OPENAI_API_KEY`); `DSH_HOME` always lives under the

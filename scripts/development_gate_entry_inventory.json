@@ -126,6 +126,16 @@
    "composite_components": []
   },
   {
+   "entry_id": "g0-dsh-allocation-controller",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/dsh_allocation_controller_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "The dsh allocation controller compares deterministic-enumeration and model-selection proposal methods of one program on terminal outcomes from completed accounted manifests and their worker ledgers only, keeps the calibration split until each method has the required terminal evidence, retains a deterministic floor, moves only discretionary slots, and writes an allocation document that grants no authority.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
    "entry_id": "g0-scientific-reference-check-mutations",
    "shell_group": "direct",
    "working_directory": ".",
@@ -382,6 +392,16 @@
    "exact_command": "\"$PY\" \"autotqft/evidence/finite_symmetry_test.py\"",
    "current_execution_class": "G1",
    "exact_proposition": "One method-labelled finite-symmetry candidate is completed to exact N/F/R, receives a qualified closed-verifier result and SP2 identity, and is published root-last without resume or scientific authority.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-dsh-s1-byte-equality-control",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"autotqft/search/finite_symmetry_task_control_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The standalone tool-free S1 runner and the DeepSeek Harness finite-symmetry arm send byte-identical task and stratum text pinned by digest, so their method labels differ only by tools-on and not by request bytes.",
    "owner": "qualification",
    "composite_components": []
   },

@@ -57,7 +57,7 @@ def propose(params, worker, program):
     rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker) if r["rational_only"]}
     ordered = list(rows)
     pairs = params.get("pairs")
-    if pairs is None:
+    if pairs is None or pairs == []:  # an omitted or empty list is deterministic enumeration
         ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
         pairs = [[ordered[i], ordered[j]] for i in range(len(ordered)) for j in range(i, len(ordered))][:slots]
         if len(pairs) < slots:
@@ -89,7 +89,7 @@ def propose(params, worker, program):
         envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, CONSTRUCTOR.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
         (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
         record = {"ordinal": ordinal, "program": program_name, "pair": [left_id, right_id], "candidate_record_id": envelope["candidate_record_id"],
-                  "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed"}
+                  "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}
 

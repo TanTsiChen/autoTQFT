@@ -205,13 +205,20 @@ tool), then:
 - installs `ctx.tools.guard` and a `tools/pre-execute` listener that deny
   the canary, any tool outside the allowlist, and any verb above its
   program's firewall class;
-- charges `validate` calls against the budget (`maxValidationRequests`, or
-  the largest `slots` maximum among served `propose` verbs) and denies
-  beyond it as `budget_exhausted`, recording the refused candidate id;
+- admits a `propose` call only within the run's remaining proposal slots
+  (`slots`, the task's slot count from `AUTOTQFT_SLOTS`; the largest verb
+  `slots` maximum is the fallback) and charges it on `tools/result` for the
+  candidates the worker wrote, so a refused or failed call spends nothing;
+  with an `autotqft-dsh-allocation@v1` document (`allocation`) it also caps
+  deterministic and model-selected proposals separately (a call is model
+  selection when any argument is an array);
+- charges `validate` calls against the validation budget
+  (`maxValidationRequests`, default one per slot) and denies beyond it as
+  `budget_exhausted`, recording the refused candidate id;
 - in `ask` mode (browser surface) returns `ask` for `validate`, which dsh
   routes to the approval panel;
 - checkpoints `policy/budget.json` after every change and provides
-  `ctx.autotqftPolicy {budget, maxValidations, slots, allowed}`.
+  `ctx.autotqftPolicy {budget, maxValidations, slots, allowed, allocation}`.
 
 The accounted surface executes the canary before the task and refuses to
 run unless it is denied.
@@ -229,17 +236,25 @@ kind, event count). `autotqft-run-surface` then:
 3. exports the in-memory session log to `session/session.jsonl` (plus the
    backend copy) and the tool ledger to `session/tool-ledger.json`;
 4. reads the worker ledger (protocol, else disk), digests the installed
-   bundle patches, compares the installed `@autotqft/dsh-bundle` patch and
-   the allowed roster with the checkout and the manifests (`profileDrift`),
-   and builds the `autotqft-dsh-run@v1` body: driver, source, dsh (version,
-   pin, profile, bundles, roster, route, model, effort, worker facts),
-   program and method label (feedback round count = allowed validations),
-   firewall, budget, session counters, `validation_requests`, `candidates`
-   (with within-run identity `distinct`/`duplicate`), and `terminal`
-   (`completed`, `failed`, `interrupted`, `profile_drift`,
+   bundle patches and the installed profile patch, compares them with the
+   checkout's, compares the allowed roster with the manifests, and compares
+   the registry's tool names (captured at canary time) with the roster plus
+   `permittedBaseTools` (`profileDrift`); then builds the
+   `autotqft-dsh-run@v1` body: driver, source, dsh (version, pin, profile,
+   bundle and profile-patch digests, roster, registered tools, route, model,
+   effort, worker facts), program and method label (feedback round count =
+   allowed validations), firewall, budget (slots, validations, proposal
+   counters, allocation), session counters with the task digest,
+   `validation_requests` (stage, `verification_proved`), `candidates` (with
+   within-run identity `distinct`/`duplicate`, producer ruleset and kind),
+   and `terminal` (`completed`, `failed`, `interrupted`, `profile_drift`,
    `accounting_mismatch`; wall seconds, process CPU, peak RSS, verifier CPU
    from the worker's child-process usage);
-5. writes `autotqft-dsh-run.json` last and exits 0 only for `completed`.
+5. asks the worker to check the body against the committed contract
+   (`validate_run_manifest`); a violation is written to
+   `session/contract-violations.json` and the terminal becomes
+   `accounting_mismatch`;
+6. writes `autotqft-dsh-run.json` last and exits 0 only for `completed`.
 
 The launcher deletes the per-run `DSH_HOME` after the manifest exists
 unless `--keep-home`.
@@ -256,7 +271,8 @@ from the exception chain:
 |---|---|---|
 | a domain refusal ("wrong finite-symmetry verifier binding", "family is unsupported") | `unsupported` | verification |
 | any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | from the innermost owner exception (`CompleteScalarIdentity*` -> identity, `FiniteSymmetryVerification*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*` -> completion, result-root messages -> retention) |
-| otherwise (a disproved or invalid presentation) | `verifier_rejection` | as above |
+| a typed exact rejection: `FiniteSymmetryCompletionRejected`, or a verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
+| anything else (an untyped or contract failure) | `unresolved` | as above |
 | no exception | `verifier_positive_identity_terminal` | retention |
 
 `verification_proved` is true when the stage reached is identity or
@@ -275,10 +291,12 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 
 | check | command | gate |
 |---|---|---|
-| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
+| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, the frozen task verb | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
+| S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from `prototype/`) | G1 entry |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
+| allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
 | evidence owner family/route agreement | `prototype/autotqft/evidence/finite_symmetry_test.py` (from `prototype/`) | G1 entry |
-| policy, tools, firewall class, drift, version pin | `./scripts/dsh_bundle_vitest.sh` | G2 selector |
+| policy, tools, firewall class, budgets, allocation, drift, version pin, and the composition smoke (real CLI, bundle, worker, scripted model; drifted variant; disposal) | `./scripts/dsh_bundle_vitest.sh` with `.autotqft/env.local` sourced | G2 selector |
 | lifecycle, entry inventory, gate policy | `scripts/source_lifecycle_inventory.py --check` and the other two `--check` scripts | G0 |
 | the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
 

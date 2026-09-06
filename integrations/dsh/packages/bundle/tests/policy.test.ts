@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,10 +9,16 @@ import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as tools from '../src/tools.js'
 import * as policy from '../src/policy.js'
-import { CANARY_TOOL } from '../src/policy.js'
+import { CANARY_TOOL, proposalMethod, readAllocation } from '../src/policy.js'
 import { fakeWorker } from './fake-worker.js'
 
-async function compose(mode: 'deny' | 'ask' = 'deny') {
+function allocationFile(runRoot: string, program: string, deterministic: number, model: number): string {
+  const path = join(runRoot, 'allocation.json')
+  writeFileSync(path, JSON.stringify({ schema: 'autotqft-dsh-allocation@v1', controller: 'dsh-allocation-controller@v1', program, slots_per_run: deterministic + model, changed: true, allocation: { deterministic_slots: deterministic, model_slots: model } }))
+  return path
+}
+
+async function compose(mode: 'deny' | 'ask' = 'deny', budget: { slots?: number | null; maxValidationRequests?: number | null; allocation?: (runRoot: string) => string } = { maxValidationRequests: 1 }) {
   const runRoot = mkdtempSync(join(tmpdir(), 'autotqft-policy-'))
   const ctx = new Context()
   const { calls, service } = fakeWorker(runRoot)
@@ -20,7 +26,7 @@ async function compose(mode: 'deny' | 'ask' = 'deny') {
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime, {})
   await ctx.plugin(tools)
-  await ctx.plugin(policy, { mode, maxValidationRequests: 1 })
+  await ctx.plugin(policy, { mode, slots: budget.slots ?? null, maxValidationRequests: budget.maxValidationRequests ?? null, allocation: budget.allocation === undefined ? '' : budget.allocation(runRoot) })
   const execute = (name: string, args: Record<string, unknown>) => ctx.tools.execute({
     callId: brandString<ToolCallId>(`call-${name}-${String(Math.random())}`),
     name, arguments: args, signal: new AbortController().signal,
@@ -69,12 +75,52 @@ describe('autotqft policy and tools', () => {
     expect(calls.filter(c => c[0] === 'finite-symmetry.validate')).toHaveLength(1)
   })
 
-  it('turns a worker refusal into a typed tool error without a traceback', async () => {
-    const { execute } = await compose()
+  it('charges propose against the task slot budget and defaults validation to one per slot', async () => {
+    const { ctx, execute, calls, runRoot } = await compose('deny', { slots: 3 })
+    expect(ctx.autotqftPolicy.slots).toBe(3)
+    expect(ctx.autotqftPolicy.maxValidations).toBe(3)
+    expect((await execute('autotqft_finite_symmetry_propose', { slots: 2 })).isError).not.toBe(true)
+    const over = await execute('autotqft_finite_symmetry_propose', { slots: 2 })
+    expect(over.isError).toBe(true)
+    expect(text(over)).toContain('budget_exhausted: 3 proposal slots allowed in this run, 1 left')
+    expect((await execute('autotqft_finite_symmetry_propose', { slots: 1 })).isError).not.toBe(true)
+    expect(calls.filter(c => c[0] === 'finite-symmetry.propose')).toHaveLength(2)
+    const budget = JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8')) as { slots: number; proposal_slots_used: number; proposal_denials: number; max_validation_requests: number; verb_slot_maximum: number }
+    expect(budget).toMatchObject({ slots: 3, proposal_slots_used: 3, proposal_denials: 1, max_validation_requests: 3, verb_slot_maximum: 4 })
+  })
+
+  it('falls back to the largest verb slot maximum when no task slot count is configured', async () => {
+    const { ctx } = await compose('deny', {})
+    expect(ctx.autotqftPolicy.slots).toBe(4)
+    expect(ctx.autotqftPolicy.maxValidations).toBe(4)
+  })
+
+  it('enforces an allocation document as per-method proposal caps above the deterministic floor', async () => {
+    const { ctx, execute, runRoot } = await compose('deny', { slots: 4, allocation: root => allocationFile(root, 'finite-symmetry', 1, 3) })
+    expect(ctx.autotqftPolicy.allocation).toMatchObject({ deterministic_slots: 1, model_slots: 3, changed: true, controller: 'dsh-allocation-controller@v1' })
+    expect(proposalMethod({ slots: 2, matrix_codes: ['0010', '1101'] })).toBe('model')
+    expect(proposalMethod({ slots: 2 })).toBe('deterministic')
+    expect(proposalMethod({ slots: 2, matrix_codes: [] })).toBe('deterministic')
+    expect((await execute('autotqft_finite_symmetry_propose', { slots: 1 })).isError).not.toBe(true)
+    const secondDeterministic = await execute('autotqft_finite_symmetry_propose', { slots: 1 })
+    expect(secondDeterministic.isError).toBe(true)
+    expect(text(secondDeterministic)).toContain('the allocation gives deterministic proposals 1 of 4 slots in this run, 0 left')
+    expect((await execute('autotqft_finite_symmetry_propose', { slots: 3, matrix_codes: ['0010', '1101', '0100'] })).isError).not.toBe(true)
+    const budget = JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8')) as { deterministic_slots_used: number; model_slots_used: number; proposal_denials: number }
+    expect(budget).toMatchObject({ deterministic_slots_used: 1, model_slots_used: 3, proposal_denials: 1 })
+    expect(() => readAllocation(allocationFile(runRoot, 'stacking', 1, 3), 'finite-symmetry', 4)).toThrow('allocation is for program stacking')
+    expect(() => readAllocation(allocationFile(runRoot, 'finite-symmetry', 1, 2), 'finite-symmetry', 4)).toThrow('splits 3 slots but this run has 4')
+  })
+
+  it('turns a worker refusal into a typed tool error without a traceback, and charges no slots for it', async () => {
+    const { ctx, execute } = await compose('deny', { slots: 100, maxValidationRequests: 1 })
     const result = await execute('autotqft_finite_symmetry_propose', { slots: 99 })
     expect(result.isError).toBe(true)
     expect(text(result)).toContain('invalid_request: slots out of range')
     expect(text(result)).not.toContain('Traceback')
+    expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(0)
+    expect((await execute('autotqft_finite_symmetry_propose', { slots: 100 })).isError).not.toBe(true)
+    expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(100)
   })
 
   it('validates model arguments before reaching the worker', async () => {

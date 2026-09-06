@@ -13,13 +13,21 @@
  *
  * Usage: node lib/launch.js [--mode run|web] --program <name> --run-root <dir>
  *        [--route r] [--model m] [--effort e] [--port n] [--retained-roots a:b]
- *        [--identity-budget seconds] [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
+ *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--s1-task] [--dsh-patch f.yml]
+ *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
+ *
+ * `--slots n` is the run's proposal budget (default 4 in run mode, the S1
+ * calibration count); `--s1-task` sends the frozen S1 request bytes owned by
+ * `autotqft.search.finite_symmetry_task` as the task (the byte-equality
+ * control, FR-7); `--dsh-patch` adds one dsh `--patch` overlay (a keyless
+ * scripted model for smokes, or a deliberate drift probe).
  * Environment (names only, from .autotqft/env.local): AUTOTQFT_PYTHON,
  * AUTOTQFT_WORK, AUTOTQFT_DSH_BIN (optional), relay route variables named below.
  * @module @autotqft/dsh-bundle/launch
  */
 
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,6 +46,10 @@ interface Args {
   dshHome: string
   task: string
   noTmuxCheck: boolean
+  slots: string
+  allocation: string
+  s1Task: boolean
+  dshPatch: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
@@ -48,6 +60,7 @@ function parse(argv: string[]): Args {
     mode: 'run', program: 'finite-symmetry', runRoot: '', route: process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
     model: process.env.AUTOTQFT_DSH_MODEL ?? '', effort: process.env.AUTOTQFT_DSH_EFFORT ?? '', port: '3080',
     retainedRoots: process.env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
+    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -65,6 +78,10 @@ function parse(argv: string[]): Args {
     else if (a === '--keep-home') out.keepHome = true
     else if (a === '--dsh-home') out.dshHome = next()
     else if (a === '--no-tmux-check') out.noTmuxCheck = true
+    else if (a === '--slots') out.slots = next()
+    else if (a === '--allocation') out.allocation = next()
+    else if (a === '--s1-task') out.s1Task = true
+    else if (a === '--dsh-patch') out.dshPatch = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -134,9 +151,22 @@ function copySkills(checkout: string, dshHome: string): void {
   }
 }
 
+/** The frozen S1 request bytes, printed by the live-core task module of the checkout. */
+function frozenS1Task(python: string, checkout: string): string {
+  const printed = spawnSync(python, ['-B', '-m', 'autotqft.search.finite_symmetry_task'], {
+    env: { ...process.env, PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' }, cwd: checkout, encoding: 'utf8',
+  })
+  if (printed.status !== 0 || printed.stdout === '') throw new Error(`autotqft-run: the frozen S1 task could not be read: ${printed.stderr.trim()}`)
+  return printed.stdout
+}
+
 function main(): number {
   const args = parse(process.argv.slice(2))
-  if (args.mode === 'run' && args.task.trim() === '') { console.error('autotqft-run: a task is required'); return 2 }
+  if (args.mode === 'run' && args.s1Task && args.task.trim() !== '') { console.error('autotqft-run: --s1-task replaces the task text; pass one or the other'); return 2 }
+  if (args.mode === 'run' && args.task.trim() === '' && !args.s1Task) { console.error('autotqft-run: a task is required (or --s1-task)'); return 2 }
+  if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }
+  if (args.dshPatch !== '' && !existsSync(args.dshPatch)) { console.error(`autotqft-run: --dsh-patch file not found: ${args.dshPatch}`); return 2 }
+  if (args.allocation !== '' && !existsSync(args.allocation)) { console.error(`autotqft-run: --allocation file not found: ${args.allocation}`); return 2 }
   if (args.runRoot === '') { console.error('autotqft-run: --run-root is required'); return 2 }
   if (args.model === '') { console.error('autotqft-run: --model or AUTOTQFT_DSH_MODEL is required'); return 2 }
   if (args.mode === 'run' && !args.noTmuxCheck && (process.env.TMUX ?? '') === '') { console.error('autotqft-run: refusing to run outside a tmux session (pass --no-tmux-check for a bounded local probe)'); return 2 }
@@ -151,6 +181,17 @@ function main(): number {
   if (!existsSync(dsh)) { console.error(`autotqft-run: dsh executable not found at ${dsh}`); return 2 }
   const runRoot = resolve(args.runRoot)
   if (existsSync(runRoot)) { console.error(`autotqft-run: run root must be fresh: ${runRoot}`); return 2 }
+  if (args.mode === 'run' && args.s1Task) {
+    if (args.program !== 'finite-symmetry') { console.error('autotqft-run: --s1-task is the finite-symmetry calibration request'); return 2 }
+    try {
+      args.task = frozenS1Task(python, checkout)
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : String(error))
+      return 1
+    }
+  }
+  const slots = args.slots !== '' ? args.slots : args.mode === 'run' ? '4' : ''
+  const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : join(runRoot, 'dsh-home')
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
@@ -162,6 +203,10 @@ function main(): number {
     AUTOTQFT_DSH_PROFILE: profile, AUTOTQFT_WORKSPACE: workspace, AUTOTQFT_TMUX_SESSION: tmuxSessionName(),
     AUTOTQFT_POLICY_MODE: args.mode === 'web' ? 'ask' : 'deny',
   }
+  if (slots !== '') env.AUTOTQFT_SLOTS = slots
+  else delete env.AUTOTQFT_SLOTS
+  if (args.allocation !== '') env.AUTOTQFT_ALLOCATION = resolve(args.allocation)
+  else delete env.AUTOTQFT_ALLOCATION
   if (args.retainedRoots !== '') env.AUTOTQFT_RETAINED_ROOTS = args.retainedRoots
   else delete env.AUTOTQFT_RETAINED_ROOTS
   // A declared identity wall budget (seconds) is an operational stop typed as
@@ -184,9 +229,13 @@ function main(): number {
     cpSync(resolve(integration, 'profiles', 'agent-presets', 'autotqft'), join(dshHome, '.agent-presets', 'autotqft'), { recursive: true })
   }
   const providers = routes(args.route, args.model)
-  if (!(args.route in providers)) { console.error(`autotqft-run: route ${args.route} has no base URL in the environment`); return 2 }
+  if (!(args.route in providers)) {
+    // A --patch overlay may register the route's adapter itself (a keyless scripted model); otherwise the route must come from the environment.
+    if (dshPatch === '') { console.error(`autotqft-run: route ${args.route} has no base URL in the environment`); return 2 }
+    console.error(`autotqft-run: route ${args.route} is not an environment relay; expecting the --dsh-patch overlay to register it`)
+  }
   const settings: Record<string, unknown> = {
-    'llm-pi-ai': { providers },
+    ...Object.keys(providers).length === 0 ? {} : { 'llm-pi-ai': { providers } },
     'agent-default-model': { provider: args.route, model: args.model, ...args.effort === '' ? {} : { reasoningEffort: args.effort } },
   }
   if (args.mode === 'web') settings['agent-presets'] = { default: 'autotqft' }
@@ -195,10 +244,13 @@ function main(): number {
     mode: args.mode, profile, program: args.program, route: args.route, model: args.model, reasoning_effort: args.effort === '' ? null : args.effort,
     dsh_home: dshHome, workspace, retained_roots: args.retainedRoots === '' ? null : args.retainedRoots.split(':'),
     port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
+    slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), s1_task: args.s1Task, task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
+    dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
   }, null, 1) + '\n')
+  const overlay = dshPatch === '' ? [] : ['--patch', dshPatch]
   const dshArgs = args.mode === 'web'
-    ? ['--profile', profile, '--no-open', '--port', args.port]
-    : ['--profile', profile, args.task]
+    ? ['--profile', profile, ...overlay, '--no-open', '--port', args.port]
+    : ['--profile', profile, ...overlay, args.task]
   const run = spawnSync(dsh, dshArgs, { env, stdio: 'inherit', cwd: workspace })
   const status = run.status ?? 1
   // The per-run Harness home is scaffolding: once the accounted manifest

@@ -1,0 +1,9 @@
+# Composition smoke overlay: a keyless scripted model registered as route
+# `autotqft-mock` and selected as the session model. Test infrastructure only.
+- insert:
+    - id: autotqft-mock-llm
+      name: ./mock-llm.js
+- id: agent-default-model
+  config:
+    provider: autotqft-mock
+    model: mock

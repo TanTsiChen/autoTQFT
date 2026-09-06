@@ -1,0 +1,11 @@
+# Deliberate profile drift for the smoke: the scripted model plus a base
+# shell tool re-enabled behind the model's back. The accounted surface must
+# end such a run as the typed terminal `profile_drift`, never `completed`.
+- insert:
+    - id: autotqft-mock-llm
+      name: ./mock-llm.js
+- id: agent-default-model
+  config:
+    provider: autotqft-mock
+    model: mock
+- { id: tool-bash, disabled: false }

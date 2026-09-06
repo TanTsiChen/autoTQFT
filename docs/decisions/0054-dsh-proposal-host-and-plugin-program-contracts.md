@@ -192,3 +192,27 @@ This record adopts a host and fixes contracts. It does not certify any
 category, qualify or extend any verifier, choose a method share, establish
 novelty, activate a writer, release a product, add a scheduler with validity
 authority, or reprioritize running computations.
+
+## Amendments (2026-09-07)
+
+Recorded after the Phase 1 completion review; the decisions above are kept
+as accepted, and the integration's decision log (`integrations/dsh/docs/DECISIONS.md`)
+holds the details.
+
+- D7: `autotqft-web` runs on an empty scratch workspace with no filesystem
+  rows instead of a frozen snapshot of the checkout (decision 57); nothing
+  born there is accounted or source-blind.
+- D8: the OpenAI-compatible relay route speaks `openai-responses`, not
+  `openai-completions` (decision 52).
+- D11: the TypeScript tests are the claim-scoped G2 selector
+  `g2-dsh-bundle-vitest`, not a conditional G1 entry (decision 47); the
+  worker test, the S1 byte-equality control, the yield report test, and the
+  allocation controller test are ordinary G0/G1 entries.
+- Completion conditions: the S1 byte-equality control is
+  `prototype/autotqft/search/finite_symmetry_task_control_test.py` over the
+  shared frozen request module (decision 73); `profile_drift` is
+  demonstrated by the composition smoke's drifted overlay (decisions 74
+  and 75); contracts are enforced at runtime by the worker and the registry
+  (decision 70); evidence runs are launched inside named `tmux` sessions
+  (decision 80).
+

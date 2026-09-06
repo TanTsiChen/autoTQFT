@@ -805,7 +805,8 @@ def heisenberg_optimality_probes(hamiltonian, *, number_sector=False):
     return probes, psd_bases
 
 
-def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=False, local_hopping=False):
+def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=False, local_hopping=False,
+                              dressed_hopping=True):
     """Number-preserving density/hopping stationarity and bond-density PSD.
 
     Both Hermitian hopping quadratures retain the full JW string for CAR.
@@ -817,8 +818,8 @@ def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=F
     on every connected hopping triple for two-local hard-core Hamiltonians.
     """
     n = len(hamiltonian["body"]["subject"]["site_labels"])
-    if type(local_hopping) is not bool:
-        raise ValueError("local_hopping must be Boolean")
+    if type(local_hopping) is not bool or type(dressed_hopping) is not bool:
+        raise ValueError("local_hopping and dressed_hopping must be Boolean")
     if local_hopping and (fermionic or any(SDP.pauli_weight(t["pauli_word"])>2
                                           for t in hamiltonian["body"]["subject"]["terms"])):
         raise ValueError("local hopping D requires a two-local hard-core qubit Hamiltonian")
@@ -847,6 +848,10 @@ def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=F
             words=[]
             for letters in product("IZ+-",repeat=3):
                 if letters==("I","I","I") or letters.count("+")!=letters.count("-"):continue
+                if not dressed_hopping and not (
+                        (letters.count("Z")==1 and letters.count("+")==0) or
+                        (letters.count("Z")==0 and letters.count("+")==1)):
+                    continue
                 word=["I"]*n
                 for site,letter in zip(sites,letters):word[site]=letter
                 words.append("".join(word))
@@ -931,7 +936,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                 "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                 "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
-                "sdp-u1-shared-hopping-optimality",
+                "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                 "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
@@ -984,7 +989,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                              "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                              "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                              "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
-                             "sdp-u1-shared-hopping-optimality"):
+                             "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
@@ -1011,10 +1016,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                                "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                                "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
-                               "sdp-u1-shared-hopping-optimality"):
+                               "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"):
                     fermionic = "car" in level
                     density_degree = int(level.rsplit("-", 1)[1]) if "-density-" in level else 2
-                    if level=="sdp-u1-shared-hopping-optimality":
+                    if level in ("sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"):
                         n=len(hamiltonian["body"]["subject"]["site_labels"])
                         bases=SDP.u1_charge_graded_gram_bases(n,min(2,n),tuple(range(n)))
                     else:
@@ -1022,7 +1027,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                            density_degree=density_degree)
                     _progress("shared particle correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
                     probes, psd_bases = (particle_optimality_probes(hamiltonian,fermionic=fermionic,shared_density=True,
-                                          local_hopping=level=="sdp-u1-shared-hopping-optimality")
+                                          local_hopping=level in ("sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"),
+                                          dressed_hopping=level!="sdp-u1-shared-bare-hopping-optimality")
                                         if level.endswith("optimality") else ((),()))
                     if psd_bases:
                         _progress("shared density optimality: blocks=%d number_preserving_probes=%d stationarity_probes=%d" %

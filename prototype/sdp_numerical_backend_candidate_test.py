@@ -476,6 +476,9 @@ def _local_hopping_optimality_control():
     probes, old = C.particle_optimality_probes(h,shared_density=True)
     same, bases = C.particle_optimality_probes(h,local_hopping=True)
     assert same == probes and bases[:1] == old
+    bare_probes,bare=C.particle_optimality_probes(h,local_hopping=True,dressed_hopping=False)
+    assert bare_probes==probes and bare[:1]==old
+    assert all(len(b)==9 and set(b)<set(full) for b,full in zip(bare[1:],bases[1:]))
     edges=set(C.particle_hopping_edges(h))
     triples=[s for s in combinations(range(4),3) if sum(e in edges for e in combinations(s,2))>=2]
     assert len(bases)==1+len(triples)
@@ -489,6 +492,13 @@ def _local_hopping_optimality_control():
             solver_tolerance=1e-8,solver_max_iterations=10000,translation_shape=(4,1),
             sparse_multipliers=True,denominator_limit=10**8,sector_diagonal_repair=True)[0]
     assert entry["certified"] and entry["lower_bound"] <= _ground(h,scope)+1e-9
+    with redirect_stderr(StringIO()):
+        smaller=C.run_sos(h,scope=scope,levels=["sdp-u1-shared-bare-hopping-optimality"],solver="SCS",
+            solver_tolerance=1e-8,solver_max_iterations=10000,translation_shape=(4,1),
+            sparse_multipliers=True,denominator_limit=10**8,sector_diagonal_repair=True)[0]
+    assert smaller["certified"] and smaller["lower_bound"]<=_ground(h,scope)+1e-9
+    assert entry["numerical_objective"]>=smaller["numerical_objective"]-2e-6
+    assert smaller["exact"]["receipt"]==SDP.verify_sdp_certificate(h,smaller["exact"]["problem"],smaller["exact"]["certificate"])
     assert entry["exact"]["receipt"]==SDP.verify_sdp_certificate(h,entry["exact"]["problem"],entry["exact"]["certificate"])
     # Affine correction must see the complete D offset in the ordinary span.
     problem=entry["exact"]["problem"]

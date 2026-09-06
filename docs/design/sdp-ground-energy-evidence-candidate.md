@@ -608,6 +608,14 @@ the complete ordinary weight-two Gram-product span used for affine repair.
 The old ordinary and D matrices inject by zero extension, and all original
 stationarity/number localizers remain. All added probes preserve number;
 CAR and Hamiltonians with support above two are rejected for this profile.
+The nested `sdp-u1-shared-bare-hopping-optimality` profile first uses the nine
+probes `{Z_i,Z_j,Z_k}` and all six directed hopping words on each same triple.
+It retains every triple and the global density D block; zero extension
+embeds it in the 19-probe level. The smaller level explicitly omits density
+products and density-dressed hopping from its declared D probe span, without
+omitting any equation or cross-entry of that span. It has 1,992 D probes on
+twelve sites and supplies a cheaper first strengthening, not the full neutral
+three-site span or an accuracy guarantee.
 The compiler and independent coefficient-table-free Gram replay each reuse
 exact single-probe commutators within a call. No partial commutator state is
 persisted, and every D cross-entry remains in compilation and replay.

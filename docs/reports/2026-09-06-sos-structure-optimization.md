@@ -44,6 +44,12 @@ entry at most four-local, within the full weight-two ordinary Gram-product
 span. Twelve-site honeycomb has 631 ordinary words, 221 D blocks, 4,192 D
 probes and 132 stationarity probes. The old ordinary/D proof injects by zero
 extension. CAR and higher-support Hamiltonians are outside this profile.
+A nested bare-hopping level retains the same 220 triples with nine probes
+per triple (three densities and six directed hoppings), plus the global
+density block: 1,992 D probes total. It provides the first target-model
+attempt to limit preparation cost; the 19-probe level remains a separately
+declared enhancement. Small complete controls verify both levels' exact
+certificates, their basis inclusion and the numerical ordering.
 
 ## Exact algebra controls
 

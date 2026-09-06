@@ -331,6 +331,7 @@ prototype/jl/cyclic_near_group_seed_survivor_compile.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_survivor_inventory.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_survivor_inventory_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
+prototype/jl/cyclic_near_group_z14_first_branch_obstruction_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_z14_seed_slot_backend.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/enum_rings.jl,claim-scoped

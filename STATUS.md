@@ -553,7 +553,7 @@ from the historical levels-5-through-13 result.
 
 ### Z14 and external sources
 
-The source-blind Z14 target has completed exactly one formal mechanical slot.
+The source-blind Z14 target has four closed first-branch mechanical slots.
 Its bounded [trial record](docs/reports/z14-seed-trial-readiness-2026-09-01.md)
 binds one 144-slot plan over 36 exact branches with four source-blind polar
 directions each. At exact implementation commit `0b0e0753`, the clean
@@ -576,16 +576,24 @@ reopen controls pass. Exact commit `88a08b57` then passed the frozen-safe-copy
 full gate and ran the fixed sample. `sample-start` evaluated ordinal 1;
 `sample-resume` deeply reopened it and evaluated ordinals 2--4. All four slots
 ended `COARSE_NUMERICAL_MISS` after 80 iterations and 4,241 residual
-evaluations each, with maximum residuals between about `0.3671` and `0.3795`;
+evaluations each, with historical componentwise residual maxima between about
+`0.3671` and `0.3795`;
 fine refinement, exactification, complete-F compilation, and verification did
 not run. Their numerical phases totaled 75.623 seconds. A final identical
 resume deeply reopened all four complete checkpoints and evaluated zero new
-slots. This is evidence that these four deterministic directions did not make
-the current coarse route reach its target on this branch within the frozen
-budget; it is not evidence that the branch or Z14 target has no solution. The
-other 140 mechanical slots and every LLM slot remain unopened. No category,
-category-nonexistence, proposal-method comparison, novelty, or other
-scientific result follows.
+slots. Those optimizer misses by themselves supply no nonexistence evidence.
+The later [first-branch obstruction](docs/reports/z14-first-branch-residual-obstruction-2026-09-06.md)
+now proves that their common `p1-q13-c1` branch has no complex vector with all
+239 original residual moduli at most `1/10000`: a 29-dimensional quadratic
+certificate has strictly positive interval LDL pivots after subtracting
+`(1/2)I`, while that residual bound would force its value below `5469/100000`.
+The four original directions therefore cannot meet that precision target.
+This is a supplied-branch obstruction, not Z14 category nonexistence. The
+current numerical proposer also uses complex moduli for its convergence
+threshold and reported maximum; the frozen historical checkpoints keep their
+original componentwise metric. The other 140 mechanical slots and every LLM
+slot remain unopened, and no category, proposal-method comparison, novelty,
+database, or release result follows.
 
 The subsequent [constrained-route audit](docs/reports/z14-constrained-seed-route-audit-2026-09-02.md)
 uses exact cyclic automorphisms to partition the 36 labelled base branches

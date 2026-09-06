@@ -605,9 +605,14 @@ frozen-safe-copy gate passed at exact commit `88a08b57`. The real serial run
 then produced four complete `COARSE_NUMERICAL_MISS` checkpoints, each at the
 80-iteration/4,241-residual-evaluation cap, and a final identical resume
 deeply reopened four while evaluating zero. Fine refinement and every exact
-downstream stage remained unentered. This closed sample required seed-geometry
-and refinement-route analysis plus a matched fixed-workload comparison before
-any route change. Keep the other 140 slots closed. The old Julia Z5 campaign
+downstream stage remained unentered. The subsequent rigorous interval
+certificate now proves that this fixed `p1-q13-c1` branch cannot make every
+original residual at most `1/10000`; see the
+[fixed-branch proof](reports/z14-first-branch-residual-obstruction-2026-09-06.md).
+Retain these four directions as failure controls rather than spending further
+iterations on an impossible positive precision target. A positive four-seed
+comparison must freeze a separately selected branch and cannot replace these
+historical slots. Keep the other 140 slots closed. The old Julia Z5 campaign
 CLI remains Z5-only. The LLM arm remains outside this trial and still depends
 on the P1-A real-model calibration; neither arm receives a permanent share
 from this boundary.

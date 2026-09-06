@@ -79,7 +79,8 @@ to quiescence with the plugin. The worker dispatches program verbs to
 `autotqft.search.programs.<name>` modules and routes validation through the
 public evidence bridge. It opens the run root read-write, the checkout
 read-only, and nothing else, and it exposes no verb that could write
-scientific state.
+scientific state. A raising verb becomes a typed `isError` tool result
+without traceback bytes; tracebacks stay in the worker ledger.
 
 ### D5 — Programs are manifests; tools and policy derive from them
 
@@ -113,8 +114,8 @@ outside a named `tmux` session, and execs
 `dsh --profile autotqft-run "<task>"`, which boots base, the bundle, and the
 run surface with startup-only patches and telemetry disabled. The `accounting` plugin folds durable
 session events and tool results into a ledger; the worker keeps a ledger by
-candidate id; the run surface joins them, copies the session JSONL, and
-writes `autotqft-dsh-run@v1` last. Method labels carry the feedback-round
+candidate id; the run surface joins them, copies the session JSONL, writes
+`autotqft-dsh-run@v1` last, and deletes the per-run `DSH_HOME`. Method labels carry the feedback-round
 count and configured tools; yield is compared only within one label, and
 verifier CPU is reported separately. Ledger disagreement is the typed
 terminal `accounting_mismatch`; bundle or manifest digest drift is
@@ -147,7 +148,8 @@ the standalone runner's, while its system prompt necessarily differs.
 Only Phase 1 of the requirements is scheduled, as a secondary lane behind
 P1-A and P1-R. The architecture gains an `integrations/dsh` row outside the
 stage table; the lifecycle inventory classifies `.ts` sources; the ordinary
-gate runs the workspace tests only when `integrations/dsh` changes.
+gate runs the workspace tests as one G1 entry only when `integrations/dsh`
+changes; the yield report is a Python script under `scripts/`.
 
 ## Open human decisions
 

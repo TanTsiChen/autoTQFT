@@ -46,6 +46,11 @@ edited. The repository-level acceptance is
 | 31 | Default validation budget: the tool-free standalone arm has 0 by construction; a dsh run may validate at most one candidate per proposal slot; verifier CPU cap per program manifest | human (answer given as "0 in calibration mode, equal to slots otherwise"; reconciled with 29 by the drafter) | always slots; unlimited |
 | 32 | Names confirmed: npm scope `@autotqft/dsh-*`, worker module `autotqft.dshworker`, profiles `autotqft-run` and `autotqft-web`; `ask_user_question` never visible in accounted runs | human | — |
 
+| 33 | TypeScript tests enter the ordinary gate as one G1 entry (`pnpm --dir integrations/dsh test` plus the Loader composition smoke) that the gate policy runs only when `integrations/dsh` changed | human | always run; outside the gate |
+| 34 | The `(program, method label)` yield report is a Python script under `scripts/` reading run manifests | human | TypeScript in accounting; both cross-checked |
+| 35 | After the manifest is written, the session JSONL is copied into the run root and the per-run `DSH_HOME` is deleted; the run root is self-contained | human | keep `DSH_HOME`; reference without copy |
+| 36 | A raising worker verb yields an `isError` tool result with an ADR 0051 class (`unresolved`, `unsupported`, `implementation_failure`) and a one-line reason; the traceback goes to the worker ledger only | human | full traceback to the model; abort the run |
+
 ## Open
 
 None.

@@ -226,6 +226,9 @@ nothing from there and the dynamic Cordis toolset is not mounted.
   outside the sandbox; it opens the run root read-write, the checkout
   read-only, and nothing else; the repository's data-path guard applies to
   it through the same Python entry.
+- **Worker errors:** a raising verb becomes an `isError` tool result with
+  an ADR 0051 class and a one-line reason; tracebacks stay in the worker
+  ledger and never reach the model or the session log.
 - **Canary:** the run surface issues one deliberately disallowed tool call
   through `ctx.tools.execute` before the task and requires a denial; a run
   without a working policy never starts.
@@ -237,8 +240,9 @@ The `accounting` plugin folds durable events into a ledger: model calls from
 `tool/call` and `tool/result`; feedback rounds as the count of allowed
 `validate` executions; turn outcome from `turn/end`. The worker keeps its own
 ledger of candidates and validations by candidate record id. The run surface
-joins the two, copies the session JSONL into the run root, and writes
-`autotqft-dsh-run@v1` last. A disagreement between ledgers is the typed
+joins the two, copies the session JSONL into the run root, writes
+`autotqft-dsh-run@v1` last, and then deletes the per-run `DSH_HOME` so the
+run root is self-contained. A disagreement between ledgers is the typed
 terminal `accounting_mismatch`. The manifest binds source commit, dsh
 version and pinned tag, profile, bundle names and digests, program manifest
 digest, worker module digests, tool roster, route and model, firewall
@@ -262,7 +266,8 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
    remaining); the worker routes it through the public evidence bridge and
    returns the typed terminal outcome; `accounting` records CPU and outcome.
 5. `turn/end`; the run surface joins ledgers, copies the log, writes the
-   manifest last, disposes the Agent and worker, exits 0 for `completed`.
+   manifest last, disposes the Agent and worker, deletes the run's
+   `DSH_HOME`, and exits 0 for `completed`.
 
 ## 12. Requirements
 
@@ -278,12 +283,12 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
 | FR-8 | `autotqft-web` profile for exploration; cannot write a manifest | S |
 | FR-9 | Program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported`-returning verbs | S |
 | FR-10 | Free-exploration manifest and `propose_program` quarantine | S |
-| FR-11 | Yield report over manifests by `(program, method label)` | S |
+| FR-11 | Yield report over manifests by `(program, method label)`, a Python script under `scripts/` | S |
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
 | NFR-1 | Phase 1 TypeScript under roughly 1,500 lines across five packages; Python worker under 400 lines; two contracts | M |
 | NFR-2 | Heavy programs refuse to start outside a frozen snapshot and a named `tmux` session | M |
 | NFR-3 | No credentials, endpoints, or personal paths in tracked files; telemetry hard-disabled | M |
-| NFR-4 | Every `.ts` and `.py` source classified; a pin test compares installed dsh versions to `pin.json`; G0/G1 passes | M |
+| NFR-4 | Every `.ts` and `.py` source classified; a pin test compares installed dsh versions to `pin.json`; G0/G1 passes, with the TypeScript tests as one G1 entry run only when `integrations/dsh` changed | M |
 | NFR-5 | Package tests per dsh conventions: unit with a scripted mock model and the real tool registry, a Loader composition smoke booting the bundle, and an HMR disposal test per registry | M |
 | NFR-6 | A reviewer traces one candidate from manifest to retained root via session log and worker ledger | M |
 

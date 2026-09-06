@@ -683,6 +683,11 @@ two-sided brackets. A local exact charge-product optimization preserves
 complete problem bytes and replays the retained larger certificate with
 identical receipt bytes. Exact scopes, resources and qualifications are in
 the [hierarchy experiment report](docs/reports/2026-09-06-sos-hierarchy-increment.md).
+The subsequent [number-sector review audit](docs/reports/2026-09-06-sos-number-null-review.md)
+confirms 79 density-number null directions in the honeycomb neutral moment
+block, but finds no material repair benefit from changing only those
+directions in the retained corrected Gram matrix. A reduced solver remains
+unqualified; the external proposal is not acceptance evidence.
 
 ## Active-mainline extraction and repository-contraction status
 

@@ -679,9 +679,12 @@ the verifier opaque.
 
 ### Scoped SOS precision work
 
-For the remaining fixed-model `1e-4` comparisons, qualify exact sector-null
-reduction and numerical conditioning or certificate-repair improvements on
-small complete controls before another costly hierarchy increase. Use the
+For the remaining fixed-model `1e-4` comparisons, qualify numerical
+conditioning and affine-correction or certificate-repair improvements on
+small complete controls before another costly hierarchy increase. Any
+sector-null reduction must prove its dual certificate lift; the
+[number-sector audit](reports/2026-09-06-sos-number-null-review.md) does not
+support density-null directions alone as the dominant repair mechanism. Use the
 [hierarchy experiment](reports/2026-09-06-sos-hierarchy-increment.md) to select
 the next measured workload. Preserve the original Hamiltonian, particle
 sector and complete coefficient denominator; use ED/DMRG only as comparison

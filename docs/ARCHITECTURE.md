@@ -302,10 +302,12 @@ peaked at 11.87 GB and failed the fixed 9.70 GB gate. PRES11K extracted only a
 private adjoint-owning orthogonality/range phase and a private covariance phase
 with one collection between them. Its Z14 run remained exact through range and
 663 covariance relations, but peaked at 10.98 GB and crossed the 900-second
-tail gate. The phase split is not accepted as a complete-context route. Its
-successor may retain the natural scopes while removing only inner-batch
-covariance callbacks; this is still one formula owner, not a second arithmetic
-framework. An artifact bridge and compiler cutover remain closed.
+tail gate. The phase split is not accepted as a complete-context route.
+PRES11L retains the natural scopes while removing only inner-batch covariance
+callbacks. It passed exact Z3 relation/failure controls, paired-Z3 equality,
+and the frozen development gate; one Z14 context-only trial is active. This
+remains one formula owner, not a second arithmetic framework. An artifact
+bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.

@@ -69,10 +69,11 @@ more cheaply.
    gate. PRES11K separated the meaningful relation lifetimes and passed its
    exact Z3 and frozen development gates, but its Z14 run peaked at 10.98 GB
    and returned 663/784 covariance relations before the 900-second tail gate
-   closed. The next bounded differential keeps the entry landmark and counted
-   relation progress but removes only the 10,192 active/8,232 inner-batch
-   callback surface; do not combine it with an artifact bridge, another model
-   arm, or F compilation.
+   closed. PRES11L keeps the entry landmark and counted relation progress but
+   removes only the 10,192 active/8,232 inner-batch callback surface. Its exact
+   Z3 relation/failure preflight, paired-Z3 control, and frozen G0/G1 gate pass;
+   one from-zero Z14 context-only trial is active. Do not combine it with an
+   artifact bridge, another model arm, or F compilation.
 2. **P1-R: contract the repository between bounded science nodes.** P1-R124 at
    `76126648` is the protected code checkpoint: 66 live-core plus 581
    claim-scoped executables, 647 sources and 268,826 lines. Select a whole
@@ -254,10 +255,11 @@ the remaining 784 covariance relations. PRES11J reached that block but failed
 the fixed memory gate at 11.87 GB, so it is closed. PRES11K changed only the
 relation-phase lifetimes and passed the exact-callback Z3 preflight, but its
 Z14 run failed both the 10.98 GB peak and 663/784-at-901.57-seconds covariance
-observations. The successor removes only unnecessary inner covariance
-telemetry while preserving exact relation-level progress. F compilation and
-artifact-bridge cutover remain closed; only a later complete verified and
-identified category may reopen proposal allocation.
+observations. PRES11L removes only unnecessary inner covariance telemetry
+while preserving exact relation-level progress. Its bounded gates pass and
+one frozen Z14 context trial is active. F compilation and artifact-bridge
+cutover remain closed; only a later complete verified and identified category
+may reopen proposal allocation.
 API transport, credentials, novelty, family quotient, and product release
 remain separate later propositions.
 

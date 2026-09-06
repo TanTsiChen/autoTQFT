@@ -98,9 +98,12 @@ been exercised in the small preflight. The memory gate independently rejects
 the monolithic full-context scheme. PRES11K then separated the natural
 orthogonality/range and covariance lifetimes and passed its exact Z3 preflight,
 but its Z14 run peaked at 10,980,802,560 bytes and returned only 663/784
-covariance relations before the fixed 900-second tail gate closed. The next
-bounded differential keeps relation-level progress while removing only the
-unnecessary inner covariance callbacks. See the
+covariance relations before the fixed 900-second tail gate closed. PRES11L
+keeps relation-level progress while removing only the unnecessary inner
+covariance callbacks. It passed complete Z3 relation/failure controls,
+canonical paired-Z3 equality, and the frozen G0/G1 gate; one from-zero Z14
+context-only trial is active under the unchanged scientific and resource
+predicates. This is not yet a complete-context result. See the
 [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
@@ -197,10 +200,11 @@ scalar-one result and passes the fixed gate at 8.37 GB maximum RSS. The
 PRES11J monolithic continuation reached covariance but failed at 11.87 GB
 maximum RSS. PRES11K separated relation lifetimes and made the tail observable,
 but failed at 10.98 GB peak RSS and at covariance relation 663/784 when its
-900-second gate closed. The next bounded differential removes only inner-batch
-covariance telemetry while keeping relation-level progress. The retained range
-result still does not open an artifact bridge, F compile, model arm, campaign,
-category claim, or novelty claim.
+900-second gate closed. PRES11L removes only inner-batch covariance telemetry
+while keeping relation-level progress; its exact small controls passed and one
+frozen Z14 context trial is active. The retained range result and active trial
+still do not open an artifact bridge, F compile, model arm, campaign, category
+claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -605,10 +609,11 @@ and opens only a separate covariance/full-context proposition. PRES11J
 returned the complete prefix but its monolithic continuation failed the
 unchanged memory gate at 11.87 GB. PRES11K isolated the existing range and
 covariance relation lifetimes, then failed the 9.70 GB memory gate at 10.98 GB
-and the 900-second covariance gate after 663/784 returned relations. A
-successor may remove only the unnecessary inner covariance callbacks while
-retaining relation-level observability; bridge cutover and F compilation remain
-closed.
+and the 900-second covariance gate after 663/784 returned relations. PRES11L
+removes only the unnecessary inner covariance callbacks while retaining
+relation-level observability. It passed the exact small and development gates
+and now has one frozen context-only Z14 trial active; bridge cutover and F
+compilation remain closed.
 See the
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),

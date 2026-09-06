@@ -137,6 +137,17 @@ nor its approximate eigenvalues enters acceptance. This is one certificate
 implementation; repeat execution is not algorithmically independent assurance.
 An external Claude review has not supplied evidence for this conclusion.
 
+The exact clean detached commit
+`b51fe6968f8eb2c24ef3a6d71765dc83a344d911` replays all 12 obstruction checks
+in 5.46 seconds including startup, then passes the complete G0/G1 development
+gate in 244.54 seconds with 2,838,478,848 bytes peak RSS and zero swaps. Both
+commands exit zero and the frozen tree remains clean. Their transcript SHA-256
+values are respectively
+`28bed5bcc1f311a77eccf34b8724274b8c3fa89b45eb19fa30233b16071fc93f` and
+`b2ca2474e77445d18670a7dfdd1fdfd58659e9a02ae51d7cb7aebf55de30e131`.
+This is fixed-claim and development validation, not external review or
+algorithmically independent assurance.
+
 ## Consequence for the four tests
 
 The old four-slot sample remains immutable history. These directions are valid

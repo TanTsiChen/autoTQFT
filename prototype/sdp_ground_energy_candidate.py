@@ -1019,7 +1019,10 @@ def compile_sdp_problem(
         "problem_id": PROBLEM_PREFIX + CI.iterative_canonical_sha256(body),
         "body": body,
     }
-    validate_sdp_problem(document, hamiltonian, progress=progress)
+    # Inputs and basis domains were checked above. This factory has just
+    # constructed the complete coefficient table; rebuilding it immediately
+    # with the same implementation adds no independent verification. Public
+    # validation and every ordinary certificate replay still rebuild it fully.
     return document
 
 

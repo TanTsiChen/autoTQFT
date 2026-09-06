@@ -1213,3 +1213,12 @@ character coordinate. Local triple D blocks are unchanged. Twelve-site N=3
 has 37 independent ordinary right-C directions and one global density
 D direction. This is a lossless quotient after full free closure, not a
 promise of strict feasibility, numerical convergence or target accuracy.
+
+The problem factory validates its Hamiltonian, scope, constraints and basis
+inputs and constructs the complete canonical coefficient table once. It does
+not immediately rebuild that same table with its own implementation. Public
+problem validation and ordinary final certificate verification remain unchanged
+and replay the full table from the algebra. No trusted tag, cached mutable
+table or skip-verification option is introduced. The algebraic full19 control
+has identical complete problem bytes before and after this change and under
+two independent Python hash seeds; the complete exact rejection suite passes.

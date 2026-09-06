@@ -9,6 +9,10 @@ depends on a small named set of `autotqft` packages.
 
 | Item | Location |
 |---|---|
+| operator guide (surfaces, programs, outcomes, run roots, e2e, cleanup) | [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md) |
+| developer guide (composition, worker protocol, programs, policy, manifest, adding a program) | [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) |
+| troubleshooting (symptoms, causes, diagnostics) | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| dated evidence of the minimum viable state | [docs/reports/dsh-mvp-e2e-2026-09-06.md](../../docs/reports/dsh-mvp-e2e-2026-09-06.md) |
 | requirements | [docs/PRD.md](docs/PRD.md) |
 | decision log | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | repository decision | [ADR 0054](../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md) |

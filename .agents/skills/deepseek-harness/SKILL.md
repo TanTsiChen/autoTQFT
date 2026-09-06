@@ -61,22 +61,62 @@ re-run the autoTQFT dsh integration checks.
 
 ## How autoTQFT uses dsh
 
-- autoTQFT capabilities reach the model as **tools** through a Python MCP
-  server mounted by `@deepseek-ai/dsh-mcp-client` rows in an autoTQFT bundle;
-  tool names become `mcp__autotqft__<tool>`.
-- Procedural knowledge reaches the model as **skills** under
-  `.agents/skills/` (rank 200) or `.dsh/skills/` (rank 100); this file is one.
-- Policy gates (source firewall, verifier budget, no-writer rules) run as
-  **hooks** through `@deepseek-ai/dsh-hooks-claude-code` over a `hooks.json`,
-  or as a native Cordis hook plugin on `tools/pre-execute`.
-- Runs are driven headless (`dsh --profile <autotqft-profile> "<task>"`) or
-  from Python through `deepseek_harness.DeepSeekHarness`; the session JSONL
-  under `$DSH_HOME` is the accounting source for autoTQFT's run manifest.
+- autoTQFT is one out-of-tree npm bundle, `@autotqft/dsh-bundle`
+  (`integrations/dsh/packages/bundle`), whose patch disables every base
+  tool that reaches the shell, filesystem, web, subagents, or workflows and
+  inserts four native Cordis plugins: a Python **worker bridge** (one
+  `autotqft.dshworker` process per dsh process over stdio JSON-RPC),
+  **tools** derived from program manifests (`autotqft_<program>_<verb>`),
+  a native **policy** (per-agent `restrict`, `guard`, `tools/pre-execute`
+  denials, a validation budget, an always-denied canary), and
+  **accounting**. There is no MCP server and no hooks bridge.
+- Procedural knowledge reaches the model as **skills**: one
+  `.agents/skills/program-<name>/SKILL.md` per program, copied into each
+  run's `$DSH_HOME/skills` (rank 400) because the workspace is empty scratch.
+- Two profiles: `autotqft-run` (accounted one-shot surface that writes
+  `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
+  with the `autotqft` agent preset and approval-gated validation).
 - Scientific authority never moves: dsh proposes and requests, autoTQFT's
   completion/verification/identity/evidence owners decide.
 
-Design and requirements for that integration live in `dsh/docs/` of this
+Design, requirements, and guides live in `integrations/dsh/docs/` of this
 repository, not in this skill.
+
+## Facts verified against the pinned checkout during the integration
+
+- A hand-declared `llm-pi-ai` route with an explicitly empty `models: []`
+  makes dsh refuse the whole settings section without a diagnostic; the
+  first request fails with `NO_ADAPTER`. Emit a route only with a model.
+- The OpenAI-compatible protocols use the official SDK: `openai-completions`
+  appends `/chat/completions` to `baseURL`, `openai-responses` appends
+  `/responses`. A model entry may declare `reasoningEfforts {level: wire}`;
+  `agent-default-model.reasoningEffort` selects one and the agent carries it.
+- A non-insert patch row whose `name` differs from the target row's name is
+  skipped with a `patch: name mismatch ... skipping` warning; override rows
+  by `config` or `disabled`, never by renaming.
+- `ctx.tools.restrict()` is agent-scoped only: apply it on
+  `agent/session-start` through `agent.ctx`. `ctx.tools.guard()` and
+  `tools/pre-execute` are global. `tools/pre-execute` may return `ask`,
+  which the web surface routes to its approval panel ("Waiting for
+  approval", buttons "Allow once" and "Reject").
+- The value-schema DSL of `defineTool` rejects `minimum`/`maximum` and
+  similar keywords; project parameters onto `type`, `description`, `enum`,
+  `items`, `properties`, `additionalProperties`, `default`, `examples`.
+- The `timeout-policy` guard only affects tools that declare `timeoutMs`;
+  an undeclared tool is never cut off by it.
+- The web bundle disables the base per-agent tool rows and composes each
+  session's agent from a preset (`$DSH_HOME/.agent-presets/<id>/agent.cordis.yml`;
+  `agent-presets.default` names it). Root-registered tools stay visible to
+  every agent. The web bundle prints one `dsh web:` line with a one-time
+  token; `--no-open` suppresses the browser. Session-log export exists in the
+  UI. The composer is a `div role=textbox` whose accessible name is the
+  placeholder; the stop control is "Stop generating"; the first visit shows
+  an onboarding notice with a "Continue" button.
+- `ctx.subprocess.spawn` puts the child in its own process group; killing
+  the parent's tmux session does not stop it. A child that shares a
+  standard descriptor can flip it to `O_NONBLOCK` for the parent too.
+- The Loader resolves profile packages with `nodeLinker: hoisted`, so a
+  bundle's transitive plugin packages are resolvable from the profile.
 
 ## Rules when working with dsh in this repository
 

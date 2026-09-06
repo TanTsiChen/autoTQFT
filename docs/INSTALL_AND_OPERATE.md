@@ -265,7 +265,8 @@ supported now.
 The proposal host is the external DeepSeek Harness (`dsh`), pinned by
 `.agents/skills/deepseek-harness/references/pin.json`. Everything about
 building, launching, and testing it is owned by
-[integrations/dsh/README.md](../integrations/dsh/README.md). In short:
+[integrations/dsh/README.md](../integrations/dsh/README.md) and its
+[operator guide](../integrations/dsh/docs/OPERATOR_GUIDE.md). In short:
 
 ```sh
 source .autotqft/env.local

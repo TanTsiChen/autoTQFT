@@ -985,10 +985,96 @@ def adjacent_support_union_blocks(hamiltonian):
     return blocks
 
 
+_NUMERICAL_PROPOSAL_KEYS = ("objective", "gram_real_parts", "gram_imaginary_parts", "multipliers",
+    "solver", "solver_status", "solver_iterations", "native_residuals", "controls")
+
+
+def _check_complete_numerical_proposal(problem, proposal):
+    def finite(value):
+        return type(value) in (int,float) and math.isfinite(value)
+    if not finite(proposal["objective"]):
+        raise ValueError("numerical candidate objective must be finite")
+    blocks=problem["body"]["gram_blocks"]
+    for key in ("gram_real_parts","gram_imaginary_parts"):
+        matrices=proposal[key]
+        if type(matrices) is not list or len(matrices)!=len(blocks):
+            raise ValueError("numerical candidate must contain every Gram block")
+        for matrix,block in zip(matrices,blocks):
+            n=len(block["basis_words"])
+            if type(matrix) is not list or len(matrix)!=n or any(
+                    type(row) is not list or len(row)!=n or not all(map(finite,row)) for row in matrix):
+                raise ValueError("numerical candidate must contain every finite Gram coordinate")
+    multipliers=proposal["multipliers"]
+    if (type(multipliers) is not list or len(multipliers)!=len(problem["body"]["constraint_operators"])
+            or not all(map(finite,multipliers))):
+        raise ValueError("numerical candidate must contain every finite multiplier")
+
+
+def retain_numerical_candidate(hamiltonian, problem, proposal, requested_scope, directory):
+    """Retain a complete solver return before repair; this is untrusted input."""
+    _check_complete_numerical_proposal(problem,proposal)
+    SDP.validate_energy_scope(requested_scope,hamiltonian)
+    document={"hamiltonian":hamiltonian,"problem":problem,"requested_scope":requested_scope,
+              "proposal":{key:proposal[key] for key in _NUMERICAL_PROPOSAL_KEYS}}
+    data=json.dumps(document,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    path=directory/"numerical_candidate.json"
+    if path.exists():raise FileExistsError("a complete numerical candidate is immutable")
+    temporary=path.with_suffix(".json.tmp")
+    with temporary.open("xb") as stream:
+        stream.write(data)
+    if temporary.read_bytes()!=data:
+        raise RuntimeError("numerical candidate byte readback mismatch")
+    path.hardlink_to(temporary)
+    temporary.unlink()
+    return {"path":path.name,"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data),
+            "problem_id":problem["problem_id"],"semantic_role":"untrusted-complete-numerical-proposal"}
+
+
+def load_numerical_candidate(path, *, progress=None):
+    """Reopen complete input and revalidate its full original problem from scratch.
+
+    The returned floating Gram and multiplier values have no certificate
+    authority. A consumer must repeat all exact rounding, repair and replay.
+    No solver iteration, partial Gram, or verifier state is a resume input.
+    """
+    document=json.loads(Path(path).read_bytes())
+    if (type(document) is not dict or set(document)!={"hamiltonian","problem","requested_scope","proposal"}
+            or type(document["proposal"]) is not dict or set(document["proposal"])!=set(_NUMERICAL_PROPOSAL_KEYS)):
+        raise ValueError("invalid complete numerical candidate fields")
+    h,p,q=document["hamiltonian"],document["problem"],document["proposal"]
+    SDP.validate_sdp_problem(p,h,progress=progress)
+    SDP.validate_energy_scope(document["requested_scope"],h)
+    if not SDP.scope_invariance_replayed(document["requested_scope"],h):
+        raise ValueError("requested numerical candidate scope is not invariant")
+    _check_complete_numerical_proposal(p,q)
+    return document
+
+
+def lift_global_proposal_scope(hamiltonian, problem, proposal, scope, *, sparse_multipliers=False, progress=None):
+    """Inject a complete global proposal and retain every stationarity multiplier."""
+    if problem["body"]["energy_scope"]!=SDP.global_scope():
+        raise ValueError("original-sector injection requires a global proposal")
+    global_constraints=problem["body"]["constraint_operators"]
+    if any(row["role"]!=SDP.STATIONARITY_ROLE for row in global_constraints):
+        raise ValueError("global proposal lift supports only explicitly retained stationarity multipliers")
+    ordinary_count=SDP.ordinary_gram_block_count(problem)
+    all_blocks=problem["body"]["gram_blocks"]
+    lifted=SDP.compile_sdp_problem(hamiltonian,energy_scope=scope,
+        gram_bases=[b["basis_words"] for b in all_blocks[:ordinary_count]],
+        ground_state_psd_bases=[b["basis_words"] for b in all_blocks[ordinary_count:]],
+        stationarity_probes=SDP.problem_stationarity_probes(problem),
+        u1_charge_graded=True,sparse_multipliers=sparse_multipliers,progress=progress)
+    sector_count=len(SDP.scope_constraint_operators(scope,hamiltonian))
+    if lifted["body"]["constraint_operators"][sector_count:]!=global_constraints:
+        raise RuntimeError("original-sector lift changed a retained stationarity operator")
+    return lifted,dict(proposal,multipliers=[0.]*sector_count+proposal["multipliers"])
+
+
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
             solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False,
             translation_shape=None, translation_algebra="qubit", sparse_multipliers=False, real_momentum_irreps=False,
-            sector_diagonal_repair=False):
+            sector_diagonal_repair=False, proposal_directory: Path | None = None):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -1231,6 +1317,12 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                scalar_ground_kernel=level=="sdp-su2-weight-3-stationary-optimality",
                                                real_momentum_irreps=real_momentum_irreps,
                                                progress=_progress)
+                if proposal_directory is not None:
+                    _progress("complete numerical candidate retention start")
+                    entry["numerical_candidate"]=retain_numerical_candidate(hamiltonian,problem,proposal,
+                        scope or SDP.global_scope(),proposal_directory/level)
+                    _progress("complete numerical candidate retained bytes=%d sha256=%s" % (
+                        entry["numerical_candidate"]["bytes"],entry["numerical_candidate"]["sha256"]))
                 entry["cone_dimensions"] = proposal["cone_dimensions"]
                 entry["real_momentum_irrep_pairs"] = proposal["real_momentum_irrep_pairs"]
                 entry["solver_status"] = proposal["solver_status"]
@@ -1252,21 +1344,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     # ordinary affine correction and full replay certify THAT scope.
                     entry["optimization_scope"]=problem["body"]["energy_scope"]
                     _progress("global SU(2) proposal: original-sector certificate compilation start")
-                    global_constraints=problem["body"]["constraint_operators"]
-                    if any(row["role"]!=SDP.STATIONARITY_ROLE for row in global_constraints):
-                        raise ValueError("global proposal lift supports only explicitly retained stationarity multipliers")
-                    stationary=SDP.problem_stationarity_probes(problem)
-                    ordinary_count=SDP.ordinary_gram_block_count(problem)
-                    all_blocks=problem["body"]["gram_blocks"]
-                    problem=SDP.compile_sdp_problem(hamiltonian,energy_scope=scope,
-                        gram_bases=[b["basis_words"] for b in all_blocks[:ordinary_count]],
-                        ground_state_psd_bases=[b["basis_words"] for b in all_blocks[ordinary_count:]],
-                        stationarity_probes=stationary,
-                        u1_charge_graded=True,sparse_multipliers=sparse_multipliers,progress=_progress)
-                    sector_count=len(SDP.scope_constraint_operators(scope,hamiltonian))
-                    if problem["body"]["constraint_operators"][sector_count:]!=global_constraints:
-                        raise RuntimeError("original-sector lift changed a retained stationarity operator")
-                    proposal=dict(proposal,multipliers=[0.]*sector_count+proposal["multipliers"])
+                    problem,proposal=lift_global_proposal_scope(hamiltonian,problem,proposal,scope,
+                        sparse_multipliers=sparse_multipliers,progress=_progress)
                     entry["energy_scope"]=scope
                     _progress("global SU(2) proposal: original-sector certificate compilation done")
                 certificate, receipt, log = NB.exact_certificate_from_proposal(
@@ -1425,7 +1504,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
                              solver_tolerance=solver_tolerance, solver_max_iterations=solver_max_iterations,
                              solver_progress=solver_progress, translation_shape=translation_shape,
                              translation_algebra=translation_algebra, sparse_multipliers=sparse_multipliers,
-                             real_momentum_irreps=real_momentum_irreps, sector_diagonal_repair=sector_diagonal_repair)
+                             real_momentum_irreps=real_momentum_irreps, sector_diagonal_repair=sector_diagonal_repair,
+                             proposal_directory=(retain_dir.parent/"proposals"/name/size if retain_dir is not None else None))
         if retain_dir is not None:
             retain_exact_documents(row["sos"], retain_dir / name / size, retain_dir)
         if sos_only:

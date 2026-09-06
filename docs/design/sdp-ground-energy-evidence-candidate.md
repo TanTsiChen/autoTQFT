@@ -1159,3 +1159,15 @@ positivity repair, the fail-closed replay and path containment of the bridge
 output, and the contract-table reconstruction of the example operators.
 The floating-point diagonalizations are test cross-checks only and are never
 evidence.
+
+When a comparison output root is selected, each completed solver return is
+retained before exact repair under `proposals/<case>/<size>/<level>/`.
+`numerical_candidate.json` contains the exact Hamiltonian and complete original
+problem, requested energy scope, all ambient real/imaginary Gram coordinates,
+all original multipliers, and the numerical solver diagnostics and controls.
+The writer checks complete finite dimensions, performs byte readback and refuses
+overwriting a completed candidate. The public reader revalidates the original
+problem from its algebra and scope; its output remains untrusted. A new exact
+consumer repeats scope injection, all rounding, repair and complete verification.
+No partial solver iteration, repair, or verifier state is retained or resumed.
+A candidate file alone supplies no lower bound or completed run receipt.

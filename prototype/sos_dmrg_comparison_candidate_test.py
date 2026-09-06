@@ -60,11 +60,64 @@ def _check_case(name, size, *, levels, chi_values, sdp_tolerance=None, dmrg_tole
     return exact, best, converged
 
 
+def _complete_numerical_candidate_control():
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from copy import deepcopy
+    import json
+    import hashlib
+    h=C.heisenberg_square(2,1,boundary="open")
+    scope=SDP.u1_sector_scope(h,1)
+    original=NB.exact_certificate_from_proposal
+    with TemporaryDirectory() as tmp:
+        directory=Path(tmp)
+        try:
+            def fail_repair(*args,**kwargs):
+                raise NB.SDPCertificateRepairFailed("injected failure after complete solve")
+            NB.exact_certificate_from_proposal=fail_repair
+            with redirect_stderr(io.StringIO()):
+                entry=C.run_sos(h,scope=scope,levels=["sdp-u1-charge-weight-1"],solver="SCS",
+                    solver_tolerance=1e-9,proposal_directory=directory)[0]
+        finally:
+            NB.exact_certificate_from_proposal=original
+        assert not entry["certified"] and entry["exact"] is None
+        path=directory/entry["level"]/entry["numerical_candidate"]["path"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==entry["numerical_candidate"]["sha256"]
+        doc=C.load_numerical_candidate(path)
+        assert doc["requested_scope"]==scope and doc["hamiltonian"]==h
+        certificate,receipt,_=NB.exact_certificate_from_proposal(doc["problem"],h,doc["proposal"],denominator_limit=10**9)
+        assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+        assert receipt==SDP.verify_sdp_certificate(h,doc["problem"],certificate)
+        try:C.retain_numerical_candidate(h,doc["problem"],doc["proposal"],scope,path.parent)
+        except FileExistsError:pass
+        else:raise AssertionError("complete candidate overwritten")
+        for mutation in ("missing_block","missing_multiplier","nonfinite","changed_hamiltonian"):
+            bad=deepcopy(doc)
+            if mutation=="missing_block":bad["proposal"]["gram_real_parts"].pop()
+            if mutation=="missing_multiplier":bad["proposal"]["multipliers"].pop()
+            if mutation=="nonfinite":bad["proposal"]["objective"]=float("nan")
+            if mutation=="changed_hamiltonian":bad["problem"]["body"]["hamiltonian_id"]="changed"
+            altered=directory/(mutation+".json");altered.write_text(json.dumps(bad))
+            try:C.load_numerical_candidate(altered)
+            except (ValueError,SDP.SDPGroundEnergyRejected):pass
+            else:raise AssertionError("invalid complete candidate accepted: "+mutation)
+        # The public scope injection consumes a whole candidate, without a
+        # solver restart or any retained repair/verifier state.
+        p=SDP.compile_sdp_problem(h,pauli_weight_max=1,u1_charge_graded=True)
+        q=NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-9)
+        lifted,proposal=C.lift_global_proposal_scope(h,p,q,scope)
+        assert proposal["multipliers"]==[0.] and lifted["body"]["energy_scope"]==scope
+        cert,check,_=NB.exact_certificate_from_proposal(lifted,h,proposal,denominator_limit=10**9)
+        assert check==SDP.verify_sdp_certificate(h,lifted,cert)
+        assert check["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+
+
 def main() -> int:
     if not C.dmrg_available() or not NB.solver_available():
         print("sos_dmrg_comparison_candidate_test: DEPENDENCY_MISSING TeNPy and/or cvxpy "
               "(install requirements-sdp-solver.txt and physics-tenpy); operational state, not a pass")
         return 3
+    _complete_numerical_candidate_control()
     tfim_z2, _, tfim_levels, _ = C.build_case("tfim_rectangle", "2x2")
     C.require_x_parity_invariance(tfim_z2)
     z2_blocks = C.x_parity_graded_gram_bases(4, 2)

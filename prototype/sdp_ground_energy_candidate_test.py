@@ -763,11 +763,15 @@ def _particle_sos_exact_test(validators):
     for mutate in (lambda x:x["body"]["basis_words"].pop(),
                    lambda x:x["body"]["number_identities"][0]["polynomial"].pop(),
                    lambda x:x["body"].update(basis_word_count=5),
+                   lambda x:x["body"]["number_identities"][0].update(offset=False),
+                   lambda x:x["body"]["energy_scope"]["number_operator"].update(occupied_z_eigenvalue=1),
                    lambda x:x["body"].update(basis_word_count=6.0)):
         bad=copy.deepcopy(p);mutate(bad);bad=remint(bad,"problem")
         assert SDP.verify_particle_sos_certificate(h,bad,cert)["body"]["status"]==SDP.STATUS_REJECTED
     for mutate in (lambda x:x["body"]["gram_upper_entries"].pop(),
                    lambda x:x["body"]["gram_upper_entries"].reverse(),
+                   lambda x:x["body"]["gram_upper_entries"][0].__setitem__(0,False),
+                   lambda x:x["body"]["authorities"].update(scientific_authority=0),
                    lambda x:x["body"].update(lower_bound=0.0),
                    lambda x:x["body"]["authorities"].update(scientific_authority=True)):
         bad=copy.deepcopy(cert);mutate(bad);bad=remint(bad,"certificate")
@@ -777,6 +781,8 @@ def _particle_sos_exact_test(validators):
         entry[3]=H.scalar_json(-H.parse_scalar(entry[3],T))
     transposed=remint(transposed,"certificate")
     assert SDP.verify_particle_sos_certificate(h,p,transposed)["body"]["status"]==SDP.STATUS_REJECTED
+    wrong_id=copy.deepcopy(h);wrong_id["hamiltonian_id"]="exact-pauli-hamiltonian-sha256-"+"0"*64
+    assert SDP.verify_particle_sos_certificate(wrong_id,p,cert)["body"]["status"]==SDP.STATUS_REJECTED
     high=SDP.build_particle_sos_certificate(h,p,10)
     assert SDP.verify_particle_sos_certificate(h,p,high)["body"]["status"]==SDP.STATUS_REJECTED
     def fail(_):raise OSError("injected particle SOS observer failure")

@@ -1870,19 +1870,20 @@ def verify_particle_sos_certificate(hamiltonian, problem, certificate, *, progre
         PH.validate_hamiltonian(hamiltonian)
         if type(problem) is not dict or set(problem)!={"schema","problem_id","body"} or type(problem["body"]) is not dict:
             _reject("invalid complete particle SOS problem fields")
-        PH.exact_canonical_bytes(problem,"particle SOS problem")
+        problem_bytes=PH.exact_canonical_bytes(problem,"particle SOS problem")
         b=problem["body"]
         if set(b)!={"hamiltonian_id","energy_scope","formulation","representation","basis_words",
                     "basis_word_count","number_identities","authorities"}:
             _reject("invalid complete particle SOS problem body")
-        if problem != compile_particle_sos_problem(hamiltonian,energy_scope=b["energy_scope"]):
+        expected_problem=compile_particle_sos_problem(hamiltonian,energy_scope=b["energy_scope"])
+        if problem_bytes != PH.exact_canonical_bytes(expected_problem,"reconstructed particle SOS problem"):
             _reject("complete particle SOS problem does not replay")
         scope=b["energy_scope"]; dimension=b["basis_word_count"]
         checks["complete_particle_basis"]=True
         if (type(certificate) is not dict or set(certificate)!={"schema","certificate_id","body"}
                 or type(certificate["body"]) is not dict):
             _reject("invalid complete particle SOS certificate fields")
-        PH.exact_canonical_bytes(certificate,"particle SOS certificate")
+        certificate_bytes=PH.exact_canonical_bytes(certificate,"particle SOS certificate")
         c=certificate["body"]
         if set(c)!={"hamiltonian_id","problem_id","formulation","lower_bound","gram_upper_entries","authorities"}:
             _reject("invalid complete particle SOS certificate body")
@@ -1893,7 +1894,11 @@ def verify_particle_sos_certificate(hamiltonian, problem, certificate, *, progre
         proposed=PH.parse_scalar(c["lower_bound"],_field(hamiltonian))
         checks["hamiltonian_scope_and_bindings"]=True
         real,imaginary=complete_particle_sos_gram(hamiltonian,energy_scope=scope,lower_bound=proposed,progress=progress)
-        if c["gram_upper_entries"]!=_particle_sparse_gram(real,imaginary):
+        expected_body={"hamiltonian_id":hamiltonian["hamiltonian_id"],"problem_id":problem["problem_id"],
+                       "formulation":PARTICLE_SOS_FORM,"lower_bound":_json(proposed),
+                       "gram_upper_entries":_particle_sparse_gram(real,imaginary),"authorities":dict(_FALSE_AUTHORITIES)}
+        expected_certificate=_particle_document("certificate",expected_body)
+        if certificate_bytes != PH.exact_canonical_bytes(expected_certificate,"reconstructed particle SOS certificate"):
             _reject("complete particle SOS Gram coefficient accounting does not replay")
         checks["number_ideal_sos_identity"]=True
         _observe(progress,"complete particle SOS exact Hermitian PSD start dimension=%d" % dimension)

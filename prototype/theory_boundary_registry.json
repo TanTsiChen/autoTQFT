@@ -3092,6 +3092,63 @@
         "signature buckets preserve every source-local ID",
         "the final union uses exact entity resolution rather than T fingerprints"
       ]
+    },
+    {
+      "id": "sos_numerical_proposal_controls",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "Numerical SOS tolerance and rational denominator controls select untrusted proposals and exact repair attempts; they never replace complete certificate verification.",
+      "current_scope": "Finite-model SOS numerical proposals with declared solver tolerance and denominator limit; complete original coefficient equations and exact PSD replay determine acceptance.",
+      "locations": [
+        "prototype/sos_dmrg_comparison_candidate.py",
+        "prototype/sdp_numerical_backend_candidate.py",
+        "docs/design/sdp-ground-energy-evidence-candidate.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/sos_dmrg_comparison_candidate.py",
+          "token": "--denominator-limit"
+        },
+        {
+          "path": "prototype/sos_dmrg_comparison_candidate.py",
+          "token": "--solver-tolerance"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Numerical failure, an inaccurate proposal or unsuccessful exact repair is operational/inconclusive; it neither certifies a lower bound nor refutes the model.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain the declared controls and complete exact certificate replay; the finite-model candidate carries no category or database admission authority.",
+      "required_tests": [
+        "rationalization and full exact operator identity replay",
+        "exact PSD repair and failed-proposal controls",
+        "same-subject and same-sector certificate validation"
+      ]
+    },
+    {
+      "id": "sos_solver_iteration_stop",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "The SOS solver iteration limit bounds a numerical proposal attempt, not the scientific equation denominator or exact verifier.",
+      "current_scope": "Finite numerical SOS attempts with explicit solver-max-iterations; an independently exact-replayed certificate is required regardless of solver status.",
+      "locations": [
+        "prototype/sos_dmrg_comparison_candidate.py",
+        "prototype/sdp_numerical_backend_candidate.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/sos_dmrg_comparison_candidate.py",
+          "token": "--solver-max-iterations"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Iteration exhaustion alone yields no scientific acceptance, refutation or precision claim; an unreplayed objective remains diagnostic.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Report the stop and solver diagnostics, preserve valid retained bounds, and continue through a separately qualified proposal or full exact replay.",
+      "required_tests": [
+        "injected solver failure preserves an uncertified result",
+        "untrusted solver status cannot mint a certificate",
+        "native progress and observer failure controls"
+      ]
     }
   ]
 }

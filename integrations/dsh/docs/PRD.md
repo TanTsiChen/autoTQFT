@@ -198,8 +198,12 @@ the model context. The `tools` plugin derives one `defineTool` per verb, with
 `output.schema` from the manifest and a `generic` card presenter. The
 `policy` plugin derives the `restrict()` set and budget from the same file.
 The skill tells the model how to use the tools and what it must not claim.
-Free exploration is a program manifest whose verbs union every program's
-verbs under one budget. `propose_program` writes `program.json`, `SKILL.md`,
+Free exploration is a program manifest whose verbs union every
+constructor-backed program's verbs under one budget. `autotqft_list_programs`
+lists every manifest with its constructor state; programs without a
+constructor register no propose/materialize/validate tools. Retained roots
+are source-blind-safe knowledge: `list_retained` exposes ids, family, rank,
+and identity class only. `propose_program` writes `program.json`, `SKILL.md`,
 and Python source under `program-proposals/` in the run root; dsh loads
 nothing from there and the dynamic Cordis toolset is not mounted.
 
@@ -299,11 +303,15 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
 | 0 | ADR 0054 accepted; contracts with examples; this tree | schema examples validate; docs map links |
 | 1 | workspace, bundle, worker, tools, policy, accounting, run surface, program 3, pin test, inventory `.ts` support | scripted mock-model tests with the real registry pass; one real four-slot relay run yields a conforming manifest; canary denial visible; S1 byte-equality control; gate passes |
 | 2 | `autotqft-web`; program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported` | one stacked scalar candidate through the full chain; yield report |
-| 3 | constructors for 4 and 5 where the verifier domain permits; 7 as composition | one gauged or extended candidate with a terminal verifier outcome |
-| 4 | free exploration and `propose_program` | one reviewed model-proposed program merged as ordinary source |
+| 3 | pointed-in, pointed-out constructors for gauging (boson-subgroup condensation) and extension (abelian group extension); 7 as composition returning `unsupported` | one gauged or extended pointed candidate with a terminal verifier outcome |
+| 4 | free exploration and `propose_program` (pulled into the MVP) | one free-exploration run manifest; one quarantined program proposal written |
 | 5 | allocation controller | first allocation change justified by terminal data |
 
-Phases 1 through 3 are scheduled, as a secondary lane behind P1-A and P1-R.
+Phases 1 through 3 plus the two Phase 4 items are scheduled toward the MVP,
+as a secondary lane behind P1-A and P1-R. The MVP acceptance demo is one
+accounted real relay run of program 3, one stacked candidate through the
+full chain to a retained root, and a yield report over both manifests, with
+the web profile booting for exploration.
 
 ## 14. Risks
 

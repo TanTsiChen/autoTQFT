@@ -52,6 +52,15 @@ edited. The repository-level acceptance is
 | 36 | A raising worker verb yields an `isError` tool result with an ADR 0051 class (`unresolved`, `unsupported`, `implementation_failure`) and a one-line reason; the traceback goes to the worker ledger only | human | full traceback to the model; abort the run |
 | 37 | ADR 0054 accepted; Phases 1 through 3 authorized together as a secondary lane behind P1-A and P1-R, toward a minimum viable integration | human | Phase 1 only; Phases 1 and 2 |
 
+| 38 | MVP acceptance demo: one accounted real relay run of program 3 producing a manifest, one Deligne-stacking candidate through the full chain to a retained root, and a Python yield report over both manifests; the web profile boots and explores | human | program 3 only; everything through Phase 3 with real runs |
+| 39 | Phase 3 MVP scope is pointed-in, pointed-out: gauging as condensation of a boson subgroup in a pointed braided category giving a pointed quotient, extension as abelian group extension of a pointed category; both scalar; all other inputs return `unsupported` | human | interfaces only; add zesting |
+| 40 | In `autotqft-web`, `validate` is visible behind an `ask` decision on `tools/pre-execute`; outcomes are diagnostic and the session is never accounted, while the evidence owner publishes retained roots normally | human | read and propose only; unmetered |
+| 41 | One `autotqft_list_programs` verb returns every manifest with `constructor_state`; only constructor-backed programs register propose/materialize/validate tools | human | all programs register all verbs; only the selected program |
+| 42 | Free exploration (a manifest whose verbs union every constructor-backed program under one budget) and `propose_program` are pulled into the MVP | human | free exploration only; neither |
+| 43 | autoTQFT's own retained roots are source-blind-safe knowledge: `list_retained` exposes retained-root ids, family, rank, and SP2 identity class, never external status or novelty | human | ids only; not visible |
+| 44 | Stacking chooses inputs by deterministic unordered-pair enumeration of retained scalar braided roots in identity order for the demo; LLM mode may pick a pair from `list_retained`; one constructor | human | model choice only; operator-named pair |
+| 45 | Two relay routes in `settings.yaml`: `relay-anthropic` (anthropic-messages, default) and `relay-openai` (openai-completions); runs select per launch; the manifest records route and model | human | Anthropic only; OpenAI only |
+
 ## Open
 
 None.

@@ -145,8 +145,10 @@ the standalone runner's, while its system prompt necessarily differs.
 
 ### D11 — Scheduling and layout
 
-Phases 1 through 3 of the requirements are scheduled, as a secondary
-lane behind P1-A and P1-R. The architecture gains an `integrations/dsh` row outside the
+Phases 1 through 3 of the requirements plus free exploration and
+`propose_program` from Phase 4 are scheduled toward the MVP, as a secondary
+lane behind P1-A and P1-R; the MVP acceptance demo is fixed in the
+requirements. The architecture gains an `integrations/dsh` row outside the
 stage table; the lifecycle inventory classifies `.ts` sources; the ordinary
 gate runs the workspace tests as one G1 entry only when `integrations/dsh`
 changes; the yield report is a Python script under `scripts/`.

@@ -677,6 +677,17 @@ Category and symmetry observations must feed back into proposal and verifier
 design. A faster proposer is not useful if it weakens completeness or makes
 the verifier opaque.
 
+### Scoped SOS precision work
+
+For the remaining fixed-model `1e-4` comparisons, qualify exact sector-null
+reduction and numerical conditioning or certificate-repair improvements on
+small complete controls before another costly hierarchy increase. Use the
+[hierarchy experiment](reports/2026-09-06-sos-hierarchy-increment.md) to select
+the next measured workload. Preserve the original Hamiltonian, particle
+sector and complete coefficient denominator; use ED/DMRG only as comparison
+references. This candidate benchmark does not change category-search or
+release authority.
+
 ### P3 — external benchmarks and product layers
 
 External database reproduction remains valuable for calibration, coverage,

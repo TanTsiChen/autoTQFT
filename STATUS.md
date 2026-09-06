@@ -670,6 +670,20 @@ External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
 LLM/symmetry chain.
 
+### SOS ground-energy precision candidate
+
+The four fixed finite-model total-energy comparisons have two retained
+`1e-4` successes: the N=2 honeycomb fermion and checkerboard hard-core boson.
+Honeycomb hard-core N=3 and Heisenberg 3x3 N=4 remain above the target.
+Increasing the former's shared density degree produced a weaker repaired
+certificate; increasing the latter to connected plaquettes exhausted its
+declared CPU budget without a solution. The prior best certificates remain.
+These are comparisons to numerical ED/DMRG references, not certified
+two-sided brackets. A local exact charge-product optimization preserves
+complete problem bytes and replays the retained larger certificate with
+identical receipt bytes. Exact scopes, resources and qualifications are in
+the [hierarchy experiment report](docs/reports/2026-09-06-sos-hierarchy-increment.md).
+
 ## Active-mainline extraction and repository-contraction status
 
 M0 established the stage-shaped live vertical, narrowed the selected Julia

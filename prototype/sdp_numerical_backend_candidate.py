@@ -1958,3 +1958,127 @@ def certify_numerically(
     if u1_charge_graded:
         log["controls"].append({"name": "u1_charge_graded", "semantic_role": CONTROL_ROLES["u1_charge_graded"], "value": True})
     return {"problem": problem, "certificate": certificate, "receipt": receipt, "log": log}
+# ---------------------------------------------------------------------------
+# Untrusted integer Krylov proposal; exact SOS-multiplier replay is separate
+# ---------------------------------------------------------------------------
+
+def _krylov_observe(progress,message):
+    if progress is not None:
+        try:progress(message)
+        except Exception:pass
+
+
+def _modular_berlekamp_massey(sequence, prime):
+    current=[1];previous=[1];degree=0;distance=1;last=1
+    for ordinal,value in enumerate(sequence):
+        discrepancy=(value+sum(current[j]*sequence[ordinal-j] for j in range(1,degree+1)))%prime
+        if not discrepancy:distance+=1;continue
+        saved=current[:];factor=discrepancy*pow(last,-1,prime)%prime
+        current += [0]*max(0,len(previous)+distance-len(current))
+        for j,v in enumerate(previous):current[j+distance]=(current[j+distance]-factor*v)%prime
+        if 2*degree<=ordinal:
+            degree=ordinal+1-degree;previous=saved;last=discrepancy;distance=1
+        else:distance+=1
+        current += [0]*max(0,degree+1-len(current))
+    current += [0]*max(0,degree+1-len(current))
+    return list(reversed(current[:degree+1]))
+
+
+def propose_krylov_annihilator(system, *, max_primes=32, progress=None):
+    """Modular trace recurrence proposes an integer polynomial; exact Horner checks it."""
+    import numpy as np
+    import scipy.sparse as sparse
+    from math import isqrt
+    if type(max_primes) is not int or max_primes<1:raise ValueError("positive operational prime budget required")
+    rows=system["rows"];dimension=len(rows);identity=system["identity"]
+    matrix=sparse.csr_matrix((np.array([v for row in rows for j,v in row],dtype=np.int64),
+        ([r for r,row in enumerate(rows) for j,v in row],[j for row in rows for j,v in row])),
+        shape=(dimension,dimension))
+    max_row=max(sum(abs(v) for j,v in row) for row in rows)
+    modulus=1;coefficients=[];degree=-1;old_centered=None;candidate_prime=1000000009
+    for ordinal in range(1,max_primes+1):
+        candidate_prime-=2
+        while any(candidate_prime%d==0 for d in range(3,isqrt(candidate_prime)+1,2)):
+            candidate_prime-=2
+        prime=candidate_prime
+        if max_row*(prime-1)>=2**63:raise SDPCertificateRepairFailed("modular Krylov integer accumulation exceeds int64")
+        vector=np.zeros(dimension,dtype=np.int64);vector[identity]=1;sequence=[]
+        _krylov_observe(progress,"Krylov modular trace prime=%d/%d moments=0/%d" % (ordinal,max_primes,2*dimension))
+        for step in range(2*dimension):
+            sequence.append(int(vector[identity]));vector=(matrix @ vector)%prime
+        _krylov_observe(progress,"Krylov modular trace prime=%d/%d moments=%d/%d done" % (
+            ordinal,max_primes,2*dimension,2*dimension))
+        polynomial=_modular_berlekamp_massey(sequence,prime);current_degree=len(polynomial)-1
+        if current_degree<degree:continue
+        if current_degree>degree:
+            degree=current_degree;modulus=1;coefficients=[0]*(degree+1);old_centered=None
+        inverse=pow(modulus,-1,prime)
+        coefficients=[a+modulus*((b-a)*inverse%prime) for a,b in zip(coefficients,polynomial)]
+        modulus*=prime
+        centered=[v if v<=modulus//2 else v-modulus for v in coefficients]
+        _krylov_observe(progress,"Krylov modular recurrence prime=%d/%d degree=%d modulus_bits=%d" % (
+            ordinal,max_primes,degree,modulus.bit_length()))
+        if centered==old_centered or modulus.bit_length()>degree*(system["coefficient_norm"]+1).bit_length()+2:
+            if SDP.krylov_annihilator_replays(system,centered,progress=progress):
+                return centered,{"modular_primes":ordinal,"operational_prime_budget":max_primes,"modulus_bits":modulus.bit_length(),"annihilator_degree":degree}
+        old_centered=centered
+    raise SDPCertificateRepairFailed("Krylov operational prime budget exhausted without an exact annihilator")
+
+
+def _rational_polynomial_divmod(numerator, denominator):
+    numerator=list(map(Fraction,numerator));denominator=list(map(Fraction,denominator))
+    if not denominator or not denominator[-1]:raise ValueError("nonzero polynomial divisor required")
+    quotient=[Fraction(0)]*max(0,len(numerator)-len(denominator)+1)
+    while numerator and len(numerator)>=len(denominator):
+        offset=len(numerator)-len(denominator);factor=numerator[-1]/denominator[-1];quotient[offset]=factor
+        for j,v in enumerate(denominator):numerator[offset+j]-=factor*v
+        while numerator and not numerator[-1]:numerator.pop()
+    return quotient,numerator
+
+
+def krylov_jacobi_recurrence(polynomial, *, progress=None):
+    """Exact backwards Euclid from monic p and p'/degree; refuse collapsed degrees."""
+    degree=len(polynomial)-1
+    if degree<1 or polynomial[-1]!=1:raise ValueError("positive-degree monic annihilator required")
+    current=list(map(Fraction,polynomial))
+    previous=[Fraction(j*polynomial[j],degree) for j in range(1,degree+1)]
+    diagonal=[Fraction(0)]*degree;lower=[Fraction(0)]*(degree-1)
+    for k in range(degree-1,-1,-1):
+        if k%8==0:_krylov_observe(progress,"Krylov rational Jacobi completed_degrees=%d/%d" % (degree-k,degree))
+        quotient,remainder=_rational_polynomial_divmod(current,previous)
+        if len(quotient)!=2 or quotient[1]!=1:
+            raise SDPCertificateRepairFailed("Krylov Euclid quotient lost its exact monic linear form")
+        diagonal[k]=-quotient[0]
+        if k==0:
+            if remainder:raise SDPCertificateRepairFailed("Krylov Euclid terminal is not constant")
+            break
+        if len(remainder)!=k or remainder[-1]>=0:
+            raise SDPCertificateRepairFailed("Krylov annihilator does not give a positive full-degree Jacobi recurrence")
+        beta=-remainder[-1];lower[k-1]=beta
+        current,previous=previous,[-v/beta for v in remainder]
+    return diagonal,lower
+
+
+def krylov_sos_multiplier_proposal(system, *, target_width=Fraction(1,10**6), max_primes=32, progress=None):
+    """Exact spectral-algebra proposal with SOS multiplier; no numerical reference input."""
+    target_width=Fraction(target_width)
+    if target_width<=0:raise ValueError("positive physical energy width required")
+    polynomial,diagnostics=propose_krylov_annihilator(system,max_primes=max_primes,progress=progress)
+    _krylov_observe(progress,"Krylov rational Jacobi construction start degree=%d" % (len(polynomial)-1))
+    diagonal,lower=krylov_jacobi_recurrence(polynomial,progress=progress)
+    if SDP.krylov_recurrence_polynomial(diagonal,lower)!=list(map(Fraction,polynomial)):
+        raise SDPCertificateRepairFailed("Krylov Jacobi recurrence changed the exact annihilator")
+    _krylov_observe(progress,"Krylov rational Jacobi construction complete degree=%d" % len(diagonal))
+    left=Fraction(-system["coefficient_norm"]-1);right=-left
+    while not SDP.krylov_positive_pivots(diagonal,lower,left):left*=2
+    if SDP.krylov_positive_pivots(diagonal,lower,right):
+        raise SDPCertificateRepairFailed("Krylov annihilator conflicts with the exact operator norm bound")
+    steps=0
+    while right-left>target_width*system["scale"]:
+        midpoint=(left+right)/2;steps+=1
+        if SDP.krylov_positive_pivots(diagonal,lower,midpoint):left=midpoint
+        else:right=midpoint
+        if steps%8==0:_krylov_observe(progress,"Krylov exact bound bisection completed_steps=%d" % steps)
+    diagnostics.update(bisection_steps=steps,target_width=str(target_width),
+        original_pauli_coordinates=system["pauli_words"],retained_operator_dimension=len(system["rows"]))
+    return diagonal,lower,left/system["scale"],diagnostics

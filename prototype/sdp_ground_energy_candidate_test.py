@@ -25,6 +25,9 @@ SCHEMAS = {
     SDP.RECEIPT_SCHEMA: "sdp_lower_bound_receipt_v2_candidate.schema.json",
     SDP.UPPER_SCHEMA: "variational_ground_energy_upper_v2_candidate.schema.json",
     SDP.BRACKET_SCHEMA: "ground_energy_bracket_v2_candidate.schema.json",
+    SDP.KRYLOV_PROBLEM_SCHEMA: "sdp_krylov_sos_problem_v1_candidate.schema.json",
+    SDP.KRYLOV_CERTIFICATE_SCHEMA: "sdp_krylov_sos_certificate_v1_candidate.schema.json",
+    SDP.KRYLOV_RECEIPT_SCHEMA: "sdp_krylov_sos_receipt_v1_candidate.schema.json",
 }
 F = Fraction
 Q = H.RATIONAL_FIELD
@@ -693,6 +696,78 @@ def _number_neutral_localizing_test(validators):
     _expect_rejected(lambda:SDP.compile_sdp_problem(h,number_neutral_degree=3))
 
 
+def _krylov_sos_exact_test(validators):
+    # Q=XX+YY+ZZ satisfies Q^2+2Q-3I=0. Positive beta=4 and
+    # alpha=(-1,-1) give this recurrence without any numerical proposal.
+    h=H.make_hamiltonian(["0","1"],[(1,w) for w in ("XX","YY","ZZ")],
+        family="krylov-exact-pair",geometry={},boundary="open",parameters={})
+    scope=SDP.u1_sector_scope(h,1)
+    p=SDP.compile_krylov_sos_problem(h,(1,1,2),energy_scope=scope)
+    c=SDP.build_krylov_sos_certificate(h,p,1,[F(-1),F(-1)],[F(4)],F(-3000001,1000000))
+    r=SDP.verify_krylov_sos_certificate(h,p,c)
+    assert r["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+    _validate_all(validators,p,c,r)
+    def failed(message):raise OSError("injected Krylov observer failure")
+    assert r==SDP.verify_krylov_sos_certificate(h,p,c,progress=failed)
+    for mutation in ("above_ground","wrong_annihilator","nonpositive_beta","wrong_scale","incomplete","float"):
+        bad=copy.deepcopy(c)
+        if mutation=="above_ground":bad["body"]["lower_bound"]=H.rational_json(-2)
+        if mutation=="wrong_annihilator":bad["body"]["recurrence_diagonal"][0]=H.rational_json(0)
+        if mutation=="nonpositive_beta":bad["body"]["recurrence_lower"][0]=H.rational_json(0)
+        if mutation=="wrong_scale":bad["body"]["integer_scale"]=2
+        if mutation=="incomplete":bad["body"]["recurrence_lower"].pop()
+        if mutation=="float":bad["body"]["lower_bound"]=-3.1
+        if mutation!="float":_refresh(bad,"certificate_id",SDP.KRYLOV_CERTIFICATE_PREFIX)
+        rejected=SDP.verify_krylov_sos_certificate(h,p,bad)
+        assert rejected["body"]["status"]==SDP.STATUS_REJECTED,mutation
+        validators[SDP.KRYLOV_RECEIPT_SCHEMA].validate(rejected)
+    # A generic tridiagonal exact LDL control exercises the complete rational
+    # pivot recurrence independently of the annihilator construction.
+    alpha=[F(2),F(3),F(5)];beta=[F(2),F(3)];weights=[F(1),F(1,2),F(1,6)]
+    for bound in (F(-1),F(1),F(2),F(6)):
+        matrix=[[Q.zero() for _ in alpha] for _ in alpha]
+        for i,a in enumerate(alpha):matrix[i][i]=Q.embed(weights[i]*(a-bound))
+        for i in range(2):matrix[i][i+1]=matrix[i+1][i]=Q.embed(weights[i])
+        assert SDP.krylov_positive_pivots(alpha,beta,bound)==SDP.exact_rational_psd(matrix)
+    # Independently expand the SOS identity as univariate coefficient arrays.
+    # This checks the last recurrence term and every LDL square, not only roots.
+    def add(a,b):
+        result=[F(0)]*max(len(a),len(b))
+        for i,v in enumerate(a):result[i]+=v
+        for i,v in enumerate(b):result[i]+=v
+        return result
+    def multiply(a,b):return list(np.convolve(np.array(a,dtype=object),np.array(b,dtype=object)))
+    polynomials=[[F(1)]]
+    for i,value in enumerate(alpha):
+        next_poly=multiply([-value,F(1)],polynomials[-1])
+        if i:next_poly=add(next_poly,[-beta[i-1]*v for v in polynomials[-2]])
+        polynomials.append(next_poly)
+    selected=F(-1);rpoly=[F(0)];sos=[F(0)];pivot=None
+    for i in range(3):
+        rpoly=add(rpoly,[weights[i]*v for v in multiply(polynomials[i],polynomials[i])])
+        pivot=alpha[i]-selected-(beta[i-1]/pivot if i else 0)
+        q=add(polynomials[i],[v/pivot for v in polynomials[i+1]]) if i<2 else polynomials[i]
+        sos=add(sos,[weights[i]*pivot*v for v in multiply(q,q)])
+    correction=[weights[-1]*v for v in multiply(polynomials[-2],polynomials[-1])]
+    assert multiply([-selected,F(1)],rpoly)==add(sos,correction)
+    # Constant shifts and non-unit integer scaling are part of the proof.
+    shifted=H.make_hamiltonian(["0","1"],[(F(3,7),"II")]+[(1,w) for w in ("XX","YY","ZZ")],
+        family="krylov-shifted-pair",geometry={},boundary="open",parameters={})
+    sp=SDP.compile_krylov_sos_problem(shifted,(1,1,2))
+    sc=SDP.build_krylov_sos_certificate(shifted,sp,7,[F(-4),F(-4)],[F(196)],F(-18,7)-F(1,10**6))
+    sr=SDP.verify_krylov_sos_certificate(shifted,sp,sc)
+    assert sr["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+    _validate_all(validators,sp,sc,sr)
+    original=SDP.krylov_pauli_jordan_system
+    try:
+        def broken(*args,**kwargs):raise RuntimeError("injected Krylov implementation failure")
+        SDP.krylov_pauli_jordan_system=broken
+        try:SDP.verify_krylov_sos_certificate(h,p,c)
+        except RuntimeError:pass
+        else:raise AssertionError("Krylov implementation failure became a receipt")
+    finally:SDP.krylov_pauli_jordan_system=original
+
+
 def _sector_witness_bits(site_count, number):
     bits = [0] * site_count
     for k in range(number):
@@ -1217,6 +1292,7 @@ def main() -> None:
     _number_localizing_test(validators)
     _number_hopping_localizing_test(validators)
     _number_neutral_localizing_test(validators)
+    _krylov_sos_exact_test(validators)
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)

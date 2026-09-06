@@ -1222,3 +1222,68 @@ and replay the full table from the algebra. No trusted tag, cached mutable
 table or skip-verification option is introduced. The algebraic full19 control
 has identical complete problem bytes before and after this change and under
 two independent Python hash seeds; the complete exact rejection suite passes.
+
+## Exact spectral algebra with a positive SOS multiplier
+
+`sdp-krylov-sos-multiplier` is a separate candidate method, with its own
+versioned problem, certificate and receipt. It is an exact spectral-algebra
+calculation with an SOS-form witness, not a claim that the ordinary low-degree
+SDP hierarchy converged. The current domain is rational finite Pauli H
+invariant under all global signed spin-axis permutations and the declared
+lattice translations. Signed axis maps are unitary or antiunitary; both
+preserve Hermitian Jordan multiplication. All `4^n` Pauli words enter exact
+signed orbit accounting, including every proved-zero orbit. This avoids
+state-vector and RDM construction, but does not remove the general exponential
+operator-algebra cost. The problem records both the original coordinate count
+and the exact symmetry group; the receipt reports the reduced dimension.
+
+The kernel sets `A=s H`, where s is the least common multiple of the actual
+rational coefficient denominators. For each output representative w, its
+Jordan coefficient is computed from every input Hamiltonian term t and the
+signed orbit of `t w`; anticommuting contributions cancel exactly. The full
+orbit-sum basis has diagonal Hilbert--Schmidt metric proportional to orbit
+size. Every matrix entry additionally obeys
+`size_i M_ij = size_j M_ji` exactly. Independent small controls compare every
+reduced column with a full dense tensor-product action, check trace moments
+by a second integer-matrix route, and evaluate the returned annihilator by
+full integer matrix Horner on four, five and six sites.
+
+Modular trace moments and Berlekamp--Massey propose a monic integer
+annihilator. Chinese remaindering and a declared prime budget are proposal
+operations. Only complete exact integer Horner `p(A)=0`, rebuilt from the
+Hamiltonian and complete Pauli orbits, authorizes the annihilator claim.
+Budget exhaustion is nonterminal. Minimality is unnecessary; an extra real
+root may weaken a bound. No ED value, eigenvector or numerical reference enters
+construction. The method does not claim an independent algorithm merely
+because its final verifier repeats the exact operator construction.
+
+The certificate supplies rational alpha and positive beta with
+`P_0=1` and `P_{k+1}=(x-alpha_k)P_k-beta_k P_{k-1}`. Backwards exact Euclid
+from a monic p and `p'/degree` is an untrusted way to find this recurrence;
+collapsed degrees or nonpositive beta are refused. The verifier reconstructs
+P_d, requires a monic integer polynomial, and proves `P_d(A)=0` from scratch.
+It explicitly reconstructs positive weights `w_0=1`, `w_i=w_{i-1}/beta_i` and
+checks their symmetrizing identities. Thus `R(A)=sum_i w_i P_i(A)^2 >= I`.
+
+For scaled bound l, all exact pivots
+`sigma_0=alpha_0-l`,
+`sigma_i=alpha_i-l-beta_i/sigma_{i-1}` must be positive. They give an exact
+LDL factorization of the symmetric tridiagonal B with diagonal
+`w_i(alpha_i-l)` and off-diagonal `w_i`. Writing `v=(P_0,...,P_{d-1})`,
+
+```text
+(x-l) R(x) = v(x)^T B v(x) + w_{d-1} P_{d-1}(x) P_d(x),
+v^T B v = sum_{i<d-1} w_i sigma_i (P_i + P_{i+1}/sigma_i)^2
+          + w_{d-1} sigma_{d-1} P_{d-1}^2.
+```
+
+The tests independently expand this entire polynomial identity and compare
+its pivot condition with an exact rational PSD check. Substitution of A kills
+the last recurrence term. The strictly positive R(A) commutes with A, so the
+SOS identity proves `H >= (l/s) I` globally and therefore on the recorded
+invariant scope. The problem and receipt explicitly state the global proof
+scope; no fixed-number spin averaging occurs. Exact bisection proposes l,
+but the full recurrence, positive pivots and Pauli annihilator determine
+acceptance. New schemas reject wrong bindings, scales, recurrence dimensions,
+inexact values and nonpositive pivots. Observer failure changes no scientific
+bytes; unexpected implementation failures propagate without a receipt.

@@ -1113,7 +1113,26 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
         try:
             if su2_level and real_gram:
                 raise ValueError("SU(2) levels do not yet combine with the separate real-Gram reduction")
-            if level == "termwise":
+            if level=="sdp-krylov-sos-multiplier":
+                if solver is not None or real_gram or real_momentum_irreps or sector_diagonal_repair or translation_algebra!="qubit":
+                    raise ValueError("Krylov SOS uses its exact spectral-algebra controls, without numerical Gram controls")
+                problem=SDP.compile_krylov_sos_problem(hamiltonian,translation_shape,energy_scope=scope)
+                system=SDP.krylov_pauli_jordan_system(hamiltonian,translation_shape,progress=_progress)
+                diagonal,lower,bound,diagnostics=NB.krylov_sos_multiplier_proposal(system,
+                    target_width=F(str(solver_tolerance)) if solver_tolerance is not None else F(1,10**6),progress=_progress)
+                certificate=SDP.build_krylov_sos_certificate(hamiltonian,problem,system["scale"],diagonal,lower,bound)
+                del system
+                _progress("Krylov SOS candidate complete; independent full replay start")
+                receipt=SDP.verify_krylov_sos_certificate(hamiltonian,problem,certificate,progress=_progress)
+                entry["method_kind"]="exact-spectral-algebra-with-positive-SOS-multiplier"
+                entry["krylov_diagnostics"]=diagnostics
+                entry["exact"]={"problem":problem,"certificate":certificate,"receipt":receipt}
+                entry["basis_word_count"]=diagnostics["retained_operator_dimension"]
+                if receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER:
+                    entry.update(certified=True,lower_bound=float(bound))
+                else:entry["note"]="exact Krylov SOS replay rejected: "+str(receipt["body"]["rejection_reason"])
+                _progress("Krylov SOS full replay done status=%s" % receipt["body"]["status"])
+            elif level == "termwise":
                 problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
                 best = None
                 multipliers_grid = ([[F(v)] for v in ("-4", "-2", "-1", "-1/2", "0", "1/2", "1", "2", "4")]

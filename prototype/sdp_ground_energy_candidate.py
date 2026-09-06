@@ -1,7 +1,7 @@
 """Solver-neutral SDP lower-bound evidence for finite Pauli Hamiltonians (v2 candidate).
 
-The numerical optimizer is an untrusted proposer.  A lower bound is accepted
-only when exact Hermitian Gram matrices over the Hamiltonian's declared real
+The numerical optimizer is an untrusted proposer. In the finite Gram lane,
+a lower bound is accepted only when exact Hermitian Gram matrices over the Hamiltonian's declared real
 coefficient field are positive semidefinite and reproduce
 ``H - L I - sum_k mu_k C_k`` coefficient by coefficient in the Pauli algebra.
 
@@ -31,6 +31,10 @@ Optional ground-state optimality adds explicitly typed eigenstate-expectation
 commutators and local PSD forms D_rc=Q_r^dag H Q_c-{Q_r^dag Q_c,H}/2. These
 are justified by the ground expectation, not by an operator positivity claim.
 For a fixed-number scope all PSD probes must preserve that sector exactly.
+
+A separately labelled spectral-algebra lane verifies univariate SOS multipliers
+with complete exact Pauli annihilators. It has its own problem/certificate/
+receipt schemas; it does not claim convergence of an ordinary low-degree SDP.
 
 scientific-ref:Wang_et_al_ground_state_SDP@arxiv_2310_05844v5
 """
@@ -1583,6 +1587,252 @@ def exact_hermitian_psd(
     for row in range(size):
         embedded.append(list(imaginary_part[row]) + list(real_part[row]))
     return exact_rational_psd(embedded, progress=progress)
+
+
+# ---------------------------------------------------------------------------
+# Exact spectral-algebra SOS multipliers (separate from finite Gram levels)
+# ---------------------------------------------------------------------------
+
+def krylov_pauli_jordan_system(hamiltonian, translation_shape, *, progress=None):
+    """Integer multiplication by H on a complete invariant Pauli operator span.
+
+    Signed axis permutations are unitary or antiunitary spin actions and
+    preserve the Hermitian Jordan product. Every such action and translation
+    must preserve H. All 4**n Pauli words enter exact signed orbit accounting;
+    this is an operator-algebra reduction, not a Hilbert-state or RDM basis.
+    """
+    from itertools import permutations,product
+    from math import lcm
+    PH.validate_hamiltonian(hamiltonian)
+    field=_field(hamiltonian)
+    if field.depth:_reject("Krylov spectral-algebra kernel currently requires rational H")
+    n=len(_identity(hamiltonian))
+    if (type(translation_shape) not in (list,tuple) or len(translation_shape) not in (2,3)
+            or any(type(v) is not int or v<1 for v in translation_shape)):
+        _reject("Krylov translation shape must be explicit positive integers")
+    lx,ly=translation_shape[:2];cells=translation_shape[2] if len(translation_shape)==3 else 1
+    if lx*ly*cells!=n:_reject("Krylov translation shape does not match the Hamiltonian")
+    h={t["pauli_word"]:PH.parse_scalar(t["coefficient"],field).as_rational()
+       for t in hamiltonian["body"]["subject"]["terms"]}
+    scale=lcm(*(v.denominator for v in h.values()))
+    integer_h={w:int(v*scale) for w,v in h.items()}
+    translations=[[cells*((x+dx)%lx+lx*((y+dy)%ly))+a
+        for y in range(ly) for x in range(lx) for a in range(cells)]
+        for dy in range(ly) for dx in range(lx)]
+    def translated(word,action):
+        result=["I"]*n
+        for i,a in enumerate(word):result[action[i]]=a
+        return "".join(result)
+    rotations=[(str.maketrans(dict(zip("XYZ",axes))),signs)
+               for axes in permutations("XYZ") for signs in product((-1,1),repeat=3)]
+    def sign_of(word,signs):return (-1)**sum(word.count(a) for a,s in zip("XYZ",signs) if s<0)
+    for axes,signs in rotations:
+        if {w.translate(axes):sign_of(w,signs)*v for w,v in integer_h.items()}!=integer_h:
+            _reject("H is not invariant under the declared signed spin-axis group")
+    if any({translated(w,t):v for w,v in integer_h.items()}!=integer_h for t in translations):
+        _reject("H is not invariant under the declared translations")
+    total=4**n;membership={};representatives=[];sizes=[];zero_count=0;last_report=0
+    _observe(progress,"Krylov exact Pauli orbits completed_words=0/%d" % total)
+    for letters in product("IXYZ",repeat=n):
+        word="".join(letters)
+        if word in membership:continue
+        orbit={};zero=False
+        for axes,signs in rotations:
+            rotated=word.translate(axes);sign=sign_of(word,signs)
+            for action in translations:
+                target=translated(rotated,action)
+                if target in orbit and orbit[target]!=sign:zero=True
+                orbit[target]=sign
+        index=-1 if zero else len(representatives)
+        if not zero:representatives.append(word);sizes.append(len(orbit))
+        else:zero_count+=len(orbit)
+        for target,sign in orbit.items():
+            if target in membership:raise SDPGroundEnergyContradiction("overlapping complete Pauli orbits")
+            membership[target]=(index,0 if zero else sign)
+        if len(membership)-last_report>=16384:
+            last_report=len(membership)
+            _observe(progress,"Krylov exact Pauli orbits completed_words=%d/%d retained=%d" % (
+                last_report,total,len(representatives)))
+    if len(membership)!=total:raise SDPGroundEnergyContradiction("incomplete Pauli orbit denominator")
+    rows=[]
+    _observe(progress,"Krylov exact Jordan rows completed=0/%d" % len(representatives))
+    for ordinal,word in enumerate(representatives):
+        row={}
+        for term,coefficient in integer_h.items():
+            (real,imaginary),image=PH.multiply_pauli_words(term,word)
+            if imaginary:continue  # the Hermitian Jordan product cancels anticommuting terms exactly
+            target,sign=membership[image]
+            if target>=0:row[target]=row.get(target,0)+coefficient*real*sign
+        rows.append(tuple(sorted((j,v) for j,v in row.items() if v)))
+        if (ordinal+1)%256==0:
+            _observe(progress,"Krylov exact Jordan rows completed=%d/%d" % (ordinal+1,len(representatives)))
+    # Each row was computed directly as an output Pauli coefficient. The
+    # invariant orbit sums have HS norm squared 2**n times their sizes.
+    lookup=[dict(row) for row in rows]
+    if any(sizes[i]*v!=sizes[j]*lookup[j].get(i,0) for i,row in enumerate(rows) for j,v in row):
+        raise SDPGroundEnergyContradiction("Krylov Jordan matrix lost weighted exact self-adjointness")
+    identity=membership["I"*n]
+    if identity[0]<0 or identity[1]!=1:raise SDPGroundEnergyContradiction("identity orbit was lost")
+    _observe(progress,"Krylov exact Jordan complete pauli_words=%d retained=%d proved_zero=%d nnz=%d" % (
+        total,len(rows),zero_count,sum(map(len,rows))))
+    return {"scale":scale,"rows":tuple(rows),"identity":identity[0],
+            "representatives":tuple(representatives),"sizes":tuple(sizes),
+            "pauli_words":total,"zero_words":zero_count,"coefficient_norm":sum(map(abs,integer_h.values())),
+            "membership":membership}
+
+
+def krylov_annihilator_replays(system, polynomial, *, progress=None):
+    """Exact integer Horner; a zero result accounts for every original Pauli word."""
+    if type(polynomial) not in (list,tuple) or not polynomial or any(type(v) is not int for v in polynomial):
+        _reject("Krylov annihilator must have exact integer coefficients in ascending order")
+    if polynomial[-1]!=1:_reject("Krylov annihilator must be monic")
+    rows=system["rows"];identity=system["identity"];vector=[0]*len(rows)
+    for ordinal,coefficient in enumerate(reversed(polynomial),1):
+        vector=[sum(value*vector[j] for j,value in row) for row in rows]
+        vector[identity]+=coefficient
+        if ordinal==1 or ordinal%8==0 or ordinal==len(polynomial):
+            _observe(progress,"Krylov exact annihilator Horner completed=%d/%d nonzero_coefficients=%d" % (
+                ordinal,len(polynomial),sum(bool(v) for v in vector)))
+    return not any(vector)
+
+
+def krylov_recurrence_polynomial(diagonal, lower):
+    """P0=1, P_{k+1}=(x-alpha_k)P_k-beta_k P_{k-1}, exactly over QQ."""
+    if not diagonal or len(lower)!=len(diagonal)-1:_reject("Krylov recurrence dimensions disagree")
+    diagonal=list(map(Fraction,diagonal));lower=list(map(Fraction,lower))
+    if any(v<=0 for v in lower):_reject("Krylov recurrence lower coefficients must be strictly positive")
+    previous=[];current=[Fraction(1)]
+    for k,alpha in enumerate(diagonal):
+        result=[Fraction(0)]+current
+        for j,v in enumerate(current):result[j]-=alpha*v
+        if k:
+            for j,v in enumerate(previous):result[j]-=lower[k-1]*v
+        previous,current=current,result
+    return current
+
+
+def krylov_positive_pivots(diagonal, lower, bound):
+    """Exact positive scaled LDL pivots of the rational symmetrized Jacobi matrix."""
+    if not diagonal or len(lower)!=len(diagonal)-1:_reject("Krylov pivot dimensions disagree")
+    if any(v<=0 for v in lower):_reject("Krylov pivot lower coefficients must be positive")
+    diagonal=list(map(Fraction,diagonal));lower=list(map(Fraction,lower));bound=Fraction(bound)
+    pivot=diagonal[0]-bound
+    if pivot<=0:return False
+    for alpha,beta in zip(diagonal[1:],lower):
+        pivot=alpha-bound-beta/pivot
+        if pivot<=0:return False
+    return True
+
+
+KRYLOV_PROBLEM_SCHEMA="sdp-krylov-sos-problem@v1-candidate"
+KRYLOV_CERTIFICATE_SCHEMA="sdp-krylov-sos-certificate@v1-candidate"
+KRYLOV_RECEIPT_SCHEMA="sdp-krylov-sos-receipt@v1-candidate"
+KRYLOV_PROBLEM_PREFIX="sdp-krylov-sos-problem-sha256-"
+KRYLOV_CERTIFICATE_PREFIX="sdp-krylov-sos-certificate-sha256-"
+KRYLOV_RECEIPT_PREFIX="sdp-krylov-sos-receipt-sha256-"
+KRYLOV_FORM="positive-univariate-SOS-multiplier-with-complete-Pauli-annihilator"
+
+
+def compile_krylov_sos_problem(hamiltonian, translation_shape, *, energy_scope=None):
+    """Declare the full finite spectral-algebra proposition, separate from Gram levels."""
+    PH.validate_hamiltonian(hamiltonian)
+    if _field(hamiltonian).depth:_reject("Krylov SOS currently requires rational H")
+    scope=global_scope() if energy_scope is None else _copy(energy_scope)
+    validate_energy_scope(scope,hamiltonian)
+    if not scope_invariance_replayed(scope,hamiltonian):_reject("Krylov scope is not invariant")
+    n=len(_identity(hamiltonian))
+    if (type(translation_shape) not in (list,tuple) or len(translation_shape) not in (2,3)
+            or any(type(v) is not int or v<1 for v in translation_shape)
+            or math.prod(translation_shape)!=n):
+        _reject("Krylov SOS requires a complete matching translation shape")
+    body={"hamiltonian_id":hamiltonian["hamiltonian_id"],"energy_scope":scope,
+          "translation_shape":list(translation_shape),"original_pauli_word_count":4**n,
+          "formulation":KRYLOV_FORM,"proof_scope":global_scope(),
+          "symmetry_group":"global-signed-spin-axis-permutations-and-lattice-translations",
+          "authorities":dict(_FALSE_AUTHORITIES)}
+    return {"schema":KRYLOV_PROBLEM_SCHEMA,"problem_id":KRYLOV_PROBLEM_PREFIX+CI.iterative_canonical_sha256(body),"body":body}
+
+
+def build_krylov_sos_certificate(hamiltonian, problem, integer_scale, diagonal, lower, lower_bound):
+    """Assemble an untrusted rational recurrence witness; verification is separate."""
+    field=_field(hamiltonian)
+    body={"hamiltonian_id":hamiltonian["hamiltonian_id"],"problem_id":problem["problem_id"],
+          "integer_scale":integer_scale,"recurrence_diagonal":[PH.rational_json(v) for v in diagonal],
+          "recurrence_lower":[PH.rational_json(v) for v in lower],
+          "lower_bound":_json(PH.as_scalar(lower_bound,field)),"formulation":KRYLOV_FORM,
+          "authorities":dict(_FALSE_AUTHORITIES)}
+    return {"schema":KRYLOV_CERTIFICATE_SCHEMA,
+            "certificate_id":KRYLOV_CERTIFICATE_PREFIX+CI.iterative_canonical_sha256(body),"body":body}
+
+
+def verify_krylov_sos_certificate(hamiltonian, problem, certificate, *, progress=None):
+    """Verify an annihilator and positive rational SOS multiplier from scratch.
+
+    For the verified recurrence, w0=1 and w_i=w_{i-1}/beta_i>0.
+    R=sum w_i P_i^2 >= I. With B=W(M-L), exact positive LDL pivots prove
+    v^T B v is SOS, and the recurrence gives
+    (A-L)R(A)=v(A)^T B v(A)+w_last P_last(A)P_d(A).
+    Complete Pauli replay proves P_d(A)=0. Since R(A)>0 commutes with A,
+    A-L>=0 globally, hence on the requested invariant scope as well.
+    """
+    checks={k:False for k in ("hamiltonian_scope_and_bindings","positive_sos_multiplier",
+                              "positive_jacobi_gram","annihilator_pauli_identity")}
+    bound=None;scope=None;dimension=None;degree=None;pauli_count=None;reason=None
+    try:
+        PH.validate_hamiltonian(hamiltonian)
+        if type(problem) is not dict or set(problem)!={"schema","problem_id","body"} or type(problem["body"]) is not dict:
+            _reject("invalid Krylov problem fields")
+        body=problem["body"]
+        if set(body)!={"hamiltonian_id","energy_scope","translation_shape","original_pauli_word_count","formulation","proof_scope","symmetry_group","authorities"}:
+            _reject("invalid Krylov problem body")
+        PH.exact_canonical_bytes(problem,"Krylov problem")
+        if problem!=compile_krylov_sos_problem(hamiltonian,body["translation_shape"],energy_scope=body["energy_scope"]):
+            _reject("Krylov problem does not replay from its exact subject and scope")
+        scope=body["energy_scope"];pauli_count=body["original_pauli_word_count"]
+        if (type(certificate) is not dict or set(certificate)!={"schema","certificate_id","body"}
+                or certificate["schema"]!=KRYLOV_CERTIFICATE_SCHEMA or type(certificate["body"]) is not dict):
+            _reject("invalid Krylov certificate fields")
+        PH.exact_canonical_bytes(certificate,"Krylov certificate")
+        c=certificate["body"]
+        if set(c)!={"hamiltonian_id","problem_id","integer_scale","recurrence_diagonal","recurrence_lower","lower_bound","formulation","authorities"}:
+            _reject("invalid Krylov certificate body")
+        if (c["hamiltonian_id"]!=hamiltonian["hamiltonian_id"] or c["problem_id"]!=problem["problem_id"] or
+                c["formulation"]!=KRYLOV_FORM or c["authorities"]!=_FALSE_AUTHORITIES or
+                certificate["certificate_id"]!=KRYLOV_CERTIFICATE_PREFIX+CI.iterative_canonical_sha256(c)):
+            _reject("Krylov certificate bindings or authorities do not replay")
+        if type(c["integer_scale"]) is not int or c["integer_scale"]<1:_reject("invalid Krylov integer scale")
+        if type(c["recurrence_diagonal"]) is not list or type(c["recurrence_lower"]) is not list:
+            _reject("Krylov recurrence must contain complete exact arrays")
+        field=_field(hamiltonian)
+        diagonal=[PH.parse_scalar(v,field).as_rational() for v in c["recurrence_diagonal"]]
+        lower=[PH.parse_scalar(v,field).as_rational() for v in c["recurrence_lower"]]
+        proposed=PH.parse_scalar(c["lower_bound"],field).as_rational()
+        checks["hamiltonian_scope_and_bindings"]=True
+        polynomial=krylov_recurrence_polynomial(diagonal,lower);degree=len(diagonal)
+        weights=[Fraction(1)]
+        for beta in lower:weights.append(weights[-1]/beta)
+        if (weights[0]!=1 or any(w<=0 for w in weights) or
+                any(weights[i]*lower[i-1]!=weights[i-1] for i in range(1,len(weights)))):
+            _reject("Krylov positive SOS multiplier weights do not replay")
+        checks["positive_sos_multiplier"]=True
+        if not krylov_positive_pivots(diagonal,lower,proposed*c["integer_scale"]):
+            _reject("Krylov SOS Jacobi Gram has a nonpositive exact pivot")
+        checks["positive_jacobi_gram"]=True
+        if any(v.denominator!=1 for v in polynomial):_reject("Krylov recurrence must yield a monic integer annihilator")
+        system=krylov_pauli_jordan_system(hamiltonian,body["translation_shape"],progress=progress)
+        dimension=len(system["rows"])
+        if system["scale"]!=c["integer_scale"]:_reject("Krylov Hamiltonian integer scale does not replay")
+        if not krylov_annihilator_replays(system,[int(v) for v in polynomial],progress=progress):
+            _reject("Krylov annihilator does not vanish in the complete Pauli algebra")
+        checks["annihilator_pauli_identity"]=True;bound=c["lower_bound"]
+    except (SDPGroundEnergyRejected,PH.PauliHamiltonianRejected,RF.ExactRealFieldRejected) as exc:
+        reason=str(exc)
+    body={"hamiltonian_id":_document_id(hamiltonian,"hamiltonian_id") or "UNAVAILABLE",
+          "problem_id":_document_id(problem,"problem_id"),"certificate_id":_document_id(certificate,"certificate_id"),
+          "energy_scope":scope,"proof_scope":global_scope(),"lower_bound":bound,"status":STATUS_CERTIFIED_LOWER if reason is None else STATUS_REJECTED,
+          "rejection_reason":reason,"checks":checks,"original_pauli_word_count":pauli_count,
+          "retained_operator_dimension":dimension,"annihilator_degree":degree,"authorities":dict(_FALSE_AUTHORITIES)}
+    return {"schema":KRYLOV_RECEIPT_SCHEMA,"receipt_id":KRYLOV_RECEIPT_PREFIX+CI.iterative_canonical_sha256(body),"body":body}
 
 
 # ---------------------------------------------------------------------------

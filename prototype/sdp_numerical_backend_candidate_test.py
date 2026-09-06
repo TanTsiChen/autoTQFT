@@ -1194,6 +1194,77 @@ def _algebraic_free_operator_control():
         assert op=={w:factor*v for w,v in reduced[0].items()}
 
 
+def _krylov_sos_control():
+    from copy import deepcopy
+    from contextlib import redirect_stderr
+    from io import StringIO
+    # Independent dense tensor products qualify every column of the reduced
+    # Jordan map on three small sizes; no dense operation enters production.
+    local={"I":np.eye(2),"X":np.array([[0,1],[1,0]]),
+           "Y":np.array([[0,-1j],[1j,0]]),"Z":np.diag([1,-1])}
+    def tensor(word):
+        matrix=np.array([[1]],dtype=complex)
+        for a in word:matrix=np.kron(matrix,local[a])
+        return matrix
+    for lx,ly in ((2,2),(5,1),(3,2)):
+        h=C.heisenberg_square(lx,ly,boundary="periodic");shape=(lx,ly);n=lx*ly
+        system=SDP.krylov_pauli_jordan_system(h,shape)
+        dimension=len(system["rows"])
+        basis=np.zeros((dimension,2**n,2**n),dtype=complex)
+        for word,(i,sign) in system["membership"].items():
+            if i>=0:basis[i]+=sign*tensor(word)
+        a=sum((int(PH.parse_scalar(t["coefficient"],PH.RATIONAL_FIELD).as_rational()*system["scale"])*tensor(t["pauli_word"])
+               for t in h["body"]["subject"]["terms"]),np.zeros((2**n,2**n),dtype=complex))
+        matrix=np.zeros((dimension,dimension),dtype=np.int64)
+        for i,row in enumerate(system["rows"]):
+            for j,v in row:matrix[i,j]=v
+        acted=(np.einsum("ab,ibc->iac",a,basis)+np.einsum("iab,bc->iac",basis,a))/2
+        combined=np.einsum("ij,ikl->jkl",matrix,basis)
+        assert np.array_equal(acted,combined),(n,dimension)
+        assert not np.any(a.imag)
+        exact_a=a.real.astype(np.int64).astype(object)
+        power=np.eye(2**n,dtype=object);vector=[0]*dimension;vector[system["identity"]]=1
+        for k in range(7):
+            assert sum(power[i,i] for i in range(2**n))==2**n*vector[system["identity"]]
+            power=exact_a @ power
+            vector=[sum(v*vector[j] for j,v in row) for row in system["rows"]]
+        polynomial,diagnostics=NB.propose_krylov_annihilator(system)
+        value=np.zeros_like(exact_a)
+        for coefficient in reversed(polynomial):value=exact_a @ value+coefficient*np.eye(2**n,dtype=object)
+        assert not np.any(value),"independent full integer matrix annihilator failed"
+        diagonal,lower,bound,diagnostics=NB.krylov_sos_multiplier_proposal(system)
+        p=SDP.compile_krylov_sos_problem(h,shape,energy_scope=SDP.u1_sector_scope(h,n//2))
+        cert=SDP.build_krylov_sos_certificate(h,p,system["scale"],diagonal,lower,bound)
+        receipt=SDP.verify_krylov_sos_certificate(h,p,cert)
+        assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+        reference=float(np.linalg.eigvalsh(a)[0])/system["scale"]
+        assert -1e-12<=reference-float(bound)<1.1e-6
+        if n==4:
+            # Extra real roots are allowed: an annihilator need not be minimal.
+            extra=[0]*(len(polynomial)+1)
+            for j,v in enumerate(polynomial):extra[j]+=100*v;extra[j+1]+=v
+            da,db=NB.krylov_jacobi_recurrence(extra)
+            weak=SDP.build_krylov_sos_certificate(h,p,system["scale"],da,db,F(-101,system["scale"]))
+            assert SDP.verify_krylov_sos_certificate(h,p,weak)["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+            def failed(message):raise OSError("injected Krylov proposer observer failure")
+            same=NB.krylov_sos_multiplier_proposal(system,progress=failed)
+            assert same==(diagonal,lower,bound,diagnostics)
+        print("Krylov independent dense qualification sites=%d coordinates=%d degree=%d" % (n,dimension,len(polynomial)-1),flush=True)
+    log=StringIO()
+    with redirect_stderr(log):
+        entry=C.run_sos(C.heisenberg_square(2,2,boundary="periodic"),
+            levels=["sdp-krylov-sos-multiplier"],translation_shape=(2,2))[0]
+    assert entry["certified"] and entry["numerical_objective"] is None
+    assert "candidate complete" in log.getvalue() and "full replay done status=CERTIFIED_LOWER_BOUND" in log.getvalue()
+    assert entry["method_kind"]=="exact-spectral-algebra-with-positive-SOS-multiplier"
+    try:NB.propose_krylov_annihilator(system,max_primes=1)
+    except NB.SDPCertificateRepairFailed:pass
+    else:raise AssertionError("incomplete modular reconstruction became an annihilator")
+    # A recurrence with a transient prefix retains implicit zero coefficients.
+    for sequence,expected in (([0,0,1,0,0,0,0],[0,0,0,1]),([1,0,0,0,0],[0,1])):
+        assert NB._modular_berlekamp_massey(sequence,101)==expected
+
+
 def _number_kernel_control():
     from copy import deepcopy
     from contextlib import redirect_stderr
@@ -1727,6 +1798,7 @@ def main() -> int:
     _algebraic_free_operator_control()
     _scalar_kernel_stationarity_control()
     _number_kernel_control()
+    _krylov_sos_control()
     _free_operator_translation_control()
     _su2_optimality_control()
     solvers_used = set()

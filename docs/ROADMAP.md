@@ -679,18 +679,15 @@ the verifier opaque.
 
 ### Scoped SOS precision work
 
-Finish the remaining honeycomb hard-core N=3 total-energy `1e-4` comparison.
-Evaluate the qualified complete local hopping optimality span with cubic
-number-ideal closure and exact known-kernel removal. Use completed numerical
-residuals and measured exact repair cost to select any further change; higher
-hierarchy alone has no accuracy guarantee. The other three fixed comparisons
-have retained target results, including the [Heisenberg exact spectral SOS certificate](reports/2026-09-06-sos-krylov-spin-result.md).
-
-Preserve the original Hamiltonian, particle sector and complete coefficient
-denominator; use ED/DMRG only as comparison references. Label exact spectral
-algebra separately from ordinary SDP hierarchy convergence. Every new bound
-requires a completed certificate, retention and fresh reopening. This candidate
-benchmark does not change category-search or release authority.
+The four fixed-model absolute total-energy `1e-4` comparisons are complete;
+see the [retained result report](reports/2026-09-06-sos-four-model-precision.md).
+No further hierarchy increase or repeated solve is required for this scope.
+Preserve their original Hamiltonians, particle sectors and immutable evidence.
+The complete fixed-particle and exact spectral methods must remain labelled
+separately from ordinary local SDP convergence. Any scalability study,
+restriction to local hierarchies, certified two-sided bracket or additional
+model set is a new proposition. This candidate benchmark does not change
+category-search or release priority or authority.
 
 ### P3 — external benchmarks and product layers
 

@@ -672,25 +672,25 @@ LLM/symmetry chain.
 
 ### SOS ground-energy precision candidate
 
-The four fixed finite-model total-energy comparisons have three retained
-`1e-4` successes: the N=2 honeycomb fermion, checkerboard hard-core boson,
-and Heisenberg 3x3 N=4. The [exact spectral SOS result](docs/reports/2026-09-06-sos-krylov-spin-result.md)
-certifies `-3.326233426729838`, with a `2.845118380534e-7` reference gap,
-in 2.441 seconds including full verification. Its positive SOS multiplier
-uses a degree-47 exact annihilator in 635 symmetry-reduced operator coordinates,
-accounting for all 262144 original Pauli coordinates. This is exact spectral
-algebra, not ordinary low-degree SDP convergence. Retained bytes and a fresh
-complete verification agree.
+All four fixed finite-model total-energy comparisons have retained `1e-4`
+successes: honeycomb spinless fermion N=2, checkerboard hard-core boson N=2,
+honeycomb hard-core boson N=3, and Heisenberg 3x3 N=4. The
+[completed comparison report](docs/reports/2026-09-06-sos-four-model-precision.md)
+records exact scopes, all four bounds, reference differences, sources and
+reopened evidence. The new honeycomb and Heisenberg reference differences
+are `1.104869222756e-6` and `2.845118380534e-7`; their SOS computations took
+3.857 and 2.441 seconds respectively, including exact verification.
 
-Honeycomb hard-core N=3 remains above target, with incumbent
-`-7.182115370621` and reference gap `0.018310007198`. The active candidate
-combines all local triple hopping optimality probes, complete cubic number
-localizers and a qualified exact number-kernel quotient. Its numerical or
-partial solver output cannot replace the incumbent before complete repair,
-verification and retention. These are comparisons to numerical ED/DMRG
-references, not certified two-sided brackets. The [structure controls](docs/reports/2026-09-06-sos-structure-optimization.md)
-and [number-sector audit](docs/reports/2026-09-06-sos-number-null-review.md)
-record prior qualifications and limitations.
+These are comparisons to numerical ED/DMRG references, not certified
+two-sided brackets. The honeycomb result uses the complete 220-dimensional
+three-particle SOS, equivalent to the full fixed-number space. Heisenberg
+uses exact spectral algebra with a positive SOS multiplier. Neither result
+asserts ordinary local low-degree SDP convergence. The earlier quadratic
+certificates remain the selected successes for the other two models.
+New certificates passed fresh complete verification and retained hash checks;
+old retained hashes were reopened. The complete exact suite and ordinary
+development gate passed. Superseded workers have been stopped; no computation
+remains necessary for these four comparison targets.
 
 ## Active-mainline extraction and repository-contraction status
 

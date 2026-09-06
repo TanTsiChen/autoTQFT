@@ -680,8 +680,11 @@ the verifier opaque.
 ### Scoped SOS precision work
 
 For the remaining fixed-model `1e-4` comparisons, run the qualified joint
-SU(2)/translation proposal with exact signed equation compression for
-Heisenberg, and complete local hopping optimality for hard-core honeycomb.
+SU(2)/translation proposal with full weight-three ordinary words and scalar
+spin-pair ground optimality for Heisenberg, and nested bare/full local hopping
+optimality for hard-core honeycomb. The completed connected-plaquette result
+improves the Heisenberg certificate but still misses the target; retain it as
+the incumbent while testing the new declared proposal span.
 The [structure controls](reports/2026-09-06-sos-structure-optimization.md)
 record exact accounting, certificate lifts and measured preparation
 improvements. Use numerical residuals and exact repair costs to select the

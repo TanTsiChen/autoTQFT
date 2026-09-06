@@ -586,6 +586,7 @@ def solve_relaxation(
     translation_shape: Sequence[int] | None = None,
     translation_algebra: str = "qubit",
     su2_graded: bool = False,
+    scalar_ground_probes: bool = False,
     real_momentum_irreps: bool = False,
     progress=None,
 ) -> dict[str, object]:
@@ -618,6 +619,8 @@ def solve_relaxation(
         raise ValueError("real_gram must be Boolean")
     if type(su2_graded) is not bool:
         raise ValueError("su2_graded must be Boolean")
+    if type(scalar_ground_probes) is not bool or (scalar_ground_probes and not su2_graded):
+        raise ValueError("scalar_ground_probes requires a declared SU(2) proposal")
     if type(real_momentum_irreps) is not bool or (real_momentum_irreps and
             (not real_gram or translation_shape is None or su2_graded)):
         raise ValueError("real_momentum_irreps requires a real-Gram translation problem")
@@ -720,7 +723,8 @@ def solve_relaxation(
             import sdp_su2_reduction_candidate as SU2
             observe("numerical preparation: exact full SU(2) decomposition start")
             exact, cone_ids, reduced_sizes, su2_spins = SU2.su2_congruences(
-                problem, hamiltonian, translation_shape=translation_shape, progress=observe)
+                problem, hamiltonian, translation_shape=translation_shape, progress=observe,
+                scalar_ground_probes=scalar_ground_probes)
             observe("numerical preparation: SU(2) irreps complete; exact coefficient assembly start")
             if translation_shape is not None:
                 if not operator_count:
@@ -905,6 +909,7 @@ def solve_relaxation(
         "preparation_wall_seconds": preparation_wall,
         "cone_dimensions": cone_dimensions,
         "real_momentum_irrep_pairs": sorted(paired_cones),
+        "scalar_ground_probes": scalar_ground_probes,
         "equation_orbits": ({"kind":equation_orbits["kind"],"original_rows":equation_count,
                              "retained_rows":len(equation_orbits["representatives"]),
                              "proved_zero_rows":equation_orbits["zero_rows"]} if equation_orbits else None),
@@ -914,6 +919,8 @@ def solve_relaxation(
             {"name": "solver_tolerance", "semantic_role": CONTROL_ROLES["solver_tolerance"], "value": solver_tolerance},
             {"name": "solver_max_iterations", "semantic_role": CONTROL_ROLES["solver_max_iterations"], "value": solver_max_iterations},
         ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else [])
+          + ([{"name": "scalar_ground_probes", "semantic_role": "search_control", "value": True}]
+             if scalar_ground_probes else [])
           + ([{"name": "su2_graded", "semantic_role": CONTROL_ROLES["su2_graded"], "value": True}] if su2_graded else [])
           + ([{"name": "real_momentum_irreps", "semantic_role": "lossless_transform", "value": True}]
              if real_momentum_irreps else [])

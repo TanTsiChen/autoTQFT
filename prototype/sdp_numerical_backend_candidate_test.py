@@ -1082,6 +1082,86 @@ def _triangle_progress_control():
         NB.solve_relaxation = original
 
 
+def _scalar_pair_ground_control():
+    import sdp_su2_reduction_candidate as SU2
+    from itertools import combinations
+    from contextlib import redirect_stderr
+    from io import StringIO
+    h=C.heisenberg_square(2,2,boundary="periodic")
+    ambient=C.heisenberg_scalar_pair_ground_basis(4)
+    assert len(ambient)==18 and all(SDP.u1_charge(w)==0 for w in ambient)
+    p=SDP.compile_sdp_problem(h,pauli_weight_max=2,u1_charge_graded=True,ground_state_psd_bases=[ambient])
+    exact,ids,sizes,spins=SU2.su2_congruences(p,h,translation_shape=(2,2),scalar_ground_probes=True)
+    assert sum(sizes[k] for k in ids[-1])==6
+    variable_index={}
+    for b,block in enumerate(p["body"]["gram_blocks"]):
+        n=len(block["basis_words"])
+        for r in range(n):
+            for c in range(r,n):variable_index[b,r,c,SDP.GRAM_PART_REAL]=len(variable_index)
+        for r in range(n):
+            for c in range(r+1,n):variable_index[b,r,c,SDP.GRAM_PART_IMAGINARY]=len(variable_index)
+    packed,count=SU2.packed_gram_map(p["body"]["gram_blocks"],variable_index,exact,ids,sizes)
+    full=SU2.assemble_system(p,h,variable_index,packed,count)
+    orbits=SU2.invariant_row_orbits(p,h,(2,2))
+    folded=SU2.assemble_joint_system(p,h,variable_index,exact,ids,sizes,row_orbits=orbits)
+    for row,(target,sign) in enumerate(orbits["membership"]):
+        if target<0:assert full.getrow(row).nnz==0
+        else:assert (full.getrow(row)!=sign*folded.getrow(target)).nnz==0
+    ungrouped=NB.solve_relaxation(p,h,solver="CLARABEL",su2_graded=True,scalar_ground_probes=True)
+    grouped=NB.solve_relaxation(p,h,solver="CLARABEL",su2_graded=True,scalar_ground_probes=True,translation_shape=(2,2))
+    assert abs(ungrouped["objective"]-grouped["objective"])<1e-7
+    # Independent dense scalar-pair D expectations in the selected ground
+    # sector. Dense states appear only in this tiny qualification oracle.
+    f=PH.hamiltonian_field(h);hs=PH.hamiltonian_pauli_sum(h);dh=_dense(h)
+    sector=[i for i in range(16) if i.bit_count()==2]
+    values,vectors=np.linalg.eigh(dh[np.ix_(sector,sector)])
+    psi=np.zeros(16,dtype=complex);psi[sector]=vectors[:,0]
+    qs=[];dense_qs=[]
+    for i,j in combinations(range(4),2):
+        q=PH.make_hamiltonian(list(map(str,range(4))),
+            [(1,PH.pauli_word(4,{i:a,j:a})) for a in "XYZ"],
+            family="scalar-pair-control",geometry={},boundary="open",parameters={})
+        qs.append(PH.hamiltonian_pauli_sum(q));dense_qs.append(_dense(q))
+    expected=np.empty((6,6),dtype=complex)
+    for i,left in enumerate(qs):
+        for j,right in enumerate(qs):
+            d=SDP.gram_quadratic_entry(left,right,f,hamiltonian_sum=hs)
+            actual=np.zeros((16,16),dtype=complex)
+            for w,(a,b) in d.items():
+                term=PH.make_hamiltonian(list(map(str,range(4))),[(1,w)],
+                    family="D-entry-control",geometry={},boundary="open",parameters={})
+                actual+=complex(a.to_float(),b.to_float())*_dense(term)
+            q,r=dense_qs[i],dense_qs[j]
+            direct=q @ dh @ r-(q @ r @ dh+dh @ q @ r)/2
+            assert np.max(np.abs(actual-direct))<1e-12
+            expected[i,j]=np.vdot(psi,actual @ psi)
+    assert np.linalg.eigvalsh(expected)[0]>-1e-11
+    with redirect_stderr(StringIO()):
+        entry=C.run_sos(h,scope=SDP.u1_sector_scope(h,2),levels=["sdp-su2-weight-3-scalar-optimality"],
+            solver="SCS",solver_tolerance=1e-8,solver_max_iterations=12000,translation_shape=(2,2),
+            sparse_multipliers=True,denominator_limit=10**8)[0]
+    assert entry["certified"] and entry["energy_scope"]==SDP.u1_sector_scope(h,2)
+    assert entry["lower_bound"]<=values[0]+1e-9
+    assert entry["exact"]["problem"]["body"]["gram_blocks"][-1]["basis_words"]==ambient
+    assert entry["exact"]["receipt"]==SDP.verify_sdp_certificate(h,entry["exact"]["problem"],entry["exact"]["certificate"])
+    def failed_observer(message):raise OSError("injected scalar-pair observation failure")
+    same=NB.solve_relaxation(p,h,solver="CLARABEL",su2_graded=True,scalar_ground_probes=True,
+                            translation_shape=(2,2),progress=failed_observer)
+    assert same["gram_real_parts"]==grouped["gram_real_parts"]
+    try:SU2.su2_congruences(p,h,translation_shape=(2,2))
+    except ValueError:pass
+    else:raise AssertionError("undeclared scalar restriction admitted")
+    nonlocal_h=PH.make_hamiltonian(list(map(str,range(4))),
+        [(1,a+a+b+b) for a in "XYZ" for b in "XYZ"],
+        family="four-local-scalar-control",geometry={},boundary="open",parameters={})
+    try:
+        with redirect_stderr(StringIO()):
+            C.run_sos(nonlocal_h,scope=SDP.u1_sector_scope(nonlocal_h,2),
+                      levels=["sdp-su2-weight-3-scalar-optimality"])
+    except ValueError as exc:assert "two-local" in str(exc)
+    else:raise AssertionError("unqualified higher-locality scalar profile admitted")
+
+
 def _joint_su2_translation_control():
     import sdp_su2_reduction_candidate as SU2
     from itertools import combinations
@@ -1330,6 +1410,7 @@ def main() -> int:
     _sparse_multiplier_control()
     _shared_correlation_control()
     _joint_su2_translation_control()
+    _scalar_pair_ground_control()
     _su2_optimality_control()
     solvers_used = set()
     _local_enrichment_control()

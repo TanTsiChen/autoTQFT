@@ -363,6 +363,25 @@ equality of global and minimal-|Sz| ground energies additionally uses the
 Heisenberg model's exact SU(2) multiplet argument. No singlet selection or
 fixed-level accuracy guarantee is imposed.
 
+The `sdp-su2-weight-3-scalar-optimality` proposal adds ground-state optimality
+on every scalar spin-pair probe `Q_ij = ZZ + 2(+-) + 2(-+)`. The canonical
+D block retains all `3*binomial(n,2)` ambient neutral ladder words. The
+numerical proposal explicitly restricts this block to the `binomial(n,2)`
+independent scalar-pair columns; `scalar_ground_probes` is a search control,
+not a lossless reduction of the unrestricted ambient D problem. Spin acts
+trivially on these columns and translations permute all pairs, so the joint
+character reduction and signed equation compression remain exact within the
+declared proposal span. Every ambient D cross-entry and coefficient row
+remains available to full exact correction and verification.
+
+Each ambient probe is two-local and number preserving. For two-local H,
+every D entry is at most five-local, inside the ordinary full weight-three
+Gram-product span. The original-sector lift retains the SAME D block and
+adds only zero sector multipliers; every ambient probe is valid for ground
+optimality in that sector. It refuses unexplained global free multipliers.
+The full ordinary weight-three hierarchy and this scalar proposal restriction
+are explicit choices, with no ground spin, ED input or accuracy guarantee.
+
 The compiler emits every coefficient-matching equation after exact reduction
 in the Pauli algebra and rejects a basis that cannot represent some
 Hamiltonian term at all.  The declared policy and the declared scope are

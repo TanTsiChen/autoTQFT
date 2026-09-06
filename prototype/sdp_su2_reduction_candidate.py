@@ -177,7 +177,7 @@ def _column_inner(left, right):
     return a,b
 
 
-def _translation_irreps(basis, irreps, problem, hamiltonian, shape, *, progress=None):
+def _translation_irreps(basis, irreps, problem, hamiltonian, shape, *, progress=None, expected_dimension=None):
     """Exact character projection of ALL SU(2) highest-weight multiplicities.
 
     Site permutations commute with both spin ladders. Select a complete
@@ -262,17 +262,25 @@ def _translation_irreps(basis, irreps, problem, hamiltonian, shape, *, progress=
             if progress is not None:
                 progress("SU(2) characters: spin=%d momentum=(%d,%d) multiplicity=%d" %
                          (spin,kx,ky,len(selected)))
-    if sum((2*j+1)*len(channels) for j,k,channels in result) != len(basis):
+    if sum((2*j+1)*len(channels) for j,k,channels in result) != (len(basis) if expected_dimension is None else expected_dimension):
         raise RuntimeError("joint SU(2)/translation decomposition omitted operator dimensions")
     return result
 
 
-def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=None):
-    """Exact rational congruences and positive weights; never assume a singlet."""
+def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=None, scalar_ground_probes=False):
+    """Exact rational congruences and positive weights; never assume a singlet.
+
+    scalar_ground_probes explicitly restricts a neutral ambient D block to
+    scalar spin-pair probes; reduction is lossless within that declared span.
+    """
+    if type(scalar_ground_probes) is not bool:
+        raise ValueError("scalar_ground_probes must be Boolean")
     if problem["body"]["energy_scope"]["kind"] != SDP.SCOPE_GLOBAL:
         raise ValueError("full SU(2) requires a spin-invariant scope, not a fixed Sz/number sector")
     field = PH.hamiltonian_field(hamiltonian)
     n = len(hamiltonian["body"]["subject"]["site_labels"])
+    if scalar_ground_probes and any(SDP.pauli_weight(t["pauli_word"])>2 for t in hamiltonian["body"]["subject"]["terms"]):
+        raise ValueError("scalar-pair proposal is qualified for two-local Hamiltonians")
     require_invariant_operator(PH.hamiltonian_pauli_sum(hamiltonian), n, field)
     # Scalar constraints are a qualified supported subdomain. Non-scalar
     # constraint multiplets require an explicit closure map, not silent loss.
@@ -281,9 +289,14 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
     exact, cone_ids, sizes, spins = [], [], [], []
     charge_graded = SDP.basis_policy_is_u1_charge_graded(problem["body"]["basis_policy"]["kind"])
     if charge_graded:
-        blocks = problem["body"]["gram_blocks"]
-        if SDP.ordinary_gram_block_count(problem) != len(blocks):
-            raise ValueError("joint SU(2)/charge reduction currently requires ordinary Gram blocks")
+        all_blocks = problem["body"]["gram_blocks"]
+        ordinary_count=SDP.ordinary_gram_block_count(problem)
+        blocks=all_blocks[:ordinary_count]
+        if scalar_ground_probes:
+            if len(all_blocks)!=ordinary_count+1:
+                raise ValueError("scalar-pair proposal requires exactly one ground-optimality block")
+        elif ordinary_count!=len(all_blocks):
+            raise ValueError("joint SU(2)/charge reduction requires ordinary blocks unless scalar-pair probes are declared")
         charges = [SDP.u1_charge(b["basis_words"][0]) for b in blocks]
         if len(set(charges)) != len(charges):
             raise ValueError("joint SU(2)/charge reduction requires one shared block per charge")
@@ -309,7 +322,39 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
                     columns.append(column)
                 exact[target].append((columns, F(1, comb(2*spin,r))))
                 cone_ids[target].append(cone)
+        if scalar_ground_probes:
+            from itertools import combinations
+            ground=all_blocks[-1]
+            if ground.get("quadratic_form")!=SDP.GROUND_STATE_FORM:
+                raise ValueError("scalar-pair proposal requires the ground-optimality form")
+            basis=ground["basis_words"]; index={w:i for i,w in enumerate(basis)}
+            channels=[];expected=set()
+            for i,j in combinations(range(n),2):
+                column={}
+                for a,b,value in (("Z","Z",1),("+","-",2),("-","+",2)):
+                    word=["I"]*n;word[i]=a;word[j]=b;word="".join(word)
+                    expected.add(word)
+                    if word not in index:raise ValueError("scalar-pair ambient block is incomplete")
+                    column[index[word]]=(F(value),F(0))
+                channels.append([column])
+            if set(basis)!=expected:raise ValueError("scalar-pair ambient block has undeclared probes")
+            # An explicit proposal restriction: 3*C(n,2) ambient neutral words
+            # contain C(n,2) independent invariant dot-product probes. This is
+            # not an equivalence to unrestricted ground-D on all ambient words.
+            sectors=(_translation_irreps(basis,{0:channels},problem,hamiltonian,translation_shape,
+                        progress=progress,expected_dimension=len(channels)) if translation_shape is not None
+                     else [(0,None,channels)])
+            matrices=[];ids=[]
+            for spin,momentum,group in sectors:
+                ids.append(len(sizes));sizes.append(len(group));spins.append(0)
+                matrices.append(([channel[0] for channel in group],F(1)))
+            exact.append(matrices);cone_ids.append(ids)
+            if progress is not None:
+                progress("scalar-pair ground proposal: probes=%d ambient_words=%d; explicit restriction" %
+                         (len(channels),len(basis)))
         return exact, cone_ids, sizes, spins
+    if scalar_ground_probes:
+        raise ValueError("scalar-pair proposal requires charge-graded ordinary and ground blocks")
     if translation_shape is not None:
         raise ValueError("joint SU(2)/translation reduction currently requires shared charge blocks")
     for block in problem["body"]["gram_blocks"]:

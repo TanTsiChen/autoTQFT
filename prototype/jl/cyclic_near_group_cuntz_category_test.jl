@@ -477,7 +477,8 @@ primary_active_endomorphism = [
             "ACTIVE_UNITARY_RELATION_BLOCK",
             "ACTIVE_RHO_IMAGE_CONSTRUCTION",
             "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-            "ACTIVE_RHO_RANGE_SUM")]
+            "ACTIVE_RHO_RANGE_SUM",
+            "ACTIVE_RHO_COVARIANCE_BLOCK")]
 primary_active_endomorphism == [
     ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 15,
      "cached_unitary_adjoint_count", 3),
@@ -488,6 +489,12 @@ primary_active_endomorphism == [
      "cached_unitary_adjoint_count", 3),
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 6,
      "cached_rho_adjoint_count", 6),
+    ("ACTIVE_RHO_COVARIANCE_BLOCK",
+     "pair_checks", 18,
+     "relation_checks", 36,
+     "unitary_max_terms", 6,
+     "rho_min_terms", 27,
+     "rho_max_terms", 36),
 ] || error("Z3+3 active endomorphism observations changed")
 primary_active_blocks = [
     event for event in primary_progress
@@ -646,7 +653,8 @@ n1_active_endomorphism = [
             "ACTIVE_UNITARY_RELATION_BLOCK",
             "ACTIVE_RHO_IMAGE_CONSTRUCTION",
             "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-            "ACTIVE_RHO_RANGE_SUM")]
+            "ACTIVE_RHO_RANGE_SUM",
+            "ACTIVE_RHO_COVARIANCE_BLOCK")]
 n1_active_endomorphism == [
     ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 3,
      "cached_unitary_adjoint_count", 1),
@@ -657,7 +665,51 @@ n1_active_endomorphism == [
      "cached_unitary_adjoint_count", 1),
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 2,
      "cached_rho_adjoint_count", 2),
+    ("ACTIVE_RHO_COVARIANCE_BLOCK",
+     "pair_checks", 2,
+     "relation_checks", 4,
+     "unitary_max_terms", 2,
+     "rho_min_terms", 3,
+     "rho_max_terms", 4),
 ] || error("generic active endomorphism observations changed")
+
+n1_covariance_observations = Tuple{Any,Bool}[]
+n1_context_count = Ref(0)
+Cuntz._build_context(
+        n1_invariants,
+        function(coordinate;
+                observe_only::Bool=false,
+                periodic_only::Bool=false)
+            if observe_only
+                coordinate isa Tuple && !isempty(coordinate) &&
+                    coordinate[1] in (
+                        "ACTIVE_RHO_COVARIANCE_BLOCK",
+                        "ACTIVE_RHO_COVARIANCE") &&
+                    push!(n1_covariance_observations,
+                        (coordinate, periodic_only))
+            else
+                n1_context_count[] += 1
+            end
+            nothing
+        end,
+        _event -> nothing)
+n1_context_count[] == 12 ||
+    error("generic covariance observation changed the context denominator")
+count(observation -> observation[1][1] ==
+        "ACTIVE_RHO_COVARIANCE_BLOCK", n1_covariance_observations) == 1 ||
+    error("generic covariance block observation changed")
+covariance_inner_observations = [
+    observation for observation in n1_covariance_observations
+    if observation[1][1] == "ACTIVE_RHO_COVARIANCE"]
+length(covariance_inner_observations) == 10 &&
+    all(observation[2] for observation in covariance_inner_observations) &&
+    [observation[1][7] for observation in covariance_inner_observations] ==
+        repeat([
+            "ALPHA_ACTION", "APPLY_IMAGES", "UNITARY_RHO",
+            "UNITARY_RHO_UNITARY_ADJOINT", "EXACT_EQUALITY"], 2) &&
+    all(observation[1][9] == 0
+        for observation in covariance_inner_observations) ||
+    error("generic covariance inner observations changed")
 n1_active_blocks = [
     event for event in n1_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&

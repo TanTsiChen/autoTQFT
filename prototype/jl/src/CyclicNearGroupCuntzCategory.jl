@@ -1460,16 +1460,63 @@ function _build_context(
     advance(("RHO_RANGE_SUM",))
 
     generators = vcat(s_generators, t_generators)
+    advance((
+        "ACTIVE_RHO_COVARIANCE_BLOCK",
+        "pair_checks", n * alphabet_size,
+        "relation_checks", 2 * n * alphabet_size,
+        "unitary_max_terms",
+        maximum(length(unitary.terms) for unitary in unitaries),
+        "rho_min_terms",
+        minimum(length(image.terms) for image in rho_images),
+        "rho_max_terms",
+        maximum(length(image.terms) for image in rho_images));
+        observe_only=true)
+    observe_covariance = function(
+            relation, g, token, stage, completed_inner, inner_total)
+        progress === nothing && return nothing
+        advance((
+            "ACTIVE_RHO_COVARIANCE", g, token,
+            "relation", relation,
+            "stage", stage,
+            "completed_inner", completed_inner,
+            "inner_total", inner_total);
+            observe_only=true, periodic_only=true)
+    end
     for g in 0:(n - 1), token in 1:alphabet_size
+        rho_term_count = length(rho_images[token].terms)
+        observe_covariance(
+            "ALPHA_RHO", g, token, "ALPHA_ACTION", 0, rho_term_count)
         _assert_equal(
             _alpha(context, g, rho_images[token]), rho_images[token],
             alphabet_size, "alpha_g rho = rho covariance failed")
         advance(("ALPHA_RHO_COVARIANCE", g, token))
+        observe_covariance(
+            "RHO_ALPHA", g, token, "APPLY_IMAGES", 0, 1)
         rho_after_alpha = _apply_images(
             _alpha(context, g, generators[token]), rho_images)
+        first_product_advance = progress === nothing ? nothing :
+            completed -> observe_covariance(
+                "RHO_ALPHA", g, token, "UNITARY_RHO",
+                completed, rho_term_count)
+        observe_covariance(
+            "RHO_ALPHA", g, token, "UNITARY_RHO", 0, rho_term_count)
+        unitary_rho = _multiply(
+            unitaries[g + 1], rho_images[token];
+            matched_batch_advance=first_product_advance)
+        second_product_total = length(unitary_rho.terms)
+        second_product_advance = progress === nothing ? nothing :
+            completed -> observe_covariance(
+                "RHO_ALPHA", g, token,
+                "UNITARY_RHO_UNITARY_ADJOINT",
+                completed, second_product_total)
+        observe_covariance(
+            "RHO_ALPHA", g, token, "UNITARY_RHO_UNITARY_ADJOINT",
+            0, second_product_total)
         conjugated_rho = _multiply(
-            _multiply(unitaries[g + 1], rho_images[token]),
-            unitary_adjoints[g + 1])
+            unitary_rho, unitary_adjoints[g + 1];
+            matched_batch_advance=second_product_advance)
+        observe_covariance(
+            "RHO_ALPHA", g, token, "EXACT_EQUALITY", 0, rho_term_count)
         _assert_equal(
             rho_after_alpha, conjugated_rho, alphabet_size,
             "rho alpha_g = Ad(U_g) rho covariance failed")

@@ -609,13 +609,16 @@ downstream stage remained unentered. The subsequent rigorous interval
 certificate now proves that this fixed `p1-q13-c1` branch cannot make every
 original residual at most `1/10000`; see the
 [fixed-branch proof](reports/z14-first-branch-residual-obstruction-2026-09-06.md).
-Retain these four directions as failure controls rather than spending further
-iterations on an impossible positive precision target. A positive four-seed
-comparison must freeze a separately selected branch and cannot replace these
-historical slots. Keep the other 140 slots closed. The old Julia Z5 campaign
-CLI remains Z5-only. The LLM arm remains outside this trial and still depends
-on the P1-A real-model calibration; neither arm receives a permanent share
-from this boundary.
+Retain these four directions as failure controls. The
+[analytic-Jacobian optimization](reports/z14-analytic-jacobian-optimization-2026-09-06.md)
+now protects all three numerical parameterizations; four separately selected
+`p1-q27-c1` mechanical directions also pass the complete-residual precision
+regression. Those controls do not replace the historical slots or establish
+basin coverage. Keep the other 140 trial slots closed until a separately
+bound method experiment selects its inputs and budgets. The old Julia Z5
+campaign CLI remains Z5-only. The LLM arm remains outside this trial and
+still depends on the P1-A real-model calibration; neither arm receives a
+permanent share from this boundary.
 
 That route review is now complete at code commit `c631226e`. Exact cyclic
 automorphisms partition the 36 labelled base branches into twelve

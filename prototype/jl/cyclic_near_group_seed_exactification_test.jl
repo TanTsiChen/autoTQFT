@@ -10,10 +10,13 @@ include(joinpath(
     @__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupSeedExactification.jl"))
+include(joinpath(
+    @__DIR__, "src", "CyclicNearGroupSeedProposal.jl"))
 
 using .CyclicNearGroupCuntzCategory
 using .CyclicNearGroupInvariantTarget
 using .CyclicNearGroupSeedExactification
+using .CyclicNearGroupSeedProposal
 
 const Cuntz = CyclicNearGroupCuntzCategory
 function matches_base(branch, invariants)
@@ -431,6 +434,21 @@ end
     @test z14_linear.maximum_residual <= ldexp(big"1.0", -72)
     @test first(z14_linear_progress).optimizer_variable_count == 3
     @test last(z14_linear_progress).state == "RETURNED"
+
+    # These four precision controls use the separately selected positive
+    # branch. The original q13-c1 directions and their obstruction remain
+    # unchanged; this is no replacement of the historical trial denominator.
+    for direction in mechanical_polar_seed_directions(z14_linear_branch)
+        seed = materialize_b_seed(z14_linear_branch, direction; precision_bits=256)
+        control = refine_linear_b_seed(z14_linear_branch, seed;
+            precision_bits=256, target_bits=72,
+            maximum_iterations=20, maximum_residual_evaluations=100)
+        full = numeric_b_equation_residuals(
+            z14_linear_branch, control.approximation; precision_bits=256)
+        @test control.status == :CONVERGED
+        @test length(full) == 239
+        @test control.maximum_residual == maximum(abs, full) <= ldexp(big"1.0", -72)
+    end
 
     @test_throws SeedExactificationRejected cyclic_phase_b_seed(
         z5_branch, [0])

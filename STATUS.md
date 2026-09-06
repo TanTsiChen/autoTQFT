@@ -589,11 +589,19 @@ certificate has strictly positive interval LDL pivots after subtracting
 `(1/2)I`, while that residual bound would force its value below `5469/100000`.
 The four original directions therefore cannot meet that precision target.
 This is a supplied-branch obstruction, not Z14 category nonexistence. The
-current numerical proposer also uses complex moduli for its convergence
-threshold and reported maximum; the frozen historical checkpoints keep their
-original componentwise metric. The other 140 mechanical slots and every LLM
-slot remain unopened, and no category, proposal-method comparison, novelty,
-database, or release result follows.
+current numerical proposer uses complex moduli for its convergence threshold
+and reported maximum, and an analytic Jacobian for every source residual in
+its Cartesian, phase, and affine-linear routes. The frozen v1 trial explicitly
+keeps its declared central-difference method and historical checkpoints. A
+[fixed-input comparison](docs/reports/z14-analytic-jacobian-optimization-2026-09-06.md)
+reduces the original four numerical phases from 72.27 to 18.28 seconds with
+unchanged misses. Separately selected `p1-q27-c1` precision controls use the
+same four mechanical direction recipes and the affine-linear route; all four
+converge below `1e-4` when every original residual is replayed (maxima between
+`3.64e-27` and `9.85e-25`). They are permanent numerical regression controls,
+not replacements for the historical slots. The other 140 trial checkpoints
+and every LLM slot remain unopened; no category, proposal-method comparison,
+novelty, database, or release result follows.
 
 The subsequent [constrained-route audit](docs/reports/z14-constrained-seed-route-audit-2026-09-02.md)
 uses exact cyclic automorphisms to partition the 36 labelled base branches

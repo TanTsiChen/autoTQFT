@@ -46,7 +46,7 @@
         },
         "lower_receipt_id": {
           "type": "string",
-          "pattern": "^sdp-lower-bound-receipt-sha256-[0-9a-f]{64}$"
+          "pattern": "^sdp-(?:lower-bound|particle-sos|krylov-sos)-receipt-sha256-[0-9a-f]{64}$"
         },
         "upper_evidence_id": {
           "type": "string",

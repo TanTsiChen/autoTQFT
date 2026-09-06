@@ -220,7 +220,7 @@ def emit_energy_bound_artifact(
     if binding is None or binding["model_snapshot_sha256"] is None:
         _reject("the Hamiltonian must carry a model_binding with the exact model snapshot hash")
     field = PH.hamiltonian_field(hamiltonian)
-    fresh = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
+    fresh = SDP.verify_energy_lower_bound(hamiltonian, problem, certificate)
     if _canonical(fresh) != _canonical(receipt):
         _reject("supplied receipt does not reproduce under fresh replay")
     certified = fresh["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
@@ -278,9 +278,9 @@ def emit_energy_bound_artifact(
         _reject("implementation source hash must be 64 lowercase hex characters")
     controls = _validate_controls(numerical_controls) + [
         {"name": "gram_basis_policy", "semantic_role": "physical_scope",
-         "value": problem["body"]["basis_policy"], "source": "sdp-ground-energy-problem@v2-candidate"},
+         "value": problem["body"].get("basis_policy", problem["body"].get("formulation")), "source": problem["schema"]},
         {"name": "energy_scope", "semantic_role": "physical_scope", "value": scope,
-         "source": "sdp-ground-energy-problem@v2-candidate"},
+         "source": problem["schema"]},
     ]
     declared_limitations = list(MANDATORY_LIMITATIONS)
     for limitation in limitations:
@@ -295,13 +295,13 @@ def emit_energy_bound_artifact(
     data = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],
         "model_binding": dict(binding),
-        "coefficient_field": problem["body"]["coefficient_field"],
+        "coefficient_field": hamiltonian["body"]["subject"]["coefficient_field"],
         "energy_scope": scope,
         "problem_id": problem["problem_id"],
         "certificate_id": certificate["certificate_id"],
         "receipt_id": fresh["receipt_id"],
         "receipt_status": fresh["body"]["status"],
-        "certificate_method": certificate["body"]["method"],
+        "certificate_method": certificate["body"].get("method", certificate["body"].get("formulation")),
         "certified_lower_bound": None if lower is None else {"exact": PH.scalar_json(lower), "decimal": _decimal_pair(lower, field)},
         "brackets": bracket_rows,
         "spectrum_consistency": consistency,
@@ -447,7 +447,7 @@ def validate_energy_bound_artifact(
     data = envelope["data"]
     if type(data) is not dict or set(data) != _DATA_FIELDS:
         _reject("artifact data has an invalid field set")
-    fresh = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)
+    fresh = SDP.verify_energy_lower_bound(hamiltonian, problem, certificate)
     certified = fresh["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
     if data["receipt_id"] != fresh["receipt_id"] or data["receipt_status"] != fresh["body"]["status"]:
         _reject("artifact receipt does not replay")
@@ -456,10 +456,10 @@ def validate_energy_bound_artifact(
     if envelope["artifact_id"] != "certified-energy-bound-" + fresh["receipt_id"][-16:]:
         _reject("artifact id is not derived from the replayed receipt")
     if (data["hamiltonian_id"] != hamiltonian["hamiltonian_id"] or data["model_binding"] != binding
-            or data["coefficient_field"] != problem["body"]["coefficient_field"]
+            or data["coefficient_field"] != hamiltonian["body"]["subject"]["coefficient_field"]
             or data["energy_scope"] != problem["body"]["energy_scope"]
             or data["problem_id"] != problem["problem_id"] or data["certificate_id"] != certificate["certificate_id"]
-            or data["certificate_method"] != certificate["body"]["method"]
+            or data["certificate_method"] != certificate["body"].get("method", certificate["body"].get("formulation"))
             or data["claim_boundary"] != SDP.RECEIPT_CLAIM_BOUNDARY
             or data["implementation_closure"] != list(IMPLEMENTATION_CLOSURE)):
         _reject("artifact data does not replay the supplied Hamiltonian, problem, certificate, or claim boundary")
@@ -536,9 +536,9 @@ def validate_energy_bound_artifact(
         _reject("spectrum consistency outcome does not replay from its checks")
     controls = _validate_controls(envelope["numerical_controls"])
     for required in ({"name": "gram_basis_policy", "semantic_role": "physical_scope",
-                      "value": problem["body"]["basis_policy"], "source": "sdp-ground-energy-problem@v2-candidate"},
+                      "value": problem["body"].get("basis_policy", problem["body"].get("formulation")), "source": problem["schema"]},
                      {"name": "energy_scope", "semantic_role": "physical_scope",
-                      "value": problem["body"]["energy_scope"], "source": "sdp-ground-energy-problem@v2-candidate"}):
+                      "value": problem["body"]["energy_scope"], "source": problem["schema"]}):
         if required not in controls:
             _reject("artifact lacks the %s control of the supplied problem" % required["name"])
     _validate_parents(envelope["parent_artifacts"])

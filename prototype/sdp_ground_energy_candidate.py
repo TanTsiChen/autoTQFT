@@ -2412,6 +2412,21 @@ def verify_sdp_certificate(
             rejection_reason=str(exc))
 
 
+def verify_energy_lower_bound(hamiltonian, problem, certificate, *, progress=None):
+    """Dispatch a complete replay by the declared proof schema, never by a model name.
+
+    Each verifier retains its own domain, receipt, and exact accounting. This
+    entry point neither converts proof types nor accepts a supplied receipt.
+    """
+    schema = problem.get("schema") if type(problem) is dict else None
+    verifier = {PROBLEM_SCHEMA: verify_sdp_certificate,
+                PARTICLE_SOS_PROBLEM_SCHEMA: verify_particle_sos_certificate,
+                KRYLOV_PROBLEM_SCHEMA: verify_krylov_sos_certificate}.get(schema)
+    if verifier is None:
+        _reject("unsupported energy lower-bound problem schema")
+    return verifier(hamiltonian, problem, certificate, progress=progress)
+
+
 def replay_lower_bound_receipt(
     receipt: object,
     hamiltonian: dict[str, object],
@@ -2423,10 +2438,12 @@ def replay_lower_bound_receipt(
     A receipt whose content hash is internally consistent is not evidence by
     itself; only a fresh replay that reproduces it byte for byte is.
     """
-    fresh = verify_sdp_certificate(hamiltonian, problem, certificate)
+    fresh = verify_energy_lower_bound(hamiltonian, problem, certificate)
     if CI.canonical_bytes(fresh) != PH.exact_canonical_bytes(receipt, "lower-bound receipt"):
         _reject("lower-bound receipt does not reproduce under fresh replay")
-    return _validate_certified_lower_receipt(fresh, hamiltonian)
+    if fresh["body"]["status"] != STATUS_CERTIFIED_LOWER:
+        _reject("lower-bound receipt does not certify a bound")
+    return PH.parse_scalar(fresh["body"]["lower_bound"], _field(hamiltonian))
 
 
 # ---------------------------------------------------------------------------
@@ -2671,11 +2688,11 @@ def build_ground_energy_bracket(
 ) -> dict[str, object]:
     """Join a freshly replayed lower bound with graded upper evidence in one scope."""
     PH.validate_hamiltonian(hamiltonian)
-    lower_receipt = verify_sdp_certificate(hamiltonian, problem, certificate)
+    lower_receipt = verify_energy_lower_bound(hamiltonian, problem, certificate)
     if lower_receipt["body"]["status"] != STATUS_CERTIFIED_LOWER:
         _reject("ground-energy bracket lower bound was rejected: "
                 + str(lower_receipt["body"]["rejection_reason"]))
-    lower = _validate_certified_lower_receipt(lower_receipt, hamiltonian)
+    lower = PH.parse_scalar(lower_receipt["body"]["lower_bound"], _field(hamiltonian))
     upper, upper_grade, upper_scope = _validate_upper(upper_evidence, hamiltonian)
     if upper_scope != lower_receipt["body"]["energy_scope"]:
         _reject("ground-energy bracket requires lower and upper evidence in the same scope")

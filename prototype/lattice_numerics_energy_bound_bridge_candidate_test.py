@@ -50,6 +50,45 @@ def main() -> None:
     jsonschema.Draft202012Validator.check_schema(schema)
     envelope_validator = jsonschema.Draft202012Validator(schema)
 
+    # Both newer proof families must pass the same public bridge and bracket
+    # boundary, retaining their native exact documents and receipt identities.
+    for proof in ("particle", "krylov"):
+        h = C.heisenberg_square(2, 2 if proof == "particle" else 1, boundary="open")
+        h["body"]["model_binding"] = {
+            "source_kind": "external", "model_id": "custom-spin", "source_uri": None,
+            "model_snapshot_sha256": "a" * 64, "model_parameters": {}}
+        n = len(h["body"]["subject"]["site_labels"])
+        scope = SDP.u1_sector_scope(h, n // 2)
+        if proof == "particle":
+            p = SDP.compile_particle_sos_problem(h, energy_scope=scope)
+            c = SDP.build_particle_sos_certificate(h, p, "-10")
+        else:
+            p = SDP.compile_krylov_sos_problem(h, (2, 1), energy_scope=scope)
+            c = SDP.build_krylov_sos_certificate(h, p, 4, [-1, -1], [4], "-301/400")
+        r = SDP.verify_energy_lower_bound(h, p, c)
+        assert r["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER, r
+        assert SDP.replay_lower_bound_receipt(r, h, p, c) == PH.parse_scalar(
+            r["body"]["lower_bound"], PH.hamiltonian_field(h))
+        upper = SDP.build_variational_upper_candidate(
+            h, "0", energy_scope=scope, method="control-estimate", evidence_binding="control")
+        run_id = "new-" + proof
+        envelope, payloads = BR.emit_energy_bound_artifact(
+            run_id=run_id, run_directory="lattice_numerics/work/custom-spin/ed/" + run_id,
+            hamiltonian=h, problem=p, certificate=c, receipt=r, upper_evidence=[upper])
+        envelope_validator.validate(envelope)
+        BR.validate_energy_bound_artifact(envelope, hamiltonian=h, problem=p,
+                                         certificate=c, payload_bytes=payloads)
+        assert envelope["data"]["certificate_method"] == p["body"]["formulation"]
+        assert envelope["data"]["brackets"][0]["status"] == SDP.STATUS_LOWER_WITH_ESTIMATE
+        bad = copy.deepcopy(c)
+        bad["body"]["lower_bound"] = PH.rational_json("100")
+        assert SDP.verify_energy_lower_bound(h, p, bad)["body"]["status"] == SDP.STATUS_REJECTED
+        _expect_rejected(lambda: SDP.build_ground_energy_bracket(h, p, bad, upper))
+        wrong_scope = SDP.build_variational_upper_candidate(
+            h, "0", method="control-estimate", evidence_binding="control")
+        _expect_rejected(lambda: SDP.build_ground_energy_bracket(h, p, c, wrong_scope))
+    _expect_rejected(lambda: SDP.verify_energy_lower_bound(h, {"schema": "unknown"}, c))
+
     hamiltonian = _toric(4)
     problem, certificate = SDP.build_termwise_certificate(hamiltonian)
     receipt = SDP.verify_sdp_certificate(hamiltonian, problem, certificate)

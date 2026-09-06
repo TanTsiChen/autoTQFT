@@ -672,30 +672,25 @@ LLM/symmetry chain.
 
 ### SOS ground-energy precision candidate
 
-The four fixed finite-model total-energy comparisons have two retained
-`1e-4` successes: the N=2 honeycomb fermion and checkerboard hard-core boson.
-Honeycomb hard-core N=3 and Heisenberg 3x3 N=4 remain above the target.
-The completed [joint spin/orbit run](docs/reports/2026-09-06-sos-spin-orbits-result.md)
-now certifies `-3.394677461605` for the original Heisenberg N=4 scope,
-improving its prior incumbent but leaving a `0.068444319387` reference gap.
-Honeycomb's density-degree increase gave a weaker repaired certificate;
-its prior best remains while local hopping optimality is evaluated.
-These are comparisons to numerical ED/DMRG references, not certified
-two-sided brackets. A local exact charge-product optimization preserves
-complete problem bytes and replays the retained larger certificate with
-identical receipt bytes. Exact scopes, resources and qualifications are in
-the [hierarchy experiment report](docs/reports/2026-09-06-sos-hierarchy-increment.md).
-The subsequent [number-sector review audit](docs/reports/2026-09-06-sos-number-null-review.md)
-confirms 79 density-number null directions in the honeycomb neutral moment
-block, but finds no material repair benefit from changing only those
-directions in the retained corrected Gram matrix. A number-null reduced solver remains
-unqualified; the external proposal is not acceptance evidence.
-The [structure optimization controls](docs/reports/2026-09-06-sos-structure-optimization.md)
-qualify joint SU(2)/translation proposals, exact signed equation compression,
-and complete local hopping optimality spans. Exact integer assembly and
-sparse algebraic multiplication substantially reduce measured preparation
-costs. Further target-model precision changes require completed certificates;
-unreplayed numerical objectives remain diagnostic.
+The four fixed finite-model total-energy comparisons have three retained
+`1e-4` successes: the N=2 honeycomb fermion, checkerboard hard-core boson,
+and Heisenberg 3x3 N=4. The [exact spectral SOS result](docs/reports/2026-09-06-sos-krylov-spin-result.md)
+certifies `-3.326233426729838`, with a `2.845118380534e-7` reference gap,
+in 2.441 seconds including full verification. Its positive SOS multiplier
+uses a degree-47 exact annihilator in 635 symmetry-reduced operator coordinates,
+accounting for all 262144 original Pauli coordinates. This is exact spectral
+algebra, not ordinary low-degree SDP convergence. Retained bytes and a fresh
+complete verification agree.
+
+Honeycomb hard-core N=3 remains above target, with incumbent
+`-7.182115370621` and reference gap `0.018310007198`. The active candidate
+combines all local triple hopping optimality probes, complete cubic number
+localizers and a qualified exact number-kernel quotient. Its numerical or
+partial solver output cannot replace the incumbent before complete repair,
+verification and retention. These are comparisons to numerical ED/DMRG
+references, not certified two-sided brackets. The [structure controls](docs/reports/2026-09-06-sos-structure-optimization.md)
+and [number-sector audit](docs/reports/2026-09-06-sos-number-null-review.md)
+record prior qualifications and limitations.
 
 ## Active-mainline extraction and repository-contraction status
 

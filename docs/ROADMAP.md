@@ -679,21 +679,17 @@ the verifier opaque.
 
 ### Scoped SOS precision work
 
-For the remaining fixed-model `1e-4` comparisons, run the qualified joint
-SU(2)/translation proposal with full weight-three ordinary words, global scalar
-spin-pair and local four-cycle scalar ground optimality for Heisenberg, and nested bare/full local hopping
-optimality for hard-core honeycomb. The completed connected-plaquette result
-improves the Heisenberg certificate but still misses the target; retain it as
-the incumbent while testing the new declared proposal span.
-The [structure controls](reports/2026-09-06-sos-structure-optimization.md)
-record exact accounting, certificate lifts and measured preparation
-improvements. Use numerical residuals and exact repair costs to select the
-next change; another hierarchy increase alone carries no accuracy guarantee.
-Any future sector-null reduction must prove its dual certificate lift; the
-[number-sector audit](reports/2026-09-06-sos-number-null-review.md) does not
-support density-null directions alone as the dominant repair mechanism.
+Finish the remaining honeycomb hard-core N=3 total-energy `1e-4` comparison.
+Evaluate the qualified complete local hopping optimality span with cubic
+number-ideal closure and exact known-kernel removal. Use completed numerical
+residuals and measured exact repair cost to select any further change; higher
+hierarchy alone has no accuracy guarantee. The other three fixed comparisons
+have retained target results, including the [Heisenberg exact spectral SOS certificate](reports/2026-09-06-sos-krylov-spin-result.md).
+
 Preserve the original Hamiltonian, particle sector and complete coefficient
-denominator; use ED/DMRG only as comparison references. This candidate
+denominator; use ED/DMRG only as comparison references. Label exact spectral
+algebra separately from ordinary SDP hierarchy convergence. Every new bound
+requires a completed certificate, retention and fresh reopening. This candidate
 benchmark does not change category-search or release authority.
 
 ### P3 — external benchmarks and product layers

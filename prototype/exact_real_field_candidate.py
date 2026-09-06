@@ -87,9 +87,19 @@ def _sub(x, y, depth):
 
 def _mul(x, y, depth, radicands):
     if depth == 0:
+        if not x: return x
+        if not y: return y
         return x * y
     a, b = x
     c, d = y
+    # Exact base-field/zero factors are common in Pauli and ladder products.
+    # Do not recursively multiply the absent radical components.
+    if _is_zero(b, depth - 1):
+        if _is_zero(a, depth - 1): return x
+        return (_mul(a, c, depth - 1, radicands), _mul(a, d, depth - 1, radicands))
+    if _is_zero(d, depth - 1):
+        if _is_zero(c, depth - 1): return y
+        return (_mul(a, c, depth - 1, radicands), _mul(b, c, depth - 1, radicands))
     radicand = radicands[depth - 1]
     real = _add(_mul(a, c, depth - 1, radicands),
                 _mul(_mul(b, d, depth - 1, radicands), radicand, depth - 1, radicands),

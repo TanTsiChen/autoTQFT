@@ -120,6 +120,29 @@ def _random_identity_test() -> None:
         assert (x * x).square_root() == abs(x)
 
 
+def _sparse_multiplication_test():
+    # Independent polynomial reduction in Q[u,v]/(u^2-5,v^2-10-2u).
+    # Exercise absent radical parts on either side, not just dense elements.
+    T=RF.pentagonal_trigonometric_field()
+    rng=random.Random(170624)
+    powers=[(0,0),(1,0),(0,1),(1,1)]
+    def scalar(coefficients):
+        return RF.Scalar(T,((coefficients[0],coefficients[1]),(coefficients[2],coefficients[3])))
+    samples=[[F(int(i==j)) for i in range(4)] for j in range(4)]
+    samples += [[F(rng.choice([0,0,0,-2,1,3]),rng.randint(1,5)) for _ in range(4)] for _ in range(20)]
+    for left in samples:
+        for right in samples:
+            expected={p:F(0) for p in powers}
+            for (a,b),x in zip(powers,left):
+                for (c,d),y in zip(powers,right):
+                    terms=[(a+c,b+d,x*y)]
+                    if b+d==2:
+                        terms=[(a+c,0,10*x*y),(a+c+1,0,2*x*y)]
+                    for u,v,z in terms:
+                        expected[u%2,v] += z*5**(u//2)
+            assert scalar(left)*scalar(right)==scalar([expected[p] for p in powers])
+
+
 def _dyadic_enclosure_test():
     fields = (RF.rational_field(), RF.quadratic_field(2), RF.pentagonal_trigonometric_field(),
               RF.RealQuadraticTower(["1/10000000000000000000000000000000000000000000000000000003"]))
@@ -148,6 +171,7 @@ def main() -> None:
     _quadratic_field_test()
     _tower_test()
     _random_identity_test()
+    _sparse_multiplication_test()
     print("exact_real_field_candidate_test: PASS fields=QQ,QQ(sqrt2),QQ(sqrt5),QQ(sqrt5)(sqrt(10+2sqrt5)),"
           "QQ(sqrt5)(sqrt phi) exact_sign=true square_detection=true json_roundtrip=true float_only_for_reports=true")
 

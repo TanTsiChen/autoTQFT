@@ -320,7 +320,7 @@ def check_heisenberg_minimal_sz_contains_global_ground():
         assert all(set(components) == {"XX", "YY", "ZZ"} and
                    components["XX"] == components["YY"] == components["ZZ"]
                    for components in by_support.values()), size
-        assert levels == (["sdp-u1-triangle-weight-3"] if size == "3x3" else ["sdp-u1-localized-weight-2"])
+        assert levels == ["auto"]
         global_ground = C.dense_ground(hamiltonian)
         sector_ground = C.dense_ground(hamiltonian, scope)
         assert abs(global_ground - sector_ground) < 1e-11, (size, global_ground, sector_ground)

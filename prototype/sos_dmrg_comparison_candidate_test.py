@@ -112,28 +112,69 @@ def _complete_numerical_candidate_control():
         assert check["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
 
 
+def _automatic_method_controls():
+    # Routing depends on complete dimensions and exact symmetries, not model names.
+    expected = {
+        ("heisenberg_square", "3x3"): "sdp-krylov-sos-multiplier",
+        ("honeycomb_hardcore_boson", "3x2"): "sdp-complete-particle-sos",
+        ("checkerboard_hardcore_boson", "4x2"): "sdp-complete-particle-sos",
+        ("honeycomb_spinless_fermion", "3x2"): "sdp-u1-car-degree-2",
+    }
+    for (name, size), level in expected.items():
+        h, scope, defaults, _ = C.build_case(name, size)
+        assert defaults == ["auto"]
+        selected = C.select_sos_method(h, scope=scope)
+        assert selected["level"] == level, selected
+        if name == "honeycomb_spinless_fermion":
+            assert selected["operator_algebra"] == "fermion"
+            assert selected["controls"]["denominator_limit"] == 10 ** 9
+            assert selected["controls"]["solver"] == "SCS"
+    h, scope, _, _ = C.build_case("heisenberg_square", "6x6")
+    selected = C.select_sos_method(h, scope=scope)
+    assert selected["complete_pauli_word_count"] == 4 ** 36
+    assert selected["complete_particle_dimension"] == 9075135300
+    assert selected["level"] == "sdp-u1-localized-weight-1"
+    assert C.select_sos_method(h, scope=scope, max_basis_words=1)["level"] == "termwise"
+    # Two unseen small operators exercise actual automatic construction and exact replay.
+    import pauli_hamiltonian_candidate as PH
+    small = C.heisenberg_square(2, 2, boundary="open")
+    for h in (small, PH.make_hamiltonian(["a", "b", "c", "d"],
+                  [("1/4", "XXII"), ("1/4", "YYII"), ("1/3", "ZZII"),
+                   ("1/7", "IXXI"), ("1/7", "IYYI"), ("1/9", "IIIZ")],
+                  family="custom-xxz", geometry={"kind": "graph"}, boundary="open", parameters={})):
+        scope = SDP.u1_sector_scope(h, 2)
+        entry = C.run_sos(h, scope=scope)[0]
+        assert entry["certified"], entry
+        reference = C.dense_ground(h, scope)
+        assert 0 <= reference - entry["lower_bound"] <= 1e-4
+        docs = entry["exact"]
+        assert SDP.verify_energy_lower_bound(h, docs["problem"], docs["certificate"]) == docs["receipt"]
+    print("automatic SOS: four routes, 6x6 bounded planning, two unseen exact-replayed controls PASS")
+
+
 def main() -> int:
     if not C.dmrg_available() or not NB.solver_available():
         print("sos_dmrg_comparison_candidate_test: DEPENDENCY_MISSING TeNPy and/or cvxpy "
               "(install requirements-sdp-solver.txt and physics-tenpy); operational state, not a pass")
         return 3
+    _automatic_method_controls()
     _complete_numerical_candidate_control()
     tfim_z2, _, tfim_levels, _ = C.build_case("tfim_rectangle", "2x2")
     C.require_x_parity_invariance(tfim_z2)
     z2_blocks = C.x_parity_graded_gram_bases(4, 2)
     assert [len(block) for block in z2_blocks] == [35, 32]
-    assert tfim_levels == ["sdp-z2-x-parity-weight-2"]
+    assert tfim_levels == ["auto"]
     heisenberg_u1, heisenberg_scope, heisenberg_levels, _ = C.build_case(
         "heisenberg_square", "2x2")
     assert heisenberg_scope["particle_number"] == 2
     assert SDP.scope_invariance_replayed(heisenberg_scope, heisenberg_u1)
-    assert heisenberg_levels == ["sdp-u1-localized-weight-2"]
+    assert heisenberg_levels == ["auto"]
     _, _, tfim_3x3_levels, _ = C.build_case("tfim_rectangle", "3x3")
     _, _, heisenberg_3x3_levels, _ = C.build_case("heisenberg_square", "3x3")
-    assert tfim_3x3_levels == ["sdp-z2-x-parity-weight-2"]
-    assert heisenberg_3x3_levels == ["sdp-u1-triangle-weight-3"]
-    assert C.build_case("honeycomb_hardcore_boson", "2x2")[2] == ["sdp-u1-occupation-pairs"]
-    assert C.build_case("honeycomb_hardcore_boson", "3x2")[2] == ["sdp-u1-charge-weight-1"]
+    assert tfim_3x3_levels == ["auto"]
+    assert heisenberg_3x3_levels == ["auto"]
+    assert C.build_case("honeycomb_hardcore_boson", "2x2")[2] == ["auto"]
+    assert C.build_case("honeycomb_hardcore_boson", "3x2")[2] == ["auto"]
     assert [len(block) for block in C.fermion_linear_u1_gram_bases(4)] == [4, 5, 4]
     # Toric code: termwise SOS is exact and tight; DMRG reaches it.
     exact, best, _ = _check_case("toric_code", "2", levels=["termwise"], chi_values=(8, 16), sdp_tolerance=1e-12)   # exactly tight
@@ -150,7 +191,8 @@ def main() -> int:
     # -1, 0, +1 have 32, 33, and 32 words.  Weight two would have 4,561 words here.
     honeycomb_4x4, scope_4x4, levels_4x4, _ = C.build_case("honeycomb_hardcore_boson", "4x4")
     assert scope_4x4["particle_number"] == 8
-    assert "sdp-u1-charge-weight-1" in levels_4x4
+    assert levels_4x4 == ["auto"]
+    assert C.select_sos_method(honeycomb_4x4, scope=scope_4x4)["level"] == "sdp-u1-localized-weight-1"
     assert [len(block) for block in SDP.u1_charge_graded_gram_bases(32, 1, tuple(range(32)))] == [32, 33, 32]
 
     # A failed expensive proposal has an explicit progress terminal and remains an ordinary

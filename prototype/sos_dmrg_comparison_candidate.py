@@ -1071,16 +1071,135 @@ def lift_global_proposal_scope(hamiltonian, problem, proposal, scope, *, sparse_
     return lifted,dict(proposal,multipliers=[0.]*sector_count+proposal["multipliers"])
 
 
-def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), denominator_limit=10 ** 6,
+def select_sos_method(hamiltonian, *, scope=None, operator_algebra="auto", translation_shape=None,
+                      max_particle_dimension=256, max_pauli_words=4 ** 9, max_basis_words=512):
+    """Choose a measured structural route before allocating its complete basis.
+
+    Limits choose a method; they never truncate its mathematical denominator.
+    Model names, reference energies, and candidate phases are not consulted.
+    """
+    PH.validate_hamiltonian(hamiltonian)
+    scope = SDP.global_scope() if scope is None else scope
+    SDP.validate_energy_scope(scope, hamiltonian)
+    if not SDP.scope_invariance_replayed(scope, hamiltonian):
+        raise ValueError("requested energy scope is not invariant")
+    if operator_algebra == "auto":
+        operator_algebra = ("fermion" if hamiltonian["body"]["model_profile"]["geometry"].get("kind") == "jordan-wigner-image" else "qubit")
+    if operator_algebra not in ("qubit", "fermion"):
+        raise ValueError("operator_algebra must be qubit or fermion")
+    limits = dict(max_particle_dimension=max_particle_dimension,
+                  max_pauli_words=max_pauli_words, max_basis_words=max_basis_words)
+    if any(type(v) is not int or v < 1 for v in limits.values()):
+        raise ValueError("method-selection resource limits must be positive integers")
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    field = PH.hamiltonian_field(hamiltonian)
+    all_number = scope["kind"] == SDP.SCOPE_U1_SECTOR and scope["number_operator"]["site_labels"] == labels
+    dimension = math.comb(n, scope["particle_number"]) if all_number else None
+    words = [t["pauli_word"] for t in hamiltonian["body"]["subject"]["terms"]]
+    geometry = hamiltonian["body"]["model_profile"]["geometry"]
+    if operator_algebra == "fermion":
+        geometry = geometry.get("source_geometry", geometry)
+    if translation_shape is None and hamiltonian["body"]["model_profile"]["boundary"] == "periodic":
+        lx, ly = geometry.get("Lx"), geometry.get("Ly")
+        if type(lx) is int and type(ly) is int and lx > 0 and ly > 0 and n % (lx * ly) == 0:
+            translation_shape = (lx, ly, n // (lx * ly))
+    # An absent lattice action means identity translation, never an assumed symmetry.
+    shape = tuple(translation_shape) if translation_shape is not None else (1, 1, n)
+    rejected = []
+    def selected(level, reason, controls=None):
+        return {"policy": "structural-sos-selection-v1", "level": level, "reason": reason,
+                "site_count": n, "operator_algebra": operator_algebra, "complete_particle_dimension": dimension,
+                "complete_pauli_word_count": 4 ** n, "limits": limits,
+                "declined_routes": rejected, "controls": controls or {}}
+    if operator_algebra == "qubit" and 4 ** n <= max_pauli_words and not field.depth and all(w.count("Y") % 2 == 0 for w in words):
+        try:
+            require_su2_invariance(hamiltonian)
+            # The complete verifier checks every signed-axis map and translation.
+            # Open graphs use identity translations unless an action is explicit.
+            if hamiltonian["body"]["model_profile"]["boundary"] != "periodic" and translation_shape is None:
+                shape = (1, 1, n)
+            SDP.compile_krylov_sos_problem(hamiltonian, shape, energy_scope=scope)
+        except (ValueError, SDP.SDPGroundEnergyRejected) as exc:
+            rejected.append({"route": "krylov", "reason": str(exc)})
+        else:
+            return selected("sdp-krylov-sos-multiplier", "small rational spin-invariant complete spectral algebra",
+                            {"translation_shape": shape, "solver_tolerance": 1e-6})
+    if operator_algebra == "qubit" and all_number and 2 <= scope["particle_number"] < n and dimension <= max_particle_dimension:
+        try:
+            SDP.compile_particle_sos_problem(hamiltonian, energy_scope=scope)
+        except SDP.SDPGroundEnergyRejected as exc:
+            rejected.append({"route": "complete-particle", "reason": str(exc)})
+        else:
+            return selected("sdp-complete-particle-sos", "complete fixed-number Gram fits the resource budget",
+                            {"solver_tolerance": 1e-6})
+    if all(PH.multiply_pauli_words(a, b)[0][1] == 0 for i, a in enumerate(words) for b in words[i+1:]):
+        return selected("termwise", "commuting terms; lower-bound tightness still requires comparison")
+    if operator_algebra == "fermion" and all_number:
+        quadratic_words = 2 * n * n + n + 1
+        degree = 2 if quadratic_words <= max_basis_words else 1
+        if 3 * n + 1 + math.comb(n, 2) > max_basis_words:
+            return selected("termwise", "linear CAR basis exceeds resource budget; explicit termwise lower bound")
+        controls = {"translation_algebra": "fermion", "solver_tolerance": 1e-8,
+                    "denominator_limit": 10 ** 9, "solver_max_iterations": 30000}
+        if translation_shape is not None:
+            controls["translation_shape"] = tuple(translation_shape)
+        if degree == 2:
+            controls["sparse_multipliers"] = True
+            if n > 8:
+                controls["solver"] = "SCS"
+        return selected("sdp-u1-car-degree-2" if degree == 2 else "sdp-u1-car-occupation-pairs",
+                        "CAR-informed fixed-degree hierarchy within the declared basis budget", controls)
+    weight = 2 if 1 + 3 * n + 9 * math.comb(n, 2) <= max_basis_words else 1
+    if 1 + 3 * n > max_basis_words:
+        return selected("termwise", "weight-one global basis exceeds resource budget; explicit termwise lower bound")
+    controls = {"solver_tolerance": 1e-8, "denominator_limit": 10 ** 9}
+    if all_number:
+        return selected("sdp-u1-localized-weight-%d" % weight, "number-localized Pauli hierarchy within basis budget", controls)
+    try:
+        require_x_parity_invariance(hamiltonian)
+    except ValueError:
+        level = "sdp-weight-%d" % weight
+    else:
+        level = "sdp-z2-x-parity-weight-%d" % weight
+    return selected(level, "Pauli hierarchy with verified parity where applicable", controls)
+
+
+def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("auto",), denominator_limit=None,
             solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False,
-            translation_shape=None, translation_algebra="qubit", sparse_multipliers=False, real_momentum_irreps=False,
-            sector_diagonal_repair=False, proposal_directory: Path | None = None):
+            translation_shape=None, translation_algebra="auto", sparse_multipliers=False, real_momentum_irreps=False,
+            sector_diagonal_repair=False, proposal_directory: Path | None = None, method_budget=None):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
     reopenable evidence; the floats are summaries).  ``solver=None`` selects Clarabel for small
     bases and SCS for larger ones; the choice is an operational control and never affects what
     the exact replayer accepts."""
+    if tuple(levels) == ("auto",):
+        selection = select_sos_method(hamiltonian, scope=scope, operator_algebra=translation_algebra,
+                                     translation_shape=translation_shape, **(method_budget or {}))
+        controls = dict(selection["controls"])
+        for key, value in (("denominator_limit", denominator_limit), ("solver", solver),
+                           ("real_gram", real_gram), ("solver_tolerance", solver_tolerance)):
+            if value is not None:
+                controls[key] = value
+        if solver_max_iterations != 50_000:
+            controls["solver_max_iterations"] = solver_max_iterations
+        for key, value in (("sparse_multipliers", sparse_multipliers),
+                           ("real_momentum_irreps", real_momentum_irreps),
+                           ("sector_diagonal_repair", sector_diagonal_repair)):
+            if value:
+                controls[key] = value
+        entries = run_sos(hamiltonian, scope=scope, levels=[selection["level"]],
+                          solver_progress=solver_progress, proposal_directory=proposal_directory, **controls)
+        for entry in entries:
+            entry["selection"] = selection
+        return entries
+    if "auto" in levels:
+        raise ValueError("auto must be the sole requested level")
+    if translation_algebra == "auto":
+        translation_algebra = "qubit"
+    denominator_limit = 10 ** 6 if denominator_limit is None else denominator_limit
     out = []
     scalar_levels=("sdp-su2-weight-3-scalar-optimality","sdp-su2-weight-3-plaquette-optimality",
                    "sdp-su2-weight-3-stationary-optimality")
@@ -1419,58 +1538,35 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
 # ---------------------------------------------------------------------------
 
 def build_case(name: str, size: str):
-    """Return (hamiltonian, scope, sos_levels, chi_values) for one case and size label."""
+    """Return one exact case and scope; current structural selection owns defaults."""
     if name == "toric_code":
-        L = int(size)
-        return PH.toric_code(L, L), None, ["termwise"], (16, 32, 64)
+        length = int(size)
+        return PH.toric_code(length, length), None, ["auto"], (16, 32, 64)
+    lx, ly = map(int, size.split("x"))
     if name == "tfim_rectangle":
-        lx, ly = map(int, size.split("x"))
-        n = lx * ly
-        levels = ["sdp-z2-x-parity-weight-%d" % (2 if n <= 9 else 1)]
-        return tfim_rectangle(lx, ly), None, levels, (16, 32, 64)
+        return tfim_rectangle(lx, ly), None, ["auto"], (16, 32, 64)
     if name == "heisenberg_square":
-        lx, ly = map(int, size.split("x"))
-        n = lx * ly
         boundary = "periodic" if min(lx, ly) >= 3 else "open"
-        hamiltonian = heisenberg_square(lx, ly, boundary=boundary)
-        # SU(2) invariance implies that the minimal-|Sz| sector contains a representative
-        # of every spin multiplet, hence also a global ground state.
-        scope = SDP.u1_sector_scope(hamiltonian, n // 2)
-        levels = (["sdp-u1-triangle-weight-3"] if (lx, ly) == (3, 3) else
-                  ["sdp-u1-localized-weight-%d" % (2 if n <= 9 else 1)])
-        return hamiltonian, scope, levels, (16, 32, 64)
+        h = heisenberg_square(lx, ly, boundary=boundary)
+        # SU(2) implies that minimal |Sz| contains a global ground representative.
+        return h, SDP.u1_sector_scope(h, lx * ly // 2), ["auto"], (16, 32, 64)
+    cells = lx * ly
     if name == "honeycomb_hardcore_boson":
-        lx, ly = map(int, size.split("x"))
-        hamiltonian = honeycomb_hardcore_boson(lx, ly)
-        cells = lx * ly
         if cells % 2:
             raise ValueError("filling one half needs an even cell count")
-        scope = SDP.u1_sector_scope(hamiltonian, cells // 2)
-        # This comparison profile has V1=0. Small occupation blocks give a
-        # more stable certificate at eight sites; at twelve sites the added
-        # pair constraints did not improve the optimum. Keep the cheaper
-        # charge-weight-one default above eight sites (explicit levels remain
-        # available). See the 2026-09-05 model-relations experiment.
-        levels = ["sdp-u1-occupation-pairs" if 2 * cells <= 8 else "sdp-u1-charge-weight-1"]
-        return hamiltonian, scope, levels, (32, 64, 128)
-    if name == "checkerboard_hardcore_boson":
-        lx, ly = map(int, size.split("x"))
-        hamiltonian = checkerboard_hardcore_boson(lx, ly)
-        cells = lx * ly
+        h, number = honeycomb_hardcore_boson(lx, ly), cells // 2
+    elif name == "checkerboard_hardcore_boson":
         if cells % 4:
             raise ValueError("filling one quarter needs a cell count divisible by four")
-        scope = SDP.u1_sector_scope(hamiltonian, cells // 4)
-        levels = ["sdp-u1-occupation-pairs"]
-        return hamiltonian, scope, levels, (32, 64, 128)
-    if name == "honeycomb_spinless_fermion":
-        lx, ly = map(int, size.split("x"))
-        cells = lx * ly
+        h, number = checkerboard_hardcore_boson(lx, ly), cells // 4
+    elif name == "honeycomb_spinless_fermion":
         if cells % 3:
             raise ValueError("filling one third needs a cell count divisible by three")
-        _, pauli = honeycomb_spinless_fermion(lx, ly)
-        scope = SDP.u1_sector_scope(pauli, cells // 3)
-        return pauli, scope, ["sdp-u1-car-occupation-pairs"], (32, 64, 128)
-    raise ValueError("unknown case %r" % name)
+        _, h = honeycomb_spinless_fermion(lx, ly)
+        number = cells // 3
+    else:
+        raise ValueError("unknown case %r" % name)
+    return h, SDP.u1_sector_scope(h, number), ["auto"], (32, 64, 128)
 
 
 DEFAULT_SIZES = {
@@ -1518,7 +1614,7 @@ def retain_exact_documents(entries: list, directory: Path, root: Path) -> None:
 
 
 def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, quick=False,
-             sos_only=False, levels_override=None, denominator_limit=10 ** 6, real_gram=None,
+             sos_only=False, levels_override=None, denominator_limit=None, real_gram=None,
              solver=None, solver_tolerance=None, solver_max_iterations=50_000,
              solver_progress=False, translation_shape=None, translation_algebra="qubit", sparse_multipliers=False,
              real_momentum_irreps=False, sector_diagonal_repair=False,
@@ -1540,6 +1636,8 @@ def run_case(name: str, sizes: Sequence[str] | None = None, *, chi_values=None, 
         except ComparisonDependencyMissing as exc:
             row["exact_diagonalization"] = None
             row["exact_diagonalization_note"] = str(exc)
+        if levels == ["auto"] and name == "honeycomb_spinless_fermion":
+            translation_algebra = "fermion"
         row["sos"] = run_sos(hamiltonian, scope=scope, levels=levels,
                              denominator_limit=denominator_limit, real_gram=real_gram, solver=solver,
                              solver_tolerance=solver_tolerance, solver_max_iterations=solver_max_iterations,
@@ -1648,7 +1746,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--translation-shape", help="LxxLy or LxxLyx(cell sites); exact translation checks, momentum blocks and shared local cones")
     parser.add_argument("--translation-algebra", choices=("qubit", "fermion"), default="qubit",
                         help="translation acts on qubits or CAR modes (including Jordan-Wigner signs)")
-    parser.add_argument("--denominator-limit", type=int, default=10 ** 6,
+    parser.add_argument("--denominator-limit", type=int,
                         help="rational certificate rounding denominator (search control)")
     args = parser.parse_args(argv)
     selected_cases = args.cases.split(",")

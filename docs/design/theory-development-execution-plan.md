@@ -84,11 +84,11 @@ proposition-sized non-weakening control. M0/P1-R changes repository shape, not
 mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
-P1-R123 is the latest protected refactor code checkpoint. It retires the
-proposal-only Atlas MC1--MC4 registry cluster while retaining the
-identity-domain successor and current scientific vertical. The current tree
-contains 652 executable sources and 270,967 lines, still far above both exit
-ceilings. P1-R122 remains the protected predecessor. The next cut begins from
+P1-R124 is the latest protected refactor code checkpoint. It retires the
+historical positive-strata launch/test cluster while retaining its frozen
+evidence, shared exact kernels, and scientific boundary. The current tree
+contains 647 executable sources and 268,826 lines, still far above both exit
+ceilings. P1-R123 remains the protected predecessor. The next cut begins from
 a fresh whole-consumer, dynamic-binding, artifact, and protected-computation
 audit; chronological or tiny wrapper deletion is not an acceptable substitute.
 

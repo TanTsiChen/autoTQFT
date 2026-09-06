@@ -84,11 +84,11 @@ The inventory gate rejects unclassified source, a flat `prototype/*.py` live
 owner, live imports/includes of non-live source, non-live package initializers,
 live `sys.path` mutation, and live cross-stage private calls.
 
-At protected checkpoint P1-R123, the 66-source/17,993-line live core owns the
-proposal-to-retained-result vertical and repository gates. The remaining 586
-claim-scoped sources and 252,974 lines are named laboratory experiments,
+At protected checkpoint P1-R124, the 66-source/17,993-line live core owns the
+proposal-to-retained-result vertical and repository gates. The remaining 581
+claim-scoped sources and 250,833 lines are named laboratory experiments,
 qualifications, or independent kernels, not extra architecture stages. The
-whole executable checkout is 652 sources and 270,967 lines, above the P1-R
+whole executable checkout is 647 sources and 268,826 lines, above the P1-R
 ceilings of 300 sources and 120,000 lines.
 
 Lifecycle classification prevents dependency drift but does not grant a
@@ -113,12 +113,12 @@ comparison, and targeted A1 bridge decisions. Unresolved source records remain
 unresolved. No repository cut may turn an archived observation into source
 truth, external-error disposition, novelty, release, or product authority.
 
-P1-R123 is the latest checkpoint. It retires the proposal-only Atlas MC1--MC4
+P1-R124 is the latest checkpoint. It retires the historical positive-strata
+launch/test cluster while retaining its frozen evidence, shared exact kernels,
+and scientific boundary. P1-R123 retired the proposal-only Atlas MC1--MC4
 registry cluster while retaining the identity-domain successor and current
-scientific vertical. P1-R122 retired the stopped profiled R4 campaign while
-retaining ordinary causal attempts and the direct complete R4
-proposal/verifier/C6/SP2 route. Detailed chronology and controls belong to
-their dated reports, not this live architecture owner.
+scientific vertical. Detailed chronology and controls belong to their dated
+reports, not this live architecture owner.
 
 ## 4. Proposal lanes and methods
 

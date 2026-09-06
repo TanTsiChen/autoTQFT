@@ -68,9 +68,9 @@ more cheaply.
    the 1,793-relation context. Inspect and preflight that tail before one
    frozen run; do not combine it with an artifact bridge, another model arm,
    or F compilation.
-2. **P1-R: contract the repository between bounded science nodes.** P1-R123 at
-   `ceb0c73f` is the protected code checkpoint: 66 live-core plus 586
-   claim-scoped executables, 652 sources and 270,967 lines. Select a whole
+2. **P1-R: contract the repository between bounded science nodes.** P1-R124 at
+   `76126648` is the protected code checkpoint: 66 live-core plus 581
+   claim-scoped executables, 647 sources and 268,826 lines. Select a whole
    obsolete consumer or fixed-workload kernel cutover, prove that the retained
    owner is not scientifically weaker, and remove the predecessor without a
    wrapper. The current documentation-chronology contraction is independent of
@@ -126,11 +126,11 @@ complete only when the physical checkout is at most 300 executable sources and
 120,000 physical source lines, or a later reviewed engineering decision changes
 that ceiling.
 
-The current checkpoint is P1-R123 at `ceb0c73f`:
+The current checkpoint is P1-R124 at `76126648`:
 
 - 66 live-core sources and 17,993 live-core lines;
-- 586 claim-scoped sources and 252,974 claim-scoped lines; and
-- 652 executable sources and 270,967 lines in total.
+- 581 claim-scoped sources and 250,833 claim-scoped lines; and
+- 647 executable sources and 268,826 lines in total.
 
 This remains far above both ceilings. Lifecycle classification prevents code
 from silently entering the live graph; it does not justify retention or
@@ -164,12 +164,12 @@ performance need. Language migration occurs inside the same fixed-workload
 cutover, solver review precedes verifier migration, and no parallel replacement
 framework survives acceptance.
 
-P1-R123 retired the proposal-only Atlas MC1--MC4 registry cluster while
-retaining the identity-domain successor and current scientific vertical.
-P1-R122 is its protected predecessor and retired the stopped R4 profile
-campaign while retaining ordinary attempts and the direct complete R4 path.
-Earlier units and exact controls are indexed by the
-[P1-R123 report](reports/p1-r123-proposal-only-atlas-registry-contraction-2026-09-05.md)
+P1-R124 retired the historical positive-strata launch/test cluster while
+retaining its frozen manifest and result, shared exact kernels, and current
+scientific vertical. P1-R123 is its protected predecessor and retired the
+proposal-only Atlas MC1--MC4 registry cluster. Earlier units and exact controls
+are indexed by the
+[P1-R124 report](reports/p1-r124-historical-positive-strata-launcher-contraction-2026-09-05.md)
 and the
 [capability-preservation audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md).
 

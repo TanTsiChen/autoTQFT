@@ -28,6 +28,10 @@ committing:
 4. stage only the coherent unit; and
 5. use an outcome-oriented message.
 
+For substantive new commits, include a body explaining why the change is
+needed and which focused validation passed. Keep existing scientific source
+hashes stable; this rule does not require rewriting historical commit messages.
+
 A commit does not require every repository test when focused coverage is clear.
 Do not keep several already coherent, focused-tested increments in one mutable
 worktree merely to avoid local history. Create a local commit at a semantic

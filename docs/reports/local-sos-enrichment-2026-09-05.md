@@ -8,7 +8,7 @@ refinement of retained certificates). The maintained scientific boundary is
 the [SDP contract](../design/sdp-ground-energy-evidence-candidate.md).
 
 The subject is the same four finite, fixed-number lattice tests as the
-[structural audit](2026-09-05-structured-sos-model-audit.md). This experiment
+[structural audit](structured-sos-model-audit-2026-09-05.md). This experiment
 implements stronger local cones, not just lossless symmetry reduction. It
 does **not** establish the requested absolute total-energy accuracy of
 `1e-4`, scalable accuracy at that tolerance, a thermodynamic result, or an

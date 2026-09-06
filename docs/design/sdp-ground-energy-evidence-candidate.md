@@ -52,10 +52,10 @@ components share a multiplicity matrix across the original charge blocks.
 This global proposal can be lifted to a declared fixed-Sz certificate and
 replayed there; it does not average a fixed-Sz scope under SU(2). No
 full-system RDM implementation is used by these levels.
-The [four-model structural audit](../reports/2026-09-05-structured-sos-model-audit.md)
+The [four-model structural audit](../reports/structured-sos-model-audit-2026-09-05.md)
 records exact symmetry assumptions, matched costs, conditioning failures,
 and remaining local-constraint directions without claiming 1e-4 accuracy.
-The [local-enrichment experiment](../reports/2026-09-05-local-sos-enrichment.md)
+The [local-enrichment experiment](../reports/local-sos-enrichment-2026-09-05.md)
 records the added bond/path/star/corner cones and independent charge-family
 repair, including inconclusive numerical solves and the remaining gaps.
 
@@ -638,7 +638,7 @@ do not promise an absolute total-energy gap of `1e-4`. U(1) and global SU(2)
 levels must be compared separately: for SU(2)-invariant spin-half H, minimal
 |Sz| contains a member of every spin multiplet, hence the true ground energies
 coincide, but their truncated SDP optima need not.
-The [QMBCertify audit and bounded comparison](../reports/2026-09-05-ground-optimality-su2.md)
+The [QMBCertify audit and bounded comparison](../reports/ground-optimality-su2-2026-09-05.md)
 records the actual results, including the unchanged best Heisenberg incumbent
 and the exact-field Fourier follow-up. Implementation is not a `1e-4`
 precision result.
@@ -653,7 +653,7 @@ weight-two relaxation but is not the full weight-three level. On the 3x3
 periodic Heisenberg rectangle, the six triangles are its three rows and three
 columns; the basis has 514 words in blocks `6,54,117,160,117,54,6`. No ground
 total-spin assumption or ED-derived constraint enters the selection.
-The [nine-spin triangle experiment](../reports/2026-09-05-heisenberg-triangle-sos.md)
+The [nine-spin triangle experiment](../reports/heisenberg-triangle-sos-2026-09-05.md)
 records the matched numerical proposals and exactly certified improvements.
 
 The explicit `sdp-u1-triangle-corners` level retains the entire triangle
@@ -1023,10 +1023,11 @@ Using the minimal-`|Sz|` sector for the Heisenberg rows additionally relies on
 the exact SU(2) symmetry of this Hamiltonian and must not be copied to a merely
 U(1)-invariant spin model.
 
-SOS produces lower bounds and DMRG upper values, so they bracket the exact energy
-and are not expected to coincide; the gap measures the relaxation level, not an
-error.  For commuting stabilizer models the termwise bound is already exact
-(toric code: `-2 L^2`).  The per-model test
+SOS produces certified lower bounds; floating-point DMRG values remain
+upper estimates until their state expectations are separately certified. Their
+difference can include relaxation, solver, certificate-repair and reference
+errors; it is not automatically a rigorous bracket. For commuting stabilizer
+models the termwise bound is already exact (toric code: `-2 L^2`).  The per-model test
 (`sos_dmrg_comparison_candidate_test.py`) asserts only the bracket ordering,
 the byte-exact replay of every retained problem, certificate, and receipt, and
 the DMRG-versus-ED agreement at tiny sizes, plus an observed closeness lock
@@ -1043,61 +1044,15 @@ locks the operator identities.  The comparison test requires TeNPy and the
 solver environment and exits with `DEPENDENCY_MISSING` otherwise; the
 reconstruction test needs only the pinned environment.
 
-Results of the 2026-09-04 run, with the U(1)-blocked honeycomb certificate added
-on 2026-09-05 (energies; every SOS value is an exactly replayed certificate,
-DMRG at the largest bond dimension, ED dense where available):
-
-| model, size (qubits) | termwise | local-block | bond-pair block | weight-2 / U(1)-blocked | DMRG | ED |
-|---|---|---|---|---|---|---|
-| toric code 2x2 (8) | -8 | -- | -- | -- | -8.000 | -8.000 |
-| toric code 3x3 (18) | -18 | -- | -- | -- | -18.000 | -- |
-| TFIM 2x2 (4) | -3 | -2.2362 | -2.1551 | -2.13611 | -2.13578 | -2.13578 |
-| TFIM 2x3 (6) | -4.75 | -3.4731 | -3.3247 | -3.24770 | -3.24696 | -3.24696 |
-| TFIM 3x3 (9) | -7.5 | -5.4090 | -5.1505 | -- | -4.94853 | -4.94853 |
-| Heisenberg 2x2 (4) | -2.5 | -2.5000 | -1.71655 | -1.71535 | -1.71525 | -1.71525 |
-| Heisenberg 2x3 (6) | -4.25 | -4.2501 | -2.8443 | -2.65589 | -2.65503 | -2.65503 |
-| Heisenberg 3x3 torus (9) | -11.25 | -11.2502 | -3.7673 | -3.8435 (numerical -3.6485) | -3.32623 | -3.32623 |
-| honeycomb boson 2x2, N=2 (8) | -23.41 | -11.7055 | pending | -4.74641 (U(1), numerical -4.74328255) | -4.74328 | -4.74328 |
-| honeycomb boson 3x2, N=3 (12) | -48.81 | -22.5340 | -- | -- | -7.16381 | -7.16381 |
-| checkerboard boson 2x2, N=1 (8) | -90.63 | -6.0009 | -3.2824 (numerical -3.2642) | -- | -2.00000 | -2.00000 |
-| checkerboard boson 4x2, N=2 (16) | -181.25 | -12.0013 | -- | -- | -4.09018 | -- |
-| honeycomb fermion 3x2, N=2 (12) | -55.81 | -- | -- | -- | -4.78058 | -4.78058 |
-
-The weight-two level is within `4e-4` of the exact energy on four qubits and
-within `9e-4` on six qubits; both are observations on these instances (the
-residue includes the fixed-denominator rounding), not a completeness property
-of the level.  On the 3x3 Heisenberg torus its unrounded optimum is
-`-3.6485` against exact `-3.3262`, so level two closes most but not all of the
-frustrated two-dimensional gap at nine sites, and its certified value `-3.8435`
-lost a further `0.2` to certification: the first-order solver returns a
-near-boundary Gram matrix, fixed-denominator rounding pushes a few eigenvalues
-slightly negative, and the uniform diagonal repair costs the bound the shift
-times the 352-word basis size.  Finer denominators (at higher replay cost) or a
-symmetry-reduced basis remove that loss; it is not a property of the
-relaxation.  The bond-pair-block level, one 64-word block per pair of bonds
-sharing a site, is the cheapest level that represents bond competition
-(monogamy): it moves the 3x3 Heisenberg bound from `-11.25` to `-3.767` and
-TFIM 3x3 from `-7.5` to `-5.15` in about a minute each, so it is the practical
-validation level for frustrated non-commuting models until symmetry reduction
-makes weight two affordable.  The local-block level improves on termwise wherever the
-Hamiltonian words on one bond do not already share a common eigenvector (it
-coincides with termwise for the isotropic Heisenberg bonds), and the termwise
-level alone is far below the sector energies of the boson and fermion models,
-whose density terms and Jordan--Wigner strings inflate the sum of absolute
-coefficients.  Closing those brackets needs the weight-two (or symmetry-reduced)
-relaxation at larger sizes, which the exact field replay currently makes the
-cost-limiting step.  A diagnostic on the 2x2 honeycomb boson confirms this: the
-termwise and local-block levels contain no Gram block coupling the multiplier's
-`Z` words to the hopping words, so they bound every particle-number sector at
-once (global exact minimum `-7.83` at `N = 4`), and termwise additionally sums
-one bond minimum per coupled pair (28 pairs, 7 per site) while the exact energy
-scales with the two particles.  The unreplayed weight-two SDP objective is
-`-4.740` in the `N = 2` sector (exact `-4.743`) and `-7.854` globally (exact
-`-7.831`), so the level-two relaxation closes the gap in both scopes. The U(1)
-decomposition retains all 277 words but lowers the largest exact PSD check from
-277 to 93 and the real embedded cone entries from 306,916 to 73,636. On the
-fixed-number problem SCS returned `-4.74328254883`; rational projection, common
-PSD repair, and exact degree-four-field replay certified `-4.746411895`.
+The [retained benchmark table](../reports/sos-retained-benchmarks-2026-09-07.md)
+records the best retained certificate for each of the thirteen original
+model/size comparisons, with method, numerical reference difference, measured
+construction/replay time and evidence location. The earlier unretained float
+table is not evidence for this contract. The four difficult comparisons now
+meet absolute total-energy `1e-4`; complete-particle and spectral SOS supply
+two of those results, so this does not demonstrate convergence of one local
+low-degree hierarchy. Use structural `auto` selection for a new run; the best
+historical certificate need not use today's fastest construction route.
 
 ## Verdict semantics
 

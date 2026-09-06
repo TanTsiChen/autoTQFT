@@ -11,7 +11,7 @@ Scientific owner: [SDP evidence contract](../design/sdp-ground-energy-evidence-c
 This experiment targets absolute **total-energy** difference `1e-4` against
 the retained ED/DMRG references on four fixed finite Hamiltonians and particle
 sectors; reference values and their scope review are in the
-[earlier local-enrichment comparison](2026-09-05-local-sos-enrichment.md).
+[earlier local-enrichment comparison](local-sos-enrichment-2026-09-05.md).
 A certified SOS lower bound and a numerical ED/DMRG estimate are not
 a rigorously certified two-sided energy bracket. ED/DMRG states and energies
 are never inputs to the SOS construction. No full-system RDM or occupation-

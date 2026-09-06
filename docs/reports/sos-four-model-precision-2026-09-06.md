@@ -15,7 +15,7 @@ four models. The numerical references are not certified upper bounds.
 
 The first two use the previously retained quadratic CAR and hard-core
 particle SOS certificates described in the
-[shared-correlation report](2026-09-05-shared-correlation-sos.md#retained-results).
+[shared-correlation report](shared-correlation-sos-2026-09-05.md#retained-results).
 Their complete problem, certificate and receipt hashes were reopened again
 for this comparison. No numerical solver or expensive exact replay was
 repeated for those already qualified retained results.
@@ -23,7 +23,7 @@ repeated for those already qualified retained results.
 The Heisenberg result uses exact spectral algebra and a positive SOS
 multiplier. Its degree-47 annihilator accounts for all 262144 original Pauli
 coordinates through 635 exact symmetry coordinates. The
-[spin report](2026-09-06-sos-krylov-spin-result.md) records the full proof
+[spin report](sos-krylov-spin-result-2026-09-06.md) records the full proof
 boundary, source, evidence and measured 2.441-second SOS computation.
 
 ## Complete three-particle honeycomb result

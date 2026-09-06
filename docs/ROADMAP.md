@@ -688,7 +688,7 @@ the verifier opaque.
 ### Scoped SOS precision work
 
 The four fixed-model absolute total-energy `1e-4` comparisons are complete;
-see the [retained result report](reports/2026-09-06-sos-four-model-precision.md).
+see the [retained result report](reports/sos-four-model-precision-2026-09-06.md).
 No further hierarchy increase or repeated solve is required for this scope.
 Preserve their original Hamiltonians, particle sectors and immutable evidence.
 The complete fixed-particle and exact spectral methods must remain labelled

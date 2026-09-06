@@ -1,6 +1,6 @@
 # Audit of the number-sector reduction proposal
 
-This dated method audit follows the [bounded hierarchy trials](2026-09-06-sos-hierarchy-increment.md)
+This dated method audit follows the [bounded hierarchy trials](sos-hierarchy-increment-2026-09-06.md)
 at source `6a282ad2`. It examines a suggested explanation for certificate
 repair loss, not a new SOS solve or lower bound. The scientific owner remains
 the [SDP evidence contract](../design/sdp-ground-energy-evidence-candidate.md).

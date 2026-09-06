@@ -467,8 +467,6 @@ the requested comparison did not establish the target. Existing SOS output
 stages are never overwritten; use a fresh run for a new attempt. Numerical
 ED/DMRG comparisons are not certified two-sided brackets.
 
-The repo copy of `$sos-lattice-energy` is
-`.claude/skills/sos-lattice-energy/`. To make it discoverable by Codex outside
-this checkout, copy that folder to `${CODEX_HOME:-$HOME/.codex}/skills/`.
-The repository copy remains the reviewed source; update the installed copy
-when the skill changes.
+The repository's reviewed [SOS skill](../.claude/skills/sos-lattice-energy/SKILL.md)
+and its linked run reference contain the reusable method and execution guidance.
+Agent-specific installation and UI configuration belong to local tooling.

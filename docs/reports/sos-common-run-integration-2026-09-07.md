@@ -3,7 +3,7 @@
 This implementation report covers the shared ED/DMRG model/run-config consumer,
 structural SOS defaults and reusable agent guidance. It is not a release or a
 new larger-lattice precision result. The previous four fixed-model results
-remain in [their retained report](2026-09-06-sos-four-model-precision.md).
+remain in [their retained report](sos-four-model-precision-2026-09-06.md).
 
 ## Interface and method boundary
 
@@ -100,4 +100,4 @@ reconstruction and full six-family SOS/ED/DMRG regression all passed. The
 ordinary G0/G1 development gate, including the new CLI boundary registrations,
 passed. Vendored contracts match the reference commit byte for byte; changed
 Markdown links, environment dependency consistency and skill validation also
-passed. The installed Codex skill matches all three repository skill files.
+passed.

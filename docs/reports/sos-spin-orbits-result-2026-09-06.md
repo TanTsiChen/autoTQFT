@@ -56,5 +56,5 @@ This reopening checks retained bytes; it is not an independent verifier.
 The earlier `457b76bc` and `472bb5b1` attempts were stopped with exit 143 when
 qualified faster preparation/equation representations were available. They
 returned no certificate and supply implementation/resource diagnostics only.
-The [structure report](2026-09-06-sos-structure-optimization.md) records the
+The [structure report](sos-structure-optimization-2026-09-06.md) records the
 matched controls underlying these changes. No partial solver state was resumed.

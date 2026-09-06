@@ -691,7 +691,7 @@ LLM/symmetry chain.
 All four fixed finite-model total-energy comparisons have retained `1e-4`
 successes: honeycomb spinless fermion N=2, checkerboard hard-core boson N=2,
 honeycomb hard-core boson N=3, and Heisenberg 3x3 N=4. The
-[completed comparison report](docs/reports/2026-09-06-sos-four-model-precision.md)
+[completed comparison report](docs/reports/sos-four-model-precision-2026-09-06.md)
 records exact scopes, all four bounds, reference differences, sources and
 reopened evidence. The new honeycomb and Heisenberg reference differences
 are `1.104869222756e-6` and `2.845118380534e-7`; their SOS computations took
@@ -712,7 +712,7 @@ The SOS branch also has a shared model/run-config consumer and automatic
 structural method selection, with an experimental common energy-bound artifact
 and an ED-style timing/result sidecar. Inputs use the unchanged ED/DMRG
 `run.toml` convention plus an explicitly resolved exact operator and scope.
-The [integration report](docs/reports/2026-09-07-sos-common-run-integration.md)
+The [integration report](docs/reports/sos-common-run-integration-2026-09-07.md)
 records focused controls and faster checkerboard complete-particle routing.
 The [SOS skill](.claude/skills/sos-lattice-energy/SKILL.md) captures method and
 cost decisions for later models. This is a usable claim-scoped candidate

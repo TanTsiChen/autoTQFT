@@ -4,8 +4,8 @@ This dated experiment tests whether larger shared operator spans improve the
 two remaining finite-model total-energy comparisons to `1e-4`. The scientific
 owner is the [SDP evidence contract](../design/sdp-ground-energy-evidence-candidate.md).
 The exact model definitions, conventions, sectors and reference review remain
-in the [local-enrichment report](2026-09-05-local-sos-enrichment.md); the prior
-incumbents are retained in the [shared-correlation report](2026-09-05-shared-correlation-sos.md).
+in the [local-enrichment report](local-sos-enrichment-2026-09-05.md); the prior
+incumbents are retained in the [shared-correlation report](shared-correlation-sos-2026-09-05.md).
 An exact SOS lower bound compared with a numerical ED/DMRG reference does not
 establish a certified two-sided energy bracket. Neither higher-level trial
 reaches the comparison target. No nonexistence or hierarchy impossibility

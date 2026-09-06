@@ -1,4 +1,0 @@
-interface:
-  display_name: "SOS lattice energy"
-  short_description: "Choose and verify efficient lattice SOS bounds"
-  default_prompt: "Use $sos-lattice-energy to run SOS for this model/run.toml and compare its certified lower bound with ED or DMRG."

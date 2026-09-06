@@ -4,8 +4,8 @@ These paths are relative to the autoTQFT SOS checkout. The maintained command
 and example are in `docs/INSTALL_AND_OPERATE.md`, section “SOS common stage”.
 The scientific contract is `docs/design/sdp-ground-energy-evidence-candidate.md`.
 The original four-model measurements are in
-`docs/reports/2026-09-06-sos-four-model-precision.md`; later integration
-measurements are in `docs/reports/2026-09-07-sos-common-run-integration.md`.
+`docs/reports/sos-four-model-precision-2026-09-06.md`; later integration
+measurements are in `docs/reports/sos-common-run-integration-2026-09-07.md`.
 Read measurements as instance-specific evidence, not universal runtimes.
 
 The existing `lattice_numerics` resolver owns Markdown source normalization.

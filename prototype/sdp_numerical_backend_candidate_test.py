@@ -1169,7 +1169,7 @@ def _independent_free_operator_control():
                {"XI":field.coerce(-3),"IZ":field.coerce(-6)},
                {"XI":field.coerce(1),"ZZ":field.coerce(3)},
                {"XI":field.coerce(5),"IZ":field.coerce(4),"ZZ":field.coerce(9)}]
-    reduced,lift=NB._independent_rational_operators(operators)
+    reduced,lift=NB._independent_operators(operators)
     assert len(reduced)==2 and lift.shape==(5,2)
     assert reduced==[{"XI":field.coerce(F(1,2)),"IZ":field.one()},
                      {"XI":field.coerce(F(1,3)),"ZZ":field.one()}]
@@ -1182,6 +1182,71 @@ def _independent_free_operator_control():
         for word in ("XI","IZ","ZZ"):
             actual=sum(float(op.get(word,field.zero()).as_rational())*lift[k,j] for k,op in enumerate(operators))
             assert abs(actual-q.get(word,field.zero()).to_float())<1e-15
+
+
+def _algebraic_free_operator_control():
+    field=RF.quadratic_field(2);root=field.embed(2).square_root()
+    operators=[{"XI":root,"IZ":field.one()},{"XI":2*root,"IZ":field.embed(2)}]
+    reduced,lift=NB._independent_operators(operators)
+    assert len(reduced)==1 and lift.shape==(2,1)
+    assert reduced==[{"XI":field.one(),"IZ":1/root}]
+    for op,factor in zip(operators,(root,2*root)):
+        assert op=={w:factor*v for w,v in reduced[0].items()}
+
+
+def _number_kernel_control():
+    from copy import deepcopy
+    from contextlib import redirect_stderr
+    from io import StringIO
+    # Third-order characters exercise exact sqrt(3) cancellation. No sector
+    # vectors enter construction; dense checks below are tiny qualifications.
+    for n,shape in ((4,(2,2)),(6,(3,1,2))):
+        h=_hard_core_boson_ring(n,1,2) if n==6 else C.heisenberg_square(2,2,boundary="periodic")
+        scope=SDP.u1_sector_scope(h,n//2)
+        probes,ground=C.particle_optimality_probes(h,shared_density=True)
+        p=SDP.compile_sdp_problem(h,energy_scope=scope,pauli_weight_max=2,u1_charge_graded=True,
+            number_neutral_degree=3,stationarity_probes=probes,ground_state_psd_bases=ground,sparse_multipliers=True)
+        groups,ids=NB._translation_congruences(p,h,shape,real_gram=False,number_kernel=True)
+        original,_=NB._translation_congruences(p,h,shape,real_gram=False)
+        total=lambda gs:sum(m.shape[1] for g in gs for m in g)
+        assert total(original)-total(groups)==2+3*n
+        for quotient,full in zip(groups,original):
+            original_columns=[m.getcol(c).toarray() for m in full for c in range(m.shape[1])]
+            assert all(any(np.array_equal(m.getcol(c).toarray(),column) for column in original_columns)
+                       for m in quotient for c in range(m.shape[1]))
+        for mutation in ("closure","density_stationarity","basis"):
+            bad=deepcopy(p)
+            if mutation=="closure":bad["body"]["number_neutral_degree"]=2
+            if mutation=="density_stationarity":
+                bad["body"]["constraint_operators"]=[r for r in bad["body"]["constraint_operators"] if r["role"]!=SDP.STATIONARITY_ROLE]
+            if mutation=="basis":bad["body"]["gram_blocks"][0]["basis_words"].pop()
+            try:NB._number_kernel_columns(bad,h)
+            except ValueError:pass
+            else:raise AssertionError("unqualified number kernel accepted: "+mutation)
+        if n==4:
+            values=[]
+            for kernel in (False,True):
+                q=NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-9,solver_max_iterations=10000,
+                    translation_shape=shape,number_kernel=kernel)
+                values.append(q["objective"])
+            assert abs(values[0]-values[1])<3e-6,values
+            cert,receipt,_=NB.exact_certificate_from_proposal(p,h,q,denominator_limit=10**9,sector_diagonal_repair=True)
+            assert receipt==SDP.verify_sdp_certificate(h,p,cert)
+            assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+            assert PH.parse_scalar(receipt["body"]["lower_bound"],PH.RATIONAL_FIELD).to_float()<=_ground(h,scope)+1e-9
+    h=C.honeycomb_hardcore_boson(2,1);scope=SDP.u1_sector_scope(h,2)
+    log=StringIO()
+    with redirect_stderr(log):
+        row=C.run_sos(h,scope=scope,levels=["sdp-u1-shared-hopping-number-kernel-optimality"],
+            solver="SCS",solver_tolerance=1e-9,solver_max_iterations=10000,translation_shape=(2,1,2),
+            sparse_multipliers=True,denominator_limit=10**9,sector_diagonal_repair=True)[0]
+    assert row["number_kernel"] and row["certified"],row["note"]
+    p=row["exact"]["problem"]
+    assert p["body"]["number_neutral_degree"]==3
+    assert all(len(b["basis_words"])==19 for b in p["body"]["gram_blocks"][SDP.ordinary_gram_block_count(p)+1:])
+    assert row["exact"]["receipt"]==SDP.verify_sdp_certificate(h,p,row["exact"]["certificate"])
+    assert row["lower_bound"]<=_ground(h,scope)+1e-9
+    assert "solve done objective=" in log.getvalue() and "exact replay done" in log.getvalue()
 
 
 def _scalar_kernel_stationarity_control():
@@ -1659,7 +1724,9 @@ def main() -> int:
     _scalar_pair_ground_control()
     _scalar_plaquette_ground_control()
     _independent_free_operator_control()
+    _algebraic_free_operator_control()
     _scalar_kernel_stationarity_control()
+    _number_kernel_control()
     _free_operator_translation_control()
     _su2_optimality_control()
     solvers_used = set()

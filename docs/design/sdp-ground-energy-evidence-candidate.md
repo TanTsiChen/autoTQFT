@@ -1171,3 +1171,45 @@ problem from its algebra and scope; its output remains untrusted. A new exact
 consumer repeats scope injection, all rounding, repair and complete verification.
 No partial solver iteration, repair, or verifier state is retained or resumed.
 A candidate file alone supplies no lower bound or completed run receipt.
+
+The optional `number_neutral_degree` (1, 2 or 3) replaces the legacy number
+localizer flags with C times a complete Hermitian neutral qubit ladder basis
+through that support weight, on all counted sites. It includes all density
+products and both quadratures of every density-dressed hopping monomial.
+Adjoint word pairs supply their real and imaginary Hermitian parts; only
+identically zero operators are omitted. At twelve sites and N=3, degree three
+supplies 1,751 operators of support at most four. Exact field column reduction
+after translation averaging removes only linear dependencies, with a full
+original multiplier lift. The original problem retains every operator.
+
+`sdp-u1-shared-hopping-number-kernel-optimality` combines this complete cubic
+closure with ordinary full weight two and all 19 neutral nonidentity probes
+on every connected hopping triple. Its `number_kernel` transform constructs
+`C`, `Z_i C`, `sigma_i^+ C` and `sigma_i^- C` by exact right multiplication.
+For a same-charge ordinary word R, `(P C)^dagger R = C P^dagger R`; the latter
+is a linear combination of declared neutral localizers of weight at most
+three. This also covers kernel-kernel terms: expand the extra C as a sum of
+one-site densities and a constant before counting each summand's support.
+
+Each known kernel is projected into exact translation characters over
+QQ(sqrt(3),i) and reconstructed completely. Exact complex elimination chooses
+pivot coordinates in each character; removing those original character
+columns leaves a complete complement to the kernel. An invertible probe
+basis change makes the complementary principal Gram PSD, while every removed
+cross term moves to the checked free-operator span. Conversely, every quotient
+Gram injects through the surviving original columns into the original ambient
+matrix. Deleted columns need not themselves lie in the kernel. No numerical
+rank threshold, sector-state enumeration or momentum-sector assumption enters.
+The transform currently requires full counted-site scope, ordinary full
+weight two, complex qubit characters of order dividing twelve and complete
+neutral closure through `min(3,n)`.
+
+The global density D block has the additional conserved probe `K=sum_i Z_i`.
+For Q=Z_i, `D(K,Q)=K[H,Q]/2` and `D(Q,K)=D(K,Q)^dagger`; the latter is generally
+nonzero. Since `K=(n-2N_0)I-2C`, its cross terms are combinations of the explicitly
+retained density stationarity operators and C times their two-local summands.
+The transform checks those stationarity operators, then removes one trivial
+character coordinate. Local triple D blocks are unchanged. Twelve-site N=3
+has 37 independent ordinary right-C directions and one global density
+D direction. This is a lossless quotient after full free closure, not a
+promise of strict feasibility, numerical convergence or target accuracy.

@@ -1085,12 +1085,13 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     scalar_levels=("sdp-su2-weight-3-scalar-optimality","sdp-su2-weight-3-plaquette-optimality",
                    "sdp-su2-weight-3-stationary-optimality")
     for level in levels:
+        number_kernel_level=level=="sdp-u1-shared-hopping-number-kernel-optimality"
         if sparse_multipliers and level not in (
                 "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
                 "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                 "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                 "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
-                "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality",
+                "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality", "sdp-u1-shared-hopping-number-kernel-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                 "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality",
                 "sdp-su2-weight-3-stationary-optimality",
@@ -1144,7 +1145,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                              "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                              "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                              "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
-                             "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"):
+                             "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality", "sdp-u1-shared-hopping-number-kernel-optimality"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
@@ -1180,10 +1181,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                                "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                                "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
-                               "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"):
+                               "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality", "sdp-u1-shared-hopping-number-kernel-optimality"):
                     fermionic = "car" in level
                     density_degree = int(level.rsplit("-", 1)[1]) if "-density-" in level else 2
-                    if level in ("sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"):
+                    if level in ("sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality", "sdp-u1-shared-hopping-number-kernel-optimality"):
                         n=len(hamiltonian["body"]["subject"]["site_labels"])
                         bases=SDP.u1_charge_graded_gram_bases(n,min(2,n),tuple(range(n)))
                     else:
@@ -1191,7 +1192,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                            density_degree=density_degree)
                     _progress("shared particle correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
                     probes, psd_bases = (particle_optimality_probes(hamiltonian,fermionic=fermionic,shared_density=True,
-                                          local_hopping=level in ("sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality"),
+                                          local_hopping=level in ("sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality", "sdp-u1-shared-hopping-number-kernel-optimality"),
                                           dressed_hopping=level!="sdp-u1-shared-bare-hopping-optimality")
                                         if level.endswith("optimality") else ((),()))
                     if psd_bases:
@@ -1199,8 +1200,10 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                   (len(psd_bases),sum(map(len,psd_bases)),len(probes)))
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope, gram_bases=bases,
-                        u1_charge_graded=True, number_localizing=True,
-                        number_hopping_localizing="jordan-wigner-fermion" if fermionic else "hard-core-boson",
+                        u1_charge_graded=True, number_localizing=not number_kernel_level,
+                        number_hopping_localizing=(None if number_kernel_level else
+                            "jordan-wigner-fermion" if fermionic else "hard-core-boson"),
+                        number_neutral_degree=min(3,n) if number_kernel_level else None,
                         stationarity_probes=probes,ground_state_psd_bases=psd_bases,
                         sparse_multipliers=sparse_multipliers, progress=_progress)
                 elif level in ("sdp-u1-connected-triples", "sdp-u1-connected-plaquettes"):
@@ -1315,6 +1318,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                translation_algebra=translation_algebra, su2_graded=su2_level,
                                                scalar_ground_probes=level in scalar_levels,
                                                scalar_ground_kernel=level=="sdp-su2-weight-3-stationary-optimality",
+                                               number_kernel=number_kernel_level,
                                                real_momentum_irreps=real_momentum_irreps,
                                                progress=_progress)
                 if proposal_directory is not None:
@@ -1332,6 +1336,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 entry["equation_orbits"] = proposal["equation_orbits"]
                 entry["scalar_ground_probes"] = proposal["scalar_ground_probes"]
                 entry["scalar_ground_kernel"] = proposal["scalar_ground_kernel"]
+                entry["number_kernel"] = proposal["number_kernel"]
                 entry["solver_wall_seconds"] = proposal["wall_seconds"]
                 entry["solver_preparation_wall_seconds"] = proposal["preparation_wall_seconds"]
                 entry["numerical_objective"] = proposal["objective"]

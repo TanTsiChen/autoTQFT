@@ -20,6 +20,9 @@
       "type": "object",
       "additionalProperties": false,
       "dependentRequired": {"number_hopping_localizing": ["number_localizing"]},
+      "allOf": [{"if": {"required": ["number_neutral_degree"]},
+                 "then": {"not": {"anyOf": [{"required": ["number_localizing"]},
+                                             {"required": ["number_hopping_localizing"]}]}}}],
       "required": [
         "hamiltonian_id",
         "coefficient_field",
@@ -103,6 +106,10 @@
         "number_hopping_localizing": {
           "enum": ["hard-core-boson", "jordan-wigner-fermion"],
           "description": "Include C times both Hermitian hopping quadratures for every counted pair, using the declared operator algebra. Requires number_localizing; only exactly zero polynomials are omitted."
+        },
+        "number_neutral_degree": {
+          "enum": [1, 2, 3],
+          "description": "C times every Hermitian neutral qubit ladder polynomial through this weight on counted sites. Complete density and hopping quadratures; incompatible with legacy localizer flags."
         },
         "sparse_multipliers": {"const": true},
         "ground_state_optimality": {

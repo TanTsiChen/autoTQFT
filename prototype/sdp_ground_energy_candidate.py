@@ -270,6 +270,7 @@ def scope_constraint_operators(
     scope: dict[str, object],
     hamiltonian: dict[str, object],
     *, number_localizing: bool = False, number_hopping_localizing: str | None = None,
+    number_neutral_degree: int | None = None,
 ) -> list[dict[str, RF.Scalar]]:
     """Exact Pauli sums that vanish identically on the scope subspace."""
     validate_energy_scope(scope, hamiltonian)
@@ -279,8 +280,12 @@ def scope_constraint_operators(
         _reject("unsupported number_hopping_localizing algebra")
     if number_hopping_localizing is not None and not number_localizing:
         _reject("hopping localization requires number_localizing")
+    if number_neutral_degree is not None and (
+            type(number_neutral_degree) is not int or not 1<=number_neutral_degree<=3
+            or number_localizing or number_hopping_localizing is not None):
+        _reject("complete neutral number localization requires degree 1, 2 or 3 without legacy localizers")
     if scope["kind"] == SCOPE_GLOBAL:
-        if number_localizing:
+        if number_localizing or number_neutral_degree is not None:
             _reject("number localization requires a fixed-number scope")
         return []
     field = _field(hamiltonian)
@@ -296,6 +301,30 @@ def scope_constraint_operators(
     for label in selected:
         operator[PH.pauli_word(site_count, {index[label]: "Z"})] = -half
     operators = [operator]
+    if number_neutral_degree is not None:
+        # Every neutral qubit ladder word on counted sites, including all
+        # density-dressed hopping quadratures. Hermitian real/imaginary parts
+        # form a complete real basis of this explicitly degree-bounded space.
+        from itertools import combinations,product
+        complex_c={w:(v,field.zero()) for w,v in operator.items()}
+        for weight in range(1,min(number_neutral_degree,len(selected))+1):
+            for support in combinations(sorted(index[label] for label in selected),weight):
+                for letters in product("Z+-",repeat=weight):
+                    if letters.count("+")!=letters.count("-"):continue
+                    word=["I"]*site_count
+                    for site,letter in zip(support,letters):word[site]=letter
+                    word="".join(word);adjoint=word.translate(str.maketrans("+-","-+"))
+                    if word>adjoint:continue
+                    expansion=gram_basis_operator(word,field,charge_graded=True)
+                    for part in (0,1):
+                        probe={w:(value[part],field.zero()) for w,value in expansion.items() if value[part]}
+                        if not probe:continue
+                        localized=PH.pauli_sum_product(complex_c,probe,field)
+                        if any(im for re,im in localized.values()):
+                            _reject("complete neutral number localizer is not Hermitian")
+                        result={w:re for w,(re,im) in localized.items() if re}
+                        if result:operators.append(result)
+        return operators
     if number_localizing:
         # Z_i commutes with C=N-N0, and C Z_i annihilates every sector vector.
         # Together with C these imply C n_i=0 and C^2=0, not just <C>=0.
@@ -912,6 +941,7 @@ def compile_sdp_problem(
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
     number_hopping_localizing: str | None = None,
+    number_neutral_degree: int | None = None,
     stationarity_probes: Sequence[Mapping] = (),
     ground_state_psd_bases: Sequence[Sequence[str]] = (),
     sparse_multipliers: bool = False,
@@ -937,7 +967,7 @@ def compile_sdp_problem(
         _reject("Hamiltonian does not commute with the scope number operator; the "
                 "declared sector is not an invariant subspace")
     operators = scope_constraint_operators(scope, hamiltonian, number_localizing=number_localizing,
-                                          number_hopping_localizing=number_hopping_localizing)
+                                          number_hopping_localizing=number_hopping_localizing,number_neutral_degree=number_neutral_degree)
     constraint_rows = _constraint_operator_rows(operators)
     canonical_probes, stationary = stationarity_constraints(hamiltonian, stationarity_probes)
     operators += stationary
@@ -978,6 +1008,8 @@ def compile_sdp_problem(
         body["sparse_multipliers"] = True
     if number_hopping_localizing is not None:
         body["number_hopping_localizing"] = number_hopping_localizing
+    if number_neutral_degree is not None:
+        body["number_neutral_degree"] = number_neutral_degree
     if canonical_probes or ground_state_psd_bases:
         body["formulation"] = OPTIMALITY_FORMULATION
         body["ground_state_optimality"] = {"stationarity_probes": canonical_probes,
@@ -1034,6 +1066,10 @@ def validate_sdp_problem(
         if body["number_hopping_localizing"] not in ("hard-core-boson", "jordan-wigner-fermion"):
             _reject("number_hopping_localizing must declare its supported algebra")
         expected_fields.add("number_hopping_localizing")
+    if type(body) is dict and "number_neutral_degree" in body:
+        if type(body["number_neutral_degree"]) is not int or not 1<=body["number_neutral_degree"]<=3:
+            _reject("unsupported complete neutral number-localizer degree")
+        expected_fields.add("number_neutral_degree")
     if type(body) is dict and "ground_state_optimality" in body:
         optimality = body["ground_state_optimality"]
         if (type(optimality) is not dict or set(optimality) != {"stationarity_probes", "psd_block_start"}
@@ -1058,7 +1094,8 @@ def validate_sdp_problem(
         _reject("SDP problem scope invariance does not replay")
     operators = scope_constraint_operators(scope, hamiltonian,
                                           number_localizing=body.get("number_localizing", False),
-                                          number_hopping_localizing=body.get("number_hopping_localizing"))
+                                          number_hopping_localizing=body.get("number_hopping_localizing"),
+                                          number_neutral_degree=body.get("number_neutral_degree"))
     constraint_rows = _constraint_operator_rows(operators)
     canonical_probes, stationary = stationarity_constraints(hamiltonian, problem_stationarity_probes(problem))
     if "ground_state_optimality" in body and canonical_probes != body["ground_state_optimality"]["stationarity_probes"]:

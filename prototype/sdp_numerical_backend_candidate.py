@@ -157,8 +157,111 @@ def lattice_word_permutation(word, permutation, *, fermionic=False):
     return phase[0], result
 
 
+def _number_kernel_columns(problem, hamiltonian):
+    """Known degree-two right-C null probes, with full neutral ideal closure.
+
+    All ordinary cross terms are C times neutral polynomials of weight <=3.
+    The optional global density D kernel uses C times i[H,Z_i] and the
+    explicitly present Z_i stationarity terms. Neither uses sector states.
+    """
+    body=problem["body"];scope=body["energy_scope"]
+    n=len(hamiltonian["body"]["subject"]["site_labels"])
+    if (scope["kind"]!=SDP.SCOPE_U1_SECTOR or
+            scope["number_operator"]["site_labels"]!=hamiltonian["body"]["subject"]["site_labels"] or
+            body.get("number_neutral_degree",0)<min(3,n) or
+            not SDP.basis_policy_is_u1_charge_graded(body["basis_policy"]["kind"])):
+        raise ValueError("number kernel requires full counted-site scope and complete neutral cubic closure")
+    start=SDP.ordinary_gram_block_count(problem);blocks=body["gram_blocks"]
+    expected=SDP.u1_charge_graded_gram_bases(n,min(2,n),tuple(range(n)))
+    if [b["basis_words"] for b in blocks[:start]]!=expected:
+        raise ValueError("number kernel requires the complete ordinary weight-two charge span")
+    field=PH.RATIONAL_FIELD
+    original_c=SDP.scope_constraint_operators(scope,hamiltonian)[0]
+    c={w:(field.embed(v.as_rational()),field.zero()) for w,v in original_c.items()}
+    indices={w:(b,r) for b,block in enumerate(blocks[:start]) for r,w in enumerate(block["basis_words"])}
+    result={b:[] for b in range(start)}
+    for word in ["I"*n]+["I"*i+a+"I"*(n-i-1) for i in range(n) for a in "Z+-"]:
+        q=SDP.gram_basis_operator(word,field,charge_graded=True)
+        product=PH.pauli_sum_product(q,c,field)
+        kernel={}
+        for pauli,(x,y) in product.items():
+            for ladder,(u,v) in SDP.pauli_word_in_u1_basis(pauli,tuple(range(n)),field).items():
+                re,im=kernel.get(ladder,(field.zero(),field.zero()))
+                kernel[ladder]=(re+x*u-y*v,im+x*v+y*u)
+        kernel={w:z for w,z in kernel.items() if any(z)}
+        if not kernel:continue
+        if any(im for re,im in kernel.values()):raise RuntimeError("right-C ladder kernel is not real")
+        owners={indices[w][0] for w in kernel}
+        if len(owners)!=1:raise RuntimeError("right-C kernel changed charge")
+        b=owners.pop();result[b].append({indices[w][1]:re.as_rational() for w,(re,im) in kernel.items()})
+    densities=sorted(PH.pauli_word(n,{i:"Z"}) for i in range(n))
+    for b,block in enumerate(blocks[start:],start):
+        if block["basis_words"]!=densities:continue
+        if any(SDP.pauli_weight(t["pauli_word"])>2 for t in hamiltonian["body"]["subject"]["terms"]):
+            raise ValueError("global density D quotient requires two-local H")
+        _,required=SDP.stationarity_constraints(hamiltonian,[{w:1} for w in densities])
+        actual=[op for op,metadata in zip(SDP.problem_constraint_operators(problem,hamiltonian),body["constraint_operators"])
+                if metadata["role"]==SDP.STATIONARITY_ROLE]
+        if any(op not in actual for op in required):
+            raise ValueError("density D kernel requires every exact density stationarity operator")
+        result[b]=[{r:Fraction(1) for r in range(n)}]
+    return result
+
+
+def _number_quotient_columns(columns, kernels):
+    """Choose a complete complement in each exact translation character.
+
+    Only original character columns are removed. All surviving values retain
+    the original roots of unity, so the complete exact Fourier compiler applies.
+    Every kernel is first reconstructed exactly across all characters.
+    """
+    field=RF.quadratic_field(3);zero=(field.zero(),field.zero())
+    root=math.sqrt(3)/2;exact_root=field.embed(3).square_root()/2
+    parts={0:field.zero(),.5:field.embed(Fraction(1,2)),-.5:field.embed(Fraction(-1,2)),
+           1:field.one(),-1:-field.one(),root:exact_root,-root:-exact_root}
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def div(a,b):
+        norm=b[0]*b[0]+b[1]*b[1]
+        return ((a[0]*b[0]+a[1]*b[1])/norm,(a[1]*b[0]-a[0]*b[1])/norm)
+    def sub(a,b):return (a[0]-b[0],a[1]-b[1])
+    exact={k:[{r:(parts[complex(v).real],parts[complex(v).imag]) for r,v in column.items()}
+               for column in group] for k,group in columns.items()}
+    matrices={k:[] for k in columns}
+    for kernel in kernels:
+        remaining={r:(field.embed(v),field.zero()) for r,v in kernel.items()}
+        for k,group in exact.items():
+            coordinates=[]
+            for column in group:
+                norm=sum((x*x+y*y for x,y in column.values()),field.zero())
+                overlap=(sum((x*kernel.get(r,0) for r,(x,y) in column.items()),field.zero()),
+                         -sum((y*kernel.get(r,0) for r,(x,y) in column.items()),field.zero()))
+                value=(overlap[0]/norm,overlap[1]/norm);coordinates.append(value)
+                for r,z in column.items():
+                    updated=sub(remaining.get(r,zero),mul(z,value))
+                    if any(updated):remaining[r]=updated
+                    else:remaining.pop(r,None)
+            matrices[k].append(coordinates)
+        if remaining:raise RuntimeError("number kernel failed exact complete character reconstruction")
+    result={};removed=0
+    for k,group in columns.items():
+        matrix=matrices[k];pivots=[]
+        for c in range(len(group)):
+            row=len(pivots)
+            pivot=next((r for r in range(row,len(matrix)) if any(matrix[r][c])),None)
+            if pivot is None:continue
+            matrix[row],matrix[pivot]=matrix[pivot],matrix[row]
+            value=matrix[row][c];matrix[row]=[div(v,value) for v in matrix[row]]
+            for r in range(len(matrix)):
+                if r==row or not any(matrix[r][c]):continue
+                value=matrix[r][c];matrix[r]=[sub(a,mul(value,b)) for a,b in zip(matrix[r],matrix[row])]
+            pivots.append(c)
+        result[k]=[v for c,v in enumerate(group) if c not in pivots]
+        removed+=len(pivots)
+    return result,removed
+
+
 def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
-                                   fermionic=False, return_pairs=False, invariant_local_blocks=False):
+                                   fermionic=False, return_pairs=False, invariant_local_blocks=False, number_kernel=False):
     """Momentum subspaces of an exactly checked qubit translation.
 
     The site order is sites_per_cell*(x + Lx*y)+sublattice. The algebra is
@@ -187,6 +290,9 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
     n = len(hamiltonian["body"]["subject"]["site_labels"])
     if lx * ly * cell_sites != n:
         raise ValueError("qubit translation shape does not match the declared site count")
+    if number_kernel and (real_gram or fermionic or 12 % math.lcm(lx,ly)):
+        raise ValueError("number kernel quotient requires complex qubit characters of order dividing twelve")
+    kernels=_number_kernel_columns(problem,hamiltonian) if number_kernel else {}
     coordinates = [(x, y) for y in range(ly) for x in range(lx)]
     permutations = [[cell_sites * ((x + dx) % lx + lx * ((y + dy) % ly)) + a
                      for x, y in coordinates for a in range(cell_sites)]
@@ -298,6 +404,9 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
                 columns.setdefault((kx, ky), []).append(cosine)
                 if paired:
                     columns[(kx, ky)].append(sine)
+        removed=0
+        if block_index in kernels:
+            columns,removed=_number_quotient_columns(columns,kernels[block_index])
         matrices = []
         for momentum in sorted(columns):
             basis = columns[momentum]
@@ -312,7 +421,7 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
                 if real_gram and momentum != ((-momentum[0]) % lx, (-momentum[1]) % ly):
                     paired_cones.add(next_cone+len(matrices))
                 matrices.append(matrix)
-        if sum(matrix.shape[1] for matrix in matrices) != len(words):
+        if sum(matrix.shape[1] for matrix in matrices) != len(words)-removed:
             raise SDPCertificateRepairFailed("translation character dimensions do not account for the full Gram basis")
         result[block_index] = matrices
         cone_ids[block_index] = list(range(next_cone, next_cone + len(matrices)))
@@ -672,26 +781,26 @@ def _qubit_translation_equations(problem, hamiltonian, shape):
             coefficients, lift)
 
 
-def _independent_rational_operators(operators):
-    """Exact column-span basis, with rational scaling and a full original lift."""
+def _independent_operators(operators):
+    """Complete exact field column-span basis and full original multiplier lift."""
     import scipy.sparse as sparse
     basis=[];selected=[];scales=[];result=[]
     for ordinal,operator in enumerate(operators):
-        vector={w:v.as_rational() for w,v in operator.items() if v}
+        vector={w:v for w,v in operator.items() if v}
         for pivot,previous in basis:
-            factor=vector.get(pivot,Fraction(0))
+            factor=vector.get(pivot)
             if factor:
                 for word,value in previous.items():
-                    value=vector.get(word,Fraction(0))-factor*value
+                    value=vector.get(word,0)-factor*value
                     if value:vector[word]=value
                     else:vector.pop(word,None)
         if not vector:continue
         pivot=min(vector);value=vector[pivot]
         basis.append((pivot,{w:v/value for w,v in vector.items()}))
-        scale=1/max(abs(v.as_rational()) for v in operator.values() if v)
+        scale=1/max(abs(v) for v in operator.values() if v)
         selected.append(ordinal);scales.append(scale)
         result.append({w:v*scale for w,v in operator.items() if v})
-    lift=sparse.csc_matrix(([float(v) for v in scales],(selected,list(range(len(selected))))),
+    lift=sparse.csc_matrix(([v.to_float() for v in scales],(selected,list(range(len(selected))))),
                            shape=(len(operators),len(selected)))
     return result,lift
 
@@ -710,6 +819,7 @@ def solve_relaxation(
     su2_graded: bool = False,
     scalar_ground_probes: bool = False,
     scalar_ground_kernel: bool = False,
+    number_kernel: bool = False,
     real_momentum_irreps: bool = False,
     progress=None,
 ) -> dict[str, object]:
@@ -746,6 +856,9 @@ def solve_relaxation(
         raise ValueError("scalar_ground_probes requires a declared SU(2) proposal")
     if type(scalar_ground_kernel) is not bool or (scalar_ground_kernel and not scalar_ground_probes):
         raise ValueError("scalar_ground_kernel requires scalar ground probes")
+    if type(number_kernel) is not bool or (number_kernel and (
+            translation_shape is None or su2_graded or real_gram or translation_algebra!="qubit")):
+        raise ValueError("number kernel quotient requires complex qubit translations")
     if type(real_momentum_irreps) is not bool or (real_momentum_irreps and
             (not real_gram or translation_shape is None or su2_graded)):
         raise ValueError("real_momentum_irreps requires a real-Gram translation problem")
@@ -858,7 +971,7 @@ def solve_relaxation(
                 if operator_count:
                     translations, _, multiplier_lift = _qubit_translation_equations(problem,hamiltonian,translation_shape)
                     averages=translations["averaged_operators"]
-                    averages,independent_lift=_independent_rational_operators(averages)
+                    averages,independent_lift=_independent_operators(averages)
                     multiplier_lift=multiplier_lift @ independent_lift
                     multiplier_coefficients=np.zeros((len(representatives),len(averages)))
                     for column,operator in enumerate(averages):
@@ -880,7 +993,7 @@ def solve_relaxation(
                 packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
                 system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
                 if operator_count and not field.depth:
-                    operators,multiplier_lift=_independent_rational_operators(SDP.problem_constraint_operators(problem,hamiltonian))
+                    operators,multiplier_lift=_independent_operators(SDP.problem_constraint_operators(problem,hamiltonian))
                     multiplier_coefficients=np.array([[op.get(row["pauli_word"],field.zero()).to_float()
                                                        for op in operators] for row in rows])
                     operator_count=len(operators)
@@ -895,7 +1008,12 @@ def solve_relaxation(
             congruences, cone_ids, selected_pairs = _translation_congruences(
                 problem, hamiltonian, translation_shape, real_gram=real_gram,
                 fermionic=translation_algebra == "fermion", return_pairs=True,
-                invariant_local_blocks=fold_qubit_rows)
+                invariant_local_blocks=fold_qubit_rows,number_kernel=number_kernel)
+            if number_kernel:
+                start=SDP.ordinary_gram_block_count(problem)
+                observe("exact number kernel: ordinary_dimensions=%d->%d; complete neutral ideal lift retained" % (
+                    sum(len(b["basis_words"]) for b in blocks[:start]),
+                    sum(matrix.shape[1] for group in congruences[:start] for matrix in group)))
             transform, reduced_sizes = _translation_gram_map(
                 blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
                 exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
@@ -925,6 +1043,10 @@ def solve_relaxation(
                 system = system[representatives]
                 bound_coefficients = bound_coefficients[representatives]
                 right_hand_side = right_hand_side[representatives]
+                averages,independent_lift=_independent_operators(equation_orbits["averaged_operators"])
+                multiplier_lift=multiplier_lift @ independent_lift
+                multiplier_coefficients=np.array([[op.get(rows[r]["pauli_word"],field.zero()).to_float()
+                    for op in averages] for r in representatives]).reshape(len(representatives),len(averages))
                 operator_count = multiplier_lift.shape[1]
                 observe("exact translation equation orbits: original=%d retained=%d multipliers=%d->%d" % (
                     equation_count,len(representatives),multiplier_lift.shape[0],operator_count))
@@ -1073,6 +1195,7 @@ def solve_relaxation(
         "real_momentum_irrep_pairs": sorted(paired_cones),
         "scalar_ground_probes": scalar_ground_probes,
         "scalar_ground_kernel": scalar_ground_kernel,
+        "number_kernel": number_kernel,
         "equation_orbits": ({"kind":equation_orbits["kind"],"original_rows":equation_count,
                              "retained_rows":len(equation_orbits["representatives"]),
                              "proved_zero_rows":equation_orbits["zero_rows"]} if equation_orbits else None),
@@ -1086,6 +1209,8 @@ def solve_relaxation(
              if scalar_ground_probes else [])
           + ([{"name": "scalar_ground_kernel", "semantic_role": "lossless_transform", "value": True}]
              if scalar_ground_kernel else [])
+          + ([{"name": "number_kernel", "semantic_role": "lossless_transform", "value": True}]
+             if number_kernel else [])
           + ([{"name": "su2_graded", "semantic_role": CONTROL_ROLES["su2_graded"], "value": True}] if su2_graded else [])
           + ([{"name": "real_momentum_irreps", "semantic_role": "lossless_transform", "value": True}]
              if real_momentum_irreps else [])
@@ -1305,6 +1430,7 @@ def _charge_proposal_in_pauli_basis(
         hamiltonian, energy_scope=body["energy_scope"], gram_bases=pauli_bases,
         number_localizing=body.get("number_localizing", False),
         number_hopping_localizing=body.get("number_hopping_localizing"),
+        number_neutral_degree=body.get("number_neutral_degree"),
         sparse_multipliers=body.get("sparse_multipliers",False),
         stationarity_probes=SDP.problem_stationarity_probes(problem))
     converted = dict(proposal)
@@ -1659,6 +1785,7 @@ def exact_certificate_from_proposal(
             u1_charge_graded=charge_graded,
             number_localizing=problem["body"].get("number_localizing", False),
             number_hopping_localizing=problem["body"].get("number_hopping_localizing"),
+            number_neutral_degree=problem["body"].get("number_neutral_degree"),
             sparse_multipliers=problem["body"].get("sparse_multipliers",False),
             stationarity_probes=SDP.problem_stationarity_probes(problem))
         ordinary_proposal = dict(proposal, gram_real_parts=proposal["gram_real_parts"][:start],
@@ -1805,6 +1932,7 @@ def certify_numerically(
     u1_charge_graded: bool = False,
     number_localizing: bool = False,
     number_hopping_localizing: str | None = None,
+    number_neutral_degree: int | None = None,
     stationarity_probes=(),
     ground_state_psd_bases=(),
     su2_graded: bool = False,
@@ -1819,7 +1947,7 @@ def certify_numerically(
         hamiltonian, energy_scope=energy_scope, pauli_weight_max=pauli_weight_max,
         gram_bases=gram_bases, u1_charge_graded=u1_charge_graded,
         number_localizing=number_localizing, number_hopping_localizing=number_hopping_localizing,
-        stationarity_probes=stationarity_probes, ground_state_psd_bases=ground_state_psd_bases)
+        number_neutral_degree=number_neutral_degree,stationarity_probes=stationarity_probes, ground_state_psd_bases=ground_state_psd_bases)
     proposal = solve_relaxation(problem, hamiltonian, solver=solver, solver_tolerance=solver_tolerance,
                                 real_gram=real_gram, su2_graded=su2_graded)
     certificate, receipt, log = exact_certificate_from_proposal(

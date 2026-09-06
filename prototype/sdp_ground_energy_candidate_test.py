@@ -662,6 +662,37 @@ def _number_hopping_localizing_test(validators):
         number_localizing=True, number_hopping_localizing="unsupported"))
 
 
+def _number_neutral_localizing_test(validators):
+    h=_hard_core_boson_ring(4)
+    for selected in (["0","1","2","3"],["0","2","3"]):
+        for number in range(len(selected)+1):
+            scope=SDP.u1_sector_scope(h,number,site_labels=selected)
+            states=[b for b in range(16) if sum((b>>(3-int(i)))&1 for i in selected)==number]
+            for degree in (1,2,3):
+                operators=SDP.scope_constraint_operators(scope,h,number_neutral_degree=degree)
+                for op in operators:
+                    doc=H.make_hamiltonian(["0","1","2","3"],[(v,w) for w,v in op.items()],
+                        family="complete-neutral-localizer",geometry={},boundary="open",parameters={})
+                    matrix=_dense(doc)
+                    assert np.array_equal(matrix,matrix.conj().T)
+                    assert not np.any(matrix[:,states])
+                    assert max(SDP.pauli_weight(w) for w in op)<=degree+1
+    scope=SDP.u1_sector_scope(h,2)
+    p=SDP.compile_sdp_problem(h,energy_scope=scope,pauli_weight_max=2,u1_charge_graded=True,
+                              number_neutral_degree=3,sparse_multipliers=True)
+    _validate_all(validators,p);SDP.validate_sdp_problem(p,h)
+    for mutation in ("delete_operator","degree","legacy_flag"):
+        bad=copy.deepcopy(p)
+        if mutation=="delete_operator":bad["body"]["constraint_operators"].pop()
+        if mutation=="degree":bad["body"]["number_neutral_degree"]=2
+        if mutation=="legacy_flag":bad["body"]["number_localizing"]=True
+        _refresh(bad,"problem_id",SDP.PROBLEM_PREFIX)
+        _expect_rejected(lambda:SDP.validate_sdp_problem(bad,h))
+    for degree in (True,0,4,1.5):
+        _expect_rejected(lambda:SDP.compile_sdp_problem(h,energy_scope=scope,number_neutral_degree=degree))
+    _expect_rejected(lambda:SDP.compile_sdp_problem(h,number_neutral_degree=3))
+
+
 def _sector_witness_bits(site_count, number):
     bits = [0] * site_count
     for k in range(number):
@@ -1185,6 +1216,7 @@ def main() -> None:
     _u1_charge_basis_test(validators)
     _number_localizing_test(validators)
     _number_hopping_localizing_test(validators)
+    _number_neutral_localizing_test(validators)
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)

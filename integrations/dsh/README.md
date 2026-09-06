@@ -18,9 +18,9 @@ depends on a small named set of `autotqft` packages.
 | Python worker | `prototype/autotqft/dshworker.py` (Phase 1), fronting public scientific owners only |
 
 Status: ADR 0054 accepted 2026-09-06; Phases 1 through 3 authorized.
-Phase 1 is implemented on branch `dsh-support`: the bundle composes into a
-fresh profile, the worker proposes, materializes, and validates through the
-real verifier, and the policy and tools plugins pass their keyless tests.
+Phase 1 is implemented on branch `dsh-support` and one accounted real relay
+run completed end to end; the stacking program and constructor exist. Open
+defects and the remaining MVP scope are in [PRD section 16](docs/PRD.md#16-implementation-status-and-handoff-2026-09-06).
 
 ## Operate
 

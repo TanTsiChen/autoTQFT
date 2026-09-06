@@ -1,7 +1,7 @@
 # autoTQFT on DeepSeek Harness — product requirements
 
-**Status:** accepted requirements, revision 3, 2026-09-06, branch
-`dsh-support`, under
+**Status:** accepted requirements, revision 3 with implementation status
+(section 16), 2026-09-06, branch `dsh-support`, under
 [ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md).
 Phases 1 through 3 are authorized as a secondary lane; Phases 4 and 5
 remain unscheduled. No scientific authority changes. Revision 1 assumed autoTQFT would build a harness kernel.
@@ -332,3 +332,50 @@ the web profile booting for exploration.
 Unchanged: no category certified, no verifier qualified or extended, no
 method share chosen, no novelty, no writer, no product, no reprioritization
 of running Z14, R4, or Z5 work.
+
+## 16. Implementation status and handoff (2026-09-06)
+
+Done and verified on this machine (commits de906ce9 and the closing commit
+of this branch):
+
+- Workspace `integrations/dsh` with one npm package `@autotqft/dsh-bundle`
+  (modules worker, tools, policy, accounting, run-startup, run-surface,
+  launch). Builds with `tsc -b`; five vitest tests pass; the bundle installs
+  into a fresh profile and `--dump-config` shows every patched row.
+- Python worker `autotqft.dshworker` and program registry; programs
+  `finite-symmetry` (constructor exists) and `stacking` (Deligne product
+  constructor `autotqft.search.stacked_scalar`, registered with the
+  completion owner and the evidence bridge); `list_programs`; retained-root
+  inventory; program skills under `.agents/skills/program-*`.
+- One accounted real relay run through `dsh --profile autotqft-run`
+  (route `relay-anthropic`, model `claude-sonnet-5`): the model described,
+  proposed four slots, validated the first candidate, the real verifier
+  retained a root, the canary was denied, and `autotqft-dsh-run.json` was
+  written last with `completed`. Feedback-round count 1.
+- Gate: `dshworker_test.py` in G1; `scripts/dsh_bundle_vitest.sh` as the
+  G2 selector; `.ts` classified in the lifecycle inventory; structural
+  checks and privacy scan pass.
+
+Known defects to fix first in the next session:
+
+1. In the real run the `validate` tool result was an error after 29.65 s
+   although the verifier retained the root, and the worker was recorded as
+   `crashed`; the base bundle's `timeout-policy` row is the prime suspect
+   (its default was not yet read). Raise or disable it for `autotqft_*`
+   validation tools in the bundle patch and honor `exec.signal` in the tool.
+2. The stacked candidate's real validation was run once before the
+   constructor's unit-input fix; rerun it (expected to reach a terminal
+   verifier outcome, rank 16, 3,375 F and 225 R coordinates).
+3. The program skill was not visible from the scratch workspace in the
+   first real run; the launcher now copies `program-*` skills into the
+   run's `$DSH_HOME/skills`; unverified in a real run.
+4. `worker_ledger` in the manifest was `null` because the worker had
+   exited; the manifest should fall back to the worker's on-disk ledger.
+5. Manifest fields `bundles`, `budget`, and `terminal.seconds/cpu` are
+   placeholders; bind bundle digests and wall/CPU accounting.
+
+Remaining MVP scope after those fixes: `autotqft-web` profile boot with the
+web patch; free-exploration manifest; `propose_program` verb and quarantine;
+yield report `scripts/dsh_yield_report.py`; pointed-only gauging and
+extension constructors (Phase 3); README and INSTALL updates for the
+launcher; ADR 0054 completion-condition review.

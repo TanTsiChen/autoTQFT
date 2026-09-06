@@ -105,7 +105,12 @@ prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
 prototype/autotqft/search/programs/__init__.py,live-core
 prototype/autotqft/search/programs/finite_symmetry/__init__.py,live-core
 prototype/autotqft/search/programs/finite_symmetry/verbs.py,live-core
+prototype/autotqft/search/programs/retained.py,live-core
+prototype/autotqft/search/programs/stacking/__init__.py,live-core
+prototype/autotqft/search/programs/stacking/verbs.py,live-core
 prototype/autotqft/search/programs/validate.py,live-core
+prototype/autotqft/search/stacked_scalar.py,live-core
+prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/closed_scalar.py,live-core
 prototype/autotqft/verification/environment.py,live-core

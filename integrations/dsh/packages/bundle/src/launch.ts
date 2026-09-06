@@ -11,7 +11,7 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -42,8 +42,10 @@ function routes(): Record<string, unknown> {
     providers['relay-anthropic'] = { displayName: 'Relay (Anthropic protocol)', apiKeyEnv: 'ANTHROPIC_AUTH_TOKEN', api: 'anthropic-messages', baseURL: anthropicBase, models: [] as unknown[] }
   }
   const openaiBase = process.env.AUTOTQFT_CODEX_BASE_URL ?? process.env.OPENAI_BASE_URL
-  if (openaiBase !== undefined && openaiBase !== '') {
-    providers['relay-openai'] = { displayName: 'Relay (OpenAI completions)', apiKeyEnv: 'OPENAI_API_KEY', api: 'openai-completions', baseURL: openaiBase, models: [] as unknown[] }
+  const openaiModel = process.env.AUTOTQFT_CODEX_MODEL ?? ''
+  if (openaiBase !== undefined && openaiBase !== '' && openaiModel !== '') {
+    // A hand-declared route needs a non-empty model list or the adapter refuses the whole section.
+    providers['relay-openai'] = { displayName: 'Relay (OpenAI completions)', apiKeyEnv: 'OPENAI_API_KEY', api: 'openai-completions', baseURL: openaiBase, models: [{ id: openaiModel }] as unknown[] }
   }
   return providers
 }
@@ -78,9 +80,19 @@ function main(): number {
   manifest.dsh.profile.patchReload = 'startup'
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
   writeFileSync(join(profileDir, 'cordis.patch.yml'), readFileSync(resolve(checkout, 'integrations', 'dsh', 'profiles', 'autotqft-run.cordis.patch.yml')))
+  // Program skills live in the repository's .agents/skills; the scratch
+  // workspace cannot see them, so copy the program-* skills into the home's
+  // user skill root (rank 400). Never link the repository itself.
+  const skillsSource = resolve(checkout, '.agents', 'skills')
+  const skillsTarget = join(dshHome, 'skills')
+  mkdirSync(skillsTarget, { recursive: true })
+  for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name.startsWith('program-')) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
+  }
   const providers = routes()
   if (!(args.route in providers)) { console.error(`autotqft-run: route ${args.route} has no base URL in the environment`); return 2 }
-  ;(providers[args.route] as { models: unknown[] }).models = [{ id: args.model }]
+  const models = (providers[args.route] as { models: Array<{ id: string }> }).models
+  if (!models.some(m => m.id === args.model)) models.push({ id: args.model })
   const settings = { 'llm-pi-ai': { providers }, 'agent-default-model': { provider: args.route, model: args.model } }
   writeFileSync(join(dshHome, 'settings.yaml'), toYaml(settings))
   writeFileSync(join(runRoot, 'launch.json'), JSON.stringify({ program: args.program, route: args.route, model: args.model, dsh_home: dshHome, workspace, started_utc: new Date().toISOString(), tmux: process.env.TMUX ?? null }, null, 1) + '\n')

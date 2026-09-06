@@ -1,6 +1,11 @@
 # Profile patch for autotqft-run: the accounted one-shot surface over
 # @deepseek-ai/dsh-base + @autotqft/dsh-bundle. Installed by the launcher into
 # $DSH_HOME/profiles/autotqft-run/cordis.patch.yml.
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
 - insert:
     - id: autotqft-run-startup
       name: '@autotqft/dsh-bundle/run-startup'

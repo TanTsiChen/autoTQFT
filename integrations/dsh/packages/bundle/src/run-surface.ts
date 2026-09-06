@@ -16,6 +16,7 @@ import type { ModelSelectionRef } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
+import { SessionSeq } from '@deepseek-ai/dsh-session'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-persistence'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
@@ -100,22 +101,28 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     await agent.whenIdle()
     terminal = ledger.turn_end_kind === 'completed' ? 'completed' : 'failed'
   } finally {
-    const persistence = ctx.get('sessionPersistence')
+    // Export the durable in-memory session log as plain JSONL into the run
+    // root (the backend's write-behind file may lag); keep the backend copy too.
     let logArtifact: string | null = null
     let logSha: string | null = null
     try {
       await ctx.sessions.flush(agent.session)
+      mkdirSync(join(root, 'session'), { recursive: true })
+      const lines: string[] = []
+      const length = agent.session.seq
+      for (let seq = 0; seq < length; seq++) {
+        const event = agent.session.eventAt(SessionSeq(seq))
+        if (event !== undefined) lines.push(JSON.stringify(event))
+      }
+      logArtifact = 'session/session.jsonl'
+      writeFileSync(join(root, logArtifact), lines.join('\n') + '\n')
+      logSha = sha256(readFileSync(join(root, logArtifact)))
+      const persistence = ctx.get('sessionPersistence')
       const located = persistence?.locate(agent.session.header)
       const path = typeof located === 'string' ? located : (located as { path?: string } | undefined)?.path
-      if (path !== undefined && existsSync(path)) {
-        mkdirSync(join(root, 'session'), { recursive: true })
-        // Keep the backend's own basename: dsh writes session.vN.jsonl[.zstd].
-        logArtifact = `session/${basename(path)}`
-        copyFileSync(path, join(root, logArtifact))
-        logSha = sha256(readFileSync(join(root, logArtifact)))
-      }
+      if (path !== undefined && existsSync(path)) copyFileSync(path, join(root, 'session', `backend-${basename(path)}`))
     } catch (error) {
-      internals.stderr.write(`autotqft-run: session log copy failed: ${error instanceof Error ? error.message : String(error)}\n`)
+      internals.stderr.write(`autotqft-run: session log export failed: ${error instanceof Error ? error.message : String(error)}\n`)
     }
     let workerLedger: unknown = null
     try {

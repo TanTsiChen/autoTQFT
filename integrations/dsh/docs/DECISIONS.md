@@ -65,6 +65,8 @@ edited. The repository-level acceptance is
 | 47 | Gate entries: the Python worker test is an always-on G1 entry; the vitest suite is a claim-scoped G2 selector run explicitly when `integrations/dsh` changes, because the gate policy forbids path-mapping selectors; refines 33 | drafter | conditional G1 entry |
 | 48 | Restriction is applied per agent on `agent/session-start` (dsh forbids context-global `restrict()`); the guard and pre-execute denial stay global; the canary is a registered tool that is always denied | drafter | context-global restrict |
 
+| 49 | Session boundary: Phase 1 implemented and one accounted real run completed; remaining MVP work and five known defects are listed in PRD section 16 for the next session | human ("finish the PRD draft; start the work in a new session") | continue debugging in this session |
+
 ## Open
 
 None.

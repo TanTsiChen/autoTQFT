@@ -675,9 +675,11 @@ LLM/symmetry chain.
 The four fixed finite-model total-energy comparisons have two retained
 `1e-4` successes: the N=2 honeycomb fermion and checkerboard hard-core boson.
 Honeycomb hard-core N=3 and Heisenberg 3x3 N=4 remain above the target.
-Increasing the former's shared density degree produced a weaker repaired
-certificate; increasing the latter to connected plaquettes exhausted its
-declared CPU budget without a solution. The prior best certificates remain.
+The completed [joint spin/orbit run](docs/reports/2026-09-06-sos-spin-orbits-result.md)
+now certifies `-3.394677461605` for the original Heisenberg N=4 scope,
+improving its prior incumbent but leaving a `0.068444319387` reference gap.
+Honeycomb's density-degree increase gave a weaker repaired certificate;
+its prior best remains while local hopping optimality is evaluated.
 These are comparisons to numerical ED/DMRG references, not certified
 two-sided brackets. A local exact charge-product optimization preserves
 complete problem bytes and replays the retained larger certificate with
@@ -692,8 +694,8 @@ The [structure optimization controls](docs/reports/2026-09-06-sos-structure-opti
 qualify joint SU(2)/translation proposals, exact signed equation compression,
 and complete local hopping optimality spans. Exact integer assembly and
 sparse algebraic multiplication substantially reduce measured preparation
-costs. Target-model runs still require completed certificates before the
-retained precision status can change.
+costs. Further target-model precision changes require completed certificates;
+unreplayed numerical objectives remain diagnostic.
 
 ## Active-mainline extraction and repository-contraction status
 

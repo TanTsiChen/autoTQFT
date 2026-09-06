@@ -805,7 +805,7 @@ def heisenberg_optimality_probes(hamiltonian, *, number_sector=False):
     return probes, psd_bases
 
 
-def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=False):
+def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=False, local_hopping=False):
     """Number-preserving density/hopping stationarity and bond-density PSD.
 
     Both Hermitian hopping quadratures retain the full JW string for CAR.
@@ -813,8 +813,15 @@ def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=F
     shared {Z_i: all i} span. Every bond matrix is a principal submatrix of
     the latter, whose cross-bond entries are retained. No charged probe or
     full occupation-sector basis is used for sector-ground optimality.
+    Local hopping additionally includes the complete 19-word neutral span
+    on every connected hopping triple for two-local hard-core Hamiltonians.
     """
     n = len(hamiltonian["body"]["subject"]["site_labels"])
+    if type(local_hopping) is not bool:
+        raise ValueError("local_hopping must be Boolean")
+    if local_hopping and (fermionic or any(SDP.pauli_weight(t["pauli_word"])>2
+                                          for t in hamiltonian["body"]["subject"]["terms"])):
+        raise ValueError("local hopping D requires a two-local hard-core qubit Hamiltonian")
     probes = [{PH.pauli_word(n, {i: "Z"}): F(1)} for i in range(n)]
     bases = []
     for i, j in particle_hopping_edges(hamiltonian, fermionic=fermionic):
@@ -824,8 +831,26 @@ def particle_optimality_probes(hamiltonian, *, fermionic=False, shared_density=F
                        {PH.pauli_word(n, middle | {i: "X", j: "Y"}): F(1),
                         PH.pauli_word(n, middle | {i: "Y", j: "X"}): F(-1)}))
         bases.append(sorted(PH.pauli_word(n, {site: "Z"}) for site in (i, j)))
-    if shared_density:
+    if shared_density or local_hopping:
         bases = [sorted(PH.pauli_word(n, {i: "Z"}) for i in range(n))]
+    if local_hopping:
+        # Complete neutral three-site spans, on EVERY connected hopping
+        # triple. A nonzero commutator with two-local H adds at most one
+        # external site, so every D entry has support at most four. This is
+        # inside the full weight-two ordinary Gram-product span; a global
+        # hopping D block would instead introduce unsupported degree five.
+        from itertools import combinations,product
+        edges=set(particle_hopping_edges(hamiltonian))
+        triples=[s for s in combinations(range(n),3)
+                 if sum(pair in edges for pair in combinations(s,2))>=2]
+        for sites in triples:
+            words=[]
+            for letters in product("IZ+-",repeat=3):
+                if letters==("I","I","I") or letters.count("+")!=letters.count("-"):continue
+                word=["I"]*n
+                for site,letter in zip(sites,letters):word[site]=letter
+                words.append("".join(word))
+            bases.append(sorted(words))
     return probes, bases
 
 
@@ -906,6 +931,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                 "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                 "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
+                "sdp-u1-shared-hopping-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                 "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
@@ -957,7 +983,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                              "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
                              "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                              "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
-                             "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality"):
+                             "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
+                             "sdp-u1-shared-hopping-optimality"):
                     checked_scope = scope if scope is not None else SDP.global_scope()
                     SDP.validate_energy_scope(checked_scope, hamiltonian)
                     if (checked_scope["kind"] != SDP.SCOPE_U1_SECTOR or
@@ -983,17 +1010,23 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 elif level in ("sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
                                "sdp-u1-shared-particle-density-3", "sdp-u1-shared-particle-density-4",
                                "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
-                               "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality"):
+                               "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
+                               "sdp-u1-shared-hopping-optimality"):
                     fermionic = "car" in level
                     density_degree = int(level.rsplit("-", 1)[1]) if "-density-" in level else 2
-                    bases = shared_particle_gram_bases(hamiltonian, fermionic=fermionic,
-                                                       density_degree=density_degree)
+                    if level=="sdp-u1-shared-hopping-optimality":
+                        n=len(hamiltonian["body"]["subject"]["site_labels"])
+                        bases=SDP.u1_charge_graded_gram_bases(n,min(2,n),tuple(range(n)))
+                    else:
+                        bases = shared_particle_gram_bases(hamiltonian, fermionic=fermionic,
+                                                           density_degree=density_degree)
                     _progress("shared particle correlations: charge_blocks=%d words=%d" % (len(bases),sum(map(len,bases))))
-                    probes, psd_bases = (particle_optimality_probes(hamiltonian,fermionic=fermionic,shared_density=True)
+                    probes, psd_bases = (particle_optimality_probes(hamiltonian,fermionic=fermionic,shared_density=True,
+                                          local_hopping=level=="sdp-u1-shared-hopping-optimality")
                                         if level.endswith("optimality") else ((),()))
                     if psd_bases:
-                        _progress("shared density optimality: number_preserving_probes=%d stationarity_probes=%d" %
-                                  (len(psd_bases[0]),len(probes)))
+                        _progress("shared density optimality: blocks=%d number_preserving_probes=%d stationarity_probes=%d" %
+                                  (len(psd_bases),sum(map(len,psd_bases)),len(probes)))
                     problem = SDP.compile_sdp_problem(
                         hamiltonian, energy_scope=scope, gram_bases=bases,
                         u1_charge_graded=True, number_localizing=True,

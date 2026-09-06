@@ -439,8 +439,15 @@ def gram_quadratic_entry(left, right, field, *, hamiltonian_sum=None):
     adjoint = _operator_adjoint(left)
     if hamiltonian_sum is None:
         return PH.pauli_sum_product(adjoint, right, field)
-    first = PH.pauli_sum_product(adjoint, PH.pauli_sum_commutator(hamiltonian_sum, right, field), field)
-    second = PH.pauli_sum_product(PH.pauli_sum_commutator(adjoint, hamiltonian_sum, field), right, field)
+    return _ground_entry_from_commutators(adjoint,right,
+        PH.pauli_sum_commutator(hamiltonian_sum,right,field),
+        PH.pauli_sum_commutator(adjoint,hamiltonian_sum,field),field)
+
+
+def _ground_entry_from_commutators(adjoint, right, right_commutator, adjoint_commutator, field):
+    """Complete D entry with already computed exact one-probe commutators."""
+    first = PH.pauli_sum_product(adjoint, right_commutator, field)
+    second = PH.pauli_sum_product(adjoint_commutator, right, field)
     zero = field.zero()
     result = {}
     for word in set(first) | set(second):
@@ -789,6 +796,7 @@ def _coefficient_constraints(
             entries = expressions.setdefault(word, {})
             entries[key] = entries.get(key, real.field.zero()) + real
 
+    ground_operators,ground_adjoints,ground_commutators,ground_adjoint_commutators={},{},{},{}
     for block_ordinal, basis in enumerate(blocks):
         optimality = psd_block_start is not None and block_ordinal >= psd_block_start
         gram_field = field if optimality else PH.RATIONAL_FIELD
@@ -796,6 +804,13 @@ def _coefficient_constraints(
         direct_charge = charge_graded and not optimality
         basis_operators = (None if direct_charge else
                            [gram_basis_operator(word, gram_field, charge_graded=charge_graded) for word in basis])
+        if optimality:
+            for word,operator in zip(basis,basis_operators):
+                if word not in ground_operators:
+                    ground_operators[word]=operator
+                    ground_adjoints[word]=_operator_adjoint(operator)
+                    ground_commutators[word]=PH.pauli_sum_commutator(h_sum,operator,field)
+                    ground_adjoint_commutators[word]=_operator_adjoint(ground_commutators[word])
         for row in range(len(basis)):
             if row % 32 == 0:
                 _observe(progress, "Gram coefficient block=%d/%d completed_pairs=%d/%d" % (
@@ -810,8 +825,10 @@ def _coefficient_constraints(
                         expressions.setdefault(word, {})[
                             (block_ordinal, row, column, part)] = coefficient
                     continue
-                forward = gram_quadratic_entry(basis_operators[row], basis_operators[column], gram_field,
-                                               hamiltonian_sum=h_sum)
+                forward = (_ground_entry_from_commutators(ground_adjoints[basis[row]],
+                           ground_operators[basis[column]],ground_commutators[basis[column]],
+                           ground_adjoint_commutators[basis[row]],field) if optimality else
+                           gram_quadratic_entry(basis_operators[row],basis_operators[column],gram_field))
                 if row == column:
                     for word, (forward_real, forward_imaginary) in forward.items():
                         add(word, (block_ordinal, row, column, GRAM_PART_REAL),
@@ -1644,6 +1661,7 @@ def _expand_grams(
     the compiled coefficient table.
     """
     coefficients: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
+    ground_commutators={}
     charge_graded = basis_policy_is_u1_charge_graded(
         problem["body"]["basis_policy"]["kind"])
     blocks = problem["body"]["gram_blocks"]
@@ -1677,14 +1695,21 @@ def _expand_grams(
             continue
         h_sum = PH.hamiltonian_pauli_sum(hamiltonian) if optimality else None
         operators = [gram_basis_operator(word, field, charge_graded=charge_graded) for word in basis]
+        if optimality:
+            for word,operator in zip(basis,operators):
+                if word not in ground_commutators:
+                    ground_commutators[word]=PH.pauli_sum_commutator(h_sum,operator,field)
+            adjoints=[_operator_adjoint(op) for op in operators]
+            adjoint_commutators=[_operator_adjoint(ground_commutators[w]) for w in basis]
         for row in range(len(basis)):
             for column in range(len(basis)):
                 gram_real = real_part[row][column]
                 gram_imaginary = imaginary_part[row][column]
                 if not gram_real and not gram_imaginary:
                     continue
-                operator_product = gram_quadratic_entry(operators[row], operators[column], field,
-                                                        hamiltonian_sum=h_sum)
+                operator_product = (_ground_entry_from_commutators(adjoints[row],operators[column],
+                                    ground_commutators[basis[column]],adjoint_commutators[row],field) if optimality else
+                                    gram_quadratic_entry(operators[row],operators[column],field))
                 for word, (phase_real, phase_imaginary) in operator_product.items():
                     real, imaginary = coefficients.get(word, (field.zero(), field.zero()))
                     coefficients[word] = (

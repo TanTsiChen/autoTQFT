@@ -590,6 +590,20 @@ retains the whole D matrix, including its complex entries. Focused controls
 replay old/new D expansions for arbitrary PSD bond multipliers, compare
 reduced and unreduced boson/CAR solves, and replay the final certificate.
 
+The hard-core-only `sdp-u1-shared-hopping-optimality` profile uses the complete
+ordinary weight-two charge span and retains the shared density D block.
+It adds the full 19-dimensional nonidentity neutral I/Z/+/- span on every
+connected three-site support of the exact hopping graph. Each two-local
+Hamiltonian term that contributes to a probe commutator intersects that
+support, so every D entry has support at most four. It therefore lies in
+the complete ordinary weight-two Gram-product span used for affine repair.
+The old ordinary and D matrices inject by zero extension, and all original
+stationarity/number localizers remain. All added probes preserve number;
+CAR and Hamiltonians with support above two are rejected for this profile.
+The compiler and independent coefficient-table-free Gram replay each reuse
+exact single-probe commutators within a call. No partial commutator state is
+persisted, and every D cross-entry remains in compilation and replay.
+
 These are genuine strengthenings, not lossless block reductions. For every
 old block b, its word-injection matrix P_b embeds its Gram G_b in the new
 charge block. The sum `sum_b P_b G_b P_b^dagger` is PSD and reproduces all old

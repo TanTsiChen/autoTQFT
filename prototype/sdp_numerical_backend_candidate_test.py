@@ -467,6 +467,64 @@ def _shared_density_optimality_control():
         NB.solve_relaxation = original
 
 
+def _local_hopping_optimality_control():
+    from contextlib import redirect_stderr
+    from io import StringIO
+    from itertools import combinations, product
+    h = _hard_core_boson_ring(4,1,2)
+    scope = SDP.u1_sector_scope(h,2)
+    probes, old = C.particle_optimality_probes(h,shared_density=True)
+    same, bases = C.particle_optimality_probes(h,local_hopping=True)
+    assert same == probes and bases[:1] == old
+    edges=set(C.particle_hopping_edges(h))
+    triples=[s for s in combinations(range(4),3) if sum(e in edges for e in combinations(s,2))>=2]
+    assert len(bases)==1+len(triples)
+    for sites,basis in zip(triples,bases[1:]):
+        expected={"".join(letters[sites.index(i)] if i in sites else "I" for i in range(4))
+                  for letters in product("IZ+-",repeat=3)
+                  if letters!=("I","I","I") and letters.count("+")==letters.count("-")}
+        assert set(basis)==expected and len(basis)==19
+    with redirect_stderr(StringIO()):
+        entry=C.run_sos(h,scope=scope,levels=["sdp-u1-shared-hopping-optimality"],solver="SCS",
+            solver_tolerance=1e-8,solver_max_iterations=10000,translation_shape=(4,1),
+            sparse_multipliers=True,denominator_limit=10**8,sector_diagonal_repair=True)[0]
+    assert entry["certified"] and entry["lower_bound"] <= _ground(h,scope)+1e-9
+    assert entry["exact"]["receipt"]==SDP.verify_sdp_certificate(h,entry["exact"]["problem"],entry["exact"]["certificate"])
+    # Affine correction must see the complete D offset in the ordinary span.
+    problem=entry["exact"]["problem"]
+    ordinary_count=len(SDP.u1_charge_graded_gram_bases(4,2,tuple(range(4))))
+    for row in problem["body"]["coefficient_constraints"]:
+        if any(t["block"]>=ordinary_count for t in row["gram_terms"]):
+            assert any(t["block"]<ordinary_count for t in row["gram_terms"])
+    # Exact local support assertion with an external fifth site and complex
+    # hopping quadratures: a two-local commutator adds at most one site.
+    f=PH.RATIONAL_FIELD
+    external=PH.make_hamiltonian(list(map(str,range(5))),
+        [(F(1,3),"IIXYI"),(-F(1,3),"IIYXI"),(F(2,5),"ZIIIZ")],
+        family="local-hopping-support",geometry={},boundary="open",parameters={})
+    hs=PH.hamiltonian_pauli_sum(external)
+    words=[w[:3]+"II" for w in bases[1]]
+    qs=[SDP.gram_basis_operator(w,f,charge_graded=True) for w in words]
+    for q in qs:
+        for r in qs:
+            d=SDP.gram_quadratic_entry(q,r,f,hamiltonian_sum=hs)
+            assert all(SDP.pauli_weight(w)<=4 for w in d)
+    try: C.particle_optimality_probes(h,fermionic=True,local_hopping=True)
+    except ValueError: pass
+    else: raise AssertionError("unsupported CAR local D admitted")
+    original=NB.solve_relaxation
+    try:
+        def failed(*args,**kwargs): raise NB.SDPSolverUnavailable("injected local hopping failure")
+        NB.solve_relaxation=failed
+        stream=StringIO()
+        with redirect_stderr(stream):
+            row=C.run_sos(h,scope=scope,levels=["sdp-u1-shared-hopping-optimality"],
+                          sparse_multipliers=True,sector_diagonal_repair=True)[0]
+        assert not row["certified"] and row["exact"] is None
+        assert "failed type=SDPSolverUnavailable" in stream.getvalue()
+    finally: NB.solve_relaxation=original
+
+
 def _sector_diagonal_repair_control():
     from copy import deepcopy
     h = _hard_core_boson_ring(4,1,2)
@@ -1236,6 +1294,7 @@ def main() -> int:
               "this is an operational state, not a pass")
         return 3
     _shared_density_optimality_control()
+    _local_hopping_optimality_control()
     _sector_diagonal_repair_control()
     _real_momentum_irrep_control()
     _sparse_multiplier_control()

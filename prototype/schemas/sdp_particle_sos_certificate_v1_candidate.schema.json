@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sdp_particle_sos_certificate_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "certificate_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sdp-particle-sos-certificate@v1-candidate"
+    },
+    "certificate_id": {
+      "type": "string",
+      "pattern": "^sdp-particle-sos-certificate-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hamiltonian_id",
+        "authorities",
+        "problem_id",
+        "formulation",
+        "lower_bound",
+        "gram_upper_entries"
+      ],
+      "properties": {
+        "hamiltonian_id": {
+          "type": "string"
+        },
+        "authorities": {
+          "$ref": "#/$defs/authorities"
+        },
+        "problem_id": {
+          "type": "string"
+        },
+        "formulation": {
+          "const": "complete-fixed-particle-hard-core-SOS"
+        },
+        "lower_bound": {
+          "$ref": "#/$defs/scalar"
+        },
+        "gram_upper_entries": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "$ref": "#/$defs/scalar"
+              },
+              {
+                "$ref": "#/$defs/scalar"
+              }
+            ],
+            "items": false
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "towerElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/scalar"
+        },
+        "b": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "scalar": {
+      "description": "An exact element of the declared coefficient field (rational, or nested a + b sqrt(D_k) pairs). Depth consistency is enforced by the code validator.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rational"
+        },
+        {
+          "$ref": "#/$defs/towerElement"
+        }
+      ]
+    },
+    "coefficientField": {
+      "oneOf": [
+        {
+          "const": {
+            "kind": "QQ"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "radicands"
+          ],
+          "properties": {
+            "kind": {
+              "const": "real-quadratic-tower"
+            },
+            "radicands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "energyScope": {
+      "description": "The evidence scope. global-ground-energy has no constraint operators; u1-number-sector fixes N_hat = sum_s (I - Z_s)/2 over the listed sites (occupied = Z eigenvalue -1) to particle_number and requires exact [H, N_hat] = 0.",
+      "oneOf": [
+        {
+          "const": {
+            "kind": "global-ground-energy"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "number_operator",
+            "particle_number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "u1-number-sector"
+            },
+            "number_operator": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "occupied_z_eigenvalue",
+                "site_labels"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "occupation-sum"
+                },
+                "occupied_z_eigenvalue": {
+                  "const": -1
+                },
+                "site_labels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "particle_number": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority",
+        "rv1_authority",
+        "phase_identification_authority",
+        "thermodynamic_limit_authority",
+        "correspondence_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {
+          "const": false
+        },
+        "rv1_authority": {
+          "const": false
+        },
+        "phase_identification_authority": {
+          "const": false
+        },
+        "thermodynamic_limit_authority": {
+          "const": false
+        },
+        "correspondence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

@@ -1122,7 +1122,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     target_width=F(str(solver_tolerance)) if solver_tolerance is not None else F(1,10**6),progress=_progress)
                 certificate=SDP.build_krylov_sos_certificate(hamiltonian,problem,system["scale"],diagonal,lower,bound)
                 del system
-                _progress("Krylov SOS candidate complete; independent full replay start")
+                _progress("Krylov SOS candidate complete; fresh complete replay start")
                 receipt=SDP.verify_krylov_sos_certificate(hamiltonian,problem,certificate,progress=_progress)
                 entry["method_kind"]="exact-spectral-algebra-with-positive-SOS-multiplier"
                 entry["krylov_diagnostics"]=diagnostics
@@ -1132,6 +1132,23 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     entry.update(certified=True,lower_bound=float(bound))
                 else:entry["note"]="exact Krylov SOS replay rejected: "+str(receipt["body"]["rejection_reason"])
                 _progress("Krylov SOS full replay done status=%s" % receipt["body"]["status"])
+            elif level=="sdp-complete-particle-sos":
+                if solver is not None or real_gram or real_momentum_irreps or sector_diagonal_repair or translation_algebra!="qubit" or translation_shape is not None:
+                    raise ValueError("complete particle SOS uses its full fixed-number Gram, without numerical SDP or symmetry controls")
+                problem=SDP.compile_particle_sos_problem(hamiltonian,energy_scope=scope)
+                bound,diagnostics=NB.complete_particle_sos_proposal(hamiltonian,energy_scope=scope,
+                    target_width=F(str(solver_tolerance)) if solver_tolerance is not None else F(1,10**6),progress=_progress)
+                certificate=SDP.build_particle_sos_certificate(hamiltonian,problem,bound,progress=_progress)
+                _progress("complete particle SOS candidate assembled; fresh exact replay start")
+                receipt=SDP.verify_particle_sos_certificate(hamiltonian,problem,certificate,progress=_progress)
+                entry["method_kind"]="complete-fixed-particle-SOS-equivalent-to-full-sector"
+                entry["particle_sos_diagnostics"]=diagnostics
+                entry["basis_word_count"]=diagnostics["basis_word_count"]
+                entry["exact"]={"problem":problem,"certificate":certificate,"receipt":receipt}
+                if receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER:
+                    entry.update(certified=True,lower_bound=float(bound))
+                else:entry["note"]="complete particle SOS replay rejected: "+str(receipt["body"]["rejection_reason"])
+                _progress("complete particle SOS full replay done status=%s" % receipt["body"]["status"])
             elif level == "termwise":
                 problem = SDP.compile_sdp_problem(hamiltonian, energy_scope=scope)
                 best = None

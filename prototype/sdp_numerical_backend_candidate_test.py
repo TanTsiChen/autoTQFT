@@ -1265,6 +1265,61 @@ def _krylov_sos_control():
         assert NB._modular_berlekamp_massey(sequence,101)==expected
 
 
+def _complete_particle_sos_control():
+    import sos_dmrg_comparison_candidate as C
+    from itertools import combinations
+    controls=[(C.heisenberg_square(3,1),2),(C.heisenberg_square(2,2),3),
+              (C.honeycomb_hardcore_boson(3,1),3),(C.checkerboard_hardcore_boson(2,1),2)]
+    paulis={"I":np.eye(2),"X":np.array([[0,1],[1,0]]),
+            "Y":np.array([[0,-1j],[1j,0]]),"Z":np.diag([1,-1])}
+    for h,k in controls:
+        n=len(h["body"]["subject"]["site_labels"]);scope=SDP.u1_sector_scope(h,k)
+        original_eigh,original_eigvalsh=np.linalg.eigh,np.linalg.eigvalsh
+        try:
+            def forbidden(*a,**kw):raise AssertionError("ED entered the particle SOS constructor")
+            np.linalg.eigh=np.linalg.eigvalsh=forbidden
+            bound,diagnostics=NB.complete_particle_sos_proposal(h,energy_scope=scope)
+            p=SDP.compile_particle_sos_problem(h,energy_scope=scope)
+            cert=SDP.build_particle_sos_certificate(h,p,bound)
+            receipt=SDP.verify_particle_sos_certificate(h,p,cert)
+        finally:np.linalg.eigh,np.linalg.eigvalsh=original_eigh,original_eigvalsh
+        assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+        # Independent dense Pauli action, with explicit tensor annihilators.
+        field=PH.hamiltonian_field(h);matrix=np.zeros((2**n,2**n),dtype=complex)
+        for term in h["body"]["subject"]["terms"]:
+            m=np.ones((1,1))
+            for letter in term["pauli_word"]:m=np.kron(m,paulis[letter])
+            matrix+=PH.parse_scalar(term["coefficient"],field).to_float()*m
+        subsets=list(combinations(range(n),k));indices=[sum(1<<(n-1-i) for i in sites) for sites in subsets]
+        real,imaginary=SDP.complete_particle_sos_gram(h,energy_scope=scope)
+        gram=np.array([[complex(a.to_float(),b.to_float()) for a,b in zip(ar,br)] for ar,br in zip(real,imaginary)])
+        assert np.allclose(gram,matrix[np.ix_(indices,indices)],atol=1e-12,rtol=0)
+        annihilators=[]
+        for word in p["body"]["basis_words"]:
+            a=np.ones((1,1))
+            for letter in word:a=np.kron(a,np.array([[0,1],[0,0]]) if letter=="-" else np.eye(2))
+            annihilators.append(a)
+        for i,a in enumerate(annihilators):
+            for j,b in enumerate(annihilators):
+                unit=(a.conj().T@b)[np.ix_(indices,indices)]
+                expected=np.zeros_like(unit);expected[i,j]=1
+                assert np.array_equal(unit,expected)
+        ref=np.linalg.eigvalsh(matrix[np.ix_(indices,indices)])[0]
+        assert 0<ref-float(bound)<2.1e-6,(n,k,bound,ref)
+        def failed(_):raise OSError("injected particle SOS observer failure")
+        assert NB.complete_particle_sos_proposal(h,energy_scope=scope,progress=failed)==(bound,diagnostics)
+    row=C.run_sos(controls[2][0],scope=SDP.u1_sector_scope(controls[2][0],3),levels=["sdp-complete-particle-sos"])[0]
+    assert row["certified"] and row["method_kind"]=="complete-fixed-particle-SOS-equivalent-to-full-sector"
+    original=NB.complete_particle_sos_proposal
+    try:
+        def broken(*a,**kw):raise NB.SDPCertificateRepairFailed("injected complete particle proposal failure")
+        NB.complete_particle_sos_proposal=broken
+        row=C.run_sos(controls[0][0],scope=SDP.u1_sector_scope(controls[0][0],2),levels=["sdp-complete-particle-sos"])[0]
+        assert not row["certified"] and row["exact"] is None
+    finally:NB.complete_particle_sos_proposal=original
+    print("complete particle SOS independent controls PASS sites=3,4,6 full_entries_and_matrix_units=true")
+
+
 def _number_kernel_control():
     from copy import deepcopy
     from contextlib import redirect_stderr
@@ -1799,6 +1854,7 @@ def main() -> int:
     _scalar_kernel_stationarity_control()
     _number_kernel_control()
     _krylov_sos_control()
+    _complete_particle_sos_control()
     _free_operator_translation_control()
     _su2_optimality_control()
     solvers_used = set()

@@ -25,6 +25,9 @@ SCHEMAS = {
     SDP.RECEIPT_SCHEMA: "sdp_lower_bound_receipt_v2_candidate.schema.json",
     SDP.UPPER_SCHEMA: "variational_ground_energy_upper_v2_candidate.schema.json",
     SDP.BRACKET_SCHEMA: "ground_energy_bracket_v2_candidate.schema.json",
+    SDP.PARTICLE_SOS_PROBLEM_SCHEMA: "sdp_particle_sos_problem_v1_candidate.schema.json",
+    SDP.PARTICLE_SOS_CERTIFICATE_SCHEMA: "sdp_particle_sos_certificate_v1_candidate.schema.json",
+    SDP.PARTICLE_SOS_RECEIPT_SCHEMA: "sdp_particle_sos_receipt_v1_candidate.schema.json",
     SDP.KRYLOV_PROBLEM_SCHEMA: "sdp_krylov_sos_problem_v1_candidate.schema.json",
     SDP.KRYLOV_CERTIFICATE_SCHEMA: "sdp_krylov_sos_certificate_v1_candidate.schema.json",
     SDP.KRYLOV_RECEIPT_SCHEMA: "sdp_krylov_sos_receipt_v1_candidate.schema.json",
@@ -696,6 +699,110 @@ def _number_neutral_localizing_test(validators):
     _expect_rejected(lambda:SDP.compile_sdp_problem(h,number_neutral_degree=3))
 
 
+def _particle_sos_exact_test(validators):
+    from itertools import combinations
+    T=RF.pentagonal_trigonometric_field();z=T.zero();o=T.one()
+    phase=T.sqrt_of_radicand(2)/4
+    h=H.make_hamiltonian(["a","b","c","d"],
+        [(o/7,"IIII"),(o/3,"ZIII"),(-o/5,"IIIZ"),(o/2,"ZZII"),
+         (o/3,"XIIX"),(o/3,"YIIY"),(phase/4,"XIIY"),(-phase/4,"YIIX"),
+         (-o/2,"IXXI"),(-o/2,"IYYI")],
+        family="particle-SOS-qualification",geometry={},boundary="custom-finite",parameters={},coefficient_field=T)
+    scope=SDP.u1_sector_scope(h,2);p=SDP.compile_particle_sos_problem(h,energy_scope=scope)
+    cert=SDP.build_particle_sos_certificate(h,p,F(-10))
+    receipt=SDP.verify_particle_sos_certificate(h,p,cert)
+    assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+    for doc in (p,cert,receipt): validators[doc["schema"]].validate(doc)
+    # Every full-sector entry against independent dense tensor products.
+    # Site zero is the LEFT tensor factor; asymmetric Z terms pin its order.
+    subsets=list(combinations(range(4),2))
+    indices=[sum(1<<(3-i) for i in sites) for sites in subsets]
+    real,imaginary=SDP.complete_particle_sos_gram(h,energy_scope=scope)
+    gram=np.array([[complex(a.to_float(),b.to_float()) for a,b in zip(ar,br)] for ar,br in zip(real,imaginary)])
+    assert np.allclose(gram,_dense(h)[np.ix_(indices,indices)],rtol=0,atol=1e-13)
+    assert np.max(np.abs(gram-gram.T))>0.1   # catches an otherwise isospectral transpose
+    # Independently expand the GLOBAL counting identity in the Pauli algebra.
+    # The SOS differs outside N=2; the three binomial factors account for it.
+    def scale(op,a): return {w:(a*r,a*i) for w,(r,i) in op.items() if a*r or a*i}
+    def add(*ops):
+        out={}
+        for op in ops:
+            for w,(r,i) in op.items():
+                a,b=out.get(w,(z,z));out[w]=(a+r,b+i)
+        return {w:v for w,v in out.items() if any(v)}
+    ident={"IIII":(o,z)}
+    number=add(scale(ident,2),*({H.pauli_word(4,{i:"Z"}):(-o/2,z)} for i in range(4)))
+    def counting(offset,degree):
+        out=ident
+        for j in range(degree):
+            out=scale(H.pauli_sum_product(out,add(number,scale(ident,-offset-j)),T),o/(j+1))
+        return out
+    n0=scale(add(ident,{"ZIII":(-o,z)}),o/2)
+    n1=scale(add(ident,{"IZII":(-o,z)}),o/2)
+    pair=scale(H.pauli_sum_product(n0,n1,T),2)
+    constant=o/7+o/3-o/5+o/2
+    hsum=H.hamiltonian_pauli_sum(h)
+    first=add(hsum,scale(ident,-constant),scale(pair,-o))
+    for k in (2,3):
+        f0,f1,f2=counting(0,k),counting(1,k-1),counting(2,k-2)
+        expected=add(scale(f0,constant+10),H.pauli_sum_product(first,f1,T),H.pauli_sum_product(pair,f2,T))
+        real,imaginary=SDP.complete_particle_sos_gram(h,energy_scope=SDP.u1_sector_scope(h,k),lower_bound=-10)
+        operators=[SDP.gram_basis_operator(w,T,charge_graded=True) for w in SDP.compile_particle_sos_problem(h,energy_scope=SDP.u1_sector_scope(h,k))["body"]["basis_words"]]
+        actual={}
+        for r,left in enumerate(operators):
+            adjoint={w:(a,-b) for w,(a,b) in left.items()}
+            for c,right in enumerate(operators):
+                a,b=real[r][c],imaginary[r][c]
+                product=H.pauli_sum_product(adjoint,right,T)
+                actual=add(actual,{w:(a*x-b*y,a*y+b*x) for w,(x,y) in product.items()})
+        assert actual==expected
+        assert actual!=add(hsum,scale(ident,10))   # the claimed identity is sector-scoped
+    def remint(doc,kind):
+        try:return SDP._particle_document(kind,doc["body"])
+        except ValueError:return doc   # malformed floats must reach the verifier
+    for mutate in (lambda x:x["body"]["basis_words"].pop(),
+                   lambda x:x["body"]["number_identities"][0]["polynomial"].pop(),
+                   lambda x:x["body"].update(basis_word_count=5),
+                   lambda x:x["body"].update(basis_word_count=6.0)):
+        bad=copy.deepcopy(p);mutate(bad);bad=remint(bad,"problem")
+        assert SDP.verify_particle_sos_certificate(h,bad,cert)["body"]["status"]==SDP.STATUS_REJECTED
+    for mutate in (lambda x:x["body"]["gram_upper_entries"].pop(),
+                   lambda x:x["body"]["gram_upper_entries"].reverse(),
+                   lambda x:x["body"].update(lower_bound=0.0),
+                   lambda x:x["body"]["authorities"].update(scientific_authority=True)):
+        bad=copy.deepcopy(cert);mutate(bad);bad=remint(bad,"certificate")
+        assert SDP.verify_particle_sos_certificate(h,p,bad)["body"]["status"]==SDP.STATUS_REJECTED
+    transposed=copy.deepcopy(cert)
+    for entry in transposed["body"]["gram_upper_entries"]:
+        entry[3]=H.scalar_json(-H.parse_scalar(entry[3],T))
+    transposed=remint(transposed,"certificate")
+    assert SDP.verify_particle_sos_certificate(h,p,transposed)["body"]["status"]==SDP.STATUS_REJECTED
+    high=SDP.build_particle_sos_certificate(h,p,10)
+    assert SDP.verify_particle_sos_certificate(h,p,high)["body"]["status"]==SDP.STATUS_REJECTED
+    def fail(_):raise OSError("injected particle SOS observer failure")
+    assert SDP.verify_particle_sos_certificate(h,p,cert,progress=fail)==receipt
+    original=SDP.exact_hermitian_psd
+    try:
+        def broken(*a,**kw):raise RuntimeError("injected particle SOS implementation failure")
+        SDP.exact_hermitian_psd=broken
+        try:SDP.verify_particle_sos_certificate(h,p,cert)
+        except RuntimeError:pass
+        else:raise AssertionError("implementation failure became a verdict")
+    finally:SDP.exact_hermitian_psd=original
+    # Pairing, unmatched complex quadratures and higher-support terms refuse.
+    for word in ("XXII","XYII","XIZX","XIII"):
+        terms=[(H.parse_scalar(t["coefficient"],T),t["pauli_word"]) for t in h["body"]["subject"]["terms"]]
+        bad=H.make_hamiltonian(["a","b","c","d"],terms+[(o,word)],family="unsupported-particle-SOS",
+             geometry={},boundary="custom-finite",parameters={},coefficient_field=T)
+        try:SDP.compile_particle_sos_problem(bad,energy_scope=SDP.u1_sector_scope(bad,2))
+        except SDP.SDPGroundEnergyRejected:pass
+        else:raise AssertionError("unaccounted Hamiltonian coefficient accepted")
+    for bad_scope in (SDP.global_scope(),SDP.u1_sector_scope(h,1),SDP.u1_sector_scope(h,2,site_labels=["a","b","c"])):
+        try:SDP.compile_particle_sos_problem(h,energy_scope=bad_scope)
+        except SDP.SDPGroundEnergyRejected:pass
+        else:raise AssertionError("unsupported particle scope accepted")
+
+
 def _krylov_sos_exact_test(validators):
     # Q=XX+YY+ZZ satisfies Q^2+2Q-3I=0. Positive beta=4 and
     # alpha=(-1,-1) give this recurrence without any numerical proposal.
@@ -1293,6 +1400,7 @@ def main() -> None:
     _number_hopping_localizing_test(validators)
     _number_neutral_localizing_test(validators)
     _krylov_sos_exact_test(validators)
+    _particle_sos_exact_test(validators)
     _common_model_certificate_test(validators)
     _nontermwise_certificate_test(validators)
     _hermitian_certificate_test(validators)

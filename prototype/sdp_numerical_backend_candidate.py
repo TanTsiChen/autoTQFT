@@ -2059,6 +2059,48 @@ def krylov_jacobi_recurrence(polynomial, *, progress=None):
     return diagonal,lower
 
 
+def complete_particle_sos_proposal(hamiltonian, *, energy_scope,
+                                  target_width=Fraction(1,10**6), progress=None):
+    """Untrusted Cholesky bisection of the complete fixed-particle Gram.
+
+    This is the full fixed-number hierarchy. It does not use a numerical
+    reference, eigenvalue or eigenvector; exact PSD is checked separately.
+    """
+    import numpy as np
+    width=Fraction(target_width)
+    if width<=0: raise SDPCertificateRepairFailed("particle SOS target width must be positive")
+    real,imaginary=SDP.complete_particle_sos_gram(hamiltonian,energy_scope=energy_scope,progress=progress)
+    matrix=np.array([[complex(a.to_float(),b.to_float()) for a,b in zip(ar,br)]
+                     for ar,br in zip(real,imaginary)],dtype=np.complex128)
+    if not np.all(np.isfinite(matrix)):
+        raise SDPCertificateRepairFailed("particle SOS numerical Gram has nonfinite entries")
+    diagonal=np.real(np.diag(matrix)); d=len(diagonal)
+    lo=float(np.min(diagonal-(np.sum(np.abs(matrix),axis=1)-np.abs(diagonal))))-1.0
+    hi=float(np.min(diagonal)); identity=np.eye(d)
+    if not math.isfinite(lo) or not lo<hi:
+        raise SDPCertificateRepairFailed("particle SOS Cholesky search has no finite bracket")
+    try: np.linalg.cholesky(matrix-lo*identity)
+    except np.linalg.LinAlgError as exc:
+        raise SDPCertificateRepairFailed("particle SOS numerical lower endpoint failed Cholesky") from exc
+    steps=0
+    _krylov_observe(progress,"complete particle SOS numerical Cholesky start dimension=%d" % d)
+    while hi-lo>float(width):
+        mid=(hi+lo)/2
+        if mid==lo or mid==hi:
+            raise SDPCertificateRepairFailed("particle SOS requested width exceeds numerical resolution")
+        try: np.linalg.cholesky(matrix-mid*identity);lo=mid
+        except np.linalg.LinAlgError: hi=mid
+        steps+=1
+        if steps%8==0:_krylov_observe(progress,"complete particle SOS numerical Cholesky steps=%d" % steps)
+    # Exact rational slack is a proposal choice, not a bound on floating error.
+    # The complete exact verifier must accept the resulting Gram independently.
+    bound=Fraction.from_float(lo)-width
+    _krylov_observe(progress,"complete particle SOS numerical Cholesky return steps=%d dimension=%d" % (steps,d))
+    return bound,{"basis_word_count":d,"cholesky_bisection_steps":steps,
+                  "target_width":str(width),"proposed_lower_bound":str(bound),
+                  "representation":"equivalent-to-complete-fixed-number-space"}
+
+
 def krylov_sos_multiplier_proposal(system, *, target_width=Fraction(1,10**6), max_primes=32, progress=None):
     """Exact spectral-algebra proposal with SOS multiplier; no numerical reference input."""
     target_width=Fraction(target_width)

@@ -1232,6 +1232,79 @@ pentagonal fields qualify complex phases and cancellation, while complete
 algebraic local-optimality problem bytes remain unchanged. No coefficient
 threshold or equation removal is introduced.
 
+## Complete fixed-particle hard-core SOS
+
+`sdp-complete-particle-sos` is a separate candidate hierarchy with its own
+problem, certificate and receipt. It uses EVERY N-fold hard-core annihilation
+monomial. This is equivalent to the complete fixed-number space, not a local
+low-degree relaxation or an assertion of favorable asymptotic scaling. At
+twelve sites and N=3 its dimension is `binomial(12,3)=220`. The earlier local
+profiles' statements about avoiding full-sector representations describe
+those profiles; they do not describe this complete hierarchy.
+
+The current domain is an all-site number scope `N_hat=k`, `2 <= k < n`, and
+an exactly reconstructed two-local hard-core hopping/density Hamiltonian over
+the declared real quadratic tower. With `b=(X+iY)/2`, `n=b^dagger b=(I-Z)/2`,
+write
+
+```text
+H = c I + sum_i e_i n_i + sum_{i<j} V_ij n_i n_j
+        + sum_{i != j} t_ij b_i^dagger b_j,  t_ji = conjugate(t_ij).
+```
+
+The constructor rebuilds every original Pauli coefficient and refuses a
+nonzero residual. This checks equal XX/YY and opposite XY/YX coefficients,
+all constant and density corrections, and absence of unsupported strings.
+Hard-core operators commute on different sites; no fermionic permutation
+rule is substituted. Any qubit Hamiltonian passing this exact reconstruction
+and all-site scope check satisfies the declared algebraic proposition.
+
+For every k-subset S let `A_S=product_{i in S} b_i`. Define the Hermitian K by
+`K_SS=c+sum_{i in S}e_i+sum_{i<j in S}V_ij`, and `K_ST=t_ij` when
+`S\T={i}` and `T\S={j}`. All other off-diagonal entries are zero. The exact
+certificate supplies lambda and the complete nonzero upper triangle of
+`G=K-lambda I`; the verifier reconstructs every entry, including all implicit
+zeros. No selected subset, momentum block or sampled coefficient is allowed.
+The list of all annihilator words and the exact binomial dimension are bound
+in the problem. The representation is explicitly labelled as the full sector.
+
+The sector SOS identity follows from commuting number projectors. Write
+`f_r(x)=binomial(x-r,k-r)` for r=0,1,2, using the rational falling-factorial
+polynomial, including at negative arguments. Then globally,
+
+```text
+sum_ST A_S^dagger G_ST A_T
+  = (c-lambda) f_0(N_hat)
+    + (sum_i e_i n_i + sum_{i != j} t_ij b_i^dagger b_j) f_1(N_hat)
+    + (sum_{i<j} V_ij n_i n_j) f_2(N_hat).
+```
+
+For the hopping identity, `b_i^dagger b_j` vanishes unless `n_i+n_j=1`;
+its spectators therefore contribute `binomial(N_hat-1,k-1)`. Each `f_r(k)=1`.
+The problem retains each exact rational polynomial and its quotient
+`(f_r(x)-1)/(x-k)`; complete reconstruction checks them. Thus the displayed
+SOS equals `H-lambda` on the declared sector. Outside that sector it generally
+differs. The k=1 case is excluded because the pair polynomial would have
+negative degree; no unstated convention is used for that case.
+
+Exact Hermitian PSD of G proves the bound. The existing qualified verifier
+uses outward rational enclosures in the declared real embedding, direct
+complex interval elimination and exact fallback. An undecided interval
+calculation alone is never a PSD result. Unexpected implementation errors
+propagate. Numerical Cholesky bisection proposes an exact rational lambda
+with explicit slack; its floating decisions and slack carry no authority.
+The exact PSD and full coefficient reconstruction must still pass. No retained
+ED/DMRG reference or eigenvector enters construction. Such references are used
+only after verification for the scoped finite-energy comparison.
+
+Qualification checks all small-system matrix entries against independent
+Pauli tensors and every annihilator matrix unit in a fixed tensor convention.
+Exact full-Pauli expansion checks the global counting identity for k=2 and
+k=3, including a complex pentagonal hopping phase and nonzero interaction.
+Missing entries, transposed phases, unsupported terms, wrong scope, wrong
+counting polynomials and false bounds must not pass. Observer failure leaves
+scientific bytes unchanged; proposal/implementation failures are nonterminal.
+
 ## Exact spectral algebra with a positive SOS multiplier
 
 `sdp-krylov-sos-multiplier` is a separate candidate method, with its own

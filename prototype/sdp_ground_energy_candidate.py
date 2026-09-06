@@ -1724,6 +1724,192 @@ def krylov_positive_pivots(diagonal, lower, bound):
     return True
 
 
+PARTICLE_SOS_FORM = "complete-fixed-particle-hard-core-SOS"
+PARTICLE_SOS_PROBLEM_SCHEMA = "sdp-particle-sos-problem@v1-candidate"
+PARTICLE_SOS_CERTIFICATE_SCHEMA = "sdp-particle-sos-certificate@v1-candidate"
+PARTICLE_SOS_RECEIPT_SCHEMA = "sdp-particle-sos-receipt@v1-candidate"
+
+
+def _particle_document(kind, body):
+    return {"schema": "sdp-particle-sos-%s@v1-candidate" % kind,
+            kind+"_id": "sdp-particle-sos-%s-sha256-" % kind + CI.iterative_canonical_sha256(body),
+            "body": body}
+
+
+def _particle_hamiltonian(hamiltonian, scope):
+    """Reconstruct EVERY Pauli coefficient as hard-core density/hopping terms."""
+    PH.validate_hamiltonian(hamiltonian)
+    validate_energy_scope(scope, hamiltonian)
+    labels = hamiltonian["body"]["subject"]["site_labels"]
+    n = len(labels)
+    if (scope["kind"] != SCOPE_U1_SECTOR or
+            scope["number_operator"]["site_labels"] != labels or
+            not 2 <= scope["particle_number"] < n):
+        _reject("complete particle SOS requires all-site hard-core scope with 2 <= N < n")
+    field = _field(hamiltonian); zero = field.zero()
+    coefficients = _hamiltonian_coefficients(hamiltonian)
+    c = coefficients.get("I"*n, zero)
+    density = [zero]*n; pairs = {}; hopping = {}; replay = {}
+    def add(support, value):
+        if value:
+            word = PH.pauli_word(n, support)
+            replay[word] = replay.get(word, zero)+value
+    # Diagonal Pauli terms are exactly a quadratic polynomial in n_i.
+    for word, value in coefficients.items():
+        sites = [i for i,a in enumerate(word) if a != "I"]
+        if not sites: continue
+        if all(word[i] == "Z" for i in sites) and len(sites) <= 2:
+            c += value
+            for i in sites: density[i] -= 2*value
+            if len(sites) == 2: pairs[tuple(sites)] = 4*value
+    add({}, c)
+    for i, value in enumerate(density):
+        add({}, value/2); add({i:"Z"}, -value/2)
+    for (i,j), value in pairs.items():
+        for support,sign in (({},1),({i:"Z"},-1),({j:"Z"},-1),({i:"Z",j:"Z"},1)):
+            add(support, sign*value/4)
+    for i in range(n):
+        for j in range(i+1,n):
+            a = 2*coefficients.get(PH.pauli_word(n,{i:"X",j:"X"}),zero)
+            b = -2*coefficients.get(PH.pauli_word(n,{i:"X",j:"Y"}),zero)
+            if a or b:
+                hopping[i,j] = a,b; hopping[j,i] = a,-b
+                add({i:"X",j:"X"},a/2); add({i:"Y",j:"Y"},a/2)
+                add({i:"X",j:"Y"},-b/2); add({i:"Y",j:"X"},b/2)
+    replay = {w:v for w,v in replay.items() if v}
+    if replay != coefficients:
+        _reject("Hamiltonian is not a completely reconstructed two-local hard-core hopping/density polynomial")
+    return field, c, density, pairs, hopping
+
+
+def _particle_number_identity(k):
+    # Rational polynomial certificates for the three counting factors.
+    # Their exact quotient by x-k makes the sector-ideal step explicit.
+    identities = []
+    for offset, degree in ((0,k),(1,k-1),(2,k-2)):
+        p = [Fraction(1)]
+        for j in range(degree):
+            q = [Fraction(0)]*(len(p)+1)
+            for i,a in enumerate(p): q[i] -= (offset+j)*a; q[i+1] += a
+            p = [a/Fraction(j+1) for a in q]
+        residual = p[:]; residual[0] -= 1
+        quotient = [Fraction(0)]*degree
+        for i in range(degree,0,-1):
+            quotient[i-1] = residual[i]
+            residual[i-1] += k*residual[i]; residual[i] = 0
+        if any(residual):
+            raise SDPGroundEnergyContradiction("particle counting polynomial does not equal one in its sector")
+        identities.append({"offset":offset,"degree":degree,
+                           "polynomial":[PH.rational_json(a) for a in p],
+                           "number_ideal_quotient":[PH.rational_json(a) for a in quotient]})
+    return identities
+
+
+def compile_particle_sos_problem(hamiltonian, *, energy_scope):
+    """Complete N-annihilator hierarchy, explicitly equivalent to the full sector."""
+    from itertools import combinations
+    _particle_hamiltonian(hamiltonian, energy_scope)
+    n = len(_identity(hamiltonian)); k = energy_scope["particle_number"]
+    basis = ["".join("-" if i in sites else "I" for i in range(n))
+             for sites in combinations(range(n),k)]
+    body = {"hamiltonian_id":hamiltonian["hamiltonian_id"], "energy_scope":_copy(energy_scope),
+            "formulation":PARTICLE_SOS_FORM,"representation":"equivalent-to-complete-fixed-number-space",
+            "basis_words":basis,"basis_word_count":math.comb(n,k),
+            "number_identities":_particle_number_identity(k),"authorities":dict(_FALSE_AUTHORITIES)}
+    return _particle_document("problem",body)
+
+
+def complete_particle_sos_gram(hamiltonian, *, energy_scope, lower_bound=0, progress=None):
+    """Construct the complete Hermitian Gram of N-fold annihilation monomials.
+
+    This is a full fixed-number representation, with binomial(n,N) indices.
+    No local-RDM or low-degree-relaxation interpretation is claimed.
+    """
+    from itertools import combinations
+    field,c,density,pairs,hopping = _particle_hamiltonian(hamiltonian,energy_scope)
+    n=len(density); k=energy_scope["particle_number"]
+    subsets=list(combinations(range(n),k)); ids={s:i for i,s in enumerate(subsets)}
+    d=len(subsets); zero=field.zero(); bound=PH.as_scalar(lower_bound,field)
+    real=[[zero]*d for _ in range(d)]; imaginary=[[zero]*d for _ in range(d)]
+    _observe(progress,"complete particle SOS Gram rows=0/%d dimension=%d" % (d,d))
+    for row,sites in enumerate(subsets):
+        real[row][row] = c-bound+sum((density[i] for i in sites),zero)+sum(
+            (pairs.get(pair,zero) for pair in combinations(sites,2)),zero)
+        for i in sites:
+            for j in range(n):
+                if j in sites or (i,j) not in hopping: continue
+                target=tuple(sorted((set(sites)-{i})|{j}))
+                real[row][ids[target]],imaginary[row][ids[target]]=hopping[i,j]
+        if (row+1)%32==0 or row+1==d:
+            _observe(progress,"complete particle SOS Gram rows=%d/%d" % (row+1,d))
+    return real,imaginary
+
+
+def _particle_sparse_gram(real, imaginary):
+    return [[r,c,_json(real[r][c]),_json(imaginary[r][c])]
+            for r in range(len(real)) for c in range(r,len(real))
+            if real[r][c] or imaginary[r][c]]
+
+
+def build_particle_sos_certificate(hamiltonian, problem, lower_bound, *, progress=None):
+    field=_field(hamiltonian); bound=PH.as_scalar(lower_bound,field)
+    real,imaginary=complete_particle_sos_gram(hamiltonian,
+        energy_scope=problem["body"]["energy_scope"],lower_bound=bound,progress=progress)
+    body={"hamiltonian_id":hamiltonian["hamiltonian_id"],"problem_id":problem["problem_id"],
+          "formulation":PARTICLE_SOS_FORM,"lower_bound":_json(bound),
+          "gram_upper_entries":_particle_sparse_gram(real,imaginary),"authorities":dict(_FALSE_AUTHORITIES)}
+    return _particle_document("certificate",body)
+
+
+def verify_particle_sos_certificate(hamiltonian, problem, certificate, *, progress=None):
+    """Replay the complete counting identity and exact Hermitian Gram PSD."""
+    checks={k:False for k in ("hamiltonian_scope_and_bindings","complete_particle_basis",
+                             "number_ideal_sos_identity","exact_hermitian_psd")}
+    reason=None; scope=None; bound=None; dimension=None
+    try:
+        PH.validate_hamiltonian(hamiltonian)
+        if type(problem) is not dict or set(problem)!={"schema","problem_id","body"} or type(problem["body"]) is not dict:
+            _reject("invalid complete particle SOS problem fields")
+        PH.exact_canonical_bytes(problem,"particle SOS problem")
+        b=problem["body"]
+        if set(b)!={"hamiltonian_id","energy_scope","formulation","representation","basis_words",
+                    "basis_word_count","number_identities","authorities"}:
+            _reject("invalid complete particle SOS problem body")
+        if problem != compile_particle_sos_problem(hamiltonian,energy_scope=b["energy_scope"]):
+            _reject("complete particle SOS problem does not replay")
+        scope=b["energy_scope"]; dimension=b["basis_word_count"]
+        checks["complete_particle_basis"]=True
+        if (type(certificate) is not dict or set(certificate)!={"schema","certificate_id","body"}
+                or type(certificate["body"]) is not dict):
+            _reject("invalid complete particle SOS certificate fields")
+        PH.exact_canonical_bytes(certificate,"particle SOS certificate")
+        c=certificate["body"]
+        if set(c)!={"hamiltonian_id","problem_id","formulation","lower_bound","gram_upper_entries","authorities"}:
+            _reject("invalid complete particle SOS certificate body")
+        if (certificate!=_particle_document("certificate",c) or c["hamiltonian_id"]!=hamiltonian["hamiltonian_id"]
+                or c["problem_id"]!=problem["problem_id"] or c["formulation"]!=PARTICLE_SOS_FORM
+                or c["authorities"]!=_FALSE_AUTHORITIES):
+            _reject("complete particle SOS certificate bindings do not replay")
+        proposed=PH.parse_scalar(c["lower_bound"],_field(hamiltonian))
+        checks["hamiltonian_scope_and_bindings"]=True
+        real,imaginary=complete_particle_sos_gram(hamiltonian,energy_scope=scope,lower_bound=proposed,progress=progress)
+        if c["gram_upper_entries"]!=_particle_sparse_gram(real,imaginary):
+            _reject("complete particle SOS Gram coefficient accounting does not replay")
+        checks["number_ideal_sos_identity"]=True
+        _observe(progress,"complete particle SOS exact Hermitian PSD start dimension=%d" % dimension)
+        if not exact_hermitian_psd(real,imaginary,progress=progress):
+            _reject("complete particle SOS Gram is not positive semidefinite")
+        checks["exact_hermitian_psd"]=True;bound=c["lower_bound"]
+    except (SDPGroundEnergyRejected,PH.PauliHamiltonianRejected,RF.ExactRealFieldRejected) as exc:
+        reason=str(exc)
+    body={"hamiltonian_id":_document_id(hamiltonian,"hamiltonian_id") or "UNAVAILABLE",
+          "problem_id":_document_id(problem,"problem_id"),"certificate_id":_document_id(certificate,"certificate_id"),
+          "energy_scope":scope,"formulation":PARTICLE_SOS_FORM,"basis_word_count":dimension,
+          "lower_bound":bound,"status":STATUS_CERTIFIED_LOWER if reason is None else STATUS_REJECTED,
+          "rejection_reason":reason,"checks":checks,"authorities":dict(_FALSE_AUTHORITIES)}
+    return _particle_document("receipt",body)
+
+
 KRYLOV_PROBLEM_SCHEMA="sdp-krylov-sos-problem@v1-candidate"
 KRYLOV_CERTIFICATE_SCHEMA="sdp-krylov-sos-certificate@v1-candidate"
 KRYLOV_RECEIPT_SCHEMA="sdp-krylov-sos-receipt@v1-candidate"

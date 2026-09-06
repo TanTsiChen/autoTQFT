@@ -341,6 +341,7 @@ prototype/jl/build_sysimage.jl,claim-scoped
 prototype/jl/c4_candidate_profile.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped
 prototype/jl/candidate_equivalence_driver.jl,claim-scoped
+prototype/jl/canonical_gauge_lattice_saturation_test.jl,claim-scoped
 prototype/jl/canonical_identity_test.jl,claim-scoped
 prototype/jl/category_l0_release_fixture.jl,claim-scoped
 prototype/jl/causal_survivor_scalar_identity_driver.jl,claim-scoped
@@ -421,6 +422,7 @@ prototype/jl/scalar_closed_driver.jl,live-core
 prototype/jl/scalar_fusion_quotient_progress_test.jl,claim-scoped
 prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
 prototype/jl/scalar_identity_driver.jl,live-core
+prototype/jl/scalar_identity_signature_test.jl,claim-scoped
 prototype/jl/scalar_identity_test.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
 prototype/jl/scientific_braided_child_driver.jl,claim-scoped

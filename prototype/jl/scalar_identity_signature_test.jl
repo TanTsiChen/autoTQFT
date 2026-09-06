@@ -1,0 +1,204 @@
+#!/usr/bin/env julia
+
+# Exactness of the deduplicated orbit-signature minimum.
+#
+# `_f_orbit_signature` / `_joint_orbit_signature` must return the same
+# minimum serialized signature string as the reference implementations
+# that serialize one document per automorphism, and the minted
+# `fusion_semantic_parent` / `semantic_subject` envelopes must agree.
+#
+# Inline fixtures always run.  Additional complete `spec@v3` files can be
+# supplied through `AUTOTQFT_SCALAR_IDENTITY_SPECS` (colon-separated
+# paths); the reference is computed when the automorphism group is small
+# enough, and a sibling `IDENTITY_KERNEL.json` (a retained kernel) is
+# compared when present.
+
+include(joinpath(@__DIR__, "src", "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
+
+using .ScalarSpec
+using .ScalarIdentity
+
+const REFERENCE_AUTOMORPHISM_LIMIT = 64
+
+function fusion_rows(labels, multiplicities)
+    Any[
+        Any[a, b, c, get(multiplicities, (a, b, c), 0)]
+        for a in labels for b in labels for c in labels
+        if get(multiplicities, (a, b, c), 0) > 0]
+end
+
+function z2_presentation(f_value, r_value)
+    unit, object = "1", "2"
+    labels = [unit, object]
+    multiplicities = Dict(
+        (unit, unit, unit) => 1,
+        (unit, object, object) => 1,
+        (object, unit, object) => 1,
+        (object, object, unit) => 1,
+    )
+    fusion = Dict(
+        (object, object, object, object, unit, unit) => f_value)
+    braiding = Dict((object, object, unit) => r_value)
+    labels, unit, multiplicities, fusion, braiding
+end
+
+function timed_phases(progress_events)
+    started = Dict{String,Float64}()
+    durations = Dict{String,Float64}()
+    function observe(payload)
+        phase = String(payload.phase)
+        state = String(payload.state)
+        now = time()
+        if state == "STARTED"
+            started[phase] = now
+        elseif state == "RETURNED"
+            durations[phase] = now - get(started, phase, now)
+        end
+        push!(progress_events, (phase, state))
+    end
+    observe, durations
+end
+
+function reference_envelopes(labels, unit, multiplicities, F, R, rows)
+    context = ScalarIdentity._orbit_context(labels, unit, rows)
+    f_signature = ScalarIdentity._f_orbit_signature_reference(F, context)
+    joint_signature =
+        ScalarIdentity._joint_orbit_signature_reference(F, R, context)
+    (
+        context = context,
+        f_signature = f_signature,
+        joint_signature = joint_signature,
+        fusion_semantic_parent = ScalarIdentity._mint_spine_identity(
+            "F", labels, unit, rows; f_signature = f_signature),
+        semantic_subject = ScalarIdentity._mint_spine_identity(
+            "R", labels, unit, rows;
+            f_signature = f_signature,
+            joint_signature = joint_signature),
+    )
+end
+
+function check_presentation(name, labels, unit, multiplicities, F, R;
+        reference = true, retained = nothing)
+    rows = fusion_rows(labels, multiplicities)
+    events = Tuple{String,String}[]
+    observe, durations = timed_phases(events)
+    elapsed = @elapsed fields = ScalarIdentity.braided_orbit_fields(
+        labels, unit, multiplicities, F, R, rows; progress = observe)
+    phase_report = join(
+        ("$(phase)=$(round(get(durations, phase, NaN); digits = 3))s"
+         for phase in (
+            "SCALAR_COORDINATE_UNIVERSE", "CANONICAL_ORBIT_CONTEXT",
+            "F_CHARACTER_LATTICE", "JOINT_CHARACTER_LATTICE",
+            "SP2_ENVELOPE_MINT")),
+        " ")
+    println(
+        "  $(name): rank=$(length(labels)) f=$(length(F)) r=$(length(R)) " *
+        "aut=$(fields["based_ring_automorphism_order"]) " *
+        "total=$(round(elapsed; digits = 3))s $(phase_report)")
+    context = ScalarIdentity._orbit_context(labels, unit, rows)
+    f_signature = ScalarIdentity._f_orbit_signature(F, context)
+    joint_signature = ScalarIdentity._joint_orbit_signature(F, R, context)
+    f_signature == fields["fusion_semantic_parent"]["payload"][
+        "canonical_f_orbit_signature"] ||
+        error("$(name): F signature differs from the minted envelope")
+    joint_signature == fields["semantic_subject"]["payload"][
+        "canonical_joint_fr_orbit_signature"] ||
+        error("$(name): joint signature differs from the minted envelope")
+    if reference
+        reference_elapsed = @elapsed old = reference_envelopes(
+            labels, unit, multiplicities, F, R, rows)
+        old.f_signature == f_signature ||
+            error("$(name): F orbit signature differs from the reference")
+        old.joint_signature == joint_signature ||
+            error("$(name): joint orbit signature differs from the reference")
+        old.fusion_semantic_parent == fields["fusion_semantic_parent"] ||
+            error("$(name): fusion_semantic_parent differs from the reference")
+        old.semantic_subject == fields["semantic_subject"] ||
+            error("$(name): semantic_subject differs from the reference")
+        println(
+            "    reference: identical signatures and envelopes " *
+            "(reference $(round(reference_elapsed; digits = 3))s)")
+    else
+        # Necessary conditions only: the minimum is at most every
+        # reference document of a sample of relabelings.
+        sample = vcat(
+            [Dict(label => label for label in context.labels)],
+            context.automorphisms[1:min(8, end)])
+        cache = Dict{Vector{Int},Any}()
+        canonical_f = ScalarIdentity._pull_f_to_canonical(F, context)
+        for automorphism in sample
+            relabeled = ScalarIdentity._relabel_f(
+                canonical_f, context.fkeys, automorphism)
+            document = ScalarIdentity._serialize_signature(
+                ScalarIdentity._canonical_lattice_signature(
+                    ScalarIdentity.Nemo.QQBarFieldElem[
+                        get(relabeled, key, ScalarIdentity.QQBAR(0))
+                        for key in context.fkeys],
+                    context.fmatrix, cache))
+            f_signature <= document ||
+                error("$(name): F signature exceeds a reference document")
+        end
+        println(
+            "    reference skipped (automorphism group above " *
+            "$(REFERENCE_AUTOMORPHISM_LIMIT)); sampled bound holds")
+    end
+    if retained !== nothing
+        for field in ("fusion_semantic_parent", "semantic_subject")
+            fields[field] == retained[field] || error(
+                "$(name): $(field) differs from the retained kernel")
+        end
+        println("    retained kernel: identical envelopes")
+    end
+    fields
+end
+
+println("orbit signatures: deduplicated versus reference")
+labels, unit, multiplicities, fusion, braiding = z2_presentation(
+    ScalarSpec.Exact.QQb(-1),
+    ScalarSpec.Exact.qqbar_from_root_index(
+        BigInt[1, 0, 1], ScalarSpec.Exact.EXACT_ROOT_ORDER, 1))
+fields = check_presentation(
+    "Z2 (F=-1, R=i)", labels, unit, multiplicities, fusion, braiding)
+@assert fields["fusion_semantic_parent"]["id"] ==
+    "SP2-sha256-c087ff2fc94ede8b97d06b31a0cb013e90699b2c84ec010f14f8a672f4739075"
+@assert fields["semantic_subject"]["id"] ==
+    "SP2-sha256-16367e3faa0f5064aaaad6c1e5860e7653955c866a1716aa34a23a3b415155d6"
+labels, unit, multiplicities, fusion, braiding = z2_presentation(
+    ScalarSpec.Exact.QQb(1),
+    ScalarSpec.Exact.qqbar_from_root_index(
+        BigInt[1, 0, 1], ScalarSpec.Exact.EXACT_ROOT_ORDER, 2))
+check_presentation(
+    "Z2 (F=1, R=-i)", labels, unit, multiplicities, fusion, braiding)
+labels, unit, multiplicities, fusion, braiding = z2_presentation(
+    ScalarSpec.Exact.QQb(-1), ScalarSpec.Exact.QQb(1))
+check_presentation(
+    "Z2 (F=-1, R=1)", labels, unit, multiplicities, fusion, braiding)
+
+spec_paths = String[
+    path for path in split(
+        get(ENV, "AUTOTQFT_SCALAR_IDENTITY_SPECS", ""), ":")
+    if !isempty(path)]
+function check_spec(path)
+    loaded = ScalarSpec.load(path)
+    spec_labels, spec_unit, spec_multiplicities, F, R = loaded.data
+    automorphisms = ScalarIdentity._ring_automorphisms(
+        spec_labels, spec_unit, spec_multiplicities)
+    retained_path = joinpath(dirname(path), "IDENTITY_KERNEL.json")
+    retained = isfile(retained_path) ?
+        ScalarIdentity.CanonicalIdentity.load_exact_json(retained_path) :
+        nothing
+    check_presentation(
+        basename(dirname(path)) * "/" * basename(path),
+        spec_labels, spec_unit, spec_multiplicities, F, R;
+        reference = length(automorphisms) <= REFERENCE_AUTOMORPHISM_LIMIT,
+        retained = retained)
+end
+
+for path in spec_paths
+    check_spec(path)
+end
+
+println(
+    "scalar_identity_signature_test: PASS inline=3 " *
+    "specs=$(length(spec_paths)) reference_identical=true")

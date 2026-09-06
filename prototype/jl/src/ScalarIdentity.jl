@@ -1121,7 +1121,7 @@ function _pull_r_to_canonical(table, context)
         for key in context.rkeys)
 end
 
-function _f_orbit_signature(table, context)
+function _f_orbit_signature_reference(table, context)
     canonical = _pull_f_to_canonical(table, context)
     values(candidate) = Nemo.QQBarFieldElem[
         get(candidate, key, QQBAR(0))
@@ -1141,7 +1141,7 @@ function _f_orbit_signature(table, context)
     _canonical_orbit_signature(own, relabeled)
 end
 
-function _joint_orbit_signature(f_table, r_table, context)
+function _joint_orbit_signature_reference(f_table, r_table, context)
     context.joint_matrix === nothing &&
         error("joint F/R identity requires a commutative based ring")
     canonical_f = _pull_f_to_canonical(f_table, context)
@@ -1173,6 +1173,296 @@ function _joint_orbit_signature(f_table, r_table, context)
                 cache))
         for automorphism in context.automorphisms]
     _canonical_orbit_signature(own, relabeled)
+end
+
+# Exact orbit-signature minimum without one signature per automorphism.
+#
+# The orbit signature is the minimum, as a canonical JSON string, of the
+# lattice signature documents of the own coordinate vector and of its
+# relabeling by every based-ring automorphism; the reference
+# implementations `_f_orbit_signature_reference` and
+# `_joint_orbit_signature_reference` build and serialize every document.
+# This implementation returns the same string:
+#   * a relabeling only permutes coordinates, so it is an index map, and
+#     the coordinate values are interned so that every relabeled vector
+#     is a small integer vector; relabelings with the same integer vector
+#     have the same document and are evaluated once;
+#   * each invariant is the product of the interned values with exponents
+#     summed from one sparse kernel-basis row and is memoized by exponent
+#     tuple (exact algebraic equality; `Exact.serialize_qqbar` depends
+#     only on the algebraic number);
+#   * documents are compared through the serialized `invariant_vector`
+#     fragment, the first member of the key-sorted document: its elements
+#     are JSON objects, hence prefix-free, so the first differing element
+#     decides; on an equal common prefix the longer array is smaller
+#     (`,` < `]`); a full tie between different supports falls back to
+#     the complete serialized documents;
+#   * the winner is serialized once by the unchanged `_serialize_signature`.
+
+struct _SparseKernelBasis{T}
+    basis::Nemo.ZZMatrix
+    columns::Vector{Vector{Int}}
+    entries::Vector{Vector{T}}
+end
+
+const _SPARSE_ENTRY_BOUND = BigInt(2)^40
+const _SPARSE_COLUMN_BOUND = 2^20
+
+function _sparse_kernel_basis(exponent_matrix, support)
+    basis = CanonicalGaugeLattice.canonical_saturated_left_kernel(
+        exponent_matrix[support, :])
+    columns = Vector{Int}[]
+    entries = Vector{BigInt}[]
+    for row in 1:Nemo.nrows(basis)
+        row_columns = Int[]
+        row_entries = BigInt[]
+        for column in 1:Nemo.ncols(basis)
+            entry = BigInt(basis[row, column])
+            iszero(entry) && continue
+            push!(row_columns, column)
+            push!(row_entries, entry)
+        end
+        push!(columns, row_columns)
+        push!(entries, row_entries)
+    end
+    _SparseKernelBasis{BigInt}(basis, columns, entries)
+end
+
+# Exponent sums fit in `Int` when every entry is small and rows are short.
+_fits_int(sparse::_SparseKernelBasis{BigInt}) =
+    Nemo.ncols(sparse.basis) <= _SPARSE_COLUMN_BOUND && all(
+        abs(entry) <= _SPARSE_ENTRY_BOUND
+        for row in sparse.entries for entry in row)
+
+_with_entry_type(::Type{T}, sparse::_SparseKernelBasis) where {T} =
+    _SparseKernelBasis{T}(
+        sparse.basis, sparse.columns,
+        Vector{T}[T.(row) for row in sparse.entries])
+
+# Index maps of the relabelings: `map[i]` is the index of the key whose
+# value the automorphism assigns to coordinate `i`, or 0 when the image
+# key is outside the coordinate universe (value 0), exactly as
+# `_relabel_f`/`_relabel_r` followed by `get(candidate, key, 0)`.
+function _relabeling_index_maps(keys, labels, automorphisms)
+    label_index = Dict(label => i for (i, label) in enumerate(labels))
+    arity = length(first(keys))
+    encoded = [
+        ntuple(k -> label_index[key[k]], arity) for key in keys]
+    key_index = Dict(key => i for (i, key) in enumerate(encoded))
+    function index_map(automorphism)
+        image = Int[
+            label_index[automorphism[label]] for label in labels]
+        Int[
+            get(key_index, ntuple(k -> image[key[k]], arity), 0)
+            for key in encoded]
+    end
+    Vector{Int}[index_map(automorphism) for automorphism in automorphisms]
+end
+
+# Interned coordinate values: the distinct nonzero values and the own
+# vector as value ids (0 = zero).
+function _intern_coordinates(vector::Vector{Nemo.QQBarFieldElem})
+    distinct = Nemo.QQBarFieldElem[]
+    ids = zeros(Int, length(vector))
+    for (i, value) in enumerate(vector)
+        iszero(value) && continue
+        id = findfirst(==(value), distinct)
+        if id === nothing
+            push!(distinct, value)
+            id = length(distinct)
+        end
+        ids[i] = id
+    end
+    distinct, ids
+end
+
+mutable struct _InvariantMemo{T}
+    values::Vector{Nemo.QQBarFieldElem}
+    by_exponents::Dict{Vector{T},Int}
+    literal_index::Dict{String,Int}
+    literals::Vector{String}
+    invariants::Vector{Nemo.QQBarFieldElem}
+end
+
+_InvariantMemo{T}(values) where {T} = _InvariantMemo{T}(
+    values, Dict{Vector{T},Int}(), Dict{String,Int}(),
+    String[], Nemo.QQBarFieldElem[])
+
+# Literal id of the invariant with the given exponent tuple; equal
+# serialized literals share one id.  `exponents` is a scratch vector, so
+# the memo stores a copy of it as its key.
+function _invariant_literal!(
+        memo::_InvariantMemo{T}, exponents::Vector{T}) where {T}
+    known = get(memo.by_exponents, exponents, 0)
+    known == 0 || return known
+    value = QQBAR(1)
+    for (v, exponent) in enumerate(exponents)
+        iszero(exponent) && continue
+        value *= memo.values[v]^BigInt(exponent)
+    end
+    literal = CanonicalIdentity.canonical_json(
+        Exact.serialize_qqbar(value))
+    startswith(literal, "{") ||
+        error("invariant literal is not a prefix-free JSON object")
+    id = get!(memo.literal_index, literal) do
+        push!(memo.literals, literal)
+        push!(memo.invariants, value)
+        length(memo.literals)
+    end
+    memo.by_exponents[copy(exponents)] = id
+    id
+end
+
+# Invariant literal ids of the relabeled value-id vector `ids` on
+# `sparse`, decided against the current best fragment row by row.
+# Returns `nothing` as soon as the candidate fragment is larger, else
+# the complete literal-id vector and `:smaller` or `:tie`.
+function _candidate_invariant_literals(
+        memo::_InvariantMemo{T}, sparse::_SparseKernelBasis{T},
+        support, ids, best_literals) where {T}
+    exponents = zeros(T, length(memo.values))
+    literals = Int[]
+    status = best_literals === nothing ? :smaller : :tie
+    for row in eachindex(sparse.columns)
+        fill!(exponents, zero(T))
+        columns = sparse.columns[row]
+        entries = sparse.entries[row]
+        for k in eachindex(columns)
+            exponents[ids[support[columns[k]]]] += entries[k]
+        end
+        literal = _invariant_literal!(memo, exponents)
+        push!(literals, literal)
+        status == :tie || continue
+        if row > length(best_literals)
+            status = :smaller
+        elseif literal != best_literals[row]
+            cmp(memo.literals[literal],
+                memo.literals[best_literals[row]]) > 0 && return nothing
+            status = :smaller
+        end
+    end
+    status == :tie && length(literals) < length(best_literals) &&
+        return nothing
+    literals, status
+end
+
+_signature_from_literals(memo, sparse, support, literals, coordinate_count) = (
+    support_pattern = Tuple(
+        index in support for index in 1:coordinate_count),
+    saturated_kernel_basis = sparse.basis,
+    invariant_vector = Nemo.QQBarFieldElem[
+        memo.invariants[literal] for literal in literals],
+)
+
+# Minimum serialized signature over the own vector and its relabelings.
+function _minimum_orbit_signature(
+        values::Vector{Nemo.QQBarFieldElem},
+        exponent_matrix::Nemo.ZZMatrix,
+        index_maps)
+    length(values) == Nemo.nrows(exponent_matrix) ||
+        error("gauge values/exponent-matrix row count mismatch")
+    distinct, own_ids = _intern_coordinates(values)
+    candidates = Vector{Int}[own_ids]
+    seen = Set{Vector{Int}}([own_ids])
+    for index_map in index_maps
+        ids = Int[
+            index == 0 ? 0 : own_ids[index] for index in index_map]
+        ids in seen && continue
+        push!(seen, ids)
+        push!(candidates, ids)
+    end
+    supports = Vector{Int}[
+        Int[index for (index, id) in enumerate(ids) if id != 0]
+        for ids in candidates]
+    basis_index = Dict{Vector{Int},Int}()
+    bases = _SparseKernelBasis{BigInt}[]
+    for support in supports
+        get!(basis_index, support) do
+            push!(bases, _sparse_kernel_basis(exponent_matrix, support))
+            length(bases)
+        end
+    end
+    T = all(_fits_int, bases) ? Int : BigInt
+    _minimum_orbit_signature_over(
+        _InvariantMemo{T}(distinct),
+        _SparseKernelBasis{T}[_with_entry_type(T, sparse) for sparse in bases],
+        Int[basis_index[support] for support in supports],
+        candidates, supports, length(values))
+end
+
+function _minimum_orbit_signature_over(
+        memo::_InvariantMemo{T},
+        bases::Vector{_SparseKernelBasis{T}},
+        candidate_basis, candidates, supports, coordinate_count) where {T}
+    best = nothing
+    best_document = nothing
+    for (k, ids) in enumerate(candidates)
+        sparse = bases[candidate_basis[k]]
+        support = supports[k]
+        decided = _candidate_invariant_literals(
+            memo, sparse, support, ids,
+            best === nothing ? nothing : best.literals)
+        decided === nothing && continue
+        literals, status = decided
+        candidate = (
+            literals = literals, sparse = sparse, support = support)
+        if status == :smaller
+            best = candidate
+            best_document = nothing
+            continue
+        end
+        # Equal fragments and lengths: only different supports can differ.
+        support == best.support && continue
+        best_document === nothing && (best_document =
+            _serialize_signature(_signature_from_literals(
+                memo, best.sparse, best.support, best.literals,
+                coordinate_count)))
+        document = _serialize_signature(_signature_from_literals(
+            memo, sparse, support, literals, coordinate_count))
+        if document < best_document
+            best = candidate
+            best_document = document
+        end
+    end
+    best === nothing && error("orbit signature found no candidate")
+    best_document === nothing ?
+        _serialize_signature(_signature_from_literals(
+            memo, best.sparse, best.support, best.literals,
+            coordinate_count)) :
+        best_document
+end
+
+function _f_orbit_signature(table, context)
+    canonical = _pull_f_to_canonical(table, context)
+    values = Nemo.QQBarFieldElem[
+        get(canonical, key, QQBAR(0)) for key in context.fkeys]
+    _minimum_orbit_signature(
+        values, context.fmatrix,
+        _relabeling_index_maps(
+            context.fkeys, context.labels, context.automorphisms))
+end
+
+function _joint_orbit_signature(f_table, r_table, context)
+    context.joint_matrix === nothing &&
+        error("joint F/R identity requires a commutative based ring")
+    canonical_f = _pull_f_to_canonical(f_table, context)
+    canonical_r = _pull_r_to_canonical(r_table, context)
+    values = vcat(
+        Nemo.QQBarFieldElem[
+            get(canonical_f, key, QQBAR(0)) for key in context.fkeys],
+        Nemo.QQBarFieldElem[
+            get(canonical_r, key, QQBAR(0)) for key in context.rkeys])
+    f_maps = _relabeling_index_maps(
+        context.fkeys, context.labels, context.automorphisms)
+    r_maps = _relabeling_index_maps(
+        context.rkeys, context.labels, context.automorphisms)
+    offset = length(context.fkeys)
+    index_maps = Vector{Int}[
+        vcat(
+            f_map,
+            Int[index == 0 ? 0 : offset + index for index in r_map])
+        for (f_map, r_map) in zip(f_maps, r_maps)]
+    _minimum_orbit_signature(values, context.joint_matrix, index_maps)
 end
 
 function _mint_spine_identity(

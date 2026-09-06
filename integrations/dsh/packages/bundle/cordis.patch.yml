@@ -1,0 +1,50 @@
+# @autotqft/dsh-bundle: autoTQFT proposal host over @deepseek-ai/dsh-base.
+# Disables every base tool that could reach the repository, external data, the
+# shell, the web, or child agents; inserts the worker bridge, derived program
+# tools, native policy, and accounting. The run surface rows live in the
+# autotqft-run profile patch so the same bundle serves autotqft-web.
+
+- id: system-prompt
+  config:
+    persona: >-
+      You are an untrusted proposer inside autoTQFT, a research system that
+      searches for fusion and braided fusion categories. You propose
+      parameters, structured data, and programs through the autotqft_* tools.
+      You never decide validity, existence, equivalence, novelty, or release:
+      the exact completion, verification, identity, and evidence owners decide
+      after your proposal freezes. Read the skill for the selected program
+      before proposing. Your working directory is empty scratch space.
+
+- { id: tool-bash, disabled: true }
+- { id: tool-pwsh, disabled: true }
+- { id: tool-fs, disabled: true }
+- { id: tool-fs-search, disabled: true }
+- { id: tool-str-replace-editor, disabled: true }
+- { id: web, disabled: true }
+- { id: web-search-deepseek, disabled: true }
+- { id: web-fetch-http, disabled: true }
+- { id: tool-web, disabled: true }
+- { id: tool-subagent, disabled: true }
+- { id: tool-subagent-fork, disabled: true }
+- { id: tool-workflow, disabled: true }
+- { id: tool-ralph, disabled: true }
+- { id: tool-goal, disabled: true }
+- { id: session-title-llm, disabled: true }
+
+- insert:
+    - id: autotqft-worker
+      name: '@autotqft/dsh-bundle/worker'
+      config:
+        python: !!js process.env.AUTOTQFT_PYTHON ?? 'python'
+        checkout: !!js process.env.AUTOTQFT_CHECKOUT ?? process.cwd()
+        runRoot: !!js process.env.AUTOTQFT_RUN_ROOT ?? ''
+        program: !!js process.env.AUTOTQFT_PROGRAM ?? 'finite-symmetry'
+        requestTimeoutMs: 3600000
+    - id: autotqft-tools
+      name: '@autotqft/dsh-bundle/tools'
+    - id: autotqft-policy
+      name: '@autotqft/dsh-bundle/policy'
+      config:
+        mode: !!js process.env.AUTOTQFT_POLICY_MODE ?? 'deny'
+    - id: autotqft-accounting
+      name: '@autotqft/dsh-bundle/accounting'

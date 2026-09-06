@@ -100,7 +100,8 @@ for t in kb_legacy_writer_boundary_test.py \
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
          numberfield_test.py \
-         autotqft/evidence/finite_symmetry_test.py; do
+         autotqft/evidence/finite_symmetry_test.py \
+         autotqft/dshworker_test.py; do
     echo "suite: $t"
     "$PY" "$t"
 done

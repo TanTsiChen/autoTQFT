@@ -599,7 +599,7 @@
       },
       "session_log_artifact": {
        "type": "string",
-       "pattern": "^[^/][^\\\\]*\\.jsonl$"
+       "pattern": "^[^/][^\\\\]*\\.jsonl(\\.zstd)?$"
       },
       "session_log_sha256": {
        "type": "string",

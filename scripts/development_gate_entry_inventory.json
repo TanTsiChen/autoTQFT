@@ -1,525 +1,545 @@
 {
-  "schema": "development-gate-entry-inventory@v2",
-  "policy_authority": "docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md",
-  "selection_semantics": {
-    "inventory_is_static": true,
-    "gate_enforcement": "active_ordinary_prepush",
-    "path_selector_authority": false,
-    "learned_selector_authority": false,
-    "scientific_classification_authority": false,
-    "coordinated_inventory_shell_change": "human_reviewed_rule_evolution",
-    "unknown_entry_action": "fail_closed",
-    "ordinary_push_layers": [
-      "G0",
-      "G1"
-    ]
-  },
-  "entries": [
-    {
-      "entry_id": "g0-development-gate-entry-inventory",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/development_gate_entry_inventory.py --check",
-      "current_execution_class": "G0",
-      "exact_proposition": "The active ordinary-push command sequence, runner kinds, status labels, transition blockers, and Julia aggregate wrappers match the reviewed exact inventory without acquiring scientific-selection authority.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-development-gate-entry-inventory-mutations",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/development_gate_entry_inventory_test.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "One-fault controls reject unreviewed ordinary-gate work, ordering or label drift, stronger default layers, interpreter substitution, and Julia aggregate body or wrapper drift.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-source-lifecycle-inventory",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/source_lifecycle_inventory.py --check",
-      "current_execution_class": "G0",
-      "exact_proposition": "Every executable repository source has one explicit lifecycle, and the live scientific Python/Julia closure does not import or include a non-live source.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-source-lifecycle-inventory-mutations",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/source_lifecycle_inventory_test.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "Missing, stale, flat-live, and cross-lifecycle source mutations are rejected by the lifecycle boundary.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-gate-applicability-policy",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/validation_gate_policy.py --check",
-      "current_execution_class": "G0",
-      "exact_proposition": "The committed G0--G6 applicability contract has its exact reviewed shape and only G0/G1 are automatic on an ordinary development push.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-gate-applicability-mutations",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/validation_gate_policy_test.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "Adversarial mutations cannot grant path or learned selection authority, skip unknown changed semantics, or automatically escalate an ordinary push to G3--G6.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-privacy-scanner-self-test",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "./scripts/test_privacy_scan.sh",
-      "current_execution_class": "G0",
-      "exact_proposition": "The privacy scanner and its current-lineage/frontier controls detect their registered leak classes before the outbound content scan is trusted.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-privacy-current-lineage-scan",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "./scripts/privacy_scan.sh incremental",
-      "current_execution_class": "G0",
-      "exact_proposition": "The exact outbound current-lineage content and commit-message scope selected by the verified incremental frontier contains no registered privacy finding.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-environment-contract",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/check_environment_test.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "The core, theory, production, external, and formal environment profiles enforce their declared portable and source-firewall contracts under hermetic controls.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-prepush-hook-contract",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/hooks/prepush_gate_test.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "The supported pre-push hook delegates to the shared gate only for the exact clean checked-out outbound tip and fails closed on unsupported push shapes or worktree drift.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-scientific-reference-check-mutations",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/scientific_reference_check_test.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "Mutation controls reject malformed, missing, duplicated, stale, or unbound scientific-reference registry entries without treating structural citation checks as scientific proof.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-scientific-reference-structure",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/scientific_reference_check.py",
-      "current_execution_class": "G0",
-      "exact_proposition": "Every registered external scientific dependency has a structurally valid, source-located, versioned binding to its declared repository use.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-anyonwiki-sl2-source-semantics",
-      "shell_group": "direct",
-      "working_directory": ".",
-      "exact_command": "\"$PY\" prototype/anyonwiki_sl2_source_semantics_test.py",
-      "current_execution_class": "G1",
-      "exact_proposition": "The accepted AnyonWiki dual-first-index S/h source convention, field availability, polarity, and exact equation profile remain fail-closed under one-fault mutations.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-kb-unavailable-writer-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_legacy_writer_boundary_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Unavailable public KB writer paths stop before candidate category mathematics and cannot mint scientific state.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-fusion-ring-window-semantics",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"fusion_rings_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The legacy exact L0 enumerator treats each rank/multiplicity bound as a declared finite scientific window and does not convert an operational stop into completeness.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-fusion-realization-controls",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"fusion_realization_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Constructive fusion-category realization evidence accepts its exact D(S3) and D_11 controls and rejects registered negative perturbations.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-multiplicity-repa4-control",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"mult_control_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The independently constructed braided Rep(A4) multiplicity control retains exact N/F/R validity and detects registered multiplicity-sensitive defects.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-matrix-fusion-scheme-artifact",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"matrix_fusion_scheme_artifact_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The common-source matrix fusion-scheme artifact is independently reconstructed, content-bound, and rejected under adversarial endpoint or payload mutation.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-completeness-verdict-semantics",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"completeness_semantics_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Finite exhaustion, solver miss, unsupported input, timeout, and implementation failure remain distinct at legacy completeness boundaries.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-numerical-recognition-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"recognition_semantics_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "A numerical proposal can become an exact candidate only through the declared recognition contract; a numerical miss or ambiguity remains nonterminal.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-resource-nonverdict-semantics",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"resource_semantics_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Time, memory, worker, and route exhaustion remain operational outcomes and cannot create scientific acceptance, refutation, or completeness.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-proposal-canonical-identity",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"canonical_identity_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Proposal-only canonical identity is invariant under its declared transformations and fails closed on collision-policy violations without granting category identity.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-identity-domain-registry",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"identity_domain_registry_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "The proposal-only identity-domain registry has its exact finite domain declarations, typed boundaries, and fail-closed unknown-domain behavior.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-normalized-spine-record",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"spine_record_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Normalized immutable spine records preserve exact role typing, content-derived identity, collision rejection, and no-authority defaults.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-kb-identity-v2-shape",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_identity_v2_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Full-spine and event identities retain their proposal production shape, content binding, and fail-closed collision behavior without acquiring release authority.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-based-ring-sat-canonicalization",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"based_ring_canonical_sat_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Proposal-only SAT based-ring canonicalization agrees with its exact reference route over the registered rank-1--7 corpus and rejects malformed evidence or hidden truncation.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-solver-verifier-contract",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_contract_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Untrusted solver proposals and frozen verifier propositions remain separate, losslessly accounted, content-bound, and fail closed on malformed or operationally incomplete attempts.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-frozen-family-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_frozen_family_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "A supplied frozen solution family is distinct from a complete solution-domain or census claim and cannot gain missing-family authority from verifier success.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-equivalence-executor",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_equivalence_executor_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The parent-receipt C7 executor checks the exact candidate-pair equivalence proposition, preserves nonterminal outcomes, and cannot infer set closure from one pair decision.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-solution-domain-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Supplied-family validity, C8 finite-domain exhaustion, and global quotient closure remain distinct propositions with explicit typed operational residuals.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-proposal-bundle-v2-accounting",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_proposal_bundle_v2_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Proposal bundle v2 retains every normal-return presentation and origin with exact additive accounting and rejects omissions, substitutions, and unsupported authority.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-closed-artifact-closure",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"closed_artifact_closure_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The CR-1 candidate boundary closes every declared artifact role and typed occurrence without conflating role completeness, instance uniqueness, or scientific admission.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-theory-boundary-registry",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"theory_boundary_registry_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Every registered finite theory boundary and truncation has a typed semantic role, declared owner, and fail-closed unknown-boundary disposition.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-theory-boundary-phase-gate",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"theory_boundary_gate_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "The theory-boundary phase gate rejects undeclared, hidden, or semantically misclassified bounds and does not convert operational limits into mathematical scope.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-common-number-field",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"numberfield_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The common exact number-field substrate preserves canonical embeddings, exact equality, and fail-closed rejection of unsupported or ambiguous coefficient data.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-finite-symmetry-complete-vertical",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"autotqft/evidence/finite_symmetry_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "One method-labelled finite-symmetry candidate is completed to exact N/F/R, receives a qualified closed-verifier result and SP2 identity, and is published root-last without resume or scientific authority.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-matrix-equivalence-structure",
-      "shell_group": "direct",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" matrix_equivalence_test.py",
-      "current_execution_class": "G1",
-      "exact_proposition": "The proposal-only matrix equivalence candidate-pair lane preserves its structural schema, exact endpoint bindings, and fail-closed unsupported-domain behavior without running the separate Julia battery.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-julia-scientific-kernel-aggregate",
-      "shell_group": "direct",
-      "working_directory": "prototype",
-      "exact_command": "\"$JULIA_BIN\" --startup-file=no --history-file=no --project=\"$JULIA_VERIFY_PROJECT\" jl/development_push_scientific_kernel.jl",
-      "current_execution_class": "G1",
-      "exact_proposition": "One shared Julia process executes the four fixed exact-kernel bodies in distinct wrapper modules; the aggregate creates no shared verdict object, while Julia/package startup and runtime state are shared and wrapper modules do not prove process isolation.",
-      "owner": "qualification",
-      "composite_components": [
-        {
-          "component_id": "julia-matrix-equivalence-battery",
-          "target": "jl/matrix_equivalence_test.jl",
-          "exact_proposition": "The exact Julia matrix-equivalence battery exercises the registered candidate-pair equivalence kernels."
-        },
-        {
-          "component_id": "julia-ring-runner-v2-contract",
-          "target": "jl/ring_runner_v2_contract_test.jl",
-          "exact_proposition": "The ring-runner v2 Julia contract preserves exact request, result, and fail-closed boundary semantics."
-        },
-        {
-          "component_id": "julia-based-ring-gate",
-          "target": "jl/gate_test.jl",
-          "exact_proposition": "The Julia based-ring gate retains its exact local validity and verdict-separation controls."
-        },
-        {
-          "component_id": "julia-c4-completeness",
-          "target": "jl/c4_test.jl",
-          "exact_proposition": "The Julia C4 kernel retains its declared finite completeness and nonterminal outcome controls."
-        }
-      ]
-    }
-  ],
-  "claim_scoped_selectors": [
-    {
-      "selector_id": "g0-python-schema-contracts",
-      "gates": [
-        "G2",
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"db_schema_test.py\"",
-      "exact_proposition": "The mixed Python/Julia data-contract fixture set retains its currently declared serialization, parser, and verdict-shape invariants.",
-      "owner": "compatibility"
-    },
-    {
-      "selector_id": "g0-kb-spine-fixture-mechanics",
-      "gates": [
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_spine_test.py\"",
-      "exact_proposition": "The legacy KB spine fixture rejects identity collisions and invalid member admission under its frozen fixture mechanics.",
-      "owner": "compatibility"
-    },
-    {
-      "selector_id": "g0-kb-validity-events",
-      "gates": [
-        "G2",
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_validity_test.py\"",
-      "exact_proposition": "The mixed KB validity-event suite preserves append-only evidence binding, invalidation, and currently retained predecessor event behavior.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-trace-form-independent-differential",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"trace_form_independent_test.py\"",
-      "exact_proposition": "The independent SymPy implementation agrees with the primary exact trace-form point-count proposition on the registered finite controls.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-nocat-whole-set-recertification",
-      "gates": [
-        "G5",
-        "G6"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"nocat_recert_test.py\"",
-      "exact_proposition": "The C4 NOCAT owner builds one foreground manifest-bound no-ingest pipeline invocation, requires exact producer evidence, and blocks harvest when the declared whole set is not closed.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-source-blind-own-canon-known-match",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"source_blind_discover_own_canon_known_match_test.py\"",
-      "exact_proposition": "The current source-blind Vec(Z2) sentinel archives and locally verifies one complete normal-return N/F/R candidate, freezes its exact scalar SP2 identity before own-canon access, and establishes one exact known match without novelty, admission, writer, or product authority.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g0-ring-pipeline-process-tree",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"ring_pipeline_test.py\"",
-      "exact_proposition": "The ring pipeline measures aggregate process-tree RSS and terminates the complete worker tree while retaining resource exhaustion as an operational result.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-negative-perturbation-qualification",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"negative_test.py\"",
-      "exact_proposition": "Registered one-equation perturbations of known-good fixtures are rejected at their intended verifier levels and no broken fixture sneaks through as proved.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-metamorphic-verifier-qualification",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"metamorphic_test.py\"",
-      "exact_proposition": "Known-good objects retain their exact verdicts and invariants under registered relabeling, gauge, and conjugation transformations.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-rung0-python-julia-differential",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" rung0_differential.py",
-      "exact_proposition": "Independent Python and Julia rung-0 based-ring checkers agree on every registered finite control and retain mismatches as qualification failures.",
-      "owner": "qualification"
-    }
+ "schema": "development-gate-entry-inventory@v2",
+ "policy_authority": "docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md",
+ "selection_semantics": {
+  "inventory_is_static": true,
+  "gate_enforcement": "active_ordinary_prepush",
+  "path_selector_authority": false,
+  "learned_selector_authority": false,
+  "scientific_classification_authority": false,
+  "coordinated_inventory_shell_change": "human_reviewed_rule_evolution",
+  "unknown_entry_action": "fail_closed",
+  "ordinary_push_layers": [
+   "G0",
+   "G1"
   ]
+ },
+ "entries": [
+  {
+   "entry_id": "g0-development-gate-entry-inventory",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/development_gate_entry_inventory.py --check",
+   "current_execution_class": "G0",
+   "exact_proposition": "The active ordinary-push command sequence, runner kinds, status labels, transition blockers, and Julia aggregate wrappers match the reviewed exact inventory without acquiring scientific-selection authority.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-development-gate-entry-inventory-mutations",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/development_gate_entry_inventory_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "One-fault controls reject unreviewed ordinary-gate work, ordering or label drift, stronger default layers, interpreter substitution, and Julia aggregate body or wrapper drift.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-source-lifecycle-inventory",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/source_lifecycle_inventory.py --check",
+   "current_execution_class": "G0",
+   "exact_proposition": "Every executable repository source has one explicit lifecycle, and the live scientific Python/Julia closure does not import or include a non-live source.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-source-lifecycle-inventory-mutations",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/source_lifecycle_inventory_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "Missing, stale, flat-live, and cross-lifecycle source mutations are rejected by the lifecycle boundary.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-gate-applicability-policy",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/validation_gate_policy.py --check",
+   "current_execution_class": "G0",
+   "exact_proposition": "The committed G0--G6 applicability contract has its exact reviewed shape and only G0/G1 are automatic on an ordinary development push.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-gate-applicability-mutations",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/validation_gate_policy_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "Adversarial mutations cannot grant path or learned selection authority, skip unknown changed semantics, or automatically escalate an ordinary push to G3--G6.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-privacy-scanner-self-test",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "./scripts/test_privacy_scan.sh",
+   "current_execution_class": "G0",
+   "exact_proposition": "The privacy scanner and its current-lineage/frontier controls detect their registered leak classes before the outbound content scan is trusted.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-privacy-current-lineage-scan",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "./scripts/privacy_scan.sh incremental",
+   "current_execution_class": "G0",
+   "exact_proposition": "The exact outbound current-lineage content and commit-message scope selected by the verified incremental frontier contains no registered privacy finding.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-environment-contract",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/check_environment_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "The core, theory, production, external, and formal environment profiles enforce their declared portable and source-firewall contracts under hermetic controls.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-prepush-hook-contract",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/hooks/prepush_gate_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "The supported pre-push hook delegates to the shared gate only for the exact clean checked-out outbound tip and fails closed on unsupported push shapes or worktree drift.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-scientific-reference-check-mutations",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/scientific_reference_check_test.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "Mutation controls reject malformed, missing, duplicated, stale, or unbound scientific-reference registry entries without treating structural citation checks as scientific proof.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-scientific-reference-structure",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" scripts/scientific_reference_check.py",
+   "current_execution_class": "G0",
+   "exact_proposition": "Every registered external scientific dependency has a structurally valid, source-located, versioned binding to its declared repository use.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-anyonwiki-sl2-source-semantics",
+   "shell_group": "direct",
+   "working_directory": ".",
+   "exact_command": "\"$PY\" prototype/anyonwiki_sl2_source_semantics_test.py",
+   "current_execution_class": "G1",
+   "exact_proposition": "The accepted AnyonWiki dual-first-index S/h source convention, field availability, polarity, and exact equation profile remain fail-closed under one-fault mutations.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-kb-unavailable-writer-boundary",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"kb_legacy_writer_boundary_test.py\"",
+   "current_execution_class": "G0",
+   "exact_proposition": "Unavailable public KB writer paths stop before candidate category mathematics and cannot mint scientific state.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-fusion-ring-window-semantics",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"fusion_rings_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The legacy exact L0 enumerator treats each rank/multiplicity bound as a declared finite scientific window and does not convert an operational stop into completeness.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-fusion-realization-controls",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"fusion_realization_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Constructive fusion-category realization evidence accepts its exact D(S3) and D_11 controls and rejects registered negative perturbations.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-multiplicity-repa4-control",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"mult_control_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The independently constructed braided Rep(A4) multiplicity control retains exact N/F/R validity and detects registered multiplicity-sensitive defects.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-matrix-fusion-scheme-artifact",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"matrix_fusion_scheme_artifact_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The common-source matrix fusion-scheme artifact is independently reconstructed, content-bound, and rejected under adversarial endpoint or payload mutation.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-completeness-verdict-semantics",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"completeness_semantics_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Finite exhaustion, solver miss, unsupported input, timeout, and implementation failure remain distinct at legacy completeness boundaries.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-numerical-recognition-boundary",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"recognition_semantics_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "A numerical proposal can become an exact candidate only through the declared recognition contract; a numerical miss or ambiguity remains nonterminal.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-resource-nonverdict-semantics",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"resource_semantics_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Time, memory, worker, and route exhaustion remain operational outcomes and cannot create scientific acceptance, refutation, or completeness.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-proposal-canonical-identity",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"canonical_identity_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Proposal-only canonical identity is invariant under its declared transformations and fails closed on collision-policy violations without granting category identity.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-identity-domain-registry",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"identity_domain_registry_test.py\"",
+   "current_execution_class": "G0",
+   "exact_proposition": "The proposal-only identity-domain registry has its exact finite domain declarations, typed boundaries, and fail-closed unknown-domain behavior.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-normalized-spine-record",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"spine_record_test.py\"",
+   "current_execution_class": "G0",
+   "exact_proposition": "Normalized immutable spine records preserve exact role typing, content-derived identity, collision rejection, and no-authority defaults.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-kb-identity-v2-shape",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"kb_identity_v2_test.py\"",
+   "current_execution_class": "G0",
+   "exact_proposition": "Full-spine and event identities retain their proposal production shape, content binding, and fail-closed collision behavior without acquiring release authority.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-based-ring-sat-canonicalization",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"based_ring_canonical_sat_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Proposal-only SAT based-ring canonicalization agrees with its exact reference route over the registered rank-1--7 corpus and rejects malformed evidence or hidden truncation.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-solver-verifier-contract",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"solver_verifier_contract_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Untrusted solver proposals and frozen verifier propositions remain separate, losslessly accounted, content-bound, and fail closed on malformed or operationally incomplete attempts.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-frozen-family-boundary",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"solver_verifier_frozen_family_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "A supplied frozen solution family is distinct from a complete solution-domain or census claim and cannot gain missing-family authority from verifier success.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-equivalence-executor",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"solver_verifier_equivalence_executor_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The parent-receipt C7 executor checks the exact candidate-pair equivalence proposition, preserves nonterminal outcomes, and cannot infer set closure from one pair decision.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-solution-domain-boundary",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Supplied-family validity, C8 finite-domain exhaustion, and global quotient closure remain distinct propositions with explicit typed operational residuals.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-proposal-bundle-v2-accounting",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"solver_verifier_proposal_bundle_v2_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "Proposal bundle v2 retains every normal-return presentation and origin with exact additive accounting and rejects omissions, substitutions, and unsupported authority.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-closed-artifact-closure",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"closed_artifact_closure_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The CR-1 candidate boundary closes every declared artifact role and typed occurrence without conflating role completeness, instance uniqueness, or scientific admission.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-theory-boundary-registry",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"theory_boundary_registry_test.py\"",
+   "current_execution_class": "G0",
+   "exact_proposition": "Every registered finite theory boundary and truncation has a typed semantic role, declared owner, and fail-closed unknown-boundary disposition.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g0-theory-boundary-phase-gate",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"theory_boundary_gate_test.py\"",
+   "current_execution_class": "G0",
+   "exact_proposition": "The theory-boundary phase gate rejects undeclared, hidden, or semantically misclassified bounds and does not convert operational limits into mathematical scope.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-common-number-field",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"numberfield_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The common exact number-field substrate preserves canonical embeddings, exact equality, and fail-closed rejection of unsupported or ambiguous coefficient data.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-finite-symmetry-complete-vertical",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"autotqft/evidence/finite_symmetry_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "One method-labelled finite-symmetry candidate is completed to exact N/F/R, receives a qualified closed-verifier result and SP2 identity, and is published root-last without resume or scientific authority.",
+   "owner": "qualification",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-dsh-worker-bridge",
+   "shell_group": "prototype_python_loop",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"autotqft/dshworker_test.py\"",
+   "current_execution_class": "G1",
+   "exact_proposition": "The DeepSeek Harness worker serves only the selected program's verbs over stdio JSON-RPC, writes theory-candidate documents under the run root, refuses unknown programs, verbs, and record ids with typed classes, and never exposes a verb that writes scientific state.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-matrix-equivalence-structure",
+   "shell_group": "direct",
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" matrix_equivalence_test.py",
+   "current_execution_class": "G1",
+   "exact_proposition": "The proposal-only matrix equivalence candidate-pair lane preserves its structural schema, exact endpoint bindings, and fail-closed unsupported-domain behavior without running the separate Julia battery.",
+   "owner": "production",
+   "composite_components": []
+  },
+  {
+   "entry_id": "g1-julia-scientific-kernel-aggregate",
+   "shell_group": "direct",
+   "working_directory": "prototype",
+   "exact_command": "\"$JULIA_BIN\" --startup-file=no --history-file=no --project=\"$JULIA_VERIFY_PROJECT\" jl/development_push_scientific_kernel.jl",
+   "current_execution_class": "G1",
+   "exact_proposition": "One shared Julia process executes the four fixed exact-kernel bodies in distinct wrapper modules; the aggregate creates no shared verdict object, while Julia/package startup and runtime state are shared and wrapper modules do not prove process isolation.",
+   "owner": "qualification",
+   "composite_components": [
+    {
+     "component_id": "julia-matrix-equivalence-battery",
+     "target": "jl/matrix_equivalence_test.jl",
+     "exact_proposition": "The exact Julia matrix-equivalence battery exercises the registered candidate-pair equivalence kernels."
+    },
+    {
+     "component_id": "julia-ring-runner-v2-contract",
+     "target": "jl/ring_runner_v2_contract_test.jl",
+     "exact_proposition": "The ring-runner v2 Julia contract preserves exact request, result, and fail-closed boundary semantics."
+    },
+    {
+     "component_id": "julia-based-ring-gate",
+     "target": "jl/gate_test.jl",
+     "exact_proposition": "The Julia based-ring gate retains its exact local validity and verdict-separation controls."
+    },
+    {
+     "component_id": "julia-c4-completeness",
+     "target": "jl/c4_test.jl",
+     "exact_proposition": "The Julia C4 kernel retains its declared finite completeness and nonterminal outcome controls."
+    }
+   ]
+  }
+ ],
+ "claim_scoped_selectors": [
+  {
+   "selector_id": "g0-python-schema-contracts",
+   "gates": [
+    "G2",
+    "G4"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"db_schema_test.py\"",
+   "exact_proposition": "The mixed Python/Julia data-contract fixture set retains its currently declared serialization, parser, and verdict-shape invariants.",
+   "owner": "compatibility"
+  },
+  {
+   "selector_id": "g0-kb-spine-fixture-mechanics",
+   "gates": [
+    "G4"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"kb_spine_test.py\"",
+   "exact_proposition": "The legacy KB spine fixture rejects identity collisions and invalid member admission under its frozen fixture mechanics.",
+   "owner": "compatibility"
+  },
+  {
+   "selector_id": "g0-kb-validity-events",
+   "gates": [
+    "G2",
+    "G4"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"kb_validity_test.py\"",
+   "exact_proposition": "The mixed KB validity-event suite preserves append-only evidence binding, invalidation, and currently retained predecessor event behavior.",
+   "owner": "production"
+  },
+  {
+   "selector_id": "g1-trace-form-independent-differential",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"trace_form_independent_test.py\"",
+   "exact_proposition": "The independent SymPy implementation agrees with the primary exact trace-form point-count proposition on the registered finite controls.",
+   "owner": "qualification"
+  },
+  {
+   "selector_id": "g1-nocat-whole-set-recertification",
+   "gates": [
+    "G5",
+    "G6"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"nocat_recert_test.py\"",
+   "exact_proposition": "The C4 NOCAT owner builds one foreground manifest-bound no-ingest pipeline invocation, requires exact producer evidence, and blocks harvest when the declared whole set is not closed.",
+   "owner": "qualification"
+  },
+  {
+   "selector_id": "g1-source-blind-own-canon-known-match",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"source_blind_discover_own_canon_known_match_test.py\"",
+   "exact_proposition": "The current source-blind Vec(Z2) sentinel archives and locally verifies one complete normal-return N/F/R candidate, freezes its exact scalar SP2 identity before own-canon access, and establishes one exact known match without novelty, admission, writer, or product authority.",
+   "owner": "qualification"
+  },
+  {
+   "selector_id": "g0-ring-pipeline-process-tree",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"ring_pipeline_test.py\"",
+   "exact_proposition": "The ring pipeline measures aggregate process-tree RSS and terminates the complete worker tree while retaining resource exhaustion as an operational result.",
+   "owner": "production"
+  },
+  {
+   "selector_id": "g1-negative-perturbation-qualification",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"negative_test.py\"",
+   "exact_proposition": "Registered one-equation perturbations of known-good fixtures are rejected at their intended verifier levels and no broken fixture sneaks through as proved.",
+   "owner": "qualification"
+  },
+  {
+   "selector_id": "g1-metamorphic-verifier-qualification",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" \"metamorphic_test.py\"",
+   "exact_proposition": "Known-good objects retain their exact verdicts and invariants under registered relabeling, gauge, and conjugation transformations.",
+   "owner": "qualification"
+  },
+  {
+   "selector_id": "g1-rung0-python-julia-differential",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": "prototype",
+   "exact_command": "\"$PY\" rung0_differential.py",
+   "exact_proposition": "Independent Python and Julia rung-0 based-ring checkers agree on every registered finite control and retain mismatches as qualification failures.",
+   "owner": "qualification"
+  },
+  {
+   "selector_id": "g2-dsh-bundle-vitest",
+   "gates": [
+    "G2"
+   ],
+   "working_directory": ".",
+   "exact_command": "./scripts/dsh_bundle_vitest.sh",
+   "exact_proposition": "The dsh bundle derives one tool per worker verb, denies the canary and every tool outside the program allowlist, charges validation against the run budget, and turns worker refusals into typed tool errors without tracebacks.",
+   "owner": "production"
+  }
+ ]
 }

@@ -1,0 +1,9 @@
+# Profile patch for autotqft-web: exploratory browser surface over
+# @deepseek-ai/dsh-base + @deepseek-ai/dsh-web-app + @autotqft/dsh-bundle.
+# Re-enables read-only discovery over the frozen snapshot the operator mounts as
+# the workspace; validation asks for approval; nothing here is accounted.
+- { id: tool-fs, disabled: false }
+- { id: tool-fs-search, disabled: false, config: { sampleOverCapGlobResults: false } }
+- id: autotqft-policy
+  config:
+    mode: ask

@@ -1,0 +1,90 @@
+/**
+ * Derives one `defineTool` registration per worker verb of the programs the
+ * worker serves. Tool bodies forward to the worker and return its canonical
+ * value; a worker refusal becomes a typed tool error the model can read.
+ * @module @autotqft/dsh-bundle/tools
+ */
+
+import type { Context } from '@deepseek-ai/cordis'
+import { defineTool } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-tools'
+import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
+import { WorkerError } from './worker.js'
+import type {} from './worker.js'
+import { toolName } from './protocol.js'
+import type { WorkerVerb } from './protocol.js'
+
+export const name = 'autotqft-tools'
+export const inject = ['autotqftWorker', 'tools']
+
+const DSL_KEYS = new Set(['type', 'description', 'title', 'enum', 'const', 'items', 'properties', 'additionalProperties', 'default', 'examples'])
+
+/** Keep only keywords the dsh value-schema DSL accepts; range and length constraints stay worker-side. */
+function projectNode(node: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(node)) {
+    if (!DSL_KEYS.has(key)) continue
+    if (key === 'items' && value !== null && typeof value === 'object') out.items = projectNode(value as Record<string, unknown>)
+    else if (key === 'properties' && value !== null && typeof value === 'object') {
+      out.properties = Object.fromEntries(Object.entries(value as Record<string, Record<string, unknown>>).map(([k, v]) => [k, projectNode(v)]))
+    } else out[key] = value
+  }
+  if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = true
+  return out
+}
+
+/** Project a verb's JSON-Schema parameters onto the dsh parameter DSL (object root, explicit required). */
+function parameterSpec(verb: WorkerVerb): Record<string, ValueSchemaSpec & { required?: true }> {
+  const properties = (verb.parameters.properties ?? {}) as Record<string, Record<string, unknown>>
+  const required = new Set((verb.parameters.required ?? []) as string[])
+  const spec: Record<string, ValueSchemaSpec & { required?: true }> = {}
+  for (const [key, node] of Object.entries(properties)) {
+    const projected = projectNode(node) as unknown as ValueSchemaSpec & { required?: true }
+    if (required.has(key)) projected.required = true
+    spec[key] = projected
+  }
+  return spec
+}
+
+/** Register every verb of every served program as a model-facing tool. */
+export const LIST_PROGRAMS_TOOL = 'autotqft_list_programs'
+
+export async function apply(ctx: Context): Promise<void> {
+  const worker = ctx.autotqftWorker
+  await worker.ready
+  ctx.tools.register(defineTool({
+    name: LIST_PROGRAMS_TOOL,
+    description: 'List every autoTQFT proposal program with its coordinate, firewall class, and constructor state. Programs without a constructor register no propose/materialize/validate tools. [untrusted proposal method, no validity authority]',
+    parameters: {},
+    output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
+    async execute() {
+      return await worker.call('list_programs', {}) as never
+    },
+  }))
+  for (const program of worker.programs) {
+    for (const verb of program.verbs) {
+      const tool = toolName(program.name, verb.name)
+      ctx.tools.register(defineTool({
+        name: tool,
+        description: `${verb.description} [program ${program.name}, role ${verb.role}, firewall ${verb.firewall_class}; untrusted proposal method, no validity authority]`,
+        parameters: parameterSpec(verb),
+        output: {
+          schema: { type: 'json' },
+          render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
+        },
+        async execute(args, exec) {
+          try {
+            return await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>) as never
+          } catch (error) {
+            if (error instanceof WorkerError) {
+              throw new Error(`${error.data.class}: ${error.data.reason}`)
+            }
+            throw error
+          } finally {
+            void exec
+          }
+        },
+      }))
+    }
+  }
+}

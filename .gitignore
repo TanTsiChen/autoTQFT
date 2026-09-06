@@ -67,3 +67,14 @@ kb/index.sqlite
 
 # breakpoint-trial test artifacts (machine-local test evidence, never canon)
 /test_trials/
+
+# Local presentation material (beamer sources + built PDFs). Slides are talk artifacts,
+# not scientific state: they cite counts that are only valid for the snapshot they were
+# built from, so they are never tracked as canon. Rebuild: pdflatex slides/autotqft.tex
+/slides/
+
+# DeepSeek Harness integration workspace build output and installs
+/integrations/dsh/node_modules/
+/integrations/dsh/packages/*/node_modules/
+/integrations/dsh/packages/*/lib/
+/integrations/dsh/packages/*/*.tsbuildinfo

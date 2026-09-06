@@ -1,5 +1,17 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+integrations/dsh/packages/bundle/src/accounting.ts,live-core
+integrations/dsh/packages/bundle/src/index.ts,live-core
+integrations/dsh/packages/bundle/src/launch.ts,live-core
+integrations/dsh/packages/bundle/src/policy.ts,live-core
+integrations/dsh/packages/bundle/src/protocol.ts,live-core
+integrations/dsh/packages/bundle/src/run-startup.ts,live-core
+integrations/dsh/packages/bundle/src/run-surface.ts,live-core
+integrations/dsh/packages/bundle/src/tools.ts,live-core
+integrations/dsh/packages/bundle/src/worker.ts,live-core
+integrations/dsh/packages/bundle/tests/fake-worker.ts,claim-scoped
+integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
+integrations/dsh/vitest.config.ts,claim-scoped
 prototype/a4_neargroup_certificate.py,claim-scoped
 prototype/a4_neargroup_certificate_progress_test.py,claim-scoped
 prototype/a4_neargroup_certificate_test.py,claim-scoped
@@ -58,6 +70,8 @@ prototype/autotqft/backends/julia_process_test.py,claim-scoped
 prototype/autotqft/completion/__init__.py,live-core
 prototype/autotqft/completion/contract.py,live-core
 prototype/autotqft/completion/finite_symmetry.py,live-core
+prototype/autotqft/dshworker.py,live-core
+prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/exact_json.py,live-core
 prototype/autotqft/evidence/files.py,live-core
@@ -88,6 +102,10 @@ prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
+prototype/autotqft/search/programs/__init__.py,live-core
+prototype/autotqft/search/programs/finite_symmetry/__init__.py,live-core
+prototype/autotqft/search/programs/finite_symmetry/verbs.py,live-core
+prototype/autotqft/search/programs/validate.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/closed_scalar.py,live-core
 prototype/autotqft/verification/environment.py,live-core
@@ -686,6 +704,7 @@ scripts/check_environment_test.py,claim-scoped
 scripts/dashboard.py,live-core
 scripts/development_gate_entry_inventory.py,live-core
 scripts/development_gate_entry_inventory_test.py,claim-scoped
+scripts/dsh_bundle_vitest.sh,claim-scoped
 scripts/githooks/pre-commit,live-core
 scripts/githooks/pre-push,live-core
 scripts/hooks/append_only_check.py,live-core

@@ -61,6 +61,10 @@ edited. The repository-level acceptance is
 | 44 | Stacking chooses inputs by deterministic unordered-pair enumeration of retained scalar braided roots in identity order for the demo; LLM mode may pick a pair from `list_retained`; one constructor | human | model choice only; operator-named pair |
 | 45 | Two relay routes in `settings.yaml`: `relay-anthropic` (anthropic-messages, default) and `relay-openai` (openai-completions); runs select per launch; the manifest records route and model | human | Anthropic only; OpenAI only |
 
+| 46 | The five plugins ship as five modules of one npm package `@autotqft/dsh-bundle` with subpath exports, because an out-of-tree install cannot resolve pnpm `workspace:` links; refines 23 | drafter | five separate packages |
+| 47 | Gate entries: the Python worker test is an always-on G1 entry; the vitest suite is a claim-scoped G2 selector run explicitly when `integrations/dsh` changes, because the gate policy forbids path-mapping selectors; refines 33 | drafter | conditional G1 entry |
+| 48 | Restriction is applied per agent on `agent/session-start` (dsh forbids context-global `restrict()`); the guard and pre-execute denial stay global; the canary is a registered tool that is always denied | drafter | context-global restrict |
+
 ## Open
 
 None.

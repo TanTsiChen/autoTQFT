@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import copy
 from fractions import Fraction
+from functools import lru_cache
 from itertools import combinations, product
 import math
 from typing import Mapping, Sequence
@@ -697,6 +698,55 @@ def _basis_blocks(
 # Problem compilation
 # ---------------------------------------------------------------------------
 
+@lru_cache(maxsize=36)
+def _local_gram_product(left, right):
+    """Exact one-site Q_left^dag Q_right table, including X/Y on uncounted sites."""
+    field = PH.RATIONAL_FIELD
+    result = gram_quadratic_entry(
+        gram_basis_operator(left, field, charge_graded=True),
+        gram_basis_operator(right, field, charge_graded=True), field)
+    table = []
+    for word, (real, imaginary) in sorted(result.items()):
+        if real and imaginary:
+            raise SDPGroundEnergyContradiction("local Gram coefficient is not a pure dyadic phase")
+        value = (real or imaginary).as_rational()
+        denominator = value.denominator
+        if abs(value.numerator) != 1 or denominator & (denominator - 1):
+            raise SDPGroundEnergyContradiction("local Gram coefficient is not a unit dyadic phase")
+        phase = (0 if real else 1) + (2 if value < 0 else 0)
+        table.append((word, phase, denominator.bit_length() - 1))
+    return tuple(table)
+
+
+@lru_cache(maxsize=128)
+def _gram_dyadic(sign, bits):
+    return PH.RATIONAL_FIELD.embed(
+        Fraction(sign, 1 << bits) if bits >= 0 else Fraction(sign * (1 << -bits)))
+
+
+def _charge_word_gram_terms(left, right, *, diagonal):
+    """Tensor the local products before expansion; yield all original Pauli terms.
+
+    Distinct local Pauli choices yield distinct tensor words. Coefficients
+    are exact powers of two with phases in {1,i,-1,-i}. Off-diagonal Gram
+    coordinates contribute 2 Re(Q_left^dag Q_right) and -2 Im(...).
+    """
+    terms = [("", 0, 0)]
+    for a, b in zip(left, right, strict=True):
+        local = _local_gram_product(a, b)
+        if not local:
+            return
+        terms = [(prefix + word, (phase + local_phase) % 4, bits + local_bits)
+                 for prefix, phase, bits in terms
+                 for word, local_phase, local_bits in local]
+    for word, phase, bits in terms:
+        if diagonal and phase % 2:
+            raise SDPGroundEnergyContradiction("diagonal Gram product has an imaginary coefficient")
+        part = GRAM_PART_REAL if phase % 2 == 0 else GRAM_PART_IMAGINARY
+        sign = 1 if phase in (0, 3) else -1
+        yield word, part, _gram_dyadic(sign, bits - (0 if diagonal else 1))
+
+
 def _coefficient_constraints(
     hamiltonian: dict[str, object],
     blocks: Sequence[Sequence[str]],
@@ -737,13 +787,23 @@ def _coefficient_constraints(
         optimality = psd_block_start is not None and block_ordinal >= psd_block_start
         gram_field = field if optimality else PH.RATIONAL_FIELD
         h_sum = PH.hamiltonian_pauli_sum(hamiltonian) if optimality else None
-        basis_operators = [gram_basis_operator(word, gram_field, charge_graded=charge_graded) for word in basis]
+        direct_charge = charge_graded and not optimality
+        basis_operators = (None if direct_charge else
+                           [gram_basis_operator(word, gram_field, charge_graded=charge_graded) for word in basis])
         for row in range(len(basis)):
             if row % 32 == 0:
                 _observe(progress, "Gram coefficient block=%d/%d completed_pairs=%d/%d" % (
                     block_ordinal+1, len(blocks), row*len(basis)-row*(row-1)//2,
                     len(basis)*(len(basis)+1)//2))
             for column in range(row, len(basis)):
+                if direct_charge:
+                    for word, part, coefficient in _charge_word_gram_terms(
+                            basis[row], basis[column], diagonal=row == column):
+                        # A tensor word occurs once for this pair/coordinate;
+                        # no field arithmetic or cancellation is being skipped.
+                        expressions.setdefault(word, {})[
+                            (block_ordinal, row, column, part)] = coefficient
+                    continue
                 forward = gram_quadratic_entry(basis_operators[row], basis_operators[column], gram_field,
                                                hamiltonian_sum=h_sum)
                 if row == column:
@@ -1568,24 +1628,47 @@ def _expand_grams(
     problem: dict[str, object],
     matrices: Sequence[tuple[Sequence[Sequence[RF.Scalar]], Sequence[Sequence[RF.Scalar]]]],
     field: RF.RealQuadraticTower,
-    *, hamiltonian: dict[str, object] | None = None,
+    *, hamiltonian: dict[str, object] | None = None, progress=None,
 ) -> dict[str, tuple[RF.Scalar, RF.Scalar]]:
     """Expand ``sum_b v_b^dagger G_b v_b`` over the exact Pauli algebra.
 
-    Charge-graded basis entries are first expanded from ``I/Z/+/-`` into
-    rational-complex Pauli sums.  This replay uses only the certificate
-    matrices and declared basis operators; it does not consult the compiled
-    coefficient table.
+    Ordinary Hermitian charge blocks use the exact local product table;
+    other inputs retain the general expansion. This replay uses only the
+    certificate matrices and declared basis operators; it does not consult
+    the compiled coefficient table.
     """
     coefficients: dict[str, tuple[RF.Scalar, RF.Scalar]] = {}
     charge_graded = basis_policy_is_u1_charge_graded(
         problem["body"]["basis_policy"]["kind"])
-    for block, (real_part, imaginary_part) in zip(
-            problem["body"]["gram_blocks"], matrices, strict=True):
+    blocks = problem["body"]["gram_blocks"]
+    for ordinal, (block, (real_part, imaginary_part)) in enumerate(zip(blocks, matrices, strict=True)):
         basis = block["basis_words"]
         optimality = block.get("quadratic_form") == GROUND_STATE_FORM
         if optimality and hamiltonian is None:
             _reject("ground-state quadratic-form expansion requires the original Hamiltonian")
+        size = len(basis)
+        direct_charge = charge_graded and not optimality and all(
+            real_part[r][c] == real_part[c][r] and imaginary_part[r][c] == -imaginary_part[c][r]
+            for r in range(size) for c in range(r, size))
+        if direct_charge:
+            total = size*(size+1)//2
+            for row in range(size):
+                if row % 32 == 0:
+                    _observe(progress, "Gram identity block=%d/%d completed_pairs=%d/%d" % (
+                        ordinal+1, len(blocks), row*size-row*(row-1)//2, total))
+                for column in range(row, size):
+                    if not real_part[row][column] and not imaginary_part[row][column]:
+                        continue
+                    for word, part, factor in _charge_word_gram_terms(
+                            basis[row], basis[column], diagonal=row == column):
+                        value = (real_part[row][column] if part == GRAM_PART_REAL
+                                 else imaginary_part[row][column])
+                        if value:
+                            real, imaginary = coefficients.get(word, (field.zero(), field.zero()))
+                            coefficients[word] = (real + value*factor.as_rational(), imaginary)
+            _observe(progress, "Gram identity block=%d/%d completed_pairs=%d/%d done" % (
+                ordinal+1, len(blocks), total, total))
+            continue
         h_sum = PH.hamiltonian_pauli_sum(hamiltonian) if optimality else None
         operators = [gram_basis_operator(word, field, charge_graded=charge_graded) for word in basis]
         for row in range(len(basis)):
@@ -1707,7 +1790,7 @@ def verify_sdp_certificate(
             _observe(progress, "verify PSD block=%d/%d done" % (index + 1, len(matrices)))
         checks["gram_matrices_exact_psd"] = True
         _observe(progress, "verify full operator identity start")
-        expanded = _expand_grams(problem, matrices, field, hamiltonian=hamiltonian)
+        expanded = _expand_grams(problem, matrices, field, hamiltonian=hamiltonian, progress=progress)
         target = {
             word: (coefficient, field.zero())
             for word, coefficient in _hamiltonian_coefficients(hamiltonian).items()

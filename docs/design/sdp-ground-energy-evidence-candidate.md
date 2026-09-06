@@ -275,6 +275,17 @@ real and carries one coefficient per multiplier. The Hermitian form is the
 relaxation the cited construction actually uses; a real-symmetric-only form
 could not certify `Y >= -I` from `{X, Z}`.
 
+Ordinary charge-word products use the complete exact one-site multiplication
+table before tensor expansion. Every resulting Pauli coefficient is a dyadic
+number times a power of i; no coefficient or equation is sampled. The same
+kernel accelerates Hermitian matrix expansion after checking its symmetry
+exactly. Non-Hermitian inputs and Hamiltonian-dependent optimality forms retain
+the general expansion. Full operator replay still derives the polynomial from
+the declared bases and Gram matrices without reading the compiled coefficient
+rows; the shared local kernel does not constitute algorithmic independence.
+Qualification requires exhaustive small-word products, nonsolution matrix
+expansions, frozen complete problem bytes, and retained exact receipt replay.
+
 The basis is part of the mathematical relaxation proposition, never an
 operational limit. Five policies are named explicitly:
 

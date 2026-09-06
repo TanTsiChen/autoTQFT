@@ -1060,7 +1060,72 @@ def _sparse_multiplier_test(validators):
                 raise AssertionError("sparse mutation accepted: "+mutation)
 
 
+def _charge_product_table_test():
+    from itertools import product
+    def reference(left, right, *, diagonal):
+        forward = SDP.gram_quadratic_entry(
+            SDP.gram_basis_operator(left, Q, charge_graded=True),
+            SDP.gram_basis_operator(right, Q, charge_graded=True), Q)
+        for word, (real, imaginary) in forward.items():
+            if diagonal:
+                assert not imaginary
+                if real:
+                    yield word, SDP.GRAM_PART_REAL, real
+            else:
+                if real:
+                    yield word, SDP.GRAM_PART_REAL, 2*real
+                if imaginary:
+                    yield word, SDP.GRAM_PART_IMAGINARY, -2*imaginary
+    # Exhaustive two-site alphabet, including X/Y on uncounted sites, and
+    # every three-site charged word pair. This compares multiplication AFTER
+    # full Pauli expansion with the new multiplication BEFORE expansion.
+    for alphabet, n in (("IXYZ+-", 2), ("IZ+-", 3)):
+        words = ["".join(w) for w in product(alphabet, repeat=n)]
+        for left, right in product(words, repeat=2):
+            actual = list(SDP._charge_word_gram_terms(left, right, diagonal=left == right))
+            expected = list(reference(left, right, diagonal=left == right))
+            assert sorted(actual) == sorted(expected), (left, right)
+            assert len(actual) == len({(w, part) for w, part, _ in actual})
+    h = H.heisenberg_chain(4)
+    options = dict(energy_scope=SDP.u1_sector_scope(h, 2), pauli_weight_max=2,
+                   u1_charge_graded=True, number_localizing=True, sparse_multipliers=True)
+    fast = SDP.compile_sdp_problem(h, **options)
+    original = SDP._charge_word_gram_terms
+    try:
+        SDP._charge_word_gram_terms = reference
+        slow = SDP.compile_sdp_problem(h, **options)
+    finally:
+        SDP._charge_word_gram_terms = original
+    assert CI.canonical_bytes(fast) == CI.canonical_bytes(slow)
+    # Independently sum every matrix entry after full Pauli expansion,
+    # including a non-Hermitian input that must retain the general fallback.
+    bases = SDP.u1_charge_graded_gram_bases(3, 2, tuple(range(3)))
+    problem = {"body": {"basis_policy": {"kind": SDP.BASIS_POLICY_U1_CHARGE_EXPLICIT},
+                        "gram_blocks": [{"basis_words": b} for b in bases]}}
+    for field in (Q, RF.quadratic_field(2)):
+        scalar = field.one() if field == Q else field.embed(2).square_root()
+        matrices = [([[scalar*F(r+c+1, 13) for c in range(len(b))] for r in range(len(b))],
+                     [[scalar*F(r-c, 17) for c in range(len(b))] for r in range(len(b))]) for b in bases]
+        for mutate in (False, True):
+            if mutate:
+                index = next(i for i, b in enumerate(bases) if len(b) > 1)
+                matrices[index][0][0][1] += scalar
+            expected = {}
+            for basis, (real, imaginary) in zip(bases, matrices):
+                operators = [SDP.gram_basis_operator(w, field, charge_graded=True) for w in basis]
+                for r in range(len(basis)):
+                    for c in range(len(basis)):
+                        entry = SDP.gram_quadratic_entry(operators[r], operators[c], field)
+                        for w, (a, b) in entry.items():
+                            x, y = expected.get(w, (field.zero(), field.zero()))
+                            expected[w] = (x+real[r][c]*a-imaginary[r][c]*b,
+                                           y+real[r][c]*b+imaginary[r][c]*a)
+            expected = {w: pair for w, pair in expected.items() if any(pair)}
+            assert SDP._expand_grams(problem, matrices, field) == expected
+
+
 def main() -> None:
+    _charge_product_table_test()
     validators = _validators()
     _sparse_multiplier_test(validators)
     _psd_test()

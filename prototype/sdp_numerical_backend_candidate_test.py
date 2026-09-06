@@ -1082,6 +1082,87 @@ def _triangle_progress_control():
         NB.solve_relaxation = original
 
 
+def _free_operator_translation_control():
+    from copy import deepcopy
+    for algebraic in (False, True):
+        h = C.honeycomb_hardcore_boson(2,1) if algebraic else _hard_core_boson_ring(4,1,2)
+        shape = (2,1,2) if algebraic else (4,1)
+        scope = SDP.u1_sector_scope(h,1 if algebraic else 2)
+        probes, ground = C.particle_optimality_probes(h,shared_density=True,
+                                                     local_hopping=True,dressed_hopping=False)
+        bases = SDP.u1_charge_graded_gram_bases(4,2,tuple(range(4)))
+        # Opposite pair blocks have a nontrivial stabilizer; keeping only a
+        # coset representative would fail the literal invariance check below.
+        bases += C.occupation_pair_gram_bases(4)
+        p = SDP.compile_sdp_problem(h,energy_scope=scope,gram_bases=bases,u1_charge_graded=True,
+            number_localizing=True,number_hopping_localizing="hard-core-boson",
+            stationarity_probes=probes,ground_state_psd_bases=ground,sparse_multipliers=True)
+        blocks = p["body"]["gram_blocks"]
+        groups, ids = NB._translation_congruences(p,h,shape,real_gram=False,invariant_local_blocks=True)
+        variable_index = {}
+        for b,block in enumerate(blocks):
+            n = len(block["basis_words"])
+            for r in range(n):
+                for c in range(r,n):variable_index[b,r,c,SDP.GRAM_PART_REAL]=len(variable_index)
+            for r in range(n):
+                for c in range(r+1,n):variable_index[b,r,c,SDP.GRAM_PART_IMAGINARY]=len(variable_index)
+        parities = [[w.count("Y")%2 for w in b["basis_words"]] for b in blocks]
+        packed, sizes = NB._translation_gram_map(blocks,variable_index,parities,groups,ids,
+                                                real_gram=False,exact_roots=True)
+        full = NB._assemble_field_translation_system(p,h,variable_index,packed)
+        orbits, coefficients, lift = NB._qubit_translation_equations(p,h,shape)
+        assert len(orbits["representatives"]) < len(p["body"]["coefficient_constraints"])
+        assert lift.shape[1] < lift.shape[0]
+        folded = full[orbits["representatives"]]
+        for row,(target,sign) in enumerate(orbits["membership"]):
+            assert (full.getrow(row) != folded.getrow(target)).nnz == 0
+        # Replay every multiplier column exactly in the original operator
+        # span, then compare every original coefficient (not just orbit reps).
+        operators = SDP.problem_constraint_operators(p,h)
+        f = PH.hamiltonian_field(h)
+        for col in range(lift.shape[1]):
+            exact = {}
+            for j,v in enumerate(lift.getcol(col).toarray().ravel()):
+                for word,coefficient in operators[j].items():
+                    exact[word] = exact.get(word,f.zero())+F(float(v))*coefficient
+            for row,(target,sign) in enumerate(orbits["membership"]):
+                word = p["body"]["coefficient_constraints"][row]["pauli_word"]
+                assert exact.get(word,f.zero()).to_float() == coefficients[target,col]
+        rng = np.random.default_rng(731)
+        cones = []
+        for m in sizes:
+            z = rng.normal(size=(m,m))+1j*rng.normal(size=(m,m))
+            cones.append(z @ z.conj().T)
+        grams = [sum((t @ cones[k] @ t.conj().T for t,k in zip(group,cone_ids)))
+                 for group,cone_ids in zip(groups,ids)]
+        fingerprints = {(b.get("quadratic_form"),tuple(sorted(b["basis_words"]))): i for i,b in enumerate(blocks)}
+        step = [2*((i//2+1)%2)+i%2 for i in range(4)] if algebraic else [1,2,3,0]
+        for b,block in enumerate(blocks):
+            images = [NB.lattice_word_permutation(w,step)[1] for w in block["basis_words"]]
+            target = fingerprints[block.get("quadratic_form"),tuple(sorted(images))]
+            positions = [blocks[target]["basis_words"].index(w) for w in images]
+            assert np.max(np.abs(grams[b]-grams[target][np.ix_(positions,positions)])) < 1e-11
+        general = NB.solve_relaxation(p,h,solver="CLARABEL",solver_tolerance=1e-9)
+        reduced = NB.solve_relaxation(p,h,solver="CLARABEL",solver_tolerance=1e-9,translation_shape=shape)
+        assert abs(general["objective"]-reduced["objective"]) < 2e-6
+        assert reduced["equation_orbits"]["retained_rows"] == len(orbits["representatives"])
+        certificate,receipt,log = NB.exact_certificate_from_proposal(p,h,reduced,denominator_limit=10**9)
+        assert receipt["body"]["status"] == SDP.STATUS_CERTIFIED_LOWER
+        assert receipt == SDP.verify_sdp_certificate(h,p,certificate)
+        assert PH.parse_scalar(receipt["body"]["lower_bound"],f).to_float() <= _ground(h,scope)+1e-9
+        def failed_observer(message): raise OSError("injected translation-row observation failure")
+        same = NB.solve_relaxation(p,h,solver="CLARABEL",solver_tolerance=1e-9,translation_shape=shape,
+                                   progress=failed_observer)
+        assert same["gram_real_parts"] == reduced["gram_real_parts"]
+        assert same["multipliers"] == reduced["multipliers"]
+        missing = deepcopy(p)
+        removed = next(i for i,(target,sign) in enumerate(orbits["membership"]) if orbits["sizes"][target]>1)
+        missing["body"]["coefficient_constraints"].pop(removed)
+        try: NB._qubit_translation_equations(missing,h,shape)
+        except ValueError: pass
+        else: raise AssertionError("incomplete translation equation table accepted")
+
+
 def _scalar_pair_ground_control():
     import sdp_su2_reduction_candidate as SU2
     from itertools import combinations
@@ -1411,6 +1492,7 @@ def main() -> int:
     _shared_correlation_control()
     _joint_su2_translation_control()
     _scalar_pair_ground_control()
+    _free_operator_translation_control()
     _su2_optimality_control()
     solvers_used = set()
     _local_enrichment_control()

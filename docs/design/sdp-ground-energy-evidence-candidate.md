@@ -677,7 +677,7 @@ Complex Hamiltonians retain every complex momentum separately. Real problems
 use real paired-momentum subspaces, retaining an unrestricted real cone on
 each pair: this contains every translation-invariant Gram and is a subset
 of the original PSD cone, so conjugation/group averaging proves equality of
-the optima. No coefficient equation is removed. Numerical Fourier entries
+the optima. Every original coefficient equation remains accounted for. Numerical Fourier entries
 remain untrusted; reconstruction, exact repair and complete replay use the
 original declared Gram matrices. Translation-equivalent local blocks share
 one representative PSD matrix, transported by signed coset representatives;
@@ -686,6 +686,23 @@ this form, and every reconstructed block is PSD. Together with averaging of
 the original problem, this proves equality of the optimum. Full coefficient
 matching remains mandatory even when a representative has a nontrivial
 stabilizer and its shared variable is not itself stabilizer-averaged.
+
+For complex qubit translations whose exponent divides 12, the exact assembly
+path additionally sums every local stabilizer image of the shared cone. This
+makes every reconstructed Gram family invariant; the common positive group
+factor is absorbed by the free PSD variable. It averages each free constraint
+operator over the same frozen translation group, retains all distinct nonzero
+averages up to sign, and records their lift to the original signed operator
+list. This spans exactly the invariant part of the original multiplier space,
+including dependent or repeated operators. Each complete Pauli equation orbit
+then has identical coefficients, bound coefficient and exact RHS, so one
+representative suffices. Missing orbit members or inconsistent RHS values are
+rejected. No numerical threshold selects equations. All original multipliers
+and Grams are reconstructed before ordinary exact repair and replay. The
+fallback floating, real-Gram and CAR routes retain their full equations.
+Four-site rational and algebraic controls compare every same-column equation,
+every lifted operator coefficient, generic complex Gram invariance under a
+nontrivial local stabilizer, full/reduced objectives and complete certificates.
 
 `--translation-algebra qubit|fermion` explicitly selects qubit-site or CAR
 mode permutations. The latter maps every Pauli/ladder word with exact JW

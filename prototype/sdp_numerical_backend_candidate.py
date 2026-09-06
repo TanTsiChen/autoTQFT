@@ -158,7 +158,7 @@ def lattice_word_permutation(word, permutation, *, fermionic=False):
 
 
 def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
-                                   fermionic=False, return_pairs=False):
+                                   fermionic=False, return_pairs=False, invariant_local_blocks=False):
     """Momentum subspaces of an exactly checked qubit translation.
 
     The site order is sites_per_cell*(x + Lx*y)+sublattice. The algebra is
@@ -173,7 +173,10 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
     are never merged into a larger PSD cone. A coset representative maps it
     back to every original block. This contains every invariant Gram family
     and is contained in the original feasible set, so the optimum is unchanged
-    even without further reducing a local block's stabilizer.
+    even without further reducing a local block's stabilizer. When
+    ``invariant_local_blocks`` is selected, sum every stabilizer image too:
+    the reconstructed family itself is invariant for every cone value.
+    The common positive stabilizer factor is absorbed by its free PSD cone.
     No coefficient equation or stabilizer-compatible character is dropped.
     """
     import scipy.sparse as sparse
@@ -242,8 +245,11 @@ def _translation_congruences(problem, hamiltonian, shape, *, real_gram=True,
             size = len(block["basis_words"])
             for target, positions, signs in actions[block_index]:
                 if result[target] is None:
-                    result[target] = [sparse.csr_matrix((signs, (positions, list(range(size)))), shape=(size, size))]
-                    cone_ids[target] = [next_cone]
+                    result[target] = []
+                    cone_ids[target] = []
+                if invariant_local_blocks or not result[target]:
+                    result[target].append(sparse.csr_matrix((signs, (positions, list(range(size)))), shape=(size, size)))
+                    cone_ids[target].append(next_cone)
             next_cone += 1
             continue
         words = block["basis_words"]
@@ -574,6 +580,97 @@ def _assemble_field_translation_system(problem, hamiltonian, variable_index, tra
 # Numerical solve
 # ---------------------------------------------------------------------------
 
+def _qubit_translation_equations(problem, hamiltonian, shape):
+    """Fold rows of an invariant Gram family and exactly average free operators.
+
+    Requires the SAME shape as qualified invariant-local-block congruences.
+    Each averaged multiplier column is lifted to the original signed operator
+    list. Equal or opposite averages share a free variable; zero averages
+    disappear. This spans the full invariant part of the original multiplier
+    space, including dependent or repeated input operators.
+    """
+    import numpy as np
+    import scipy.sparse as sparse
+    lx, ly = shape[:2]
+    cells = shape[2] if len(shape) == 3 else 1
+    n = len(hamiltonian["body"]["subject"]["site_labels"])
+    if lx * ly * cells != n:
+        raise ValueError("equation translation shape mismatch")
+    actions = [[cells*((x+dx)%lx+lx*((y+dy)%ly))+a
+                for y in range(ly) for x in range(lx) for a in range(cells)]
+               for dy in range(ly) for dx in range(lx)]
+    def translate(word, action):
+        result = ["I"]*n
+        for i, letter in enumerate(word):
+            result[action[i]] = letter
+        return "".join(result)
+    field = PH.hamiltonian_field(hamiltonian)
+    equations = problem["body"]["coefficient_constraints"]
+    zero = field.zero()
+    index = {row["pauli_word"]: i for i, row in enumerate(equations)}
+    h = {t["pauli_word"]: PH.parse_scalar(t["coefficient"], field)
+         for t in hamiltonian["body"]["subject"]["terms"]}
+    if any(w not in index for w in h) or any(
+            {translate(w,a):v for w,v in h.items()} != h for a in actions):
+        raise ValueError("complete equation table and invariant H required")
+    membership = [None]*len(equations)
+    representatives, sizes = [], []
+    for i, row in enumerate(equations):
+        if membership[i] is not None:
+            continue
+        orbit = {translate(row["pauli_word"], a) for a in actions}
+        if not orbit <= index.keys():
+            raise ValueError("complete equation table is not translation closed")
+        target = len(representatives)
+        representatives.append(i)
+        sizes.append(len(orbit))
+        for word in orbit:
+            j = index[word]
+            if (PH.as_scalar(equations[j]["right_hand_side"], field) !=
+                    PH.as_scalar(row["right_hand_side"], field) or
+                    equations[j]["lower_bound_coefficient"] != row["lower_bound_coefficient"]):
+                raise ValueError("equation RHS violates translation orbit")
+            if membership[j] is not None:
+                raise RuntimeError("overlapping equation orbits")
+            membership[j] = (target, 1)
+    operators = SDP.problem_constraint_operators(problem, hamiltonian)
+    def key(operator):
+        return tuple(sorted((w,v.value) for w,v in operator.items() if v))
+    signed_index = {}
+    for i, operator in enumerate(operators):
+        signed_index.setdefault(key(operator), (i, 1))
+        signed_index.setdefault(key({w:-v for w,v in operator.items()}), (i, -1))
+    averages, lifts, seen = [], [], set()
+    for operator in operators:
+        average, lift = {}, {}
+        for action in actions:
+            moved = {translate(w,action):v for w,v in operator.items()}
+            if key(moved) not in signed_index:
+                raise ValueError("free operator list is not translation closed")
+            j, sign = signed_index[key(moved)]
+            lift[j] = lift.get(j, Fraction(0)) + Fraction(sign,len(actions))
+            for word, value in moved.items():
+                average[word] = average.get(word,zero) + value/len(actions)
+        average = {w:v for w,v in average.items() if v}
+        fingerprint = key(average)
+        if not average or fingerprint in seen:
+            continue
+        seen.add(fingerprint)
+        seen.add(key({w:-v for w,v in average.items()}))
+        averages.append(average)
+        lifts.append(lift)
+    lift = sparse.csc_matrix((np.array([float(v) for column in lifts for v in column.values()]),
+        ([r for column in lifts for r in column],
+         [c for c,column in enumerate(lifts) for r in column])), shape=(len(operators),len(lifts)))
+    coefficients = np.zeros((len(representatives),len(averages)))
+    for c, operator in enumerate(averages):
+        for r, original in enumerate(representatives):
+            coefficients[r,c] = operator.get(equations[original]["pauli_word"],zero).to_float()
+    return ({"membership":membership,"representatives":representatives,"sizes":sizes,
+             "original_rows":len(equations),"zero_rows":0,"kind":"exact-qubit-translations-with-free-operator-lift"},
+            coefficients, lift)
+
+
 def solve_relaxation(
     problem: dict[str, object],
     hamiltonian: dict[str, object],
@@ -715,6 +812,7 @@ def solve_relaxation(
     paired_cones = set()
     su2_spins = None
     equation_orbits = None
+    multiplier_lift = None
     # One immutable shape binds character qualification and equation orbits.
     if translation_shape is not None:
         translation_shape = tuple(translation_shape)
@@ -743,9 +841,12 @@ def solve_relaxation(
             assembly = "exact-field-SU2-highest-weight"
         else:
             observe("numerical preparation: exact translation checks and shared-cone map start")
+            fold_qubit_rows = (not real_gram and translation_algebra == "qubit" and
+                               12 % math.lcm(*translation_shape[:2]) == 0)
             congruences, cone_ids, selected_pairs = _translation_congruences(
                 problem, hamiltonian, translation_shape, real_gram=real_gram,
-                fermionic=translation_algebra == "fermion", return_pairs=True)
+                fermionic=translation_algebra == "fermion", return_pairs=True,
+                invariant_local_blocks=fold_qubit_rows)
             transform, reduced_sizes = _translation_gram_map(
                 blocks, variable_index, parities, congruences, cone_ids, real_gram=real_gram,
                 exact_roots=(12 % math.lcm(*translation_shape[:2]) == 0))
@@ -768,6 +869,16 @@ def solve_relaxation(
                 assembly = "exact-H-field-with-sqrt3"
             else:
                 system, assembly = _assemble_translation_system(system, transform, binary_exact=gram_binary_exact)
+            if fold_qubit_rows and assembly.startswith("exact-"):
+                equation_orbits, multiplier_coefficients, multiplier_lift = _qubit_translation_equations(
+                    problem, hamiltonian, translation_shape)
+                representatives = equation_orbits["representatives"]
+                system = system[representatives]
+                bound_coefficients = bound_coefficients[representatives]
+                right_hand_side = right_hand_side[representatives]
+                operator_count = multiplier_lift.shape[1]
+                observe("exact translation equation orbits: original=%d retained=%d multipliers=%d->%d" % (
+                    equation_count,len(representatives),multiplier_lift.shape[0],operator_count))
             congruences, coordinate_scale = _normalize_translation_coordinates(
                 congruences, cone_ids, real_gram=real_gram, paired_cones=paired_cones)
         cone_dimensions = [(1 if real_gram and i not in paired_cones else 2) * m for i,m in enumerate(reduced_sizes)]
@@ -892,6 +1003,8 @@ def solve_relaxation(
         real_parts.append(((real + real.T) / 2).tolist())
         imaginary_parts.append(((imaginary - imaginary.T) / 2).tolist())
     multiplier_values = [float(v) for v in (np.atleast_1d(multipliers.value) if operator_count else [])]
+    if multiplier_lift is not None:
+        multiplier_values = np.asarray(multiplier_lift @ np.asarray(multiplier_values)).ravel().tolist()
     for k in odd_constraints:
         multiplier_values[k] = 0.0
     return {

@@ -389,3 +389,86 @@ When a check fails, rerun the named command directly and preserve its complete
 stderr. Report the profile, exact commit, command, exit status, and first
 failing proposition. Do not “repair” a scientific artifact, frozen database,
 or source snapshot in place to make a new implementation pass.
+
+## SOS common stage
+
+The claim-scoped SOS consumer uses the same normalized `model/run.toml`
+contract as the ED/DMRG reference branches. It adds a `common` stage to an
+existing ED/DMRG run, after exact operator resolution. It does not implement
+an ED/DMRG solver dispatcher. See the
+[scientific contract](design/sdp-ground-energy-evidence-candidate.md) and
+[method-selection skill](../.claude/skills/sos-lattice-energy/SKILL.md).
+
+Use a separate CPython 3.12 or 3.13 environment; the numerical validation
+environment used 3.13.3. Install `requirements-sos.txt` into it. TeNPy is only
+needed for the separate combined SOS/DMRG experiment.
+
+```sh
+"$SOS_PYTHON" -m pip install -r requirements-sos.txt
+```
+
+`SOS_STORAGE_ROOT` names an external writable storage root. `LATTICE_RUN`
+is the normalized relative directory
+`lattice_numerics/work/<model>/<ed|dmrg>/<run-id>` inside that root. Keep its
+existing `run.toml`, `inputs/model/model.md` and directly cited
+`inputs/model/lattice_contract/` files. The model source's SHA-256 is the
+bundle hash produced by the shared resolver, including direct dependencies.
+
+Supply the resolved `exact-pauli-hamiltonian@v2-candidate` as
+`<run>/inputs/exact_hamiltonian.json` and an explicit scope as
+`<run>/inputs/energy_scope.json`, using canonical exact JSON. The Python
+constructors are `pauli_hamiltonian_candidate.make_hamiltonian`,
+`sdp_ground_energy_candidate.global_scope()` and
+`sdp_ground_energy_candidate.u1_sector_scope(h, N)`. Reviewed model
+constructors also exist in `sos_dmrg_comparison_candidate`. For fermions,
+compile and replay the existing Jordan--Wigner representation first. All
+solvers should use this same operator, normalization, site ordering and scope.
+Model Markdown remains a specification whose translation requires review.
+
+```sh
+PYTHONPATH=prototype "$SOS_PYTHON" -B -m lattice_numerics_energy_bound_bridge_candidate \
+  --root "$SOS_STORAGE_ROOT" --config "$LATTICE_RUN/run.toml" --plan-only
+
+PYTHONPATH=prototype "$SOS_PYTHON" -B -m lattice_numerics_energy_bound_bridge_candidate \
+  --root "$SOS_STORAGE_ROOT" --config "$LATTICE_RUN/run.toml" \
+  --reference "$LATTICE_RUN/outputs/low_energy_spectrum.json"
+```
+
+Omit `--reference` for an independent lower-bound run. `--levels auto` and
+`--target-total-error 1e-4` are defaults. `--plan-only` validates inputs and
+prints complete dimensions and the selected method without constructing
+algebra or writing outputs. `--help` lists explicit method, resource-selection
+and solver overrides. These budgets choose complete formulations; they do not
+promise a runtime or target accuracy. The 6x6 spin model selects a local
+hierarchy under default budgets; it has no inherited 1e-4 result.
+
+The optional reference is a `low-energy-spectrum-v1` artifact with the same
+model bundle hash and two `physical_scope` numerical controls:
+`hamiltonian_id` (the exact subject ID) and `energy_scope` (the exact scope
+object). Missing or mismatched bindings leave comparison unresolved; create a
+reviewed successor if older immutable ED/DMRG artifacts lack these bindings.
+The numerical estimate is opened after SOS evidence retention and does not
+enter construction. No reference means no assertion of target accuracy.
+
+The stage writes `<run>/outputs/sos/energy_bound.json` in the common
+`artifact-base-v1` envelope, canonical problem/certificate/receipt/bracket
+payloads, per-level evidence and `result.json`. If the configuration declares
+an output of type `certified-energy-bound-v1`, its metadata path must equal
+that stage path. The `sos-result-v1` sidecar reports the exact bound,
+comparison status/difference, method and dimensions, runtime versions,
+validation, and `smoke_seconds`, `production_seconds`, `validation_seconds`,
+`total_seconds` plus preparation time. Construction time includes the first
+exact replay; validation time includes export and fresh replay. Total time
+runs through result assembly before the final sidecar write.
+
+Exit 0 means a certified lower bound and, if requested, a within-target
+comparison. Exit 1 means execution failed or remained unresolved; exit 2 means
+the requested comparison did not establish the target. Existing SOS output
+stages are never overwritten; use a fresh run for a new attempt. Numerical
+ED/DMRG comparisons are not certified two-sided brackets.
+
+The repo copy of `$sos-lattice-energy` is
+`.claude/skills/sos-lattice-energy/`. To make it discoverable by Codex outside
+this checkout, copy that folder to `${CODEX_HOME:-$HOME/.codex}/skills/`.
+The repository copy remains the reviewed source; update the installed copy
+when the skill changes.

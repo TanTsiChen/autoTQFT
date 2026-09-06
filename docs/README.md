@@ -47,6 +47,9 @@ or execution history.
 - [Symmetry-native proposal lane](design/symmetry-native-proposal-lane.md):
   symmetry-coordinate construction.
 - [Ring pipeline](design/ring-pipeline.md): category-coordinate enumeration.
+- [SDP ground-energy evidence candidate](design/sdp-ground-energy-evidence-candidate.md):
+  claim-scoped exact sum-of-Hermitian-squares lower bounds on finite lattice
+  Hamiltonians and their `lattice_numerics` artifact bridge.
 - [System overview](SYSTEM_OVERVIEW.md): relationship between the scientific
   core, evidence, knowledge base, and future product surfaces.
 - [Repository architecture](ARCHITECTURE.md): current source ownership and

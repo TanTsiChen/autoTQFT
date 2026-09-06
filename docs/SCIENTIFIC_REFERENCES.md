@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Wang_et_al_ground_state_SDP@arxiv_2310_05844v5`
+
+- **Source:** Jie Wang, Jacopo Surace, Irénée Frérot, Benoît Legat, Marc-Olivier Renou, Victor Magron, and Antonio Acín, [*Certifying ground-state properties of quantum many-body systems*](https://arxiv.org/abs/2310.05844) (2024), published as *Physical Review X* 14, 031006.
+- **Pin:** arXiv:2310.05844v5; related DOI 10.1103/PhysRevX.14.031006.
+- **Locator:** Section II.2, especially equations (3)--(5), for noncommutative SDP relaxations and ground-energy lower bounds; Section III, equations (6)--(7), for combining relaxation lower bounds with variational upper bounds; Section IV.1, equations (8)--(10), for the spin-one-half Pauli algebra and moment-matrix construction.
+- **Repository role:** motivates the solver-neutral Hermitian Pauli sum-of-Hermitian-squares relaxation, its Pauli-weight basis hierarchy, and the same-finite-Hamiltonian lower/upper energy bracket in the candidate RV1 evidence lane.
+- **Applicability:** the current implementation covers exact finite qubit-Pauli Hamiltonians over `QQ` or a declared real quadratic tower, including exact Jordan--Wigner images of spinless fermions, in the full Hilbert space or in one invariant U(1) particle-number sector handled by a free multiplier on the vanishing constraint operator. It uses explicit finite Gram bases with Hermitian Gram matrices over the declared field and independently replays exact positive semidefiniteness through the real embedding and every Pauli coefficient identity. The optional numerical proposer (Clarabel/SCS through cvxpy) is untrusted: its rounded and repaired dual must pass the same exact replay. The citation does not certify a numerical solver result, SDP optimality, a thermodynamic limit, a spectral gap, a phase, or a theory/model correspondence. Variational estimates remain uncertified until normalization and energy enclosures are independently replayed.
+
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).

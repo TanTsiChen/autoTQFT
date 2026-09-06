@@ -1,0 +1,5 @@
+# Standalone SOS run consumer; tested on CPython 3.13.3.
+# TeNPy is optional and belongs to the separate ED/DMRG comparison experiment.
+numpy==2.5.2
+jsonschema==4.26.0
+-r requirements-sdp-solver.txt

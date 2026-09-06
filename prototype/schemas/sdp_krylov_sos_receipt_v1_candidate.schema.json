@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sdp_krylov_sos_receipt_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sdp-krylov-sos-receipt@v1-candidate"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^sdp-krylov-sos-receipt-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hamiltonian_id",
+        "authorities",
+        "problem_id",
+        "certificate_id",
+        "energy_scope",
+        "lower_bound",
+        "status",
+        "rejection_reason",
+        "checks",
+        "original_pauli_word_count",
+        "retained_operator_dimension",
+        "annihilator_degree",
+        "proof_scope"
+      ],
+      "properties": {
+        "hamiltonian_id": {
+          "type": "string"
+        },
+        "authorities": {
+          "$ref": "#/$defs/authorities"
+        },
+        "problem_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "certificate_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "energy_scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/energyScope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lower_bound": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "CERTIFIED_LOWER_BOUND",
+            "REJECTED"
+          ]
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hamiltonian_scope_and_bindings",
+            "positive_sos_multiplier",
+            "positive_jacobi_gram",
+            "annihilator_pauli_identity"
+          ],
+          "properties": {
+            "hamiltonian_scope_and_bindings": {
+              "type": "boolean"
+            },
+            "positive_sos_multiplier": {
+              "type": "boolean"
+            },
+            "positive_jacobi_gram": {
+              "type": "boolean"
+            },
+            "annihilator_pauli_identity": {
+              "type": "boolean"
+            }
+          }
+        },
+        "original_pauli_word_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retained_operator_dimension": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "annihilator_degree": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proof_scope": {
+          "const": {
+            "kind": "global-ground-energy"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "CERTIFIED_LOWER_BOUND"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lower_bound": {
+                "$ref": "#/$defs/rational"
+              },
+              "energy_scope": {
+                "$ref": "#/$defs/energyScope"
+              },
+              "rejection_reason": {
+                "type": "null"
+              },
+              "checks": {
+                "const": {
+                  "hamiltonian_scope_and_bindings": true,
+                  "positive_sos_multiplier": true,
+                  "positive_jacobi_gram": true,
+                  "annihilator_pauli_identity": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "energyScope": {
+      "description": "The evidence scope. global-ground-energy has no constraint operators; u1-number-sector fixes N_hat = sum_s (I - Z_s)/2 over the listed sites (occupied = Z eigenvalue -1) to particle_number and requires exact [H, N_hat] = 0.",
+      "oneOf": [
+        {
+          "const": {
+            "kind": "global-ground-energy"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "number_operator",
+            "particle_number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "u1-number-sector"
+            },
+            "number_operator": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "occupied_z_eigenvalue",
+                "site_labels"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "occupation-sum"
+                },
+                "occupied_z_eigenvalue": {
+                  "const": -1
+                },
+                "site_labels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "particle_number": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority",
+        "rv1_authority",
+        "phase_identification_authority",
+        "thermodynamic_limit_authority",
+        "correspondence_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {
+          "const": false
+        },
+        "rv1_authority": {
+          "const": false
+        },
+        "phase_identification_authority": {
+          "const": false
+        },
+        "thermodynamic_limit_authority": {
+          "const": false
+        },
+        "correspondence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

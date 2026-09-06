@@ -15,6 +15,7 @@ import os
 import re
 import tempfile
 import unicodedata
+from functools import lru_cache
 
 
 SCHEMA = "canonical-identity@v1"
@@ -42,7 +43,7 @@ def _identity_digest(envelope):
     return hashlib.sha256(envelope).hexdigest()
 
 
-def _canonical_string(value):
+def _uncached_canonical_string(value):
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError("canonical identity strings must already be NFC")
     out = ['"']
@@ -67,6 +68,17 @@ def _canonical_string(value):
             out.append(character)
     out.append('"')
     return "".join(out)
+
+
+_cached_canonical_string = lru_cache(maxsize=4096)(_uncached_canonical_string)
+
+
+def _canonical_string(value):
+    # Plain strings are immutable; repeated schema keys dominate large exact
+    # SOS documents. Cache capacity affects recomputation only, never bytes.
+    # Preserve the existing behavior for str subclasses with custom hashing.
+    return (_cached_canonical_string(value) if type(value) is str
+            else _uncached_canonical_string(value))
 
 
 def canonical_json(value):

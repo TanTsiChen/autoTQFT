@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/jordan_wigner_representation_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "representation_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "jordan-wigner-representation@v1-candidate"
+    },
+    "representation_id": {
+      "type": "string",
+      "pattern": "^jordan-wigner-representation-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fermion_hamiltonian_id",
+        "pauli_hamiltonian_id",
+        "coefficient_field",
+        "mode_labels",
+        "convention",
+        "lossless_transform",
+        "number_operator_is_sector_number_operator",
+        "authorities"
+      ],
+      "properties": {
+        "fermion_hamiltonian_id": {
+          "type": "string",
+          "pattern": "^exact-fermion-hamiltonian-sha256-[0-9a-f]{64}$"
+        },
+        "pauli_hamiltonian_id": {
+          "type": "string",
+          "pattern": "^exact-pauli-hamiltonian-sha256-[0-9a-f]{64}$"
+        },
+        "coefficient_field": {
+          "$ref": "#/$defs/coefficientField"
+        },
+        "mode_labels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "convention": {
+          "const": {
+            "kind": "jordan-wigner-z-string@v1",
+            "mode_to_qubit": "mode ordinal j is qubit j in the Hamiltonian site order",
+            "occupied_z_eigenvalue": -1,
+            "annihilation": "c_j = Z_0 ... Z_{j-1} (X_j + i Y_j) / 2",
+            "creation": "c_j^dag = Z_0 ... Z_{j-1} (X_j - i Y_j) / 2",
+            "number": "n_j = (I - Z_j) / 2"
+          }
+        },
+        "lossless_transform": {
+          "const": true
+        },
+        "number_operator_is_sector_number_operator": {
+          "const": true
+        },
+        "authorities": {
+          "$ref": "#/$defs/authorities"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "towerElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/scalar"
+        },
+        "b": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rational"
+        },
+        {
+          "$ref": "#/$defs/towerElement"
+        }
+      ]
+    },
+    "coefficientField": {
+      "oneOf": [
+        {
+          "const": {
+            "kind": "QQ"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "radicands"
+          ],
+          "properties": {
+            "kind": {
+              "const": "real-quadratic-tower"
+            },
+            "radicands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "complexScalar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real",
+        "imaginary"
+      ],
+      "properties": {
+        "real": {
+          "$ref": "#/$defs/scalar"
+        },
+        "imaginary": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority",
+        "rv1_authority",
+        "phase_identification_authority",
+        "thermodynamic_limit_authority",
+        "correspondence_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {
+          "const": false
+        },
+        "rv1_authority": {
+          "const": false
+        },
+        "phase_identification_authority": {
+          "const": false
+        },
+        "thermodynamic_limit_authority": {
+          "const": false
+        },
+        "correspondence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

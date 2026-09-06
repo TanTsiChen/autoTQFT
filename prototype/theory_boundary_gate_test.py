@@ -26,9 +26,12 @@ def _write(path, value):
 def main():
     blind = GATE.build_disposition("blind_product_generation")
     GATE.validate_disposition(blind)
-    assert blind["registry"]["entry_count"] == 60
-    assert blind["registry"]["nonretired_entry_count"] == 53
-    assert len(blind["entries"]) == 53
+    with open(os.path.join(os.path.dirname(__file__), "theory_boundary_registry.json"), encoding="utf-8") as handle:
+        registered=json.load(handle)["entries"]
+    current={row["id"] for row in registered if row["status"]!="retired"}
+    assert blind["registry"]["entry_count"] == len(registered)
+    assert blind["registry"]["nonretired_entry_count"] == len(current)
+    assert {row["id"] for row in blind["entries"]} == current
     assert len(blind["blockers"]) == 14
     assert "nocat_content_replay_and_remint_boundary" in blind["blockers"]
     assert (

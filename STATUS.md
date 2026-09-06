@@ -686,6 +686,39 @@ External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
 LLM/symmetry chain.
 
+### SOS ground-energy precision candidate
+
+All four fixed finite-model total-energy comparisons have retained `1e-4`
+successes: honeycomb spinless fermion N=2, checkerboard hard-core boson N=2,
+honeycomb hard-core boson N=3, and Heisenberg 3x3 N=4. The
+[completed comparison report](docs/reports/2026-09-06-sos-four-model-precision.md)
+records exact scopes, all four bounds, reference differences, sources and
+reopened evidence. The new honeycomb and Heisenberg reference differences
+are `1.104869222756e-6` and `2.845118380534e-7`; their SOS computations took
+3.857 and 2.441 seconds respectively, including exact verification.
+
+These are comparisons to numerical ED/DMRG references, not certified
+two-sided brackets. The honeycomb result uses the complete 220-dimensional
+three-particle SOS, equivalent to the full fixed-number space. Heisenberg
+uses exact spectral algebra with a positive SOS multiplier. Neither result
+asserts ordinary local low-degree SDP convergence. The earlier quadratic
+certificates remain the selected successes for the other two models.
+New certificates passed fresh complete verification and retained hash checks;
+old retained hashes were reopened. The complete exact suite and ordinary
+development gate passed. Superseded workers have been stopped; no computation
+remains necessary for these four comparison targets.
+
+The SOS branch also has a shared model/run-config consumer and automatic
+structural method selection, with an experimental common energy-bound artifact
+and an ED-style timing/result sidecar. Inputs use the unchanged ED/DMRG
+`run.toml` convention plus an explicitly resolved exact operator and scope.
+The [integration report](docs/reports/2026-09-07-sos-common-run-integration.md)
+records focused controls and faster checkerboard complete-particle routing.
+The [SOS skill](.claude/skills/sos-lattice-energy/SKILL.md) captures method and
+cost decisions for later models. This is a usable claim-scoped candidate
+workflow, not a released general solver, an upstream ED/DMRG dispatcher, or a
+precision guarantee for new sizes.
+
 ## Active-mainline extraction and repository-contraction status
 
 M0 established the stage-shaped live vertical, narrowed the selected Julia

@@ -1,0 +1,9 @@
+# Optional exact dependencies for the untrusted numerical SDP proposer
+# (prototype/sdp_numerical_backend_candidate.py) and its focused test.  The exact
+# certificate replayer never imports these: a certified lower bound is replayed
+# from rational/field arithmetic alone.  Install into a separate environment;
+# the pinned versions are the ones the focused suite was last run with.
+cvxpy==1.9.2
+scs==3.2.11
+clarabel==0.11.1
+scipy==1.18.1

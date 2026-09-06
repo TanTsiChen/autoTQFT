@@ -1,0 +1,12 @@
+# Python declaration at the filename required by artifact-base-v1.
+# This is not a Julia package or a Julia Pkg environment.
+[environment]
+environment_id = "sos-python"
+language = "python"
+python_requires = ">=3.12,<3.14"
+requirements = "requirements-sos.txt"
+
+[validation]
+reference_python = "3.13.3"
+exact_certificate_replayer_requires_numerical_solver = false
+runtime_versions_recorded_in = "outputs/sos/result.json"

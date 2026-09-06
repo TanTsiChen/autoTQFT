@@ -87,6 +87,42 @@ dependencies on non-live source, live `sys.path` mutation, and cross-stage
 private calls. Retirement still requires scientific/source-binding review;
 classification is not permission for bulk deletion.
 
+### Exact SDP ground-energy evidence candidate
+
+An authority-free claim-scoped candidate lane for exact sum-of-Hermitian-squares
+lower bounds on finite lattice Hamiltonians: `exact_real_field_candidate.py`
+supplies exact ordered real fields (`QQ` and real quadratic towers);
+`pauli_hamiltonian_candidate.py` defines one exact finite Hamiltonian subject
+over a declared field with an optional `lattice_numerics` model binding;
+`fermion_hamiltonian_candidate.py` compiles spinless fermions losslessly by
+Jordan--Wigner; `sdp_ground_energy_candidate.py` compiles a solver-neutral
+Hermitian Pauli SOHS relaxation in a declared scope (global or fixed U(1)
+particle number) and independently replays exact certificates;
+`sdp_numerical_backend_candidate.py` is the optional untrusted numerical
+proposer (`requirements-sdp-solver.txt`); and
+`lattice_numerics_energy_bound_bridge_candidate.py` consumes the shared
+model/run configuration and emits the result in the `lattice_numerics`
+`artifact-base-v1` envelope, with an ED-style timing/result sidecar.
+Use the [common run command](../docs/INSTALL_AND_OPERATE.md#sos-common-stage)
+and [SOS skill](../.claude/skills/sos-lattice-energy/SKILL.md) for new models.
+`sos_dmrg_comparison_candidate.py` is the experiment comparing the certified
+bounds with TeNPy DMRG on the example lattice models; it needs the solver and
+TeNPy environment, while `sos_dmrg_comparison_models_test.py` reconstructs the
+example operators from the `lattice_numerics` contract tables in the pinned
+environment alone. All carry false authorities, and their suites are G2 focused
+suites outside the static G0/G1 push inventory. See
+[the design note](../docs/design/sdp-ground-energy-evidence-candidate.md) and
+replay with:
+
+```sh
+"$AUTOTQFT_PYTHON" prototype/exact_real_field_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/pauli_hamiltonian_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/fermion_hamiltonian_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/sdp_ground_energy_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/lattice_numerics_energy_bound_bridge_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/sos_dmrg_comparison_models_test.py
+```
+
 ## Local environment
 
 From the repository root, load the machine-local environment before running

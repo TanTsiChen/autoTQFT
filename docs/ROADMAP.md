@@ -685,6 +685,24 @@ Category and symmetry observations must feed back into proposal and verifier
 design. A faster proposer is not useful if it weakens completeness or makes
 the verifier opaque.
 
+### Scoped SOS precision work
+
+The four fixed-model absolute total-energy `1e-4` comparisons are complete;
+see the [retained result report](reports/2026-09-06-sos-four-model-precision.md).
+No further hierarchy increase or repeated solve is required for this scope.
+Preserve their original Hamiltonians, particle sectors and immutable evidence.
+The complete fixed-particle and exact spectral methods must remain labelled
+separately from ordinary local SDP convergence. Any scalability study,
+restriction to local hierarchies, certified two-sided bracket or additional
+model set is a new proposition. This candidate benchmark does not change
+category-search or release priority or authority.
+
+The common model/run integration and structural default selection are now
+implemented; see [operation](INSTALL_AND_OPERATE.md#sos-common-stage).
+Further integration with an upstream ED/DMRG executor, new model translations
+or larger-lattice precision qualification remains scoped follow-on work,
+rather than evidence implied by these four small-model comparisons.
+
 ### P3 — external benchmarks and product layers
 
 External database reproduction remains valuable for calibration, coverage,

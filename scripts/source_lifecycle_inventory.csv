@@ -205,6 +205,8 @@ prototype/discovery_candidate_context.py,claim-scoped
 prototype/discovery_claims.py,claim-scoped
 prototype/discovery_claims_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
+prototype/exact_real_field_candidate.py,claim-scoped
+prototype/exact_real_field_candidate_test.py,claim-scoped
 prototype/exact_runtime_attestation.py,claim-scoped
 prototype/exact_runtime_attestation_test.py,claim-scoped
 prototype/exact_runtime_attestation_v2.py,claim-scoped
@@ -235,6 +237,8 @@ prototype/external_record_native_claim_profile_test.py,claim-scoped
 prototype/external_record_union_selector.py,claim-scoped
 prototype/external_record_union_selector_full_integration_test.py,claim-scoped
 prototype/external_record_union_selector_test.py,claim-scoped
+prototype/fermion_hamiltonian_candidate.py,claim-scoped
+prototype/fermion_hamiltonian_candidate_test.py,claim-scoped
 prototype/fixtures_from_logs.py,claim-scoped
 prototype/fusion_realization.py,claim-scoped
 prototype/fusion_realization_test.py,claim-scoped
@@ -491,6 +495,8 @@ prototype/kb_validity.py,claim-scoped
 prototype/kb_validity_test.py,claim-scoped
 prototype/lattice_contracts.py,claim-scoped
 prototype/lattice_contracts_test.py,claim-scoped
+prototype/lattice_numerics_energy_bound_bridge_candidate.py,claim-scoped
+prototype/lattice_numerics_energy_bound_bridge_candidate_test.py,claim-scoped
 prototype/lean/BasedRing.lean,claim-scoped
 prototype/lean/IncrementalAssociativity.lean,claim-scoped
 prototype/lean/PartialCanonical.lean,claim-scoped
@@ -517,6 +523,8 @@ prototype/numberfield.py,claim-scoped
 prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
 prototype/oracle.py,claim-scoped
+prototype/pauli_hamiltonian_candidate.py,claim-scoped
+prototype/pauli_hamiltonian_candidate_test.py,claim-scoped
 prototype/positive_strata.py,claim-scoped
 prototype/positive_strata_test.py,claim-scoped
 prototype/production_specs.py,claim-scoped
@@ -535,6 +543,11 @@ prototype/scalar_fusion_subcategory_proposal.py,claim-scoped
 prototype/scalar_fusion_subcategory_proposal_test.py,claim-scoped
 prototype/scalar_refinement_artifact.py,claim-scoped
 prototype/scalar_refinement_artifact_test.py,claim-scoped
+prototype/sdp_ground_energy_candidate.py,claim-scoped
+prototype/sdp_ground_energy_candidate_test.py,claim-scoped
+prototype/sdp_numerical_backend_candidate.py,claim-scoped
+prototype/sdp_numerical_backend_candidate_test.py,claim-scoped
+prototype/sdp_su2_reduction_candidate.py,claim-scoped
 prototype/singular_native_protocol_telemetry.py,claim-scoped
 prototype/singular_native_protocol_telemetry_test.py,claim-scoped
 prototype/solver_verifier_bounded_candidate_batch.py,claim-scoped
@@ -625,6 +638,9 @@ prototype/solver_verifier_solution_domain.py,claim-scoped
 prototype/solver_verifier_solution_domain_test.py,claim-scoped
 prototype/solver_verifier_three_database_reference_scope.py,claim-scoped
 prototype/solver_verifier_three_database_reference_scope_test.py,claim-scoped
+prototype/sos_dmrg_comparison_candidate.py,claim-scoped
+prototype/sos_dmrg_comparison_candidate_test.py,claim-scoped
+prototype/sos_dmrg_comparison_models_test.py,claim-scoped
 prototype/source_blind_discover_own_canon_known_match_test.py,claim-scoped
 prototype/source_universe.py,claim-scoped
 prototype/source_universe_anyonwiki.py,claim-scoped

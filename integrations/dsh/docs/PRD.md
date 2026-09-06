@@ -169,7 +169,9 @@ base):
 `autotqft-run` adds `- id: autotqft-run-surface` with `inject: [cmdlineArgs,
 agents, autotqftAccounting]`. `autotqft-web` stacks `dsh-web-app` and the
 bundle, keeps live patches, and re-enables read-only `read`, `glob`, `grep`
-over a frozen snapshot chosen by the operator; it registers no run surface.
+over a frozen snapshot of the checkout from which `rings/`, `symmetry/`,
+`kb/`, and `sources/` have been removed; it registers no run surface and
+nothing born there is source-blind.
 
 Model route: an `llm-pi-ai` entry in `$DSH_HOME/settings.yaml` written by
 the operator or the launch script from `.autotqft/env.local` values: route
@@ -188,7 +190,10 @@ SymTFT sandwich; orbifold; free exploration; program proposal).
 Mechanism: `program.json` declares coordinate, firewall class, output
 profile, constructor state, denominator, theorem dependencies, worker verbs
 with their Python module and function, and the dsh tools the program may
-see. The `tools` plugin derives one `defineTool` per verb, with
+see. A verb's canonical output is small: record ids, run-root relative
+paths, typed outcomes, and identity status. Candidate documents and
+materialized exact data are written to the run root and never returned into
+the model context. The `tools` plugin derives one `defineTool` per verb, with
 `output.schema` from the manifest and a `generic` card presenter. The
 `policy` plugin derives the `restrict()` set and budget from the same file.
 The skill tells the model how to use the tools and what it must not claim.
@@ -201,7 +206,9 @@ nothing from there and the dynamic Cordis toolset is not mounted.
 
 - **Workspace:** empty scratch directory per run.
 - **Visible tools:** `ctx.tools.restrict()` inside the run's Agent scope to
-  the program's `allowed_dsh_tools` plus its own `autotqft_*` tools. Base
+  the program's `allowed_dsh_tools` plus its own `autotqft_*` tools.
+  `ask_user_question` is never in the set for accounted runs because no
+  human answers an SDK or one-shot session. Base
   rows for shell, filesystem, web, subagent, and workflow are disabled by the
   bundle, so even a restrict failure exposes nothing dangerous.
 - **Denial:** `tools/pre-execute` returns `deny` for any call outside the
@@ -281,7 +288,7 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
 | Phase | Deliverable | Exit evidence |
 |---|---|---|
 | 0 | ADR 0054 accepted; contracts with examples; this tree | schema examples validate; docs map links |
-| 1 | workspace, bundle, worker, tools, policy, accounting, run surface, program 3, pin test, inventory `.ts` support | recorded-model run yields a manifest; canary denial visible; S1 byte-equality control; gate passes |
+| 1 | workspace, bundle, worker, tools, policy, accounting, run surface, program 3, pin test, inventory `.ts` support | scripted mock-model tests with the real registry pass; one real four-slot relay run yields a conforming manifest; canary denial visible; S1 byte-equality control; gate passes |
 | 2 | `autotqft-web`; program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported` | one stacked scalar candidate through the full chain; yield report |
 | 3 | constructors for 4 and 5 where the verifier domain permits; 7 as composition | one gauged or extended candidate with a terminal verifier outcome |
 | 4 | free exploration and `propose_program` | one reviewed model-proposed program merged as ordinary source |

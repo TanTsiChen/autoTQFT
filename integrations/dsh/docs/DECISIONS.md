@@ -36,9 +36,12 @@ edited. The repository-level acceptance is
 | 23 | TypeScript lives in a pnpm workspace under `integrations/dsh/` with `packages/*`; build output ignored; installed with `dsh plugin add`; the lifecycle inventory learns `.ts` | human | separate repository; plain JS without build |
 | 24 | Firewall is native (`tools/pre-execute`, `restrict()`, `guard()`); budget counters live in the policy plugin beside the validate tool. Supersedes 19 | human | native firewall plus Python guard via bridge; hooks-bridge design |
 
+| 25 | Worker verbs return record ids, run-root relative paths, typed outcomes, and identity status only; candidate and materialized bytes never enter the model context | human | full payloads; ids plus summary |
+| 26 | Phase 1 exit evidence: scripted mock-model tests with the real tool registry plus one real four-slot run through the relay with a conforming manifest | human | mock only; real only |
+| 27 | `autotqft-web` reads a frozen snapshot of the checkout with `rings/`, `symmetry/`, `kb/`, and `sources/` removed, mounted read-only | human | nothing; full checkout |
+| 28 | Decision 9 confirmed: separate method label per feedback-round count, verifier CPU reported separately | human | one label with count; feedback runs never set allocation |
+
 ## Open
 
 - npm scope for the plugin packages: `@autotqft/dsh-*` (drafter proposal); Python worker module name `autotqft.dshworker` (drafter proposal).
 - Whether `ask_user_question` is denied in SDK runs (drafter: yes, it cannot be answered).
-- Whether the Web profile exposes read-only repository tools over a frozen snapshot (drafter: yes, snapshot only).
-- Confirm decision 9.

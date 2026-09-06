@@ -88,9 +88,11 @@ A program is `program.json` conforming to `autotqft-program@v1`
 profile, constructor state, a denominator, theorem dependencies, worker verbs
 with Python module and function and an output schema, and the dsh tools the
 program may see. The `tools` plugin derives one `defineTool` per verb; the
-`policy` plugin derives the visible set, denials, and budget. Where a
-constructor is absent or the output leaves the qualified verifier domain,
-the verb returns the typed nonresult `unsupported` with a reason.
+`policy` plugin derives the visible set, denials, and budget. Verb outputs are
+record ids, run-root paths, typed outcomes, and identity status; exact
+bytes stay in the run root. Where a constructor is absent or the output
+leaves the qualified verifier domain, the verb returns the typed nonresult
+`unsupported` with a reason.
 
 ### D6 — Native firewall and budget
 
@@ -114,7 +116,8 @@ writes `autotqft-dsh-run@v1` last. Method labels carry the feedback-round
 count and configured tools; yield is compared only within one label, and
 verifier CPU is reported separately. Ledger disagreement is the typed
 terminal `accounting_mismatch`; bundle or manifest digest drift is
-`profile_drift`. `autotqft-web` is exploratory and never accounted.
+`profile_drift`. `autotqft-web` is exploratory, reads only a frozen snapshot with
+external-source data removed, and is never accounted.
 
 ### D8 — Model route
 
@@ -147,9 +150,6 @@ gate runs the workspace tests only when `integrations/dsh` changes.
 
 - npm scope `@autotqft/dsh-*` and worker module name `autotqft.dshworker`.
 - Whether `ask_user_question` is denied in accounted runs (drafter: yes).
-- Whether `autotqft-web` exposes read-only repository tools over a frozen
-  snapshot (drafter: yes, snapshot only).
-- Confirmation of feedback-round labelling (decision 9 in the log).
 
 ## Execution order
 
@@ -171,8 +171,9 @@ gate runs the workspace tests only when `integrations/dsh` changes.
 ## Completion conditions
 
 Phase 1 is complete when: both contracts validate their examples and are
-enforced by the worker and plugins; a recorded-model run produces a
-conforming manifest with a visible canary denial and a demonstrated
+enforced by the worker and plugins; scripted mock-model tests with the real
+registry pass and one real four-slot relay run produces a conforming
+manifest with a visible canary denial and a demonstrated
 `profile_drift`; the finite-symmetry program reproduces the S1 request bytes;
 the ordinary gate passes with `.ts` sources classified; and documentation
 names dsh as the single proposal host beside the direct stage entrypoints.

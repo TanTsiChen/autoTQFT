@@ -14,7 +14,9 @@ interfaces, not status or chronology.
 (contraction). It refines, and does not replace, the
 [typed proposal interface](agent-harness.md) and
 [LLM proposal experiments](agentic-theory-control-and-proposal-experiments.md).
-Acceptance requires a new ADR (working number 0054).
+Its decisions are drafted in
+[ADR 0054](../decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
+which is itself proposed and not accepted.
 
 ## 1. Purpose
 

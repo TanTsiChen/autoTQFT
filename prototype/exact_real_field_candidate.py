@@ -305,7 +305,7 @@ class RealQuadraticTower:
         return cls(declaration["radicands"])
 
     def __eq__(self, other) -> bool:
-        return isinstance(other, RealQuadraticTower) and self.to_json() == other.to_json()
+        return self is other or (isinstance(other, RealQuadraticTower) and self.to_json() == other.to_json())
 
     def __hash__(self) -> int:
         return hash(repr(self.to_json()))

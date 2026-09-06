@@ -711,6 +711,10 @@ def solve_relaxation(
     reduced_constraints = []
     paired_cones = set()
     su2_spins = None
+    equation_orbits = None
+    # One immutable shape binds character qualification and equation orbits.
+    if translation_shape is not None:
+        translation_shape = tuple(translation_shape)
     if translation_shape is not None or su2_graded:
         if su2_graded:
             import sdp_su2_reduction_candidate as SU2
@@ -719,8 +723,15 @@ def solve_relaxation(
                 problem, hamiltonian, translation_shape=translation_shape, progress=observe)
             observe("numerical preparation: SU(2) irreps complete; exact coefficient assembly start")
             if translation_shape is not None:
+                if not operator_count:
+                    equation_orbits=SU2.invariant_row_orbits(problem,hamiltonian,translation_shape)
+                    representatives=equation_orbits["representatives"]
+                    bound_coefficients=bound_coefficients[representatives]
+                    right_hand_side=right_hand_side[representatives]
+                    observe("exact signed equation orbits: original=%d retained=%d proved_zero=%d" %
+                            (equation_count,len(representatives),equation_orbits["zero_rows"]))
                 system = SU2.assemble_joint_system(problem, hamiltonian, variable_index, exact,
-                                                   cone_ids, reduced_sizes, progress=observe)
+                                                   cone_ids, reduced_sizes, progress=observe,row_orbits=equation_orbits)
             else:
                 packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
                 system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
@@ -815,7 +826,7 @@ def solve_relaxation(
         embeddings.append(matrix)
     program = cp.Problem(cp.Maximize(lower), constraints)
     observe("numerical preparation done: equations=%d PSD_cones=%d largest=%d cone_entries=%d; solver start" % (
-        equation_count, len(cone_dimensions), max(cone_dimensions), sum(d*d for d in cone_dimensions)))
+        system.shape[0], len(cone_dimensions), max(cone_dimensions), sum(d*d for d in cone_dimensions)))
     started = time.time()
     preparation_wall = started - preparation_started
     options = {"verbose": False, "solver_verbose": solver_progress}
@@ -894,6 +905,9 @@ def solve_relaxation(
         "preparation_wall_seconds": preparation_wall,
         "cone_dimensions": cone_dimensions,
         "real_momentum_irrep_pairs": sorted(paired_cones),
+        "equation_orbits": ({"kind":equation_orbits["kind"],"original_rows":equation_count,
+                             "retained_rows":len(equation_orbits["representatives"]),
+                             "proved_zero_rows":equation_orbits["zero_rows"]} if equation_orbits else None),
         "su2_multiplicity_blocks": ([{"spin": j, "multiplicity": m} for j, m in zip(su2_spins, reduced_sizes)]
                                      if su2_graded else None),
         "controls": [

@@ -679,17 +679,19 @@ the verifier opaque.
 
 ### Scoped SOS precision work
 
-For the remaining fixed-model `1e-4` comparisons, qualify numerical
-conditioning and affine-correction or certificate-repair improvements on
-small complete controls before another costly hierarchy increase. Any
-sector-null reduction must prove its dual certificate lift; the
+For the remaining fixed-model `1e-4` comparisons, run the qualified joint
+SU(2)/translation proposal with exact signed equation compression for
+Heisenberg, and complete local hopping optimality for hard-core honeycomb.
+The [structure controls](reports/2026-09-06-sos-structure-optimization.md)
+record exact accounting, certificate lifts and measured preparation
+improvements. Use numerical residuals and exact repair costs to select the
+next change; another hierarchy increase alone carries no accuracy guarantee.
+Any future sector-null reduction must prove its dual certificate lift; the
 [number-sector audit](reports/2026-09-06-sos-number-null-review.md) does not
-support density-null directions alone as the dominant repair mechanism. Use the
-[hierarchy experiment](reports/2026-09-06-sos-hierarchy-increment.md) to select
-the next measured workload. Preserve the original Hamiltonian, particle
-sector and complete coefficient denominator; use ED/DMRG only as comparison
-references. This candidate benchmark does not change category-search or
-release authority.
+support density-null directions alone as the dominant repair mechanism.
+Preserve the original Hamiltonian, particle sector and complete coefficient
+denominator; use ED/DMRG only as comparison references. This candidate
+benchmark does not change category-search or release authority.
 
 ### P3 — external benchmarks and product layers
 

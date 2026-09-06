@@ -686,8 +686,14 @@ the [hierarchy experiment report](docs/reports/2026-09-06-sos-hierarchy-incremen
 The subsequent [number-sector review audit](docs/reports/2026-09-06-sos-number-null-review.md)
 confirms 79 density-number null directions in the honeycomb neutral moment
 block, but finds no material repair benefit from changing only those
-directions in the retained corrected Gram matrix. A reduced solver remains
+directions in the retained corrected Gram matrix. A number-null reduced solver remains
 unqualified; the external proposal is not acceptance evidence.
+The [structure optimization controls](docs/reports/2026-09-06-sos-structure-optimization.md)
+qualify joint SU(2)/translation proposals, exact signed equation compression,
+and complete local hopping optimality spans. Exact integer assembly and
+sparse algebraic multiplication substantially reduce measured preparation
+costs. Target-model runs still require completed certificates before the
+retained precision status can change.
 
 ## Active-mainline extraction and repository-contraction status
 

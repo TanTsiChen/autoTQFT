@@ -408,7 +408,81 @@ def assemble_system(problem, hamiltonian, variable_index, packed, count, *, prog
     return sparse.csr_matrix((values, (rows, columns)), shape=(len(problem["body"]["coefficient_constraints"]), count))
 
 
-def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids, sizes, *, progress=None):
+def invariant_row_orbits(problem, hamiltonian, translation_shape):
+    """Exact signed Pauli-row orbits of the already qualified joint Gram span.
+
+    Proper signed axis permutations are a subgroup of adjoint SU(2).
+    Together with lattice translations they make all rows in a signed orbit
+    equal on every joint Gram variable. The caller must pass the same frozen
+    translation shape used to qualify its character congruences. A negative stabilizer, or an absent
+    Pauli row in the full original expansion, proves that orbit identically
+    zero. Every original equation is assigned and its exact RHS is checked.
+    """
+    from itertools import permutations
+    if SDP.problem_constraint_operators(problem,hamiltonian):
+        raise ValueError("invariant row folding requires no free operator multipliers")
+    field=PH.hamiltonian_field(hamiltonian)
+    if field.depth or problem["body"]["energy_scope"]["kind"]!=SDP.SCOPE_GLOBAL:
+        raise ValueError("invariant row folding requires rational global scope")
+    n=len(hamiltonian["body"]["subject"]["site_labels"])
+    require_invariant_operator(PH.hamiltonian_pauli_sum(hamiltonian),n,field)
+    lx,ly=translation_shape[:2]; cells=translation_shape[2] if len(translation_shape)==3 else 1
+    if lx*ly*cells!=n: raise ValueError("row orbit translation shape mismatch")
+    positions=[(x,y,a) for y in range(ly) for x in range(lx) for a in range(cells)]
+    translations=[[cells*((x+dx)%lx+lx*((y+dy)%ly))+a for x,y,a in positions]
+                  for dy in range(ly) for dx in range(lx)]
+    def translate(word,action):
+        result=["I"]*n
+        for i,a in enumerate(word):result[action[i]]=a
+        return "".join(result)
+    h={t["pauli_word"]:PH.parse_scalar(t["coefficient"],field).as_rational()
+       for t in hamiltonian["body"]["subject"]["terms"]}
+    if any({translate(w,t):v for w,v in h.items()}!=h for t in translations):
+        raise ValueError("row orbit Hamiltonian is not translation invariant")
+    rotations=[]
+    for axes in permutations("XYZ"):
+        parity=(-1)**sum(axes[i]>axes[j] for i in range(3) for j in range(i+1,3))
+        for signs in product((-1,1),repeat=3):
+            if signs[0]*signs[1]*signs[2]!=parity:continue
+            rotations.append((str.maketrans(dict(zip("XYZ",axes))),dict(zip("XYZ",signs))))
+    equations=problem["body"]["coefficient_constraints"]
+    index={r["pauli_word"]:i for i,r in enumerate(equations)}
+    if any(w not in index for w,value in h.items() if value):
+        raise ValueError("complete coefficient table omits a Hamiltonian word")
+    membership=[None]*len(equations);representatives=[];sizes=[];zero_rows=0
+    for row,equation in enumerate(equations):
+        if membership[row] is not None:continue
+        word=equation["pauli_word"]; orbit={};zero=False
+        for axes,signs in rotations:
+            rotated=word.translate(axes)
+            sign=(-1)**sum(word.count(a) for a in "XYZ" if signs[a]<0)
+            for action in translations:
+                target=translate(rotated,action)
+                if target in orbit and orbit[target]!=sign:zero=True
+                orbit[target]=sign
+        if any(w not in index for w in orbit):zero=True
+        present=[(index[w],sign) for w,sign in orbit.items() if w in index]
+        target=-1 if zero else len(representatives)
+        if not zero:
+            representatives.append(row);sizes.append(len(present))
+        reference=PH.as_scalar(equation["right_hand_side"],field).as_rational()
+        bound=equation["lower_bound_coefficient"]
+        for old,sign in present:
+            rhs=PH.as_scalar(equations[old]["right_hand_side"],field).as_rational()
+            coefficient=equations[old]["lower_bound_coefficient"]
+            inconsistent = bool(rhs or coefficient) if zero else (rhs!=sign*reference or coefficient!=sign*bound)
+            if inconsistent:
+                raise ValueError("exact equation RHS violates proved invariant orbit")
+            if membership[old] is not None:raise RuntimeError("overlapping signed row orbits")
+            membership[old]=(target,0 if zero else sign)
+        if zero:zero_rows+=len(present)
+    if any(v is None for v in membership):raise RuntimeError("incomplete original row accounting")
+    return {"membership":membership,"representatives":representatives,"sizes":sizes,
+            "original_rows":len(equations),"zero_rows":zero_rows,
+            "kind":"exact-proper-spin-rotations-and-lattice-translations"}
+
+
+def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids, sizes, *, progress=None, row_orbits=None):
     """Stream every original equation through joint congruences over Q(sqrt(3)).
 
     A common denominator turns the entire accumulation into Python integer
@@ -476,11 +550,20 @@ def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids,
     coefficient_cache={k:int(v*coefficient_denominator) for k,v in coefficient_cache.items()}
     incidence=[[] for _ in variable_index]
     for row,equation in enumerate(equations):
+        target,sign=(row,1) if row_orbits is None else row_orbits["membership"][row]
+        if target<0:continue  # Exact negative stabilizer or absent-row proof above.
         for term in equation["gram_terms"]:
             key=(term["block"],term["row"],term["column"],term["part"])
             raw=term["coefficient"]
-            incidence[variable_index[key]].append((row,coefficient_cache[raw["numerator"],raw["denominator"]]))
-    result=[{} for _ in equations]
+            incidence[variable_index[key]].append((target,sign*coefficient_cache[raw["numerator"],raw["denominator"]]))
+    if row_orbits is not None:
+        # Different Pauli terms of one original Gram coordinate can land in
+        # the same signed orbit. Combine them once before all congruences.
+        for variable,links in enumerate(incidence):
+            combined={}
+            for row,value in links:combined[row]=combined.get(row,0)+value
+            incidence[variable]=[(row,value) for row,value in combined.items() if value]
+    result=[{} for _ in (equations if row_orbits is None else row_orbits["representatives"])]
     total=sum(len(entries)*(len(entries)+1)//2 for group in templates for _,entries,_ in group)
     completed=0; observed=time.monotonic()
     if progress is not None:
@@ -505,6 +588,7 @@ def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids,
                 for c in active[ri:]:
                     real_links=incidence[variable_index[block,r,c,real_part]]
                     imag_links=incidence[variable_index[block,r,c,imaginary_part]] if r!=c else ()
+                    if not real_links and not imag_links:continue
                     for a,left in entries[r]:
                         for d,right in entries[c]:
                             i,j=min(a,d),max(a,d)
@@ -529,10 +613,11 @@ def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids,
         for col in sorted({key//2 for key in entries}):
             a,b=entries.get(2*col,0),entries.get(2*col+1,0)
             rows.append(row); columns.append(col)
-            values.append(float(F(a,divisor))+sqrt(3)*float(F(b,divisor)))
+            row_divisor=divisor*(1 if row_orbits is None else row_orbits["sizes"][row])
+            values.append(float(F(a,row_divisor))+sqrt(3)*float(F(b,row_divisor)))
     if progress is not None:
-        progress("SU(2) streamed exact assembly done rows=%d columns=%d nonzero=%d" % (len(equations),count,len(values)))
-    return sparse.csr_matrix((values,(rows,columns)),shape=(len(equations),count))
+        progress("SU(2) streamed exact assembly done original_rows=%d retained_rows=%d columns=%d nonzero=%d" % (len(equations),len(result),count,len(values)))
+    return sparse.csr_matrix((values,(rows,columns)),shape=(len(result),count))
 
 
 def numerical_congruences(exact, cone_ids, sizes):

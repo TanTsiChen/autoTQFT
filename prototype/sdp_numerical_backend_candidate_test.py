@@ -1103,6 +1103,12 @@ def _joint_su2_translation_control():
         streamed=SU2.assemble_joint_system(p,h,variable_index,exact,ids,sizes)
         assert reference.shape==streamed.shape
         assert (reference!=streamed).nnz==0
+        orbits=SU2.invariant_row_orbits(p,h,(n,1))
+        folded=SU2.assemble_joint_system(p,h,variable_index,exact,ids,sizes,row_orbits=orbits)
+        assert folded.shape[0]<reference.shape[0]
+        for row,(representative,sign) in enumerate(orbits["membership"]):
+            if representative<0:assert reference.getrow(row).nnz==0
+            else:assert (reference.getrow(row)!=sign*folded.getrow(representative)).nnz==0
         rng=np.random.default_rng(804+n);matrices=[];coordinates=[]
         for m in sizes:
             z=rng.normal(size=(m,m))+1j*rng.normal(size=(m,m));g=z @ z.conj().T;matrices.append(g)
@@ -1143,6 +1149,20 @@ def _joint_su2_translation_control():
         observed=NB.solve_relaxation(p,h,solver="CLARABEL",su2_graded=True,
                                    translation_shape=(n,1),progress=failed_observer)
         assert NB.exact_certificate_from_proposal(p,h,observed)[0]==cert
+        if n==3:
+            shape=[n,1]
+            def mutate_external_shape(message):
+                if "SU(2) decomposition start" in message:shape[:]=[2,2]
+            stable=NB.solve_relaxation(p,h,solver="CLARABEL",su2_graded=True,
+                                      translation_shape=shape,progress=mutate_external_shape)
+            assert shape==[2,2] and NB.exact_certificate_from_proposal(p,h,stable)[0]==cert
+            from copy import deepcopy
+            missing=deepcopy(p)
+            rows=missing["body"]["coefficient_constraints"]
+            rows.pop(next(i for i,r in enumerate(rows) if r["right_hand_side"]["numerator"]))
+            try:SU2.invariant_row_orbits(missing,h,(n,1))
+            except ValueError as exc:assert "omits a Hamiltonian word" in str(exc)
+            else:raise AssertionError("incomplete original equation table accepted")
         for bad_shape in ((2,2),(5,1)) if n==3 else ((3,1),(2,3)):
             try: SU2.su2_congruences(p,h,translation_shape=bad_shape)
             except ValueError: pass

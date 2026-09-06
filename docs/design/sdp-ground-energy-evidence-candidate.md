@@ -344,6 +344,14 @@ Assembly streams each congruence contribution into these equations using
 separate rational/radical integer components and a common denominator.
 Cancellation uses arbitrary precision integers before float conversion;
 the complete intermediate map of original Gram entries is not materialized.
+For the global multiplier-free profile, exact signed Pauli-row orbits under
+proper signed axis permutations and lattice translations further compress
+the numerical equations. These actions preserve every qualified joint Gram
+polynomial. A negative stabilizer, or an absent word in the complete original
+coefficient table, proves its whole orbit zero. Other orbits are accumulated
+with signs and divided by their full cardinality. Every original row and its
+exact right-hand side is checked and accounted for; the original problem and
+certificate replay retain all equations. No threshold selects an equation.
 
 The `sdp-su2-connected-triples`, `sdp-su2-connected-plaquettes` and
 `sdp-su2-weight-3` comparison profiles use this global proposal. For a supplied

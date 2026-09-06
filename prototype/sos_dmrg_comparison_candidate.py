@@ -1151,6 +1151,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 entry["solver_iterations"] = proposal["solver_iterations"]
                 entry["native_residuals"] = proposal["native_residuals"]
                 entry["su2_multiplicity_blocks"] = proposal["su2_multiplicity_blocks"]
+                entry["equation_orbits"] = proposal["equation_orbits"]
                 entry["solver_wall_seconds"] = proposal["wall_seconds"]
                 entry["solver_preparation_wall_seconds"] = proposal["preparation_wall_seconds"]
                 entry["numerical_objective"] = proposal["objective"]

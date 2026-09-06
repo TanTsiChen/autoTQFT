@@ -46,8 +46,12 @@ positivity. No source code was copied. The reusable lossless idea adopted here
 is symmetry decomposition: fixed-number Pauli SOS uses exact adjoint U(1)
 charge, translation characters and shared translation-equivalent local cones.
 Full continuous adjoint SU(2) multiplicity blocks are additionally available
-for declared spin-invariant global problems, separately from fixed-Sz U(1)
-relaxations. No full-system RDM implementation is used by these levels.
+for declared spin-invariant global problems. For a shared complete charge
+span they compose with exact lattice translations; different magnetic
+components share a multiplicity matrix across the original charge blocks.
+This global proposal can be lifted to a declared fixed-Sz certificate and
+replayed there; it does not average a fixed-Sz scope under SU(2). No
+full-system RDM implementation is used by these levels.
 The [four-model structural audit](../reports/2026-09-05-structured-sos-model-audit.md)
 records exact symmetry assumptions, matched costs, conditioning failures,
 and remaining local-constraint directions without claiming 1e-4 accuracy.
@@ -316,6 +320,36 @@ quadratic hopping and density-density term without replacing fermions by
 local hard-core bosons. The 8-site hard-core-boson weight-two basis still has
 277 words, but its
 single 277-word PSD cone becomes blocks of sizes `28, 64, 93, 64, 28`.
+
+Global U(1) grading counts every site and requires exact full-site number
+conservation. It introduces no sector equation; number localization still
+requires a declared number sector. Its charge words use I/Z/+/- everywhere.
+This allows global SU(2) multiplicity reduction to retain the original
+charge blocks, sharing one matrix among all magnetic components of each
+operator irrep. Every support must contain its full spin-one tensor product,
+and every magnetic component and multiplicity is accounted for.
+
+The joint translation option projects all highest-weight multiplicities onto
+every lattice character and applies each exact linear combination to every
+magnetic descendant. Site permutations commute with the spin ladders.
+Independent projected columns are selected by exact elimination within
+support orbits; both nonreal momenta retain complete Hermitian matrices.
+The implementation checks translation invariance, exact character actions
+and the full operator dimension. Its selected domain is a rational global
+Hamiltonian, one shared ordinary block per charge, and translation orders
+dividing twelve. Character coefficients lie in QQ(sqrt(3),i); transformed
+coefficient rows cancel exactly before conversion to floating point.
+All original coefficient equations remain in the problem and full replay.
+
+The `sdp-su2-connected-triples`, `sdp-su2-connected-plaquettes` and
+`sdp-su2-weight-3` comparison profiles use this global proposal. For a supplied
+number scope, the numerical Gram proposal is injected with zero sector
+multipliers into the original-scope problem before ordinary exact correction,
+repair and verification. The returned certificate therefore states that
+original scope explicitly. A global bound is valid on every sector;
+equality of global and minimal-|Sz| ground energies additionally uses the
+Heisenberg model's exact SU(2) multiplet argument. No singlet selection or
+fixed-level accuracy guarantee is imposed.
 
 The compiler emits every coefficient-matching equation after exact reduction
 in the Pauli algebra and rejects a basis that cannot represent some

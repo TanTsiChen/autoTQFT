@@ -907,9 +907,11 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 "sdp-u1-car-shared-particle-density-3", "sdp-u1-car-shared-particle-density-4",
                 "sdp-u1-shared-particle-optimality", "sdp-u1-car-shared-particle-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
+                "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
             raise ValueError("sparse multiplier encoding is exposed for shared/connected and quadratic levels")
         su2_level = level.startswith("sdp-su2-")
+        joint_su2 = level in ("sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3")
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
         use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality",
@@ -962,7 +964,14 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                             checked_scope["number_operator"]["site_labels"] !=
                             hamiltonian["body"]["subject"]["site_labels"]):
                         raise ValueError("local charge-enrichment levels require the full counted-site U(1) scope")
-                if level in ("sdp-su2-triangle", "sdp-su2-triangle-stationary", "sdp-su2-triangle-optimality"):
+                if joint_su2:
+                    require_su2_invariance(hamiltonian)
+                    n=len(hamiltonian["body"]["subject"]["site_labels"])
+                    bases=(SDP.u1_charge_graded_gram_bases(n,3,tuple(range(n))) if level=="sdp-su2-weight-3" else
+                           connected_heisenberg_gram_bases(hamiltonian,plaquettes=level.endswith("plaquettes")))
+                    problem=SDP.compile_sdp_problem(hamiltonian,energy_scope=SDP.global_scope(),
+                        gram_bases=bases,u1_charge_graded=True,sparse_multipliers=sparse_multipliers,progress=_progress)
+                elif level in ("sdp-su2-triangle", "sdp-su2-triangle-stationary", "sdp-su2-triangle-optimality"):
                     require_su2_invariance(hamiltonian)
                     words = sorted({p for block in triangle_augmented_u1_gram_bases(hamiltonian) for w in block
                                     for p in SDP.gram_basis_operator(w, PH.RATIONAL_FIELD, charge_graded=True)})
@@ -1115,6 +1124,18 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 _progress("sos level=%s solve done objective=%.12g elapsed=%.1fs; exact rounding+replay start" % (
                     level, proposal["objective"], time.time() - solve_started))
                 replay_started = time.time()
+                if joint_su2 and scope is not None and scope != SDP.global_scope():
+                    # A global SOS identity is also valid on the declared sector.
+                    # Inject the untrusted proposal with zero sector multipliers;
+                    # ordinary affine correction and full replay certify THAT scope.
+                    entry["optimization_scope"]=problem["body"]["energy_scope"]
+                    _progress("global SU(2) proposal: original-sector certificate compilation start")
+                    problem=SDP.compile_sdp_problem(hamiltonian,energy_scope=scope,
+                        gram_bases=[b["basis_words"] for b in problem["body"]["gram_blocks"]],
+                        u1_charge_graded=True,sparse_multipliers=sparse_multipliers,progress=_progress)
+                    proposal=dict(proposal,multipliers=[0.]*len(problem["body"]["constraint_operators"]))
+                    entry["energy_scope"]=scope
+                    _progress("global SU(2) proposal: original-sector certificate compilation done")
                 certificate, receipt, log = NB.exact_certificate_from_proposal(
                     problem, hamiltonian, proposal, denominator_limit=denominator_limit,
                     sector_diagonal_repair=sector_diagonal_repair, progress=_progress)

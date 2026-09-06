@@ -484,11 +484,17 @@ def _u1_charge_basis_test(validators) -> None:
                     "YIII": (field.zero(), field.embed(F(-1, 2)))}
     assert SDP.pauli_word_in_u1_basis("XIII", [0, 1, 2, 3], field) == {
         "+III": (field.one(), field.zero()), "-III": (field.one(), field.zero())}
-    # The structural reduction is unavailable unless exact U(1) invariance and
-    # a number-sector proposition have both been established.
+    # Global grading also requires exact full-site U(1) invariance, but adds
+    # no number-sector equation. Number localization remains sector-only.
+    global_charged = SDP.compile_sdp_problem(hamiltonian,pauli_weight_max=2,u1_charge_graded=True)
+    _validate_all(validators,global_charged)
+    assert global_charged["body"]["energy_scope"] == SDP.global_scope()
+    assert global_charged["body"]["constraint_operators"] == []
     _expect_rejected(lambda: SDP.compile_sdp_problem(
-        hamiltonian, pauli_weight_max=2, u1_charge_graded=True))
+        hamiltonian,pauli_weight_max=2,u1_charge_graded=True,number_localizing=True))
     nonconserving = H.xy_chain(2, jx=1, jy=2)
+    _expect_rejected(lambda: SDP.compile_sdp_problem(
+        nonconserving,pauli_weight_max=1,u1_charge_graded=True))
     _expect_rejected(lambda: SDP.compile_sdp_problem(
         nonconserving, energy_scope=SDP.u1_sector_scope(nonconserving, 1),
         pauli_weight_max=1, u1_charge_graded=True))

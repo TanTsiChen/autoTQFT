@@ -16,8 +16,10 @@ an unrestricted Hermitian PSD variable.
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import product
-from math import comb, sqrt
+from math import comb, sqrt, lcm
+import time
 
+import exact_real_field_candidate as RF
 import pauli_hamiltonian_candidate as PH
 import sdp_ground_energy_candidate as SDP
 
@@ -115,19 +117,21 @@ def require_invariant_operator(operator, site_count, field):
             raise ValueError("full SU(2) reduction requires exact spin-rotation invariance")
 
 
-def operator_irreps(basis):
+def operator_irreps(basis, *, charge_graded=False):
     """Return exact conjugate coefficient columns of every q_r on every support."""
     if not basis or len(set(basis)) != len(basis):
         raise ValueError("SU(2) requires a nonempty distinct Pauli basis")
     n = len(basis[0])
-    if any(len(w) != n or any(a not in "IXYZ" for a in w) for w in basis):
-        raise ValueError("SU(2) reduction requires an ordinary Pauli basis")
+    alphabet = "IZ+-" if charge_graded else "IXYZ"
+    if any(len(w) != n or any(a not in alphabet for a in w) for w in basis):
+        raise ValueError("SU(2) reduction requires the declared complete operator alphabet")
     index = {w: i for i, w in enumerate(basis)}
     supports = sorted({tuple(i for i, a in enumerate(w) if a != "I") for w in basis})
     result = {}
     field = PH.RATIONAL_FIELD
     for support in supports:
-        expected = {PH.pauli_word(n, dict(zip(support, letters))) for letters in product("XYZ", repeat=len(support))}
+        expected = {"".join(dict(zip(support, letters)).get(i, "I") for i in range(n))
+                    for letters in product("Z+-" if charge_graded else "XYZ", repeat=len(support))}
         if not expected <= index.keys():
             raise ValueError("declared Pauli span is not closed under full SU(2) on a support")
         for spin, components in highest_weight_templates(len(support)):
@@ -140,6 +144,9 @@ def operator_irreps(basis):
                     for site, symbol in zip(support, local_word):
                         letters[site] = symbol
                     word = "".join(letters)
+                    if charge_graded:
+                        column[index[word]] = (factor, F(0))
+                        continue
                     for pauli, (real, imaginary) in SDP.gram_basis_operator(word, field, charge_graded=True).items():
                         a, b = column.get(index[pauli], (F(0), F(0)))
                         column[index[pauli]] = (a+factor*real.as_rational(), b-factor*imaginary.as_rational())
@@ -148,7 +155,119 @@ def operator_irreps(basis):
     return result
 
 
-def su2_congruences(problem, hamiltonian):
+def _complex_product(left, right):
+    a,b = left; c,d = right
+    return a*c-b*d, a*d+b*c
+
+
+def _add_column(target, source, factor):
+    for i, value in source.items():
+        a,b = _complex_product(value, factor)
+        c,d = target.get(i, (F(0), F(0)))
+        value = c+a, d+b
+        if any(value): target[i] = value
+        else: target.pop(i, None)
+
+
+def _column_inner(left, right):
+    a,b = F(0),F(0)
+    for i,(x,y) in left.items():
+        u,v = right.get(i,(F(0),F(0)))
+        a += x*u+y*v; b += x*v-y*u
+    return a,b
+
+
+def _translation_irreps(basis, irreps, problem, hamiltonian, shape, *, progress=None):
+    """Exact character projection of ALL SU(2) highest-weight multiplicities.
+
+    Site permutations commute with both spin ladders. Select a complete
+    independent projected highest-weight basis per momentum/support orbit,
+    applying the same linear combinations to every magnetic component.
+    Characters of order dividing twelve live exactly in QQ(sqrt(3), i).
+    Both nonreal momenta are retained as independent Hermitian cones.
+    """
+    if (not isinstance(shape,(tuple,list)) or len(shape) not in (2,3)
+            or any(type(v) is not int or v < 1 for v in shape)):
+        raise ValueError("joint SU(2) translation shape needs positive lattice dimensions")
+    lx,ly=shape[:2]; cells=shape[2] if len(shape)==3 else 1
+    n=len(basis[0]); order=lcm(lx,ly)
+    if lx*ly*cells != n or 12 % order:
+        raise ValueError("joint SU(2) translations require matching sites and order dividing twelve")
+    field=PH.hamiltonian_field(hamiltonian)
+    if field.depth:
+        raise ValueError("joint SU(2) translations currently require rational Hamiltonian coefficients")
+    coordinates=[(x,y) for y in range(ly) for x in range(lx)]
+    permutations=[[cells*((x+dx)%lx+lx*((y+dy)%ly))+a
+                   for x,y in coordinates for a in range(cells)] for dx,dy in coordinates]
+    def permute(word, permutation):
+        result=["I"]*n
+        for i,a in enumerate(word): result[permutation[i]]=a
+        return "".join(result)
+    coefficients={t["pauli_word"]:PH.parse_scalar(t["coefficient"],field)
+                  for t in hamiltonian["body"]["subject"]["terms"]}
+    operators=SDP.problem_constraint_operators(problem,hamiltonian)
+    signed={tuple(sorted((w,sign*v) for w,v in op.items())) for op in operators for sign in (1,-1)}
+    index={w:i for i,w in enumerate(basis)}
+    actions=[]
+    for permutation in permutations:
+        if {permute(w,permutation):v for w,v in coefficients.items()} != coefficients:
+            raise ValueError("joint SU(2) Hamiltonian is not translation invariant")
+        if any(tuple(sorted((permute(w,permutation),v) for w,v in op.items())) not in signed for op in operators):
+            raise ValueError("joint SU(2) constraint family is not translation invariant")
+        if any(permute(w,permutation) not in index for w in basis):
+            raise ValueError("joint SU(2) operator span is not translation invariant")
+        actions.append([index[permute(w,permutation)] for w in basis])
+    exact_field=RF.quadratic_field(3)
+    root=exact_field.embed(3).square_root()/2
+    half=F(1,2)
+    roots=((1,0),(root,half),(half,root),(0,1),(-half,root),(-root,half),
+           (-1,0),(-root,-half),(-half,-root),(0,-1),(half,-root),(root,-half))
+    result=[]
+    for spin,channels in sorted(irreps.items()):
+        groups={}
+        for channel in channels:
+            first=next(iter(channel[0]))
+            support=tuple(i for i,a in enumerate(basis[first]) if a!="I")
+            orbit=min(tuple(sorted(permutation[i] for i in support)) for permutation in permutations)
+            groups.setdefault(orbit,[]).append(channel)
+        for kx,ky in coordinates:
+            selected=[]
+            factors=[roots[(12*(kx*x*ly+ky*y*lx)//(lx*ly))%12] for x,y in coordinates]
+            for group in groups.values():
+                independent=[]
+                for channel in group:
+                    projected=[{} for _ in channel]
+                    for action,factor in zip(actions,factors):
+                        for column,target in zip(channel,projected):
+                            _add_column(target,{action[i]:v for i,v in column.items()},factor)
+                    for previous in independent:
+                        norm,zero=_column_inner(previous[0],previous[0])
+                        if zero or norm <= 0: raise RuntimeError("invalid exact character norm")
+                        a,b=_column_inner(previous[0],projected[0])
+                        for target,column in zip(projected,previous):
+                            _add_column(target,column,(-a/norm,-b/norm))
+                    if not projected[0]:
+                        if any(projected): raise RuntimeError("zero highest weight has a nonzero descendant")
+                        continue
+                    # Replay both translation generators, for every component.
+                    for shift in ((1%lx,0),(0,1%ly)):
+                        g=coordinates.index(shift); a,b=factors[g]
+                        for column in projected:
+                            expected={}; _add_column(expected,column,(a,-b))
+                            if {actions[g][i]:v for i,v in column.items()} != expected:
+                                raise RuntimeError("exact SU(2) character action did not replay")
+                    independent.append(projected)
+                selected.extend(independent)
+            if selected: result.append((spin,(kx,ky),selected))
+            if progress is not None:
+                progress("SU(2) characters: spin=%d momentum=(%d,%d) multiplicity=%d" %
+                         (spin,kx,ky,len(selected)))
+    if sum((2*j+1)*len(channels) for j,k,channels in result) != len(basis):
+        raise RuntimeError("joint SU(2)/translation decomposition omitted operator dimensions")
+    return result
+
+
+def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=None):
     """Exact rational congruences and positive weights; never assume a singlet."""
     if problem["body"]["energy_scope"]["kind"] != SDP.SCOPE_GLOBAL:
         raise ValueError("full SU(2) requires a spin-invariant scope, not a fixed Sz/number sector")
@@ -160,6 +279,39 @@ def su2_congruences(problem, hamiltonian):
     for operator in SDP.problem_constraint_operators(problem, hamiltonian):
         require_invariant_operator({w: (v, field.zero()) for w, v in operator.items()}, n, field)
     exact, cone_ids, sizes, spins = [], [], [], []
+    charge_graded = SDP.basis_policy_is_u1_charge_graded(problem["body"]["basis_policy"]["kind"])
+    if charge_graded:
+        blocks = problem["body"]["gram_blocks"]
+        if SDP.ordinary_gram_block_count(problem) != len(blocks):
+            raise ValueError("joint SU(2)/charge reduction currently requires ordinary Gram blocks")
+        charges = [SDP.u1_charge(b["basis_words"][0]) for b in blocks]
+        if len(set(charges)) != len(charges):
+            raise ValueError("joint SU(2)/charge reduction requires one shared block per charge")
+        basis = [w for b in blocks for w in b["basis_words"]]
+        positions = [(b, i) for b, block in enumerate(blocks) for i in range(len(block["basis_words"]))]
+        irreps = operator_irreps(basis, charge_graded=True)
+        sectors = (_translation_irreps(basis, irreps, problem, hamiltonian, translation_shape, progress=progress)
+                   if translation_shape is not None else [(j, None, c) for j,c in sorted(irreps.items())])
+        exact, cone_ids = [[] for _ in blocks], [[] for _ in blocks]
+        for spin, momentum, channels in sectors:
+            cone = len(sizes)
+            sizes.append(len(channels)); spins.append(spin)
+            for r in range(2*spin+1):
+                target = charges.index(r-spin)
+                columns = []
+                for channel in channels:
+                    column = {}
+                    for original, value in channel[r].items():
+                        b, i = positions[original]
+                        if b != target:
+                            raise RuntimeError("SU(2) magnetic component crossed its exact charge block")
+                        column[i] = value
+                    columns.append(column)
+                exact[target].append((columns, F(1, comb(2*spin,r))))
+                cone_ids[target].append(cone)
+        return exact, cone_ids, sizes, spins
+    if translation_shape is not None:
+        raise ValueError("joint SU(2)/translation reduction currently requires shared charge blocks")
     for block in problem["body"]["gram_blocks"]:
         matrices, ids = [], []
         for spin, channels in sorted(operator_irreps(block["basis_words"]).items()):
@@ -174,6 +326,16 @@ def su2_congruences(problem, hamiltonian):
     return exact, cone_ids, sizes, spins
 
 
+@lru_cache(maxsize=65536)
+def _weighted_outer(lr,li,rr,ri,weight):
+    return weight*(lr*rr+li*ri), weight*(li*rr-lr*ri)
+
+
+@lru_cache(maxsize=65536)
+def _coefficient_product(left,right):
+    return left*right
+
+
 def packed_gram_map(blocks, variable_index, exact, cone_ids, sizes, *, progress=None):
     """All original Hermitian entries as exact rational reduced coordinates."""
     offsets, count = [], 0
@@ -185,19 +347,25 @@ def packed_gram_map(blocks, variable_index, exact, cone_ids, sizes, *, progress=
         if progress is not None:
             progress("SU(2) exact Gram map blocks=%d/%d start" % (b, len(blocks)))
         n = len(block["basis_words"])
-        for (columns, weight), cone in zip(matrices, ids):
+        last_observed=time.monotonic()
+        pairs=n*(n+1)//2
+        for component,((columns, weight), cone) in enumerate(zip(matrices, ids)):
             m = sizes[cone]
             row_entries = [[] for _ in range(n)]
             for c, column in enumerate(columns):
                 for r, value in column.items():
                     row_entries[r].append((c, value))
             for r in range(n):
+                if progress is not None and r%32==0 and time.monotonic()-last_observed >= 2:
+                    progress("SU(2) exact Gram map block=%d/%d completed_pairs=%d/%d" %
+                             (b+1,len(blocks),component*pairs+r*n-r*(r-1)//2,len(matrices)*pairs))
+                    last_observed=time.monotonic()
                 for c in range(r, n):
                     for a, (lr, li) in row_entries[r]:
                         for d, (rr, ri) in row_entries[c]:
                             i, j = min(a, d), max(a, d)
                             real_col = offsets[cone] + i*m-i*(i+1)//2+j
-                            re, im = weight*(lr*rr+li*ri), weight*(li*rr-lr*ri)
+                            re, im = _weighted_outer(lr,li,rr,ri,weight)
                             contributions = [(real_col, re, im)]
                             if a != d:
                                 imaginary_col = offsets[cone]+m*(m+1)//2+i*(m-1)-i*(i-1)//2+j-i-1
@@ -207,8 +375,12 @@ def packed_gram_map(blocks, variable_index, exact, cone_ids, sizes, *, progress=
                                 for part, value in ((SDP.GRAM_PART_REAL, re), (SDP.GRAM_PART_IMAGINARY, im)):
                                     if value and (r != c or part == SDP.GRAM_PART_REAL):
                                         entries = result[variable_index[b, r, c, part]]
-                                        entries[col] = entries.get(col, F(0))+value
-    return [{i: v for i, v in row.items() if v} for row in result], count
+                                        entries[col] = entries[col]+value if col in entries else value
+        if progress is not None:
+            progress("SU(2) exact Gram map blocks=%d/%d done" % (b+1,len(blocks)))
+    for row in result:
+        for i in [i for i,v in row.items() if not v]: del row[i]
+    return result, count
 
 
 def assemble_system(problem, hamiltonian, variable_index, packed, count, *, progress=None):
@@ -226,12 +398,13 @@ def assemble_system(problem, hamiltonian, variable_index, packed, count, *, prog
             coefficient = PH.as_scalar(term["coefficient"], field)
             coefficient = coefficient.as_rational() if rational else coefficient
             for col, value in packed[variable_index[key]].items():
-                entries[col] = entries.get(col, 0)+coefficient*value
+                term_value=_coefficient_product(coefficient,value)
+                entries[col] = entries[col]+term_value if col in entries else term_value
         for col, value in entries.items():
             if value:
                 rows.append(row_index)
                 columns.append(col)
-                values.append(float(value) if rational else value.to_float())
+                values.append(value.to_float() if isinstance(value,RF.Scalar) else float(value))
     return sparse.csr_matrix((values, (rows, columns)), shape=(len(problem["body"]["coefficient_constraints"]), count))
 
 
@@ -245,12 +418,15 @@ def numerical_congruences(exact, cone_ids, sizes):
         n = 1+max(r for columns, _ in group for column in columns for r in column)
         for (columns, weight), cone in zip(group, ids):
             if scales[cone] is None:
-                scales[cone] = [1/sqrt(float(sum(a*a+b*b for a, b in column.values()))) for column in columns]
+                norms = [sum(a*a+b*b for a,b in column.values()) for column in columns]
+                scales[cone] = [1/sqrt(v.to_float() if isinstance(v,RF.Scalar) else float(v)) for v in norms]
             rows, cols, values = [], [], []
             for c, column in enumerate(columns):
                 for r, (a, b) in column.items():
                     rows.append(r); cols.append(c)
-                    values.append(complex(a, b)*sqrt(float(weight))*scales[cone][c])
+                    values.append(complex(a.to_float() if isinstance(a,RF.Scalar) else float(a),
+                                          b.to_float() if isinstance(b,RF.Scalar) else float(b))
+                                  *sqrt(float(weight))*scales[cone][c])
             transformed.append(sparse.csr_matrix((values, (rows, cols)), shape=(n, sizes[cone])))
         matrices.append(transformed)
     packed_scale = []

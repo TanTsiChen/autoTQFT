@@ -1014,6 +1014,86 @@ def _triangle_progress_control():
         NB.solve_relaxation = original
 
 
+def _joint_su2_translation_control():
+    import sdp_su2_reduction_candidate as SU2
+    from itertools import combinations
+    from math import comb
+    # The complete operator space is compared, not a ground-state sector basis.
+    for n in (3,4):
+        h=PH.make_hamiltonian([str(i) for i in range(n)],
+            [(F(1,4),PH.pauli_word(n,{i:a,j:a})) for i,j in combinations(range(n),2) for a in "XYZ"],
+            family="joint-su2-translation",geometry={},boundary="periodic",parameters={})
+        p=SDP.compile_sdp_problem(h,pauli_weight_max=2,u1_charge_graded=True)
+        exact,ids,sizes,spins=SU2.su2_congruences(p,h,translation_shape=(n,1))
+        assert sum((2*j+1)*m for j,m in zip(spins,sizes)) == 1+3*n+9*comb(n,2)
+        assert max(sizes) < max(SU2.su2_congruences(p,h)[2])
+        numerical,scale=SU2.numerical_congruences(exact,ids,sizes)
+        for block,columns in zip(p["body"]["gram_blocks"],numerical):
+            full=np.concatenate([v.toarray() for v in columns],axis=1)
+            assert np.linalg.matrix_rank(full,tol=1e-9) == len(block["basis_words"])
+        # Exact coefficient assembly versus direct complex congruences with
+        # generic off-diagonal imaginary multiplicities, including k and -k.
+        variable_index={}
+        for b,block in enumerate(p["body"]["gram_blocks"]):
+            m=len(block["basis_words"])
+            for r in range(m):
+                for c in range(r,m): variable_index[b,r,c,SDP.GRAM_PART_REAL]=len(variable_index)
+            for r in range(m):
+                for c in range(r+1,m): variable_index[b,r,c,SDP.GRAM_PART_IMAGINARY]=len(variable_index)
+        packed,count=SU2.packed_gram_map(p["body"]["gram_blocks"],variable_index,exact,ids,sizes)
+        rng=np.random.default_rng(804+n);matrices=[];coordinates=[]
+        for m in sizes:
+            z=rng.normal(size=(m,m))+1j*rng.normal(size=(m,m));g=z @ z.conj().T;matrices.append(g)
+            coordinates.extend(g[r,c].real for r in range(m) for c in range(r,m))
+            coordinates.extend(g[r,c].imag for r in range(m) for c in range(r+1,m))
+        coordinates=np.array(coordinates)*np.array(scale)
+        grams=[]
+        for b,(columns,cones) in enumerate(zip(numerical,ids)):
+            gram=sum(t @ matrices[k] @ t.conj().T for t,k in zip(columns,cones))
+            grams.append(gram)
+            for (block,r,c,part),i in variable_index.items():
+                if block != b: continue
+                actual=sum((v.to_float() if isinstance(v,RF.Scalar) else float(v))*coordinates[j]
+                           for j,v in packed[i].items())
+                expected=gram[r,c].real if part==SDP.GRAM_PART_REAL else gram[r,c].imag
+                assert abs(actual-expected)<1e-9
+        if n==3:
+            # Independently rotate the reconstructed generic Pauli Gram form.
+            pwords,pg=NB._charge_group_in_pauli_basis(p,h,{
+                "gram_real_parts":[g.real.tolist() for g in grams],
+                "gram_imaginary_parts":[g.imag.tolist() for g in grams]},list(range(len(grams))))
+            positions=[sum("IXYZ".index(a)*4**(n-i-1) for i,a in enumerate(w)) for w in pwords]
+            for axis in range(3):
+                rotation=np.eye(4); a,b=[i+1 for i in range(3) if i!=axis]
+                rotation[a,a]=rotation[b,b]=np.cos(.371)
+                rotation[a,b]=-np.sin(.371);rotation[b,a]=np.sin(.371)
+                action=rotation
+                for _ in range(n-1):action=np.kron(action,rotation)
+                action=action[np.ix_(positions,positions)]
+                assert np.max(np.abs(action @ pg @ action.T-pg))<1e-9
+        proposals=[NB.solve_relaxation(p,h,solver="CLARABEL",**options) for options in
+                   ({},{"su2_graded":True},{"su2_graded":True,"translation_shape":(n,1)})]
+        assert max(v["objective"] for v in proposals)-min(v["objective"] for v in proposals)<1e-7
+        for proposal in proposals:
+            cert,receipt,log=NB.exact_certificate_from_proposal(p,h,proposal)
+            assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+        def failed_observer(message): raise OSError("injected joint observation failure")
+        observed=NB.solve_relaxation(p,h,solver="CLARABEL",su2_graded=True,
+                                   translation_shape=(n,1),progress=failed_observer)
+        assert NB.exact_certificate_from_proposal(p,h,observed)[0]==cert
+        for bad_shape in ((2,2),(5,1)) if n==3 else ((3,1),(2,3)):
+            try: SU2.su2_congruences(p,h,translation_shape=bad_shape)
+            except ValueError: pass
+            else: raise AssertionError("invalid joint translation shape accepted")
+    h,scope,_,_=C.build_case("heisenberg_square","2x2")
+    row=C.run_sos(h,scope=scope,levels=("sdp-su2-weight-3",),solver="SCS",
+                  translation_shape=(2,2),solver_tolerance=1e-8,solver_max_iterations=12000,
+                  denominator_limit=10**9,sparse_multipliers=True)[0]
+    assert row["certified"] and row["energy_scope"]==scope
+    assert row["optimization_scope"]==SDP.global_scope()
+    assert row["exact"]["receipt"]["body"]["energy_scope"]==scope
+
+
 def _su2_optimality_control():
     import sdp_su2_reduction_candidate as SU2
     from itertools import product
@@ -1156,6 +1236,7 @@ def main() -> int:
     _real_momentum_irrep_control()
     _sparse_multiplier_control()
     _shared_correlation_control()
+    _joint_su2_translation_control()
     _su2_optimality_control()
     solvers_used = set()
     _local_enrichment_control()

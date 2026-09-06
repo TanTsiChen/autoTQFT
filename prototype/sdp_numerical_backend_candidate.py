@@ -621,8 +621,8 @@ def solve_relaxation(
     if type(real_momentum_irreps) is not bool or (real_momentum_irreps and
             (not real_gram or translation_shape is None or su2_graded)):
         raise ValueError("real_momentum_irreps requires a real-Gram translation problem")
-    if su2_graded and (real_gram or translation_shape is not None):
-        raise ValueError("SU(2) multiplicity cones currently require complex Gram coordinates without a translation map")
+    if su2_graded and (real_gram or translation_algebra != "qubit"):
+        raise ValueError("SU(2) multiplicity cones require complex Gram coordinates and qubit translations")
     if type(solver_progress) is not bool:
         raise ValueError("solver_progress must be Boolean")
     if type(solver_tolerance) not in (int, float) or not math.isfinite(solver_tolerance) or solver_tolerance <= 0:
@@ -715,7 +715,8 @@ def solve_relaxation(
         if su2_graded:
             import sdp_su2_reduction_candidate as SU2
             observe("numerical preparation: exact full SU(2) decomposition start")
-            exact, cone_ids, reduced_sizes, su2_spins = SU2.su2_congruences(problem, hamiltonian)
+            exact, cone_ids, reduced_sizes, su2_spins = SU2.su2_congruences(
+                problem, hamiltonian, translation_shape=translation_shape, progress=observe)
             observe("numerical preparation: SU(2) irreps complete; exact coefficient assembly start")
             packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
             system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
@@ -1047,7 +1048,8 @@ def _complex_add(left, right):
 def _charge_site_indices(problem: dict[str, object], hamiltonian: dict[str, object]) -> list[int]:
     scope = problem["body"]["energy_scope"]
     labels = hamiltonian["body"]["subject"]["site_labels"]
-    return [labels.index(label) for label in scope["number_operator"]["site_labels"]]
+    return (list(range(len(labels))) if scope["kind"] == SDP.SCOPE_GLOBAL else
+            [labels.index(label) for label in scope["number_operator"]["site_labels"]])
 
 
 def _charge_projection_groups(problem):

@@ -421,7 +421,8 @@ def _validate_stationarity_grading(hamiltonian, scope, operators, *, charge_grad
     if not charge_graded or not operators:
         return
     field = _field(hamiltonian)
-    number = {w: (v, field.zero()) for w, v in scope_constraint_operators(scope, hamiltonian)[0].items()}
+    counted_scope = scope if scope["kind"] == SCOPE_U1_SECTOR else u1_sector_scope(hamiltonian,0)
+    number = {w: (v, field.zero()) for w, v in scope_constraint_operators(counted_scope, hamiltonian)[0].items()}
     for operator in operators:
         if PH.pauli_sum_commutator(number, {w: (v, field.zero()) for w, v in operator.items()}, field):
             _reject("U(1)-graded stationarity requires number-neutral constraint operators")
@@ -650,8 +651,9 @@ def _basis_blocks(
         _reject("choose either explicit Gram bases or a Pauli weight bound, not both")
     if u1_charge_graded and gram_bases is None and pauli_weight_max is None:
         _reject("U(1)-charge grading requires a Pauli weight bound or explicit Gram bases")
-    if u1_charge_graded and energy_scope["kind"] != SCOPE_U1_SECTOR:
-        _reject("U(1)-charge grading requires a u1-number-sector scope")
+    if (u1_charge_graded and energy_scope["kind"] == SCOPE_GLOBAL
+            and not scope_invariance_replayed(u1_sector_scope(hamiltonian, 0), hamiltonian)):
+        _reject("global U(1)-charge grading requires exact full-site number conservation")
     identity = _identity(hamiltonian)
     site_count = len(identity)
     if gram_bases is not None:
@@ -667,7 +669,8 @@ def _basis_blocks(
     elif pauli_weight_max is not None:
         if u1_charge_graded:
             labels = hamiltonian["body"]["subject"]["site_labels"]
-            selected_labels = energy_scope["number_operator"]["site_labels"]
+            selected_labels = (energy_scope["number_operator"]["site_labels"]
+                               if energy_scope["kind"] == SCOPE_U1_SECTOR else labels)
             selected_sites = [labels.index(label) for label in selected_labels]
             blocks = u1_charge_graded_gram_bases(site_count, pauli_weight_max, selected_sites)
             kind = BASIS_POLICY_U1_CHARGE_WEIGHT
@@ -684,6 +687,9 @@ def _basis_blocks(
         kind = BASIS_POLICY_SUPPORT
         weight = None
     _validate_block_words(blocks, site_count, charge_graded=u1_charge_graded)
+    if (u1_charge_graded and energy_scope["kind"] == SCOPE_GLOBAL
+            and any(set(word) & set("XY") for block in blocks for word in block)):
+        _reject("global charge blocks use I/Z/+/- on every counted site")
     policy = {
         "kind": kind,
         "explicit_finite_proposition": True,

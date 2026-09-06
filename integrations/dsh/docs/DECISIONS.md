@@ -1,0 +1,44 @@
+# dsh integration decision log
+
+Dated design decisions taken during requirements review. Each entry names
+who decided (human or drafter), the decision, and the alternatives it
+closes. Reversing an entry adds a new dated entry; earlier entries are not
+edited. The repository-level acceptance is
+[ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md).
+
+## 2026-09-06
+
+| # | Decision | By | Closes |
+|---|---|---|---|
+| 1 | DSH is a host beside the direct stage entrypoints; the exact chain stays runnable without it | human | "sole entry point"; "DSH owns long-run launch" |
+| 2 | The model and programs may request validation during a run; each request is a counted feedback round charged to a verifier budget | human | propose-only; completion-only feedback |
+| 3 | Model-proposed programs are quarantined files reviewed by a human before becoming source | human | sandboxed auto-load; auto-load with later review |
+| 4 | Program 6 covers both Deligne stacking and the SymTFT sandwich | human | stacking only; sandwich only |
+| 5 | Matrix-verifier qualification is a separate proposition; multiplicity outputs return `unsupported: verifier_domain` | human | pulling matrix verifier into Phase 3; scalar-only physics programs |
+| 6 | The standalone S1 runner is kept permanently as the independent request-bytes control, claim-scoped | human | absorb-and-delete; keep until calibration |
+| 7 | dsh work is a secondary lane behind P1-A and P1-R | human | replacing P1-R; joining P1-A |
+| 8 | DSH is a standalone unit that belongs to autoTQFT and shares selected packages; not a subpackage of `autotqft` | human | `prototype/autotqft/dsh/` kernel layout |
+| 9 | Feedback-round accounting uses a separate method label per round count with verifier CPU as its own line | drafter, to be confirmed | one label with a count field; feedback runs never set allocation |
+| 10 | DSH is the existing DeepSeek Harness, pinned at `dsh-v0.1.2-rc.1`; autoTQFT builds no harness kernel | human | revision-1 kernel, registry, plugin manifest |
+| 11 | Integration surface is a Python MCP server plus Python command hooks through the Claude Code hooks bridge; zero TypeScript | drafter recommendation, human "good" | TypeScript bundle with native tools |
+| 12 | Accounted runs are driven by the Python SDK; headless is for ad-hoc use only | drafter recommendation, human "good" | headless as the accounted driver |
+| 13 | The dynamic Cordis toolset is not mounted in any science profile; program proposals are files only | drafter recommendation, human "good" | `dsh-tool-cordis` in the science profile |
+| 14 | No bash tool in proposing runs; a separate developer/web profile may have it | drafter recommendation, human "good" | bash everywhere |
+| 15 | Directory `integrations/dsh/` holds the integration | drafter recommendation, human "good" | top-level `dsh/` |
+| 16 | No DeepSeek model is used; the route is the user's relay through `llm-pi-ai` (`anthropic-messages` and, when configured, `openai-completions`) | human | `deepseek-official` direct; both selectable |
+| 17 | Proposing-run workspace is an empty scratch directory with MCP tools only | human | read-only checkout; snapshot minus external data |
+| 18 | Surfaces: `autotqft-sdk` for accounted runs, `autotqft-web` for exploration, one shared bundle; Web sessions are never accounted | human | SDK and headless only; Web only |
+| 19 | Verifier budget enforced in the MCP server; source firewall enforced as a hook | human | everything in the server; native Cordis hook plugin |
+
+| 20 | The harness-side integration is mainly TypeScript: native Cordis plugins, not MCP or hook bridges. Supersedes 11. Recorded as an explicit exception to the Python-first control-plane rule; Python stays the scientific owner | human | Python MCP server; hooks bridge |
+| 21 | TypeScript tools reach Python through one worker process per session over stdio JSON-RPC, spawned via `ctx.subprocess` | human | subprocess per call; TS over MCP |
+| 22 | The accounted run driver is a TS surface bundle: `dsh --profile autotqft-run "<task>"`, like `dsh-headless`, writing the manifest last. Supersedes 12 | human | TS script over `dsh-sdk-client`; Python SDK driver |
+| 23 | TypeScript lives in a pnpm workspace under `integrations/dsh/` with `packages/*`; build output ignored; installed with `dsh plugin add`; the lifecycle inventory learns `.ts` | human | separate repository; plain JS without build |
+| 24 | Firewall is native (`tools/pre-execute`, `restrict()`, `guard()`); budget counters live in the policy plugin beside the validate tool. Supersedes 19 | human | native firewall plus Python guard via bridge; hooks-bridge design |
+
+## Open
+
+- npm scope for the plugin packages: `@autotqft/dsh-*` (drafter proposal); Python worker module name `autotqft.dshworker` (drafter proposal).
+- Whether `ask_user_question` is denied in SDK runs (drafter: yes, it cannot be answered).
+- Whether the Web profile exposes read-only repository tools over a frozen snapshot (drafter: yes, snapshot only).
+- Confirm decision 9.

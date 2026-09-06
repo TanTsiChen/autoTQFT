@@ -827,7 +827,12 @@ def solve_relaxation(
             self.stream = stream
         def write(self, value):
             try:
-                return self.stream.write(value)
+                written = self.stream.write(value)
+                # A durable run writes to a file rather than a terminal.
+                # Expose native solver iterations before its buffered stream
+                # fills; observation still cannot affect scientific output.
+                self.stream.flush()
+                return written
             except Exception:
                 return len(value)
         def flush(self):

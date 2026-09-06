@@ -1796,8 +1796,11 @@ def _su2_optimality_control():
         assert np.linalg.eigvalsh(expectation)[0] > -1e-12
     base = SDP.compile_sdp_problem(h,pauli_weight_max=2)
     strong = SDP.compile_sdp_problem(h,pauli_weight_max=2,stationarity_probes=probes,ground_state_psd_bases=psd)
-    old = NB.solve_relaxation(base,h,su2_graded=True,solver="CLARABEL")
-    new = NB.solve_relaxation(strong,h,su2_graded=True,solver="CLARABEL")
+    # Redundant optimality cones put this fixture on a degenerate PSD face.
+    # Clarabel can fail there before returning a proposal; use SCS for this
+    # control in both formulations. Keep exact replay and accuracy checks below.
+    old = NB.solve_relaxation(base,h,su2_graded=True,solver="SCS")
+    new = NB.solve_relaxation(strong,h,su2_graded=True,solver="SCS")
     assert new["objective"] >= old["objective"]-1e-7
     # Redundant ground-optimality cones can return optimal_inaccurate; this
     # numerical tolerance is NOT the certified-bound soundness check below.

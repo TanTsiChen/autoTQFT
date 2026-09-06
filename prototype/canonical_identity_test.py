@@ -38,6 +38,16 @@ def _quarantine_manifests(directory):
 
 
 def main():
+    # Eviction cannot change Unicode bytes or exact-string validation.
+    class UnhashableString(str):
+        __hash__ = None
+    assert CI.canonical_json(UnhashableString("abc")) == '"abc"'
+    value={"é":chr(0x6c49)+chr(0x5b57)}
+    expected=CI.canonical_bytes(value)
+    for i in range(5000):CI.canonical_json("cache-eviction-%d" % i)
+    assert CI.canonical_bytes(value)==expected
+    for _ in range(2):
+        rejects(lambda: CI.canonical_json("e"+chr(769)), "non-NFC after cache activity")
     controls = json.load(open(FIXTURE, encoding="utf-8"))
     schema = json.load(open(SCHEMA, encoding="utf-8"))
     assert controls["schema"] == "canonical-identity-controls@v1"

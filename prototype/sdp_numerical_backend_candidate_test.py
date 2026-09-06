@@ -1163,6 +1163,87 @@ def _free_operator_translation_control():
         else: raise AssertionError("incomplete translation equation table accepted")
 
 
+def _independent_free_operator_control():
+    field=PH.RATIONAL_FIELD
+    operators=[{}, {"XI":field.coerce(2),"IZ":field.coerce(4)},
+               {"XI":field.coerce(-3),"IZ":field.coerce(-6)},
+               {"XI":field.coerce(1),"ZZ":field.coerce(3)},
+               {"XI":field.coerce(5),"IZ":field.coerce(4),"ZZ":field.coerce(9)}]
+    reduced,lift=NB._independent_rational_operators(operators)
+    assert len(reduced)==2 and lift.shape==(5,2)
+    assert reduced==[{"XI":field.coerce(F(1,2)),"IZ":field.one()},
+                     {"XI":field.coerce(F(1,3)),"ZZ":field.one()}]
+    # Every discarded column has a known exact representation in the retained
+    # span; every retained column lifts to the full original operator equation.
+    for op,weights in zip(operators,[(0,0),(4,0),(-6,0),(0,3),(4,9)]):
+        assert {w:sum((weight*q.get(w,field.zero()) for weight,q in zip(weights,reduced)),field.zero())
+                for w in ("XI","IZ","ZZ") if any(weight*q.get(w,field.zero()) for weight,q in zip(weights,reduced))}==op
+    for j,q in enumerate(reduced):
+        for word in ("XI","IZ","ZZ"):
+            actual=sum(float(op.get(word,field.zero()).as_rational())*lift[k,j] for k,op in enumerate(operators))
+            assert abs(actual-q.get(word,field.zero()).to_float())<1e-15
+
+
+def _scalar_kernel_stationarity_control():
+    import sdp_su2_reduction_candidate as SU2
+    from contextlib import redirect_stderr
+    from io import StringIO
+    from copy import deepcopy
+    base=C.heisenberg_square(2,2,boundary="periodic")
+    h=PH.make_hamiltonian(base["body"]["subject"]["site_labels"],[(F(2,7),"IIII")]+
+        [(PH.parse_scalar(t["coefficient"],PH.RATIONAL_FIELD),t["pauli_word"]) for t in base["body"]["subject"]["terms"]],
+        family="scalar-kernel-control",geometry={},boundary="periodic",parameters={})
+    probes=C.heisenberg_scalar_pair_stationarity_probes(h)
+    p=SDP.compile_sdp_problem(h,pauli_weight_max=2,u1_charge_graded=True,
+        stationarity_probes=probes,ground_state_psd_bases=[C.heisenberg_scalar_pair_ground_basis(4)])
+    results=[]
+    for shape,kernel in ((None,False),(None,True),((2,2),True)):
+        q=NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-9,solver_max_iterations=20000,
+            su2_graded=True,scalar_ground_probes=True,scalar_ground_kernel=kernel,translation_shape=shape)
+        assert len(q["multipliers"])==len(p["body"]["constraint_operators"])
+        assert q["solver_status"]=="optimal" and q["native_residuals"]["res_pri"]<5e-9, (
+            shape,kernel,q["objective"],q["solver_status"],q["native_residuals"])
+        results.append(q)
+    assert max(q["objective"] for q in results)-min(q["objective"] for q in results)<1e-7, [
+        (q["objective"],q["solver_status"],q["native_residuals"]) for q in results]
+    _,_,original_sizes,_=SU2.su2_congruences(p,h,translation_shape=(2,2),scalar_ground_probes=True)
+    conserved=SU2.scalar_pair_commutant(h)
+    assert len(conserved)==2
+    assert sum(results[-1]["cone_dimensions"])==2*sum(original_sizes)-2*len(conserved)
+    certificate,receipt,log=NB.exact_certificate_from_proposal(p,h,results[-1],denominator_limit=10**9)
+    assert receipt["body"]["status"]==SDP.STATUS_CERTIFIED_LOWER
+    assert receipt==SDP.verify_sdp_certificate(h,p,certificate)
+    def failed_observer(message):raise OSError("injected stationary-kernel observer failure")
+    same=NB.solve_relaxation(p,h,solver="SCS",solver_tolerance=1e-9,solver_max_iterations=20000,
+        su2_graded=True,scalar_ground_probes=True,scalar_ground_kernel=True,translation_shape=(2,2),progress=failed_observer)
+    assert same["gram_real_parts"]==results[-1]["gram_real_parts"] and same["multipliers"]==results[-1]["multipliers"]
+    bad=deepcopy(p);bad["body"]["constraint_operators"]=[]
+    try:SU2.su2_congruences(bad,h,translation_shape=(2,2),scalar_ground_probes=True,scalar_ground_kernel=True)
+    except ValueError:pass
+    else:raise AssertionError("Hamiltonian kernel quotient without its exact multiplier lift accepted")
+    # Removing the entire one-dimensional pair cone must retain the original
+    # ambient zero Gram shape. This also exercises a constant Hamiltonian term.
+    h2=PH.make_hamiltonian(["0","1"],[(F(1,3),"II"),(1,"XX"),(1,"YY"),(1,"ZZ")],
+                          family="zero-scalar-cone",geometry={},boundary="periodic",parameters={})
+    p2=SDP.compile_sdp_problem(h2,pauli_weight_max=1,u1_charge_graded=True,
+        stationarity_probes=C.heisenberg_scalar_pair_stationarity_probes(h2),
+        ground_state_psd_bases=[C.heisenberg_scalar_pair_ground_basis(2)])
+    q=NB.solve_relaxation(p2,h2,solver="SCS",solver_tolerance=1e-9,su2_graded=True,scalar_ground_probes=True,
+                         scalar_ground_kernel=True,translation_shape=(1,1,2))
+    assert q["gram_real_parts"][-1]==[[0.]*3 for _ in range(3)]
+    assert abs(q["objective"]+F(8,3))<1e-7
+    with redirect_stderr(StringIO()):
+        row=C.run_sos(h,scope=SDP.u1_sector_scope(h,2),levels=["sdp-su2-weight-3-stationary-optimality"],
+            solver="SCS",solver_tolerance=1e-9,solver_max_iterations=20000,translation_shape=(2,2),
+            denominator_limit=10**9,sparse_multipliers=True)[0]
+    assert row["certified"] and row["scalar_ground_kernel"]
+    original=row["exact"]["problem"]
+    assert len(original["body"]["constraint_operators"])==1+len(p["body"]["constraint_operators"])
+    assert original["body"]["constraint_operators"][1:]==p["body"]["constraint_operators"]
+    assert row["exact"]["receipt"]==SDP.verify_sdp_certificate(h,original,row["exact"]["certificate"])
+    assert row["lower_bound"]<=_ground(h,SDP.u1_sector_scope(h,2))+1e-9
+
+
 def _scalar_plaquette_ground_control():
     import sdp_su2_reduction_candidate as SU2
     from contextlib import redirect_stderr
@@ -1577,6 +1658,8 @@ def main() -> int:
     _joint_su2_translation_control()
     _scalar_pair_ground_control()
     _scalar_plaquette_ground_control()
+    _independent_free_operator_control()
+    _scalar_kernel_stationarity_control()
     _free_operator_translation_control()
     _su2_optimality_control()
     solvers_used = set()

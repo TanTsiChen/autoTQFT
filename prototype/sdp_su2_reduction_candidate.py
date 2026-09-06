@@ -326,7 +326,95 @@ def _local_scalar_ground_congruences(blocks, site_count, shape, start_cone):
     return result,ids,sizes
 
 
-def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=None, scalar_ground_probes=False):
+def scalar_pair_commutant(hamiltonian):
+    """Complete rational kernel of [H,K] on all scalar spin-pair operators."""
+    from itertools import combinations
+    field=PH.hamiltonian_field(hamiltonian)
+    if field.depth:raise ValueError("scalar pair commutant requires rational couplings")
+    n=len(hamiltonian["body"]["subject"]["site_labels"])
+    h=PH.hamiltonian_pauli_sum(hamiltonian)
+    require_invariant_operator(h,n,field)
+    pairs=list(combinations(range(n),2))
+    operators=[{PH.pauli_word(n,{i:a,j:a}):(field.one(),field.zero()) for a in "XYZ"} for i,j in pairs]
+    images=[PH.pauli_sum_commutator(h,q,field) for q in operators]
+    if any(re for image in images for re,im in image.values()):raise RuntimeError("non-Hermitian scalar pair commutator")
+    words=sorted({w for image in images for w in image})
+    matrix=[[image.get(w,(field.zero(),field.zero()))[1].as_rational() for image in images] for w in words]
+    result=[]
+    for vector in _nullspace(matrix,len(pairs)):
+        operator={w:(coefficient*re,field.zero()) for coefficient,q in zip(vector,operators)
+                  for w,(re,im) in q.items() if coefficient}
+        if PH.pauli_sum_commutator(h,operator,field):raise RuntimeError("scalar pair commutant failed exact replay")
+        result.append(operator)
+    return result
+
+
+def _quotient_scalar_conserved_kernel(sectors, basis, problem, hamiltonian):
+    """Remove conserved scalar-pair channels modulo exact stationarity terms.
+
+    Every pair-scalar K commuting with H satisfies D(K,K)=0. An invertible
+    change of probe basis exposes the full conserved space; its complementary
+    principal Gram is PSD. All cross terms move to checked free operators.
+    Conversely a quotient Gram injects with zero conserved rows/columns.
+    """
+    from itertools import combinations
+    field=PH.hamiltonian_field(hamiltonian);n=len(basis[0]);index={w:i for i,w in enumerate(basis)}
+    if field.depth:raise ValueError("Hamiltonian D kernel quotient requires rational couplings")
+    h=PH.hamiltonian_pauli_sum(hamiltonian)
+    def key(operator):return tuple(sorted((w,v.value) for w,v in operator.items() if v))
+    operators={key(op) for op in SDP.problem_constraint_operators(problem,hamiltonian)}
+    coordinates=[];positions=[(s,c) for s,(_,_,channels) in enumerate(sectors) for c in range(len(channels))]
+    conserved=scalar_pair_commutant(hamiltonian)
+    for k in conserved:
+        kernel={}
+        for i,j in combinations(range(n),2):
+            q={PH.pauli_word(n,{i:a,j:a}):(field.one(),field.zero()) for a in "XYZ"}
+            coefficient=k.get(PH.pauli_word(n,{i:"Z",j:"Z"}),(field.zero(),field.zero()))[0]
+            if coefficient:
+                for a,b,value in (("Z","Z",1),("+","-",2),("-","+",2)):
+                    letters=["I"]*n;letters[i]=a;letters[j]=b
+                    kernel[index["".join(letters)]]=(value*coefficient.as_rational(),F(0))
+            entry=SDP.gram_quadratic_entry(k,q,field,hamiltonian_sum=h)
+            for part in (0,1):
+                required={w:-4*v[part] for w,v in entry.items() if v[part]}
+                if required and key(required) not in operators:
+                    raise ValueError("conserved D kernel quotient requires both exact cross-term stationarity operators")
+        remaining=dict(kernel);coefficients=[]
+        for spin,momentum,channels in sectors:
+            for channel in channels:
+                column=channel[0];overlap=_column_inner(column,kernel)
+                norm,imaginary=_column_inner(column,column)
+                if imaginary or norm<=0:raise RuntimeError("invalid exact scalar channel norm")
+                factor=(overlap[0]/norm,overlap[1]/norm)
+                if factor[1]:raise ValueError("conserved kernel quotient requires real trivial-character coordinates")
+                value=factor[0].as_rational() if isinstance(factor[0],RF.Scalar) else factor[0]
+                coefficients.append(value)
+                if value:
+                    if momentum not in (None,(0,0)):
+                        raise ValueError("conserved scalar kernel is not in the trivial translation character")
+                    _add_column(remaining,column,(-value,F(0)))
+        if remaining:raise RuntimeError("conserved kernel failed complete scalar-pair reconstruction")
+        coordinates.append(coefficients)
+    # Exact pivot columns choose a complementary set of original channels.
+    selected=set();rank=0
+    for c in range(len(positions)):
+        pivot=next((r for r in range(rank,len(coordinates)) if coordinates[r][c]),None)
+        if pivot is None:continue
+        coordinates[rank],coordinates[pivot]=coordinates[pivot],coordinates[rank]
+        value=coordinates[rank][c];coordinates[rank]=[v/value for v in coordinates[rank]]
+        for r in range(len(coordinates)):
+            if r!=rank and coordinates[r][c]:
+                value=coordinates[r][c];coordinates[r]=[a-value*b for a,b in zip(coordinates[r],coordinates[rank])]
+        selected.add(positions[c]);rank+=1
+    if rank!=len(conserved):raise RuntimeError("conserved scalar kernel rank was lost")
+    return [
+        (spin,momentum,[channel for c,channel in enumerate(channels) if (s,c) not in selected])
+        for s,(spin,momentum,channels) in enumerate(sectors)
+        if any((s,c) not in selected for c in range(len(channels)))]
+
+
+def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=None, scalar_ground_probes=False,
+                    scalar_ground_kernel=False):
     """Exact rational congruences and positive weights; never assume a singlet.
 
     scalar_ground_probes explicitly selects global spin-pair probes and,
@@ -335,6 +423,8 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
     """
     if type(scalar_ground_probes) is not bool:
         raise ValueError("scalar_ground_probes must be Boolean")
+    if type(scalar_ground_kernel) is not bool or (scalar_ground_kernel and not scalar_ground_probes):
+        raise ValueError("scalar_ground_kernel requires scalar ground probes")
     if problem["body"]["energy_scope"]["kind"] != SDP.SCOPE_GLOBAL:
         raise ValueError("full SU(2) requires a spin-invariant scope, not a fixed Sz/number sector")
     field = PH.hamiltonian_field(hamiltonian)
@@ -404,6 +494,11 @@ def su2_congruences(problem, hamiltonian, *, translation_shape=None, progress=No
             sectors=(_translation_irreps(basis,{0:channels},problem,hamiltonian,translation_shape,
                         progress=progress,expected_dimension=len(channels)) if translation_shape is not None
                      else [(0,None,channels)])
+            if scalar_ground_kernel:
+                before=sum(len(group) for _,_,group in sectors)
+                sectors=_quotient_scalar_conserved_kernel(sectors,basis,problem,hamiltonian)
+                if progress is not None:progress("scalar-pair ground kernel: conserved_directions=%d removed; full free-operator lift checked" %
+                                                (before-sum(len(group) for _,_,group in sectors)))
             matrices=[];ids=[]
             for spin,momentum,group in sectors:
                 ids.append(len(sizes));sizes.append(len(group));spins.append(0)
@@ -529,10 +624,10 @@ def invariant_row_orbits(problem, hamiltonian, translation_shape):
     translation shape used to qualify its character congruences. A negative stabilizer, or an absent
     Pauli row in the full original expansion, proves that orbit identically
     zero. Every original equation is assigned and its exact RHS is checked.
+    Free-operator columns are not Gram variables: the caller must separately
+    average and check each such column against these signed row identities.
     """
     from itertools import permutations
-    if SDP.problem_constraint_operators(problem,hamiltonian):
-        raise ValueError("invariant row folding requires no free operator multipliers")
     field=PH.hamiltonian_field(hamiltonian)
     if field.depth or problem["body"]["energy_scope"]["kind"]!=SDP.SCOPE_GLOBAL:
         raise ValueError("invariant row folding requires rational global scope")
@@ -732,14 +827,15 @@ def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids,
     return sparse.csr_matrix((values,(rows,columns)),shape=(len(result),count))
 
 
-def numerical_congruences(exact, cone_ids, sizes):
+def numerical_congruences(exact, cone_ids, sizes, *, basis_sizes=None):
     """Normalized floating coordinates AFTER exact coefficient cancellation."""
     import scipy.sparse as sparse
     scales = [None]*len(sizes)
     matrices = []
-    for group, ids in zip(exact, cone_ids):
+    for ordinal,(group, ids) in enumerate(zip(exact, cone_ids)):
         transformed = []
-        n = 1+max(r for columns, _ in group for column in columns for r in column)
+        n = (basis_sizes[ordinal] if basis_sizes is not None else
+             1+max(r for columns, _ in group for column in columns for r in column))
         for (columns, weight), cone in zip(group, ids):
             if scales[cone] is None:
                 norms = [sum(a*a+b*b for a,b in column.values()) for column in columns]

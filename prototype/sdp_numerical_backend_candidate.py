@@ -667,8 +667,33 @@ def _qubit_translation_equations(problem, hamiltonian, shape):
         for r, original in enumerate(representatives):
             coefficients[r,c] = operator.get(equations[original]["pauli_word"],zero).to_float()
     return ({"membership":membership,"representatives":representatives,"sizes":sizes,
-             "original_rows":len(equations),"zero_rows":0,"kind":"exact-qubit-translations-with-free-operator-lift"},
+             "original_rows":len(equations),"zero_rows":0,"kind":"exact-qubit-translations-with-free-operator-lift",
+             "averaged_operators":averages},
             coefficients, lift)
+
+
+def _independent_rational_operators(operators):
+    """Exact column-span basis, with rational scaling and a full original lift."""
+    import scipy.sparse as sparse
+    basis=[];selected=[];scales=[];result=[]
+    for ordinal,operator in enumerate(operators):
+        vector={w:v.as_rational() for w,v in operator.items() if v}
+        for pivot,previous in basis:
+            factor=vector.get(pivot,Fraction(0))
+            if factor:
+                for word,value in previous.items():
+                    value=vector.get(word,Fraction(0))-factor*value
+                    if value:vector[word]=value
+                    else:vector.pop(word,None)
+        if not vector:continue
+        pivot=min(vector);value=vector[pivot]
+        basis.append((pivot,{w:v/value for w,v in vector.items()}))
+        scale=1/max(abs(v.as_rational()) for v in operator.values() if v)
+        selected.append(ordinal);scales.append(scale)
+        result.append({w:v*scale for w,v in operator.items() if v})
+    lift=sparse.csc_matrix(([float(v) for v in scales],(selected,list(range(len(selected))))),
+                           shape=(len(operators),len(selected)))
+    return result,lift
 
 
 def solve_relaxation(
@@ -684,6 +709,7 @@ def solve_relaxation(
     translation_algebra: str = "qubit",
     su2_graded: bool = False,
     scalar_ground_probes: bool = False,
+    scalar_ground_kernel: bool = False,
     real_momentum_irreps: bool = False,
     progress=None,
 ) -> dict[str, object]:
@@ -718,6 +744,8 @@ def solve_relaxation(
         raise ValueError("su2_graded must be Boolean")
     if type(scalar_ground_probes) is not bool or (scalar_ground_probes and not su2_graded):
         raise ValueError("scalar_ground_probes requires a declared SU(2) proposal")
+    if type(scalar_ground_kernel) is not bool or (scalar_ground_kernel and not scalar_ground_probes):
+        raise ValueError("scalar_ground_kernel requires scalar ground probes")
     if type(real_momentum_irreps) is not bool or (real_momentum_irreps and
             (not real_gram or translation_shape is None or su2_graded)):
         raise ValueError("real_momentum_irreps requires a real-Gram translation problem")
@@ -822,22 +850,43 @@ def solve_relaxation(
             observe("numerical preparation: exact full SU(2) decomposition start")
             exact, cone_ids, reduced_sizes, su2_spins = SU2.su2_congruences(
                 problem, hamiltonian, translation_shape=translation_shape, progress=observe,
-                scalar_ground_probes=scalar_ground_probes)
+                scalar_ground_probes=scalar_ground_probes,scalar_ground_kernel=scalar_ground_kernel)
             observe("numerical preparation: SU(2) irreps complete; exact coefficient assembly start")
             if translation_shape is not None:
-                if not operator_count:
-                    equation_orbits=SU2.invariant_row_orbits(problem,hamiltonian,translation_shape)
-                    representatives=equation_orbits["representatives"]
-                    bound_coefficients=bound_coefficients[representatives]
-                    right_hand_side=right_hand_side[representatives]
-                    observe("exact signed equation orbits: original=%d retained=%d proved_zero=%d" %
-                            (equation_count,len(representatives),equation_orbits["zero_rows"]))
+                equation_orbits=SU2.invariant_row_orbits(problem,hamiltonian,translation_shape)
+                representatives=equation_orbits["representatives"]
+                if operator_count:
+                    translations, _, multiplier_lift = _qubit_translation_equations(problem,hamiltonian,translation_shape)
+                    averages=translations["averaged_operators"]
+                    averages,independent_lift=_independent_rational_operators(averages)
+                    multiplier_lift=multiplier_lift @ independent_lift
+                    multiplier_coefficients=np.zeros((len(representatives),len(averages)))
+                    for column,operator in enumerate(averages):
+                        exact_values=[operator.get(rows[r]["pauli_word"],field.zero()) for r in representatives]
+                        for r,(target,sign) in enumerate(equation_orbits["membership"]):
+                            expected=field.zero() if target<0 else sign*exact_values[target]
+                            if operator.get(rows[r]["pauli_word"],field.zero())!=expected:
+                                raise ValueError("averaged free operator violates exact signed spin/translation rows")
+                        multiplier_coefficients[:,column]=[v.to_float() for v in exact_values]
+                    operator_count=len(averages)
+                    observe("exact scalar free-operator lift: original=%d retained=%d" % (multiplier_lift.shape[0],operator_count))
+                bound_coefficients=bound_coefficients[representatives]
+                right_hand_side=right_hand_side[representatives]
+                observe("exact signed equation orbits: original=%d retained=%d proved_zero=%d" %
+                        (equation_count,len(representatives),equation_orbits["zero_rows"]))
                 system = SU2.assemble_joint_system(problem, hamiltonian, variable_index, exact,
                                                    cone_ids, reduced_sizes, progress=observe,row_orbits=equation_orbits)
             else:
                 packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
                 system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
-            congruences, coordinate_scale = SU2.numerical_congruences(exact, cone_ids, reduced_sizes)
+                if operator_count and not field.depth:
+                    operators,multiplier_lift=_independent_rational_operators(SDP.problem_constraint_operators(problem,hamiltonian))
+                    multiplier_coefficients=np.array([[op.get(row["pauli_word"],field.zero()).to_float()
+                                                       for op in operators] for row in rows])
+                    operator_count=len(operators)
+                    observe("exact rational free-operator basis: original=%d retained=%d" % (multiplier_lift.shape[0],operator_count))
+            congruences, coordinate_scale = SU2.numerical_congruences(exact, cone_ids, reduced_sizes,
+                basis_sizes=[len(b["basis_words"]) for b in blocks])
             assembly = "exact-field-SU2-highest-weight"
         else:
             observe("numerical preparation: exact translation checks and shared-cone map start")
@@ -1023,6 +1072,7 @@ def solve_relaxation(
         "cone_dimensions": cone_dimensions,
         "real_momentum_irrep_pairs": sorted(paired_cones),
         "scalar_ground_probes": scalar_ground_probes,
+        "scalar_ground_kernel": scalar_ground_kernel,
         "equation_orbits": ({"kind":equation_orbits["kind"],"original_rows":equation_count,
                              "retained_rows":len(equation_orbits["representatives"]),
                              "proved_zero_rows":equation_orbits["zero_rows"]} if equation_orbits else None),
@@ -1034,6 +1084,8 @@ def solve_relaxation(
         ] + ([{"name": "real_gram", "semantic_role": CONTROL_ROLES["real_gram"], "value": True}] if real_gram else [])
           + ([{"name": "scalar_ground_probes", "semantic_role": "search_control", "value": True}]
              if scalar_ground_probes else [])
+          + ([{"name": "scalar_ground_kernel", "semantic_role": "lossless_transform", "value": True}]
+             if scalar_ground_kernel else [])
           + ([{"name": "su2_graded", "semantic_role": CONTROL_ROLES["su2_graded"], "value": True}] if su2_graded else [])
           + ([{"name": "real_momentum_irreps", "semantic_role": "lossless_transform", "value": True}]
              if real_momentum_irreps else [])

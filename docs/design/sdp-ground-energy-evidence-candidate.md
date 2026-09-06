@@ -344,7 +344,7 @@ Assembly streams each congruence contribution into these equations using
 separate rational/radical integer components and a common denominator.
 Cancellation uses arbitrary precision integers before float conversion;
 the complete intermediate map of original Gram entries is not materialized.
-For the global multiplier-free profile, exact signed Pauli-row orbits under
+For the global profile, exact signed Pauli-row orbits under
 proper signed axis permutations and lattice translations further compress
 the numerical equations. These actions preserve every qualified joint Gram
 polynomial. A negative stabilizer, or an absent word in the complete original
@@ -352,6 +352,15 @@ coefficient table, proves its whole orbit zero. Other orbits are accumulated
 with signs and divided by their full cardinality. Every original row and its
 exact right-hand side is checked and accounted for; the original problem and
 certificate replay retain all equations. No threshold selects an equation.
+When scalar free operators are present, each is first averaged over the same
+translation group with an exact lift to the original operator list. Every
+averaged operator column is checked exactly against every signed row identity,
+including proved-zero rows, before numerical folding. Exact rational column
+elimination selects a complete independent free-operator span and scales each
+retained operator by its largest exact coefficient; its original multiplier
+lift is composed with the translation lift. No numerical rank threshold
+selects a multiplier. SU(2) Gram invariance
+alone never authorizes dropping a free-operator equation.
 
 The `sdp-su2-connected-triples`, `sdp-su2-connected-plaquettes` and
 `sdp-su2-weight-3` comparison profiles use this global proposal. For a supplied
@@ -401,6 +410,33 @@ weight-three product span. The nine-site square has nine such supports and
 one shared 13-dimensional local cone. Missing ambient words, duplicate local
 blocks and incomplete translated block families are rejected. This is a
 nested enrichment of the scalar-pair proposal, with no accuracy guarantee.
+
+`sdp-su2-weight-3-stationary-optimality` adds exact closure and a quotient of
+the conserved scalar-pair directions. For rational couplings, all pair probes
+`Q_ij=XX+YY+ZZ` enter the complete rational linear system `[H,K]=0`.
+Its full nullspace gives independent Hermitian conserved combinations K;
+every resulting commutator is replayed exactly. No many-body state or energy
+reference enters this construction. For each K and every Q, the Hermitian
+stationarity probes `A=i[K,Q]` and `B={K,Q}` supply both cross terms:
+`Herm D(K,Q)=-i[H,A]/4` and `ImHerm D(K,Q)=-i[H,B]/4`.
+Each required free operator is checked for exact presence before quotienting.
+Two-local K and Q produce probes of support at most four and stationarity
+terms of support at most five, within the ordinary weight-three product span.
+
+Since `[H,K]=0`, the entire conserved D subblock is identically zero. An exact
+invertible change of probe basis exposes it; its complementary principal Gram
+is PSD and all removed cross terms are absorbed by the checked free operators.
+Conversely the quotient injects with zero conserved rows and columns. Exact
+pivot columns choose a complete complement before any floating conversion.
+The current qualified translation domain requires all conserved directions
+to lie in the trivial character; unsupported conserved characters are rejected.
+Empty quotient cones retain the full original ambient zero-Gram dimensions.
+This is a lossless quotient after the declared free-operator closure, not a
+numerical cutoff on small eigenvalues. The global-to-sector lift retains the
+identical stationarity operators and multiplier values, and adds only zero
+number-scope multipliers. The nine-site model has two conserved pair-scalar
+directions. No claim that these exhaust every source of numerical conditioning
+or suffice for the target precision follows from that count.
 
 The compiler emits every coefficient-matching equation after exact reduction
 in the Pauli algebra and rejects a basis that cannot represent some

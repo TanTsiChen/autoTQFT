@@ -819,6 +819,30 @@ def heisenberg_scalar_pair_ground_basis(site_count):
     return sorted(words)
 
 
+def heisenberg_scalar_pair_stationarity_probes(hamiltonian):
+    """Expose every cross term of the complete conserved scalar-pair D face.
+
+    For every scalar pair combination K commuting with H and every pair Q,
+    A=i[K,Q] and B={K,Q} are Hermitian scalar probes. Their i[H,A/B] span
+    both parts of D(K,Q). The complete commutant is found over exact QQ.
+    Every nonzero probe is retained; these are exact eigenstate equalities.
+    """
+    from itertools import combinations
+    import sdp_su2_reduction_candidate as SU2
+    require_su2_invariance(hamiltonian)
+    field=PH.hamiltonian_field(hamiltonian)
+    n=len(hamiltonian["body"]["subject"]["site_labels"])
+    probes=[]
+    for k in SU2.scalar_pair_commutant(hamiltonian):
+        for i,j in combinations(range(n),2):
+            q={PH.pauli_word(n,{i:a,j:a}):(field.one(),field.zero()) for a in "XYZ"}
+            kq=PH.pauli_sum_product(k,q,field)
+            for probe in ({w:-2*im for w,(_,im) in kq.items() if im},
+                          {w:2*re for w,(re,_) in kq.items() if re}):
+                if probe:probes.append(probe)
+    return probes
+
+
 def heisenberg_scalar_plaquette_ground_bases(hamiltonian):
     """Full neutral ambient spans on EVERY four-cycle of the exact bond graph.
 
@@ -972,6 +996,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
     bases and SCS for larger ones; the choice is an operational control and never affects what
     the exact replayer accepts."""
     out = []
+    scalar_levels=("sdp-su2-weight-3-scalar-optimality","sdp-su2-weight-3-plaquette-optimality",
+                   "sdp-su2-weight-3-stationary-optimality")
     for level in levels:
         if sparse_multipliers and level not in (
                 "sdp-u1-shared-particle", "sdp-u1-car-shared-particle",
@@ -981,10 +1007,11 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 "sdp-u1-shared-hopping-optimality", "sdp-u1-shared-bare-hopping-optimality",
                 "sdp-u1-connected-triples", "sdp-u1-connected-plaquettes",
                 "sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality",
+                "sdp-su2-weight-3-stationary-optimality",
                 "sdp-u1-particle-degree-2", "sdp-u1-car-degree-2"):
             raise ValueError("sparse multiplier encoding is exposed for shared/connected and quadratic levels")
         su2_level = level.startswith("sdp-su2-")
-        joint_su2 = level in ("sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality")
+        joint_su2 = level in scalar_levels or level in ("sdp-su2-connected-triples", "sdp-su2-connected-plaquettes", "sdp-su2-weight-3")
         # The triangle level has real ladder words and Z-only localizers.
         # Auto-reduce only if H is real too; the backend checks all three.
         use_real_gram = (level in ("sdp-u1-triangle-weight-3", "sdp-u1-triangle-corners", "sdp-u1-triangle-optimality",
@@ -1041,16 +1068,19 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 if joint_su2:
                     require_su2_invariance(hamiltonian)
                     n=len(hamiltonian["body"]["subject"]["site_labels"])
-                    if level in ("sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality") and any(
+                    if level in scalar_levels and any(
                             SDP.pauli_weight(t["pauli_word"])>2 for t in hamiltonian["body"]["subject"]["terms"]):
                         raise ValueError("scalar-pair optimality profile requires two-local H")
-                    bases=(SDP.u1_charge_graded_gram_bases(n,3,tuple(range(n))) if level in ("sdp-su2-weight-3", "sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality") else
+                    bases=(SDP.u1_charge_graded_gram_bases(n,3,tuple(range(n))) if level in scalar_levels or level=="sdp-su2-weight-3" else
                            connected_heisenberg_gram_bases(hamiltonian,plaquettes=level.endswith("plaquettes")))
                     problem=SDP.compile_sdp_problem(hamiltonian,energy_scope=SDP.global_scope(),
                         gram_bases=bases,u1_charge_graded=True,sparse_multipliers=sparse_multipliers,
+                        stationarity_probes=(heisenberg_scalar_pair_stationarity_probes(hamiltonian)
+                            if level=="sdp-su2-weight-3-stationary-optimality" else ()),
                         ground_state_psd_bases=([heisenberg_scalar_pair_ground_basis(n)]+
-                            (heisenberg_scalar_plaquette_ground_bases(hamiltonian) if level=="sdp-su2-weight-3-plaquette-optimality" else [])
-                            if level in ("sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality") else ()),progress=_progress)
+                            (heisenberg_scalar_plaquette_ground_bases(hamiltonian) if level in (
+                                "sdp-su2-weight-3-plaquette-optimality","sdp-su2-weight-3-stationary-optimality") else [])
+                            if level in scalar_levels else ()),progress=_progress)
                 elif level in ("sdp-su2-triangle", "sdp-su2-triangle-stationary", "sdp-su2-triangle-optimality"):
                     require_su2_invariance(hamiltonian)
                     words = sorted({p for block in triangle_augmented_u1_gram_bases(hamiltonian) for w in block
@@ -1197,7 +1227,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                                                solver_progress=solver_progress,
                                                translation_shape=translation_shape,
                                                translation_algebra=translation_algebra, su2_graded=su2_level,
-                                               scalar_ground_probes=level in ("sdp-su2-weight-3-scalar-optimality", "sdp-su2-weight-3-plaquette-optimality"),
+                                               scalar_ground_probes=level in scalar_levels,
+                                               scalar_ground_kernel=level=="sdp-su2-weight-3-stationary-optimality",
                                                real_momentum_irreps=real_momentum_irreps,
                                                progress=_progress)
                 entry["cone_dimensions"] = proposal["cone_dimensions"]
@@ -1208,6 +1239,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                 entry["su2_multiplicity_blocks"] = proposal["su2_multiplicity_blocks"]
                 entry["equation_orbits"] = proposal["equation_orbits"]
                 entry["scalar_ground_probes"] = proposal["scalar_ground_probes"]
+                entry["scalar_ground_kernel"] = proposal["scalar_ground_kernel"]
                 entry["solver_wall_seconds"] = proposal["wall_seconds"]
                 entry["solver_preparation_wall_seconds"] = proposal["preparation_wall_seconds"]
                 entry["numerical_objective"] = proposal["objective"]
@@ -1220,15 +1252,21 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("termwise",), d
                     # ordinary affine correction and full replay certify THAT scope.
                     entry["optimization_scope"]=problem["body"]["energy_scope"]
                     _progress("global SU(2) proposal: original-sector certificate compilation start")
-                    if SDP.problem_constraint_operators(problem,hamiltonian):
-                        raise ValueError("global proposal lift requires explicit retention of non-sector multipliers")
+                    global_constraints=problem["body"]["constraint_operators"]
+                    if any(row["role"]!=SDP.STATIONARITY_ROLE for row in global_constraints):
+                        raise ValueError("global proposal lift supports only explicitly retained stationarity multipliers")
+                    stationary=SDP.problem_stationarity_probes(problem)
                     ordinary_count=SDP.ordinary_gram_block_count(problem)
                     all_blocks=problem["body"]["gram_blocks"]
                     problem=SDP.compile_sdp_problem(hamiltonian,energy_scope=scope,
                         gram_bases=[b["basis_words"] for b in all_blocks[:ordinary_count]],
                         ground_state_psd_bases=[b["basis_words"] for b in all_blocks[ordinary_count:]],
+                        stationarity_probes=stationary,
                         u1_charge_graded=True,sparse_multipliers=sparse_multipliers,progress=_progress)
-                    proposal=dict(proposal,multipliers=[0.]*len(problem["body"]["constraint_operators"]))
+                    sector_count=len(SDP.scope_constraint_operators(scope,hamiltonian))
+                    if problem["body"]["constraint_operators"][sector_count:]!=global_constraints:
+                        raise RuntimeError("original-sector lift changed a retained stationarity operator")
+                    proposal=dict(proposal,multipliers=[0.]*sector_count+proposal["multipliers"])
                     entry["energy_scope"]=scope
                     _progress("global SU(2) proposal: original-sector certificate compilation done")
                 certificate, receipt, log = NB.exact_certificate_from_proposal(

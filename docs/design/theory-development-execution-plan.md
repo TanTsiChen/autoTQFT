@@ -87,7 +87,7 @@ executable S1 path.
 P1-R123 is the latest protected refactor code checkpoint. It retires the
 proposal-only Atlas MC1--MC4 registry cluster while retaining the
 identity-domain successor and current scientific vertical. The current tree
-contains 652 executable sources and 270,267 lines, still far above both exit
+contains 652 executable sources and 270,967 lines, still far above both exit
 ceilings. P1-R122 remains the protected predecessor. The next cut begins from
 a fresh whole-consumer, dynamic-binding, artifact, and protected-computation
 audit; chronological or tiny wrapper deletion is not an acceptable substitute.
@@ -335,13 +335,16 @@ and reduced the compact Cuntz quotient to scalar one. Its time gate passed, but
 its 9.75 GB peak missed the fixed memory gate by 0.53 percent, so its source was
 restored. PRES11H preserved that quotient while eliminating the product
 tables, but retaining 6,493 exact signature accumulators produced a 9.80 GB
-peak and also failed. The next bounded method may evaluate the already counted
-75,409 signature-local entries through one live accumulator and immediately
-intern each terminal value. Only a retained range terminal may justify a
-separate covariance/full-context trial; artifact-bridge cutover and F
-compilation remain later decisions. Any
-returned spec must still enter the qualified matrix verifier, identity, and
-retention path before it counts as a category.
+peak and also failed. PRES11I evaluates the already counted 75,409
+signature-local entries through one live signature accumulator and immediately
+interns each terminal value. It retained the exact scalar-one quotient in a
+1,098.74-second core with 8.37 GB maximum RSS and zero swaps, passing every
+fixed gate. This retained range terminal now admits a separately
+preregistered covariance/full-context proposition for the remaining 784 of
+1,793 context relations. That proposition must first inspect and preflight the
+existing tail; artifact-bridge cutover and F compilation remain later
+decisions. Any returned spec must still enter the qualified matrix verifier,
+identity, and retention path before it counts as a category.
 
 All Z14 heavy work runs from an exact frozen safe copy in a visible persistent
 `tmux` session with one watcher. Main-worktree development continues

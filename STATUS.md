@@ -22,10 +22,11 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The current scientific code checkpoint is the fixed odd-metaplectic member at
-`f18d8e4e`. P1-R123 at `ceb0c73f` is the latest protected refactor code
-checkpoint, with P1-R122 at `45f146da` as its predecessor. The lifecycle
-inventory contains 652 executable sources and 270,267 physical source lines:
+The current retained Z14 range-integration checkpoint is PRES11I at
+`084a5eab`; the fixed odd-metaplectic member remains at `f18d8e4e`. P1-R123
+at `ceb0c73f` is the latest protected refactor code checkpoint, with P1-R122
+at `45f146da` as its predecessor. The lifecycle inventory contains 652
+executable sources and 270,967 physical source lines:
 66 `live-core`, 586 `claim-scoped`, 0 `historical`, and 0 pending
 `retire`. This remains above the P1-R ceilings of 300 executable sources and
 120,000 lines.
@@ -81,10 +82,15 @@ bytes, or 0.53 percent; it was restored at `d395bf66`. PRES11H then fed each
 unique exact pair product directly into 6,493 signature accumulators. It
 preserved the same scalar-one quotient and passed the time gate, but peak RSS
 rose to 9,796,435,968 bytes and missed the fixed gate by 0.96 percent; it was
-restored at `33b6ffde`. The next bounded method may evaluate one signature at a
-time and immediately intern its result, trading 31,052 cached pair products
-for the already measured 75,409 signature-local entries. Covariance, an
-artifact bridge, and F compile remain closed. See the
+restored at `33b6ffde`. PRES11I instead evaluates one signature at a time and
+immediately interns its result, trading 31,052 cached pair products for the
+already measured 75,409 signature-local entries. The unchanged scalar-one
+quotient returned in a 1,098.74-second core with
+8,373,862,400 bytes maximum RSS and zero swaps, passing the fixed gates with
+13.70 percent memory headroom. Commit `084a5eab` is retained. This qualifies
+the range integration only; the remaining 784 covariance relations require a
+separate post-range/full-context proposition, while an artifact bridge and F
+compile remain closed. See the
 [PRES6 report](docs/reports/p1-a-z14-shared-coefficient-evaluator-differential-2026-09-05.md),
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES8 report](docs/reports/p1-a-z14-direct-coordinate-performance-rejection-2026-09-05.md),
@@ -97,7 +103,8 @@ artifact bridge, and F compile remain closed. See the
 [PRES11E report](docs/reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md),
 [PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
 [PRES11G report](docs/reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md),
-and [PRES11H report](docs/reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md).
+[PRES11H report](docs/reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md),
+and [PRES11I report](docs/reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md).
 
 P1-R123 retires the eight-executable proposal-only Atlas MC1--MC4 registry
 cluster and eight directly owned proposal/schema files. Its later frozen
@@ -172,10 +179,12 @@ formal collapse is insufficient. PRES11G then reduced compact exact-value
 labels to scalar one and passed its time gate, but its 9.75 GB peak missed the
 fixed memory gate by 0.53 percent and was withdrawn. PRES11H removed the exact
 pair-product tables but retained one field accumulator per signature; its
-9.80 GB peak also failed and the candidate was withdrawn. The next bounded
-route is signature-local evaluation with immediate exact interning, not a
-rerun or a GC-only variant. It does not open covariance, an artifact bridge, F
-compile, model arm, campaign, category claim, or novelty claim.
+9.80 GB peak also failed and the candidate was withdrawn. PRES11I's
+signature-local evaluation with immediate exact interning preserves the same
+scalar-one result and passes the fixed gate at 8.37 GB maximum RSS. The
+retained range result opens only a separate 784-relation covariance/full-
+context proposition. It does not open an artifact bridge, F compile, model
+arm, campaign, category claim, or novelty claim.
 
 Development proposal execution uses an ephemeral local Codex process in a
 fresh empty workspace. A local ignored command list orders the configured
@@ -573,9 +582,11 @@ interning plus bottom-up compact quotient reduction reaches scalar one, but its
 9.75 GB peak failed the fixed memory gate by 0.53 percent and the candidate was
 withdrawn. PRES11H removed the complete exact pair-product tables and preserved
 the same quotient, but retaining all signature accumulators raised peak RSS to
-9.80 GB and also failed. A successor may stream the fixed 75,409 signature
-entries through one live accumulator with immediate exact interning; bridge
-cutover, covariance, and F compilation remain closed.
+9.80 GB and also failed. PRES11I now streams the fixed 75,409 signature entries
+through one live signature accumulator with immediate exact interning. It
+retains the same quotient, passes the unchanged gate at 8.37 GB maximum RSS,
+and opens only a separate covariance/full-context proposition; bridge cutover
+and F compilation remain closed.
 See the
 [PRES7 report](docs/reports/p1-a-z14-complete-rho-orthogonality-differential-2026-09-05.md),
 [PRES9 report](docs/reports/p1-a-z14-raw-source-absolute-home-rejection-2026-09-05.md),
@@ -587,7 +598,8 @@ See the
 [PRES11E report](docs/reports/p1-a-z14-global-range-coefficient-aggregation-memory-rejection-2026-09-05.md),
 [PRES11F report](docs/reports/p1-a-z14-range-quotient-structure-diagnostic-2026-09-05.md),
 [PRES11G report](docs/reports/p1-a-z14-compact-quotient-range-memory-rejection-2026-09-05.md),
-and [PRES11H report](docs/reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md).
+[PRES11H report](docs/reports/p1-a-z14-pair-incidence-signature-accumulation-memory-rejection-2026-09-05.md),
+and [PRES11I report](docs/reports/p1-a-z14-signature-local-streaming-accumulation-differential-2026-09-05.md).
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
@@ -601,7 +613,7 @@ reconciled current documentation. It was an extraction and qualification
 boundary, not completion of physical repository contraction.
 
 P1-R123 is the latest protected refactor code checkpoint. The tree contains 66
-live-core and 586 claim-scoped executables, 652 sources and 270,267 physical
+live-core and 586 claim-scoped executables, 652 sources and 270,967 physical
 source lines. The checkout therefore remains well above the 300-source and
 120,000-line maintainability ceilings. Classification prevents dependency
 drift but is not permission for deletion.

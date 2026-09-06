@@ -86,9 +86,9 @@ live `sys.path` mutation, and live cross-stage private calls.
 
 At protected checkpoint P1-R123, the 66-source/17,993-line live core owns the
 proposal-to-retained-result vertical and repository gates. The remaining 586
-claim-scoped sources and 252,274 lines are named laboratory experiments,
+claim-scoped sources and 252,974 lines are named laboratory experiments,
 qualifications, or independent kernels, not extra architecture stages. The
-whole executable checkout is 652 sources and 270,267 lines, above the P1-R
+whole executable checkout is 652 sources and 270,967 lines, above the P1-R
 ceilings of 300 sources and 120,000 lines.
 
 Lifecycle classification prevents dependency drift but does not grant a
@@ -290,21 +290,26 @@ values and reduced the compact Cuntz quotient to scalar one, but its 9.75 GB
 peak missed the fixed memory gate by 0.53 percent, so the implementation was
 withdrawn. PRES11H kept the same private quotient algorithm and fed each
 unique pair product directly into 6,493 signature accumulators, but the same
-scalar-one result peaked at 9.80 GB and also failed the fixed gate. The next
-bounded representation may evaluate the fixed 75,409 signature-local entries
-one signature at a time, immediately intern the result, and retain neither
-product tables, incidence inversion, nor a complete exact signature-result
-vector. An artifact bridge and compiler cutover remain closed.
+scalar-one result peaked at 9.80 GB and also failed the fixed gate. PRES11I
+now evaluates the fixed 75,409 signature-local entries one signature at a
+time, immediately interns the result, and retains neither product tables,
+incidence inversion, nor a complete exact signature-result vector. The same
+scalar-one quotient returned with 8.37 GB maximum RSS, 13.70 percent below the
+unchanged gate, so this private evaluator is retained at `084a5eab`. The next
+architectural boundary is the existing 784-relation covariance tail needed to
+complete the context; an artifact bridge and compiler cutover remain closed.
 
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.
 Classification can update a non-counting active coordinate after each 64
 matched contributions; unique exact products and coefficient signatures then
 report their active/returned ordinals through the same exponential wall-time
-throttle. Short pairs emit no periodic noise, while a long pair exposes its
-indices, operand term counts, exact stage, and completed inner work. These
-events have no verdict, execution, resume, or artifact authority and do not
-substitute for exact return.
+throttle. The compact range reports both signature ordinal and cumulative
+entry count against the fixed 6,493/75,409 denominators; it has no retained
+product-table stage. Short phases emit no periodic noise, while a long phase
+exposes its exact stage and completed inner work. These events have no verdict,
+execution, resume, or artifact authority and do not substitute for exact
+return.
 
 Migration is proposition-scoped:
 

@@ -340,6 +340,10 @@ Hamiltonian, one shared ordinary block per charge, and translation orders
 dividing twelve. Character coefficients lie in QQ(sqrt(3),i); transformed
 coefficient rows cancel exactly before conversion to floating point.
 All original coefficient equations remain in the problem and full replay.
+Assembly streams each congruence contribution into these equations using
+separate rational/radical integer components and a common denominator.
+Cancellation uses arbitrary precision integers before float conversion;
+the complete intermediate map of original Gram entries is not materialized.
 
 The `sdp-su2-connected-triples`, `sdp-su2-connected-plaquettes` and
 `sdp-su2-weight-3` comparison profiles use this global proposal. For a supplied

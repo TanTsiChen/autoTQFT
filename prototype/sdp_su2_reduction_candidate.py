@@ -408,6 +408,133 @@ def assemble_system(problem, hamiltonian, variable_index, packed, count, *, prog
     return sparse.csr_matrix((values, (rows, columns)), shape=(len(problem["body"]["coefficient_constraints"]), count))
 
 
+def assemble_joint_system(problem, hamiltonian, variable_index, exact, cone_ids, sizes, *, progress=None):
+    """Stream every original equation through joint congruences over Q(sqrt(3)).
+
+    A common denominator turns the entire accumulation into Python integer
+    arithmetic. The two field components cancel separately before conversion
+    to floats. No original Gram map or coefficient row is dropped.
+    """
+    import scipy.sparse as sparse
+    field = PH.hamiltonian_field(hamiltonian)
+    if field.depth != 0:
+        raise ValueError("joint integer assembly requires rational Hamiltonian coefficients")
+    root_field = RF.quadratic_field(3)
+    def pair(value):
+        if isinstance(value, RF.Scalar):
+            if value.field.depth == 0:
+                return value.as_rational(), F(0)
+            if value.field != root_field:
+                raise ValueError("joint coefficient outside Q(sqrt(3))")
+            return value.value
+        return F(value), F(0)
+    def multiply(a, b):
+        return a[0]*b[0]+3*a[1]*b[1], a[0]*b[1]+a[1]*b[0]
+    def outer(left, right, weight):
+        a,b = left; c,d = right
+        ac,bd,bc,ad = multiply(a,c),multiply(b,d),multiply(b,c),multiply(a,d)
+        return tuple(weight*x for x in (ac[0]+bd[0],ac[1]+bd[1],bc[0]-ad[0],bc[1]-ad[1]))
+    offsets, count = [], 0
+    for m in sizes:
+        offsets.append(count); count += m*m
+    # Intern field values once. RF.Scalar hashing serializes the full field;
+    # neither that nor field arithmetic belongs in the pair accumulation loop.
+    templates=[]; products={}; denominator=1
+    for matrices, ids in zip(exact,cone_ids):
+        group=[]
+        for (columns,weight),cone in zip(matrices,ids):
+            values=sorted({(pair(a),pair(b)) for column in columns for a,b in column.values()})
+            index={v:i for i,v in enumerate(values)}
+            table=[]
+            for left in values:
+                row=[]
+                for right in values:
+                    key=(left,right,weight)
+                    if key not in products:
+                        products[key]=outer(left,right,weight)
+                        denominator=lcm(denominator,*(v.denominator for v in products[key]))
+                    row.append(key)
+                table.append(row)
+            entries={}
+            for c,column in enumerate(columns):
+                for r,(a,b) in column.items():
+                    entries.setdefault(r,[]).append((c,index[pair(a),pair(b)]))
+            group.append((cone,entries,table))
+        templates.append(group)
+    products={k:tuple(int(v*denominator) for v in values) for k,values in products.items()}
+    templates=[[(cone,entries,[[products[k] for k in row] for row in table])
+                for cone,entries,table in group] for group in templates]
+    equations=problem["body"]["coefficient_constraints"]
+    coefficient_cache={}; coefficient_denominator=1
+    for equation in equations:
+        for term in equation["gram_terms"]:
+            raw=term["coefficient"]; key=(raw["numerator"],raw["denominator"])
+            if key not in coefficient_cache:
+                value=PH.as_scalar(raw,field).as_rational()
+                coefficient_cache[key]=value
+                coefficient_denominator=lcm(coefficient_denominator,value.denominator)
+    coefficient_cache={k:int(v*coefficient_denominator) for k,v in coefficient_cache.items()}
+    incidence=[[] for _ in variable_index]
+    for row,equation in enumerate(equations):
+        for term in equation["gram_terms"]:
+            key=(term["block"],term["row"],term["column"],term["part"])
+            raw=term["coefficient"]
+            incidence[variable_index[key]].append((row,coefficient_cache[raw["numerator"],raw["denominator"]]))
+    result=[{} for _ in equations]
+    total=sum(len(entries)*(len(entries)+1)//2 for group in templates for _,entries,_ in group)
+    completed=0; observed=time.monotonic()
+    if progress is not None:
+        progress("SU(2) streamed exact assembly start rows=%d active_pairs=%d columns=%d" % (len(equations),total,count))
+    real_part,imaginary_part=SDP.GRAM_PART_REAL,SDP.GRAM_PART_IMAGINARY
+    def add(links,col,a,b):
+        # Separate rational and radical slots; arbitrary precision integers
+        # prevent overflow regardless of the complete accumulation count.
+        if not a and not b: return
+        for row,coefficient in links:
+            target=result[row]
+            if a:
+                key=2*col; target[key]=target.get(key,0)+coefficient*a
+                if not target[key]: del target[key]
+            if b:
+                key=2*col+1; target[key]=target.get(key,0)+coefficient*b
+                if not target[key]: del target[key]
+    for block,group in enumerate(templates):
+        for cone,entries,table in group:
+            m=sizes[cone]; offset=offsets[cone]; active=sorted(entries)
+            for ri,r in enumerate(active):
+                for c in active[ri:]:
+                    real_links=incidence[variable_index[block,r,c,real_part]]
+                    imag_links=incidence[variable_index[block,r,c,imaginary_part]] if r!=c else ()
+                    for a,left in entries[r]:
+                        for d,right in entries[c]:
+                            i,j=min(a,d),max(a,d)
+                            col=offset+i*m-i*(i+1)//2+j
+                            re0,re1,im0,im1=table[left][right]
+                            add(real_links,col,re0,re1); add(imag_links,col,im0,im1)
+                            if a!=d:
+                                col=offset+m*(m+1)//2+i*(m-1)-i*(i-1)//2+j-i-1
+                                sign=1 if a<d else -1
+                                add(real_links,col,-sign*im0,-sign*im1)
+                                add(imag_links,col,sign*re0,sign*re1)
+                completed+=len(active)-ri
+                if progress is not None and time.monotonic()-observed>=2:
+                    progress("SU(2) streamed exact assembly blocks=%d/%d active_pairs=%d/%d" %
+                             (block+1,len(templates),completed,total))
+                    observed=time.monotonic()
+        if progress is not None:
+            progress("SU(2) streamed exact assembly blocks=%d/%d active_pairs=%d/%d done" %
+                     (block+1,len(templates),completed,total))
+    rows=[]; columns=[]; values=[]; divisor=denominator*coefficient_denominator
+    for row,entries in enumerate(result):
+        for col in sorted({key//2 for key in entries}):
+            a,b=entries.get(2*col,0),entries.get(2*col+1,0)
+            rows.append(row); columns.append(col)
+            values.append(float(F(a,divisor))+sqrt(3)*float(F(b,divisor)))
+    if progress is not None:
+        progress("SU(2) streamed exact assembly done rows=%d columns=%d nonzero=%d" % (len(equations),count,len(values)))
+    return sparse.csr_matrix((values,(rows,columns)),shape=(len(equations),count))
+
+
 def numerical_congruences(exact, cone_ids, sizes):
     """Normalized floating coordinates AFTER exact coefficient cancellation."""
     import scipy.sparse as sparse

@@ -1041,6 +1041,10 @@ def _joint_su2_translation_control():
             for r in range(m):
                 for c in range(r+1,m): variable_index[b,r,c,SDP.GRAM_PART_IMAGINARY]=len(variable_index)
         packed,count=SU2.packed_gram_map(p["body"]["gram_blocks"],variable_index,exact,ids,sizes)
+        reference=SU2.assemble_system(p,h,variable_index,packed,count)
+        streamed=SU2.assemble_joint_system(p,h,variable_index,exact,ids,sizes)
+        assert reference.shape==streamed.shape
+        assert (reference!=streamed).nnz==0
         rng=np.random.default_rng(804+n);matrices=[];coordinates=[]
         for m in sizes:
             z=rng.normal(size=(m,m))+1j*rng.normal(size=(m,m));g=z @ z.conj().T;matrices.append(g)

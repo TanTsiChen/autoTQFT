@@ -718,8 +718,12 @@ def solve_relaxation(
             exact, cone_ids, reduced_sizes, su2_spins = SU2.su2_congruences(
                 problem, hamiltonian, translation_shape=translation_shape, progress=observe)
             observe("numerical preparation: SU(2) irreps complete; exact coefficient assembly start")
-            packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
-            system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
+            if translation_shape is not None:
+                system = SU2.assemble_joint_system(problem, hamiltonian, variable_index, exact,
+                                                   cone_ids, reduced_sizes, progress=observe)
+            else:
+                packed, count = SU2.packed_gram_map(blocks, variable_index, exact, cone_ids, reduced_sizes, progress=observe)
+                system = SU2.assemble_system(problem, hamiltonian, variable_index, packed, count, progress=observe)
             congruences, coordinate_scale = SU2.numerical_congruences(exact, cone_ids, reduced_sizes)
             assembly = "exact-field-SU2-highest-weight"
         else:

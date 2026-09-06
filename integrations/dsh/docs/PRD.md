@@ -1,10 +1,10 @@
 # autoTQFT on DeepSeek Harness — product requirements
 
-**Status:** proposed requirements, revision 3, 2026-09-06, branch
-`dsh-support`. Not accepted architecture. Nothing here changes a current
-owner, gate, authority, or priority until
-[ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md)
-is accepted. Revision 1 assumed autoTQFT would build a harness kernel.
+**Status:** accepted requirements, revision 3, 2026-09-06, branch
+`dsh-support`, under
+[ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md).
+Phases 1 through 3 are authorized as a secondary lane; Phases 4 and 5
+remain unscheduled. No scientific authority changes. Revision 1 assumed autoTQFT would build a harness kernel.
 Revision 2 replaced it with the existing DeepSeek Harness (`dsh`) at a
 pinned version, integrated through a Python MCP server. Revision 3 makes the
 integration TypeScript-native: Cordis plugins inside dsh, with Python kept
@@ -303,7 +303,7 @@ candidates with ADR 0051 outcomes, terminal state, and false authority flags.
 | 4 | free exploration and `propose_program` | one reviewed model-proposed program merged as ordinary source |
 | 5 | allocation controller | first allocation change justified by terminal data |
 
-Only Phase 1 is scheduled, as a secondary lane behind P1-A and P1-R.
+Phases 1 through 3 are scheduled, as a secondary lane behind P1-A and P1-R.
 
 ## 14. Risks
 

@@ -22,6 +22,13 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
+ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
+`dsh-v0.1.2-rc.1`, as the proposal host. Requirements, a decision log, and
+the `autotqft-program@v1` and `autotqft-dsh-run@v1` contracts are under
+`integrations/dsh/`; Phases 1 through 3 are authorized as a secondary lane and
+implementation has started on branch `dsh-support`. No dsh-side code is
+live-core yet and no scientific authority changed.
+
 The protected P1-R108 lifecycle inventory contains 710 executable sources and
 297,797 lines: 61 `live-core`, 649 `claim-scoped`, 0 `historical`, and 0
 pending `retire`. It removes the unconsumed generic agent-profile adapter

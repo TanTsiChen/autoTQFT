@@ -17,6 +17,6 @@ depends on a small named set of `autotqft` packages.
 | TypeScript workspace | `packages/{bundle,worker,tools,policy,accounting,run-surface}` (Phase 1) |
 | Python worker | `prototype/autotqft/dshworker.py` (Phase 1), fronting public scientific owners only |
 
-Status: requirements and contracts only. No workspace, bundle, worker, or
-profile exists yet. Nothing here grants scientific, execution, resume,
+Status: ADR 0054 accepted 2026-09-06; Phases 1 through 3 authorized. Implementation
+is in progress on branch `dsh-support`. Nothing here grants scientific, execution, resume,
 writer, or product authority.

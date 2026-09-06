@@ -1,10 +1,10 @@
 # 0054 — Adopt DeepSeek Harness as the proposal host; program and run contracts
 
-**Status:** proposed draft, revision 3, 2026-09-06, on branch `dsh-support`;
-awaiting human decision. Not accepted. Until acceptance no current owner,
-gate, authority, or priority changes, and the sentence in
-[the typed proposal interface](../design/agent-harness.md) that no generic
-agent scheduler is retained remains in force.
+**Status:** accepted human platform decision, 2026-09-06, on branch
+`dsh-support`; Phases 1 through 3 of the requirements are authorized as a
+secondary lane behind P1-A and P1-R. No scientific, verifier, identity,
+release, writer, or product authority changes. The typed proposal
+interface's prohibition is narrowed as D1 states.
 
 **Builds on:**
 [ADR 0019](0019-dual-discovery-coordinates-and-symmetry-lineage.md),
@@ -145,8 +145,8 @@ the standalone runner's, while its system prompt necessarily differs.
 
 ### D11 — Scheduling and layout
 
-Only Phase 1 of the requirements is scheduled, as a secondary lane behind
-P1-A and P1-R. The architecture gains an `integrations/dsh` row outside the
+Phases 1 through 3 of the requirements are scheduled, as a secondary
+lane behind P1-A and P1-R. The architecture gains an `integrations/dsh` row outside the
 stage table; the lifecycle inventory classifies `.ts` sources; the ordinary
 gate runs the workspace tests as one G1 entry only when `integrations/dsh`
 changes; the yield report is a Python script under `scripts/`.

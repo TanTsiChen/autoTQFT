@@ -106,7 +106,15 @@ The current executable slice is:
    the interrupted pair log is diagnostic and cannot establish equivalence or
    resume a relabelling; and
 6. keep external-database exhaustion and product activation outside this
-   critical path.
+   critical path; and
+7. run the accepted DeepSeek Harness integration
+   ([ADR 0054](decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
+   [requirements](../integrations/dsh/docs/PRD.md)) as a secondary lane:
+   Phase 1 (workspace, bundle, worker, tools, policy, accounting, run
+   surface, finite-symmetry program), Phase 2 (web profile, stacking,
+   remaining programs as `unsupported` verbs), and Phase 3 (gauging and
+   extension constructors where the verifier domain permits). It yields to P1-A and P1-R
+   for main-workflow time and never touches a running computation.
 
 P1-A remains the primary scientific code-development lane. P1-R remains a
 required repository objective, but the completed reverse audit makes another

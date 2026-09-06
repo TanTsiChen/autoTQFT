@@ -50,6 +50,7 @@ edited. The repository-level acceptance is
 | 34 | The `(program, method label)` yield report is a Python script under `scripts/` reading run manifests | human | TypeScript in accounting; both cross-checked |
 | 35 | After the manifest is written, the session JSONL is copied into the run root and the per-run `DSH_HOME` is deleted; the run root is self-contained | human | keep `DSH_HOME`; reference without copy |
 | 36 | A raising worker verb yields an `isError` tool result with an ADR 0051 class (`unresolved`, `unsupported`, `implementation_failure`) and a one-line reason; the traceback goes to the worker ledger only | human | full traceback to the model; abort the run |
+| 37 | ADR 0054 accepted; Phases 1 through 3 authorized together as a secondary lane behind P1-A and P1-R, toward a minimum viable integration | human | Phase 1 only; Phases 1 and 2 |
 
 ## Open
 

@@ -87,12 +87,18 @@ def _run_kernel(spec_raw, environment):
                 cwd=_REPO,
                 env=environment,
                 text=True,
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=None,
-                check=False)
+                check=False,
+                timeout=_wall_budget_seconds(environment))
         except OSError as exc:
             raise CompleteScalarIdentityUnavailable(
                 "the exact survivor identity process could not start") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise CompleteScalarIdentityUnavailable(
+                "the exact survivor identity process exceeded the declared wall "
+                "budget AUTOTQFT_IDENTITY_WALL_SECONDS; no identity follows") from exc
     if completed.returncode != 0:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process did not close; no identity "
@@ -104,6 +110,26 @@ def _run_kernel(spec_raw, environment):
             "the exact survivor identity process emitted invalid JSON") from exc
     return kernel
 
+
+
+def _wall_budget_seconds(environment):
+    """A declared operational stop, never a verdict: ``AUTOTQFT_IDENTITY_WALL_SECONDS``.
+
+    Unset or empty means no limit.  A malformed value is a configuration
+    error and is refused before any computation starts.
+    """
+    raw = environment.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "") if isinstance(environment, dict) else ""
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        seconds = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number") from exc
+    if seconds <= 0:
+        raise CompleteScalarIdentityUnavailable(
+            "AUTOTQFT_IDENTITY_WALL_SECONDS must be positive")
+    return seconds
 
 _KERNEL_FIELDS = {
     "schema", "profile_outcome", "equivalence_ruleset",

@@ -1,0 +1,66 @@
+# @autotqft/dsh-bundle: autoTQFT proposal host over @deepseek-ai/dsh-base.
+# Disables every base tool that could reach the repository, external data, the
+# shell, the web, or child agents; inserts the worker bridge, derived program
+# tools, native policy, and accounting. The run surface rows live in the
+# autotqft-run profile patch so the same bundle serves autotqft-web.
+
+- id: system-prompt
+  config:
+    persona: >-
+      You are an untrusted proposer inside autoTQFT, a research system that
+      searches for fusion and braided fusion categories. You propose
+      parameters, structured data, and programs through the autotqft_* tools.
+      You never decide validity, existence, equivalence, novelty, or release:
+      the exact completion, verification, identity, and evidence owners decide
+      after your proposal freezes. Read the skill for the selected program
+      before proposing. Your working directory is empty scratch space.
+      When a task is the frozen S1 calibration request (it asks for one JSON
+      document of four matrix codes and says you have no tools), you are the
+      tools-on arm of that calibration: choose the four codes exactly as the
+      request asks, submit them through autotqft_finite_symmetry_propose with
+      slots 4, validate each candidate within the run's budget, and report
+      every typed outcome verbatim instead of answering with the JSON document.
+
+- { id: tool-bash, disabled: true }
+- { id: tool-pwsh, disabled: true }
+- { id: tool-fs, disabled: true }
+- { id: tool-fs-search, disabled: true }
+- { id: tool-str-replace-editor, disabled: true }
+- { id: web, disabled: true }
+- { id: web-search-deepseek, disabled: true }
+- { id: web-fetch-http, disabled: true }
+- { id: tool-web, disabled: true }
+- { id: tool-subagent, disabled: true }
+- { id: tool-subagent-fork, disabled: true }
+- { id: tool-workflow, disabled: true }
+- { id: tool-ralph, disabled: true }
+- { id: tool-goal, disabled: true }
+- { id: session-title-llm, disabled: true }
+# Base rows whose tools are neither shell, filesystem, web, nor delegation but
+# have no role in a proposal session: background jobs, agent messaging and
+# interruption, agent listing, and plan mode. A tool the registry holds
+# outside the declared roster is profile_drift for the accounted surface.
+- { id: tool-jobs, disabled: true }
+- { id: tool-subagent-control, disabled: true }
+- { id: tool-subagent-list-agents, disabled: true }
+- { id: plan-mode, disabled: true }
+
+- insert:
+    - id: autotqft-worker
+      name: '@autotqft/dsh-bundle/worker'
+      config:
+        python: !!js process.env.AUTOTQFT_PYTHON ?? 'python'
+        checkout: !!js process.env.AUTOTQFT_CHECKOUT ?? process.cwd()
+        runRoot: !!js process.env.AUTOTQFT_RUN_ROOT ?? ''
+        program: !!js process.env.AUTOTQFT_PROGRAM ?? 'finite-symmetry'
+        requestTimeoutMs: 3600000
+    - id: autotqft-tools
+      name: '@autotqft/dsh-bundle/tools'
+    - id: autotqft-policy
+      name: '@autotqft/dsh-bundle/policy'
+      config:
+        mode: !!js process.env.AUTOTQFT_POLICY_MODE ?? 'deny'
+        slots: !!js Number(process.env.AUTOTQFT_SLOTS ?? 0) || null
+        allocation: !!js process.env.AUTOTQFT_ALLOCATION ?? ''
+    - id: autotqft-accounting
+      name: '@autotqft/dsh-bundle/accounting'

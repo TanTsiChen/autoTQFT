@@ -1,0 +1,449 @@
+#!/usr/bin/env python
+"""Interactive end-to-end test of autoTQFT on DeepSeek Harness.
+
+For every program it starts the `autotqft-web` surface in a named tmux
+session, drives the browser UI like a human operator (Playwright), asks the
+model to propose one simple category and validate it, approves the
+validation in the UI, waits for the typed outcome, checks the retained root
+through the public evidence owner, and cleans up.
+
+Programs without an exact constructor are asked the same way and must answer
+with the typed nonresult ``unsupported``; free exploration must additionally
+write one quarantined program proposal; stacking's smallest available product
+(rank 16) is proved by the qualified exact verifier but its SP2 identity
+exceeds the identity kernel's practical limit, so that step runs under a
+declared identity wall budget and passes when the verifier proved the product
+and the identity stage ended as the typed nonresult ``unresolved``.
+
+Usage (from the repository root, with `.autotqft/env.local` sourced,
+`AUTOTQFT_DSH_BIN` naming the pinned CLI, and the Playwright Python package
+installed in the test interpreter):
+
+    python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --effort high \
+        --route relay-openai [--programs finite-symmetry,extension,...] \
+        [--headed] [--keep] [--report-root DIR]
+
+Nothing here has scientific authority: the pass condition is that the real
+owners produced their typed outcomes and that the operator could see them in
+the transcript.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+REPO = Path(__file__).resolve().parents[3]
+INTEGRATION = REPO / "integrations" / "dsh"
+E2E_TMUX_PREFIX = "autotqft-dsh-e2e-"
+URL_LINE = re.compile(r"dsh web: (http://\S+)")
+LAUNCHER_REFUSAL = re.compile(r"^autotqft(-run)?: .*(required|must be|not found|refusing|has no base URL|failed)", re.M)
+OUTCOME_WORDS = ("verifier_positive_identity_terminal", "unsupported", "quarantined", "unresolved", "verification_proved")
+
+# Operator requests are written the way a person would type them: one
+# program per session, one simple candidate, one validation, verbatim report.
+PLAN = [
+    {"program": "finite-symmetry", "expect": "verifier", "retains": True,
+     "request": "Please read the program-finite-symmetry skill first. Then propose one slot with a simple matrix code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
+    {"program": "extension", "expect": "verifier", "retains": True,
+     "request": "Please read the program-extension skill first. Then propose one slot on Z2 x Z4 with a simple parameter code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
+    {"program": "stacking", "expect": "verifier_proved", "retains": False, "needs_retained": True, "identity_budget": 1200,
+     "request": "Please read the program-stacking skill first. List the retained roots, propose one slot stacking the smallest-rank root with itself (deterministic enumeration does this), and validate that candidate. Report the typed outcome, the stage reached, and whether the exact verifier proved the product, verbatim."},
+    {"program": "free-exploration", "expect": "verifier+quarantine", "retains": False,
+     "request": "Please read the program-free-exploration skill and list the programs. Then propose one finite-symmetry slot with a simple matrix code and validate it. Finally call describe on free-exploration to get the manifest template, and propose a new program named near-group-z3 into quarantine using exactly that template's keys, a short skill, and a short Python source. Report every typed outcome verbatim."},
+    {"program": "rings", "expect": "unsupported", "retains": False,
+     "request": "Please read the program-rings skill, call describe, then propose one slot with a short sketch of a simple fusion ring, and report the typed outcome verbatim."},
+    {"program": "symmetry", "expect": "unsupported", "retains": False,
+     "request": "Please read the program-symmetry skill, call describe, then propose one slot with a short sketch of a simple root datum and level, and report the typed outcome verbatim."},
+    {"program": "gauging", "expect": "unsupported", "retains": False,
+     "request": "Please read the program-gauging skill, call describe, then propose one slot with a short sketch of a simple boson condensation, and report the typed outcome verbatim."},
+    {"program": "orbifold", "expect": "unsupported", "retains": False,
+     "request": "Please read the program-orbifold skill, call describe, then propose one slot with a short sketch of a simple orbifold, and report the typed outcome verbatim."},
+]
+
+
+def sh(command, **kw):
+    return subprocess.run(command, check=False, text=True, capture_output=True, **kw)
+
+
+class Server:
+    """One web-surface server in a named tmux session with compute and progress windows."""
+
+    def __init__(self, program, port, run_root, log, model, route, effort, retained_roots, identity_budget):
+        self.program, self.port, self.run_root, self.log = program, port, Path(run_root), Path(log)
+        self.session = E2E_TMUX_PREFIX + program
+        self.model, self.route, self.effort, self.retained_roots = model, route, effort, retained_roots
+        self.identity_budget = identity_budget
+        self.url = None
+
+    def start(self, timeout=240):
+        sh(["tmux", "kill-session", "-t", self.session])
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        env_file = REPO / ".autotqft" / "env.local"
+        extra = ""
+        if self.retained_roots:
+            extra += " --retained-roots '%s'" % self.retained_roots
+        if self.identity_budget:
+            extra += " --identity-budget %d" % self.identity_budget
+        # A tmux server does not inherit the driver's environment, so the pinned
+        # CLI path is passed explicitly from the operator's AUTOTQFT_DSH_BIN
+        # (no fallback path is committed); everything else comes from env.local.
+        dsh_bin = os.environ["AUTOTQFT_DSH_BIN"].replace("'", "'\\''")
+        command = (
+            "cd '%s' && source '%s' && export AUTOTQFT_DSH_BIN='%s' && cd '%s' && node packages/bundle/lib/launch.js --mode web --port %d --program %s"
+            " --route %s --model %s --effort %s --run-root '%s'%s 2>&1 | tee '%s'; sleep 86400"
+            % (REPO, env_file, dsh_bin, INTEGRATION, self.port, self.program, self.route, self.model, self.effort, self.run_root, extra, self.log))
+        result = sh(["tmux", "new-session", "-d", "-s", self.session, "-n", "compute", command])
+        if result.returncode != 0:
+            raise RuntimeError("tmux new-session failed: " + result.stderr.strip())
+        pattern = "AUTOTQFT_PROGRESS.\\{0,160\\}"
+        progress = "until [ -f '%s/worker.log' ]; do sleep 1; done; tail -F '%s/worker.log' | grep --line-buffered -o '%s'" % (self.run_root, self.run_root, pattern)
+        sh(["tmux", "new-window", "-t", self.session, "-n", "progress", progress])
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if self.log.is_file():
+                text = self.log.read_text(encoding="utf-8", errors="replace")
+                match = URL_LINE.search(text)
+                if match:
+                    self.url = match.group(1)
+                    return self.url
+                refusal = LAUNCHER_REFUSAL.search(text)
+                if refusal:
+                    raise RuntimeError("launcher refused: " + refusal.group(0).strip())
+            time.sleep(1)
+        raise RuntimeError("web surface did not print its URL within %d s" % timeout)
+
+    def stop(self):
+        """Kill the tmux session, then the worker's detached process group (the exact backend children live there)."""
+        sh(["tmux", "kill-session", "-t", self.session])
+        marker = "autotqft.dshworker --run-root %s" % self.run_root
+        found = sh(["pgrep", "-f", marker])
+        for pid in found.stdout.split():
+            pgid = sh(["ps", "-o", "pgid=", "-p", pid]).stdout.strip()
+            if pgid.isdigit():
+                sh(["kill", "-TERM", "--", "-" + pgid])
+            sh(["kill", "-TERM", pid])
+        time.sleep(1)
+        for pid in sh(["pgrep", "-f", marker]).stdout.split():
+            sh(["kill", "-KILL", pid])
+
+
+class Operator:
+    """A human-like operator over the dsh web UI."""
+
+    COMPOSER = re.compile(r"Describe what you want to build|Message or run a task")
+
+    def __init__(self, url, shots, headed=False, slow_ms=0):
+        from playwright.sync_api import sync_playwright
+        self._pw = sync_playwright().start()
+        self.browser = self._pw.chromium.launch(headless=not headed, slow_mo=slow_ms)
+        self.context = self.browser.new_context(locale="en-US", viewport={"width": 1440, "height": 960})
+        self.page = self.context.new_page()
+        self.shots = Path(shots)
+        self.shots.mkdir(parents=True, exist_ok=True)
+        self.shot_count = 0
+        self.url = url
+
+    def shot(self, label):
+        self.shot_count += 1
+        path = self.shots / ("%02d-%s.png" % (self.shot_count, label))
+        try:
+            self.page.screenshot(path=os.fspath(path), full_page=False)
+        except Exception:  # a screenshot never fails the test
+            return None
+        return path.name
+
+    def open(self):
+        self.page.goto(self.url, wait_until="domcontentloaded", timeout=60000)
+        # The first visit shows an onboarding notice that keeps the app inert
+        # until acknowledged; every program gets a fresh home, so wait for it.
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            cont = self.page.get_by_role("button", name="Continue")
+            if cont.count() and cont.first.is_visible():
+                cont.first.click()
+                break
+            if self.page.get_by_role("textbox", name=self.COMPOSER).count():
+                break
+            self.page.wait_for_timeout(500)
+        self.page.get_by_role("textbox", name=self.COMPOSER).first.wait_for(state="visible", timeout=60000)
+        self.shot("landing")
+
+    def labels(self):
+        body = self.page.inner_text("body")
+        model = self.page.get_by_role("button", name=re.compile("Select model"))
+        return {
+            "workspace": "autoTQFT scratch" in body,
+            "preset": "autoTQFT proposer" in body,
+            "model_button": model.first.get_attribute("aria-label") if model.count() else None,
+        }
+
+    def ask(self, text):
+        # The composer is a contenteditable div with role=textbox; the hidden
+        # session-search input is also a textbox, so select by accessible name.
+        box = self.page.get_by_role("textbox", name=self.COMPOSER).first
+        box.wait_for(state="visible", timeout=60000)
+        box.click()
+        box.type(text, delay=8)
+        self.shot("typed")
+        self.page.get_by_role("button", name="Send message").first.click()
+        self.page.wait_for_timeout(1000)
+        self.shot("sent")
+
+    def approve_if_asked(self):
+        allow = self.page.get_by_role("button", name="Allow once")
+        if allow.count() and allow.first.is_visible():
+            self.shot("approval-requested")
+            allow.first.click()
+            self.page.wait_for_timeout(500)
+            self.shot("approved")
+            return True
+        return False
+
+    def generating(self):
+        stop = self.page.get_by_role("button", name="Stop generating")
+        return bool(stop.count() and stop.first.is_visible())
+
+    def transcript(self):
+        try:
+            return self.page.inner_text("body")
+        except Exception:
+            return ""
+
+    def close(self):
+        try:
+            self.shot("final")
+            self.context.close()
+            self.browser.close()
+        finally:
+            self._pw.stop()
+
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def summarize(ledger, expect):
+    validations = ledger.get("validations", [])
+    errors = ledger.get("errors", [])
+    positive = [v for v in validations if v.get("outcome") == "verifier_positive_identity_terminal"]
+    proved = [v for v in validations if v.get("verification_proved")]
+    unsupported = [e for e in errors if e.get("class") == "unsupported"]
+    proposals = ledger.get("program_proposals", [])
+    state = {
+        "candidates": len(ledger.get("candidates", [])),
+        "validations": [(v.get("outcome"), v.get("stage"), bool(v.get("verification_proved"))) for v in validations],
+        "positive": len(positive),
+        "verifier_proved": len(proved),
+        "unsupported": len(unsupported),
+        "program_proposals": [p.get("name") for p in proposals],
+        "retained_root": positive[0].get("retained_root") if positive else None,
+        "identity_id": (positive[0].get("identity") or {}).get("id") if positive else None,
+        "verifier_cpu_seconds": round(sum(v.get("verifier_cpu_seconds", 0) for v in validations), 3),
+        "in_flight": any(v.get("seconds", 0) == 0 for v in validations),
+    }
+    if expect == "verifier":
+        state["satisfied"] = state["positive"] >= 1
+    elif expect == "verifier_proved":
+        # The exact verifier proved the product and the chain either reached a
+        # retained root or stopped as the typed nonresult `unresolved` inside
+        # the identity stage (a wall budget); any other end is a failure.
+        state["satisfied"] = state["positive"] >= 1 or any(
+            p.get("seconds", 0) > 0 and p.get("outcome") == "unresolved" and p.get("stage") == "identity" for p in proved)
+    elif expect == "verifier+quarantine":
+        state["satisfied"] = state["positive"] >= 1 and bool(proposals)
+    else:
+        state["satisfied"] = state["unsupported"] >= 1
+    return state
+
+
+def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
+    """Approve validations as asked; return once the ledger holds the expected outcome and the model stopped, or fail fast when the model stops without it."""
+    deadline = time.time() + timeout
+    approvals = 0
+    last = ""
+    last_change = time.time()
+    while time.time() < deadline:
+        if operator.approve_if_asked():
+            approvals += 1
+            last_change = time.time()
+        state = summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect)
+        line = json.dumps(state)
+        if line != last:
+            on_progress(line)
+            last = line
+            last_change = time.time()
+        generating = operator.generating()
+        if state["satisfied"] and not generating:
+            time.sleep(3)  # let the final assistant message render
+            return state, approvals, "satisfied"
+        if not generating and not state["in_flight"] and time.time() - last_change > idle_grace:
+            return state, approvals, "model_idle_without_outcome"
+        time.sleep(2)
+    return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect), approvals, "timeout"
+
+
+def reopen_retained(python, run_root, retained_root):
+    """Ask the public evidence owner to reopen the retained root; the disposition is its word, not ours."""
+    code = (
+        "import json,sys\nfrom autotqft.evidence import finite_symmetry as B\n"
+        "print(json.dumps(B.reopen(sys.argv[1])))\n")
+    result = sh([python, "-B", "-c", code, os.fspath(Path(run_root) / retained_root)],
+                cwd=os.fspath(REPO), env={**os.environ, "PYTHONPATH": os.fspath(REPO / "prototype")})
+    if result.returncode != 0:
+        return {"reopened": False, "stderr_tail": result.stderr[-400:]}
+    try:
+        summary = json.loads(result.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"reopened": False, "stdout_tail": result.stdout[-400:]}
+    return {"reopened": True, "disposition": summary.get("disposition"), "result_id": summary.get("result_id"),
+            "identity_id": summary.get("braided_category_identity_id")}
+
+
+def run_program(entry, index, args, report_root, retained_dirs):
+    program = entry["program"]
+    started = time.time()
+    run_root = Path(args.work_root) / ("e2e-%s-%s" % (program, time.strftime("%Y%m%d-%H%M%S")))
+    log = Path(args.work_root) / "logs" / (run_root.name + ".log")
+    shots = report_root / "screenshots" / program
+    result = {"program": program, "expect": entry["expect"], "run_root": os.fspath(run_root), "screenshots": os.fspath(shots),
+              "model": args.model, "route": args.route, "effort": args.effort, "status": "failed", "steps": []}
+    retained = ":".join(retained_dirs) if entry.get("needs_retained") else ""
+    if entry.get("needs_retained") and not retained_dirs:
+        result["error"] = "no retained roots from earlier programs; stacking needs at least one"
+        return result
+    server = Server(program, args.port_base + index, run_root, log, args.model, args.route, args.effort, retained, entry.get("identity_budget"))
+    operator = None
+    try:
+        url = server.start()
+        result["steps"].append("server up in tmux session %s" % server.session)
+        operator = Operator(url, shots, headed=args.headed, slow_ms=args.slow_ms)
+        operator.open()
+        labels = operator.labels()
+        result["ui"] = labels
+        if not (labels["workspace"] and labels["preset"]):
+            result["error"] = "workspace or preset not visible in the UI: %s" % labels
+            return result
+        result["steps"].append("ui shows scratch workspace, autotqft preset, model %s" % labels["model_button"])
+        operator.ask(entry["request"])
+        result["steps"].append("operator sent the request")
+        state, approvals, why = wait_outcome(operator, run_root, entry["expect"], args.timeout, args.idle_grace, lambda line: print("  ", program, line, flush=True))
+        result["approvals"] = approvals
+        result["worker_state"] = state
+        result["wait_end"] = why
+        operator.shot("outcome")
+        text = operator.transcript()
+        result["operator_saw_outcome"] = any(word in text for word in OUTCOME_WORDS)
+        if not state["satisfied"]:
+            result["error"] = "expected outcome not reached (%s)" % why
+            return result
+        if not result["operator_saw_outcome"]:
+            result["error"] = "the assistant transcript never showed the typed outcome to the operator"
+            return result
+        if entry["expect"] in ("verifier", "verifier+quarantine"):
+            reopened = reopen_retained(args.python, run_root, state["retained_root"])
+            result["reopen"] = reopened
+            if not reopened.get("reopened") or reopened.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
+                result["error"] = "retained root did not reopen as terminal: %s" % reopened
+                return result
+            result["steps"].append("retained root reopened by the evidence owner: %s" % reopened["result_id"])
+            if entry.get("retains"):
+                keep = report_root / "retained" / program
+                keep.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(run_root / state["retained_root"], keep / Path(state["retained_root"]).name, dirs_exist_ok=True)
+                retained_dirs.append(os.fspath(keep))
+        if entry["expect"] == "verifier_proved":
+            ended = next((v for v in state["validations"] if v[2]), state["validations"][-1])
+            result["steps"].append("exact verifier proved the product; the chain ended as %s at stage %s under a %d s wall budget" % (ended[0], ended[1], entry["identity_budget"]))
+        if entry["expect"] == "verifier+quarantine":
+            proposal = run_root / "program-proposals" / state["program_proposals"][0] / "program.json"
+            if not proposal.is_file():
+                result["error"] = "quarantined proposal manifest missing"
+                return result
+            result["steps"].append("quarantined proposal written: %s" % state["program_proposals"][0])
+        result["status"] = "passed"
+        return result
+    except Exception as exc:  # the report carries the failure; the loop continues with the next program
+        result["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:400])
+        return result
+    finally:
+        result["seconds"] = round(time.time() - started, 1)
+        if operator is not None:
+            try:
+                operator.close()
+            except Exception:
+                pass
+        server.stop()
+        result["steps"].append("browser closed, tmux session %s and worker process group stopped" % server.session)
+        worker_ledger = read_json(run_root / "worker" / "ledger.json")
+        if worker_ledger is not None:
+            (report_root / "ledgers").mkdir(parents=True, exist_ok=True)
+            (report_root / "ledgers" / (program + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
+        if not args.keep:
+            if run_root.exists():
+                shutil.rmtree(run_root, ignore_errors=True)
+                result["steps"].append("run root deleted")
+            # The server log carries the tokenized web URL; it is not evidence.
+            if log.exists():
+                log.unlink()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--programs", default=",".join(e["program"] for e in PLAN), help="comma-separated program names in run order")
+    parser.add_argument("--model", default=os.environ.get("AUTOTQFT_DSH_MODEL", ""), help="model id on the selected route (or AUTOTQFT_DSH_MODEL)")
+    parser.add_argument("--route", default=os.environ.get("AUTOTQFT_DSH_ROUTE", ""), help="relay-anthropic or relay-openai (or AUTOTQFT_DSH_ROUTE)")
+    parser.add_argument("--effort", default=os.environ.get("AUTOTQFT_DSH_EFFORT", "high"))
+    parser.add_argument("--work-root", default=os.path.join(os.environ.get("AUTOTQFT_WORK", "/tmp"), "dsh-runs"))
+    parser.add_argument("--report-root", default=None, help="where screenshots, ledgers, retained copies, and e2e-report.json go (default: <work-root>/e2e-reports/<timestamp>)")
+    parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to reopen retained roots")
+    parser.add_argument("--port-base", type=int, default=3090)
+    parser.add_argument("--timeout", type=int, default=1200, help="seconds to wait per program for the expected outcome")
+    parser.add_argument("--idle-grace", type=int, default=90, help="seconds of model idleness without the outcome before failing fast")
+    parser.add_argument("--headed", action="store_true", help="show the browser")
+    parser.add_argument("--slow-ms", type=int, default=0, help="Playwright slow-motion delay for a watchable run")
+    parser.add_argument("--keep", action="store_true", help="keep run roots and server logs instead of deleting them")
+    args = parser.parse_args(argv)
+    if not os.environ.get("AUTOTQFT_PYTHON") or not os.environ.get("AUTOTQFT_WORK"):
+        parser.error("source .autotqft/env.local first (AUTOTQFT_PYTHON and AUTOTQFT_WORK are required)")
+    if not os.environ.get("AUTOTQFT_DSH_BIN"):
+        parser.error("AUTOTQFT_DSH_BIN must name the pinned dsh CLI")
+    if not args.model or not args.route:
+        parser.error("--model and --route are required (or AUTOTQFT_DSH_MODEL and AUTOTQFT_DSH_ROUTE)")
+    if shutil.which("tmux") is None:
+        parser.error("tmux is required")
+    selected = [name.strip() for name in args.programs.split(",") if name.strip()]
+    plan = {e["program"]: e for e in PLAN}
+    unknown = [n for n in selected if n not in plan]
+    if unknown:
+        parser.error("unknown programs: %s" % unknown)
+    report_root = Path(args.report_root or os.path.join(args.work_root, "e2e-reports", time.strftime("%Y%m%d-%H%M%S")))
+    report_root.mkdir(parents=True, exist_ok=True)
+    retained_dirs = []
+    results = []
+    print("e2e report root:", report_root, flush=True)
+    for index, name in enumerate(selected):
+        print("== program", name, flush=True)
+        result = run_program(plan[name], index, args, report_root, retained_dirs)
+        results.append(result)
+        print("   ", result["status"], result.get("error", ""), "%.0fs" % result.get("seconds", 0), flush=True)
+        (report_root / "e2e-report.json").write_text(json.dumps({"model": args.model, "route": args.route, "effort": args.effort, "results": results}, indent=1) + "\n", encoding="utf-8")
+    if not args.keep:
+        shutil.rmtree(report_root / "retained", ignore_errors=True)
+    failed = [r["program"] for r in results if r["status"] != "passed"]
+    print("e2e:", "PASS" if not failed else "FAIL %s" % failed, "report:", report_root / "e2e-report.json")
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

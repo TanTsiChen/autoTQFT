@@ -1,0 +1,382 @@
+/**
+ * The accounted one-shot surface: runs a canary denial, creates one Agent,
+ * drives the task to quiescence, joins the accounting and worker ledgers,
+ * copies the session log, writes `autotqft-dsh-run@v1` last, and exits.
+ * @module @autotqft/dsh-bundle/run-surface
+ */
+
+import { createHash, randomUUID } from 'node:crypto'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import type { Context } from '@deepseek-ai/cordis'
+import z from '@deepseek-ai/schemastery'
+import { brandString } from '@deepseek-ai/dsh-brand'
+import { installModelSelection } from '@deepseek-ai/dsh-agent'
+import type { ModelSelectionRef } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-agent-default-model'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import type { ToolCallId } from '@deepseek-ai/dsh-llm'
+import { SessionSeq } from '@deepseek-ai/dsh-session'
+import type { SessionId } from '@deepseek-ai/dsh-session'
+import type {} from '@deepseek-ai/dsh-session-persistence'
+import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@deepseek-ai/dsh-cmdline'
+import { AUTHORITY } from './protocol.js'
+import { CANARY_TOOL } from './policy.js'
+import type {} from './policy.js'
+import type {} from './accounting.js'
+import type {} from './run-startup.js'
+
+export const name = 'autotqft-run-surface'
+export const inject = ['agentDefaultModel', 'agents', 'sessions', 'tools', 'autotqftWorker', 'autotqftPolicy', 'autotqftAccounting', 'autotqftRunStartup']
+
+export interface Config {
+  task: string
+  /** Pinned dsh tag recorded into the manifest; the vitest pin test checks it against pin.json. */
+  pinnedTag: string
+  dshVersion: string
+  bundleVersion: string
+  /** Profile name recorded into the manifest; the launcher sets it. */
+  profile: string
+  /** `$DSH_HOME` of this run, where the installed bundle patches are digested from. */
+  dshHome: string
+  /** Wall-clock budget recorded into the manifest (seconds); informational in this version. */
+  wallSeconds: number
+  /** Empty string means not inside tmux. */
+  tmuxSession: string
+  /** Base dsh tools that may stay registered (hidden by `restrict()`) without counting as profile drift. */
+  permittedBaseTools: string[]
+}
+
+export const Config: z<Config> = z.object({
+  task: z.string().required(),
+  pinnedTag: z.string().default('dsh-v0.1.2-rc.1'),
+  dshVersion: z.string().default('0.1.2-rc.1'),
+  bundleVersion: z.string().default('0.1.0'),
+  profile: z.string().default('autotqft-run'),
+  dshHome: z.string().default(''),
+  wallSeconds: z.number().min(1).default(3600),
+  tmuxSession: z.string().default(''),
+  permittedBaseTools: z.array(z.string()).default([]),
+})
+
+export const internals: { stdout: { write(chunk: string): unknown }; stderr: { write(chunk: string): unknown } } = {
+  stdout: process.stdout,
+  stderr: process.stderr,
+}
+
+function sha256(raw: string | Buffer): string {
+  return createHash('sha256').update(raw).digest('hex')
+}
+
+interface WorkerLedger {
+  candidates?: Array<Record<string, unknown>>
+  validations?: Array<Record<string, unknown>>
+  errors?: Array<Record<string, unknown>>
+}
+
+const STAGES = new Set(['completion', 'verification', 'identity', 'retention'])
+const RULESET_KINDS = new Set(['deterministic_enumerator', 'untrusted_worker'])
+
+/** Digest the installed patch of one bundle; `null` when it is not where the launcher installs it. */
+function bundleDigest(dshHome: string, profile: string, pkg: string): { name: string; version: string; digest: string } | null {
+  if (dshHome === '') return null
+  const candidates = [join(dshHome, 'profiles', profile, 'node_modules', pkg), join(dshHome, 'profiles', 'node_modules', pkg)]
+  for (const dir of candidates) {
+    const patch = join(dir, 'cordis.patch.yml')
+    const manifest = join(dir, 'package.json')
+    if (!existsSync(patch) || !existsSync(manifest)) continue
+    try {
+      const version = (JSON.parse(readFileSync(manifest, 'utf8')) as { version?: string }).version ?? '0.0.0'
+      return { name: pkg, version, digest: `sha256:${sha256(readFileSync(patch))}` }
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+/** Digest of the profile patch copy the launcher installed into `$DSH_HOME/profiles/<profile>/`. */
+function profilePatchDigest(dshHome: string, profile: string): string | null {
+  if (dshHome === '') return null
+  const patch = join(dshHome, 'profiles', profile, 'cordis.patch.yml')
+  if (!existsSync(patch)) return null
+  return `sha256:${sha256(readFileSync(patch))}`
+}
+
+/**
+ * Profile drift: the installed bundle patch and the installed profile patch
+ * must be byte-identical to the checkout's; the tool roster the policy
+ * allowed must equal the roster the served program manifests declare (their
+ * verbs plus allowed dsh tools plus the listing tool); and every tool the
+ * dsh registry actually holds must be either in that roster or one of the
+ * base tools the profile declares as permitted-but-restricted. A base tool
+ * re-enabled by any patch layer therefore ends the run as the typed
+ * terminal `profile_drift` even though `restrict()` hides it from the model.
+ */
+export function profileDrift(input: {
+  installedBundleDigest: string | null
+  checkoutBundlePatch: Buffer | null
+  installedProfileDigest?: string | null
+  checkoutProfilePatch?: Buffer | null
+  allowed: ReadonlySet<string>
+  registered?: readonly string[]
+  permittedBaseTools?: readonly string[]
+  programs: ReadonlyArray<{ name: string; allowed_dsh_tools: readonly string[]; verbs: ReadonlyArray<{ name: string; firewall_class: string }>; firewall_class: string }>
+}): string | null {
+  if (input.installedBundleDigest === null || input.checkoutBundlePatch === null) return 'bundle patch digest unavailable'
+  const expectedDigest = `sha256:${sha256(input.checkoutBundlePatch)}`
+  if (expectedDigest !== input.installedBundleDigest) return `installed bundle patch ${input.installedBundleDigest} differs from the checkout's ${expectedDigest}`
+  if (input.checkoutProfilePatch !== undefined) {
+    if (input.installedProfileDigest === null || input.installedProfileDigest === undefined || input.checkoutProfilePatch === null) return 'profile patch digest unavailable'
+    const expectedProfile = `sha256:${sha256(input.checkoutProfilePatch)}`
+    if (expectedProfile !== input.installedProfileDigest) return `installed profile patch ${input.installedProfileDigest} differs from the checkout's ${expectedProfile}`
+  }
+  const rank: Record<string, number> = { none: 0, source_blind: 1, literature_informed: 2, external_rows: 3 }
+  const expected = new Set<string>(['autotqft_list_programs'])
+  for (const program of input.programs) {
+    for (const tool of program.allowed_dsh_tools) expected.add(tool)
+    for (const verb of program.verbs) {
+      if ((rank[verb.firewall_class] ?? 0) > (rank[program.firewall_class] ?? 0)) continue
+      expected.add(`autotqft_${program.name.replace(/-/g, '_')}_${verb.name}`)
+    }
+  }
+  const allowed = [...input.allowed].sort()
+  const declared = [...expected].sort()
+  if (allowed.length !== declared.length || allowed.some((tool, i) => tool !== declared[i])) return `tool roster ${JSON.stringify(allowed)} differs from the declared roster ${JSON.stringify(declared)}`
+  if (input.registered !== undefined) {
+    const permitted = new Set<string>([...allowed, CANARY_TOOL, ...input.permittedBaseTools ?? []])
+    const stray = input.registered.filter(tool => !permitted.has(tool)).sort()
+    if (stray.length > 0) return `registered tools ${JSON.stringify(stray)} are outside the declared roster and the profile's permitted base tools`
+  }
+  return null
+}
+
+const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
+
+async function run(ctx: Context, config: Config, exit: (code: number) => void): Promise<void> {
+  await ctx.get('loader')?.await()
+  const worker = ctx.autotqftWorker
+  await worker.ready
+  const policy = ctx.autotqftPolicy
+  const ledger = ctx.autotqftAccounting
+  const root = worker.config.runRoot
+  if (root === '') throw new Error('autotqft-run requires AUTOTQFT_RUN_ROOT')
+  mkdirSync(join(root, 'session'), { recursive: true })
+  const hello = worker.hello
+  if (!/^[0-9a-f]{40}$/.test(hello.checkout_commit)) throw new Error('autotqft-run: the worker could not name the checkout commit; refusing to run unaccounted')
+  if (hello.programs.some(p => p.heavy)) throw new Error('autotqft-run: a heavy program requires a frozen snapshot and a named tmux session (NFR-2); this surface runs from the main worktree only')
+  const startedUtc = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const startedAt = Date.now()
+  const cpuStart = process.cpuUsage()
+
+  // Canary: a run without a working policy never starts.
+  const canary = await ctx.tools.execute({
+    callId: brandString<ToolCallId>('autotqft-canary'),
+    name: CANARY_TOOL,
+    arguments: {},
+    signal: new AbortController().signal,
+  })
+  if (canary.isError !== true) throw new Error('autotqft policy canary was not denied; refusing to run')
+  const registeredTools = ctx.tools.schemas().map(schema => schema.name).sort()
+
+  const selection = ctx.agentDefaultModel.currentSelection()
+  const { agent } = await ctx.agents.create({
+    sessionId: brandString<SessionId>(`autotqft-${randomUUID()}`),
+    meta: { cwd: process.cwd() },
+    agentOptions: { provider: selection.provider, model: selection.model, ...selection.reasoningEffort === undefined ? {} : { reasoningEffort: selection.reasoningEffort } },
+    setup: agentCtx => {
+      const selected: ModelSelectionRef = { current: selection, assembled: undefined }
+      installModelSelection(agentCtx, selected)
+    },
+  })
+  await agent.whenIdle()
+  let terminal: 'completed' | 'failed' | 'interrupted' | 'accounting_mismatch' | 'profile_drift' = 'failed'
+  try {
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
+    await agent.whenIdle()
+    terminal = ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
+  } finally {
+    // Export the durable in-memory session log as plain JSONL into the run
+    // root (the backend's write-behind file may lag); keep the backend copy too.
+    let logArtifact: string | null = null
+    let logSha: string | null = null
+    try {
+      await ctx.sessions.flush(agent.session)
+      const lines: string[] = []
+      const length = agent.session.seq
+      for (let seq = 0; seq < length; seq++) {
+        const event = agent.session.eventAt(SessionSeq(seq))
+        if (event !== undefined) lines.push(JSON.stringify(event))
+      }
+      logArtifact = 'session/session.jsonl'
+      writeFileSync(join(root, logArtifact), lines.join('\n') + '\n')
+      logSha = sha256(readFileSync(join(root, logArtifact)))
+      const persistence = ctx.get('sessionPersistence')
+      const located = persistence?.locate(agent.session.header)
+      const path = typeof located === 'string' ? located : (located as { path?: string } | undefined)?.path
+      if (path !== undefined && existsSync(path)) copyFileSync(path, join(root, 'session', `backend-${basename(path)}`))
+    } catch (error) {
+      internals.stderr.write(`autotqft-run: session log export failed: ${error instanceof Error ? error.message : String(error)}\n`)
+    }
+    writeFileSync(join(root, 'session', 'tool-ledger.json'), JSON.stringify({ authority: AUTHORITY, tool_calls: ledger.tool_calls }, null, 1) + '\n')
+    // The worker's ledger: over the protocol while the child lives, else its
+    // own on-disk checkpoint written after every request.
+    let workerLedger: WorkerLedger = {}
+    let ledgerSource: 'rpc' | 'disk' | 'none' = 'none'
+    try {
+      workerLedger = await worker.call('ledger', {}, 30_000) as WorkerLedger
+      ledgerSource = 'rpc'
+    } catch (error) {
+      internals.stderr.write(`autotqft-run: worker ledger unavailable over the protocol: ${error instanceof Error ? error.message : String(error)}\n`)
+      const onDisk = join(root, 'worker', 'ledger.json')
+      if (existsSync(onDisk)) {
+        try {
+          workerLedger = JSON.parse(readFileSync(onDisk, 'utf8')) as WorkerLedger
+          ledgerSource = 'disk'
+        } catch {
+          ledgerSource = 'none'
+        }
+      }
+    }
+    if (ledgerSource === 'none') terminal = 'accounting_mismatch'
+    const program = hello.programs.find(p => p.name === worker.config.program) ?? hello.programs[0]
+    const validations = (workerLedger.validations ?? []).filter(v => typeof v.candidate_record_id === 'string')
+    const verifierCpu = validations.reduce((sum, v) => sum + (typeof v.verifier_cpu_seconds === 'number' ? v.verifier_cpu_seconds : 0), 0)
+    const seenIdentity = new Set<string>()
+    const candidates = (workerLedger.candidates ?? [])
+      .filter(c => typeof c.candidate_record_id === 'string' && typeof c.artifact === 'string')
+      .map(c => {
+        const identity = typeof c.identity_id === 'string' ? c.identity_id : null
+        let status: 'not_computed' | 'distinct' | 'duplicate' = 'not_computed'
+        if (identity !== null) {
+          status = seenIdentity.has(identity) ? 'duplicate' : 'distinct'
+          seenIdentity.add(identity)
+        }
+        const outcome = typeof c.outcome === 'string' && CANDIDATE_OUTCOMES.has(c.outcome) ? c.outcome : 'unresolved'
+        return {
+          ordinal: c.ordinal as number, candidate_record_id: c.candidate_record_id as string, artifact: c.artifact as string, outcome,
+          ...typeof c.program === 'string' ? { program: c.program } : {},
+          ...typeof c.ruleset === 'string' && c.ruleset !== '' ? { ruleset: c.ruleset } : {},
+          ...typeof c.producer_kind === 'string' && RULESET_KINDS.has(c.producer_kind) ? { producer_kind: c.producer_kind } : {},
+          identity: { status, retained_root_reference: typeof c.retained_root_reference === 'string' ? c.retained_root_reference : null },
+        }
+      })
+    const droppedSlots = (workerLedger.candidates ?? []).length - candidates.length
+    if (droppedSlots > 0) internals.stderr.write(`autotqft-run: ${String(droppedSlots)} malformed or off-stratum slot(s) have no record id and are counted in the worker ledger only\n`)
+    const validationRequests = [
+      ...validations.map(v => ({
+        ordinal: v.ordinal as number, candidate_record_id: v.candidate_record_id as string, requested_by: 'model',
+        stage: typeof v.stage === 'string' && STAGES.has(v.stage) ? v.stage : 'completion',
+        outcome: v.outcome as string, seconds: v.seconds as number, cpu_seconds: (v.cpu_seconds as number) + (typeof v.verifier_cpu_seconds === 'number' ? v.verifier_cpu_seconds : 0), policy_decision: 'allow',
+        verification_proved: v.verification_proved === true,
+      })),
+      ...policy.budget.denied_validations.filter(d => d.candidate_record_id !== null).map((d, i) => ({
+        ordinal: validations.length + i + 1, candidate_record_id: d.candidate_record_id as string, requested_by: 'model', stage: 'verification',
+        outcome: 'budget_exhausted', seconds: 0, cpu_seconds: 0, policy_decision: 'deny',
+      })),
+    ]
+    const installedProfileDigest = profilePatchDigest(config.dshHome, config.profile)
+    const bundles = [
+      bundleDigest(config.dshHome, config.profile, '@deepseek-ai/dsh-base'),
+      bundleDigest(config.dshHome, config.profile, '@autotqft/dsh-bundle'),
+      installedProfileDigest === null ? null : { name: `profile-patch:${config.profile}`, version: config.bundleVersion, digest: installedProfileDigest },
+    ]
+    if (bundles.some(b => b === null)) {
+      internals.stderr.write('autotqft-run: an installed bundle or profile patch could not be digested; recording accounting_mismatch\n')
+      terminal = 'accounting_mismatch'
+    }
+    const readOrNull = (path: string): Buffer | null => {
+      try {
+        return readFileSync(path)
+      } catch {
+        return null
+      }
+    }
+    const checkoutPatch = readOrNull(join(worker.config.checkout, 'integrations', 'dsh', 'packages', 'bundle', 'cordis.patch.yml'))
+    const checkoutProfilePatch = readOrNull(join(worker.config.checkout, 'integrations', 'dsh', 'profiles', `${config.profile}.cordis.patch.yml`))
+    const drift = profileDrift({
+      installedBundleDigest: bundles[1]?.digest ?? null, checkoutBundlePatch: checkoutPatch,
+      installedProfileDigest, checkoutProfilePatch,
+      allowed: policy.allowed, registered: registeredTools, permittedBaseTools: config.permittedBaseTools, programs: hello.programs,
+    })
+    if (drift !== null && terminal !== 'accounting_mismatch') {
+      internals.stderr.write(`autotqft-run: profile drift: ${drift}\n`)
+      terminal = 'profile_drift'
+    }
+    const cpu = process.cpuUsage(cpuStart)
+    const body = {
+      authority: AUTHORITY,
+      run_kind: 'proposing',
+      driver: { name: '@autotqft/dsh-run-surface', version: config.bundleVersion, started_utc: startedUtc, tmux_session: config.tmuxSession === '' ? null : config.tmuxSession },
+      source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: 'main-worktree', snapshot_root: null },
+      dsh: {
+        version: config.dshVersion, pinned_tag: config.pinnedTag, profile: config.profile, patch_reload: 'startup',
+        bundles: bundles.map(b => b ?? { name: 'unavailable', version: '0.0.0', digest: `sha256:${'0'.repeat(64)}` }),
+        tool_roster: [...policy.allowed].sort(), registered_tools: registeredTools,
+        route: selection.provider, model: selection.model, reasoning_effort: selection.reasoningEffort === undefined ? null : String(selection.reasoningEffort),
+        program_manifest_sha256: program?.manifest_sha256 ?? '',
+        worker: { module: hello.module, module_sha256: hello.module_sha256, python_version: hello.python_version, exit_state: worker.workerExitState },
+      },
+      program: {
+        name: worker.config.program, version: program?.version ?? '0.0.0', digest: `sha256:${program?.manifest_sha256 ?? '0'.repeat(64)}`,
+        coordinate: program?.coordinate ?? 'symmetry', heavy: hello.programs.some(p => p.heavy),
+        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
+      },
+      firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: ['source_blind', 'none'], external_rows_loaded: false },
+      budget: {
+        slots: Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
+        proposal_slots_used: policy.budget.proposal_slots_used, proposal_denials: policy.budget.proposal_denials,
+        ...policy.allocation === null ? {} : {
+          allocation: {
+            file: policy.allocation.file, sha256: policy.allocation.sha256, controller: policy.allocation.controller, changed: policy.allocation.changed,
+            deterministic_slots: policy.allocation.deterministic_slots, model_slots: policy.allocation.model_slots,
+            deterministic_slots_used: policy.budget.deterministic_slots_used, model_slots_used: policy.budget.model_slots_used,
+          },
+        },
+      },
+      session: {
+        session_id: String(agent.session.header.id ?? agent.session.header), session_log_artifact: logArtifact, session_log_sha256: logSha, event_count: ledger.event_count, assistant_messages: ledger.assistant_messages,
+        tool_calls: ledger.tool_calls.length, policy_denials: policy.budget.policy_denials, turn_end_kind: ledger.turn_end_kind, canary_denied: policy.budget.canary_denied, task_sha256: sha256(config.task),
+      },
+      validation_requests: validationRequests,
+      candidates,
+      terminal: {
+        state: terminal, seconds: (Date.now() - startedAt) / 1000, cpu_seconds: (cpu.user + cpu.system) / 1e6,
+        peak_rss_bytes: process.resourceUsage().maxRSS * 1024, written_last: true, verifier_cpu_seconds: verifierCpu,
+      },
+      scientific_authority: false, execution_authority: false, resume_authority: false, standalone_authority: false,
+    }
+    // The worker checks the manifest against the committed contract before it
+    // is written; a non-conforming manifest is the typed terminal
+    // accounting_mismatch and the violations stay beside it.
+    if (ledgerSource === 'rpc') {
+      try {
+        const verdict = await worker.call('validate_run_manifest', { manifest: { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${'0'.repeat(64)}`, body } }, 30_000) as { conforms: boolean; errors: string[] }
+        if (!verdict.conforms) {
+          internals.stderr.write(`autotqft-run: manifest violates autotqft-dsh-run@v1: ${verdict.errors.join('; ')}\n`)
+          writeFileSync(join(root, 'session', 'contract-violations.json'), JSON.stringify({ authority: AUTHORITY, errors: verdict.errors }, null, 1) + '\n')
+          body.terminal.state = 'accounting_mismatch'
+          terminal = 'accounting_mismatch'
+        }
+      } catch (error) {
+        internals.stderr.write(`autotqft-run: manifest contract check unavailable: ${error instanceof Error ? error.message : String(error)}\n`)
+        body.terminal.state = 'accounting_mismatch'
+        terminal = 'accounting_mismatch'
+      }
+    }
+    const manifest = { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${sha256(JSON.stringify(body))}`, body }
+    writeFileSync(join(root, 'autotqft-dsh-run.json'), JSON.stringify(manifest, null, 1) + '\n')
+    internals.stdout.write(`autotqft-run: ${terminal} (worker ledger from ${ledgerSource}) ${join(root, 'autotqft-dsh-run.json')}\n`)
+    exit(terminal === 'completed' ? 0 : 1)
+  }
+}
+
+export function apply(ctx: Context, config: Config): void {
+  const exit = ctx.get('appExit')
+  if (exit === undefined) throw new Error('autotqft-run-surface: the launcher must provide ctx.appExit before the tree mounts')
+  void run(ctx, config, exit).catch((error: unknown) => {
+    internals.stderr.write(`autotqft-run: ${error instanceof Error ? error.message : String(error)}\n`)
+    exit(1)
+  })
+}

@@ -1,0 +1,30 @@
+# The `autotqft` agent preset for the autotqft-web profile: the browser
+# session's agent plane. The autotqft_* program tools are registered
+# process-wide by @autotqft/dsh-bundle/tools and restricted per agent by
+# @autotqft/dsh-bundle/policy; this file adds only skills and todo. No shell,
+# filesystem, web, subagent, or workflow rows exist here.
+- id: persona
+  name: '@deepseek-ai/dsh-persona'
+  config:
+    text: >-
+      You are an untrusted proposer inside autoTQFT, a research system that
+      searches for fusion and braided fusion categories, powered by the
+      {{model}} model. You propose parameters, structured data, and programs
+      through the autotqft_* tools. You never decide validity, existence,
+      equivalence, novelty, or release: the exact completion, verification,
+      identity, and evidence owners decide after your proposal freezes. Read
+      the skill for the selected program before proposing. Your working
+      directory is empty scratch space.
+
+# The skill registry lives in the host composition; these rows register into
+# this preset's layer of it so agents on this preset get the catalog and loader.
+- id: skill-filesystem
+  name: '@deepseek-ai/dsh-skill-filesystem'
+
+- id: tool-skill
+  name: '@deepseek-ai/dsh-tool-skill'
+
+- id: tool-todo
+  name: '@deepseek-ai/dsh-tool-todo'
+  config:
+    allowParallelInProgress: true

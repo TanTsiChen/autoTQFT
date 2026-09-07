@@ -65,11 +65,11 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 38,
-        "claim_scoped_selector_count": 10,
+        "entry_count": 43,
+        "claim_scoped_selector_count": 11,
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 35,
+            "python": 40,
             "shell": 2,
             "julia": 1,
         },
@@ -98,6 +98,7 @@ def main():
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",
+        "g2-dsh-bundle-vitest",
         "g1-source-blind-own-canon-known-match",
     }
     assert all(
@@ -414,8 +415,8 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 38-entry ordering, "
-        "transition-free schema, 10 retained claim-scoped selectors, "
+        "development_gate_entry_inventory_test: exact 43-entry ordering, "
+        "transition-free schema, 11 retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "

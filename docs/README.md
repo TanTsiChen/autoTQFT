@@ -47,6 +47,11 @@ or execution history.
 - [Symmetry-native proposal lane](design/symmetry-native-proposal-lane.md):
   symmetry-coordinate construction.
 - [Ring pipeline](design/ring-pipeline.md): category-coordinate enumeration.
+- [DeepSeek Harness integration](../integrations/dsh/README.md): the
+  accepted (ADR 0054) external dsh harness as proposal host; operator,
+  developer, and troubleshooting guides, requirements, decision log, and
+  contracts; dated evidence in
+  [reports/dsh-mvp-e2e-2026-09-06.md](reports/dsh-mvp-e2e-2026-09-06.md).
 - [System overview](SYSTEM_OVERVIEW.md): relationship between the scientific
   core, evidence, knowledge base, and future product surfaces.
 - [Repository architecture](ARCHITECTURE.md): current source ownership and

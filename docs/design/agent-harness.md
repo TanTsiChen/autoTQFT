@@ -1,6 +1,8 @@
 # Typed proposal interface
 
-**Status:** active contract boundary; no generic agent scheduler is retained.
+**Status:** active contract boundary. Per [ADR 0054](../decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md)
+the external DeepSeek Harness is the proposal host; no scheduler, subagent,
+or vendor surface is load-bearing for validity.
 
 Bounded callers may produce typed proposal or realization artifacts.
 Correctness remains in deterministic contracts, verifiers, and gates; no

@@ -23,6 +23,27 @@ function _nonzero_row_hnf(matrix::Nemo.ZZMatrix)
     )
 end
 
+"""Every pivot of a row-Hermite basis equals 1.
+
+In row-Hermite form the entries above a pivot lie in `[0, pivot)`, so when
+every pivot is 1 the basis restricted to its pivot columns is exactly the
+identity matrix.  Any integer vector in the rational row span then has
+coefficients equal to its own pivot coordinates, hence integer coefficients,
+hence lies in the row lattice: the lattice is saturated.  This is the exact
+saturation proof used before the Smith form, which remains the decision for
+a basis with a pivot above 1.
+"""
+function _row_hnf_pivots_all_one(basis::Nemo.ZZMatrix)
+    for row in 1:Nemo.nrows(basis)
+        pivot = findfirst(
+            column -> !iszero(basis[row, column]),
+            1:Nemo.ncols(basis))
+        pivot === nothing && return false
+        isone(basis[row, pivot]) || return false
+    end
+    true
+end
+
 function _is_row_hnf(basis::Nemo.ZZMatrix)
     previous_pivot = 0
     for row in 1:Nemo.nrows(basis)
@@ -75,6 +96,7 @@ function validate_canonical_saturated_left_kernel(
             "the exponent matrix")
     Nemo.rank(basis) == expected_rank ||
         error("gauge-character basis rows are dependent")
+    _row_hnf_pivots_all_one(basis) && return basis
     smith = Nemo.snf(basis)
     all(
         abs(smith[index, index]) == 1

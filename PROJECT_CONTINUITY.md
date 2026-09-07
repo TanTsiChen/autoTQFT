@@ -210,6 +210,50 @@ more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
 
+### Read a nonresult from its cause chain
+
+An owner that wraps every failure in one rejection type hides the
+difference between a disproved object, an unbound domain, and a resource
+stop. A consumer must classify from the cause chain and name the stage it
+reached, or it will report a timeout as a mathematical negative.
+
+### Probe integration seams with the smallest real request
+
+A framework can refuse a whole configuration section silently, skip a
+mis-named patch row with a warning, or import one module twice under two
+names. Before trusting a composed surface, send it one minimal real request
+and bisect the configuration; a passing unit test over the same bytes proves
+nothing about the boot path.
+
+### Children share descriptors and process groups
+
+A subprocess that inherits a standard descriptor can change the shared file
+description (non-blocking mode) for the parent; a subprocess started in its
+own process group survives the parent's terminal. Give exact backends their
+own descriptors, reassert the parent's mode before reads, and stop process
+groups, not sessions.
+
+### Charge a budget for what was produced, not for what was asked
+
+A budget charged when a call is admitted spends the run on a malformed
+first attempt and denies the corrected retry. Admit within the remaining
+budget, charge on the result for what the worker actually wrote, and let a
+refused call cost nothing.
+
+### Exhaustive canonicalization dies on ties
+
+A canonical form computed by enumerating every relabeling of tied labels is
+factorial in the tie class; the rank-16 group ring has fifteen identical
+labels and never finishes. A pruned search must return the identical
+canonical form (stabilizer-orbit and bound pruning) and be qualified against
+the exhaustive one on small cases before it replaces it.
+
+### Cleanup globs must not match evidence
+
+A pattern that removes run roots must not match the report directory beside
+them. Name the directories to delete explicitly; never `rm -rf` a glob prefix
+that a sibling evidence directory also matches.
+
 ## Keep collaboration controllable
 
 Core development stays with one context-bearing main agent. Multiple agents

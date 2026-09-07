@@ -19,12 +19,13 @@ import urllib.request
 
 from autotqft.evidence import files as EVIDENCE_FILES
 from . import pointed_bicharacter as CONSTRUCTOR
+from . import finite_symmetry_task as TASK
 from . import pointed_bicharacter_response as RESPONSE
 import theory_agent_run_manifest as AGENT_RUN
 
 
-TASK_ID = "T-AI-PROPOSE-V4-S1"
-TASK_TITLE = "Real clean-context pointed-V4 S1 calibration proposal"
+TASK_ID = TASK.TASK_ID
+TASK_TITLE = TASK.TASK_TITLE
 KIND = "experimental-propose-symmetry-parameter"
 PROFILE = "finite-symmetry-pointed-v4-s1"
 BACKEND = "openai-compat"
@@ -39,24 +40,6 @@ MANIFEST_FILE = "agent-run.json"
 _HERE = Path(__file__).resolve().parent
 _PROTOTYPE = _HERE.parents[1]
 _REPOSITORY = _PROTOTYPE.parent
-_RESPONSE_SCHEMA = (
-    _PROTOTYPE / "schemas" /
-    "theory_symmetry_pointed_bicharacter_proposal_response_v1_candidate."
-    "schema.json")
-_SYSTEM_PROMPT_TEXT = """\
-You are an untrusted experimental finite-symmetry parameter proposer. You
-receive one exact bounded prompt and emit only the requested JSON document.
-For the current S1 calibration, select exactly four matrix codes from the
-supplied finite V4 stratum. You have no tools, feedback round, external
-database answer key, prior product catalogue, or verifier result.
-
-Do not emit N, F, or R coordinates and do not propose a fusion tensor outside
-the supplied stratum. Do not claim category validity, existence, completeness,
-equivalence, novelty, admission, release, or a permanent proposer role. The
-repository's deterministic constructor and exact verifier decide all
-mathematical outcomes after your response freezes. Output exactly the JSON
-document requested by the task, with no surrounding prose.
-"""
 
 
 class PointedBicharacterProposerRejected(ValueError):
@@ -67,61 +50,20 @@ def _reject(message):
     raise PointedBicharacterProposerRejected(message)
 
 
-def _read_regular_text(path, label):
-    try:
-        raw = Path(path).read_bytes()
-    except OSError as exc:
-        raise PointedBicharacterProposerRejected(
-            label + " is unavailable") from exc
-    try:
-        return raw.decode("utf-8")
-    except UnicodeError as exc:
-        raise PointedBicharacterProposerRejected(
-            label + " is not UTF-8") from exc
-
-
 def system_prompt():
-    return _SYSTEM_PROMPT_TEXT
+    return TASK.system_prompt()
 
 
 def task_prompt(task_id=TASK_ID, title=TASK_TITLE):
-    """Return the complete source-blind prompt for the fixed four-slot arm."""
-    if (
-            type(task_id) is not str or not task_id or
-            type(title) is not str or not title):
-        _reject("proposal task identity is invalid")
-    response_schema = _read_regular_text(
-        _RESPONSE_SCHEMA, "symmetry proposal response schema")
-    stratum = CONSTRUCTOR.stratum_document()
-    return "\n".join([
-        "TASK %s: %s" % (task_id, title),
-        "",
-        "BOUNDED SOURCE-BLIND V4 SYMMETRY-PARAMETER EXPERIMENT",
-        "Experiment key: " + RESPONSE.EXPERIMENT_KEY,
-        "Arm: " + RESPONSE.ARM,
-        "Producer ruleset: " + RESPONSE.PRODUCER_RULESET,
-        "",
-        "Select exactly four proposal slots from the frozen finite stratum",
-        "below. A matrix code lists m00,m01,m10,m11 for a two-by-two",
-        "matrix M over F2. The deterministic downstream constructor uses",
-        "R(a,b)=(-1)^(a^T M b) and the trivial associator. Repeated codes",
-        "are permitted but remain repeated proposal slots in the measured",
-        "denominator. Choose parameters that you hypothesize will maximize",
-        "distinct complete braided-category identities per four slots.",
-        "",
-        "Do not emit N, F, or R coordinates. Do not claim category validity,",
-        "equivalence, novelty, family coverage, or completeness. Exact",
-        "external-database rows, prior product entries, and post-freeze",
-        "comparison answers are unavailable. You have no tools or feedback.",
-        "",
-        "Frozen constructor stratum:",
-        json.dumps(stratum, indent=1, sort_keys=True),
-        "",
-        "Response schema:",
-        response_schema,
-        "",
-        "Output exactly one JSON document and no surrounding prose.",
-    ])
+    """Return the complete source-blind prompt for the fixed four-slot arm.
+
+    The bytes are owned by ``finite_symmetry_task`` (live-core) so the dsh
+    finite-symmetry arm sends the same request; this host stays tool-free.
+    """
+    try:
+        return TASK.task_prompt(task_id, title)
+    except TASK.FiniteSymmetryTaskRejected as exc:
+        raise PointedBicharacterProposerRejected(str(exc)) from exc
 
 
 def _normalized_usage(usage):

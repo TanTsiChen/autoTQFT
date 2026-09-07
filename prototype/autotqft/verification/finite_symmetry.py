@@ -15,6 +15,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
+from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.verification import closed_scalar as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -28,6 +29,7 @@ SUPPORTED_CONSTRUCTOR_ROUTES = frozenset({
     BRAIDED_TY_V4.CONSTRUCTOR_ROUTE,
     POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
     POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
+    STACKED_SCALAR.CONSTRUCTOR_ROUTE,
 })
 
 
@@ -103,7 +105,8 @@ def _require_receipt_proved(receipt, reference):
                 body["unknown_coordinates_selected"] is not False or
                 body["solver_invoked"] is not False):
             raise FiniteSymmetryVerificationRejected(
-                "finite-symmetry presentation was not exactly proved")
+                "finite-symmetry presentation was not exactly proved "
+                "(receipt outcome %s)" % body.get("outcome"))
     except FiniteSymmetryVerificationRejected:
         raise
     except (KeyError, TypeError, ValueError) as exc:

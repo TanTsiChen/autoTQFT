@@ -1,0 +1,158 @@
+---
+name: deepseek-harness
+description: Facts and operating rules for DeepSeek Harness (dsh), the pinned external agent harness autoTQFT builds on. Use whenever a task mentions dsh, DeepSeek Harness, Cordis plugins, dsh profiles/bundles/patches, the deepseek-harness Python SDK, MCP-in-dsh, dsh skills or hooks, or the autoTQFT dsh integration. Load before designing or reviewing anything that touches dsh; never answer dsh questions from memory.
+---
+
+# DeepSeek Harness (dsh) for autoTQFT
+
+dsh is an open-source agent harness by DeepSeek AI, MIT licensed, in
+developer preview with explicitly announced compatibility-breaking changes.
+It is a TypeScript/Node application on the Cordis plugin framework where every
+part of the product, including the model adapter, tool registry, session log,
+and agent loop, is a replaceable plugin. autoTQFT does not build a harness; it
+uses this one and contributes plugins, tools, skills, and hooks to it.
+
+This skill records what was read from the pinned source checkout. The
+reference files are condensed from the repository documentation at that
+version. When a reference and the checkout differ, the checkout wins; update
+the reference in the same change.
+
+## Pinned version
+
+| Coordinate | Value |
+|---|---|
+| Git tag | `dsh-v0.1.2-rc.1` |
+| Commit | `a66e4702047846cdaa10c66c9d3df3951f5ea70d` (2026-09-03) |
+| npm | `@deepseek-ai/dsh@0.1.2-rc.1` |
+| PyPI | `deepseek-harness-sdk==0.1.2rc1` and `deepseek-harness-runtime-bin==0.1.2rc1` |
+| Node | `^22.19.0 || >=24.0.0`; pnpm `11.7.0` via Corepack |
+| Python SDK | `>=3.10`, `pydantic>=2.12,<3` |
+
+Machine-readable copy: [references/pin.json](references/pin.json). The
+source checkout lives outside the repository at the path named by
+`AUTOTQFT_DSH_CHECKOUT` in `.autotqft/env.local`; never commit that path.
+Newer tags exist (`dsh-v0.1.3-alpha.1` was one day later) and are not
+published to npm or PyPI; do not float. Bumping the pin is a reviewed change:
+re-read the diff of every reference source, update the references, and
+re-run the autoTQFT dsh integration checks.
+
+## Mental model in ten lines
+
+1. A running dsh is a **plugin tree** composed at boot from ordered layers.
+2. A **profile** is a directory under `$DSH_HOME/profiles/<name>` naming an
+   ordered list of **bundles** plus the user's own `cordis.patch.yml`.
+3. A **bundle** is an npm package whose `package.json` declares
+   `dsh.bundle.patch`, a YAML patch that inserts or replaces plugin rows.
+4. Layers apply in order: each bundle patch, the profile patch, the home
+   patch, then `--patch` overlays. Later layers win per row and a patch
+   replaces a row's whole `config`.
+5. A **plugin** is a module exporting `apply(ctx)` with optional `name`,
+   `inject`, and `Config`; every registration is a reversible effect.
+6. Plugins talk through **services** on `ctx.<key>` and **typed events**
+   (`emit`, `waterfall`, `parallel`, `serial`, `bail`).
+7. **Model-visible means logged**: anything a model request sees is derived
+   from the append-only session JSONL log.
+8. Shipped profiles: `web`, `headless` (one-shot task), `sdk` (JSON-RPC over
+   stdio), `sdk-minimal`, `acp`.
+9. `dsh plugin --profile <name> add <pkg>` installs out-of-tree bundles with
+   pnpm; `--dump-config` previews the composed tree without booting.
+10. The Python SDK launches `dsh --profile sdk` as a subprocess and requires
+    an explicit `dsh_home`; it never reads `~/.dsh` silently.
+
+## How autoTQFT uses dsh
+
+- autoTQFT is one out-of-tree npm bundle, `@autotqft/dsh-bundle`
+  (`integrations/dsh/packages/bundle`), whose patch disables every base
+  tool that reaches the shell, filesystem, web, subagents, or workflows and
+  inserts four native Cordis plugins: a Python **worker bridge** (one
+  `autotqft.dshworker` process per dsh process over stdio JSON-RPC),
+  **tools** derived from program manifests (`autotqft_<program>_<verb>`),
+  a native **policy** (per-agent `restrict`, `guard`, `tools/pre-execute`
+  denials, a validation budget, an always-denied canary), and
+  **accounting**. There is no MCP server and no hooks bridge.
+- Procedural knowledge reaches the model as **skills**: one
+  `.agents/skills/program-<name>/SKILL.md` per program, copied into each
+  run's `$DSH_HOME/skills` (rank 400) because the workspace is empty scratch.
+- Two profiles: `autotqft-run` (accounted one-shot surface that writes
+  `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
+  with the `autotqft` agent preset and approval-gated validation).
+- Scientific authority never moves: dsh proposes and requests, autoTQFT's
+  completion/verification/identity/evidence owners decide.
+
+Design, requirements, and guides live in `integrations/dsh/docs/` of this
+repository, not in this skill.
+
+## Facts verified against the pinned checkout during the integration
+
+- A hand-declared `llm-pi-ai` route with an explicitly empty `models: []`
+  makes dsh refuse the whole settings section without a diagnostic; the
+  first request fails with `NO_ADAPTER`. Emit a route only with a model.
+- The OpenAI-compatible protocols use the official SDK: `openai-completions`
+  appends `/chat/completions` to `baseURL`, `openai-responses` appends
+  `/responses`. A model entry may declare `reasoningEfforts {level: wire}`;
+  `agent-default-model.reasoningEffort` selects one and the agent carries it.
+- A non-insert patch row whose `name` differs from the target row's name is
+  skipped with a `patch: name mismatch ... skipping` warning; override rows
+  by `config` or `disabled`, never by renaming.
+- `ctx.tools.restrict()` is agent-scoped only: apply it on
+  `agent/session-start` through `agent.ctx`. `ctx.tools.guard()` and
+  `tools/pre-execute` are global. `tools/pre-execute` may return `ask`,
+  which the web surface routes to its approval panel ("Waiting for
+  approval", buttons "Allow once" and "Reject").
+- The value-schema DSL of `defineTool` rejects `minimum`/`maximum` and
+  similar keywords; project parameters onto `type`, `description`, `enum`,
+  `items`, `properties`, `additionalProperties`, `default`, `examples`.
+- The `timeout-policy` guard only affects tools that declare `timeoutMs`;
+  an undeclared tool is never cut off by it.
+- The web bundle disables the base per-agent tool rows and composes each
+  session's agent from a preset (`$DSH_HOME/.agent-presets/<id>/agent.cordis.yml`;
+  `agent-presets.default` names it). Root-registered tools stay visible to
+  every agent. The web bundle prints one `dsh web:` line with a one-time
+  token; `--no-open` suppresses the browser. Session-log export exists in the
+  UI. The composer is a `div role=textbox` whose accessible name is the
+  placeholder; the stop control is "Stop generating"; the first visit shows
+  an onboarding notice with a "Continue" button.
+- `ctx.subprocess.spawn` puts the child in its own process group; killing
+  the parent's tmux session does not stop it. A child that shares a
+  standard descriptor can flip it to `O_NONBLOCK` for the parent too.
+- The Loader resolves profile packages with `nodeLinker: hoisted`, so a
+  bundle's transitive plugin packages are resolvable from the profile.
+
+## Rules when working with dsh in this repository
+
+- Read the pinned checkout, not the live `master`, and cite paths with the
+  tag. The public docs site renders client-side and returns nothing to
+  fetchers; use the in-repo `docs/` tree.
+- Treat `SAFETY.md` as binding: dsh executes model-generated commands and
+  loads third-party plugins. Run it with an isolated `DSH_HOME`, an isolated
+  workspace, least privilege, and never with autoTQFT's canonical data as the
+  writable workspace.
+- Credentials come from the environment or `$DSH_HOME/.env`
+  (`DEEPSEEK_API_KEY`, optional `DEEPSEEK_BASE_URL`); never commit them and
+  never echo them. autoTQFT's own provider variables stay in
+  `.autotqft/env.local`.
+- Telemetry is feedback-gated by default and has no redaction; set
+  `DSH_TELEMETRY_DISABLED=1` for scientific runs.
+- Third-party dsh plugins are unaudited executable code. Read the source
+  before adding one to a profile.
+- Do not vendor dsh source into this repository. Pin, install, and reference.
+
+## Reference routing
+
+Load only what the task needs.
+
+- [references/architecture.md](references/architecture.md): Cordis, layers,
+  turn flow, events, session log, core services, package map.
+- [references/cli-profiles-config.md](references/cli-profiles-config.md):
+  `dsh` commands and flags, `DSH_HOME` layout, environment variables,
+  permission and sandbox modes, telemetry, `settings.yaml` provider routes.
+- [references/python-sdk.md](references/python-sdk.md): install, the
+  `DeepSeekHarness` API, `RunResult`, patches, the JSON-RPC method set.
+- [references/extension-points.md](references/extension-points.md): tools,
+  MCP client, skills discovery and format, hooks bridges, subagents,
+  workflow, jobs, dynamic Cordis tools, headless runner.
+- [references/plugin-authoring.md](references/plugin-authoring.md): the
+  out-of-tree bundle manifest, patch file, minimal plugin, `defineTool`
+  contract, and in-repo package invariants.
+- [references/ecosystem.md](references/ecosystem.md): community skill packs
+  and guides found on 2026-09-06, their licenses, and where they are stale.

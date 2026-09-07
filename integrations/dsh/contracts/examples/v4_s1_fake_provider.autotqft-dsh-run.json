@@ -1,0 +1,202 @@
+{
+ "schema": "autotqft-dsh-run@v1",
+ "run_record_id": "autotqft-dsh-run-sha256:0000000000000000000000000000000000000000000000000000000000000000",
+ "body": {
+  "authority": "untrusted_proposal_only_no_verdict_no_writer",
+  "run_kind": "proposing",
+  "source": {
+   "commit": "5779e22100000000000000000000000000000000",
+   "dirty_tree": false,
+   "checkout_kind": "main-worktree",
+   "snapshot_root": null
+  },
+  "program": {
+   "name": "program-finite-symmetry",
+   "version": "0.1.0",
+   "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+   "coordinate": "symmetry",
+   "heavy": false,
+   "method_label": {
+    "program": "program-finite-symmetry",
+    "model": "example-model",
+    "ruleset": "pointed-v4-s1@v1",
+    "route": "relay-anthropic",
+    "feedback_round_count": 1,
+    "configured_tools": [
+     "skill",
+     "todo_write",
+     "autotqft_finite_symmetry_describe",
+     "autotqft_finite_symmetry_stratum",
+     "autotqft_finite_symmetry_propose",
+     "autotqft_finite_symmetry_materialize",
+     "autotqft_finite_symmetry_validate"
+    ]
+   }
+  },
+  "firewall": {
+   "program_class": "source_blind",
+   "loaded_classes": [
+    "source_blind",
+    "none"
+   ],
+   "external_rows_loaded": false,
+   "workspace_kind": "empty_scratch"
+  },
+  "budget": {
+   "slots": 4,
+   "max_model_calls": 1,
+   "max_output_tokens": 4096,
+   "wall_seconds": 1800,
+   "max_validation_requests": 2,
+   "max_verifier_cpu_seconds": 600,
+   "proposal_slots_used": 4,
+   "proposal_denials": 0
+  },
+  "candidates": [
+   {
+    "ordinal": 1,
+    "candidate_record_id": "theory-candidate-sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+    "artifact": "candidates/0001/candidate.json",
+    "outcome": "verifier_positive_identity_terminal",
+    "identity": {
+     "status": "distinct",
+     "retained_root_reference": "finite-symmetry-result-sha256:bbbb000000000000000000000000000000000000000000000000000000000001"
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
+   },
+   {
+    "ordinal": 2,
+    "candidate_record_id": "theory-candidate-sha256:aaaa000000000000000000000000000000000000000000000000000000000002",
+    "artifact": "candidates/0002/candidate.json",
+    "outcome": "verifier_positive_identity_terminal",
+    "identity": {
+     "status": "duplicate",
+     "retained_root_reference": "finite-symmetry-result-sha256:bbbb000000000000000000000000000000000000000000000000000000000001"
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
+   },
+   {
+    "ordinal": 3,
+    "candidate_record_id": "theory-candidate-sha256:aaaa000000000000000000000000000000000000000000000000000000000003",
+    "artifact": "candidates/0003/candidate.json",
+    "outcome": "malformed_or_off_stratum",
+    "identity": {
+     "status": "not_computed",
+     "retained_root_reference": null
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
+   },
+   {
+    "ordinal": 4,
+    "candidate_record_id": "theory-candidate-sha256:aaaa000000000000000000000000000000000000000000000000000000000004",
+    "artifact": "candidates/0004/candidate.json",
+    "outcome": "unsupported",
+    "unsupported_reason": "verifier_domain",
+    "identity": {
+     "status": "not_computed",
+     "retained_root_reference": null
+    },
+    "ruleset": "dsh-tools-on-v4-bicharacter-selection@v1",
+    "producer_kind": "untrusted_worker"
+   }
+  ],
+  "terminal": {
+   "state": "completed",
+   "seconds": 221.4,
+   "cpu_seconds": 198.7,
+   "peak_rss_bytes": 2833039360,
+   "written_last": true,
+   "verifier_cpu_seconds": 170.9
+  },
+  "scientific_authority": false,
+  "execution_authority": false,
+  "resume_authority": false,
+  "standalone_authority": false,
+  "driver": {
+   "name": "@autotqft/dsh-run-surface",
+   "version": "0.1.0",
+   "started_utc": "2026-09-06T00:00:00Z",
+   "tmux_session": "autotqft-dsh-v4-s1"
+  },
+  "dsh": {
+   "version": "0.1.2-rc.1",
+   "pinned_tag": "dsh-v0.1.2-rc.1",
+   "profile": "autotqft-sdk",
+   "patch_reload": "startup",
+   "bundles": [
+    {
+     "name": "@deepseek-ai/dsh-base",
+     "version": "0.1.2-rc.1",
+     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+     "name": "@deepseek-ai/dsh-sdk-app",
+     "version": "0.1.2-rc.1",
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+     "name": "autotqft-dsh-bundle",
+     "version": "0.1.0",
+     "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    }
+   ],
+   "tool_roster": [
+    "skill",
+    "todo_write",
+    "autotqft_finite_symmetry_describe",
+    "autotqft_finite_symmetry_stratum",
+    "autotqft_finite_symmetry_propose",
+    "autotqft_finite_symmetry_materialize",
+    "autotqft_finite_symmetry_validate"
+   ],
+   "route": "relay-anthropic",
+   "model": "example-model",
+   "reasoning_effort": null,
+   "program_manifest_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+   "worker": {
+    "module": "autotqft.dshworker",
+    "module_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+    "python_version": "3.12.3",
+    "exit_state": "disposed"
+   },
+   "registered_tools": [
+    "autotqft_finite_symmetry_describe",
+    "autotqft_finite_symmetry_materialize",
+    "autotqft_finite_symmetry_propose",
+    "autotqft_finite_symmetry_stratum",
+    "autotqft_finite_symmetry_validate",
+    "autotqft_policy_canary",
+    "skill",
+    "todo_write"
+   ]
+  },
+  "session": {
+   "session_id": "v4-s1-example",
+   "session_log_artifact": "session/session.v1.jsonl",
+   "session_log_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+   "event_count": 42,
+   "assistant_messages": 3,
+   "tool_calls": 5,
+   "turn_end_kind": "completed",
+   "policy_denials": 0,
+   "canary_denied": true,
+   "task_sha256": "7e87d1d1934d5fdff5bd76a00dbd3aa97e3611bcd9bfca81f5363e5194cd515a"
+  },
+  "validation_requests": [
+   {
+    "ordinal": 1,
+    "candidate_record_id": "theory-candidate-sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+    "requested_by": "model",
+    "stage": "retention",
+    "outcome": "verifier_positive_identity_terminal",
+    "seconds": 180.2,
+    "cpu_seconds": 170.9,
+    "policy_decision": "allow",
+    "verification_proved": true
+   }
+  ]
+ }
+}

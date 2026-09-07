@@ -19,6 +19,7 @@ from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
+from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -225,3 +226,15 @@ def complete_pointed_quadratic_z2_z4(
         completion_detail=(
             "one frozen Z2 x Z4 quadratic-form parameter materialized one "
             "complete unverified exact N/F/R presentation"))
+
+
+def complete_stacked_scalar(
+        candidate_raw, *, root, source_mode="source_blind_discovery"):
+    """Compile one Deligne-stacking parameter into complete product N/F/R."""
+    return _complete_finite_symmetry_parameter_category(
+        candidate_raw, root=root, source_mode=source_mode,
+        constructor=STACKED_SCALAR, label="stacked scalar",
+        origin_suffix=lambda parameter: "pair-" + parameter["body"]["pair_code"][:16],
+        completion_detail=(
+            "one frozen pair of retained scalar presentations materialized "
+            "one complete unverified exact Deligne-product N/F/R presentation"))

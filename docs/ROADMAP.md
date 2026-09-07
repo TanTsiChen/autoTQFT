@@ -106,7 +106,18 @@ The current executable slice is:
    the interrupted pair log is diagnostic and cannot establish equivalence or
    resume a relabelling; and
 6. keep external-database exhaustion and product activation outside this
-   critical path.
+   critical path; and
+7. keep the DeepSeek Harness integration
+   ([ADR 0054](decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
+   [requirements](../integrations/dsh/docs/PRD.md)) as a secondary lane.
+   Phases 1 through 5 have durable exit evidence (report of 2026-09-07),
+   including one accounted stacking run to a retained rank-16 root; Phase
+   3's deliverable stays partial (extension is the existing Z2 x Z4
+   constructor, gauging has no constructor, orbifold is not a
+   composition). Next steps are a boson-condensation constructor for
+   gauging and a faster automorphism census for larger products. It yields to P1-A
+   and P1-R for main-workflow time and never touches a running
+   computation.
 
 P1-A remains the primary scientific code-development lane. P1-R remains a
 required repository objective, but the completed reverse audit makes another

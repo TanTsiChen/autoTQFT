@@ -71,6 +71,10 @@ echo "suite: check_environment_test.py"
 "$PY" scripts/check_environment_test.py
 echo "suite: scripts/hooks/prepush_gate_test.py"
 "$PY" scripts/hooks/prepush_gate_test.py
+echo "suite: dsh_yield_report_test.py"
+"$PY" scripts/dsh_yield_report_test.py
+echo "suite: dsh_allocation_controller_test.py"
+"$PY" scripts/dsh_allocation_controller_test.py
 echo "suite: scientific_reference_check_test.py"
 "$PY" scripts/scientific_reference_check_test.py
 echo "suite: scientific_reference_check.py"
@@ -100,7 +104,10 @@ for t in kb_legacy_writer_boundary_test.py \
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
          numberfield_test.py \
-         autotqft/evidence/finite_symmetry_test.py; do
+         autotqft/evidence/finite_symmetry_test.py \
+         autotqft/search/finite_symmetry_task_control_test.py \
+         autotqft/identity/spine_canonical_layout_test.py \
+         autotqft/dshworker_test.py; do
     echo "suite: $t"
     "$PY" "$t"
 done

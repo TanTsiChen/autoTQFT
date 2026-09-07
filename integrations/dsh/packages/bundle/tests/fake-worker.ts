@@ -1,0 +1,44 @@
+/** A fake `ctx.autotqftWorker` for keyless tests: serves one program, records calls, never touches Python. */
+import type { WorkerHello, WorkerProgram } from '../src/protocol.js'
+import { WorkerError } from '../src/worker.js'
+
+export const PROGRAM: WorkerProgram = {
+  name: 'finite-symmetry',
+  version: '0.1.0',
+  coordinate: 'symmetry',
+  firewall_class: 'source_blind',
+  constructor_state: 'exists',
+  heavy: false,
+  manifest_sha256: 'a'.repeat(64),
+  allowed_dsh_tools: ['skill'],
+  verbs: [
+    { name: 'describe', role: 'describe', firewall_class: 'none', description: 'Describe the program.', parameters: { type: 'object', properties: {} }, output_schema: { type: 'object' } },
+    { name: 'propose', role: 'propose', firewall_class: 'source_blind', description: 'Propose slots.', parameters: { type: 'object', properties: { slots: { type: 'integer', minimum: 1, maximum: 4 } }, required: ['slots'] }, output_schema: { type: 'object' } },
+    { name: 'validate', role: 'validate', firewall_class: 'none', description: 'Validate one candidate.', parameters: { type: 'object', properties: { candidate_record_id: { type: 'string' } }, required: ['candidate_record_id'] }, output_schema: { type: 'object' } },
+    // A verb above its program's firewall class: registered by the tools plugin but never allowed by the policy.
+    { name: 'lookup', role: 'knowledge', firewall_class: 'external_rows', description: 'Read external rows.', parameters: { type: 'object', properties: {} }, output_schema: { type: 'object' } },
+  ],
+}
+
+export function fakeWorker(runRoot: string): { calls: Array<[string, Record<string, unknown>]>; service: Record<string, unknown> } {
+  const calls: Array<[string, Record<string, unknown>]> = []
+  const hello: WorkerHello = { module: 'autotqft.dshworker', module_sha256: 'b'.repeat(64), python_version: '3.12.3', checkout_commit: 'c'.repeat(40), dirty_tree: false, programs: [PROGRAM] }
+  const service = {
+    config: { python: 'python', checkout: '/checkout', runRoot, program: 'finite-symmetry', requestTimeoutMs: 1000 },
+    ready: Promise.resolve(hello),
+    hello,
+    programs: [PROGRAM],
+    workerExitState: 'disposed',
+    async call(method: string, params: Record<string, unknown>): Promise<unknown> {
+      calls.push([method, params])
+      if (method === 'finite-symmetry.propose') {
+        if (params.slots === 99) throw new WorkerError({ class: 'invalid_request', reason: 'slots out of range' }, -32010)
+        const slots = typeof params.slots === 'number' ? params.slots : 1
+        return { authority: 'untrusted_proposal_only_no_verdict_no_writer', candidates: Array.from({ length: slots }, (_, i) => ({ ordinal: i + 1, candidate_record_id: 'theory-candidate-sha256:' + String(i + 1).repeat(64), outcome: 'proposed' })) }
+      }
+      if (method === 'finite-symmetry.validate') return { authority: 'untrusted_proposal_only_no_verdict_no_writer', outcome: 'verifier_rejection' }
+      return { authority: 'untrusted_proposal_only_no_verdict_no_writer', ok: true }
+    },
+  }
+  return { calls, service }
+}

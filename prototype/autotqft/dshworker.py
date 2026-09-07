@@ -1,0 +1,263 @@
+"""One-per-session Python worker for the DeepSeek Harness integration.
+
+Speaks newline-delimited JSON-RPC 2.0 on stdio.  Dispatches program verbs to
+``autotqft.search.programs`` and validation to the public evidence bridge.
+Returns record ids, run-root paths, typed outcomes, and identity status only;
+exact bytes stay in the run root.  Every result carries the untrusted
+authority literal and no verb can write scientific state.
+
+Process hygiene: an exact backend child that shares this process's standard
+descriptors can flip them to non-blocking mode; the request reader therefore
+reasserts blocking mode on every read.  When run as a module the JSON-RPC
+channel is a private duplicate of the original stdout and the ordinary
+stdout is redirected onto stderr, so stray prints never corrupt a frame.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import traceback
+
+from autotqft.search import programs as PROGRAMS
+
+
+AUTHORITY = "untrusted_proposal_only_no_verdict_no_writer"
+FREE_EXPLORATION = "free-exploration"
+_HERE = Path(__file__).resolve()
+_REPO = _HERE.parents[2]
+
+
+class WorkerRefused(Exception):
+    """A typed nonresult: ``cls`` is an ADR 0051 class, ``reason`` one line."""
+
+    def __init__(self, cls, reason):
+        super().__init__(reason)
+        self.cls = cls
+        self.reason = reason
+
+
+def _git(*args):
+    try:
+        return subprocess.run(
+            ["git", *args], cwd=_REPO, capture_output=True, text=True,
+            check=True, timeout=30, stdin=subprocess.DEVNULL).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+class Worker:
+    def __init__(self, run_root, program):
+        self.run_root = Path(run_root).absolute() if run_root else None
+        self.program = program
+        self.registry = PROGRAMS.registry()
+        self.ledger = {"program": program, "candidates": [], "validations": [],
+                       "program_proposals": [], "errors": []}
+        if self.run_root is not None:
+            self.run_root.mkdir(parents=True, exist_ok=True)
+
+    def _served(self):
+        if self.program == FREE_EXPLORATION:
+            served = [p for p in self.registry.values()
+                      if p.manifest["constructor_state"] == "exists"]
+            if FREE_EXPLORATION in self.registry:
+                served.append(self.registry[FREE_EXPLORATION])
+            return served
+        try:
+            return [self.registry[self.program]]
+        except KeyError as exc:
+            raise WorkerRefused(
+                "invalid_request", "unknown program " + self.program) from exc
+
+    def hello(self, _params):
+        commit = _git("rev-parse", "HEAD")
+        dirty = _git("status", "--porcelain") != ""
+        return {
+            "module": "autotqft.dshworker",
+            "module_sha256": hashlib.sha256(_HERE.read_bytes()).hexdigest(),
+            "python_version": platform.python_version(),
+            "checkout_commit": commit,
+            "dirty_tree": dirty,
+            "selected_program": self.program,
+            "programs": [p.advertise() for p in self._served()],
+        }
+
+    def list_programs(self, _params):
+        served = {p.manifest["name"] for p in self._served_or_empty()}
+        return {"authority": AUTHORITY, "selected_program": self.program, "programs": [
+            {"name": p.manifest["name"], "coordinate": p.manifest["coordinate"],
+             "constructor_state": p.manifest["constructor_state"],
+             "firewall_class": p.manifest["firewall_class"],
+             "verbs": [v["name"] for v in p.manifest["verbs"]],
+             "served_in_this_session": p.manifest["name"] in served,
+             "description": p.manifest["description"]}
+            for p in self.registry.values()]}
+
+    def _served_or_empty(self):
+        try:
+            return self._served()
+        except WorkerRefused:
+            return []
+
+    def ledger_view(self, _params):
+        """The ledger without local tracebacks (those stay in the on-disk copy)."""
+        view = dict(self.ledger)
+        view["errors"] = [{k: v for k, v in e.items() if k != "traceback"}
+                          for e in self.ledger["errors"]]
+        return {"authority": AUTHORITY, **view}
+
+    def checkpoint(self):
+        """Write the on-disk ledger after every request; the manifest falls back to it."""
+        if self.run_root is None:
+            return
+        directory = self.run_root / "worker"
+        directory.mkdir(parents=True, exist_ok=True)
+        staged = directory / "ledger.json.tmp"
+        staged.write_text(json.dumps({"authority": AUTHORITY, **self.ledger}, sort_keys=True, indent=1) + "\n",
+                          encoding="utf-8")
+        os.replace(staged, directory / "ledger.json")
+
+    def validate_run_manifest(self, params):
+        """Check a run manifest against the committed `autotqft-dsh-run@v1` contract before it is written.
+
+        Returns the violations; it never writes, and conformance is not a
+        scientific statement.  The run surface records a non-empty list as the
+        typed terminal ``accounting_mismatch``.
+        """
+        manifest = params.get("manifest")
+        if not isinstance(manifest, dict):
+            raise WorkerRefused("invalid_request", "manifest must be an object")
+        errors = PROGRAMS.contract_errors(manifest, PROGRAMS.RUN_SCHEMA)
+        return {"authority": AUTHORITY, "conforms": not errors, "errors": errors[:20],
+                "schema": "autotqft-dsh-run@v1", "schema_sha256": hashlib.sha256(PROGRAMS.RUN_SCHEMA.read_bytes()).hexdigest()}
+
+    def dispatch(self, method, params):
+        if method == "hello":
+            return self.hello(params)
+        if method == "list_programs":
+            return self.list_programs(params)
+        if method == "ledger":
+            return self.ledger_view(params)
+        if method == "validate_run_manifest":
+            return self.validate_run_manifest(params)
+        if "." not in method:
+            raise WorkerRefused("invalid_request", "unknown method " + method)
+        program_name, verb = method.split(".", 1)
+        served = {p.manifest["name"]: p for p in self._served()}
+        program = served.get(program_name)
+        if program is None:
+            raise WorkerRefused(
+                "invalid_request", "program not served in this session: " +
+                program_name)
+        return program.call(verb, params, self)
+
+
+def _error(cls, reason, code):
+    return {"code": code, "message": reason, "data": {"class": cls, "reason": reason}}
+
+
+def _reassert_blocking(*streams):
+    """Undo a child's O_NONBLOCK flip on a descriptor this process shares."""
+    for stream in streams:
+        try:
+            os.set_blocking(stream.fileno(), True)
+        except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
+            continue
+
+
+def _frames(stdin):
+    """Yield one request line at a time from a descriptor or any text stream."""
+    try:
+        fd = stdin.fileno()
+    except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
+        fd = None
+    if fd is None:
+        for line in stdin:
+            yield line
+        return
+    buffer = b""
+    while True:
+        _reassert_blocking(stdin)
+        try:
+            chunk = os.read(fd, 65536)
+        except (BlockingIOError, InterruptedError):
+            continue
+        if not chunk:
+            if buffer:
+                yield buffer.decode("utf-8", "replace")
+            return
+        buffer += chunk
+        while b"\n" in buffer:
+            line, buffer = buffer.split(b"\n", 1)
+            yield line.decode("utf-8", "replace")
+
+
+def serve(stdin=sys.stdin, stdout=sys.stdout):
+    worker = Worker(os.environ.get("AUTOTQFT_RUN_ROOT", ""),
+                    os.environ.get("AUTOTQFT_PROGRAM", "finite-symmetry"))
+    for line in _frames(stdin):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            frame = json.loads(line)
+            request_id = frame.get("id")
+            method = frame["method"]
+            params = frame.get("params") or {}
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+        if method == "shutdown":
+            worker.checkpoint()
+            _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": {"ok": True}})
+            return 0
+        try:
+            result = worker.dispatch(method, params)
+            reply = {"jsonrpc": "2.0", "id": request_id, "result": result}
+        except Exception as exc:
+            if _is_refusal(exc):
+                # A typed nonresult; the class survives a __main__ import of this module.
+                worker.ledger["errors"].append({"method": method, "class": exc.cls, "reason": exc.reason})
+                reply = {"jsonrpc": "2.0", "id": request_id, "error": _error(exc.cls, exc.reason, -32010)}
+            else:  # implementation failure: traceback stays local
+                worker.ledger["errors"].append({
+                    "method": method, "class": "implementation_failure",
+                    "reason": type(exc).__name__, "traceback": traceback.format_exc()})
+                reply = {"jsonrpc": "2.0", "id": request_id,
+                         "error": _error("implementation_failure",
+                                         "worker verb failed: " + type(exc).__name__, -32011)}
+        _reassert_blocking(stdin, stdout, sys.stderr)
+        worker.checkpoint()
+        _emit(stdout, reply)
+    worker.checkpoint()
+    return 0
+
+
+def _emit(stdout, reply):
+    stdout.write(json.dumps(reply, sort_keys=True) + "\n")
+    stdout.flush()
+
+
+def main():
+    """Serve on a private duplicate of stdout; ordinary stdout joins stderr."""
+    protocol = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", buffering=1)
+    sys.stdout.flush()
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    return serve(sys.stdin, protocol)
+
+
+def _is_refusal(exc):
+    """A WorkerRefused from any import path of this module (``__main__`` or package)."""
+    return type(exc).__name__ == "WorkerRefused" and isinstance(getattr(exc, "cls", None), str) \
+        and isinstance(getattr(exc, "reason", None), str)
+
+
+if __name__ == "__main__":
+    # Run through the package module so verbs and the server share one class namespace.
+    from autotqft import dshworker as CANONICAL
+    sys.exit(CANONICAL.main())

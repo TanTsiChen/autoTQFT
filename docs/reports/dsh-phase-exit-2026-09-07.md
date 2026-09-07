@@ -7,8 +7,9 @@ Date: 2026-09-07. Branch `dsh-support`, working tree on top of `93a7e209`
 ## Outcome
 
 Every exit condition of ADR 0054 Phase 1 and of PRD section 13 Phases 1
-through 5 now has durable evidence on this machine, with the Phase 2 chain
-recorded in section 4 below. The audit of 2026-09-06 had found that the
+through 5 now has durable evidence on this machine; the Phase 2 chain
+(section 4) reached a retained rank-16 root after three exact kernel
+replacements on the Julia side and one on the Python side. The audit of 2026-09-06 had found that the
 ledger marked phases done whose exit evidence was unmet; those tasks were
 reopened through the ledger writer and closed again only against the
 artifacts named here. Nothing here certifies a category, extends a
@@ -96,8 +97,40 @@ at about a quarter of a second. The existing `scalar_identity_test.jl`
 passes unchanged, and the retained rank-4 and rank-8 roots recompute to
 identical identity subjects and parents under the new kernel.
 
-Rank-16 product chain: see the paragraph appended below once the frozen
-snapshot run under `identity-rank16-20260907-004423` ends.
+Rank-16 product chain, measured from a frozen snapshot with a declared
+identity wall budget (`identity-rank16-20260907-004423`, 90 minutes): the
+exact verifier proved the product (`verification_proved: true`) and the
+identity stage exceeded the budget, returning the typed nonresult
+`unresolved` at stage `identity`. The measured cost was not the layout
+but two later steps, both now replaced exactly (decisions 83 and 84): the
+orbit signatures recomputed invariants and serialized the full kernel basis
+once per automorphism (20160 times), and the lattice module proved
+saturation by a Smith normal form of a 3165 by 3375 basis that ran for over
+an hour; a row-Hermite basis with all pivots 1 is saturated by a
+unitriangular argument, which is the case for both rank-16 bases. With
+both changes the Julia kernel returns every identity phase for the rank-16
+product (accounted attempt `stacking-20260907-021926`, which then stalled
+in the Python re-derivation of the canonical layout and was stopped). That
+Python function (`autotqft.identity.spine`) enumerated every relabeling of
+tied labels too; it now uses an independently written exact pruned search
+(decision 85) whose payload equals the retained exhaustive one on 57 case
+variants (`spine_canonical_layout_test.py`, a G1 entry) and equals the
+Julia kernel's payload key by key on the Z2^4 ring; the retained rank-4 and
+rank-8 roots reopen with identical Python based-ring identities.
+
+Phase 2 exit evidence: accounted run root `stacking-20260907-094742`
+(tmux session `autotqft-dsh-run-stacking2`, identity budget 3600 s, retained
+roots of `s1-tools-on-20260907-001929` as inputs): one deterministic pair
+(the rank-4 V4 root with itself), completion, the qualified exact verifier,
+the SP2 identity, and root-last retention all returned;
+`verifier_positive_identity_terminal` at stage `retention` after 757 s
+(verifier CPU 429 s, run 820 s), identity `SP2-sha256-a6823394…`, the
+rank-16 root kept under `validations/0001` and reopened by the evidence
+owner as `TERMINAL_COMPLETE_VERIFIED_IDENTITY`. The MVP acceptance demo of
+decision 38 is thereby complete as well: the yield report now runs over the
+finite-symmetry and stacking manifests. The e2e stacking step keeps its
+240 s identity budget and therefore still ends `unresolved` at stage
+`identity` by design; a 1200 s budget reaches the retained root.
 
 ## 5. Defects fixed on the way
 

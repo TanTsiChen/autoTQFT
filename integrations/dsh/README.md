@@ -128,13 +128,11 @@ typed nonresult `unresolved` at stage `identity`, never a verdict),
 mounts its keyless model this way), `--dsh-home`, `--no-tmux-check` (run
 mode probes only; never for evidence runs).
 
-Known limit: the rank-16 Deligne product of the V4 root with itself (the
-smallest product the retained roots allow) is proved by the qualified exact
-verifier in about 35 s and its canonical based-ring layout now takes under
-a second, but the identity kernel's character-lattice stage does not yet
-finish for it. Stacking therefore reaches `verification_proved: true` with
-outcome `unresolved` at stage `identity` under a budget, and no positive
-terminal until that stage scales.
+Known limit: a rank-16 stacking validation (the Deligne product of the V4
+root with itself) takes about thirteen minutes, most of it in the identity
+kernel's automorphism census; give it an identity budget above that (the
+accounted evidence run used 3600 s) or it ends as the typed nonresult
+`unresolved` at stage `identity`, never as a verdict.
 
 ## Interactive end-to-end test
 

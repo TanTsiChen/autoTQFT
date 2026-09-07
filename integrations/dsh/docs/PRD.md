@@ -349,15 +349,11 @@ Met on this machine (branch `dsh-support`):
   carries stage, `verification_proved`, producer rulesets, the task digest,
   the registry's tool names, and the allocation.
 
-Not yet met:
-
-- Phase 2 exit (one stacked scalar candidate through the full chain). The
-  identity kernel's canonical layout now finishes the rank-16 product in
-  under a second (an exact pruned search qualified against the exhaustive
-  one); the character-lattice stage, which recomputes invariants and
-  serializes the kernel basis once per automorphism, is the remaining limit
-  and is being replaced by an exact deduplicated computation. The e2e
-  stacking step and the `stacking` program are unchanged until then.
+- Phase 2 exit: an accounted `stacking` run took the rank-16 Deligne
+  product of the V4 root with itself through the full chain to a retained
+  root reopened by the evidence owner, after four exact kernel replacements
+  each qualified against the implementation it replaced (decisions 82 to
+  85). The MVP acceptance demo of decision 38 is complete.
 
 Known limits, recorded honestly:
 
@@ -372,3 +368,7 @@ Known limits, recorded honestly:
    step 6 compares the dsh arm only with deterministic enumeration of the
    same stratum (the shared code `0010` reaches the same identity in both
    arms).
+5. A rank-16 stacking validation takes about thirteen minutes (verifier
+   about 35 s; the identity kernel's automorphism census and Python
+   re-derivation dominate); the e2e stacking step keeps a 240 s identity
+   budget and so ends as the typed nonresult by design.

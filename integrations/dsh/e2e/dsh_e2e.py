@@ -54,7 +54,7 @@ PLAN = [
      "request": "Please read the program-finite-symmetry skill first. Then propose one slot with a simple matrix code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
     {"program": "extension", "expect": "verifier", "retains": True,
      "request": "Please read the program-extension skill first. Then propose one slot on Z2 x Z4 with a simple parameter code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
-    {"program": "stacking", "expect": "verifier_proved", "retains": False, "needs_retained": True, "identity_budget": 240,
+    {"program": "stacking", "expect": "verifier_proved", "retains": False, "needs_retained": True, "identity_budget": 1200,
      "request": "Please read the program-stacking skill first. List the retained roots, propose one slot stacking the smallest-rank root with itself (deterministic enumeration does this), and validate that candidate. Report the typed outcome, the stage reached, and whether the exact verifier proved the product, verbatim."},
     {"program": "free-exploration", "expect": "verifier+quarantine", "retains": False,
      "request": "Please read the program-free-exploration skill and list the programs. Then propose one finite-symmetry slot with a simple matrix code and validate it. Finally call describe on free-exploration to get the manifest template, and propose a new program named near-group-z3 into quarantine using exactly that template's keys, a short skill, and a short Python source. Report every typed outcome verbatim."},

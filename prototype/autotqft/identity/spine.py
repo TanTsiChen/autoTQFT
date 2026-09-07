@@ -91,8 +91,13 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
-    """Minimize the fusion tensor over unit/duality-compatible relabelings."""
+def _canonical_based_ring_exhaustive(labels, unit, fusion_tensor):
+    """Reference: minimize the fusion tensor over every unit/duality-compatible relabeling.
+
+    Retained verbatim for the control `spine_canonical_layout_test.py`; the
+    live function `_canonical_based_ring_uncached` returns the same payload
+    by an exact pruned search (decision 82 of the dsh integration).
+    """
     if (
             not isinstance(labels, list) or not labels or
             any(not isinstance(label, str) or not label for label in labels) or
@@ -202,6 +207,362 @@ def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
             for target in range(1, rank + 1)],
         "canonical_cell_vector": list(best_vector),
         "automorphism_order": automorphism_order,
+        "N": canonical_rows,
+    }
+
+
+def _based_ring_layout_domain(labels, unit, fusion_tensor):
+    """Validate the based ring and index it for the canonical layout search."""
+    if (
+            not isinstance(labels, list) or not labels or
+            any(not isinstance(label, str) or not label for label in labels) or
+            len(set(labels)) != len(labels) or
+            not isinstance(unit, str) or unit not in labels or
+            not isinstance(fusion_tensor, list)):
+        raise ValueError("invalid based-ring identity input")
+    coefficients = {}
+    for row in fusion_tensor:
+        if (
+                not isinstance(row, list) or len(row) != 4 or
+                any(not isinstance(label, str) for label in row[:3]) or
+                any(label not in labels for label in row[:3]) or
+                not _is_int(row[3]) or row[3] <= 0):
+            raise ValueError("based-ring identity requires positive sparse N")
+        key = tuple(row[:3])
+        if key in coefficients:
+            raise ValueError("duplicate fusion coefficient in based-ring identity")
+        coefficients[key] = row[3]
+    for a in labels:
+        for b in labels:
+            expected = 1 if b == a else 0
+            if (
+                    coefficients.get((unit, a, b), 0) != expected or
+                    coefficients.get((a, unit, b), 0) != expected):
+                raise ValueError("fusion tensor does not have the declared unit")
+    dual = {}
+    for a in labels:
+        partners = [
+            b for b in labels if coefficients.get((a, b, unit), 0) == 1]
+        if (
+                len(partners) != 1 or
+                any(coefficients.get((a, b, unit), 0) not in (0, 1)
+                    for b in labels)):
+            raise ValueError("fusion-unit pairing does not define a simple dual")
+        dual[a] = partners[0]
+    if dual.get(unit) != unit or any(dual.get(dual[a]) != a for a in labels):
+        raise ValueError("fusion-unit pairing is not an involution")
+    nonunit = [label for label in labels if label != unit]
+    source_position = {label: index for index, label in enumerate(labels)}
+    self_dual = [label for label in nonunit if dual[label] == label]
+    dual_pairs = [
+        (label, dual[label]) for label in nonunit
+        if source_position[label] < source_position[dual[label]]]
+    if len(self_dual) + 2 * len(dual_pairs) != len(nonunit):
+        raise ValueError("dual-orbit partition is incomplete")
+    rank = len(labels)
+    index_of = {label: index for index, label in enumerate(labels)}
+    table = [[[0] * rank for _ in range(rank)] for _ in range(rank)]
+    for (a, b, c), value in coefficients.items():
+        table[index_of[a]][index_of[b]][index_of[c]] = value
+    return {
+        "labels": labels, "unit": index_of[unit], "rank": rank,
+        "table": table, "dual": [index_of[dual[label]] for label in labels],
+        "self_dual": [index_of[label] for label in self_dual],
+        "pairs": [(index_of[left], index_of[right]) for left, right in dual_pairs],
+        "coefficients": coefficients, "dual_labels": dual,
+    }
+
+
+def _based_ring_automorphisms(domain):
+    """Every bijection of labels fixing the unit and preserving N, as image lists.
+
+    Backtracking with forward propagation: the next source is one whose
+    image is pinned by an assigned product when such a source exists, so a
+    pointed ring costs about one node per automorphism.
+    """
+    rank, unit, table = domain["rank"], domain["unit"], domain["table"]
+    labels = [index for index in range(rank) if index != unit]
+    signature = {}
+    for x in range(rank):
+        signature[x] = (
+            x == unit,
+            tuple(sorted(table[x][b][c] for b in range(rank) for c in range(rank))),
+            tuple(sorted(table[b][x][c] for b in range(rank) for c in range(rank))),
+            tuple(sorted(table[b][c][x] for b in range(rank) for c in range(rank))),
+        )
+    image = [None] * rank
+    image[unit] = unit
+    used = [False] * rank
+    used[unit] = True
+    assigned = [unit]
+    found = []
+
+    def consistent(x, y):
+        # every fusion cell that involves x together with assigned sources
+        for a in assigned:
+            ia = image[a]
+            for b in assigned:
+                ib = image[b]
+                if (table[a][b][x] != table[ia][ib][y] or
+                        table[a][x][b] != table[ia][y][ib] or
+                        table[x][a][b] != table[y][ia][ib]):
+                    return False
+            if (table[a][x][x] != table[ia][y][y] or
+                    table[x][a][x] != table[y][ia][y] or
+                    table[x][x][a] != table[y][y][ia]):
+                return False
+        return table[x][x][x] == table[y][y][y]
+
+    def next_source():
+        remaining = [x for x in labels if image[x] is None]
+        for a in assigned:
+            for b in assigned:
+                for x in remaining:
+                    if table[a][b][x] > 0:
+                        return x
+        return remaining[0]
+
+    def visit():
+        if len(assigned) == rank:
+            found.append(tuple(image))
+            return
+        x = next_source()
+        for y in range(rank):
+            if used[y] or signature[y] != signature[x] or not consistent(x, y):
+                continue
+            image[x] = y
+            used[y] = True
+            assigned.append(x)
+            visit()
+            assigned.pop()
+            used[y] = False
+            image[x] = None
+
+    visit()
+    return found
+
+
+class _LayoutSearch:
+    """Exact lexicographic-minimum canonical layout with stabilizer-orbit and bound pruning."""
+
+    def __init__(self, domain, automorphisms):
+        self.rank = domain["rank"]
+        self.unit = domain["unit"]
+        self.table = domain["table"]
+        self.dual = domain["dual"]
+        self.automorphisms = automorphisms
+        rank = self.rank
+        self_dual = domain["self_dual"]
+        pairs = domain["pairs"]
+        pair_sources = [x for left, right in pairs for x in (left, right)]
+        first_pair = 2 + len(self_dual)
+        # owner[t]: the position whose choice determines position t (t itself, or its pair-left)
+        self.owner = {1: 1}
+        self.kind = {}
+        for t in range(2, 2 + len(self_dual)):
+            self.owner[t] = t
+            self.kind[t] = "self"
+        for index in range(len(pairs)):
+            left = first_pair + 2 * index
+            self.owner[left] = left
+            self.owner[left + 1] = left
+            self.kind[left] = "pair"
+        self.positions = [t for t in range(2, rank + 1) if self.owner[t] == t]
+        self.initial_domain = {
+            t: set(self_dual) if self.kind[t] == "self" else set(pair_sources)
+            for t in self.positions}
+        self.cells = [
+            (a, b, c)
+            for a in range(2, rank + 1) for b in range(2, rank + 1) for c in range(2, rank + 1)]
+        self.cell_index = {cell: k for k, cell in enumerate(self.cells)}
+        self.inverse = [None] * (rank + 1)
+        self.inverse[1] = self.unit
+        self.best_vector = None
+        self.best_inverse = None
+        self.best_count = 0
+        self.nodes = 0
+
+    def source_at(self, t, x):
+        return x if self.owner[t] == t else self.dual[x]
+
+    def cell_value(self, a, b, c):
+        return self.table[self.inverse[a]][self.inverse[b]][self.inverse[c]]
+
+    def scan(self, domains):
+        """Compare the determined prefix with the best vector, tightening domains of single free positions.
+
+        Returns ('prune', None) when this subtree cannot reach the best
+        vector, ('better', None) when it is already strictly smaller,
+        ('equal', None) when every cell is determined and equal, and
+        ('unknown', free) otherwise, where `free` names the unassigned
+        owner positions of the first cell the scan could not settle (the
+        search branches on the smallest of them, so the bound keeps biting).
+        """
+        best = self.best_vector
+        inverse = self.inverse
+        table = self.table
+        owner = self.owner
+        dual = self.dual
+        for k, (a, b, c) in enumerate(self.cells):
+            ia, ib, ic = inverse[a], inverse[b], inverse[c]
+            beta = best[k]
+            if ia is not None and ib is not None and ic is not None:
+                value = table[ia][ib][ic]
+                if value < beta:
+                    return "better", None
+                if value > beta:
+                    return "prune", None
+                continue
+            free = {owner[t] for t, i in ((a, ia), (b, ib), (c, ic)) if i is None}
+            if len(free) != 1:
+                return "unknown", free
+            q = free.pop()
+            admissible = set()
+            strictly = False
+            for x in domains[q]:
+                sa = ia if ia is not None else (x if owner[a] == a else dual[x])
+                sb = ib if ib is not None else (x if owner[b] == b else dual[x])
+                sc = ic if ic is not None else (x if owner[c] == c else dual[x])
+                value = table[sa][sb][sc]
+                if value < beta:
+                    strictly = True
+                    admissible.add(x)
+                elif value == beta:
+                    admissible.add(x)
+            if not admissible:
+                return "prune", None
+            domains[q] = admissible
+            if strictly:
+                return "unknown", {q}
+        return "equal", None
+
+    def placeable(self, remaining, domains):
+        """Every unassigned source still has a position it may occupy (a domain restriction can strand one)."""
+        assigned = {source for source in self.inverse[1:] if source is not None}
+        reachable = set()
+        for position in remaining:
+            for x in domains[position]:
+                reachable.add(x)
+                reachable.add(self.dual[x])
+        return all(source in reachable for source in range(self.rank) if source not in assigned)
+
+    def newly_determined(self, t, x):
+        """Values of the cells that become determined by assigning x at t, in vector order."""
+        inverse = self.inverse
+        table = self.table
+        chosen = {t: x}
+        if self.kind[t] == "pair":
+            chosen[t + 1] = self.dual[x]
+        values = []
+        for a, b, c in self.cells:
+            if a not in chosen and b not in chosen and c not in chosen:
+                continue
+            ia = chosen.get(a, inverse[a])
+            ib = chosen.get(b, inverse[b])
+            ic = chosen.get(c, inverse[c])
+            if ia is None or ib is None or ic is None:
+                continue
+            values.append(table[ia][ib][ic])
+        return tuple(values)
+
+    def orbits(self, stabilizer, candidates):
+        seen = set()
+        representatives = []
+        for x in sorted(candidates):
+            if x in seen:
+                continue
+            orbit = {g[x] for g in stabilizer} & candidates
+            seen |= orbit
+            representatives.append((min(orbit), len(orbit)))
+        return representatives
+
+    def search(self, remaining, domains, stabilizer, weight, branch=None):
+        self.nodes += 1
+        if not remaining:
+            vector = tuple(self.cell_value(a, b, c) for a, b, c in self.cells)
+            if self.best_vector is None or vector < self.best_vector:
+                self.best_vector = vector
+                self.best_inverse = list(self.inverse)
+                self.best_count = weight
+            elif vector == self.best_vector:
+                self.best_count += weight
+            return
+        t = min(remaining) if branch is None else branch
+        candidates = set(domains[t])
+        representatives = self.orbits(stabilizer, candidates)
+        ordered = sorted(
+            representatives, key=lambda item: (self.newly_determined(t, item[0]), item[0]))
+        partner = t + 1 if self.kind[t] == "pair" else None
+        rest = remaining - {t}
+        for x, orbit_size in ordered:
+            self.inverse[t] = x
+            if partner is not None:
+                self.inverse[partner] = self.dual[x]
+            child = {position: domains[position] - {x, self.dual[x]} for position in rest}
+            next_branch = None
+            if self.best_vector is not None:
+                verdict, free = self.scan(child)
+                if verdict == "prune" or not self.placeable(rest, child):
+                    self.inverse[t] = None
+                    if partner is not None:
+                        self.inverse[partner] = None
+                    continue
+                if verdict == "unknown":
+                    next_branch = min(free)
+            substabilizer = [g for g in stabilizer if g[x] == x]
+            self.search(rest, child, substabilizer, weight * orbit_size, next_branch)
+            self.inverse[t] = None
+            if partner is not None:
+                self.inverse[partner] = None
+
+
+def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
+    """Minimize the fusion tensor over unit/duality-compatible relabelings.
+
+    The same lexicographic minimum as `_canonical_based_ring_exhaustive`,
+    found by a depth-first search over canonical positions that explores
+    one representative per orbit of the pointwise stabilizer of the partial
+    assignment and prunes against the best vector by the cells it already
+    determines (a cell with one free position tightens that position's
+    domain).  `automorphism_order` is the order of the automorphism group,
+    which equals the number of minimizing relabelings; the orbit-weighted
+    count of the search must agree or the layout is refused.
+    """
+    domain = _based_ring_layout_domain(labels, unit, fusion_tensor)
+    automorphisms = _based_ring_automorphisms(domain)
+    search = _LayoutSearch(domain, automorphisms)
+    search.search(frozenset(search.positions), dict(search.initial_domain), automorphisms, 1)
+    if search.best_vector is None or search.best_inverse is None:
+        raise AssertionError("based-ring canonicalization found no relabeling")
+    if search.best_count != len(automorphisms):
+        raise AssertionError(
+            "based-ring canonicalization minimizer count disagrees with the automorphism group order")
+    rank = domain["rank"]
+    inverse = [None] + [labels[index] for index in search.best_inverse[1:]]
+    coefficients = domain["coefficients"]
+    dual_labels = domain["dual_labels"]
+    source_to_canonical = {
+        source: target for target, source in enumerate(inverse)
+        if target and source is not None}
+    canonical_rows = []
+    for a in range(1, rank + 1):
+        for b in range(1, rank + 1):
+            for c in range(1, rank + 1):
+                value = coefficients.get((inverse[a], inverse[b], inverse[c]), 0)
+                if value:
+                    canonical_rows.append([str(a), str(b), str(c), value])
+    return {
+        "schema": BASED_RING_KEY_SCHEMA,
+        "canonicalization": BASED_RING_CANONICALIZATION,
+        "rank": rank,
+        "labels": [str(index) for index in range(1, rank + 1)],
+        "unit": "1",
+        "dual_pair_count": len(domain["pairs"]),
+        "dual": [
+            str(source_to_canonical[dual_labels[inverse[target]]])
+            for target in range(1, rank + 1)],
+        "canonical_cell_vector": list(search.best_vector),
+        "automorphism_order": len(automorphisms),
         "N": canonical_rows,
     }
 

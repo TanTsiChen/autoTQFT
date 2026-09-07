@@ -25,7 +25,7 @@ The live theory implementation is:
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. On branch `dsh-support` the
 integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
-evidence for ADR 0054 Phase 1 and PRD Phases 1, 3, 4, and 5 (dated report
+evidence for ADR 0054 Phase 1 and PRD Phases 1 through 5 (dated report
 `docs/reports/dsh-phase-exit-2026-09-07.md`): one bundle (worker bridge,
 program tools, native firewall with task-slot, validation, and allocation
 budgets, accounting, an accounted run surface whose manifest the worker
@@ -41,11 +41,11 @@ allocation change (1 deterministic, 3 model-selected slots of 4) rests on
 two four-slot calibration runs and was enforced in a third. Accounted
 evidence runs of finite-symmetry, extension, and free exploration completed
 inside named tmux sessions with retained roots kept. Phase 2 (one stacked
-candidate through the full chain) is not yet met: the identity kernel's
-canonical layout, which never finished at rank 16, is replaced by an exact
-pruned search qualified against the exhaustive one on 21 rings, and the
-rank-16 product now passes that stage; its character-lattice stage is the
-remaining limit under investigation. No dsh-side output carries scientific,
+candidate through the full chain) is met as well: after four exact,
+qualified replacements in the identity kernel (pruned canonical layout on
+the Julia and Python sides, deduplicated orbit signatures, pivot-proved
+saturation), an accounted stacking run took the rank-16 Deligne product of
+the V4 root with itself to a retained root reopened by the evidence owner. No dsh-side output carries scientific,
 execution, resume, writer, or product authority.
 
 The protected P1-R108 lifecycle inventory contains 710 executable sources and

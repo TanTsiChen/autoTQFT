@@ -450,6 +450,40 @@ no eigensolve or new category search. See the
 [handoff review](reports/category-target-lattice-handoff-2026-09-07.md) for the
 selected data, assumptions and missing observations.
 
+## Category input for realization proposals
+
+Export one supported immutable retained category, using the configured
+environment and `PYTHONPATH=prototype`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_input \
+  "$AUTOTQFT_RETAINED_CATEGORY" --output "$AUTOTQFT_WORK/category-input.json"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_input \
+  "$AUTOTQFT_RETAINED_CATEGORY" --format markdown \
+  --output "$AUTOTQFT_WORK/category-input.md"
+```
+
+Set `AUTOTQFT_RETAINED_CATEGORY` to one finite-symmetry retained-result
+directory supported by the public reader, not a campaign parent, arbitrary
+N/F/R file or external database record. Output parents must already exist and
+output files must be fresh. The CLI rejects output inside the retained root,
+including through a directory symlink. Omitting `--output` writes to stdout.
+Keep outputs outside the checkout and retain the original evidence root. Both
+views carry the full category input; the exporter does not perform a physical TQFT
+interpretation or eigensolve. See the
+[input boundary](design/category-proposal-input.md) for scope and next consumers.
+
+The focused test generates three small complete categories through the real
+writer/verifier, so it requires the configured native exact runtime:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.realization.category_input_test
+```
+
+This test also checks read-only export, preserved origin and algebraic-root
+values, corrupt/missing evidence, matching human/JSON views and fresh-output
+behavior. Exporting an already retained v3 result starts no native process.
+
 ## Running claim-scoped science
 
 Before invoking a flat `prototype/*.py` or non-live Julia driver:

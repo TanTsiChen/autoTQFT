@@ -292,13 +292,14 @@ Continue incrementally from the concrete inputs and the
    not replace the numerical implementation or adopt package-specific operator
    strings as unexplained physical definitions. Extend the candidate only when
    an actual proposal or consumer exposes a missing capability.
-2. Generalize the category input of the
+2. Use the reusable [category input export](design/category-proposal-input.md)
+   alongside the qualified interpretation in the
    [concrete proposal-facing target example](design/examples/pointed-target-study.md)
-   through public retained-result readers, preserving full exact data and
-   provenance without depending on two record IDs or private theory helpers.
+   to define the next proposal consumer. The export preserves full exact data
+   and provenance without two fixed record IDs or private theory helpers.
    Keep reusable category export separate from physical interpretation:
-   it binds complete category evidence, the selected physical interpretation,
-   useful construction coordinates and an explicit input/output relation.
+   the selected study must additionally bind its physical interpretation,
+   useful construction coordinates and actual construction input/output relation.
    Confirm the initial anyon/ribbon scope and its missing absolute chiral and
    invertible information before broadening the claim. Preserve verified
    external-origin inputs without waiting for high-rank category production;

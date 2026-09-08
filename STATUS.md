@@ -110,8 +110,8 @@ and [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development) own the
 conditional observations and next integration work.
 
 The [target-to-lattice walkthrough](docs/design/examples/pointed-target-study.md)
-now exports those two complete category records through public readers, with
-N/F/R, construction parameters, exact evidence and an explicit positive ribbon
+exports two selected complete pointed category records through public readers,
+with N/F/R, construction parameters, exact evidence and an explicit positive ribbon
 interpretation. It connects the `Vec(Z2) -> Z(Vec(Z2))` reference construction
 to an explicit edge-qubit candidate and a separate staged numerical request.
 The [handoff review](docs/reports/category-target-lattice-handoff-2026-09-07.md)
@@ -139,6 +139,20 @@ was added. The initial
 scope remains anyon/ribbon evidence, with absolute chiral response and full
 physical TQFT identification unresolved.
 
+The reusable [category input exporter](docs/design/category-proposal-input.md)
+now consumes the public retained-result reader independently of those two
+record IDs. JSON and Markdown preserve complete N/F/R, construction
+parameters, candidate origin, scoped identity and evidence references.
+Physical interpretation remains explicitly unassessed by this generic view;
+the existing pointed interpretation is a separate consumer. Real strict
+pointed, nontrivial-associator quadratic and braided-TY inputs exercise the
+boundary. Historical v2 and current v3 records also export without changing
+their original bytes or starting a native process. Complete matrix, F-only
+and external-native input adapters, automated model proposal/normalization
+and numerical assessment feedback remain open. All 10 focused export tests
+pass, including protection against output inside the evidence root. The
+[integration record](docs/reports/full-chain-integration-2026-09-08.md) states
+the checked scope alongside the ordinary G0/G1 gate.
 
 PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
 checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.

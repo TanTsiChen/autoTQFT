@@ -50,9 +50,10 @@ continuing scientific role or permits physical removal. Lifecycle entries in
 enforced scientific-package/kernel boundaries and remaining operational gaps
 are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
 classification is not retention or refactor-completion evidence. Scalar and
-matrix verification now share execution and receipt reopening; complete
-large-matrix proposal/identity/result assembly still needs consolidation with
-the public scalar path.
+matrix verification now share execution and receipt reopening. The public
+cyclic matrix consumer additionally joins complete supplied sources, N/F and
+scoped source identity; this does not provide unrestricted matrix GL identity
+or finish physical contraction of the legacy corpus.
 
 ## Current position
 

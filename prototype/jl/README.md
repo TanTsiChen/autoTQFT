@@ -10,6 +10,7 @@ plane and it is not scientific authority by language choice.
 The lifecycle inventory currently marks these Julia sources `live-core`:
 
 - `exact_runtime_probe.jl`
+- `cyclic_near_group_cuntz_category_generate.jl`
 - `odd_metaplectic_so5_generate.jl`
 - `scalar_closed_driver.jl`
 - `scalar_identity_driver.jl`
@@ -22,6 +23,9 @@ The lifecycle inventory currently marks these Julia sources `live-core`:
 - `src/CanonicalIdentity.jl`
 - `src/ClosedScalar.jl`
 - `src/CoefficientFields.jl`
+- `src/CyclicNearGroupCuntzCategory.jl`
+- `src/CyclicNearGroupInvariantArtifact.jl`
+- `src/CyclicNearGroupInvariantTarget.jl`
 - `src/Exact.jl`
 - `src/IdentityDomainRegistry.jl`
 - `src/OddMetaplecticSO5.jl`
@@ -39,7 +43,10 @@ The shared Python closed-object owner also selects the general fusion/braided
 and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for
 exact bytes/values and finite progress; proposal writers no longer require a
 solver. This explicit closure does not qualify every legacy refinement in
-Verify. Complete public matrix proposal/identity/result assembly remains open.
+Verify. The public cyclic matrix consumer now joins the Cuntz generator's
+complete supplied-source output, this shared verifier and Python finite
+Corollary-5 identity. The Julia source-orbit implementation remains a selected
+qualification reference, not a repeated ordinary identity stage.
 
 `odd_metaplectic_so5_generate.jl` and `src/OddMetaplecticSO5.jl` materialize
 only the fixed published `so(5)_2` exact `N/F/R` formulas. Their local
@@ -63,7 +70,7 @@ They are not an alternate current framework. In particular:
 
 - `src/Solve.jl`, `src/Presolve.jl`, `src/MSolveEngine.jl`, and related
   drivers are generic solver research surfaces;
-- the cyclic near-group sources implement the bounded Z5/Z14 research route,
+- the remaining claim-scoped cyclic near-group sources implement the bounded Z5/Z14 research route,
   including proposal-only phase/linear-first seed refinement, exact cyclic
   branch-orbit coverage, full invariant replay, and complete Cuntz F
   compilation;

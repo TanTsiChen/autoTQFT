@@ -25,7 +25,7 @@ from typing import Any
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 import cyclic_near_group_seed_survivor_verification as SURVIVOR
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
@@ -82,25 +82,6 @@ def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value: Any) -> Any:
-    try:
-        return CI.loads_exact_json(CI.canonical_json(value))
-    except (TypeError, ValueError) as exc:
-        raise SurvivorEquivalenceRejected(
-            "survivor equivalence value is not exact JSON") from exc
-
-
-def _parse_canonical(raw: bytes, label: str) -> dict[str, Any]:
-    if not isinstance(raw, bytes):
-        _reject(label + " is not exact bytes")
-    try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (TypeError, UnicodeDecodeError, ValueError) as exc:
-        raise SurvivorEquivalenceRejected(
-            label + " is not exact JSON") from exc
-    if not isinstance(document, dict) or CI.canonical_bytes(document) != raw:
-        _reject(label + " is not canonical exact JSON")
-    return document
 
 
 @functools.lru_cache(maxsize=1)
@@ -137,7 +118,7 @@ def _put(references, raws, reference, raw, label):
             prior_reference != reference or prior_raw != raw):
         raise CI.IdentityCollisionError(
             "survivor equivalence retained unequal bytes at one identity")
-    references[artifact_id] = _copy_exact(reference)
+    references[artifact_id] = REFERENCE.copy_exact(reference)
     raws[artifact_id] = raw
 
 
@@ -148,7 +129,7 @@ def _source(root):
     root_reference = CONTRACT.artifact_reference(
         document["verification_id"], SURVIVOR.SCHEMA, root_raw)
     references = {
-        row["reference"]["artifact_id"]: _copy_exact(row["reference"])
+        row["reference"]["artifact_id"]: REFERENCE.copy_exact(row["reference"])
         for row in document["body"]["artifact_index"]
     }
     if set(references) != set(raw_by_id):
@@ -183,8 +164,8 @@ def _execution_closure(execution):
             _reject("matrix pair execution retained a non-byte artifact")
         raws[artifact_id] = raw
         try:
-            document = _parse_canonical(raw, "matrix pair artifact")
-        except SurvivorEquivalenceRejected:
+            document = CI.loads_canonical_document(raw, "matrix pair artifact")
+        except ValueError:
             continue
         for nested_id, reference in SURVIVOR._artifact_references(
                 document).items():
@@ -215,7 +196,7 @@ def _one_trace_reference(receipt, predicate_id, artifact_schema):
         if reference["artifact_schema"] == artifact_schema]
     if len(matches) != 1:
         _reject("matrix pair receipt changed a direct evidence binding")
-    return _copy_exact(matches[0])
+    return REFERENCE.copy_exact(matches[0])
 
 
 def _equivalence_id(body):
@@ -258,7 +239,7 @@ def _build_bundle(sources, resolved_family, execution, repository_commit):
         resolved_family, *resolved_family.member_ids, "fusion_category")
     if CI.canonical_bytes(pair) != pair_raw:
         _reject("matrix pair execution changed its exact pair")
-    kernel = _parse_canonical(kernel_raw, "matrix pair kernel")
+    kernel = CI.loads_canonical_document(kernel_raw, "matrix pair kernel")
     ordered_ids = [
         row["subject"]["artifact_id"] for row in pair["body"]["members"]]
     MATRIX._validate_kernel(
@@ -279,12 +260,12 @@ def _build_bundle(sources, resolved_family, execution, repository_commit):
                 source["raws"][artifact_id], "source verification artifact")
         body = source["document"]["body"]
         source_rows.append({
-            "verification": _copy_exact(source["reference"]),
+            "verification": REFERENCE.copy_exact(source["reference"]),
             "survivor_ordinal": body["survivor_ordinal"],
             "exact_invariant_coordinate_key":
                 body["exact_invariant_coordinate_key"],
-            "subject": _copy_exact(body["subject"]),
-            "parent_receipt": _copy_exact(body["verification_receipt"]),
+            "subject": REFERENCE.copy_exact(body["subject"]),
+            "parent_receipt": REFERENCE.copy_exact(body["verification_receipt"]),
         })
     for artifact_id in sorted(pair_raws):
         _put(
@@ -318,7 +299,7 @@ def _build_bundle(sources, resolved_family, execution, repository_commit):
         "frozen_parent_family": family_reference,
         "exact_presentation_pair": pair_reference,
         "pair_verification_receipt": receipt_reference,
-        "receipt": _copy_exact(receipt),
+        "receipt": REFERENCE.copy_exact(receipt),
         "matrix_pair_kernel": kernel_reference,
         "pair_receipt_outcome": receipt_body["outcome"],
         "matrix_pair_outcome": kernel["outcome"],
@@ -443,8 +424,8 @@ def _reachable_closure(start_references, reference_by_id, raw_by_id):
         reached.add(artifact_id)
         try:
             nested = SURVIVOR._artifact_references(
-                _parse_canonical(raw, "reachable artifact"))
-        except SurvivorEquivalenceRejected:
+                CI.loads_canonical_document(raw, "reachable artifact"))
+        except ValueError:
             continue
         pending.extend(nested.values())
     return reached
@@ -457,9 +438,9 @@ def reopen_equivalence(output_root: Path | str):
     output = requested.resolve(strict=True)
     if not output.is_dir():
         _reject("equivalence root is not a real directory")
-    root_raw = SURVIVOR._read_regular(
+    root_raw = FILES.read_regular(
         output / ROOT_FILE, "equivalence root")
-    document = _parse_canonical(root_raw, "equivalence root")
+    document = CI.loads_canonical_document(root_raw, "equivalence root")
     _validate_document(document)
     rows = document["body"]["artifact_index"]
     if {path.name for path in output.iterdir()} != {
@@ -476,7 +457,7 @@ def reopen_equivalence(output_root: Path | str):
     raws = {}
     for row in rows:
         path = output.joinpath(*row["file"].split("/"))
-        raw = SURVIVOR._read_regular(path, "equivalence artifact")
+        raw = FILES.read_regular(path, "equivalence artifact")
         _reference_matches(row["reference"], raw, "equivalence artifact")
         raws[row["reference"]["artifact_id"]] = raw
     body = document["body"]
@@ -489,7 +470,7 @@ def reopen_equivalence(output_root: Path | str):
     members = []
     for row in body["source_verifications"]:
         verification_raw = raws[row["verification"]["artifact_id"]]
-        verification = _parse_canonical(
+        verification = CI.loads_canonical_document(
             verification_raw, "source verification root")
         SURVIVOR._validate_bundle_document(verification)
         if (
@@ -537,10 +518,10 @@ def reopen_equivalence(output_root: Path | str):
             body["exact_presentation_pair"]["artifact_id"]]:
         _reject("persisted exact presentation pair changed")
     receipt_raw = raws[body["pair_verification_receipt"]["artifact_id"]]
-    if _parse_canonical(receipt_raw, "persisted pair receipt") != body[
+    if CI.loads_canonical_document(receipt_raw, "persisted pair receipt") != body[
             "receipt"]:
         _reject("persisted pair receipt bytes changed")
-    kernel = _parse_canonical(
+    kernel = CI.loads_canonical_document(
         raws[body["matrix_pair_kernel"]["artifact_id"]],
         "persisted matrix pair kernel")
     ordered_ids = [
@@ -564,7 +545,7 @@ def _persist_bundle(output_root, document, raws):
         _reject("equivalence output root is not fresh and empty")
     artifacts = output_root / ARTIFACT_DIRECTORY
     artifacts.mkdir(mode=0o700)
-    SURVIVOR._sync_directory(output_root)
+    FILES.fsync_directory(output_root)
     by_id = {
         row["reference"]["artifact_id"]: row
         for row in document["body"]["artifact_index"]}
@@ -575,10 +556,10 @@ def _persist_bundle(output_root, document, raws):
         raw = raws[artifact_id]
         _reference_matches(row["reference"], raw, "equivalence artifact")
         path = output_root.joinpath(*row["file"].split("/"))
-        SURVIVOR._write_new(path, raw)
-    SURVIVOR._sync_directory(artifacts)
-    SURVIVOR._write_new(output_root / ROOT_FILE, CI.canonical_bytes(document))
-    SURVIVOR._sync_directory(output_root)
+        FILES.write_bytes_new(path, raw)
+    FILES.fsync_directory(artifacts)
+    FILES.write_bytes_new(output_root / ROOT_FILE, CI.canonical_bytes(document))
+    FILES.fsync_directory(output_root)
     reopened = reopen_equivalence(output_root)
     if reopened != document:
         _reject("equivalence bundle changed after root publication")

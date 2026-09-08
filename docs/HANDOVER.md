@@ -30,6 +30,13 @@ small parameter can often be completed cheaply to full exact data. “Rapid”
 does not weaken the terminal requirement: a retained braided category still
 needs complete exact `N/F/R`, exact verification, and identity accounting.
 
+There are two qualified result profiles, not two verification frameworks:
+scalar braided finite-symmetry results and supplied-source cyclic matrix
+fusion results. Both use the shared closed-object owner. The latter has full
+N/F and a Corollary-5 source identity, not braiding or unrestricted GL. Use
+the [documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
+assembly scripts, and never infer a broader identity or novelty claim.
+
 ## Current code map
 
 The active Python implementation is under `prototype/autotqft/`:

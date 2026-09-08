@@ -20,7 +20,6 @@ import functools
 import hashlib
 import os
 from pathlib import Path
-import stat
 import subprocess
 import sys
 from typing import Any
@@ -28,7 +27,7 @@ from typing import Any
 import jsonschema
 from referencing import Registry, Resource
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 import db_schema
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
@@ -115,25 +114,6 @@ def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value: Any) -> Any:
-    try:
-        return CI.loads_exact_json(CI.canonical_json(value))
-    except (TypeError, ValueError) as exc:
-        raise SurvivorVerificationRejected(
-            "survivor verification value is not exact JSON") from exc
-
-
-def _parse_canonical(raw: bytes, label: str) -> dict[str, Any]:
-    if not isinstance(raw, bytes):
-        _reject(label + " is not exact bytes")
-    try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (TypeError, UnicodeDecodeError, ValueError) as exc:
-        raise SurvivorVerificationRejected(
-            label + " is not exact JSON") from exc
-    if not isinstance(document, dict) or CI.canonical_bytes(document) != raw:
-        _reject(label + " is not canonical exact JSON")
-    return document
 
 
 def _parse_schema(raw: bytes, label: str) -> dict[str, Any]:
@@ -147,20 +127,11 @@ def _parse_schema(raw: bytes, label: str) -> dict[str, Any]:
     return document
 
 
-def _read_regular(path: Path, label: str) -> bytes:
-    try:
-        metadata = path.lstat()
-    except OSError as exc:
-        raise SurvivorVerificationRejected(label + " is unavailable") from exc
-    if not stat.S_ISREG(metadata.st_mode):
-        _reject(label + " is not a regular file")
-    return path.read_bytes()
-
 
 @functools.lru_cache(maxsize=1)
 def _bundle_schema_validator():
     schema = _parse_schema(
-        _read_regular(_SCHEMA_PATH, "verification schema"),
+        FILES.read_regular(_SCHEMA_PATH, "verification schema"),
         "verification schema")
     jsonschema.Draft202012Validator.check_schema(schema)
     return jsonschema.Draft202012Validator(schema)
@@ -173,7 +144,7 @@ def _source_schema_validators():
     for filename in _SOURCE_SCHEMA_FILES:
         path = _SCHEMA_DIRECTORY / filename
         schema = _parse_schema(
-            _read_regular(path, "source schema"), "source schema")
+            FILES.read_regular(path, "source schema"), "source schema")
         jsonschema.Draft202012Validator.check_schema(schema)
         registry = registry.with_resource(
             schema["$id"], Resource.from_contents(schema))
@@ -221,7 +192,7 @@ def _artifact_references(value: Any) -> dict[str, dict[str, Any]]:
                 if prior is not None and prior != item:
                     _reject(
                         "verification closure has unequal repeated references")
-                references[artifact_id] = _copy_exact(item)
+                references[artifact_id] = REFERENCE.copy_exact(item)
                 return
             for key in sorted(item):
                 visit(item[key])
@@ -272,7 +243,7 @@ def _run_replay(
     if not completed.stdout.endswith(b"\n") or completed.stdout.count(b"\n") != 1:
         _reject("the compilation replay stdout protocol changed")
     raw = completed.stdout[:-1]
-    _parse_canonical(raw, "compilation replay")
+    CI.loads_canonical_document(raw, "compilation replay")
     return raw
 
 
@@ -340,14 +311,14 @@ def _load_validated_source(
     if {path.name for path in compilation_root.iterdir()} != {
             "spec.json", "compilation.json"}:
         _reject("compilation root is incomplete or contains extra files")
-    inventory_raw = _read_regular(inventory_path, "survivor inventory")
-    compilation_raw = _read_regular(
+    inventory_raw = FILES.read_regular(inventory_path, "survivor inventory")
+    compilation_raw = FILES.read_regular(
         compilation_root / "compilation.json", "compilation receipt")
-    spec_raw = _read_regular(compilation_root / "spec.json", "compiled spec")
-    inventory = _parse_canonical(inventory_raw, "survivor inventory")
-    compilation = _parse_canonical(compilation_raw, "compilation receipt")
-    spec = _parse_canonical(spec_raw, "compiled spec")
-    replay = _parse_canonical(replay_raw, "compilation replay")
+    spec_raw = FILES.read_regular(compilation_root / "spec.json", "compiled spec")
+    inventory = CI.loads_canonical_document(inventory_raw, "survivor inventory")
+    compilation = CI.loads_canonical_document(compilation_raw, "compilation receipt")
+    spec = CI.loads_canonical_document(spec_raw, "compiled spec")
+    replay = CI.loads_canonical_document(replay_raw, "compilation replay")
     _validate_schema(
         inventory,
         "cyclic_near_group_seed_survivor_inventory_v1_candidate.schema.json",
@@ -413,7 +384,7 @@ def _put_artifact(
     if prior_reference is not None and (
             prior_reference != reference or prior_raw != raw):
         _reject("equal verification artifact identity has unequal bytes")
-    references[artifact_id] = _copy_exact(reference)
+    references[artifact_id] = REFERENCE.copy_exact(reference)
     raws[artifact_id] = raw
 
 
@@ -479,13 +450,13 @@ def _build_verification_bundle(source, execution):
         "authority": _AUTHORITY,
         "repository_commit": source["repository_commit"],
         "clean_repository_observed": True,
-        "inventory": _copy_exact(source["inventory"]),
-        "compilation": _copy_exact(source["compilation"]),
-        "compilation_replay": _copy_exact(source["compilation_replay"]),
+        "inventory": REFERENCE.copy_exact(source["inventory"]),
+        "compilation": REFERENCE.copy_exact(source["compilation"]),
+        "compilation_replay": REFERENCE.copy_exact(source["compilation_replay"]),
         "survivor_ordinal": source["survivor_ordinal"],
         "exact_invariant_coordinate_key":
             source["exact_invariant_coordinate_key"],
-        "subject": _copy_exact(source["subject"]),
+        "subject": REFERENCE.copy_exact(source["subject"]),
         "spec_byte_count": source["spec_byte_count"],
         "spec_sha256": source["spec_sha256"],
         "fusion_nonzero_row_count": source["fusion_nonzero_row_count"],
@@ -494,7 +465,7 @@ def _build_verification_bundle(source, execution):
         "maximum_fusion_multiplicity":
             source["maximum_fusion_multiplicity"],
         "verification_receipt": receipt_reference,
-        "receipt": _copy_exact(receipt),
+        "receipt": REFERENCE.copy_exact(receipt),
         "verification_outcome": receipt_body["outcome"],
         "fusion_coherence_outcome": fusion_outcome,
         "general_matrix_verifier_executed": True,
@@ -603,19 +574,6 @@ def _validate_bundle_document(document: dict[str, Any]):
     return document
 
 
-def _sync_directory(path: Path) -> None:
-    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-
-
-def _write_new(path: Path, raw: bytes) -> None:
-    with path.open("xb") as handle:
-        handle.write(raw)
-        handle.flush()
-        os.fsync(handle.fileno())
 
 
 def _paths_overlap(first: Path, second: Path) -> bool:
@@ -638,7 +596,7 @@ def _fresh_output_root(path: Path) -> Path:
     if _paths_overlap(output, _REPO):
         _reject("verification output overlaps the source repository")
     output.mkdir(mode=0o700)
-    _sync_directory(parent)
+    FILES.fsync_directory(parent)
     return output
 
 
@@ -651,7 +609,7 @@ def _persist_bundle(
         _reject("verification output root is not fresh and empty")
     artifacts = output_root / ARTIFACT_DIRECTORY
     artifacts.mkdir(mode=0o700)
-    _sync_directory(output_root)
+    FILES.fsync_directory(output_root)
     by_id = {
         row["reference"]["artifact_id"]: row
         for row in document["body"]["artifact_index"]}
@@ -662,10 +620,10 @@ def _persist_bundle(
         raw = raws[artifact_id]
         _reference_matches(row["reference"], raw, "verification artifact")
         path = output_root.joinpath(*row["file"].split("/"))
-        _write_new(path, raw)
-    _sync_directory(artifacts)
-    _write_new(output_root / ROOT_FILE, CI.canonical_bytes(document))
-    _sync_directory(output_root)
+        FILES.write_bytes_new(path, raw)
+    FILES.fsync_directory(artifacts)
+    FILES.write_bytes_new(output_root / ROOT_FILE, CI.canonical_bytes(document))
+    FILES.fsync_directory(output_root)
     reopened = reopen_verification(output_root)
     if reopened != document:
         _reject("verification bundle changed after root publication")
@@ -674,13 +632,13 @@ def _persist_bundle(
 
 def _validate_persisted_source_bindings(
         body: dict[str, Any], raw_by_id: dict[str, bytes]) -> None:
-    inventory = _parse_canonical(
+    inventory = CI.loads_canonical_document(
         raw_by_id[body["inventory"]["artifact_id"]],
         "persisted survivor inventory")
-    compilation = _parse_canonical(
+    compilation = CI.loads_canonical_document(
         raw_by_id[body["compilation"]["artifact_id"]],
         "persisted compilation receipt")
-    replay = _parse_canonical(
+    replay = CI.loads_canonical_document(
         raw_by_id[body["compilation_replay"]["artifact_id"]],
         "persisted compilation replay")
     if (
@@ -712,8 +670,8 @@ def _reopen_verification_bytes(output_root: Path | str):
     output = requested.resolve(strict=True)
     if not output.is_dir():
         _reject("verification root is not a real directory")
-    root_raw = _read_regular(output / ROOT_FILE, "verification root")
-    document = _parse_canonical(root_raw, "verification root")
+    root_raw = FILES.read_regular(output / ROOT_FILE, "verification root")
+    document = CI.loads_canonical_document(root_raw, "verification root")
     _validate_bundle_document(document)
     rows = document["body"]["artifact_index"]
     expected_root_entries = {ROOT_FILE, ARTIFACT_DIRECTORY}
@@ -728,13 +686,13 @@ def _reopen_verification_bytes(output_root: Path | str):
     raw_by_id = {}
     for row in rows:
         path = output.joinpath(*row["file"].split("/"))
-        raw = _read_regular(path, "verification artifact")
+        raw = FILES.read_regular(path, "verification artifact")
         _reference_matches(row["reference"], raw, "verification artifact")
         raw_by_id[row["reference"]["artifact_id"]] = raw
     receipt = document["body"]["receipt"]
     receipt_raw = raw_by_id[
         document["body"]["verification_receipt"]["artifact_id"]]
-    if _parse_canonical(receipt_raw, "persisted verification receipt") != receipt:
+    if CI.loads_canonical_document(receipt_raw, "persisted verification receipt") != receipt:
         _reject("persisted verification receipt bytes changed")
     subject_raw = raw_by_id[document["body"]["subject"]["artifact_id"]]
     if (
@@ -764,11 +722,11 @@ def _proved_parent_member(document, raw_by_id):
     receipt_reference = body["verification_receipt"]
     subject_raw = raw_by_id[subject["artifact_id"]]
     receipt_raw = raw_by_id[receipt_reference["artifact_id"]]
-    receipt = _parse_canonical(receipt_raw, "proved parent receipt")
+    receipt = CI.loads_canonical_document(receipt_raw, "proved parent receipt")
     if receipt != body["receipt"]:
         _reject("proved parent receipt differs from the verified bundle")
     return {
-        "subject_reference": _copy_exact(subject),
+        "subject_reference": REFERENCE.copy_exact(subject),
         "subject_bytes": subject_raw,
         "receipt": receipt,
     }

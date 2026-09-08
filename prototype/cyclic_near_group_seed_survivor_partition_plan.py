@@ -19,6 +19,7 @@ census, resume, release, writer, or product authority.
 from __future__ import annotations
 
 import cyclic_near_group_seed_survivor_verification as SURVIVOR
+from autotqft.evidence import exact_json as CI
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 
 
@@ -120,7 +121,7 @@ def complete_inventory_scope_from_reopened_verifications(output_roots):
         }
 
     try:
-        inventory = SURVIVOR._parse_canonical(
+        inventory = CI.loads_canonical_document(
             common_inventory_raw, "selected survivor inventory")
         rows = inventory["body"]["survivors"]
         declared_count = inventory["body"][

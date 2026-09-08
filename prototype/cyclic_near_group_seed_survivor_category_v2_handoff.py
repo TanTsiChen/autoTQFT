@@ -37,6 +37,7 @@ import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
 from autotqft.verification import closed_object as OBJECT
+from autotqft.evidence import files as FILES
 
 
 class SurvivorCategoryV2HandoffRejected(ValueError):
@@ -388,7 +389,7 @@ def _z5_category_v2_profile_registry():
 
 
 def _bound_raw(path, reference, label):
-    raw = SURVIVOR._read_regular(path, label)
+    raw = FILES.read_regular(path, label)
     try:
         observed = CONTRACT.artifact_reference(
             reference["artifact_id"], reference["artifact_schema"], raw,

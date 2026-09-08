@@ -82,9 +82,10 @@ more cheaply.
    domain, braiding and A1 consumers. Scalar/matrix execution is now merged,
    with full consumer, complete N/F/R mutation and ordinary-gate qualification.
    Shared native input/output now removes serialization-only solver loading
-   from cyclic source/compilation/orbit consumers. Next address complete matrix
-   proposal/identity/result assembly and remaining operational dependencies
-   by actual mathematical use. Preserve the whole proposition and retire each
+   from cyclic source/compilation/orbit consumers. The supplied-source cyclic
+   matrix consumer now has public completion, scoped identity and retained
+   evidence owners. Next retire a real predecessor cluster and resolve
+   remaining operational dependencies by actual mathematical use. Preserve the whole proposition and retire each
    predecessor, without wrappers. Language changes belong in these measured
    cutovers, not a later blanket rewrite. Physical contraction cannot wait for
    R4/Z14, and classification alone does not complete it.
@@ -145,11 +146,26 @@ correctness, completeness and safe memory growth remain prerequisites.
 | 1 | Public retained-result prerequisite — qualified | One outer completion call, frozen complete proof/identity bindings, no algebra on new-result reopen, corruption/interruption and historical controls pass. New v3 storage replaces reconstruction on that read path; internal constructor repetitions remain explicit, and the shared execution cut is qualified below. This functional correction is not physical contraction. |
 | 1a | Bounded external FP validation — qualified | Six selected records, all ten reviewed contradictions and positive controls agree across independent kernels; malformed-selection, complete-field accounting and ordinary development controls pass. No full-corpus rerun or admission framework was required. Expand selected external work later without displacing orders 2–3. |
 | 2 | Fixed-branch source and complete cold consumer — qualified | Fresh source derivation, complete N/F, full verification, scoped identity join and entire scientific-output comparison return. Four stage costs total 4,570.690 parent-monotonic seconds; all fit the current approximately 32-GB budget. Preserve raw timing caveats and old benchmark failures. Further optional field reuse must not displace the scheduled R4 unit or physical cuts. |
-| 2a | Shared closed-object execution and proof join — qualified | Both Python predecessors are removed; native kernels, complete controls and historical reads remain. The receipt cannot contradict its kernel or omit braiding. Public complete matrix result assembly remains open. |
-| 2b | Shared native input/output and solver-dependency cut — qualified | One byte/value/proposal/progress owner replaces the copies without a predecessor wrapper. Complete generated files, 13 full kernel comparisons and old retained reads agree. The stale current boundary index is corrected; parser/persisted-pair and ordinary-gate controls pass. Continue complete matrix assembly and actual remaining operational dependencies. |
-| 3 | R4 exact elimination closed; next unit is degree-aware unit-lattice coordinates | All 44 post-localization substitutions, complete residuals and nonzero conditions independently replay. The full 79-variable/5,273-generator presentation still reaches 300 seconds and degree grows to 110. Residual unit binomials have rank 19 on 24 unit coordinates, all Smith factors/constants one. Reuse existing Toric machinery to construct and reverse-replay a five-coordinate unit parametrization on the entire ideal, measuring support/degree cost before a bounded complete comparison. No discarded equations, default promotion, longer sweep or generic-completion claim. |
+| 2a | Shared closed-object execution and proof join — qualified | Both Python predecessors are removed; native kernels, complete controls and historical reads remain. The receipt cannot contradict its kernel or omit braiding. The shared proof owner is also used by the public cyclic matrix consumer below. |
+| 2b | Shared native input/output and solver-dependency cut — qualified | One byte/value/proposal/progress owner replaces the copies without a predecessor wrapper. Complete generated files, 13 full kernel comparisons and old retained reads agree. The stale current boundary index is corrected; parser/persisted-pair and ordinary-gate controls pass. The cyclic matrix assembly is qualified below; continue actual remaining operational dependency cuts. |
+| 2c | Public supplied-source cyclic matrix consumer — complete controls pass | Complete N/F, shared positive proof, Python Corollary-5 source orbit and no-algebra reopen now form one public consumer. Three complete controls, four native/Python orbit differentials and all old complete Z14 bytes agree. This adds four sources/308 net lines, so physical contraction remains mandatory; do not call it completed refactoring. |
+| 3 | R4 unit-coordinate experiment — terminal, generic solver still open | The complete 79-variable ideal maps to 60 coordinates through an independently proved Laurent quotient-algebra isomorphism; the full basis input is 61 variables/5,126 generators after the required inverse equation. Degree falls to 73. Both 300-second basis arms remain nonterminal; reduced-arm RSS grows to 15.96 GiB. Inspect coefficient/basis growth and exact coordinate choices before another full comparison. No speedup/default promotion or generic R4 claim. |
 | 4 | Integrated scientific/architecture checkpoint | Review the resulting whole framework, complete outputs and physical contraction; update/review current repo documentation and the exact intended publication diff. This checkpoint does not wait for complete R4 enumeration. |
-| 5 | Next non-exhausted search question and scoped secondary work | Qualify its complete endpoint, freeze equal information and accounting, then compare methods. Continue Z5, selected external evidence and a reviewed realization consumer without requiring all of R4 to finish. |
+| 5 | Screen the ten unresolved Z14 branch orbits before model allocation | Fresh enumeration gives 36 base branches/12 automorphism orbits; the closed branch and its conjugate account for two. Apply complete exact necessary conditions to the remaining ten, then freeze an unsolved proposal question, strong deterministic floor and complete endpoint cost. Continue scoped Z5/external work without waiting for R4. |
+
+The [September 8 matrix qualification](reports/cyclic-matrix-public-consumer-2026-09-08.md)
+and [R4 comparison](reports/r4-unit-coordinate-comparison-2026-09-08.md) record
+these increments. Shared scientific semantics (#25/#19/#22) are repaired locally;
+#21's persistent native/control stream separation remains a launch prerequisite.
+Do not let another optional campaign displace a real physical consumer retirement.
+
+The next physical cut should target the Z5-specific fresh verification and
+archive-assembly glue now that a public supplied-source matrix result exists.
+First bind its complete inventory member to the same source and every N/F
+coordinate, qualify a fresh complete Z5 endpoint and its actual C7/partition
+consumers, then retire the duplicate fresh-run owner. Preserve any still-needed
+historical reader and the real general-GL mathematics. Merely reusing a few
+file helpers or adding a generic result facade does not satisfy this cut.
 
 This is an implementation order, not a promise that an unproved R4 reduction
 will succeed. A discriminating failure ends that proposed method, remains

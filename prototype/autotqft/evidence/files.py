@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 
 
 GUARDED_REPOSITORY_ROOTS = (
@@ -60,3 +61,16 @@ def fsync_directory(path):
         os.fsync(descriptor)
     finally:
         os.close(descriptor)
+
+
+def read_regular(path, label="retained evidence"):
+    """Read a stable ordinary file, refusing symlinks and special leaves."""
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError(label + " is not a regular file")
+    raw = path.read_bytes()
+    after = path.lstat()
+    if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
+            after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+        raise ValueError(label + " changed during read")
+    return raw

@@ -36,7 +36,7 @@ The live Python code is under `prototype/autotqft/`:
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
 | `completion` | request/bundle accounting and deterministic materialization | complete one supported symmetry parameter into a process-local exact proposal batch |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
-| `identity` | based-ring spine, gauge lattice, and complete scalar SP2 | compute or validate identity for the same frozen complete spec |
+| `identity` | based-ring spine, gauge lattice, complete scalar SP2 and scoped cyclic source orbits | compute or validate identity at the declared scope for the same complete proof |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
 
@@ -62,7 +62,25 @@ Historical v2 results retain their original source-reconstruction check because
 they did not save all those bytes. They and their schema are not rewritten.
 The reader accepts both versions, and retained references use the actual
 record's version. This is not a blanket current-code invalidation rule for
-completed databases. The matrix route below is not already integrated here.
+completed databases. Scalar and matrix identity profiles are not interchangeable.
+
+The complete cyclic matrix entrypoint is
+`autotqft.evidence.cyclic_near_group.run` (and `reopen`). Its completion owner
+runs the existing full source/Cuntz constructor, its verification is the shared
+closed-object owner, and its Python identity owner enumerates the finite
+Corollary-5 source orbit. The existing method-labelled source, complete spec,
+generation receipt and full verification directory precede `IDENTITY.json`.
+There is no new version envelope or partial resume. Reopen checks every recorded
+join and the whole permutation orbit without algebra or today's source pins.
+The input must already be a complete exact source proposal; proposing b and
+allocating model work remain upstream. F-only and source-scope restrictions
+are explicit, not a second scalar SP2 or general GL implementation.
+
+The constructor driver and its three cyclic Cuntz/invariant/target modules are
+now explicitly owned native dependencies. Their source/complete-output controls
+qualify this consumer, not every other function or family. The old Julia orbit
+function remains the selected differential reference; ordinary cyclic identity
+no longer starts Julia or repeats source equations.
 
 The live exact Julia closure is intentionally narrow:
 

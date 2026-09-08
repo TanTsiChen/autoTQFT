@@ -341,7 +341,23 @@ checks the recorded complete closure without new algebra or comparison with
 today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;
 an interrupted root is not resumable. Neither command computes category
 identity or novelty. Exact source-orbit identity still needs its complete
-parent-F and positive verification join; the roadmap owns trial execution order.
+parent-F and positive verification join. The public cyclic entrypoint supplies
+that join for one existing exact-invariant artifact:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  run EXACT-INVARIANTS.json FRESH-CYCLIC-RESULT
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  reopen FRESH-CYCLIC-RESULT
+```
+
+It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
+qualified alternative), performs full construction/verification, and writes
+`IDENTITY.json` last. An interrupted root is incomplete and is never resumed.
+Reopen does not launch Julia. This fusion-only cyclic source identity is not
+braiding, unrestricted GL, novelty or a product result. Known-heavy inputs
+still require the frozen-copy/tmux/process-group policy above; no hidden
+per-call timeout or supervisor is installed. The roadmap owns trial execution order.
 
 For an already PROVED complete multiplicity-free N/F presentation, use
 `autotqft.identity.complete_scalar.compute_complete_scalar_fusion_identity`

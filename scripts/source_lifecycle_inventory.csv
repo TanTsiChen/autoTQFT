@@ -58,10 +58,13 @@ prototype/autotqft/backends/julia_process.py,live-core
 prototype/autotqft/backends/julia_process_test.py,claim-scoped
 prototype/autotqft/completion/__init__.py,live-core
 prototype/autotqft/completion/contract.py,live-core
+prototype/autotqft/completion/cyclic_near_group.py,live-core
 prototype/autotqft/completion/finite_symmetry.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core
+prototype/autotqft/evidence/cyclic_near_group.py,live-core
+prototype/autotqft/evidence/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/evidence/exact_json.py,live-core
 prototype/autotqft/evidence/files.py,live-core
 prototype/autotqft/evidence/finite_symmetry.py,live-core
@@ -70,6 +73,7 @@ prototype/autotqft/evidence/reference.py,live-core
 prototype/autotqft/identity/__init__.py,live-core
 prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped
+prototype/autotqft/identity/cyclic_near_group.py,live-core
 prototype/autotqft/identity/lattice.py,live-core
 prototype/autotqft/identity/spine.py,live-core
 prototype/autotqft/identity/spine_canonical_layout_test.py,claim-scoped
@@ -293,7 +297,7 @@ prototype/jl/category_l0_release_fixture.jl,claim-scoped
 prototype/jl/causal_survivor_scalar_identity_driver.jl,claim-scoped
 prototype/jl/class_orbit_rebaseline.jl,claim-scoped
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_cuntz_category_generate.jl,claim-scoped
+prototype/jl/cyclic_near_group_cuntz_category_generate.jl,live-core
 prototype/jl/cyclic_near_group_cuntz_category_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_equation_target_generate.jl,claim-scoped
 prototype/jl/cyclic_near_group_equation_target_generate_test.jl,claim-scoped
@@ -406,9 +410,9 @@ prototype/jl/src/ChildCharts.jl,claim-scoped
 prototype/jl/src/ClosedScalar.jl,live-core
 prototype/jl/src/CoefficientFields.jl,live-core
 prototype/jl/src/CyclicNearGroupCorollary5Equivalence.jl,claim-scoped
-prototype/jl/src/CyclicNearGroupCuntzCategory.jl,claim-scoped
-prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,claim-scoped
-prototype/jl/src/CyclicNearGroupInvariantTarget.jl,claim-scoped
+prototype/jl/src/CyclicNearGroupCuntzCategory.jl,live-core
+prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,live-core
+prototype/jl/src/CyclicNearGroupInvariantTarget.jl,live-core
 prototype/jl/src/CyclicNearGroupSeedEvaluation.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupSeedExperimentArtifact.jl,claim-scoped

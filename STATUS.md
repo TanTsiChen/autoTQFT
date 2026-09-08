@@ -23,10 +23,10 @@ cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
 PR 31 merged the reviewed scientific/refactor and remote DSH histories into
-main `8a2fcf38`; the primary development worktree is synchronized to that
-checkpoint. Protected realization/full-chain work remains separately owned.
-The combined inventory is **669 executable sources / 266,940 lines**:
-100 live-core / 28,992 and 569 claim-scoped / 237,948. This includes the
+main `8a2fcf38`; the primary development worktree includes that checkpoint
+and the local theory follow-up. Protected realization/full-chain work remains separately owned.
+The combined inventory is **673 executable sources / 267,248 lines**:
+107 live-core / 32,841 and 566 claim-scoped / 234,407. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
 local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
@@ -41,7 +41,18 @@ obstructions to fusion/braided/modular targets, and names the 353 historical
 ring-summary entries as deferred pending per-ring evidence. Historical timing
 rows no longer generate an opaque-algebra ETA. Focused Python/Julia controls
 pass; this does not close issue 21's native/control-channel boundary, a full
-release gate, generic R4 or public complete-matrix result assembly.
+release gate or generic R4.
+
+The [cyclic complete-matrix consumer](docs/reports/cyclic-matrix-public-consumer-2026-09-08.md)
+now joins supplied exact sources, full N/F, the shared verifier and scoped
+Corollary-5 identity in public stage owners. Three complete controls, four
+Python/Julia orbit comparisons and an unchanged read of the actual complete
+Z14 evidence pass. This adds four executable files and 308 net lines despite
+removing duplicate matrix glue; it is **not** whole-repository contraction.
+Next priority is exact screening of ten unresolved Z14 branch orbits alongside
+a real predecessor-consumer retirement, not another orchestration layer.
+Frozen before/after matrix consumers and G0/G1 pass; all 673 executable files
+match the qualified snapshot. This local checkpoint is not yet published.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. The integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
@@ -86,8 +97,10 @@ from `Verify.jl`/`Solve.jl`: a net **451 executable lines**, no net file reducti
 Cyclic artifact, survivor compilation and source-orbit consumers no longer
 load the solver for serialization. Matrix GL equivalence genuinely solves
 algebraic equations; `Spine.jl` still uses solver-owned pentagon enumeration.
-Public complete matrix proposal/identity/result assembly and further whole-
-consumer cuts remain open. This is not a blanket Julia-to-Python rewrite.
+The supplied-source cyclic matrix assembly is now public; new-source proposal
+allocation, general matrix GL identity and further whole-consumer cuts remain
+open. Discrete cyclic identity moves to Python while the exact kernels remain.
+This is not a blanket Julia-to-Python rewrite.
 
 Thirteen complete before/after cases agree on whole inputs, kernels, plans,
 profiles and outcomes. Fresh Rep(A4) N/F/R and Z3 Cuntz N/F files are byte-
@@ -137,14 +150,16 @@ materializes complete exact `N/F/R`, runs the qualified exact verifier,
 computes SP2 identity, retains the result atomically, and reopens it through
 the public evidence path. Proposal origin never changes the scientific
 acceptance boundary.
-This live entrypoint is scalar. The complete large-matrix experiment uses a
-separate claim-scoped assembly through the existing closed-object executor.
+This entrypoint is scalar. The cyclic complete-matrix supplied-source entrypoint
+is now `autotqft.evidence.cyclic_near_group.run`, sharing the closed-object executor
+and retaining its complete proof. Its identity is source-scope Corollary-5,
+not scalar SP2 or unrestricted matrix GL.
 The qualified public retained-result path now calls outer completion once per
 run and never on reopen. Scalar/matrix execution now shares one owner; the
-complete public matrix proposal/identity/result assembly and internal repeated
-small-family construction remain open. The large constructor must not be
-connected without qualifying that complete consumer boundary. This is not a
-need for a new resume framework.
+new model proposal allocation and internal repeated small-family construction
+remain open. The cyclic consumer's complete controls and historical Z14 join
+qualify its current boundary; unsupported families do not inherit this result.
+This is not a need for a new resume framework.
 
 The completed matched calibrations establish the following bounded facts:
 
@@ -329,10 +344,15 @@ altered-trace and omitted-nonzero-condition controls pass.
 
 The residual unit-only relations have 24 unit coordinates (including the
 inverse), 21 binomials of exponent rank 19, all nonzero Smith factors one and
-all constants one. A five-coordinate unit torus is a concrete next reduction
-target, not an implemented full-system map. Degree/support cost and complete
-forward/reverse substitution must be checked before another bounded basis
-call. No longer timeout sweep follows.
+all constants one. The [complete five-coordinate map](docs/reports/r4-unit-coordinate-comparison-2026-09-08.md)
+is now constructed and independently replayed as a localized quotient-algebra
+isomorphism. It gives 60 variables/5,125 generators, or 61/5,126 with the required
+inverse equation for the five remaining units; maximal degree drops to 73.
+Both original and reduced full-system arms reach the 300-second basis bound,
+with native activity but no returned basis. Sampled RSS is 2.12/15.96 GiB.
+Neither a speedup nor generic R4 closure follows. Investigate evolving
+coefficient/basis growth before another exact-method comparison; no longer
+timeout sweep or default promotion follows. Both arms and their watcher are terminal.
 The comparison's 8-GiB sampled RSS stop was an overstrict local experimental
 choice, not the intended toy-profile policy. No arm reached it: sampled peaks
 were 2,477,801,472, 1,323,286,528 and 2,153,988,096 bytes. The two unresolved

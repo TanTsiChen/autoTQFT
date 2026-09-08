@@ -20,6 +20,8 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_matrix_equivalence_executor as MATRIX
+import solver_verifier_frozen_family as FAMILY
+from autotqft.evidence import cyclic_near_group as CYCLIC, files as FILES
 
 
 HERE = Path(__file__).resolve().parent
@@ -37,7 +39,7 @@ def _exercise_coefficient_home_experiment_transport():
     route = MATRIX.RELATIVE_COEFFICIENT_HOME_EXPERIMENT
     observed = {}
     terminal = {"body": {"terminal_pair_decision": True}}
-    original_git_observation = EQUIVALENCE.SURVIVOR._git_observation
+    original_git_observation = EQUIVALENCE._git_observation
     original_execute = EQUIVALENCE._execute_with_commit
 
     def fake_execute(
@@ -49,7 +51,7 @@ def _exercise_coefficient_home_experiment_transport():
         return terminal
 
     try:
-        EQUIVALENCE.SURVIVOR._git_observation = lambda: "a" * 40
+        EQUIVALENCE._git_observation = lambda: "a" * 40
         EQUIVALENCE._execute_with_commit = fake_execute
         assert EQUIVALENCE.run_equivalence(
             "left", "right", "output",
@@ -57,7 +59,7 @@ def _exercise_coefficient_home_experiment_transport():
             coefficient_home_experiment=route) is terminal
     finally:
         EQUIVALENCE._execute_with_commit = original_execute
-        EQUIVALENCE.SURVIVOR._git_observation = original_git_observation
+        EQUIVALENCE._git_observation = original_git_observation
     assert observed["api"] == (
         "left", "right", "output", "a" * 40, {"CONTROL": "1"}, route)
 
@@ -101,10 +103,91 @@ def _verified_root(parent, name, presentation):
     execution = OBJECT.execute_closed_presentation(
         source["subject"], raw, "fusion_category")
     assert execution.receipt["body"]["outcome"] == "PROVED"
-    document, raws = VERIFY._build_verification_bundle(source, execution)
-    root = VERIFY._fresh_output_root(parent / name)
-    VERIFY._persist_bundle(root, document, raws)
+    document, raws = VERIFY_TEST._legacy_fixture(source, execution)
+    root = parent / name
+    VERIFY_TEST._write_fixture(root, document, raws)
     return root, document
+
+
+def qualify_public_z5(public_root, historical_root, output_root):
+    """Real complete Z5 public/legacy parents through C7 and selected partition.
+
+    This qualification uses the general owners directly. It does not generate
+    a legacy verification envelope or close the ten-member Z5 inventory.
+    """
+    public_root, output = Path(public_root), Path(output_root)
+    identity = CYCLIC.reopen(public_root)
+    current = OBJECT.reopen_closed_execution(public_root / "verification")
+    members = [VERIFY.reopen_proved_parent_member(historical_root), dict(
+        subject_reference=identity["subject"],
+        subject_bytes=(public_root / "spec.json").read_bytes(),
+        receipt=current.receipt)]
+    specs = [CI.loads_exact_json(m["subject_bytes"].decode()) for m in members]
+    assert all((len(s["N"]), len(s["F"]), len(s["R"])) == (41, 1497, 0)
+               for s in specs)
+    assert {k: v for k, v in specs[0].items() if k not in ("cat", "ring")} == {
+        k: v for k, v in specs[1].items() if k not in ("cat", "ring")}
+    family = FAMILY.build_frozen_parent_family(
+        "fusion-category-validity@v1", members)
+    resolved = FAMILY.resolve_frozen_parent_family(
+        family,
+        subject_bytes_by_id={m["subject_reference"]["artifact_id"]:
+                             m["subject_bytes"] for m in members},
+        receipt_bytes_by_id={m["receipt"]["receipt_id"]:
+                            CI.canonical_bytes(m["receipt"]) for m in members})
+    execution = MATRIX.execute_exact_matrix_presentation_pair(
+        resolved, *resolved.member_ids, "fusion_category")
+    assert execution.receipt["body"]["outcome"] == "PROVED"
+    _, references, raws = EQUIVALENCE._execution_closure(execution)
+    pair_ref = next(r for r in references.values()
+                    if r["artifact_schema"] == PAIR.PAIR_SCHEMA)
+    kernel_ref = next(r for r in references.values()
+                      if r["artifact_schema"] == MATRIX.KERNEL_SCHEMA)
+    pair = CI.loads_exact_json(raws[pair_ref["artifact_id"]].decode())
+    projection_ref, projection_raw = HANDOFF._mathematical_kernel_projection(
+        pair, raws[kernel_ref["artifact_id"]])
+    output.mkdir()
+    for index, key in enumerate(sorted(raws)):
+        FILES.write_bytes_new(output / ("artifact-%04d.bin" % index), raws[key])
+    FILES.write_bytes_new(output / "pair.json", raws[pair_ref["artifact_id"]])
+    FILES.write_bytes_new(output / "projection.json", projection_raw)
+    endpoints = pair["body"]["members"]
+    parents = {m["subject_reference"]["artifact_id"]: m for m in members}
+    ordered = [parents[row["subject"]["artifact_id"]] for row in endpoints]
+    for name, member in zip(("candidate", "reference"), ordered):
+        FILES.write_bytes_new(output / (name + ".json"), member["subject_bytes"])
+    observation = HANDOFF.MATRIX_PAIR.observe_fresh_proved_parent_terminal_replay(
+        candidate_path=str(output / "candidate.json"),
+        candidate_reference=endpoints[0]["subject"],
+        reference_path=str(output / "reference.json"),
+        reference_reference=endpoints[1]["subject"],
+        profile="fusion_category", result_path=str(output / "projection.json"),
+        result_reference=projection_ref,
+        proved_parent_pair_path=str(output / "pair.json"),
+        proved_parent_pair_reference=pair_ref,
+        julia_bin=os.environ["JULIA_BIN"],
+        julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+    adapted = HANDOFF.MATRIX_PAIR.adapt_proved_parent_terminal_observation_with_positive_parents(
+        observation,
+        candidate_parent_receipt_raw=CI.canonical_bytes(ordered[0]["receipt"]),
+        reference_parent_receipt_raw=CI.canonical_bytes(ordered[1]["receipt"]))
+    disposition = adapted["pair_disposition"]
+    subjects = disposition["canonical_identity"]["payload"]["subjects"]
+    assert disposition["canonical_identity"]["payload"]["disposition"] == "EQUIVALENT"
+    scope = CATEGORY_V2.build_selected_scope(subjects)
+    partition = CATEGORY_V2.build_partition(
+        scope, [[s["subject_key"] for s in subjects]], [disposition])
+    CATEGORY_V2.validate_partition_with_dependencies(partition, scope, [disposition])
+    assert partition["canonical_identity"]["payload"]["class_count"] == 1
+    planned = PARTITION_PLAN.plan_selected_partition(subjects, [disposition])
+    assert planned["next_pair"] is None
+    _must_fail(lambda: CATEGORY_V2.build_partition(
+        scope, [[s["subject_key"]] for s in subjects], [disposition]))
+    for name, document in (("disposition", disposition), ("scope", scope),
+                           ("partition", partition)):
+        FILES.write_bytes_new(output / (name + ".json"), CI.canonical_bytes(document))
+    print("Z5_PUBLIC_C7_PARTITION_PASS parents=2 selected_classes=1 "
+          "inventory_partition_closed=false", flush=True)
 
 
 def main():
@@ -446,9 +529,9 @@ def main():
         _must_fail(lambda: EQUIVALENCE.reopen_equivalence(result_root))
         extra.unlink()
 
-        interrupted = VERIFY._fresh_output_root(parent / "interrupted")
+        interrupted = EQUIVALENCE._fresh_output_root(parent / "interrupted")
         _must_fail(lambda: EQUIVALENCE.reopen_equivalence(interrupted))
-        _must_fail(lambda: VERIFY._fresh_output_root(result_root))
+        _must_fail(lambda: EQUIVALENCE._fresh_output_root(result_root))
         _must_fail(lambda: EQUIVALENCE._execute_with_commit(
             left_root, left_root, parent / "duplicate", "d" * 40,
             environment=dict(os.environ)))

@@ -48,6 +48,12 @@ complete supplied-source output, this shared verifier and Python finite
 Corollary-5 identity. The Julia source-orbit implementation remains a selected
 qualification reference, not a repeated ordinary identity stage.
 
+`CyclicNearGroupInvariantTarget.screen_z14_branch` applies the exact necessary
+linear/norm screen to both sign strata. It shares the linear/norm computation
+with the fixed two-root completion; a surviving sign is still unresolved.
+The obsolete Z5 fresh-verifier compilation-replay launcher is removed; its
+still-needed source/compilation and full source-to-F kernels remain.
+
 `odd_metaplectic_so5_generate.jl` and `src/OddMetaplecticSO5.jl` materialize
 only the fixed published `so(5)_2` exact `N/F/R` formulas. Their local
 associativity and orthogonality checks guard the table translation; the

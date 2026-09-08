@@ -24,9 +24,12 @@ kernels remain; not every claim-scoped operational dependency is resolved.
 
 PR 31 merged the reviewed scientific/refactor and remote DSH histories into
 main `8a2fcf38`; the primary development worktree includes that checkpoint
-and the local theory follow-up. Protected realization/full-chain work remains separately owned.
-The combined inventory is **673 executable sources / 267,248 lines**:
-107 live-core / 32,841 and 566 claim-scoped / 234,407. This includes the
+and the local theory follow-up. Subsequent remote-main commits have not yet
+been incorporated into this theory checkout; its qualification below is not
+qualification of that newer combined tree. Protected realization/full-chain
+work remains separately owned.
+The local inventory is **672 executable sources / 267,011 lines**:
+107 live-core / 32,919 and 565 claim-scoped / 234,092. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
 local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
@@ -49,10 +52,22 @@ Corollary-5 identity in public stage owners. Three complete controls, four
 Python/Julia orbit comparisons and an unchanged read of the actual complete
 Z14 evidence pass. This adds four executable files and 308 net lines despite
 removing duplicate matrix glue; it is **not** whole-repository contraction.
-Next priority is exact screening of ten unresolved Z14 branch orbits alongside
-a real predecessor-consumer retirement, not another orchestration layer.
-Frozen before/after matrix consumers and G0/G1 pass; all 673 executable files
-match the qualified snapshot. This local checkpoint is not yet published.
+Frozen before/after matrix consumers and G0/G1 pass at that checkpoint.
+
+The [Z14 screen and Z5 producer cut](docs/reports/z14-necessary-screen-and-z5-verifier-retirement-2026-09-08.md)
+now excludes six of the ten unresolved Z14 branch orbits by exact necessary
+equations. Four remain unresolved, not four categories. The old Z5 fresh
+verification/envelope producer and its native replay launcher are removed;
+complete public Z5 construction, full N/F comparison and real C7/selected-
+partition controls pass. Ten historical positive roots and all 270 files
+remain unchanged. Positive-parent export now checks agreement between receipt
+and kernel through the shared proof owner. This cut is net **one executable
+file and 237 lines removed**, not whole-repository refactor completion.
+Next are the four residual source systems and the remaining pair/archive
+consumer cut, alongside the scheduled R4 mathematical review. No new model
+campaign is admitted by a necessary-condition survivor. This follow-up is
+not remotely published. Final frozen reader/C7/partition controls and G0/G1
+pass, with all 672 current executable sources matching the qualified copy.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. The integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
@@ -131,9 +146,10 @@ and [execution cut](docs/reports/closed-object-execution-and-proof-join-contract
 These retain full low-rank comparisons, independent assurance and failures;
 historical source need not remain as duplicate live code merely for evidence.
 
-This increment's bounded R4 experiment ended without a complete basis, and
-all its qualification workers/watchers have ended. Old long R4/Z5 tasks have not
-been restarted. Other worktrees are outside that process statement.
+The bounded R4 experiment ended without a complete basis. Old long R4/Z5 tasks
+have not been restarted. The Z14 screen, fresh Z5/C7 qualification and final
+historical-proof-join regression/gate task have all returned. This increment's
+workers and watchers have ended. Other worktrees are outside that process statement.
 Protected `integration/category-lattice-ed` commits and
 dirty realization work are not integrated or changed here: main does not
 contain all latest local updates. Review that boundary before incorporation
@@ -197,6 +213,14 @@ checked. All 239 source equations and 28 b coordinates replay; it is integrated
 in the existing target/artifact owner. This closes one branch, not all Z14.
 Further model allocation on that closed branch is not justified.
 
+The full necessary screen now covers 36 labelled base branches / 12
+automorphism orbits / 24 representative sign strata. Eighteen strata have
+exact contradictions; the known/conjugate controls survive, and only four
+previously unresolved branch orbits remain: p1-q27-c2/c3 and p3-q25-c2/c3,
+each with one sign and three free real coordinates. Residual quadratic/cubic
+completion and all 239 original equations remain required. The screen is not
+a source existence result or a category census.
+
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:
 
 | Complete stage | Parent-monotonic seconds | Recorded peak RSS (bytes) |
@@ -253,7 +277,11 @@ invariant-to-complete-F byte bridge remain available. The Z3 bridge control
 passed 24/24. The interrupted survivor-10-versus-7 calculation reconstructed
 both presentations and entered exact relabelling/tracked-basis work, but
 returned no terminal pair disposition. It is stopped, not an active watcher
-task. Positive-verifier-parent joins and the selected partition remain open.
+task. Positive-verifier-parent joins for that missing pair and the selected
+ten-member partition remain open. Separately, a fresh public member-1 result
+has all 41 N rows and 1,497 F coordinates equal to its historical positive
+parent; actual general C7 and a two-parent/one-class selected partition pass.
+This qualifies the fresh-verifier retirement, not the missing 10-versus-7 pair.
 Dirty-worktree provisional pair documents and partial Singular state are not
 current equivalence evidence or resume units.
 

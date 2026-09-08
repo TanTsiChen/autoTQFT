@@ -36,6 +36,9 @@ fusion results. Both use the shared closed-object owner. The latter has full
 N/F and a Corollary-5 source identity, not braiding or unrestricted GL. Use
 the [documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
 assembly scripts, and never infer a broader identity or novelty claim.
+Fresh Z5 verification uses that public cyclic result. Its former dedicated
+producer is retired; historical results and general C7/partition consumers
+remain at their existing read and proposition boundaries.
 
 ## Current code map
 

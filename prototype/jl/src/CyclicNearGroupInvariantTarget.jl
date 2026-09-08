@@ -27,6 +27,7 @@ export CyclicNearGroupBranch,
        branch_automorphism_multiplier,
        cyclic_branch_automorphism_orbits,
        enumerate_cyclic_near_group_branches,
+       screen_z14_branch,
        complete_fixed_z14_branch,
        b_equation_residuals,
        complete_invariants
@@ -278,18 +279,15 @@ function b_equation_residuals(
     residuals
 end
 
-function _fixed_z14_linear_parameterization(K, z, delta, sqrt_order, a, c, sign)
-    sign in (0, 1) || reject("fixed branch requires both binary sign strata")
-    bar(value) = sum((coeff(value, j) * z^mod(-j, 56)
-        for j in 0:(degree(K) - 1)); init=zero(K))
+function _z14_linear_norms(K, imaginary_unit, delta, sqrt_order, pairing, a, c, half, bar)
     parts(value) = ((value + bar(value)) / 2,
-        (value - bar(value)) / (2 * z^14))
-    rows = Vector{typeof(z)}[]
+        (value - bar(value)) / (2 * imaginary_unit))
+    rows = Vector{typeof(c)}[]
     cr, ci = parts(c)
     for x in 0:13
         re, im = fill(zero(K), 29), fill(zero(K), 29)
         for y in 0:13
-            dr, di = parts(z^mod(-4*x*y, 56))
+            dr, di = parts(bar(pairing[x+1, y+1]))
             re[y+1], re[y+15] = dr, -di
             im[y+1], im[y+15] = di, dr
         end
@@ -302,40 +300,120 @@ function _fixed_z14_linear_parameterization(K, z, delta, sqrt_order, a, c, sign)
         im[negative+1] += ai; im[negative+15] += ar; im[x+15] += 1
         append!(rows, [re, im])
     end
-    b7r, b7i = parts((-1)^sign * z^49 / sqrt_order)
+    a[8]*half == bar(half) && half*bar(half) == inv(K(14)) ||
+        reject("self-inverse coordinate does not cover a valid norm sign")
+    b7r, b7i = parts(half)
     for (column, value) in ((1, -inv(delta)), (15, zero(K)), (8, b7r), (22, b7i))
         row = fill(zero(K), 29)
         row[column], row[end] = one(K), value
         push!(rows, row)
     end
     M = matrix(K, rows)
+    all(value -> bar(value) == value, M) || reject("linear system is not real")
     r, reduced = rref(M)
-    r == 26 && reduced[1:26, 1:26] == identity_matrix(K, 26) ||
-        reject("fixed branch linear rank or free coordinates changed")
-    affine = zero_matrix(K, 28, 3)
-    affine[27, 2] = affine[28, 3] = one(K)
-    for j in 1:26
-        affine[j, 1] = reduced[j, 29]
-        affine[j, 2] = -reduced[j, 27]
-        affine[j, 3] = -reduced[j, 28]
+    pivots = [findfirst(!iszero, [reduced[i,j] for j in 1:29]) for i in 1:r]
+    29 in pivots && return nothing
+    free = setdiff(1:28, pivots)
+    d = length(free)
+    affine = zero_matrix(K, 28, d+1)
+    for (j, coordinate) in enumerate(free)
+        affine[coordinate, j+1] = one(K)
     end
-    M[:, 1:28] * affine == hcat(M[:, 29:29], zero_matrix(K, 60, 2)) ||
-        reject("fixed branch affine reconstruction failed")
-    all(bar(value) == value for value in affine) ||
-        reject("fixed branch affine coordinates are not real")
-    # The free coordinates themselves are u and v; together with rank 26,
-    # the replay proves both directions, not only a subset of linear solutions.
-    norms = zero_matrix(K, 13, 6) # u², uv, v², u, v, 1
-    for x in 2:14
-        for j in (x, x+14)
-            p, u, v = affine[j, 1], affine[j, 2], affine[j, 3]
-            for (k, value) in enumerate((u*u, 2*u*v, v*v, 2*p*u, 2*p*v, p*p))
-                norms[x-1, k] += value
-            end
+    for (j, coordinate) in enumerate(pivots)
+        affine[coordinate, 1] = reduced[j, 29]
+        for (k, variable) in enumerate(free)
+            affine[coordinate, k+1] = -reduced[j, variable]
         end
-        norms[x-1, 6] -= inv(K(14))
+    end
+    M[:, 1:28] * affine == hcat(M[:, 29:29], zero_matrix(K, 60, d)) ||
+        reject("complete affine reconstruction failed")
+    all(bar(value) == value for value in affine) ||
+        reject("affine coordinates are not real")
+    # Pivot equations and the unchanged free coordinates prove both directions.
+    pairs = [(i,j) for i in 1:d for j in i:d]
+    norms = zero_matrix(K, 13, length(pairs)+d+1)
+    for x in 2:14
+        for row in (x, x+14)
+            for (k,(i,j)) in enumerate(pairs)
+                norms[x-1,k] += (i==j ? 1 : 2)*affine[row,i+1]*affine[row,j+1]
+            end
+            for j in 1:d
+                norms[x-1,length(pairs)+j] += 2*affine[row,1]*affine[row,j+1]
+            end
+            norms[x-1,end] += affine[row,1]^2
+        end
+        norms[x-1,end] -= inv(K(14))
     end
     affine, norms
+end
+
+function _fixed_z14_linear_parameterization(K, z, delta, sqrt_order, a, c, sign)
+    sign in (0, 1) || reject("fixed branch requires both binary sign strata")
+    bar(value) = sum((coeff(value,j)*z^mod(-j,56)
+        for j in 0:degree(K)-1); init=zero(K))
+    pairing = [z^mod(4*x*y,56) for x in 0:13, y in 0:13]
+    affine, norms = _z14_linear_norms(K,z^14,delta,sqrt_order,pairing,a,c,
+        (-1)^sign*z^49/sqrt_order,bar)
+    size(affine) == (28,3) && affine[27:28,:] == matrix(K,[0 1 0; 0 0 1]) ||
+        reject("fixed branch linear rank or free coordinates changed")
+    affine, norms
+end
+
+"""Screen both sign strata using exact necessary equations; survival is unresolved.
+
+The Fourier transform of autocorrelation gives n*|b(x)|²=1 for x != 0,
+because |c|=1 and the pairing is nondegenerate. At x=7, conjugation then
+forces b(7)=±sqrt(conj(a(7)))/sqrt(14), with neither sign omitted. Solve the
+complete real Fourier/conjugation/b(0) system and form all thirteen norm equations.
+A checked constant-one row-space certificate excludes only that sign stratum.
+The residual quadratic system is not solved. No nonlinear source solution,
+complete F, category verdict or census follows.
+"""
+function screen_z14_branch(branch::CyclicNearGroupBranch; progress=nothing)
+    (branch.order,branch.multiplicity) == (14,14) || reject("screen requires Z14+14")
+    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(14,14,
+        branch.delta,branch.pairing,branch.a,branch.c)
+    K,z = cyclotomic_field(168)
+    zq = root_of_unity(Q,168)
+    P,_ = polynomial_ring(Nemo.QQ,"s")
+    degree(K)==48 && minpoly(P,zq)==change_base_ring(Nemo.QQ,minpoly(z);parent=P) ||
+        reject("screen field embedding is not injective")
+    bar(v) = sum((coeff(v,j)*z^mod(-j,168) for j in 0:degree(K)-1); init=zero(K))
+    image(v) = sum((Q(coeff(v,j))*zq^j for j in 0:degree(K)-1); init=Q(0))
+    phase_values = [zq^j for j in 0:167]
+    phase(v) = begin
+        index = findfirst(==(v),phase_values)
+        index === nothing && reject("base phase is outside the screen field")
+        z^(index-1)
+    end
+    sqrt7 = sum((z^(24*j*j) for j in 0:6); init=zero(K))/z^42
+    sqrt_order,delta = (z^21+z^147)*sqrt7,7+3*sqrt7
+    image(sqrt_order)==sqrt(Q(14)) && image(delta)==branch.delta ||
+        reject("screen real embedding changed")
+    pairing,a,c = phase.(branch.pairing),phase.(branch.a),phase(branch.c)
+    image.(bar.(pairing))==conj.(branch.pairing) &&
+        image.(bar.(a))==conj.(branch.a) && image(bar(c))==conj(branch.c) ||
+        reject("screen coefficient conjugation changed")
+    half = phase(sqrt(conj(branch.a[8])))/sqrt_order
+    CyclicNearGroupCuntzCategory._run_counted_progress_stage(
+            progress,"CYCLIC_Z14_NECESSARY_SCREEN",2) do advance
+        map(0:1) do sign
+            advance(("LINEAR_NORMS",sign); observe_only=true)
+            solution = _z14_linear_norms(K,z^42,delta,sqrt_order,pairing,a,c,(-1)^sign*half,bar)
+            if solution === nothing
+                result = (sign=sign, outcome=:EXCLUDED_LINEAR, free_real_coordinates=0, norm_rank=0)
+            else
+                affine,norms = solution
+                constant = zero_matrix(K,ncols(norms),1); constant[end,1] = 1
+                excluded,weights = can_solve_with_solution(transpose(norms),constant;side=:right)
+                excluded && transpose(norms)*weights != constant && reject("norm contradiction replay failed")
+                result = (sign=sign, outcome=excluded ? :EXCLUDED_NORM_ROW_SPACE : :UNRESOLVED,
+                    free_real_coordinates=ncols(affine)-1, norm_rank=rank(norms))
+            end
+            advance(("SIGN_RETURNED",sign,String(result.outcome)))
+            result
+        end
+    end
 end
 
 function _fixed_z14_norm_quadratic(norms)

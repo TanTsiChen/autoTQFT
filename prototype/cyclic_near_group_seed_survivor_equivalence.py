@@ -21,6 +21,7 @@ import hashlib
 import os
 from pathlib import Path
 import sys
+import subprocess
 from typing import Any
 
 import jsonschema
@@ -566,6 +567,52 @@ def _persist_bundle(output_root, document, raws):
     return reopened
 
 
+def _paths_overlap(first: Path, second: Path) -> bool:
+    first = first.resolve(strict=False)
+    second = second.resolve(strict=False)
+    return first == second or first in second.parents or second in first.parents
+
+
+def _fresh_output_root(path: Path) -> Path:
+    output = path.absolute()
+    if output.exists() or output.is_symlink():
+        _reject("equivalence output root already exists")
+    requested_parent = output.parent
+    if requested_parent.is_symlink():
+        _reject("equivalence output parent is not a direct directory")
+    parent = requested_parent.resolve(strict=True)
+    if not parent.is_dir():
+        _reject("equivalence output parent is not a real directory")
+    output = parent / output.name
+    if _paths_overlap(output, _REPO):
+        _reject("equivalence output overlaps the source repository")
+    output.mkdir(mode=0o700)
+    FILES.fsync_directory(parent)
+    return output
+
+
+def _git_observation() -> str:
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=_REPO, check=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode(
+                "ascii").strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=_REPO, check=True, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE).stdout
+    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError) as exc:
+        raise SurvivorEquivalenceUnavailable(
+            "the source checkout could not be observed") from exc
+    if len(commit) != 40 or any(character not in "0123456789abcdef"
+                                for character in commit):
+        _reject("repository commit is malformed")
+    if dirty:
+        _reject("survivor equivalence requires a clean checkout")
+    return commit
+
+
+
 def _execute_with_commit(
         left_root, right_root, output_root, repository_commit,
         *, environment=None, coefficient_home_experiment=None):
@@ -588,7 +635,7 @@ def _execute_with_commit(
             member["receipt"]["receipt_id"]:
                 CI.canonical_bytes(member["receipt"]) for member in members},
     )
-    output = SURVIVOR._fresh_output_root(Path(output_root))
+    output = _fresh_output_root(Path(output_root))
     try:
         execution = MATRIX.execute_exact_matrix_presentation_pair(
             resolved, *resolved.member_ids, "fusion_category",
@@ -606,7 +653,7 @@ def _execute_with_commit(
 def run_equivalence(
         left_root, right_root, output_root, *, environment=None,
         coefficient_home_experiment=None):
-    repository_commit = SURVIVOR._git_observation()
+    repository_commit = _git_observation()
     return _execute_with_commit(
         left_root, right_root, output_root, repository_commit,
         environment=dict(os.environ if environment is None else environment),

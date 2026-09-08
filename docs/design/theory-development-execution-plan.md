@@ -352,6 +352,13 @@ The minimal bridge belongs in the existing cyclic-near-group compilation
 kernel. Do not introduce another receipt/schema/authority framework for this
 join unless a second incompatible consumer proves it necessary.
 
+Fresh verification and retention use the public cyclic matrix consumer; the
+old Z5-specific fresh-verification producer is retired. Its historical reader,
+general matrix C7 and selected-partition mathematics remain. The fixed old
+partition-archive closure is a separate consumer to contract after preserving
+its actual typed provenance, not an excuse to remint completed results or
+keep a second fresh verifier.
+
 ### Exit
 
 - clean frozen Z5 replay passes for every selected endpoint used;

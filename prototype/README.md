@@ -44,6 +44,10 @@ the same closed-object proof owner and Python Corollary-5 source identity.
 Its fusion-only scoped identity is not scalar SP2 or unrestricted GL. See the
 [operator commands](../docs/INSTALL_AND_OPERATE.md) and
 [consumer qualification](../docs/reports/cyclic-matrix-public-consumer-2026-09-08.md).
+This is also the fresh Z5 route. The old Z5 verification module only reads
+completed historical results and exports their positive parents; its fresh
+producer and native replay launcher are retired. General C7 and selected
+partition mathematics remain distinct from the Corollary-5 identity.
 
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian
 implementation between the frozen V4 controls and a 64-point `Z/2 x Z/4`

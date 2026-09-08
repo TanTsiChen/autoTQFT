@@ -82,6 +82,17 @@ qualify this consumer, not every other function or family. The old Julia orbit
 function remains the selected differential reference; ordinary cyclic identity
 no longer starts Julia or repeats source equations.
 
+The Z5-specific fresh verifier and verification-envelope writer are retired,
+along with their native compilation-replay launcher. The old verification
+module is now a historical reader/positive-parent exporter, not an alternate
+fresh route. Export additionally joins the recorded positive receipt to the
+actual complete kernel through the shared verifier owner; historical reading
+neither reruns algebra nor pins today's source. The public cyclic result
+supplies new complete parents to the
+existing general C7 and selected-partition owners. Historical Z5 pair/archive
+assembly still has its own fixed closure contract; it is not silently widened
+or claimed retired by this cut.
+
 The live exact Julia closure is intentionally narrow:
 
 - `prototype/jl/scalar_closed_driver.jl` with `src/SpecIO.jl` and
@@ -434,7 +445,14 @@ all 239 residuals, then returns both exact b vectors. The existing invariant
 artifact CLI writes each through the strict loader/validator contract. This
 is a narrow exact kernel, not a campaign or a second solver framework; its
 outputs still need complete F construction and independent verification.
-Other branches retain their existing proposal methods.
+The same owner exposes `screen_z14_branch`: both self-inverse-coordinate
+signs, complete real Fourier/conjugation elimination and all thirteen norm
+polynomials. An exclusion needs an exact contradiction certificate; survival
+is unresolved, not a source solution. Its degree-48 cyclotomic embedding and
+the actual coefficient conjugates are checked.
+The fixed source solver and screening share one linear/norm implementation.
+Other Z14 branches retain their existing proposal methods only after this
+necessary-condition boundary; no new campaign or arithmetic backend follows.
 
 The selected Z14 feasibility boundary follows this split without introducing
 a campaign framework. `autotqft.search.cyclic_near_group_z14_slot` owns each

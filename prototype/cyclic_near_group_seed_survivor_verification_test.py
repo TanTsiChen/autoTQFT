@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused closure and root-last controls for the Z5 verifier adapter."""
+"""Historical Z5-format reader controls; fixtures are not Z5 source claims."""
 
 import os
 from pathlib import Path
@@ -10,6 +10,8 @@ import cyclic_near_group_seed_survivor_verification as VERIFY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import files as FILES
 
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +26,8 @@ def _must_fail(callback):
 
 
 def _source(raw, presentation):
+    # Deliberately tiny reader fixtures, never a replacement Z5 producer.
+    assert len(presentation["labels"]) in (2, 4)
     digest = VERIFY._sha256(raw)
     inventory_id = (
         "cyclic-near-group-seed-survivor-inventory-sha256-" + "a" * 64)
@@ -81,6 +85,77 @@ def _source(raw, presentation):
     }
 
 
+def _legacy_fixture(source, execution):
+    """Write the historical envelope shape only for the small reader controls."""
+    receipt = execution.receipt
+    references = VERIFY._artifact_references(receipt)
+    reference = CONTRACT.document_reference(receipt)
+    references[reference["artifact_id"]] = reference
+    raws = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
+    for field in ("inventory", "compilation", "compilation_replay"):
+        references[source[field]["artifact_id"]] = source[field]
+        raws[source[field]["artifact_id"]] = source[field + "_raw"]
+    body = {key: value for key, value in source.items()
+            if not key.endswith("_raw")}
+    body.update(
+        authority=VERIFY._AUTHORITY, clean_repository_observed=True,
+        verification_receipt=reference, receipt=receipt,
+        verification_outcome=receipt["body"]["outcome"],
+        fusion_coherence_outcome=VERIFY._predicate_outcome(receipt, "fusion_coherence"),
+        general_matrix_verifier_executed=True,
+        general_matrix_pentagon_predicate_executed=True,
+        unknown_coordinates_selected=False, general_solver_invoked=False,
+        complete_receipt_artifact_closure_retained=True,
+        artifact_index=[dict(reference=references[key],
+            file="artifacts/artifact-%06d.bin" % ordinal)
+            for ordinal, key in enumerate(sorted(references), 1)],
+        interruption_recovery=dict(
+            scope="none_fresh_output_root_per_verification",
+            completed_compilation_consumed_as_immutable_pipeline_input=True,
+            partial_verifier_state_persisted=False,
+            partial_verifier_state_used_as_resume_input=False,
+            interrupted_root_action="retain_incomplete_and_rerun_at_fresh_root",
+            verification_root_written_last=True),
+        terminal_result_semantics="typed_receipt_outcome_only_no_negative_existence_or_search_completeness_inference",
+        authorities=VERIFY._false_authorities())
+    document = dict(schema=VERIFY.SCHEMA,
+        verification_id=VERIFY._verification_id(body), body=body)
+    VERIFY._validate_bundle_document(document)
+    return document, raws
+
+
+def _write_fixture(root, document, raws):
+    root.mkdir()
+    (root / VERIFY.ARTIFACT_DIRECTORY).mkdir()
+    for row in document["body"]["artifact_index"]:
+        FILES.write_bytes_new(root / row["file"], raws[row["reference"]["artifact_id"]])
+    FILES.write_bytes_new(root / VERIFY.ROOT_FILE, CI.canonical_bytes(document))
+    return VERIFY.reopen_verification(root)
+
+
+def _contradictory_execution(execution):
+    """Remint consistent hashes around a positive receipt/negative kernel lie."""
+    receipt = execution.receipt
+    old_kernel = next(r for r in VERIFY._artifact_references(receipt).values()
+                      if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
+    kernel = CI.loads_exact_json(execution.artifact_bytes(
+        old_kernel["artifact_id"]).decode())
+    kernel["outcome"] = kernel["fusion"]["outcome"] = "DISPROVED"
+    kernel_reference, kernel_raw = OBJECT.kernel_reference(kernel)
+    for row in receipt["body"]["execution_trace"]:
+        row["evidence_artifacts"] = [kernel_reference if r == old_kernel else r
+                                     for r in row["evidence_artifacts"]]
+    forged = RECEIPT.build_primary(**{key: receipt["body"][key] for key in (
+        "subject", "proposition_profile", "verification_route_profile",
+        "runtime_contract", "implementation", "component_closure",
+        "predicate_plan", "execution_trace", "outcome")})
+    raw = {key: execution.artifact_bytes(key) for key in execution.artifact_ids
+           if key not in (receipt["receipt_id"], old_kernel["artifact_id"])}
+    forged_raw = CI.canonical_bytes(forged)
+    raw[forged["receipt_id"]], raw[kernel_reference["artifact_id"]] = forged_raw, kernel_raw
+    return OBJECT.ClosedObjectExecution(forged_raw, raw)
+
+
 def main():
     if not (os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
@@ -97,15 +172,15 @@ def main():
     execution = OBJECT.execute_closed_presentation(
         source["subject"], raw, "fusion_category")
     assert execution.receipt["body"]["outcome"] == "PROVED"
-    document, raws = VERIFY._build_verification_bundle(source, execution)
+    document, raws = _legacy_fixture(source, execution)
     assert document["body"]["verification_outcome"] == "PROVED"
     assert document["body"][
         "general_matrix_pentagon_predicate_executed"] is True
     assert len(raws) == len(execution.artifact_ids) + 3
 
     with tempfile.TemporaryDirectory() as temporary:
-        root = VERIFY._fresh_output_root(Path(temporary) / "complete")
-        reopened = VERIFY._persist_bundle(root, document, raws)
+        root = Path(temporary) / "complete"
+        reopened = _write_fixture(root, document, raws)
         assert reopened == document
         assert (root / VERIFY.ROOT_FILE).is_file()
 
@@ -128,6 +203,13 @@ def main():
         assert resolved.member_ids == (
             member["subject_reference"]["artifact_id"],)
 
+        forged_document, forged_raws = _legacy_fixture(
+            source, _contradictory_execution(execution))
+        forged_root = Path(temporary) / "contradictory-proof"
+        # Recorded bytes remain inspectable; the forged positive cannot enter C7.
+        _write_fixture(forged_root, forged_document, forged_raws)
+        _must_fail(lambda: VERIFY.reopen_proved_parent_member(forged_root))
+
         first = root.joinpath(*document["body"]["artifact_index"][0][
             "file"].split("/"))
         original = first.read_bytes()
@@ -141,10 +223,10 @@ def main():
         _must_fail(lambda: VERIFY.reopen_verification(root))
         extra.unlink()
 
-        incomplete = VERIFY._fresh_output_root(
-            Path(temporary) / "interrupted")
+        incomplete = Path(temporary) / "interrupted"
+        incomplete.mkdir()
         _must_fail(lambda: VERIFY.reopen_verification(incomplete))
-        _must_fail(lambda: VERIFY._fresh_output_root(root))
+        _must_fail(lambda: _write_fixture(root, document, raws))
 
     print(
         "cyclic_near_group_seed_survivor_verification_test: exact matrix "

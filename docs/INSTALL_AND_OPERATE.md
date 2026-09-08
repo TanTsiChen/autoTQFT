@@ -300,8 +300,16 @@ and `reopen` operations and completed artifacts are unchanged. This is a
 from-zero computation, not resume; a partially written directory does not
 establish completion of the two-root operation.
 
-The existing
-claim-scoped constructor consumes that artifact and emits only a complete
+Before allocating proposals to other Z14 branches, use the existing native
+`CyclicNearGroupInvariantTarget.screen_z14_branch(branch)` over representatives
+from `cyclic_branch_automorphism_orbits`. It returns both signs as exact
+necessary-condition exclusions or `UNRESOLVED`; it does not solve the residual
+quadratic/cubic system. The complete denominator and original fixed-branch
+controls run together in `prototype/jl/cyclic_near_group_invariant_target_test.jl`.
+Run that known-minute-scale qualification in a frozen copy, not the development
+worktree. No partial matrix or basis is a resume unit.
+
+The existing native constructor consumes that artifact and emits only a complete
 fusion-only proposal, after full source/context/path checks:
 
 ```sh
@@ -335,6 +343,12 @@ whole-process budget. The Python verifier launches a native child: a bounded
 launcher must account for the whole process group, not leave an orphan after
 timing out only the Python parent. The retired Cuntz replay wrapper is not an
 alternative entrypoint.
+
+The Z5-only fresh verification CLI and its compilation-replay launcher are
+also retired. Use the public cyclic result command below for a new Z5 source.
+`cyclic_near_group_seed_survivor_verification.reopen_verification` and
+`reopen_proved_parent_member` remain read-only historical APIs; they do not
+recompute source/F equations or create a fresh verification result.
 
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with

@@ -189,6 +189,38 @@ end
     @test_throws ErrorException Target._fixed_z14_norm_quadratic(zero_denominator)
 end
 
+@testset "complete necessary screening of all Z14 branch orbits" begin
+    branches = enumerate_cyclic_near_group_branches(14)
+    orbits = cyclic_branch_automorphism_orbits(branches)
+    surviving = String[]
+    excluded_signs = 0
+    for orbit in orbits
+        branch = first(orbit)
+        before = branch_signature(branch)
+        events = Any[]
+        rows = screen_z14_branch(branch; progress=e -> push!(events,e))
+        @test [r.sign for r in rows] == [0,1]
+        @test rows[1].outcome == :EXCLUDED_NORM_ROW_SPACE
+        q = branch.quadratic_exponent
+        @test rows[2].outcome == (q in (27,25) ? :UNRESOLVED : :EXCLUDED_NORM_ROW_SPACE)
+        @test branch_signature(branch) == before
+        @test last(events).state == "RETURNED" && last(events).completed == last(events).total == 2
+        @test all(e.scientific_authority === false for e in events)
+        excluded_signs += count(r -> r.outcome != :UNRESOLVED,rows)
+        any(r -> r.outcome == :UNRESOLVED,rows) && push!(surviving,branch_key(branch))
+        println("Z14_SCREEN ",branch_key(branch)," ",rows); flush(stdout)
+    end
+    @test excluded_signs == 18
+    @test length(surviving) == 6 # Two known/conjugate, four still unresolved.
+    @test screen_z14_branch(first(branches); progress=_ -> error("observer unavailable")) ==
+        screen_z14_branch(first(branches))
+    @test_throws ErrorException screen_z14_branch(first(enumerate_cyclic_near_group_branches(3)))
+    b = first(branches)
+    @test_throws ErrorException screen_z14_branch(CyclicNearGroupBranch(
+        14,14,b.pairing_parameter,b.quadratic_exponent,b.cubic_root_index,
+        b.delta,b.pairing,b.a,b.c+1))
+end
+
 println(
     "cyclic_near_group_invariant_target_test: PASS " *
     "branches=3/6/12/36 residuals=5/19/41/239")

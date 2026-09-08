@@ -1259,6 +1259,7 @@ _with_entry_type(::Type{T}, sparse::_SparseKernelBasis) where {T} =
 # key is outside the coordinate universe (value 0), exactly as
 # `_relabel_f`/`_relabel_r` followed by `get(candidate, key, 0)`.
 function _relabeling_index_maps(keys, labels, automorphisms)
+    isempty(keys) && return Vector{Int}[Int[] for _ in automorphisms]
     label_index = Dict(label => i for (i, label) in enumerate(labels))
     arity = length(first(keys))
     encoded = [
@@ -1362,8 +1363,8 @@ function _candidate_invariant_literals(
 end
 
 _signature_from_literals(memo, sparse, support, literals, coordinate_count) = (
-    support_pattern = Tuple(
-        index in support for index in 1:coordinate_count),
+    support_key = String(UInt8[
+        index in support ? 0x01 : 0x00 for index in 1:coordinate_count]),
     saturated_kernel_basis = sparse.basis,
     invariant_vector = Nemo.QQBarFieldElem[
         memo.invariants[literal] for literal in literals],

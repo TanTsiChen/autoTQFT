@@ -125,7 +125,7 @@ function check_presentation(name, labels, unit, multiplicities, F, R;
         sample = vcat(
             [Dict(label => label for label in context.labels)],
             context.automorphisms[1:min(8, end)])
-        cache = Dict{Vector{Int},Any}()
+        cache = Dict{String,Any}()
         canonical_f = ScalarIdentity._pull_f_to_canonical(F, context)
         for automorphism in sample
             relabeled = ScalarIdentity._relabel_f(

@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-"""Complete the fixed Z14 source branch, or build/reopen its historical phase survivor.
+"""Complete a Z14 source branch, or build/reopen the historical phase survivor.
 
 This is one narrow exact-invariant execution seam. Numerical refinement and
 algebraic recognition remain proposal steps; only the unchanged 239-residual
@@ -7,6 +7,8 @@ exact checker accepts the invariant. The output is compiler input, not a
 category, identity, novelty, census, or release result.
 The `complete` mode uses exact linear/quadratic elimination for both signs
 and writes both source solutions through the existing strict field validator.
+Its optional branch key selects another exact base; the default fixed branch
+keeps its original artifact provenance and root ordering.
 The historical `build`/`reopen` modes and their provenance are unchanged.
 
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
@@ -159,49 +161,55 @@ function reopen_survivor(path, progress)
         Artifact.load_exact_invariant_artifact(path; progress=progress)))
 end
 
-function complete_branch(directory, progress)
-    ispath(directory) && error("fixed branch output directory must be fresh")
-    branch = fixed_branch()
+function complete_branch(directory, progress; branch=fixed_branch())
+    ispath(directory) && error("source output directory must be fresh")
+    key = Target.branch_key(branch)
+    fixed = key == BRANCH_KEY
     solutions = Target.complete_z14_branch(branch; progress=progress)
     mkdir(directory)
     artifacts = Dict{String,Any}[]
     for (ordinal, b) in enumerate(solutions)
         invariants = (order=branch.order, multiplicity=branch.multiplicity,
             delta=branch.delta, pairing=branch.pairing, a=branch.a, b=b,
-            c=branch.c, source_branch=BRANCH_KEY)
+            c=branch.c, source_branch=key)
         document = Artifact.encode_exact_invariant_artifact(invariants;
             pairing_parameter=branch.pairing_parameter,
-            ansatz_key="fixed-source-quadratic-root-$ordinal",
+            ansatz_key=fixed ? "fixed-source-quadratic-root-$ordinal" :
+                "source-quadratic-root-$ordinal",
             producer_kind="exact_solver",
-            producer_ruleset="cyclic-near-group-fixed-z14-source-completion@v1")
+            producer_ruleset=fixed ? "cyclic-near-group-fixed-z14-source-completion@v1" :
+                "cyclic-near-group-z14-source-completion@v1")
         file = "root-$ordinal.json"
         Artifact.write_exact_invariant_artifact(joinpath(directory, file), document;
             progress=progress, coefficient_arithmetic=:relative_field)
         push!(artifacts, Dict("file" => file, "artifact_id" => document["artifact_id"]))
     end
-    Dict("source_branch" => BRANCH_KEY, "artifacts" => artifacts,
+    Dict("source_branch" => key, "artifacts" => artifacts,
         "source_solution_count" => length(solutions), "sign_strata_checked" => [0, 1],
         "source_equations_per_solution" => Target.b_equation_denominator(branch.order),
         "complete_category_emitted" => false, "category_validity_authority" => false)
 end
 
-length(ARGS) == 2 || error(
+length(ARGS) in (2, 3) && (length(ARGS) == 2 || first(ARGS) == "complete") || error(
     "usage: cyclic_near_group_z14_constrained_survivor.jl " *
-    "(build|reopen) ARTIFACT.json | complete FRESH_DIRECTORY")
-mode, path_argument = ARGS
+    "(build|reopen) ARTIFACT.json | complete FRESH_DIRECTORY [BRANCH_KEY]")
+mode, path_argument = ARGS[1:2]
+branch = length(ARGS) == 3 ? only(row for row in
+    Target.enumerate_cyclic_near_group_branches(14) if Target.branch_key(row) == ARGS[3]) :
+    fixed_branch()
 path = abspath(path_argument)
 progress = verifier_progress_callback(
     "cyclic_near_group_z14_constrained_survivor",
-    mode == "complete" ? "FIXED_BRANCH_EXACT_SOURCE_COMPLETION" :
+    mode == "complete" ? "EXACT_SOURCE_COMPLETION" :
         mode == "build" ? "FIXED_PHASE_RECONSTRUCTION_AND_REOPEN" :
             "CURRENT_EXACT_ARTIFACT_REOPEN",
-    BRANCH_KEY;
+    Target.branch_key(branch);
     unit_kind="EXACT_CONSTRUCTION_CHECK")
 
 result = if mode == "build"
     build_survivor(path, progress)
 elseif mode == "complete"
-    complete_branch(path, progress)
+    complete_branch(path, progress; branch=branch)
 elseif mode == "reopen"
     isfile(path) && !islink(path) ||
         error("fixed Z14 artifact is unavailable")

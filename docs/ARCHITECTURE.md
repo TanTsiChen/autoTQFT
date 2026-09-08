@@ -89,9 +89,12 @@ fresh route. Export additionally joins the recorded positive receipt to the
 actual complete kernel through the shared verifier owner; historical reading
 neither reruns algebra nor pins today's source. The public cyclic result
 supplies new complete parents to the
-existing general C7 and selected-partition owners. Historical Z5 pair/archive
-assembly still has its own fixed closure contract; it is not silently widened
-or claimed retired by this cut.
+existing general C7 and selected-partition owners. Fresh matrix pairs now go
+directly from the general executor to the existing handoff and archive owner;
+the Z5-specific pair-envelope producer is retired. Historical pair reading
+keeps its complete closure checks and shares the same C7 handoff. Its fixed
+archive registry is unchanged, not silently widened to modern subject profiles.
+No new pair schema, archive framework or default C7 mathematics is introduced.
 
 The live exact Julia closure is intentionally narrow:
 

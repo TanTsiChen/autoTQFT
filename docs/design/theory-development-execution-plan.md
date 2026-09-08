@@ -355,17 +355,23 @@ join unless a second incompatible consumer proves it necessary.
 Fresh verification and retention use the public cyclic matrix consumer; the
 old Z5-specific fresh-verification producer is retired. Its historical reader,
 general matrix C7 and selected-partition mathematics remain. The fixed old
-partition-archive closure is a separate consumer to contract after preserving
-its actual typed provenance, not an excuse to remint completed results or
-keep a second fresh verifier.
+partition-archive closure preserves its actual typed provenance; it is not an
+excuse to remint completed results or keep a second fresh verifier.
 
-The handoff now delegates full pair/source validation to its existing reader
+Historical handoff delegates full pair/source validation to its existing reader
 and keeps only reference-bound native inputs. Partition construction and
 semantic reopening also join each positive receipt to its actual kernel
 through the shared proof owner. Raw historical bytes remain inspectable;
 neither hash consistency nor a positive receipt alone proves a valid parent.
-The fixed historical registry is unchanged. The remaining fresh pair/archive
-assembly still requires a complete consumer replacement, not a wrapper.
+The fixed historical registry is unchanged. Fresh pairs now use the general
+matrix executor and direct handoff to the existing partition/archive owner;
+the dedicated Z5 pair producer, persistence routine and CLI are removed.
+Direct handoff checks actual frozen-family membership and positive parent
+proofs before the common complete C7 replay.
+Historical pair reading retains its full source/parent/family checks. Actual
+C7, selected-partition and historical/direct differentials qualify this cut.
+Broader modern matrix archive-profile unification and whole-repository
+contraction remain distinct open boundaries.
 
 ### Exit
 

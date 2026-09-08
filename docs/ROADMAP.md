@@ -55,8 +55,11 @@ more cheaply.
    complete Z14 parent and P2-A calibration are closed. Unified exact source
    completion now resolves the four remaining systems and qualifies all 12
    representative bases: six exclusions and two source vectors for each of
-   six surviving bases. These are not category counts. Select one newly solved
-   source for field/cost preflight and the full existing consumer; design any
+   six surviving bases. These are not category counts. The selected new
+   `p1-q27-c2` source is in strict field/cost preflight; resolve its expensive
+   number-field factorization before admitting the full existing consumer.
+   First compare an explicit cyclotomic/quadratic coordinate home with generic
+   field rediscovery, replaying every value and source equation. Design any
    next model question outside this exhausted source domain. This does not
    require compiling every source first. A fresh complete
    source-to-N/F-verifier-identity consumer already
@@ -93,8 +96,10 @@ more cheaply.
    writer are now removed; historical readers and actual C7 mathematics stay.
    The handoff now removes repeated source/family validation and joins each
    partition parent receipt to its actual kernel; genuine historical archives
-   remain unchanged. Next contract the remaining fresh pair/archive assembly
-   and resolve operational dependencies by actual mathematical use. Preserve
+   remain unchanged. The dedicated fresh pair producer is now removed as well:
+   the general C7 executor feeds the existing partition/archive handoff directly.
+   Next resolve remaining operational/native dependencies and broader modern
+   matrix archive-profile ownership by actual mathematical use. Preserve
    the whole proposition and retire each
    predecessor, without wrappers. Language changes belong in these measured
    cutovers, not a later blanket rewrite. Physical contraction cannot wait for
@@ -110,10 +115,13 @@ more cheaply.
    but both full basis arms still reach the same time limit. Inspect
    coefficient/basis growth and exact coordinate or decomposition choices,
    preserving every generator, reverse reconstruction and scheme multiplicity.
-   A full-input Laurent rebasis now lowers degree 73 to 50 with all 5,125
-   generators and nonzero conditions preserved. It is a next matched full-
-   system basis candidate, not a speedup or default promotion. The inspected
-   input coefficients are small; growing-basis coefficient cost is still open.
+   A full-input Laurent rebasis lowers degree 73 to 50 with all 5,125
+   generators and nonzero conditions preserved. Both matched complete basis
+   arms still time out; observed RSS falls from 17.09 to 4.35 GB, not a proven
+   solver-time gain. Seven additional one-term pivots preserve the full ideal
+   but increase degree to 82. Select the next degree/substitution/decomposition
+   question from these results, not a longer timeout sweep or automatic
+   default promotion. Growing-basis coefficient cost remains open.
    Do not repeat a longer sweep or treat the abnormal earlier clock pair as
    performance evidence. Do not wait for all symmetry development,
    all repository contraction or a new-category discovery. The target is a
@@ -166,12 +174,13 @@ correctness, completeness and safe memory growth remain prerequisites.
 | 2b | Shared native input/output and solver-dependency cut — qualified | One byte/value/proposal/progress owner replaces the copies without a predecessor wrapper. Complete generated files, 13 full kernel comparisons and old retained reads agree. The stale current boundary index is corrected; parser/persisted-pair and ordinary-gate controls pass. The cyclic matrix assembly is qualified below; continue actual remaining operational dependency cuts. |
 | 2c | Public supplied-source cyclic matrix consumer — complete controls pass | Complete N/F, shared positive proof, Python Corollary-5 source orbit and no-algebra reopen now form one public consumer. Three complete controls, four native/Python orbit differentials and all old complete Z14 bytes agree. This adds four sources/308 net lines, so physical contraction remains mandatory; do not call it completed refactoring. |
 | 2d | Z5 fresh-verifier producer retirement — complete consumer controls pass | Dedicated execution/envelope writer and native replay launcher removed. The real inventory source, every N/F coordinate, complete public endpoint and general C7/partition consumers are qualified. Historical readers and the still-needed fixed archive contract remain. Net one executable file/237 lines removed; this does not retire all pair/archive assembly or close the ten-member partition. |
-| 2e | Z5 handoff contraction and partition proof join — qualified | Duplicate source/family/reference reads removed. Partition construction and semantic reopen join each positive receipt to its actual kernel. A hash-consistent contradictory proof is rejected while raw inspection stays available. Before/after C7/partition tests pass; the fixed historical registry and completed bytes stay unchanged. Remaining fresh pair/archive assembly is not retired. |
+| 2e | Z5 pair/archive consumer contraction — qualified | Duplicate handoff reads and the fresh legacy pair-envelope producer are removed. General C7 feeds the existing partition/archive owner directly. Complete equivalent/distinct and partition/archive controls, actual public/historical Z5 and identical historical/direct handoffs pass. Positive receipt/kernel contradictions are rejected. Historical readers, completed bytes and the fixed registry remain unchanged; broader modern matrix archive-profile unification is still open. |
 | 3 | R4 unit-coordinate experiment — terminal, generic solver still open | The complete 79-variable ideal maps to 60 coordinates through an independently proved Laurent quotient-algebra isomorphism; the full basis input is 61 variables/5,126 generators after the required inverse equation. Degree falls to 73. Both 300-second basis arms remain nonterminal; reduced-arm RSS grows to 15.96 GiB. Inspect coefficient/basis growth and exact coordinate choices before another full comparison. No speedup/default promotion or generic R4 claim. |
 | 4 | Integrated scientific/architecture checkpoint | Review the resulting whole framework, complete outputs and physical contraction; update/review current repo documentation and the exact intended publication diff. This checkpoint does not wait for complete R4 enumeration. |
 | 5 | Exact Z14 necessary screen — complete denominator | The 36 labelled branches/12 automorphism orbits have 24 representative sign strata. Exact contradictions exclude 18. The four residual systems left by this screen are resolved in the next row; screen survival itself never implied a source solution. |
 | 6 | Unified Z14 source completion — representative/root qualification complete | Certified norm consequences and a Bezout-replayed quadratic preserve all source residuals and zero strata. All 12 representatives complete: six excluded, six with two source vectors each. All 338 native checks pass in 316.86 seconds. The fixed predecessor is removed; exact polynomial evaluation avoids the observed binary-factorization cost. No new complete category or novelty follows. |
-| 7 | Selected new-source full consumer, continuing contraction and scheduled R4 comparison | Preflight one newly solved exact source, then require complete N/F, positive verification and scoped identity/evidence. Choose non-exhausted model coordinates without waiting for every such category. In parallel, retire the next whole pair/archive consumer and compare the proof-qualified degree-50 R4 rebasis on the entire localized ideal. Preserve independent Z5/external questions and issue 21's persistent-control boundary. |
+| 7 | Selected new-source full consumer and continuing contraction | Strict preflight of p1-q27-c2 has reached expensive degree-48 field factorization. Review its field representation and internal observation, then require complete N/F, positive verification and scoped identity/evidence. Do not queue the full consumer or allocate models to the closed source domain. Continue whole-consumer operational/native cuts and claim-selected archive-profile ownership. |
+| 8 | R4 full rebasis comparison — returned nonterminal; next mathematical unit remains near-term | Both complete 61-variable / 5,126-equation arms reach 300 seconds; degree-50 RSS is lower. A further whole-ideal seven-variable reduction is exact but raises degree to 82. Weigh these competing structural costs before another full basis comparison, preserving all unit conditions, reverse reconstruction and multiplicity. Z5/external work and issue 21 remain separate obligations. |
 
 The [September 8 matrix qualification](reports/cyclic-matrix-public-consumer-2026-09-08.md)
 and [R4 comparison](reports/r4-unit-coordinate-comparison-2026-09-08.md) record
@@ -179,11 +188,11 @@ these increments. Shared scientific semantics (#25/#19/#22) are repaired locally
 #21's persistent native/control stream separation remains a launch prerequisite.
 Do not let another optional campaign displace a real physical consumer retirement.
 
-The [source completion and handoff follow-up](reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
-couple exact source results with physical consolidation and a real proof-join
-repair. The remaining fresh Z5 pair/archive assembly is the next contraction
-boundary. Audit its typed closure and real general-GL consumers before changing it: a current
-`spec@v3` parent cannot silently replace an old archive's subject profile.
+The [direct pair-retention follow-up](reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
+qualifies the fresh pair-producer retirement alongside the source preflight
+and full R4 comparison. Broader typed archive unification must preserve its
+real general-GL consumers: a current `spec@v3` parent cannot silently replace
+an old archive's subject profile.
 Keep completed historical results readable without current-code locks,
 new compatibility producers or a second archive framework. The whole-
 repository size ceilings are still unmet; do not relabel this bounded cut
@@ -195,8 +204,8 @@ recorded and selects the next R4 question; it neither closes the enumerator
 TODO nor justifies repeating an inconclusive batch sweep. No new optional
 campaign may silently displace the scheduled R4 unit.
 Further R4 mathematics does not depend on the Z14 full-cost result or a waiting
-window. Its degree-50 whole-system candidate comparison remains scheduled
-alongside complete-source consumers and physical cuts.
+window. The completed degree-50 comparison and degree-82 pivot probe now select
+the next exact-method unit alongside complete-source consumers and physical cuts.
 Use the [current resource policy](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
 for newly selected runs: the 8 GiB toy profile is not a stop threshold. Do not
 spend a separate iteration merely forcing the qualified source arithmetic

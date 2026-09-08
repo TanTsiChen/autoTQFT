@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Adapt one reopened Z5 survivor pair to the existing category-v2 layer.
+"""Join complete proved matrix pairs to the existing category-v2 layer.
 
-The source archive must already contain two positive complete-presentation
-verifications and one terminal exact matrix pair result.  This module reopens
-that complete physical closure, preserves each endpoint's own positive parent
-receipt as its stable local-validity evidence, and delegates a fresh persisted
-pair replay to the existing matrix/category-v2 adapter. The parent kernel's
-fixed provenance extension is validated by the archive route and projected
-away into a separately retained mathematical-result artifact because the
-unchanged generic replayer deliberately accepts no extra evidence fields.
+Fresh pairs consume the general executor directly; historical Z5 bundles keep
+their read-only entrypoint. Both preserve each endpoint's positive parent proof
+and share the existing complete C7 replayer and partition/archive owner. The
+validated parent-kernel provenance is projected into a separately retained
+mathematical result for the unchanged generic replayer.
 
 The pair adapter decides one frozen pair only.  A thin optional assembler feeds
 terminal adapted pairs into the existing selected-scope, partition, exact
@@ -509,10 +506,113 @@ def _mathematical_kernel_projection(pair, kernel_raw):
     return projection_reference, projection_raw
 
 
-def adapt_reopened_terminal_pair(
-        output_root, *, julia_bin, julia_project):
-    """Fresh-replay one complete survivor pair into category-v2 candidate data."""
-    materials = _reopen_terminal_materials(output_root)
+def adapt_matrix_pair_execution(
+        execution, parent_artifact_bytes, *, julia_bin, julia_project):
+    """Consume an exact matrix pair directly, without a legacy Z5 bundle.
+
+    Parent bytes must close the recorded positive proofs. The existing C7
+    replayer checks the pair before the existing partition/archive consumer;
+    neither partial solver state nor a new persistence envelope is introduced.
+    """
+    if not isinstance(execution, PAIR.PairEquivalenceExecution):
+        _reject("matrix pair requires its exact execution artifacts")
+    receipt = execution.receipt
+    CONTRACT.validate_verification_receipt(receipt)
+    pair_reference = receipt["body"]["subject"]
+    pair_raw = execution.artifact_bytes(pair_reference["artifact_id"])
+    pair = PAIR.loads_exact_presentation_pair(pair_raw)
+    if (pair["body"]["categorical_profile"] != "fusion_category" or
+            pair_reference != CONTRACT.artifact_reference(pair["pair_id"], PAIR.PAIR_SCHEMA, pair_raw) or
+            receipt["body"]["verification_scope"] != "exact_presentation_pair" or
+            receipt["body"]["verifier_role"] != "equivalence_certificate_exact_replay" or
+            receipt["body"]["proposition_profile"] !=
+                "exact-fusion-category-presentation-equivalence@v2-matrix-candidate" or
+            receipt["body"]["verification_route_profile"] !=
+                "exact-proved-parent-matrix-full-gauge-pair@v1"):
+        _reject("partition handoff left the complete fusion-pair scope")
+    raw_by_id = dict(parent_artifact_bytes)
+    for artifact_id in execution.artifact_ids:
+        raw = execution.artifact_bytes(artifact_id)
+        if raw_by_id.setdefault(artifact_id, raw) != raw:
+            _reject("pair and parent closures disagree on an artifact")
+    assignments = {}
+
+    def retain(reference):
+        try:
+            raw = raw_by_id[reference["artifact_id"]]
+        except KeyError as exc:
+            raise SurvivorCategoryV2HandoffRejected("matrix pair lacks a parent dependency") from exc
+        _put_assignment(assignments, reference, raw, "matrix pair dependency")
+        return raw
+
+    retain(pair_reference)
+    family_reference = pair["body"]["frozen_parent_family"]
+    family_raw = retain(family_reference)
+    family = FAMILY.loads_exact_frozen_parent_family(family_raw)
+    if (family_reference != CONTRACT.artifact_reference(
+            family["manifest_id"], FAMILY.SCHEMA, family_raw) or
+            family["body"]["member_proposition_profile"] !=
+                pair["body"]["member_proposition_profile"] or
+            any(member not in family["body"]["members"]
+                for member in pair["body"]["members"])):
+        _reject("matrix pair differs from its frozen family membership")
+    kernels = [ref for row in receipt["body"]["execution_trace"]
+               if row["predicate_id"] == "exact_matrix_pair_equivalence"
+               for ref in row["evidence_artifacts"]
+               if ref["artifact_schema"] == MATRIX_EXECUTOR.KERNEL_SCHEMA]
+    if len(kernels) != 1:
+        _reject("matrix pair has no unique exact kernel")
+    kernel_reference = kernels[0]
+    kernel_raw = raw_by_id[kernel_reference["artifact_id"]]
+    _put_assignment({}, kernel_reference, kernel_raw, "matrix pair kernel")
+    kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
+    endpoints = []
+    with tempfile.TemporaryDirectory(prefix="autotqft-matrix-pair-inputs-") as temporary:
+        root = Path(temporary)
+        pair_path = root / "pair.json"
+        FILES.write_bytes_new(pair_path, pair_raw)
+        for index, member in enumerate(pair["body"]["members"]):
+            subject_raw = retain(member["subject"])
+            parent_raw = retain(member["parent_receipt"])
+            parent = CONTRACT.loads_exact_document(parent_raw)
+            if (parent["body"]["subject"] != member["subject"] or
+                    parent["body"]["outcome"] != "PROVED"):
+                _reject("positive parent proves a different pair subject")
+            references = SURVIVOR._artifact_references(parent)
+            for reference in references.values():
+                retain(reference)
+            object_kernels = [ref for ref in references.values()
+                              if ref["artifact_schema"] == OBJECT.KERNEL_SCHEMA]
+            if len(object_kernels) != 1:
+                _reject("positive parent has no unique object kernel")
+            OBJECT.validate_proof(parent_raw,
+                raw_by_id[object_kernels[0]["artifact_id"]], "fusion_category")
+            path = root / ("subject-%d.json" % index)
+            FILES.write_bytes_new(path, subject_raw)
+            endpoints.append(dict(presentation_path=path,
+                presentation_reference=member["subject"],
+                parent_receipt_reference=member["parent_receipt"],
+                parent_receipt_raw=parent_raw))
+        MATRIX_EXECUTOR._validate_kernel(kernel, pair,
+            raw_by_id[pair["body"]["members"][0]["subject"]["artifact_id"]],
+            raw_by_id[pair["body"]["members"][1]["subject"]["artifact_id"]])
+        if (kernel["outcome"] not in {"EQUIVALENT", "DISTINCT"} or
+                receipt["body"]["outcome"] != MATRIX_EXECUTOR._receipt_outcome(kernel)):
+            _reject("matrix pair has no consistent terminal proof")
+        materials = dict(pair=pair, pair_path=pair_path, pair_reference=pair_reference,
+            pair_raw=pair_raw, candidate=endpoints[0], reference=endpoints[1],
+            kernel_raw=kernel_raw, kernel_reference=kernel_reference,
+            source_artifact_assignments=tuple(assignments[key] for key in sorted(assignments)))
+        return _adapt_terminal_materials(materials, julia_bin=julia_bin, julia_project=julia_project)
+
+
+def adapt_reopened_terminal_pair(output_root, *, julia_bin, julia_project):
+    """Read an immutable historical pair and replay its existing C7 proof."""
+    return _adapt_terminal_materials(_reopen_terminal_materials(output_root),
+        julia_bin=julia_bin, julia_project=julia_project)
+
+
+def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
     candidate = materials["candidate"]
     reference = materials["reference"]
     projection_reference, projection_raw = _mathematical_kernel_projection(
@@ -540,9 +640,9 @@ def adapt_reopened_terminal_pair(
             candidate_parent_receipt_raw=candidate["parent_receipt_raw"],
             reference_parent_receipt_raw=reference["parent_receipt_raw"]))
     pair_body = adapted["pair_disposition"]["canonical_identity"]["payload"]
-    archive_body = materials["document"]["body"]
-    if pair_body["disposition"] != archive_body["matrix_pair_outcome"]:
-        _reject("category-v2 pair disposition differs from its source archive")
+    kernel = CI.loads_exact_json(materials["kernel_raw"].decode("utf-8"))
+    if pair_body["disposition"] != kernel["outcome"]:
+        _reject("category-v2 pair disposition differs from its source kernel")
     expected_local_validity = {
         endpoint["presentation_reference"]["artifact_id"]:
             endpoint["parent_receipt_reference"]

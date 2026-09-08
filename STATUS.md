@@ -28,8 +28,8 @@ and the local theory follow-up. Subsequent remote-main commits have not yet
 been incorporated into this theory checkout; its qualification below is not
 qualification of that newer combined tree. Protected realization/full-chain
 work remains separately owned.
-The local inventory is **672 executable sources / 266,972 lines**:
-107 live-core / 32,930 and 565 claim-scoped / 234,042. This includes the
+The local inventory is **672 executable sources / 266,642 lines**:
+107 live-core / 32,930 and 565 claim-scoped / 233,712. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
 local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
@@ -50,20 +50,8 @@ The [cyclic complete-matrix consumer](docs/reports/cyclic-matrix-public-consumer
 now joins supplied exact sources, full N/F, the shared verifier and scoped
 Corollary-5 identity in public stage owners. Three complete controls, four
 Python/Julia orbit comparisons and an unchanged read of the actual complete
-Z14 evidence pass. This adds four executable files and 308 net lines despite
-removing duplicate matrix glue; it is **not** whole-repository contraction.
-Frozen before/after matrix consumers and G0/G1 pass at that checkpoint.
-
-The [Z14 screen and Z5 producer cut](docs/reports/z14-necessary-screen-and-z5-verifier-retirement-2026-09-08.md)
-excluded six of the ten unresolved Z14 branch orbits by exact necessary
-equations, leaving four source systems for the follow-up below. The old Z5 fresh
-verification/envelope producer and its native replay launcher are removed;
-complete public Z5 construction, full N/F comparison and real C7/selected-
-partition controls pass. Ten historical positive roots and all 270 files
-remain unchanged. Positive-parent export now checks agreement between receipt
-and kernel through the shared proof owner. This cut is net **one executable
-file and 237 lines removed**, not whole-repository refactor completion.
-That checkpoint's frozen reader/C7/partition controls and G0/G1 pass.
+Z14 evidence pass. This complete endpoint and the qualified shared proof owner
+replace family-specific execution; they do not close whole-repository contraction.
 
 The [source-elimination and proof-join follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
 now resolves the four remaining representative source systems. Across all 12
@@ -75,17 +63,28 @@ One shared native solver replaces the fixed predecessor; dedicated exact
 polynomial evaluation avoids repeated QQBar binary factorization and exposes
 root/coordinate progress. Model allocation must move beyond the closed source
 domain; selected new inputs still need the full category consumer.
+The completed source-cost comparison passes the same 338 controls in
+1,991.82 seconds versus
+316.86 seconds, about 6.29 times faster on this source suite only.
 
-The same increment removes duplicate Z5 handoff reads and closes a demonstrated
-partition receipt/kernel contradiction. Pre/post-cut C7, partition and archive
-controls pass; real and contradictory-control archives retain all 27 files
-unchanged, while only the latter's scientific use is rejected. The fixed old
-profile registry is not widened. Net **39 executable lines** are removed; the
-remaining fresh pair/archive assembly and whole-repository contraction are
-still open. Final exact-evaluation G0/G1 passes, and all 672 executable sources
-match that qualified frozen copy. The slower source-cost comparison remains
-running and is tracked in the report. This work is local, not a
-remote publication or qualification of the newer remote-main tree.
+The [direct pair-retention cut](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
+removes the Z5-specific fresh pair builder, execution wrapper, persistence
+routine and CLI, following the
+[fresh verifier retirement](docs/reports/z14-necessary-screen-and-z5-verifier-retirement-2026-09-08.md).
+The general C7 executor now feeds the existing handoff and
+partition/archive owner directly. Complete before/after controls, actual
+public/historical Z5 and exactly equal historical/direct pair handoffs pass;
+144 historical pair files remain unchanged. Positive parents are joined to
+their actual kernels; contradictory proofs are rejected without changing raw
+historical inspection. The fixed historical archive
+registry is not widened. Final review adds an exact frozen-family membership
+join and a self-consistently reminted wrong-family negative, discriminating
+before/after the fix. Net **330 executable lines** are removed with no new
+file. Final-source G0/G1 passes in 254.96 seconds with 3,336,978,432-byte peak
+RSS and zero swaps; all 672 executable sources match the qualified frozen copy.
+A selected new Z14 source is still in strict coefficient-field
+preflight, not complete N/F. This work is local, not remote publication or
+qualification of the newer remote-main tree.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. The integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
@@ -164,11 +163,12 @@ and [execution cut](docs/reports/closed-object-execution-and-proof-join-contract
 These retain full low-rank comparisons, independent assurance and failures;
 historical source need not remain as duplicate live code merely for evidence.
 
-The bounded R4 experiment ended without a complete basis. Old long R4/Z5 tasks
-have not been restarted. The current source-completion and archive controls
-and final development gate have returned. One unoptimized source-cost
-comparison remains in its isolated copy with one watcher. Other worktrees are
-outside that process statement.
+The latest bounded R4 comparison ended without a complete basis. Old long
+R4/Z5 tasks have not been restarted. Source-suite, pair/archive controls and
+the development gate have returned. One selected new-source strict preflight
+remains in its isolated copy with one watcher, inside degree-48 number-field
+factorization. No complete N/F consumer is automatically queued. Other
+worktrees are outside that process statement.
 Protected `integration/category-lattice-ed` commits and
 dirty realization work are not integrated or changed here: main does not
 contain all latest local updates. Review that boundary before incorporation
@@ -405,8 +405,13 @@ The [read-only rebasis follow-up](docs/reports/z14-source-elimination-and-partit
 then lowers full-input degree from 73 to 50 with a reversible unit-coordinate
 change. All 5,125 generators/24,470 terms survive a double-direction exact
 replay. Coefficients still need at most two numerator/denominator bits; this
-does not bound later basis growth. The new basis candidate is not yet run,
-and must retain the inverse of the product of all five unit coordinates.
+does not bound later basis growth. The [full matched comparison](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md#full-r4-comparison-not-an-equation-prefix)
+now runs both complete 61-variable / 5,126-equation inputs, preserving that
+inverse condition. Both reach the 300-second basis limit; sampled group RSS
+is 17,089,773,568 versus 4,347,084,800 bytes. This demonstrates lower observed
+space, not a returned basis or solver-time gain. A following exact one-term
+presolve removes seven variables and passes independent whole-generator replay,
+but raises degree 50 to 82. It is not a default promotion or another basis run.
 
 The earlier same-ambient/unit-normalization comparison, not the five-coordinate
 two-arm run above, used an 8-GiB sampled RSS stop. That was an overstrict local
@@ -529,7 +534,7 @@ remove the predecessor without a compatibility wrapper. Released data,
 historical evidence, dated reports, and exact producing revisions are outside
 the deletion boundary. Python/Julia changes follow the same rule.
 
-The [current consumer audit](docs/reports/localized-elimination-and-exact-io-contraction-2026-09-07.md)
+The [current consumer audit](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
 records the latest cut. Earlier contraction evidence remains in the dated P1-R
 reports and append-only task ledger rather than this current-state owner.
 

@@ -282,8 +282,8 @@ a persistent aggregate result. Do not use either command to open the other
 
 The fixed constrained-phase Z14 survivor has a strict persisted
 exact-invariant artifact, not a category or slot checkpoint. The exact
-completion of the fixed `z14-plus-14-p1-q27-c1` source branch is available
-through the existing CLI:
+completion of a selected source branch is available through the existing CLI;
+omitting the branch key selects `z14-plus-14-p1-q27-c1`:
 
 ```sh
 "$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
@@ -292,10 +292,12 @@ through the existing CLI:
   complete FRESH-SOURCE-DIRECTORY
 ```
 
+Append a key such as `z14-plus-14-p1-q27-c2` to select another exact base.
 The destination must not already exist. The command retains both sign strata
 in its exact proof and writes `root-1.json` and `root-2.json`, each with all
-239 source equations checked. These are the two complete source inputs for
-this fixed branch, not two category or novelty verdicts. Historical `build`
+239 source equations checked for each surviving root. An exactly excluded
+branch writes no roots. Source vectors are not category or novelty verdicts.
+The default branch retains its original provenance and root ordering. Historical `build`
 and `reopen` operations and completed artifacts are unchanged. This is a
 from-zero computation, not resume; a partially written directory does not
 establish completion of the two-root operation.
@@ -303,8 +305,9 @@ establish completion of the two-root operation.
 Before allocating proposals to other Z14 branches, use the existing native
 `CyclicNearGroupInvariantTarget.screen_z14_branch(branch)` over representatives
 from `cyclic_branch_automorphism_orbits`. It returns both signs as exact
-necessary-condition exclusions or `UNRESOLVED`; it does not solve the residual
-quadratic/cubic system. The complete denominator and original fixed-branch
+necessary-condition exclusions or `UNRESOLVED`; screen survival alone is not
+a solution. `complete_z14_branch` now completes the representative source
+systems by certified linear/quadratic elimination. The complete denominator and original fixed-branch
 controls run together in `prototype/jl/cyclic_near_group_invariant_target_test.jl`.
 Run that known-minute-scale qualification in a frozen copy, not the development
 worktree. No partial matrix or basis is a resume unit.
@@ -349,6 +352,16 @@ also retired. Use the public cyclic result command below for a new Z5 source.
 `cyclic_near_group_seed_survivor_verification.reopen_verification` and
 `reopen_proved_parent_member` remain read-only historical APIs; they do not
 recompute source/F equations or create a fresh verification result.
+
+The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
+with the existing family owner, call
+`solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
+then pass its execution and the complete parent artifact bytes to
+`cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
+The existing partition/archive functions consume that result. Historical pair
+bundles still use `reopen_equivalence` and `adapt_reopened_terminal_pair`.
+The fixed historical archive registry is not widened for modern subject
+profiles; a successful direct C7 pair does not imply archive-profile support.
 
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with

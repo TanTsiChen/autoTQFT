@@ -4,6 +4,9 @@ autoTQFT aims to automate propose-and-verify research for topological phases:
 search for and exactly verify categories, propose lattice models for a given
 typed TQFT target, and assess their low-energy realization using verifiable
 finite-size numerical evidence. Results feed subsequent proposals and tests.
+The eventual knowledge base connects theory and numerics to experimental
+predictions and evidence, preserving the distinct requirements of real
+materials and quantum simulators.
 
 The repository is in rapid scientific development. It is not a production
 category database, and no search miss, proposal, partial associator, numerical
@@ -21,6 +24,11 @@ new-category discovery is a separate scientific result. Coupled-wire,
 continuum model, and action outputs remain within the broader
 [scientific scope](docs/SCIENCE_OVERVIEW.md#from-category-to-realization).
 See the [realization design](docs/design/realization-protocol.md).
+
+The [first executable lattice contract](docs/design/lattice-model-v2-release.md)
+provides `lattice-model@v2`, mechanical validation, independent and unified
+interpretation, reviewed examples and the numerical handoff. It defines the
+physical operator; category predictions and study protocols remain separate.
 
 The current theory loop is:
 

@@ -8,6 +8,12 @@ candidate supports the intended TQFT or another legitimate TQFT at low energy,
 excludes a stated realization claim, or leaves the interpretation unresolved.
 Evidence feeds subsequent proposals and tests.
 
+The eventual knowledge base must connect this chain to physical experiments:
+export conditional predictions and feasible measurement routes, and retain
+experimental support, counterevidence, and unresolved interpretations. Real
+materials and quantum simulators require different model-to-system evidence;
+their results cannot be merged into an undifferentiated realization claim.
+
 The central physical question is: given a verified category and the structures
 that specify its intended TQFT, which microscopic models can realize that
 theory at low energies, under which physical constraints, and what evidence
@@ -25,7 +31,9 @@ This supports several distinct scientific outputs:
 - reproducible observations and scoped realization assessments, including
   affirmative evidence, counterevidence, and unresolved alternatives;
 - parameter-region and mechanism-validity knowledge, with assumptions and
-  untested regions visible; and
+  untested regions visible;
+- experiment-facing predictions, measurement requirements, and scoped links
+  between theoretical data, numerical studies, and actual measurements; and
 - measured search performance and realization coverage for declared target
   and route sets, retaining unsuccessful attempts and informative exclusions.
 
@@ -282,8 +290,22 @@ Known constructions and generic-model search are complementary methods.
 Construction anchors, few-body and local-space simplification, comparisons
 between independent realizations, and tests of mechanism-guided versus direct
 proposal are retained research questions. Experimental platforms are declared
-restrictions of selected studies. Their observables and engineering advantages
-can motivate later work without defining success for every lattice candidate.
+restrictions of selected studies. Connecting theory, numerics, and experiment
+is a confirmed knowledge-base objective; an experimentally implemented model
+is not required for every lattice study. Distinguish the physical system, the
+actual preparation/control/readout, and the proposition tested. Preparing a
+state, simulating dynamics, measuring a response, and testing a Hamiltonian's
+low-energy phase are different achievements, including on the same device.
+
+Real-material studies will need their own material-to-effective-model
+evidence. A later version may connect DFT with strong-correlation numerical
+methods for that purpose; designing or implementing that chain is outside the
+current version. Quantum-simulator studies instead need a checked relation
+between the intended model or operation and the implemented controls and
+measurements. Analog, digital, and combined implementations do not by
+themselves specify which scientific claim was tested. The
+[experimental knowledge requirements](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+preserve these distinct paths without enlarging the physical lattice contract.
 
 The [realization design](design/realization-protocol.md) develops these
 requirements while leaving concrete protocols and interfaces for incremental

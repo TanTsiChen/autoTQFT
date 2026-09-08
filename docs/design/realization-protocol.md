@@ -1,8 +1,8 @@
-# Category-to-lattice contract and numerical study design
+# Category-to-lattice realization and evidence design
 
-**Audience:** theory, lattice-model, and numerical-method contributors
+**Audience:** theory, lattice-model, numerical-method, and experimental contributors
 **Status:** confirmed scientific requirements; concrete designs remain provisional
-**Purpose:** design the lattice proposal-to-numerics contract within the research loop
+**Purpose:** connect targets, model proposals, and physical evidence while keeping the lattice contract small
 **Decision:** [ADR 0055](../decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
 
 The [scientific overview](../SCIENCE_OVERVIEW.md) owns the research objective.
@@ -45,6 +45,18 @@ candidates, and topological action presentations as complementary outputs.
 Section 8 distinguishes their roles; preserving them does not require the
 initial lattice contract profile to support every route.
 
+The eventual database connects theory and numerical evidence to experimental
+predictions and observations. That scientific output is confirmed; concrete
+experimental execution is not this integration line's current deliverable.
+Real-material studies and quantum-simulator studies require distinct physical
+correspondences, as specified in
+[Knowledge governance, Section 16](../KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension).
+Material modeling through DFT combined with strong-correlation methods is a
+later extension, outside the current version's design scope. For simulators,
+distinguish analog/digital implementation from the actual experiment and its
+claim: Hamiltonian physics, state preparation, and controlled dynamics or
+operations are not interchangeable results.
+
 Keep three choices separate. The scientific mainline connects verified targets
 to physical candidates and tested realization claims. Construction routes
 provide alternative ways to propose or derive those candidates. Numerical
@@ -57,7 +69,7 @@ accounting serve all routes.
 |---|---|
 | Exact target data and explicit TQFT interpretation | First target, supported input profile, and concrete interchange format |
 | Explicit model and independently checked implementation | Hamiltonian representation, compiler boundary, geometry, and basis |
-| A human-readable contract primarily used by AI for proposal and numerical handoff | Normative representation, authoring template, validation rules, and reference examples |
+| A structured authoritative physical definition with an English readable view, primarily used by AI for proposal and numerical handoff | Field/action grammar, serialization, authoring tools, validation rules, and reference conversion examples |
 | Automated numerical consumption for a declared class of lattice inputs | Required consumer capabilities and interfaces, informed by existing ED implementations |
 | A complete chain design using suitable verified categories, including known ones | First target and end-to-end example; novelty is evaluated separately |
 | Preserve useful theory and construction information for lattice proposal | Consumer-selected data requests, lineage references, and graded realization seeds |
@@ -67,6 +79,7 @@ accounting serve all routes.
 | Preserved hypotheses, alternatives, failures, and feedback | Concrete record shapes, search policy, and presentation |
 | Independent theory and realization development | Smallest adapter and package boundaries demonstrated by the first case |
 | Complementary model and presentation routes remain in scope | First bounded branch study and its model-specific inputs and checks |
+| Experiment-facing predictions and scoped experimental evidence are database outputs | Concrete measurement routes, system correspondence, and separately qualified experimental methods; material DFT/strong-correlation integration is deferred |
 
 Agreement on the requirements does not accept every possible implementation.
 For each substantive design choice, prepare a concrete proposal, the
@@ -87,7 +100,10 @@ A realization study binds:
 - the low-energy realization hypothesis, its testable predictions and
   applicability scales, and competing explanations;
 - numerical methods, required observations, uncertainties, and the
-  scientific conclusions those observations could support; and
+  scientific conclusions those observations could support;
+- when an experimental connection is claimed, the actual system and task,
+  model/state/operation correspondence, preparation, probe, readout, and
+  separate experimental evidence or outstanding requirements; and
 - the search and analysis history that selected this study.
 
 A braided-category receipt alone does not establish every structure needed
@@ -122,6 +138,8 @@ knowledge. Category and symmetry proposals enter exact completion,
 verification, and identity. Physical proposals enter model checks, numerical
 characterization, and scoped assessment. Both loops can advance independently;
 their connection is a checked target and an evidence-backed correspondence.
+Experiment-facing studies extend these connections through their own
+implementation or material-model evidence; their data retain a separate origin.
 
 ```mermaid
 flowchart TD
@@ -130,9 +148,16 @@ flowchart TD
     T --> P["Construction and model proposal"]
     P --> H["Explicit model and finite instances"]
     H --> N["Conformance, numerical solution, extraction"]
-    N --> O["Observations and achieved quality"]
+    N --> O["Numerical observations and achieved quality"]
+    H -. implementation and calibration .-> Q["Quantum-simulator study"]
+    T -. conditional predictions .-> Q
+    Q --> X["Experimental data and achieved quality"]
+    M["Real-material study: future extension"] -. effective-model evidence .-> H
+    T -. conditional predictions .-> M
+    M --> X
     T --> A["Analysis and realization assessment"]
     O --> A
+    X --> A
     T --> B["Complementary model and presentation studies"]
     B -. explicit bridge .-> H
     B --> K["Retained claims, artifacts, and selection history"]
@@ -151,6 +176,10 @@ box. All stages retain the artifacts needed to check their claims; the diagram
 shows selected connections rather than every storage operation. The mechanism
 arrow supplies planning information, never replacement observations. Section 8
 specifies its four connections and the complementary routes.
+The experimental branches describe scientific dependencies, not implemented
+services. The material branch is a future connection only. A simulator study
+states its actual task; the diagram does not turn every prepared state or
+operation into evidence for a Hamiltonian phase.
 
 ### Handoffs and existing semantic owners
 
@@ -164,12 +193,13 @@ specifies its four connections and the complementary routes.
 | Campaign and numerical execution | Requested observations, applicability, resources, and run choices become `RawNumericalRun` artifacts and achieved-quality assessments | Record coverage, convergence, failures, and actual execution; planning estimates are not measured quality |
 | Extraction and comparison | Raw data become `ObservableEstimate` records; prediction data enter downstream through `ObservableComparisonSpec` | Keep definition, normalization, uncertainty, gauge/label freedoms, competitors, and applicability explicit |
 | Analysis and assessment | Estimates and dependent data enter an `AnalysisFamily` and `EvidenceAssessment` | Preserve alternative analyses, shared-data dependence, missing evidence, and scope of each conclusion |
+| Experimental connections: scientific requirements | Targets and models supply conditional predictions; simulator studies or future material studies supply their own correspondence, protocol, measurements, and scoped assessments | Apply the distinct paths in Knowledge governance, Section 16; numerical run/estimate contracts do not already define experimental artifacts |
 | Research history and feedback | Artifacts and claims become retained relations, coverage views, and next questions | Preserve dependencies and selection denominators; reruns or new policies produce scoped successors |
 
 The semantic owners are
 [Theory and realization contracts, Sections 6--10](../THEORY_AND_REALIZATION_CONTRACTS.md),
 [Claims and evidence, Sections 9--13](../SCIENTIFIC_CLAIMS_AND_EVIDENCE.md), and
-[Knowledge governance, Sections 10 and 13--15](../KNOWLEDGE_BASE_AND_GOVERNANCE.md).
+[Knowledge governance, Sections 10 and 13--16](../KNOWLEDGE_BASE_AND_GOVERNANCE.md).
 These names do not imply that every draft format already has a qualified
 schema or writer. Several responsibilities may live in one small module. Reuse
 them before creating a new lattice contract, registry, or authority envelope.
@@ -183,6 +213,11 @@ Comparison can be added later, with its post-hoc origin recorded. Numerical
 data may also motivate new category candidates; those candidates still enter
 the exact theory loop and remain only compatible interpretations until the
 identification claim has adequate evidence.
+
+Experimental observations can likewise enter without an assigned category.
+Retain the actual system and experiment, the applicable physical predictions,
+and competing interpretations. A numerical fit or a proposed material/model
+map remains an assessed correspondence, not an exact category identification.
 
 One target can have several models and construction routes. One model family
 can have different phase hypotheses in different parameter regions. Several
@@ -372,6 +407,111 @@ also gives counterexamples to identifying topological order from degeneracy
 or an entropy constant alone. Observation applicability and discrimination
 must be reviewed before using either as an acceptance gate.
 
+### Low-energy spectrum, geometry, and scaling
+
+For an equilibrium gapped-phase claim, start the evidence design with the
+candidate low-energy manifold, its separation from excitations, and their
+size/geometry dependence. These responsibilities already occur in the early
+realization protocol and hu's spectrum/GSD campaign design. They must not be
+displaced by an entropy or modular-matrix handoff example.
+
+For ordered energies and a candidate manifold of dimension q, distinguish
+
+\[
+\delta_q(L)=E_q(L)-E_1(L),\qquad
+\Delta_q(L)=E_{q+1}(L)-E_q(L).
+\]
+
+Establish which levels and sectors are actually covered, with numerical
+uncertainties. Infer candidate manifolds from those data before comparing q
+to a target prediction; expected degeneracy cannot establish q or force a
+manifold assignment.
+A positive finite-cluster separation is common even outside gapped phases.
+Assess whether splitting becomes small relative to the isolation gap and
+whether size dependence supports a nonzero bulk gap, within the available
+scales and correction models. Finite-size scaling supplies evidence, not a
+general proof of a thermodynamic gap. Degeneracy alone also needs tests
+against symmetry breaking, accidental crossings, and other alternatives.
+
+For a bosonic UMTC target on a closed orientable genus-g surface without
+punctures, the topological state-space dimension is
+
+\[
+q_g=\sum_a (S_{0a})^{2-2g}
+   =\mathcal D^{2g-2}\sum_a d_a^{2-2g},\qquad
+\mathcal D^2=\sum_a d_a^2.
+\]
+
+It gives q_0=1 and q_1 equal to the number of simple objects. This is an
+asymptotic topological prediction, not a prescription to impose exact
+finite-size degeneracy. Fermionic targets need their spin-structure and
+parity-sector interpretation; boundaries and punctures require additional
+data. See [Kong and Wen, arXiv:2004.11904v2](https://arxiv.org/abs/2004.11904v2),
+Eq. (15) and the following fermionic discussion.
+
+Genus and linear size are distinct controls. Comparing geometries requires
+actual surface constructions and the same intended local model family,
+with any seams or defects explicit. The current reference-cell model profile
+does not implement arbitrary higher-genus gluing; a genus label cannot supply
+it. Preserve such predictions and missing construction capabilities without
+requiring every candidate to undergo an all-genus campaign.
+
+### Physical predictions and measurement routes
+
+The full-chain design must ask both what numerics can calculate and what a
+specified physical experiment can access. The theoretical question, the
+microscopic probe, and the experiment's claim are separate. The following
+routes supplement the spectral foundation; they do not prescribe one
+observable ladder or promise complete classification from accessible data.
+
+| Route | Information it can address | Required physical connection or limitation |
+|---|---|---|
+| Local correlations, spectroscopy, and linear response | Excitation scales, conventional order, and constraints on candidate quasiparticle descriptions | Specify probe operators, state, frequencies, and resolution. A category alone supplies neither absolute gaps nor microscopic form factors; a broad continuum is not a unique topological identifier |
+| Nonlinear response, quenches, and pump-probe measurements | Conditional dynamical signatures of quasiparticle statistics | Specify preparation, pulse operators, time windows, and a controlled microscopic prediction separating ordinary dynamics from the proposed statistical effect |
+| Fusion measurements | Fusion-channel probabilities, multiplicities and quantum dimensions when sufficiently resolved | Charge preparation, channel readout and coverage are part of the protocol |
+| Associativity, braiding, and interferometry | Accessible gauge-invariant combinations of F/R, monodromy or twists | The physical operation and coherent phase information must be established; probabilities alone generally leave distinctions unresolved |
+| Charge and thermal transport | Symmetry-dependent response and, conditionally, chiral central charge | Charge coupling/enrichment and transport conditions are additional input; a bosonic UMTC fixes c_minus only modulo 8, not an absolute thermal response |
+| Entanglement and modular extraction | Total quantum dimension, sector data, or modular representation within a qualified method | Retain the existing state/region or geometry/path requirements. Numerical accessibility, experimental accessibility, and identification power are different questions |
+
+For a concrete theoretical-to-measurement connection, prepare independent
+vacuum pairs (a_bar,a) and (b,b_bar), then measure the total charge c of (a,b).
+The ideal UMTC prediction is
+
+\[
+p_{ab}(c)=N_{ab}^{c}\frac{d_c}{d_a d_b}.
+\]
+
+It is conditional on that preparation and readout, not a probability assigned
+to an arbitrary fusion state. A lattice or experimental study must supply the
+microscopic implementation of both. For these and the related routes above, see
+[Bonderson, arXiv:2102.05677v2](https://arxiv.org/abs/2102.05677v2), Sections III--IV.
+
+Pump-probe spectroscopy supplies a concrete dynamical route to investigate,
+rather than a universal extractor from any correlator. See
+[McGinley, Fava, and Parameswaran, arXiv:2402.06484v1](https://arxiv.org/abs/2402.06484v1)
+and the model study by
+[Yang, Buechele, and Trivedi, arXiv:2503.22792](https://arxiv.org/abs/2503.22792).
+Select a response definition and its applicable regime before transferring
+such a prediction to a different candidate.
+
+For each selected route, connect target data and assumptions to a physical
+prediction, then to a specified preparation/probe/readout, a numerical or
+experimental protocol, achieved data quality, and an assessment with
+alternatives. ED, DMRG, and experimental capabilities are reviewed against
+that physical definition separately. Preserve real-space definitions when
+translation symmetry is absent. The category must not silently supply an
+anyon-creation operator or a charge detector on microscopic lattice factors.
+
+The lattice contract defines the model. Conditional predictions belong to
+the target/study connection; perturbations, regions, paths, preparations and
+readout belong to the selected study; raw data and extraction belong to
+their numerical or experimental source. The database links these objects and
+reports which topological data are constrained and which remain unresolved.
+Its [experimental requirements](../KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+keep real materials, simulator implementations, and actual experimental tasks
+distinct. No universal claim that all category data are measurable, and no
+new observable registry or physical-model fields, follow from this inventory.
+
 ## 7. Lattice contract and staged numerical design
 
 The contract must let a human or AI proposer express an explicit lattice
@@ -381,14 +521,15 @@ Study the existing ED path as a consumer and source of examples. Design the
 handoff, observation requirements, and evidence feedback here; ED algorithms,
 runtime implementation, and their qualification remain numerical work.
 
-The reviewed contributor fork at `f76c64bd20ecd3c07d985f71fd58b497d2cf600e`
+The reviewed contributor fork, most recently inspected at
+`7c6329ed45817c318da4cd6b2d04760374198028`,
 already has a documentation-only `lattice_contract/` with geometry and local
 space vocabularies, a Hamiltonian Markdown standard, a template, examples, and
 an authoring prompt for people and agents. Its standard explicitly distinguishes
 normative prose from mechanical validation. These are inputs to the design,
 alongside its ED capabilities and observation workflows; they are not an empty
-slot to replace with an assumed JSON schema. The source is identified in the
-[fork review](../reports/lattice-ed-fork-execution-review-2026-09-04.md).
+slot to replace with an assumed JSON schema. The source and consumer scope are identified in the
+[current comparison](../reports/lattice-interpreter-consumer-review-2026-09-07.md).
 The existing local [lattice-model schema](../../harness/contracts/lattice-model.v1.schema.json)
 and [example](../../harness/contracts/examples/toric_code.lattice-model.json)
 are another representation to compare semantically, not evidence of a single
@@ -396,10 +537,11 @@ already unified proposal-to-numerics contract.
 
 ### Human and AI use of the same contract
 
-Use English definitions, mathematical expressions, named fields or sections,
-and examples that people can review and AI can author and consume consistently.
-The normative content must identify every symbol, unit, domain, reference,
-indexing convention, operator action, support-counting rule, and boundary
+Use structured physical definitions as the authoritative model input and an
+English readable view for explanation and review. Preserve the semantics of
+the existing local schema and the fork's detailed physical definitions when
+designing the successor. Its content must identify every symbol, unit, domain,
+reference, indexing convention, operator action, support-counting rule, and boundary
 identification used by the model. Narrative explanations and predicted phases
 must not silently define or modify those facts.
 
@@ -423,10 +565,26 @@ Keep the physical model, optional proposal rationale/target references,
 finite-instance choices, observation/campaign plan, backend configuration, and
 returned evidence distinguishable. The contract connects these through the
 existing assembly, instantiation, conformance, and observation semantics; it
-does not put every solver setting into the physical definition. Whether the
-normative representation uses constrained Markdown, structured blocks, a
-separate machine format, or a checked combination remains a concrete design
-choice. No parallel inconsistent prose and machine definitions should result.
+does not put every solver setting into the physical definition. The
+`lattice-model@v2` specification defines the structured fields, scalar/operator
+grammar and derived rendering for the first executable profile. A Markdown
+document may contain a readable view or structured blocks, but prose cannot independently
+change the defining structured data. A reference to the fork's Markdown
+library requires an explicit semantic conversion before automatic use.
+
+The contract must support mechanical interpretation, faithful conversion
+from a formula and its definitions, and human inspection. The
+[v2 contract](lattice-model-contract-draft.md#mechanical-definition-and-formula-conversion)
+owns these criteria and the expression semantics. Retain the
+existing `HamiltonianProposal`, `HamiltonianAssemblySpec` and
+`HamiltonianSpec` responsibilities: source mapping records completions and
+changed conventions, and a generated readable view exposes the structured
+meaning. Valid syntax or a plausible rendering does not establish fidelity.
+The [first executable release](lattice-model-v2-release.md) supplies the
+grammar, shared geometry/local-action/coupling interpreter, generated views
+and bounded authoring checks. Automatic formula conversion and general
+numerical adapters remain separate work. Review concrete consumers without
+treating one example as the preferred scientific model.
 
 ### Derive contracts from calculation and validation needs
 
@@ -440,10 +598,27 @@ freedom unspecified.
 The [detailed consumer requirements](lattice-contract-consumer-requirements.md)
 map physical inputs, observations, quality, costs, and missing-information
 behavior to the inspected fork and existing core contracts. Its gap map and
-worked handoff inform the [first contract draft](lattice-model-contract-draft.md),
-which proposes an authoritative English definition, checked derived finite
-view, and complete authoring examples. Review of these choices is incremental;
-the proposal does not qualify an implementation.
+worked handoff inform the [v2 contract](lattice-model-contract-draft.md),
+which defines the executable physical profile and records its comparison
+with existing definitions and numerical consumers.
+Existing English model examples remain physical reference cases for conversion.
+The current physical scope is conventional lattices with a tensor product of
+boson, fermion and qudit local spaces and a general Hamiltonian. Repeated
+geometric reference cells do not imply periodic finite boundaries or
+translation symmetry of H. Uniformity, range and interaction order remain
+properties to assess. Nonuniform fields, disorder
+and explicit distant couplings belong to the same contract. It defines a
+complete factor set and H using ordinary or fermionic graded embeddings; carrier/slot
+bindings are optional library authoring. Exact invariant sectors and cutoffs
+remain representations of the parent model. The profile's focused checks do
+not qualify a numerical solver. Stability, self-adjointness, exhaustive symmetry
+classification and phase verdicts are not mandatory model fields; the physical
+proposal and requested numerical study own those assessments.
+
+For quenched disorder, the finite instance binds one fixed realized H.
+The campaign owns the realization selection, correlations across scans and
+averaging. Reduction and extraction methods check their needed properties
+against the actual realized H, rather than its clean part or ensemble mean.
 
 The information inventory distinguishes these responsibilities. These are
 semantic distinctions, not a decision to create separate files or schemas.
@@ -535,7 +710,7 @@ universal order of observables or prescribe new executables:
 | Stage responsibility | Work to map to existing or planned numerical capabilities | Contract information and returned decision |
 |---|---|---|
 | Definition, applicability, and cost checks | Resolve definitions, finite geometry, terms, constraints, nominated symmetries, and representation size before expensive runs | Report model validity, method prerequisites, estimated resources, and items to repair or supply; a definition error is not a phase refutation |
-| Small-instance screening | Use small affordable ED instances and calibrated spectral, local-order, or other relevant inexpensive diagnostics | Record sizes, sectors, achieved coverage, observation quality, screening policy, and reasons to continue, revise, or defer; a screen pass is not full identification |
+| Small-instance screening | Use affordable ED spectra to identify candidate manifolds, splitting and isolation gaps; assess covered sectors and relevant local diagnostics | Record sizes, geometry, achieved coverage, uncertainty, screening policy, and reasons to continue, revise, or defer; a finite-cluster gap or screen pass is not full identification |
 | Targeted follow-up | Select computations addressing the remaining alternatives, such as additional sizes/sectors, loop operators, responses, or applicable entanglement/modular measurements | State the unresolved scientific question, added cost, dependencies, discriminating observations, and what the result can establish |
 | Confirmatory study within the available ED budget | Assemble the selected finite-size, geometry, parameter, or perturbation study and the justified analysis family | Retain scoped support, counterevidence, or unresolved claims and their limits; expensive or unavailable observations remain explicit |
 
@@ -746,10 +921,12 @@ Bounded searches for solvable models and opportunistic exact-structure
 recognizers can yield independent scientific results and new controls. State
 the recognized class and check its witness; a failed recognizer does not prove
 general unsolvability. Few-body, small-local-space, and platform-constrained
-realizations are separate optimization objectives. The historical cold-atom
-flagship remains an explicit prioritization question; general lattice priority
-neither makes it mandatory nor removes future platform-native measurements and
-experimental connections.
+realizations are separate optimization objectives. Experimental predictions
+and evidence are confirmed database outputs, while the historical cold-atom
+flagship remains an explicit prioritization question. No particular platform
+defines success for all candidates. Use the distinct experimental paths in
+Knowledge governance, Section 16; material DFT/strong-correlation integration
+is outside this version's design scope.
 
 ### Retained knowledge and qualification across routes
 

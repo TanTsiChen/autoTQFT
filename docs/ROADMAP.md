@@ -235,7 +235,7 @@ deliverable is the human-readable, primarily AI-consumed lattice contract that
 connects model proposal to automated numerical study. Derive it from existing
 ED capabilities, examples, and planned observations. Numerical maintainers
 continue ED implementation; this integration line owns the contract and
-end-to-end interface design. DMRG is deferred and theory development continues
+end-to-end interface design. DMRG execution is deferred and theory development continues
 independently.
 
 Design the complete category proposal -> lattice proposal -> staged ED
@@ -247,6 +247,15 @@ Preserve useful available theory data, construction lineage, and graded
 realization seeds for lattice proposal through public immutable references.
 Numerical verification must be staged by computational cost; exact stage
 contents and thresholds remain to be confirmed.
+
+The eventual database must also output conditional experimental predictions
+and connect numerical and experimental evidence to their precise subjects.
+Use the [distinct experimental paths](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+for real materials and quantum simulators, and distinguish Hamiltonian studies,
+state preparation, and dynamics/operations within a device. Material modeling
+through DFT and strong-correlation methods is outside the current version's
+design scope; experimental implementation is not a prerequisite for the
+initial category-to-ED chain.
 
 Coupled-wire constructions, continuum many-body models such as FQHE candidates,
 and topological action presentations remain complementary scientific routes
@@ -282,42 +291,90 @@ to their owners and the fork's gaps. The
 supply two reopened category inputs with an exact S-compatible ambiguity and
 show why structural contract validation is insufficient.
 
-Review the [first contract draft](design/lattice-model-contract-draft.md)
-against its [template](design/lattice-model-authoring-template.md), complete
-physical examples, and [finite-instance walkthrough](reports/lattice-contract-draft-walkthrough-2026-09-04.md).
-Its authority and profile choices are proposals, not frozen interfaces:
+The [v2 contract](design/lattice-model-contract-draft.md) now has
+independent geometry, local-action and coupling functions plus a unified
+interpreter and generated views. The initial supported format covers general
+finite products, explicit/translated supports, nonuniform coefficients,
+fermion grading and ordinary-boson actions. Its
+[consumer comparison](reports/lattice-interpreter-consumer-review-2026-09-07.md)
+uses hu, xiao, TeNPy and QuSpin source to keep the model core small. Stability,
+Hermiticity, symmetry use and phase assessment remain proposal/numerical
+checks; they are not mandatory proof records in the model language.
 
-1. Confirm or revise the first physical/operator profile and its unsupported
-   cases. Retain general local Hamiltonians, optional symmetry reductions,
-   and the distinction between physical constraints and representations.
-2. Review the proposed normative English definition and checked derived finite
-   view. Use the worked cases to assess its consumer obligations and whether
-   a structured authoritative representation is needed instead.
-3. Bind the minimal proposal-facing target view to complete evidence,
-   construction guidance, required physical structures, and explicit gaps.
-   Preserve external-origin support; the available native pair is a convenient
-   initial case, not a dependency on further category production.
-4. Specify the first cost-staged requests and their coverage/quality returns,
-   including intended-target, alternative-TQFT, and insufficient-data outcomes.
-   Geometry, cycle, action, and path requirements remain conditional on the
-   observation; valid ED alone does not qualify a modular extractor.
+The [first executable release](design/lattice-model-v2-release.md) supplies
+the v2 grammar, common validation/interpretation entry, five successor examples,
+readable views and bounded authoring acceptance. Candidate inputs remain
+readable under their own marker; historical v1 is not reinterpreted. The
+following work concerns consumer integration and scientific studies, not a
+missing common interpreter or a prerequisite to define the first contract.
 
-After that review, select one small executable interpretation/conformance
-boundary with the numerical maintainer. Extend the manual walkthrough to an
-actual authoring-to-consumer path without relying on private context. Test
-changed geometry, missing definitions, and mutations at parameter values that
-expose them; preserve known control blind spots. The Fibonacci case continues
-to test richer construction inputs and the action outside a preferred vertex
-subspace. A new solver or completed ED runtime is not a prerequisite for the
-contract review. Substantive choices remain incremental until accepted.
+Continue incrementally from the concrete inputs and the
+[authoring worksheet](design/lattice-model-authoring-template.md):
 
-The contract deliverable should make the authoring and consumption examples
-reviewable, map required information and validation to an owner, and list
-remaining numerical capabilities explicitly. Subsequent implementation can
-then consume it without inferring Hamiltonian definitions from private context.
-Keep standalone numerical use possible without a target, and preserve the
-independent theory/realization evidence boundary. Full-chain execution and
-scientific qualification remain separate from completion of this design.
+1. Review the [concrete hu worker mapping](reports/lattice-ed-input-conformance-2026-09-07.md)
+   with the numerical maintainer. Its binary-cell input, explicit basis map,
+   scalar conversion and complete small-matrix comparisons already execute.
+   A worker supporting offdiagonal and intercell terms is the next extension when
+   available; the uniform diagonal test does not qualify a general ED adapter.
+   Keep that review independent of the next target/request design steps. Do
+   not replace the numerical implementation or adopt package-specific operator
+   strings as unexplained physical definitions. Extend the candidate only when
+   an actual proposal or consumer exposes a missing capability.
+2. Review the [concrete proposal-facing target input](design/examples/pointed-target-study.md):
+   it binds complete category evidence, the selected physical interpretation,
+   useful construction coordinates and an explicit input/output relation.
+   Confirm the initial anyon/ribbon scope and its missing absolute chiral and
+   invertible information before broadening the claim. Preserve verified
+   external-origin inputs without waiting for high-rank category production;
+   the current paired native example does not replace that route.
+3. Use the [completed source/method audit](reports/numerical-observable-capability-audit-2026-09-07.md)
+   and [capability map](design/lattice-contract-consumer-requirements.md#ed-dmrg-and-dynamics-capability-map)
+   to review the [physical evidence design](design/realization-protocol.md#physical-predictions-and-measurement-routes)
+   across the whole chain. Start equilibrium phase claims with spectrum,
+   candidate ground-space dimension, splitting/isolation gap, and size/geometry
+   dependence, preserving the early design and hu's existing campaign work.
+   Map broader static and dynamical measurements to target data, microscopic
+   operators/preparations, method prerequisites, and competing explanations.
+   Select computations by the unanswered scientific question and cost; an
+   entropy example must not determine the whole observation program. ED is
+   first for execution; DMRG capabilities inform design and remain later work.
+4. In parallel, review experiment-facing outputs using the same conditional
+   physical predictions, with separate implementation and evidence paths. For a
+   quantum-simulator case, identify the actual Hamiltonian, state, or operation
+   studied, controls and readout, and which claim the experiment could test.
+   Preserve the future real-material connection without designing its
+   DFT/strong-correlation workflow. Confirm concrete measurement entries
+   incrementally; no closed experiment taxonomy or universal measurement
+   schema is needed for this version. This review does not gate the selected
+   category-to-ED handoff.
+5. Bind a selected numerical study to a capable existing consumer. The
+   [worked state/region handoff](design/lattice-contract-consumer-requirements.md#worked-pure-state-and-region-handoff)
+   and [staged request](design/examples/pointed-target-study-request.json)
+   provide one bounded interface case: pure-state columns, physical basis,
+   literal region, total entropy convention, and passing synthetic controls.
+   An actual consumer still needs to supply retained states and achieved
+   quality/coverage. Numerical maintainers own missing solver/state export;
+   this integration line checks the handoff. If that entropy study is selected,
+   establish ordinary region entropy before a TEE estimator and adequate
+   region/size sequence. Modular follow-up independently needs applicable
+   geometry/path and state-space evidence; xiao's four-state MES specialization
+   is not a general ground-space requirement. Use the
+   [observation bindings](design/lattice-contract-consumer-requirements.md#binding-an-observation-to-a-physical-model).
+   Construction/source-action checks already pass; numerical stages are unrun.
+   Region, cycle, state-action and path inputs belong to the selected request;
+   predictions remain outside the model contract.
+6. Connect evidence feedback while preserving intended-target support,
+   alternative-TQFT support, physical counterevidence, and insufficient-data
+   outcomes. Expected topology cannot choose states or erase competing
+   explanations. Keep full-chain execution and scientific qualification
+   distinct from completion of the initial contract design.
+
+Structured physical authority, the model/instance/backend order split and the
+v2 grammar are specified. Automatic formula conversion and further numerical
+adapters remain incremental work. Preserve source-bound historical
+examples; review an actual generated view and independent action evidence
+before changing conventions. Neither a new ED solver nor a DMRG study is a
+prerequisite for this contract work.
 
 Subsequent studies can strengthen realization evidence, explore parameter
 regions, compare mechanism-guided and direct proposals, simplify interactions,

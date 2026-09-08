@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-09-04.
+Last structural review: 2026-09-07.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -10,57 +10,121 @@ order.
 
 ## Current code state
 
-The category-to-lattice integration line has a confirmed scientific and
-incremental-design boundary in
-[ADR 0055](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
-The [contributor-fork review](docs/reports/lattice-ed-fork-execution-review-2026-09-04.md)
-examines `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at `f76c64bd`.
-It identifies reusable planning, runtime, candidate-enumeration, and reporting
-mechanisms, including execution through reviewed run-local implementations.
-The new candidate entry guards missing coverage, while two reproduced summary
-problems still obscure unresolved multiplicity or S-branch evidence. Earlier
-claim-aggregation and local-projection defects remain in their affected paths.
-The workspace cleanup policy also needs adaptation for retained study evidence.
-The integration branch currently owns lattice contract and interface design,
-using the existing ED framework, examples, and planned observations as consumer
-requirements. ED implementation remains with the numerical workstream. The
-contract is intended for human review and primarily AI authoring and numerical
-handoff. The toric-code probe is a minimal example; it does not qualify the
-contract, a full numerical workflow, or a realization. The
-[contract design](docs/design/realization-protocol.md#7-lattice-contract-and-staged-numerical-design)
-now explicitly requires useful theory/construction information, permits known
-categories for the full-chain design, and stages ED verification by cost.
-The [early-design preservation audit](docs/reports/early-realization-design-preservation-audit-2026-09-04.md)
-identified omitted construction, mechanism, search, and control uses. The
-[current design](docs/design/realization-protocol.md#3-logical-responsibilities-and-connections)
-now maps their scientific roles, many-to-many relations, and module handoffs
-to existing evidence contracts.
-The [scientific correctness audit](docs/reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
-reviews category/TQFT interpretation, construction scope, finite-size
-inference, and verified external inputs. It corrects the documented Galois
-law for FP dimensions and makes alternative-TQFT assessment and external
-development targets explicit. Existing complete-data verification and prior
-resource evidence support separating this input path from high-rank
-production; partial external modular data still do not establish a category.
-The [consumer requirements](docs/design/lattice-contract-consumer-requirements.md)
-now provide a detailed input/observation inventory, cost stages, a fork/local
-contract gap map, and a draft physical handoff with size and parameter changes.
-The [input and consumer probes](docs/reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
-successfully reopen two existing complete native category results through the
-public reader. An exact calculation gives identical labelled S and different
-twists, supplying a concrete ambiguity case. Structural probes also show why
-the JSON validator and Markdown heading/reference checker cannot establish
-Hamiltonian completeness. The [first contract draft](docs/design/lattice-model-contract-draft.md)
-now proposes an authoritative English model definition and a checked derived
-finite representation, with an authoring template and complete edge-qubit and
-fermion examples. The [draft walkthrough](docs/reports/lattice-contract-draft-walkthrough-2026-09-04.md)
-records exact small-action comparisons and a twist-dependent blind spot in a
-missing-fermion-sign control. These were manually transcribed comparisons;
-no Markdown interpreter, eigensolver, or phase assessment was exercised.
-Acceptance of the format/profiles, target-profile binding, and executable
-authoring-to-consumer path remains open. No new target collection, importer,
-schema, ED implementation, or numerical qualification was added.
-The [roadmap](docs/ROADMAP.md) owns its parallel execution sequence.
+The category-to-lattice integration line owns the physical contract and its
+interpretation, using existing ED/DMRG work as consumers. The scientific goal
+remains verified categories, lattice candidates, and finite-size evidence for
+the intended or another legitimate low-energy TQFT. Known verified categories
+are sufficient for the initial chain; novel category production is not a
+prerequisite. The [realization design](docs/design/realization-protocol.md) and
+[scientific audit](docs/reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+retain the construction branches, unbiased assessment, and interpretation limits.
+
+The design now makes experiment-facing knowledge a scientific output, with
+distinct real-material and quantum-simulator paths and separate claims for
+state preparation, dynamics/operations, and low-energy Hamiltonian physics.
+[Knowledge governance, Section 16](docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+owns these requirements. This is a documentation scope clarification; no
+experimental integration or result is implemented. Material modeling through
+DFT and strong-correlation methods remains outside the current design version.
+
+The [lattice package](prototype/autotqft/lattice/__init__.py) now implements
+independent geometry/support expansion, local operator interpretation, coupling
+resolution, and a unified entry point with a generated English view. The
+[v2 contract](docs/design/lattice-model-contract-draft.md) defines one
+executable format for conventional local tensor products. Compact patterns
+and explicit records share the same action path; nonuniform couplings,
+disorder, exceptional long-range terms, pairing, mixed local dimensions and
+ordinary-boson actions need no model-name dispatch. The model carries its
+operator definition, not stability proofs, exhaustive symmetry classifications,
+solver controls, or phase acceptance fields.
+
+The [first executable release](docs/design/lattice-model-v2-release.md) uses
+`lattice-model@v2`, a JSON grammar and the authoritative interpretation CLI/API.
+Five v2 examples preserve the physical definitions of their candidate inputs,
+with new generated views and an optional complete support/contribution view.
+Source-bound predecessor inputs, views and reports remain unchanged. The
+original interpreter suite covers 19 tests, including independent source actions,
+six existing geometries, mixed parity/order, projection, and malformed
+bindings. Additional action checks cover the actual hu anonymous numerical
+worker and xiao edge-qubit formula. These are bounded definition/conformance
+checks, not eigenproblem or low-energy results.
+
+The release-specific checks additionally compare compact patterns, explicit
+records and expanded adjoints against the square formula on all 64 basis
+states; six valid-but-changed transcriptions produce different actions.
+The review view now names actual field-key rules, offset versus absolute-cell
+definitions, winding and per-term counts. String-valued basis lists are
+rejected, and interpretation snapshots caller inputs to prevent later caller
+mutation from changing the resolved action or displayed definition. CLI,
+schema-versus-semantic validation, malformed bindings and predecessor
+compatibility have focused acceptance checks. No autonomous formula converter
+or general numerical adapter was introduced.
+All 42 focused interpreter, target/request and release tests pass. The 30
+interpreter/release tests also pass in an isolated copy with no theory sources;
+its project imports are confined to the lattice package. The
+[release validation record](docs/design/lattice-model-v2-release.md#validation)
+states the tested scope and environment.
+The ordinary G0/G1 development gate and scoped documentation/privacy reviews
+also pass; this closes the initial executable contract, not a numerical
+realization study or scientific database release.
+
+The [consumer review](docs/reports/lattice-interpreter-consumer-review-2026-09-07.md)
+checks hu's fork at `7c6329ed`, xiao's `xiao_update` at `956ebb0e`, and pinned
+TeNPy/QuSpin sources. Hu's ED registry still distinguishes specification-only
+capabilities from executable planning/diagnostics and run-local workers;
+missing promoted solvers do not imply that numerical execution is impossible.
+The earlier [fork execution review](docs/reports/lattice-ed-fork-execution-review-2026-09-04.md)
+retains its scoped findings at `f76c64bd`; this new review does not requalify
+that entire numerical branch. No ED/DMRG solver or package adapter was added.
+
+A [concrete ED input probe](docs/reports/lattice-ed-input-conformance-2026-09-07.md)
+now maps a [binary-cell candidate](docs/design/examples/binary-cell-model.md)
+to hu's pinned anonymous worker. Three tiny cases pass 12 original/diagnostic,
+diagonal/dense executions. Complete Hamiltonian comparisons check basis order,
+local normalization and exact-to-Float64 conversion; 11 controls distinguish
+unsupported consumer input and incorrect mappings. This is a claim-scoped
+handoff example, not a general ED adapter or a low-energy TQFT result. It
+requires no additional physical-model fields.
+
+The older source-bound geometry/action examples and dated reports retain their
+original meaning. V2 supplies executable semantics alongside the unchanged
+historical structural v1 schema. It reads the named candidate predecessor
+without silently changing its input version; opaque v1 strings require actual
+definitions before conversion. Automatic formula conversion and a qualified
+general proposal-to-ED run remain open. The
+[consumer requirements](docs/design/lattice-contract-consumer-requirements.md)
+and [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development) own the
+conditional observations and next integration work.
+
+The [target-to-lattice walkthrough](docs/design/examples/pointed-target-study.md)
+now exports those two complete category records through public readers, with
+N/F/R, construction parameters, exact evidence and an explicit positive ribbon
+interpretation. It connects the `Vec(Z2) -> Z(Vec(Z2))` reference construction
+to an explicit edge-qubit candidate and a separate staged numerical request.
+The [handoff review](docs/reports/category-target-lattice-handoff-2026-09-07.md)
+records the original two complete source-action comparisons and six boundary
+controls. The [entropy and boundary review](docs/reports/lattice-target-observable-boundaries-2026-09-07.md)
+adds target-derived `gamma=ln(D)` and an independent conditional TEE request,
+with explicit state/region/scale prerequisites. Both paired targets have
+`D=2`, so TEE does not discriminate them. These 12 target/request tests join the
+19 interpreter tests and the v2 release checks. Physical model files and
+interpreter semantics were unchanged by
+these target and request extensions. The [observable capability audit](docs/reports/numerical-observable-capability-audit-2026-09-07.md)
+now checks the same contributor tips and pinned package interfaces. Isolated
+source controls confirm entropy normalization/state-dispatch differences,
+xiao's four-state MES restriction, and modular/transport convention boundaries.
+The [worked state/region handoff](docs/design/lattice-contract-consumer-requirements.md#worked-pure-state-and-region-handoff)
+now specifies pure-state columns in the physical reference basis and a
+literal two-factor region, with total von Neumann entropy requested per state.
+The exporter checks its factor binding and dimensions. An exact synthetic
+state control distinguishes correct physical membership from taking the
+first sites in a different backend order; malformed factor and state/entropy
+conventions are rejected. Hu's tested worker still supplies no reusable state
+payload; xiao retains MPS but its Renyi-2 MES calculation is not a TEE estimate.
+Numerical study stages remain unrun, and no new solver or physical-model field
+was added. The initial
+scope remains anyon/ribbon evidence, with absolute chiral response and full
+physical TQFT identification unresolved.
 
 The live theory implementation is:
 

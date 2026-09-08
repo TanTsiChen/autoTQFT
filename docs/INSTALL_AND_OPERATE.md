@@ -284,6 +284,86 @@ It proves only the fixed development gate at the checked tree. It does not run
 every claim-scoped experiment or mint a scientific milestone. Stronger G2--G6
 checks are selected explicitly by the claim being changed or released.
 
+### Lattice definition interpretation
+
+The v2 format and public functions are documented in the
+[lattice contract](design/lattice-model-contract-draft.md). With the environment
+above loaded, inspect the same input through the individual components or
+the unified entry point:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice validate harness/contracts/examples/lattice-v2/square-fermion.json
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice geometry harness/contracts/examples/lattice-v2/square-fermion.json
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice local harness/contracts/examples/lattice-v2/square-fermion.json
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice couplings harness/contracts/examples/lattice-v2/square-fermion.json
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice model harness/contracts/examples/lattice-v2/square-fermion.json --render --resolved
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.lattice.interpretation_test autotqft.lattice.release_test
+```
+
+`geometry` and `local` can inspect their own definitions without interpreting
+H. `couplings` resolves their dependencies and prints contribution placements;
+its `coefficient_display` strings are for inspection. Python consumers use
+the exact scalar objects returned by `resolve_terms` or `interpret`.
+`model` without `--render` prints counts. Definition errors exit with status 2.
+The entry point constructs no eigenproblem and does not assess a phase.
+Runtime uses SymPy 1.14.0 with Python 3.12; the v2 grammar checks in
+`release_test` additionally use jsonschema 4.26.0. The
+[release guide](design/lattice-model-v2-release.md) describes the accepted
+profile and consumer obligations. The old candidate inputs below remain
+readable under their own marker; their historical views are not regenerated.
+
+Regenerate a checked view by redirecting `model INPUT.json --render` to the
+corresponding Markdown file. The independent source-action tests, not the
+renderer, check fidelity to the selected formulas. Package-specific numerical
+adapters and their qualification remain separate work.
+
+The claim-scoped hu handoff probe executes a pinned existing Julia worker:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.hu_worker_conformance \
+  --hu-repository "$AUTOTQFT_HU_SOURCE" \
+  --output "$AUTOTQFT_WORK/hu-worker-conformance"
+```
+
+Set `AUTOTQFT_HU_SOURCE` to a local repository containing commit
+`7c6329ed45817c318da4cd6b2d04760374198028` from
+`https://github.com/liangdonghu/autoTQFT`; the probe reads that Git object and
+does not fetch or alter its checkout. It uses `JULIA_BIN` and
+`JULIA_VERIFY_PROJECT` from the local environment, or explicit `--julia` and
+`--project` arguments. The existing Julia project must have a readable manifest;
+no package installation is performed. The output directory must be new and
+outside this checkout.
+
+Three cases of dimension 4 or 16 run with diagonal/dense representations and
+original/diagnostic workers, for 12 executions, each with one thread. This is a
+fixed conformance workload, not an ED size limit. `summary.json` binds source,
+candidate, derived input, basis map and runtime hashes; its sibling files keep
+raw results, matrix observations and logs. See the
+[scoped result](reports/lattice-ed-input-conformance-2026-09-07.md) before treating
+the command as evidence for a broader numerical claim.
+
+Export the selected category-to-proposal/request example through the public
+retained-result reader:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.target_handoff_example \
+  --members-root "$AUTOTQFT_S1_MEMBERS" \
+  --output "$AUTOTQFT_WORK/target-handoff-example"
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.lattice.target_handoff_example_test
+```
+
+Set `AUTOTQFT_S1_MEMBERS` to the immutable S1 collection's member directory
+containing the previously reviewed `deterministic-01` and `llm-guided-04`
+records. The exporter pins their complete-spec hashes, calls public `reopen`
+and `inspect_retained_result`, and performs the bounded interpretation and
+source-action checks. The output must be a fresh directory outside the
+checkout. It contains the generated target input, walkthrough, physical model,
+staged request and exporter source. Compare the generated files to
+`docs/design/examples/` when reviewing reproducibility. This command performs
+no eigensolve or new category search. See the
+[handoff review](reports/category-target-lattice-handoff-2026-09-07.md) for the
+selected data, assumptions and missing observations.
+
 ## Running claim-scoped science
 
 Before invoking a flat `prototype/*.py` or non-live Julia driver:

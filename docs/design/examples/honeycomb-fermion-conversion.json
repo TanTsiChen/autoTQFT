@@ -1,0 +1,516 @@
+{
+  "example_format": "lattice-contract-conversion-candidate-1",
+  "semantics": "honeycomb-fermion-conversion.md#candidate-encoding",
+  "sources": {
+    "hu_model": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/hamiltonian_specs/examples/honeycomb_spinless_fermion.md",
+      "sha256": "f4a56faeef9904e548a0e6a9fb6ac3f3739d36391e794e880daac26ee949e8de"
+    },
+    "hu_geometry": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/lattices/honeycomb/lattice.md",
+      "sha256": "914b813b6d5f53bf237a1cb80bb0741a0bcd03fc1406be1c8d01811bce2444c4"
+    },
+    "hu_local_space": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/local_hilbert_spaces/fermions/spinless_fermion.md",
+      "sha256": "eda1affdbe594e4fb2b31b2e2e1dd41f8f56d388f21c6593508a194d32856fed"
+    },
+    "hu_symmetries": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/lattices/honeycomb/symmetries.md",
+      "sha256": "f5f25a0e16eb9d42dfbd1b28370ceb0649f01c6481e049fd7f3199797dd763fb"
+    }
+  },
+  "HamiltonianSpec": {
+    "id": "example_honeycomb_spinless_fermion_directed",
+    "definition_status": "mechanical_interpretation_incomplete",
+    "parameters": {
+      "L": {"type":"integer","minimum":3,"unit":"cell_count"},
+      "t": {"type":"real","exclusive_minimum":0,"unit":"energy"},
+      "t2": {"type":"real","exclusive_minimum":0,"unit":"energy"},
+      "m": {"type":"real","exclusive_minimum":0,"unit":"energy"}
+    },
+    "lattice": {
+      "spatial_dimension": 2,
+      "length_unit": "nearest_neighbor_distance",
+      "coordinate_labels": ["i","j","alpha"],
+      "coordinate_rule": "affine_primitive_cell",
+      "primitive_vectors": [
+        [{"rational":[3,2]},{"product":[{"rational":[1,2]},{"sqrt":3}]}],
+        [{"rational":[3,2]},{"negate":{"product":[{"rational":[1,2]},{"sqrt":3}]}}]
+      ],
+      "basis": [{"label":"A","position":[0,0]},{"label":"B","position":[1,0]}],
+      "cells": {"i":{"range":[0,{"parameter":"L"},1]},"j":{"range":[0,{"parameter":"L"},1]}}
+    },
+    "hilbert": {
+      "local_spaces": {
+        "spinless_fermion": {
+          "statistics": "fermion",
+          "dimension": 2,
+          "basis": [0,1],
+          "inner_product": "orthonormal",
+          "occupied_state": "c_dag_on_vacuum",
+          "matrix_convention": "row_output_column_input",
+          "operators": {
+            "c": {"matrix":[[0,1],[0,0]],"adjoint":"c_dag","fermion_degree":1},
+            "c_dag": {"matrix":[[0,0],[1,0]],"adjoint":"c","fermion_degree":1},
+            "n": {"matrix":[[0,0],[0,1]],"adjoint":"n","fermion_degree":0},
+            "I": {"matrix":[[1,0],[0,1]],"adjoint":"I","fermion_degree":0},
+            "P": {"matrix":[[1,0],[0,-1]],"adjoint":"P","fermion_degree":0}
+          },
+          "algebra": {"c_squared":0,"c_dag_squared":0,"c_c_dag_plus_c_dag_c":"I","c_dag_c":"n","parity":"I_minus_two_n"}
+        }
+      },
+      "assignment": {"factors":"cells_times_lattice_basis","local_space":"spinless_fermion"},
+      "assembly": {
+        "space": "full_local_fock_space",
+        "reference_order": {"outer_to_inner":["j","i","alpha"],"basis_labels":["A","B"]},
+        "occupation_ket": "creation_operators_in_increasing_reference_order",
+        "embedding": "preceding_factor_parities_for_odd_operators",
+        "product_action": "rightmost_first"
+      },
+      "additional_physical_constraints": []
+    },
+    "boundary": {
+      "kind": "cell_torus",
+      "periods": {"i":{"parameter":"L"},"j":{"parameter":"L"}},
+      "endpoint_rule": "integer_endpoint_then_euclidean_quotient",
+      "retain": ["integer_endpoint","representative","winding"],
+      "cycle_actions": {
+        "i": {
+          "c": {"operator":"c","scale":1},
+          "c_dag": {"operator":"c_dag","scale":1},
+          "n": {"operator":"n","scale":1},
+          "I": {"operator":"I","scale":1},
+          "P": {"operator":"P","scale":1}
+        },
+        "j": {
+          "c": {"operator":"c","scale":1},
+          "c_dag": {"operator":"c_dag","scale":1},
+          "n": {"operator":"n","scale":1},
+          "I": {"operator":"I","scale":1},
+          "P": {"operator":"P","scale":1}
+        }
+      }
+    },
+    "support_program": {
+      "encoding": "finite-record-expression-candidate-1",
+      "types": {
+        "RowMember": {"record":{"basis":"label","cell_offset":{"tuple":["integer","integer"]}}},
+        "SupportRow": {"record":{"id":"label","members":{"map":{"ref":"RowMember"}}}},
+        "ResolvedMember": {
+          "record": {
+            "integer_endpoint": {"tuple":["integer","integer","label"]},
+            "representative": {"tuple":["integer","integer","label"]},
+            "winding": {"tuple":["integer","integer"]}
+          }
+        },
+        "SupportRecord": {
+          "record": {
+            "key": {"tuple":["label","integer","integer"]},
+            "row_id": "label",
+            "anchor": {"tuple":["integer","integer"]},
+            "members": {"map":{"ref":"ResolvedMember"}}
+          }
+        }
+      },
+      "definitions": {
+        "translate_rows": {
+          "parameters": {"nx":"integer","ny":"integer","rows":{"list":{"ref":"SupportRow"}}},
+          "returns": {"list":{"ref":"SupportRecord"}},
+          "requires": [
+            {"gt":[{"var":"nx"},0]},
+            {"gt":[{"var":"ny"},0]},
+            {"all_distinct":{"for":[{"bind":"row","in":{"var":"rows"}}],"emit":{"get":[{"var":"row"},"id"]}}}
+          ],
+          "body": {
+            "for": [
+              {"bind":"j","in":{"range":[0,{"var":"ny"},1]}},
+              {"bind":"i","in":{"range":[0,{"var":"nx"},1]}},
+              {"bind":"row","in":{"var":"rows"}}
+            ],
+            "emit": {
+              "record": {
+                "key": {"tuple":[{"get":[{"var":"row"},"id"]},{"var":"i"},{"var":"j"}]},
+                "row_id": {"get":[{"var":"row"},"id"]},
+                "anchor": {"tuple":[{"var":"i"},{"var":"j"}]},
+                "members": {
+                  "map_values": {
+                    "in": {"get":[{"var":"row"},"members"]},
+                    "bind": "member",
+                    "emit": {
+                      "record": {
+                        "integer_endpoint": {
+                          "tuple": [
+                            {"add":[{"var":"i"},{"at":[{"get":[{"var":"member"},"cell_offset"]},0]}]},
+                            {"add":[{"var":"j"},{"at":[{"get":[{"var":"member"},"cell_offset"]},1]}]},
+                            {"get":[{"var":"member"},"basis"]}
+                          ]
+                        },
+                        "representative": {
+                          "tuple": [
+                            {
+                              "mod": [
+                                {"add":[{"var":"i"},{"at":[{"get":[{"var":"member"},"cell_offset"]},0]}]},
+                                {"var":"nx"}
+                              ]
+                            },
+                            {
+                              "mod": [
+                                {"add":[{"var":"j"},{"at":[{"get":[{"var":"member"},"cell_offset"]},1]}]},
+                                {"var":"ny"}
+                              ]
+                            },
+                            {"get":[{"var":"member"},"basis"]}
+                          ]
+                        },
+                        "winding": {
+                          "tuple": [
+                            {
+                              "floor_div": [
+                                {"add":[{"var":"i"},{"at":[{"get":[{"var":"member"},"cell_offset"]},0]}]},
+                                {"var":"nx"}
+                              ]
+                            },
+                            {
+                              "floor_div": [
+                                {"add":[{"var":"j"},{"at":[{"get":[{"var":"member"},"cell_offset"]},1]}]},
+                                {"var":"ny"}
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "distinct_endpoints": {
+          "parameters": {"records":{"list":{"ref":"SupportRecord"}}},
+          "returns": "boolean",
+          "requires": [],
+          "body": {
+            "all": {
+              "list": [
+                {
+                  "all": {
+                    "for": [{"bind":"record","in":{"var":"records"}}],
+                    "emit": {
+                      "all_distinct": {
+                        "for": [{"bind":"member","in":{"values":{"get":[{"var":"record"},"members"]}}}],
+                        "emit": {"get":[{"var":"member"},"representative"]}
+                      }
+                    }
+                  }
+                },
+                {
+                  "all_distinct": {
+                    "for": [{"bind":"record","in":{"var":"records"}}],
+                    "emit": {
+                      "set": {
+                        "for": [{"bind":"member","in":{"values":{"get":[{"var":"record"},"members"]}}}],
+                        "emit": {"get":[{"var":"member"},"representative"]}
+                      }
+                    }
+                  }
+                }
+              ],
+              "element_type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "domains": {
+      "NN_AB": {
+        "inputs": {
+          "rows": {
+            "type": {"list":{"ref":"SupportRow"}},
+            "value": [
+              {
+                "id": "delta_0",
+                "members": {"source":{"basis":"A","cell_offset":[0,0]},"destination":{"basis":"B","cell_offset":[0,0]}}
+              },
+              {
+                "id": "delta_1",
+                "members": {"source":{"basis":"A","cell_offset":[0,0]},"destination":{"basis":"B","cell_offset":[-1,0]}}
+              },
+              {
+                "id": "delta_2",
+                "members": {"source":{"basis":"A","cell_offset":[0,0]},"destination":{"basis":"B","cell_offset":[0,-1]}}
+              }
+            ]
+          }
+        },
+        "expression": {
+          "call": "translate_rows",
+          "arguments": {"nx":{"parameter":"L"},"ny":{"parameter":"L"},"rows":{"input":"rows"}}
+        },
+        "result_bind": "supports",
+        "checks": [{"call":"distinct_endpoints","arguments":{"records":{"var":"supports"}}}]
+      },
+      "NNN_A_CCW": {
+        "inputs": {
+          "rows": {
+            "type": {"list":{"ref":"SupportRow"}},
+            "value": [
+              {
+                "id": "p_A_0",
+                "members": {"source":{"basis":"A","cell_offset":[0,0]},"destination":{"basis":"A","cell_offset":[1,0]}}
+              },
+              {
+                "id": "p_A_1",
+                "members": {"source":{"basis":"A","cell_offset":[0,0]},"destination":{"basis":"A","cell_offset":[0,-1]}}
+              },
+              {
+                "id": "p_A_2",
+                "members": {"source":{"basis":"A","cell_offset":[0,0]},"destination":{"basis":"A","cell_offset":[-1,1]}}
+              }
+            ]
+          }
+        },
+        "expression": {
+          "call": "translate_rows",
+          "arguments": {"nx":{"parameter":"L"},"ny":{"parameter":"L"},"rows":{"input":"rows"}}
+        },
+        "result_bind": "supports",
+        "checks": [{"call":"distinct_endpoints","arguments":{"records":{"var":"supports"}}}]
+      },
+      "NNN_B_CCW": {
+        "inputs": {
+          "rows": {
+            "type": {"list":{"ref":"SupportRow"}},
+            "value": [
+              {
+                "id": "p_B_0",
+                "members": {"source":{"basis":"B","cell_offset":[0,0]},"destination":{"basis":"B","cell_offset":[1,-1]}}
+              },
+              {
+                "id": "p_B_1",
+                "members": {"source":{"basis":"B","cell_offset":[0,0]},"destination":{"basis":"B","cell_offset":[-1,0]}}
+              },
+              {
+                "id": "p_B_2",
+                "members": {"source":{"basis":"B","cell_offset":[0,0]},"destination":{"basis":"B","cell_offset":[0,1]}}
+              }
+            ]
+          }
+        },
+        "expression": {
+          "call": "translate_rows",
+          "arguments": {"nx":{"parameter":"L"},"ny":{"parameter":"L"},"rows":{"input":"rows"}}
+        },
+        "result_bind": "supports",
+        "checks": [{"call":"distinct_endpoints","arguments":{"records":{"var":"supports"}}}]
+      },
+      "SITE_A": {
+        "inputs": {
+          "rows": {
+            "type": {"list":{"ref":"SupportRow"}},
+            "value": [{"id":"site_A","members":{"site":{"basis":"A","cell_offset":[0,0]}}}]
+          }
+        },
+        "expression": {
+          "call": "translate_rows",
+          "arguments": {"nx":{"parameter":"L"},"ny":{"parameter":"L"},"rows":{"input":"rows"}}
+        },
+        "result_bind": "supports",
+        "checks": [{"call":"distinct_endpoints","arguments":{"records":{"var":"supports"}}}]
+      },
+      "SITE_B": {
+        "inputs": {
+          "rows": {
+            "type": {"list":{"ref":"SupportRow"}},
+            "value": [{"id":"site_B","members":{"site":{"basis":"B","cell_offset":[0,0]}}}]
+          }
+        },
+        "expression": {
+          "call": "translate_rows",
+          "arguments": {"nx":{"parameter":"L"},"ny":{"parameter":"L"},"rows":{"input":"rows"}}
+        },
+        "result_bind": "supports",
+        "checks": [{"call":"distinct_endpoints","arguments":{"records":{"var":"supports"}}}]
+      }
+    },
+    "fields": {
+      "v": {
+        "domain": "NN_AB",
+        "key": "row_id",
+        "value_domain": "real",
+        "unit": "energy",
+        "values": {
+          "delta_0": {"parameter":"t"},
+          "delta_1": {"product":[2,{"parameter":"t"}]},
+          "delta_2": {"product":[3,{"parameter":"t"}]}
+        }
+      },
+      "u_A": {
+        "domain": "NNN_A_CCW",
+        "key": "row_id",
+        "value_domain": "complex",
+        "unit": "energy",
+        "values": {
+          "p_A_0": {"product":[{"parameter":"t2"},{"phase_pi":[1,5]}]},
+          "p_A_1": {"product":[2,{"parameter":"t2"},{"phase_pi":[1,7]}]},
+          "p_A_2": {"product":[3,{"parameter":"t2"},{"phase_pi":[1,11]}]}
+        }
+      },
+      "u_B": {
+        "domain": "NNN_B_CCW",
+        "key": "row_id",
+        "value_domain": "complex",
+        "unit": "energy",
+        "values": {
+          "p_B_0": {"product":[5,{"parameter":"t2"},{"phase_pi":[1,13]}]},
+          "p_B_1": {"product":[7,{"parameter":"t2"},{"phase_pi":[1,17]}]},
+          "p_B_2": {"product":[11,{"parameter":"t2"},{"phase_pi":[1,19]}]}
+        }
+      }
+    },
+    "terms": [
+      {
+        "id": "H_NN",
+        "domain": {"ref":"NN_AB","bind":"b"},
+        "coefficient": {"negate":{"field":"v","key":{"row_id":"b"}}},
+        "operator": {
+          "product": [{"local":"c_dag","at":{"member":["b","destination"]}},{"local":"c","at":{"member":["b","source"]}}]
+        },
+        "adjoint": "add_once"
+      },
+      {
+        "id": "H_NNN_A",
+        "domain": {"ref":"NNN_A_CCW","bind":"b"},
+        "coefficient": {"field":"u_A","key":{"row_id":"b"}},
+        "operator": {
+          "product": [{"local":"c_dag","at":{"member":["b","destination"]}},{"local":"c","at":{"member":["b","source"]}}]
+        },
+        "adjoint": "add_once"
+      },
+      {
+        "id": "H_NNN_B",
+        "domain": {"ref":"NNN_B_CCW","bind":"b"},
+        "coefficient": {"field":"u_B","key":{"row_id":"b"}},
+        "operator": {
+          "product": [{"local":"c_dag","at":{"member":["b","destination"]}},{"local":"c","at":{"member":["b","source"]}}]
+        },
+        "adjoint": "add_once"
+      },
+      {
+        "id": "H_m_A",
+        "domain": {"ref":"SITE_A","bind":"b"},
+        "coefficient": {"parameter":"m"},
+        "operator": {"local":"n","at":{"member":["b","site"]}},
+        "adjoint": "none"
+      },
+      {
+        "id": "H_m_B",
+        "domain": {"ref":"SITE_B","bind":"b"},
+        "coefficient": {"negate":{"parameter":"m"}},
+        "operator": {"local":"n","at":{"member":["b","site"]}},
+        "adjoint": "none"
+      }
+    ],
+    "composition": "add_all_terms"
+  },
+  "HamiltonianAssemblySpec": {
+    "source": "hu_model",
+    "source_groups": [
+      {"source_term":"H_NN","blocks":["H_NN"]},
+      {"source_term":"H_NNN","blocks":["H_NNN_A","H_NNN_B"]},
+      {"source_term":"H_m","blocks":["H_m_A","H_m_B"]}
+    ],
+    "definition_map": [
+      {
+        "source": {"ref":"hu_model","sections":["Finite Geometry and Site Labels"]},
+        "target": "/HamiltonianSpec/lattice",
+        "also": ["/HamiltonianSpec/parameters/L","/HamiltonianSpec/hilbert/assembly"]
+      },
+      {
+        "source": {"ref":"hu_geometry","sections":["Primitive vectors","Basis positions","Neighbor and support classes"]},
+        "target": "/HamiltonianSpec/domains",
+        "also": ["/HamiltonianSpec/lattice","/HamiltonianSpec/support_program"]
+      },
+      {
+        "source": {
+          "ref": "hu_local_space",
+          "sections": [
+            "Ordered basis",
+            "Local operators",
+            "Fermionic ordering and algebra across factors",
+            "Adjoints and Hermiticity"
+          ]
+        },
+        "target": "/HamiltonianSpec/hilbert"
+      },
+      {
+        "source": {"ref":"hu_model","sections":["Parameters"]},
+        "target": "/HamiltonianSpec/fields",
+        "also": ["/HamiltonianSpec/parameters"]
+      },
+      {"source":{"ref":"hu_model","sections":["Boundary Conditions"]},"target":"/HamiltonianSpec/boundary"}
+    ],
+    "transformations": [
+      {
+        "kind": "inline_definition",
+        "detail": "Materialize the referenced coordinates, supports and local matrices, including I and P=I-2n."
+      },
+      {
+        "kind": "split_sum",
+        "detail": "Split H_NNN by sublattice and H_m by its two signed site sums; preserve source grouping."
+      },
+      {
+        "kind": "explicit_adjoint_to_add_once",
+        "detail": "Replace each written hopping pair by its first monomial plus its complete adjoint exactly once."
+      },
+      {
+        "kind": "enumeration_order",
+        "detail": "Enumerate j, i, row with the last index fastest; only the order of additive contributions changes."
+      },
+      "Replace support selector conventions with typed finite-record expressions, explicit function bodies and source-specific collision checks; preserve the same ordered records."
+    ],
+    "missing_hamiltonian_definitions": [],
+    "unresolved_mechanical_semantics": [
+      "Formalize the remaining geometry-to-factor, local-algebra, graded tensor-assembly and boundary operator-action encodings; the support constructor does not define them.",
+      "Generalize scalar, field, operator and symmetry-action grammar beyond the selected source example, with reference and type validation even for empty sums.",
+      "Qualify and own an interpreter and derived renderer for the accepted grammar before automatic handoff; the current evaluators are disposable design probes."
+    ],
+    "added_physical_assumptions": []
+  },
+  "HamiltonianInstantiationSpec": {
+    "purpose": "definition_and_conversion_review",
+    "parameters": {"L":3,"t":1,"t2":{"rational":[1,5]},"m":{"rational":[2,7]}},
+    "energy_unit": "E_ref",
+    "physical_space": "full_fock_space",
+    "implementation_order": null
+  },
+  "source_symmetry_claims": {
+    "source": "hu_model",
+    "action_sources": ["hu_symmetries","hu_local_space","hu_model"],
+    "conversion_status": "retained_as_source_claims",
+    "candidate_statuses": {
+      "T1": "PRESERVED",
+      "T2": "PRESERVED",
+      "C6": "BROKEN",
+      "C3": "BROKEN",
+      "C2": "BROKEN",
+      "I": "BROKEN",
+      "Mh": "BROKEN",
+      "Mv": "BROKEN",
+      "particle_number_u1": "PRESERVED",
+      "fermion_parity_z2f": "PRESERVED",
+      "spinless_time_reversal": "BROKEN"
+    },
+    "full_group_source_claim": "Z_L x Z_L x U(1)_number",
+    "sector_label_source_claim": ["T1","T2","N"],
+    "structured_symmetry_conversion": "not_performed"
+  }
+}

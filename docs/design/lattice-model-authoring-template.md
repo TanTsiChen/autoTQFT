@@ -1,94 +1,102 @@
-# {Physical Hamiltonian family title}
+# Lattice model authoring worksheet
 
-**Audience:** human and AI model authors and consumers
-**Status:** fillable draft template; an unfilled copy is incomplete
-**Purpose:** author one physical family under the [contract draft](lattice-model-contract-draft.md)
+**Audience:** human and AI proposal authors and reviewers
+**Status:** authoring guide for the executable [v2 contract](lattice-model-contract-draft.md)
+**Purpose:** convert a formula and its definitions into a small, inspectable input
 
-Replace every placeholder. Keep every content section; explicitly state
-absent or unresolved items. A complete example is a physical definition, not
-a numerical result. Target expectations, selected finite instances, and study
-plans are separately bound companions.
+Start from a complete example rather than filling a second mandatory contract:
+[square fermion](../../harness/contracts/examples/lattice-v2/square-fermion.json),
+[honeycomb fermion](../../harness/contracts/examples/lattice-v2/honeycomb-fermion.json), or
+[ordinary boson](../../harness/contracts/examples/lattice-v2/ordinary-boson.json). Their adjacent Markdown
+files are generated views. This worksheet records conversion decisions; it is
+not another executable source of H. Use `format: "lattice-model@v2"` and the
+[machine-readable grammar](../../harness/contracts/lattice-model.v2.schema.json).
+Do not translate opaque predecessor strings by guessing a model name.
 
-## 1. Identity and definition status
+## 1. Resolve the source
 
-| Item | Definition |
+| Question | Record during conversion |
 |---|---|
-| Family label | `{stable label}` |
-| Contract revision | `{draft revision or accepted version}` |
-| Author-declared definition status | `{complete or incomplete; unfilled means incomplete}` |
-| Physical description | `{degrees of freedom, dimensionality, and interactions}` |
+| Which formula is being encoded? | Source/revision and the selected term definitions |
+| Which facts are missing? | Undefined operators, sums, coefficients, phases, or boundaries; resolve them before interpretation |
+| Which conventions change? | Basis/coordinate maps, arrow directions, source normalizations, counting, and scalar approximations |
+| What is only a scientific hypothesis? | Target category and construction rationale, retained outside the operator definition |
 
-## 2. Definition dependencies
+A model name or a support nickname cannot fill a missing definition. Review
+[mechanical conversion](lattice-model-contract-draft.md#mechanical-definition-and-formula-conversion)
+against the existing hu geometry/local-space sources and prior examples.
 
-List every imported physical definition and data asset, its selected content,
-and its immutable reference when frozen. Alternatively state that all physical
-definitions are inline. Bibliographic context does not replace the definitions.
-Missing referenced bytes must be listed in Section 8.
+## 2. Define factors and local actions
 
-## 3. Geometry and legal instances
+| Input | Smallest sufficient content |
+|---|---|
+| `units` | One energy and one length reference unit |
+| `lattice` | Reference vectors and ordered basis factors with positions |
+| `instance` | Shape, explicit periodic/open axes, selected parameter values |
+| `local_spaces` | Ordered orthonormal states and complete matrices, or exact occupation actions; derived operators when useful |
+| `assignment` | One space per physical factor, compactly by basis ID when possible |
+| `reference_order` | Use the documented default or give the intended cell/basis order |
+| `boundary` | Only needed for nonidentity cycle actions |
 
-- Physical coordinates, basis positions, object IDs, incidence, and orientation:
-  `{complete definition, including non-vertex degrees of freedom}`.
-- Finite representative domain and allowed sizes/shapes: `{exact rule}`.
-- Interaction supports and pre-quotient anchor/channel domains: `{ordered tuples}`.
-- Small-size collisions/multiplicity: `{rule or excluded sizes}`.
-- Allowed boundary choices: `{names whose complete action is in Section 5}`.
+For fermions, define onsite basis phases/internal operator signs and local
+parity. Global JW signs follow from the reference order and parity, not an
+operator nickname. Distinguish physical order from the consumer's bit/MPS
+order. Multiple co-located factors are legal; coordinates do not identify them.
+An ordinary boson occupation basis has no numerical cutoff. Stability and
+self-adjointness evidence are not required fields in this worksheet.
 
-Do not identify distinct anchored edges or winding channels solely because
-their endpoints coincide. If an implementation order is physically relevant,
-such as a fermion mode order, define it below; other encodings may use checked
-maps.
+## 3. Translate each sum
 
-## 4. Hilbert space and operators
+| Formula component | Structured binding |
+|---|---|
+| Summation domain | Member roles plus translated pattern rows, or explicit records |
+| Translated domain | All reference cells by default, or an explicit anchor list |
+| Finite boundary | Retained representatives and winding; omit full outside supports or require presence |
+| Coefficient | Constant/parameter expression, entry `values`, or a field when spatial variation requires it |
+| Operator product | Ordered `[space, operator, member]` triples |
+| Hermitian conjugate | `hc: true` adds the entire conjugate once; otherwise write contributions explicitly |
+| Additional interaction | Another term/domain using the same rules, regardless of distance or body order |
 
-| Physical factors | Local space and ordered basis | Statistics | Complete actions, normalization, and adjoints |
-|---|---|---|---|
-| `{total assignment}` | `{finite dimension or exact infinite space}` | `{declared}` | `{closed definitions of every operator used}` |
+Patterns need no translation symmetry of H. A nonuniform coefficient and an
+isolated distant bond do not require different coupling classes. Preserve
+quotient multiplicities and repeated operands. A reordered/reanchored support
+needs the corresponding coefficient transport. Additions do not replace
+existing terms merely because they share endpoints.
 
-- Tensor-product/graded/constrained construction: `{exact definition}`.
-- Hard constraints versus finite-energy penalties: `{definition or none}`.
-- Fermion mode and creation-product order: `{definition or not applicable}`.
-- Representation approximations: `{not part of the physical definition; any different finite model must be identified explicitly}`.
+Use a scalar or entry value before introducing a field. When a field is needed,
+choose `factor`, `occurrence`, or `pattern` keys and provide the complete table
+in `instance.fields`. Record one frozen disorder realization there; sampling
+and averaging belong to a campaign. Do not infer array broadcasting or random
+values from names.
 
-## 5. Parameters and boundary rules
+## 4. Inspect the converted result
 
-| Symbol | Meaning | Domain/restrictions | Units | Spatial/orientation dependence |
-|---|---|---|---|---|
-| `{symbol}` | `{meaning}` | `{all assumptions}` | `{unit}` | `{exact rule}` |
+Run the [component and unified commands](../INSTALL_AND_OPERATE.md#lattice-definition-interpretation).
+The generated view exposes the interpretation of the actual input. Check the
+local basis, complete pattern table, operand order, coefficient/field binding,
+boundary transport, and contribution counts against the source.
+Use `model INPUT --render --resolved` when inspecting quotient collisions,
+exceptional records, winding, or the expanded adjoints. For a complete example,
+see the [square authoring acceptance](lattice-model-v2-release.md#concrete-authoring-acceptance-square-fermion).
 
-State every coordinate identification or open-boundary omission. For each
-independent cycle give its full action on all affected generators, adjoints,
-and derived operators. State the corner compatibility and reduction rule for
-arbitrary positive/negative winding. No unspecified defaults are allowed.
+Use a small independent action calculation where a sign, normalization,
+boundary collision, fermion reordering, or projection could change H. Select
+parameters that expose the issue; a zero coupling can hide a conversion error.
+A physical Hermiticity check may be useful here without being a mandatory
+proof envelope in the model language. Parser success alone does not establish
+formula fidelity or a low-energy TQFT.
 
-## 6. Hamiltonian terms and Hermiticity
+## 5. Attach only the requested numerical information
 
-Write the full H as the sum of the following named contributions.
+A numerical request can now choose a full basis, verified invariant sector, or
+explicit cutoff representation; its backend order and transformation; an ED
+budget and measurements. Compound operators must be converted before projection
+unless the consumer establishes the shortcut's equality. Exact sector
+invariance, coverage, cutoff convergence, Hermiticity, and stability are
+proposal/numerical checks rather than author-asserted contract acceptance.
 
-| Term ID | Coefficient | Exact anchor/channel domain | Ordered support and operator product | Reverse, multiplicity, boundary, and adjoint rule |
-|---|---|---|---|---|
-| `{term}` | `{defined scalar}` | `{complete finite rule}` | `{left-to-right product}` | `{exact counting and any once-only h.c.}` |
-
-Define every function, tensor index/gauge, and operator used by the table.
-Show term by term why H is Hermitian on the stated Hilbert space under the
-declared parameter restrictions. State the action outside any preferred
-low-energy or constrained subspace if those states belong to that space.
-
-## 7. Nominated symmetries
-
-| Candidate and complete action | Availability | Author's status and condition | Derivation/check status |
-|---|---|---|---|
-| `{candidate, or explicitly none}` | `{size/boundary domain}` | `{preserved/broken/conditional/unavailable/unresolved}` | `{evidence or missing check}` |
-
-The status tokens in the draft are uppercase. The universe is precisely this
-table; no claim about unnamed symmetries is implied. Numerical commuting-label
-selection and coverage belong to the separate representation/run request.
-
-## 8. Missing definitions
-
-- Hamiltonian-defining missing items: `{None, or full list with status incomplete}`.
-- Unresolved optional symmetry knowledge: `{None, or scoped list}`.
-
-The author declaration does not certify that a consumer supports the model or
-that its compiled action is correct. Supply finite instances and observation
-requests through the separate handoff described in the draft.
+Only an observation that uses regions, cycles, state transformations or paths
+needs their definitions. Reuse the existing
+[observation bindings](lattice-contract-consumer-requirements.md#binding-an-observation-to-a-physical-model).
+The expected category never supplies missing Hamiltonian terms, a ground-state
+count, a vacuum choice, or a favorable observation branch.

@@ -39,6 +39,26 @@ The live Python code is under `prototype/autotqft/`:
 | `identity` | based-ring spine, gauge lattice, and complete scalar SP2 | compute or validate identity for the same frozen complete spec |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
+| `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
+
+The lattice package owns geometry/support expansion, local operator action,
+graded assembly, and a derived readable view under the
+[v2 contract](design/lattice-model-contract-draft.md). It uses no theory
+private helpers and implements no ED/DMRG solver. Numerical consumers own their
+representations, basis transformations, checks, and observations; proposal and
+verification own physical assessment. The
+[first executable release guide](design/lattice-model-v2-release.md) identifies
+the current grammar, public entry, compatibility and consumer obligations.
+Historical v1 remains a structural validator; the named candidate predecessor
+shares the physical interpreter while retaining its input version. No live
+module imports the historical flat validator.
+The separate claim-scoped `lattice.hu_worker_conformance` probe consumes a
+pinned external test worker for complete small-Hamiltonian comparisons; no
+live module depends on that probe or on a numerical contributor's checkout.
+The claim-scoped `lattice.target_handoff_example` exporter consumes public
+retained-category readers and the public lattice interpreter to produce one
+reviewable target/proposal/request example. It owns no theory verifier,
+general TQFT profile, solver or live admission path.
 
 The retained finite-symmetry entrypoint is
 `autotqft.evidence.finite_symmetry.run_real`; its public read path is

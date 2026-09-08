@@ -1,0 +1,200 @@
+{
+  "format": "lattice-model@v2",
+  "id": "square_bose_hubbard_source_conversion",
+  "units": {"energy": "E_ref", "length": "a"},
+  "lattice": {"vectors": [[1, 0], [0, 1]], "basis": [{"id": "A", "position": [0, 0]}]},
+  "local_spaces": {
+    "B": {
+      "basis": {"occupations": ["p"]},
+      "operators": {
+        "b0": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {
+                  "equal": [
+                    {
+                      "occupation": [
+                        {
+                          "variable": "q"
+                        },
+                        "p"
+                      ]
+                    },
+                    0
+                  ]
+                },
+                {"transitions": []},
+                {
+                  "transitions": [
+                    {
+                      "state": {
+                        "shift": {
+                          "state": {
+                            "variable": "q"
+                          },
+                          "component": "p",
+                          "by": -1
+                        }
+                      },
+                      "amplitude": {
+                        "sqrt": {
+                          "occupation": [
+                            {
+                              "variable": "q"
+                            },
+                            "p"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "d0": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "transitions": [
+                {
+                  "state": {
+                    "shift": {
+                      "state": {
+                        "variable": "q"
+                      },
+                      "component": "p",
+                      "by": 1
+                    }
+                  },
+                  "amplitude": {
+                    "sqrt": {
+                      "add": [
+                        {
+                          "occupation": [
+                            {
+                              "variable": "q"
+                            },
+                            "p"
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "n0": {
+          "expression": {
+            "product": [
+              {"operator": "d0"},
+              {"operator": "b0"}
+            ]
+          }
+        },
+        "I": {"expression": {"product": []}},
+        "pair_number": {
+          "expression": {
+            "product": [
+              {"operator": "n0"},
+              {
+                "sum": [
+                  {
+                    "operator": "n0"
+                  },
+                  {
+                    "scale": [
+                      -1,
+                      {
+                        "operator": "I"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "assignment": {"A": "B"},
+  "domains": {
+    "hops": {
+      "members": ["from", "to"],
+      "patterns": [
+        {
+          "id": "x",
+          "members": {
+            "from": {"basis": "A", "offset": [0, 0]},
+            "to": {"basis": "A", "offset": [1, 0]}
+          },
+          "values": {"amplitude": {"parameter": "t1"}}
+        },
+        {
+          "id": "y",
+          "members": {
+            "from": {"basis": "A", "offset": [0, 0]},
+            "to": {"basis": "A", "offset": [0, 1]}
+          },
+          "values": {"amplitude": {"parameter": "t2"}}
+        }
+      ]
+    },
+    "sites": {
+      "members": ["site"],
+      "patterns": [{"id": "r", "members": {"site": {"basis": "A", "offset": [0, 0]}}}]
+    }
+  },
+  "terms": [
+    {
+      "id": "hop",
+      "domain": "hops",
+      "coefficient": {"multiply": [-1, {"value": "amplitude"}]},
+      "operators": [["B", "d0", "to"], ["B", "b0", "from"]],
+      "hc": true
+    },
+    {
+      "id": "interaction",
+      "domain": "sites",
+      "coefficient": {"multiply": [{"rational": [1, 2]}, {"parameter": "U"}]},
+      "operators": [["B", "pair_number", "site"]]
+    },
+    {
+      "id": "chemical_potential",
+      "domain": "sites",
+      "coefficient": {"multiply": [-1, {"parameter": "mu"}]},
+      "operators": [["B", "n0", "site"]]
+    }
+  ],
+  "conditions": [
+    {"ge": [{"extent": 0}, 3]},
+    {"equal": [{"extent": 0}, {"extent": 1}]},
+    {"gt": [{"parameter": "t1"}, 0]},
+    {"gt": [{"parameter": "t2"}, 0]},
+    {"not": {"equal": [{"parameter": "t1"}, {"parameter": "t2"}]}},
+    {"not": {"equal": [{"parameter": "U"}, 0]}},
+    {"equal": [{"parameter": "U"}, {"conjugate": {"parameter": "U"}}]},
+    {"equal": [{"parameter": "mu"}, {"conjugate": {"parameter": "mu"}}]}
+  ],
+  "instance": {
+    "shape": [3, 3],
+    "periodic": [true, true],
+    "parameters": {"t1": 1, "t2": 2, "U": 1, "mu": {"rational": [1, 4]}}
+  },
+  "source_map": {
+    "input": {
+      "path": "docs/design/examples/square-boson-model.json",
+      "sha256": "665882256c2f9f1b2f8a88d058512c36cf1cc16fb5ae58fed0b3ecd55ed670ce"
+    },
+    "changes": [
+      "The format marker selects lattice-model@v2; all physical definitions and the finite instance are unchanged. The predecessor retains its own source lineage."
+    ]
+  }
+}

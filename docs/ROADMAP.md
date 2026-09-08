@@ -198,9 +198,11 @@ Later full-chain work stays on a separate branch for review.
 
 ## Parallel category-to-lattice development
 
-Work on `integration/category-realization-loop` in its own worktree, based on
-main's PR #31 merge and the published `integration/category-lattice-ed`
-checkpoint. Keep the released lattice branch stable for maintainer handoff.
+Use the published `integration/category-lattice-ed` checkpoint `9fc7f8b0`,
+integrated with the PR #31 main baseline in this tree, as the shared contract
+for proposal and numerical consumers. Develop the further category-to-realization
+chain on `integration/category-realization-loop` in its own worktree. Keep the
+original released lattice branch stable for maintainer handoff.
 The scientific
 requirements are confirmed; concrete designs remain subject to incremental
 review in [the realization design](design/realization-protocol.md). The initial

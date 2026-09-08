@@ -142,9 +142,12 @@ physical TQFT identification unresolved.
 
 PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
 checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.
-The separate `integration/category-realization-loop` branch also integrates
-the published lattice release `9fc7f8b0`. Existing theory, numerical and
-lattice worktrees remain independent.
+This tree also incorporates the published lattice release `9fc7f8b0`, using
+the previously reviewed merge `b476c8ac` as its integration base. Its lattice
+package, v2 grammar and examples retain the published bytes. Further category,
+proposal and numerical reference consumers develop separately on
+`integration/category-realization-loop`; they are outside this contract
+delivery. Existing theory, numerical and lattice worktrees remain independent.
 The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
 and unchanged reopening of a remote-produced v2 result. The executable
@@ -241,10 +244,8 @@ historical source need not remain as duplicate live code merely for evidence.
 This increment's bounded R4 experiment ended without a complete basis, and
 all its qualification workers/watchers have ended. Old long R4/Z5 tasks have not
 been restarted. Other worktrees are outside that process statement.
-The published `integration/category-lattice-ed` checkpoint is integrated only
-on the new full-chain branch. Main's PR #31 merge does not include this later
-lattice integration. No uncommitted work from another worktree was included,
-and no product activation or completed-database rewrite is part of this work.
+No uncommitted work from another worktree was included, and no product
+activation or completed-database rewrite is part of this work.
 
 ## Scientific state by lane
 

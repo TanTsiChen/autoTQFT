@@ -1,11 +1,22 @@
 """Fusion-category (pentagon), braided (hexagon) and modular (S/T, central charge) checkers for the
-Julia/Oscar verifier. Exact over Nemo QQBar (Calcium): every residual is decided by `iszero` -- no
-primitive-element field build, and QQBar's native sqrt / conj / det carry the modular data directly.
+Julia verifier. Values are decoded exactly in Nemo QQBar. Large matrix equations
+use one fully replayed embedded number field; every residual is exact, with no
+numerical tolerance. QQBar carries the remaining small and modular checks.
 Faithful ports of the Python verify_* checkers. A missing / unrecognised symbol -> INPUT_INCOMPLETE."""
 module Verify
-include(joinpath(@__DIR__, "Exact.jl"))
+include(joinpath(@__DIR__, "SpecIO.jl"))
+import .SpecIO: Exact, SPEC_FIELDS, SPEC_V3_FIELDS, SpecificationInputError,
+    VerifierCapabilityError, is_json_integer, load_spec_document, rebuild_exact,
+    _exact_fields, _machine_integer, _load_common, _load_spec_v3_scalar_envelope,
+    _ExactSpecValueDecoder, _exact_literal_key, _decode_exact_spec_value!,
+    _decode_exact_spec_value_and_token!, _EquationProgressTracker,
+    _EQUATION_PROGRESS_TARGET_CHECKS, _EQUATION_PROGRESS_MIN_INTERVAL_NS,
+    _emit_equation_progress, start_progress, advance_progress!, fail_progress!,
+    finish_progress!
+include(joinpath(@__DIR__, "CoefficientFields.jl"))
 using .Exact, Nemo
 import JSON
+import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
        verify_braided_v2,
        verify_modular, verify_modular_children,
@@ -31,94 +42,7 @@ const DRINFELD_LINEAGE_CONVENTION =
     "egno-8.30__bartlett-pairing-fair__source-row-r@v1"
 const UNITARY_RIBBON_IDENTIFICATION_PROFILE =
     "galindo-3.2-3.4-3.5__positive-dimension-child-identification@v1"
-const SPEC_FIELDS = Set([
-    "schema", "ring", "cat", "labels", "unit", "N", "F", "R",
-    "unrecognised", "multiplicity_free"])
-const SPEC_V3_FIELDS = union(SPEC_FIELDS, Set(["indexing"]))
-
-_is_json_integer(x) = x isa Integer && !(x isa Bool)
 _is_json_number(x) = x isa Real && !(x isa Bool) && isfinite(x)
-
-"""A proved violation of the specification byte or value contract.
-
-Unexpected parser, backend, resource, or implementation failures must not use
-this type: the public verifier conservatively reports those as ``UNRESOLVED``.
-"""
-struct SpecificationInputError <: Exception
-    message::String
-end
-Base.showerror(io::IO, error::SpecificationInputError) =
-    print(io, error.message)
-
-struct VerifierCapabilityError <: Exception
-    message::String
-end
-Base.showerror(io::IO, error::VerifierCapabilityError) =
-    print(io, error.message)
-
-"""Dictionary used only while materializing a scientific JSON specification.
-
-`JSON.jl` normally overwrites an earlier member with the same key.  That makes
-the mathematical input depend on parser policy before the exact checker sees
-it.  This type rejects the second occurrence during materialization, including
-inside nested F/R algebraic-value objects.  It deliberately accepts the full
-ordinary JSON number grammar because frozen spec@v1/v2 compatibility inputs
-still contain finite-decimal selectors; their existing field validators remain
-responsible for the legacy numeric contract.
-"""
-mutable struct _UniqueJSONDict <: AbstractDict{String,Any}
-    data::Dict{String,Any}
-end
-_UniqueJSONDict() =
-    _UniqueJSONDict(Dict{String,Any}())
-Base.length(document::_UniqueJSONDict) =
-    length(document.data)
-Base.iterate(document::_UniqueJSONDict, state...) =
-    iterate(document.data, state...)
-Base.getindex(document::_UniqueJSONDict, key) =
-    document.data[String(key)]
-Base.haskey(document::_UniqueJSONDict, key) =
-    haskey(document.data, String(key))
-function Base.setindex!(
-        document::_UniqueJSONDict, value, key)
-    canonical_key = String(key)
-    haskey(document.data, canonical_key) &&
-        throw(SpecificationInputError(
-            "duplicate JSON key '$canonical_key' in exact specification"))
-    document.data[canonical_key] = value
-    document
-end
-
-_plain_json(value::_UniqueJSONDict) =
-    Dict{String,Any}(
-        key => _plain_json(item)
-        for (key, item) in value)
-_plain_json(value::AbstractVector) =
-    Any[_plain_json(item) for item in value]
-_plain_json(value) = value
-
-"""Parse one spec document without silently overwriting duplicate JSON keys.
-
-Reading the file is deliberately outside the syntax-error adapter: a missing
-or unreadable file is an operational failure, not proof that its intended
-scientific contents are invalid. Known JSON syntax exceptions are converted
-to the typed input-contract error; unexpected failures propagate.
-"""
-function load_spec_document(path)
-    bytes = read(path, String)
-    parsed = try
-        JSON.parse(bytes; dicttype = _UniqueJSONDict)
-    catch error
-        error isa SpecificationInputError &&
-            rethrow()
-        (error isa ArgumentError || error isa BoundsError) ||
-            rethrow()
-        throw(SpecificationInputError(
-            "invalid JSON specification: " *
-            sprint(showerror, error)))
-    end
-    _plain_json(parsed)
-end
 
 """Canonical JSON rational syntax used for exact phase invariants."""
 function _rational_string(q)
@@ -132,22 +56,6 @@ function _root_of_unity_phase(z)
     Nemo.QQ(k, n)
 end
 
-function _exact_fields(x, expected, what)
-    x isa AbstractDict || throw(SpecificationInputError("$what must be an object"))
-    actual = Set(keys(x))
-    actual == Set(expected) ||
-        throw(SpecificationInputError("$what has fields $(sort!(collect(actual))); expected $(sort!(collect(expected)))"))
-end
-
-function _machine_integer(x, what)
-    _is_json_integer(x) || throw(SpecificationInputError("$what must be an integer (booleans are not integers)"))
-    typemin(Int) <= x <= typemax(Int) ||
-        throw(VerifierCapabilityError(
-            "$what is mathematically valid but outside this verifier's " *
-            "addressable integer range"))
-    Int(x)
-end
-
 function rebuild(x)
     x isa AbstractDict || throw(SpecificationInputError("algebraic number must be an object"))
     fields = Set(keys(x))
@@ -155,7 +63,7 @@ function rebuild(x)
         rat = x["rat"]
         rat isa AbstractVector && length(rat) == 2 ||
             throw(SpecificationInputError("rational value must be {rat:[numerator,denominator]}"))
-        all(_is_json_integer, rat) ||
+        all(is_json_integer, rat) ||
             throw(SpecificationInputError("rational numerator and denominator must be integers (not booleans)"))
         rat[2] != 0 || throw(SpecificationInputError("rational denominator must be nonzero"))
         return QQb(Nemo.QQ(rat[1], rat[2]))
@@ -163,7 +71,7 @@ function rebuild(x)
         raw = x["coeffs"]
         raw isa AbstractVector && length(raw) >= 2 ||
             throw(SpecificationInputError("algebraic polynomial must contain at least two coefficients"))
-        all(_is_json_integer, raw) ||
+        all(is_json_integer, raw) ||
             throw(SpecificationInputError("algebraic polynomial coefficients must be integers (not booleans)"))
         raw[end] != 0 || throw(SpecificationInputError("algebraic polynomial has zero leading coefficient"))
         _is_json_number(x["re"]) && _is_json_number(x["im"]) ||
@@ -172,150 +80,6 @@ function rebuild(x)
     end
     throw(SpecificationInputError(
         "algebraic number must use exactly one of {rat} or {coeffs,re,im}"))
-end
-
-"""Rebuild an algebraic value under the exact-root `spec@v3` contract."""
-function rebuild_exact(x)
-    x isa AbstractDict ||
-        throw(SpecificationInputError("algebraic number must be an object"))
-    fields = Set(keys(x))
-    if fields == Set(["rat"])
-        rat = x["rat"]
-        rat isa AbstractVector && length(rat) == 2 ||
-            throw(SpecificationInputError(
-                "rational value must be {rat:[numerator,denominator]}"))
-        all(_is_json_integer, rat) ||
-            throw(SpecificationInputError(
-                "rational numerator and denominator must be integers (not booleans)"))
-        rat[2] > 0 ||
-            throw(SpecificationInputError(
-                "exact rational denominator must be positive"))
-        gcd(abs(BigInt(rat[1])), BigInt(rat[2])) == 1 ||
-            throw(SpecificationInputError(
-                "exact rational value must be reduced"))
-        return QQb(Nemo.QQ(rat[1], rat[2]))
-    elseif fields ==
-           Set(["coeffs", "root_order", "root_index"])
-        raw = x["coeffs"]
-        raw isa AbstractVector && length(raw) >= 3 ||
-            throw(SpecificationInputError(
-                "indexed algebraic polynomial must contain at least three coefficients"))
-        all(_is_json_integer, raw) ||
-            throw(SpecificationInputError(
-                "indexed algebraic polynomial coefficients must be integers (not booleans)"))
-        _is_json_integer(x["root_index"]) ||
-            throw(SpecificationInputError(
-                "algebraic root index must be an integer (not a boolean)"))
-        x["root_order"] isa String ||
-            throw(SpecificationInputError(
-                "algebraic root order must be a string"))
-        return qqbar_from_root_index(
-            BigInt.(raw), x["root_order"],
-            BigInt(x["root_index"]))
-    end
-    throw(SpecificationInputError(
-        "exact algebraic number must use exactly one of {rat} or " *
-        "{coeffs,root_order,root_index}"))
-end
-
-"""Per-spec decoder for repeated exact algebraic literals.
-
-The cache key preserves the complete parsed JSON structure, including scalar
-types.  A miss still passes through `rebuild_exact`, so schema, canonicality,
-irreducibility, root enumeration, and exact root selection remain unchanged.
-Only a structurally identical complete value literal already admitted in this
-same load may reuse its reconstruction as a private copy source; each loaded
-coordinate still receives an independent mutable QQBar element. JSON object
-key order is not part of the literal identity.
-"""
-mutable struct _ExactSpecValueDecoder
-    values::Dict{Any,QQBarFieldElem}
-    tokens::Dict{Any,Int}
-    token_values::Vector{QQBarFieldElem}
-    hits::Int
-    misses::Int
-end
-
-_ExactSpecValueDecoder() =
-    _ExactSpecValueDecoder(
-        Dict{Any,QQBarFieldElem}(), Dict{Any,Int}(),
-        QQBarFieldElem[QQb(0), QQb(1)], 0, 0)
-
-function _exact_literal_key(value)
-    if value isa AbstractDict
-        entries = [
-            (String(key), _exact_literal_key(item))
-            for (key, item) in value]
-        sort!(entries; by = first)
-        return (:object, Tuple(entries))
-    elseif value isa AbstractVector
-        return (
-            :array,
-            Tuple(_exact_literal_key(item) for item in value))
-    end
-    (:scalar, typeof(value), value)
-end
-
-function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value)
-    key = _exact_literal_key(value)
-    if haskey(decoder.values, key)
-        decoder.hits += 1
-        # QQBarFieldElem is mutable.  Cache the expensive exact-root
-        # reconstruction, not object identity: every loaded coordinate keeps
-        # the independent element semantics of a fresh rebuild.
-        return deepcopy(decoder.values[key]), decoder.tokens[key]
-    end
-    decoded = rebuild_exact(value)
-    # Keep a private source for subsequent copies so the first returned
-    # coordinate can never mutate the cached representative.
-    decoder.values[key] = deepcopy(decoded)
-    token = if iszero(decoded)
-        1
-    elseif isone(decoded)
-        2
-    else
-        push!(decoder.token_values, deepcopy(decoded))
-        length(decoder.token_values)
-    end
-    decoder.tokens[key] = token
-    decoder.misses += 1
-    decoded, token
-end
-
-function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
-    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value)
-    decoded
-end
-
-function _decode_exact_spec_value!(
-        decoder::_ExactSpecValueDecoder, value,
-        progress, coordinate; orientation)
-    try
-        decoded = _decode_exact_spec_value!(decoder, value)
-        _advance_equation_progress!(
-            progress, coordinate; orientation = orientation)
-        decoded
-    catch
-        _fail_equation_progress!(
-            progress, coordinate; orientation = orientation)
-        rethrow()
-    end
-end
-
-function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value,
-        progress, coordinate; orientation)
-    try
-        decoded = _decode_exact_spec_value_and_token!(decoder, value)
-        _advance_equation_progress!(
-            progress, coordinate; orientation = orientation)
-        decoded
-    catch
-        _fail_equation_progress!(
-            progress, coordinate; orientation = orientation)
-        rethrow()
-    end
 end
 
 """Rebuild an algebraic value carried outside a versioned spec envelope.
@@ -335,7 +99,7 @@ function rebuild_algnum(x)
         # rational remains a legacy compatibility input.
         rat = x["rat"]
         if (rat isa AbstractVector && length(rat) == 2 &&
-                all(_is_json_integer, rat) && rat[2] > 0 &&
+                all(is_json_integer, rat) && rat[2] > 0 &&
                 gcd(abs(BigInt(rat[1])), BigInt(rat[2])) == 1)
             return rebuild_exact(x)
         end
@@ -347,62 +111,6 @@ function rebuild_algnum(x)
     end
     throw(SpecificationInputError(
         "unsupported algebraic-number field set outside a spec envelope"))
-end
-
-function _load_common(path, expected_schema;
-                      expected_fields = SPEC_FIELDS,
-                      document = nothing)
-    j = document === nothing ?
-        load_spec_document(path) :
-        document
-    _exact_fields(
-        j, expected_fields, "$expected_schema document")
-    j["schema"] == expected_schema ||
-        throw(SpecificationInputError("expected a $expected_schema document"))
-    j["ring"] isa String || throw(SpecificationInputError("ring must be a string"))
-    j["cat"] isa String || throw(SpecificationInputError("cat must be a string"))
-
-    raw_labels = j["labels"]
-    raw_labels isa AbstractVector && !isempty(raw_labels) ||
-        throw(SpecificationInputError("labels must be a non-empty array"))
-    all(x -> x isa String && !isempty(x) && !occursin("|", x), raw_labels) ||
-        throw(SpecificationInputError("every label must be a non-empty string without '|'"))
-    labels = Vector{String}(raw_labels)
-    length(Set(labels)) == length(labels) ||
-        throw(SpecificationInputError("basis labels must be unique"))
-    j["unit"] isa String || throw(SpecificationInputError("unit must be a string"))
-    unit = j["unit"]
-    unit in labels || throw(SpecificationInputError("unit must be one of the basis labels"))
-
-    raw_N = j["N"]
-    raw_N isa AbstractVector || throw(SpecificationInputError("N must be an array"))
-    Nd = Dict{Tuple{String,String,String},Int}()
-    for t in raw_N
-        t isa AbstractVector && length(t) == 4 ||
-            throw(SpecificationInputError("fusion coefficient row is not a 4-tuple"))
-        all(x -> x isa String, t[1:3]) ||
-            throw(SpecificationInputError("fusion coefficient labels must be strings"))
-        key = (t[1], t[2], t[3])
-        all(x -> x in labels, key) ||
-            throw(SpecificationInputError("fusion coefficient $(join(key, '|')) uses a label outside the basis"))
-        haskey(Nd, key) && throw(SpecificationInputError("duplicate fusion coefficient $(join(key, '|'))"))
-        n = _machine_integer(t[4], "fusion multiplicity N[$(join(key, ','))]")
-        n >= 0 || throw(SpecificationInputError("fusion multiplicity N[$(join(key, ','))] must be nonnegative"))
-        Nd[key] = n
-    end
-
-    j["F"] isa AbstractDict || throw(SpecificationInputError("F must be an object"))
-    j["R"] isa AbstractDict || throw(SpecificationInputError("R must be an object"))
-    raw_unrecognised = j["unrecognised"]
-    raw_unrecognised isa AbstractVector && all(x -> x isa String, raw_unrecognised) ||
-        throw(SpecificationInputError("unrecognised must be an array of strings"))
-    j["multiplicity_free"] isa Bool ||
-        throw(SpecificationInputError("multiplicity_free must be a boolean"))
-    multiplicity_free = j["multiplicity_free"]
-    multiplicity_free && any(n > 1 for n in values(Nd)) &&
-        throw(SpecificationInputError(
-            "multiplicity_free=true contradicts a fusion coefficient greater than one"))
-    return j, labels, unit, Nd, Vector{String}(raw_unrecognised), multiplicity_free
 end
 
 function _load_spec_envelope(path; document = nothing)
@@ -433,71 +141,6 @@ function _load_spec_envelope(path; document = nothing)
     return (data = (labels, unit, Nd, F, R),
             unrecognised = unrecognised,
             multiplicity_free = multiplicity_free)
-end
-
-function _load_spec_v3_scalar_envelope(
-        path; document = nothing, progress = nothing)
-    j, labels, unit, Nd, unrecognised, multiplicity_free =
-        _load_common(
-            path, "spec@v3";
-            expected_fields = SPEC_V3_FIELDS,
-            document = document)
-    j["indexing"] == "scalar@v1" ||
-        throw(SpecificationInputError(
-            "scalar checker requires spec@v3 indexing=scalar@v1"))
-    multiplicity_free ||
-        throw(SpecificationInputError(
-            "spec@v3 scalar indexing requires multiplicity_free=true"))
-    any(n > 1 for n in values(Nd)) &&
-        throw(SpecificationInputError(
-            "spec@v3 scalar indexing cannot carry fusion multiplicity N>1"))
-    exact_progress = _start_equation_progress(
-        progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
-        () -> length(j["F"]) + length(j["R"]))
-    decoder = _ExactSpecValueDecoder()
-    F = Dict{NTuple{6,String},QQBarFieldElem}()
-    for (k, x) in j["F"]
-        p = split(k, "|")
-        length(p) == 6 ||
-            throw(SpecificationInputError(
-                "F-symbol key $k does not have 6 segments"))
-        all(a -> a in labels, p) ||
-            throw(SpecificationInputError(
-                "F-symbol key $k contains a label outside the basis"))
-        key = NTuple{6,String}(p)
-        haskey(F, key) &&
-            throw(SpecificationInputError(
-                "duplicate logical F-symbol key $k"))
-        F[key] = _decode_exact_spec_value!(
-            decoder, x, exact_progress, k;
-            orientation = "F")
-    end
-    R = Dict{NTuple{3,String},QQBarFieldElem}()
-    for (k, x) in j["R"]
-        p = split(k, "|")
-        length(p) == 3 ||
-            throw(SpecificationInputError(
-                "R-symbol key $k does not have 3 segments"))
-        all(a -> a in labels, p) ||
-            throw(SpecificationInputError(
-                "R-symbol key $k contains a label outside the basis"))
-        key = NTuple{3,String}(p)
-        haskey(R, key) &&
-            throw(SpecificationInputError(
-                "duplicate logical R-symbol key $k"))
-        R[key] = _decode_exact_spec_value!(
-            decoder, x, exact_progress, k;
-            orientation = "R")
-    end
-    _finish_equation_progress!(
-        exact_progress;
-        unique_values = length(decoder.values),
-        cache_hits = decoder.hits,
-        cache_misses = decoder.misses)
-    (
-        data = (labels, unit, Nd, F, R),
-        unrecognised = unrecognised,
-        multiplicity_free = multiplicity_free)
 end
 
 function _spec_schema(doc)
@@ -583,7 +226,7 @@ function verify_based_ring(labels, unit, Nd)
         a, b, c = key
         (a in labels && b in labels && c in labels) ||
             return (:INPUT_INVALID, "based_ring/index_closure: ($a,$b,$c) outside basis")
-        _is_json_integer(n) ||
+        is_json_integer(n) ||
             return (:INPUT_INVALID,
                     "based_ring/integrality: N[$a,$b,$c] must be an integer, not $(typeof(n))")
         n >= 0 || return (:INPUT_INVALID, "based_ring/integrality: N[$a,$b,$c]=$n < 0")
@@ -717,7 +360,7 @@ function _load_spec_v3_matrix_envelope(
     j["indexing"] == "multiplicity@v2" ||
         throw(SpecificationInputError(
             "matrix checker requires spec@v3 indexing=multiplicity@v2"))
-    exact_progress = _start_equation_progress(
+    exact_progress = start_progress(
         progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
         () -> length(j["F"]) + length(j["R"]))
     decoder = _ExactSpecValueDecoder()
@@ -725,9 +368,6 @@ function _load_spec_v3_matrix_envelope(
     FM = Dict{
         NTuple{6,String},
         Dict{NTuple{4,Int},QQBarFieldElem}}()
-    F_tokens = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},Int}}()
     for (k, x) in j["F"]
         p = split(k, "|")
         length(p) == 10 ||
@@ -753,20 +393,14 @@ function _load_spec_v3_matrix_envelope(
         haskey(block, idx) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
-        decoded, token = _decode_exact_spec_value_and_token!(
+        decoded = _decode_exact_spec_value!(
             decoder, x, exact_progress, k;
             orientation = "F")
         block[idx] = decoded
-        get!(
-            F_tokens, NTuple{6,String}(p[1:6]),
-            Dict{NTuple{4,Int},Int}())[idx] = token
     end
     RM = Dict{
         NTuple{3,String},
         Dict{NTuple{2,Int},QQBarFieldElem}}()
-    R_tokens = Dict{
-        NTuple{3,String},
-        Dict{NTuple{2,Int},Int}}()
     for (k, x) in j["R"]
         p = split(k, "|")
         length(p) == 5 ||
@@ -789,15 +423,12 @@ function _load_spec_v3_matrix_envelope(
         haskey(block, idx) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
-        decoded, token = _decode_exact_spec_value_and_token!(
+        decoded = _decode_exact_spec_value!(
             decoder, x, exact_progress, k;
             orientation = "R")
         block[idx] = decoded
-        get!(
-            R_tokens, NTuple{3,String}(p[1:3]),
-            Dict{NTuple{2,Int},Int}())[idx] = token
     end
-    _finish_equation_progress!(
+    finish_progress!(
         exact_progress;
         unique_values = length(decoder.values),
         cache_hits = decoder.hits,
@@ -805,12 +436,7 @@ function _load_spec_v3_matrix_envelope(
     (
         data = (labels, unit, Nd, FM, RM),
         unrecognised = unrecognised,
-        multiplicity_free = multiplicity_free,
-        exact_literal_tokens = (
-            F = F_tokens,
-            R = R_tokens,
-            values = QQBarFieldElem[
-                deepcopy(value) for value in decoder.token_values]))
+        multiplicity_free = multiplicity_free)
 end
 
 function _load_matrix_spec_envelope(path; progress = nothing)
@@ -873,119 +499,6 @@ function _consume_based_ring_domain(loaded, domain::_VerifiedBasedRingDomain)
     domain.key == _based_ring_domain_key(loaded) ||
         error("based-ring proof state belongs to another exact N domain")
     nothing
-end
-
-# Operational progress for exact verifier phases is deliberately a callback
-# rather than verifier output.  The exact verifier owns neither a terminal
-# stream nor a persisted progress protocol.  Callers may translate these
-# immutable payloads to stderr; callback failure and return values are ignored
-# and can never change a verdict.
-const _EQUATION_PROGRESS_TARGET_CHECKS = 10_000
-const _EQUATION_PROGRESS_MIN_INTERVAL_NS = 900_000_000_000
-
-mutable struct _EquationProgressTracker
-    callback::Any
-    phase::String
-    total::Int
-    completed::Int
-    check_stride::Int
-    next_check::Int
-    started_ns::UInt64
-    last_report_ns::UInt64
-end
-
-function _emit_equation_progress(
-        tracker::_EquationProgressTracker, state::String;
-        coordinate = nothing, orientation = nothing,
-        details...)
-    tracker.callback === nothing && return nothing
-    try
-        now = time_ns()
-        payload = (;
-            phase = tracker.phase,
-            state = state,
-            completed = tracker.completed,
-            total = tracker.total,
-            coordinate = coordinate,
-            orientation = orientation,
-            elapsed_nanoseconds = Int(now - tracker.started_ns),
-            scientific_authority = false,
-            execution_authority = false,
-            resume_authority = false,
-            standalone_authority = false,
-            details...,
-        )
-        tracker.callback(payload)
-        tracker.last_report_ns = now
-    catch
-        tracker.callback = nothing
-    end
-    nothing
-end
-
-function _start_equation_progress(progress, phase, total_builder)
-    progress === nothing && return nothing
-    total = try
-        exact_total = total_builder()
-        0 <= exact_total <= typemax(Int) || return nothing
-        Int(exact_total)
-    catch
-        return nothing
-    end
-    now = time_ns()
-    tracker = _EquationProgressTracker(
-        progress, String(phase), total, 0,
-        max(1, cld(max(total, 1), _EQUATION_PROGRESS_TARGET_CHECKS)),
-        total == 0 ? 0 : max(
-            1, cld(total, _EQUATION_PROGRESS_TARGET_CHECKS)),
-        now, now)
-    _emit_equation_progress(tracker, "STARTED")
-    tracker
-end
-
-@inline function _advance_equation_progress!(
-        tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
-        orientation = nothing, details...)
-    tracker === nothing && return nothing
-    tracker.callback === nothing && return nothing
-    tracker.completed += 1
-    if tracker.completed >= tracker.next_check
-        try
-            now = time_ns()
-            if (now - tracker.last_report_ns >=
-                    _EQUATION_PROGRESS_MIN_INTERVAL_NS ||
-                    tracker.completed == tracker.total)
-                _emit_equation_progress(
-                    tracker, "OBSERVED";
-                    coordinate = coordinate, orientation = orientation,
-                    details...)
-            end
-        catch
-            nothing
-        end
-        tracker.next_check = min(
-            tracker.total,
-            tracker.next_check + tracker.check_stride)
-    end
-    nothing
-end
-
-function _fail_equation_progress!(
-        tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
-        orientation = nothing, details...)
-    tracker === nothing && return nothing
-    _emit_equation_progress(
-        tracker, "FAILED";
-        coordinate = coordinate, orientation = orientation,
-        details...)
-end
-
-function _finish_equation_progress!(
-        tracker::Union{Nothing,_EquationProgressTracker};
-        details...)
-    tracker === nothing && return nothing
-    _emit_equation_progress(
-        tracker, "RETURNED"; details...)
 end
 
 """Count the exact dense scalar pentagon rows without evaluating F symbols.
@@ -1146,270 +659,24 @@ unlabelled verifier black box.  Observer failures remain verdict-inert.
 @inline function _observed_exact_operation(
         operation, progress, phase::AbstractString)
     progress === nothing && return operation()
-    tracker = _start_equation_progress(progress, phase, () -> 1)
+    tracker = start_progress(progress, phase, () -> 1)
     result = try
         operation()
     catch
-        _fail_equation_progress!(
+        fail_progress!(
             tracker, (String(phase),); orientation = "EXCEPTION")
         rethrow()
     end
-    _advance_equation_progress!(
+    advance_progress!(
         tracker, (String(phase),); orientation = "RETURNED")
-    _finish_equation_progress!(tracker)
+    finish_progress!(tracker)
     result
 end
 
-# A spec@v3 literal is a canonical exact-root selector, not a floating-point
-# approximation.  Equal literal tokens therefore denote equal scalar field
-# elements.  Matrix-pentagon products may be collected in the free
-# commutative ring on those tokens before the remaining residual is evaluated
-# in QQBar.  This removes repeated algebraic operations without weakening the
-# predicate: only syntactically identical exact literals cancel formally, and
-# every distinct nonempty residual signature still reaches exact QQBar
-# arithmetic and `iszero`.
 const _EXACT_LITERAL_ZERO_TOKEN = 1
 const _EXACT_LITERAL_ONE_TOKEN = 2
-const _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT = 100_000
-const _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT = 100_000
-# Exact row-isometry is an invertibility certificate for a square matrix.  It
-# is attempted only at dimensions where the QQBar determinant has already
-# shown a material cost; a non-isometry is never a negative verdict and falls
-# through to the unchanged exact determinant test.
-const _EXACT_LITERAL_ISOMETRY_MIN_DIMENSION = 16
-const _ExactLiteralMonomial = NTuple{3,Int}
-
-mutable struct _ExactLiteralResidualReplay
-    token_values::Vector{QQBarFieldElem}
-    terms::Dict{_ExactLiteralMonomial,BigInt}
-    monomial_values::Dict{_ExactLiteralMonomial,QQBarFieldElem}
-    residual_verdicts::Dict{Any,Bool}
-    formal_zero_predicates::Int
-    exact_residual_evaluations::Int
-    exact_residual_cache_hits::Int
-    monomial_evaluations::Int
-    monomial_cache_hits::Int
-end
-
-function _ExactLiteralResidualReplay(values)
-    length(values) >= 2 ||
-        error("exact literal token table omits zero/one representatives")
-    iszero(values[_EXACT_LITERAL_ZERO_TOKEN]) ||
-        error("exact literal zero token is not zero")
-    isone(values[_EXACT_LITERAL_ONE_TOKEN]) ||
-        error("exact literal one token is not one")
-    _ExactLiteralResidualReplay(
-        QQBarFieldElem[deepcopy(value) for value in values],
-        Dict{_ExactLiteralMonomial,BigInt}(),
-        Dict{_ExactLiteralMonomial,QQBarFieldElem}(),
-        Dict{Any,Bool}(), 0, 0, 0, 0, 0)
-end
-
-@inline function _exact_literal_pair(left::Int, right::Int)
-    (left == _EXACT_LITERAL_ZERO_TOKEN ||
-     right == _EXACT_LITERAL_ZERO_TOKEN) && return nothing
-    left == _EXACT_LITERAL_ONE_TOKEN &&
-        return right == _EXACT_LITERAL_ONE_TOKEN ?
-            (0, 0, 0) : (right, 0, 0)
-    right == _EXACT_LITERAL_ONE_TOKEN && return (left, 0, 0)
-    left <= right ? (left, right, 0) : (right, left, 0)
-end
-
-@inline function _exact_literal_monomial(
-        first::Int, second::Int,
-        third::Int = _EXACT_LITERAL_ONE_TOKEN)
-    (first == _EXACT_LITERAL_ZERO_TOKEN ||
-     second == _EXACT_LITERAL_ZERO_TOKEN ||
-     third == _EXACT_LITERAL_ZERO_TOKEN) && return nothing
-    first == _EXACT_LITERAL_ONE_TOKEN &&
-        return _exact_literal_pair(second, third)
-    second == _EXACT_LITERAL_ONE_TOKEN &&
-        return _exact_literal_pair(first, third)
-    third == _EXACT_LITERAL_ONE_TOKEN &&
-        return _exact_literal_pair(first, second)
-    a, b, c = first, second, third
-    a > b && ((a, b) = (b, a))
-    b > c && ((b, c) = (c, b))
-    a > b && ((a, b) = (b, a))
-    (a, b, c)
-end
-
-@inline function _add_exact_literal_term!(
-        replay::_ExactLiteralResidualReplay, coefficient::Int,
-        first::Int, second::Int,
-        third::Int = _EXACT_LITERAL_ONE_TOKEN)
-    monomial = _exact_literal_monomial(first, second, third)
-    monomial === nothing && return nothing
-    updated = get(replay.terms, monomial, BigInt(0)) + coefficient
-    if updated == 0
-        delete!(replay.terms, monomial)
-    else
-        replay.terms[monomial] = updated
-    end
-    nothing
-end
-
-function _exact_literal_monomial_value!(
-        replay::_ExactLiteralResidualReplay,
-        monomial::_ExactLiteralMonomial)
-    if haskey(replay.monomial_values, monomial)
-        replay.monomial_cache_hits += 1
-        return replay.monomial_values[monomial]
-    end
-    value = QQb(1)
-    for token in monomial
-        token == 0 && break
-        value = value * replay.token_values[token]
-    end
-    replay.monomial_evaluations += 1
-    length(replay.monomial_values) <
-        _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT &&
-        (replay.monomial_values[monomial] = value)
-    value
-end
-
-function _finish_exact_literal_residual!(
-        replay::_ExactLiteralResidualReplay)
-    if isempty(replay.terms)
-        replay.formal_zero_predicates += 1
-        return true
-    end
-    entries = [
-        (monomial, coefficient)
-        for (monomial, coefficient) in replay.terms]
-    sort!(entries; by = first)
-    signature = Tuple(entries)
-    empty!(replay.terms)
-    if haskey(replay.residual_verdicts, signature)
-        replay.exact_residual_cache_hits += 1
-        return replay.residual_verdicts[signature]
-    end
-    residual = QQb(0)
-    for (monomial, coefficient) in entries
-        residual = residual +
-            coefficient * _exact_literal_monomial_value!(replay, monomial)
-    end
-    verdict = iszero(residual)
-    replay.exact_residual_evaluations += 1
-    length(replay.residual_verdicts) >=
-        _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT ||
-        (replay.residual_verdicts[signature] = verdict)
-    verdict
-end
-
-function _exact_literal_replay_stats(
-        replay::_ExactLiteralResidualReplay)
-    (
-        formal_zero_predicates = replay.formal_zero_predicates,
-        exact_residual_evaluations = replay.exact_residual_evaluations,
-        exact_residual_cache_hits = replay.exact_residual_cache_hits,
-        monomial_evaluations = replay.monomial_evaluations,
-        monomial_cache_hits = replay.monomial_cache_hits,
-        monomial_cache_entries = length(replay.monomial_values),
-        monomial_cache_saturated = length(replay.monomial_values) >=
-            _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT,
-        residual_cache_entries = length(replay.residual_verdicts),
-        residual_cache_saturated = length(replay.residual_verdicts) >=
-            _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT,
-    )
-end
-
-"""Build one process-local replay table for exact row-isometry residuals.
-
-Conjugates are appended as private derived tokens.  The existing commutative
-literal-polynomial replay can then collect `x * conj(y)` products without
-assuming that a conjugate has a structurally identical literal elsewhere in
-the input.  Every nonempty residual still reaches exact QQBar arithmetic.
-"""
-function _exact_literal_isometry_replay(values)
-    replay_values = QQBarFieldElem[
-        deepcopy(value) for value in values]
-    conjugate_tokens = Vector{Int}(undef, length(values))
-    for token in eachindex(values)
-        if token == _EXACT_LITERAL_ZERO_TOKEN ||
-                token == _EXACT_LITERAL_ONE_TOKEN
-            conjugate_tokens[token] = token
-        else
-            push!(
-                replay_values,
-                conj(deepcopy(values[token])))
-            conjugate_tokens[token] = length(replay_values)
-        end
-    end
-    (
-        replay = _ExactLiteralResidualReplay(replay_values),
-        conjugate_tokens = conjugate_tokens,
-    )
-end
-
-"""Prove a square exact-literal matrix has orthonormal rows.
-
-`true` is an exact certificate that the matrix inverse is its conjugate
-transpose.  `false` only means this sufficient certificate was not obtained;
-callers must retain their independent exact invertibility test.
-"""
-function _prove_exact_literal_row_isometry!(
-        replay::_ExactLiteralResidualReplay,
-        conjugate_tokens::Vector{Int},
-        token_matrix::AbstractMatrix{Int})
-    row_count, column_count = size(token_matrix)
-    row_count == column_count || return false
-    for row in 1:row_count, other_row in row:row_count
-        for column in 1:column_count
-            left = token_matrix[row, column]
-            right = token_matrix[other_row, column]
-            (1 <= left <= length(conjugate_tokens) &&
-             1 <= right <= length(conjugate_tokens)) ||
-                error("exact isometry token is outside its literal table")
-            _add_exact_literal_term!(
-                replay, 1, left, conjugate_tokens[right])
-        end
-        row == other_row &&
-            _add_exact_literal_term!(
-                replay, -1,
-                _EXACT_LITERAL_ONE_TOKEN,
-                _EXACT_LITERAL_ONE_TOKEN)
-        _finish_exact_literal_residual!(replay) || return false
-    end
-    true
-end
-
-function _exact_literal_isometry_stats(
-        replay::_ExactLiteralResidualReplay)
-    stats = _exact_literal_replay_stats(replay)
-    (
-        isometry_formal_zero_predicates =
-            stats.formal_zero_predicates,
-        isometry_exact_residual_evaluations =
-            stats.exact_residual_evaluations,
-        isometry_exact_residual_cache_hits =
-            stats.exact_residual_cache_hits,
-        isometry_monomial_evaluations =
-            stats.monomial_evaluations,
-        isometry_monomial_cache_hits =
-            stats.monomial_cache_hits,
-        isometry_monomial_cache_entries =
-            stats.monomial_cache_entries,
-        isometry_monomial_cache_saturated =
-            stats.monomial_cache_saturated,
-        isometry_residual_cache_entries =
-            stats.residual_cache_entries,
-        isometry_residual_cache_saturated =
-            stats.residual_cache_saturated,
-    )
-end
-
-_empty_exact_literal_isometry_stats() = (
-    isometry_formal_zero_predicates = 0,
-    isometry_exact_residual_evaluations = 0,
-    isometry_exact_residual_cache_hits = 0,
-    isometry_monomial_evaluations = 0,
-    isometry_monomial_cache_hits = 0,
-    isometry_monomial_cache_entries = 0,
-    isometry_monomial_cache_saturated = false,
-    isometry_residual_cache_entries = 0,
-    isometry_residual_cache_saturated = false,
-)
+# Representation choice only; all equations and determinant fallback remain.
+const _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION = 16
 
 function _verify_fusion_category_v2_loaded(
         loaded,
@@ -1427,12 +694,6 @@ function _verify_fusion_category_v2_loaded(
     end
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Nc(a, b, c) = Nv(a, b, c) > 0
-    positive_outputs = Dict(
-        (a, b) => [c for c in labels if Nc(a, b, c)]
-        for a in labels, b in labels)
-    positive_right_inputs = Dict(
-        (a, e) => [k for k in labels if Nc(a, k, e)]
-        for a in labels, e in labels)
     Z = QQb(0); O = QQb(1)
     allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
     # unit-slot identities in matrix form (bounds force the unit-adjacent index to 1;
@@ -1482,36 +743,6 @@ function _verify_fusion_category_v2_loaded(
                         "missing F entry ($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
         end
     end
-    # Every pentagon factor below is selected by fusion-path loops that already
-    # establish `allowed`, and the preceding pass has established every
-    # nonunit block and coordinate.  Avoid repeating four N-table lookups at
-    # each hot-path F access while retaining the canonical unit-slot values.
-    function FMel_known_supported(a, b, c, d, e, f, al, be, ga, de)
-        a == unit && return (e == b && f == d && be == ga) ? O : Z
-        b == unit && return (e == a && f == c && be == de) ? O : Z
-        c == unit && return (e == d && f == b && al == de) ? O : Z
-        FM[(a, b, c, d, e, f)][(al, be, ga, de)]
-    end
-    exact_literal_tokens = hasproperty(loaded, :exact_literal_tokens) ?
-        loaded.exact_literal_tokens : nothing
-    # Literal tokens are retained for the sufficient large-block row-isometry
-    # certificate below.  The pentagon stays on the canonical QQBar predicate:
-    # constructing and normalizing one token residual per equation added a
-    # measured hot-path cost without changing the exact equality being tested.
-    # Conjugating the literal table is unnecessary for the overwhelmingly
-    # common small-block path.  Build this private replay only when the first
-    # threshold-sized block actually requests the sufficient certificate.
-    exact_isometry = nothing
-    function FMtoken_known_supported(a, b, c, d, e, f, al, be, ga, de)
-        a == unit && return (e == b && f == d && be == ga) ?
-            _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
-        b == unit && return (e == a && f == c && be == de) ?
-            _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
-        c == unit && return (e == d && f == b && al == de) ?
-            _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
-        exact_literal_tokens.F[(a, b, c, d, e, f)][
-            (al, be, ga, de)]
-    end
     # Rigidity is not implied by pentagon plus invertible associator blocks.
     # With the simple-unit pairing already certified at rung 0, the standard
     # skeletal rigidity criterion is the non-vanishing of the unit-to-unit
@@ -1525,177 +756,307 @@ function _verify_fusion_category_v2_loaded(
         iszero(FMel(a, da, a, a, unit, unit, 1, 1, 1, 1)) &&
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
-    # M1 lift: the FULL associator matrix (rows (e,al,be), cols (f,ga,de)) invertible
-    associator_progress = _start_equation_progress(
-        progress, "MATRIX_ASSOCIATOR_INVERTIBILITY",
-        () -> _matrix_associator_invertibility_block_count(labels, Nv))
-    exact_isometry_attempts = 0
-    exact_isometry_certificates = 0
-    determinant_evaluations = 0
-    function associator_progress_stats()
-        replay_stats = exact_isometry === nothing ?
-            _empty_exact_literal_isometry_stats() :
-            _exact_literal_isometry_stats(exact_isometry.replay)
-        (
-            exact_isometry_attempts = exact_isometry_attempts,
-            exact_isometry_certificates = exact_isometry_certificates,
-            determinant_evaluations = determinant_evaluations,
-            replay_stats...,
-        )
+    # This is an exact arithmetic route, not a category/family selector.
+    # Input completeness and rigidity were checked above on the original data.
+    large = any(
+        sum(BigInt(Nv(a,b,e)) * Nv(e,c,d) for e in labels) >=
+            _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
+        for a in labels, b in labels, c in labels, d in labels)
+    if large
+        image = _matrix_coefficient_image(FM; progress=progress)
+        mapped = Dict(key => Dict(index => image.values[value]
+            for (index,value) in block) for (key,block) in FM)
+        transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
+        return _verify_matrix_equations(
+            transported, image.field, image.conjugates; progress=progress)
     end
-    for a in labels, b in labels, c in labels, d in labels
-        rows = [(e, al, be) for e in labels for al in 1:Nv(a, b, e) for be in 1:Nv(e, c, d)]
-        cols = [(f, ga, de) for f in labels for ga in 1:Nv(b, c, f) for de in 1:Nv(a, f, d)]
-        (isempty(rows) || length(rows) != length(cols)) && continue
-        coordinate = (a, b, c, d)
-        _observe_equation_progress_if_due!(
-            associator_progress, coordinate;
-            orientation = "matrix-block-start",
-            block_dimension = length(rows),
-            associator_progress_stats()...)
-        if exact_literal_tokens !== nothing &&
-                length(rows) >=
-                    _EXACT_LITERAL_ISOMETRY_MIN_DIMENSION
-            exact_isometry === nothing &&
-                (exact_isometry = _exact_literal_isometry_replay(
-                    exact_literal_tokens.values))
-            exact_isometry_attempts += 1
-            token_matrix = Int[
-                FMtoken_known_supported(
-                    a, b, c, d, r[1], cc[1],
-                    r[2], r[3], cc[2], cc[3])
-                for r in rows, cc in cols]
-            if _prove_exact_literal_row_isometry!(
-                    exact_isometry.replay,
-                    exact_isometry.conjugate_tokens,
-                    token_matrix)
-                exact_isometry_certificates += 1
-                _advance_equation_progress!(
-                    associator_progress, coordinate;
-                    orientation = "exact-row-isometry",
-                    block_dimension = length(rows),
-                    associator_progress_stats()...)
+    _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress)
+end
+
+"""Re-establish a faithful exact image of every F coefficient and conjugate.
+
+The shared constructor proposes coordinates. Irreducibility, the exact
+primitive-root equation and every original QQBar image are checked here before
+number-field zero tests may decide any matrix equation.
+"""
+function _matrix_coefficient_image(FM; progress=nothing)
+    original = unique([value for block in values(FM) for value in values(block)])
+    inputs = unique(vcat(original, conj.(original), [QQb(0),QQb(1)]))
+    started = time_ns()
+    native_progress = progress === nothing ? nothing :
+        (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
+            phase=phase, state=state,
+            completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
+            total=count, coordinate=(kind,id,message), orientation="coefficient-field",
+            elapsed_nanoseconds=Int(time_ns()-started),
+            scientific_authority=false, execution_authority=false,
+            resume_authority=false, standalone_authority=false))
+    home = CoefficientFields.relative_coefficient_home(inputs;progress=native_progress)
+    original_field = home.field === nothing ? Nemo.QQ : home.field
+    field = original_field
+    embedding_root = home.embedding_root
+    to_original = nothing
+    # A nonintegral primitive presentation can give otherwise modest inputs
+    # enormous rational coordinates. Use the existing exact field isomorphism,
+    # not a product cache or another equation path. Final images remain checked
+    # against every original QQBar input below, including its conjugate.
+    if home.field !== nothing && !Hecke.is_defining_polynomial_nice(field)
+        field,to_original = _observed_exact_operation(
+                progress,"MATRIX_FIELD_PRESENTATION_REDUCTION") do
+            scopes=(:Simplify,:AbsNumFieldOrder,:LLL)
+            levels=map(Hecke.get_verbosity_level,scopes)
+            try
+                for scope in scopes
+                    Hecke.set_verbosity_level(scope,progress===nothing ? 0 : 1)
+                end
+                # Native progress must never contaminate canonical JSON stdout.
+                redirect_stdout(stderr) do
+                    Hecke.simplify(original_field;
+                        canonical=false,cached=false,save_LLL_basis=false)
+                end
+            finally
+                for (scope,level) in zip(scopes,levels)
+                    Hecke.set_verbosity_level(scope,level)
+                end
+            end
+        end
+        Nemo.degree(field)==Nemo.degree(original_field) ||
+            error("matrix field presentation changed its degree")
+        embedding_root = _observed_exact_operation(
+                progress,"MATRIX_REDUCED_EMBEDDING_REPLAY") do
+            CoefficientFields.embedded_value(original_field,home.embedding_root,
+                to_original(Nemo.gen(field)))
+        end
+    end
+    if home.field !== nothing
+        _observed_exact_operation(progress, "MATRIX_COEFFICIENT_FIELD_EMBEDDING") do
+            polynomial = Nemo.defining_polynomial(field)
+            Nemo.is_irreducible(polynomial) ||
+                error("matrix coefficient field is not a field")
+            Nemo.degree(polynomial) == Nemo.degree(field) &&
+                iszero(Nemo.evaluate(polynomial,embedding_root)) ||
+                error("matrix coefficient embedding is not a root")
+        end
+    end
+    polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ,"t")
+    mapped = Dict{QQBarFieldElem,typeof(field(0))}()
+    tracker = start_progress(
+        progress,"MATRIX_COEFFICIENT_IMAGE_REPLAY",()->length(inputs))
+    for (ordinal,value) in enumerate(inputs)
+        _observe_equation_progress_if_due!(tracker,ordinal;
+            orientation="exact-coefficient-image")
+        coordinate = if haskey(home.val2field,value)
+            home.val2field[value]
+        else
+            polynomial=Nemo.minpoly(polynomial_ring,value)
+            Nemo.degree(polynomial)==1 ||
+                error("matrix field omitted an exact coefficient")
+            original_field(-Nemo.coeff(polynomial,0)/Nemo.coeff(polynomial,1))
+        end
+        if to_original !== nothing
+            transformed=Hecke.preimage(to_original,coordinate)
+            to_original(transformed)==coordinate ||
+                error("matrix field coordinate transport is not exact")
+            coordinate=transformed
+        end
+        replayed = home.field === nothing ? QQb(coordinate) :
+            CoefficientFields.embedded_value(field,embedding_root,coordinate)
+        replayed == value || error("matrix coefficient image is not exact")
+        mapped[value]=coordinate
+        advance_progress!(tracker,ordinal)
+    end
+    finish_progress!(tracker)
+    conjugates=Dict(mapped[value]=>mapped[conj(value)] for value in inputs)
+    (field=field,embedding_root=embedding_root,
+        values=mapped,conjugates=conjugates)
+end
+
+"""Exact row-isometry certificate; failure still requires a determinant."""
+function _prove_exact_row_isometry(matrix, conjugate_value; advance=nothing)
+    dimension, columns = size(matrix)
+    dimension == columns || return false
+    dimension == 0 && return true
+    zero_value,one_value=zero(matrix[1,1]),one(matrix[1,1])
+    support=[[(column,matrix[row,column]) for column in 1:columns
+        if !iszero(matrix[row,column])] for row in 1:dimension]
+    conjugates=map(conjugate_value,matrix)
+    completed=0
+    total=dimension*(dimension+1)÷2
+    for row in 1:dimension, other in row:dimension
+        advance === nothing || advance(row,other,completed,total)
+        residual=row==other ? -one_value : zero_value
+        for (column,value) in support[row]
+            iszero(conjugates[other,column]) ||
+                (residual += value*conjugates[other,column])
+        end
+        iszero(residual) || return false
+        completed+=1
+        advance === nothing || advance(row,other,completed,total)
+    end
+    true
+end
+
+# A function barrier gives both exact representations the same fully typed
+# equation loops. The original loaded N and complete F coordinates are retained.
+function _verify_matrix_equations(
+        loaded, coefficient_field, conjugate_values; progress=nothing)
+    labels,unit,Nd,FM,_=loaded.data
+    Nv(a,b,c)=get(Nd,(a,b,c),0)
+    Nc(a,b,c)=Nv(a,b,c)>0
+    positive_outputs=Dict((a,b)=>[c for c in labels if Nc(a,b,c)]
+        for a in labels,b in labels)
+    positive_right_inputs=Dict((a,e)=>[k for k in labels if Nc(a,k,e)]
+        for a in labels,e in labels)
+    Z=coefficient_field(0); O=coefficient_field(1)
+    function FMel_known_supported(a,b,c,d,e,f,al,be,ga,de)
+        a==unit && return (e==b && f==d && be==ga) ? O : Z
+        b==unit && return (e==a && f==c && be==de) ? O : Z
+        c==unit && return (e==d && f==b && al==de) ? O : Z
+        FM[(a,b,c,d,e,f)][(al,be,ga,de)]
+    end
+    associator_progress=start_progress(
+        progress,"MATRIX_ASSOCIATOR_INVERTIBILITY",
+        ()->_matrix_associator_invertibility_block_count(labels,Nv))
+    exact_isometry_attempts=0
+    exact_isometry_certificates=0
+    determinant_evaluations=0
+    stats()=(exact_isometry_attempts=exact_isometry_attempts,
+        exact_isometry_certificates=exact_isometry_certificates,
+        determinant_evaluations=determinant_evaluations)
+    for a in labels,b in labels,c in labels,d in labels
+        rows=[(e,al,be) for e in labels for al in 1:Nv(a,b,e) for be in 1:Nv(e,c,d)]
+        cols=[(f,ga,de) for f in labels for ga in 1:Nv(b,c,f) for de in 1:Nv(a,f,d)]
+        (isempty(rows) || length(rows)!=length(cols)) && continue
+        coordinate=(a,b,c,d)
+        _observe_equation_progress_if_due!(associator_progress,coordinate;
+            orientation="matrix-block-start",block_dimension=length(rows),stats()...)
+        entries=[FMel_known_supported(a,b,c,d,r[1],cc[1],r[2],r[3],cc[2],cc[3])
+            for r in rows,cc in cols]
+        if length(rows)>=_MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
+            exact_isometry_attempts+=1
+            advance=(row,other,completed,total)->_observe_equation_progress_if_due!(
+                associator_progress,(coordinate...,"ROW_PAIR",row,other,
+                    "completed_pairs",completed,"total_pairs",total);
+                orientation="exact-row-isometry",block_dimension=length(rows),stats()...)
+            if _prove_exact_row_isometry(
+                    entries,value->conjugate_values[value];advance=advance)
+                exact_isometry_certificates+=1
+                advance_progress!(associator_progress,coordinate;
+                    orientation="exact-row-isometry",block_dimension=length(rows),stats()...)
                 continue
             end
         end
-        Mx = matrix(QQBAR, [FMel(a, b, c, d, r[1], cc[1], r[2], r[3], cc[2], cc[3])
-                            for r in rows, cc in cols])
-        determinant_evaluations += 1
-        if iszero(det(Mx))
-            _fail_equation_progress!(
-                associator_progress, coordinate;
-                orientation = "matrix-block",
-                block_dimension = length(rows),
-                associator_progress_stats()...)
-            return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
+        determinant_evaluations+=1
+        if iszero(det(matrix(coefficient_field,entries)))
+            fail_progress!(associator_progress,coordinate;
+                orientation="matrix-block",block_dimension=length(rows),stats()...)
+            return (:DISPROVED,"associator not invertible: [F^{$a,$b,$c}_$d] singular")
         end
-        _advance_equation_progress!(
-            associator_progress, coordinate;
-            orientation = "matrix-block",
-            block_dimension = length(rows),
-            associator_progress_stats()...)
+        advance_progress!(associator_progress,coordinate;
+            orientation="matrix-block",block_dimension=length(rows),stats()...)
     end
-    _finish_equation_progress!(
-        associator_progress; associator_progress_stats()...)
+    finish_progress!(associator_progress;stats()...)
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}
     # = sum_{h,s1,s2,t1} [F^{abc}_g]_{(f,m1,m2),(h,s1,s2)} [F^{ahd}_e]_{(g,s2,m3),(k,t1,r2)}
     #                    [F^{bcd}_k]_{(h,s1,t1),(l,n1,r1)}
-    pentagon_progress = _start_equation_progress(
+    pentagon_progress = start_progress(
         progress, "MATRIX_PENTAGON",
         () -> _matrix_pentagon_equation_count(labels, Nv))
+    # Index exact nonzero rows of the third RHS factor by its fixed column.
+    # Canonical unit entries pass through the same checked accessor. This is
+    # support evaluation, not equation pruning: every external predicate below
+    # is still visited in its original order, including all-zero contractions.
+    rhs_columns = Dict{
+        Tuple{String,String,String,String,String,String,Int,Int},
+        Vector{Tuple{Int,Int,typeof(Z)}}}()
+    function rhs_column(b, c, d, k, h, l, n1, r1)
+        get!(rhs_columns, (b, c, d, k, h, l, n1, r1)) do
+            column = Tuple{Int,Int,typeof(Z)}[]
+            for s1 in 1:Nv(b, c, h), t1 in 1:Nv(h, d, k)
+                value = FMel_known_supported(
+                    b, c, d, k, h, l, s1, t1, n1, r1)
+                iszero(value) || push!(column, (s1, t1, value))
+            end
+            column
+        end
+    end
     for a in labels, b in labels, c in labels, d in labels, e in labels
         for f in positive_outputs[(a, b)]
             for g in positive_outputs[(f, c)]
                 Nc(g, d, e) || continue
                 for k in positive_right_inputs[(a, e)]
-                    # In every RHS term the first two F factors are
-                    # independent of (l,n1,r1).  Preserve the established
-                    # s1/s2/t1 summation and equation order, but form that
-                    # exact left-associated product only once when more than
-                    # one right path will request it.  The cache is local to
-                    # this fixed (a,b,c,d,e,f,g,k) block and is never returned.
-                    rhs_prefix_reuse = sum(
-                        Nv(c, d, l) * Nv(b, l, k)
-                        for l in positive_outputs[(c, d)]; init=0)
-                    rhs_prefix_cache = rhs_prefix_reuse > 1 ?
-                        Dict{
-                            Tuple{
-                                String,Int,Int,Int,Int,Int,Int,Int},
-                            typeof(Z)}() : nothing
                     for l in positive_outputs[(c, d)]
                         Nc(b, l, k) || continue
                         for m1 in 1:Nv(a, b, f),
                             m2 in 1:Nv(f, c, g),
-                            m3 in 1:Nv(g, d, e),
-                            n1 in 1:Nv(c, d, l),
-                            r1 in 1:Nv(b, l, k),
-                            r2 in 1:Nv(a, k, e)
-                            lhs = Z
-                            rhs = Z
-                            for n2 in 1:Nv(f, l, e)
-                                lhs += FMel_known_supported(
-                                           f, c, d, e, g, l,
-                                           m2, m3, n1, n2) *
-                                       FMel_known_supported(
-                                           a, b, l, e, f, k,
-                                           m1, n2, r1, r2)
-                            end
-                            for h in positive_outputs[(b, c)]
-                                (Nc(a, h, g) && Nc(h, d, k)) || continue
-                                for s1 in 1:Nv(b, c, h),
-                                    s2 in 1:Nv(a, h, g),
-                                    t1 in 1:Nv(h, d, k)
-                                    prefix = if rhs_prefix_cache === nothing
-                                        FMel_known_supported(
-                                            a, b, c, g, f, h,
-                                            m1, m2, s1, s2) *
-                                        FMel_known_supported(
-                                            a, h, d, e, g, k,
-                                            s2, m3, t1, r2)
-                                    else
-                                        cache_key = (
-                                            h, m1, m2, s1, s2,
-                                            m3, t1, r2)
-                                        get!(rhs_prefix_cache, cache_key) do
-                                            FMel_known_supported(
-                                                a, b, c, g, f, h,
-                                                m1, m2, s1, s2) *
-                                            FMel_known_supported(
-                                                a, h, d, e, g, k,
-                                                s2, m3, t1, r2)
-                                        end
-                                    end
-                                    rhs += prefix *
-                                           FMel_known_supported(
-                                               b, c, d, k, h, l,
-                                               s1, t1, n1, r1)
+                            m3 in 1:Nv(g, d, e)
+                            # Sum the contracted s2 index once for this fixed
+                            # input row; (n1,r1) does not occur in either factor.
+                            # This replaces the much larger product-by-product
+                            # cache and is discarded before the next input row.
+                            rhs_prefix_cache = Dict{
+                                Tuple{String,Int,Int,Int},typeof(Z)}()
+                            for n1 in 1:Nv(c, d, l),
+                                r1 in 1:Nv(b, l, k),
+                                r2 in 1:Nv(a, k, e)
+                                lhs = Z
+                                rhs = Z
+                                for n2 in 1:Nv(f, l, e)
+                                    first = FMel_known_supported(
+                                        f, c, d, e, g, l, m2, m3, n1, n2)
+                                    iszero(first) && continue
+                                    second = FMel_known_supported(
+                                        a, b, l, e, f, k, m1, n2, r1, r2)
+                                    iszero(second) || (lhs += first * second)
                                 end
-                            end
-                            coordinate = (
-                                a, b, c, d, e, f, g, k, l,
-                                m1, m2, m3, n1, r1, r2)
-                            holds = iszero(lhs - rhs)
-                            if !holds
+                                for h in positive_outputs[(b, c)]
+                                    (Nc(a, h, g) && Nc(h, d, k)) || continue
+                                    for (s1, t1, third) in
+                                            rhs_column(b, c, d, k, h, l, n1, r1)
+                                        prefix = get!(rhs_prefix_cache, (h, s1, t1, r2)) do
+                                            value = Z
+                                            for s2 in 1:Nv(a, h, g)
+                                                first = FMel_known_supported(
+                                                    a, b, c, g, f, h,
+                                                    m1, m2, s1, s2)
+                                                iszero(first) && continue
+                                                second = FMel_known_supported(
+                                                    a, h, d, e, g, k,
+                                                    s2, m3, t1, r2)
+                                                iszero(second) && continue
+                                                value += first * second
+                                            end
+                                            value
+                                        end
+                                        iszero(prefix) || (rhs += prefix * third)
+                                    end
+                                end
+                                coordinate = (
+                                    a, b, c, d, e, f, g, k, l,
+                                    m1, m2, m3, n1, r1, r2)
+                                holds = iszero(lhs - rhs)
+                                if !holds
+                                    pentagon_progress === nothing ||
+                                        fail_progress!(
+                                            pentagon_progress, coordinate)
+                                    return (
+                                        :DISPROVED,
+                                        "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
+                                        "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                                end
                                 pentagon_progress === nothing ||
-                                    _fail_equation_progress!(
+                                    advance_progress!(
                                         pentagon_progress, coordinate)
-                                return (
-                                    :DISPROVED,
-                                    "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
-                                    "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
                             end
-                            pentagon_progress === nothing ||
-                                _advance_equation_progress!(
-                                    pentagon_progress, coordinate)
                         end
                     end
                 end
             end
         end
     end
-    _finish_equation_progress!(pentagon_progress)
+    finish_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
@@ -1788,7 +1149,7 @@ function _verify_fusion_category_loaded(
         Mx = matrix(QQBAR, [FK(a, b, c, d, e, f) for e in es, f in fs])
         iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
     end
-    pentagon_progress = _start_equation_progress(
+    pentagon_progress = start_progress(
         progress, "SCALAR_PENTAGON",
         () -> _scalar_pentagon_equation_count(labels, Nc))
     for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
@@ -1803,7 +1164,7 @@ function _verify_fusion_category_loaded(
                     end
                     if !iszero(lhs - rhs)
                         pentagon_progress === nothing ||
-                            _fail_equation_progress!(
+                            fail_progress!(
                                 pentagon_progress,
                                 (a, b, c, d, e, f, g, k, l))
                         return (
@@ -1811,14 +1172,14 @@ function _verify_fusion_category_loaded(
                             "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
                     end
                     pentagon_progress === nothing ||
-                        _advance_equation_progress!(
+                        advance_progress!(
                             pentagon_progress,
                             (a, b, c, d, e, f, g, k, l))
                 end
             end
         end
     end
-    _finish_equation_progress!(pentagon_progress)
+    finish_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold")
 end
 
@@ -1898,7 +1259,7 @@ function _verify_braided_after_fusion_loaded(
         haskey(Rtab, (a, b, c)) || return (:INPUT_INCOMPLETE, "missing R-symbol ($a|$b|$c)")
         iszero(Rtab[(a, b, c)]) && return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
     end
-    hexagon_progress = _start_equation_progress(
+    hexagon_progress = start_progress(
         progress, "SCALAR_HEXAGON",
         () -> _scalar_hexagon_predicate_count(labels, Nc))
     for a in labels, b in labels, c in labels, d in labels, e in labels
@@ -1916,29 +1277,29 @@ function _verify_braided_after_fusion_loaded(
             end
             if !iszero(lhs1 - rhs1)
                 hexagon_progress === nothing ||
-                    _fail_equation_progress!(
+                    fail_progress!(
                         hexagon_progress, (a, b, c, d, e, g);
                         orientation = "hexR")
                 return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
             end
             hexagon_progress === nothing ||
-                _advance_equation_progress!(
+                advance_progress!(
                     hexagon_progress, (a, b, c, d, e, g);
                     orientation = "hexR")
             if !iszero(lhs2 - rhs2)
                 hexagon_progress === nothing ||
-                    _fail_equation_progress!(
+                    fail_progress!(
                         hexagon_progress, (a, b, c, d, e, g);
                         orientation = "hexRinv")
                 return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
             end
             hexagon_progress === nothing ||
-                _advance_equation_progress!(
+                advance_progress!(
                     hexagon_progress, (a, b, c, d, e, g);
                     orientation = "hexRinv")
         end
     end
-    _finish_equation_progress!(hexagon_progress)
+    finish_progress!(hexagon_progress)
     return (:PROVED, "both hexagon equations hold")
 end
 
@@ -2140,20 +1501,20 @@ function _verify_braided_after_fusion_v2_loaded(
             entry_coordinate = (coordinate..., row, col)
             if !iszero(lhs[row, col] - rhs[row, col])
                 tracker === nothing ||
-                    _fail_equation_progress!(
+                    fail_progress!(
                         tracker, entry_coordinate;
                         orientation = orientation)
                 return (row, col)
             end
             tracker === nothing ||
-                _advance_equation_progress!(
+                advance_progress!(
                     tracker, entry_coordinate;
                     orientation = orientation)
         end
         nothing
     end
 
-    hexagon_progress = _start_equation_progress(
+    hexagon_progress = start_progress(
         progress, "MATRIX_HEXAGON",
         () -> _matrix_hexagon_predicate_count(labels, Nv))
     checked = 0
@@ -2174,7 +1535,7 @@ function _verify_braided_after_fusion_v2_loaded(
             length(cab_cols) == length(abc_rows)
         )
             hexagon_progress === nothing ||
-                _fail_equation_progress!(
+                fail_progress!(
                     hexagon_progress, coordinate;
                     orientation = "path-space-dimensions")
             return (
@@ -2232,7 +1593,7 @@ function _verify_braided_after_fusion_v2_loaded(
                 "($(mismatch[1]),$(mismatch[2]))")
         checked += 1
     end
-    _finish_equation_progress!(hexagon_progress)
+    finish_progress!(hexagon_progress)
     (
         :PROVED,
         "both matrix hexagon equations hold on $checked path-space blocks")
@@ -4151,7 +3512,7 @@ function perron_dims(labels, unit, Nd; progress = nothing)
     Zx, _ = polynomial_ring(Nemo.ZZ, "x")
     n = length(labels)
     d = Dict{String,QQBarFieldElem}()
-    perron_progress = _start_equation_progress(
+    perron_progress = start_progress(
         progress, "MODULAR_CLASSIFICATION_PERRON_ROOTS",
         () -> length(labels))
     for a in labels
@@ -4165,17 +3526,17 @@ function perron_dims(labels, unit, Nd; progress = nothing)
         end
         reals = [r for r in roots(QQBAR, charpoly(Zx, Na)) if isreal(r)]
         if isempty(reals)
-            _fail_equation_progress!(
+            fail_progress!(
                 perron_progress, (a,); orientation = "NO_REAL_ROOT",
                 subject_role = "fusion_matrix")
             return nothing
         end
         d[a] = maximum(reals)
-        _advance_equation_progress!(
+        advance_progress!(
             perron_progress, (a,); orientation = "ROOT_RETURNED",
             subject_role = "fusion_matrix")
     end
-    _finish_equation_progress!(perron_progress)
+    finish_progress!(perron_progress)
     du = d[unit]
     return Dict(a => d[a] / du for a in labels)
 end
@@ -4207,18 +3568,18 @@ function _classify_modular_after_lower_loaded(
     # bubbles inversely. The gauge-invariant squared norm is their reciprocal
     # product. Pseudo-unitarity is DEFINED by equality of global and FP
     # dimensions, not by an arbitrary presented pivotal dimension.
-    norm_progress = _start_equation_progress(
+    norm_progress = start_progress(
         progress, "MODULAR_CLASSIFICATION_NORMS", () -> 1)
     bub = Dict(a => FK(a, dual[a], a, a, unit, unit) for a in labels)
     if any(iszero(bub[a]) for a in labels)
-        _fail_equation_progress!(
+        fail_progress!(
             norm_progress, ("simple_object_norms",);
             orientation = "ZERO_F_BUBBLE")
         return (:DISPROVED, "rigidity: zero F-bubble")
     end
     norm2 = Dict(a => O / (bub[a] * bub[dual[a]]) for a in labels)
     if !all(isreal(norm2[a]) && norm2[a] > 0 for a in labels)
-        _fail_equation_progress!(
+        fail_progress!(
             norm_progress, ("simple_object_norms",);
             orientation = "NONPOSITIVE_OR_NONREAL")
         return (:UNRESOLVED,
@@ -4228,10 +3589,10 @@ function _classify_modular_after_lower_loaded(
     global_dim = sum(norm2[a] for a in labels)
     fp_global_dim = sum(dFP[a]^2 for a in labels)
     pseudo_unitary = global_dim == fp_global_dim
-    _advance_equation_progress!(
+    advance_progress!(
         norm_progress, ("simple_object_norms",);
         orientation = "RETURNED")
-    _finish_equation_progress!(norm_progress)
+    finish_progress!(norm_progress)
     su(tag) = pseudo_unitary ? tag : Symbol(string(tag) * "_nonunitary")
     base_data = Dict{String,Any}(
         "rank" => n,

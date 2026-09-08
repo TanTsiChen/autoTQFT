@@ -12,8 +12,10 @@ import tempfile
 
 import canonical_identity as CI
 import causal_discovery_bounded_rank4_ring_resume_v2 as RESUME
-import causal_discovery_bounded_rank4_runner as RANK4
+import causal_discovery_bounded_multi_n_runner_core as COHORT
 import solver_verifier_contract as CONTRACT
+
+RANK4 = COHORT.BoundedCohortRunner(4)
 
 
 def _reference(name, schema="synthetic-rank4-ring-resume@v1"):
@@ -81,7 +83,7 @@ class _FakeAdapter:
             "ring_id": ring_id, "profile": "synthetic-per-ring-session"})
         session = CONTRACT.artifact_reference(
             "synthetic-session-" + ring_id,
-            RANK4.BASE.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA, session_raw)
+            COHORT.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA, session_raw)
         ring_run = {
             "cohort_ordinal": ring["cohort_ordinal"],
             "ring_id": ring_id,
@@ -203,7 +205,7 @@ def main():
     cohort = RANK4.load_cohort()
     campaign = RESUME.build_campaign(cohort, _bindings())
     assert [row["ring_id"] for row in campaign["body"]["ring_units"]] == list(
-        RANK4.COHORT_IDS)
+        RANK4.cohort_ids)
 
     # Public routes bind the private guard itself.  Coordinated replacement
     # of the guard, a named internal leaf, or the validity->SP2 hook is
@@ -290,7 +292,7 @@ def main():
         runtime_depot.mkdir()
         hostile = {
             key: "/must-not-survive"
-            for key in RANK4.BASE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT
+            for key in COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT
         }
         hostile.update({
             "KB_DIR": "/must-not-survive",
@@ -298,12 +300,12 @@ def main():
             "JULIA_DEPOT_PATH": os.path.realpath(runtime_depot),
             "JULIA_CPU_TARGET": "must-not-survive",
         })
-        clean = RESUME._source_blind_runtime_environment(hostile, RANK4.REPO)
+        clean = RESUME._source_blind_runtime_environment(hostile, COHORT.REPO)
         assert not (
-            set(RANK4.BASE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) |
+            set(COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) |
             {"KB_DIR"}).intersection(clean)
         assert clean["JULIA_VERIFY_PROJECT"] == os.path.realpath(
-            os.path.join(RANK4.REPO, "prototype", "jl"))
+            os.path.join(COHORT.REPO, "prototype", "jl"))
         assert clean["JULIA_DEPOT_PATH"] == os.path.realpath(runtime_depot)
         assert clean["JULIA_LOAD_PATH"] == "@:@stdlib"
         assert "JULIA_CPU_TARGET" not in clean
@@ -312,7 +314,7 @@ def main():
             "MKL_NUM_THREADS"))
         missing_runtime_output = root / "must-not-exist"
         _must_reject(lambda: (
-            RESUME._source_blind_runtime_environment({}, RANK4.REPO),
+            RESUME._source_blind_runtime_environment({}, COHORT.REPO),
             RESUME._require_fresh_output(missing_runtime_output)))
         assert not missing_runtime_output.exists()
 
@@ -320,8 +322,8 @@ def main():
         fresh = RESUME._run_prepared(
             campaign=campaign, environment={}, output=root / "fresh",
             prior=None, adapter=fresh_adapter)
-        assert fresh_adapter.producer_calls == list(RANK4.COHORT_IDS)
-        assert fresh_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert fresh_adapter.producer_calls == list(RANK4.cohort_ids)
+        assert fresh_adapter.reverified == list(RANK4.cohort_ids)
         assert fresh_adapter.sp2_calls == 0
         assert fresh_adapter.closed == 1
         assert fresh["reused_ring_ids"] == []
@@ -331,11 +333,11 @@ def main():
         resumed = RESUME._run_prepared(
             campaign=campaign, environment={}, output=root / "resumed",
             prior=prior, adapter=resume_adapter)
-        assert resumed["reused_ring_ids"] == list(RANK4.COHORT_IDS[:3])
-        assert resume_adapter.producer_calls == list(RANK4.COHORT_IDS[3:])
+        assert resumed["reused_ring_ids"] == list(RANK4.cohort_ids[:3])
+        assert resume_adapter.producer_calls == list(RANK4.cohort_ids[3:])
         assert not any(
             (root / "resumed").rglob("partial.bin"))
-        assert resume_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert resume_adapter.reverified == list(RANK4.cohort_ids)
         assert resume_adapter.sp2_calls == 0
         assert resume_adapter.closed == 1
         # The fake seam writes operational CAMPAIGN/ring checkpoints, but
@@ -359,7 +361,7 @@ def main():
         # A published COMPLETE root with changed bytes is incompatible, not an
         # excuse to recompute that ring and silently retain ambiguous state.
         first_complete = (
-            prior / RESUME.RINGS_DIRECTORY / RANK4.COHORT_IDS[0] /
+            prior / RESUME.RINGS_DIRECTORY / RANK4.cohort_ids[0] /
             RESUME.RING_COMPLETE_DIRECTORY)
         manifest_id, _raw = RESUME._strict_archive_manifest(first_complete)
         closure = RESUME.ARCHIVE.open_archive_session(
@@ -392,7 +394,7 @@ def main():
             campaign=campaign, environment={}, output=root / "mismatch-output",
             prior=prior3, adapter=mismatch_adapter))
         assert mismatch_adapter.sp2_calls == 0
-        assert mismatch_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert mismatch_adapter.reverified == list(RANK4.cohort_ids)
 
         prior4 = _prepare_interrupted(root / "prior4", campaign, 1)
         extra = prior4 / RESUME.RINGS_DIRECTORY / "UNPLANNED"
@@ -410,7 +412,7 @@ def main():
         stopped_completes = [RESUME._load_archive(
             stopped / RESUME.RINGS_DIRECTORY / ring_id /
             RESUME.RING_COMPLETE_DIRECTORY)
-            for ring_id in RANK4.COHORT_IDS]
+            for ring_id in RANK4.cohort_ids]
         stopped_runs = [row["body"]["ring_run"] for row in stopped_completes]
         old_validity = RESUME._validity_document(
             campaign, stopped_completes, stopped_runs, [])
@@ -422,7 +424,7 @@ def main():
             output=root / "retried-after-validity", prior=stopped,
             adapter=retry_adapter)
         assert retry_adapter.producer_calls == []
-        assert retry_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert retry_adapter.reverified == list(RANK4.cohort_ids)
         assert retry_adapter.sp2_calls == 0
         assert retried["prepublication_projection_sha256"] == (
             fresh["prepublication_projection_sha256"])

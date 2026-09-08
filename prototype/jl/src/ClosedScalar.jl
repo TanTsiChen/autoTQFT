@@ -1,14 +1,14 @@
 """Exact verifier for one complete scalar braided spec@v3 presentation.
 
 This current kernel owns based-ring checks, scalar pentagon, and both scalar
-hexagon orientations.  Exact input materialization is owned by ScalarSpec.
+hexagon orientations.  Exact input materialization is owned by SpecIO.
 It does not solve, enumerate a family, compute equivalence, identity,
 admission, or product state.
 """
 module ClosedScalar
 
-using ..ScalarSpec
-using ..ScalarSpec.Exact: QQb
+using ..SpecIO
+using ..SpecIO.Exact: QQb
 using Nemo
 
 export SpecificationInputError, VerifierCapabilityError,
@@ -243,7 +243,7 @@ function verify_braiding(
     labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
-    for a in labels, b in labels, c in labels
+    for a in labels, b in labels, c in labels  # scientific-ref: EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9
         get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0) ||
             return (:DISPROVED,
                     "braided commutativity: N[$a,$b,$c]=$(get(Nd,(a,b,c),0)) != " *

@@ -7,9 +7,10 @@ does not give a model scientific authority.
 ## Decision
 
 Core development and scientific adjudication remain in one context-bearing
-main workflow. An LLM endpoint is one replaceable proposal method. It may be
-called directly through a bounded experiment harness; it need not be a
-persistent subagent or autonomous repository actor.
+main workflow. An LLM is one replaceable proposal method. Development invokes
+local Codex directly under a zero-tool-use event contract; release later uses
+the separate tool-free API transport. Neither is a persistent subagent or
+autonomous repository actor.
 
 Delegation is reserved for a small independent module, exact-byte audit, or
 separate external reproduction with frozen inputs and outputs. Coupled theory
@@ -43,7 +44,8 @@ Its contract is implemented in:
 The fixed comparison has two four-slot arms:
 
 1. a deterministic enumerator control; and
-2. a real tool-free LLM-guided response.
+2. a real LLM-guided response: zero observed tool calls under the local Codex
+   development contract, and a separate tool-free API rerun at release.
 
 The model sees the finite parameter vocabulary but no external database rows,
 prior product catalogue, post-freeze answers, tools, or feedback round. It may
@@ -68,10 +70,13 @@ has no final observation, is not a completed calibration, and is never reused
 as resume data. Aggregate reopen re-reads each frozen candidate and parameter
 and joins both exact byte identities to the corresponding retained member.
 
-The focused fake transport qualifies the one-request body, failure behavior,
-strict output validation, and portable manifest only. A real-model observation
-exists only when a configured real endpoint produced a validated response and
-run manifest.
+The focused fake transports qualify request construction, failure behavior,
+strict output validation, local zero-tool event accounting, and the portable
+manifest only. The first development real-model observation is now terminal at
+exact code commit `e3e5edf3`: one zero-tool local Codex response produced four
+validated parameters, and all four model slots plus all four deterministic
+slots completed and publicly reopened through the common exact path. The later
+API observation remains a separate release transport qualification.
 
 ## Success accounting
 
@@ -92,7 +97,35 @@ downstream resource counts remain separate.
 
 A successful slot is not a new category. The V4 stratum is a known-family
 instrument calibration. It tests whether the method/accounting chain works and
-provides a first yield baseline.
+provides a first yield baseline. In the completed 4+4 observation, every slot
+was terminal; the model arm yielded two distinct SP2 identities and the
+deterministic arm one, with one overlapping identity. That small exposed-family
+result is not a general proposal-method ranking.
+
+## First held-out S2 trial
+
+The next trial uses the pointed `Z/2 x Z/4` quadratic family. Its exact finite
+plan binds all 64 source parameters, the complete 30-orbit automorphism cover,
+and the four-point orbit withheld because two members were observed before
+freeze. The eligible denominator is therefore 29 representatives covering 60
+source points. Four local-Codex slots are matched with four deterministic
+maximin quadratic-trace slots, with repetitions retained and zero feedback.
+
+`autotqft.search.pointed_quadratic_s2` owns only that plan, its strict
+four-code response, and the eligible-only prompt. The prompt exposes compact
+constructor parameters, orbit size, and exact quadratic-trace exponents; it
+does not expose the control orbit, verifier or SP2 results, external rows,
+product entries, or post-freeze comparisons. The local invocation reuses the
+S1 zero-tool transport and portable run manifest. The real response and all
+eight downstream category executions were kept as separate boundaries. One
+real response is now frozen externally from exact proposer commit `b546bff1`;
+the terminal consumer was implemented without reading its codes and delegates
+all eight members to the existing retained-category bridge. Exact consumer
+commit `ddeefe30` passed the clean-safe-copy gate, and the real root-last trial
+then reopened all eight terminal members. Both arms yielded four distinct SP2
+identities; two were shared and each arm had two arm-only identities. This
+single observation establishes no method advantage, permanent share, or
+external novelty.
 
 ## LLM share policy
 
@@ -132,7 +165,7 @@ No feedback policy may let the proposer bypass exact completion or verification.
 ## Source and authority firewall
 
 For a source-blind experiment, bind the prompt/ruleset, allowed context,
-endpoint/model metadata, generation budget, returned bytes, and source
+transport/model metadata, generation budget, returned bytes, and source
 firewall. External comparison occurs only after terminal identity retention.
 
 The experiment artifacts have proposal/accounting authority only. They do not
@@ -150,7 +183,7 @@ establish:
 The controlling workflow may:
 
 - freeze a proposal experiment;
-- invoke the configured bounded endpoint;
+- invoke the configured bounded development or release transport;
 - validate and retain its raw proposal response;
 - pass each proposal to deterministic completion and exact verification;
 - record all terminal and nonterminal dispositions; and
@@ -165,8 +198,8 @@ state.
 
 A broader or persistent role is considered only after at least one real
 matched calibration and one held-out source-blind stratum show useful distinct
-verified yield at acceptable cost. The review must compare a simpler direct
-endpoint call against any proposed agent machinery.
+verified yield at acceptable cost. Release separately reruns the fixed model
+arm through its direct API contract.
 
 If extra orchestration does not improve the scientific experiment, keep the
 direct bounded call. A model-invocation framework is not a scientific

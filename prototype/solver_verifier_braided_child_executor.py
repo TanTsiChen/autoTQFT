@@ -17,7 +17,7 @@ import canonical_identity as CI
 import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 import theory_candidate as CANDIDATE
 
 
@@ -42,7 +42,13 @@ _REPO = os.path.dirname(_HERE)
 
 _COMPONENT_FILES = (
     "prototype/solver_verifier_braided_child_executor.py",
-    "prototype/solver_verifier_object_executor.py",
+    "prototype/autotqft/verification/closed_object.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
+    "prototype/autotqft/evidence/reference.py",
+    "prototype/autotqft/evidence/files.py",
+    "prototype/autotqft/backends/exact_runtime.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/canonical_identity.py",
@@ -60,6 +66,8 @@ _COMPONENT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
 )
 _JULIA_SNAPSHOT_FILES = tuple(
     relative for relative in _COMPONENT_FILES

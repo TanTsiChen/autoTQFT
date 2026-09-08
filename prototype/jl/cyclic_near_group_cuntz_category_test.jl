@@ -6,6 +6,7 @@ include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 using .Solve
 using .CyclicNearGroupCuntzCategory
 using SHA
+import Nemo
 
 const Cuntz = CyclicNearGroupCuntzCategory
 
@@ -16,6 +17,53 @@ function rejected_with(builder, fragment)
     catch error
         occursin(fragment, sprint(showerror, error))
     end
+end
+
+let
+    words = [Cuntz._generator(1), Cuntz._generator(2)]
+    left_paths = [(0, index, 1, words[index]) for index in 1:2]
+    weight = inv(sqrt(Cuntz.Q(2)))
+    right = [Cuntz._scale(weight, Cuntz._add(words...)),
+             Cuntz._scale(weight, Cuntz._subtract(words...))]
+    pair_events = Tuple{Int,Int}[]
+    Cuntz._multiply(right...; pair_advance=(completed, total) ->
+        push!(pair_events, (completed, total))).terms ==
+        Cuntz._multiply(right...).terms || error("product observation changed exact terms")
+    pair_events == [(0, 4), (4, 4)] || error("examined word-pair denominator changed")
+    action_events = Any[]
+    action_input = Cuntz._rank_one((1,), (2,))
+    Cuntz._apply_images(action_input, right;
+        advance=coordinate -> push!(action_events, coordinate)).terms ==
+        Cuntz._apply_images(action_input, right).terms ||
+        error("rho action observation changed exact terms")
+    length(action_events) == 3 && action_events[end][end-2:end] ==
+        (4, "total_word_pairs", 4) || error("rho action lost internal pair progress")
+    image = Cuntz._pure_word_path_image(left_paths, right, identity, Cuntz.Q(0))
+    context = (alphabet_size=2,)
+    adjoints = Cuntz._star.(right)
+    for index in 1:2
+        events = Any[]
+        reference = Cuntz._path_coordinates(context, right, adjoints, words[index],
+            _ -> nothing, ("control", index))
+        actual = Cuntz._path_coordinates(context, right, adjoints, words[index],
+            coordinate -> push!(events, coordinate), ("control", index);
+            pure_word_image=image)
+        actual == reference && length(events) == 3 ||
+            error("pure-word coordinates or complete path replay changed")
+    end
+    changed = deepcopy(image)
+    changed.images[1][(1,)] += 1
+    rejected_with(() -> Cuntz._path_coordinates(context, right, adjoints,
+        words[1], _ -> nothing, ("control", 1); pure_word_image=changed),
+        "do not span") || error("wrong field path image was accepted")
+    overlapping = [left_paths[1], (0, 2, 1, Cuntz._rank_one((1, 1), ()))]
+    rejected_with(() -> Cuntz._pure_word_path_image(
+        overlapping, right, identity, Cuntz.Q(0)), "not prefix-free") ||
+        error("overlapping pure-word paths were accepted")
+    outside = [right[1], Cuntz._generator(3)]
+    rejected_with(() -> Cuntz._pure_word_path_image(
+        left_paths, outside, identity, Cuntz.Q(0)), "outside") ||
+        error("an incomplete pure-word span was accepted")
 end
 
 alphabet_size = 6
@@ -53,18 +101,88 @@ Cuntz._iszero_element(Cuntz._subtract(
     second_prefix, Cuntz._rank_one((1,), (4, 3))),
     alphabet_size) || error("Cuntz left-prefix reduction changed")
 
+matrix_unit = Cuntz._sum_elements([
+    Cuntz._rank_one((2,), (1,), Cuntz.Q(1)),
+    Cuntz._rank_one((3,), (2,), sqrt(Cuntz.Q(-1))),
+    Cuntz._rank_one((1,), (3,), -Cuntz.Q(1)),
+])
+matrix_action = Cuntz._matrix_unit_action(matrix_unit, 3)
+matrix_unit_adjoint = Cuntz._star(matrix_unit)
+matrix_words = [(), ((i,) for i in 1:3)...,
+                ((i, j) for i in 1:3 for j in 1:3)...]
+for left in matrix_words, right in matrix_words
+    element = Cuntz._rank_one(left, right, sqrt(Cuntz.Q(2)))
+    original_terms = deepcopy(element.terms)
+    generic = Cuntz._multiply(
+        Cuntz._multiply(matrix_unit, element), matrix_unit_adjoint)
+    mapped = Cuntz._conjugate_matrix_units(element, matrix_action)
+    Cuntz._iszero_element(Cuntz._subtract(generic, mapped), 3) ||
+        error("matrix-unit conjugation changed an empty/prefix word")
+    element.terms == original_terms ||
+        error("matrix-unit conjugation mutated its input")
+end
+matrix_range_zero = Cuntz._subtract(
+    Cuntz._sum_elements(Cuntz._rank_one((i,), (i,)) for i in 1:3),
+    Cuntz._one_element())
+isempty(Cuntz._conjugate_matrix_units(
+    matrix_range_zero, matrix_action).terms) ||
+    error("matrix-unit range expansion failed to combine cancellations")
+isempty(Cuntz._conjugate_matrix_units(
+    Cuntz._zero_element(), matrix_action).terms) ||
+    error("matrix-unit conjugation changed zero")
+for malformed in (
+        Cuntz._one_element(),
+        Cuntz._rank_one((1,), (1,)),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,)),
+            Cuntz._rank_one((2,), (1,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,)),
+            Cuntz._rank_one((1,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,)),
+            Cuntz._rank_one((3,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (0,)),
+            Cuntz._rank_one((2,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1, 1), (1,)),
+            Cuntz._rank_one((2,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((), (1,)),
+            Cuntz._rank_one((2,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,), Cuntz.Q(2)),
+            Cuntz._rank_one((2,), (2,))]))
+    rejected_with(() -> Cuntz._matrix_unit_action(malformed, 2),
+        "matrix-unit action") || error("malformed matrix unit was accepted")
+end
+rejected_with(() -> Cuntz._matrix_unit_action(Cuntz._zero_element(), 0),
+    "matrix-unit action") || error("empty matrix-unit alphabet was accepted")
+matrix_observations = Any[]
+matrix_batch = Cuntz._sum_elements(
+    Cuntz._rank_one(word, (1,)) for word in Cuntz._words(3, 4))
+matrix_replay = Cuntz._conjugate_matrix_units(
+    matrix_batch, matrix_action;
+    advance=function(coordinate; observe_only=false, periodic_only=false)
+        observe_only && periodic_only ||
+            error("matrix-unit observations changed scientific counting")
+        push!(matrix_observations, coordinate)
+    end)
+[coordinate[3] for coordinate in matrix_observations] == [64, 81] ||
+    error("matrix-unit input-term observations changed")
+Cuntz._run_counted_progress_stage(
+        _event -> error("broken observer"), "MATRIX_UNIT_CONTROL", 1;
+        minimum_interval_ns=0, maximum_interval_ns=0) do advance
+    replay = Cuntz._conjugate_matrix_units(
+        matrix_batch, matrix_action; advance=advance)
+    replay.terms == matrix_replay.terms ||
+        error("matrix-unit observer failure changed exact output")
+    advance(("CONTROL_RETURNED",))
+end
+
 batch_source = Cuntz._sum_elements(
     Cuntz._rank_one(word, ()) for word in Cuntz._words(2, 6))
-batch_observations = Int[]
-batch_replay = Cuntz._multiply(
-    batch_source, Cuntz._one_element();
-    matched_batch_advance=count -> push!(batch_observations, count))
-batch_observations == [64] ||
-    error("Cuntz matched-product observation batch changed")
-Cuntz._iszero_element(
-    Cuntz._subtract(batch_replay, batch_source), 2) ||
-    error("Cuntz matched-product observation changed exact multiplication")
-
 grouped_batch_observations = Int[]
 grouped_batch_stages = Any[]
 grouped_batch_replay = Cuntz._multiply_grouped_exact(
@@ -104,23 +222,194 @@ cancelling_grouped = Cuntz._multiply_grouped_exact(
 isempty(cancelling_baseline.terms) && isempty(cancelling_grouped.terms) ||
     error("grouped Cuntz multiplication changed exact cancellation")
 
+_, field_x = Nemo.polynomial_ring(Nemo.QQ, "field_x")
+field, field_sqrt_two = Nemo.number_field(
+    field_x^2 - 2, "field_sqrt_two"; cached=false)
+field_zero = field(0)
+field_coordinates = Dict{Cuntz.Exact,typeof(field_zero)}(
+    Cuntz.Q(1) => field(1),
+    sqrt_two => field_sqrt_two,
+    -sqrt_two => -field_sqrt_two,
+)
+field_cancellation = Cuntz._multiply_grouped_coefficients(
+    cancelling_left, cancelling_right;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero)
+isempty(field_cancellation) ||
+    error("number-field grouped Cuntz cancellation changed")
+field_generator_product = Cuntz._multiply_grouped_coefficients(
+    Cuntz._star(generators[1]), generators[1];
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero)
+Cuntz._scalar_value_terms(
+    field_generator_product, alphabet_size, field_zero) == field(1) ||
+    error("number-field grouped Cuntz scalar changed")
+
+stream_signatures = [
+    ((1, 1, 2), (2, 2, 1)),
+    ((1, 2, 1), (1, 3, 1)),
+    ((2, 2, 1), (2, 3, 2)),
+    ((1, 1, 4), (2, 2, 1)),
+]
+stream_words = [((ordinal,), (ordinal,)) for ordinal in 1:4]
+stream_grouped = (
+    coefficients=[Cuntz.Q(1), sqrt_two, -sqrt_two],
+    ordered_pairs=[(1, 1), (1, 2), (1, 3), (2, 2), (2, 3)],
+    ordered_signatures=stream_signatures,
+    signatures=Dict(
+        signature => [word]
+        for (signature, word) in zip(stream_signatures, stream_words)),
+)
+stream_events = Any[]
+stream_compact = Cuntz._stream_compact_coefficient_signatures(
+    stream_grouped;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero,
+    grouped_stage_advance=coordinate -> push!(stream_events, coordinate))
+stream_direct_values = map(stream_signatures) do signature
+    value = field_zero
+    for (left_id, right_id, multiplicity) in signature
+        value += multiplicity *
+            field_coordinates[stream_grouped.coefficients[left_id]] *
+            field_coordinates[stream_grouped.coefficients[right_id]]
+    end
+    value
+end
+for (word, direct_value) in zip(stream_words, stream_direct_values)
+    if iszero(direct_value)
+        !haskey(stream_compact.terms, word) ||
+            error("streamed compact signature retained an exact zero")
+    else
+        haskey(stream_compact.terms, word) &&
+            stream_compact.values[stream_compact.terms[word]] == direct_value ||
+            error("streamed compact signature changed an exact value")
+    end
+end
+stream_compact.signature_entries == 8 ||
+    error("streamed compact signature-entry denominator changed")
+stream_returned_events = [
+    event for event in stream_events
+    if event[1] == "UNIQUE_COEFFICIENT_SIGNATURE_RETURNED"]
+[event[2] for event in stream_returned_events] == collect(1:4) &&
+    [event[8] for event in stream_returned_events] == [2, 4, 6, 8] &&
+    all(event -> event[10] == 8, stream_returned_events) ||
+    error("streamed compact signature progress accounting changed")
+all(event -> event[1] != "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", stream_events) ||
+    error("streamed compact path retained a product-table stage")
+rejected_with(
+    () -> Cuntz._stream_compact_coefficient_signatures(
+        (; stream_grouped...,
+         ordered_pairs=stream_grouped.ordered_pairs[1:end - 1]);
+        coefficient_image=value -> field_coordinates[value],
+        zero_value=field_zero),
+    "pair accounting changed") ||
+    error("streamed compact path accepted an incomplete pair plan")
+rejected_with(
+    () -> Cuntz._stream_compact_coefficient_signatures(
+        (; stream_grouped...,
+         ordered_signatures=[((1, 1, 0),)],
+         signatures=Dict(((1, 1, 0),) => [stream_words[1]]));
+        coefficient_image=value -> field_coordinates[value],
+        zero_value=field_zero),
+    "multiplicity changed") ||
+    error("streamed compact path accepted nonpositive multiplicity")
+perturbed_signature = ((1, 1, 5), (2, 2, 1))
+perturbed_compact = Cuntz._stream_compact_coefficient_signatures(
+    (; stream_grouped...,
+     ordered_signatures=[perturbed_signature],
+     signatures=Dict(perturbed_signature => [stream_words[1]]));
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero)
+perturbed_compact.values[perturbed_compact.terms[stream_words[1]]] !=
+    stream_direct_values[1] ||
+    error("streamed compact path ignored a multiplicity perturbation")
+
+field_compact_stages = Any[]
+Cuntz._scalar_value_grouped_coefficients(
+    ((Cuntz._star(generators[1]), generators[1]),), alphabet_size;
+    coefficient_image=value -> field_coordinates[value],
+    zero_value=field_zero,
+    grouped_stage_advance=
+        coordinate -> push!(field_compact_stages, coordinate)) == field(1) ||
+    error("compact number-field grouped Cuntz scalar changed")
+last(field_compact_stages) == (
+    "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+    "initial_nonzero_output_keys", 1,
+    "reduction_rounds", 0,
+    "collapsed_families", 0,
+    "retained_keys", 1,
+    "retained_degrees", (0,)) ||
+    error("compact grouped Cuntz terminal accounting changed")
+
+global_products = (
+    (Cuntz._star(generators[1]), generators[1]),
+    (Cuntz._star(generators[2]), generators[2]),
+    (Cuntz._scale(Cuntz.Q(-1), Cuntz._star(generators[1])),
+     generators[1]),
+)
+global_materialized = Cuntz._sum_elements(
+    Cuntz._multiply_grouped_exact(left, right)
+    for (left, right) in global_products)
+global_product_stages = Any[]
+global_compact = Cuntz._scalar_value_grouped_coefficients(
+    global_products, alphabet_size;
+    product_stage_advance=stage -> push!(global_product_stages, stage))
+global_compact == Cuntz._scalar_value(global_materialized, alphabet_size) ==
+    Cuntz.Q(1) ||
+    error("compact global product aggregation changed exact scalar")
+length(global_product_stages) == 6 &&
+    [stage.state for stage in global_product_stages] ==
+        ["STARTED", "RETURNED", "STARTED", "RETURNED",
+         "STARTED", "RETURNED"] &&
+    [stage.matched_contributions
+     for stage in global_product_stages if stage.state == "RETURNED"] ==
+        [1, 1, 1] &&
+    [stage.accumulated_output_keys for stage in global_product_stages] ==
+        [0, 1, 1, 1, 1, 1] ||
+    error("compact global product-boundary accounting changed")
+
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))
     for left in 1:alphabet_size, right in 1:alphabet_size)
 Cuntz._scalar_value(depth_two_identity, alphabet_size) == Cuntz.Q(1) ||
     error("sparse fixed-depth scalar identity recognition changed")
+Cuntz._scalar_value_grouped_coefficients(
+    ((depth_two_identity, Cuntz._one_element()),), alphabet_size) ==
+    Cuntz.Q(1) ||
+    error("compact fixed-depth scalar identity recognition changed")
+parent_cancellation = Cuntz._subtract(
+    Cuntz._one_element(),
+    Cuntz._sum_elements(
+        Cuntz._rank_one((token,), (token,))
+        for token in 1:alphabet_size))
+Cuntz._scalar_value_grouped_coefficients(
+    ((parent_cancellation, Cuntz._one_element()),), alphabet_size) ==
+    Cuntz._scalar_value(parent_cancellation, alphabet_size) == Cuntz.Q(0) ||
+    error("compact sibling-to-parent coefficient addition changed")
 incomplete_depth_two_identity = Cuntz._subtract(
     depth_two_identity, Cuntz._rank_one((1, 1), (1, 1)))
 rejected_with(
     () -> Cuntz._scalar_value(incomplete_depth_two_identity, alphabet_size),
     "not a scalar identity") ||
     error("incomplete fixed-depth scalar identity was accepted")
+rejected_with(
+    () -> Cuntz._scalar_value_grouped_coefficients(
+        ((incomplete_depth_two_identity, Cuntz._one_element()),),
+        alphabet_size),
+    "not a scalar identity") ||
+    error("compact scalar check accepted altered contribution data")
 off_diagonal_depth_two = Cuntz._add(
     depth_two_identity, Cuntz._rank_one((1, 1), (1, 2)))
 rejected_with(
     () -> Cuntz._scalar_value(off_diagonal_depth_two, alphabet_size),
     "not a scalar identity") ||
     error("off-diagonal fixed-depth scalar identity was accepted")
+rejected_with(
+    () -> Cuntz._scalar_value_grouped_coefficients(
+        ((Cuntz._rank_one((1,), ()), Cuntz._one_element()),),
+        alphabet_size),
+    "not scalar") ||
+    error("compact scalar check accepted a nonzero Cuntz degree")
 
 function entry_counts(category)
     (
@@ -256,6 +545,39 @@ conjugate_category = construct_z3_plus_3_category(
     z3_plus_3_invariants(conjugate_system=true);
     category="Z3+3-Cuntz-exact-conjugate-gauge")
 
+for orientation in (false, true)
+    invariants = z3_plus_3_invariants(conjugate_system=orientation)
+    context = Cuntz._build_context(
+        invariants, (_args...; _kwargs...) -> nothing, nothing)
+    alpha_controls = [Cuntz._one_element(), Cuntz._generator(4),
+        Cuntz._star(Cuntz._generator(4)),
+        Cuntz._rank_one((4, 5), (6,), sqrt(Cuntz.Q(2))),
+        Cuntz._rank_one((4, 5, 6), (5, 4, 6), sqrt(Cuntz.Q(2))),
+        Cuntz._rank_one((1, 5), (4, 2)),
+        Cuntz._rank_one((1,), (4, 2))]
+    for g in 0:2
+        alpha_images = vcat(
+            [Cuntz._generator(mod(index + g, 3) + 1) for index in 0:2],
+            [Cuntz._scale(invariants.pairing[index + 1, g + 1],
+                Cuntz._generator(4 + index)) for index in 0:2])
+        for element in vcat(context.rho_images, alpha_controls)
+            generic = Cuntz._apply_images(element, alpha_images)
+            Cuntz._alpha(context, g, element).terms == generic.terms ||
+                error("combined alpha phase changed exact coefficients")
+        end
+    end
+    for unitary in context.unitaries
+        action = Cuntz._matrix_unit_action(unitary, context.alphabet_size)
+        adjoint = Cuntz._star(unitary)
+        for rho in context.rho_images
+            generic = Cuntz._multiply(Cuntz._multiply(unitary, rho), adjoint)
+            mapped = Cuntz._conjugate_matrix_units(rho, action)
+            generic.terms == mapped.terms ||
+                error("Z3 matrix-unit conjugation changed exact coefficients")
+        end
+    end
+end
+
 primary.labels == ["g0", "g1", "g2", "rho"] ||
     error("Z3+3 label order changed")
 primary.maximum_multiplicity == 3 ||
@@ -305,7 +627,8 @@ primary_active_endomorphism = [
             "ACTIVE_UNITARY_RELATION_BLOCK",
             "ACTIVE_RHO_IMAGE_CONSTRUCTION",
             "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-            "ACTIVE_RHO_RANGE_SUM")]
+            "ACTIVE_RHO_RANGE_SUM",
+            "ACTIVE_RHO_COVARIANCE_BLOCK")]
 primary_active_endomorphism == [
     ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 15,
      "cached_unitary_adjoint_count", 3),
@@ -316,6 +639,12 @@ primary_active_endomorphism == [
      "cached_unitary_adjoint_count", 3),
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 6,
      "cached_rho_adjoint_count", 6),
+    ("ACTIVE_RHO_COVARIANCE_BLOCK",
+     "pair_checks", 18,
+     "relation_checks", 36,
+     "unitary_max_terms", 6,
+     "rho_min_terms", 27,
+     "rho_max_terms", 36),
 ] || error("Z3+3 active endomorphism observations changed")
 primary_active_blocks = [
     event for event in primary_progress
@@ -376,6 +705,71 @@ validate_cyclic_near_group_invariants(n1_invariants)
 n1_progress = Any[]
 n1_category = construct_cyclic_near_group_category(
     n1_invariants; progress=event -> push!(n1_progress, event))
+n1_image_events = Tuple{String,Int,Int}[]
+n1_image_rows = Int[]
+n1_image_occurrences = Ref(0)
+n1_image_values = Set{Cuntz.Exact}()
+n1_sqrt_delta = sqrt(n1_delta)
+n1_sqrt_n = sqrt(Cuntz.Q(1))
+n1_image = (
+    invariants=n1_invariants,
+    inverse_delta=inv(n1_delta),
+    inverse_sqrt_delta=inv(n1_sqrt_delta),
+    inverse_sqrt_n=inv(n1_sqrt_n),
+    inverse_sqrt_n_sqrt_delta=inv(n1_sqrt_n * n1_sqrt_delta),
+    conjugate_a_c=[conj(n1_invariants.a[1] * n1_invariants.c)],
+    source=identity,
+    register_source=_value -> nothing,
+    register_derived=value -> push!(n1_image_values, value),
+    source_lookup=identity,
+    source_zero=Cuntz.Q(0),
+    lookup=identity,
+    zero=Cuntz.Q(0),
+    advance=(state, ordinal, count) ->
+        push!(n1_image_events, (state, ordinal, count)),
+    finish=count -> (n1_image_occurrences[] = count),
+    row_advance=(row, _count) -> push!(n1_image_rows, row),
+)
+n1_image_progress = Any[]
+n1_image_category = Cuntz._construct_validated_cyclic_near_group_category(
+    n1_invariants;
+    coefficient_image=n1_image,
+    progress=event -> push!(n1_image_progress, event))
+n1_image_category.fusion == n1_category.fusion &&
+    n1_image_category.F == n1_category.F ||
+    error("generic coefficient image changed the Z1 category")
+n1_image_events == [
+    (state, ordinal, 2)
+    for ordinal in 1:2 for state in ("STARTED", "RETURNED")] ||
+    error("generic coefficient-image progress changed")
+n1_image_occurrences[] > 0 && !isempty(n1_image_values) ||
+    error("generic coefficient-image accounting is empty")
+n1_image_rows == [1, 2] ||
+    error("generic coefficient-image row progress changed")
+n1_range_boundaries = [
+    event.coordinate for event in n1_image_progress
+    if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
+        event.state == "PROGRESS" && event.coordinate isa Tuple &&
+        !isempty(event.coordinate) && event.coordinate[1] in (
+            "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+            "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+            "RHO_RANGE_GLOBAL_STAGE_RETURNED")]
+[coordinate[1] for coordinate in n1_range_boundaries] == [
+    "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+    "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+    "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+    "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+    "RHO_RANGE_GLOBAL_STAGE_RETURNED",
+    "RHO_RANGE_GLOBAL_STAGE_RETURNED",
+    "RHO_RANGE_GLOBAL_STAGE_RETURNED",
+] || error("generic range progress boundaries changed")
+[coordinate[2] for coordinate in n1_range_boundaries[1:4]] == [1, 1, 2, 2] ||
+    error("generic range product ordinals changed")
+[coordinate[2] for coordinate in n1_range_boundaries[5:7]] == [
+    "GROUPED_EXACT_CLASSIFICATION_RETURNED",
+    "GROUPED_EXACT_VALUE_INTERNING_RETURNED",
+    "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+] || error("generic range terminal stages changed")
 n1_category.labels == ["g0", "rho"] ||
     error("generic Z1+1 label order changed")
 entry_counts(n1_category) == (5, 5, 0) ||
@@ -409,7 +803,8 @@ n1_active_endomorphism = [
             "ACTIVE_UNITARY_RELATION_BLOCK",
             "ACTIVE_RHO_IMAGE_CONSTRUCTION",
             "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-            "ACTIVE_RHO_RANGE_SUM")]
+            "ACTIVE_RHO_RANGE_SUM",
+            "ACTIVE_RHO_COVARIANCE_BLOCK")]
 n1_active_endomorphism == [
     ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 3,
      "cached_unitary_adjoint_count", 1),
@@ -420,7 +815,42 @@ n1_active_endomorphism == [
      "cached_unitary_adjoint_count", 1),
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 2,
      "cached_rho_adjoint_count", 2),
+    ("ACTIVE_RHO_COVARIANCE_BLOCK",
+     "pair_checks", 2,
+     "relation_checks", 4,
+     "unitary_max_terms", 2,
+     "rho_min_terms", 3,
+     "rho_max_terms", 4),
 ] || error("generic active endomorphism observations changed")
+
+n1_covariance_observations = Tuple{Any,Bool}[]
+n1_context_count = Ref(0)
+Cuntz._build_context(
+        n1_invariants,
+        function(coordinate;
+                observe_only::Bool=false,
+                periodic_only::Bool=false)
+            if observe_only
+                coordinate isa Tuple && !isempty(coordinate) &&
+                    coordinate[1] == "ACTIVE_RHO_COVARIANCE_BLOCK" &&
+                    push!(n1_covariance_observations,
+                        (coordinate, periodic_only))
+            else
+                n1_context_count[] += 1
+            end
+            nothing
+        end,
+        _event -> nothing)
+n1_context_count[] == 12 ||
+    error("generic covariance observation changed the context denominator")
+n1_covariance_observations == [(
+    ("ACTIVE_RHO_COVARIANCE_BLOCK",
+     "pair_checks", 2,
+     "relation_checks", 4,
+     "unitary_max_terms", 2,
+     "rho_min_terms", 3,
+     "rho_max_terms", 4), false)] ||
+    error("generic covariance block observation changed")
 n1_active_blocks = [
     event for event in n1_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
@@ -509,12 +939,27 @@ mktempdir() do directory
         name = case.name
         category = case.category
         path = joinpath(directory, "$name.spec.json")
+        serialization_events = Any[]
         Solve.emit_matrix_spec(
             category.labels, category.unit, category.fusion,
             category.F, path;
             rblocks=category.R,
             ring=category.ring,
-            cat=category.category)
+            cat=category.category,
+            coordinate_advance=coordinate -> push!(serialization_events, coordinate))
+        expected_coordinate_count = sum(length, values(category.F)) +
+            sum(length, values(category.R); init=0)
+        length(serialization_events) == expected_coordinate_count + 1 ||
+            error("$name serialization coordinate denominator changed")
+        length(unique(serialization_events)) == length(serialization_events) ||
+            error("$name serialization coordinate repeated")
+        last(serialization_events) == ("DOCUMENT_WRITE",) ||
+            error("$name serialization final write was not observed")
+        uncached_F = Dict(join(vcat(collect(base), string.(collect(indices))), "|") =>
+            Solve.Verify.Exact.serialize_qqbar(value)
+            for (base, block) in category.F for (indices, value) in block)
+        Solve.Verify.load_spec_document(path)["F"] == uncached_F ||
+            error("$name exact coefficient encodings differ from uncached values")
         events = Any[]
         verdict = Solve.Verify.verify_fusion_category_v2(
             path; progress=event -> push!(events, event))

@@ -14,7 +14,8 @@ import based_ring_canonical_sat as SAT
 import based_ring_canonicalization_integration as INTEGRATION
 import canonical_identity as CI
 import kb_identity_v2 as K2
-import symmetry_a1_s0 as A1
+import symmetry_a1_s1 as A1
+from autotqft.identity import spine as LIVE_SPINE
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +42,7 @@ def _a1_input(level):
     labels = [str(index) for index in range(level + 1)]
     rows = [
         [str(left), str(right), str(target), value]
-        for left, right, target, value in A1._fusion_rows(level)
+        for left, right, target, value in A1.fusion_rows(level)
     ]
     return labels, "0", rows
 
@@ -99,6 +100,8 @@ def _build_and_replay_bundle(
     assert LRAT.validate_certificate_bundle(
         certificate, directory) == certificate
     assert certificate["canonical_payload"] == K2.canonical_based_ring(
+        labels, unit, rows)
+    assert certificate["canonical_payload"] == LIVE_SPINE.canonical_based_ring(
         labels, unit, rows)
     jsonschema.validate(certificate, schema)
 
@@ -358,6 +361,11 @@ def main():
             encoding="utf-8") as handle:
         vec_s3 = json.load(handle)
     controls = [
+        ("fibonacci", ["1", "x"], "1", [
+            ["1", "1", "1", 1], ["1", "x", "x", 1],
+            ["x", "1", "x", 1], ["x", "x", "1", 1],
+            ["x", "x", "x", 1],
+        ]),
         ("rank-one", ["vacuum"], "vacuum", [
             ["vacuum", "vacuum", "vacuum", 1],
         ]),

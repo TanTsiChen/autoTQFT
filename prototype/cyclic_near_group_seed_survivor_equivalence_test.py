@@ -18,7 +18,7 @@ import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 import solver_verifier_matrix_equivalence_executor as MATRIX
 
 

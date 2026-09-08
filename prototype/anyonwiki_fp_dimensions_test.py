@@ -1,6 +1,8 @@
 """Focused adversarial controls for exact AnyonWiki FP dimensions."""
 import os
+from pathlib import Path
 import sys
+import tempfile
 
 import sympy
 
@@ -132,9 +134,42 @@ def main():
         "root_index": 2,
         "root_order": "ascending_real_roots_exact@v1",
     }
+
+    # The selection is explicit, checked before arithmetic, and never a cap.
+    # The default full result keeps its original shape and mathematical data.
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        pages = root / "pages" / "FRPages"
+        pages.mkdir(parents=True)
+        listing = root / "pages" / "Lists" / "losmffr.md"
+        listing.parent.mkdir()
+        listing.write_text("{% link pages/FRPages/" + RING + ".md %}")
+        (pages / (RING + ".md")).write_bytes(PAGE)
+        data = root / "data" / "FusionRings" / RING
+        data.mkdir(parents=True)
+        (data / "multtab.csv").write_bytes(MULTTAB)
+        (data / "qdims.csv").write_bytes(QDIMS)
+        full = FP.validate_pinned_corpus(directory)
+        events = []
+        selected = FP.validate_pinned_corpus(
+            directory, selected_rings=[RING],
+            progress=lambda *event: events.append(event))
+        assert selected.pop("selected_records") == [RING]
+        assert selected == full
+        assert events == [(0, 1, RING), (1, 1, None)]
+
+        def broken_observer(*_):
+            raise OSError("deliberate observation failure")
+
+        assert FP.validate_pinned_corpus(
+            directory, progress=broken_observer) == full
+        for invalid in ([], [RING, RING], ["FR_2_1_0_999"], ["../outside"]):
+            _must_fail(lambda: FP.validate_pinned_corpus(
+                directory, selected_rings=invalid))
     print(
         "anyonwiki_fp_dimensions_test=PASS exact_symbolic_decimal "
-        "strict_half_ulp residual_not_verdict closed_grammar")
+        "strict_half_ulp residual_not_verdict closed_grammar "
+        "explicit_selection observer_inert")
 
 
 if __name__ == "__main__":

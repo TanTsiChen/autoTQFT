@@ -68,4 +68,4 @@ document = Dict{String,Any}(
     "release_authority" => false,
     "standalone_authority" => false,
 )
-print(stdout, Solve._cjson(document), "\n")
+print(stdout, Solve.canonical_json(document), "\n")

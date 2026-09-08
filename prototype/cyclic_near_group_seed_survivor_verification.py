@@ -31,7 +31,7 @@ from referencing import Registry, Resource
 import canonical_identity as CI
 import db_schema
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 
 
 SCHEMA = (

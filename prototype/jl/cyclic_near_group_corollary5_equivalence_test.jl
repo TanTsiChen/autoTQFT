@@ -2,7 +2,7 @@
 
 using Test
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -70,6 +70,27 @@ end
     @test C5.decide_exact_invariant_pair(
         pulled_artifact, primary_artifact) == equivalent
 
+    orbit = C5.canonical_exact_invariant_orbit(primary_artifact)
+    @test C5.canonical_exact_invariant_orbit(pulled_artifact) == orbit
+    @test orbit.automorphism_denominator == orbit.orbit_size == 2
+    renamed_artifact = artifact(primary, 1, "another-proposal-origin")
+    @test C5.canonical_exact_invariant_orbit(renamed_artifact) == orbit
+    @test C5.canonical_exact_invariant_orbit(primary_artifact;
+        progress=_event -> error("deliberate observer failure")) == orbit
+    for document in (primary_artifact, pulled_artifact, conjugate_artifact)
+        events = Any[]
+        @test C5.canonical_exact_invariant_orbit(document;
+            coefficient_arithmetic=:relative_field,
+            progress=e -> push!(events, e)) == C5.canonical_exact_invariant_orbit(document)
+        @test count(e -> e.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+            e.state == "RETURNED" && e.completed == e.total == 19, events) == 1
+    end
+    @test C5.canonical_exact_invariant_orbit(primary_artifact;
+        coefficient_arithmetic=:relative_field,
+        progress=_event -> error("deliberate observer failure")) == orbit
+    @test_throws ErrorException C5.canonical_exact_invariant_orbit(
+        primary_artifact; coefficient_arithmetic=:unsupported)
+
     distinct = C5.decide_exact_invariant_pair(
         primary_artifact, conjugate_artifact)
     @test distinct["body"]["outcome"] == "DISTINCT"
@@ -80,6 +101,8 @@ end
     @test all(
         row["c_equal"] === false
         for row in distinct["body"]["automorphism_rows"])
+    @test C5.canonical_exact_invariant_orbit(conjugate_artifact).canonical_tuple !=
+        orbit.canonical_tuple
 
     tampered = deepcopy(distinct)
     tampered["body"]["outcome"] = "EQUIVALENT"
@@ -90,6 +113,24 @@ end
     malformed["body"]["b"][2] = malformed["body"]["b"][1]
     @test_throws C5.Corollary5EquivalenceRejected C5.decide_exact_invariant_pair(
         malformed, pulled_artifact)
+    @test_throws Artifact.InvariantArtifactRejected C5.canonical_exact_invariant_orbit(
+        malformed)
+    @test_throws Artifact.InvariantArtifactRejected C5.canonical_exact_invariant_orbit(
+        malformed; coefficient_arithmetic=:relative_field)
+
+    Q = Cuntz.Q
+    delta = (Q(1) + sqrt(Q(5))) / 2
+    trivial = (order=1, multiplicity=1, delta=delta,
+        pairing=reshape([Q(1)], 1, 1), a=[Q(1)], b=[-inv(delta)],
+        c=Q(1), source_branch="trivial-group-control")
+    trivial_first = artifact(trivial, 0, "trivial-first-origin")
+    trivial_second = artifact(trivial, 0, "trivial-second-origin")
+    @test C5.decide_exact_invariant_pair(
+        trivial_first, trivial_second)["body"]["outcome"] == "EQUIVALENT"
+    trivial_orbit = C5.canonical_exact_invariant_orbit(trivial_first)
+    @test trivial_orbit.automorphism_denominator == trivial_orbit.orbit_size == 1
+    @test trivial_orbit.canonical_tuple["pairing_parameter"] == 0
+    @test C5.canonical_exact_invariant_orbit(trivial_second) == trivial_orbit
 
     @test_throws C5.Corollary5EquivalenceRejected C5.decide_exact_invariant_pair(
         primary_artifact, primary_artifact)

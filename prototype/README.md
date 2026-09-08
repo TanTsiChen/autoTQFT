@@ -40,7 +40,7 @@ verification, identity computation, root-last publication, and public reopen.
 
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian
 implementation between the frozen V4 controls and a 64-point `Z/2 x Z/4`
-pre-S2 constructor domain. One designated `Z/2 x Z/4` development control and
+held-out constructor domain. One designated `Z/2 x Z/4` development control and
 one nontrivial automorphism-orbit mate are qualified through the common
 vertical; the exact parameter audit finds 30 orbits, but the profile is not a
 supported campaign family and no full SP2 partition has run.
@@ -51,19 +51,33 @@ entrypoint above and adds only a frozen plan, conservative whole-member
 continuation inside the identical incomplete campaign, and a root-last SP2
 partition.
 
+`autotqft.search.metaplectic` admits one fixed odd-metaplectic `so(5)_2`
+feasibility parameter and binds its published formula source and exact complete
+spec. It has no generic family or campaign surface. The common completion
+stage invokes the existing Julia process adapter for exact materialization;
+the common verifier, identity, retention, and reopen stages keep their existing
+authority.
+
 ## Exact Julia boundary
 
-The live scalar closure is intentionally small:
+The live Julia closure is intentionally small. Its scalar core is:
 
 - `jl/scalar_closed_driver.jl`
 - `jl/scalar_identity_driver.jl`
-- `jl/src/ScalarSpec.jl`
+- `jl/src/SpecIO.jl` (shared scalar/matrix bytes, exact values and proposal writers)
 - `jl/src/ClosedScalar.jl`
 - `jl/src/ScalarIdentity.jl`
 - the selected shared exact/identity substrate listed in
   [the architecture](../docs/ARCHITECTURE.md)
 
-Other Julia files in this directory are claim-scoped experiments,
+The fixed odd-metaplectic materializer adds only:
+
+- `jl/odd_metaplectic_so5_generate.jl`
+- `jl/src/OddMetaplecticSO5.jl`
+
+The shared closed-object executor also owns the general/matrix `Verify.jl`
+kernel and its coefficient-field substrate; see the architecture for that
+complete closure. Other Julia files in this directory are claim-scoped experiments,
 qualification/replay implementations, or historical scientific surfaces. They
 must not be imported into the live closure merely because they already exist.
 See [the Julia guide](jl/README.md).
@@ -107,6 +121,7 @@ Run active Python tests as modules so package imports match real use:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test

@@ -53,7 +53,7 @@ function main()
     coefficient_home_request = length(ARGS) == 7 ? ARGS[7] : nothing
     coefficient_home_request === nothing ||
         coefficient_home_request ==
-            MatrixEquivalence.Solve.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE ||
+            MatrixEquivalence.CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE ||
         error("unsupported non-default coefficient-home experiment")
     output_absolute = abspath(output_path)
     exact_inputs = runtime_path === nothing ?
@@ -73,7 +73,7 @@ function main()
                 progress = progress)
         else
             constructor = (values; progress = nothing) -> begin
-                home = MatrixEquivalence.Solve._relative_coefficient_home(
+                home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(
                     values; progress = progress)
                 observed_coefficient_home_route[] = home.route
                 home

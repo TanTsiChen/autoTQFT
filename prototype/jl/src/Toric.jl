@@ -88,6 +88,43 @@ function _toric_compact_localized_generators(
     out
 end
 
+"""Infer coordinate units in the quotient by the *complete* polynomial ideal.
+
+For a binomial a*m+b*n with nonzero rational coefficients, a unit m makes n
+a unit, hence every factor of n is a unit. Start with the empty monomial (1),
+not an assumed nonzero coordinate. Repeating this implication terminates on
+the finite coordinate set. No radicals, branch removal or extra inverse
+coordinates are involved. Dividing generators by these units preserves the
+ideal itself, including nilpotents. Rabinowitsch equations must be present
+before using this inference; its result is not an input to earlier presolve.
+"""
+function _localized_binomial_units(generators)
+    binomials = Vector{Presolve.SM}[]
+    for p in generators
+        all(!iszero, values(p)) || error("zero coefficient in sparse polynomial")
+        all(v > 0 && e > 0 for m in keys(p) for (v, e) in m) ||
+            error("unit inference requires ordinary polynomial exponents")
+        length(p) == 2 && push!(binomials, collect(keys(p)))
+    end
+    units = Set{Int}()
+    changed = true
+    while changed
+        changed = false
+        for (m, n) in binomials
+            for (known, inferred) in ((m, n), (n, m))
+                all(v in units for (v, _) in known) || continue
+                for (v, _) in inferred
+                    if !(v in units)
+                        push!(units, v)
+                        changed = true
+                    end
+                end
+            end
+        end
+    end
+    units
+end
+
 function _toric_scaled_add!(out, p, scale)
     for (monomial, coefficient) in p
         Presolve._padd!(out, monomial, scale * coefficient)

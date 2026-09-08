@@ -2,7 +2,7 @@
 
 using Test
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -71,10 +71,10 @@ end
         "partial_numerical_state_reused"] === false
     @test run["body"]["interruption_recovery"][
         "published_or_database_artifact_used_as_resume_input"] === false
-    run_schema = Solve.Verify.load_spec_document(joinpath(
+    run_schema = Verify.load_spec_document(joinpath(
         @__DIR__, "..", "schemas",
         "cyclic_near_group_seed_evaluation_run_v1_candidate.schema.json"))
-    checkpoint_schema = Solve.Verify.load_spec_document(joinpath(
+    checkpoint_schema = Verify.load_spec_document(joinpath(
         @__DIR__, "..", "schemas",
         "cyclic_near_group_seed_slot_checkpoint_v1_candidate.schema.json"))
     @test run_schema["properties"]["schema"]["const"] == RUN_SCHEMA

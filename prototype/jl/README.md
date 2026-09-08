@@ -9,23 +9,43 @@ plane and it is not scientific authority by language choice.
 
 The lifecycle inventory currently marks these Julia sources `live-core`:
 
+- `exact_runtime_probe.jl`
+- `odd_metaplectic_so5_generate.jl`
 - `scalar_closed_driver.jl`
 - `scalar_identity_driver.jl`
+- `scalar_independent_c6_driver.jl`
+- `scientific_closed_object_driver.jl`
 - `scientific_exact_verifier_progress.jl`
-- `exact_runtime_probe.jl`
-- `src/ScalarSpec.jl`
-- `src/ClosedScalar.jl`
-- `src/ScalarIdentity.jl`
-- `src/Exact.jl`
-- `src/CanonicalIdentity.jl`
-- `src/IdentityDomainRegistry.jl`
+- `src/AtlasFIndependent.jl`
+- `src/AtlasRIndependent.jl`
 - `src/CanonicalGaugeLattice.jl`
+- `src/CanonicalIdentity.jl`
+- `src/ClosedScalar.jl`
+- `src/CoefficientFields.jl`
+- `src/Exact.jl`
+- `src/IdentityDomainRegistry.jl`
+- `src/OddMetaplecticSO5.jl`
+- `src/ScalarIdentity.jl`
+- `src/SpecIO.jl`
+- `src/Verify.jl`
 
 `scalar_closed_driver.jl` parses a complete scalar spec and checks the declared
 based-ring, pentagon, and hexagon predicates. `scalar_identity_driver.jl`
 computes the exact scalar SP2 identity for the same complete spec. The drivers,
 progress helper, and runtime probe expose verdict-inert observations; they do
 not change a scientific outcome.
+
+The shared Python closed-object owner also selects the general fusion/braided
+and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for
+exact bytes/values and finite progress; proposal writers no longer require a
+solver. This explicit closure does not qualify every legacy refinement in
+Verify. Complete public matrix proposal/identity/result assembly remains open.
+
+`odd_metaplectic_so5_generate.jl` and `src/OddMetaplecticSO5.jl` materialize
+only the fixed published `so(5)_2` exact `N/F/R` formulas. Their local
+associativity and orthogonality checks guard the table translation; the
+ordinary scalar verifier still owns all pentagon and hexagon verdicts. They do
+not expose a generic metaplectic solver or campaign.
 
 Python owns input contracts, process invocation, environment scrubbing,
 receipts, retention, and public reopen under `prototype/autotqft/`. The exact
@@ -35,7 +55,7 @@ boundary and its provenance limitations are specified in
 ## Claim-scoped files
 
 All other Julia sources remain available only for their named claim: generic
-pentagon solving, R4 experiments, matrix verification, external-source replay,
+pentagon solving, R4 experiments, independent matrix assurance, external-source replay,
 Z5 near-group compilation/equivalence, A1 milestones, qualification controls,
 or historical compatibility.
 
@@ -100,6 +120,8 @@ The Python wrappers exercise the live process boundary:
 source .autotqft/env.local
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
   -m autotqft.evidence.finite_symmetry_test
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
+  -m autotqft.search.metaplectic_test
 ```
 
 Run claim-scoped drivers only through the command recorded by their test,

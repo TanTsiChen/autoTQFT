@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 """Run or resume only the frozen Z5 seed-to-exact slot stage."""
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -22,7 +22,7 @@ using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedExperimentArtifact
 using .CyclicNearGroupSeedEvaluation
 using .ScientificExactVerifierProgress
-using .Solve
+using .Verify
 
 length(ARGS) in (5, 6) || error(
     "usage: cyclic_near_group_seed_evaluation.jl " *
@@ -83,4 +83,4 @@ else
         maximum_new_slots=maximum_new_slots,
         progress=slot_progress)
 end
-print(stdout, Solve._cjson(result.summary), "\n")
+print(stdout, Verify.SpecIO.canonical_json(result.summary), "\n")

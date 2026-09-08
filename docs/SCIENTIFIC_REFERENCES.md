@@ -41,6 +41,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** explicit convention source for the positive-chiral `A1` WZW `N/F/R` constructor and its independent reconstruction.
 - **Applicability:** Bonderson uses half-integer spins and `q_B=exp(2*pi*i/(k+2))`; autoTQFT uses doubled spins and `q=q_B^(1/2)=exp(pi*i/(k+2))`, with `zeta=exp(2*pi*i/(8(k+2)))`. The code records this translation and independently checks every exact pentagon and both hexagons, so the thesis is a formula/convention source rather than verifier authority.
 
+### `Ardonne_Finch_Titsworth_metaplectic_FR@arxiv_1608_03762v2`
+
+- **Source:** Eddy Ardonne, Peter E. Finch, and Matthew Titsworth, [*Classification of Metaplectic Fusion Categories*](https://arxiv.org/abs/1608.03762) (2016; revised 2019).
+- **Pin:** arXiv:1608.03762v2.
+- **Locator:** Sections 4.1--4.3, especially the displayed `so(2p+1)_2` fusion rules, equations defining `A`--`E` and `J/G/H/H'`, the reduced `F`-matrix table and rotation relation, and the scaling-dimension and sign formulas for `R`.
+- **Repository role:** supplies the explicit fusion, associator, and braiding formulas for the fixed odd-metaplectic `so(5)_2` symmetry-constructor feasibility member.
+- **Applicability:** the repository specializes only to `(p,r,kappa,lambda)=(2,1,1,1)`, fixes `q=exp(pi*i/5)` by an exact cyclotomic embedding, preserves the source label/channel order, and pins the complete serialized `N/F/R` output before passing it to the ordinary exact verifier. That verifier independently proves all 65,946 applicable pentagon predicates and 7,224 hexagon predicates; SP2 separately computes identity. This use neither establishes the paper's whole classification inside autoTQFT nor grants family exhaustion, novelty, external comparison, admission, release, writer, or product authority.
+
 ### `Turaev_Vainerman_TY_associator@arxiv_1009_1798v2`
 
 - **Source:** Vladimir Turaev and Leonid Vainerman, [*The Tambara-Yamagami categories and 3-manifold invariants*](https://arxiv.org/abs/1009.1798).

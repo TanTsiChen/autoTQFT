@@ -21,11 +21,12 @@ using SHA
 
 using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupInvariantTarget
-using ..Solve
+using ..Verify
 
 export SCHEMA,
        decide_exact_invariant_pair,
-       validate_exact_invariant_pair_result
+       validate_exact_invariant_pair_result,
+       canonical_exact_invariant_orbit
 
 const SCHEMA =
     "cyclic-near-group-corollary5-equivalence@v1-candidate"
@@ -63,7 +64,7 @@ Base.showerror(io::IO, error::Corollary5EquivalenceRejected) =
 
 reject(message) = throw(Corollary5EquivalenceRejected(String(message)))
 
-_canonical_bytes(value) = Vector{UInt8}(codeunits(Solve._cjson(value)))
+_canonical_bytes(value) = Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
 
 function _result_id(body)
     ID_PREFIX * bytes2hex(SHA.sha256(vcat(_DOMAIN, _canonical_bytes(body))))
@@ -73,12 +74,59 @@ _false_authorities() =
     Dict{String,Any}(field => false for field in _FALSE_AUTHORITIES)
 
 function _pairing_parameter_matches(left_body, right_body, multiplier, order)
-    order == 1 && return
-        left_body["pairing_parameter"] == 0 &&
-        right_body["pairing_parameter"] == 0
+    if order == 1
+        return left_body["pairing_parameter"] == 0 &&
+               right_body["pairing_parameter"] == 0
+    end
     right_body["pairing_parameter"] == Int(mod(
         BigInt(left_body["pairing_parameter"]) * multiplier * multiplier,
         order))
+end
+
+"""Canonicalize the complete finite Corollary-5 orbit of one exact input.
+
+The source equations are checked completely before orbit enumeration. This
+normal form classifies the cyclic n'=n C*-source tuples of Corollary 5, not an
+unrelated F presentation. A category consumer must separately bind complete F
+construction and a positive qualified verifier receipt. Compare the returned
+canonical tuple itself when deduplicating; its digest is only an index.
+The optional coefficient arithmetic is passed to the complete source checker;
+it does not change the orbit or reuse a previous validation result.
+"""
+function canonical_exact_invariant_orbit(
+        document; progress=nothing, coefficient_arithmetic=:qqbar)
+    validated = CyclicNearGroupInvariantArtifact.validate_exact_invariant_artifact(
+        document; progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+    body = validated.document["body"]
+    order = validated.invariants.order
+    multipliers = Target.cyclic_automorphism_multipliers(order)
+    # Canonical exact literals were reopened above. Reordering their whole
+    # values needs no algebraic serialization or source-equation replay for
+    # each automorphism. The pairing parameter determines every matrix entry.
+    members = Dict{String,Dict{String,Any}}()
+    for multiplier in multipliers
+        indices = Target.cyclic_automorphism_indices(order, multiplier) .+ 1
+        member = Dict{String,Any}(
+            "normal_form" => RULESET,
+            "family" => body["family"],
+            "equation_profile" => body["equation_profile"],
+            "order" => order,
+            "multiplicity" => order,
+            "pairing_parameter" => Int(mod(
+                BigInt(body["pairing_parameter"]) * multiplier * multiplier, order)),
+            "c" => deepcopy(body["c"]),
+            "a" => deepcopy(body["a"][indices]),
+            "b" => deepcopy(body["b"][indices]),
+        )
+        members[Verify.SpecIO.canonical_json(member)] = member
+    end
+    canonical = minimum(keys(members))
+    (
+        canonical_tuple = members[canonical],
+        canonical_sha256 = bytes2hex(SHA.sha256(canonical)),
+        automorphism_denominator = length(multipliers),
+        orbit_size = length(members),
+    )
 end
 
 function _automorphism_row(

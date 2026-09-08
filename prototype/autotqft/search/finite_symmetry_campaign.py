@@ -38,7 +38,7 @@ from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import spine as SPINE
 from autotqft.search import candidate as CANDIDATE
-from . import braided_ty_v4 as BRAIDED_TY
+from . import braided_ty as BRAIDED_TY
 from . import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.evidence import finite_symmetry as BRIDGE
 

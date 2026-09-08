@@ -60,6 +60,26 @@ bad = copy(tensor)
 bad[("1", "2", "2")] = 2
 @assert Verify.verify_based_ring(labels, unit, bad)[1] == :DISPROVED
 
+mktempdir() do directory
+    ring = "FR_2_1_0_2"
+    mkpath(joinpath(directory, "pages", "FRPages"))
+    mkpath(joinpath(directory, "pages", "Lists"))
+    write(joinpath(directory, "pages", "FRPages", ring * ".md"), page)
+    write(joinpath(directory, "pages", "Lists", "losmffr.md"),
+        "{% link pages/FRPages/" * ring * ".md %}")
+    saved_args = copy(ARGS)
+    try
+        for invalid in ([ring, ring], ["FR_2_1_0_999"], ["../outside"])
+            empty!(ARGS)
+            append!(ARGS, [directory; invalid])
+            must_fail(main) # Before trying to read any absent CSV input.
+        end
+    finally
+        empty!(ARGS)
+        append!(ARGS, saved_args)
+    end
+end
+
 println(
     "anyonwiki_fp_dimensions_independent_test=PASS " *
-    "separate_parser_qqbar strict_half_ulp based_ring")
+    "separate_parser_qqbar strict_half_ulp based_ring explicit_selection")

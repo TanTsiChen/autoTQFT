@@ -31,7 +31,7 @@ import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_replay_candidate as REPLAY
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE

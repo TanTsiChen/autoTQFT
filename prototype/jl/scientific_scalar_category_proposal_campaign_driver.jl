@@ -104,7 +104,7 @@ function main_campaign()
         ispath(command["output_path"]) &&
             error("proposal campaign output appeared before write")
         open(command["output_path"], "w") do handle
-            write(handle, Solve._cjson(result))
+            write(handle, Solve.canonical_json(result))
         end
         println("AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " * request_id)
         flush(stdout)

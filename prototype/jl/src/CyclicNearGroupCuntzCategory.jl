@@ -17,6 +17,7 @@ module CyclicNearGroupCuntzCategory
 using Nemo
 
 export validate_cyclic_near_group_base,
+       visit_cyclic_near_group_b_residuals,
        cyclic_near_group_b_equation_residuals,
        validate_cyclic_near_group_invariants,
        construct_cyclic_near_group_category,
@@ -204,7 +205,7 @@ _one_element() = _CuntzElement(Dict{_Monomial,Exact}(((), ()) => Q(1)))
 
 function _insert!(terms, key, value)
     iszero(value) && return terms
-    combined = get(terms, key, Q(0)) + value
+    combined = get(terms, key, zero(value)) + value
     iszero(combined) ? delete!(terms, key) : (terms[key] = combined)
     terms
 end
@@ -250,14 +251,16 @@ function _matching_prefix(first::_Word, second::_Word)
     all(first[index] == second[index] for index in eachindex(first))
 end
 
-function _multiply(
-        first::_CuntzElement,
-        second::_CuntzElement;
-        matched_batch_advance=nothing)
+function _multiply(first::_CuntzElement, second::_CuntzElement; pair_advance=nothing)
     terms = Dict{_Monomial,Exact}()
-    matched_count = 0
+    examined = 0
+    total = length(first.terms) * length(second.terms)
+    pair_advance === nothing || pair_advance(0, total)
     for ((u, v), left_value) in first.terms
         for ((x, y), right_value) in second.terms
+            examined += 1
+            pair_advance === nothing || examined % 4096 != 0 ||
+                pair_advance(examined, total)
             if _matching_prefix(v, x)
                 tail = _suffix(x, length(v))
                 key = ((u..., tail...), y)
@@ -268,14 +271,66 @@ function _multiply(
                 continue
             end
             _insert!(terms, key, left_value * right_value)
-            if matched_batch_advance !== nothing
-                matched_count += 1
-                # This is only an observation batch: every coefficient
-                # product still executes and the scientific denominator is
-                # owned by the caller.
-                matched_count % 64 == 0 &&
-                    matched_batch_advance(matched_count)
-            end
+        end
+    end
+    pair_advance === nothing || pair_advance(total, total)
+    _CuntzElement(terms)
+end
+
+function _matrix_unit_action(unitary::_CuntzElement, alphabet_size::Int)
+    alphabet_size > 0 && length(unitary.terms) == alphabet_size ||
+        reject("matrix-unit action requires a complete positive alphabet")
+    permutation = zeros(Int, alphabet_size)
+    weights = Vector{Exact}(undef, alphabet_size)
+    for ((left, right), weight) in unitary.terms
+        length(left) == length(right) == 1 ||
+            reject("matrix-unit action requires length-one words")
+        source, target = only(right), only(left)
+        1 <= source <= alphabet_size && 1 <= target <= alphabet_size ||
+            reject("matrix-unit action token is outside the alphabet")
+        permutation[source] == 0 ||
+            reject("matrix-unit action has a repeated source")
+        isone(weight * conj(weight)) ||
+            reject("matrix-unit action requires unit-modulus weights")
+        permutation[source] = target
+        weights[source] = weight
+    end
+    sort(permutation) == collect(1:alphabet_size) ||
+        reject("matrix-unit action must be a permutation")
+    conjugate_weights = conj.(weights)
+    # Combine phases before touching potentially high-degree coefficients;
+    # the same factors serve every rho image for this unitary.
+    factors = [weights[i] * conjugate_weights[j]
+               for i in 1:alphabet_size, j in 1:alphabet_size]
+    (permutation=permutation, factors=factors)
+end
+
+function _conjugate_matrix_units(
+        element::_CuntzElement, action; advance=nothing, coordinate=())
+    # U = sum_i w_i S_{p(i)} S_i*: for nonempty L,R, conjugation
+    # replaces their first letters and multiplies by w_{L1} conj(w_{R1}).
+    # An empty word first needs the exact range identity
+    # S_L S_R* = sum_j S_{Lj} S_{Rj}*; this also covers the identity.
+    alphabet_size = length(action.permutation)
+    terms = Dict{_Monomial,Exact}()
+    total = length(element.terms)
+    for (completed, ((left, right), coefficient)) in enumerate(element.terms)
+        expand_range = isempty(left) || isempty(right)
+        for token in 1:(expand_range ? alphabet_size : 1)
+            u = expand_range ? (left..., token) : left
+            v = expand_range ? (right..., token) : right
+            key = (
+                (action.permutation[first(u)], _suffix(u, 1)...),
+                (action.permutation[first(v)], _suffix(v, 1)...))
+            factor = action.factors[first(u), first(v)]
+            _insert!(terms, key,
+                isone(factor) ? coefficient : coefficient * factor)
+        end
+        if advance !== nothing && (completed % 64 == 0 || completed == total)
+            advance((coordinate..., "MATRIX_UNIT_CONJUGATION",
+                "input_terms", completed, "total_input_terms", total,
+                "output_terms", length(terms));
+                observe_only=true, periodic_only=true)
         end
     end
     _CuntzElement(terms)
@@ -284,20 +339,11 @@ end
 const _CoefficientPair = Tuple{Int,Int}
 const _CoefficientSignature = Tuple{Vararg{NTuple{3,Int}}}
 
-"""Multiply after grouping exactly repeated coefficient sums.
-
-The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
-`QQBar` sum after every matched term pair, this path first records the exact
-coefficient-pair multiset for each output word.  Equal multisets are evaluated
-once and their exact `QQBar` result is reused.  `Dict{Exact,...}` uses exact
-algebraic-number equality, so the grouping is an optimization only; it cannot
-identify unequal coefficients or replace the final exact zero test.
-"""
-function _multiply_grouped_exact(
-        first::_CuntzElement,
-        second::_CuntzElement;
+function _group_coefficient_signatures(
+        element_pairs;
         matched_contribution_advance=nothing,
-        grouped_stage_advance=nothing)
+        grouped_stage_advance=nothing,
+        product_stage_advance=nothing)
     report(coordinate) = grouped_stage_advance === nothing ?
         nothing : grouped_stage_advance(coordinate)
     coefficient_ids = Dict{Exact,Int}()
@@ -311,35 +357,60 @@ function _multiply_grouped_exact(
         end
         identifier
     end
-    left_terms = [
-        (key, coefficient_id(value)) for (key, value) in first.terms]
-    right_terms = [
-        (key, coefficient_id(value)) for (key, value) in second.terms]
 
     contributions = Dict{_Monomial,Dict{_CoefficientPair,Int}}()
     matched_count = 0
-    for ((u, v), left_id) in left_terms
-        for ((x, y), right_id) in right_terms
-            if _matching_prefix(v, x)
-                tail = _suffix(x, length(v))
-                key = ((u..., tail...), y)
-            elseif _matching_prefix(x, v)
-                tail = _suffix(v, length(x))
-                key = (u, (y..., tail...))
-            else
-                continue
-            end
-            pair = (left_id, right_id)
-            counts = get!(contributions, key) do
-                Dict{_CoefficientPair,Int}()
-            end
-            counts[pair] = get(counts, pair, 0) + 1
-            matched_count += 1
-            if matched_contribution_advance !== nothing &&
-                    matched_count % 64 == 0
-                matched_contribution_advance(matched_count)
+    product_count = length(element_pairs)
+    for (product_index, (first, second)) in enumerate(element_pairs)
+        left_term_count = length(first.terms)
+        right_term_count = length(second.terms)
+        product_stage_advance === nothing || product_stage_advance((
+            state="STARTED",
+            ordinal=product_index,
+            count=product_count,
+            left_terms=left_term_count,
+            right_terms=right_term_count,
+            matched_contributions=0,
+            accumulated_output_keys=length(contributions),
+        ))
+        left_terms = [
+            (key, coefficient_id(value)) for (key, value) in first.terms]
+        right_terms = [
+            (key, coefficient_id(value)) for (key, value) in second.terms]
+        product_matched_count = 0
+        for ((u, v), left_id) in left_terms
+            for ((x, y), right_id) in right_terms
+                if _matching_prefix(v, x)
+                    tail = _suffix(x, length(v))
+                    key = ((u..., tail...), y)
+                elseif _matching_prefix(x, v)
+                    tail = _suffix(v, length(x))
+                    key = (u, (y..., tail...))
+                else
+                    continue
+                end
+                pair = (left_id, right_id)
+                counts = get!(contributions, key) do
+                    Dict{_CoefficientPair,Int}()
+                end
+                counts[pair] = get(counts, pair, 0) + 1
+                matched_count += 1
+                product_matched_count += 1
+                if matched_contribution_advance !== nothing &&
+                        matched_count % 64 == 0
+                    matched_contribution_advance(matched_count)
+                end
             end
         end
+        product_stage_advance === nothing || product_stage_advance((
+            state="RETURNED",
+            ordinal=product_index,
+            count=product_count,
+            left_terms=left_term_count,
+            right_terms=right_term_count,
+            matched_contributions=product_matched_count,
+            accumulated_output_keys=length(contributions),
+        ))
     end
 
     signatures = Dict{_CoefficientSignature,Vector{_Monomial}}()
@@ -360,54 +431,333 @@ function _multiply_grouped_exact(
         "unique_signatures", length(signatures),
         "output_keys", length(contributions)))
 
-    products = Dict{_CoefficientPair,Exact}()
-    ordered_pairs = sort!(collect(product_pairs))
-    for (ordinal, pair) in enumerate(ordered_pairs)
+    (
+        coefficients=coefficients,
+        signatures=signatures,
+        ordered_pairs=sort!(collect(product_pairs)),
+        ordered_signatures=sort!(collect(keys(signatures))),
+        matched_contributions=matched_count,
+        output_keys=length(contributions),
+    )
+end
+
+function _evaluate_coefficient_signatures(
+        grouped;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    image_coefficients = map(coefficient_image, grouped.coefficients)
+    T = typeof(zero_value)
+    all(value -> value isa T, image_coefficients) ||
+        reject("grouped coefficient image changed its value type")
+    products = Dict{_CoefficientPair,T}()
+    for (ordinal, pair) in enumerate(grouped.ordered_pairs)
         report((
             "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", ordinal,
-            "product_count", length(ordered_pairs)))
+            "product_count", length(grouped.ordered_pairs)))
         products[pair] =
-            coefficients[pair[1]] * coefficients[pair[2]]
+            image_coefficients[pair[1]] * image_coefficients[pair[2]]
         report((
             "UNIQUE_COEFFICIENT_PRODUCT_RETURNED", ordinal,
-            "product_count", length(ordered_pairs)))
+            "product_count", length(grouped.ordered_pairs)))
     end
 
-    weighted_products = Dict{NTuple{3,Int},Exact}()
-    terms = Dict{_Monomial,Exact}()
-    ordered_signatures = sort!(collect(keys(signatures)))
-    for (ordinal, signature) in enumerate(ordered_signatures)
+    weighted_products = Dict{NTuple{3,Int},T}()
+    values = T[]
+    for (ordinal, signature) in enumerate(grouped.ordered_signatures)
         report((
             "ACTIVE_UNIQUE_COEFFICIENT_SIGNATURE", ordinal,
-            "signature_count", length(ordered_signatures),
+            "signature_count", length(grouped.ordered_signatures),
             "signature_terms", length(signature)))
-        value = Q(0)
+        value = zero_value
         for entry in signature
             left_id, right_id, multiplicity = entry
             weighted = get!(weighted_products, entry) do
                 product = products[(left_id, right_id)]
-                multiplicity == 1 ? product : Q(multiplicity) * product
+                multiplicity == 1 ? product : multiplicity * product
             end
             value += weighted
         end
+        push!(values, value)
+        report((
+            "UNIQUE_COEFFICIENT_SIGNATURE_RETURNED", ordinal,
+            "signature_count", length(grouped.ordered_signatures)))
+    end
+    values
+end
+
+"""Evaluate grouped Cuntz word reduction in one exact coefficient image.
+
+The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
+`QQBar` sum after every matched term pair, this path first records the exact
+coefficient-pair multiset for each output word.  Equal multisets are evaluated
+once in the image selected by `coefficient_image`.  Classification always uses
+the source `QQBar` coefficients and exact algebraic-number equality, so this
+function does not infer or identify coordinates.  Its caller must supply an
+exact coefficient map and independently validate that map.
+"""
+function _multiply_grouped_coefficients(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    grouped = _group_coefficient_signatures(
+        ((first, second),);
+        matched_contribution_advance=matched_contribution_advance,
+        grouped_stage_advance=grouped_stage_advance)
+    values = _evaluate_coefficient_signatures(
+        grouped;
+        coefficient_image=coefficient_image,
+        zero_value=zero_value,
+        grouped_stage_advance=grouped_stage_advance)
+    T = typeof(zero_value)
+    terms = Dict{_Monomial,T}()
+    for (signature, value) in zip(grouped.ordered_signatures, values)
         if !iszero(value)
-            for key in signatures[signature]
+            for key in grouped.signatures[signature]
                 terms[key] = value
+            end
+        end
+    end
+    report((
+        "GROUPED_EXACT_MULTIPLY_RETURNED",
+        "matched_contributions", grouped.matched_contributions,
+        "unique_operand_coefficients", length(grouped.coefficients),
+        "unique_operand_pairs", length(grouped.ordered_pairs),
+        "unique_signatures", length(grouped.ordered_signatures),
+        "output_keys", grouped.output_keys,
+        "retained_output_keys", length(terms)))
+    terms
+end
+
+function _intern_compact_value!(identifiers::Dict{T,Int}, values::Vector{T},
+        value::T) where T
+    iszero(value) && return 0
+    identifier = get(identifiers, value, 0)
+    if identifier == 0
+        push!(values, value)
+        identifier = length(values)
+        identifiers[value] = identifier
+    end
+    identifier
+end
+
+function _stream_compact_coefficient_signatures(
+        grouped;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    image_coefficients = map(coefficient_image, grouped.coefficients)
+    T = typeof(zero_value)
+    all(value -> value isa T, image_coefficients) ||
+        reject("grouped coefficient image changed its value type")
+
+    value_ids = Dict{T,Int}()
+    values = T[]
+    terms = Dict{_Monomial,Int}()
+    nonzero_signatures = 0
+    evaluated_entries = 0
+    signature_count = length(grouped.ordered_signatures)
+    signature_entries = sum(length, grouped.ordered_signatures; init=0)
+    for (ordinal, signature) in enumerate(grouped.ordered_signatures)
+        report((
+            "ACTIVE_UNIQUE_COEFFICIENT_SIGNATURE", ordinal,
+            "signature_count", signature_count,
+            "signature_terms", length(signature),
+            "evaluated_signature_entries", evaluated_entries,
+            "signature_entries", signature_entries))
+        value = zero_value
+        for entry in signature
+            left_id, right_id, multiplicity = entry
+            multiplicity >= 1 ||
+                reject("grouped coefficient signature multiplicity changed")
+            1 <= left_id <= length(image_coefficients) &&
+                1 <= right_id <= length(image_coefficients) ||
+                reject("grouped coefficient identifier changed")
+            pair = (left_id, right_id)
+            pair_index = searchsortedfirst(grouped.ordered_pairs, pair)
+            pair_index <= length(grouped.ordered_pairs) &&
+                grouped.ordered_pairs[pair_index] == pair ||
+                reject("grouped coefficient pair accounting changed")
+            product = image_coefficients[left_id] *
+                image_coefficients[right_id]
+            product isa T ||
+                reject("grouped coefficient product changed its value type")
+            value += multiplicity == 1 ? product : multiplicity * product
+            evaluated_entries += 1
+        end
+        identifier = _intern_compact_value!(value_ids, values, value)
+        if identifier != 0
+            nonzero_signatures += 1
+            for key in grouped.signatures[signature]
+                haskey(terms, key) &&
+                    reject("compact signature output accounting changed")
+                terms[key] = identifier
             end
         end
         report((
             "UNIQUE_COEFFICIENT_SIGNATURE_RETURNED", ordinal,
-            "signature_count", length(ordered_signatures)))
+            "signature_count", signature_count,
+            "signature_terms", length(signature),
+            "evaluated_signature_entries", evaluated_entries,
+            "signature_entries", signature_entries))
     end
+    evaluated_entries == signature_entries ||
+        reject("grouped coefficient signature entry accounting changed")
+    (
+        value_ids=value_ids,
+        values=values,
+        terms=terms,
+        nonzero_signatures=nonzero_signatures,
+        signature_entries=signature_entries,
+    )
+end
+
+function _reduce_compact_cuntz_terms!(terms, values, value_ids,
+        alphabet_size::Int;
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    initial_terms = length(terms)
+    rounds = 0
+    collapsed_families = 0
+    while true
+        families = Dict{_Monomial,Tuple{Int,Int,Bool}}()
+        for ((left, right), identifier) in terms
+            isempty(left) && continue
+            isempty(right) && continue
+            token = last(left)
+            token == last(right) || continue
+            1 <= token <= alphabet_size || continue
+            parent = (left[1:(end - 1)], right[1:(end - 1)])
+            prior_identifier, child_count, consistent =
+                get(families, parent, (identifier, 0, true))
+            families[parent] = (
+                prior_identifier,
+                child_count + 1,
+                consistent && prior_identifier == identifier)
+        end
+        complete = [
+            (parent, state[1])
+            for (parent, state) in families
+            if state[2] == alphabet_size && state[3]]
+        isempty(complete) && break
+        deepest = maximum(
+            length(parent[1]) + length(parent[2])
+            for (parent, _identifier) in complete)
+        selected = [
+            (parent, identifier)
+            for (parent, identifier) in complete
+            if length(parent[1]) + length(parent[2]) == deepest]
+        for (parent, child_identifier) in selected
+            for token in 1:alphabet_size
+                child = ((parent[1]..., token), (parent[2]..., token))
+                haskey(terms, child) ||
+                    reject("compact Cuntz sibling accounting changed")
+                delete!(terms, child)
+            end
+            parent_identifier = get(terms, parent, 0)
+            combined_identifier = if parent_identifier == 0
+                child_identifier
+            else
+                _intern_compact_value!(
+                    value_ids, values,
+                    values[parent_identifier] + values[child_identifier])
+            end
+            if combined_identifier == 0
+                delete!(terms, parent)
+            else
+                terms[parent] = combined_identifier
+            end
+        end
+        rounds += 1
+        collapsed_families += length(selected)
+        report((
+            "COMPACT_CUNTZ_REDUCTION_PROGRESS",
+            "round", rounds,
+            "collapsed_families", length(selected),
+            "remaining_keys", length(terms)))
+    end
+    degrees = sort!(unique(
+        length(left) - length(right) for (left, right) in keys(terms)))
     report((
-        "GROUPED_EXACT_MULTIPLY_RETURNED",
-        "matched_contributions", matched_count,
-        "unique_operand_coefficients", length(coefficients),
-        "unique_operand_pairs", length(ordered_pairs),
-        "unique_signatures", length(ordered_signatures),
-        "output_keys", length(contributions),
-        "retained_output_keys", length(terms)))
-    _CuntzElement(terms)
+        "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+        "initial_nonzero_output_keys", initial_terms,
+        "reduction_rounds", rounds,
+        "collapsed_families", collapsed_families,
+        "retained_keys", length(terms),
+        "retained_degrees", Tuple(degrees)))
+    degrees
+end
+
+function _scalar_value_grouped_coefficients(
+        element_pairs, alphabet_size::Int;
+        coefficient_image=identity,
+        zero_value=Q(0),
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing,
+        product_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    grouped = _group_coefficient_signatures(
+        element_pairs;
+        matched_contribution_advance=matched_contribution_advance,
+        grouped_stage_advance=grouped_stage_advance,
+        product_stage_advance=product_stage_advance)
+    # Reclaim the completed contribution dictionaries before exact evaluation.
+    GC.gc(true)
+    compact = _stream_compact_coefficient_signatures(
+        grouped;
+        coefficient_image=coefficient_image,
+        zero_value=zero_value,
+        grouped_stage_advance=grouped_stage_advance)
+    report((
+        "GROUPED_EXACT_VALUE_INTERNING_RETURNED",
+        "matched_contributions", grouped.matched_contributions,
+        "unique_operand_coefficients", length(grouped.coefficients),
+        "unique_operand_pairs", length(grouped.ordered_pairs),
+        "unique_signatures", length(grouped.ordered_signatures),
+        "signature_entries", compact.signature_entries,
+        "nonzero_signatures", compact.nonzero_signatures,
+        "unique_nonzero_values", length(compact.values),
+        "output_keys", grouped.output_keys,
+        "nonzero_output_keys", length(compact.terms)))
+    # Only compact word labels and their exact intern table survive this point.
+    value_ids = compact.value_ids
+    values = compact.values
+    terms = compact.terms
+    grouped = nothing
+    compact = nothing
+    GC.gc(true)
+    degrees = _reduce_compact_cuntz_terms!(
+        terms, values, value_ids, alphabet_size;
+        grouped_stage_advance=grouped_stage_advance)
+    all(iszero, degrees) ||
+        reject("path inner product is not scalar")
+    isempty(terms) && return zero_value
+    length(terms) == 1 && haskey(terms, ((), ())) ||
+        reject("path inner product is not a scalar identity")
+    values[terms[((), ())]]
+end
+
+"""Multiply after grouping exactly repeated `QQBar` coefficient sums."""
+function _multiply_grouped_exact(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing)
+    _CuntzElement(_multiply_grouped_coefficients(
+        first, second;
+        matched_contribution_advance=matched_contribution_advance,
+        grouped_stage_advance=grouped_stage_advance))
 end
 
 function _sum_elements(elements)
@@ -431,24 +781,28 @@ function _words(alphabet_size::Int, depth::Int)
     end
 end
 
-function _degree_expansion(
-        element::_CuntzElement, alphabet_size::Int, degree::Int)
+function _degree_expansion_terms(terms, alphabet_size::Int, degree::Int)
     selected = [((left, right), value)
-        for ((left, right), value) in element.terms
+        for ((left, right), value) in terms
         if length(left) - length(right) == degree]
-    isempty(selected) && return Dict{_Monomial,Exact}()
+    isempty(selected) && return empty(terms)
     target_left = maximum(length(key[1]) for (key, _value) in selected)
-    terms = Dict{_Monomial,Exact}()
+    expanded = empty(terms)
     for ((left, right), value) in selected
         extension = target_left - length(left)
         extension == target_left - degree - length(right) ||
             reject("Cuntz degree accounting changed")
         for suffix in _words(alphabet_size, extension)
-            _insert!(terms,
+            _insert!(expanded,
                 ((left..., suffix...), (right..., suffix...)), value)
         end
     end
-    terms
+    expanded
+end
+
+function _degree_expansion(
+        element::_CuntzElement, alphabet_size::Int, degree::Int)
+    _degree_expansion_terms(element.terms, alphabet_size, degree)
 end
 
 function _iszero_element(element::_CuntzElement, alphabet_size::Int)
@@ -462,15 +816,15 @@ function _assert_equal(first, second, alphabet_size, message)
     _iszero_element(_subtract(first, second), alphabet_size) || reject(message)
 end
 
-function _scalar_value(element::_CuntzElement, alphabet_size::Int)
+function _scalar_value_terms(terms, alphabet_size::Int, zero_value)
     for degree in unique(length(left) - length(right)
-            for (left, right) in keys(element.terms))
+            for (left, right) in keys(terms))
         degree == 0 && continue
-        isempty(_degree_expansion(element, alphabet_size, degree)) ||
+        isempty(_degree_expansion_terms(terms, alphabet_size, degree)) ||
             reject("path inner product is not scalar")
     end
-    expansion = _degree_expansion(element, alphabet_size, 0)
-    isempty(expansion) && return Q(0)
+    expansion = _degree_expansion_terms(terms, alphabet_size, 0)
+    isempty(expansion) && return zero_value
     depth = length(first(keys(expansion))[1])
     expected_diagonal_count = big(alphabet_size)^depth
     length(expansion) == expected_diagonal_count ||
@@ -486,14 +840,18 @@ function _scalar_value(element::_CuntzElement, alphabet_size::Int)
     value
 end
 
+function _scalar_value(element::_CuntzElement, alphabet_size::Int)
+    _scalar_value_terms(element.terms, alphabet_size, Q(0))
+end
+
 function _rank_one(left::_Word, right::_Word, value=Q(1))
     _monomial(value, left, right)
 end
 
 _generator(token::Int) = _rank_one((token,), ())
 
-function _sum_exact(values)
-    result = Q(0)
+function _sum_exact(values, initial=Q(0))
+    result = initial
     for value in values
         result += value
     end
@@ -573,6 +931,24 @@ function _visit_cyclic_near_group_b_equations(
     for value in b
         _require_exact(value, "b entry")
     end
+    visit_cyclic_near_group_b_residuals(
+        visit, n, delta, pairing, a, b, c, sqrt(Q(n)),
+        conj.(pairing), conj.(b); progress=progress)
+end
+
+"""Visit the complete common equations in one exact coefficient algebra.
+
+This is an algebra-only stream, not a validator. Callers must establish the
+base premises and, when transporting coefficients, an injective embedding
+and exact images of every input and its actual conjugate. In particular the
+conjugation equation under test must not supply its own conjugate inputs.
+"""
+function visit_cyclic_near_group_b_residuals(
+        visit, n, delta, pairing, a, b, c, sqrt_order,
+        conjugate_pairing, conjugate_b; progress=nothing)
+    zero_value, one_value = zero(delta), one(delta)
+    inverse_delta = inv(delta)
+    cubic_constant = c / (delta * sqrt_order)
 
     total = 1 + 3 * n + n^2
     phase = "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS"
@@ -584,7 +960,7 @@ function _visit_cyclic_near_group_b_equations(
         end
         record((
             equation = "B_ZERO", x = 0, y = -1,
-            residual = b[1] + inv(delta)))
+            residual = b[1] + inverse_delta))
         for x in 0:(n - 1)
             # Exact QQBar arithmetic can spend a long time inside one native
             # operation.  Announce the bounded x-block before entering it so
@@ -594,30 +970,30 @@ function _visit_cyclic_near_group_b_equations(
                 observe_only=true)
             record((
                 equation = "FOURIER", x = x, y = -1,
-                residual = _sum_exact(
-                    conj(pairing[x + 1, y + 1]) * b[y + 1]
-                    for y in 0:(n - 1)) -
-                    sqrt(Q(n)) * c * conj(b[x + 1])))
+                residual = _sum_exact((
+                    conjugate_pairing[x + 1, y + 1] * b[y + 1]
+                    for y in 0:(n - 1)), zero_value) -
+                    sqrt_order * c * conjugate_b[x + 1]))
             record((
                 equation = "CONJUGATION", x = x, y = -1,
                 residual = a[x + 1] * b[mod(-x, n) + 1] -
-                    conj(b[x + 1])))
+                    conjugate_b[x + 1]))
             record((
                 equation = "AUTOCORRELATION", x = x, y = -1,
-                residual = _sum_exact(
-                    b[mod(t + x, n) + 1] * conj(b[t + 1])
-                    for t in 0:(n - 1)) -
-                    (x == 0 ? Q(1) : Q(0)) + inv(delta)))
+                residual = _sum_exact((
+                    b[mod(t + x, n) + 1] * conjugate_b[t + 1]
+                    for t in 0:(n - 1)), zero_value) -
+                    (x == 0 ? one_value : zero_value) + inverse_delta))
             for y in 0:(n - 1)
                 record((
                     equation = "CUBIC", x = x, y = y,
-                    residual = _sum_exact(
+                    residual = _sum_exact((
                         b[mod(t + x, n) + 1] *
-                        b[mod(t + y, n) + 1] * conj(b[t + 1])
-                        for t in 0:(n - 1)) -
-                        conj(pairing[x + 1, y + 1]) *
+                        b[mod(t + y, n) + 1] * conjugate_b[t + 1]
+                        for t in 0:(n - 1)), zero_value) -
+                        conjugate_pairing[x + 1, y + 1] *
                         b[x + 1] * b[y + 1] +
-                        c / (delta * sqrt(Q(n)))))
+                        cubic_constant))
             end
         end
     end
@@ -754,46 +1130,277 @@ function _unitary(invariants, s_generators, t_generators, g)
     _sum_elements(terms)
 end
 
+struct _PairedCoefficient{T}
+    source::Exact
+    image::T
+    conjugate_source::Exact
+    conjugate_image::T
+end
+
+Base.:+(a::_PairedCoefficient, b::_PairedCoefficient) = _PairedCoefficient(
+    a.source + b.source, a.image + b.image,
+    a.conjugate_source + b.conjugate_source,
+    a.conjugate_image + b.conjugate_image)
+Base.:-(a::_PairedCoefficient) = _PairedCoefficient(
+    -a.source, -a.image, -a.conjugate_source, -a.conjugate_image)
+Base.:*(a::_PairedCoefficient, b::_PairedCoefficient) = _PairedCoefficient(
+    a.source * b.source, a.image * b.image,
+    a.conjugate_source * b.conjugate_source,
+    a.conjugate_image * b.conjugate_image)
+Base.:*(m::Integer, a::_PairedCoefficient) = _PairedCoefficient(
+    m * a.source, m * a.image, m * a.conjugate_source, m * a.conjugate_image)
+Base.conj(a::_PairedCoefficient) = _PairedCoefficient(
+    a.conjugate_source, a.conjugate_image, a.source, a.image)
+Base.zero(a::_PairedCoefficient) = _PairedCoefficient(
+    Q(0), zero(a.image), Q(0), zero(a.conjugate_image))
+function Base.iszero(a::_PairedCoefficient)
+    result = iszero(a.source)
+    all(value -> iszero(value) == result,
+        (a.image, a.conjugate_source, a.conjugate_image)) ||
+        reject("coefficient image changed an exact zero disposition")
+    result
+end
+
+"""Prepare one checked coefficient image for the existing rho constructor.
+
+The caller supplies complete source coordinates and an exact embedding, not a
+verdict. Every original and derived coordinate is replayed in QQBar. This local
+arithmetic state is never persisted or accepted as a partial context.
+"""
+function _rho_coefficient_image(invariants, coordinates, embed; progress=nothing)
+    n = invariants.order
+    delta = invariants.delta
+    sqrt_delta, sqrt_n = sqrt(delta), sqrt(Q(n))
+    field = parent(coordinates[delta])
+    sources = Dict{Exact,_PairedCoefficient{typeof(field(0))}}()
+    derived = empty(sources)
+    occurrences = Ref(0)
+    function register!(table, value)
+        if haskey(table, value.source)
+            prior = table[value.source]
+            prior.image == value.image &&
+                prior.conjugate_source == value.conjugate_source &&
+                prior.conjugate_image == value.conjugate_image ||
+                reject("one source coefficient acquired inconsistent coordinates")
+        else
+            table[value.source] = value
+        end
+        value
+    end
+    function pair(value, conjugate_image)
+        result = _PairedCoefficient(
+            value, coordinates[value], conj(value), conjugate_image)
+        register!(sources, result)
+        register!(sources, conj(result))
+        result
+    end
+    # Unit-modulus phases and the proved b conjugation relation avoid a
+    # generic high-degree field inverse for each b coordinate.
+    phase(value) = begin
+        value * conj(value) == Q(1) || reject("coefficient phase is not unitary")
+        pair(value, inv(coordinates[value]))
+    end
+    a = phase.(invariants.a)
+    pairing = phase.(invariants.pairing)
+    c = phase(invariants.c)
+    b = [begin
+        reflected = invariants.b[mod(-x, n) + 1]
+        conj(invariants.b[x + 1]) == invariants.a[x + 1] * reflected ||
+            reject("coefficient image b conjugation changed")
+        pair(invariants.b[x + 1], a[x + 1].image * coordinates[reflected])
+    end for x in 0:(n - 1)]
+    real_pair(value) = begin
+        conj(value) == value || reject("coefficient radical is not real")
+        pair(value, coordinates[value])
+    end
+    delta_pair, sqrt_delta_pair, sqrt_n_pair =
+        real_pair(delta), real_pair(sqrt_delta), real_pair(sqrt_n)
+    rational(value) = _PairedCoefficient(Q(value), field(value), Q(value), field(value))
+    inverse_delta = (delta_pair + -rational(n)) * rational(Nemo.QQ(1) / n)
+    inverse_sqrt_delta = sqrt_delta_pair * inverse_delta
+    inverse_sqrt_n = sqrt_n_pair * rational(Nemo.QQ(1) / n)
+    inverse_joint = inverse_sqrt_n * inverse_sqrt_delta
+    for value in (inverse_delta * delta_pair,
+            inverse_sqrt_delta * sqrt_delta_pair,
+            inverse_sqrt_n * sqrt_n_pair,
+            inverse_joint * (sqrt_n_pair * sqrt_delta_pair))
+        value.source == value.conjugate_source == Q(1) &&
+            value.image == value.conjugate_image == field(1) ||
+            reject("coefficient image inverse identity changed")
+    end
+    _run_counted_progress_stage(progress, "CUNTZ_SOURCE_COEFFICIENT_REPLAY",
+            length(sources)) do advance
+        for (ordinal, value) in enumerate(values(sources))
+            embed(value.image) == value.source ||
+                reject("source coefficient image failed exact replay")
+            advance(("SOURCE_COEFFICIENT", ordinal))
+        end
+    end
+    started = time_ns()
+    (
+        invariants=(a=a, b=b, c=c, pairing=pairing),
+        inverse_delta=inverse_delta,
+        inverse_sqrt_delta=inverse_sqrt_delta,
+        inverse_sqrt_n=inverse_sqrt_n,
+        inverse_sqrt_n_sqrt_delta=inverse_joint,
+        conjugate_a_c=conj.(a .* Ref(c)),
+        source=value -> value.source,
+        register_source=value -> begin
+            register!(sources, value)
+            register!(sources, conj(value))
+        end,
+        register_derived=value -> begin
+            occurrences[] += 1
+            register!(derived, value)
+        end,
+        source_lookup=value -> sources[value],
+        source_zero=rational(0),
+        lookup=value -> derived[value].image,
+        path_lookup=value -> iszero(value) ? field(0) :
+            (haskey(derived, value) ? derived[value] : sources[value]).image,
+        zero=field(0),
+        advance=(state, ordinal, count) -> _emit_progress(
+            progress, "CUNTZ_COEFFICIENT_PROPAGATION", state,
+            state == "RETURNED" ? ordinal : ordinal - 1, count, started;
+            coordinate=("RHO_IMAGE", ordinal)),
+        finish=count -> begin
+            count == occurrences[] || reject("rho coefficient occurrence count changed")
+            _run_counted_progress_stage(progress, "CUNTZ_DERIVED_COEFFICIENT_REPLAY",
+                    length(derived)) do advance
+                for (ordinal, value) in enumerate(values(derived))
+                    embed(value.image) == value.source ||
+                        reject("derived coefficient image failed exact replay")
+                    advance(("DERIVED_COEFFICIENT", ordinal))
+                end
+            end
+        end,
+        row_advance=(_row, _count) -> nothing,
+    )
+end
+
+function _record_rho_coefficient_image!(state, canonical, mapped, label)
+    length(canonical.terms) == length(mapped) ||
+        reject("$label coefficient-image term count changed")
+    keys(canonical.terms) == keys(mapped) ||
+        reject("$label coefficient-image support changed")
+    for (key, value) in mapped
+        state.source(value) == canonical.terms[key] ||
+            reject("$label source term changed")
+        state.register_derived(value)
+    end
+    nothing
+end
+
 function _rho_generator_images(
-        invariants, s_generators, t_generators, unitary_adjoints)
+        invariants, s_generators, t_generators, unitary_adjoints;
+        coefficient_image=nothing, s_prefixes=nothing)
     n = invariants.order
     delta = invariants.delta
     sqrt_delta = sqrt(delta)
     sqrt_n = sqrt(Q(n))
+    inverse_delta = inv(delta)
+    inverse_sqrt_delta = inv(sqrt_delta)
+    inverse_sqrt_n = inv(sqrt_n)
+    inverse_sqrt_n_sqrt_delta = inv(sqrt_n * sqrt_delta)
+    conjugate_a_c = [
+        conj(invariants.a[z + 1] * invariants.c)
+        for z in 0:(n - 1)]
+    mapped_images = coefficient_image === nothing ? nothing : Any[]
     images = _CuntzElement[]
     for g in 0:(n - 1)
+        coefficient_image === nothing ||
+            coefficient_image.advance("STARTED", g + 1, 2n)
         summands = _CuntzElement[]
         for h in 0:(n - 1)
+            coefficient = inverse_delta * invariants.pairing[g + 1, h + 1]
             push!(summands, _scale(
-                inv(delta) * invariants.pairing[g + 1, h + 1],
-                s_generators[h + 1]))
+                coefficient, s_generators[h + 1]))
+            if coefficient_image !== nothing
+                mapped = coefficient_image.inverse_delta *
+                    coefficient_image.invariants.pairing[g + 1, h + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                coefficient_image.register_source(mapped)
+            end
         end
         for x in 0:(n - 1)
             y = mod(-(g + x), n)
+            coefficient = inverse_sqrt_delta *
+                invariants.a[mod(g + x, n) + 1]
             push!(summands, _scale(
-                inv(sqrt_delta) * invariants.a[mod(g + x, n) + 1],
+                coefficient,
                 _multiply(t_generators[x + 1], t_generators[y + 1])))
+            if coefficient_image !== nothing
+                mapped = coefficient_image.inverse_sqrt_delta *
+                    coefficient_image.invariants.a[mod(g + x, n) + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                coefficient_image.register_source(mapped)
+            end
         end
-        push!(images, _multiply(
-            _sum_elements(summands), unitary_adjoints[g + 1]))
+        source_sum = _sum_elements(summands)
+        s_prefixes === nothing || push!(s_prefixes, source_sum)
+        image = _multiply(source_sum, unitary_adjoints[g + 1])
+        push!(images, image)
+        if coefficient_image !== nothing
+            mapped = _multiply_grouped_coefficients(
+                source_sum, unitary_adjoints[g + 1];
+                coefficient_image=coefficient_image.source_lookup,
+                zero_value=coefficient_image.source_zero)
+            _record_rho_coefficient_image!(
+                coefficient_image, image, mapped, "rho image $(g + 1)")
+            push!(mapped_images, mapped)
+            coefficient_image.advance("RETURNED", g + 1, 2n)
+        end
     end
     for z in 0:(n - 1)
+        image_index = n + z + 1
+        coefficient_image === nothing ||
+            coefficient_image.advance("STARTED", image_index, 2n)
         summands = _CuntzElement[]
+        mapped_terms = coefficient_image === nothing ? nothing :
+            Dict{_Monomial,typeof(coefficient_image.source_zero)}()
         for h in 0:(n - 1), x in 0:(n - 1)
             coefficient =
                 conj(invariants.pairing[x + 1, h + 1]) *
-                invariants.c / (sqrt_n * sqrt_delta) *
+                invariants.c * inverse_sqrt_n_sqrt_delta *
                 invariants.pairing[z + 1, x + 1]
             push!(summands, _rank_one(
                 (_token_s(n, h),), (_token_t(n, x),), coefficient))
+            if coefficient_image !== nothing
+                mapped =
+                    conj(coefficient_image.invariants.pairing[x + 1, h + 1]) *
+                    coefficient_image.invariants.c *
+                    coefficient_image.inverse_sqrt_n_sqrt_delta *
+                    coefficient_image.invariants.pairing[z + 1, x + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                _insert!(mapped_terms,
+                    ((_token_s(n, h),), (_token_t(n, x),)), mapped)
+            end
         end
-        for x in 0:(n - 1), h in 0:(n - 1)
-            bprime = conj(invariants.a[z + 1] * invariants.c) /
-                sqrt_n * invariants.pairing[z + 1, x + 1]
-            coefficient = invariants.pairing[x + 1, h + 1] * bprime
-            push!(summands, _rank_one(
-                (_token_t(n, x), _token_s(n, h)),
-                (_token_s(n, h),), coefficient))
+        for x in 0:(n - 1)
+            bprime = conjugate_a_c[z + 1] * inverse_sqrt_n *
+                invariants.pairing[z + 1, x + 1]
+            mapped_bprime = coefficient_image === nothing ? nothing :
+                coefficient_image.conjugate_a_c[z + 1] *
+                coefficient_image.inverse_sqrt_n *
+                coefficient_image.invariants.pairing[z + 1, x + 1]
+            for h in 0:(n - 1)
+                coefficient = invariants.pairing[x + 1, h + 1] * bprime
+                push!(summands, _rank_one(
+                    (_token_t(n, x), _token_s(n, h)),
+                    (_token_s(n, h),), coefficient))
+                if coefficient_image !== nothing
+                    mapped = coefficient_image.invariants.pairing[
+                        x + 1, h + 1] * mapped_bprime
+                    coefficient_image.source(mapped) == coefficient ||
+                        reject("rho source coefficient image changed")
+                    _insert!(mapped_terms,
+                        ((_token_t(n, x), _token_s(n, h)),
+                         (_token_s(n, h),)), mapped)
+                end
+            end
         end
         for w in 0:(n - 1), x in 0:(n - 1)
             y = mod(w + x, n)
@@ -804,8 +1411,39 @@ function _rho_generator_images(
             push!(summands, _rank_one(
                 (_token_t(n, w), _token_t(n, x)),
                 (_token_t(n, y),), coefficient))
+            if coefficient_image !== nothing
+                mapped = coefficient_image.invariants.a[x + 1] *
+                    coefficient_image.invariants.b[mod(z - x, n) + 1] *
+                    coefficient_image.invariants.pairing[z + 1, y + 1]
+                coefficient_image.source(mapped) == coefficient ||
+                    reject("rho source coefficient image changed")
+                _insert!(mapped_terms,
+                    ((_token_t(n, w), _token_t(n, x)),
+                     (_token_t(n, y),)), mapped)
+            end
         end
-        push!(images, _sum_elements(summands))
+        image = _sum_elements(summands)
+        push!(images, image)
+        if coefficient_image !== nothing
+            _record_rho_coefficient_image!(
+                coefficient_image, image, mapped_terms,
+                "rho image $image_index")
+            push!(mapped_images, mapped_terms)
+            coefficient_image.advance("RETURNED", image_index, 2n)
+        end
+    end
+    if coefficient_image !== nothing
+        for (image_index, (source, mapped)) in enumerate(
+                zip(_star.(images), mapped_images))
+            mapped_adjoint = Dict(
+                (right, left) => conj(value)
+                for ((left, right), value) in mapped)
+            _record_rho_coefficient_image!(
+                coefficient_image, source, mapped_adjoint,
+                "rho adjoint $image_index")
+        end
+        coefficient_image.finish(
+            2 * sum(length(mapped) for mapped in mapped_images; init=0))
     end
     images
 end
@@ -814,7 +1452,10 @@ function _alpha(context, g, element::_CuntzElement)
     n = context.invariants.order
     terms = Dict{_Monomial,Exact}()
     for ((left, right), value) in element.terms
-        coefficient = value
+        # Accumulate the word's low-degree phase before touching its exact
+        # coefficient. In particular, a cancelling phase needs no QQBar
+        # multiplication of the potentially high-degree rho coefficient.
+        phase = Q(1)
         mapped_left = Int[]
         mapped_right = Int[]
         for token in left
@@ -822,7 +1463,7 @@ function _alpha(context, g, element::_CuntzElement)
                 push!(mapped_left, _token_s(n, mod(token - 1 + g, n)))
             else
                 z = token - n - 1
-                coefficient *= context.invariants.pairing[z + 1, g + 1]
+                phase *= context.invariants.pairing[z + 1, g + 1]
                 push!(mapped_left, token)
             end
         end
@@ -831,16 +1472,17 @@ function _alpha(context, g, element::_CuntzElement)
                 push!(mapped_right, _token_s(n, mod(token - 1 + g, n)))
             else
                 z = token - n - 1
-                coefficient *= conj(context.invariants.pairing[z + 1, g + 1])
+                phase *= conj(context.invariants.pairing[z + 1, g + 1])
                 push!(mapped_right, token)
             end
         end
-        _insert!(terms, (Tuple(mapped_left), Tuple(mapped_right)), coefficient)
+        _insert!(terms, (Tuple(mapped_left), Tuple(mapped_right)),
+            isone(phase) ? value : value * phase)
     end
     _CuntzElement(terms)
 end
 
-function _apply_images(element::_CuntzElement, images)
+function _apply_images(element::_CuntzElement, images; advance=nothing)
     cache = Dict{_Word,_CuntzElement}(() => _one_element())
     function word_image(word)
         get!(cache, word) do
@@ -852,14 +1494,189 @@ function _apply_images(element::_CuntzElement, images)
         end
     end
     terms = _CuntzElement[]
-    for ((left, right), value) in element.terms
+    for (ordinal, ((left, right), value)) in enumerate(element.terms)
+        advance === nothing || advance(("RHO_ACTION_TERM", ordinal,
+            "input_terms", length(element.terms)))
+        pair_advance = advance === nothing ? nothing :
+            (completed, total) -> advance(("RHO_ACTION_TERM", ordinal,
+                "input_terms", length(element.terms), "examined_word_pairs", completed,
+                "total_word_pairs", total))
         push!(terms, _scale(value, _multiply(
-            word_image(left), _star(word_image(right)))))
+            word_image(left), _star(word_image(right)); pair_advance=pair_advance)))
     end
     _sum_elements(terms)
 end
 
-function _build_context(invariants, advance, progress)
+function _check_rho_orthogonality(
+        rho_images, rho_adjoints, alphabet_size, advance, progress,
+        coefficient_image)
+    for left in 1:alphabet_size, right in 1:alphabet_size
+        pair_profile = (
+            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
+            "left_terms", length(rho_adjoints[left].terms),
+            "right_terms", length(rho_images[right].terms))
+        progress === nothing || advance((
+            pair_profile..., "GROUPED_EXACT_MULTIPLY",
+            "matched_contributions_classified", 0);
+            observe_only=true, periodic_only=true)
+        matched_advance = progress === nothing ? nothing :
+            completed -> advance((
+                pair_profile..., "GROUPED_EXACT_MULTIPLY",
+                "matched_contributions_classified", completed);
+                observe_only=true, periodic_only=true)
+        grouped_advance = progress === nothing ? nothing :
+            coordinate -> advance((pair_profile..., coordinate...);
+                observe_only=true, periodic_only=true)
+        scalar, term_count = if coefficient_image === nothing
+            product = _multiply_grouped_exact(
+                rho_adjoints[left], rho_images[right];
+                matched_contribution_advance=matched_advance,
+                grouped_stage_advance=grouped_advance)
+            (_scalar_value(product, alphabet_size), length(product.terms))
+        else
+            terms = _multiply_grouped_coefficients(
+                rho_adjoints[left], rho_images[right];
+                coefficient_image=coefficient_image.lookup,
+                zero_value=coefficient_image.zero,
+                matched_contribution_advance=matched_advance,
+                grouped_stage_advance=grouped_advance)
+            (_scalar_value_terms(terms, alphabet_size, coefficient_image.zero),
+             length(terms))
+        end
+        progress === nothing || advance((
+            pair_profile..., "SCALAR_REDUCTION", "product_terms", term_count);
+            observe_only=true, periodic_only=true)
+        expected = coefficient_image === nothing ?
+            (left == right ? Q(1) : Q(0)) :
+            (left == right ? one(coefficient_image.zero) : coefficient_image.zero)
+        scalar == expected ||
+            reject("rho images do not preserve Cuntz orthogonality")
+        advance(("RHO_ORTHOGONALITY", left, right))
+        if coefficient_image !== nothing && right == alphabet_size
+            GC.gc(true)
+            coefficient_image.row_advance(left, alphabet_size)
+        end
+    end
+    nothing
+end
+
+function _check_rho_orthogonality_and_range(
+        rho_images, alphabet_size, unitary_adjoint_count,
+        advance, progress, coefficient_image)
+    rho_adjoints = _star.(rho_images)
+    advance((
+        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
+        "pair_checks", alphabet_size^2,
+        "cached_rho_adjoint_count", length(rho_adjoints),
+        "cached_unitary_adjoint_count", unitary_adjoint_count);
+        observe_only=true)
+    _check_rho_orthogonality(
+        rho_images, rho_adjoints, alphabet_size, advance, progress,
+        coefficient_image)
+    advance((
+        "ACTIVE_RHO_RANGE_SUM",
+        "image_count", length(rho_images),
+        "cached_rho_adjoint_count", length(rho_adjoints));
+        observe_only=true)
+    if coefficient_image === nothing
+        range_sum = _sum_elements(
+            _multiply(rho_images[index], rho_adjoints[index])
+            for index in eachindex(rho_images))
+        _assert_equal(range_sum, _one_element(), alphabet_size,
+            "rho images do not preserve the Cuntz range sum")
+    else
+        product_advance = progress === nothing ? nothing :
+            function(stage)
+                coordinate = if stage.state == "STARTED"
+                    (
+                        "ACTIVE_RHO_RANGE_PRODUCT_CONTRIBUTIONS",
+                        stage.ordinal,
+                        "image_count", stage.count,
+                        "image_terms", stage.left_terms,
+                        "adjoint_terms", stage.right_terms,
+                    )
+                elseif stage.state == "RETURNED"
+                    (
+                        "RHO_RANGE_PRODUCT_CONTRIBUTIONS_RETURNED",
+                        stage.ordinal,
+                        "image_count", stage.count,
+                        "matched_contributions",
+                        stage.matched_contributions,
+                        "accumulated_output_keys",
+                        stage.accumulated_output_keys,
+                    )
+                else
+                    reject("grouped range product state changed")
+                end
+                advance(coordinate; observe_only=true)
+            end
+        terminal_stages = Set((
+            "GROUPED_EXACT_CLASSIFICATION_RETURNED",
+            "GROUPED_EXACT_VALUE_INTERNING_RETURNED",
+            "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED",
+        ))
+        grouped_advance = progress === nothing ? nothing :
+            function(coordinate)
+                terminal = coordinate[1] in terminal_stages
+                tag = terminal ?
+                    "RHO_RANGE_GLOBAL_STAGE_RETURNED" :
+                    "ACTIVE_RHO_RANGE_GLOBAL_STAGE"
+                advance((tag, coordinate...);
+                    observe_only=true, periodic_only=!terminal)
+            end
+        range_scalar = _scalar_value_grouped_coefficients(
+            collect(zip(rho_images, rho_adjoints)), alphabet_size;
+            coefficient_image=coefficient_image.lookup,
+            zero_value=coefficient_image.zero,
+            grouped_stage_advance=grouped_advance,
+            product_stage_advance=product_advance)
+        range_scalar == one(coefficient_image.zero) ||
+            reject("rho images do not preserve the Cuntz range sum")
+    end
+    advance(("RHO_RANGE_SUM",))
+    nothing
+end
+
+function _check_rho_covariance(context, advance)
+    n = context.invariants.order
+    alphabet_size = context.alphabet_size
+    unitaries = context.unitaries
+    rho_images = context.rho_images
+    generators = vcat(context.s_generators, context.t_generators)
+    advance((
+        "ACTIVE_RHO_COVARIANCE_BLOCK",
+        "pair_checks", n * alphabet_size,
+        "relation_checks", 2 * n * alphabet_size,
+        "unitary_max_terms",
+        maximum(length(unitary.terms) for unitary in unitaries),
+        "rho_min_terms",
+        minimum(length(image.terms) for image in rho_images),
+        "rho_max_terms",
+        maximum(length(image.terms) for image in rho_images));
+        observe_only=true)
+    for g in 0:(n - 1)
+        action = _matrix_unit_action(unitaries[g + 1], alphabet_size)
+        for token in 1:alphabet_size
+            _assert_equal(
+                _alpha(context, g, rho_images[token]), rho_images[token],
+                alphabet_size, "alpha_g rho = rho covariance failed")
+            advance(("ALPHA_RHO_COVARIANCE", g, token))
+            rho_after_alpha = _apply_images(
+                _alpha(context, g, generators[token]), rho_images)
+            conjugated_rho = _conjugate_matrix_units(
+                rho_images[token], action; advance=advance,
+                coordinate=("RHO_ALPHA_COVARIANCE", g, token))
+            _assert_equal(
+                rho_after_alpha, conjugated_rho, alphabet_size,
+                "rho alpha_g = Ad(U_g) rho covariance failed")
+            advance(("RHO_ALPHA_COVARIANCE", g, token))
+        end
+    end
+    nothing
+end
+
+function _build_context(
+        invariants, advance, progress; coefficient_image=nothing)
     n = invariants.order
     alphabet_size = 2 * n
     s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
@@ -905,9 +1722,10 @@ function _build_context(invariants, advance, progress)
         "image_count", alphabet_size,
         "cached_unitary_adjoint_count", length(unitary_adjoints));
         observe_only=true)
+    rho_s_prefixes = _CuntzElement[]
     rho_images = _rho_generator_images(
-        invariants, s_generators, t_generators, unitary_adjoints)
-    rho_adjoints = _star.(rho_images)
+        invariants, s_generators, t_generators, unitary_adjoints;
+        coefficient_image=coefficient_image, s_prefixes=rho_s_prefixes)
     context = (
         invariants = invariants,
         alphabet_size = alphabet_size,
@@ -915,72 +1733,18 @@ function _build_context(invariants, advance, progress)
         t_generators = t_generators,
         unitaries = unitaries,
         rho_images = rho_images,
+        rho_s_prefixes = rho_s_prefixes,
     )
 
-    advance((
-        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-        "pair_checks", alphabet_size^2,
-        "cached_rho_adjoint_count", length(rho_adjoints),
-        "cached_unitary_adjoint_count", length(unitary_adjoints));
-        observe_only=true)
-    for left in 1:alphabet_size, right in 1:alphabet_size
-        pair_profile = (
-            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
-            "left_terms", length(rho_adjoints[left].terms),
-            "right_terms", length(rho_images[right].terms))
-        progress === nothing || advance((
-            pair_profile..., "GROUPED_EXACT_MULTIPLY",
-            "matched_contributions_classified", 0);
-            observe_only=true, periodic_only=true)
-        matched_contribution_advance = progress === nothing ? nothing :
-            completed -> advance((
-                pair_profile..., "GROUPED_EXACT_MULTIPLY",
-                "matched_contributions_classified", completed);
-                observe_only=true, periodic_only=true)
-        grouped_stage_advance = progress === nothing ? nothing :
-            coordinate -> advance((pair_profile..., coordinate...);
-                observe_only=true, periodic_only=true)
-        product = _multiply_grouped_exact(
-            rho_adjoints[left], rho_images[right];
-            matched_contribution_advance=matched_contribution_advance,
-            grouped_stage_advance=grouped_stage_advance)
-        progress === nothing || advance((
-            pair_profile..., "SCALAR_REDUCTION",
-            "product_terms", length(product.terms));
-            observe_only=true, periodic_only=true)
-        _scalar_value(product, alphabet_size) ==
-            (left == right ? Q(1) : Q(0)) ||
-            reject("rho images do not preserve Cuntz orthogonality")
-        advance(("RHO_ORTHOGONALITY", left, right))
-    end
-    advance((
-        "ACTIVE_RHO_RANGE_SUM",
-        "image_count", length(rho_images),
-        "cached_rho_adjoint_count", length(rho_adjoints));
-        observe_only=true)
-    range_sum = _sum_elements(
-        _multiply(rho_images[index], rho_adjoints[index])
-        for index in eachindex(rho_images))
-    _assert_equal(range_sum, _one_element(), alphabet_size,
-        "rho images do not preserve the Cuntz range sum")
-    advance(("RHO_RANGE_SUM",))
+    _check_rho_orthogonality_and_range(
+        rho_images, alphabet_size, length(unitary_adjoints),
+        advance, progress, coefficient_image)
+    # Range-only adjoints and coefficient-image callbacks have left their
+    # private phase; reclaim them before specializing covariance.
+    coefficient_image = nothing
+    GC.gc(true)
 
-    generators = vcat(s_generators, t_generators)
-    for g in 0:(n - 1), token in 1:alphabet_size
-        _assert_equal(
-            _alpha(context, g, rho_images[token]), rho_images[token],
-            alphabet_size, "alpha_g rho = rho covariance failed")
-        advance(("ALPHA_RHO_COVARIANCE", g, token))
-        rho_after_alpha = _apply_images(
-            _alpha(context, g, generators[token]), rho_images)
-        conjugated_rho = _multiply(
-            _multiply(unitaries[g + 1], rho_images[token]),
-            unitary_adjoints[g + 1])
-        _assert_equal(
-            rho_after_alpha, conjugated_rho, alphabet_size,
-            "rho alpha_g = Ad(U_g) rho covariance failed")
-        advance(("RHO_ALPHA_COVARIANCE", g, token))
-    end
+    _check_rho_covariance(context, advance)
     context
 end
 
@@ -1007,17 +1771,163 @@ function _inclusion_basis(context, left, right, target)
     _CuntzElement[]
 end
 
-function _object_action(context, object, element)
+function _object_action(context, object, element; advance=nothing)
     object < context.invariants.order ?
         _alpha(context, object, element) :
-        _apply_images(element, context.rho_images)
+        _apply_images(element, context.rho_images; advance=advance)
+end
+
+function _rho_unitary_image(context, g)
+    invariants = context.invariants
+    n = invariants.order
+    0 <= g < n || reject("rho unitary index changed")
+    s, t, u = context.s_generators, context.t_generators, context.unitaries
+    pieces = [_multiply(s[mod(h - g, n) + 1], _star(s[h + 1]))
+              for h in 0:(n - 1)]
+    for w in 0:(n - 1)
+        phase = invariants.a[g + 1] * conj(invariants.pairing[g + 1, w + 1])
+        push!(pieces, _scale(phase, _multiply(
+            _multiply(t[mod(w + g, n) + 1], u[g + 1]), _star(t[w + 1]))))
+    end
+    _sum_elements(pieces)
+end
+
+function _check_rho_unitary_generator(context, expected, image, advance)
+    n = context.invariants.order
+    n > 1 || reject("nontrivial cyclic generator required")
+    # All source and rho coefficients already have exactly replayed images.
+    # Extend that same map by products/signs, rejecting inconsistent collisions;
+    # neither new algebraic roots nor an approximate embedding are introduced.
+    lookup = Dict{Exact,typeof(image.zero)}(Q(0) => image.zero, Q(1) => one(image.zero))
+    function remember(raw, value)
+        haskey(lookup, raw) && lookup[raw] != value &&
+            reject("rho unitary acquired inconsistent coefficient coordinates")
+        lookup[raw] = value
+    end
+    for element in context.rho_images, value in values(element.terms)
+        remember(value, image.path_lookup(value))
+        remember(conj(value), image.path_lookup(conj(value)))
+    end
+    pairs = Tuple{_CuntzElement,_CuntzElement}[]
+    for (ordinal, ((left, right), weight)) in enumerate(context.unitaries[2].terms)
+        length(left) == length(right) == 1 ||
+            reject("unitary matrix-unit support changed")
+        source = context.rho_images[only(left)]
+        weight_image = image.path_lookup(weight)
+        for value in values(source.terms)
+            remember(weight * value, weight_image * image.path_lookup(value))
+        end
+        push!(pairs, (_scale(weight, source), _star(context.rho_images[only(right)])))
+        advance(("RHO_UNITARY_PRODUCT", ordinal, "total", 2n);
+            observe_only=true, periodic_only=true)
+    end
+    for w in 0:(n - 1)
+        weight = context.invariants.a[2] * conj(context.invariants.pairing[2, w + 1])
+        weight_image = image.invariants.a[2].image *
+            image.invariants.pairing[2, w + 1].conjugate_image
+        for value in values(context.unitaries[2].terms)
+            remember(weight * value, weight_image * image.path_lookup(value))
+        end
+    end
+    for value in values(expected.terms)
+        haskey(lookup, value) || reject("unmapped rho unitary coefficient")
+        remember(-value, -lookup[value])
+    end
+    push!(pairs, (_scale(Q(-1), expected), _one_element()))
+    value = _scalar_value_grouped_coefficients(pairs, context.alphabet_size;
+        coefficient_image=value -> lookup[value], zero_value=image.zero,
+        grouped_stage_advance=coordinate -> advance(coordinate; observe_only=true,
+            periodic_only=!startswith(first(coordinate), "GROUPED_")))
+    iszero(value) || reject("complete rho unitary generator identity failed")
+    nothing
+end
+
+"""Check a cyclic generating relation before replacing expanded rho(U_g).
+
+The complete context has established the U group law and that rho is a unital
+*-homomorphism. The explicit W_g above acts on every Cuntz generator as
+W_g S_h = S_(h-g) and W_g T_w = p(g,w) T_(w+g) U_g, where
+p(g,w) = a(g) conjugate(pairing(g,w)). Complete range and the checked phase
+recurrences give W_1 W_h = W_(h+1). Thus W_0 = 1 and the full operator identity
+W_1 = rho(U_1) imply every W_g = rho(U_g), with no sampled F equations.
+"""
+function _checked_rho_unitary_images(context, image, progress)
+    n = context.invariants.order
+    n > 1 || reject("nontrivial cyclic generator required")
+    _run_counted_progress_stage(progress, "CUNTZ_RHO_UNITARY_REPLAY", n^2 + 2) do advance
+        images = [_rho_unitary_image(context, g) for g in 0:(n - 1)]
+        _assert_equal(images[1], _one_element(), context.alphabet_size,
+            "rho unitary identity element changed")
+        advance(("RHO_UNITARY_IDENTITY", 0))
+        _check_rho_unitary_generator(context, images[2], image, advance)
+        advance(("RHO_UNITARY_GENERATOR", 1))
+        invariants = context.invariants
+        phase(g, w) = invariants.a[mod(g, n) + 1] *
+            conj(invariants.pairing[mod(g, n) + 1, mod(w, n) + 1])
+        for h in 0:(n - 1), w in 0:(n - 1)
+            phase(h + 1, w) == phase(h, w) * phase(1, w + h) ||
+                reject("rho unitary cyclic phase recurrence failed")
+            advance(("RHO_UNITARY_PHASE_RECURRENCE", h, w))
+        end
+        images
+    end
+end
+
+function _pure_word_path_image(left_paths, right_basis, lookup, zero_value)
+    words = _Word[]
+    for path in left_paths
+        length(path[4].terms) == 1 || reject("left path is not one pure word")
+        (left, right), coefficient = only(path[4].terms)
+        isempty(right) && isone(coefficient) || reject("left path is not a unit word")
+        push!(words, left)
+    end
+    for i in eachindex(words), j in eachindex(words)
+        i == j && continue
+        _matching_prefix(words[i], words[j]) &&
+            reject("pure left paths are not prefix-free")
+    end
+    allowed = Set(words)
+    for vector in right_basis, ((left, right), _coefficient) in vector.terms
+        isempty(right) && left in allowed ||
+            reject("right path is outside the complete pure-word span")
+    end
+    # Source and conjugate coordinates were exactly replayed before context
+    # acceptance. Transport each sparse right path once, not once per F row.
+    images = [Dict(left => lookup(coefficient)
+        for ((left, _right), coefficient) in vector.terms) for vector in right_basis]
+    adjoints = [Dict(left => lookup(conj(coefficient))
+        for ((left, _right), coefficient) in vector.terms) for vector in right_basis]
+    (; words, images, adjoints, zero=zero_value)
 end
 
 function _path_coordinates(
-        context, basis, adjoint_basis, value, advance, prefix)
+        context, basis, adjoint_basis, value, advance, prefix;
+        pure_word_image=nothing)
     alphabet_size = context.alphabet_size
     length(adjoint_basis) == length(basis) ||
         reject("fusion path adjoint-basis dimension changed")
+    if pure_word_image !== nothing
+        length(value.terms) == 1 || reject("pure-word path changed")
+        (word, right), weight = only(value.terms)
+        isempty(right) && isone(weight) && word in pure_word_image.words ||
+            reject("pure-word coordinate request changed")
+        coefficients = Exact[]
+        replay = Dict{_Word,typeof(pure_word_image.zero)}()
+        for index in eachindex(basis)
+            push!(coefficients, conj(get(basis[index].terms, (word, ()), Q(0))))
+            coefficient = get(pure_word_image.adjoints[index], word, pure_word_image.zero)
+            if !iszero(coefficient)
+                for (target, entry) in pure_word_image.images[index]
+                    _insert!(replay, target, coefficient * entry)
+                end
+            end
+            advance((prefix..., "PATH_COORDINATE", index))
+        end
+        replay == Dict(word => one(pure_word_image.zero)) ||
+            reject("fusion paths do not span the same exact intertwiner")
+        advance((prefix..., "PATH_REPLAY"))
+        return coefficients
+    end
     coefficients = Exact[]
     for (index, adjoint) in enumerate(adjoint_basis)
         push!(coefficients, _scalar_value(
@@ -1058,13 +1968,20 @@ function _construct_validated_cyclic_near_group_category(
         invariants;
         ring=nothing,
         category=nothing,
-        progress=nothing)
+        progress=nothing,
+        coefficient_image=nothing)
     _require_invariant_fields(invariants)
     n = invariants.order
     context_checks = 9 * n^2 + 2 * n + 1
     context = _run_counted_progress_stage(
-        advance -> _build_context(invariants, advance, progress), progress,
+        advance -> _build_context(
+            invariants, advance, progress;
+            coefficient_image=coefficient_image),
+        progress,
         "CUNTZ_ENDOMORPHISM_REPLAY", context_checks)
+    rho_unitary_images = n > 1 && coefficient_image !== nothing &&
+            hasproperty(coefficient_image, :path_lookup) ?
+        _checked_rho_unitary_images(context, coefficient_image, progress) : nothing
     objects = collect(0:n)
     rho = n
     labels = [object == rho ? "rho" : "g$object" for object in objects]
@@ -1165,9 +2082,19 @@ function _construct_validated_cyclic_near_group_category(
                 end
                 acted_first_bases = Dict{Int,Vector{_CuntzElement}}()
                 for (f, first_basis) in right_action_plan
-                    acted_first_bases[f] = [
-                        _object_action(context, a, first_map)
-                        for first_map in first_basis]
+                    action_advance = progress === nothing ? nothing :
+                        coordinate -> exact_advance((a, b, c, f, coordinate...);
+                            observe_only=true, periodic_only=true)
+                    acted_first_bases[f] = if a == b == rho && c < rho &&
+                            rho_unitary_images !== nothing
+                        f == rho && length(first_basis) == 1 &&
+                            only(first_basis).terms == context.unitaries[c + 1].terms ||
+                            reject("rho unitary inclusion basis changed")
+                        [rho_unitary_images[c + 1]]
+                    else
+                        [_object_action(context, a, first_map; advance=action_advance)
+                         for first_map in first_basis]
+                    end
                 end
                 for d in objects
                     left_path_dimension = sum(
@@ -1215,7 +2142,11 @@ function _construct_validated_cyclic_near_group_category(
                             for (delta, second_map) in enumerate(second_basis)
                                 push!(right_paths, (
                                     f, gamma, delta,
-                                    _multiply(acted_first_map, second_map)))
+                                    # rho(S_g) = prefix_g U_g*. The context
+                                    # already checked U_g* U_g = 1 exactly.
+                                    a == b == c == d == rho && f < rho ?
+                                        context.rho_s_prefixes[f + 1] :
+                                        _multiply(acted_first_map, second_map)))
                             end
                         end
                     end
@@ -1225,12 +2156,21 @@ function _construct_validated_cyclic_near_group_category(
                     right_basis = [path[4] for path in right_paths]
                     right_adjoint_basis = [
                         _star(vector) for vector in right_basis]
+                    pure_word_image = if a == b == c == d == rho &&
+                            coefficient_image !== nothing &&
+                            hasproperty(coefficient_image, :path_lookup)
+                        _pure_word_path_image(left_paths, right_basis,
+                            coefficient_image.path_lookup, coefficient_image.zero)
+                    else
+                        nothing
+                    end
                     for (left_ordinal, (e, alpha, beta, left_map)) in
                             enumerate(left_paths)
                         coefficients = _path_coordinates(
                             context, right_basis, right_adjoint_basis,
                             left_map, exact_advance,
-                            (block_prefix..., "LEFT_PATH", left_ordinal))
+                            (block_prefix..., "LEFT_PATH", left_ordinal);
+                            pure_word_image=pure_word_image)
                         for (index, (f, gamma, delta, _right_map)) in
                                 enumerate(right_paths)
                             block = get!(

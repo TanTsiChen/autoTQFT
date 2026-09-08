@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import hashlib
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import tempfile
 
 import canonical_identity as CI
@@ -36,7 +36,7 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 
 
 class SurvivorCategoryV2HandoffRejected(ValueError):
@@ -196,7 +196,10 @@ def _loads_closed_object_implementation(raw):
         logical_names.append(logical_name)
         artifact_ids.append(reference["artifact_id"])
     if (
-            tuple(logical_names) != tuple(sorted(OBJECT._COMPONENT_FILES)) or
+            not logical_names or logical_names != sorted(set(logical_names)) or
+            any(PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or
+                PurePosixPath(name).as_posix() != name or "\\" in name
+                for name in logical_names) or
             len(artifact_ids) != len(set(artifact_ids))):
         _reject("Z5 closed-object implementation closure changed")
     expected_id = "closed-object-implementation-sha256-" + hashlib.sha256(

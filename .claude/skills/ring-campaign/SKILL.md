@@ -1,18 +1,18 @@
 ---
 name: ring-campaign
-description: Launch, resume or smoke-test an autoTQFT production/certificate campaign (ring_pipeline.py or s2_campaign.py) with the correct jobs/budget/isolation flags. Use whenever running rings through the pipeline, minting spines/edges, or running strata/hexagon certificate sweeps - the harnesses are named in the plan (parallelism rule 9), never improvised.
+description: Launch, resume or smoke-test the retained autoTQFT production ring pipeline with the correct jobs/budget/isolation flags. Use whenever running rings through the pipeline; the harness is named in the plan (parallelism rule 9), never improvised.
 ---
 
 # Running a campaign
 
-Both drivers implement the general parallelism rules (docs/design/ring-pipeline.md): process-
+The retained driver implements the general parallelism rules (docs/design/ring-pipeline.md): process-
 per-item isolation (Singular's kernel is not thread-safe — the process IS the correctness
 grain), single-writer output, honest TIMEOUT/MEM lanes, idempotent resume. Serial runs are
 for validation-scale smoke tests only.
 
-Environment (both): `JULIA_BIN` (default julia), `JULIA_VERIFY_PROJECT` (default
-prototype/jl). `JULIA_DEPOT_PATH` passes through in both drivers; `JULIA_SYSIMAGE` is
-honored by both drivers when set (each adds `-J`).
+Environment: `JULIA_BIN` (default julia), `JULIA_VERIFY_PROJECT` (default
+prototype/jl). `JULIA_DEPOT_PATH` passes through; `JULIA_SYSIMAGE` is
+honored when set (the driver adds `-J`).
 Sysimage: check `prototype/jl/latest_sysimage.sh`. Python side: `python3` from PATH
 (machine-local setup lives in gitignored `.autotqft/env.local`, never in committed files).
 
@@ -90,19 +90,6 @@ For the retained historical-NOCAT claim, the manifest-bound foreground entry
 is `python3 prototype/nocat_recert.py run --manifest <manifest> --spec-dir
 <spec-dir> --run <run-dir>`. Run that command from its frozen safe copy inside
 `tmux`; re-running it against the same root is the only resume operation.
-
-## Certificate campaigns — `prototype/s2_campaign.py`
-
-```
-python3 s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
-                      --code <snapshot-prototype-dir> [--jobs 0] [--budget SECONDS|0] <items...>
-```
-
-- `--code` points at a CODE SNAPSHOT (rule 10: campaigns launch from a snapshot, never the
-  mutable working tree). Governed positive-strata runs additionally bind each declared
-  spec hash. Items are spec files for ring/hex, RING IDS for spine/edges.
-- Per-item budget expiry appends a resumable TIMEOUT_BUDGET row; relaunch skips non-TIMEOUT
-  keys. `WITNESS_DIR` passes through for witness emission.
 
 ## After any campaign
 

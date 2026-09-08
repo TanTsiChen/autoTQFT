@@ -42,6 +42,7 @@ using .Verify
 using .GaugeClasses
 import .MatrixGaugeWitnessDualBasis
 import .Solve
+import .Verify: CoefficientFields
 import Singular, Nemo, SHA
 
 const SparsePolys = Solve.SparsePolys
@@ -170,7 +171,7 @@ function _stderr_progress_callback(
                 stderr,
                 string(
                     PROGRESS_PREFIX,
-                    Solve._cjson(document), "\n"))
+                    Solve.canonical_json(document), "\n"))
             flush(stderr)
         catch
             nothing
@@ -1220,7 +1221,7 @@ function _replay_distinct_certificate_loaded(
                 certificate["target_to_source_labels"])
         _valid_based_ring_isomorphism(A, B, sigma) || return false
         braided = profile == "braided_fusion_category"
-        home = Solve.coefficient_home_from_descriptor(
+        home = CoefficientFields.coefficient_home_from_descriptor(
             _pair_values(A, B, braided),
             certificate["coeff_field"])
         system = _gauge_layout(
@@ -1745,7 +1746,7 @@ end
 function _decide_loaded(
         A::PairSide, B::PairSide, profile;
         progress = nothing,
-        coefficient_home_constructor = Solve.coefficient_home)
+        coefficient_home_constructor = CoefficientFields.coefficient_home)
     braided = profile == "braided_fusion_category"
 
     _emit_progress(
@@ -1999,14 +2000,14 @@ end
 
 """Internal proved-parent pair entry with an injectable coefficient-home route.
 
-The public entry below always supplies `Solve.coefficient_home`.  The injection
+The public entry below always supplies `CoefficientFields.coefficient_home`.  The injection
 exists only so a separately labelled experiment can run the unchanged
 downstream pair proposition with a qualified non-default exact constructor.
 """
 function _decide_proved_pair(
         candidate_path, reference_path, profile, parent_pair_path;
         progress = nothing,
-        coefficient_home_constructor = Solve.coefficient_home)
+        coefficient_home_constructor = CoefficientFields.coefficient_home)
     profile in ("fusion_category",
                 "braided_fusion_category") ||
         return _result(
@@ -2100,7 +2101,7 @@ function decide_proved_pair(
     _decide_proved_pair(
         candidate_path, reference_path, profile, parent_pair_path;
         progress = progress,
-        coefficient_home_constructor = Solve.coefficient_home)
+        coefficient_home_constructor = CoefficientFields.coefficient_home)
 end
 
 end # module

@@ -1,4 +1,4 @@
-"""Primary exact receipt contract for one closed scalar braided object."""
+"""Primary exact receipt contract for one closed fusion or braided object."""
 
 from __future__ import annotations
 

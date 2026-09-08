@@ -3,7 +3,7 @@
 
 using SHA
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -19,7 +19,7 @@ include(joinpath(
 
 using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedExperimentArtifact
-using .Solve
+using .Verify
 
 length(ARGS) == 4 || error(
     "usage: cyclic_near_group_seed_llm_proposal_import.jl " *
@@ -68,4 +68,4 @@ summary = Dict{String,Any}(
     "writer_authority" => false,
     "product_authority" => false,
 )
-print(stdout, Solve._cjson(summary), "\n")
+print(stdout, Verify.SpecIO.canonical_json(summary), "\n")

@@ -4,6 +4,8 @@ This module is deliberately split at a hard authority boundary:
 
 * `refine_b_seed` is a numerical, heuristic proposer.  Its convergence status
   is never a mathematical verdict.
+* `recognize_b_approximation` proposes exact algebraic coordinates without
+  checking the source equations. Its result remains untrusted compiler input.
 * `exactify_b_approximation` uses FLINT algebraic-number recognition only to
   propose `QQBar` coordinates, then accepts them only when the unchanged exact
   cyclic near-group residual checker proves every equation is zero.
@@ -31,6 +33,7 @@ export BSeedRefinement,
        refine_b_seed,
        refine_cyclic_phase_seed,
        refine_linear_b_seed,
+       recognize_b_approximation,
        exactify_b_approximation
 
 const Cuntz = CyclicNearGroupCuntzCategory
@@ -817,26 +820,24 @@ function _recognition_box(center, radius, precision_bits)
     complex_field(real_box, imaginary_box)
 end
 
-"""Recognize every approximate coordinate and prove all exact `b` equations.
+"""Recognize every approximate coordinate as an untrusted exact proposal.
 
 The enclosure radius guides FLINT candidate recognition; it is not asserted as
 a certified numerical error bound.  Consequently, recognition alone has no
-authority.  The returned value exists only after the independent exact target
-checker reports literal `QQBar` zero for every residual.
+validity authority. The full source checker remains mandatory unless equality
+with an already completed, validated mathematical input is separately proved.
+No numerical iterate, partial recognition state or verification state is saved.
 """
-function exactify_b_approximation(
+function recognize_b_approximation(
         branch::Target.CyclicNearGroupBranch, approximation;
         precision_bits=512,
         enclosure_radius=ldexp(one(BigFloat),
             -min(112, div(precision_bits, 3))),
         recognition_schedule=[(4, 32), (8, 64), (16, 64), (32, 64)],
-        source_branch=Target.branch_key(branch), progress=nothing)
+        progress=nothing)
     _require_precision(precision_bits)
     enclosure_radius > 0 || reject("enclosure radius must be positive")
     parameters = _recognition_schedule(recognition_schedule, precision_bits)
-    source_branch isa AbstractString && !isempty(source_branch) ||
-        reject("source branch must be a nonempty string")
-
     setprecision(BigFloat, precision_bits) do
         values = _require_seed(branch, approximation)
         exact_b = Exact[-inv(branch.delta)]
@@ -881,26 +882,39 @@ function exactify_b_approximation(
                 coordinate=coordinate - 1)
         end
 
-        invariants = try
-            Target.complete_invariants(
-                branch, exact_b; source_branch=source_branch,
-                progress=progress)
-        catch error
-            error isa InterruptException && rethrow(error)
-            error isa ErrorException && startswith(
-                error.msg, "cyclic near-group Cuntz construction:") ||
-                rethrow(error)
-            _emit_progress(
-                progress, phase, "FAILED", unknown_coordinate_count,
-                unknown_coordinate_count, started_ns)
-            reject("recognized coordinates failed the exact b equations")
-        end
         _emit_progress(
             progress, phase, "RETURNED", unknown_coordinate_count,
             unknown_coordinate_count, started_ns)
-        ExactBReconstruction(
-            exact_b, used, BigFloat(enclosure_radius), invariants)
+        (b=exact_b, recognition_parameters=used,
+         enclosure_radius=BigFloat(enclosure_radius))
     end
+end
+
+"""Recognize every coordinate, then prove all exact source equations.
+
+Unlike recognition alone, this existing strict entrypoint returns only after
+the unchanged exact target checker reports literal zero for every residual.
+The recognition stage reports its own return before source validation starts;
+validation failure therefore cannot be mistaken for failed root recognition.
+"""
+function exactify_b_approximation(
+        branch::Target.CyclicNearGroupBranch, approximation;
+        source_branch=Target.branch_key(branch), progress=nothing, options...)
+    source_branch isa AbstractString && !isempty(source_branch) ||
+        reject("source branch must be a nonempty string")
+    recognized = recognize_b_approximation(
+        branch, approximation; progress=progress, options...)
+    invariants = try
+        Target.complete_invariants(
+            branch, recognized.b; source_branch=source_branch, progress=progress)
+    catch error
+        error isa InterruptException && rethrow(error)
+        error isa ErrorException && startswith(
+            error.msg, "cyclic near-group Cuntz construction:") || rethrow(error)
+        reject("recognized coordinates failed the exact b equations")
+    end
+    ExactBReconstruction(recognized.b, recognized.recognition_parameters,
+        recognized.enclosure_radius, invariants)
 end
 
 end

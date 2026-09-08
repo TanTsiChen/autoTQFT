@@ -59,6 +59,8 @@ _IMPLEMENTATION_FILES = (
     "prototype/jl/src/IdentityDomainRegistry.jl",
     "prototype/jl/src/Spine.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "rings/category_l0_multfree_ranks_1_7_release_v1.json",

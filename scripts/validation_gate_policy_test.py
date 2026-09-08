@@ -68,8 +68,6 @@ def main():
             module.CURRENT_DEVELOPMENT_SENTINEL):
         assert prepush_text.count(retained) == 1
     assert module.PREDECESSOR_PROPOSAL_ADAPTER not in prepush_text
-    assert module.PREDECESSOR_DEVELOPMENT_SENTINEL not in prepush_text
-    assert module.FULL_OWN_CANON_INTEGRATION not in prepush_text
     assert os.path.isfile(os.path.join(
         module.REPO, "prototype", module.PREDECESSOR_PROPOSAL_ADAPTER))
     inventory_command = (
@@ -101,7 +99,6 @@ def main():
             "kb_ingest_test.py",
             "kb_native_ingest_boundary_test.py",
             "based_ring_canonical_lrat_test.py",
-            "based_ring_canonical_evidence_package_test.py",
             "based_ring_canonicalization_integration_test.py",
             "solver_verifier_object_executor_test.py",
             "solver_verifier_braided_child_executor_test.py",
@@ -201,24 +198,6 @@ def main():
         inventory_document=changed_inventory,
     )
 
-    changed_inventory = copy.deepcopy(inventory_document)
-    current_entry = next(
-        entry for entry in changed_inventory["entries"]
-        if entry["entry_id"] == "g1-finite-symmetry-complete-vertical")
-    current_entry["exact_command"] = (
-        '"$PY" "' + module.FULL_OWN_CANON_INTEGRATION + '"')
-    full_shell = prepush_text.replace(
-        module.CURRENT_DEVELOPMENT_SENTINEL,
-        module.FULL_OWN_CANON_INTEGRATION,
-        1,
-    )
-    _reject(
-        module,
-        document,
-        "a coordinated full own-canon default substitution",
-        prepush_text=full_shell,
-        inventory_document=changed_inventory,
-    )
     _reject(
         module,
         document,

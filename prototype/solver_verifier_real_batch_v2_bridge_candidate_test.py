@@ -255,9 +255,10 @@ def main():
 
         primary = a1_primary_level_one()
 
-        def counted_generate(level, *, environment=None):
+        def counted_generate(level, *, environment=None, launch_observer=None):
             assert level == 1
             assert isinstance(environment, dict)
+            assert launch_observer is None
             calls["a1"] += 1
             return copy.deepcopy(primary)
 

@@ -43,7 +43,7 @@ The active Python implementation is under `prototype/autotqft/`:
 | retained evidence | `evidence` |
 | runtime adaptation | `backends` |
 
-The active Julia scalar closure is listed in
+The active Julia exact-kernel closure is listed in
 [the Julia guide](../prototype/jl/README.md). Python owns control and evidence;
 Julia owns only selected exact kernels.
 

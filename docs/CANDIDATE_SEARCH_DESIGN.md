@@ -71,19 +71,43 @@ selection, GAP-backed structure, literature-informed heuristics, and human
 proposal. A method may operate in either coordinate and cannot change the
 downstream success predicate.
 
-The initial real-model calibration asks for four bounded pointed-V4 parameters
-and compares them with four deterministic slots. The response has no tools or
-feedback and may contain duplicates. This is instrument calibration on a known
-stratum, not discovery.
+The initial real-model calibration asked for four bounded pointed-V4 parameters
+and compared them with four deterministic slots. The response had no tools or
+feedback. All eight slots completed the exact terminal path; the model arm
+yielded two distinct SP2 identities and the deterministic arm one, with one
+identity in common. This remains instrument calibration on a known stratum,
+not discovery or a permanent proposal allocation.
 
-A later constructor domain may be qualified before S1 without becoming S2.
-The current `Z/2 x Z/4` pointed-quadratic profile enumerates 64 compact source
+A constructor domain may be qualified without thereby becoming S2. Before S1,
+the current `Z/2 x Z/4` pointed-quadratic profile enumerated 64 compact source
 parameters. Its exact finite audit computes 30 automorphism orbits, and one
 nontrivial mate of the designated control shares its SP2 identity after both
-traverse the complete verifier/retention path. It is deliberately absent from
-the campaign registry. The full SP2 partition, source-blind manifest, budgets,
-deterministic floor, and method mix are not implied by constructor
-availability.
+traverse the complete verifier/retention path. The first S2 plan now reserves
+that complete four-point control orbit and freezes the other 29 orbit
+representatives as its eligible denominator. Four local-Codex slots are
+matched with four deterministic maximin-trace slots; zero feedback and a
+deterministic floor remain. The plan is deliberately absent from the
+full-family campaign registry. Its strict response consumer now accepts only
+four eligible representative codes and reuses the existing bounded zero-tool
+local transport. The model prompt contains the frozen eligible representative
+features but neither control-orbit membership nor any downstream answer.
+One real response is frozen externally. The parameter-independent terminal
+consumer delegates every slot to the existing complete-category bridge and
+adds only root-last method accounting. All eight category slots are now
+terminal and publicly reopened. Both arms produced four distinct SP2
+identities, with two identities shared; this is one development observation,
+not a method-advantage or novelty verdict.
+
+The next non-pointed question audit demonstrates why constructor availability
+does not imply an LLM allocation. Braided-TY E3 has sixteen exact parameter
+orbits, but a cheap self-braiding invariant partitions them into eight
+two-member fibres. Four deterministic slots can guarantee four distinct
+fibres, which is already the maximum four-slot identity yield. E3 therefore
+remains a complete stress/control family. A successor fixed odd-metaplectic
+`so(5)_2` member completes exact `N/F/R` and passes the common terminal path,
+but its tiny classified parameter set is likewise not exposed as a model
+choice. The next proposal denominator must be selected only after measuring
+this deterministic information floor.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 
@@ -202,8 +226,10 @@ The maintained vertical is under:
 Claim-scoped generic solvers and past campaigns remain in the flat prototype
 corpus. Do not add compatibility imports from the live package to those files.
 The shared pointed-quadratic owner currently contains the frozen V4 profile
-and the pre-S2 `Z/2 x Z/4` profile; it is one constructor implementation, not
-two scientific workflows.
+and the held-out `Z/2 x Z/4` profile; it is one constructor implementation, not
+two scientific workflows. The shared braided-TY owner covers V4 and fixed E3
+controls, while the odd-metaplectic owner covers only one fixed published
+member. Neither constructor's presence opens a campaign or family census.
 
 ## Deliberate nondecisions
 

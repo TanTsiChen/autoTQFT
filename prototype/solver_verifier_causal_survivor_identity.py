@@ -23,7 +23,7 @@ import tempfile
 import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
-import atlas_r_scalar_subject as R_SUBJECT
+from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 import canonical_identity as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
@@ -55,7 +55,12 @@ _IMPLEMENTATION_FILES = (
     "prototype/atlas_f_primary_artifact.py",
     "prototype/atlas_n_primary_artifact.py",
     "prototype/atlas_r_primary_artifact.py",
-    "prototype/atlas_r_scalar_subject.py",
+    "prototype/autotqft/identity/complete_scalar.py",
+    "prototype/autotqft/identity/lattice.py",
+    "prototype/autotqft/identity/spine.py",
+    "prototype/autotqft/evidence/exact_json.py",
+    "prototype/autotqft/verification/scalar_spec.py",
+    "prototype/autotqft/verification/environment.py",
     "prototype/kb_identity_v2.py",
     "prototype/jl/causal_survivor_scalar_identity_driver.jl",
     "prototype/jl/src/ScalarOrbitIdentity.jl",
@@ -841,7 +846,7 @@ def _validate_kernel(kernel, logical_r, *, progress=None):
 
     _observe_kernel_phase(progress, "CHARACTER_MATRICES", "STARTED")
     fkeys, rkeys, vertices, f_matrix, joint_matrix = (
-        R_SUBJECT._canonical_ring_character_matrices(based_ring))
+        SCALAR_IDENTITY.canonical_ring_character_matrices(based_ring))
     if (
             len(fkeys) != expected_f_count or
             len(rkeys) != expected_r_count or
@@ -856,12 +861,18 @@ def _validate_kernel(kernel, logical_r, *, progress=None):
         raise CausalSurvivorIdentityDisagreement(
             "survivor R identity changed its fusion-parent signature")
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "STARTED")
-    f_document = R_SUBJECT._validate_lattice_signature(
-        f_signature, expected_f_count, f_matrix)
+    try:
+        f_document = SCALAR_IDENTITY.validate_lattice_signature(
+            f_signature, expected_f_count, f_matrix)
+    except SCALAR_IDENTITY.CompleteScalarIdentityDisagreement as exc:
+        raise CausalSurvivorIdentityDisagreement(str(exc)) from exc
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "RETURNED")
     _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
-    joint_document = R_SUBJECT._validate_lattice_signature(
-        joint_signature, expected_f_count + expected_r_count, joint_matrix)
+    try:
+        joint_document = SCALAR_IDENTITY.validate_lattice_signature(
+            joint_signature, expected_f_count + expected_r_count, joint_matrix)
+    except SCALAR_IDENTITY.CompleteScalarIdentityDisagreement as exc:
+        raise CausalSurvivorIdentityDisagreement(str(exc)) from exc
     _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
     if (
             len(f_document["saturated_kernel_basis"]) !=

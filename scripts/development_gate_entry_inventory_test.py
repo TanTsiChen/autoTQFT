@@ -65,11 +65,11 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 43,
-        "claim_scoped_selector_count": 11,
+        "entry_count": 42,
+        "claim_scoped_selector_count": 10,
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 40,
+            "python": 39,
             "shell": 2,
             "julia": 1,
         },
@@ -99,7 +99,6 @@ def main():
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",
         "g2-dsh-bundle-vitest",
-        "g1-source-blind-own-canon-known-match",
     }
     assert all(
         selector["gates"] and selector["exact_proposition"]
@@ -194,13 +193,6 @@ def main():
     _reject(module, document, "the predecessor substituted for the current sentinel",
             prepush_text=predecessor_substitution,
             aggregate_texts=aggregate_texts)
-
-    own_canon_full = _insert_before(
-        prepush_text,
-        'echo "prepush suites: DEVELOPMENT PUSH GATE PASS"',
-        '"$PY" solver_verifier_own_canon_scalar_reference_index_integration_test.py')
-    _reject(module, document, "own-canon full integration as a default entry",
-            prepush_text=own_canon_full, aggregate_texts=aggregate_texts)
 
     g5_default = _insert_before(
         prepush_text,
@@ -415,12 +407,12 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 43-entry ordering, "
-        "transition-free schema, 11 retained claim-scoped selectors, "
+        "development_gate_entry_inventory_test: exact 42-entry ordering, "
+        "transition-free schema, 10 retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "
-        "vertical with no predecessor/full-own-canon/G4/G5 "
+        "vertical with no predecessor substitution or G4/G5 "
         "default, active enforcement, and no path/learned/semantic selector "
         "authority PASS")
 

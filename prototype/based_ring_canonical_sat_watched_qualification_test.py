@@ -16,7 +16,7 @@ from pathlib import Path
 
 import based_ring_canonical_sat as SAT
 import canonical_identity as CI
-import symmetry_a1_s0 as A1
+import symmetry_a1_s1 as A1
 
 
 HERE = Path(__file__).resolve().parent
@@ -43,7 +43,7 @@ def _a1_subject(level):
         "unit": "0",
         "N": [
             [str(left), str(right), str(target), value]
-            for left, right, target, value in A1._fusion_rows(level)
+            for left, right, target, value in A1.fusion_rows(level)
         ],
     }
 

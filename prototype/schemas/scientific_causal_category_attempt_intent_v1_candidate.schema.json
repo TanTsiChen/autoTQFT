@@ -203,15 +203,13 @@
         "command_profile": {
           "enum": [
             "julia-category-driver-no-startup-no-history@v1",
-            "persistent-julia-category-campaign@v1",
-            "profiled-persistent-julia-category-campaign@v2-candidate"
+            "persistent-julia-category-campaign@v1"
           ]
         },
         "invocation_topology_profile": {
           "enum": [
             "direct-single-producer-invocation@v1",
-            "persistent-worker-request@v1",
-            "profiled-single-f-worker-request@v2-candidate"
+            "persistent-worker-request@v1"
           ]
         },
         "retention_profile": {

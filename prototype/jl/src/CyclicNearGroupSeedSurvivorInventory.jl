@@ -16,7 +16,7 @@ using SHA
 
 using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupSeedEvaluation
-using ..Solve
+using ..Verify
 
 export SCHEMA,
        SeedSurvivorInventoryRejected,
@@ -150,7 +150,7 @@ function _identifier(value, prefix, label)
     selected
 end
 
-_canonical_bytes(value) = Vector{UInt8}(codeunits(Solve._cjson(value)))
+_canonical_bytes(value) = Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
 
 function _inventory_id(body)
     ID_PREFIX * bytes2hex(SHA.sha256(vcat(_DOMAIN, _canonical_bytes(body))))

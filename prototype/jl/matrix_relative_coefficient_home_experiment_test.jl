@@ -26,7 +26,7 @@ const FIXTURE = joinpath(
     @test result["schema"] == EXPERIMENT_SCHEMA
     @test result["operational_outcome"] == "COMPLETED"
     @test result["construction_route"] ==
-        MatrixEquivalence.Solve.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
+        MatrixEquivalence.CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
     @test result["descriptor_reconstruction_route"] ==
         "embedded_primitive@v1"
     @test result["field_degree"] > 1

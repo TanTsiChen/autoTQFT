@@ -35,7 +35,7 @@ The live Python code is under `prototype/autotqft/`:
 | --- | --- | --- |
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
 | `completion` | request/bundle accounting and deterministic materialization | complete one supported symmetry parameter into a process-local exact proposal batch |
-| `verification` | complete-spec validation, exact backend execution, and typed receipts | verify and freeze one complete presentation |
+| `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
 | `identity` | based-ring spine, gauge lattice, and complete scalar SP2 | compute or validate identity for the same frozen complete spec |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
@@ -46,13 +46,35 @@ The retained finite-symmetry entrypoint is
 `N/F/R`, requires a positive verifier result, computes identity, writes all
 closed artifacts to staging, validates them, and publishes the directory
 atomically. It has no partial-result resume path.
+This entrypoint is currently scalar and braided. New v3 results retain all
+bytes in the existing proposal artifact inventory: the named input/request/
+bundle/spec files plus content-addressed stratum, ruleset, construction and
+origin files. One recorded-proposal validator serves generation and reopening.
+There is one outer completion call per run and none on v3 reopen; small-family
+constructors still have internal same-formula revalidation, a separate cut.
+Reopen checks recorded provenance, complete subject, positive receipt and
+identity bindings; it does not execute the recorded code or establish a fresh
+or independent algebraic proof. The v3 schema reuses v2's scientific body;
+its version and content-ID domain distinguish the mandatory artifact storage.
+Missing v3 artifacts are an error, never an automatic reconstruction fallback.
+
+Historical v2 results retain their original source-reconstruction check because
+they did not save all those bytes. They and their schema are not rewritten.
+The reader accepts both versions, and retained references use the actual
+record's version. This is not a blanket current-code invalidation rule for
+completed databases. The matrix route below is not already integrated here.
 
 The live exact Julia closure is intentionally narrow:
 
-- `prototype/jl/scalar_closed_driver.jl` with `src/ScalarSpec.jl` and
+- `prototype/jl/scalar_closed_driver.jl` with `src/SpecIO.jl` and
   `src/ClosedScalar.jl` owns scalar based-ring, pentagon, and hexagon checks;
+- `prototype/jl/scientific_closed_object_driver.jl` with `src/Verify.jl` and
+  `src/CoefficientFields.jl` retains the general fusion/braided and matrix
+  kernel used by the shared closed-object owner; this promotion is explicit
+  dependency ownership, not qualification of every legacy refinement function;
 - `prototype/jl/scalar_identity_driver.jl` with `src/ScalarIdentity.jl` owns
-  exact scalar SP2 kernel computation;
+  exact scalar SP2 computation for explicit complete F-only and braided
+  profiles, sharing the same canonical F orbit mathematics;
 - `prototype/jl/scalar_independent_c6_driver.jl` with
   `src/AtlasFIndependent.jl` and `src/AtlasRIndependent.jl` owns the selected
   separate exact C6 replay used to qualify a closed scalar presentation;
@@ -62,6 +84,22 @@ The live exact Julia closure is intentionally narrow:
 - `scientific_exact_verifier_progress.jl` and
   `exact_runtime_probe.jl` expose verdict-inert progress/runtime observations.
 
+`SpecIO.jl` is the single native byte/value boundary for both kernels: duplicate-
+key-rejecting JSON, exact-root decoding, scalar envelopes, canonical proposal
+writers and finite progress callbacks. It replaces `ScalarSpec.jl` and the
+copies in `Verify.jl`/`Solve.jl`, without a predecessor wrapper. General/legacy
+interpretation and every mathematical predicate remain in `Verify.jl`;
+completeness is not inferred by the codec. Bound matrix-pair result bytes use
+the same public parser, not its private dictionary implementation.
+
+Cyclic source artifacts, survivor compilation and source-orbit consumers load
+the verifier/codec rather than `Solve.jl` just to decode or serialize values.
+Python still owns control and retained evidence; Julia retains exact values
+and qualified kernels. This is not removal of all solver dependencies:
+matrix GL equivalence actually solves equations, and `Spine.jl` still uses
+solver-owned pentagon-coordinate enumeration. Their remaining ownership must
+be reviewed through those complete consumers, not hidden by thin wrappers.
+
 The verifier executes a frozen source snapshot whose component references are
 bound into its receipt. Python independently checks the identity result's
 complete coordinate domain, canonical gauge lattice, and SP2 envelope binding.
@@ -69,152 +107,161 @@ It does not independently reevaluate every exact invariant value. Binding the
 identity implementation/evaluator and any claim-required independent C7 replay
 remain release-review items, not hidden current authority.
 
+The former Atlas admitted-context and receipt-backed scalar-identity adapters
+are retired consumers, not parallel identity APIs. Current complete-scalar
+identity uses the direct owner above. The Atlas-R proposition-resolution
+adapter and dedicated Julia launcher are also retired: the archive-qualified
+category survivor now shares the live owner's public character-matrix and
+canonical-lattice checks. This does not rerun category algebra or add a second
+identity framework. The Atlas-F wrapper and standalone Julia launcher are
+also retired. `identity.complete_scalar.compute_complete_scalar_fusion_identity`
+accepts canonical complete N/F bytes after an upstream exact PROVED result for
+those same bytes. It returns the existing F-level SP2 identity directly; it
+does not invent braiding or duplicate the validity replay. Noncommutative
+multiplicity-free rings and zero F support remain in scope. Python checks the
+full based ring, support-restricted saturated lattice and envelope; the native
+owner evaluates the exact orbit invariants. Independent C7 and reusable
+normalized-context mathematics remain claim-scoped for distinct propositions.
+Old candidate registry/runtime JSON retains its original source
+bindings for frozen replay; those descriptors are not current dispatch tables.
+
+The inactive based-ring release/package envelope API is also retired. Exact
+based-ring validity, canonicalization, complete automorphism context and
+independent SAT/LRAT replay remain in their existing mathematical owners; the
+active identity path stays in the Python spine. The historical package schema
+and source-bound JSON remain frozen records, not an activated release API.
+No replacement package framework or Julia launch wrapper is introduced.
+
+The claim-scoped frozen rank-one/two, rank-three and rank-four cohorts use one
+`BoundedCohortRunner` in
+`prototype/causal_discovery_bounded_multi_n_runner_core.py`. The two existing
+immutable rank3/rank4 manifests and all three data schemas remain distinct;
+complete released-N readers share this executor, without duplicate manifest
+generators or a rank-two private execution dependency.
+Complete ordered F/R accounting,
+archive reopening and atomic occurrence-preserving SP2 share one executor
+with the original low-rank and two-manifest controls. The rank-four A1 proposal and conservative
+whole-ring recovery consume this same owner. There are no rank-specific
+runner/manifest wrappers, new scheduler, or new resume format. Completed-result
+reads validate recorded provenance, canonical unique source paths, full archives,
+the result/freeze implementation join and Python identity evidence. They do not
+require historical source files to match today's code or rerun native algebra.
+Reexecuting an old producer still needs its producing source; read validation is
+not such a reexecution, fresh qualification or resume. Fresh immediate validation
+continues to require the current implementation binding. No completed result is
+rewritten to acquire new provenance. Implementation-file cardinality is not a
+scientific schema invariant. Validators do not mutate
+executor state. No native mathematical kernel moved in this cut.
+
+The claim-scoped localized solver has an opt-in binomial-unit normalization
+inside `Solve.jl`/`Toric.jl`, with separate reconstruction in `Witness.jl`.
+It infers units only from the complete QQ ideal after the inverse equations
+are adjoined. Dividing by these units preserves the ideal and its scheme
+multiplicity, not merely its zero set. Derived units never become assumptions
+of the earlier presolve. The default M1 normalization is unchanged; this is
+one mathematical presentation option, not a new solver or resume mechanism.
+Witness deduplication uses a complete exact string key to avoid term-count-
+dependent Tuple compilation, without changing persisted polynomial content.
+
+`autotqft.verification.closed_object` now owns Python execution and retained
+receipts for scalar and multiplicity-bearing presentations. The former flat
+executor and `verification.closed_scalar` are removed, without compatibility
+wrappers. `scalar_only=True` selects the existing narrow braided-scalar kernel
+and rejects other profiles/indexing; it never skips a predicate. The default
+retains the existing general fusion/braided kernel. Each route snapshots only
+its actual native closure. Current batch, child and campaign consumers use
+the public shared kernel/plan helpers and the existing environment owner.
+
+Both complete receipt reopening and the compact finite-symmetry proof reader
+use the same receipt/kernel join: the exact profile, route, full predicate
+plan, trace and outcome must agree. A positive receipt cannot contradict its
+referenced negative kernel or omit braiding. Neither reader reruns algebra or
+requires historical components to match today's source. Z5's implementation
+descriptor reader also checks recorded canonical unique names instead of the
+current file inventory; fresh execution still snapshots its current closure.
+No completed data, schema or resume boundary changes. Public matrix proposal/
+identity/result assembly is still separate from the braided scalar entrypoint;
+shared execution alone does not integrate that complete consumer.
+
+The `Verify.jl` kernel still checks every matrix pentagon, using exact sparse
+contraction internally. The qualified large-block arithmetic shares
+`CoefficientFields.jl` with the existing constructor, solver, witness and
+equivalence consumers. This is a move of the established exact-field code,
+not an additional backend. The verifier independently checks irreducibility,
+the selected exact embedding and every transported F value and conjugate
+before field arithmetic decides equations. Row isometry is only a sufficient
+invertibility certificate: a non-isometry still requires an exact determinant.
+For a nonintegral or nonmonic field presentation, the same coefficient-image
+owner uses Hecke's existing exact simplification map. It checks unchanged
+degree, the new irreducible polynomial and selected root, then transports and
+replays every original value and conjugate in that representation. This is
+not field-identity canonicalization or a second arithmetic backend. Native
+simplification progress goes to stderr and prior verbosity is restored;
+canonical output and the complete equation loop are unchanged.
+Small-block routing, equation coordinates and complete input checks remain.
+The former literal Gram caches are removed, without compatibility wrappers or
+persisted intermediate state. Qualification status belongs in `STATUS.md`.
+The former Cuntz replay-only Julia launcher is retired,
+not wrapped. This does not enlarge the live scalar closure or route Z14 through
+the Z5-only survivor adapter. The cyclic Corollary-5 source normal form is a
+theorem-scoped identity component, not a replacement for its complete
+parent-F/positive-verification join.
+
 ## 3. Repository lifecycle
 
 Every executable source has one class in
 `scripts/source_lifecycle_inventory.csv`:
 
-- `live-core`: current owner used by an active scientific or repository path;
+- `live-core`: a current owner used by an active scientific or repository
+  path;
 - `claim-scoped`: a named experiment, qualification, mutation, or milestone;
-- `historical`: supported frozen replay with no current import; or
-- `retire`: a reviewed predecessor waiting for physical removal.
+- `historical`: a supported frozen replay with no current import; or
+- `retire`: a reviewed predecessor awaiting physical removal.
 
-The inventory gate rejects unclassified source, a flat `prototype/*.py` live
-owner, live imports/includes of non-live source, non-live package initializers,
-live `sys.path` mutation, and live cross-stage private calls.
+The inventory gate rejects unclassified source and flat `prototype/*.py` live
+owners. Its Python dependency, package-initializer, `sys.path`, and cross-stage
+private-call checks cover live `prototype/autotqft/` sources; the Julia include
+check covers the selected live closure. They do not yet enforce the same
+Python boundary for every live operational script. Two progress scripts depend
+on claim-scoped native telemetry and the dashboard depends on the claim-scoped
+L0 reader. These are explicit remaining consumer-contraction obligations,
+not permission for new live-to-claim dependencies.
 
-The large flat `prototype/` tree is transitional claim/history laboratory
-debt, not the architecture or desired end state of the current vertical.
-Lifecycle classification prevents it from silently re-entering live code, but
-classification alone neither makes the repository focused nor grants a
-retention reason. It is not bulk-moved or deleted from static reachability
-alone: source-bound artifacts, dynamic includes, and selected independent
-replay consumers must be resolved first. After that review, an obsolete whole
-owner/backend/glue/test chain is removed rather than preserved behind a
-wrapper or merely moved to another historical directory.
+The live core owns the proposal-to-retained-result vertical and repository
+gates. Claim-scoped experiments, qualifications and independent kernels are
+not extra architecture stages. The physical inventory and contraction gap
+are recorded in [status](../STATUS.md#active-mainline-extraction-and-repository-contraction-status);
+the [roadmap](ROADMAP.md#p1-r--physical-repository-focus-and-usability)
+owns the exit conditions.
 
-The executable layout at the protected P1-R108 checkpoint is intentionally
-asymmetric:
+Lifecycle classification prevents dependency drift but does not grant a
+retention or deletion reason. A physical cut begins with a whole scientific
+consumer, backend, glue, and test boundary. Its static, dynamic, artifact,
+gate, protected-process, and historical dependencies are mapped; the retained
+owner is checked against the same proposition; then the predecessor is removed
+without a wrapper. A fixed-workload language/kernel cutover follows the same
+rule. File age, naming, reachability, or line count alone is insufficient.
 
-- the 61-source live core owns the proposal-to-retained-result vertical and its
-  repository gates;
-- the remaining 649 claim-scoped sources are named experiments,
-  exact kernels, or focused qualifications, not additional architecture
-  stages; and
-- the flat `prototype/` namespace remains transitional laboratory debt and
-  must continue to contract by whole scientific consumer rather than by
-  filename or line count.
+Released database bytes, retained scientific artifacts, dated reports, ADRs,
+and append-only ledger events remain at their evidence boundaries. Git history
+does not replace current scientific capability, but it preserves retired
+implementations for exact historical replay when a dated claim requires it.
+Schemas, fixtures, `kb/`, and generated data are not executable owners and
+are audited separately.
 
-Current consumers use direct N and based-ring component owners, the shared
-independent C6/C7 mathematics selected by their claims, and the common
-finite-symmetry completion/verifier/identity/evidence boundaries. The former
-flat Atlas Runtime, CR-1 transport, layered release/package graphs, rank-eight
-development framework, causal/factorized symmetry framework, and one-shot
-profile campaigns are absent. The completed A1 levels-5-through-13
-manifest/run/resume wrapper and its level-specific replay adapter are also
-absent; the general A1 constructor and independent formula replay remain. No
-compatibility Runtime, reminted artifact, or parallel wrapper replaces them. A
-future G5 or other milestone selects the minimum current checks required by its
-own proposition.
+The retained external-source architecture consists of source universes,
+accepted source semantics, three-database union/policy/scope, the live
+complete-N braided-commutativity obstruction, generic exact modular
+comparison, and targeted A1 bridge decisions. Unresolved source records remain
+unresolved. No repository cut may turn an archived observation into source
+truth, external-error disposition, novelty, release, or product authority.
 
-P1-R100 also removes the isolated legacy SymPy
-categorification/braiding/discovery route. That route could retain positive
-proposals but could not certify its returned solution count or close a census;
-it is therefore not an architecture stage or a completeness authority. The
-separate bounded fusion-ring enumerator remains for its finite
-non-multiplicity-free window, and current completion, verification, identity,
-and evidence still flow through the stage-shaped vertical and selected Julia
-exact kernels. The exact detached development gate passed at commit
-`9f8ea094`.
-
-P1-R101 removes the dedicated AnyonWiki FP-conflict
-certificate/dossier/review orchestration rather than preserving it as another
-external-source architecture layer. Its accepted assertion-scoped human
-report and exact producing revisions remain. The reusable source-universe,
-exact Python and independent Julia/Nemo FP derivations, and generic typed
-external-error admission boundary stay current. This changes no source truth,
-record disposition, release, or product authority. The exact detached
-development gate passed at commit `f277cbf5`.
-
-P1-R102 removes the dedicated AnyonWiki universal-grading conflict
-certificate/dossier layer. Its exact proposition is now checked directly in
-the retained based-ring exact-structure integration: registered clean source
-snapshot, independent page parse, two source-blind exact-N derivations, group
-axioms and group-name agreement, and exhaustive abstract versus
-degree-compatible relabelling. The three residuals remain historical pending
-candidates without source-truth, disposition, release, or product authority.
-The exact detached development gate passed at commit `2b779cea`.
-
-P1-R103 removes the unconsumed process-local presentation-transport batch
-envelope and its sole control. It did not own solver or verifier mathematics:
-after source-lineage validation it dispatched to the retained single-object
-fusion or parent-bound braiding verifier, and every serialized authority was
-false. The current verifier owners and complete finite-symmetry vertical remain.
-The exact detached development gate passed at commit `8b13d75b`.
-
-P1-R104 removes the unconsumed structured-ansatz N-only exactifier, finite
-batch envelope, authority-free observation, focused controls, and private
-schemas. That cluster did not own a completion or verifier stage: it checked a
-fusion tensor as an exact based ring and emitted only an N-only proposal. The
-generic proposal envelope still permits structured ansatz inputs, and selected
-families still reach complete exact N/F/R through the common live stages. The
-exact detached development gate passed at commit `2ba6860a`.
-
-P1-R105 removes only the self-consuming R4_005 presolve-differential
-launcher, focused control, and private schema. It was an experiment-specific
-control/persistence envelope around retained exact owners, not a completion,
-solver, verifier, or identity stage. The generic ring runner, R4 input,
-current exact and toric profiles, minimal whole-unit resume boundary,
-telemetry, and Git-bound evidence remain. The protected checkpoint has 717
-executable sources and 302,560 physical source lines. Its exact detached
-development gate passed at commit `507531e6`.
-
-P1-R106 removes the completed self-consuming AnyonWiki `S+h`
-source-occurrence primary/replay/control cluster and private schema. Its
-source-token accounting observation remains in the append-only ledger and Git;
-the accepted semantic profile, source universe, native-claim owner, shared
-Julia exact parser used by independent based-ring FP derivation, and immutable
-external data remain. The protected inventory is 61 live-core plus 652
-claim-scoped sources, or 713 executable files and 299,305 lines. The exact
-detached development gate passed at commit `9f44b801` in 240.25 seconds with
-2,877,718,528 bytes peak RSS and zero swaps.
-
-P1-R107 removes the obsolete generic detached operations controller and its
-self-contained control rather than retaining a second process supervisor
-beside `tmux`. The C4/NOCAT environment-freeze function moves once to the
-claim owner that validates and consumes its algorithm manifest. Claim-specific
-drivers continue to own execution and conservative whole-unit resume; ordinary
-Git and the native hook own publication. No solver, verifier, identity,
-immutable result, frozen snapshot, or scientific authority changes. The
-protected inventory is 61 live-core plus 650 claim-scoped sources, or 711
-executables and 297,892 physical source lines. Its exact detached development
-gate passed at commit `a029d33c`.
-
-P1-R108 removes the unconsumed generic agent-profile adapter cluster: its
-profile source, generated prompts, vendor projections, and sole generator.
-Typed proposal and audit contracts remain under `harness/contracts/`; the live
-S1 proposer owns its own exact request messages and enters the ordinary
-deterministic completion/verifier/identity/evidence chain. Historical proposal
-receipts and frozen snapshots retain their original labels and bytes. The
-protected inventory is 61 live-core plus 649 claim-scoped sources, or 710
-executables and 297,797 physical source lines. Its exact detached development
-gate passed at commit `e444d40a` in 216.90 seconds with 2,833,039,360 bytes peak
-RSS and zero swaps.
-
-The current external-source architecture retains source universes, accepted
-source semantics, the three-database union/policy/scope, exact-negative
-checks, the generic exact modular
-comparator, and targeted A1 bridge decisions. Kac and GHY process-local native
-profiles and the AnyonWiki parse-profile/source-datum-validity campaign are
-not current layers. The shared Julia AnyonWiki exact parser remains only
-because independent based-ring FP derivation consumes it. The complete
-historical 410-pair validity observation remains bound to its producing
-revision and reports; current executable replay is deferred and carries no
-source-truth or disposition authority.
-
-Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
-executable owners. Released or completed database bytes are never rewritten by
-repository contraction.
+Targeted source-assertion validation is another input to scientific checking,
+not a third search coordinate or a parallel theory framework. The retained
+claim-scoped FP checker and independent native replay support explicit record
+selection in their existing integration entrypoint. A source-field result does
+not enter the complete-category positive terminal. Do not restore retired
+dossier/admission wrappers merely to execute these mathematical checks.
 
 ## 4. Proposal lanes and methods
 
@@ -225,40 +272,34 @@ coordinates: category | symmetry
 methods: deterministic | LLM | GAP | literature-informed | human | other
 ```
 
-The first rapid path implements finite symmetry families for which a small
-parameter deterministically yields complete exact category data. A model may
-suggest the parameter; it never supplies a validity verdict. The generic
-category lane may solve pentagon/braiding systems, but every normal-return
-candidate enters the same complete verification and identity boundary.
+A proposal method has no validity, identity, equivalence, novelty, release, or
+writer authority. Every accepted slot enters the same complete materialization,
+qualified verification, SP2, retention, and reopen boundary.
 
-The matched pointed-V4 model calibration is an aggregate consumer of the
-public `autotqft.evidence.finite_symmetry.run_real` entrypoint, not another
-scientific vertical. Its plan/accounting code compares proposal methods; each
-successful slot is independently retained and publicly reopened by the common
-bridge before the aggregate observation can exist.
+The rapid symmetry coordinate has three compact exact-construction owners:
 
-The live `search.pointed_quadratic` owner has two immutable profiles over the
-same exact finite-abelian construction: the established V4 calibration and a
-64-point `Z/2 x Z/4` pre-S2 domain. The latter has one designated control and
-one selected orbit mate through the common bridge, plus an exact 30-orbit
-parameter audit, but is intentionally absent from `finite_symmetry_campaign`.
-Supporting a constructor route does not open a campaign, freeze a source-blind
-denominator, or grant proposer allocation.
+- `search.pointed_quadratic` covers the V4 control and the finite
+  `Z/2 x Z/4` domain; `search.pointed_quadratic_s2` owns the frozen
+  held-out four-plus-four comparison and delegates every slot to the common
+  vertical;
+- `search.pointed_quadratic_z3_z3` adds only the exact odd-root parameter
+  encoding around the same generic quadratic formulas and is a bounded
+  feasibility control; and
+- `search.braided_ty` and `search.metaplectic` own the dimension-general
+  elementary-2 TY formulas and one fixed `so(5)_2` formula route,
+  respectively.
 
-The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
-finite constructor denominator through that same public bridge. It adds one
-pre-run plan, conservative reuse of a whole independently reopened member
-inside the identical incomplete campaign, and one root-last terminal SP2
-partition. It does not own family formulas, completion, verification,
-identity, release, or a generic workflow framework.
+These owners produce complete data, not search conclusions. Their current
+finite parameter spaces are deterministic-floor-saturated controls and remain
+outside broader campaigns. `Z/4 x Z/4` is not a live profile; its fixed
+rank-16 objects are performance subjects for the existing identity kernel.
 
-The model arm is a claim-scoped direct call owned by
-`autotqft.search.pointed_bicharacter_proposer`. It sends one fixed tool-free
-request, validates the existing four-slot response, and writes the existing
-portable run manifest last. The same module directly owns the short system and
-task prompts for exactly four V4 matrix codes; it does not load a generated
-agent-role prompt. It is not a scheduler, retry system, agent role, or
-alternate completion/verifier/evidence path.
+`ScalarIdentity.jl` is the sole Julia owner of current canonical based-ring
+layout, saturated F and joint F/R lattice signatures, canonical coordinate
+pullback, and registered SP2 minting. Claim-scoped `Spine.jl` retains only
+distinct legacy catalogue/routing propositions. Fixed rank-16 improvements
+stay inside the existing kernel and preserve exact output plus independent
+Python replay; they do not create another identity or language framework.
 
 The DeepSeek Harness proposal host (ADR 0054; `integrations/dsh/`) is the
 tools-on model arm and the interactive exploration surface. Its live Python
@@ -288,27 +329,55 @@ and domain refusals as `unsupported`; only a typed exact rejection is
 (`AUTOTQFT_IDENTITY_WALL_SECONDS`) is an operational stop typed as
 unavailable, not a verdict.
 
-The standalone `first_positive` Python/Julia wrapper is not an architecture
-layer. Its self-contained candidate experiment remains recoverable from Git;
-current category-coordinate work uses the causal attempt boundary that archives
-every normal-return proposal before exact batch verification. The exact solver
-and ring runner are retained independently of either wrapper.
+The claim-scoped finite-symmetry campaign aggregates independently retained
+members through `autotqft.evidence.finite_symmetry.run_real`; it does not own
+family formulas or duplicate the vertical. The standalone development control arm is a
+direct, zero-tool local Codex call owned by
+`search.pointed_bicharacter_proposer`. A local ignored command list may
+advance across configured Codex commands only on explicit quota failure; the
+project never reads or copies Codex auth. Release later uses the same response
+contract over a separate API transport and credential. Per-invocation context
+limits exclude project/global guidance, memories and skill descriptions;
+plugins, hooks, agents and web search are disabled. Generic Codex instructions
+remain, while observed tool use rejects a proposal. This is a qualified local
+CLI context, not an assertion of identical hidden compute or bare-API context.
+The same pure event checker serves transport and completed-capture review.
+It permits only the specifically qualified skill-description-omission warning
+in a completed zero-tool turn; unknown errors, tool events, incomplete turns
+and final-response disagreement still reject. Rechecking immutable completed
+response bytes neither resumes model context nor makes another model call.
 
-The frozen A1 level-14 A0 JSON remains an authority-free performance
-denominator; its executable generator/test are retired. It has no dedicated
-execution architecture: a future selected stress run must use the retained A1
-constructor and cross the minimum current completion, verifier, and evidence
-boundaries instead of restoring the retired parallel persistence harness.
+The category coordinate uses the retained causal attempt boundary: exact
+solver/ring-runner normal returns are archived and completely accounted before
+batch verification. R4 and Z14 claim-scoped experiments consume these or
+narrow exact Cuntz/compiler owners; they are not additional live architecture
+stages. GAP may support group, cohomology, orbit, or representation
+subproblems, but is not presumed to solve generic symbolic pentagon systems.
+Backend selection remains proposition- and fixed-workload-specific.
 
-The frozen released-L0 rank-five manifest likewise remains an exact input
-denominator, not an active search owner. Its never-run parallel
-execution/persistence wrapper is absent. A future selected rank-five
-experiment must use the minimum current completion, verifier, identity, and
-evidence boundaries.
+The claim-scoped scalar/A1 proposal boundary has one owner,
+`solver_verifier_proposal_adapters.py`: single-presentation F, per-F R,
+finite-domain F/R and A1 construction retain the same request/bundle and exact
+origin/evidence accounting. The former additive v2 owner and its duplicate
+test file are retired, not wrapped. Existing causal consumers still separate
+preparation from producer execution; neither acquires verifier or coverage
+authority from this consolidation.
 
-GAP is useful for group, cohomology, orbit, and representation computations.
-It is not assumed to replace a symbolic pentagon solver. Backend selection is
-made per exact proposition and fixed workload.
+Reading an archived producer descriptor checks its recorded canonical names,
+counts, digests, identity and authority flags, not today's physical file list.
+New producer startup additionally enforces its complete current inventory.
+This separates immutable evidence from current execution without retaining
+old code wrappers or turning a record into a resume capability. The outer
+cohort-summary reader likewise validates its recorded result/freeze join;
+fresh execution remains current-bound.
+
+Resource budgets belong to execution, not category equations or verifier
+authority. Current design targets approximately 32 GB per complete heavy task
+with small controlled overruns; the 8 GiB toy profile is not a hard constraint.
+Use the [operating policy](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
+for units, aggregate concurrency and actual host-safety stops. Do not introduce
+an extra framework or defer a qualified scientific consumer solely to meet an
+older smaller-memory benchmark.
 
 ## 5. Trust boundaries
 
@@ -340,6 +409,15 @@ scrubbing, failure semantics, and evidence assembly. Julia remains where an
 exact algebraic kernel, measured threaded kernel, independent implementation,
 or historical compatibility boundary justifies it.
 
+The exact fixed `z14-plus-14-p1-q27-c1` source completion lives in the existing
+`CyclicNearGroupInvariantTarget` native algebra owner. It derives both signs,
+checks exact linear/quadratic elimination, conjugation, real embeddings and
+all 239 residuals, then returns both exact b vectors. The existing invariant
+artifact CLI writes each through the strict loader/validator contract. This
+is a narrow exact kernel, not a campaign or a second solver framework; its
+outputs still need complete F construction and independent verification.
+Other branches retain their existing proposal methods.
+
 The selected Z14 feasibility boundary follows this split without introducing
 a campaign framework. `autotqft.search.cyclic_near_group_z14_slot` owns each
 exact request, source-blind environment, process/progress failure semantics,
@@ -363,8 +441,10 @@ authority only and are not yet activated in the frozen 144-slot Python plan.
 Any activation extends the existing slot/exact-artifact boundary minimally and
 must not introduce another campaign, checkpoint type, or verifier path.
 
-Algebraic recognition still proposes `QQBar` coordinates to the unchanged
-exact invariant validator. The public residual API can materialize the whole
+`recognize_b_approximation` proposes untrusted `QQBar` coordinates and recognition
+metadata; it does not validate source equations or mint invariants.
+`exactify_b_approximation` calls this same recognition owner, then the unchanged
+complete exact invariant validator. The public residual API can materialize the whole
 `1 + 3n + n^2` vector; the validator visits the same equations fail-fast, and
 the complete Cuntz compiler forwards that inner progress. The strict persisted
 artifact consumer performs that full replay once, then passes only the
@@ -383,15 +463,72 @@ every matched Cuntz-word contribution and does not create a second compiler,
 verification route, checkpoint type, or authority boundary. Fixed-workload
 exact differentials select such an optimization; elapsed time alone does not.
 
+The private grouped evaluator can carry exact coefficients in a supplied
+image while sharing one Cuntz word-reduction owner with ordinary QQBar.
+The existing exact-invariant artifact consumer now offers opt-in relative-field
+arithmetic to the same Cuntz constructor and complete source-orbit checker.
+Base premises are checked first. The field embedding must satisfy its defining
+polynomial with the full minimal-polynomial degree, and every source coordinate
+and actual conjugate must replay exactly in QQBar. Both arithmetic routes then
+use one algebra-only loop for all `1 + 3n + n^2` source equations. The
+conjugation equation being tested never supplies its own conjugate inputs.
+The compiler reuses this same process-local coefficient home after validation;
+original/derived compiler coordinates still undergo exact QQBar replay. The
+ordinary QQBar route remains the default. No equation, artifact boundary or
+category-verifier obligation is removed; there is no new general backend,
+schema or persistent arithmetic state.
+`encode_exact_invariant_artifact` only serializes untrusted exact inputs;
+`build` also validates source equations. Recognition-only proposal composition
+can use the encoder without a validity claim; strict persisted compilation
+still crosses the full loader/validator. Reuse of an already completed result
+instead requires equality of the entire mathematical input and reopening its
+complete verification/identity/evidence chain. This does not validate a
+different source tuple or resume partial compiler state. Matrix emission shares an
+encoding for equal exact coefficients only within that invocation. Canonical
+root order remains exact real/imaginary lexicographic order, using the native
+exact comparison predicates rather than materializing algebraic parts.
+The existing relative-field constructor shares exact factorization results for
+identical minimal polynomials within one unchanged field and construction call.
+It clears them at field extension; certified embedded-root selection remains
+per input. This is not persistent caching or attempt resume.
+Rho orthogonality and the range sum consume the optional coefficient image.
+The range evaluates one coefficient signature at a time and interns exact
+values before compact quotient reduction, avoiding one field value per word.
+
+Meaningful private scopes separate the adjoint-owning orthogonality/range
+phase from covariance. Covariance still uses ordinary QQBar coefficients;
+the caller may retain the checked coefficient map for subsequent F work.
+Alpha combines the
+word's low-degree phases before touching its high-degree coefficient; unitary
+conjugation uses the checked weighted matrix-unit action. Complete fixed-input
+operator differentials qualify these local substitutions. Covariance reports
+one entry landmark and every returned relation; each 64 input terms and the
+final term also update the existing non-counting, time-throttled observation.
+These local arithmetic changes add no backend or compiler framework. Their
+bounded evidence and full-context qualification remain distinct; see the
+[scientific audit](reports/scientific-implementation-and-structural-cost-audit-2026-09-06.md).
+
+The selected largest F block has a prefix-free pure-word left basis. Its
+right paths use the already constructed rho prefixes after cancellation of
+checked unitary factors. An opt-in coefficient-image path computes every
+coordinate and exactly reconstructs every left path in that same checked
+field. It does not drop zero coordinates, path replays or matrix-verifier
+predicates. The public generation driver selects this arithmetic explicitly;
+default QQBar remains available. F right-action observation reports both input
+monomials and examined word pairs without changing the scientific denominator.
+Current target qualification is recorded in status.
+
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.
 Classification can update a non-counting active coordinate after each 64
 matched contributions; unique exact products and coefficient signatures then
 report their active/returned ordinals through the same exponential wall-time
-throttle. Short pairs emit no periodic noise, while a long pair exposes its
-indices, operand term counts, exact stage, and completed inner work. These
-events have no verdict, execution, resume, or artifact authority and do not
-substitute for exact return.
+throttle. The compact range reports both signature ordinal and cumulative
+entry count against the fixed 6,493/75,409 denominators; it has no retained
+product-table stage. Short phases emit no periodic noise, while a long phase
+exposes its exact stage and completed inner work. These events have no verdict,
+execution, resume, or artifact authority and do not substitute for exact
+return.
 
 Migration is proposition-scoped:
 

@@ -20,6 +20,7 @@ SOURCE_SUFFIXES = {".py", ".jl", ".sh", ".lean", ".ts"}
 WORKFLOW_SUFFIXES = {".yml", ".yaml"}
 JULIA_ROOTS = {
     "prototype/jl/scalar_closed_driver.jl",
+    "prototype/jl/scientific_closed_object_driver.jl",
     "prototype/jl/scalar_identity_driver.jl",
     "prototype/jl/exact_runtime_probe.jl",
 }

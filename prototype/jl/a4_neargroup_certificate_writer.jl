@@ -29,7 +29,7 @@ const ORDINARY = joinpath(
     @__DIR__, "..", "fixtures",
     "mult_control_a4.spec.json")
 
-canonical_json(value) = Solve._cjson(value)
+canonical_json(value) = Solve.canonical_json(value)
 sha256_text(value) =
     bytes2hex(SHA.sha256(codeunits(value)))
 

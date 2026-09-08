@@ -131,60 +131,20 @@ nonterminal assessments, and the validation annex are separate opt-in views.
 The old flat classification and opaque catch-all fields retain only
 compatibility or historical authority.
 
-The retained implementation slices are proposal-only. The
-`prototype/atlas_profile_registry.py` registry and its JSON/schema make the
-accepted subject/profile DAG, same-child UMTC conjunction, open-world
-semantics, six predicates, and seventeen subject-typed data definitions
-executable. Ribbon now has both the balanced and induced spherical exact-parent
-premises; the discovery obligation graph consequently includes the pivotal /
-spherical branch for a ribbon claim. The immutable ADR 0023 proposal-4 identity
-registry was not edited: `prototype/identity_domain_registry_successor.py`
-binds its portable content hash and supplies one successor resolution surface
-for the new Atlas identities. Old artifacts therefore retain their old registry
-binding and are not silently rekeyed.
+P1-R123 retires the proposal-only MC1--MC4 profile, subject/artifact,
+claim-contract, and validator-component registry cluster. It had no current
+scientific consumer, ordinary gate, retained result, released validator,
+writer, or product path. Its exact subject/parent, ribbon-lineage, same-child,
+artifact-role, and open-world semantics remain in the accepted ADRs and dated
+reports, while executable history and directly owned proposal bytes remain at
+the producing Git revision. Later frozen candidate snapshots keep historical
+meaning only; they are not silently rekeyed or promoted to a current registry.
 
-`prototype/atlas_subject_artifact_registry.py` declares proposal identity,
-parent-extractor, required-artifact, endpoint/common-parent, and metric
-same-child policy tokens for the N -> F -> R, F -> pivotal, and
-R + induced-pivotal + Drinfeld-lineage -> balanced paths.
-<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
-This is a profile-specific checklist, not a global "some nonempty artifact" heuristic
-and not yet a released validator specification. ADR 0032 and subject/artifact
-proposal v10 now
-separate local from mechanically compiled effective roles, require at least
-one validated instance per role without an arbitrary upper bound, retain and
-validate every distinct supplied artifact, restrict coalescence to exact
-role/subject/endpoint obligations, and keep connected additional artifacts
-non-substitutive. Roles bind exact-value applicability: a positive UMTC's
-effective roles explicitly contain balanced coordinates and the compatible-
-unitary metric, while a proved negative needs affirmative negative evidence
-instead of that positive witness. Exact content-bound extractor
-paths and released validator/verdict bindings remain open. At the proposal CL
-boundary, typed caller-supplied callbacks now validate each registered
-artifact instance, same/direct-parent subject binding, and connected
-additional-artifact relation; complete value-applicable role coverage and all
-distinct alternatives are retained, while duplicates and substitution are
-rejected. The real scalar Z3
-fixture control remints spherical and ribbon wrapper identities with no copied
-coordinates and structurally checks its stated parents/lineage; it is not an
-independent F/R or Drinfeld derivation.
-
-The human-reviewed ribbon identity rule is now frozen at proposal v2. Its
-mathematical subject key is exactly the balanced child plus the induced
-spherical child. Drinfeld lineage is not an identity coordinate: it is a
-separate mandatory exact relation/admission premise, so alternative valid
-proof histories cannot split one ribbon category. Minting and validation still
-replay the complete convention-locked lineage and its exact balanced,
-induced-pivotal, and spherical endpoints. The compatibility-only v1 remint
-first matches every old key reference, including lineage, against that
-validated artifact and only then produces the unique v2 identity. The
-superseded v1 profile is not current, and neither proposal version has product
-authority.
-<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
-
-The retained `prototype/atlas_claim_contract_registry.py` is a legacy
-contract datum used by the still source-bound upstream CR-1 differential; it is
-not the current claim, release, or product path.
+The immutable identity-domain successor and current category
+proposal/completion/verifier/identity/evidence owners are unchanged. A later
+human-selected product increment must build the minimum content-bound contract
+required by its approved scope from live retained results, not revive this
+proposal framework.
 
 The physical DAG codec remains because upstream flat CR-1 candidate records
 and historical artifacts bind its exact source and schema bytes. It has no
@@ -213,10 +173,13 @@ The former proposal-only MC-6 public-view/count mechanism and its private
 policy registry were retired after their synthetic controls passed but a
 whole-consumer audit found no real-root run, current caller, retained result,
 released component, writer, or product authority. The accepted ADR 0030 keeps
-the historical semantics, while ADR 0023's separately selected
-`migration_universe` scanner remains current. A later human-approved product
-increment must bind its exact view/count scope to live retained results and
-released validators; it does not inherit the retired proposal callback graph.
+the historical semantics. P1-R110 also retires ADR 0023's separate
+proposal-only `migration_universe` scanner after its synthetic all-root control
+passed but no current or product consumer was found. ADR 0023's zero-omission
+requirement remains binding: a later human-approved product increment must
+implement the minimum consumed scanner/disposition boundary over every real
+authoritative root and bind its exact view/count scope to live retained results
+and released validators; it does not inherit either retired proposal graph.
 
 No current theory-side module can self-release, issue a product verdict, or
 write the KB. MC-4/MC-5 product work remains unimplemented until a selected

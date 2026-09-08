@@ -87,6 +87,13 @@ not a prerequisite for trial search. A mismatch becomes a source-error claim
 only after authenticating the source bytes, fixing conventions, stating the
 source-level proposition, and independently validating the counterevidence.
 
+Direct checking of supplied mathematical assertions need not wait for full
+category enumeration. Use bounded real external positives and negatives to
+test retained mathematics during refactoring. Keep full-database coverage and
+product workflows separate. Provenance hashes protect input identity, not
+mathematical correctness; unrelated edits must not trigger historical-result
+reminting or a new version/wrapper hierarchy.
+
 Before promoting an external mismatch, run a proposition-specific
 convention/gauge/normalization sweep and state its finite scope. Passing a
 curated list of transformations does not exhaust every possible source
@@ -156,6 +163,15 @@ Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create
 anonymous background tasks merely because cores are idle.
 
+Do not promote a toy-machine target into a project constraint. Current design
+uses approximately 32 GB per complete heavy task, with small controlled
+overruns; 8 GiB is a lightweight preference. The
+[operating policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
+separates benchmark targets from actual host-safety stops. Preserve old cost
+measurements without making their 3/8/12-GiB thresholds prerequisites for
+current science. Budget clarification must update the roadmap, task context
+and next launcher, not merely the conversational explanation.
+
 ## Keep the repository shaped like the science
 
 The live code should let a reviewer follow the scientific vertical directly.
@@ -185,6 +201,14 @@ smallest implementation that protects the actual proposition. Reuse an
 existing exact contract when it fits. Avoid framework-building before a real
 second use exposes a stable abstraction.
 
+Closed-result validation must not silently rerun proposal mathematics. Retain
+the exact artifact bytes its existing inventory names, and validate their
+recorded joins on read. An inventory of hashes cannot replace missing bytes;
+distinguish a new complete-storage version from an old format instead of
+weakening old checks or rewriting completed results. Count outer completion
+calls and inner formula evaluations separately: removing one layer of repeated
+work does not prove the other layer is gone.
+
 Minimal does not mean opaque. A five-line wrapper around a twenty-hour silent
 call is not adequate. Complexity should be spent inside the scientific
 bottleneck where it establishes correctness or meaningful progress.
@@ -209,6 +233,66 @@ multiple current owners obscure proof boundaries and make scientific drift
 more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
+
+Validate state as well as output during a module-to-class consolidation. A
+loop target must not become an instance attribute or overwrite an execution
+method. Controls must leave production callpoints intact after successful and
+rejected validation. Source-file cardinality belongs to the implementation,
+not the scientific denominator; retain exact semantic bindings without a new
+data version for every physical contraction.
+
+### Audit the mathematics before changing its implementation
+
+After state reconciliation and before a major kernel change or known-heavy
+launch, review correctness, numerical/exact accuracy, object completeness,
+verification coverage, search strata and equivalence scope separately. Repeat
+the affected review before expanding a campaign or scientific release.
+
+Inspect mathematical structure before low-level tuning: fusion support,
+symmetry actions, coefficient fields, grading, linear constraints and exact
+decomposition can eliminate work that a faster wrapper cannot. A reduction
+must preserve or explicitly reconstruct the original problem, including zero
+strata; sampled agreement is not a completeness proof. Combine static
+reasoning, complete small controls and discriminating mutations.
+
+For a coefficient-field shortcut, prove the embedding injective and replay
+every actual input and conjugate; never use an equation being tested to supply
+its own conjugates. For an algebraic zero/nonzero split, distinguish equality
+of point sets from scheme multiplicity. A correct split of solutions does not
+by itself justify adding branch `vdim` values as a completeness certificate.
+
+Repeated seed misses or duplicate exact inputs should trigger a review of the
+remaining linear and necessary polynomial constraints before increasing the
+allocation. A numerical rank is only a clue; exact reconstruction, embedding
+and zero-stratum checks must justify any reduction. If that closes the source
+domain, use it as the next deterministic floor instead of continuing to label
+the same branch a high-headroom model target. Preserve any already frozen
+trial unchanged and disclose the new knowledge in its subsequent analysis.
+
+Keep optimization acceptance separate from completion-cost measurement. A
+failed fixed performance gate stays failed; a later endpoint experiment needs
+its own declared finite budget, not a retroactive threshold change. Record
+findings in existing owners/tasks without creating another audit framework.
+An old benchmark failure is not a standing veto under a newly reviewed design
+budget. Prioritize complete scientific endpoints and algorithmic efficiency,
+not repeated tuning solely to recover a superseded memory score.
+When the budget changes, revisit the actual decision, not just its label:
+distinguish repeated work deliberately exchanged for lower memory from
+mathematical reductions that improve both. Rebenchmark a proposed cache on the
+current coefficient representation, not only its historical predecessor.
+Repeated calls alone do not establish a bottleneck; measure their contribution
+to the complete path. Keep parent-field invalidation and independent evidence
+boundaries even when more memory is available.
+
+### Separate operation cost from acceptance
+
+Keep an operator benchmark's workload separate from a complete constructor's
+acceptance gate. An exact algebraic identity can be compared on every element
+of a fixed input without asserting that the input solves its source equations.
+Do not add a costly repeated source-equation replay to that comparison by
+accident. This does not permit a validation bypass in artifact loading,
+construction, public reopen, or scientific acceptance. Record a mis-scoped
+diagnostic as such; preserve its log and start a fresh correctly scoped run.
 
 ### Read a nonresult from its cause chain
 

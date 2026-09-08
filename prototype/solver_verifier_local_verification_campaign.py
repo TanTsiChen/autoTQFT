@@ -19,7 +19,8 @@ import exact_runtime_attestation as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_batch as LOCAL
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 
 CAMPAIGN_COMMAND_SCHEMA = (
@@ -322,8 +323,8 @@ class LocalVerificationCampaignSession:
             self._telemetry["implementation_snapshot_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._telemetry["implementation_snapshot_count"] = 1
-            self._environment = OBJECT._scrubbed_environment(
-                environment, self._sources)
+            self._environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+                environment, registry_raw=self._sources["prototype/theory_boundary_registry.json"])
             self._runtime_references = {}
             self._runtime_raws = {}
             started = time.perf_counter_ns()
@@ -595,7 +596,7 @@ class LocalVerificationCampaignSession:
 
     def execute_primary_batch(
             self, items, categorical_profile="fusion_category"):
-        if categorical_profile not in OBJECT._PROPOSITION_PROFILES:
+        if categorical_profile not in OBJECT.PROPOSITION_PROFILES:
             raise LocalVerificationCampaignRejected(
                 "unsupported persistent primary profile")
         normalized = LOCAL._normalize_items(items)

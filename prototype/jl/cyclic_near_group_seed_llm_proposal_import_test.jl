@@ -4,7 +4,7 @@ using JSON
 using SHA
 using Test
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -20,7 +20,7 @@ include(joinpath(
 
 using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedExperimentArtifact
-using .Solve
+using .Verify
 
 @testset "cyclic near-group clean-context response import" begin
     target_path = joinpath(

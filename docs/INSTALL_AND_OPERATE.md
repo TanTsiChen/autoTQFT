@@ -534,6 +534,33 @@ Focused semantics and failure controls need no native runtime:
 "$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.realization.reference_study_test
 ```
 
+## Cyclic-double construction review
+
+The [construction review](design/examples/cyclic-double-proposal-review.md)
+provides a claim-scoped generator and an independent finite-action oracle.
+With the configured Python environment and `PYTHONPATH=prototype`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.realization.cyclic_double_example_test
+```
+
+The sample's Python entry `model_definition(3)` in
+`autotqft.realization.cyclic_double_example` returns the complete physical
+document without loading a model template. Interpret or render it through the
+existing lattice API. `check_all_columns(document, 3, (2, 2))` compares all
+6561 columns against the independent integer-group formula; it builds no dense
+matrix and performs no eigensolve. These extents and dimension describe the
+selected control, not a default size or production limit.
+
+`match_output(spec, coordinates, 3)` requires an explicit label-to-(flux,charge)
+witness and complete scalar data. It checks the declared construction relation,
+not category validity or physical realization. Read a completed category through
+`category_input.export_category_input` first and retain its evidence root.
+The tested known parameter is `pointed_quadratic_z3_z3.CONSTRUCTOR.build_parameter([0,0],1)`;
+the existing category writer owns its verification and retention. Use fresh
+external output directories for generated views and proposal files. This sample
+has no live proposer CLI, discovery campaign or selected new numerical study.
+
 ## Running claim-scoped science
 
 Before invoking a flat `prototype/*.py` or non-live Julia driver:

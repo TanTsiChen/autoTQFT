@@ -56,6 +56,26 @@ class CategoryRelationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             example.match_output(changed, COORDINATES_3, 3)
 
+    def test_complex_target_requires_paired_modular_conventions(self):
+        # scientific-ref:EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17
+        # EGNO positive-monodromy S pairs with inverse twists. A real V4
+        # example cannot distinguish that convention from S* with twists.
+        spec = Z3.construct(Z3.build_parameter([0, 0], 1))["body"]["spec"]
+        labels, unit = spec["labels"], spec["unit"]
+        fusion = {(a, b): c for a, b, c, _ in spec["N"]}
+        def r(a, b):
+            value = {"rat": [1, 1]} if unit in (a, b) else spec["R"]["|".join((a, b, fusion[a, b]))]
+            exponent = 0 if "rat" in value else 1 if value["root_index"] == 2 else 2
+            return constant(example.character_value(3, exponent))
+        monodromy = sp.Matrix([[sp.expand(r(a, b)*r(b, a)/3) for b in labels] for a in labels])
+        twists = sp.diag(*[r(a, a) for a in labels])
+        conjugation = sp.Matrix([[int(fusion[a, b] == unit) for b in labels] for a in labels])
+        self.assertNotEqual(conjugation, sp.eye(9))
+        self.assertEqual((monodromy**2).applyfunc(sp.expand), conjugation)
+        self.assertEqual(((monodromy*twists.H)**3).applyfunc(sp.expand), conjugation)
+        self.assertEqual(((monodromy.conjugate()*twists)**3).applyfunc(sp.expand), conjugation)
+        self.assertEqual(((monodromy*twists)**3).applyfunc(sp.expand), sp.eye(9))
+
 
 class ModelGenerationTest(unittest.TestCase):
     def test_generated_clock_shift_algebra_and_full_group_average(self):

@@ -81,6 +81,24 @@ substituted merely because its rank and group match. Failure of this
 construction matcher means no match under the declared witness, not invalid
 category data or a general lattice-realization obstruction.
 
+### Preserve the modular convention
+
+Let B_ab=R(a,b)*R(b,a)/3 be the normalized positive-monodromy matrix, and
+Theta=diag(theta_a). The existing
+[EGNO convention binding](../../SCIENTIFIC_REFERENCES.md#egno_modular_s_twist_projective_datatensor_categories_2015_sections_8_13_8_17)
+pairs B with Theta^(-1) as modular-group generators; see
+[Proposition 8.17.2](https://math.mit.edu/~etingof/egnobookfinal.pdf#page=249).
+Alternatively, complex-conjugate B pairs with Theta. These choices must be
+labelled before comparison with a numerical geometry/path convention.
+
+For this target, B^2=C and (B*Theta^(-1))^3=C, where C maps each anyon to its
+dual. But (B*Theta)^3=I, and C is not I. An initial diagnostic that combined
+positive B and Theta with the wrong relation failed; the explicit paired
+conventions pass exactly. The previous real, self-dual V4 example cannot expose
+this distinction. No category, root embedding or physical model was changed
+to satisfy the check. This reuses the repository's existing convention design;
+it does not introduce a new modular-data contract or a measured S/T result.
+
 ## Microscopic space and local operators
 
 Use a square reference cell with a horizontal edge at (1/2,0) and a vertical
@@ -149,8 +167,14 @@ at the released zero-field Jv=Jp=1 point. This explicitly accounts for the
 projector-versus-Pauli normalization. Other controls cover label renaming with
 a supplied witness, nonmatching category data, missing R, duplicate coordinates,
 local clock/shift algebra, Hermitian idempotence, and erroneous inverse or
-missing-average terms. Selected-state tests are labelled as such; they do not
+missing-average terms. All generated vertex/face overlaps also pass the exact
+Weyl-exponent commutation condition on two selected cellulations. Selected-state tests are labelled as such; they do not
 stand in for a complete 6561-column qualification.
+
+The [executed review qualification](../../reports/cyclic-double-proposal-review-2026-09-08.md)
+records the actual complete category, model files, all-column comparisons and
+nonmatching retained-category control. Execution qualifies these bounded
+mechanisms; it does not settle the pending construction choice.
 
 ## Numerical follow-up and the review decision
 

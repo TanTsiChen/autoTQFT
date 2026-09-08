@@ -308,9 +308,15 @@ Continue incrementally from the concrete inputs and the
    the current paired native example does not replace that route.
    The [executed reference study](reports/full-chain-reference-study-2026-09-08.md)
    now qualifies one construction choice and proposal/assembly handoff.
-   Next select a second concrete construction or a real formula-normalization
-   task with explicit applicability and source-action checks. Do not promote
-   its pointed rule into a universal proposer or enlarge the model contract.
+   Review the [second concrete construction sample](design/examples/cyclic-double-proposal-review.md):
+   order-three cyclic-double generation exercises local dimension, oriented
+   inverses, group averages and complex category conventions, with complete
+   finite action checks. Confirm its priority relative to an
+   associator-sensitive double-semion construction before promoting a live
+   proposer. Preserve the complete-input/witness relation and the distinction
+   between nonmatching input, unavailable capability and physical counterevidence.
+   Do not promote the pointed rule into a universal proposer or enlarge the
+   model contract.
 3. Use the [completed source/method audit](reports/numerical-observable-capability-audit-2026-09-07.md)
    and [capability map](design/lattice-contract-consumer-requirements.md#ed-dmrg-and-dynamics-capability-map)
    to review the [physical evidence design](design/realization-protocol.md#physical-predictions-and-measurement-routes)

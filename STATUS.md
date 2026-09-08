@@ -171,6 +171,18 @@ This is a bounded reference consumer and finite feedback control; general
 proposal generation, production ED adaptation, size scaling, TEE and S/T
 measurements remain open. The lattice contract and theory owners are unchanged.
 
+A [second construction review](docs/design/examples/cyclic-double-proposal-review.md)
+now generates order-two and order-three cyclic-double physical definitions
+without loading a Hamiltonian template. The selected rank-nine `p00-q1` input
+passes the existing complete verifier/identity/retention path. Exact independent
+group-action comparisons cover all 256 and 6561 basis columns; the retained
+`p11-q0` category remains valid but does not match the selected construction.
+The complex target also exercises the already documented modular-generator
+convention that the real V4 control cannot distinguish. The
+[qualification report](docs/reports/cyclic-double-proposal-review-2026-09-08.md)
+records these results. This is a claim-scoped sample awaiting joint construction
+review; no live proposer promotion or new eigenproblem study is claimed.
+
 PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
 checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.
 PR #32 then merged the published lattice release `9fc7f8b0` into main at

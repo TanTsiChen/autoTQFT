@@ -56,6 +56,11 @@ pointed interpretation, the lattice column action, `dense_reference` using
 NumPy's complete eigensolver, and hu's pinned spectrum diagnostics. This
 qualifies one concrete handoff; it is not a production numerical owner or a
 general proposal framework. Live modules do not import either reference tool.
+The claim-scoped `cyclic_double_example` generates explicit order-two/order-three
+models and checks a supplied complete N/F/R coordinate/gauge witness. Its
+separate integer-group action qualifies the finite transcription. It is a
+[construction review sample](design/examples/cyclic-double-proposal-review.md),
+not an added live backend, registry or physical-contract extension.
 
 The lattice package owns geometry/support expansion, local operator action,
 graded assembly, and a derived readable view under the

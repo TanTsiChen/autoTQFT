@@ -438,21 +438,23 @@ scrubbing, failure semantics, and evidence assembly. Julia remains where an
 exact algebraic kernel, measured threaded kernel, independent implementation,
 or historical compatibility boundary justifies it.
 
-The exact fixed `z14-plus-14-p1-q27-c1` source completion lives in the existing
-`CyclicNearGroupInvariantTarget` native algebra owner. It derives both signs,
-checks exact linear/quadratic elimination, conjugation, real embeddings and
-all 239 residuals, then returns both exact b vectors. The existing invariant
-artifact CLI writes each through the strict loader/validator contract. This
-is a narrow exact kernel, not a campaign or a second solver framework; its
-outputs still need complete F construction and independent verification.
+Exact Z14 source completion lives in the existing
+`CyclicNearGroupInvariantTarget.complete_z14_branch` native algebra owner.
+One implementation replaces the fixed-branch predecessor. It derives both
+signs, checks the full real linear system, certified linear consequences of
+all thirteen norms, a Bezout-replayed univariate gcd, real embeddings,
+actual conjugates and all 239 residuals. Unsupported elimination shapes are
+unresolved, not empty solution claims. The fixed invariant-artifact CLI keeps
+its original branch/output scope while using this shared kernel. A newly
+solved branch still needs complete F construction and qualified verification.
 The same owner exposes `screen_z14_branch`: both self-inverse-coordinate
 signs, complete real Fourier/conjugation elimination and all thirteen norm
 polynomials. An exclusion needs an exact contradiction certificate; survival
-is unresolved, not a source solution. Its degree-48 cyclotomic embedding and
-the actual coefficient conjugates are checked.
-The fixed source solver and screening share one linear/norm implementation.
-Other Z14 branches retain their existing proposal methods only after this
-necessary-condition boundary; no new campaign or arithmetic backend follows.
+is unresolved, not a source solution. Screening and completion share the
+checked degree-24/48 cyclotomic embedding and linear/norm implementation.
+The [source-elimination report](reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
+separates symbolic probes, exact-root qualification and complete-category
+claims. No new campaign, arithmetic backend or family solver framework follows.
 
 The selected Z14 feasibility boundary follows this split without introducing
 a campaign framework. `autotqft.search.cyclic_near_group_z14_slot` owns each

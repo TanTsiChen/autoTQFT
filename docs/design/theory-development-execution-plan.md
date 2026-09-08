@@ -359,6 +359,14 @@ partition-archive closure is a separate consumer to contract after preserving
 its actual typed provenance, not an excuse to remint completed results or
 keep a second fresh verifier.
 
+The handoff now delegates full pair/source validation to its existing reader
+and keeps only reference-bound native inputs. Partition construction and
+semantic reopening also join each positive receipt to its actual kernel
+through the shared proof owner. Raw historical bytes remain inspectable;
+neither hash consistency nor a positive receipt alone proves a valid parent.
+The fixed historical registry is unchanged. The remaining fresh pair/archive
+assembly still requires a complete consumer replacement, not a wrapper.
+
 ### Exit
 
 - clean frozen Z5 replay passes for every selected endpoint used;
@@ -459,6 +467,17 @@ compare a whole fixed workload across Python/native implementations, then
 retire the predecessor in the same cutover; do not add a second family solver
 framework. Current implementation and terminal costs have one owner in
 [status](../../STATUS.md), with exact producing evidence in its dated reports.
+
+The unified Z14 source solver now derives linear consequences by multiplying
+the complete norm set by `1` and each remaining real coordinate. It verifies
+the row-space certificates, univariate gcd/Bezout identity, every original
+source residual and every materialized real root. It uses no variable division
+or general Groebner solve. The former fixed solver is removed. This is an
+exact native-kernel consolidation within the Python-owned scientific stages,
+not a new proposer or proof that the returned inputs are complete categories.
+With representative/root qualification complete, select a newly solved source for
+the existing full consumer and move model allocation outside any exhausted
+source-coordinate domain.
 
 Separate optimization acceptance from measuring a complete endpoint. A
 performance-rejected run retains that historical benchmark outcome; a later

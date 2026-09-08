@@ -162,7 +162,7 @@ end
 function complete_branch(directory, progress)
     ispath(directory) && error("fixed branch output directory must be fresh")
     branch = fixed_branch()
-    solutions = Target.complete_fixed_z14_branch(branch; progress=progress)
+    solutions = Target.complete_z14_branch(branch; progress=progress)
     mkdir(directory)
     artifacts = Dict{String,Any}[]
     for (ordinal, b) in enumerate(solutions)

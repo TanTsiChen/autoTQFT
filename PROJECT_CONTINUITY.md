@@ -94,6 +94,11 @@ product workflows separate. Provenance hashes protect input identity, not
 mathematical correctness; unrelated edits must not trigger historical-result
 reminting or a new version/wrapper hierarchy.
 
+At a scientific-use boundary, join a recorded positive receipt to its actual
+mathematical kernel and exact subject. Individually well-formed, hash-consistent
+artifacts can still contradict one another. Keep raw historical inspection
+available without treating that inspection as permission for scientific use.
+
 Before promoting an external mismatch, run a proposition-specific
 convention/gauge/normalization sweep and state its finite scope. Passing a
 curated list of transformations does not exhaust every possible source

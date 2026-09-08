@@ -73,6 +73,12 @@ budget. The [latest R4 reduction and exact-I/O cut](docs/reports/localized-elimi
 preserves the full localized ideal but does not solve generic R4 or finish
 whole-repository contraction.
 
+The [source-completion follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
+resolves the remaining four representative Z14 source systems and contracts
+duplicate proof-handoff code. Exact source solutions are still upstream of
+complete categories; they do not confer category counts or novelty. A further
+reversible R4 coordinate probe lowers full-input degree, not a solver verdict.
+
 The integrated [DeepSeek Harness surface](integrations/dsh/README.md) retains
 the tools-on proposal arm, program interfaces and rank-16 stacking evidence.
 It uses the same scientific owners. The standalone zero-tool S1 arm remains

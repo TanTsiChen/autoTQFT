@@ -149,12 +149,12 @@ end
     end
 end
 
-@testset "complete fixed Z14 source branch, not category verification" begin
+@testset "complete Z14 source branch, not category verification" begin
     branches = enumerate_cyclic_near_group_branches(14; pairing_parameters=[1])
     branch = only(row for row in branches if branch_key(row) == "z14-plus-14-p1-q27-c1")
     unchanged = branch_signature(branch)
     events = Any[]
-    solutions = complete_fixed_z14_branch(branch; progress=event -> push!(events, event))
+    solutions = complete_z14_branch(branch; progress=event -> push!(events, event))
     @test length(solutions) == 2
     @test all(length(values) == 14 for values in solutions)
     @test imag(solutions[1][13]) < imag(solutions[2][13])
@@ -163,30 +163,39 @@ end
     @test all(branch.a[x+1]*values[mod(-x, 14)+1] == conj(values[x+1])
         for values in solutions for x in 0:13)
     @test branch_signature(branch) == unchanged
-    @test any(event.phase == "CYCLIC_FIXED_BRANCH_COMPLETION" &&
-        event.state == "RETURNED" && event.completed == event.total == 4 for event in events)
+    @test any(event.phase == "CYCLIC_Z14_BRANCH_COMPLETION" &&
+        event.state == "RETURNED" && event.completed == event.total == 2 for event in events)
     @test any(event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
         event.state == "RETURNED" && event.completed == event.total == 239 for event in events)
     @test all(event.scientific_authority === false && event.resume_authority === false for event in events)
-    @test complete_fixed_z14_branch(branch; progress=_ -> error("observer unavailable")) == solutions
-    @test_throws ErrorException complete_fixed_z14_branch(first(row for row in branches if row != branch))
+    @test complete_z14_branch(branch; progress=_ -> error("observer unavailable")) == solutions
+    @test_throws ErrorException complete_z14_branch(first(enumerate_cyclic_near_group_branches(3)))
     changed_a = copy(branch.a); changed_a[2] += Cuntz.Q(1)
     changed = CyclicNearGroupBranch(branch.order, branch.multiplicity,
         branch.pairing_parameter, branch.quadratic_exponent, branch.cubic_root_index,
         branch.delta, copy(branch.pairing), changed_a, branch.c)
-    @test_throws ErrorException complete_fixed_z14_branch(changed)
+    @test_throws ErrorException complete_z14_branch(changed)
 
     # Complete norm-row reconstruction must distinguish a valid reduction,
     # an unresolved zero denominator, and an inconsistent third constraint.
     K, _ = cyclotomic_field(56)
     norms = matrix(K, [[1, 0, 0, 0, 0, -1], [0, 1, 0, 0, 0, -1], [0, 0, 1, 0, 0, -1]])
-    f, v = Target._fixed_z14_norm_quadratic(norms)
+    f, coordinates = Target._z14_norm_parameterization(norms, 2)
     @test f == gen(parent(f))^2-1
-    @test v == gen(parent(f))
+    @test coordinates == [gen(parent(f)), gen(parent(f))]
     changed_norms = deepcopy(norms); changed_norms[3, 6] = 2
-    @test_throws ErrorException Target._fixed_z14_norm_quadratic(changed_norms)
+    @test_throws ErrorException Target._z14_norm_parameterization(changed_norms, 2)
+    @test Target._z14_norm_parameterization(matrix(K, [[0,0,0,0,0,1]]), 2) === nothing
     zero_denominator = hcat(identity_matrix(K, 3), zero_matrix(K, 3, 3))
-    @test_throws ErrorException Target._fixed_z14_norm_quadratic(zero_denominator)
+    @test_throws ErrorException Target._z14_norm_parameterization(zero_denominator, 2)
+    @test_throws ErrorException Target._z14_norm_parameterization(zero_matrix(K, 3, 6), 2)
+    three = matrix(K, [
+        [1,0,0,0,0,0,0,0,0,-1], [0,1,0,0,0,0,0,0,0,-1],
+        [0,0,1,0,0,0,0,0,0,-1], [0,0,0,1,0,0,0,0,0,-1],
+        [0,0,0,0,0,1,0,0,0,-1]])
+    f3, coordinates3 = Target._z14_norm_parameterization(three, 3)
+    @test f3 == gen(parent(f3))^2-1
+    @test coordinates3 == fill(gen(parent(f3)), 3)
 end
 
 @testset "complete necessary screening of all Z14 branch orbits" begin
@@ -209,9 +218,25 @@ end
         excluded_signs += count(r -> r.outcome != :UNRESOLVED,rows)
         any(r -> r.outcome == :UNRESOLVED,rows) && push!(surviving,branch_key(branch))
         println("Z14_SCREEN ",branch_key(branch)," ",rows); flush(stdout)
+        completion_events = Any[]
+        solutions = complete_z14_branch(branch; progress=e -> begin
+            push!(completion_events, e)
+            if e.phase == "CYCLIC_Z14_BRANCH_COMPLETION"
+                println("Z14_COMPLETION ",branch_key(branch)," ",e.state," ",e.coordinate)
+                flush(stdout)
+            end
+        end)
+        @test length(solutions) == (q in (27,25) ? 2 : 0)
+        @test all(length(values)==14 && values[1]==-inv(branch.delta) for values in solutions)
+        @test all(branch.a[x+1]*values[mod(-x,14)+1]==conj(values[x+1])
+            for values in solutions for x in 0:13)
+        @test branch_signature(branch) == before
+        @test last(completion_events).state == "RETURNED" &&
+            last(completion_events).completed == last(completion_events).total == 2
+        println("Z14_COMPLETE ",branch_key(branch)," source_vectors=",length(solutions)); flush(stdout)
     end
     @test excluded_signs == 18
-    @test length(surviving) == 6 # Two known/conjugate, four still unresolved.
+    @test length(surviving) == 6 # Necessary screen alone grants no source solution.
     @test screen_z14_branch(first(branches); progress=_ -> error("observer unavailable")) ==
         screen_z14_branch(first(branches))
     @test_throws ErrorException screen_z14_branch(first(enumerate_cyclic_near_group_branches(3)))

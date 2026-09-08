@@ -28,8 +28,8 @@ and the local theory follow-up. Subsequent remote-main commits have not yet
 been incorporated into this theory checkout; its qualification below is not
 qualification of that newer combined tree. Protected realization/full-chain
 work remains separately owned.
-The local inventory is **672 executable sources / 267,011 lines**:
-107 live-core / 32,919 and 565 claim-scoped / 234,092. This includes the
+The local inventory is **672 executable sources / 266,972 lines**:
+107 live-core / 32,930 and 565 claim-scoped / 234,042. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
 local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
@@ -55,19 +55,37 @@ removing duplicate matrix glue; it is **not** whole-repository contraction.
 Frozen before/after matrix consumers and G0/G1 pass at that checkpoint.
 
 The [Z14 screen and Z5 producer cut](docs/reports/z14-necessary-screen-and-z5-verifier-retirement-2026-09-08.md)
-now excludes six of the ten unresolved Z14 branch orbits by exact necessary
-equations. Four remain unresolved, not four categories. The old Z5 fresh
+excluded six of the ten unresolved Z14 branch orbits by exact necessary
+equations, leaving four source systems for the follow-up below. The old Z5 fresh
 verification/envelope producer and its native replay launcher are removed;
 complete public Z5 construction, full N/F comparison and real C7/selected-
 partition controls pass. Ten historical positive roots and all 270 files
 remain unchanged. Positive-parent export now checks agreement between receipt
 and kernel through the shared proof owner. This cut is net **one executable
 file and 237 lines removed**, not whole-repository refactor completion.
-Next are the four residual source systems and the remaining pair/archive
-consumer cut, alongside the scheduled R4 mathematical review. No new model
-campaign is admitted by a necessary-condition survivor. This follow-up is
-not remotely published. Final frozen reader/C7/partition controls and G0/G1
-pass, with all 672 current executable sources matching the qualified copy.
+That checkpoint's frozen reader/C7/partition controls and G0/G1 pass.
+
+The [source-elimination and proof-join follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
+now resolves the four remaining representative source systems. Across all 12
+representatives, six are excluded and six each have two exact source vectors.
+All 338 native controls pass in 316.86 seconds, including all original source
+residuals, real-root/conjugate checks and the unchanged fixed-root order.
+This is **not twelve categories**, new complete N/F, braiding or novelty.
+One shared native solver replaces the fixed predecessor; dedicated exact
+polynomial evaluation avoids repeated QQBar binary factorization and exposes
+root/coordinate progress. Model allocation must move beyond the closed source
+domain; selected new inputs still need the full category consumer.
+
+The same increment removes duplicate Z5 handoff reads and closes a demonstrated
+partition receipt/kernel contradiction. Pre/post-cut C7, partition and archive
+controls pass; real and contradictory-control archives retain all 27 files
+unchanged, while only the latter's scientific use is rejected. The fixed old
+profile registry is not widened. Net **39 executable lines** are removed; the
+remaining fresh pair/archive assembly and whole-repository contraction are
+still open. Final exact-evaluation G0/G1 passes, and all 672 executable sources
+match that qualified frozen copy. The slower source-cost comparison remains
+running and is tracked in the report. This work is local, not a
+remote publication or qualification of the newer remote-main tree.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. The integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
@@ -147,9 +165,10 @@ These retain full low-rank comparisons, independent assurance and failures;
 historical source need not remain as duplicate live code merely for evidence.
 
 The bounded R4 experiment ended without a complete basis. Old long R4/Z5 tasks
-have not been restarted. The Z14 screen, fresh Z5/C7 qualification and final
-historical-proof-join regression/gate task have all returned. This increment's
-workers and watchers have ended. Other worktrees are outside that process statement.
+have not been restarted. The current source-completion and archive controls
+and final development gate have returned. One unoptimized source-cost
+comparison remains in its isolated copy with one watcher. Other worktrees are
+outside that process statement.
 Protected `integration/category-lattice-ed` commits and
 dirty realization work are not integrated or changed here: main does not
 contain all latest local updates. Review that boundary before incorporation
@@ -381,8 +400,17 @@ with native activity but no returned basis. Sampled RSS is 2.12/15.96 GiB.
 Neither a speedup nor generic R4 closure follows. Investigate evolving
 coefficient/basis growth before another exact-method comparison; no longer
 timeout sweep or default promotion follows. Both arms and their watcher are terminal.
-The comparison's 8-GiB sampled RSS stop was an overstrict local experimental
-choice, not the intended toy-profile policy. No arm reached it: sampled peaks
+
+The [read-only rebasis follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md#bounded-r4-mathematical-follow-up)
+then lowers full-input degree from 73 to 50 with a reversible unit-coordinate
+change. All 5,125 generators/24,470 terms survive a double-direction exact
+replay. Coefficients still need at most two numerator/denominator bits; this
+does not bound later basis growth. The new basis candidate is not yet run,
+and must retain the inverse of the product of all five unit coordinates.
+
+The earlier same-ambient/unit-normalization comparison, not the five-coordinate
+two-arm run above, used an 8-GiB sampled RSS stop. That was an overstrict local
+experimental choice, not the intended toy-profile policy. No arm reached it: sampled peaks
 were 2,477,801,472, 1,323,286,528 and 2,153,988,096 bytes. The two unresolved
 arms stopped on time, not memory. Future selected comparisons use the current
 development budget and a separately justified host-safety policy; the old

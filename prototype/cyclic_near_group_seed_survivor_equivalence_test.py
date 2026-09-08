@@ -190,6 +190,48 @@ def qualify_public_z5(public_root, historical_root, output_root):
           "inventory_partition_closed=false", flush=True)
 
 
+def _exercise_partition_parent_join(parent, verification_root):
+    document, raws = VERIFY._reopen_verification_bytes(verification_root)
+    execution = OBJECT.ClosedObjectExecution(
+        CI.canonical_bytes(document["body"]["receipt"]), raws)
+    for name, value in (("genuine", execution),
+                        ("contradictory", VERIFY_TEST._contradictory_execution(execution))):
+        receipt = value.receipt
+        reference = CONTRACT.document_reference(receipt)
+        subject = CATEGORY_V2.unclassified_comparison_subject(
+            category_level="F", categorical_profile="fusion_category",
+            mathematical_ruleset="equivalence@v2",
+            presentation=receipt["body"]["subject"],
+            local_validity_evidence=reference)
+        scope = CATEGORY_V2.build_selected_scope((subject,))
+        partition = CATEGORY_V2.build_partition(
+            scope, ((subject["subject_key"],),), ())
+        references = VERIFY._artifact_references(receipt)
+        references[reference["artifact_id"]] = reference
+        assignments = [(ref, value.artifact_bytes(key))
+                       for key, ref in references.items()]
+        assignments.extend((
+            HANDOFF._category_v2_assignment(scope, CATEGORY_V2.selected_scope_reference),
+            HANDOFF._category_v2_assignment(partition, CATEGORY_V2.partition_reference)))
+        registry = HANDOFF._z5_category_v2_profile_registry()
+        closure, _ = HANDOFF.CLOSURE.build_and_resolve_closure(
+            (CATEGORY_V2.partition_reference(partition),), assignments, registry)
+        session = HANDOFF.ARCHIVE.open_archive_session(registry)
+        output = parent / ("parent-join-" + name)
+        result = session.archive(closure, str(output))
+        # Even the contradictory record stays inspectable without new algebra.
+        inspected = session.load(str(output), result["manifest_id"])
+        assert inspected.manifest_id == closure.manifest_id
+        if name == "genuine":
+            reopened = HANDOFF.reopen_terminal_partition_archive(
+                output, result["manifest_id"])
+            assert reopened["partition"] == partition
+        else:
+            _must_fail(lambda: HANDOFF._reopen_partition_closure(inspected))
+            _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(
+                output, result["manifest_id"]))
+
+
 def main():
     _exercise_coefficient_home_experiment_transport()
     if not (os.environ.get("JULIA_BIN") and
@@ -211,6 +253,7 @@ def main():
         parent = Path(temporary)
         left_root, left_document = _verified_root(parent, "left", left)
         right_root, right_document = _verified_root(parent, "right", right)
+        _exercise_partition_parent_join(parent, left_root)
         result_root = parent / "pair"
         result = EQUIVALENCE._execute_with_commit(
             left_root, right_root, result_root, "d" * 40,

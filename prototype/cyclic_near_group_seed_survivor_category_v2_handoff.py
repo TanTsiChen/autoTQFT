@@ -419,179 +419,56 @@ def _put_assignment(store, reference, raw, label):
     store[reference["artifact_id"]] = assignment
 
 
-def _embedded_reference_map(value):
-    """Collect compact references; the registered closure owns their roles."""
-    found = {}
-
-    def visit(item):
-        if (
-                isinstance(item, dict) and
-                item.get("schema") == CONTRACT.ARTIFACT_REFERENCE_SCHEMA):
-            try:
-                CONTRACT._validate_artifact_reference(item)
-            except (KeyError, TypeError, ValueError) as exc:
-                raise SurvivorCategoryV2HandoffRejected(
-                    "positive parent contains an invalid artifact reference"
-                ) from exc
-            prior = found.get(item["artifact_id"])
-            if prior is not None and prior != item:
-                _reject(
-                    "positive parent repeats an artifact identity with "
-                    "unequal references")
-            found[item["artifact_id"]] = item
-            return
-        if isinstance(item, dict):
-            for key in sorted(item):
-                visit(item[key])
-        elif isinstance(item, list):
-            for child in item:
-                visit(child)
-
-    visit(value)
-    return found
-
-
-def _artifact_paths(output, document):
-    paths = {}
-    references = {}
-    for row in document["body"]["artifact_index"]:
-        reference = row["reference"]
-        artifact_id = reference["artifact_id"]
-        if artifact_id in paths:
-            _reject("survivor pair artifact index repeats an identity")
-        paths[artifact_id] = output.joinpath(*row["file"].split("/"))
-        references[artifact_id] = reference
-    return paths, references
-
-
 def _reopen_terminal_materials(output_root):
+    # The archive owner checks the whole source/family/pair proof closure once.
+    # Bound rereads below preserve those exact bytes for the native consumer;
+    # they do not implement a second family or positive-parent validator.
     document = EQUIVALENCE.reopen_equivalence(output_root)
     body = document["body"]
     if (
             body["terminal_pair_decision"] is not True or
             body["matrix_pair_outcome"] not in {"EQUIVALENT", "DISTINCT"}):
         _reject("survivor pair archive has no terminal matrix decision")
-
     output = Path(output_root).absolute().resolve(strict=True)
-    paths, references = _artifact_paths(output, document)
+    paths = {row["reference"]["artifact_id"]: output / row["file"]
+             for row in body["artifact_index"]}
 
-    pair_reference = body["exact_presentation_pair"]
-    kernel_reference = body["matrix_pair_kernel"]
-    try:
-        pair_path = paths[pair_reference["artifact_id"]]
-        kernel_path = paths[kernel_reference["artifact_id"]]
-    except KeyError as exc:
-        raise SurvivorCategoryV2HandoffRejected(
-            "survivor pair archive omitted a direct pair dependency") from exc
-    if (
-            references[pair_reference["artifact_id"]] != pair_reference or
-            references[kernel_reference["artifact_id"]] != kernel_reference):
-        _reject("survivor pair direct dependency reference changed")
-
-    pair_raw = _bound_raw(
-        pair_path, pair_reference, "exact presentation pair")
-    try:
-        pair = PAIR.loads_exact_presentation_pair(pair_raw)
-    except (TypeError, ValueError) as exc:
-        raise SurvivorCategoryV2HandoffRejected(
-            "persisted exact presentation pair is invalid") from exc
-    if pair["body"]["categorical_profile"] != "fusion_category":
-        _reject("Z5 survivor handoff left the fusion-category profile")
-    family_reference = pair["body"]["frozen_parent_family"]
-    try:
-        family_path = paths[family_reference["artifact_id"]]
-    except KeyError as exc:
-        raise SurvivorCategoryV2HandoffRejected(
-            "proved-parent pair omitted its frozen family") from exc
-    if references[family_reference["artifact_id"]] != family_reference:
-        _reject("proved-parent pair changed its frozen-family reference")
-    family_raw = _bound_raw(
-        family_path, family_reference, "frozen proved-parent family")
-    try:
-        family = FAMILY.loads_exact_frozen_parent_family(family_raw)
-    except (TypeError, ValueError) as exc:
-        raise SurvivorCategoryV2HandoffRejected(
-            "persisted proved-parent family is invalid") from exc
-    if (
-            family["body"]["member_proposition_profile"] !=
-                pair["body"]["member_proposition_profile"] or
-            family["body"]["members"] != pair["body"]["members"]):
-        _reject("proved-parent pair differs from its exact frozen family")
-
-    source_by_id = {
-        row["subject"]["artifact_id"]: row
-        for row in body["source_verifications"]
-    }
-    ordered_members = pair["body"]["members"]
-    ordered_ids = [
-        row["subject"]["artifact_id"] for row in ordered_members]
-    if (
-            len(source_by_id) != 2 or len(ordered_ids) != 2 or
-            set(source_by_id) != set(ordered_ids)):
-        _reject("survivor pair and positive source endpoints differ")
-
-    endpoints = []
-    source_assignments = {}
-    _put_assignment(
-        source_assignments, family_reference, family_raw,
-        "frozen proved-parent family")
-    for member in ordered_members:
-        subject = member["subject"]
-        source = source_by_id[subject["artifact_id"]]
-        parent_receipt = source["parent_receipt"]
-        if (
-                source["subject"] != subject or
-                member["parent_receipt"] != parent_receipt):
-            _reject("survivor pair endpoint changed its positive parent")
+    def bound(reference):
         try:
-            subject_path = paths[subject["artifact_id"]]
-            parent_path = paths[parent_receipt["artifact_id"]]
+            path = paths[reference["artifact_id"]]
         except KeyError as exc:
             raise SurvivorCategoryV2HandoffRejected(
-                "survivor pair endpoint closure is incomplete") from exc
-        if (
-                references[subject["artifact_id"]] != subject or
-                references[parent_receipt["artifact_id"]] != parent_receipt):
-            _reject("survivor pair endpoint reference changed")
-        parent_raw = _bound_raw(
-            parent_path, parent_receipt,
-            "survivor endpoint positive parent receipt")
+                "survivor pair omitted a bound dependency") from exc
+        return path, _bound_raw(path, reference, "survivor pair dependency")
+
+    pair_reference = body["exact_presentation_pair"]
+    pair_path, pair_raw = bound(pair_reference)
+    pair = PAIR.loads_exact_presentation_pair(pair_raw)
+    kernel_reference = body["matrix_pair_kernel"]
+    _kernel_path, kernel_raw = bound(kernel_reference)
+    source_assignments = {}
+
+    def retain(reference):
+        path, raw = bound(reference)
+        _put_assignment(source_assignments, reference, raw,
+                        "proved-parent dependency")
+        return path, raw
+
+    retain(pair["body"]["frozen_parent_family"])
+    endpoints = []
+    for member in pair["body"]["members"]:
+        subject, parent_receipt = member["subject"], member["parent_receipt"]
+        subject_path, _subject_raw = retain(subject)
+        _parent_path, parent_raw = retain(parent_receipt)
+        parent = CONTRACT.loads_exact_document(parent_raw)
+        for reference in SURVIVOR._artifact_references(parent).values():
+            retain(reference)
         endpoints.append({
             "presentation_path": subject_path,
             "presentation_reference": subject,
             "parent_receipt_reference": parent_receipt,
             "parent_receipt_raw": parent_raw,
         })
-        _put_assignment(
-            source_assignments, parent_receipt, parent_raw,
-            "survivor endpoint positive parent receipt")
-        try:
-            parent_document = CONTRACT.loads_exact_document(parent_raw)
-        except (TypeError, ValueError) as exc:
-            raise SurvivorCategoryV2HandoffRejected(
-                "survivor endpoint positive parent receipt is invalid"
-            ) from exc
-        for reference in _embedded_reference_map(parent_document).values():
-            artifact_id = reference["artifact_id"]
-            try:
-                path = paths[artifact_id]
-                indexed = references[artifact_id]
-            except KeyError as exc:
-                raise SurvivorCategoryV2HandoffRejected(
-                    "survivor endpoint positive parent closure is incomplete"
-                ) from exc
-            if indexed != reference:
-                _reject(
-                    "survivor endpoint positive parent dependency changed")
-            _put_assignment(
-                source_assignments, reference,
-                _bound_raw(
-                    path, reference,
-                    "survivor endpoint positive parent dependency"),
-                "survivor endpoint positive parent dependency")
-
-    kernel_raw = _bound_raw(
-        kernel_path, kernel_reference, "matrix pair kernel")
     return {
         "document": document,
         "pair": pair,
@@ -755,12 +632,6 @@ def build_terminal_partition_closure(adapted_pairs, classes):
     scope = CATEGORY_V2.build_selected_scope(tuple(subjects.values()))
     partition = CATEGORY_V2.build_partition(
         scope, classes, tuple(pair_documents))
-    pair_by_id = {
-        CATEGORY_V2.pair_disposition_reference(pair)["artifact_id"]: pair
-        for pair in pair_documents}
-    ordered_pairs = tuple(
-        pair_by_id[row["pair_disposition"]["artifact_id"]]
-        for row in partition["canonical_identity"]["payload"]["pair_proofs"])
     scope_reference, scope_raw = _category_v2_assignment(
         scope, CATEGORY_V2.selected_scope_reference)
     partition_reference, partition_raw = _category_v2_assignment(
@@ -789,18 +660,9 @@ def build_terminal_partition_closure(adapted_pairs, classes):
             fresh.root_ids != (partition_reference["artifact_id"],) or
             fresh.artifact_ids != resolved.artifact_ids):
         _reject("fresh terminal partition closure replay changed")
-    return {
-        "selected_scope": scope,
-        "partition": partition,
-        "pair_dispositions": ordered_pairs,
-        "resolved_closure": fresh,
-        "profile_registry": registry,
-        "scientific_authority": False,
-        "category_identity_authority": False,
-        "census_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
+    reopened = _reopen_partition_closure(fresh)
+    reopened["profile_registry"] = registry
+    return reopened
 
 
 def _reopen_partition_closure(resolved):
@@ -817,6 +679,26 @@ def _reopen_partition_closure(resolved):
         _reject("terminal partition archive changed its selected scope")
     scope = CATEGORY_V2.loads_selected_scope(
         resolved.artifact_bytes(scope_reference["artifact_id"]))
+    # Typed/hash-complete artifacts alone do not join a positive receipt to
+    # its actual mathematical result. This is a read-only semantic check;
+    # neither current implementation hashes nor a new native run are required.
+    for member in scope["canonical_identity"]["payload"]["members"]:
+        reference = member["local_validity_evidence"]
+        if not isinstance(reference, dict) or resolved.artifact_reference(
+                reference["artifact_id"]) != reference:
+            _reject("partition member lost its positive parent reference")
+        receipt_raw = resolved.artifact_bytes(reference["artifact_id"])
+        receipt = _loads_positive_parent_receipt(receipt_raw)
+        if receipt["body"]["subject"] != member["presentation"]:
+            _reject("partition member differs from its proved subject")
+        kernels = [r for r in SURVIVOR._artifact_references(receipt).values()
+                   if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA]
+        if len(kernels) != 1 or resolved.artifact_reference(
+                kernels[0]["artifact_id"]) != kernels[0]:
+            _reject("partition parent must bind one complete exact kernel")
+        OBJECT.validate_proof(receipt_raw,
+            resolved.artifact_bytes(kernels[0]["artifact_id"]),
+            "fusion_category")
     pairs = []
     for proof in partition_body["pair_proofs"]:
         reference = proof["pair_disposition"]

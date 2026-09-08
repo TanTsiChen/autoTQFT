@@ -1,0 +1,95 @@
+{
+  "format": "lattice-model@v2",
+  "id": "edge_qubit_reference_family",
+  "units": {"energy": "E0", "length": "a"},
+  "lattice": {
+    "vectors": [[1, 0], [0, 1]],
+    "basis": [
+      {"id": "h", "position": [{"rational": [1, 2]}, 0]},
+      {"id": "v", "position": [0, {"rational": [1, 2]}]}
+    ]
+  },
+  "local_spaces": {
+    "Q": {
+      "basis": {"states": [0, 1]},
+      "operators": {
+        "X": {"matrix": [[0, 1], [1, 0]]},
+        "Z": {"matrix": [[1, 0], [0, -1]]}
+      }
+    }
+  },
+  "assignment": {"h": "Q", "v": "Q"},
+  "domains": {
+    "stars": {
+      "members": ["east", "west", "north", "south"],
+      "patterns": [
+        {
+          "id": "r",
+          "members": {
+            "east": {"basis": "h", "offset": [0, 0]},
+            "west": {"basis": "h", "offset": [-1, 0]},
+            "north": {"basis": "v", "offset": [0, 0]},
+            "south": {"basis": "v", "offset": [0, -1]}
+          }
+        }
+      ]
+    },
+    "faces": {
+      "members": ["bottom", "right", "top", "left"],
+      "patterns": [
+        {
+          "id": "r",
+          "members": {
+            "bottom": {"basis": "h", "offset": [0, 0]},
+            "right": {"basis": "v", "offset": [1, 0]},
+            "top": {"basis": "h", "offset": [0, 1]},
+            "left": {"basis": "v", "offset": [0, 0]}
+          }
+        }
+      ]
+    },
+    "edges": {
+      "members": ["site"],
+      "patterns": [
+        {"id": "h", "members": {"site": {"basis": "h", "offset": [0, 0]}}},
+        {"id": "v", "members": {"site": {"basis": "v", "offset": [0, 0]}}}
+      ]
+    }
+  },
+  "terms": [
+    {
+      "id": "star",
+      "domain": "stars",
+      "coefficient": {"multiply": [-1, {"parameter": "Jv"}]},
+      "operators": [["Q", "X", "east"], ["Q", "X", "west"], ["Q", "X", "north"], ["Q", "X", "south"]]
+    },
+    {
+      "id": "face",
+      "domain": "faces",
+      "coefficient": {"multiply": [-1, {"parameter": "Jp"}]},
+      "operators": [["Q", "Z", "bottom"], ["Q", "Z", "right"], ["Q", "Z", "top"], ["Q", "Z", "left"]]
+    },
+    {
+      "id": "field_x",
+      "domain": "edges",
+      "coefficient": {"multiply": [-1, {"parameter": "hx"}]},
+      "operators": [["Q", "X", "site"]]
+    },
+    {
+      "id": "field_z",
+      "domain": "edges",
+      "coefficient": {"multiply": [-1, {"parameter": "hz"}]},
+      "operators": [["Q", "Z", "site"]]
+    }
+  ],
+  "instance": {"shape": [2, 2], "periodic": [true, true], "parameters": {"Jv": 1, "Jp": 1, "hx": 0, "hz": 0}},
+  "source_map": {
+    "input": {
+      "path": "docs/design/examples/toric-code-lattice-model.json",
+      "sha256": "e8456dd0ab1c27e8699d69264c1e89e939860d15400fd302e06937720264547c"
+    },
+    "changes": [
+      "The format marker selects lattice-model@v2; all physical definitions and the finite instance are unchanged. The predecessor retains its own source lineage."
+    ]
+  }
+}

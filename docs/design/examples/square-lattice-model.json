@@ -1,0 +1,91 @@
+{
+  "format": "lattice-model-candidate-1",
+  "id": "square_nonuniform",
+  "units": {"energy": "E0", "length": "a"},
+  "lattice": {"vectors": [[1, 0], [0, 1]], "basis": [{"id": "A", "position": [0, 0]}]},
+  "local_spaces": {
+    "F": {
+      "basis": {"states": [0, 1]},
+      "parity": [1, -1],
+      "operators": {"c": {"matrix": [[0, 1], [0, 0]]}, "c_dag": {"matrix": [[0, 0], [1, 0]]}, "n": {"matrix": [[0, 0], [0, 1]]}}
+    }
+  },
+  "assignment": {"A": "F"},
+  "domains": {
+    "hops": {
+      "members": ["from", "to"],
+      "patterns": [
+        {"id": "x", "members": {"from": {"basis": "A", "offset": [0, 0]}, "to": {"basis": "A", "offset": [1, 0]}}},
+        {"id": "y", "members": {"from": {"basis": "A", "offset": [0, 0]}, "to": {"basis": "A", "offset": [0, 1]}}}
+      ]
+    },
+    "sites": {"members": ["site"], "patterns": [{"id": "r", "members": {"site": {"basis": "A", "offset": [0, 0]}}}]},
+    "extra": {
+      "members": ["from", "to"],
+      "records": [{"id": "p0", "members": {"from": {"basis": "A", "cell": [0, 0]}, "to": {"basis": "A", "cell": [2, 1]}}}]
+    }
+  },
+  "fields": {"tau": {"kind": "occurrence", "domain": "hops"}, "xi": {"kind": "factor"}},
+  "terms": [
+    {
+      "id": "hop",
+      "domain": "hops",
+      "coefficient": {"multiply": [-1, {"field": ["tau"]}]},
+      "operators": [["F", "c_dag", "from"], ["F", "c", "to"]],
+      "hc": true
+    },
+    {
+      "id": "onsite",
+      "domain": "sites",
+      "coefficient": {"add": [{"parameter": "mu"}, {"multiply": [{"parameter": "W"}, {"field": ["xi", "site"]}]}]},
+      "operators": [["F", "n", "site"]]
+    },
+    {
+      "id": "exception",
+      "domain": "extra",
+      "coefficient": {"parameter": "g"},
+      "operators": [["F", "n", "from"], ["F", "n", "to"]]
+    }
+  ],
+  "instance": {
+    "shape": [3, 2],
+    "periodic": [true, true],
+    "parameters": {"mu": {"rational": [1, 5]}, "W": {"rational": [2, 3]}, "g": {"rational": [3, 7]}},
+    "fields": {
+      "tau": [
+        {"key": ["x", [0, 0]], "value": {"complex": [1, {"rational": [1, 13]}]}},
+        {"key": ["y", [0, 0]], "value": {"complex": [2, {"rational": [2, 19]}]}},
+        {"key": ["x", [1, 0]], "value": {"complex": [{"rational": [6, 5]}, {"rational": [2, 13]}]}},
+        {"key": ["y", [1, 0]], "value": {"complex": [{"rational": [23, 11]}, {"rational": [4, 19]}]}},
+        {"key": ["x", [2, 0]], "value": {"complex": [{"rational": [7, 5]}, {"rational": [3, 13]}]}},
+        {"key": ["y", [2, 0]], "value": {"complex": [{"rational": [24, 11]}, {"rational": [6, 19]}]}},
+        {"key": ["x", [0, 1]], "value": {"complex": [{"rational": [8, 7]}, {"rational": [3, 13]}]}},
+        {"key": ["y", [0, 1]], "value": {"complex": [{"rational": [35, 17]}, {"rational": [3, 19]}]}},
+        {"key": ["x", [1, 1]], "value": {"complex": [{"rational": [47, 35]}, {"rational": [4, 13]}]}},
+        {"key": ["y", [1, 1]], "value": {"complex": [{"rational": [402, 187]}, {"rational": [5, 19]}]}},
+        {"key": ["x", [2, 1]], "value": {"complex": [{"rational": [54, 35]}, {"rational": [5, 13]}]}},
+        {"key": ["y", [2, 1]], "value": {"complex": [{"rational": [419, 187]}, {"rational": [7, 19]}]}}
+      ],
+      "xi": [
+        {"key": [[0, 0], "A"], "value": {"rational": [-1, 2]}},
+        {"key": [[1, 0], "A"], "value": {"rational": [1, 3]}},
+        {"key": [[2, 0], "A"], "value": {"rational": [-1, 5]}},
+        {"key": [[0, 1], "A"], "value": {"rational": [2, 5]}},
+        {"key": [[1, 1], "A"], "value": {"rational": [-1, 7]}},
+        {"key": [[2, 1], "A"], "value": {"rational": [1, 11]}}
+      ]
+    }
+  },
+  "source_map": {
+    "input": {
+      "path": "square-lattice-coupling-definition.json",
+      "sha256": "325e4d26669b8f4248b73e5f9781f5c235a2c77e2c519295051f49ebbc4d78e5"
+    },
+    "changes": [
+      "Cell/basis factor keys replace site/factor aliases with the map f_(x+3*y) <-> ((x,y),A).",
+      "b_(2*(x+3*y)+axis) maps to pattern x/y at anchor (x,y).",
+      "The singleton field g[p0] is stored as parameter g; values and H are unchanged.",
+      "Identity operator transport is the documented default."
+    ]
+  }
+}

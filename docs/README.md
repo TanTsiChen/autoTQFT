@@ -40,6 +40,34 @@ or execution history.
 
 ## Search and system design
 
+- [Category-to-lattice contract and numerical study design](design/realization-protocol.md):
+  human and AI proposal-to-numerics handoff, useful theory information,
+  cost-staged ED requirements, and concrete choices to confirm incrementally.
+- [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
+  physical and observation inputs, consumer checks, contract gaps, and a worked
+  handoff that prepares physical-profile and structured-field decisions.
+- [Lattice model contract v2](design/lattice-model-contract-draft.md) and
+  [authoring worksheet](design/lattice-model-authoring-template.md): structured
+  definitions of geometry, local spaces and general couplings, with independent
+  components, a unified interpreter, generated views and a bounded grammar.
+- [First executable contract release and handoff](design/lattice-model-v2-release.md):
+  v2 grammar, compatibility, authoring acceptance, public commands and numerical
+  consumer obligations. Current inputs and generated views include
+  [square fermion](../harness/contracts/examples/lattice-v2/square-fermion.md),
+  [honeycomb fermion](../harness/contracts/examples/lattice-v2/honeycomb-fermion.md), and
+  [ordinary boson](../harness/contracts/examples/lattice-v2/ordinary-boson.md).
+- [Honeycomb contract conversion](design/examples/honeycomb-fermion-conversion.md):
+  hu's source formula, candidate physical data and a generated review view,
+  with scoped action and compact-support checks of the earlier encoding.
+- [Connected lattice and coupling example](design/examples/square-lattice-coupling-definition.md):
+  a finite square input joining geometry, factor assignment, local operators,
+  lifted occurrences and coefficient fields, with a derived binding view.
+- [Common reference-cell construction](design/examples/reference-cell-supports.md):
+  one pattern/anchor/boundary interpretation for six existing geometries,
+  complete selected support tables, field bindings and source conditions.
+- [Local actions and boundary maps](design/examples/local-action-boundary-cases.md):
+  finite operator views, exact boson basis-action fragments, boundary
+  conjugation, state phases and compound projection, with a generated view.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
 - [Theory execution plan](design/theory-development-execution-plan.md): the
@@ -80,9 +108,54 @@ a substitute for the roadmap or status page.
 - `docs/decisions/` contains accepted and rejected architecture/science
   decisions. [Its index](decisions/README.md) records their status.
 - `docs/reports/` contains dated audits, experiment reports, and checkpoints.
+- [Lattice contract and ED review](reports/lattice-contract-ed-review-2026-09-04.md)
+  records the upstream snapshot audit, evidence-function counterexamples, and
+  a provisional first-calibration proposal.
+- [Contributor-fork ED execution review](reports/lattice-ed-fork-execution-review-2026-09-04.md)
+  examines the later fork's execution and reporting paths, qualifies the earlier
+  findings' reachability, and records new summary counterexamples and integration
+  boundaries.
+- [Early realization-design preservation audit](reports/early-realization-design-preservation-audit-2026-09-04.md)
+  compares the original architecture and detailed realization design with the
+  integration rewrite, distinguishing omitted capabilities, existing contract
+  obligations, and historical rules that require correction.
+- [Scientific correctness and verified-target bootstrap audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+  checks category/TQFT interpretation, construction and finite-size inference,
+  corrects the FP-dimension Galois law, and reviews external verified inputs
+  for full-chain design without novel-category production.
+- [Lattice contract input and consumer probes](reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
+  records two public category reopens, exact predictions sharing S but not
+  twists, and structural checks that leave Hamiltonian semantics unresolved.
+- [Lattice contract draft walkthrough](reports/lattice-contract-draft-walkthrough-2026-09-04.md)
+  records complete physical examples, manually resolved finite actions,
+  independent algebraic comparisons, and the limits of a twist-specific control.
+- [TeNPy and ALPS lattice/coupling design review](reports/lattice-coupling-package-design-review-2026-09-05.md)
+  compares official definitions and pinned source, identifies conventions that
+  need explicit bindings, and records bounded checks of the joint candidate.
+- [Lattice contract action and handoff review](reports/lattice-contract-semantic-closure-review-2026-09-07.md):
+  scoped exact checks and a distinction between physical definitions,
+  low-energy scope, numerical representations and observation requirements.
+- [Lattice interpreter and consumer review](reports/lattice-interpreter-consumer-review-2026-09-07.md):
+  the executable contract candidate, independent action checks, hu/xiao and
+  TeNPy/QuSpin comparison, and removal of scientific-proof obligations from
+  the model definition.
+- [Lattice ED input conformance](reports/lattice-ed-input-conformance-2026-09-07.md):
+  a concrete binary-cell mapping to hu's original numerical worker, complete
+  small-matrix comparisons, scalar/basis conversion controls and consumer limits.
+- [Category target and lattice handoff](reports/category-target-lattice-handoff-2026-09-07.md):
+  actual complete category inputs, checked pointed interpretation, the quantum-double
+  input/output relation, a physical candidate and an unrun staged numerical request.
+- [Target, model and observable boundaries](reports/lattice-target-observable-boundaries-2026-09-07.md):
+  target-derived TEE, a separate conditional entropy request, and the next-stage
+  ED/DMRG/dynamics method review; the physical model contract remains unchanged.
+- [Numerical observable capability audit](reports/numerical-observable-capability-audit-2026-09-07.md):
+  actual hu/xiao outputs, TeNPy/QuSpin primitives, isolated convention controls,
+  and the state/measurement inputs required beyond a complete physical model.
 - `docs/superpowers/` contains dated implementation plans/specifications;
   these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.
+- [Early lattice-verifiable data inventory](design/lattice-verifiables.md)
+  preserves superseded numerical design proposals for historical review.
 
 ADRs and dated reports are immutable historical context unless a factual
 integrity correction is required. Their old paths and then-current conclusions

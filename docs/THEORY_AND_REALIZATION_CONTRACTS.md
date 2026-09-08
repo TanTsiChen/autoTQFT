@@ -587,23 +587,37 @@ period is not silently promoted to a unique real-valued lift.
 Each datum's declared transformation law MUST match the registered behaviour
 below. Relabeling always permutes indices with the object permutation and is
 omitted from the table. Orientation reversal/mirror is **rev**, Deligne product
-**⊠**, and $\sigma$ a Galois automorphism of the field of definition. **Galois is
-a first-class law** here, alongside the four the list above named:
+**⊠**, and $\sigma$ a Galois automorphism of the field of definition. Galois
+transport must also account for the output datum's normalization:
 
 | Datum | gauge | rev (mirror) | ⊠ (stacking) | Galois $\sigma$ |
 |---|---|---|---|---|
-| Frobenius–Perron dim $d_i$ | invariant | invariant | $d_i\,d_j$ | $\sigma(d_i)$, a conjugate eigenvalue |
+| Frobenius–Perron dim $d_i$ | invariant | invariant | $d_i\,d_j$ | unchanged for the same labelled fusion rules |
 | quantum/pivotal dim | invariant | invariant (spherical) | product | $\sigma(\cdot)$ |
-| $S$ / modular $\mathcal S$ | invariant | complex conjugate $\overline{\mathcal S}$ | Kronecker $\mathcal S\otimes\mathcal S$ | structured Galois action |
-| twist $\theta_i$ / modular $T$ | invariant | $\theta_i\mapsto\theta_i^{-1}$ | product | structured Galois action |
-| central-charge phase $e^{2\pi i c/8}$ | invariant | $c\mapsto -c$ | $c\mapsto c_1+c_2$ | permuted with $\mathcal S,T$ |
+| $S$ / modular $\mathcal S$ | invariant | complex conjugate $\overline{\mathcal S}$ | Kronecker $\mathcal S\otimes\mathcal S$ | transport categorical entries; account for the chosen normalization of $\mathcal S$ |
+| twist $\theta_i$ / modular $T$ | invariant | $\theta_i\mapsto\theta_i^{-1}$ | product | $\sigma(\theta_i)$ for the transported ribbon structure; account separately for the framing normalization of $T$ |
+| central-charge phase $e^{2\pi i c/8}$ | invariant | $c\mapsto -c$ | $c\mapsto c_1+c_2$ | recompute the Gauss sum divided by the chosen positive global-dimension square root |
+
+FP dimensions are the distinguished positive fusion-ring values, not arbitrary
+algebraic conjugates. Galois conjugation of defining categorical data leaves
+the integer fusion matrices unchanged. See
+[EGNO, Definition 3.3.3 and Proposition 3.3.6](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+printed page 53, and the
+[local counterexample in the scientific audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md#fp-dimensions-under-galois-conjugation).
+`scientific-ref:EGNO_frobenius_perron_dimension@tensor_categories_2015_section_3_3`
+Transporting other algebraic data does not itself establish a positive or
+unitary output profile; recheck the prerequisites of every published datum.
 
 The exact structural data $F,R$ are gauge-**covariant** by the vertex law in §5;
 the invariants above are gauge-**invariant**, which is why a datum records a
-gauge-invariant value while its source presentation does not. On modular data,
-$\sigma$ realizes the registered structured Galois action — a signed permutation
-of the simple objects with $\sigma(\mathcal S)$ and $\sigma(T)$ — not an
-entrywise map only. A datum whose declared law is contradicted by a metamorphic
+gauge-invariant value while its source presentation does not. A registered
+signed-permutation description of the Galois action on normalized $S$ must
+specify its convention; it is not a universal relabeling rule for $S$, $T$,
+and a scalar central charge together. See
+[EGNO, proof of Theorem 8.14.7 and Equations (8.57), (8.60)](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+printed pages 228--230.
+`scientific-ref:EGNO_modular_Galois_normalization@tensor_categories_2015_sections_8_14_8_15`
+A datum whose declared law is contradicted by a metamorphic
 gauge, relabeling, mirror, or Galois transform of its source is rejected. Under
 rev the negation $c\mapsto -c$ applies to the chosen real lift when one is
 supplied, not merely to the phase modulo its period.
@@ -671,20 +685,26 @@ fixed member list, not a claim-level `FOR_ALL` over an open domain.
 
 ## 7. Lattice realization target
 
-*(Relations note: the realization track's verification architecture — RV ladder,
-S/T extraction protocol, proposal pipeline — is owned by
-[design/realization-protocol.md](design/realization-protocol.md); this draft
-section predates it and stays as contract-shape background.)*
+The [realization design](design/realization-protocol.md) owns the confirmed
+scientific requirements and open protocol choices. This section defines the
+target and backend semantics to preserve when reviewing concrete interfaces;
+it does not freeze their serialization or qualify an implementation.
 
-The lattice realization is the **primary realization target** of the project
-([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §3,
-[ADR 0006](decisions/0006-verification-engine.md) §6): the object's field-theory
-*action* is a presentation, not a realization, and the microscopic lattice model
-is what large-scale numerics verify and what materials realize.
+The lattice realization is the **primary realization target** and drives this
+contract's initial backend profile. The broader
+[scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization) retains
+coupled-wire models, continuum many-body models, and action presentations.
+A topological action presents a TQFT; a continuum many-body Hamiltonian may
+instead be a distinct physical system whose IR is to be tested. This lattice
+profile does not require every complementary output to have lattice site
+data or to pass through the current numerical backend.
 
-Before a Hamiltonian proposal is registered, compiled, simulated, admitted to a
-realization backend, or used as scientific evidence, a
-`RealizationTargetSpec` MUST bind one `TQFTPresentation` and state:
+A target-conditioned realization study MUST bind its `RealizationTargetSpec`
+to one `TQFTPresentation` and state the following scientific information.
+A numerical backend may independently solve a fully specified Hamiltonian
+without a target; such a run supplies observations, not a target-realization
+claim. Before using those observations for a target comparison, bind the
+target, selection history, and analysis scope explicitly.
 
 ```text
 spatial_and_spacetime_dimension
@@ -697,6 +717,7 @@ allowed_stacking_or_invertible_phase_quotient
 allowed_mirror_or_orientation_reversal_equivalence
 required_locality_and_interaction_range
 required_gap_and_stable_parameter_region_semantics
+  # a point is permitted; stability over a region is a separate claim
 allowed_symmetry_enrichment_or_symmetry_breaking
 target_topological_data_and_discriminating_observables
 competing_hypothesis_snapshot
@@ -709,9 +730,10 @@ hypothesis, equivalence, and required-observable changes create successor
 specifications and do not reinterpret earlier evidence.
 
 Exploratory Hamiltonian sketches MAY precede this contract when used to learn
-the appropriate representation or physical target. They remain unregistered,
-non-authoritative design/proposal artifacts until the target is bound and every
-downstream admission requirement is satisfied.
+the appropriate representation or physical target. They remain design or
+proposal artifacts. A strong mechanism argument or an already established
+stable region is not a prerequisite for proposing a model; both have their
+own claims and evidence requirements.
 
 The defaults are conservative: orientation reversal is a competing target, not
 an equivalence, and stacking with an invertible phase is not quotiented. Framing
@@ -738,8 +760,9 @@ that admission.
 
 ## 8. Lattice-construction backend contract
 
-Every proposal backend MUST publish a versioned `LatticeBackendContract`
-containing:
+Every category-conditioned proposal backend MUST declare a versioned
+`LatticeBackendContract` with the following semantics. Its concrete schema and
+implementation boundary are confirmed during development:
 
 ```text
 required_input_profiles
@@ -774,7 +797,7 @@ independent oracle, comparison method, exact or numerical scope, properties,
 tolerances, and required mutation coverage. Compiler identity never substitutes
 for conformance-checker identity.
 
-Before authoritative simulation, a `NumericalCampaignSpec` and
+Before confirmatory numerical use, a `NumericalCampaignSpec` and
 `ReproducibilityPolicy` bind the discovery/validation/held-out partitions, run
 grid, stopping rule, required observables, analysis family, admissible
 missingness, replicate policy, and reproducibility semantics. Solver-specific
@@ -782,6 +805,12 @@ missingness, replicate policy, and reproducibility semantics. Solver-specific
 sampling, sector completeness, and metastability diagnostics as applicable.
 These implementation and numerical contracts are versioned scientific inputs,
 not free-form run metadata.
+
+Exploratory calculations may inform their design, with the resulting data
+exposure and selection history retained. A concrete ED profile must establish
+its own numerical-quality and inference requirements; an unrelated DMRG or
+global catalogue gate is not an implicit dependency. Any exact target or
+construction prerequisites required by the selected claim still apply.
 
 ## 9. Realization proposition vocabulary
 
@@ -799,6 +828,11 @@ families MUST distinguish:
 
 An assessment may support several of these claims independently. Partial
 fingerprint agreement MUST NOT be rendered as the stronger proposition.
+
+Unknown or untested alternatives remain visible. A comparison against a
+frozen finite hypothesis set does not establish that the set covers every
+possible phase. A failed target comparison may remain unidentified, and a
+failed mechanism does not by itself exclude the model's realization.
 
 ## 10. Search-selection provenance
 

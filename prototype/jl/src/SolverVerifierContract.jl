@@ -26,7 +26,7 @@ const BUNDLE_AUTHORITY =
 sha256hex(raw::Vector{UInt8}) = bytes2hex(SHA.sha256(raw))
 
 function contract_id(schema, prefix, body)
-    raw = Vector{UInt8}(codeunits(Solve._cjson(Any[
+    raw = Vector{UInt8}(codeunits(Solve.canonical_json(Any[
         "autotqft-scientific-execution-contract@v1",
         schema,
         body])))
@@ -50,7 +50,7 @@ function load_request(path, expected_query, expected_source_mode)
     # ``String(::Vector{UInt8})`` may take ownership of and empty the vector;
     # preserve the exact request bytes for the canonical-byte comparison.
     request = JSON.parse(String(copy(raw)))
-    raw == Vector{UInt8}(codeunits(Solve._cjson(request))) ||
+    raw == Vector{UInt8}(codeunits(Solve.canonical_json(request))) ||
         error("scientific solver request bytes are not canonical")
     Set(keys(request)) == Set([
         "schema", "canonicalizer", "digest_algorithm", "request_id",
@@ -107,7 +107,7 @@ end
 
 function proposal_bundle(tracker, execution_outcome)
     request = tracker["request"]
-    request_raw = Vector{UInt8}(codeunits(Solve._cjson(request)))
+    request_raw = Vector{UInt8}(codeunits(Solve.canonical_json(request)))
     proposals = Any[]
     for artifact_id in sort!(collect(keys(tracker["proposals"])))
         row = tracker["proposals"][artifact_id]
@@ -167,7 +167,7 @@ function write_bundle!(tracker, execution_outcome)
     path = String(tracker["bundle_path"])
     temporary = path * ".tmp"
     open(temporary, "w") do io
-        write(io, Solve._cjson(document))
+        write(io, Solve.canonical_json(document))
     end
     mv(temporary, path; force = true)
 end
@@ -256,7 +256,7 @@ function retain_certificate_document!(
         error("certificate candidate materialized before solver invocation")
     tracker["finished"] &&
         error("certificate candidate materialized after solver completion")
-    raw = Vector{UInt8}(codeunits(Solve._cjson(document)))
+    raw = Vector{UInt8}(codeunits(Solve.canonical_json(document)))
     digest = sha256hex(raw)
     artifact_id = artifact_prefix * digest
     directory = String(tracker["certificate_directory"])

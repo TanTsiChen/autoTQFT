@@ -88,6 +88,12 @@ external-source variables. Enable external validation only through a separate
 machine-local environment whose inputs match `sources/manifest.json`; see
 [the source guide](../sources/README.md).
 
+For a bounded scientific regression without all-source qualification, use the
+[targeted FP comparison](../sources/README.md#targeted-fp-scientific-comparison)
+with an explicitly checked AnyonWiki snapshot. This does not require the Kac
+runtime or a complete external-union campaign. Keep that environment separate
+from source-blind search.
+
 Optional tool variables are documented in `.autotqft/env.local.example`:
 
 - `GAP_BIN`
@@ -114,6 +120,7 @@ vertical can be checked with:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
@@ -122,19 +129,31 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
-Configure `AUTOTQFT_AGENT_ENDPOINT`, `AUTOTQFT_AGENT_MODEL`, and any required
-`AUTOTQFT_AGENT_API_KEY` only in `.autotqft/env.local`. Then make the single
-tool-free request into one fresh output root outside the repository:
+For development S1, put one local Codex command per line in the ignored
+`.autotqft/local-codex-commands`, in preferred order. Each command owns its own
+local Codex home and authentication; autoTQFT never reads either. A candidate
+is skipped only when it is absent or returns an explicit credit/quota failure.
+All other failures stop the run. Invoke the local contract with the exact model
+name shared by those commands and one fresh output root outside the repository:
 
 ```sh
 PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer \
+  --contract development-local \
+  --model "<local-codex-model-id>" \
   --output "$PROPOSER_OUTPUT"
 ```
 
 The command writes `response.json`, the exact raw model output, and
-`agent-run.json` last. It does not retry, construct category data, or enter
-any generic scheduler. With a real accepted response and matching manifest, run the
+`agent-run.json` last. It uses an ephemeral empty workspace and rejects any
+observed tool call. Invocation-only overrides suppress project/global
+`AGENTS.md`, memory injection/generation, local skill descriptions, plugins,
+hooks, agents and web search; strict configuration rejects unsupported
+settings. Ordinary Codex runtime instructions still exist: this is not a bare
+API prompt or a claim that no runtime tools exist. Requalify the actual local
+prompt-construction diagnostic after a CLI upgrade. No global configuration
+or authentication is copied or edited. Credit-only command selection is local execution fallback,
+not proposal retry. With a real accepted response and matching manifest, run the
 fixed calibration into another fresh output root outside the repository:
 
 ```sh
@@ -152,6 +171,19 @@ CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
 
 The output is complete only when root-level `OBSERVATION.json` exists. A
 partial root from a failed attempt is diagnostic output, not resume input.
+New member results use `finite-symmetry-verified-category@v3-candidate`.
+Keep their entire directory, including the content-addressed `.bin` files:
+reopen validates the saved proposal bytes, complete spec, receipt and identity
+without calling the constructor or native algebra. Removing a `.bin` file is
+corruption, not a request to recompute it. Historical v2 members remain readable
+through their original constructor-dependent check; no in-place upgrade or
+completed-database rewrite occurs.
+
+At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,
+`AUTOTQFT_AGENT_MODEL`, and any required `AUTOTQFT_AGENT_API_KEY` only in the
+ignored local environment and rerun the same fixed proposal using
+`--contract release-api`. Never copy a Codex auth file into these variables or
+into the repository.
 
 Run a fixed supported finite-symmetry denominator only from a clean frozen
 safe copy, with a fresh external output root. A small review boundary can be
@@ -174,12 +206,40 @@ is written last; after it exists the campaign is terminal and `reopen()` is
 the module's read path, not another run or resume operation. The supported
 family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
 
-The `Z/2 x Z/4` pointed-quadratic constructor is currently a pre-S2
-development surface, not a campaign key. Its focused test qualifies one
-designated control and one selected automorphism-orbit mate; the finite audit
-finds 30 parameter orbits but does not run their full SP2 partition. Operators
-must not infer permission to run the remaining 62 parameters or label that
-activity source-blind search.
+The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its first
+held-out S2 plan reserves the observed four-point control orbit and exposes 29
+eligible orbit representatives. To generate the single four-slot model
+response from its reviewed frozen safe copy, provide only the machine-local
+command-name configuration to that process and use a fresh external output:
+
+```sh
+S2_PROPOSAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-proposal"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
+  --run-local-codex --model "<local-codex-model-id>" \
+  --output "$S2_PROPOSAL_OUTPUT"
+```
+
+The command validates and retains proposal/accounting bytes only. It does not
+run the four model or four deterministic category slots, open a full-family
+campaign, or authorize execution of all remaining source parameters. Never
+copy a Codex authentication file into the safe copy or output.
+
+After the response is frozen and the exact terminal-consumer commit is
+qualified, run the matched denominator into another fresh external root:
+
+```sh
+S2_TRIAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-trial"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
+  --run-trial --proposal "$S2_PROPOSAL_OUTPUT" \
+  --output "$S2_TRIAL_OUTPUT"
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
+  --reopen-trial --output "$S2_TRIAL_OUTPUT"
+```
+
+Each slot uses the public complete `N/F/R`/verifier/SP2/retention bridge.
+`TRIAL.json` appears only after all eight retained member roots reopen. A
+partial output root is diagnostic and cannot be resumed by this command.
 
 The first bounded Z14 feasibility run is one mechanical slot, not the full
 144-slot denominator. Run it only from the reviewed frozen commit in a visible
@@ -220,11 +280,77 @@ directories; keep terminal transcripts outside it. This is not a campaign or
 a persistent aggregate result. Do not use either command to open the other
 140 mechanical slots or an LLM arm.
 
-The later constrained phase/linear-first Z14 survivor is currently a
-claim-scoped route diagnostic, not another supported command. Do not copy its
-interactive output into a checkpoint or database. Its first formal execution
-must use the minimum reviewed extension of the existing slot/exact-artifact
-owner from a clean committed safe copy; the roadmap owns that opening order.
+The fixed constrained-phase Z14 survivor has a strict persisted
+exact-invariant artifact, not a category or slot checkpoint. The exact
+completion of the fixed `z14-plus-14-p1-q27-c1` source branch is available
+through the existing CLI:
+
+```sh
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
+  --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/cyclic_near_group_z14_constrained_survivor.jl \
+  complete FRESH-SOURCE-DIRECTORY
+```
+
+The destination must not already exist. The command retains both sign strata
+in its exact proof and writes `root-1.json` and `root-2.json`, each with all
+239 source equations checked. These are the two complete source inputs for
+this fixed branch, not two category or novelty verdicts. Historical `build`
+and `reopen` operations and completed artifacts are unchanged. This is a
+from-zero computation, not resume; a partially written directory does not
+establish completion of the two-root operation.
+
+The existing
+claim-scoped constructor consumes that artifact and emits only a complete
+fusion-only proposal, after full source/context/path checks:
+
+```sh
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
+  --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/cyclic_near_group_cuntz_category_generate.jl \
+  EXACT-INVARIANTS.json COMPLETE-NF.json relative_field
+```
+
+The optional `relative_field` argument applies to the full source equations
+as well as compiler coefficients; it reuses only the field constructed in
+that invocation. Omitting it retains ordinary QQBar arithmetic. The Julia
+source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
+option, with complete source validation on every call. Neither option is a
+resume mode or permission to accept an unchecked category.
+
+The general closed-object Python owner can then verify and retain exactly
+those complete bytes. Use a fresh external root; retain stderr outside it:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.verification.closed_object \
+  verify COMPLETE-NF.json FRESH-VERIFICATION-ROOT --profile fusion_category
+"$AUTOTQFT_PYTHON" -B -m autotqft.verification.closed_object \
+  reopen FRESH-VERIFICATION-ROOT
+```
+
+These commands use the shared scalar/matrix execution owner. A complete heavy
+workload remains a claim-selected run, not an ordinary development-gate command.
+Run heavy cases from a qualified frozen safe copy in tmux under a declared
+whole-process budget. The Python verifier launches a native child: a bounded
+launcher must account for the whole process group, not leave an orphan after
+timing out only the Python parent. The retired Cuntz replay wrapper is not an
+alternative entrypoint.
+
+`RECEIPT.json` is published last and binds every retained artifact. Reopening
+checks the recorded complete closure without new algebra or comparison with
+today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;
+an interrupted root is not resumable. Neither command computes category
+identity or novelty. Exact source-orbit identity still needs its complete
+parent-F and positive verification join; the roadmap owns trial execution order.
+
+For an already PROVED complete multiplicity-free N/F presentation, use
+`autotqft.identity.complete_scalar.compute_complete_scalar_fusion_identity`
+on those exact canonical bytes. Its braided counterpart still requires
+complete N/F/R. The shared native entrypoint accepts the explicit final
+argument `fusion_category` for F-only identity; omitting it retains the
+braided profile. Identity does not repeat coherence verification, and its
+stored-envelope validator is not an independent invariant-value evaluator.
+The former Atlas-F wrapper/driver is not a supported entrypoint.
 
 Run repository structure and policy checks with:
 
@@ -260,6 +386,21 @@ Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily
 supported now.
 
+The frozen category cohorts use one current command:
+
+```sh
+"$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_multi_n_runner_core.py \
+  --rank 2 run --output-dir <fresh-output-outside-repo>
+```
+
+`--rank 2` selects all three released rank-one/two rings; `3` all four rank-three
+rings and `4` all ten rank-four rings. This selects a frozen target, not an
+operational rank cap or census claim. Rank3/rank4 are known-long routes: follow
+the safe-copy, observation and admission rules below before running them.
+Use `validate <result-file>` instead of `run --output-dir ...` to reopen a result
+under its producing source context. The separate rank-two runner is retired;
+historical results and recipes remain unchanged.
+
 ## DeepSeek Harness surface
 
 The proposal host is the external DeepSeek Harness (`dsh`), pinned by
@@ -270,12 +411,12 @@ building, launching, and testing it is owned by
 
 ```sh
 source .autotqft/env.local
-export AUTOTQFT_DSH_BIN="$HOME/<work>/dsh-cli/node_modules/.bin/dsh"   # the pinned CLI, machine-local
-cd integrations/dsh && corepack pnpm install && ./node_modules/.bin/tsc -b
-node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
+export AUTOTQFT_DSH_BIN="$AUTOTQFT_WORK/../dsh-cli/node_modules/.bin/dsh"   # the pinned CLI, machine-local
+(cd integrations/dsh && corepack pnpm install --frozen-lockfile && ./node_modules/.bin/tsc -b)
+node integrations/dsh/packages/bundle/lib/launch.js --mode run --program finite-symmetry \
   --route relay-openai --model <model> --effort high --slots 4 \
   --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" "<task>"     # accounted run, inside tmux (--s1-task for the frozen S1 request)
-node packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
+node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
   --route relay-openai --model <model> --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%s)"   # browser surface
 python integrations/dsh/e2e/dsh_e2e.py --model <model> --route relay-openai --effort high   # interactive end-to-end test
 python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   # yield by method label
@@ -315,6 +456,12 @@ Store the sole frozen snapshot under persistent local work storage, for example
 directory for the only copy of a known-long task's checkout; temporary
 checkouts are reserved for bounded disposable gates and probes.
 
+After loading machine-local configuration inside a safe copy, resolve and
+check `AUTOTQFT_DATA`, `AUTOTQFT_WORK`, `JULIA_DEPOT_PATH`, and
+`JULIA_VERIFY_PROJECT` explicitly. Each must name the intended existing
+external directory or that safe copy's Julia project; a path derived from the
+primary worktree's current directory is not a valid binding.
+
 Before launch, record:
 
 - exact commit and clean tree;
@@ -328,6 +475,38 @@ Before launch, record:
 Do not remove the checkout until all worker, verifier, replay, and terminal
 assembly consumers have finished. Check process commands, working directories,
 and `tmux` panes before cleanup.
+
+### Memory budget and host safety
+
+Use approximately **32 GB** as the current design budget for one complete
+heavy task and its worker tree. The **8 GiB** toy-machine profile is a
+preferred lightweight diagnostic, not an admission or automatic-stop limit.
+Small controlled overruns of the design budget are acceptable when memory
+growth and measured host headroom remain safe. Do not replace the old threshold
+with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
+
+Within that budget, prioritize time complexity and complete-workload elapsed
+time over a smaller RSS peak. Use additional memory when a fixed-workload
+comparison demonstrates a net time benefit, including preparation, verification
+and cleanup. Prefer mathematical reduction and removal of repeated work;
+do not add speculative caches or trade substantial time for already-safe space.
+Track memory growth so a faster small case does not hide infeasible scaling.
+
+Record bytes and units explicitly: GB is decimal and GiB is binary. Distinguish
+the design budget, a comparison's optional performance target, and any actual
+host-protection stop. A stop needs a task-specific safety reason; a benchmark
+target does not supply one. Review the aggregate of concurrent task trees,
+OS/development needs, RSS trend and compression/swap pressure, not only one
+worker's peak. Reduce concurrency before proliferating memory-saving machinery.
+
+Old 3/8/12-GiB experiments keep their original cost outcomes and immutable
+outputs. Those targets do not block current complete-chain qualification.
+Do not reuse a stopped experiment's launcher unchanged if it embeds such a
+limit; prepare the selected next run with its current explicit budget instead.
+The retained ring/campaign CLIs default optional memory stops to zero (off);
+leave that contract intact rather than installing a new global watchdog.
+New bounded comparisons still declare their time budget and terminal question;
+changing memory policy does not authorize unlimited retries or old-job restarts.
 
 ### Visible process durability
 

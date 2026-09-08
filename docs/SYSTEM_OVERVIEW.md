@@ -44,9 +44,9 @@ The active Python packages are:
 | `autotqft.verification` | complete-spec validation, exact execution, receipts |
 | `autotqft.identity` | exact identity/equivalence kernels |
 | `autotqft.evidence` | content references, atomic retention, public reopen |
-| `autotqft.backends` | exact-runtime observation; other command adapters remain claim-scoped |
+| `autotqft.backends` | exact-runtime observation and selected scrubbed Julia invocation |
 
-Selected exact scalar kernels remain in Julia. Python owns orchestration,
+Selected exact kernels remain in Julia. Python owns orchestration,
 contracts, failure semantics, and evidence; Julia owns only the proposition for
 which its exact kernel is selected. The flat prototype corpus is claim-scoped
 and is not another live stack.
@@ -65,8 +65,22 @@ the same verification and identity boundary.
 Constructor availability and campaign activation are separate. In
 particular, the current pointed `Z/2 x Z/4` constructor has one complete
 development control, one verified orbit-mate sample, and a 30-orbit parameter
-audit, but no full SP2 partition, opened source-blind campaign, or frozen
-method mix.
+audit. Its first held-out S2 plan freezes the complete 64-point denominator,
+reserves the observed four-point orbit, and assigns four model plus four
+deterministic proposal slots. The minimum response consumer exists, but no
+full-family SP2 partition or method verdict exists. One real zero-tool response
+is frozen for the bounded trial, and its terminal consumer is a thin aggregate
+over the existing retained-category bridge. The matched eight-slot trial is
+terminal: every complete category passed exact verification, SP2 identity,
+retention, and reopen; each arm yielded four distinct identities with two
+shared. External novelty remains uncomputed.
+
+The non-pointed reference surface now includes fixed braided-TY E3 and
+odd-metaplectic `so(5)_2` members. Both produce complete exact `N/F/R` and
+cross the same verifier, SP2, retention, and reopen boundary. E3 remains a
+stress/control family after its cheap-invariant floor made a four-slot LLM
+identity-yield comparison uninformative. The metaplectic member is a fixed
+published-formula feasibility control, not a generic family or campaign.
 
 Operational queues and proposal archives preserve all attempts and failure
 classes. They are not scientific catalogs.

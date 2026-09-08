@@ -6,7 +6,7 @@ import os
 import tempfile
 import types
 
-import atlas_r_scalar_subject as DIFFERENTIAL
+from autotqft.identity import complete_scalar as LIVE_IDENTITY
 import canonical_identity as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_category_attempt_test as FIXTURE
@@ -14,7 +14,7 @@ import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_campaign as VERIFIER
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 import solver_verifier_braided_child_executor as CHILD
 
 
@@ -39,7 +39,42 @@ def _must_raise_exact(action, expected):
     raise AssertionError("survivor identity did not raise " + expected.__name__)
 
 
+def _check_shared_character_validation():
+    # One exact primitive left kernel, proved without reconstructing a Smith
+    # decomposition. These controls also cover the newly shared public seam.
+    matrix = [[1, 0], [0, 1], [1, 1]]
+    signature = {
+        "schema": "scalar-gauge-orbit-signature@v2",
+        "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+        "support_pattern": [1, 1, 1],
+        "saturated_kernel_basis": [[1, 1, -1]],
+        "invariant_vector": [{"rat": [1, 1]}],
+    }
+    validate = LIVE_IDENTITY.validate_lattice_signature
+    assert validate(CI.canonical_json(signature), 3, matrix) == signature
+    for basis in ([[2, 2, -2]], [[1, 1, 1]], [[-1, -1, 1]], []):
+        changed = copy.deepcopy(signature)
+        changed["saturated_kernel_basis"] = basis
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(changed), 3, matrix),
+            LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+    for value in ({"rat": [2, 2]}, {"rat": [1, 0]},
+                  {"coeffs": [-1, 0, 1], "root_index": 1,
+                   "root_order": "real_imag_lex_exact@v1"}):
+        changed = copy.deepcopy(signature)
+        changed["invariant_vector"] = [value]
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(changed), 3, matrix),
+            LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+    for count, rows in ((True, matrix), (2, matrix), (3, matrix[:2]),
+                        (3, matrix + [[0, 0]])):
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(signature), count, rows),
+            LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+
+
 def main():
+    _check_shared_character_validation()
     if not (
             os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
@@ -112,11 +147,11 @@ def main():
             assert body["semantic_subject"]["payload"]["level"] == "R"
             assert body["fusion_semantic_parent"]["payload"]["level"] == "F"
 
-            # Development assurance only: the older standalone route reruns
-            # local validity before applying the same shared orbit core.  Its
-            # identical SP2 output qualifies the new no-algebra hot path; the
-            # production path above does not execute this differential.
-            differential = DIFFERENTIAL._run_kernel(body["logical_r"])
+            # Development differential against the live scalar identity owner.
+            # Category validity is established above on the same frozen bytes;
+            # neither identity path is an independent coherence verifier.
+            differential = LIVE_IDENTITY.compute_complete_scalar_braided_identity_kernel(
+                ATTEMPT._reopen_archive_qualified_verification(braided)["proposal_raw"])
             assert differential["semantic_subject"] == body[
                 "semantic_subject"]
             assert differential["fusion_semantic_parent"] == body[
@@ -190,7 +225,7 @@ def main():
     print(
         "solver_verifier_causal_survivor_identity_test: one archive-qualified "
         "F-to-R survivor produced one exact scalar SP2 identity without "
-        "rerunning C4/C5; the older validity-replaying route agreed as a "
+        "rerunning C4/C5; the live scalar identity owner agreed as a "
         "development differential, and novelty/admission/release/product "
         "authority remained false")
 

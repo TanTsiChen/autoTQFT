@@ -55,7 +55,6 @@
   "audited_environment_surfaces": [
     "prototype/jl/src/*.jl",
     "prototype/jl/ring_runner.jl",
-    "prototype/jl/s2_certify.jl",
     "prototype/jl/c4_candidate_profile.jl",
     "prototype/jl/witness_replay.jl"
   ],
@@ -445,56 +444,39 @@
       ]
     },
     {
-      "id": "ghy_residual_resolution_proposal_boundary",
-      "semantic_class": "diagnostic_scope",
-      "status": "active",
-      "summary": "The GHY residual-resolution artifact exhaustively accounts for unresolved records in one frozen source universe, but remains an untrusted proposal. Raw listing context may authenticate a WZW coordinate and Kac may supply validation-derived exact necessary invariants; neither operation fills an absent source field, releases a comparison mapping, proves equivalence, corrects the source, or establishes an external error. The Lee--Yang cardinality case now has a separately replayed strong dossier candidate, but review remains PENDING and the candidate has no verdict authority.",
-      "current_scope": "ghy-residual-resolution-proposal@v1 over every SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED record, plus a repo-shaped staging candidate for lee_yang-.qu2: exact input and artifact bindings, full 677-record accounting, primary .m/.std and independent HTML/glossary replay, exact 6 != 8 cardinality evidence, all 654 comparable siblings passing, every noncomparable record retained, external-error-dossier@v2 grade REFUTED_DATA_INTERNAL with review PENDING, and every release/writer claim false",
+      "id": "ghy_residual_adjudication_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "The frozen GHY source universe still contains 21 source-field-absent records and one source-parse conflict. Historical proposal evidence authenticates 20 WZW coordinates, one broken locator, and the Lee--Yang 6 != 8 cardinality contradiction, but none has comparison-mapping, source-correction, external-error, product, or writer authority. The completed proposal generators are retired; any disposition now requires an explicit human decision and the minimum consumed successor action.",
+      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The generic external-error dossier validator still requires a strong exact grade and CONFIRMED human review, but no current release admission consumer or five-disposition assembler exists; therefore no record disposition or external-error authority follows.",
       "locations": [
-        "prototype/ghy_residual_resolution.py",
-        "prototype/ghy_residual_resolution_independent.py",
-        "prototype/ghy_residual_resolution_test.py",
-        "prototype/schemas/ghy_residual_resolution_proposal_v1.schema.json",
-        "prototype/ghy_lee_yang_conflict.py",
-        "prototype/ghy_lee_yang_conflict_independent.py",
-        "prototype/ghy_lee_yang_dossier.py",
-        "prototype/ghy_lee_yang_dossier_test.py",
-        "prototype/schemas/ghy_lee_yang_conflict_certificate_v1.schema.json",
-        "prototype/schemas/ghy_lee_yang_conflict_audit_v1.schema.json",
+        "prototype/source_universe_ghy_online.py",
+        "prototype/external_error_dossier.py",
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
         {
-          "path": "prototype/ghy_residual_resolution.py",
-          "token": "\"comparison_mapping_released\": False"
+          "path": "prototype/source_universe_ghy_online.py",
+          "token": "SOURCE_FIELD_ABSENT"
         },
         {
-          "path": "prototype/ghy_residual_resolution.py",
-          "token": "\"external_error_dossier_state\": \"NOT_CREATED_OR_RELEASED\""
+          "path": "prototype/source_universe_ghy_online.py",
+          "token": "SOURCE_PARSE_UNRESOLVED"
         },
         {
-          "path": "prototype/schemas/ghy_residual_resolution_proposal_v1.schema.json",
-          "token": "untrusted_ghy_residual_resolution_proposal_no_mapping_no_equivalence_no_external_error_no_writer_authority"
-        },
-        {
-          "path": "prototype/ghy_lee_yang_dossier.py",
-          "token": "\"review\": {\"status\": \"PENDING\"}"
-        },
-        {
-          "path": "prototype/schemas/ghy_lee_yang_conflict_audit_v1.schema.json",
-          "token": "mechanically_replayed_external_error_candidate_pending_human_review_no_release_authority"
+          "path": "prototype/external_error_dossier.py",
+          "token": "REVIEW_STATES = {\"PENDING\", \"CONFIRMED\", \"REJECTED\"}"
         }
       ],
       "controls": [],
-      "miss_semantics": "Every unresolved source record remains present and typed. Failure to authenticate a coordinate, locate an endpoint, map a presentation, or reconcile a source conflict is an open residual; it cannot become source absence, distinctness, equivalence, correctness, error, or product exclusion.",
+      "miss_semantics": "Every unresolved source record remains present and typed. Retiring its completed proposal generator, failing to authenticate a coordinate, lacking human confirmation, or lacking a consumed successor action cannot become source absence, distinctness, equivalence, correctness, external error, or product exclusion.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Use the artifact only to prepare reviewable evidence. Release a validation-derived WZW mapping only after the scientific rule is explicitly approved and encoded in a successor action; retain broken locators without inference and route exact source conflicts through the independently replayed human-confirmed external-error dossier process.",
+      "autonomous_db_action": "Keep all 22 source records unresolved. Release a validation-derived WZW mapping only after its scientific rule is explicitly approved and encoded in a consumed successor action; retain broken locators without inference and route exact source conflicts through independently replayed, authenticated human-confirmed external-error admission.",
       "required_tests": [
-        "every frozen unresolved record appears exactly once and source parse state is unchanged",
-        "primary and independent raw-listing coordinate reconstruction agree",
-        "Kac necessary-invariant artifacts and both source universes replay independently",
-        "Lee--Yang primary and independent representations account every source record, bind distinct checker hashes, and agree on exact source tokens and 6 != 8",
-        "omission, context, coordinate, count, profile, implementation-hash, dossier-state, false-review, generic-evidence, release-authority, and external-error mutations fail closed"
+        "every frozen unresolved record remains present exactly once with unchanged source parse state",
+        "generic external-error validation rejects missing exact evidence and nonhuman or nonconfirmed review",
+        "the dossier-only grade/review predicate is never treated as admission or external-error evidence",
+        "a future mapping or error disposition binds and replays the immutable historical evidence through a minimum consumed successor"
       ]
     },
     {
@@ -633,12 +615,13 @@
       "id": "governed_campaign_target_slices",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "C4 NOCAT, positive-strata, named FR, and current own-canon braided campaigns freeze finite target sets and make only target-set-local claims.",
-      "current_scope": "18 active C4 targets plus six exact invalidations; 23 positive-strata targets plus five deferred; current braided target manifest; named FR slice remains separate",
+      "summary": "C4 NOCAT, positive-strata, named FR, and bounded braided campaigns freeze finite target sets and make only target-set-local claims.",
+      "current_scope": "18 active C4 targets plus six exact invalidations; 23 positive-strata targets plus five deferred; current braided target manifest; named FR slice; the bounded cohort executor selects the complete three-record rank-one/two, four-record rank-three or ten-record rank-four cohort, never a prefix or operational rank cap",
       "locations": [
         "prototype/campaigns/c4_nocat_v2.json",
         "prototype/campaigns/positive_strata_v1.json",
         "prototype/campaigns/braided_multfree_v1.json",
+        "prototype/causal_discovery_bounded_multi_n_runner_core.py",
         "prototype/kac_peterson.py"
       ],
       "source_tokens": [
@@ -655,6 +638,14 @@
           "token": "\"finite_rank_window_exhaustion_claim\": false"
         },
         {
+          "path": "prototype/causal_discovery_bounded_multi_n_runner_core.py",
+          "token": "--rank"
+        },
+        {
+          "path": "prototype/causal_discovery_bounded_multi_n_runner_core.py",
+          "token": "choices=(2, 3, 4)"
+        },
+        {
           "path": "prototype/kac_peterson.py",
           "token": "Implemented determinations:"
         }
@@ -665,6 +656,7 @@
       "autonomous_db_action": "Use these campaigns to close named development obligations, then run a separate scope-generated clean-room campaign whose inputs are only the frozen release coordinates.",
       "required_tests": [
         "exact target and result partition",
+        "all three frozen cohort denominators, unsupported-rank rejection, exact pre-cut projections and occurrence-preserving identity in causal_discovery_bounded_multi_n_runner_core_test.py and causal_discovery_bounded_rank2_pilot_test.py",
         "whole-set witness replay",
         "assertions forbidding rank-window and external-union claims"
       ]
@@ -1067,6 +1059,7 @@
       "locations": [
         "prototype/db_schema.py",
         "prototype/jl/src/Exact.jl",
+        "prototype/jl/src/SpecIO.jl",
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/Solve.jl",
         "prototype/jl/gate_test.jl",
@@ -1080,7 +1073,7 @@
           "token": "const EXACT_ROOT_ORDER = \"real_imag_lex_exact@v1\""
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/SpecIO.jl",
           "token": "\"schema\" => \"spec@v3\""
         },
         {
@@ -1088,11 +1081,11 @@
           "token": "def load_spec_document(path)"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
-          "token": "function load_spec_document(path)"
+          "path": "prototype/jl/src/SpecIO.jl",
+          "token": "load_spec_document(path) = parse_exact_json(read(path, String))"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
+          "path": "prototype/jl/src/SpecIO.jl",
           "token": "struct SpecificationInputError <: Exception"
         },
         {
@@ -1125,10 +1118,11 @@
       "id": "truncated_digest_identity_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Released catalogue spine identities retain only 64 bits of SHA-256 and evidence-validity event identities retain only 96 bits, while the old preimages are presentation-dependent. Accepted ADR 0023 preserves the exact-envelope core and requires a canonical saturated gauge-lattice basis, registry-fixed identity domains, exact reference closure, separate object and append-only multi-origin record identity, and a released all-root migration universe. Product activation is deferred: local proposal primitives now implement only part of those amendments, so the current identifiers and proposal shapes cannot yet support an absolute exactly-once claim.",
-      "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, collision quarantine, and current-repository 1,953-item migration gate have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry now also binds scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. The normalized proposal gives origin, provenance, membership, relation, realization correspondence, and assembled record revisions independent OR/PV/MB/RL/RC/SR identities. It resolves every endpoint against exact envelope bytes, loads and replays evidence as the exact edge assertion, preserves category and symmetry origins together, rejects in-window symmetry without its separate matching category edge, keeps source-local presentation data edge-scoped, enforces mandatory same-layer membership/correspondence exclusivity, raises typed conflicts for unequal valid exclusive claims, and represents compatible additions through immutable acyclic supersession. Genesis-ready migration resolves every embedded target envelope byte-for-byte in a closed target set and rejects compatibility-only event-v2 targets. The all-root proposal mechanism separately binds an eleven-surface registry with admitted root-scanner and format-validator profiles, logical-root complete snapshots, exactly-once file classifications, registered format-aware complete item scans, full item and scan envelopes, scanner replay, and exact item accounting. It retains byte-identical distinct logical roots as separate provenance, rejects physical aliases and scanner-time mutation, and persists no machine paths. These paths remain unwired from production before a human-reviewed released successor profile. The all-root controls use synthetic roots only; no released registry or profile-validator set, product normalized-record persistence/snapshot writer, independent cross-language remint of the new identities, real disposition set, or released manifest over all real authoritative roots exists. The amended ADR 0023 scientific design was accepted on 2026-07-27, but production-v1 and the current KB are unchanged, and no item-specific disposition or independent full remint exists.",
+      "summary": "Released catalogue spine identities retain only 64 bits of SHA-256 and evidence-validity event identities retain only 96 bits, while the old preimages are presentation-dependent. Accepted ADR 0023 preserves the exact-envelope core and requires a canonical saturated gauge-lattice basis, registry-fixed identity domains, exact reference closure, separate object and append-only multi-origin record identity, and a released all-root migration universe. Product activation is deferred. The unconsumed normalized-record and genesis-migration prototypes are no longer current executable capabilities, so product multi-origin reconciliation and zero-omission migration remain explicit open requirements rather than apparently implemented subsystems.",
+      "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, and collision quarantine have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry retains reserved future product and migration domains alongside scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. Live finite-symmetry results separately retain each method-labelled proposal origin beside complete exact N/F/R, verifier receipt, and full SP2 identity, and campaign partitions preserve every member while deduplicating by complete SP2 envelope. That search evidence is not a product record or genesis-migration model. The retired normalized-record and genesis-migration implementations, private registries, schemas, and passing synthetic controls remain recoverable at their exact Git revisions and in historical reports and ledger entries; neither cluster had a current persistence, released-manifest, snapshot, database, writer, or runtime consumer. No released identity/surface registry or profile-validator set, consumed normalized-record implementation, append-only product persistence/snapshot writer, all-authoritative-root migration universe, item-by-item real disposition set, closed target resolver, independent cross-language remint, or released manifest exists. ADR 0023's exact migration and record requirements remain binding for M4, but production-v1 and the current KB are unchanged.",
       "locations": [
         "prototype/jl/src/Spine.jl",
+        "prototype/jl/src/ScalarIdentity.jl",
         "prototype/kb_spine.py",
         "prototype/kb_spine_test.py",
         "prototype/kb_validity.py",
@@ -1146,13 +1140,6 @@
         "prototype/kb_identity_v2_test.py",
         "prototype/spine_origin.py",
         "prototype/spine_origin_test.py",
-        "prototype/spine_record.py",
-        "prototype/spine_record_test.py",
-        "prototype/canonical_identity_migration.py",
-        "prototype/canonical_identity_migration_test.py",
-        "prototype/migration_surface_registry_proposal.json",
-        "prototype/migration_universe.py",
-        "prototype/migration_universe_test.py",
         "prototype/jl/src/CanonicalIdentity.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl",
         "prototype/jl/src/IdentityDomainRegistry.jl",
@@ -1166,11 +1153,8 @@
         "prototype/schemas/scalar_refinement_bundle_proposal_v1.schema.json",
         "prototype/schemas/spine_v2_proposal.schema.json",
         "prototype/schemas/spine_origin_v1_proposal.schema.json",
-        "prototype/schemas/normalized_spine_records_v1_proposal.schema.json",
         "prototype/schemas/kb_evidence_validity_event_v2_proposal.schema.json",
         "prototype/schemas/kb_evidence_validity_event_v3_proposal.schema.json",
-        "prototype/schemas/canonical_identity_migration_v1.schema.json",
-        "prototype/schemas/migration_universe_v1_proposal.schema.json",
         "prototype/fixtures/canonical_identity_v1.json",
         "prototype/fixtures/spine_identity_v2_controls.json",
         "docs/decisions/0016-catalogue-equivalence-convention.md",
@@ -1180,11 +1164,11 @@
       "source_tokens": [
         {
           "path": "prototype/jl/src/Spine.jl",
-          "token": "_sid(parts) = \"SP-\" * SHA.bytes2hex(SHA.sha256(Solve._cjson(parts)))[1:16]"
+          "token": "_sid(parts) = \"SP-\" * SHA.bytes2hex(SHA.sha256(Solve.canonical_json(parts)))[1:16]"
         },
         {
           "path": "prototype/jl/src/Spine.jl",
-          "token": "SHA.sha256(Solve._cjson(body)))[1:24]"
+          "token": "SHA.sha256(Solve.canonical_json(body)))[1:24]"
         },
         {
           "path": "prototype/kb_spine.py",
@@ -1259,48 +1243,20 @@
           "token": "symmetry record self-selects a smaller L0 window"
         },
         {
-          "path": "prototype/spine_record.py",
-          "token": "def validate_record_set("
-        },
-        {
-          "path": "prototype/spine_record.py",
-          "token": "evidence replay does not establish the exact edge assertion"
-        },
-        {
-          "path": "prototype/spine_record_test.py",
-          "token": "normalized immutable edges, exact endpoint"
-        },
-        {
-          "path": "prototype/canonical_identity_migration.py",
-          "token": "def build_inventory(repo)"
-        },
-        {
-          "path": "prototype/canonical_identity_migration.py",
-          "token": "genesis migration requires a closed target-identity"
-        },
-        {
-          "path": "prototype/migration_surface_registry_proposal.json",
-          "token": "\"activation\":\"proposal-only\""
-        },
-        {
-          "path": "prototype/migration_universe.py",
-          "token": "def build_manifest("
-        },
-        {
-          "path": "prototype/migration_universe.py",
-          "token": "released migration-universe validation requires full"
-        },
-        {
-          "path": "prototype/migration_universe_test.py",
-          "token": "portable complete snapshots, exact format scans"
-        },
-        {
           "path": "prototype/jl/src/Spine.jl",
           "token": "function _full_spine_identity("
         },
         {
-          "path": "prototype/jl/src/Spine.jl",
+          "path": "prototype/jl/src/ScalarIdentity.jl",
           "token": "unit-duality-layout-lexmin@v1"
+        },
+        {
+          "path": "prototype/jl/src/ScalarIdentity.jl",
+          "token": "function _canonical_lattice_signature("
+        },
+        {
+          "path": "prototype/jl/src/ScalarIdentity.jl",
+          "token": "function _mint_spine_identity("
         },
         {
           "path": "prototype/jl/src/Spine.jl",
@@ -1338,7 +1294,7 @@
       "controls": [],
       "miss_semantics": "Any equal-ID/different-canonical-identity-envelope case is an integrity ambiguity and must quarantine. Equal exact object envelopes with different validated record/provenance data are not digest collisions; they require typed deterministic merge, conflict, or append-only supersession without losing an origin.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Keep the independently replayed canonical saturated gauge-character primitive, normalized record proposal, and all-root scanner mechanism isolated from legacy IDs until released successor profiles bind them. Review every real authoritative root, surface class, and format validator; release the content-bound identity/surface registries; wire the normalized record persistence/snapshot consumer without weakening exact endpoint, evidence, conflict, supersession, or provenance semantics; then publish and replay the all-root manifest. Preserve full domain-separated envelopes and different-object-envelope collision quarantine. Product activation remains deferred until real dispositions, independent remint, and complete rollout close.",
+      "autonomous_db_action": "Keep the independently replayed canonical saturated gauge-character primitive isolated from legacy IDs until released successor profiles bind it. Before any product activation, implement only the minimum consumed normalized-record and migration boundaries required by ADR 0023. The record consumer must preserve exact endpoints, evidence replay, conflicts, supersession, and every validated origin. The migration consumer must bind every real authoritative root, a released identity/surface registry, registered complete scanners, exact item-by-item dispositions, closed target-envelope resolution, independent remint, and zero unresolved records. Preserve full domain-separated envelopes and different-object-envelope collision quarantine. Product activation remains deferred until that concrete rollout closes.",
       "required_tests": [
         "synthetic equal-prefix different-content spine records are rejected both within one batch and against an existing spine file",
         "equal authoritative identity is idempotent only after canonical-byte equality is checked",
@@ -1364,6 +1320,7 @@
       "current_scope": "Int8 L0 tensor storage plus host-native Int addressability; exact coefficients otherwise commonly use BigInt. The public v3 spec loader has a tested typed capability residual, not a mathematical-invalid verdict, for a valid multiplicity above typemax(Int)",
       "locations": [
         "prototype/jl/src/Enumerate.jl",
+        "prototype/jl/src/SpecIO.jl",
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/Solve.jl",
         "prototype/jl/src/Witness.jl"
@@ -1374,7 +1331,7 @@
           "token": "Nv::Array{Int8,3}"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
+          "path": "prototype/jl/src/SpecIO.jl",
           "token": "function _machine_integer(x, what)"
         },
         {
@@ -1968,20 +1925,20 @@
       "summary": "A conductor search through 60 tries the convenient cyclotomic representation first. A miss enters a general embedded primitive number field with no finite primitive-coefficient search bound.",
       "current_scope": "cyclotomic_route_max_conductor=60",
       "locations": [
-        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/CoefficientFields.jl",
         "prototype/jl/src/Witness.jl"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "cyclotomic_route_max_conductor = 60"
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "deliberately no finite coefficient-search bound"
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "function primitive_coefficient_home(values;"
         }
       ],
@@ -1999,12 +1956,10 @@
       "id": "positive_strata_proposer_controls",
       "semantic_class": "proposer_control",
       "status": "active",
-      "summary": "The historical positive-strata lane uses finite degree/exponent ladders, generator-core routing, and knife-only mode to find empty-stratum witnesses.",
+      "summary": "The frozen historical positive-strata evidence records finite degree/exponent ladders, generator-core routing, and knife-only mode; no current campaign launcher or product authority is retained.",
       "current_scope": "manifest degrees 2,3,4,6,8; powers 1,2,4,8,16; witness_smax 16; knife_only=true",
       "locations": [
-        "prototype/jl/s2_certify.jl",
         "prototype/jl/src/Solve.jl",
-        "prototype/positive_strata.py",
         "prototype/campaigns/positive_strata_v1.json"
       ],
       "source_tokens": [
@@ -2021,20 +1976,10 @@
           "token": "length(fixed) <= 2 ? \"per_pivot\" : \"product_then_pivots\""
         }
       ],
-      "controls": [
-        "AUTOTQFT_KNIFE_DB",
-        "AUTOTQFT_KNIFE_ONLY",
-        "AUTOTQFT_KNIFE_S",
-        "AUTOTQFT_STRATA_BOUNDED_GB",
-        "AUTOTQFT_STRATA_COVER",
-        "AUTOTQFT_STRATA_GAUGE",
-        "AUTOTQFT_STRATA_GENERATOR_CORE",
-        "AUTOTQFT_STRATA_GENERATOR_CORE_THRESHOLD",
-        "AUTOTQFT_STRATA_WITNESS_SMAX"
-      ],
+      "controls": [],
       "miss_semantics": "A knife miss or surviving pivot is a full-ideal child-chart obligation. knife_only may close its named emptiness subcampaign but never global positive-F enumeration.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Retain as a development subcampaign only; the clean product path must enumerate every surviving full-ideal child chart.",
+      "autonomous_db_action": "Treat the frozen manifest and result as historical evidence only. A future current campaign must select and bind a reviewed launcher and must enumerate every surviving full-ideal child chart.",
       "required_tests": [
         "survivor becomes an explicit child-chart residual",
         "knife miss never emits EMPTY",
@@ -2692,10 +2637,9 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Per-candidate, per-ring, per-spec, and per-chunk time budgets; memory envelopes; and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog.",
-      "current_scope": "many development manifests use 1800 or 3600 seconds and an advisory 8 GiB envelope; zero or absent optional watchdog values disable their declared operational stops; final validation is required to relax or disable installed stops",
+      "current_scope": "Current development designs for approximately 32 GB per complete heavy task including workers, with small controlled overruns and aggregate host-headroom review. The 8 GiB toy-machine profile and older 3/12-GiB benchmark targets are not launch vetoes or automatic stopping thresholds. Distinguish explicit task-specific host-safety stops from cost targets; zero or absent optional watchdog values disable their declared stops. Historical launchers retain their original behavior and must not be reused blindly.",
       "locations": [
         "prototype/ring_pipeline.py",
-        "prototype/s2_campaign.py",
         "prototype/nocat_recert.py",
         "prototype/verify_parallel.py",
         "prototype/braided_campaign.py",
@@ -2704,30 +2648,6 @@
         "prototype/jl/src/MSolveEngine.jl"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "return None if budget == 0 else budget"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "JULIA_HEAP_HINT"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--jobs"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--budget"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--mem-envelope-gb"
-        },
-        {
-          "path": "prototype/s2_campaign.py",
-          "token": "--mem-floor-gb"
-        },
         {
           "path": "prototype/nocat_recert.py",
           "token": "budget = execution.get(\"budget_seconds\")"
@@ -2784,7 +2704,7 @@
       "controls": [],
       "miss_semantics": "TIMEOUT_BUDGET, MEM_BUDGET, RUNNER_ERROR, or UNRESOLVED; the calculation remains an active obligation.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Use the 8 GiB theory profile only to expose poor complexity and waste. At final clean-room validation, relax/disable resource budgets, retain telemetry and host safety, and require zero resource exits.",
+      "autonomous_db_action": "Use the toy profile only to expose complexity and waste, not to delay current complete scientific work. Apply the current development budget and host-safety policy in docs/INSTALL_AND_OPERATE.md; preserve historical cost outcomes rather than rewriting them. Final complete-set validation still requires zero unresolved resource exits; a resource stop never changes the mathematical proposition.",
       "required_tests": [
         "zero sentinel disables the watchdog",
         "resource exit cannot enter a definitive partition",
@@ -2927,17 +2847,17 @@
       "summary": "A conductor-60 coefficient-field ceiling formerly restricted scalar hexagon completeness. It was replaced by a route-only cyclotomic preference plus an exact general embedded-field fallback.",
       "current_scope": "60 is representation routing only",
       "locations": [
-        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/CoefficientFields.jl",
         "prototype/jl/src/Witness.jl",
         "docs/reports/theory-algorithm-audit-2026-07-24.md"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "The finite cyclotomic conductor search is a routing preference only"
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "function primitive_coefficient_home(values;"
         }
       ],

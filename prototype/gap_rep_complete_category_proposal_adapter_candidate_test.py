@@ -15,7 +15,7 @@ import gap_rep_character_fusion_trial_candidate as GAP_TRIAL
 import gap_rep_complete_category_proposal_adapter_candidate as ADAPTER
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as EXECUTOR
+from autotqft.verification import closed_object as EXECUTOR
 
 
 _EXPECTED = {

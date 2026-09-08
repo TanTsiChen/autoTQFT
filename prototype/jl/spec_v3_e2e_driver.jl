@@ -52,7 +52,7 @@ if mode == "emit"
             cat = "ordering-candidate")
         push!(candidates, JSON.parsefile(path))
     end
-    sort!(candidates; by = doc -> Solve._cjson(doc["F"]))
+    sort!(candidates; by = doc -> Solve.canonical_json(doc["F"]))
     length(candidates) == length(outcome.solutions) ||
         error("canonical Ising solution ordering lost a table")
 
@@ -61,7 +61,7 @@ if mode == "emit"
         doc["cat"] = "cat_$index"
         path = joinpath(outdir, "solved_$index.json")
         open(path, "w") do io
-            write(io, Solve._cjson(doc))
+            write(io, Solve.canonical_json(doc))
         end
         verdict = Solve.Verify.verify_fusion_category(path)
         verdict[1] == :PROVED ||

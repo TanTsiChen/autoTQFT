@@ -2,7 +2,7 @@
 
 """Exact verifier process for one complete scalar braided presentation."""
 
-include(joinpath(@__DIR__, "src", "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ClosedScalar.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
 include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))

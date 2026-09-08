@@ -3,7 +3,7 @@
 
 using SHA
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -21,7 +21,7 @@ include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedExperimentArtifact
 using .ScientificExactVerifierProgress
-using .Solve
+using .Verify
 
 length(ARGS) == 3 || error(
     "usage: cyclic_near_group_seed_calibration_generate.jl " *
@@ -80,4 +80,4 @@ summary = Dict{String,Any}(
     "writer_authority" => false,
     "product_authority" => false,
 )
-print(stdout, Solve._cjson(summary), "\n")
+print(stdout, Verify.SpecIO.canonical_json(summary), "\n")

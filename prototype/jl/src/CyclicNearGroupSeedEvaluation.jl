@@ -23,7 +23,7 @@ using ..CyclicNearGroupInvariantTarget: branch_key, b_equation_denominator
 using ..CyclicNearGroupSeedExactification
 using ..CyclicNearGroupSeedExperimentArtifact
 using ..CyclicNearGroupSeedProposal
-using ..Solve
+using ..Verify
 
 export RUN_SCHEMA,
        CHECKPOINT_SCHEMA,
@@ -183,7 +183,7 @@ function _machine_positive(value, label)
     selected
 end
 
-_canonical_bytes(value) = Vector{UInt8}(codeunits(Solve._cjson(value)))
+_canonical_bytes(value) = Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
 
 function _content_id(prefix, domain, body)
     prefix * bytes2hex(SHA.sha256(vcat(domain, _canonical_bytes(body))))

@@ -1,4 +1,4 @@
-"""Exact SP2 identity for one complete scalar braided presentation.
+"""Exact SP2 identity for one complete scalar fusion or braided presentation.
 
 The caller owns exact category validity.  This module owns only the complete
 scalar coordinate universes, canonical based-ring coordinates, the exact
@@ -12,10 +12,10 @@ include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
 include(joinpath(@__DIR__, "IdentityDomainRegistry.jl"))
 include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 
-import ..ScalarSpec: Exact
+import ..SpecIO: Exact
 import Nemo
 
-export braided_orbit_fields, encode,
+export fusion_identity, braided_orbit_fields, encode,
        SCALAR_GAUGE_SIGNATURE_SCHEMA
 
 const QQBAR = Nemo.QQBarField()
@@ -185,40 +185,21 @@ function _ring_automorphisms(labels, unit, Nd)
     automorphisms
 end
 
-function _relabel_f(table, keys, automorphism)
-    Dict(
-        key => table[(
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]], automorphism[key[4]],
-            automorphism[key[5]], automorphism[key[6]])]
-        for key in keys
-        if haskey(table, (
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]], automorphism[key[4]],
-            automorphism[key[5]], automorphism[key[6]])))
-end
-
-function _relabel_r(table, keys, automorphism)
-    Dict(
-        key => table[(
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]])]
-        for key in keys
-        if haskey(table, (
-            automorphism[key[1]], automorphism[key[2]],
-            automorphism[key[3]])))
-end
-
 function _canonical_lattice_signature(
         values::Vector{Nemo.QQBarFieldElem},
         exponent_matrix::Nemo.ZZMatrix,
         kernel_cache)
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
-    support = Int[
-        index for (index, value) in enumerate(values)
-        if !iszero(value)]
-    basis = get!(kernel_cache, support) do
+    support = Int[]
+    support_bytes = Vector{UInt8}(undef, length(values))
+    for (index, value) in enumerate(values)
+        present = !iszero(value)
+        support_bytes[index] = present ? 0x01 : 0x00
+        present && push!(support, index)
+    end
+    support_key = String(support_bytes)
+    basis = get!(kernel_cache, support_key) do
         CanonicalGaugeLattice.canonical_saturated_left_kernel(
             exponent_matrix[support, :])
     end
@@ -234,8 +215,7 @@ function _canonical_lattice_signature(
         end
         for row in 1:Nemo.nrows(basis)]
     (
-        support_pattern =
-            Tuple(index in support for index in eachindex(values)),
+        support_key = support_key,
         saturated_kernel_basis = basis,
         invariant_vector = invariants,
     )
@@ -248,8 +228,8 @@ function _signature_document(signature)
         "lattice_canonicalization" =>
             CanonicalGaugeLattice.CANONICALIZATION,
         "support_pattern" => Int[
-            present ? 1 : 0
-            for present in signature.support_pattern],
+            byte == 0x01 ? 1 : 0
+            for byte in codeunits(signature.support_key)],
         "saturated_kernel_basis" => [
             BigInt[
                 BigInt(basis[row, column])
@@ -264,11 +244,29 @@ end
 _serialize_signature(signature) =
     CanonicalIdentity.canonical_json(_signature_document(signature))
 
+_serialize_invariant_vector(signature) =
+    CanonicalIdentity.canonical_json([
+        Exact.serialize_qqbar(value)
+        for value in signature.invariant_vector])
+
 function _canonical_orbit_signature(own, relabeled)
+    minima = Dict{String,Tuple{String,Any}}()
+    function consider(signature)
+        serialized_invariants =
+            _serialize_invariant_vector(signature)
+        incumbent = get(minima, signature.support_key, nothing)
+        if incumbent === nothing ||
+                serialized_invariants < incumbent[1]
+            minima[signature.support_key] =
+                (serialized_invariants, signature)
+        end
+        nothing
+    end
+    consider(own)
+    foreach(consider, relabeled)
     minimum(
         _serialize_signature(signature)
-        for signature in vcat(
-            [own], [signature for (_, signature) in relabeled]))
+        for (_, signature) in values(minima))
 end
 
 function _exact_permutations(values::Vector{T}) where {T}
@@ -1126,18 +1124,24 @@ function _f_orbit_signature_reference(table, context)
     values(candidate) = Nemo.QQBarFieldElem[
         get(candidate, key, QQBAR(0))
         for key in context.fkeys]
-    cache = Dict{Vector{Int},Any}()
+    cache = Dict{String,Any}()
     own = _canonical_lattice_signature(
         values(canonical), context.fmatrix, cache)
-    relabeled = [
-        (
-            automorphism,
-            _canonical_lattice_signature(
-                values(_relabel_f(
-                    canonical, context.fkeys, automorphism)),
-                context.fmatrix,
-                cache))
-        for automorphism in context.automorphisms]
+    relabeled = (
+        _canonical_lattice_signature(
+            Nemo.QQBarFieldElem[
+                get(
+                    canonical,
+                    ntuple(
+                        index -> automorphism[key[index]], 6),
+                    QQBAR(0))
+                for key in context.fkeys],
+            context.fmatrix,
+            cache)
+        for automorphism in context.automorphisms
+        if any(
+            automorphism[label] != label
+            for label in context.labels))
     _canonical_orbit_signature(own, relabeled)
 end
 
@@ -1155,23 +1159,34 @@ function _joint_orbit_signature_reference(f_table, r_table, context)
                 get(r_candidate, key, QQBAR(0))
                 for key in context.rkeys])
     end
-    cache = Dict{Vector{Int},Any}()
+    cache = Dict{String,Any}()
     own = _canonical_lattice_signature(
         values(canonical_f, canonical_r),
         context.joint_matrix,
         cache)
-    relabeled = [
-        (
-            automorphism,
-            _canonical_lattice_signature(
-                values(
-                    _relabel_f(
-                        canonical_f, context.fkeys, automorphism),
-                    _relabel_r(
-                        canonical_r, context.rkeys, automorphism)),
-                context.joint_matrix,
-                cache))
-        for automorphism in context.automorphisms]
+    relabeled = (
+        _canonical_lattice_signature(
+            vcat(
+                Nemo.QQBarFieldElem[
+                    get(
+                        canonical_f,
+                        ntuple(
+                            index -> automorphism[key[index]], 6),
+                        QQBAR(0))
+                    for key in context.fkeys],
+                Nemo.QQBarFieldElem[
+                    get(
+                        canonical_r,
+                        ntuple(
+                            index -> automorphism[key[index]], 3),
+                        QQBAR(0))
+                    for key in context.rkeys]),
+            context.joint_matrix,
+            cache)
+        for automorphism in context.automorphisms
+        if any(
+            automorphism[label] != label
+            for label in context.labels))
     _canonical_orbit_signature(own, relabeled)
 end
 
@@ -1244,6 +1259,7 @@ _with_entry_type(::Type{T}, sparse::_SparseKernelBasis) where {T} =
 # key is outside the coordinate universe (value 0), exactly as
 # `_relabel_f`/`_relabel_r` followed by `get(candidate, key, 0)`.
 function _relabeling_index_maps(keys, labels, automorphisms)
+    isempty(keys) && return Vector{Int}[Int[] for _ in automorphisms]
     label_index = Dict(label => i for (i, label) in enumerate(labels))
     arity = length(first(keys))
     encoded = [
@@ -1347,8 +1363,8 @@ function _candidate_invariant_literals(
 end
 
 _signature_from_literals(memo, sparse, support, literals, coordinate_count) = (
-    support_pattern = Tuple(
-        index in support for index in 1:coordinate_count),
+    support_key = String(UInt8[
+        index in support ? 0x01 : 0x00 for index in 1:coordinate_count]),
     saturated_kernel_basis = sparse.basis,
     invariant_vector = Nemo.QQBarFieldElem[
         memo.invariants[literal] for literal in literals],
@@ -1512,20 +1528,22 @@ function _signature_document(signature, label)
     document
 end
 
-function braided_orbit_fields(
-        labels, unit, Nd, F, R, Nrows; progress = nothing)
+function _prepare_fusion_orbit(
+        labels, unit, Nd, F, Nrows, progress; braiding=nothing)
     _observe(progress, "SCALAR_COORDINATE_UNIVERSE", "STARTED")
     all(value <= 1 for value in values(Nd)) ||
-        error("joint F/R orbit refuses genuine fusion multiplicity")
+        error("scalar orbit refuses genuine fusion multiplicity")
     fkeys, rkeys = _scalar_coordinate_universe(labels, unit, Nd)
     length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
-        error("joint F/R orbit input has an incomplete F universe")
-    length(R) == length(rkeys) && Set(keys(R)) == Set(rkeys) ||
-        error("joint F/R orbit input has an incomplete R universe")
+        error("scalar orbit input has an incomplete F universe")
+    if braiding !== nothing
+        length(braiding) == length(rkeys) && Set(keys(braiding)) == Set(rkeys) ||
+            error("joint F/R orbit input has an incomplete R universe")
+    end
     _observe(
         progress, "SCALAR_COORDINATE_UNIVERSE", "RETURNED";
         f_coordinate_count = length(fkeys),
-        r_coordinate_count = length(rkeys))
+        r_coordinate_count = braiding === nothing ? 0 : length(rkeys))
 
     _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
     context = _orbit_context(labels, unit, Nrows)
@@ -1535,6 +1553,25 @@ function braided_orbit_fields(
     _observe(progress, "F_CHARACTER_LATTICE", "STARTED")
     f_signature = _f_orbit_signature(F, context)
     _observe(progress, "F_CHARACTER_LATTICE", "RETURNED")
+    (; fkeys, rkeys, context, f_signature)
+end
+
+"""Exact F-only identity; category validity belongs to the upstream verifier."""
+function fusion_identity(labels, unit, Nd, F, Nrows; progress=nothing)
+    prepared = _prepare_fusion_orbit(labels, unit, Nd, F, Nrows, progress)
+    _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
+    subject = _mint_spine_identity(
+        "F", labels, unit, Nrows; f_signature=prepared.f_signature)
+    _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
+    subject
+end
+
+function braided_orbit_fields(
+        labels, unit, Nd, F, R, Nrows; progress = nothing)
+    prepared = _prepare_fusion_orbit(
+        labels, unit, Nd, F, Nrows, progress; braiding=R)
+    fkeys, rkeys, context, f_signature =
+        prepared.fkeys, prepared.rkeys, prepared.context, prepared.f_signature
     _observe(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
     joint_signature = _joint_orbit_signature(F, R, context)
     _observe(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")

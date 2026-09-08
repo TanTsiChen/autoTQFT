@@ -8,7 +8,7 @@ import tempfile
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_scalar_fusion_quotient as QUOTIENT

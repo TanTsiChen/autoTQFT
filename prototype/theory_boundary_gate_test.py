@@ -29,7 +29,8 @@ def main():
     assert blind["registry"]["entry_count"] == 60
     assert blind["registry"]["nonretired_entry_count"] == 53
     assert len(blind["entries"]) == 53
-    assert len(blind["blockers"]) == 14
+    assert len(blind["blockers"]) == 15
+    assert "ghy_residual_adjudication_boundary" in blind["blockers"]
     assert "nocat_content_replay_and_remint_boundary" in blind["blockers"]
     assert (
         "legacy_kb_positive_authority_and_spine_routing_boundary" in
@@ -49,7 +50,7 @@ def main():
 
     genesis = GATE.build_disposition("genesis_release")
     GATE.validate_disposition(genesis)
-    assert len(genesis["blockers"]) == 16
+    assert len(genesis["blockers"]) == 17
     assert not genesis["ready"]
     _must_fail(lambda: GATE.validate_disposition(
         blind, require_ready=True))

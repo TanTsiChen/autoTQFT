@@ -35,8 +35,7 @@ import solver_verifier_local_verification_batch as LOCAL_BATCH
 import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
-import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as PROFILED_CAMPAIGN
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
 
@@ -81,14 +80,6 @@ _PERSISTENT_SESSION_CONTRACTS = MappingProxyType({
         "persistent-worker-request@v1",
         "one-request-in-one-poison-on-failure-persistent-worker-candidate",
         frozenset({"fusion", "braiding"}),
-    ),
-    PROFILED_CAMPAIGN.SNAPSHOT_SCHEMA: (
-        PROFILED_CAMPAIGN.ProfiledCausalProposalCampaignSession,
-        PROFILED_CAMPAIGN.loads_snapshot_manifest,
-        "profiled-persistent-julia-category-campaign@v2-candidate",
-        "profiled-single-f-worker-request@v2-candidate",
-        "one-request-in-one-poison-on-failure-profiled-worker-candidate",
-        frozenset({"fusion"}),
     ),
 })
 _PERSISTENT_TOPOLOGIES = frozenset(
@@ -581,8 +572,6 @@ def _intent_registry():
             BATCH_ARCHIVE.loads_selection_qualification,
         PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA:
             PROPOSAL_CAMPAIGN.loads_snapshot_manifest,
-        PROFILED_CAMPAIGN.SNAPSHOT_SCHEMA:
-            PROFILED_CAMPAIGN.loads_snapshot_manifest,
     }
     json_schemas = tuple(loaders)
     profiles = [
@@ -2238,51 +2227,6 @@ def supervise_scalar_fusion(
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, proposal_session=proposal_session)
-
-
-def _make_profiled_scalar_fusion_route(session_type, prepare, supervise):
-    rejected = CausalCategoryAttemptRejected
-    def state(function):
-        return (
-            function.__code__, function.__defaults__,
-            tuple(sorted((function.__kwdefaults__ or {}).items())))
-
-    prepare_state = state(prepare)
-    supervise_state = (
-        state(supervise))
-
-    def supervise_profiled_scalar_fusion(
-            n_reference, n_raw, *, base_directory, attempt_nonce,
-            invocation_ordinal, proposal_session, retry_of_attempt_id=None,
-            environment=None, source_mode="source_blind_discovery"):
-        """Archive one exact-profile F arm through the existing attempt path."""
-        if (
-                globals().get("supervise_profiled_scalar_fusion") is not
-                    supervise_profiled_scalar_fusion or
-                PROFILED_CAMPAIGN.ProfiledCausalProposalCampaignSession is not
-                    session_type or
-                ADAPTER._prepare_scalar_fusion_children is not prepare or
-                globals().get("_supervise_prepared") is not supervise or
-                state(prepare) != prepare_state or
-                state(supervise) != supervise_state):
-            raise rejected("profiled scalar F route binding changed")
-        if type(proposal_session) is not session_type:
-            raise rejected(
-                "profiled scalar F requires the exact profiled session")
-        prepared = prepare(
-            n_reference, n_raw, environment=environment,
-            source_mode=source_mode)
-        return supervise(
-            prepared, base_directory, attempt_nonce, invocation_ordinal,
-            retry_of_attempt_id, proposal_session=proposal_session)
-
-    return supervise_profiled_scalar_fusion
-
-
-supervise_profiled_scalar_fusion = _make_profiled_scalar_fusion_route(
-    PROFILED_CAMPAIGN.ProfiledCausalProposalCampaignSession,
-    ADAPTER._prepare_scalar_fusion_children, _supervise_prepared)
-del _make_profiled_scalar_fusion_route
 
 
 def supervise_scalar_fusion_atlas(

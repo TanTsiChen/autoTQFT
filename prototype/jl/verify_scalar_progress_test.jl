@@ -36,6 +36,12 @@ function _a1_fuses(level, left, right, target)
 end
 
 @testset "exact verifier progress is exact and verdict-inert" begin
+    @test Verify.SpecIO.parse_exact_json("{\"a\":1}") == Dict("a" => 1)
+    for bytes in ("{\"a\":1,\"a\":2}", "{\"a\":{\"x\":1,\"x\":2}}", "{")
+        @test_throws Verify.SpecificationInputError Verify.SpecIO.parse_exact_json(bytes)
+    end
+    @test_throws SystemError Verify.SpecIO.load_spec_document(
+        joinpath(mktempdir(), "not-created.json"))
     decoder = Verify._ExactSpecValueDecoder()
     repeated_literal = Dict{String,Any}(
         "rat" => Any[1, 1])
@@ -73,54 +79,92 @@ end
     @test reordered_decoder.misses == 1
     @test reordered_decoder.hits == 1
 
-    algebraic_token = only(setdiff(
-        collect(keys(reordered_decoder.token_values)), [
-            Verify._EXACT_LITERAL_ZERO_TOKEN,
-            Verify._EXACT_LITERAL_ONE_TOKEN]))
-    literal_replay = Verify._ExactLiteralResidualReplay(
-        reordered_decoder.token_values)
-    Verify._add_exact_literal_term!(
-        literal_replay, 1, algebraic_token,
-        Verify._EXACT_LITERAL_ONE_TOKEN)
-    Verify._add_exact_literal_term!(
-        literal_replay, -1, Verify._EXACT_LITERAL_ONE_TOKEN,
-        algebraic_token)
-    @test Verify._finish_exact_literal_residual!(literal_replay)
-    @test literal_replay.formal_zero_predicates == 1
-    for _ in 1:2
-        Verify._add_exact_literal_term!(
-            literal_replay, 1, algebraic_token, algebraic_token)
-        Verify._add_exact_literal_term!(
-            literal_replay, 1, algebraic_token,
-            Verify._EXACT_LITERAL_ONE_TOKEN)
-        Verify._add_exact_literal_term!(
-            literal_replay, 1, Verify._EXACT_LITERAL_ONE_TOKEN,
-            Verify._EXACT_LITERAL_ONE_TOKEN)
-        @test Verify._finish_exact_literal_residual!(literal_replay)
-    end
-    @test literal_replay.exact_residual_evaluations == 1
-    @test literal_replay.exact_residual_cache_hits == 1
-
     inverse_sqrt_two = sqrt(Verify.QQb(2)) / 2
-    isometry_values = Verify.QQBarFieldElem[
-        Verify.QQb(0), Verify.QQb(1),
-        inverse_sqrt_two, -inverse_sqrt_two]
-    isometry = Verify._exact_literal_isometry_replay(
-        isometry_values)
-    @test Verify._prove_exact_literal_row_isometry!(
-        isometry.replay, isometry.conjugate_tokens,
-        Int[3 3; 3 4])
-    isometry_stats = Verify._exact_literal_isometry_stats(
-        isometry.replay)
-    @test isometry_stats.isometry_exact_residual_evaluations > 0
-    @test !isometry_stats.isometry_monomial_cache_saturated
-    @test !isometry_stats.isometry_residual_cache_saturated
+    hadamard = [inverse_sqrt_two inverse_sqrt_two;
+                inverse_sqrt_two -inverse_sqrt_two]
+    saved_hadamard = deepcopy(hadamard)
+    @test Verify._prove_exact_row_isometry(hadamard, conj)
+    isometry_events = Any[]
+    @test Verify._prove_exact_row_isometry(hadamard, conj;
+        advance = (row, other, completed, total) ->
+            push!(isometry_events, (row, other, completed, total)))
+    @test isometry_events == [
+        (1, 1, 0, 3), (1, 1, 1, 3),
+        (1, 2, 1, 3), (1, 2, 2, 3),
+        (2, 2, 2, 3), (2, 2, 3, 3)]
+    @test hadamard == saved_hadamard
+    failed_observer = Verify.start_progress(
+        _event -> error("deliberate observer failure"), "ISOMETRY_CONTROL", () -> 1)
+    @test Verify._prove_exact_row_isometry(hadamard, conj;
+        advance = (row, other, completed, total) ->
+            Verify._observe_equation_progress_if_due!(
+                failed_observer, (row, other, completed, total)))
+    triangular = Verify.QQb.([1 1; 0 1])
+    rejected_isometry_events = Any[]
+    @test !Verify._prove_exact_row_isometry(triangular, conj;
+        advance = (row, other, completed, total) ->
+            push!(rejected_isometry_events, (row, other, completed, total)))
+    @test rejected_isometry_events == [(1, 1, 0, 3)]
+    @test !iszero(Verify.Nemo.det(Verify.Nemo.matrix(Verify.QQBAR, triangular)))
+    @test !Verify._prove_exact_row_isometry(reshape(Verify.QQb.([1,0]),1,2), conj)
+    @test !Verify._prove_exact_row_isometry(hadamard, value -> zero(value))
+    rational_values = Dict(:control => Dict(i => Verify.QQb(i-1) for i in 1:3))
+    rational_image = Verify._matrix_coefficient_image(rational_values)
+    failed_observer_image = Verify._matrix_coefficient_image(
+        rational_values; progress = _event -> error("deliberate image observer failure"))
+    @test rational_image.field === Verify.Nemo.QQ
+    @test rational_image.values == failed_observer_image.values
+    @test all(rational_image.values[value] == i-1
+        for (i,value) in rational_values[:control])
 
-    nonisometry = Verify._exact_literal_isometry_replay(
-        Verify.QQBarFieldElem[Verify.QQb(0), Verify.QQb(1)])
-    @test !Verify._prove_exact_literal_row_isometry!(
-        nonisometry.replay, nonisometry.conjugate_tokens,
-        Int[2 2; 1 2])
+    # The conjugation map is the selected exact complex embedding, not a
+    # number field's unspecified conjugate. Observer failure cannot alter it.
+    nonreal = sqrt(Verify.QQb(2)) + sqrt(Verify.QQb(-1))
+    exact_values = Dict(:control => Dict(1 => nonreal, 2 => conj(nonreal)))
+    original_exact_values = deepcopy(exact_values)
+    image_events = Any[]
+    for observer in (event -> push!(image_events,event),
+                     _event -> error("deliberate field observer failure"))
+        image = Verify._matrix_coefficient_image(exact_values; progress=observer)
+        @test Verify.Nemo.degree(image.field) == 4
+        for value in values(exact_values[:control])
+            mapped = image.values[value]
+            @test Verify.CoefficientFields.embedded_value(
+                image.field,image.embedding_root,mapped) == value
+            @test image.conjugates[mapped] == image.values[conj(value)]
+        end
+    end
+    @test exact_values == original_exact_values
+    for phase in ("MATRIX_COEFFICIENT_FIELD_EMBEDDING", "MATRIX_COEFFICIENT_IMAGE_REPLAY")
+        @test any(event.phase==phase && event.state=="STARTED" for event in image_events)
+        @test any(event.phase==phase && event.state=="RETURNED" for event in image_events)
+    end
+
+    # Exercise the actual nonintegral-presentation branch, not just fields
+    # already represented by a small monic polynomial. The exact selected
+    # complex embedding and all input/conjugate values must survive the map.
+    scaled_values=Dict(:control=>Dict(1=>nonreal/7,2=>conj(nonreal)/7))
+    original_scaled=deepcopy(scaled_values)
+    reduction_events=Any[]
+    scopes=(:Simplify,:AbsNumFieldOrder,:LLL)
+    original_levels=map(Verify.Hecke.get_verbosity_level,scopes)
+    for observer in (event->push!(reduction_events,event),
+                     _event->error("deliberate reduction observer failure"))
+        image=Verify._matrix_coefficient_image(scaled_values;progress=observer)
+        @test Verify.Hecke.is_defining_polynomial_nice(image.field)
+        @test Verify.Nemo.degree(image.field)==4
+        for (value,coordinate) in image.values
+            @test Verify.CoefficientFields.embedded_value(
+                image.field,image.embedding_root,coordinate)==value
+            @test image.conjugates[coordinate]==image.values[conj(value)]
+        end
+        @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
+    end
+    @test scaled_values==original_scaled
+    for phase in ("MATRIX_FIELD_PRESENTATION_REDUCTION","MATRIX_REDUCED_EMBEDDING_REPLAY")
+        @test any(event.phase==phase && event.state=="STARTED" for event in reduction_events)
+        @test any(event.phase==phase && event.state=="RETURNED" for event in reduction_events)
+    end
 
     token_decoder = Verify._ExactSpecValueDecoder()
     token_first, first_token =
@@ -635,16 +679,7 @@ end
             for field in (
                     "exact_isometry_attempts",
                     "exact_isometry_certificates",
-                    "determinant_evaluations",
-                    "isometry_formal_zero_predicates",
-                    "isometry_exact_residual_evaluations",
-                    "isometry_exact_residual_cache_hits",
-                    "isometry_monomial_evaluations",
-                    "isometry_monomial_cache_hits",
-                    "isometry_monomial_cache_entries",
-                    "isometry_monomial_cache_saturated",
-                    "isometry_residual_cache_entries",
-                    "isometry_residual_cache_saturated")
+                    "determinant_evaluations")
                 @test occursin("$field=", document["message"])
             end
         end

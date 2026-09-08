@@ -12,7 +12,7 @@ import based_ring_canonical_sat as SAT
 import canonical_identity as CI
 import jsonschema
 import kb_identity_v2 as K2
-import symmetry_a1_s0 as A1
+import symmetry_a1_s1 as A1
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +36,7 @@ def _a1_input(level):
     labels = [str(index) for index in range(level + 1)]
     rows = [
         [str(left), str(right), str(target), value]
-        for left, right, target, value in A1._fusion_rows(level)
+        for left, right, target, value in A1.fusion_rows(level)
     ]
     return labels, "0", rows
 

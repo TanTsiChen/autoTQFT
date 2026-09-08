@@ -19,11 +19,13 @@ import subprocess
 import sys
 
 import canonical_identity as CI
-import causal_discovery_bounded_rank2_pilot as PILOT
+import causal_discovery_bounded_multi_n_runner_core as PILOT
+
+LOW_RANK = PILOT.BoundedCohortRunner(2)
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_survivor_identity as IDENTITY
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 
 
 EXPECTED_OCCURRENCE_COUNT = 9
@@ -132,10 +134,10 @@ def _verification_evaluation_counts(ring_runs):
 
 def _run_search_and_freeze_once(*, output_dir, repo, environment):
     """Run the exact production validity prefix once and retain live handles."""
-    PILOT._require_production_callpoints()
-    output_dir = PILOT._PRODUCTION_GUARD_OUTPUT(output_dir, repo)
-    cohort = PILOT._PRODUCTION_LOAD_COHORT_CALL(repo)
-    clean_environment = PILOT._PRODUCTION_SOURCE_BLIND_ENVIRONMENT(environment)
+    LOW_RANK._require_production_callpoints()
+    output_dir = LOW_RANK._guard_output(output_dir, repo)
+    cohort = LOW_RANK.load_cohort(repo)
+    clean_environment = LOW_RANK._source_blind_environment(environment)
     base_directory = os.path.join(output_dir, PILOT.ATTEMPT_DIRECTORY)
     proposer = None
     verifier = None
@@ -145,34 +147,34 @@ def _run_search_and_freeze_once(*, output_dir, repo, environment):
         proposer = PILOT._PRODUCTION_PROPOSER_SESSION(
             session_nonce="bounded-rank2-pilot-" + cohort_digest,
             environment=clean_environment)
-        session_binding = PILOT._PRODUCTION_SESSION_BINDING(proposer)
+        session_binding = LOW_RANK._session_binding(proposer)
         verifier = PILOT._PRODUCTION_VERIFIER_SESSION(
             environment=clean_environment)
         search_phase_call_count += 1
-        ring_runs, live_survivors = PILOT._PRODUCTION_SEARCH_PHASE(
+        ring_runs, live_survivors = LOW_RANK._search_phase(
             cohort, base_directory=base_directory,
             environment=clean_environment, proposer=proposer,
             verifier=verifier)
-        topology = PILOT._PRODUCTION_TOPOLOGY_OBSERVATION(
+        topology = LOW_RANK._topology_observation(
             proposer.telemetry, verifier.telemetry, ring_runs)
     finally:
         active_error = sys.exc_info()[0] is not None
-        close_error = PILOT._PRODUCTION_CLOSE_SESSIONS(verifier, proposer)
+        close_error = LOW_RANK._close_sessions(verifier, proposer)
         if close_error is not None and not active_error:
-            raise PILOT.BoundedRank2PilotUnavailable(
+            raise PILOT.BoundedCohortUnavailable(
                 "rank-two differential campaign did not close cleanly") \
                 from close_error
 
-    validity = PILOT._PRODUCTION_VALIDITY_DOCUMENT(
+    validity = LOW_RANK._validity_document(
         cohort, session_binding, ring_runs, live_survivors, topology, repo)
-    validity_path = os.path.join(output_dir, PILOT.VALIDITY_FILE)
-    PILOT._PRODUCTION_WRITE_NEW(validity_path, validity)
-    frozen, raw = PILOT._PRODUCTION_LOAD_EXACT(
+    validity_path = os.path.join(output_dir, LOW_RANK.validity_file)
+    LOW_RANK._write_new(validity_path, validity)
+    frozen, raw = LOW_RANK._load_exact(
         validity_path, "rank-two differential validity freeze")
     if raw != PILOT._canonical_bytes(validity) or frozen != validity:
         raise BoundedRank2SP2BatchDifferentialRejected(
             "rank-two differential validity changed at persistence")
-    PILOT._PRODUCTION_VALIDATE_VALIDITY_FREEZE(
+    LOW_RANK.validate_validity_freeze(
         frozen, result_root=output_dir, repo=repo,
         full_archive_reopen=True)
     c4_count, c5_count = _verification_evaluation_counts(ring_runs)
@@ -317,13 +319,13 @@ def _assert_claim_scoped_differential(
         raise BoundedRank2SP2BatchDifferentialRejected(
             "singleton and batch complete survivor documents disagree")
 
-    singleton_result = PILOT._PRODUCTION_RESULT_DOCUMENT(
+    singleton_result = LOW_RANK._result_document(
         frozen, singleton_documents, repo)
-    batch_result = PILOT._PRODUCTION_RESULT_DOCUMENT(
+    batch_result = LOW_RANK._result_document(
         frozen, batch_documents, repo)
     if validate_pilot_schema:
-        PILOT._schema_validator().validate(singleton_result)
-        PILOT._schema_validator().validate(batch_result)
+        LOW_RANK._schema_validator().validate(singleton_result)
+        LOW_RANK._schema_validator().validate(batch_result)
     singleton_projection = _normalized_pilot_scientific_projection(
         singleton_result)
     batch_projection = _normalized_pilot_scientific_projection(batch_result)
@@ -358,7 +360,7 @@ def _run_identity_differential(
     OBJECT.execute_closed_presentation = forbidden_c4
     CHILD.execute_braided_child_presentation = forbidden_c5
     try:
-        singleton_documents = PILOT._G2_DEVELOPMENT_SINGLETON_IDENTITY_PHASE(
+        singleton_documents = LOW_RANK._g2_development_singleton_identity_phase(
             frozen, live_survivors, environment=environment)
         batch = IDENTITY.resolve_braided_survivor_identity_batch(
             batch_inputs, environment=environment)
@@ -366,7 +368,7 @@ def _run_identity_differential(
         batch_documents = [result.document for result in batch.results]
         for locator, document in zip(
                 frozen["body"]["survivor_locators"], batch_documents):
-            PILOT._PRODUCTION_IDENTITY_ARCHIVE_JOIN(
+            LOW_RANK._identity_archive_join(
                 document, locator, frozen["body"]["cohort"],
                 frozen["body"]["ring_runs"])
     finally:

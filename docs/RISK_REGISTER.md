@@ -10,7 +10,7 @@ dated reports. A risk is not closed by rewriting this table.
 |---|---|---|---|
 | Proposal/model/solver output is treated as authority | false category claim | untrusted method-labelled proposals; complete exact downstream verification | controlled in live vertical; ongoing |
 | Partial `N`, `F`, or `R` is called a category | incomplete object retained as valid | profile-derived complete-coordinate equality before verification | controlled for current rapid path |
-| Failure to find a witness becomes a refutation | false nonexistence result | typed unsupported/unresolved/resource/implementation outcomes; exact negative certificates | ongoing across claim-scoped solvers |
+| Failure to find a witness becomes a refutation | false nonexistence result | typed unsupported/unresolved/resource/implementation outcomes; canonical exact obstructions where implemented; ADR 0045 certificate/applicability required for external negatives | ongoing across claim-scoped solvers; external certificate implementation queued |
 | A positive verifier result becomes identity, census, or novelty | duplicated or overstated discoveries | separate exact identity/equivalence, finite partition, family coverage, and external comparison | selected Z5 partition still open |
 | Category data are cast to an unspecified TQFT | ill-typed field-theory claim | typed construction with dimension, tangential structure, anomaly, and premises | design boundary active |
 | Numerical lattice evidence is promoted to exact proof | overstated realization | separate Hamiltonian conformance, empirical evidence, uncertainty, and exact claims | later lane |

@@ -36,7 +36,7 @@ end
 
 function _assert_exact_coordinates(home, label)
     for (value, coordinate) in home.val2field
-        MatrixEquivalence.Solve._embedded_value(
+        MatrixEquivalence.CoefficientFields.embedded_value(
             home.field, home.embedding_root, coordinate) == value ||
             error("$label coefficient coordinate failed exact QQBar replay")
     end
@@ -68,10 +68,10 @@ function relative_coefficient_home_experiment(
         progress, "RELATIVE_COEFFICIENT_HOME_EXPERIMENT_CONSTRUCTION",
         "PAIR_VALUE_SET", "relative-candidate", 1, 1, "STARTED";
         message = "input_values=$(length(values))")
-    home = MatrixEquivalence.Solve._relative_coefficient_home(
+    home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(
         values; progress = progress)
     expected_construction_route = home.field === nothing ?
-        "QQ" : MatrixEquivalence.Solve.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
+        "QQ" : MatrixEquivalence.CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
     home.route == expected_construction_route ||
         error("relative coefficient-home experiment used an unexpected route")
     construction_elapsed = time_ns() - construction_started
@@ -86,7 +86,7 @@ function relative_coefficient_home_experiment(
     MatrixEquivalence._emit_progress(
         progress, "RELATIVE_COEFFICIENT_HOME_EXPERIMENT_DESCRIPTOR_REPLAY",
         "PAIR_VALUE_SET", "descriptor-replay", 1, 1, "STARTED")
-    replay = MatrixEquivalence.Solve.coefficient_home_from_descriptor(
+    replay = MatrixEquivalence.CoefficientFields.coefficient_home_from_descriptor(
         values, home.descriptor; progress = progress)
     replay_elapsed = time_ns() - replay_started
     MatrixEquivalence._emit_progress(
@@ -120,7 +120,7 @@ function relative_coefficient_home_experiment(
     MatrixEquivalence._subject_pair_unchanged(
         candidate_path, reference_path, subjects) ||
         error("an exact experiment input changed during execution")
-    descriptor_json = MatrixEquivalence.Solve._cjson(home.descriptor)
+    descriptor_json = MatrixEquivalence.Solve.canonical_json(home.descriptor)
     field_degree = home.field === nothing ? 1 : Int(Nemo.degree(home.field))
     Dict{String,Any}(
         "schema" => EXPERIMENT_SCHEMA,
@@ -166,7 +166,7 @@ function main()
         "RELATIVE_COEFFICIENT_HOME_EXPERIMENT")
     result = relative_coefficient_home_experiment(
         ARGS[1], ARGS[2], ARGS[3]; progress = progress)
-    println(MatrixEquivalence.Solve._cjson(result))
+    println(MatrixEquivalence.Solve.canonical_json(result))
 end
 
 abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

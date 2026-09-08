@@ -16,11 +16,11 @@
 # test-only legacy/debug KB candidate mechanics remain affected-semantics
 # tests: they are not repeated here after their propositions have already been
 # represented or after the public route has stopped before their mathematics.
-# Proposal-v2 LRAT, certificate-package, and canonicalization-integration
-# suites likewise remain affected-semantics tests until their immutable rule,
-# writer, and product consumers are activated.  The SAT differential stays in
-# this kernel because it replays the current 115-ring rank-1--7 canonical
-# identity/Aut(N) corpus; the three successor-package suites do not.  Removal
+# Proposal-v2 LRAT and canonicalization-integration suites likewise remain
+# affected-semantics tests until their immutable rule, writer, and product
+# consumers are activated. The SAT differential stays in this kernel because
+# it replays the current 115-ring rank-1--7 canonical identity/Aut(N) corpus;
+# the two claim-scoped suites do not. Removal
 # from this list neither deletes a test nor weakens its owning acceptance
 # predicate.  Cadence and validation-layer ownership:
 # docs/REPOSITORY_GOVERNANCE.md and ADR 0044.
@@ -92,7 +92,6 @@ for t in kb_legacy_writer_boundary_test.py \
          resource_semantics_test.py \
          canonical_identity_test.py \
          identity_domain_registry_test.py \
-         spine_record_test.py \
          kb_identity_v2_test.py \
          based_ring_canonical_sat_test.py \
          solver_verifier_contract_test.py \

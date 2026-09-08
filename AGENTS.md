@@ -140,6 +140,13 @@ Scientific code quality is a correctness condition. A reviewer must be able to
 trace one candidate through completion, verification, identity, and evidence
 without following chronological wrappers.
 
+Hashes identify inputs and retained evidence; they do not prove mathematics.
+Test scientific semantics and affected consumers instead of requiring every
+historical candidate to match current code. Ordinary refactors do not require
+new schemas, version envelopes or reminted completed results. Preserve actual
+byte-level contracts and conservative attempt-resume checks at their existing
+boundaries; do not extend them to unrelated changes or completed databases.
+
 ## Files, data, and evidence
 
 Preserve unrelated work in a dirty tree. Do not use destructive Git or broad
@@ -196,6 +203,16 @@ release, external-union result, writer state, or product authority.
 ## Long computations
 
 ### Classify before launch
+
+Use the current approximately 32 GB development memory budget; the 8 GiB
+toy-machine profile is only a preferred lightweight diagnostic. Small,
+controlled overruns are acceptable with measured host headroom. Do not turn
+either target, or an older 3/8/12-GiB benchmark, into an automatic launch veto
+or kill threshold. Review aggregate worker memory and growth; keep scientific
+validity separate from cost. See the [resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+Within that budget, prioritize time complexity and complete-path elapsed time
+over lower memory use. A measured space-for-time improvement is welcome;
+do not sacrifice substantial time merely to lower an already safe RSS peak.
 
 Treat a route as known-long when prior same-stage runs were long, it enters an
 opaque/unbounded exact-algebra call, or it covers a large complete denominator.

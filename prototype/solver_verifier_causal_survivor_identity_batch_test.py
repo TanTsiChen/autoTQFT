@@ -19,7 +19,7 @@ import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_campaign as VERIFIER
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

@@ -17,7 +17,8 @@ import canonical_identity as CI
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 
 REQUEST_SCHEMA = (
@@ -52,7 +53,13 @@ _DRIVER_RELATIVE = (
 
 _COMPONENT_FILES = (
     "prototype/solver_verifier_local_verification_batch.py",
-    "prototype/solver_verifier_object_executor.py",
+    "prototype/autotqft/verification/closed_object.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
+    "prototype/autotqft/evidence/reference.py",
+    "prototype/autotqft/evidence/files.py",
+    "prototype/autotqft/backends/exact_runtime.py",
     "prototype/solver_verifier_braided_child_executor.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
@@ -71,6 +78,8 @@ _COMPONENT_FILES = (
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
 )
 _JULIA_SNAPSHOT_FILES = (
     _DRIVER_RELATIVE,
@@ -79,6 +88,8 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
 )
 _FALSE_BATCH_FIELDS = (
     "unknown_coordinates_selected", "solver_invoked",
@@ -262,7 +273,7 @@ def _normalize_items(items, *, require_canonical_json=False):
 
 def _implementation_failure_kernel(mode, profile, detail):
     if mode == "primary":
-        return OBJECT._implementation_failure(profile, detail)
+        return OBJECT.implementation_failure(profile, detail)
     return CHILD._implementation_failure(detail)
 
 
@@ -648,7 +659,8 @@ def _common_execution_state(
         mode, items, categorical_profile, environment, *, parent=None):
     (implementation, implementation_raw, implementation_reference,
      component_closure, sources) = _implementation_snapshot(mode)
-    clean = OBJECT._scrubbed_environment(environment, sources)
+    clean = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=sources["prototype/theory_boundary_registry.json"])
     context = PRIMARY_CONTEXT if mode == "primary" else CHILD_CONTEXT
     try:
         runtime = RUNTIME.observe(
@@ -701,8 +713,8 @@ def _primary_executions_from_state(
     for (reference, raw), row in zip(
             normalized, state["batch"]["results"]):
         kernel = row["kernel"]
-        kernel_reference, kernel_raw = OBJECT._kernel_reference(kernel)
-        plan, trace = OBJECT._plan_and_trace(kernel, kernel_reference)
+        kernel_reference, kernel_raw = OBJECT.kernel_reference(kernel)
+        plan, trace = OBJECT.plan_and_trace(kernel, kernel_reference)
         for trace_row in trace:
             trace_row["evidence_artifacts"] = _evidence_with_batch(
                 trace_row["evidence_artifacts"],
@@ -710,7 +722,7 @@ def _primary_executions_from_state(
         receipt = CONTRACT.build_primary_object_receipt(
             subject=reference,
             proposition_profile=(
-                OBJECT._PROPOSITION_PROFILES[categorical_profile]),
+                OBJECT.PROPOSITION_PROFILES[categorical_profile]),
             verification_route_profile=PRIMARY_ROUTE[kernel["indexing"]],
             runtime_contract=state["runtime_reference"],
             implementation=state["implementation_reference"],
@@ -743,7 +755,7 @@ def _primary_executions_from_state(
 def execute_primary_batch(
         items, categorical_profile="fusion_category", *, environment=None):
     """Verify every supplied closed presentation in one shared Julia process."""
-    if categorical_profile not in OBJECT._PROPOSITION_PROFILES:
+    if categorical_profile not in OBJECT.PROPOSITION_PROFILES:
         raise LocalVerificationBatchRejected(
             "unsupported primary local-verification batch profile")
     normalized = _normalize_items(items)

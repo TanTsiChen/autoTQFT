@@ -17,7 +17,7 @@ using ..CyclicNearGroupCuntzCategory
 using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupSeedEvaluation
 using ..CyclicNearGroupSeedSurvivorInventory
-using ..Solve
+using ..Verify
 
 export SCHEMA,
        SeedSurvivorCompilationRejected,
@@ -138,7 +138,7 @@ function _digest(value, label)
     selected
 end
 
-_canonical_bytes(value) = Vector{UInt8}(codeunits(Solve._cjson(value)))
+_canonical_bytes(value) = Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
 
 function _compilation_id(body)
     ID_PREFIX * bytes2hex(SHA.sha256(vcat(_DOMAIN, _canonical_bytes(body))))
@@ -259,7 +259,7 @@ function _spec_observations(path)
         reject("compiled spec must be a regular file")
     raw = read(selected)
     document = try
-        Solve.Verify.load_spec_document(selected)
+        Verify.load_spec_document(selected)
     catch error
         error isa InterruptException && rethrow()
         reject("compiled spec is not strict JSON: " * sprint(showerror, error))
@@ -267,7 +267,7 @@ function _spec_observations(path)
     _canonical_bytes(document) == raw ||
         reject("compiled spec is not canonical exact JSON")
     envelope = try
-        Solve.Verify._load_matrix_spec_envelope(selected)
+        Verify._load_matrix_spec_envelope(selected)
     catch error
         error isa InterruptException && rethrow()
         reject("compiled spec is not a valid exact matrix envelope: " *
@@ -331,7 +331,7 @@ function replay_exact_invariant_to_complete_f(
         progress=progress)
     expected_raw = mktemp() do path, io
         close(io)
-        Solve.emit_matrix_spec(
+        Verify.SpecIO.emit_matrix_spec(
             category.labels, category.unit, category.fusion, category.F,
             path;
             rblocks=category.R,
@@ -503,7 +503,7 @@ function compile_seed_survivor_to_complete_f(
     Cuntz._run_counted_progress_stage(
             progress, "CUNTZ_SPEC_COORDINATE_SERIALIZATION",
             serialization_units) do advance
-        Solve.emit_matrix_spec(
+        Verify.SpecIO.emit_matrix_spec(
             category.labels, category.unit, category.fusion, category.F,
             partial_path;
             rblocks=category.R, ring=category.ring, cat=category.category,

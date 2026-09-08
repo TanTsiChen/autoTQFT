@@ -96,6 +96,22 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def fusion_rows(level):
+    """Return the exact nonzero A1 level-k fusion rows."""
+    if not _is_int(level) or level <= 0:
+        raise ValueError("A1 level must be a positive integer")
+    return [
+        [str(left), str(right), str(target), 1]
+        for left in range(level + 1)
+        for right in range(level + 1)
+        for target in range(level + 1)
+        if (
+            (left + right + target) % 2 == 0 and
+            abs(left - right) <= target <=
+            min(left + right, 2 * level - left - right))
+    ]
+
+
 def _julia_runtime():
     executable = os.environ.get("JULIA_BIN", "").strip()
     if not executable:
@@ -226,6 +242,7 @@ def validate_primary_output(output, expected_level=None):
                 "A1-level-%d-positive-q6j-gauge" % level or
             spec["labels"] != [str(label) for label in range(level + 1)] or
             spec["unit"] != "0" or
+            spec["N"] != fusion_rows(level) or
             spec["unrecognised"] != [] or
             spec["multiplicity_free"] is not True):
         raise ValueError("A1 S1 primary spec envelope changed")

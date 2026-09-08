@@ -231,7 +231,7 @@ function _parent_signature_candidates(
                     Ftable[key] for key in context.fkeys],
                 Nemo.QQBarFieldElem[
                     Rtable[key] for key in context.rkeys])
-    cache = Dict{Vector{Int},Any}()
+    cache = Dict{String,Any}()
     candidates = [
         begin
             relabeled_F =
@@ -245,13 +245,13 @@ function _parent_signature_candidates(
                         sigma) :
                     nothing
             signature =
-                Spine._canonical_lattice_signature(
+                Spine.ScalarIdentity._canonical_lattice_signature(
                     values(relabeled_F, relabeled_R),
                     matrix, cache)
             (
                 sigma = sigma,
                 serialized =
-                    Spine._serialize_canonical_lattice_signature(
+                    Spine.ScalarIdentity._serialize_signature(
                         signature),
             )
         end

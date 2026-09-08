@@ -12,12 +12,12 @@ import sympy
 import canonical_identity as CI
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.search import candidate as CANDIDATE
-from autotqft.verification import closed_scalar as CLOSED
+from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 import db_schema as DBS
 import solver_verifier_contract as CONTRACT
 import solver_verifier_product_exact_algebraic as ALGEBRAIC
-from . import braided_ty_v4 as TY
+from . import braided_ty as TY
 
 
 def rejects(action, label):
@@ -389,7 +389,8 @@ def _exercise_real_verifier_gate():
     DBS.validate_spec_v3(negative)
     negative_reference, negative_raw = _subject(
         negative, "braided-ty-v4-focused-negative-control")
-    negative_execution = CLOSED.execute(negative_reference, negative_raw)
+    negative_execution = CLOSED.execute_closed_presentation(
+        negative_reference, negative_raw, "braided_fusion_category", scalar_only=True)
     CONTRACT.validate_verification_receipt(negative_execution.receipt)
     assert negative_execution.receipt["body"]["outcome"] == "DISPROVED"
     return "independent positive and single-R-sign negative exact gates"

@@ -23,6 +23,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import re
 import stat
 import sys
 import time
@@ -74,6 +75,12 @@ _FALSE_AUTHORITIES = {
     "permanent_llm_share_authority": False,
     "permanent_proposer_role_authority": False,
 }
+_LOCAL_CODEX_BACKEND = re.compile(
+    r"^codex-cli-local/[0-9A-Za-z._-]+@"
+    r"[0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?$")
+_LOCAL_CODEX_TOOLS = (
+    "codex-cli-runtime-tools-not-enumerated-zero-use-required",
+)
 
 
 class GeneratedPointedBicharacterCalibrationRejected(ValueError):
@@ -205,16 +212,31 @@ def _response_from_raw(raw):
 
 def _manifest_from_raw(raw, response_raw):
     try:
+        candidate = json.loads(raw.decode("utf-8"))
+    except (TypeError, UnicodeError, ValueError) as exc:
+        raise GeneratedPointedBicharacterCalibrationRejected(
+            "generated symmetry agent-run manifest changed") from exc
+    backend = candidate.get("backend") if type(candidate) is dict else None
+    if backend == "openai-compat":
+        configured_tools = ()
+        max_output_tokens = 4096
+    elif type(backend) is str and _LOCAL_CODEX_BACKEND.fullmatch(backend):
+        configured_tools = _LOCAL_CODEX_TOOLS
+        max_output_tokens = None
+    else:
+        _reject("generated symmetry agent-run backend changed")
+    try:
         return AGENT_RUN.validate(
             raw, response_raw,
             kind="experimental-propose-symmetry-parameter",
             profile="finite-symmetry-pointed-v4-s1",
-            backend="openai-compat",
+            backend=backend,
             adjudicator=(
                 "autotqft.search.pointed_bicharacter_response.validate"),
             artifact_prefix="proposals/theory/",
             wall_time_budget_seconds=1800,
-            max_output_tokens=4096)
+            max_output_tokens=max_output_tokens,
+            configured_tools=configured_tools)
     except AGENT_RUN.TheoryAgentRunManifestRejected as exc:
         raise GeneratedPointedBicharacterCalibrationRejected(
             "generated symmetry agent-run manifest changed") from exc
@@ -408,7 +430,8 @@ def _validate_retained_rows(rows, evaluation, stem):
         ]))
         if (
                 retained["member_directory"] != expected_directory or
-                retained["result"]["artifact_schema"] != BRIDGE.SCHEMA or
+                retained["result"]["artifact_schema"] not in
+                    BRIDGE.SUPPORTED_SCHEMAS or
                 presentation["artifact_schema"] !=
                     COMPLETION.BRAIDED_PRESENTATION_PROFILE or
                 presentation["artifact_id"] !=

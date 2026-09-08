@@ -13,10 +13,10 @@
 # enough, and a sibling `IDENTITY_KERNEL.json` (a retained kernel) is
 # compared when present.
 
-include(joinpath(@__DIR__, "src", "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
-using .ScalarSpec
+using .SpecIO
 using .ScalarIdentity
 
 const REFERENCE_AUTOMORPHISM_LIMIT = 64
@@ -125,7 +125,7 @@ function check_presentation(name, labels, unit, multiplicities, F, R;
         sample = vcat(
             [Dict(label => label for label in context.labels)],
             context.automorphisms[1:min(8, end)])
-        cache = Dict{Vector{Int},Any}()
+        cache = Dict{String,Any}()
         canonical_f = ScalarIdentity._pull_f_to_canonical(F, context)
         for automorphism in sample
             relabeled = ScalarIdentity._relabel_f(
@@ -155,9 +155,9 @@ end
 
 println("orbit signatures: deduplicated versus reference")
 labels, unit, multiplicities, fusion, braiding = z2_presentation(
-    ScalarSpec.Exact.QQb(-1),
-    ScalarSpec.Exact.qqbar_from_root_index(
-        BigInt[1, 0, 1], ScalarSpec.Exact.EXACT_ROOT_ORDER, 1))
+    SpecIO.Exact.QQb(-1),
+    SpecIO.Exact.qqbar_from_root_index(
+        BigInt[1, 0, 1], SpecIO.Exact.EXACT_ROOT_ORDER, 1))
 fields = check_presentation(
     "Z2 (F=-1, R=i)", labels, unit, multiplicities, fusion, braiding)
 @assert fields["fusion_semantic_parent"]["id"] ==
@@ -165,13 +165,13 @@ fields = check_presentation(
 @assert fields["semantic_subject"]["id"] ==
     "SP2-sha256-16367e3faa0f5064aaaad6c1e5860e7653955c866a1716aa34a23a3b415155d6"
 labels, unit, multiplicities, fusion, braiding = z2_presentation(
-    ScalarSpec.Exact.QQb(1),
-    ScalarSpec.Exact.qqbar_from_root_index(
-        BigInt[1, 0, 1], ScalarSpec.Exact.EXACT_ROOT_ORDER, 2))
+    SpecIO.Exact.QQb(1),
+    SpecIO.Exact.qqbar_from_root_index(
+        BigInt[1, 0, 1], SpecIO.Exact.EXACT_ROOT_ORDER, 2))
 check_presentation(
     "Z2 (F=1, R=-i)", labels, unit, multiplicities, fusion, braiding)
 labels, unit, multiplicities, fusion, braiding = z2_presentation(
-    ScalarSpec.Exact.QQb(-1), ScalarSpec.Exact.QQb(1))
+    SpecIO.Exact.QQb(-1), SpecIO.Exact.QQb(1))
 check_presentation(
     "Z2 (F=-1, R=1)", labels, unit, multiplicities, fusion, braiding)
 
@@ -180,7 +180,7 @@ spec_paths = String[
         get(ENV, "AUTOTQFT_SCALAR_IDENTITY_SPECS", ""), ":")
     if !isempty(path)]
 function check_spec(path)
-    loaded = ScalarSpec.load(path)
+    loaded = SpecIO.load(path)
     spec_labels, spec_unit, spec_multiplicities, F, R = loaded.data
     automorphisms = ScalarIdentity._ring_automorphisms(
         spec_labels, spec_unit, spec_multiplicities)

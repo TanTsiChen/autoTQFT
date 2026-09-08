@@ -29,10 +29,10 @@ function _spec_document(source, Ftab, Rtab)
         "unit" => String(source["unit"]),
         "N" => source["N"],
         "F" => Dict(
-            join(key, "|") => Solve._serialize_qqbar(value)
+            join(key, "|") => Solve.Verify.Exact.serialize_qqbar(value)
             for (key, value) in Ftab),
         "R" => Dict(
-            join(key, "|") => Solve._serialize_qqbar(value)
+            join(key, "|") => Solve.Verify.Exact.serialize_qqbar(value)
             for (key, value) in Rtab),
         "unrecognised" => String[],
         "multiplicity_free" => true)
@@ -294,7 +294,7 @@ function main()
             end
         end
     end
-    write(stdout, Solve._cjson(result))
+    write(stdout, Solve.canonical_json(result))
 end
 
 abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

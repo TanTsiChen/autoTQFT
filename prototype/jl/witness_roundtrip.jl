@@ -72,7 +72,7 @@ fp = ring_tests!("fib", ["1", "t"], "1", fibN)
 d = JSON.parsefile(ip.wp)
 d["claim"]["vdim"] = Int(d["claim"]["vdim"]) + 1
 tp = joinpath(outdir, "tampered_claim.json")
-open(tp, "w") do fh; write(fh, Solve._cjson(d)); end
+open(tp, "w") do fh; write(fh, Solve.canonical_json(d)); end
 isingNc = (a, b, c) -> get(isingN, (a, b, c), 0) > 0
 rep = Witness.replay_pentagon(tp, ["1", "psi", "sigma"], "1", isingNc)
 ok = !rep["replayed"] && rep["checks"]["claim_vdim"] == false
@@ -85,7 +85,7 @@ d = JSON.parsefile(joinpath(fp.wd, sf))
 nv = Int(d["nvars"])
 d["bub"] = [Any["1/1", [i == 1 ? 1 : 0 for i in 1:nv]]]    # x1: not 1, not the true bubble product
 tb = joinpath(outdir, "forged_bub.json")
-open(tb, "w") do fh; write(fh, Solve._cjson(d)); end
+open(tb, "w") do fh; write(fh, Solve.canonical_json(d)); end
 fibNc = (a, b, c) -> get(fibN, (a, b, c), 0) > 0
 rep = Witness.replay_pentagon(tb, ["1", "t"], "1", fibNc)
 ok = !rep["replayed"] && get(rep["checks"], "binding_bub", nothing) == false
@@ -102,7 +102,7 @@ doc = Dict{String,Any}(
               "negative controls prove the replayer rejects tampered claims and forged bubs",
     "results" => results)
 fx = joinpath(@__DIR__, "..", "fixtures", "witness_roundtrip.json")
-open(fx, "w") do fh; write(fh, Solve._cjson(doc)); end
+open(fx, "w") do fh; write(fh, Solve.canonical_json(doc)); end
 println("wrote ", abspath(fx))
 isempty(fails) || (println("FAILURES: ", fails); exit(1))
 println("WITNESS ROUNDTRIP: ALL PASSED (", length(results), " tests)")

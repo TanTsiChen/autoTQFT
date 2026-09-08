@@ -11,28 +11,34 @@ lifecycle, or product authority is claimed.
 
 using SHA
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
 include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
-using .Solve
+using .Verify
 using .CyclicNearGroupCuntzCategory
 using .CyclicNearGroupInvariantArtifact
 using .ScientificExactVerifierProgress
 
-length(ARGS) == 2 || error(
+length(ARGS) in (2, 3) || error(
     "usage: cyclic_near_group_cuntz_category_generate.jl " *
-    "(Z3+3-primary|Z3+3-conjugate|EXACT-INVARIANTS.json) OUTPUT.json")
+    "(Z3+3-primary|Z3+3-conjugate|EXACT-INVARIANTS.json) OUTPUT.json " *
+    "[qqbar|relative_field]")
 
 source_argument = ARGS[1]
 output = abspath(ARGS[2])
+coefficient_arithmetic = length(ARGS) == 3 ? Symbol(ARGS[3]) : :qqbar
+coefficient_arithmetic in (:qqbar, :relative_field) ||
+    error("unsupported exact coefficient arithmetic")
 (ispath(output) || islink(output)) &&
     error("cyclic near-group output must be fresh")
 isdir(dirname(output)) || error("cyclic near-group output parent is absent")
 
 named_control = source_argument in ("Z3+3-primary", "Z3+3-conjugate")
+named_control && coefficient_arithmetic != :qqbar &&
+    error("relative-field arithmetic requires an exact-invariant artifact")
 progress = verifier_progress_callback(
     "cyclic_near_group_cuntz_category",
     named_control ? "EXACT_CUNTZ_CONTROL_TO_F" :
@@ -60,10 +66,10 @@ else
     isfile(source_path) && !islink(source_path) ||
         error("exact invariant source must be a regular file")
     constructed = construct_category_from_exact_invariant_artifact(
-        source_path; progress=progress)
+        source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic)
     source_artifact_id = constructed.document["artifact_id"]
     source_artifact_raw = Vector{UInt8}(
-        codeunits(Solve._cjson(constructed.document)))
+        codeunits(Verify.SpecIO.canonical_json(constructed.document)))
     constructed.category
 end
 
@@ -74,7 +80,7 @@ partial = output * ".partial-$(getpid())-$(time_ns())"
 CyclicNearGroupCuntzCategory._run_counted_progress_stage(
         progress, "CUNTZ_SPEC_COORDINATE_SERIALIZATION",
         serialization_units) do advance
-    Solve.emit_matrix_spec(
+    Verify.SpecIO.emit_matrix_spec(
         category.labels, category.unit, category.fusion,
         category.F, partial;
         rblocks=category.R,
@@ -92,6 +98,7 @@ document = Dict{String,Any}(
     "schema" => "cyclic-near-group-cuntz-generation@v2-candidate",
     "system" => system_name,
     "source_kind" => source_kind,
+    "coefficient_arithmetic" => String(coefficient_arithmetic),
     "exact_invariant_artifact_id" => source_artifact_id,
     "exact_invariant_byte_count" =>
         source_artifact_raw === nothing ? nothing : length(source_artifact_raw),
@@ -122,4 +129,4 @@ document = Dict{String,Any}(
     "release_authority" => false,
     "standalone_authority" => false,
 )
-print(stdout, Solve._cjson(document), "\n")
+print(stdout, Verify.SpecIO.canonical_json(document), "\n")

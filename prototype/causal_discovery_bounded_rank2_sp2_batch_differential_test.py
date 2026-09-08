@@ -7,9 +7,12 @@ import inspect
 import os
 import tempfile
 
-import causal_discovery_bounded_rank2_pilot as PILOT
+import causal_discovery_bounded_multi_n_runner_core as PILOT
+
 import causal_discovery_bounded_rank2_sp2_batch_differential_integration_test \
     as DIFFERENTIAL
+
+LOW_RANK = DIFFERENTIAL.LOW_RANK
 
 
 def _must_fail(action, text=None):
@@ -40,7 +43,7 @@ def _locators():
 
 def _validity(locators):
     return {
-        "schema": PILOT.VALIDITY_SCHEMA,
+        "schema": LOW_RANK.validity_schema,
         "canonicalizer": "autotqft-exact-json@v1",
         "digest_algorithm": "sha256",
         "validity_freeze_id": "synthetic-rank-two-differential-freeze",
@@ -132,16 +135,16 @@ def main():
     calls = [
         _call_name(node) for node in ast.walk(tree)
         if isinstance(node, ast.Call)]
-    assert calls.count("_PRODUCTION_SEARCH_PHASE") == 1
-    assert calls.count("_G2_DEVELOPMENT_SINGLETON_IDENTITY_PHASE") == 1
-    assert calls.count("_PRODUCTION_IDENTITY_PHASE") == 0
+    assert calls.count("_search_phase") == 1
+    assert calls.count("_g2_development_singleton_identity_phase") == 1
+    assert calls.count("_identity_phase") == 0
     assert calls.count("resolve_braided_survivor_identity_batch") == 1
-    production_identity_source = inspect.getsource(PILOT._identity_phase)
+    production_identity_source = inspect.getsource(LOW_RANK._identity_phase)
     assert "_PRODUCTION_RESOLVE_IDENTITY_BATCH" in production_identity_source
     assert "_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH" in (
         production_identity_source)
     singleton_identity_source = inspect.getsource(
-        PILOT._g2_development_singleton_identity_phase)
+        LOW_RANK._g2_development_singleton_identity_phase)
     assert "_G2_DEVELOPMENT_RESOLVE_SINGLETON_IDENTITY" in (
         singleton_identity_source)
     assert "_G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY" in (
@@ -157,7 +160,7 @@ def main():
             PILOT.REPO)
     search_calls = []
     git_calls = []
-    original_search = PILOT._PRODUCTION_SEARCH_PHASE
+    original_search = LOW_RANK._search_phase
     original_git = DIFFERENTIAL._git
     original_project = os.environ.get("JULIA_VERIFY_PROJECT")
 
@@ -169,7 +172,7 @@ def main():
         git_calls.append(True)
         raise AssertionError("execution-root rejection reached git")
 
-    PILOT._PRODUCTION_SEARCH_PHASE = forbidden_search
+    LOW_RANK._search_phase = forbidden_search
     DIFFERENTIAL._git = forbidden_git
     try:
         with tempfile.TemporaryDirectory(
@@ -192,7 +195,7 @@ def main():
         else:
             os.environ["JULIA_VERIFY_PROJECT"] = original_project
         DIFFERENTIAL._git = original_git
-        PILOT._PRODUCTION_SEARCH_PHASE = original_search
+        del LOW_RANK._search_phase
     assert search_calls == []
     assert git_calls == []
 
@@ -207,7 +210,7 @@ def main():
             return "a" * 40
         return ""
 
-    PILOT._PRODUCTION_SEARCH_PHASE = forbidden_search
+    LOW_RANK._search_phase = forbidden_search
     DIFFERENTIAL._git = clean_git
     os.environ["JULIA_VERIFY_PROJECT"] = expected_project
     os.environ["JULIA_BIN"] = "/nonexecuted/exact-julia"
@@ -225,7 +228,7 @@ def main():
         else:
             os.environ["JULIA_BIN"] = original_julia
         DIFFERENTIAL._git = original_git
-        PILOT._PRODUCTION_SEARCH_PHASE = original_search
+        del LOW_RANK._search_phase
     assert search_calls == []
     assert not os.path.lexists(inside_output)
 

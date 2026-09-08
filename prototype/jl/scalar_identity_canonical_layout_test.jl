@@ -9,10 +9,10 @@
 # of the based-ring automorphism group computed independently by
 # `_ring_automorphisms`, and the rank-16 group ring of Z2^4 must finish.
 
-include(joinpath(@__DIR__, "src", "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
-using .ScalarSpec
+using .SpecIO
 using .ScalarIdentity
 
 const PAYLOAD_FIELDS = (

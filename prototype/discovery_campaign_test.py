@@ -115,6 +115,15 @@ def main():
             root, candidate_name, _snapshot(), repo=REPO)
         CAMPAIGN.validate_campaign(campaign, root=root, repo=REPO)
 
+        with open(
+                os.path.join(REPO, CAMPAIGN.THEORY_BOUNDARY_FILE),
+                encoding="utf-8") as handle:
+            current_theory_registry = json.load(handle)
+        expected_entry_count = len(current_theory_registry["entries"])
+        expected_nonretired_count = sum(
+            row["status"] != "retired"
+            for row in current_theory_registry["entries"])
+
         body = campaign["body"]
         assert campaign["schema"] == "discovery-campaign@v1"
         assert campaign["campaign_id"].startswith(
@@ -125,11 +134,12 @@ def main():
         assert body["execution_policy"]["product_writer"] == "forbidden"
         assert body["execution_policy"]["resource_stop_semantics"] == (
             "OPERATIONAL_NONTERMINAL_OBLIGATION_REMAINS_OPEN")
-        assert body["theory_boundary_registry"]["entry_count"] == 63
         assert body["theory_boundary_registry"][
-            "nonretired_entry_count"] == 56
+            "entry_count"] == expected_entry_count
+        assert body["theory_boundary_registry"][
+            "nonretired_entry_count"] == expected_nonretired_count
         boundary_entries = body["theory_boundary_disposition"]["entries"]
-        assert len(boundary_entries) == 56
+        assert len(boundary_entries) == expected_nonretired_count
         open_gaps = {
             row["id"] for row in boundary_entries
             if row["registry_status"] == "open_gap"
@@ -162,7 +172,13 @@ def main():
         assert "blind_product_genesis" not in firewall["source_blind_lanes"]
 
         control_firewall = body["scientific_control_firewall"]
-        assert len(control_firewall["registry_controls"]) == 73
+        expected_registry_controls = sorted({
+            control
+            for row in current_theory_registry["entries"]
+            for control in row["controls"]
+        })
+        assert control_firewall[
+            "registry_controls"] == expected_registry_controls
         assert control_firewall["installed_controls"] == {}
         assert "AUTOTQFT_GLOBAL_F_COMPLETENESS" in (
             control_firewall["registry_controls"])
@@ -302,8 +318,8 @@ def main():
 
     print(
         "discovery_campaign_test: candidate/snapshot/ruleset/registry "
-        "bindings, 56-entry claim disposition, matrix-local split, two-phase "
-        "source firewall, 73-control ambient-mode scrub, nonsemantic "
+        "bindings, complete claim disposition, matrix-local split, two-phase "
+        "source firewall, registry-complete ambient-mode scrub, nonsemantic "
         "resources, and no-ingest/no-writer authority pass")
 
 

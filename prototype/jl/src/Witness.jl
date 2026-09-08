@@ -22,6 +22,7 @@ module Witness
 
 import Singular, Nemo, JSON, SHA
 import ..Solve
+import ..Solve: CoefficientFields
 using ..SparsePolys
 
 const GENERATOR_CORE_THRESHOLD = 4096
@@ -88,7 +89,7 @@ function gens_sha(gens_sp; encoding = "dense_exponents@v1")
                           lt = (a, b) -> mono_lt(:lex, a[1], b[1]))
             put("T$(length(terms))\n")
             for (e, c) in terms
-                cs = Solve._cjson(_ser_c(c))
+                cs = Solve.canonical_json(_ser_c(c))
                 put("C$(ncodeunits(cs)):")
                 put(cs)
                 pairs = [(i, k) for (i, k) in enumerate(e) if k != 0]
@@ -108,7 +109,7 @@ function gens_sha(gens_sp; encoding = "dense_exponents@v1")
     else
         error("unsupported generator-hash encoding")
     end
-    SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows)))
 end
 
 """Hash Singular generators in the canonical sparse byte stream without materializing SPolys.
@@ -136,7 +137,7 @@ function singular_gens_sha(gens, conv; encoding = "sparse_stream@v1")
         sort!(terms; lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
         put("T$(length(terms))\n")
         for (m, c) in terms
-            cs = Solve._cjson(_ser_c(c))
+            cs = Solve.canonical_json(_ser_c(c))
             put("C$(ncodeunits(cs)):")
             put(cs)
             put("M$(length(m))")
@@ -250,7 +251,7 @@ function file_sha256(path)
 end
 
 function _write(path, doc)
-    open(path, "w") do fh; write(fh, Solve._cjson(doc)); end
+    open(path, "w") do fh; write(fh, Solve.canonical_json(doc)); end
     Dict{String,Any}("file" => basename(path), "kind" => doc["claim"]["kind"],
                      "sha256" => file_sha256(path))
 end
@@ -2056,7 +2057,7 @@ function emit_localized_empty(path, R, gens; lambda, trace, kept, units,
                               core_progress = nothing)
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
-    tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    tsha = SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows)))
     context = Dict{String,Any}(
         "original_nvars" => (isempty(trace) ? length(kept) : trace[1][2].nv),
         "kept_indices" => collect(Int, kept),
@@ -2104,7 +2105,7 @@ function _toric_sparse_generators_sha(generators)
         for (term_index, (monomial, coefficient)) in enumerate(terms)
             term_index == 1 || put(",")
             put("[")
-            put(Solve._cjson(_ser_c(coefficient)))
+            put(Solve.canonical_json(_ser_c(coefficient)))
             put(",[")
             for (pair_index, (variable, exponent)) in enumerate(monomial)
                 pair_index == 1 || put(",")
@@ -2140,7 +2141,7 @@ function _toric_sparse_stream_generators_sha(generators)
             lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
         put("T$(length(terms))\n")
         for (monomial, coefficient) in terms
-            cs = Solve._cjson(_ser_c(coefficient))
+            cs = Solve.canonical_json(_ser_c(coefficient))
             put("C$(ncodeunits(cs)):")
             put(cs)
             put("M$(length(monomial))")
@@ -2757,7 +2758,7 @@ function emit_toric_branch_empty(
             "expression" => ser_trace_poly(expression))
         for (i, expression) in trace]
     trace_sha = SHA.bytes2hex(
-        SHA.sha256(Solve._cjson(rows)))
+        SHA.sha256(Solve.canonical_json(rows)))
     explicit_complement = !isempty(gauge_complement)
     context = Dict{String,Any}(
         "system" => "pentagon_toric_full_determinant",
@@ -2826,7 +2827,7 @@ function _localized_rabinowitsch_context(
         error("unsupported localized-generator normalization")
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
-    tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    tsha = SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows)))
     explicit = gauge_complement !== nothing && !isempty(gauge_complement)
     context = Dict{String,Any}(
         "gauge_mode" => explicit ? "c4_m1_complement" :
@@ -2972,11 +2973,11 @@ function _hexagon_sparse(labels, unit, Nd, Ftab;
         Ftab[key] for key in sort!(collect(keys(Ftab)))]
     home =
         field_descriptor === nothing ?
-        Solve.coefficient_home(
+        CoefficientFields.coefficient_home(
             field_values;
             cyclotomic_route_max_conductor =
                 cyclotomic_route_max_conductor) :
-        Solve.coefficient_home_from_descriptor(
+        CoefficientFields.coefficient_home_from_descriptor(
             field_values, field_descriptor)
     K = home.field
     val2K = home.val2field
@@ -3161,7 +3162,7 @@ function _hexagon_toric_analysis(gens::Vector{SPoly{T}}) where {T}
         for (k, row) in enumerate(rows)]
     rows_sha256 =
         SHA.bytes2hex(SHA.sha256(
-            Solve._cjson(row_document)))
+            Solve.canonical_json(row_document)))
     matrix = _hexagon_character_matrix(rows, nv)
     rank = Int(Nemo.rank(matrix))
 
@@ -3669,7 +3670,7 @@ function _field_of(doc)
         doc, "coeff_field", nothing)
     descriptor === nothing &&
         error("witness has no coefficient-field descriptor")
-    home = Solve.coefficient_home_from_descriptor(
+    home = CoefficientFields.coefficient_home_from_descriptor(
         Nemo.QQBarFieldElem[], descriptor)
     (home.field, home.descriptor)
 end
@@ -3837,7 +3838,7 @@ function gens_sha(gens_sp::Vector{LPoly{T}}; encoding = "sparse_stream@v1") wher
         terms = sort!(collect(g.terms); lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
         put("T$(length(terms))\n")
         for (m, c) in terms
-            cs = Solve._cjson(_ser_c(c))
+            cs = Solve.canonical_json(_ser_c(c))
             put("C$(ncodeunits(cs)):")
             put(cs)
             put("M$(length(m))")
@@ -4274,25 +4275,31 @@ end
 The unit-content division can change the sparse-monomial ordering.  Normalize
 against the first term *after* that division, matching the mathematical
 scalar-equivalence relation without sharing the proposer implementation.
+A term-count-dependent Tuple makes Set membership compile a new huge native
+method for each polynomial shape. A complete, delimited string has the same
+exact equality relation without that compilation cost; this is not a hash.
 """
 function _localized_generator_signature(
         p::LPoly{Rational{BigInt}})
     terms = sort!(collect(p.terms); by = term -> term[1])
-    isempty(terms) && return ()
+    isempty(terms) && return ""
     first_coefficient = terms[1][2]
-    Tuple(
-        (
-            Tuple(monomial),
-            numerator(coefficient / first_coefficient),
-            denominator(coefficient / first_coefficient),
-        )
-        for (monomial, coefficient) in terms)
+    output = IOBuffer()
+    for (monomial, coefficient) in terms
+        print(output, length(monomial), ':')
+        for (variable, exponent) in monomial
+            print(output, variable, '^', exponent, ';')
+        end
+        scalar = coefficient / first_coefficient
+        print(output, '=', numerator(scalar), '/', denominator(scalar), '\n')
+    end
+    String(take!(output))
 end
 
 """Replay the exact localized presentation normalization without proposer helpers."""
 function _localized_compact_generators(
         generators, units::Set{Int})
-    seen = Set{Any}()
+    seen = Set{String}()
     out = LPoly{Rational{BigInt}}[]
     for generator in generators
         iszero(generator) && continue
@@ -4305,6 +4312,34 @@ function _localized_compact_generators(
         push!(out, normalized)
     end
     out
+end
+
+"""Rebuild quotient units independently from exact full-ideal binomials.
+
+Only the constant monomial starts as a unit. Each implication uses an actual
+two-term relation with nonzero coefficients in QQ. A product is invertible in
+a commutative quotient only if every factor is invertible. This closure uses
+neither proposer-derived units nor a point-set/radical certificate.
+"""
+function _localized_binomial_units(generators)
+    implications = Tuple{Set{Int},Set{Int}}[]
+    for p in generators
+        all(c != 0 for c in values(p.terms)) || error("zero coefficient")
+        all(i >= 1 && k >= 1 for m in keys(p.terms) for (i, k) in m) ||
+            error("unit replay requires polynomial, not Laurent, generators")
+        length(p.terms) == 2 || continue
+        supports = [Set(i for (i, _) in m) for m in keys(p.terms)]
+        push!(implications, (supports[1], supports[2]), (supports[2], supports[1]))
+    end
+    known = Set{Int}()
+    while true
+        inferred = copy(known)
+        for (premise, conclusion) in implications
+            issubset(premise, known) && union!(inferred, conclusion)
+        end
+        inferred == known && return known
+        known = inferred
+    end
 end
 
 """Independent reconstruction of the final all-M1 nonvanishing factors.
@@ -4668,7 +4703,7 @@ function _replay_toric_branch_pentagon(
 
     rows = get(ctx, "trace", Any[])
     checks["binding_trace_sha256"] =
-        SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) ==
+        SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows))) ==
         get(ctx, "trace_sha256", "")
     checks["binding_trace_encoding"] =
         get(ctx, "trace_encoding", "") ==
@@ -4911,8 +4946,8 @@ function _replay_toric_branch_pentagon(
         core, (determinants = determinant_data,))
     recomputed = _toric_analysis_document(analysis)
     checks["binding_analysis"] =
-        Solve._cjson(recomputed) ==
-        Solve._cjson(get(doc, "analysis", Dict()))
+        Solve.canonical_json(recomputed) ==
+        Solve.canonical_json(get(doc, "analysis", Dict()))
     checks["binding_analysis"] || return out(false)
     report("analysis_binding_done")
     branches = analysis.branches
@@ -5011,7 +5046,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
 
     rows = ctx["trace"]
     checks["binding_trace_sha256"] =
-        SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) == ctx["trace_sha256"]
+        SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows))) == ctx["trace_sha256"]
     checks["binding_trace_sha256"] || return out(false)
     encoding = get(ctx, "trace_encoding", "dense_exponents@v1")
     checks["binding_trace_encoding"] =
@@ -5117,8 +5152,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         (localized_rabinowitsch ||
          generator_normalization == "none@v1")
     checks["binding_generator_normalization"] || return out(false)
-    if generator_normalization ==
-       "m1_unit_content_scalar_dedup@v1"
+    if generator_normalization != "none@v1"
         compact_units = Set(
             compact_index
             for (compact_index, original_index) in enumerate(kept)
@@ -5159,6 +5193,10 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         checks["binding_total_nvars"] || return out(false)
         proof_gens = _localized_vdim_generators(
             compact, conditions, reduced_nv, anchor)
+        if generator_normalization == "binomial_unit_content_scalar_dedup@v1"
+            proof_gens = _localized_compact_generators(
+                proof_gens, _localized_binomial_units(proof_gens))
+        end
         rep = _replay(doc, [_l_to_spoly(p) for p in proof_gens], nothing)
         merge!(checks, rep["checks"])
         return Dict{String,Any}(
@@ -5687,7 +5725,7 @@ function _replay_hexagon_toric(doc, gens)
             for (k, row) in enumerate(rows)]
         rows_sha256 =
             SHA.bytes2hex(SHA.sha256(
-                Solve._cjson(row_document)))
+                Solve.canonical_json(row_document)))
         matrix = _hexagon_character_matrix(rows, nv)
         rank = Int(Nemo.rank(matrix))
         relation_rank = length(rows) - rank

@@ -8,9 +8,7 @@ import os
 import coverage_audit as CA
 import kac_backend
 import nocat_recert as NR
-import positive_strata as PS
 import ring_pipeline
-import s2_campaign
 import verify_parallel
 
 
@@ -22,22 +20,13 @@ def main():
     # Every retained outer scientific watchdog has an explicit off state.
     for helper in (
             ring_pipeline._timeout_seconds,
-            s2_campaign._timeout_seconds,
             kac_backend._watchdog_seconds):
         assert helper(0) is None
         assert helper(17) == 17
     assert verify_parallel._watchdog_seconds(0, "test") is None
     assert verify_parallel._watchdog_seconds(None, "test") is None
-    # Frozen manifests state the non-semantic policy, accept disabled outer
-    # watchdogs, and require zero resource exits for closure.
-    positive = json.load(open(os.path.join(
-        HERE, "campaigns", "positive_strata_v1.json")))
-    assert positive["execution"]["resource_policy"] == PS.RESOURCE_POLICY
-    positive_execution = copy.deepcopy(positive["execution"])
-    positive_execution["budget_seconds"] = 0
-    positive_execution["mem_envelope_gb"] = 0
-    PS._validate_execution(positive_execution)
-
+    # The retained governed manifest states the non-semantic policy, accepts
+    # disabled outer watchdogs, and requires zero resource exits for closure.
     nocat = json.load(open(os.path.join(
         HERE, "campaigns", "c4_nocat_v2.json")))
     assert nocat["execution"]["resource_policy"] == NR.RESOURCE_POLICY

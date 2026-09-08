@@ -57,6 +57,8 @@ _SOURCE_PATHS = (
     "prototype/jl/src/FiniteGroupScalarRepCategory.jl",
     "prototype/jl/src/Solve.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",

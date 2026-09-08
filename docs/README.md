@@ -43,6 +43,9 @@ or execution history.
 - [Category-to-lattice contract and numerical study design](design/realization-protocol.md):
   human and AI proposal-to-numerics handoff, useful theory information,
   cost-staged ED requirements, and concrete choices to confirm incrementally.
+- [Category input for realization proposals](design/category-proposal-input.md):
+  reusable public-reader export of full N/F/R, parameters, origin and scoped
+  evidence, with matching JSON/Markdown views and a separate physical interpretation.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

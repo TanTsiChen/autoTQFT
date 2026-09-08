@@ -450,6 +450,90 @@ no eigensolve or new category search. See the
 [handoff review](reports/category-target-lattice-handoff-2026-09-07.md) for the
 selected data, assumptions and missing observations.
 
+## Category input for realization proposals
+
+Export one supported immutable retained category, using the configured
+environment and `PYTHONPATH=prototype`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_input \
+  "$AUTOTQFT_RETAINED_CATEGORY" --output "$AUTOTQFT_WORK/category-input.json"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_input \
+  "$AUTOTQFT_RETAINED_CATEGORY" --format markdown \
+  --output "$AUTOTQFT_WORK/category-input.md"
+```
+
+Set `AUTOTQFT_RETAINED_CATEGORY` to one finite-symmetry retained-result
+directory supported by the public reader, not a campaign parent, arbitrary
+N/F/R file or external database record. Output parents must already exist and
+output files must be fresh. The CLI rejects output inside the retained root,
+including through a directory symlink. Omitting `--output` writes to stdout.
+Keep outputs outside the checkout and retain the original evidence root. Both
+views carry the full category input; the exporter does not perform a physical TQFT
+interpretation or eigensolve. See the
+[input boundary](design/category-proposal-input.md) for scope and next consumers.
+
+The focused test generates three small complete categories through the real
+writer/verifier, so it requires the configured native exact runtime:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.realization.category_input_test
+```
+
+This test also checks read-only export, preserved origin and algebraic-root
+values, corrupt/missing evidence, matching human/JSON views and fresh-output
+behavior. Exporting an already retained v3 result starts no native process.
+
+## Known-category realization reference study
+
+This bounded control reuses the normal category writer, the existing pointed
+interpretation and lattice v2 example, NumPy's complete dense eigensolver, and
+hu's original spectrum diagnostics. It does not require a production ED worker
+or modify the physical contract. See the
+[design and measured results](reports/full-chain-reference-study-2026-09-08.md).
+
+Use the configured Python/Julia environment, including the existing Julia
+`JSON` dependency. Ensure the pinned hu object is available; this fetch adds
+objects without checking out or modifying hu's branch:
+
+```sh
+git fetch --no-tags https://github.com/liangdonghu/autoTQFT.git \
+  refs/heads/hu/lattice-numerics-architecture
+export JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.reference_study \
+  --output "$AUTOTQFT_WORK/known-category-reference" \
+  --hu-git-repo . --max-dimension 256
+```
+
+The runner binds source commit `7c6329ed45817c318da4cd6b2d04760374198028`
+and checks the module bytes; it does not silently follow a moved branch tip.
+Output must be a fresh directory outside the checkout. This particular 2 by 2
+control has eight qubits and dimension 256; the command's budget covers that
+control only and establishes no typical production size or hard test limit.
+No implicit boson cutoff, sector restriction or production dimension cap is
+introduced by the reference solver.
+
+To consume the two already completed category roots from an earlier run, add
+`--retained-controls "$AUTOTQFT_WORK/earlier-reference"` and choose a fresh
+output directory. The public reader checks those roots without rerunning
+category computation. This is downstream use of complete inputs, not partial
+solver resume. Output inside either retained category is rejected, including
+through a symlink. A failed study keeps completed inputs and diagnostics and
+writes `incomplete.json`; it does not become a physical refutation.
+
+Review `report.md` and `report.json`, then `targets.json`, construction choices,
+the precomputed study request and each point's proposal, model, conformance,
+numerics and local-probe files. `states.npz` retains H, all energies and all
+state columns in the declared full product basis; read it with
+`numpy.load(path, allow_pickle=False)`. The original hu source, bridge, spectrum
+inputs, complete prefix outputs and process log are retained separately.
+
+Focused semantics and failure controls need no native runtime:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.realization.reference_study_test
+```
+
 ## Running claim-scoped science
 
 Before invoking a flat `prototype/*.py` or non-live Julia driver:

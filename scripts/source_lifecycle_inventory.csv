@@ -86,6 +86,13 @@ prototype/autotqft/lattice/release_test.py,claim-scoped
 prototype/autotqft/lattice/render.py,live-core
 prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
+prototype/autotqft/realization/__init__.py,live-core
+prototype/autotqft/realization/category_input.py,live-core
+prototype/autotqft/realization/category_input_test.py,claim-scoped
+prototype/autotqft/realization/dense_reference.py,claim-scoped
+prototype/autotqft/realization/proposal.py,live-core
+prototype/autotqft/realization/reference_study.py,claim-scoped
+prototype/autotqft/realization/reference_study_test.py,claim-scoped
 prototype/autotqft/search/__init__.py,live-core
 prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped

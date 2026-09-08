@@ -2713,6 +2713,37 @@
       ]
     },
     {
+      "id": "finite_realization_reference_dimension_budget",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "The claim-scoped dense realization reference requires an explicit per-run dimension budget before allocating a full basis or matrix.",
+      "current_scope": "The known-category control selects dimension 256 and computes its entire unreduced finite space. The caller supplies a positive budget; it is neither a production limit nor a typical test dimension. No prefix of the Hilbert space is substituted on exhaustion.",
+      "locations": [
+        "prototype/autotqft/realization/reference_study.py",
+        "prototype/autotqft/realization/dense_reference.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/reference_study.py",
+          "token": "--max-dimension"
+        },
+        {
+          "path": "prototype/autotqft/realization/dense_reference.py",
+          "token": "model.dimension > max_dimension"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "ReferenceUnavailable or an incomplete run, never a negative physical result, accepted phase, or truncated-space full-coverage claim.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use an explicit budget covering the selected complete reference instance, or select another capable numerical consumer. This qualification tool sets no production window. Every selected calculation must complete with its declared coverage or remain a recorded nonresult.",
+      "required_tests": [
+        "budget rejection happens before full basis enumeration",
+        "infinite spaces are unsupported without a declared numerical projection",
+        "full-state coverage is required independently of small eigenpair residuals",
+        "test budgets cannot become a physical refutation or production dimension policy"
+      ]
+    },
+    {
       "id": "diagnostic_category_prefix_caps",
       "semantic_class": "diagnostic_scope",
       "status": "active",

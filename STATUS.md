@@ -110,8 +110,8 @@ and [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development) own the
 conditional observations and next integration work.
 
 The [target-to-lattice walkthrough](docs/design/examples/pointed-target-study.md)
-now exports those two complete category records through public readers, with
-N/F/R, construction parameters, exact evidence and an explicit positive ribbon
+exports two selected complete pointed category records through public readers,
+with N/F/R, construction parameters, exact evidence and an explicit positive ribbon
 interpretation. It connects the `Vec(Z2) -> Z(Vec(Z2))` reference construction
 to an explicit edge-qubit candidate and a separate staged numerical request.
 The [handoff review](docs/reports/category-target-lattice-handoff-2026-09-07.md)
@@ -134,20 +134,50 @@ state control distinguishes correct physical membership from taking the
 first sites in a different backend order; malformed factor and state/entropy
 conventions are rejected. Hu's tested worker still supplies no reusable state
 payload; xiao retains MPS but its Renyi-2 MES calculation is not a TEE estimate.
-Numerical study stages remain unrun, and no new solver or physical-model field
-was added. The initial
+Numerical stages of that frozen entropy request remain unrun, and no new
+physical-model field was added. The initial
 scope remains anyon/ribbon evidence, with absolute chiral response and full
 physical TQFT identification unresolved.
 
+The reusable [category input exporter](docs/design/category-proposal-input.md)
+now consumes the public retained-result reader independently of those two
+record IDs. JSON and Markdown preserve complete N/F/R, construction
+parameters, candidate origin, scoped identity and evidence references.
+Physical interpretation remains explicitly unassessed by this generic view;
+the existing pointed interpretation is a separate consumer. Real strict
+pointed, nontrivial-associator quadratic and braided-TY inputs exercise the
+boundary. Historical v2 and current v3 records also export without changing
+their original bytes or starting a native process. Complete matrix, F-only
+and external-native input adapters and general automated model
+proposal/normalization remain open. All 10 focused export tests
+pass, including protection against output inside the evidence root. The
+[integration record](docs/reports/full-chain-integration-2026-09-08.md) states
+the checked scope alongside the ordinary G0/G1 gate.
+
+The [finite reference study](docs/reports/full-chain-reference-study-2026-09-08.md)
+now connects actual category verification and retained inputs, the existing
+checked pointed interpretation, a conditional construction choice, reviewable
+proposal/assembly, exact finite source-action checks, complete NumPy spectra
+and states, and hu's unchanged `SpectrumMetrics` module at `7c6329ed`.
+Three dimension-256 controls retain all 768 spectrum-prefix analyses before
+target comparison. The reference selects q=4; the perturbed point selects both
+q=1 and q=4; the product control selects q=1. Both targets share the conditional
+torus count, so the spectral comparison does not distinguish their twists.
+Single-site Pauli projections are measured with explicitly limited scope.
+The original category roots remain unchanged; completed-input reuse starts
+no native category process. All 54 focused realization/lattice tests and the
+ordinary G0/G1 development gate pass.
+This is a bounded reference consumer and finite feedback control; general
+proposal generation, production ED adaptation, size scaling, TEE and S/T
+measurements remain open. The lattice contract and theory owners are unchanged.
 
 PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
 checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.
-This tree also incorporates the published lattice release `9fc7f8b0`, using
-the previously reviewed merge `b476c8ac` as its integration base. Its lattice
-package, v2 grammar and examples retain the published bytes. Further category,
-proposal and numerical reference consumers develop separately on
-`integration/category-realization-loop`; they are outside this contract
-delivery. Existing theory, numerical and lattice worktrees remain independent.
+PR #32 then merged the published lattice release `9fc7f8b0` into main at
+`d6ddd5a2`. This full-chain branch incorporates that shared baseline and keeps
+the additional category, proposal and numerical reference consumers described
+above. The lattice package, v2 grammar and examples retain the published bytes.
+Existing theory, numerical and lattice worktrees remain independent.
 The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
 and unchanged reopening of a remote-produced v2 result. The executable

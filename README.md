@@ -27,7 +27,11 @@ first rapid-search implementation prioritizes LLM-compatible symmetry
 parameters because they can be completed cheaply to full exact category data.
 Only complete verifier-positive categories reach retention.
 
-The live implementation is deliberately small and stage-shaped:
+External source assertions also support [targeted exact validation](sources/README.md#targeted-fp-scientific-comparison)
+without category enumeration. Such field-level proofs and counterexamples
+test the mathematics but do not substitute for complete category data.
+
+The live scalar theory implementation is stage-shaped:
 
 | Stage | Current owner |
 | --- | --- |
@@ -42,8 +46,13 @@ The flat `prototype/` tree is not the current production namespace. Its
 remaining claim-scoped and historical sources are transitional repository
 debt, retained only until whole-consumer source/artifact review either names a
 continuing scientific role or permits physical removal. Lifecycle entries in
-`scripts/source_lifecycle_inventory.csv` prevent silent live use; they are not
-by themselves retention or refactor-completion evidence.
+`scripts/source_lifecycle_inventory.csv` cover every executable source. Its
+enforced scientific-package/kernel boundaries and remaining operational gaps
+are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
+classification is not retention or refactor-completion evidence. Scalar and
+matrix verification now share execution and receipt reopening; complete
+large-matrix proposal/identity/result assembly still needs consolidation with
+the public scalar path.
 
 ## Current position
 
@@ -52,6 +61,14 @@ vertical, unresolved scientific claims, and retained long computations.
 [docs/ROADMAP.md](docs/ROADMAP.md) alone owns the ordered remaining work and
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
+
+The faster exact source-orbit path is qualified on its complete fixed input;
+complete-chain integration remains open. Its old small-memory benchmark is not
+a blocker under the current approximately 32 GB development budget
+([resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)). The latest
+[R4 comparison and cohort cut](docs/reports/r4-terminal-and-cohort-contraction-2026-09-07.md)
+adds a replayable unit certificate and removes duplicate cohort execution;
+it does not solve generic R4 or finish whole-repository contraction.
 
 ## Trust and completeness
 

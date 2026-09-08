@@ -141,7 +141,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
         res["pipeline_status"] = status
         res["timings"] = Dict("total_seconds" => round(time() - t0, digits = 2))
         open(joinpath(outdir, "ring_result.json"), "w") do fh
-            write(fh, Solve._cjson(res))                   # canonical bytes (e2e determinism)
+            write(fh, Solve.canonical_json(res))                   # canonical bytes (e2e determinism)
         end
         println("ring_runner: ", ring, " -> ", status)
     end

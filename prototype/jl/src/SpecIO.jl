@@ -1,10 +1,11 @@
-"""Exact materialization of one complete scalar spec@v3 presentation.
+"""Exact specification input/output and finite operational progress.
 
-This shared boundary rejects ambiguous JSON and reconstructs every algebraic
-coordinate exactly.  It does not check based-ring, pentagon, hexagon, identity,
-or catalogue propositions.
+One byte/value boundary serves scalar and matrix consumers. The narrow scalar
+loader accepts spec@v3 envelopes; the kernels still check completeness. General
+and legacy interpretation stays in Verify. Writers emit proposals, never
+validity, identity or catalogue verdicts. Native values need no solver to encode.
 """
-module ScalarSpec
+module SpecIO
 
 
 include(joinpath(@__DIR__, "Exact.jl"))
@@ -13,7 +14,9 @@ import JSON
 
 export SpecificationInputError, VerifierCapabilityError,
        load, is_json_integer, start_progress, advance_progress!,
-       fail_progress!, finish_progress!
+       fail_progress!, finish_progress!, parse_exact_json, load_spec_document,
+       rebuild_exact,
+       canonical_json, emit_spec, emit_matrix_spec
 
 
 const SPEC_FIELDS = Set([
@@ -78,15 +81,12 @@ _plain_json(value::AbstractVector) =
     Any[_plain_json(item) for item in value]
 _plain_json(value) = value
 
-"""Parse one spec document without silently overwriting duplicate JSON keys.
+"""Parse already-bound JSON bytes without overwriting duplicate object keys.
 
-Reading the file is deliberately outside the syntax-error adapter: a missing
-or unreadable file is an operational failure, not proof that its intended
-scientific contents are invalid. Known JSON syntax exceptions are converted
-to the typed input-contract error; unexpected failures propagate.
+Known syntax failures become typed input-contract errors; unexpected failures
+propagate. Callers supply context for the diagnostic, not a parsing policy.
 """
-function load_spec_document(path)
-    bytes = read(path, String)
+function parse_exact_json(bytes; description = "JSON specification")
     parsed = try
         JSON.parse(bytes; dicttype = _UniqueJSONDict)
     catch error
@@ -95,11 +95,14 @@ function load_spec_document(path)
         (error isa ArgumentError || error isa BoundsError) ||
             rethrow()
         throw(SpecificationInputError(
-            "invalid JSON specification: " *
+            "invalid $description: " *
             sprint(showerror, error)))
     end
     _plain_json(parsed)
 end
+
+"""Read outside the syntax-error adapter: missing bytes are not invalid data."""
+load_spec_document(path) = parse_exact_json(read(path, String))
 
 function _exact_fields(x, expected, what)
     x isa AbstractDict || throw(SpecificationInputError("$what must be an object"))
@@ -173,12 +176,16 @@ key order is not part of the literal identity.
 """
 mutable struct _ExactSpecValueDecoder
     values::Dict{Any,QQBarFieldElem}
+    tokens::Dict{Any,Int}
+    token_values::Vector{QQBarFieldElem}
     hits::Int
     misses::Int
 end
 
 _ExactSpecValueDecoder() =
-    _ExactSpecValueDecoder(Dict{Any,QQBarFieldElem}(), 0, 0)
+    _ExactSpecValueDecoder(
+        Dict{Any,QQBarFieldElem}(), Dict{Any,Int}(),
+        QQBarFieldElem[QQb(0), QQb(1)], 0, 0)
 
 function _exact_literal_key(value)
     if value isa AbstractDict
@@ -195,20 +202,35 @@ function _exact_literal_key(value)
     (:scalar, typeof(value), value)
 end
 
-function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
+function _decode_exact_spec_value_and_token!(
+        decoder::_ExactSpecValueDecoder, value)
     key = _exact_literal_key(value)
     if haskey(decoder.values, key)
         decoder.hits += 1
         # QQBarFieldElem is mutable.  Cache the expensive exact-root
         # reconstruction, not object identity: every loaded coordinate keeps
         # the independent element semantics of a fresh rebuild.
-        return deepcopy(decoder.values[key])
+        return deepcopy(decoder.values[key]), decoder.tokens[key]
     end
     decoded = rebuild_exact(value)
     # Keep a private source for subsequent copies so the first returned
     # coordinate can never mutate the cached representative.
     decoder.values[key] = deepcopy(decoded)
+    token = if iszero(decoded)
+        1
+    elseif isone(decoded)
+        2
+    else
+        push!(decoder.token_values, deepcopy(decoded))
+        length(decoder.token_values)
+    end
+    decoder.tokens[key] = token
     decoder.misses += 1
+    decoded, token
+end
+
+function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
+    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value)
     decoded
 end
 
@@ -217,6 +239,21 @@ function _decode_exact_spec_value!(
         progress, coordinate; orientation)
     try
         decoded = _decode_exact_spec_value!(decoder, value)
+        advance_progress!(
+            progress, coordinate; orientation = orientation)
+        decoded
+    catch
+        fail_progress!(
+            progress, coordinate; orientation = orientation)
+        rethrow()
+    end
+end
+
+function _decode_exact_spec_value_and_token!(
+        decoder::_ExactSpecValueDecoder, value,
+        progress, coordinate; orientation)
+    try
+        decoded = _decode_exact_spec_value_and_token!(decoder, value)
         advance_progress!(
             progress, coordinate; orientation = orientation)
         decoded
@@ -357,7 +394,7 @@ function load(path; progress = nothing)
         path; document = document, progress = progress)
 end
 
-# Operational progress for exact scalar phases is deliberately a callback
+# Operational progress for exact input/verifier phases is deliberately a callback
 # rather than verifier output.  The exact verifier owns neither a terminal
 # stream nor a persisted progress protocol.  Callers may translate these
 # immutable payloads to stderr; callback failure and return values are ignored
@@ -468,6 +505,102 @@ function finish_progress!(
     tracker === nothing && return nothing
     _emit_equation_progress(
         tracker, "RETURNED"; details...)
+end
+
+
+"""CANONICAL JSON (sorted object keys, deterministic element order) -- artifact bytes must be a
+pure function of content, independent of Dict iteration order (the e2e byte-determinism debt)."""
+canonical_json(x::AbstractString) = JSON.json(x)
+canonical_json(x::Bool) = x ? "true" : "false"
+canonical_json(x::Real) = JSON.json(x)
+canonical_json(::Nothing) = "null"
+canonical_json(x::Tuple) = canonical_json(collect(x))
+canonical_json(x::AbstractVector) = "[" * join((canonical_json(v) for v in x), ",") * "]"
+canonical_json(d::AbstractDict) = "{" * join(("$(JSON.json(String(k))):$(canonical_json(v))"
+                                      for (k, v) in sort!(collect(d); by = p -> String(first(p)))), ",") * "}"
+
+"""Write a proposed categorification (labels, unit, N, F-table, optional R-table) as a scalar `spec@v3`
+JSON for the exact checkers.  The SOLVER proposes; `Verify.verify_fusion_category` /
+`Verify.verify_modular` on this file certify.  CANONICAL serialization: byte-identical output
+for identical content (N rows sorted, object keys sorted)."""
+function emit_spec(labels, unit, Nd, ftab, path;
+                   rtab = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(),
+                   ring = "solved", cat = "solved")
+    N = [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]
+    F = Dict(join(k, "|") => serialize_qqbar(v) for (k, v) in ftab)
+    Rr = Dict(join(k, "|") => serialize_qqbar(v) for (k, v) in rtab)
+    o = Dict("schema" => "spec@v3", "indexing" => "scalar@v1",
+             "ring" => ring, "cat" => cat, "labels" => labels,
+             "unit" => unit, "N" => N, "F" => F, "R" => Rr,
+             "unrecognised" => String[], "multiplicity_free" => true)
+    open(path, "w") do fh; write(fh, canonical_json(o)); end
+    path
+end
+
+"""Write a complete matrix-valued `(N,F,R)` proposal as canonical `spec@v3`.
+
+The caller supplies exact QQBar block dictionaries under the accepted
+source-row/target-column convention. Every coordinate is serialized through
+the exact root-index identity; this writer performs no numerical recognition,
+gauge quotient, or completeness inference. The independent matrix checker
+must still admit the emitted file. An optional `coordinate_advance` callback
+observes each serialized F/R coordinate and the final document write; it is an
+operational counting hook and has no scientific authority. Equal exact values
+share one encoding only within this invocation; every coordinate is emitted.
+"""
+function emit_matrix_spec(
+        labels, unit, Nd, fblocks, path;
+        rblocks = Dict(),
+        ring = "matrix-solved",
+        cat = "matrix-solved",
+        coordinate_advance = nothing)
+    fusion_rows = [
+        Any[a, b, c, multiplicity]
+        for ((a, b, c), multiplicity) in
+            sort(collect(Nd); by = pair -> pair[1])]
+    encoded_values = Dict{Any,Any}()
+    ftable = Dict{String,Any}()
+    for (base, block) in fblocks, (indices, value) in block
+        key = join(
+            vcat(collect(base), string.(collect(indices))), "|")
+        haskey(ftable, key) && error("matrix F coordinate emitted twice")
+        ftable[key] = get!(encoded_values, value) do
+            serialize_qqbar(value)
+        end
+        coordinate_advance === nothing ||
+            coordinate_advance(("F", base..., indices...))
+    end
+    rtable = Dict{String,Any}()
+    for (base, block) in rblocks, (indices, value) in block
+        key = join(
+            vcat(collect(base), string.(collect(indices))), "|")
+        haskey(rtable, key) && error("matrix R coordinate emitted twice")
+        rtable[key] = get!(encoded_values, value) do
+            serialize_qqbar(value)
+        end
+        coordinate_advance === nothing ||
+            coordinate_advance(("R", base..., indices...))
+    end
+    document = Dict{String,Any}(
+        "schema" => "spec@v3",
+        "indexing" => "multiplicity@v2",
+        "ring" => ring,
+        "cat" => cat,
+        "labels" => labels,
+        "unit" => unit,
+        "N" => fusion_rows,
+        "F" => ftable,
+        "R" => rtable,
+        "unrecognised" => String[],
+        "multiplicity_free" =>
+            all(multiplicity <= 1
+                for multiplicity in values(Nd)))
+    open(path, "w") do io
+        write(io, canonical_json(document))
+    end
+    coordinate_advance === nothing ||
+        coordinate_advance(("DOCUMENT_WRITE",))
+    path
 end
 
 end

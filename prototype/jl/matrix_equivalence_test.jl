@@ -40,7 +40,7 @@ const Z2_DISTINCT_RESULT_SHA256 =
     "2989813ce201d2d778607c31fda042777a02a3ca10cbe1828ada822b189cdfdb"
 
 result_sha256(document) = SHA.bytes2hex(SHA.sha256(
-    codeunits(MatrixEquivalence.Solve._cjson(document))))
+    codeunits(MatrixEquivalence.Solve.canonical_json(document))))
 
 function write_doc(path, doc)
     open(path, "w") do io

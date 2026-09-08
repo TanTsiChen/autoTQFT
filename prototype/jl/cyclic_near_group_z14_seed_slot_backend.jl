@@ -3,7 +3,7 @@
 
 using SHA
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
@@ -19,7 +19,7 @@ using .CyclicNearGroupInvariantTarget
 using .CyclicNearGroupSeedEvaluation
 using .CyclicNearGroupSeedProposal
 using .ScientificExactVerifierProgress
-using .Solve
+using .Verify
 
 const Evaluation = CyclicNearGroupSeedEvaluation
 const REQUEST_SCHEMA =
@@ -46,7 +46,7 @@ const PROPOSAL_ID =
     "cyclic-near-group-z14-seed-proposals-sha256-" *
     "e6e5aa56bcc870113b29cc4787749cfc15c6903b015864e507ca0a76648bf2b3"
 
-canonical_bytes(value) = Vector{UInt8}(codeunits(Solve._cjson(value)))
+canonical_bytes(value) = Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
 reject(message) = error("Z14 seed-slot backend: " * String(message))
 content_id(prefix, domain, body) = prefix * bytes2hex(
     SHA.sha256(vcat(domain, canonical_bytes(body))))
@@ -56,7 +56,7 @@ function load_canonical(path, label)
     isfile(selected) && !islink(selected) ||
         reject("$label must be a direct file")
     raw = read(selected)
-    document = Solve.Verify.load_spec_document(selected)
+    document = Verify.load_spec_document(selected)
     raw == canonical_bytes(document) || reject("$label is not canonical")
     document, raw
 end

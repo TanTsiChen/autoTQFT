@@ -1,6 +1,7 @@
 #!/usr/bin/env julia
 
 using Test
+using Nemo
 
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
@@ -146,6 +147,46 @@ end
         @test failed.completed == 1
         @test failed.coordinate == ("B_ZERO", 0, -1)
     end
+end
+
+@testset "complete fixed Z14 source branch, not category verification" begin
+    branches = enumerate_cyclic_near_group_branches(14; pairing_parameters=[1])
+    branch = only(row for row in branches if branch_key(row) == "z14-plus-14-p1-q27-c1")
+    unchanged = branch_signature(branch)
+    events = Any[]
+    solutions = complete_fixed_z14_branch(branch; progress=event -> push!(events, event))
+    @test length(solutions) == 2
+    @test all(length(values) == 14 for values in solutions)
+    @test imag(solutions[1][13]) < imag(solutions[2][13])
+    @test all(values[1] == -inv(branch.delta) for values in solutions)
+    @test all(values[8] == -root_of_unity(Cuntz.Q, 56)^49/sqrt(Cuntz.Q(14)) for values in solutions)
+    @test all(branch.a[x+1]*values[mod(-x, 14)+1] == conj(values[x+1])
+        for values in solutions for x in 0:13)
+    @test branch_signature(branch) == unchanged
+    @test any(event.phase == "CYCLIC_FIXED_BRANCH_COMPLETION" &&
+        event.state == "RETURNED" && event.completed == event.total == 4 for event in events)
+    @test any(event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+        event.state == "RETURNED" && event.completed == event.total == 239 for event in events)
+    @test all(event.scientific_authority === false && event.resume_authority === false for event in events)
+    @test complete_fixed_z14_branch(branch; progress=_ -> error("observer unavailable")) == solutions
+    @test_throws ErrorException complete_fixed_z14_branch(first(row for row in branches if row != branch))
+    changed_a = copy(branch.a); changed_a[2] += Cuntz.Q(1)
+    changed = CyclicNearGroupBranch(branch.order, branch.multiplicity,
+        branch.pairing_parameter, branch.quadratic_exponent, branch.cubic_root_index,
+        branch.delta, copy(branch.pairing), changed_a, branch.c)
+    @test_throws ErrorException complete_fixed_z14_branch(changed)
+
+    # Complete norm-row reconstruction must distinguish a valid reduction,
+    # an unresolved zero denominator, and an inconsistent third constraint.
+    K, _ = cyclotomic_field(56)
+    norms = matrix(K, [[1, 0, 0, 0, 0, -1], [0, 1, 0, 0, 0, -1], [0, 0, 1, 0, 0, -1]])
+    f, v = Target._fixed_z14_norm_quadratic(norms)
+    @test f == gen(parent(f))^2-1
+    @test v == gen(parent(f))
+    changed_norms = deepcopy(norms); changed_norms[3, 6] = 2
+    @test_throws ErrorException Target._fixed_z14_norm_quadratic(changed_norms)
+    zero_denominator = hcat(identity_matrix(K, 3), zero_matrix(K, 3, 3))
+    @test_throws ErrorException Target._fixed_z14_norm_quadratic(zero_denominator)
 end
 
 println(

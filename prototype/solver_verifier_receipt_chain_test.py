@@ -7,7 +7,7 @@ import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as EQUIVALENCE
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))

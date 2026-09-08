@@ -3,10 +3,11 @@
 
 The input is one method-labelled, untrusted symmetry-parameter candidate.
 Completion deterministically materializes a complete scalar N/F/R
-presentation.  The qualified closed-object verifier proves that exact
-    presentation, the shared scalar identity kernel computes SP2, and this
-    module checks its domain/lattice/envelope binding before publishing their
-    compact evidence atomically.
+presentation. The qualified closed-object verifier proves that presentation;
+the shared scalar identity kernel computes SP2. This module checks their
+bindings and retains the complete proposal artifact closure atomically.
+Reopening v3 checks recorded evidence, not today's constructor or fresh algebra.
+Historical v2 lacks those bytes and retains its original reconstruction check.
 
 No partial output is reusable.  The result grants no family-exhaustion,
 novelty, admission, release, writer, or product authority.
@@ -27,6 +28,7 @@ import time
 from types import MappingProxyType
 
 import jsonschema
+from referencing import Registry, Resource
 
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
@@ -45,15 +47,23 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
 
 
-SCHEMA = "finite-symmetry-verified-category@v2-candidate"
+SCHEMA = "finite-symmetry-verified-category@v3-candidate"
+LEGACY_SCHEMA = "finite-symmetry-verified-category@v2-candidate"
+SUPPORTED_SCHEMAS = frozenset({SCHEMA, LEGACY_SCHEMA})
 ID_PREFIX = "finite-symmetry-verified-category-sha256-"
 AUTHORITY = (
     "one_finite_symmetry_parameter_completed_verified_and_identified_"
     "no_method_or_lifecycle_authority")
-_DOMAIN = b"autoTQFT\0finite-symmetry-verified-category@v2\0"
+_DOMAINS = {
+    SCHEMA: b"autoTQFT\0finite-symmetry-verified-category@v3\0",
+    LEGACY_SCHEMA: b"autoTQFT\0finite-symmetry-verified-category@v2\0",
+}
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 DEFAULT_REPO = os.fspath(_PROTOTYPE.parent)
 _SCHEMA_PATH = (
+    _PROTOTYPE / "schemas" /
+    "finite_symmetry_verified_category_v3_candidate.schema.json")
+_LEGACY_SCHEMA_PATH = (
     _PROTOTYPE / "schemas" /
     "finite_symmetry_verified_category_v2_candidate.schema.json")
 
@@ -154,20 +164,25 @@ def _copy_exact(value):
             "finite-symmetry evidence value is not exact JSON") from exc
 
 
-def _content_id(body):
-    return ID_PREFIX + _sha256(_DOMAIN + CI.canonical_bytes(body))
+def _content_id(body, schema=SCHEMA):
+    return ID_PREFIX + _sha256(_DOMAINS[schema] + CI.canonical_bytes(body))
 
 
-@functools.lru_cache(maxsize=1)
-def _schema_validator():
+@functools.lru_cache(maxsize=2)
+def _schema_validator(schema_name=SCHEMA):
     try:
-        schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
+        legacy = CI.loads_exact_json(
+            _LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
+        schema = (legacy if schema_name == LEGACY_SCHEMA else
+                  CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8")))
         jsonschema.Draft202012Validator.check_schema(schema)
     except (OSError, TypeError, UnicodeError, ValueError,
             jsonschema.SchemaError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry result schema is unavailable") from exc
-    return jsonschema.Draft202012Validator(schema)
+    registry = Registry().with_resource(
+        legacy["$id"], Resource.from_contents(legacy))
+    return jsonschema.Draft202012Validator(schema, registry=registry)
 
 
 def _reference(artifact_id, artifact_schema, raw):
@@ -284,14 +299,18 @@ def _family(payload_schema):
             "finite-symmetry parameter family is unsupported") from exc
 
 
-def _parse_source(candidate_raw, parameter_raw, root):
+def _parse_source(candidate_raw, parameter_raw, root=None):
     try:
         candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
         parameter = CI.loads_exact_json(parameter_raw.decode("utf-8"))
         if (CI.canonical_bytes(candidate) != candidate_raw or
                 CI.canonical_bytes(parameter) != parameter_raw):
             _reject("finite-symmetry source bytes are not canonical")
-        CANDIDATE.validate_parameter_candidate(candidate, root=root)
+        if root is None:
+            CANDIDATE.validate_parameter_candidate(
+                candidate, parameter_raw=parameter_raw)
+        else:
+            CANDIDATE.validate_parameter_candidate(candidate, root=root)
         body = candidate["body"]
         payload = body["payload"]
         requested = body["requested_claim"]
@@ -322,7 +341,7 @@ def _parse_source(candidate_raw, parameter_raw, root):
             "parameter_raw": parameter_raw,
             "parameter_reference": parameter_reference,
             "family": family,
-            "root": os.path.realpath(root),
+            "root": None if root is None else os.path.realpath(root),
         }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
@@ -356,23 +375,68 @@ def _resolve(source):
         batch = source["family"]["complete"](
             source["candidate_raw"], root=source["root"],
             source_mode="source_blind_discovery")
-        request = batch.request
-        bundle = batch.bundle
-        COMPLETION_CONTRACT.validate_bundle(bundle, request)
         if len(batch.proposal_ids) != 1:
             _reject("one finite-symmetry parameter did not produce one proposal")
         proposal_id = batch.proposal_ids[0]
-        proposal_reference, spec_raw = batch.proposal(proposal_id)
+        _reference, spec_raw = batch.proposal(proposal_id)
+        resolved = _closed_proposal(
+            source, batch.request, batch.bundle, spec_raw, batch.artifact_bytes)
+        if tuple(row["artifact_id"] for row in resolved[
+                "artifact_inventory"]) != batch.artifact_ids:
+            _reject("finite-symmetry completion contains unbound artifacts")
+        return {**resolved, "batch": batch, "proposal_id": proposal_id}
+    except FiniteSymmetryVerifiedCategoryRejected:
+        raise
+    except (KeyError, OSError, TypeError, UnicodeError, ValueError,
+            jsonschema.ValidationError,
+            COMPLETION.FiniteSymmetryCompletionUnavailable) as exc:
+        raise FiniteSymmetryVerifiedCategoryRejected(
+            "finite-symmetry proposal did not materialize exactly") from exc
+
+
+def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
+    """Validate complete recorded proposal accounting, not family mathematics.
+
+    The constructor is untrusted. Its recorded output is bound to the source
+    and to the separately proved complete spec; a hash is not a fresh proof.
+    This same check runs before verification and when reading closed evidence.
+    """
+    try:
+        artifacts = {}
+
+        def read(reference):
+            raw = read_artifact(reference["artifact_id"])
+            COMPLETION_CONTRACT.validate_artifact_bytes(reference, raw, "proposal")
+            prior = artifacts.setdefault(reference["artifact_id"], raw)
+            if prior != raw:
+                _reject("one proposal artifact changed during validation")
+            return raw
+
+        COMPLETION_CONTRACT.validate_bundle(bundle, request)
+        inputs = request["body"]["input_artifacts"]
+        constructor = source["family"]["constructor"]
+        candidate_reference = _reference(
+            source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
+            source["candidate_raw"])
+        if (len(inputs) != 4 or inputs[:2] != [
+                candidate_reference, source["parameter_reference"]] or
+                inputs[2]["artifact_schema"] != constructor.STRATUM_SCHEMA or
+                inputs[3]["artifact_schema"] != constructor.RULESET_SCHEMA):
+            _reject("finite-symmetry recorded inputs changed")
+        expected_request = COMPLETION_CONTRACT.build_request(
+            "braided-fusion-category-validity@v1",
+            COMPLETION.BRAIDED_PRESENTATION_PROFILE, inputs,
+            source["parameter_reference"], source["family"]["route"],
+            "no-equivalence-claim@v1", "source_blind_discovery")
+        if request != expected_request:
+            _reject("finite-symmetry recorded request changed")
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
         SPEC.validate_complete(spec)
+        proposal_reference = COMPLETION_CONTRACT.presentation_reference(
+            spec_raw, COMPLETION.BRAIDED_PRESENTATION_PROFILE)
         proposal_rows = bundle["body"]["proposals"]
         accounting = bundle["body"]["materialization_accounting"]
         if (
-                request["body"]["solver_route_profile"] !=
-                    source["family"]["route"] or
-                request["body"]["source_mode"] != "source_blind_discovery" or
-                request["body"]["presentation_profile"] !=
-                    COMPLETION.BRAIDED_PRESENTATION_PROFILE or
                 bundle["body"]["execution_outcome"] != "COMPLETED" or
                 accounting["raw_engine_candidates_seen"] != 1 or
                 accounting["complete_presentations_materialized"] != 1 or
@@ -388,40 +452,72 @@ def _resolve(source):
                 spec["indexing"] != "scalar@v1" or spec["unrecognised"] or
                 CI.canonical_bytes(spec) != spec_raw):
             _reject("finite-symmetry completion changed its exact contract")
-        inventory = []
-        for artifact_id in sorted(batch.artifact_ids):
-            raw = batch.artifact_bytes(artifact_id)
-            inventory.append({
-                "artifact_id": artifact_id,
-                "byte_count": len(raw),
-                "sha256": _sha256(raw),
-            })
+        origin_id, = proposal_rows[0]["origin_ids"]
+        origin_raw = read_artifact(origin_id)
+        origin = CI.loads_exact_json(origin_raw.decode("utf-8"))
+        producer, = origin["body"]["producer_artifacts"]
+        raw_origin_id = origin["body"]["raw_origin_id"]
+        expected_origin = COMPLETION_CONTRACT.build_origin(
+            "symmetry_coordinates", source["family"]["route"],
+            "source_blind_discovery", inputs, [producer], raw_origin_id,
+            1, proposal_reference)
+        if (origin != expected_origin or origin["origin_id"] != origin_id or
+                not raw_origin_id.startswith(
+                    source["candidate"]["candidate_record_id"] + "/") or
+                CI.canonical_bytes(origin) != origin_raw or
+                producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA):
+            _reject("finite-symmetry recorded origin changed")
+        read(_reference(origin_id, COMPLETION_CONTRACT.ORIGIN_SCHEMA, origin_raw))
+        construction_raw = read(producer)
+        construction = CI.loads_exact_json(construction_raw.decode("utf-8"))
+        body = construction["body"]
+        if (CI.canonical_bytes(construction) != construction_raw or
+                construction["schema"] != producer["artifact_schema"] or
+                construction["construction_id"] != producer["artifact_id"] or
+                body["parameter"] != inputs[1] or body["stratum"] != inputs[2] or
+                body["ruleset"] != inputs[3] or
+                body["constructor_route"] != source["family"]["route"] or
+                body["spec"] != spec or body["scientific_verdict"] != "NONE" or
+                body["coordinate_closure"] !=
+                    "complete-exact-nfr-materialized-unverified"):
+            _reject("finite-symmetry recorded construction join changed")
+        request_reference = COMPLETION_CONTRACT.document_reference(request)
+        bundle_reference = COMPLETION_CONTRACT.bundle_reference(bundle, request)
+        for reference, raw in (
+                (candidate_reference, source["candidate_raw"]),
+                (inputs[1], source["parameter_raw"]),
+                (request_reference, CI.canonical_bytes(request)),
+                (bundle_reference, CI.canonical_bytes(bundle)),
+                (proposal_reference, spec_raw)):
+            if read(reference) != raw:
+                _reject("finite-symmetry recorded proposal bytes changed")
+        for reference in inputs[2:]:
+            read(reference)
         return {
-            "batch": batch,
-            "proposal_id": proposal_id,
             "request": request,
             "request_raw": CI.canonical_bytes(request),
-            "request_reference": COMPLETION_CONTRACT.document_reference(request),
+            "request_reference": request_reference,
             "bundle": bundle,
             "bundle_raw": CI.canonical_bytes(bundle),
-            "bundle_reference": COMPLETION_CONTRACT.bundle_reference(
-                bundle, request),
+            "bundle_reference": bundle_reference,
             "proposal_reference": proposal_reference,
             "spec": spec,
             "spec_raw": spec_raw,
-            "artifact_inventory": inventory,
+            "artifact_inventory": [{
+                "artifact_id": artifact_id, "byte_count": len(raw),
+                "sha256": _sha256(raw),
+            } for artifact_id, raw in sorted(artifacts.items())],
         }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
-    except (KeyError, OSError, TypeError, UnicodeError, ValueError,
-            jsonschema.ValidationError,
-            COMPLETION.FiniteSymmetryCompletionRejected,
-            COMPLETION.FiniteSymmetryCompletionUnavailable) as exc:
+    except (AttributeError, KeyError, OSError, TypeError, UnicodeError, ValueError,
+            jsonschema.ValidationError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
-            "finite-symmetry proposal did not materialize exactly") from exc
+            "finite-symmetry recorded proposal closure is invalid") from exc
 
 
 def _source_replay(candidate_raw, parameter_raw):
+    """Historical v2 only: missing retained bytes cannot be invented on read."""
     candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
     relative = candidate["body"]["payload"]["file"]
     if (not isinstance(relative, str) or not relative or
@@ -465,7 +561,8 @@ def _artifacts(source, resolved, proof, identity_kernel, identity_raw):
     }
 
 
-def _document(source, resolved, proof, identity_kernel, identity_raw):
+def _document(source, resolved, proof, identity_kernel, identity_raw, *,
+              schema=SCHEMA):
     body = {
         "authority": AUTHORITY,
         "parameter_schema": source["parameter"]["schema"],
@@ -498,35 +595,45 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
         "authorities": dict(_FALSE_AUTHORITIES),
     }
     return validate_document({
-        "schema": SCHEMA,
-        "result_id": _content_id(body),
+        "schema": schema,
+        "result_id": _content_id(body, schema),
         "body": body,
     })
 
 
 def validate_document(document):
+    if not isinstance(document, dict) or document.get("schema") not in SUPPORTED_SCHEMAS:
+        _reject("finite-symmetry result has an unsupported schema")
     try:
-        _schema_validator().validate(document)
+        _schema_validator(document["schema"]).validate(document)
     except jsonschema.ValidationError as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry result fails its strict schema") from exc
     body = document["body"]
-    if (document["result_id"] != _content_id(body) or
+    inventory_ids = [row["artifact_id"] for row in body["proposal_artifact_inventory"]]
+    if (document["result_id"] != _content_id(body, document["schema"]) or
             body["authority"] != AUTHORITY or
             body["authorities"] != dict(_FALSE_AUTHORITIES) or
-            [row["artifact_id"] for row in
-             body["proposal_artifact_inventory"]] != sorted(
-                 row["artifact_id"] for row in
-                 body["proposal_artifact_inventory"])):
+            inventory_ids != sorted(set(inventory_ids))):
         _reject("finite-symmetry result identity or accounting changed")
     return document
 
 
-def _topology(output):
+def _sidecars(document):
+    if document["schema"] == LEGACY_SCHEMA:
+        return {}
+    named = {reference["artifact_id"] for reference in
+             document["body"]["artifacts"].values()}
+    return {row["artifact_id"]: row["sha256"] + ".bin"
+            for row in document["body"]["proposal_artifact_inventory"]
+            if row["artifact_id"] not in named}
+
+
+def _topology(output, document):
     try:
         if output.is_symlink() or not output.is_dir():
             _reject("finite-symmetry result root is unavailable")
-        if {path.name for path in output.iterdir()} != _FILES:
+        if {path.name for path in output.iterdir()} != _FILES | set(_sidecars(document).values()):
             _reject("finite-symmetry result topology changed")
         for path in output.iterdir():
             info = path.lstat()
@@ -562,23 +669,43 @@ def _summary(document):
 
 def _validate_core(output_directory, operations):
     output = Path(output_directory).absolute()
-    _topology(output)
+    result, _result_raw = _read_exact(
+        output / RESULT_FILE, "stored finite-symmetry result")
+    validate_document(result)
+    _topology(output, result)
     candidate_raw = _read_regular(
         output / _SOURCE_CANDIDATE_FILE, "archived source candidate")
     parameter_raw = _read_regular(
         output / _SOURCE_PARAMETER_FILE, "archived source parameter")
-    source, resolved = _source_replay(candidate_raw, parameter_raw)
     request, request_raw = _read_exact(
         output / _REQUEST_FILE, "stored solver request")
     bundle, bundle_raw = _read_exact(
         output / _BUNDLE_FILE, "stored proposal bundle")
     spec, spec_raw = _read_exact(output / _SPEC_FILE, "stored complete spec")
-    if (request != resolved["request"] or
-            request_raw != resolved["request_raw"] or
-            bundle != resolved["bundle"] or
-            bundle_raw != resolved["bundle_raw"] or
-            spec != resolved["spec"] or spec_raw != resolved["spec_raw"]):
-        _reject("finite-symmetry completion changed on reopen")
+    if result["schema"] == LEGACY_SCHEMA:
+        source, resolved = _source_replay(candidate_raw, parameter_raw)
+        if (request_raw != resolved["request_raw"] or
+                bundle_raw != resolved["bundle_raw"] or
+                spec_raw != resolved["spec_raw"]):
+            _reject("historical finite-symmetry completion changed on reopen")
+    else:
+        source = _parse_source(candidate_raw, parameter_raw)
+        references = result["body"]["artifacts"]
+        core = {references[name]["artifact_id"]: raw for name, raw in (
+            ("source_candidate", candidate_raw),
+            ("source_parameter", parameter_raw),
+            ("solver_request", request_raw), ("proposal_bundle", bundle_raw),
+            ("complete_presentation", spec_raw))}
+        sidecars = _sidecars(result)
+
+        def read_artifact(artifact_id):
+            if artifact_id in core:
+                return core[artifact_id]
+            return _read_regular(
+                output / sidecars[artifact_id], "retained proposal artifact")
+
+        resolved = _closed_proposal(
+            source, request, bundle, spec_raw, read_artifact)
     receipt_raw = _read_regular(
         output / _RECEIPT_FILE, "stored verification receipt")
     verifier_kernel_raw = _read_regular(
@@ -598,10 +725,9 @@ def _validate_core(output_directory, operations):
     except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry identity proof is invalid") from exc
-    result, _result_raw = _read_exact(
-        output / RESULT_FILE, "stored finite-symmetry result")
     expected = _document(
-        source, resolved, proof, identity_kernel, identity_raw)
+        source, resolved, proof, identity_kernel, identity_raw,
+        schema=result["schema"])
     if validate_document(result) != expected:
         _reject("finite-symmetry result join changed")
     return _summary(result)
@@ -612,15 +738,15 @@ def inspect_retained_result(output_directory, reopened):
     if not isinstance(reopened, dict):
         _reject("finite-symmetry reopened summary is invalid")
     output = Path(output_directory).absolute()
-    _topology(output)
+    result, result_raw = _read_exact(
+        output / RESULT_FILE, "stored finite-symmetry result")
+    result = validate_document(result)
+    _topology(output, result)
     candidate, candidate_raw = _read_exact(
         output / _SOURCE_CANDIDATE_FILE, "archived source candidate")
     parameter, parameter_raw = _read_exact(
         output / _SOURCE_PARAMETER_FILE, "archived source parameter")
     spec, spec_raw = _read_exact(output / _SPEC_FILE, "stored complete spec")
-    result, result_raw = _read_exact(
-        output / RESULT_FILE, "stored finite-symmetry result")
-    result = validate_document(result)
     family = _family(parameter["schema"])
     parameter = family["constructor"].validate_parameter(parameter)
     parameter_reference, expected_parameter_raw = family[
@@ -632,7 +758,7 @@ def inspect_retained_result(output_directory, reopened):
     spec_reference = _reference(
         stored_spec_reference["artifact_id"],
         stored_spec_reference["artifact_schema"], spec_raw)
-    result_reference = _reference(result["result_id"], SCHEMA, result_raw)
+    result_reference = _reference(result["result_id"], result["schema"], result_raw)
     if (expected_parameter_raw != parameter_raw or
             result["body"]["artifacts"]["source_parameter"] !=
                 parameter_reference or
@@ -694,13 +820,13 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
     if (_test_token is not _TEST_TOKEN and
             operations is not _PRODUCTION_OPERATIONS):
         _reject("finite-symmetry operations are not production")
+    target = _fresh_target(output_directory, repo)
     source = _load_source(source_candidate_file, source_root)
     resolved = _observed(
         "EXACT_COMPLETION", "deterministic complete N/F/R materialization",
         _resolve, source)
-    target = _fresh_target(output_directory, repo)
     staging = Path(operations["mkdtemp"](
-        prefix=".autotqft-finite-symmetry-v2-",
+        prefix=".autotqft-finite-symmetry-v3-",
         dir=os.fspath(target.parent)))
     try:
         proof = _observed(
@@ -732,6 +858,14 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             _write(staging / name, raw, label)
         result = _document(
             source, resolved, proof, identity_kernel, identity_raw)
+        for artifact_id, name in _sidecars(result).items():
+            raw = resolved["batch"].artifact_bytes(artifact_id)
+            path = staging / name
+            if path.exists():
+                if _read_regular(path, "retained proposal artifact") != raw:
+                    _reject("proposal artifact digest collision")
+            else:
+                _write(path, raw, "retained proposal artifact")
         _emit_progress(
             "ATOMIC_RESULT_PUBLICATION", "STARTED",
             "root-last result publication entered")

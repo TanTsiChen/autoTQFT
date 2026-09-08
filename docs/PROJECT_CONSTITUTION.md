@@ -356,19 +356,28 @@ as permanently out of scope. “Intractable” may describe a demonstrated
 algorithmic frontier; it may not be inferred from one operational budget.
 Whole-set and database-completion claims require zero operational residual.
 
-The theory-side 8 GiB reference profile is a development diagnostic, not an
-optimization objective, release target, or validation target. Its purpose is
-to make avoidable waste visible. Memory pressure can reveal representation and
-object-lifetime problems, but more importantly it can expose poor algorithmic
-time/space complexity, repeated work, explosive branching, and uncontrolled
-worker growth. The response is to review the algorithm and its complete
-resource behavior, not to optimize toward an 8 GiB score or trade substantial
-time for a small memory saving. Once the theory rules and algorithms are frozen
-and the project enters the final clean-room regeneration and
-external-database validation phase, the default is to relax or disable that
-envelope and use the resources needed to complete the strict validation
-promptly. Telemetry and host-safety controls remain; memory tuning must not
-delay final validation unless it protects correctness or machine stability.
+The theory-side 8 GiB toy-machine profile is a preferred lightweight diagnostic,
+not a scientific acceptance, release, or automatic stopping constraint. The
+current development design budget is approximately 32 GB for a complete heavy
+task, including its workers. This is the main engineering constraint, with
+small controlled overruns allowed when measured host headroom supports them;
+it is not permission for unbounded memory growth or a kill-at-one-byte-over rule.
+Concurrent tasks must also fit the actual host with operating-system and
+development headroom. Exact units and any separate safety stop belong in the
+[run budget](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+
+Within the current memory budget, time complexity and complete-path elapsed
+time take priority over reducing space use. Prefer mathematical reductions
+and eliminating repeated work; accept measured space-for-time improvements
+without weakening exactness, completeness or maintainability. Space complexity
+still matters when growth threatens that budget or machine stability. Do not
+trade substantial time or add frameworks merely to satisfy the toy profile.
+This distinction applies during
+development, not only final validation. Earlier experiments retain their
+measured results and original benchmark outcomes, but those smaller targets
+do not veto a scientifically qualified next run under the current budget.
+Telemetry, meaningful internal progress and host safety remain mandatory;
+neither a budget overrun nor a resource stop is a mathematical refutation.
 
 Operational watchdogs must have an explicit disabled state. Positive limits are
 host-protection and diagnostic choices, not theorem parameters. Proposer-only

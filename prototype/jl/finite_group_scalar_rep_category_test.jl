@@ -79,7 +79,7 @@ mktempdir() do directory
         fusion_rows = [Any[a, b, c, multiplicity]
             for ((a, b, c), multiplicity) in
                 sort(collect(category.fusion); by = pair -> pair[1])]
-        bytes2hex(SHA.sha256(codeunits(Solve._cjson(fusion_rows)))) ==
+        bytes2hex(SHA.sha256(codeunits(Solve.canonical_json(fusion_rows)))) ==
             case.fusion_sha256 ||
             error("$(case.name) exact fusion rows changed")
         get(category.fusion, (

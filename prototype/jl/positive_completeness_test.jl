@@ -6,6 +6,7 @@
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 using .Solve
+import .Solve: CoefficientFields
 using .Solve.SparsePolys
 using .GaugeClasses
 import JSON, Nemo, Singular
@@ -158,7 +159,7 @@ xknil = spvar(1, 1, one(Knil))
 # coefficient, reconstruct the declared embedding from its descriptor, and
 # replay the trace-form point count in that independently rebuilt field.
 cbrt2 = Nemo.root(Solve.QQBAR(2), 3)
-general_trace_home = Solve.coefficient_home(
+general_trace_home = CoefficientFields.coefficient_home(
     [cbrt2];
     cyclotomic_route_max_conductor = 2)
 @assert general_trace_home.route ==
@@ -186,7 +187,7 @@ Solve.Witness.emit_gb(
         general_trace_home.descriptor)
 trace_doc = JSON.parsefile(trace_path)
 trace_replay_home =
-    Solve.coefficient_home_from_descriptor(
+    CoefficientFields.coefficient_home_from_descriptor(
         [cbrt2], trace_doc["coeff_field"])
 Ktrace_replay = trace_replay_home.field
 xtrace_replay = spvar(
@@ -821,7 +822,7 @@ tampered_leaf_doc["context"]["determinant_count"] =
 tampered_leaf_path =
     joinpath(atlas_dir, "tampered_leaf_vdim.json")
 open(tampered_leaf_path, "w") do fh
-    write(fh, Solve._cjson(tampered_leaf_doc))
+    write(fh, Solve.canonical_json(tampered_leaf_doc))
 end
 tampered_leaf_replay = Solve.Witness.replay_pentagon(
     tampered_leaf_path, labels, unit, Nc)
@@ -837,7 +838,7 @@ unknown_kind_doc["claim"]["kind"] = "future_or_tampered_claim"
 unknown_kind_path =
     joinpath(atlas_dir, "unknown_kind_leaf_vdim.json")
 open(unknown_kind_path, "w") do fh
-    write(fh, Solve._cjson(unknown_kind_doc))
+    write(fh, Solve.canonical_json(unknown_kind_doc))
 end
 unknown_kind_atlas = deepcopy(atlas.certificate)
 unknown_kind_atlas["leaves"][1]["witness"]["file"] =
@@ -1087,7 +1088,7 @@ try
         Int(tampered["context"]["localization_factor_count"]) + 1
     tampered_path = joinpath(work, "localized_vdim_tampered.json")
     open(tampered_path, "w") do fh
-        write(fh, Solve._cjson(tampered))
+        write(fh, Solve.canonical_json(tampered))
     end
     tampered_replay = Solve.Witness.replay_pentagon(
         tampered_path, rank3_labels, "1", rank3_Nc)

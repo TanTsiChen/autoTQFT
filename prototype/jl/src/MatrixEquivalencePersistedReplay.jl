@@ -150,32 +150,6 @@ function _byte_binding(path, role, media_type)
     bytes, binding
 end
 
-"""Parse the already-bound result bytes without a duplicate-key collapse.
-
-The ordinary `JSON.jl` dictionary materializer silently keeps one occurrence
-of a repeated member.  Reuse the exact verifier's recursive dictionary here so
-the second occurrence is rejected while the JSON tree is being materialized,
-including inside subjects, evidence, certificates, and algebraic values.  In
-particular, this is not a parse-then-canonicalize check: no semantic consumer
-can observe a collapsed result document.
-"""
-function _parse_bound_result_document(bytes)
-    parsed = try
-        JSON.parse(
-            String(bytes);
-            dicttype = MatrixEquivalence.Verify._UniqueJSONDict)
-    catch error
-        error isa MatrixEquivalence.Verify.SpecificationInputError &&
-            rethrow()
-        (error isa ArgumentError || error isa BoundsError) ||
-            rethrow()
-        throw(MatrixEquivalence.Verify.SpecificationInputError(
-            "invalid serialized pair-result JSON: " *
-            sprint(showerror, error)))
-    end
-    MatrixEquivalence.Verify._plain_json(parsed)
-end
-
 function _same_byte_binding(left, right)
     left isa AbstractDict && right isa AbstractDict || return false
     get(left, "byte_count", nothing) == get(right, "byte_count", nothing) &&
@@ -796,7 +770,8 @@ function _replay_persisted_pair_result(
                 result_binding, requested_profile)
         end
         result = try
-            _parse_bound_result_document(result_bytes)
+            MatrixEquivalence.Verify.SpecIO.parse_exact_json(
+                String(result_bytes); description = "serialized pair-result JSON")
         catch error
             error isa InterruptException && rethrow()
             error isa OutOfMemoryError && rethrow()

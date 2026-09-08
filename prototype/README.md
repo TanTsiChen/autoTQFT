@@ -64,7 +64,7 @@ The live Julia closure is intentionally small. Its scalar core is:
 
 - `jl/scalar_closed_driver.jl`
 - `jl/scalar_identity_driver.jl`
-- `jl/src/ScalarSpec.jl`
+- `jl/src/SpecIO.jl` (shared scalar/matrix bytes, exact values and proposal writers)
 - `jl/src/ClosedScalar.jl`
 - `jl/src/ScalarIdentity.jl`
 - the selected shared exact/identity substrate listed in
@@ -75,7 +75,9 @@ The fixed odd-metaplectic materializer adds only:
 - `jl/odd_metaplectic_so5_generate.jl`
 - `jl/src/OddMetaplecticSO5.jl`
 
-Other Julia files in this directory are claim-scoped experiments,
+The shared closed-object executor also owns the general/matrix `Verify.jl`
+kernel and its coefficient-field substrate; see the architecture for that
+complete closure. Other Julia files in this directory are claim-scoped experiments,
 qualification/replay implementations, or historical scientific surfaces. They
 must not be imported into the live closure merely because they already exist.
 See [the Julia guide](jl/README.md).

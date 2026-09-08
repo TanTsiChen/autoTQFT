@@ -373,11 +373,11 @@ def main():
         os.path.join(HERE, "db_gannonhoehn.py"),
         encoding="utf-8").read()
     assert "MAX_MATCHINGS" not in gh_text
-    solve_text = open(
-        os.path.join(HERE, "jl", "src", "Solve.jl"),
+    coefficient_text = open(
+        os.path.join(HERE, "jl", "src", "CoefficientFields.jl"),
         encoding="utf-8").read()
-    assert "function primitive_coefficient_home(values;" in solve_text
-    assert "routing preference only" in solve_text
+    assert "function primitive_coefficient_home(values;" in coefficient_text
+    assert "routing preference only" in coefficient_text
     recognition_text = open(
         os.path.join(HERE, "db_numeric_categories.py"),
         encoding="utf-8").read()

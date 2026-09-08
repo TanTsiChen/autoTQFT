@@ -8,10 +8,10 @@ hexagon equations, solve for symbols, compare a catalogue, or grant any
 admission, release, writer, or product authority.
 """
 
-include(joinpath(@__DIR__, "src", "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
-using .ScalarSpec
+using .SpecIO
 using .ScalarIdentity
 
 const OUTPUT_SCHEMA =
@@ -71,10 +71,21 @@ function _fusion_rows(labels, multiplicities)
 end
 
 function main()
-    length(ARGS) == 1 ||
-        error("usage: scalar_identity_driver.jl SPEC_V3")
-    loaded = ScalarSpec.load(only(ARGS); progress = _emit_progress)
+    length(ARGS) in (1, 2) ||
+        error("usage: scalar_identity_driver.jl SPEC_V3 [fusion_category|braided_fusion_category]")
+    profile = length(ARGS) == 2 ? ARGS[2] : "braided_fusion_category"
+    profile in ("fusion_category", "braided_fusion_category") ||
+        error("unsupported scalar identity profile")
+    loaded = SpecIO.load(first(ARGS); progress = _emit_progress)
     labels, unit, multiplicities, f_table, r_table = loaded.data
+    if profile == "fusion_category"
+        isempty(r_table) || error("F-only identity requires an explicit empty R table")
+        subject = ScalarIdentity.fusion_identity(
+            labels, unit, multiplicities, f_table,
+            _fusion_rows(labels, multiplicities); progress=_emit_progress)
+        write(stdout, ScalarIdentity.encode(subject))
+        return
+    end
     orbit = ScalarIdentity.braided_orbit_fields(
         labels, unit, multiplicities, f_table, r_table,
         _fusion_rows(labels, multiplicities);

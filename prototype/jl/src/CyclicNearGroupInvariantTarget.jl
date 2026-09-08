@@ -27,6 +27,7 @@ export CyclicNearGroupBranch,
        branch_automorphism_multiplier,
        cyclic_branch_automorphism_orbits,
        enumerate_cyclic_near_group_branches,
+       complete_fixed_z14_branch,
        b_equation_residuals,
        complete_invariants
 
@@ -275,6 +276,180 @@ function b_equation_residuals(
     length(residuals) == b_equation_denominator(branch.order) ||
         reject("exact residual denominator changed")
     residuals
+end
+
+function _fixed_z14_linear_parameterization(K, z, delta, sqrt_order, a, c, sign)
+    sign in (0, 1) || reject("fixed branch requires both binary sign strata")
+    bar(value) = sum((coeff(value, j) * z^mod(-j, 56)
+        for j in 0:(degree(K) - 1)); init=zero(K))
+    parts(value) = ((value + bar(value)) / 2,
+        (value - bar(value)) / (2 * z^14))
+    rows = Vector{typeof(z)}[]
+    cr, ci = parts(c)
+    for x in 0:13
+        re, im = fill(zero(K), 29), fill(zero(K), 29)
+        for y in 0:13
+            dr, di = parts(z^mod(-4*x*y, 56))
+            re[y+1], re[y+15] = dr, -di
+            im[y+1], im[y+15] = di, dr
+        end
+        re[x+1] -= sqrt_order * cr; re[x+15] -= sqrt_order * ci
+        im[x+1] -= sqrt_order * ci; im[x+15] += sqrt_order * cr
+        append!(rows, [re, im])
+        re, im = fill(zero(K), 29), fill(zero(K), 29)
+        ar, ai = parts(a[x+1]); negative = mod(-x, 14)
+        re[negative+1] += ar; re[negative+15] -= ai; re[x+1] -= 1
+        im[negative+1] += ai; im[negative+15] += ar; im[x+15] += 1
+        append!(rows, [re, im])
+    end
+    b7r, b7i = parts((-1)^sign * z^49 / sqrt_order)
+    for (column, value) in ((1, -inv(delta)), (15, zero(K)), (8, b7r), (22, b7i))
+        row = fill(zero(K), 29)
+        row[column], row[end] = one(K), value
+        push!(rows, row)
+    end
+    M = matrix(K, rows)
+    r, reduced = rref(M)
+    r == 26 && reduced[1:26, 1:26] == identity_matrix(K, 26) ||
+        reject("fixed branch linear rank or free coordinates changed")
+    affine = zero_matrix(K, 28, 3)
+    affine[27, 2] = affine[28, 3] = one(K)
+    for j in 1:26
+        affine[j, 1] = reduced[j, 29]
+        affine[j, 2] = -reduced[j, 27]
+        affine[j, 3] = -reduced[j, 28]
+    end
+    M[:, 1:28] * affine == hcat(M[:, 29:29], zero_matrix(K, 60, 2)) ||
+        reject("fixed branch affine reconstruction failed")
+    all(bar(value) == value for value in affine) ||
+        reject("fixed branch affine coordinates are not real")
+    # The free coordinates themselves are u and v; together with rank 26,
+    # the replay proves both directions, not only a subset of linear solutions.
+    norms = zero_matrix(K, 13, 6) # u², uv, v², u, v, 1
+    for x in 2:14
+        for j in (x, x+14)
+            p, u, v = affine[j, 1], affine[j, 2], affine[j, 3]
+            for (k, value) in enumerate((u*u, 2*u*v, v*v, 2*p*u, 2*p*v, p*p))
+                norms[x-1, k] += value
+            end
+        end
+        norms[x-1, 6] -= inv(K(14))
+    end
+    affine, norms
+end
+
+function _fixed_z14_norm_quadratic(norms)
+    K = base_ring(norms)
+    rank_norms, reduced = rref(norms)
+    rank_norms == 3 && reduced[1:3, 1:3] == identity_matrix(K, 3) &&
+        iszero(reduced[1, 5]) || reject("fixed branch norm row space changed")
+    q = reduced[1:3, :]
+    rank(vcat(norms, q)) == 3 || reject("norm reduction left the original row space")
+    P, t = polynomial_ring(K, "u")
+    A, C = q[1, 4], q[1, 6]
+    B, D, E = q[2, 4], q[2, 5], q[2, 6]
+    f = t^2 + A*t + C
+    remainder = evaluate(f, -D)
+    iszero(remainder) && reject("fixed branch denominator-zero stratum is unresolved")
+    inverse = -(t + A - D) / remainder
+    rem((t + D)*inverse, f) == one(P) || reject("norm denominator inverse failed")
+    v = rem(-(B*t + E)*inverse, f)
+    monomials = (t^2, t*v, v^2, t, v, one(P))
+    all(iszero(rem(sum((norms[j, k]*monomials[k] for k in 1:6);
+        init=zero(P)), f)) for j in 1:nrows(norms)) ||
+        reject("quadratic reconstruction lost an original norm equation")
+    # f and the mixed equation lie in the full norm row space; the checked
+    # inverse and reverse substitution preserve every solution, including
+    # explicit exclusion of the denominator-zero stratum.
+    f, v
+end
+
+"""Complete the two exact b solutions of the fixed p1-q27-c1 Z14 branch.
+
+Fourier and autocorrelation imply |b(x)|²=1/14 for x != 0. Conjugation at
+x=7 then gives exactly the two signs below. Exact linear elimination and all
+thirteen necessary norms exclude sign zero and reduce sign one to a quadratic.
+Every original source equation is replayed modulo that quadratic, using the
+common residual owner and actual coefficient conjugation. The two roots are
+real in the checked cyclotomic embedding. No numerical seed, known b vector,
+external database or partial state enters this method.
+
+This is one source-branch completion, not all Z14 branches, complete F/R,
+category verification or a new-category claim. Persisted outputs still cross
+the strict exact-invariant loader before complete F construction.
+"""
+function complete_fixed_z14_branch(branch::CyclicNearGroupBranch; progress=nothing)
+    (branch.order, branch.multiplicity, branch.pairing_parameter,
+        branch.quadratic_exponent, branch.cubic_root_index) == (14, 14, 1, 27, 1) ||
+        reject("exact quadratic completion supports only the fixed Z14 branch")
+    Cuntz = CyclicNearGroupCuntzCategory
+    Cuntz._run_counted_progress_stage(progress, "CYCLIC_FIXED_BRANCH_COMPLETION", 4) do advance
+        K, z = cyclotomic_field(56)
+        zq = root_of_unity(Q, 56)
+        Qs, _ = polynomial_ring(Nemo.QQ, "s")
+        _, s = polynomial_ring(Nemo.ZZ, "s")
+        minpoly(Qs, zq) == change_base_ring(Nemo.QQ, cyclotomic(56, s); parent=Qs) &&
+            degree(K) == 24 ||
+            reject("cyclotomic embedding is not injective")
+        images = Dict{typeof(z),Exact}()
+        image(value) = get!(images, value) do
+            sum((Q(coeff(value, j))*zq^j for j in 0:(degree(K)-1)); init=Q(0))
+        end
+        bar(value) = sum((coeff(value, j)*z^mod(-j, 56)
+            for j in 0:(degree(K)-1)); init=zero(K))
+        sqrt7 = sum((z^mod(8*j*j, 56) for j in 0:6); init=zero(K)) / z^14
+        sqrt_order = (z^7 + z^49)*sqrt7
+        delta, c = 7 + 3*sqrt7, z^21
+        a = [z^mod(2*(27*x-x*(x-1)), 56) for x in 0:13]
+        pairing = [z^mod(4*x*y, 56) for x in 0:13, y in 0:13]
+        image(delta) == branch.delta && image(sqrt_order) == sqrt(Q(14)) &&
+            image(c) == branch.c && image.(a) == branch.a &&
+            image.(pairing) == branch.pairing || reject("fixed branch exact base changed")
+        Cuntz.validate_cyclic_near_group_base(14, 14, branch.delta,
+            branch.pairing, branch.a, branch.c)
+        advance(("EXACT_BASE_EMBEDDING", 56))
+
+        advance(("SIGN_ZERO_LINEAR_SYSTEM", 60, 28); observe_only=true)
+        _, negative_norms = _fixed_z14_linear_parameterization(K, z, delta, sqrt_order, a, c, 0)
+        constant_one = matrix(K, 6, 1, [0, 0, 0, 0, 0, 1])
+        solved, weights = can_solve_with_solution(transpose(negative_norms), constant_one; side=:right)
+        solved && transpose(negative_norms)*weights == constant_one ||
+            reject("fixed sign-zero contradiction could not be replayed")
+        advance(("SIGN_ZERO_CONSTANT_ONE", 13))
+
+        advance(("SIGN_ONE_LINEAR_SYSTEM", 60, 28); observe_only=true)
+        affine, norms = _fixed_z14_linear_parameterization(K, z, delta, sqrt_order, a, c, 1)
+        f, v = _fixed_z14_norm_quadratic(norms)
+        P, t = parent(f), gen(parent(f))
+        coordinates = [rem(affine[j, 1] + affine[j, 2]*t + affine[j, 3]*v, f) for j in 1:28]
+        b = [coordinates[x] + z^14*coordinates[x+14] for x in 1:14]
+        conjugate_b = [P([bar(coeff(value, j)) for j in 0:degree(value)]) for value in b]
+        residual_count = Ref(0)
+        Cuntz.visit_cyclic_near_group_b_residuals(
+            14, delta, pairing, a, b, c, sqrt_order, bar.(pairing), conjugate_b;
+            progress=progress) do row
+            iszero(rem(row.residual, f)) || reject("fixed quadratic source equation failed: $(row.equation)")
+            residual_count[] += 1
+        end
+        residual_count[] == b_equation_denominator(14) || reject("fixed source denominator changed")
+        advance(("SIGN_ONE_ALL_SOURCE_POLYNOMIALS", residual_count[]))
+
+        advance(("EXACT_REAL_ROOT_MATERIALIZATION", 2); observe_only=true)
+        A, C = image(coeff(f, 1)), image(coeff(f, 0))
+        discriminant = A^2 - 4*C
+        iszero(imag(A)) && iszero(imag(C)) && real(discriminant) > 0 ||
+            reject("fixed quadratic does not have two distinct real roots")
+        roots = [(-A - sqrt(discriminant))/2, (-A + sqrt(discriminant))/2]
+        evaluate_image(poly, root) = sum((image(coeff(poly, j))*root^j
+            for j in 0:degree(poly)); init=Q(0))
+        all(iszero(evaluate_image(f, root)) for root in roots) || reject("exact quadratic roots failed")
+        solutions = [[evaluate_image(value, root) for value in b] for root in roots]
+        all(evaluate_image(conjugate_b[j], roots[k]) == conj(solutions[k][j])
+            for k in 1:2, j in 1:14) || reject("exact solution conjugate replay failed")
+        solutions[1] != solutions[2] || reject("fixed quadratic roots lost distinct b solutions")
+        advance(("EXACT_SOURCE_SOLUTIONS", length(solutions)))
+        solutions
+    end
 end
 
 """Accept a zero-residual `b` vector as complete exact compiler input.

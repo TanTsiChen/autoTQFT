@@ -2,7 +2,7 @@
 
 using Test
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -24,7 +24,7 @@ using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedExperimentArtifact
 using .CyclicNearGroupSeedEvaluation
 using .CyclicNearGroupSeedSurvivorInventory
-using .Solve
+using .Verify
 
 const Artifact = CyclicNearGroupInvariantArtifact
 const Evaluation = CyclicNearGroupSeedEvaluation
@@ -181,7 +181,7 @@ end
             select_seed_survivor_for_compilation(inventory, 2)
         end
 
-        schema = Solve.Verify.load_spec_document(joinpath(
+        schema = Verify.load_spec_document(joinpath(
             @__DIR__, "..", "schemas",
             "cyclic_near_group_seed_survivor_inventory_v1_candidate.schema.json"))
         @test schema["properties"]["schema"]["const"] == Inventory.SCHEMA

@@ -7,7 +7,9 @@ import tempfile
 import jsonschema
 
 import canonical_identity as CI
-import causal_discovery_bounded_rank2_pilot as PILOT
+import causal_discovery_bounded_multi_n_runner_core as PILOT
+
+LOW_RANK = PILOT.BoundedCohortRunner(2)
 import solver_verifier_contract as CONTRACT
 
 
@@ -237,7 +239,7 @@ def _summary(attempt, verifications, role):
 def _must_fail(action):
     try:
         action()
-    except (PILOT.BoundedRank2PilotRejected, jsonschema.ValidationError,
+    except (PILOT.BoundedCohortRejected, jsonschema.ValidationError,
             ValueError):
         return
     raise AssertionError("off-contract bounded-rank2 pilot data was accepted")
@@ -246,14 +248,14 @@ def _must_fail(action):
 def _must_be_unavailable(action):
     try:
         action()
-    except PILOT.BoundedRank2PilotUnavailable:
+    except PILOT.BoundedCohortUnavailable:
         return
     raise AssertionError("operational topology failure became a verdict")
 
 
 def _remint_validity(document):
     changed = copy.deepcopy(document)
-    changed["validity_freeze_id"] = PILOT._validity_id(changed["body"])
+    changed["validity_freeze_id"] = LOW_RANK._validity_id(changed["body"])
     return changed
 
 
@@ -350,7 +352,7 @@ def _rank_one_exact_identity(locator, cohort, ring_runs):
 
 
 def main():
-    cohort = PILOT.load_cohort()
+    cohort = LOW_RANK.load_cohort()
     assert [row["ring_id"] for row in cohort["rings"]] == [
         "R1_001", "R2_001", "R2_002"]
     assert [row["categorical_rank"] for row in cohort["rings"]] == [1, 2, 2]
@@ -360,7 +362,7 @@ def main():
     for name in PILOT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT:
         hostile[name] = "/forbidden/external-answer-key"
     hostile["KB_DIR"] = "/forbidden/prior-product"
-    clean = PILOT._source_blind_environment(hostile)
+    clean = LOW_RANK._source_blind_environment(hostile)
     assert not (
         set(PILOT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) & set(clean))
     assert "KB_DIR" not in clean
@@ -368,12 +370,12 @@ def main():
     proposer = _Proposer()
     verifier = _Verifier()
     fusion, braiding = _supervisors(cohort, proposer, verifier)
-    _must_fail(lambda: PILOT._nonproduction_injected_search_phase(
+    _must_fail(lambda: LOW_RANK._nonproduction_injected_search_phase(
         cohort, base_directory="/synthetic/archive", environment=clean,
         proposer=proposer, verifier=verifier,
         supervise_fusion=fusion, supervise_braiding=braiding,
         summarize=_summary))
-    ring_runs, live_survivors = PILOT._nonproduction_injected_search_phase(
+    ring_runs, live_survivors = LOW_RANK._nonproduction_injected_search_phase(
         cohort, base_directory="/synthetic/archive", environment=clean,
         proposer=proposer, verifier=verifier,
         supervise_fusion=fusion, supervise_braiding=braiding,
@@ -392,14 +394,14 @@ def main():
     assert [row[0]["survivor_ordinal"] for row in live_survivors] == list(
         range(1, 7))
 
-    topology = PILOT._topology_observation(
+    topology = LOW_RANK._topology_observation(
         proposer.telemetry, verifier.telemetry, ring_runs)
     session_binding = _reference(
         "synthetic-persistent-proposer-session",
         PILOT.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA)
-    validity = PILOT._validity_document(
+    validity = LOW_RANK._validity_document(
         cohort, session_binding, ring_runs, live_survivors, topology)
-    PILOT._schema_validator().validate(validity)
+    LOW_RANK._schema_validator().validate(validity)
     assert validity["body"]["operational_scope"] == {
         "operational_rank_cap_applied": False,
         "operational_count_cap_applied": False,
@@ -411,12 +413,12 @@ def main():
     assert validity["body"]["telemetry_verdict_authority"] is False
     with tempfile.TemporaryDirectory(
             prefix="autotqft-bounded-rank2-pilot-focused-") as root:
-        path = os.path.join(root, PILOT.VALIDITY_FILE)
+        path = os.path.join(root, LOW_RANK.validity_file)
         with open(path, "xb") as handle:
             handle.write(CI.canonical_bytes(validity))
-        frozen, raw = PILOT._load_exact(path, "synthetic validity freeze")
+        frozen, raw = LOW_RANK._load_exact(path, "synthetic validity freeze")
         assert raw == CI.canonical_bytes(validity)
-        PILOT.validate_validity_freeze(
+        LOW_RANK.validate_validity_freeze(
             frozen, result_root=root, full_archive_reopen=False)
         freeze_validated = True
 
@@ -485,12 +487,12 @@ def main():
             assert identity["call_ordinal"] == locator["survivor_ordinal"]
             joined.append(locator["survivor_ordinal"])
 
-        _must_fail(lambda: PILOT._nonproduction_injected_identity_phase(
+        _must_fail(lambda: LOW_RANK._nonproduction_injected_identity_phase(
             frozen, live_survivors, environment=clean,
             resolve_batch=resolve_batch,
             validate_immediate_batch=immediate_batch,
             validate_join=join))
-        identities = PILOT._nonproduction_injected_identity_phase(
+        identities = LOW_RANK._nonproduction_injected_identity_phase(
             frozen, live_survivors, environment=clean,
             resolve_batch=resolve_batch,
             validate_immediate_batch=immediate_batch,
@@ -521,7 +523,7 @@ def main():
             raise AssertionError("failed batch worker produced a handle")
 
         _must_be_unavailable(
-            lambda: PILOT._nonproduction_injected_identity_phase(
+            lambda: LOW_RANK._nonproduction_injected_identity_phase(
                 frozen, live_survivors, environment=clean,
                 resolve_batch=unavailable_batch,
                 validate_immediate_batch=forbidden_failed_worker_validation,
@@ -531,7 +533,7 @@ def main():
         assert failed_worker_calls == [len(live_survivors)]
         assert failed_worker_validation_calls == []
         assert failed_worker_joins == []
-        assert not os.path.lexists(os.path.join(root, PILOT.RESULT_FILE))
+        assert not os.path.lexists(os.path.join(root, LOW_RANK.result_file))
 
         # Even a validator-returned batch cannot release a prefix: topology is
         # checked in full before the first occurrence archive join.
@@ -542,7 +544,7 @@ def main():
             document["body"]["occurrence_results"].pop()
             return document
 
-        _must_fail(lambda: PILOT._nonproduction_injected_identity_phase(
+        _must_fail(lambda: LOW_RANK._nonproduction_injected_identity_phase(
             frozen, live_survivors, environment=clean,
             resolve_batch=resolve_batch,
             validate_immediate_batch=dropped_occurrence_batch,
@@ -550,9 +552,9 @@ def main():
             _token=PILOT._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN))
         assert malformed_joins == []
 
-        result = PILOT._result_document(frozen, identities)
-        PILOT._schema_validator().validate(result)
-        _must_fail(lambda: PILOT.validate_immediate_result(
+        result = LOW_RANK._result_document(frozen, identities)
+        LOW_RANK._schema_validator().validate(result)
+        _must_fail(lambda: LOW_RANK.validate_immediate_result(
             result, frozen, result_root=root))
         assert result["body"]["identity_kernel_execution_count"] == 6
         assert result["body"][
@@ -581,18 +583,18 @@ def main():
             _rank_one_exact_identity(locator, cohort, ring_runs)
             for locator in frozen["body"]["survivor_locators"]
         ]
-        persisted_result = PILOT._result_document(frozen, exact_identities)
-        result_path = os.path.join(root, PILOT.RESULT_FILE)
-        PILOT._write_new(result_path, persisted_result)
-        reopened_result, reopened_raw = PILOT._load_exact(
+        persisted_result = LOW_RANK._result_document(frozen, exact_identities)
+        result_path = os.path.join(root, LOW_RANK.result_file)
+        LOW_RANK._write_new(result_path, persisted_result)
+        reopened_result, reopened_raw = LOW_RANK._load_exact(
             result_path, "focused persisted pilot result")
         assert reopened_raw == CI.canonical_bytes(persisted_result)
 
         original_freeze_validator = (
-            PILOT._PRODUCTION_VALIDATE_VALIDITY_FREEZE)
+            LOW_RANK.validate_validity_freeze)
         original_identity_validator = (
             PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT)
-        lattice = PILOT.SURVIVOR.R_SUBJECT.GAUGE_LATTICE
+        lattice = PILOT.SURVIVOR.SCALAR_IDENTITY.GAUGE_LATTICE
         original_lattice_validator = (
             lattice.validate_canonical_saturated_left_kernel)
         original_singleton_sp2 = PILOT.SURVIVOR._run_kernel
@@ -608,7 +610,7 @@ def main():
                 document, *, result_root, repo=PILOT.REPO,
                 full_archive_reopen=True):
             assert full_archive_reopen is True
-            return PILOT.validate_validity_freeze(
+            return original_freeze_validator(
                 document, result_root=result_root, repo=repo,
                 full_archive_reopen=False)
 
@@ -626,7 +628,7 @@ def main():
             raise AssertionError(
                 "persisted result validation reran C4, C5, or Julia SP2")
 
-        PILOT._PRODUCTION_VALIDATE_VALIDITY_FREEZE = (
+        LOW_RANK.validate_validity_freeze = (
             focused_validity_without_archive_io)
         PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
             counted_identity_validation)
@@ -639,11 +641,10 @@ def main():
         PILOT.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
             forbidden_post_freeze_execution)
         try:
-            assert PILOT.validate_result(
+            assert LOW_RANK.validate_result(
                 reopened_result, result_root=root) == reopened_result
         finally:
-            PILOT._PRODUCTION_VALIDATE_VALIDITY_FREEZE = (
-                original_freeze_validator)
+            del LOW_RANK.validate_validity_freeze
             PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
                 original_identity_validator)
             lattice.validate_canonical_saturated_left_kernel = (
@@ -663,46 +664,46 @@ def main():
 
         missing = copy.deepcopy(validity)
         missing["body"]["survivor_locators"].pop()
-        _must_fail(lambda: PILOT.validate_validity_freeze(
+        _must_fail(lambda: LOW_RANK.validate_validity_freeze(
             _remint_validity(missing), result_root=root,
             full_archive_reopen=False))
 
         skipped_parent = copy.deepcopy(validity)
         skipped_parent["body"]["ring_runs"][1]["braiding_attempts"].pop()
-        _must_fail(lambda: PILOT.validate_validity_freeze(
+        _must_fail(lambda: LOW_RANK.validate_validity_freeze(
             _remint_validity(skipped_parent), result_root=root,
             full_archive_reopen=False))
 
         noncontiguous = copy.deepcopy(validity)
         noncontiguous["body"]["ring_runs"][2]["fusion_request_ordinal"] = 60
-        _must_fail(lambda: PILOT.validate_validity_freeze(
+        _must_fail(lambda: LOW_RANK.validate_validity_freeze(
             _remint_validity(noncontiguous), result_root=root,
             full_archive_reopen=False))
 
         capped = copy.deepcopy(validity)
         capped["body"]["operational_scope"][
             "operational_rank_cap_applied"] = True
-        _must_fail(lambda: PILOT._schema_validator().validate(capped))
+        _must_fail(lambda: LOW_RANK._schema_validator().validate(capped))
 
         short_circuit = copy.deepcopy(result)
         short_circuit["body"]["first_positive_short_circuit_used"] = True
-        _must_fail(lambda: PILOT._schema_validator().validate(short_circuit))
+        _must_fail(lambda: LOW_RANK._schema_validator().validate(short_circuit))
 
         invented_external = copy.deepcopy(result)
         invented_external["body"]["external_databases"][0][
             "status"] = "MATCHED"
-        _must_fail(lambda: PILOT._schema_validator().validate(
+        _must_fail(lambda: LOW_RANK._schema_validator().validate(
             invented_external))
 
         invented_empty_lookup = copy.deepcopy(result)
         invented_empty_lookup["body"]["own_canon"][
             "empty_lookup_interpreted_as_new_identity"] = True
-        _must_fail(lambda: PILOT._schema_validator().validate(
+        _must_fail(lambda: LOW_RANK._schema_validator().validate(
             invented_empty_lookup))
 
         escalated = copy.deepcopy(result)
         escalated["body"]["novelty_authority"] = True
-        _must_fail(lambda: PILOT._schema_validator().validate(escalated))
+        _must_fail(lambda: LOW_RANK._schema_validator().validate(escalated))
 
     # Topology counters are verdict-inert operational observations.  A
     # mismatch is typed unavailable and cannot alter one receipt or mint a
@@ -710,7 +711,7 @@ def main():
     ring_runs_before_topology_failure = CI.canonical_bytes(ring_runs)
     bad_proposer_telemetry = proposer.telemetry
     bad_proposer_telemetry["worker_process_started_count"] = 2
-    _must_be_unavailable(lambda: PILOT._topology_observation(
+    _must_be_unavailable(lambda: LOW_RANK._topology_observation(
         bad_proposer_telemetry, verifier.telemetry, ring_runs))
     assert CI.canonical_bytes(ring_runs) == ring_runs_before_topology_failure
     assert [
@@ -718,7 +719,7 @@ def main():
         for run in ring_runs
         for row in run["fusion_attempt"]["verification_rows"]
     ] == [
-        outcome for ring_id in PILOT.COHORT_IDS
+        outcome for ring_id in LOW_RANK.cohort_ids
         for outcome in _FUSION_OUTCOMES[ring_id]
     ]
 
@@ -727,16 +728,20 @@ def main():
     # token-gated private phase seams exercised above.
     def rejected_public_patch(owner, name, replacement):
         original = getattr(owner, name)
+        own_attribute = name in vars(owner)
         setattr(owner, name, replacement)
         try:
             with tempfile.TemporaryDirectory(
                     prefix="autotqft-bounded-rank2-public-binding-") as root:
                 output = os.path.join(root, "output")
-                _must_fail(lambda: PILOT.run(
+                _must_fail(lambda: LOW_RANK.run(
                     output_dir=output, environment=hostile))
                 assert not os.path.lexists(output)
         finally:
-            setattr(owner, name, original)
+            if own_attribute:
+                setattr(owner, name, original)
+            else:
+                delattr(owner, name)
 
     def synthetic_callpoint(*_arguments, **_keywords):
         raise AssertionError("synthetic callpoint entered public run")
@@ -760,26 +765,25 @@ def main():
         PILOT.SURVIVOR, "validate_immediate_batch_result",
         synthetic_callpoint)
     rejected_public_patch(
-        PILOT, "validate_validity_freeze", synthetic_callpoint)
+        type(LOW_RANK), "validate_validity_freeze", synthetic_callpoint)
     rejected_public_patch(
         PILOT.IDENTITY_JOIN, "_expected_archive_binding",
         synthetic_callpoint)
     rejected_public_patch(
-        PILOT, "_validate_identity_document", synthetic_callpoint)
+        type(LOW_RANK), "_validate_identity_document", synthetic_callpoint)
     rejected_public_patch(
-        PILOT, "_identity_archive_join", synthetic_callpoint)
-    rejected_public_patch(PILOT, "_identity_join", synthetic_callpoint)
+        type(LOW_RANK), "_identity_archive_join", synthetic_callpoint)
+    rejected_public_patch(type(LOW_RANK), "_identity_join", synthetic_callpoint)
     for production_alias in (
             "_PRODUCTION_PROPOSER_SESSION",
-            "_PRODUCTION_SEARCH_PHASE",
-            "_PRODUCTION_VALIDATE_VALIDITY_FREEZE",
             "_PRODUCTION_RESOLVE_IDENTITY_BATCH",
-            "_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH",
-            "_PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE",
-            "_PRODUCTION_IDENTITY_PHASE",
-            "_PRODUCTION_IDENTITY_JOIN",
-            "_PRODUCTION_RESULT_DOCUMENT"):
+            "_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH"):
         rejected_public_patch(PILOT, production_alias, synthetic_callpoint)
+    for name in ("_search_phase", "validate_validity_freeze", "_execute_identity_batch_phase",
+                 "_identity_phase", "_identity_join", "_result_document"):
+        rejected_public_patch(type(LOW_RANK), name, synthetic_callpoint)
+        rejected_public_patch(LOW_RANK, name, synthetic_callpoint)
+    LOW_RANK._require_production_callpoints()
 
     print(
         "causal_discovery_bounded_rank2_pilot_test: exact L0 cohort + "

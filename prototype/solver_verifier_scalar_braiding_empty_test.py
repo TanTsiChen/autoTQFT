@@ -13,8 +13,8 @@ import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
 import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as OBJECT
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+from autotqft.verification import closed_object as OBJECT
+import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 
 

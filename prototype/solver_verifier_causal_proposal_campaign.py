@@ -9,6 +9,7 @@ release, writer, or product authority.
 
 import hashlib
 import os
+from pathlib import PurePosixPath
 import queue
 import re
 import shutil
@@ -19,7 +20,7 @@ import time
 
 import canonical_identity as CI
 import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 
 
 COMMAND_SCHEMA = (
@@ -38,7 +39,7 @@ _PROPOSAL_DRIVER_RELATIVE = (
 _CONTROLLER_SNAPSHOT_FILES = (
     "prototype/solver_verifier_causal_proposal_campaign.py",
     "prototype/singular_native_protocol_telemetry.py",
-    "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+    "prototype/solver_verifier_proposal_adapters.py",
     "prototype/autotqft/__init__.py",
     "prototype/autotqft/backends/__init__.py",
     "prototype/autotqft/backends/julia_process.py",
@@ -50,6 +51,8 @@ _SNAPSHOT_FILES = (
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/SparsePoly.jl",
     "prototype/jl/src/Presolve.jl",
     "prototype/jl/src/MSolveEngine.jl",
@@ -175,8 +178,13 @@ def _singular_native_progress_payload(
     return message, observation
 
 
-def validate_snapshot_manifest(document):
-    """Validate the exact process-local implementation snapshot descriptor."""
+def validate_snapshot_manifest(document, *, expected_components=None):
+    """Check recorded content, optionally enforcing a new producer's inventory.
+
+    A historical descriptor is not a current-source or execution capability.
+    Its immutable names must not be compared with today's repository layout.
+    New sessions explicitly supply their complete current component inventory.
+    """
     required = {
         "schema", "session_profile", "session_nonce", "session_id",
         "implementation_snapshot_sha256", "components",
@@ -204,7 +212,12 @@ def validate_snapshot_manifest(document):
         if (
                 not isinstance(row, dict) or
                 set(row) != {"logical_name", "byte_count", "sha256"} or
-                row.get("logical_name") not in _SESSION_COMPONENT_FILES or
+                not isinstance(row.get("logical_name"), str) or
+                not row["logical_name"] or
+                "\\" in row["logical_name"] or
+                PurePosixPath(row["logical_name"]).is_absolute() or
+                PurePosixPath(row["logical_name"]).as_posix() != row["logical_name"] or
+                any(part in {".", ".."} for part in row["logical_name"].split("/")) or
                 isinstance(row.get("byte_count"), bool) or
                 not isinstance(row.get("byte_count"), int) or
                 row["byte_count"] < 0 or
@@ -215,7 +228,8 @@ def validate_snapshot_manifest(document):
         rows.append([
             row["logical_name"], row["byte_count"], row["sha256"]])
     if (
-            [row[0] for row in rows] != list(_SESSION_COMPONENT_FILES) or
+            (expected_components is not None and
+             [row[0] for row in rows] != list(expected_components)) or
             len({row[0] for row in rows}) != len(rows)):
         raise CausalProposalCampaignRejected(
             "persistent proposer snapshot component inventory changed")
@@ -371,7 +385,8 @@ class CausalProposalCampaignSession:
                 "writer_authority": False,
                 "product_authority": False,
             }
-            validate_snapshot_manifest(self._snapshot_manifest)
+            validate_snapshot_manifest(
+                self._snapshot_manifest, expected_components=_SESSION_COMPONENT_FILES)
             self._snapshot_manifest_raw = CI.canonical_bytes(
                 self._snapshot_manifest)
             self._environment = ADAPTER._scrubbed_environment(environment)

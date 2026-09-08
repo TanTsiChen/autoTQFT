@@ -68,6 +68,20 @@ document requested by the task, with no surrounding prose.
 _LOCAL_CODEX_TOOLS = (
     "codex-cli-runtime-tools-not-enumerated-zero-use-required",
 )
+# These are invocation-only limits, not edits to the user's Codex home. An
+# empty working directory alone does not suppress global instructions/memory.
+# The minimum positive skill-catalog budget omits local skill descriptions;
+# ordinary Codex runtime instructions remain, unlike a bare API request.
+_LOCAL_CODEX_CONTEXT_CONFIG = (
+    "project_doc_max_bytes=0",
+    "memories.use_memories=false",
+    "memories.generate_memories=false",
+    "skills.max_context_tokens=1",
+    "features.plugins=false",
+    "features.hooks=false",
+    "agents.enabled=false",
+    'web_search="disabled"',
+)
 _LOCAL_CODEX_ENVIRONMENT_KEYS = frozenset({
     "CODEX_HOME", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "NO_PROXY",
     "PATH", "SHELL", "SSL_CERT_DIR", "SSL_CERT_FILE", "TERM", "TMPDIR",
@@ -95,6 +109,9 @@ _CODEX_EVENT_TYPES = frozenset({
     "turn.completed",
 })
 _CODEX_ITEM_TYPES = frozenset({"reasoning", "agent_message"})
+_OMITTED_SKILLS_WARNING = re.compile(
+    r"Exceeded skills context budget\. All skill descriptions were removed and "
+    r"[0-9]+ additional skills were not included in the model-visible skills list\.")
 
 
 class PointedBicharacterProposerRejected(ValueError):
@@ -370,7 +387,14 @@ def _local_notice(message):
         return
 
 
-def _validate_codex_events(raw, final_text):
+def validate_local_codex_events(raw, final_text):
+    """Check one complete zero-tool trace, without executing or accepting a proposal.
+
+    The invocation's deliberate skill-catalog omission can emit a nonfatal
+    error item. Only that exact pre-message warning is allowed; other errors,
+    unknown items, incomplete turns and attempted tools still fail closed.
+    This pure check also applies to an immutable captured generation.
+    """
     try:
         lines = raw.decode("utf-8").splitlines()
     except (AttributeError, UnicodeError) as exc:
@@ -380,6 +404,7 @@ def _validate_codex_events(raw, final_text):
         _reject("local Codex event stream is absent")
     counts = {name: 0 for name in _CODEX_EVENT_TYPES}
     completed_messages = []
+    omitted_skills_warning = False
     for line in lines:
         try:
             event = json.loads(line)
@@ -393,6 +418,16 @@ def _validate_codex_events(raw, final_text):
         if event_type in {"item.started", "item.completed"}:
             item = event.get("item")
             item_type = item.get("type") if type(item) is dict else None
+            if item_type == "error":
+                message = item.get("message")
+                if (event_type != "item.completed" or omitted_skills_warning or
+                        completed_messages or counts["turn.started"] != 1 or
+                        set(item) != {"id", "type", "message"} or
+                        type(message) is not str or
+                        _OMITTED_SKILLS_WARNING.fullmatch(message) is None):
+                    _reject("local Codex emitted an error item")
+                omitted_skills_warning = True
+                continue
             if item_type not in _CODEX_ITEM_TYPES:
                 _reject("local Codex used or attempted a tool")
             if event_type == "item.completed" and item_type == "agent_message":
@@ -611,12 +646,15 @@ def run_local_contract(
                     continue
                 final_path = scratch / ("last-message-%d.json" % ordinal)
                 arguments = [
-                    codex, "exec", "--ephemeral", "--ignore-user-config",
+                    codex, "exec", "--strict-config", "--ephemeral",
+                    "--ignore-user-config",
                     "--ignore-rules", "--skip-git-repo-check", "--sandbox",
                     "read-only", "--color", "never", "--json",
                     "--output-schema", os.fspath(output_schema),
                     "--output-last-message", os.fspath(final_path),
-                    "--model", model, "--cd", os.fspath(workspace), "-",
+                    "--model", model, "--cd", os.fspath(workspace),
+                    *[argument for setting in _LOCAL_CODEX_CONTEXT_CONFIG
+                      for argument in ("-c", setting)], "-",
                 ]
                 _local_notice("starting bounded local request with " + codex)
                 result = _runner(
@@ -646,7 +684,7 @@ def run_local_contract(
                 except UnicodeError as exc:
                     raise PointedBicharacterProposerRejected(
                         "local Codex output is not UTF-8") from exc
-                _validate_codex_events(result.stdout, final_text)
+                validate_local_codex_events(result.stdout, final_text)
                 _local_notice("accepted zero-tool response from " + codex)
                 accepted = codex, version, raw_output
                 break

@@ -6,7 +6,7 @@ module Spine
 
 include(joinpath(@__DIR__, "Solve.jl"))
 include(joinpath(@__DIR__, "GaugeClasses.jl"))
-include(joinpath(@__DIR__, "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "SpecIO.jl"))
 include(joinpath(@__DIR__, "ScalarIdentity.jl"))
 using .Solve, .GaugeClasses
 const CanonicalIdentity = ScalarIdentity.CanonicalIdentity
@@ -123,10 +123,10 @@ end
 const SCALAR_GAUGE_SIGNATURE_SCHEMA =
     ScalarIdentity.SCALAR_GAUGE_SIGNATURE_SCHEMA
 
-_ser_q(v) = Solve._serialize_qqbar(v)
-_ser_tab(vals) = Solve._cjson([_ser_q(v) for v in vals])
-_inv_sorted(sig) = sort([_ser_q(v) for v in sig[2]]; by = Solve._cjson)
-_sid(parts) = "SP-" * SHA.bytes2hex(SHA.sha256(Solve._cjson(parts)))[1:16]
+_ser_q(v) = Solve.Verify.Exact.serialize_qqbar(v)
+_ser_tab(vals) = Solve.canonical_json([_ser_q(v) for v in vals])
+_inv_sorted(sig) = sort([_ser_q(v) for v in sig[2]]; by = Solve.canonical_json)
+_sid(parts) = "SP-" * SHA.bytes2hex(SHA.sha256(Solve.canonical_json(parts)))[1:16]
 
 _canonical_based_ring_layout(labels, unit, Nrows) =
     ScalarIdentity._canonical_based_ring_layout(labels, unit, Nrows)
@@ -304,7 +304,7 @@ function _load_evidence_validity(kb)
             String(k) => v for (k, v) in event
             if String(k) != "event_id")
         expected_id = "EV-" * SHA.bytes2hex(
-            SHA.sha256(Solve._cjson(body)))[1:24]
+            SHA.sha256(Solve.canonical_json(body)))[1:24]
         String(event["event_id"]) == expected_id ||
             error("evidence-validity event ID does not bind its content")
         previous = get!(subject_payloads, subject, payload)
@@ -322,7 +322,7 @@ orbit; the canonical form = minimal serialized (zero-pattern, ORDERED invariant 
 sweep.  Ordered -- NOT the sorted multiset, which collides distinct classes (found on
 FR_3_1_0_1: two orbits, one hash).  Feeds the spine id (D5)."""
 function _canon_sig(own_sig, relabeled)
-    cands = [Solve._cjson([Int[b ? 1 : 0 for b in s[1]], [_ser_q(v) for v in s[2]]])
+    cands = [Solve.canonical_json([Int[b ? 1 : 0 for b in s[1]], [_ser_q(v) for v in s[2]]])
              for s in vcat([own_sig], [sg for (_, sg) in relabeled])]
     minimum(cands)
 end
@@ -331,7 +331,7 @@ end
 are SERIALIZED ONCE and merged by dict lookup -- never pairwise QQBar equality (the O(n²) exact
 comparison sweep was the FR_8_1_0_1 wall: ~4096 children ground a single core for hours)."""
 function _orbits(n, sigs, relabeled_sigs)
-    ser(s) = Solve._cjson([Int[b ? 1 : 0 for b in s[1]], [_ser_q(v) for v in s[2]]])
+    ser(s) = Solve.canonical_json([Int[b ? 1 : 0 for b in s[1]], [_ser_q(v) for v in s[2]]])
     par = collect(1:n)
     find(i) = (while par[i] != i; i = par[i]; end; i)
     idx = Dict{String,Vector{Int}}()
@@ -444,7 +444,7 @@ function mint_ring(ring, recs)
         _canonical_orbit_context(labels, unit, obj0["N"])
     rval(R) = Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys]
     for orbit in orbits
-        dkey(i) = (Solve._cjson(_inv_sorted(sigs[i])), _ser_tab(fval(Ftabs[i])))
+        dkey(i) = (Solve.canonical_json(_inv_sorted(sigs[i])), _ser_tab(fval(Ftabs[i])))
         repi = argmin(Dict(i => dkey(i) for i in orbit))
         canon = _canonical_f_orbit_signature(
             Ftabs[orbit[1]], canonical_context)
@@ -473,7 +473,7 @@ function mint_ring(ring, recs)
                                       Nemo.QQBarFieldElem[get(Rp, k, QQBAR(0)) for k in rkeys]), MJ, kcJ)
                   end) for σ in auts] for (fi, R, _) in kids]
         for jo in _orbits(length(kids), jsigs, jrel)
-            jd(i) = (Solve._cjson(_inv_sorted(jsigs[i])), _ser_tab(jval(kids[i][1], kids[i][2])))
+            jd(i) = (Solve.canonical_json(_inv_sorted(jsigs[i])), _ser_tab(jval(kids[i][1], kids[i][2])))
             jrep = argmin(Dict(i => jd(i) for i in jo))
             jfi, jR, _ = kids[jo[1]]
             jcanon = _canonical_joint_fr_orbit_signature(

@@ -4,11 +4,17 @@ import copy
 import hashlib
 import os
 import pickle
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from unittest import mock
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as EXECUTOR
+import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
+from autotqft.verification import closed_object as EXECUTOR
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,7 +25,7 @@ BASE_CLOSED_OBJECT_KERNEL_SHA256 = (
 def rejects(action, label):
     try:
         action()
-    except (TypeError, ValueError, RuntimeError):
+    except (OSError, TypeError, ValueError, RuntimeError):
         return
     raise AssertionError("closed-object executor accepted " + label)
 
@@ -81,6 +87,128 @@ def _exercise_progress_transport():
         EXECUTOR._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
         EXECUTOR._JULIA_SNAPSHOT_FILES)
+    for paths in (EXECUTOR._JULIA_SNAPSHOT_FILES, EXECUTOR._COMPONENT_FILES):
+        assert "prototype/jl/src/CoefficientFields.jl" in paths
+
+
+def _exercise_retention(execution):
+    implementation_id = execution.receipt["body"]["implementation"]["artifact_id"]
+    implementation_raw = execution.artifact_bytes(implementation_id)
+    HANDOFF._loads_closed_object_implementation(implementation_raw)
+    with tempfile.TemporaryDirectory(prefix="closed-object-retention-") as temporary:
+        destination = Path(temporary) / "complete"
+        retained = EXECUTOR.persist_closed_execution(execution, destination)
+        assert retained.receipt == execution.receipt
+        assert retained.artifact_ids == execution.artifact_ids
+        for artifact_id in execution.artifact_ids:
+            assert retained.artifact_bytes(artifact_id) == execution.artifact_bytes(artifact_id)
+        # Completed evidence is not attempt-resume state: a read must not
+        # require the current source fingerprint or run a fresh kernel.
+        with mock.patch.object(EXECUTOR, "_implementation_snapshot",
+                side_effect=AssertionError("reopen requested current source")), \
+                mock.patch.object(EXECUTOR, "_run_kernel",
+                side_effect=AssertionError("reopen reran category algebra")):
+            assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
+        rejects(lambda: EXECUTOR.persist_closed_execution(execution, destination),
+                "overwrite of completed evidence")
+        for path in destination.iterdir():
+            raw = path.read_bytes()
+            path.write_bytes(raw[:-1])
+            try:
+                rejects(lambda: EXECUTOR.reopen_closed_execution(destination),
+                        "truncated retained " + path.name)
+            finally:
+                path.write_bytes(raw)
+        extra = destination / "unbound.bin"
+        extra.write_bytes(b"unbound")
+        rejects(lambda: EXECUTOR.reopen_closed_execution(destination), "unbound extra file")
+        extra.unlink()
+        source = destination / "RECEIPT.json"
+        original = source.read_bytes()
+        source.unlink()
+        source.symlink_to(destination / next(p.name for p in destination.iterdir()))
+        rejects(lambda: EXECUTOR.reopen_closed_execution(destination), "symlinked root record")
+        source.unlink()
+        source.write_bytes(original)
+        interrupted = Path(temporary) / "interrupted"
+        write = EXECUTOR.EVIDENCE_FILES.write_bytes_new
+
+        def fail_root(path, raw):
+            if Path(path).name == "RECEIPT.json":
+                raise OSError("deliberate interruption before root publication")
+            return write(path, raw)
+
+        with mock.patch.object(EXECUTOR.EVIDENCE_FILES, "write_bytes_new", side_effect=fail_root):
+            rejects(lambda: EXECUTOR.persist_closed_execution(execution, interrupted),
+                    "interrupted root publication")
+        assert not (interrupted / "RECEIPT.json").exists()
+        rejects(lambda: EXECUTOR.reopen_closed_execution(interrupted), "incomplete retained closure")
+        assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
+
+        body = execution.receipt["body"]
+        wrong_receipt = CONTRACT.build_primary_object_receipt(
+            subject=body["subject"], proposition_profile=body["proposition_profile"],
+            verification_route_profile=body["verification_route_profile"],
+            runtime_contract=body["runtime_contract"], implementation=body["implementation"],
+            component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
+            execution_trace=[body["execution_trace"][0], dict(
+                body["execution_trace"][1], outcome="DISPROVED")], outcome="DISPROVED")
+        artifacts = {key: execution.artifact_bytes(key) for key in execution.artifact_ids
+                     if key != execution.receipt["receipt_id"]}
+        artifacts[wrong_receipt["receipt_id"]] = CI.canonical_bytes(wrong_receipt)
+        wrong = EXECUTOR.ClosedObjectExecution(CI.canonical_bytes(wrong_receipt), artifacts)
+        rejects(lambda: EXECUTOR.persist_closed_execution(wrong, Path(temporary) / "wrong"),
+                "reminted receipt contradicting its exact kernel")
+        assert not (Path(temporary) / "wrong").exists()
+
+
+def _exercise_matrix_cli():
+    with tempfile.TemporaryDirectory(prefix="closed-matrix-cli-") as temporary:
+        root = Path(temporary)
+        spec = root / "a4.spec.json"
+        subprocess.run([
+            os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no", "--threads=1",
+            "--project=" + os.environ["JULIA_VERIFY_PROJECT"],
+            os.path.join(HERE, "jl", "finite_group_matrix_rep_category_generate.jl"),
+            "Rep(A4)", str(spec)], check=True, stdout=subprocess.DEVNULL)
+        raw = spec.read_bytes()
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+        assert document["indexing"] == "multiplicity@v2"
+        assert max(row[3] for row in document["N"]) == 2
+        assert (len(document["N"]), len(document["F"]), len(document["R"])) == (19, 123, 15)
+        command = [sys.executable, "-B", EXECUTOR.__file__]
+        complete = subprocess.run(command + ["verify", str(spec), str(root / "verified")],
+                                  check=True, capture_output=True)
+        summary = CI.loads_exact_json(complete.stdout.decode("utf-8"))
+        assert summary["outcome"] == "PROVED"
+        assert summary["verification_route_profile"] == "exact-matrix-closed-object@v1"
+        assert summary["fresh_verification_executed"] is True
+        events = [CI.loads_exact_json(line[len("AUTOTQFT_PROGRESS "):])
+                  for line in complete.stderr.decode("utf-8").splitlines()
+                  if line.startswith("AUTOTQFT_PROGRESS ")]
+        assert any(event["phase"] == "MATRIX_PENTAGON" and event["state"] == "RETURNED"
+                   and event["unit_count"] == 1846 for event in events)
+        replay = subprocess.run(command + ["reopen", str(root / "verified")],
+                                check=True, capture_output=True)
+        replayed = CI.loads_exact_json(replay.stdout.decode("utf-8"))
+        assert replayed == dict(summary, fresh_verification_executed=False)
+        assert not replay.stderr and spec.read_bytes() == raw
+        assert EXECUTOR.reopen_closed_execution(root / "verified").receipt["body"][
+            "proposition_profile"] == "fusion-category-validity@v1"
+        braided = subprocess.run(command + ["verify", str(spec), str(root / "braided"),
+            "--profile", "braided_fusion_category"], check=True, capture_output=True)
+        assert CI.loads_exact_json(braided.stdout.decode("utf-8"))["outcome"] == "PROVED"
+        braided_receipt = EXECUTOR.reopen_closed_execution(root / "braided").receipt
+        assert braided_receipt["body"]["proposition_profile"] == "braided-fusion-category-validity@v1"
+        assert braided_receipt["body"]["verification_route_profile"] == "exact-matrix-closed-object@v1"
+        assert len(braided_receipt["body"]["execution_trace"]) == 3
+        malformed = root / "malformed.json"
+        malformed.write_bytes(b"{}")
+        failure = subprocess.run(command + ["verify", str(malformed), str(root / "invalid")],
+                                 check=False, capture_output=True)
+        assert failure.returncode == 2
+        invalid = EXECUTOR.reopen_closed_execution(root / "invalid")
+        assert invalid.receipt["body"]["outcome"] == "INPUT_INVALID"
 
 
 def main():
@@ -146,6 +274,7 @@ def main():
         assert exact_kernel["outcome"] == "PROVED"
         assert exact_kernel["indexing"] == "scalar@v1"
         assert exact_kernel["solver_invoked"] is False
+        _exercise_retention(execution)
 
         family = FAMILY.build_frozen_parent_family(
             body["proposition_profile"], [{
@@ -178,6 +307,16 @@ def main():
             lambda: copy.copy(execution),
             "a copyable execution capability")
 
+        narrow = EXECUTOR.execute_closed_presentation(
+            subject, subject_raw, "braided_fusion_category", scalar_only=True)
+        assert narrow.artifact_bytes(kernel_reference["artifact_id"]) == kernel_raw
+        with tempfile.TemporaryDirectory(prefix="closed-scalar-retention-") as temp:
+            saved = EXECUTOR.persist_closed_execution(narrow, Path(temp) / "complete")
+            assert saved.receipt == narrow.receipt
+        rejects(lambda: EXECUTOR.execute_closed_presentation(
+            subject, subject_raw, "fusion_category", scalar_only=True),
+            "fusion-only claim through a braided-only kernel")
+
         lower_execution = EXECUTOR.execute_closed_presentation(
             subject, subject_raw, "fusion_category")
         lower_receipt = lower_execution.receipt
@@ -188,7 +327,8 @@ def main():
             row["cost_class"]
             for row in lower_receipt["body"]["predicate_plan"]
         ] == ["C0_contract_bytes", "C4_global_coherence"]
-        exact_status = "exact scalar fusion-plus-braiding kernel"
+        _exercise_matrix_cli()
+        exact_status = "exact scalar and genuine-matrix CLI/retention kernels"
     else:
         exact_status = "structural-only runtime-unavailable control"
 

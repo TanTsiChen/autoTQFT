@@ -615,12 +615,13 @@
       "id": "governed_campaign_target_slices",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "C4 NOCAT, positive-strata, named FR, and current own-canon braided campaigns freeze finite target sets and make only target-set-local claims.",
-      "current_scope": "18 active C4 targets plus six exact invalidations; 23 positive-strata targets plus five deferred; current braided target manifest; named FR slice remains separate",
+      "summary": "C4 NOCAT, positive-strata, named FR, and bounded braided campaigns freeze finite target sets and make only target-set-local claims.",
+      "current_scope": "18 active C4 targets plus six exact invalidations; 23 positive-strata targets plus five deferred; current braided target manifest; named FR slice; the bounded cohort executor selects the complete three-record rank-one/two, four-record rank-three or ten-record rank-four cohort, never a prefix or operational rank cap",
       "locations": [
         "prototype/campaigns/c4_nocat_v2.json",
         "prototype/campaigns/positive_strata_v1.json",
         "prototype/campaigns/braided_multfree_v1.json",
+        "prototype/causal_discovery_bounded_multi_n_runner_core.py",
         "prototype/kac_peterson.py"
       ],
       "source_tokens": [
@@ -637,6 +638,14 @@
           "token": "\"finite_rank_window_exhaustion_claim\": false"
         },
         {
+          "path": "prototype/causal_discovery_bounded_multi_n_runner_core.py",
+          "token": "--rank"
+        },
+        {
+          "path": "prototype/causal_discovery_bounded_multi_n_runner_core.py",
+          "token": "choices=(2, 3, 4)"
+        },
+        {
           "path": "prototype/kac_peterson.py",
           "token": "Implemented determinations:"
         }
@@ -647,6 +656,7 @@
       "autonomous_db_action": "Use these campaigns to close named development obligations, then run a separate scope-generated clean-room campaign whose inputs are only the frozen release coordinates.",
       "required_tests": [
         "exact target and result partition",
+        "all three frozen cohort denominators, unsupported-rank rejection, exact pre-cut projections and occurrence-preserving identity in causal_discovery_bounded_multi_n_runner_core_test.py and causal_discovery_bounded_rank2_pilot_test.py",
         "whole-set witness replay",
         "assertions forbidding rank-window and external-union claims"
       ]
@@ -1049,6 +1059,7 @@
       "locations": [
         "prototype/db_schema.py",
         "prototype/jl/src/Exact.jl",
+        "prototype/jl/src/SpecIO.jl",
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/Solve.jl",
         "prototype/jl/gate_test.jl",
@@ -1062,7 +1073,7 @@
           "token": "const EXACT_ROOT_ORDER = \"real_imag_lex_exact@v1\""
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/SpecIO.jl",
           "token": "\"schema\" => \"spec@v3\""
         },
         {
@@ -1070,11 +1081,11 @@
           "token": "def load_spec_document(path)"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
-          "token": "function load_spec_document(path)"
+          "path": "prototype/jl/src/SpecIO.jl",
+          "token": "load_spec_document(path) = parse_exact_json(read(path, String))"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
+          "path": "prototype/jl/src/SpecIO.jl",
           "token": "struct SpecificationInputError <: Exception"
         },
         {
@@ -1153,11 +1164,11 @@
       "source_tokens": [
         {
           "path": "prototype/jl/src/Spine.jl",
-          "token": "_sid(parts) = \"SP-\" * SHA.bytes2hex(SHA.sha256(Solve._cjson(parts)))[1:16]"
+          "token": "_sid(parts) = \"SP-\" * SHA.bytes2hex(SHA.sha256(Solve.canonical_json(parts)))[1:16]"
         },
         {
           "path": "prototype/jl/src/Spine.jl",
-          "token": "SHA.sha256(Solve._cjson(body)))[1:24]"
+          "token": "SHA.sha256(Solve.canonical_json(body)))[1:24]"
         },
         {
           "path": "prototype/kb_spine.py",
@@ -1309,6 +1320,7 @@
       "current_scope": "Int8 L0 tensor storage plus host-native Int addressability; exact coefficients otherwise commonly use BigInt. The public v3 spec loader has a tested typed capability residual, not a mathematical-invalid verdict, for a valid multiplicity above typemax(Int)",
       "locations": [
         "prototype/jl/src/Enumerate.jl",
+        "prototype/jl/src/SpecIO.jl",
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/Solve.jl",
         "prototype/jl/src/Witness.jl"
@@ -1319,7 +1331,7 @@
           "token": "Nv::Array{Int8,3}"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
+          "path": "prototype/jl/src/SpecIO.jl",
           "token": "function _machine_integer(x, what)"
         },
         {
@@ -1913,20 +1925,20 @@
       "summary": "A conductor search through 60 tries the convenient cyclotomic representation first. A miss enters a general embedded primitive number field with no finite primitive-coefficient search bound.",
       "current_scope": "cyclotomic_route_max_conductor=60",
       "locations": [
-        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/CoefficientFields.jl",
         "prototype/jl/src/Witness.jl"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "cyclotomic_route_max_conductor = 60"
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "deliberately no finite coefficient-search bound"
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "function primitive_coefficient_home(values;"
         }
       ],
@@ -2625,7 +2637,7 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Per-candidate, per-ring, per-spec, and per-chunk time budgets; memory envelopes; and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog.",
-      "current_scope": "many development manifests use 1800 or 3600 seconds and an advisory 8 GiB envelope; zero or absent optional watchdog values disable their declared operational stops; final validation is required to relax or disable installed stops",
+      "current_scope": "Current development designs for approximately 32 GB per complete heavy task including workers, with small controlled overruns and aggregate host-headroom review. The 8 GiB toy-machine profile and older 3/12-GiB benchmark targets are not launch vetoes or automatic stopping thresholds. Distinguish explicit task-specific host-safety stops from cost targets; zero or absent optional watchdog values disable their declared stops. Historical launchers retain their original behavior and must not be reused blindly.",
       "locations": [
         "prototype/ring_pipeline.py",
         "prototype/nocat_recert.py",
@@ -2692,7 +2704,7 @@
       "controls": [],
       "miss_semantics": "TIMEOUT_BUDGET, MEM_BUDGET, RUNNER_ERROR, or UNRESOLVED; the calculation remains an active obligation.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Use the 8 GiB theory profile only to expose poor complexity and waste. At final clean-room validation, relax/disable resource budgets, retain telemetry and host safety, and require zero resource exits.",
+      "autonomous_db_action": "Use the toy profile only to expose complexity and waste, not to delay current complete scientific work. Apply the current development budget and host-safety policy in docs/INSTALL_AND_OPERATE.md; preserve historical cost outcomes rather than rewriting them. Final complete-set validation still requires zero unresolved resource exits; a resource stop never changes the mathematical proposition.",
       "required_tests": [
         "zero sentinel disables the watchdog",
         "resource exit cannot enter a definitive partition",
@@ -2835,17 +2847,17 @@
       "summary": "A conductor-60 coefficient-field ceiling formerly restricted scalar hexagon completeness. It was replaced by a route-only cyclotomic preference plus an exact general embedded-field fallback.",
       "current_scope": "60 is representation routing only",
       "locations": [
-        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/CoefficientFields.jl",
         "prototype/jl/src/Witness.jl",
         "docs/reports/theory-algorithm-audit-2026-07-24.md"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "The finite cyclotomic conductor search is a routing preference only"
         },
         {
-          "path": "prototype/jl/src/Solve.jl",
+          "path": "prototype/jl/src/CoefficientFields.jl",
           "token": "function primitive_coefficient_home(values;"
         }
       ],

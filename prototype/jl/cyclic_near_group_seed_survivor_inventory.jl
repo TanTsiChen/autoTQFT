@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 """Reopen one complete Z5 seed arm and emit its exact survivor inventory."""
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -24,7 +24,7 @@ using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedExperimentArtifact
 using .CyclicNearGroupSeedSurvivorInventory
 using .ScientificExactVerifierProgress
-using .Solve
+using .Verify
 
 length(ARGS) == 5 || error(
     "usage: cyclic_near_group_seed_survivor_inventory.jl " *
@@ -77,4 +77,4 @@ summary = Dict{String,Any}(
     "category_identity_authority" => false,
     "negative_authority" => false,
 )
-print(stdout, Solve._cjson(summary), "\n")
+print(stdout, Verify.SpecIO.canonical_json(summary), "\n")

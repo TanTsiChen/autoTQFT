@@ -47,20 +47,22 @@ def _matrix_key(entry):
             "alpha", "beta", "gamma", "delta")])
 
 
-def _pointed_n(order):
-    labels = ["g%d" % value for value in range(order)]
+def _pointed_n(order, *, source_order=None, names=None):
+    source_order = list(range(order)) if source_order is None else source_order
+    names = {value: "g%d" % value for value in range(order)} if names is None else names
+    labels = [names[value] for value in source_order]
     coefficients = []
-    for a in range(order):
-        for b in range(order):
+    for a in source_order:
+        for b in source_order:
             coefficients.extend(
                 1 if c == (a + b) % order else 0
-                for c in range(order))
+                for c in source_order)
     document = {
         "schema": N.BLOB_SCHEMA,
         "encoding_profile": N.DENSE_ENCODING,
         "basis_labels": labels,
-        "unit_label": labels[0],
-        "dual_labels": [labels[(-value) % order] for value in range(order)],
+        "unit_label": names[0],
+        "dual_labels": [names[(-value) % order] for value in source_order],
         "coordinate_order": N.COORDINATE_ORDER,
         "fusion_convention": N.FUSION_CONVENTION,
         "value_language": N.VALUE_LANGUAGE,
@@ -88,8 +90,8 @@ def _zeta3(exponent):
     }
 
 
-def _pointed_entries(order, value):
-    labels = ["g%d" % item for item in range(order)]
+def _pointed_entries(order, value, *, names=None):
+    labels = ["g%d" % item for item in range(order)] if names is None else names
     entries = []
     for a in range(1, order):
         for b in range(1, order):
@@ -238,6 +240,49 @@ def _n_from_spec(spec):
         decoding["logical_presentation"])
     assert proposition["payload"]["outcome"] == "PROVED_VALID"
     return decoding["logical_presentation"], proposition
+
+
+def _scalar_spec(logical):
+    """Transport a complete F test fixture; this is not a runtime adapter."""
+    F.validate_logical_presentation_identity(logical)
+    payload = logical["payload"]
+    parent = payload["n_logical_presentation"]["payload"]
+    assert all(value <= 1 for value in parent["coefficients"])
+    labels, unit = payload["basis_labels"], payload["unit_label"]
+    tokens = {label: "o%d" % index for index, label in enumerate(labels)}
+    rank = len(labels)
+    rows = [
+        [tokens[a], tokens[b], tokens[c], value]
+        for (a, b, c), value in zip(
+            ((a, b, c) for a in labels for b in labels for c in labels),
+            parent["coefficients"])
+        if value > 0]
+    assert len(parent["coefficients"]) == rank ** 3
+    table = {}
+    for entry in payload["coordinates"]:
+        if unit in (entry["a"], entry["b"], entry["c"]):
+            continue
+        assert all(entry[field] == 1 for field in ("alpha", "beta", "gamma", "delta"))
+        key = "|".join(tokens[entry[field]] for field in ("a", "b", "c", "d", "e", "f"))
+        assert key not in table
+        table[key] = copy.deepcopy(entry["value"])
+    assert len(table) == payload["independent_nonunit_coordinate_count"]
+    return DBS.validate_spec_v3({
+        "schema": "spec@v3", "indexing": "scalar@v1",
+        "ring": "parent-bound-scalar-f-artifact",
+        "cat": "proved-valid-candidate-presentation",
+        "labels": list(tokens.values()), "unit": tokens[unit],
+        "N": rows, "F": table, "R": {},
+        "unrecognised": [], "multiplicity_free": True})
+
+
+def _matrix_logical_presentation():
+    with open(os.path.join(HERE, "fixtures", "a4_neargroup_classification_certificate.json"),
+              encoding="utf-8") as handle:
+        spec = json.load(handle)["classes"][0]["representative_spec"]
+    parent, _proposition = _n_from_spec(spec)
+    document = F.blob_document_from_spec_v3(spec, parent)
+    return F.decode_f_blob(CI.canonical_bytes(document))["logical_presentation"]
 
 
 def main():

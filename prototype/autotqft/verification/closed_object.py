@@ -1,21 +1,24 @@
 """Typed primary verifier for one frozen closed ``spec@v3`` presentation.
 
-This candidate executor is the real producer for ADR 0039
-``one_closed_presentation`` receipts.  It selects no unknown coordinates and
-invokes no solver.  Scalar and genuine-multiplicity inputs share the same
-contract while the exact Julia kernel selects the appropriate local algebra
-from the explicit indexing field.
+Scalar and genuine-multiplicity consumers share execution and retained evidence.
+The narrow scalar-only route and general matrix route keep their qualified
+native kernels; neither selects unknown coordinates or invokes a solver.
 """
 
+import argparse
 import hashlib
 import os
+from pathlib import Path
+import stat
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as EVIDENCE_FILES
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
-import exact_runtime_attestation as RUNTIME
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.backends import exact_runtime as RUNTIME
 
 
 KERNEL_SCHEMA = "scientific-closed-object-kernel@v1-candidate"
@@ -26,23 +29,23 @@ IMPLEMENTATION_SCHEMA = (
 IMPLEMENTATION_AUTHORITY = (
     "candidate_primary_closed_object_no_solver_no_set_no_writer")
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_REPO = os.path.dirname(_HERE)
-_DRIVER = os.path.join(
-    _HERE, "jl", "scientific_closed_object_driver.jl")
+_PROTOTYPE = Path(__file__).resolve().parents[2]
+_REPO = _PROTOTYPE.parent
 
-_PROPOSITION_PROFILES = {
+PROPOSITION_PROFILES = {
     "fusion_category": "fusion-category-validity@v1",
     "braided_fusion_category": "braided-fusion-category-validity@v1",
 }
 _COMPONENT_FILES = (
-    "prototype/solver_verifier_object_executor.py",
+    "prototype/autotqft/verification/closed_object.py",
+    "prototype/autotqft/evidence/files.py",
     "prototype/autotqft/verification/environment.py",
-    "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/theory_boundary_registry.json",
-    "prototype/exact_runtime_attestation.py",
+    "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/jl/scientific_closed_object_driver.jl",
@@ -53,6 +56,8 @@ _COMPONENT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
 )
 _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/scientific_closed_object_driver.jl",
@@ -61,7 +66,22 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
 )
+_SCALAR_JULIA_FILES = (
+    "prototype/jl/scalar_closed_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
+    "prototype/jl/exact_runtime_probe.jl",
+    "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/ClosedScalar.jl",
+)
+_IMPLEMENTATION_PROFILES = {
+    False: "exact-spec-v3-scalar-or-multiplicity-closed-object@v1",
+    True: "exact-spec-v3-scalar-braided-closed-object@v1",
+}
 _OUTCOMES = {
     "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
     "UNRESOLVED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE",
@@ -95,26 +115,33 @@ def _component_reference(relative, raw):
         "implementation-source@v1")
     media_type = (
         "application/json" if suffix == "json" else "text/plain")
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "closed-object-component-sha256-" + logical_digest,
         artifact_schema, raw, media_type=media_type)
 
 
-def _implementation_snapshot():
+def _implementation_snapshot(*, scalar_only=False):
     raw_by_file = {}
     rows = []
-    for relative in _COMPONENT_FILES:
-        raw = open(os.path.join(_REPO, relative), "rb").read()
+    files = [path for path in _COMPONENT_FILES if path not in _JULIA_SNAPSHOT_FILES]
+    files.extend(_SCALAR_JULIA_FILES if scalar_only else _JULIA_SNAPSHOT_FILES)
+    for relative in files:
+        raw = (_REPO / relative).read_bytes()
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
             "artifact": _component_reference(relative, raw),
         })
+    return (*_implementation_document(rows, scalar_only=scalar_only), raw_by_file)
+
+
+def _implementation_document(rows, *, scalar_only=False):
+    """The same recorded v1 contract serves production and persisted replay."""
+    rows = list(rows)
     rows.sort(key=lambda row: row["logical_name"])
     body = {
         "authority": IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-spec-v3-scalar-or-multiplicity-closed-object@v1"),
+        "implementation_profile": _IMPLEMENTATION_PROFILES[scalar_only],
         "components": rows,
         "unknown_coordinates_selected": False,
         "solver_invoked": False,
@@ -138,22 +165,16 @@ def _implementation_snapshot():
         "body": body,
     }
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         implementation_id, IMPLEMENTATION_SCHEMA, raw)
     closure = sorted(
         [row["artifact"] for row in rows],
         key=lambda reference: reference["artifact_id"])
-    return document, raw, reference, closure, raw_by_file
+    return document, raw, reference, closure
 
 
-def _scrubbed_environment(environment, implementation_snapshot):
-    return VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment,
-        registry_raw=implementation_snapshot[
-            "prototype/theory_boundary_registry.json"])
-
-
-def _implementation_failure(profile, detail):
+def implementation_failure(profile, detail):
+    """An operational failure is a typed kernel non-proof, never a refutation."""
     return {
         "schema": KERNEL_SCHEMA,
         "scope": KERNEL_SCOPE,
@@ -180,11 +201,11 @@ def _implementation_failure(profile, detail):
 
 def _run_kernel(
         subject_raw, categorical_profile, runtime_attestation, *,
-        implementation_snapshot, environment):
+        implementation_snapshot, environment, scalar_only=False):
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
-        return _implementation_failure(
+        return implementation_failure(
             categorical_profile,
             "the pinned exact closed-object runtime is unavailable")
     with tempfile.TemporaryDirectory(
@@ -197,14 +218,15 @@ def _run_kernel(
         with open(runtime_path, "xb") as handle:
             handle.write(CI.canonical_bytes(runtime_attestation))
         snapshot_root = os.path.join(temporary, "jl")
-        for relative in _JULIA_SNAPSHOT_FILES:
+        for relative in (_SCALAR_JULIA_FILES if scalar_only else _JULIA_SNAPSHOT_FILES):
             suffix = relative.removeprefix("prototype/jl/")
             target = os.path.join(snapshot_root, *suffix.split("/"))
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, "xb") as handle:
                 handle.write(implementation_snapshot[relative])
         driver = os.path.join(
-            snapshot_root, "scientific_closed_object_driver.jl")
+            snapshot_root, "scalar_closed_driver.jl" if scalar_only else
+            "scientific_closed_object_driver.jl")
         try:
             completed = subprocess.run(
                 [
@@ -228,18 +250,18 @@ def _run_kernel(
                 stderr=None,
             )
         except OSError:
-            return _implementation_failure(
+            return implementation_failure(
                 categorical_profile,
                 "the exact closed-object process could not start")
         if completed.returncode != 0 or not os.path.isfile(output_path):
-            return _implementation_failure(
+            return implementation_failure(
                 categorical_profile,
                 "the exact closed-object process did not emit a result")
-        raw = open(output_path, "rb").read()
         try:
+            raw = Path(output_path).read_bytes()
             return CI.loads_exact_json(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return _implementation_failure(
+        except (OSError, UnicodeError, ValueError):
+            return implementation_failure(
                 categorical_profile,
                 "the exact closed-object result was not exact JSON")
 
@@ -253,7 +275,12 @@ def _validate_stage(stage, label):
         raise ClosedObjectRejected(label + " kernel detail is absent")
 
 
-def validate_closed_object_kernel(kernel, categorical_profile):
+def validate_closed_object_kernel(kernel, categorical_profile, *, scalar_only=False):
+    """Check the complete stage trace, profile and absence of extra authority."""
+    if categorical_profile not in PROPOSITION_PROFILES:
+        raise ClosedObjectRejected("unsupported closed-object profile")
+    if scalar_only and categorical_profile != "braided_fusion_category":
+        raise ClosedObjectRejected("scalar-only kernel requires the braided profile")
     required = {
         "schema", "scope", "categorical_profile", "indexing", "contract",
         "fusion", "braided", "outcome", "detail",
@@ -287,13 +314,16 @@ def validate_closed_object_kernel(kernel, categorical_profile):
     contract_outcome = kernel["contract"]["outcome"]
     if contract_outcome != "PROVED":
         if (kernel["fusion"] is not None or kernel["braided"] is not None or
-                kernel["outcome"] != contract_outcome):
+                kernel["outcome"] != contract_outcome or
+                (scalar_only and kernel["indexing"] != "UNKNOWN")):
             raise ClosedObjectRejected(
                 "closed-object kernel continued after contract failure")
         return kernel
     if kernel["indexing"] == "UNKNOWN" or kernel["fusion"] is None:
         raise ClosedObjectRejected(
             "closed-object kernel omitted its fusion predicate")
+    if scalar_only and kernel["indexing"] != "scalar@v1":
+        raise ClosedObjectRejected("scalar-only kernel changed its indexing")
     _validate_stage(kernel["fusion"], "fusion")
     fusion_outcome = kernel["fusion"]["outcome"]
     if fusion_outcome != "PROVED":
@@ -317,20 +347,23 @@ def validate_closed_object_kernel(kernel, categorical_profile):
     return kernel
 
 
-def _kernel_reference(kernel):
+def kernel_reference(kernel):
+    """Bind the exact native result bytes shared by single and batch consumers."""
     raw = CI.canonical_bytes(kernel)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "closed-object-kernel-sha256-" + _sha256(raw),
         KERNEL_SCHEMA, raw), raw
 
 
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 
-def _route(indexing):
+def _route(indexing, *, scalar_only=False):
+    if scalar_only:
+        return "exact-scalar-closed-object@v1"
     return {
         "scalar@v1": "exact-scalar-closed-object@v1",
         "multiplicity@v2": "exact-matrix-closed-object@v1",
@@ -338,7 +371,8 @@ def _route(indexing):
     }[indexing]
 
 
-def _plan_and_trace(kernel, kernel_reference):
+def plan_and_trace(kernel, kernel_reference):
+    """Account for every required stage and the first non-proof, without solving."""
     plan = [{
         "predicate_id": "contract",
         "cost_class": "C0_contract_bytes",
@@ -384,6 +418,28 @@ def _plan_and_trace(kernel, kernel_reference):
     return plan, trace
 
 
+def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=False):
+    """Join a recorded receipt to its complete exact kernel, without new algebra."""
+    receipt = RECEIPT.loads_exact_document(receipt_raw)
+    kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
+    validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
+    reference, expected_raw = kernel_reference(kernel)
+    if expected_raw != kernel_raw:
+        raise ClosedObjectRejected("retained kernel is not canonical exact JSON")
+    body = receipt["body"]
+    plan, trace = plan_and_trace(kernel, reference)
+    expected = RECEIPT.build_primary(
+        subject=body["subject"], proposition_profile=PROPOSITION_PROFILES[categorical_profile],
+        verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only),
+        runtime_contract=body["runtime_contract"], implementation=body["implementation"],
+        component_closure=body["component_closure"], predicate_plan=plan,
+        execution_trace=trace, outcome=kernel["outcome"])
+    if expected != receipt:
+        raise ClosedObjectRejected("retained receipt differs from its complete kernel trace")
+    return {"receipt": receipt, "receipt_raw": receipt_raw, "kernel": kernel,
+            "kernel_raw": kernel_raw, "kernel_reference": reference}
+
+
 def _add_artifact(store, reference, raw):
     artifact_id = reference["artifact_id"]
     prior = store.get(artifact_id)
@@ -416,7 +472,7 @@ class ClosedObjectExecution:
 
     @property
     def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
+        return RECEIPT.loads_exact_document(self._receipt_raw)
 
     @property
     def artifact_ids(self):
@@ -432,15 +488,17 @@ class ClosedObjectExecution:
 
 def execute_closed_presentation(
         subject_reference, subject_raw, categorical_profile, *,
-        environment=None):
+        environment=None, scalar_only=False):
     """Check exactly one complete presentation and mint one scoped receipt."""
-    if categorical_profile not in _PROPOSITION_PROFILES:
+    if categorical_profile not in PROPOSITION_PROFILES:
         raise ClosedObjectRejected("unsupported closed-object profile")
+    if type(scalar_only) is not bool or (scalar_only and categorical_profile != "braided_fusion_category"):
+        raise ClosedObjectRejected("scalar-only execution requires the braided profile")
     if not isinstance(subject_raw, bytes):
         raise ClosedObjectRejected("closed-object subject bytes are not frozen")
     try:
-        CONTRACT.validate_artifact_reference(subject_reference)
-        expected_subject = CONTRACT.artifact_reference(
+        REFERENCE.validate(subject_reference)
+        expected_subject = REFERENCE.build(
             subject_reference["artifact_id"],
             subject_reference["artifact_schema"],
             subject_raw,
@@ -452,15 +510,14 @@ def execute_closed_presentation(
         raise ClosedObjectRejected(
             "closed-object subject bytes differ from their reference")
     (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = _scrubbed_environment(
-        environment, implementation_snapshot)
+     component_closure, implementation_snapshot) = _implementation_snapshot(scalar_only=scalar_only)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
             observation_context=(
                 "single_closed_presentation_primary_process"),
-            operational_timeout_seconds=None,
             repo=_REPO)
     except (OSError, ValueError) as exc:
         raise ClosedObjectUnavailable(
@@ -468,15 +525,15 @@ def execute_closed_presentation(
     kernel = _run_kernel(
         subject_raw, categorical_profile, runtime,
         implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment)
-    validate_closed_object_kernel(kernel, categorical_profile)
-    kernel_reference, kernel_raw = _kernel_reference(kernel)
+        environment=scientific_environment, scalar_only=scalar_only)
+    validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
+    kernel_ref, kernel_raw = kernel_reference(kernel)
     runtime_reference, runtime_raw = _runtime_reference(runtime)
-    plan, trace = _plan_and_trace(kernel, kernel_reference)
-    receipt = CONTRACT.build_primary_object_receipt(
+    plan, trace = plan_and_trace(kernel, kernel_ref)
+    receipt = RECEIPT.build_primary(
         subject=subject_reference,
-        proposition_profile=_PROPOSITION_PROFILES[categorical_profile],
-        verification_route_profile=_route(kernel["indexing"]),
+        proposition_profile=PROPOSITION_PROFILES[categorical_profile],
+        verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only),
         runtime_contract=runtime_reference,
         implementation=implementation_reference,
         component_closure=component_closure,
@@ -493,8 +550,166 @@ def execute_closed_presentation(
         _add_artifact(
             artifacts, row["artifact"],
             implementation_snapshot[row["logical_name"]])
-    _add_artifact(artifacts, kernel_reference, kernel_raw)
+    _add_artifact(artifacts, kernel_ref, kernel_raw)
     receipt_raw = CI.canonical_bytes(receipt)
     _add_artifact(
-        artifacts, CONTRACT.document_reference(receipt), receipt_raw)
+        artifacts, RECEIPT.document_reference(receipt), receipt_raw)
     return ClosedObjectExecution(receipt_raw, artifacts)
+
+
+def _receipt_artifact_references(receipt):
+    body = receipt["body"]
+    references = {}
+    for reference in (
+            [body["subject"], body["runtime_contract"], body["implementation"]] +
+            body["component_closure"] +
+            [reference for row in body["execution_trace"]
+             for reference in row["evidence_artifacts"]]):
+        identity = reference["artifact_id"]
+        if identity in references and references[identity] != reference:
+            raise ClosedObjectRejected("receipt assigns unequal references to one identity")
+        references[identity] = reference
+    return references
+
+
+def _resolve_recorded_execution(receipt_raw, read_artifact):
+    """Resolve recorded evidence; do not rerun algebra or grant new authority."""
+    receipt = RECEIPT.loads_exact_document(receipt_raw)
+    if receipt["schema"] != RECEIPT.SCHEMA:
+        raise ClosedObjectRejected("retained root is not a verification receipt")
+    body = receipt["body"]
+    if body["verifier_role"] != "primary_exact" or body["verification_scope"] != "one_closed_presentation":
+        raise ClosedObjectRejected("retained receipt is not one primary closed object")
+    references = _receipt_artifact_references(receipt)
+    artifacts = {}
+    for reference in references.values():
+        raw = read_artifact(reference)
+        if REFERENCE.build(reference["artifact_id"], reference["artifact_schema"],
+                raw, media_type=reference["media_type"]) != reference:
+            raise ClosedObjectRejected("retained artifact bytes changed")
+        _add_artifact(artifacts, reference, raw)
+    kernel_references = [reference for reference in references.values()
+                         if reference["artifact_schema"] == KERNEL_SCHEMA]
+    if len(kernel_references) != 1:
+        raise ClosedObjectRejected("retained receipt must resolve one exact kernel result")
+    kernel_ref = kernel_references[0]
+    kernel_raw = artifacts[kernel_ref["artifact_id"]]
+    kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
+    implementation_raw = artifacts[body["implementation"]["artifact_id"]]
+    implementation = CI.loads_exact_json(implementation_raw.decode("utf-8"))
+    implementation_profile = implementation["body"]["implementation_profile"]
+    if implementation_profile not in _IMPLEMENTATION_PROFILES.values():
+        raise ClosedObjectRejected("retained implementation profile is unknown")
+    scalar_only = implementation_profile == _IMPLEMENTATION_PROFILES[True]
+    validate_proof(receipt_raw, kernel_raw, kernel["categorical_profile"], scalar_only=scalar_only)
+    rows = implementation["body"]["components"]
+    expected_document, expected_raw, expected_reference, expected_closure = _implementation_document(rows, scalar_only=scalar_only)
+    if (expected_document != implementation or expected_raw != implementation_raw or
+            expected_reference != body["implementation"] or expected_closure != body["component_closure"] or
+            len({row["logical_name"] for row in rows}) != len(rows) or
+            any(row["artifact"] != _component_reference(
+                row["logical_name"], artifacts[row["artifact"]["artifact_id"]]) for row in rows)):
+        raise ClosedObjectRejected("retained implementation closure changed")
+    artifacts[receipt["receipt_id"]] = receipt_raw
+    return ClosedObjectExecution(receipt_raw, artifacts)
+
+
+def persist_closed_execution(execution, output_root):
+    """Retain an existing receipt and all its bytes, publishing the root last.
+
+    No new manifest/schema or checkpoint is created. Negative and operational
+    outcomes remain the recorded outcomes. A partial directory is not resumable.
+    """
+    receipt_raw = execution.artifact_bytes(execution.receipt["receipt_id"])
+    resolved = _resolve_recorded_execution(
+        receipt_raw, lambda reference: execution.artifact_bytes(reference["artifact_id"]))
+    if resolved.artifact_ids != execution.artifact_ids:
+        raise ClosedObjectRejected("execution contains unbound extra artifacts")
+    _, path = EVIDENCE_FILES.resolve_output_path(output_root, _REPO, "closed-object evidence")
+    root = Path(path)
+    root.mkdir(parents=False, exist_ok=False)
+    for reference in _receipt_artifact_references(resolved.receipt).values():
+        target = root / (reference["sha256"] + ".bin")
+        raw = resolved.artifact_bytes(reference["artifact_id"])
+        if target.exists():
+            if target.read_bytes() != raw:
+                raise ClosedObjectRejected("retained content digest collision")
+        else:
+            EVIDENCE_FILES.write_bytes_new(target, raw)
+    EVIDENCE_FILES.fsync_directory(root)
+    EVIDENCE_FILES.write_bytes_new(root / "RECEIPT.json", receipt_raw)
+    EVIDENCE_FILES.fsync_directory(root)
+    EVIDENCE_FILES.fsync_directory(root.parent)
+    reopened = reopen_closed_execution(root)
+    if reopened.receipt != resolved.receipt:
+        raise ClosedObjectRejected("retained receipt changed during publication")
+    return reopened
+
+
+def reopen_closed_execution(output_root):
+    """Reopen complete recorded bytes without requiring today's source/runtime.
+
+    This is persistence/closure validation, not independent or fresh algebraic
+    verification, attempt recovery, category identity, or database activation.
+    """
+    root = Path(output_root)
+    if root.is_symlink() or not root.is_dir():
+        raise ClosedObjectRejected("retained root is not one directory")
+
+    def read_leaf(name):
+        path = root / name
+        before = path.lstat()
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise ClosedObjectRejected("retained evidence is not one regular leaf")
+        raw = path.read_bytes()
+        after = path.lstat()
+        if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
+                after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+            raise ClosedObjectRejected("retained leaf changed during read")
+        return raw
+
+    execution = _resolve_recorded_execution(read_leaf("RECEIPT.json"),
+        lambda reference: read_leaf(reference["sha256"] + ".bin"))
+    expected = {"RECEIPT.json"} | {
+        reference["sha256"] + ".bin"
+        for reference in _receipt_artifact_references(execution.receipt).values()}
+    if {path.name for path in root.iterdir()} != expected:
+        raise ClosedObjectRejected("retained directory has missing or unbound files")
+    return execution
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Verify or reopen one complete exact presentation")
+    commands = parser.add_subparsers(dest="command", required=True)
+    verify = commands.add_parser("verify")
+    verify.add_argument("spec")
+    verify.add_argument("output")
+    verify.add_argument("--profile", choices=tuple(PROPOSITION_PROFILES), default="fusion_category")
+    reopen = commands.add_parser("reopen")
+    reopen.add_argument("output")
+    args = parser.parse_args(argv)
+    if args.command == "verify":
+        if os.path.lexists(args.output):
+            raise ClosedObjectRejected("verification output must be fresh")
+        source = Path(args.spec)
+        if source.is_symlink() or not source.is_file():
+            raise ClosedObjectRejected("verification input must be a regular file")
+        raw = source.read_bytes()
+        reference = REFERENCE.build(
+            "closed-presentation-sha256-" + _sha256(raw), "spec@v3", raw)
+        execution = persist_closed_execution(execute_closed_presentation(
+            reference, raw, args.profile), args.output)
+    else:
+        execution = reopen_closed_execution(args.output)
+    receipt = execution.receipt
+    print(CI.canonical_json({
+        "receipt_id": receipt["receipt_id"], "outcome": receipt["body"]["outcome"],
+        "verification_route_profile": receipt["body"]["verification_route_profile"],
+        "recorded_complete_closure_reopened": True,
+        "fresh_verification_executed": args.command == "verify",
+        "identity_executed": False, "release_authority": False}))
+    return 0 if receipt["body"]["outcome"] == "PROVED" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

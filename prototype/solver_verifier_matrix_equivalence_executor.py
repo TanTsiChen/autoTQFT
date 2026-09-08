@@ -46,6 +46,8 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/GaugeClasses.jl",
     "prototype/jl/src/MatrixGaugeWitnessDualBasis.jl",
     "prototype/jl/src/MatrixEquivalence.jl",

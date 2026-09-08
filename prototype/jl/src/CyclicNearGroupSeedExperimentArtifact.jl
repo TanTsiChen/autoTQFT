@@ -19,7 +19,7 @@ using SHA
 using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupInvariantTarget: branch_key
 using ..CyclicNearGroupSeedProposal
-using ..Solve
+using ..Verify
 
 export PLAN_SCHEMA,
        PROPOSAL_SCHEMA,
@@ -156,7 +156,7 @@ function _plain_string(value, label; maximum=240)
 end
 
 _canonical_bytes(value) =
-    Vector{UInt8}(codeunits(Solve._cjson(value)))
+    Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
 
 function _content_id(prefix, domain, body)
     prefix * bytes2hex(SHA.sha256(vcat(domain, _canonical_bytes(body))))

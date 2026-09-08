@@ -52,5 +52,5 @@ get(coverage, "trust", "") == "witnessed" ||
 get(get(coverage, "replay", Dict()), "replayed", false) === true ||
     error("Vec(S3) empty hexagon witness did not replay")
 open(coverage_path, "w") do io
-    write(io, Solve._cjson(coverage))
+    write(io, Solve.canonical_json(coverage))
 end

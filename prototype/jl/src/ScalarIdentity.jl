@@ -1,4 +1,4 @@
-"""Exact SP2 identity for one complete scalar braided presentation.
+"""Exact SP2 identity for one complete scalar fusion or braided presentation.
 
 The caller owns exact category validity.  This module owns only the complete
 scalar coordinate universes, canonical based-ring coordinates, the exact
@@ -12,10 +12,10 @@ include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
 include(joinpath(@__DIR__, "IdentityDomainRegistry.jl"))
 include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 
-import ..ScalarSpec: Exact
+import ..SpecIO: Exact
 import Nemo
 
-export braided_orbit_fields, encode,
+export fusion_identity, braided_orbit_fields, encode,
        SCALAR_GAUGE_SIGNATURE_SCHEMA
 
 const QQBAR = Nemo.QQBarField()
@@ -618,20 +618,22 @@ function _signature_document(signature, label)
     document
 end
 
-function braided_orbit_fields(
-        labels, unit, Nd, F, R, Nrows; progress = nothing)
+function _prepare_fusion_orbit(
+        labels, unit, Nd, F, Nrows, progress; braiding=nothing)
     _observe(progress, "SCALAR_COORDINATE_UNIVERSE", "STARTED")
     all(value <= 1 for value in values(Nd)) ||
-        error("joint F/R orbit refuses genuine fusion multiplicity")
+        error("scalar orbit refuses genuine fusion multiplicity")
     fkeys, rkeys = _scalar_coordinate_universe(labels, unit, Nd)
     length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
-        error("joint F/R orbit input has an incomplete F universe")
-    length(R) == length(rkeys) && Set(keys(R)) == Set(rkeys) ||
-        error("joint F/R orbit input has an incomplete R universe")
+        error("scalar orbit input has an incomplete F universe")
+    if braiding !== nothing
+        length(braiding) == length(rkeys) && Set(keys(braiding)) == Set(rkeys) ||
+            error("joint F/R orbit input has an incomplete R universe")
+    end
     _observe(
         progress, "SCALAR_COORDINATE_UNIVERSE", "RETURNED";
         f_coordinate_count = length(fkeys),
-        r_coordinate_count = length(rkeys))
+        r_coordinate_count = braiding === nothing ? 0 : length(rkeys))
 
     _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
     context = _orbit_context(labels, unit, Nrows)
@@ -641,6 +643,25 @@ function braided_orbit_fields(
     _observe(progress, "F_CHARACTER_LATTICE", "STARTED")
     f_signature = _f_orbit_signature(F, context)
     _observe(progress, "F_CHARACTER_LATTICE", "RETURNED")
+    (; fkeys, rkeys, context, f_signature)
+end
+
+"""Exact F-only identity; category validity belongs to the upstream verifier."""
+function fusion_identity(labels, unit, Nd, F, Nrows; progress=nothing)
+    prepared = _prepare_fusion_orbit(labels, unit, Nd, F, Nrows, progress)
+    _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
+    subject = _mint_spine_identity(
+        "F", labels, unit, Nrows; f_signature=prepared.f_signature)
+    _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
+    subject
+end
+
+function braided_orbit_fields(
+        labels, unit, Nd, F, R, Nrows; progress = nothing)
+    prepared = _prepare_fusion_orbit(
+        labels, unit, Nd, F, Nrows, progress; braiding=R)
+    fkeys, rkeys, context, f_signature =
+        prepared.fkeys, prepared.rkeys, prepared.context, prepared.f_signature
     _observe(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
     joint_signature = _joint_orbit_signature(F, R, context)
     _observe(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")

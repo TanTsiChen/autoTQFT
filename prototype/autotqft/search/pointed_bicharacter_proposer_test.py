@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import io
+import copy
 import json
 import os
 from pathlib import Path
@@ -41,7 +42,7 @@ class _Opener:
 
 class _CodexRunner:
     def __init__(self, document, *, exhausted=(), tool_event=False,
-                 failure=None, exhausted_after_item=()):
+                 failure=None, exhausted_after_item=(), skill_warning=None):
         self.document = document
         self.exhausted = frozenset(exhausted)
         self.tool_event = tool_event
@@ -49,6 +50,7 @@ class _CodexRunner:
         self.exhausted_after_item = frozenset(exhausted_after_item)
         self.calls = []
         self.output_schemas = []
+        self.skill_warning = skill_warning
 
     def __call__(self, arguments, **options):
         self.calls.append((list(arguments), dict(options)))
@@ -82,8 +84,12 @@ class _CodexRunner:
                 "id": "item-2", "type": "agent_message", "text": text}},
             {"type": "turn.completed", "usage": {}},
         ]
+        if self.skill_warning is not None:
+            events.insert(2, {"type": "item.completed", "item": {
+                "id": "warning-1", "type": "error", "message": self.skill_warning}})
         stdout = b"\n".join(
             json.dumps(event).encode("utf-8") for event in events) + b"\n"
+        self.events = stdout
         return subprocess.CompletedProcess(arguments, 0, stdout, b"")
 
 
@@ -208,13 +214,22 @@ def main():
             "codex-primary", "codex-secondary"]
         selected_arguments, selected_options = execution_calls[-1]
         for required in (
-                "--ephemeral", "--ignore-user-config", "--ignore-rules",
+                "--strict-config", "--ephemeral", "--ignore-user-config", "--ignore-rules",
                 "--skip-git-repo-check", "--output-schema", "--json"):
             assert required in selected_arguments
         assert selected_arguments[selected_arguments.index("--sandbox") + 1] == (
             "read-only")
         assert selected_arguments[selected_arguments.index("--model") + 1] == (
             "local-model")
+        context_settings = [
+            selected_arguments[i + 1] for i, value in
+            enumerate(selected_arguments[:-1]) if value == "-c"]
+        assert context_settings == [
+            "project_doc_max_bytes=0", "memories.use_memories=false",
+            "memories.generate_memories=false", "skills.max_context_tokens=1",
+            "features.plugins=false", "features.hooks=false",
+            "agents.enabled=false", 'web_search="disabled"',
+        ]
         assert "AUTOTQFT_AGENT_API_KEY" not in selected_options["env"]
         local_schema = local_runner.output_schemas[-1]
         assert "$schema" not in local_schema and "$id" not in local_schema
@@ -241,6 +256,47 @@ def main():
                 _clock=_clock(3000.0)),
             "local Codex tool call")
         assert not tool_output.exists()
+
+        warning = (
+            "Exceeded skills context budget. All skill descriptions were removed and "
+            "7 additional skills were not included in the model-visible skills list.")
+        warning_runner = _CodexRunner(response, skill_warning=warning)
+        warning_result = PROPOSER.run_local_codex(
+            Path(temporary) / "local-omitted-skills", model="local-model",
+            codex_commands=("codex-primary", "codex-secondary"), environment={},
+            _runner=warning_runner, _clock=_clock(3500.0, 3501.0))
+        assert warning_result["response_path"].read_bytes() == local_artifact_raw
+        assert len([call for call in warning_runner.calls if "exec" in call[0]]) == 1
+        final_text = json.dumps(response, sort_keys=True)
+        PROPOSER.validate_local_codex_events(warning_runner.events, final_text)
+        original_events = [json.loads(line) for line in warning_runner.events.splitlines()]
+        changed_streams = []
+        for message in ("unrelated runtime error", warning + " Additional context retained.",
+                        warning.replace("All skill descriptions were removed", "Some skills were retained"), None):
+            changed = copy.deepcopy(original_events)
+            changed[2]["item"]["message"] = message
+            changed_streams.append(changed)
+        for kind in ("command_execution", "mcp_tool_call", "web_search", "file_change", "todo_list"):
+            changed = copy.deepcopy(original_events)
+            changed[2]["item"]["type"] = kind
+            changed_streams.append(changed)
+        changed = copy.deepcopy(original_events); changed.insert(3, copy.deepcopy(changed[2]))
+        changed_streams.append(changed)
+        changed = copy.deepcopy(original_events); changed[2]["type"] = "item.started"
+        changed_streams.append(changed)
+        changed = copy.deepcopy(original_events); changed[2]["item"]["command"] = "test-only"
+        changed_streams.append(changed)
+        changed = copy.deepcopy(original_events); changed.insert(-1, changed.pop(2))
+        changed_streams.append(changed)
+        changed = copy.deepcopy(original_events); changed.insert(1, changed.pop(2))
+        changed_streams.append(changed)
+        changed_streams.append(original_events[:-1])
+        for changed in changed_streams:
+            raw = b"\n".join(json.dumps(event).encode() for event in changed)
+            _rejects(lambda: PROPOSER.validate_local_codex_events(raw, final_text),
+                     "warning allowance widened zero-tool or complete-turn contract")
+        _rejects(lambda: PROPOSER.validate_local_codex_events(warning_runner.events, "changed"),
+                 "captured final response changed")
 
         failure_output = Path(temporary) / "local-failure"
         failed_runner = _CodexRunner(response, failure=9)

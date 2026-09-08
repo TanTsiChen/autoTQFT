@@ -39,7 +39,7 @@ signature = Solve._toric_generator_signature(signature_poly)
     [signature_poly, signature_scaled, signature_distinct], Set{Int}())) == 2
 signature_generators = [
     signature_poly, signature_scaled, signature_distinct]
-materialized_toric_sha = SHA.bytes2hex(SHA.sha256(Solve._cjson([
+materialized_toric_sha = SHA.bytes2hex(SHA.sha256(Solve.canonical_json([
     Solve.Witness._toric_sparse_poly_document(p)
     for p in signature_generators])))
 @assert Solve.Witness._toric_sparse_generators_sha(
@@ -157,6 +157,77 @@ ordering_probe =
 ordering_probe_negative = -ordering_probe
 @assert length(Solve.Witness._localized_compact_generators(
     [ordering_probe, ordering_probe_negative], Set([3]))) == 1
+
+# Full-ideal binomial implications preserve schemes, not just zero sets.
+# Producer sparse polynomials and the independent Laurent replay must infer
+# the same units without sharing a normalization or closure implementation.
+let
+    P, W = Solve.Presolve, Solve.Witness
+    large = P.SP(P.SM([(1,i)]) => P.Q(i+1) for i in 0:1023 if i > 0)
+    large_replay = W._presolve_to_lpoly(large, 3)
+    @assert W._localized_generator_signature(large_replay) isa String
+    @assert W._localized_generator_signature(large_replay) ==
+        W._localized_generator_signature(W._lconst(3, P.Q(-7)) * large_replay)
+    ring, (x, y, z) = Singular.polynomial_ring(
+        Singular.QQ, ["x", "y", "z"]; ordering=:degrevlex)
+    sparse(p) = P.sp_from_sparse_terms(zip(
+        Singular.exponent_vectors(p),
+        (P.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+    cases = [
+        ([x*y], Set{Int}()),
+        ([x^2, y, z], Set{Int}()),
+        ([x-y, y-z], Set{Int}()),
+        ([x*y, y-1], Set([2])),
+        ([x^2-1, x*y^2, z], Set([1])),
+        ([x*y-1, x], Set([1,2])),
+        ([2*x*y+3*z, z^2-5], Set([1,2,3])),
+        ([x*y+x, y^2-1], Set([2])),
+        ([x+y+1], Set{Int}()),
+        ([x*y*z-1, 7*x*y^2*z^3*(x+y), -2*x^2*y*z*(x+y)], Set([1,2,3])),
+    ]
+    for (native, expected_units) in cases
+        full = sparse.(native)
+        original = deepcopy(full)
+        units = Solve._localized_binomial_units(full)
+        replay = [W._presolve_to_lpoly(p, 3) for p in full]
+        @assert units == expected_units == W._localized_binomial_units(replay)
+        @assert Solve._localized_binomial_units(reverse(full)) == units
+        normalized = Solve._toric_compact_localized_generators(full, units)
+        independent = W._localized_compact_generators(replay, expected_units)
+        @assert normalized == W._lpoly_to_presolve.(independent)
+        @assert full == original
+        after = [Solve._singular_sparse_poly(ring, p, 3) for p in normalized]
+        before_basis = Singular.std(Singular.Ideal(ring, native))
+        after_basis = Singular.std(Singular.Ideal(ring, after))
+        # Bidirectional membership, not only equality of dimensions or radicals.
+        @assert all(iszero(Singular.reduce(p, before_basis)) for p in after)
+        @assert all(iszero(Singular.reduce(p, after_basis)) for p in native)
+        @assert Singular.vdim(before_basis) == Singular.vdim(after_basis)
+    end
+    # Nilpotent y survives division by the genuinely invertible x.
+    @assert Singular.vdim(Singular.std(Singular.Ideal(
+        ring, [x^2-1, x*y^2, z]))) == 4
+    # Without an inverse relation, x*y=0 retains its x=0 component.
+    @assert length(Solve._toric_compact_localized_generators(
+        sparse.([x*y]), Solve._localized_binomial_units(sparse.([x*y])))[1]) == 1
+    malformed = P.SP(P.SM([(1,-1)]) => P.Q(1), P.SM() => P.Q(-1))
+    for thunk in (
+        () -> Solve._localized_binomial_units([malformed]),
+        () -> W._localized_binomial_units([W._presolve_to_lpoly(malformed, 3)]))
+        rejected = try; thunk(); false; catch; true; end
+        @assert rejected
+    end
+    # Public presentation assembly retains the same inverse variables.
+    transformed = Solve._localized_presolve_system(
+        sparse.([x*y, y-1]), Any[], [1,2,3], 3, Set([2]);
+        generator_normalization="binomial_unit_content_scalar_dedup@v1")
+    historical = Solve._localized_presolve_system(
+        sparse.([x*y, y-1]), Any[], [1,2,3], 3, Set([2]);
+        generator_normalization="m1_unit_content_scalar_dedup@v1")
+    @assert length(transformed.vars) == length(historical.vars)
+    @assert transformed.factor_count == historical.factor_count
+end
+println("C4_BINOMIAL_UNIT_CONTROLS_PASS"); flush(stdout)
 
 # Candidate-core compaction is an untrusted cost optimization.  It may remove a generator only
 # after a fresh exact membership hit on the smaller set; a miss remains a miss, and the result is
@@ -334,7 +405,7 @@ structured_mstd_stage = Solve._c4_exact_gb_progress_document(
 @assert structured_mstd_stage["details"]["input_total"] == 5504
 @assert structured_mstd_stage["scientific_authority"] === false
 @assert startswith(
-    Solve._cjson(structured_mstd_stage), "{\"basis_size\":10727")
+    Solve.canonical_json(structured_mstd_stage), "{\"basis_size\":10727")
 mstd_message = Solve._c4_exact_gb_progress_message(
     "basis_mstd_returned", 1, 8, 10727, 5496;
     basis_engine = "mstd", carrier_size = 8,
@@ -2043,6 +2114,20 @@ try
         "m1_unit_content_scalar_dedup@v1"
     @assert fib_completeness["replay"]["checks"][
         "binding_generator_normalization"] === true
+    # Opt-in inference is independently reconstructed from N and the full
+    # presolve trace by the existing positive completeness witness boundary.
+    binomial_context = deepcopy(fib_localized_first.proof_context)
+    binomial_context[:generator_normalization] =
+        "binomial_unit_content_scalar_dedup@v1"
+    binomial_witness_path = tempname()
+    binomial_completeness = Solve.pentagon_completeness(
+        fib_labels, fib_unit, fib_Nc,
+        length(fib_localized_first.solutions);
+        witness=binomial_witness_path, proof_context=binomial_context)
+    @assert binomial_completeness["certified"] === true
+    @assert binomial_completeness["replay"]["checks"]["binding_gens_sha256"] === true
+    @assert Solve.Witness.replay_pentagon(
+        binomial_witness_path, fib_labels, fib_unit, fib_Nc)["replayed"] === true
     @assert first.(fib_witness_progress_events) == [
         "completeness_ideal_start",
         "completeness_ideal_returned",
@@ -2216,6 +2301,10 @@ try
         "all_m1_normalized_rabinowitsch_reduced_ideal_dim"
     @assert localized_empty.evidence["generator_normalization"] ==
         "m1_unit_content_scalar_dedup@v1"
+    # Certification consumes its operational handoff; retain a separate
+    # shallow context for this second presentation before that release.
+    binomial_empty = Solve.PentagonEmptyCandidate(
+        copy(localized_empty.evidence), copy(localized_empty.proof_context))
     localized_empty_dir = mktempdir()
     localized_empty_admitted = Solve.certify_no_categorification(
         labels, unit, Nc, localized_empty, localized_empty_dir)
@@ -2231,13 +2320,34 @@ try
     @assert localized_empty_doc["context"][
         "generator_normalization"] ==
         "m1_unit_content_scalar_dedup@v1"
+    # Qualify the opt-in negative witness from the same complete ideal.
+    negative_context = binomial_empty.proof_context
+    negative_full = [Solve.Presolve.sp_from_sparse_terms(zip(
+        Singular.exponent_vectors(p),
+        (Solve.Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+        for p in negative_context[:gens]]
+    negative_normalized = Solve._toric_compact_localized_generators(
+        negative_full, Solve._localized_binomial_units(negative_full))
+    negative_ring = negative_context[:ring]
+    negative_context[:gens] = [Solve._singular_sparse_poly(
+        negative_ring, p, length(Singular.gens(negative_ring))) for p in negative_normalized]
+    negative_context[:generator_normalization] =
+        binomial_empty.evidence["generator_normalization"] =
+            "binomial_unit_content_scalar_dedup@v1"
+    pop!(negative_context, :core_indices, nothing)
+    pop!(negative_context, :core_power, nothing)
+    binomial_empty_admitted = Solve.certify_no_categorification(
+        labels, unit, Nc, binomial_empty, mktempdir())
+    @assert binomial_empty_admitted isa Solve.PentagonProvedEmpty
+    @assert binomial_empty_admitted.proof["slice"]["replay"]["checks"][
+        "binding_gens_sha256"] === true
     normalization_omitted = deepcopy(localized_empty_doc)
     delete!(
         normalization_omitted["context"],
         "generator_normalization")
     normalization_omitted_path = tempname()
     open(normalization_omitted_path, "w") do io
-        write(io, Solve._cjson(normalization_omitted))
+        write(io, Solve.canonical_json(normalization_omitted))
     end
     normalization_omitted_replay = Solve.Witness.replay_pentagon(
         normalization_omitted_path, labels, unit, Nc)
@@ -2404,7 +2514,7 @@ try
     tampered["context"]["trace_sha256"] = repeat("0", 64)
     bad = joinpath(local_dir, "tampered_trace.json")
     open(bad, "w") do fh
-        write(fh, Solve._cjson(tampered))
+        write(fh, Solve.canonical_json(tampered))
     end
     replay = Solve.Witness.replay_pentagon(bad, labels, unit, Nc)
     @assert replay["replayed"] === false
@@ -2447,7 +2557,7 @@ try
         Int(toric_doc["analysis"]["branch_cover"]["closed"]) + 1
     bad_toric = joinpath(toric_dir, "tampered_toric_analysis.json")
     open(bad_toric, "w") do fh
-        write(fh, Solve._cjson(toric_doc))
+        write(fh, Solve.canonical_json(toric_doc))
     end
     toric_replay =
         Solve.Witness.replay_pentagon(bad_toric, labels, unit, Nc)

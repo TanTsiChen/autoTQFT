@@ -16,12 +16,14 @@ from __future__ import annotations
 import jsonschema
 
 import canonical_identity as CI
-import causal_discovery_bounded_rank4_runner as RANK4
+import causal_discovery_bounded_multi_n_runner_core as COHORT
 import scalar_fusion_subcategory_proposal as SUBCATEGORY
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as PROPOSAL
 import symmetry_a1_s1 as A1
+
+RANK4 = COHORT.BoundedCohortRunner(4)
 
 
 LEVEL = 7

@@ -69,6 +69,18 @@ end
     @test reconstructed.b == primary.b
     @test reconstructed.invariants == primary
     @test reconstructed.recognition_parameters == [(8, 64), (8, 64)]
+    recognition_events = Any[]
+    recognized = recognize_b_approximation(branch, exact_approximation;
+        precision_bits=512, enclosure_radius=big"1e-120",
+        recognition_schedule=[(4, 32), (8, 64)],
+        progress=event -> push!(recognition_events, event))
+    @test recognized.b == reconstructed.b
+    @test recognized.recognition_parameters == reconstructed.recognition_parameters
+    @test recognized.enclosure_radius == reconstructed.enclosure_radius
+    @test !hasproperty(recognized, :invariants)
+    @test all(event.phase == "CYCLIC_NEAR_GROUP_ALGEBRAIC_RECOGNITION"
+        for event in recognition_events)
+    @test last(recognition_events).state == "RETURNED"
     @test first(reconstruction_progress).state == "STARTED"
     @test last(reconstruction_progress).state == "RETURNED"
     @test all(
@@ -84,6 +96,10 @@ end
     @test first(exact_residual_progress).total == 19
     @test last(exact_residual_progress).state == "RETURNED"
     @test last(exact_residual_progress).completed == 19
+    @test findfirst(event -> event.phase == "CYCLIC_NEAR_GROUP_ALGEBRAIC_RECOGNITION" &&
+        event.state == "RETURNED", reconstruction_progress) <
+        findfirst(event -> event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS",
+            reconstruction_progress)
 
     perturbed = copy(exact_approximation)
     perturbed[2] += Complex{BigFloat}(big"2e-3", big"-1e-3")
@@ -117,6 +133,12 @@ end
 
     wrong = copy(exact_approximation)
     wrong[2] = Complex{BigFloat}(0, 0)
+    untrusted = recognize_b_approximation(branch, wrong;
+        precision_bits=512, enclosure_radius=big"1e-120",
+        recognition_schedule=[(4, 32), (8, 64)])
+    @test iszero(untrusted.b[2])
+    @test any(!iszero(row.residual) for row in b_equation_residuals(branch, untrusted.b))
+    @test_throws ErrorException complete_invariants(branch, untrusted.b)
     @test_throws SeedExactificationRejected exactify_b_approximation(
         branch, wrong;
         precision_bits=512,

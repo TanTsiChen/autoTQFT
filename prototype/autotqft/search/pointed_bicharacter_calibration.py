@@ -430,7 +430,8 @@ def _validate_retained_rows(rows, evaluation, stem):
         ]))
         if (
                 retained["member_directory"] != expected_directory or
-                retained["result"]["artifact_schema"] != BRIDGE.SCHEMA or
+                retained["result"]["artifact_schema"] not in
+                    BRIDGE.SUPPORTED_SCHEMAS or
                 presentation["artifact_schema"] !=
                     COMPLETION.BRAIDED_PRESENTATION_PROFILE or
                 presentation["artifact_id"] !=

@@ -64,9 +64,12 @@ function standard_primitive_root(order::Integer)
 end
 
 function _exact_root_lt(a, b)
-    real(a) == real(b) ?
-        imag(a) < imag(b) :
-        real(a) < real(b)
+    # Compare exact parts directly. Materializing real/imag as new QQBar
+    # elements can require polynomial factorization on every sort comparison.
+    # FLINT's separate default root order is NOT real_imag_lex_exact@v1.
+    Nemo.is_equal_real(a, b) ?
+        Nemo.is_less_imag(a, b) :
+        Nemo.is_less_real(a, b)
 end
 
 function _canonical_exact_roots(p)

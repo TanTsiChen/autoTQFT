@@ -8,7 +8,7 @@ verdict, equivalence result, comparison answer, or proposal-method choice.
 
 using SHA
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -19,7 +19,7 @@ include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
 using .CyclicNearGroupInvariantArtifact
 using .ScientificExactVerifierProgress
-using .Solve
+using .Verify
 
 length(ARGS) == 4 || error(
     "usage: cyclic_near_group_equation_target_generate.jl " *
@@ -85,4 +85,4 @@ summary = Dict{String,Any}(
     "writer_authority" => false,
     "product_authority" => false,
 )
-print(stdout, Solve._cjson(summary), "\n")
+print(stdout, Verify.SpecIO.canonical_json(summary), "\n")

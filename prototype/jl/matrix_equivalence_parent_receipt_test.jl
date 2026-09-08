@@ -164,7 +164,7 @@ end
 
         relative_routes = String[]
         relative_constructor = (values; progress = nothing) -> begin
-            home = MatrixEquivalence.Solve._relative_coefficient_home(
+            home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(
                 values; progress = progress)
             push!(relative_routes, home.route)
             home
@@ -173,7 +173,7 @@ end
             candidate_path, twisted_path, "fusion_category",
             twisted_pair_path;
             coefficient_home_constructor = relative_constructor)
-        expected_relative_route = MatrixEquivalence.Solve.
+        expected_relative_route = MatrixEquivalence.CoefficientFields.
             COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
         @test relative_routes == [expected_relative_route]
         @test relative_distinct["outcome"] ==

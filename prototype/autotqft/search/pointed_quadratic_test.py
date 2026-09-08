@@ -18,7 +18,7 @@ import canonical_identity as CI
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
-from autotqft.verification import closed_scalar as CLOSED
+from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_quadratic as POINTED_QUADRATIC
 from . import pointed_quadratic_s2 as S2
@@ -293,14 +293,15 @@ def _local_controls():
         assert batch.bundle["body"]["materialization_accounting"][
             "emitted_distinct_proposals"] == 1
 
-        original_execute = CLOSED.execute
+        original_execute = CLOSED.execute_closed_presentation
         calls = []
 
-        def fake_execute(reference, raw, *, environment=None):
+        def fake_execute(reference, raw, profile, *, environment=None, scalar_only=False):
+            assert profile == "braided_fusion_category" and scalar_only is True
             calls.append((reference, raw, environment))
             return "POINTED_QUADRATIC_V4_VERIFIED"
 
-        CLOSED.execute = fake_execute
+        CLOSED.execute_closed_presentation = fake_execute
         try:
             try:
                 VERIFICATION.verify_complete_presentation(
@@ -312,7 +313,7 @@ def _local_controls():
                 raise AssertionError(
                     "finite-symmetry verification accepted an untyped result")
         finally:
-            CLOSED.execute = original_execute
+            CLOSED.execute_closed_presentation = original_execute
         assert len(calls) == 1
         assert calls[0][0] == proposal_reference
         assert calls[0][1] == proposal_raw

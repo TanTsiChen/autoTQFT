@@ -10,7 +10,7 @@ import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as OBJECT
+from autotqft.verification import closed_object as OBJECT
 import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_scalar_braiding_quotient as QUOTIENT

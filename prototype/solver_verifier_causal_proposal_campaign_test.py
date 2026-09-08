@@ -8,7 +8,7 @@ import canonical_identity as CI
 import causal_discovery_positive_test as FIXTURE
 import discovery_campaign as CAMPAIGN
 import solver_verifier_causal_proposal_campaign as CAMPAIGN_PROPOSER
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 
 
 def _must_fail(action, expected):
@@ -17,6 +17,20 @@ def _must_fail(action, expected):
     except expected:
         return
     raise AssertionError("persistent proposer accepted an off-contract action")
+
+
+def _remint_snapshot(document):
+    """Rebind deliberately changed synthetic metadata, never an archived DB."""
+    rows = [[r["logical_name"], r["byte_count"], r["sha256"]]
+            for r in document["components"]]
+    digest = CAMPAIGN_PROPOSER._sha256(CI.canonical_bytes([
+        "autotqft-persistent-proposer-snapshot@v1", rows]))
+    document["implementation_snapshot_sha256"] = digest
+    document["session_id"] = "causal-proposal-campaign-session-sha256-" + (
+        CAMPAIGN_PROPOSER._sha256(CI.canonical_bytes([
+            "autotqft-causal-proposal-campaign-session@v1",
+            document["session_profile"], document["session_nonce"], digest])))
+    return document
 
 
 def main():
@@ -75,6 +89,27 @@ def main():
         assert all(
             name in component_names for name in
             CAMPAIGN_PROPOSER._CONTROLLER_SNAPSHOT_FILES)
+        historical = copy.deepcopy(session.snapshot_manifest)
+        historical["components"][2]["logical_name"] = (
+            "prototype/retired_proposal_owner.py")
+        _remint_snapshot(historical)
+        historical_raw = CI.canonical_bytes(historical)
+        assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(historical_raw) == historical
+        for changed in (historical, _remint_snapshot(dict(
+                copy.deepcopy(historical), components=historical["components"][:-1]))):
+            _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+                changed, expected_components=CAMPAIGN_PROPOSER._SESSION_COMPONENT_FILES),
+                CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        for name in ("", ".", "../outside.py", "/absolute.py", "a//b.py", "a\\b.py"):
+            changed = copy.deepcopy(historical)
+            changed["components"][0]["logical_name"] = name
+            _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+                _remint_snapshot(changed)), CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        changed = copy.deepcopy(historical)
+        changed["components"].append(copy.deepcopy(changed["components"][0]))
+        _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+            _remint_snapshot(changed)), CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        assert CI.canonical_bytes(historical) == historical_raw
         changed_snapshot = copy.deepcopy(session.snapshot_manifest)
         changed_snapshot["components"][0]["sha256"] = "0" * 64
         _must_fail(

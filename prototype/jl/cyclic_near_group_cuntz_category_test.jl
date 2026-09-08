@@ -19,6 +19,53 @@ function rejected_with(builder, fragment)
     end
 end
 
+let
+    words = [Cuntz._generator(1), Cuntz._generator(2)]
+    left_paths = [(0, index, 1, words[index]) for index in 1:2]
+    weight = inv(sqrt(Cuntz.Q(2)))
+    right = [Cuntz._scale(weight, Cuntz._add(words...)),
+             Cuntz._scale(weight, Cuntz._subtract(words...))]
+    pair_events = Tuple{Int,Int}[]
+    Cuntz._multiply(right...; pair_advance=(completed, total) ->
+        push!(pair_events, (completed, total))).terms ==
+        Cuntz._multiply(right...).terms || error("product observation changed exact terms")
+    pair_events == [(0, 4), (4, 4)] || error("examined word-pair denominator changed")
+    action_events = Any[]
+    action_input = Cuntz._rank_one((1,), (2,))
+    Cuntz._apply_images(action_input, right;
+        advance=coordinate -> push!(action_events, coordinate)).terms ==
+        Cuntz._apply_images(action_input, right).terms ||
+        error("rho action observation changed exact terms")
+    length(action_events) == 3 && action_events[end][end-2:end] ==
+        (4, "total_word_pairs", 4) || error("rho action lost internal pair progress")
+    image = Cuntz._pure_word_path_image(left_paths, right, identity, Cuntz.Q(0))
+    context = (alphabet_size=2,)
+    adjoints = Cuntz._star.(right)
+    for index in 1:2
+        events = Any[]
+        reference = Cuntz._path_coordinates(context, right, adjoints, words[index],
+            _ -> nothing, ("control", index))
+        actual = Cuntz._path_coordinates(context, right, adjoints, words[index],
+            coordinate -> push!(events, coordinate), ("control", index);
+            pure_word_image=image)
+        actual == reference && length(events) == 3 ||
+            error("pure-word coordinates or complete path replay changed")
+    end
+    changed = deepcopy(image)
+    changed.images[1][(1,)] += 1
+    rejected_with(() -> Cuntz._path_coordinates(context, right, adjoints,
+        words[1], _ -> nothing, ("control", 1); pure_word_image=changed),
+        "do not span") || error("wrong field path image was accepted")
+    overlapping = [left_paths[1], (0, 2, 1, Cuntz._rank_one((1, 1), ()))]
+    rejected_with(() -> Cuntz._pure_word_path_image(
+        overlapping, right, identity, Cuntz.Q(0)), "not prefix-free") ||
+        error("overlapping pure-word paths were accepted")
+    outside = [right[1], Cuntz._generator(3)]
+    rejected_with(() -> Cuntz._pure_word_path_image(
+        left_paths, outside, identity, Cuntz.Q(0)), "outside") ||
+        error("an incomplete pure-word span was accepted")
+end
+
 alphabet_size = 6
 generators = [Cuntz._generator(token) for token in 1:alphabet_size]
 for left in 1:alphabet_size, right in 1:alphabet_size
@@ -53,6 +100,86 @@ second_prefix = Cuntz._multiply(
 Cuntz._iszero_element(Cuntz._subtract(
     second_prefix, Cuntz._rank_one((1,), (4, 3))),
     alphabet_size) || error("Cuntz left-prefix reduction changed")
+
+matrix_unit = Cuntz._sum_elements([
+    Cuntz._rank_one((2,), (1,), Cuntz.Q(1)),
+    Cuntz._rank_one((3,), (2,), sqrt(Cuntz.Q(-1))),
+    Cuntz._rank_one((1,), (3,), -Cuntz.Q(1)),
+])
+matrix_action = Cuntz._matrix_unit_action(matrix_unit, 3)
+matrix_unit_adjoint = Cuntz._star(matrix_unit)
+matrix_words = [(), ((i,) for i in 1:3)...,
+                ((i, j) for i in 1:3 for j in 1:3)...]
+for left in matrix_words, right in matrix_words
+    element = Cuntz._rank_one(left, right, sqrt(Cuntz.Q(2)))
+    original_terms = deepcopy(element.terms)
+    generic = Cuntz._multiply(
+        Cuntz._multiply(matrix_unit, element), matrix_unit_adjoint)
+    mapped = Cuntz._conjugate_matrix_units(element, matrix_action)
+    Cuntz._iszero_element(Cuntz._subtract(generic, mapped), 3) ||
+        error("matrix-unit conjugation changed an empty/prefix word")
+    element.terms == original_terms ||
+        error("matrix-unit conjugation mutated its input")
+end
+matrix_range_zero = Cuntz._subtract(
+    Cuntz._sum_elements(Cuntz._rank_one((i,), (i,)) for i in 1:3),
+    Cuntz._one_element())
+isempty(Cuntz._conjugate_matrix_units(
+    matrix_range_zero, matrix_action).terms) ||
+    error("matrix-unit range expansion failed to combine cancellations")
+isempty(Cuntz._conjugate_matrix_units(
+    Cuntz._zero_element(), matrix_action).terms) ||
+    error("matrix-unit conjugation changed zero")
+for malformed in (
+        Cuntz._one_element(),
+        Cuntz._rank_one((1,), (1,)),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,)),
+            Cuntz._rank_one((2,), (1,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,)),
+            Cuntz._rank_one((1,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,)),
+            Cuntz._rank_one((3,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (0,)),
+            Cuntz._rank_one((2,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1, 1), (1,)),
+            Cuntz._rank_one((2,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((), (1,)),
+            Cuntz._rank_one((2,), (2,))]),
+        Cuntz._sum_elements([
+            Cuntz._rank_one((1,), (1,), Cuntz.Q(2)),
+            Cuntz._rank_one((2,), (2,))]))
+    rejected_with(() -> Cuntz._matrix_unit_action(malformed, 2),
+        "matrix-unit action") || error("malformed matrix unit was accepted")
+end
+rejected_with(() -> Cuntz._matrix_unit_action(Cuntz._zero_element(), 0),
+    "matrix-unit action") || error("empty matrix-unit alphabet was accepted")
+matrix_observations = Any[]
+matrix_batch = Cuntz._sum_elements(
+    Cuntz._rank_one(word, (1,)) for word in Cuntz._words(3, 4))
+matrix_replay = Cuntz._conjugate_matrix_units(
+    matrix_batch, matrix_action;
+    advance=function(coordinate; observe_only=false, periodic_only=false)
+        observe_only && periodic_only ||
+            error("matrix-unit observations changed scientific counting")
+        push!(matrix_observations, coordinate)
+    end)
+[coordinate[3] for coordinate in matrix_observations] == [64, 81] ||
+    error("matrix-unit input-term observations changed")
+Cuntz._run_counted_progress_stage(
+        _event -> error("broken observer"), "MATRIX_UNIT_CONTROL", 1;
+        minimum_interval_ns=0, maximum_interval_ns=0) do advance
+    replay = Cuntz._conjugate_matrix_units(
+        matrix_batch, matrix_action; advance=advance)
+    replay.terms == matrix_replay.terms ||
+        error("matrix-unit observer failure changed exact output")
+    advance(("CONTROL_RETURNED",))
+end
 
 batch_source = Cuntz._sum_elements(
     Cuntz._rank_one(word, ()) for word in Cuntz._words(2, 6))
@@ -418,6 +545,39 @@ conjugate_category = construct_z3_plus_3_category(
     z3_plus_3_invariants(conjugate_system=true);
     category="Z3+3-Cuntz-exact-conjugate-gauge")
 
+for orientation in (false, true)
+    invariants = z3_plus_3_invariants(conjugate_system=orientation)
+    context = Cuntz._build_context(
+        invariants, (_args...; _kwargs...) -> nothing, nothing)
+    alpha_controls = [Cuntz._one_element(), Cuntz._generator(4),
+        Cuntz._star(Cuntz._generator(4)),
+        Cuntz._rank_one((4, 5), (6,), sqrt(Cuntz.Q(2))),
+        Cuntz._rank_one((4, 5, 6), (5, 4, 6), sqrt(Cuntz.Q(2))),
+        Cuntz._rank_one((1, 5), (4, 2)),
+        Cuntz._rank_one((1,), (4, 2))]
+    for g in 0:2
+        alpha_images = vcat(
+            [Cuntz._generator(mod(index + g, 3) + 1) for index in 0:2],
+            [Cuntz._scale(invariants.pairing[index + 1, g + 1],
+                Cuntz._generator(4 + index)) for index in 0:2])
+        for element in vcat(context.rho_images, alpha_controls)
+            generic = Cuntz._apply_images(element, alpha_images)
+            Cuntz._alpha(context, g, element).terms == generic.terms ||
+                error("combined alpha phase changed exact coefficients")
+        end
+    end
+    for unitary in context.unitaries
+        action = Cuntz._matrix_unit_action(unitary, context.alphabet_size)
+        adjoint = Cuntz._star(unitary)
+        for rho in context.rho_images
+            generic = Cuntz._multiply(Cuntz._multiply(unitary, rho), adjoint)
+            mapped = Cuntz._conjugate_matrix_units(rho, action)
+            generic.terms == mapped.terms ||
+                error("Z3 matrix-unit conjugation changed exact coefficients")
+        end
+    end
+end
+
 primary.labels == ["g0", "g1", "g2", "rho"] ||
     error("Z3+3 label order changed")
 primary.maximum_multiplicity == 3 ||
@@ -779,12 +939,27 @@ mktempdir() do directory
         name = case.name
         category = case.category
         path = joinpath(directory, "$name.spec.json")
+        serialization_events = Any[]
         Solve.emit_matrix_spec(
             category.labels, category.unit, category.fusion,
             category.F, path;
             rblocks=category.R,
             ring=category.ring,
-            cat=category.category)
+            cat=category.category,
+            coordinate_advance=coordinate -> push!(serialization_events, coordinate))
+        expected_coordinate_count = sum(length, values(category.F)) +
+            sum(length, values(category.R); init=0)
+        length(serialization_events) == expected_coordinate_count + 1 ||
+            error("$name serialization coordinate denominator changed")
+        length(unique(serialization_events)) == length(serialization_events) ||
+            error("$name serialization coordinate repeated")
+        last(serialization_events) == ("DOCUMENT_WRITE",) ||
+            error("$name serialization final write was not observed")
+        uncached_F = Dict(join(vcat(collect(base), string.(collect(indices))), "|") =>
+            Solve.Verify.Exact.serialize_qqbar(value)
+            for (base, block) in category.F for (indices, value) in block)
+        Solve.Verify.load_spec_document(path)["F"] == uncached_F ||
+            error("$name exact coefficient encodings differ from uncached values")
         events = Any[]
         verdict = Solve.Verify.verify_fusion_category_v2(
             path; progress=event -> push!(events, event))

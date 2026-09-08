@@ -14,23 +14,32 @@ The lifecycle inventory currently marks these Julia sources `live-core`:
 - `scalar_closed_driver.jl`
 - `scalar_identity_driver.jl`
 - `scalar_independent_c6_driver.jl`
+- `scientific_closed_object_driver.jl`
 - `scientific_exact_verifier_progress.jl`
 - `src/AtlasFIndependent.jl`
 - `src/AtlasRIndependent.jl`
 - `src/CanonicalGaugeLattice.jl`
 - `src/CanonicalIdentity.jl`
 - `src/ClosedScalar.jl`
+- `src/CoefficientFields.jl`
 - `src/Exact.jl`
 - `src/IdentityDomainRegistry.jl`
 - `src/OddMetaplecticSO5.jl`
 - `src/ScalarIdentity.jl`
-- `src/ScalarSpec.jl`
+- `src/SpecIO.jl`
+- `src/Verify.jl`
 
 `scalar_closed_driver.jl` parses a complete scalar spec and checks the declared
 based-ring, pentagon, and hexagon predicates. `scalar_identity_driver.jl`
 computes the exact scalar SP2 identity for the same complete spec. The drivers,
 progress helper, and runtime probe expose verdict-inert observations; they do
 not change a scientific outcome.
+
+The shared Python closed-object owner also selects the general fusion/braided
+and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for
+exact bytes/values and finite progress; proposal writers no longer require a
+solver. This explicit closure does not qualify every legacy refinement in
+Verify. Complete public matrix proposal/identity/result assembly remains open.
 
 `odd_metaplectic_so5_generate.jl` and `src/OddMetaplecticSO5.jl` materialize
 only the fixed published `so(5)_2` exact `N/F/R` formulas. Their local
@@ -46,7 +55,7 @@ boundary and its provenance limitations are specified in
 ## Claim-scoped files
 
 All other Julia sources remain available only for their named claim: generic
-pentagon solving, R4 experiments, matrix verification, external-source replay,
+pentagon solving, R4 experiments, independent matrix assurance, external-source replay,
 Z5 near-group compilation/equivalence, A1 milestones, qualification controls,
 or historical compatibility.
 

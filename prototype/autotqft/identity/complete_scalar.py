@@ -1,7 +1,7 @@
-"""Exact identity for one verified complete scalar braided category.
+"""Exact identity for one verified complete scalar fusion or braided category.
 
 The caller must already hold an ordinary exact PROVED verdict for the same
-frozen complete N/F/R bytes.  This owner validates the exact input shape and
+frozen complete N/F or N/F/R bytes. This owner validates the exact input shape and
 identity binding, then computes the scalar SP2 orbit identity.  It does not
 re-prove pentagon or hexagon validity and grants no census, novelty, admission,
 release, writer, or product authority.
@@ -62,7 +62,7 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
-def _run_kernel(spec_raw, environment):
+def _run_kernel(spec_raw, environment, *, fusion_only=False):
     environment = dict(os.environ if environment is None else environment)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
@@ -83,7 +83,7 @@ def _run_kernel(spec_raw, environment):
                     "--project=" + project,
                     JULIA_DRIVER,
                     path,
-                ],
+                ] + (["fusion_category"] if fusion_only else []),
                 cwd=_REPO,
                 env=environment,
                 text=True,
@@ -125,7 +125,7 @@ _KERNEL_FIELDS = {
 }
 
 
-def _canonical_ring_character_matrices(based_ring_identity):
+def canonical_ring_character_matrices(based_ring_identity):
     """Reconstruct the complete scalar F/R gauge-character matrices."""
     SPINE.validate_based_ring_identity(based_ring_identity)
     payload = based_ring_identity["payload"]
@@ -225,8 +225,19 @@ def _validate_exact_value(value):
             "identity invariant is not a canonical indexed exact root")
 
 
-def _validate_lattice_signature(
+def validate_lattice_signature(
         signature, coordinate_count, exponent_matrix):
+    """Check a complete scalar support/signature against its exact characters.
+
+    This proves the supplied canonical saturated lattice, not the category's
+    coherence or the exact values of its gauge invariants.
+    """
+    if (
+            not isinstance(coordinate_count, int) or isinstance(coordinate_count, bool) or
+            coordinate_count < 0 or not isinstance(exponent_matrix, list) or
+            len(exponent_matrix) != coordinate_count):
+        raise CompleteScalarIdentityDisagreement(
+            "identity character matrix changed its coordinate denominator")
     if not isinstance(signature, str):
         raise CompleteScalarIdentityDisagreement(
             "identity lacks a canonical gauge signature")
@@ -326,7 +337,7 @@ def _validate_kernel(kernel, spec, *, progress=None):
     expected_based_ring = SPINE.mint_based_ring_identity(
         spec["labels"], spec["unit"], spec["N"])
     fkeys, rkeys, vertices, f_matrix, joint_matrix = (
-        _canonical_ring_character_matrices(expected_based_ring))
+        canonical_ring_character_matrices(expected_based_ring))
     expected_f_count = len(fkeys)
     expected_r_count = len(rkeys)
     if (
@@ -375,11 +386,11 @@ def _validate_kernel(kernel, spec, *, progress=None):
         raise CompleteScalarIdentityDisagreement(
             "survivor R identity changed its fusion-parent signature")
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "STARTED")
-    f_document = _validate_lattice_signature(
+    f_document = validate_lattice_signature(
         f_signature, expected_f_count, f_matrix)
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "RETURNED")
     _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
-    joint_document = _validate_lattice_signature(
+    joint_document = validate_lattice_signature(
         joint_signature, expected_f_count + expected_r_count, joint_matrix)
     _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
     if (
@@ -400,11 +411,11 @@ def _validate_kernel(kernel, spec, *, progress=None):
     _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "RETURNED")
     return kernel
 
-def _validated_complete_spec(spec_raw):
+def _validated_complete_spec(spec_raw, *, fusion_only=False):
     """Parse one canonical complete scalar spec without re-proving validity."""
     try:
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-        SPEC.validate_complete(spec)
+        (SPEC.validate_complete_fusion if fusion_only else SPEC.validate_complete)(spec)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise CompleteScalarIdentityDisagreement(
             "complete scalar identity input is not an exact spec@v3") from exc
@@ -437,6 +448,47 @@ def _identity_environment(environment):
                 "identity runtime must match the source-blind ambient "
                 "runtime")
     return clean
+
+
+def _validate_fusion_subject(spec, subject):
+    expected_ring = SPINE.mint_based_ring_identity(
+        spec["labels"], spec["unit"], spec["N"])
+    fkeys, _rkeys, _vertices, f_matrix, _joint_matrix = (
+        canonical_ring_character_matrices(expected_ring))
+    try:
+        SPINE.validate_spine_identity(subject, expected_level="F")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CompleteScalarIdentityDisagreement(
+            "F-only kernel emitted an invalid exact identity") from exc
+    _same_identity(subject["payload"]["based_ring_identity"], expected_ring,
+                   "F-only based ring", error_type=CompleteScalarIdentityDisagreement)
+    signature = subject["payload"]["canonical_f_orbit_signature"]
+    validate_lattice_signature(signature, len(fkeys), f_matrix)
+    expected = SPINE.mint_spine_identity(
+        "F", spec["labels"], spec["unit"], spec["N"],
+        canonical_f_orbit_signature=signature)
+    _same_identity(subject, expected, "F-only identity",
+                   error_type=CompleteScalarIdentityDisagreement)
+    return subject
+
+
+def validate_complete_scalar_fusion_identity(spec_raw, subject):
+    """Check F-only shape, exact lattice and envelope for verified complete N/F.
+
+    This does not independently evaluate the supplied invariant values. Fresh
+    computation uses the qualified exact kernel; retained claims must bind that
+    execution and its complete input, not merely this structural validation.
+    """
+    spec = _validated_complete_spec(spec_raw, fusion_only=True)
+    return _validate_fusion_subject(spec, subject)
+
+
+def compute_complete_scalar_fusion_identity(spec_raw, environment=None):
+    """Compute F-only identity after ordinary exact verification of these bytes."""
+    clean = _identity_environment(environment)
+    spec = _validated_complete_spec(spec_raw, fusion_only=True)
+    subject = _run_kernel(spec_raw, clean, fusion_only=True)
+    return _validate_fusion_subject(spec, subject)
 
 
 def validate_complete_scalar_braided_identity_kernel(spec_raw, kernel):

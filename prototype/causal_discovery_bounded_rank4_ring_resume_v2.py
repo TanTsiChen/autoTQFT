@@ -26,11 +26,13 @@ from typing import Any, Mapping
 import jsonschema
 
 import canonical_identity as CI
-import causal_discovery_bounded_rank4_runner as RANK4
+import causal_discovery_bounded_multi_n_runner_core as COHORT
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
+
+RANK4 = COHORT.BoundedCohortRunner(4)
 
 
 CAMPAIGN_SCHEMA = (
@@ -79,8 +81,8 @@ _DOCUMENT_ID_FIELDS = {
         "autotqft-rank4-ring-root-complete@v2"),
 }
 _FINAL_NAMES = {
-    RESULT_FILE, ROOT_COMPLETE_DIRECTORY, RANK4.VALIDITY_FILE,
-    RANK4.RESULT_FILE,
+    RESULT_FILE, ROOT_COMPLETE_DIRECTORY, RANK4.validity_file,
+    RANK4.result_file,
 }
 
 
@@ -347,7 +349,7 @@ def _ring_units(cohort: Mapping[str, Any]) -> list[dict[str, Any]]:
             "rank4 resume cohort is malformed") from exc
     if (
             len(units) != 10 or
-            [row["ring_id"] for row in units] != list(RANK4.COHORT_IDS) or
+            [row["ring_id"] for row in units] != list(RANK4.cohort_ids) or
             [row["cohort_ordinal"] for row in units] != list(range(1, 11))):
         raise BoundedRank4RingResumeRejected(
             "rank4 resume did not predeclare the exact ten natural rings")
@@ -605,7 +607,7 @@ def _scan_prior(
         if rings_root.is_symlink() or not rings_root.is_dir():
             raise ValueError("prior ring denominator is not real")
         ring_names = set(os.listdir(rings_root))
-        expected = set(RANK4.COHORT_IDS)
+        expected = set(RANK4.cohort_ids)
         if not ring_names.issubset(expected):
             raise ValueError("prior contains an unplanned ring")
         by_id = {row["ring_id"]: row for row in campaign["body"]["cohort"]["rings"]}
@@ -867,7 +869,7 @@ class _ProductionAdapter:
 
     def _gate(self, environment):
         if self._gate_verifier is None:
-            self._gate_verifier = RANK4.BASE._PRODUCTION_VERIFIER_SESSION(
+            self._gate_verifier = COHORT._PRODUCTION_VERIFIER_SESSION(
                 environment=environment)
         return self._gate_verifier
 
@@ -882,7 +884,7 @@ class _ProductionAdapter:
         digest = campaign["campaign_id"].rsplit("-", 1)[-1][:16]
         proposer = None
         try:
-            proposer = RANK4.BASE._PRODUCTION_PROPOSER_SESSION(
+            proposer = COHORT._PRODUCTION_PROPOSER_SESSION(
                 session_nonce=(
                     "rank4-ring-v2-%s-%s" % (digest, ring["ring_id"].lower())),
                 environment=environment)
@@ -907,7 +909,7 @@ class _ProductionAdapter:
         base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
         session = body["proposer_session_binding"]
         try:
-            fusion_rows = RANK4.BASE._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY(
+            fusion_rows = COHORT._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY(
                 run["fusion_attempt"], "fusion")
             RANK4._validate_archive_state(
                 run["fusion_attempt"], "fusion", base, 1, session,
@@ -922,7 +924,7 @@ class _ProductionAdapter:
             for row in run["braiding_attempts"]:
                 if row["request_ordinal"] != expected_ordinal:
                     raise ValueError("ring-local request ordinal changed")
-                parent = RANK4.BASE._PRODUCTION_VALIDATE_PARENT_JOIN(
+                parent = COHORT._PRODUCTION_VALIDATE_PARENT_JOIN(
                     row, run["fusion_attempt"], fusion_rows)
                 state = RANK4._validate_archive_state(
                     row["attempt"], "braiding", base, expected_ordinal,
@@ -943,7 +945,7 @@ class _ProductionAdapter:
             verifier.close()
 
     def reverify_all(self, ring_paths, completes, campaign, environment):
-        verifier = RANK4.BASE._PRODUCTION_VERIFIER_SESSION(
+        verifier = COHORT._PRODUCTION_VERIFIER_SESSION(
             environment=environment)
         ring_runs = []
         live = []
@@ -952,13 +954,13 @@ class _ProductionAdapter:
                     ring_paths, completes, campaign["body"]["cohort"]["rings"]):
                 stored = complete["body"]["ring_run"]
                 base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
-                fusion = RANK4.BASE.ATTEMPT.load_completed_attempt(
+                fusion = COHORT.ATTEMPT.load_completed_attempt(
                     base, stored["fusion_attempt"]["attempt_id"],
                     stored["fusion_attempt"]["terminal_manifest_id"])
                 parents = tuple(fusion.verify_many(
                     environment=environment, verifier_session=verifier))
                 _raws, fusion_summary = (
-                    RANK4.BASE._PRODUCTION_ATTEMPT_SUMMARY(
+                    COHORT._PRODUCTION_ATTEMPT_SUMMARY(
                         fusion, parents, "fusion"))
                 if fusion_summary != stored["fusion_attempt"]:
                     raise BoundedRank4RingResumeRejected(
@@ -967,14 +969,14 @@ class _ProductionAdapter:
                 for braiding_ordinal, row in enumerate(
                         stored["braiding_attempts"], 1):
                     parent = parents[row["parent_verification_ordinal"] - 1]
-                    child_attempt = RANK4.BASE.ATTEMPT.load_completed_attempt(
+                    child_attempt = COHORT.ATTEMPT.load_completed_attempt(
                         base, row["attempt"]["attempt_id"],
                         row["attempt"]["terminal_manifest_id"])
                     children = tuple(child_attempt.verify_many(
                         parent_verification=parent, environment=environment,
                         verifier_session=verifier))
                     _raws, child_summary = (
-                        RANK4.BASE._PRODUCTION_ATTEMPT_SUMMARY(
+                        COHORT._PRODUCTION_ATTEMPT_SUMMARY(
                             child_attempt, children, "braiding"))
                     if child_summary != row["attempt"]:
                         raise BoundedRank4RingResumeRejected(
@@ -1044,8 +1046,8 @@ def _runtime_reference(document):
 
 def _production_bindings(
         repo: str, environment: Mapping[str, str], expected_commit: str):
-    proposer = RANK4.BASE.PROPOSER_CAMPAIGN
-    verifier = RANK4.BASE.LOCAL_CAMPAIGN
+    proposer = COHORT.PROPOSER_CAMPAIGN
+    verifier = COHORT.LOCAL_CAMPAIGN
     _sources, proposer_rows, proposer_digest = proposer._snapshot_sources()
     (_implementation, _implementation_raw, implementation_reference,
      verifier_components, _verifier_sources) = verifier._implementation_snapshot()
@@ -1066,9 +1068,10 @@ def _production_bindings(
         runtimes.append(_runtime_reference(observed))
     implementation_files = _file_bindings(repo, (
         _MODULE_RELATIVE, _SCHEMA_RELATIVE,
-        "prototype/causal_discovery_bounded_rank4_runner.py",
         "prototype/causal_discovery_bounded_multi_n_runner_core.py",
-        "prototype/causal_discovery_bounded_rank2_pilot.py",
+        "prototype/schemas/causal_discovery_bounded_rank4_manifest_v1_candidate.schema.json",
+        "prototype/category_l0_canon.py",
+        "prototype/schemas/causal_discovery_bounded_rank4_runner_v1_candidate.schema.json",
         "prototype/solver_verifier_causal_category_attempt.py",
         "prototype/solver_verifier_causal_survivor_identity.py",
     ))
@@ -1155,14 +1158,14 @@ def _source_blind_runtime_environment(environment, repo):
         "JULIA_PKG_OFFLINE": "true",
     })
     forbidden = set(
-        RANK4.BASE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
+        COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
     if forbidden.intersection(clean):
         raise BoundedRank4RingResumeRejected(
             "rank4 resume source-blind runtime retained a forbidden source")
     return clean
 
 
-def prepare(*, expected_commit, repo=RANK4.REPO, environment=None):
+def prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
     _require_production_callpoints()
     root = RANK4._require_repository(repo)
     _require_clean_exact_commit(root, expected_commit)
@@ -1177,7 +1180,7 @@ def prepare(*, expected_commit, repo=RANK4.REPO, environment=None):
 
 
 def run(
-        *, output_dir, expected_commit, prior_dir=None, repo=RANK4.REPO,
+        *, output_dir, expected_commit, prior_dir=None, repo=COHORT.REPO,
         environment=None):
     raise BoundedRank4RingResumeRejected(
         "unsealed rank4 ring-resume run implementation is not callable")
@@ -1262,14 +1265,14 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
             RANK4.load_cohort, RANK4._search_phase, RANK4._identity_phase,
             RANK4._validate_archive_state, RANK4._session_binding,
             RANK4._survivor_locator,
-            RANK4.BASE._PRODUCTION_PROPOSER_SESSION,
-            RANK4.BASE._PRODUCTION_VERIFIER_SESSION,
-            RANK4.BASE.PROPOSER_CAMPAIGN._snapshot_sources,
-            RANK4.BASE.LOCAL_CAMPAIGN._implementation_snapshot,
-            RANK4.BASE.ATTEMPT.load_completed_attempt,
-            RANK4.BASE._PRODUCTION_ATTEMPT_SUMMARY,
-            RANK4.BASE._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY,
-            RANK4.BASE._PRODUCTION_VALIDATE_PARENT_JOIN,
+            COHORT._PRODUCTION_PROPOSER_SESSION,
+            COHORT._PRODUCTION_VERIFIER_SESSION,
+            COHORT.PROPOSER_CAMPAIGN._snapshot_sources,
+            COHORT.LOCAL_CAMPAIGN._implementation_snapshot,
+            COHORT.ATTEMPT.load_completed_attempt,
+            COHORT._PRODUCTION_ATTEMPT_SUMMARY,
+            COHORT._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY,
+            COHORT._PRODUCTION_VALIDATE_PARENT_JOIN,
             ARCHIVE.open_archive_session, ARCHIVE._write_new_fsynced,
             ARCHIVE._fsync_directory, ARCHIVE._ensure_directory,
             CLOSURE.build_and_resolve_closure,
@@ -1362,14 +1365,14 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
         guard()
         return build_impl(cohort, bindings)
 
-    def public_prepare(*, expected_commit, repo=RANK4.REPO, environment=None):
+    def public_prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
         guard()
         return prepare_impl(
             expected_commit=expected_commit, repo=repo,
             environment=environment)
 
     def public_run(
-            *, output_dir, expected_commit, prior_dir=None, repo=RANK4.REPO,
+            *, output_dir, expected_commit, prior_dir=None, repo=COHORT.REPO,
             environment=None):
         guard()
         context = prepare_impl(

@@ -1259,7 +1259,7 @@ function main(args = ARGS)
         "degree_bounds" => degree_bounds,
         "maximum_exponent" => smax)
     merge!(doc, profile)
-    encoded = Solve._cjson(doc)
+    encoded = Solve.canonical_json(doc)
     println(encoded)
     out = get(ENV, "RESULTS_JSON", "")
     isempty(out) || open(out, "w") do fh

@@ -9,7 +9,7 @@ import tempfile
 import canonical_identity as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 
 
 class SimulatedCrash(RuntimeError):

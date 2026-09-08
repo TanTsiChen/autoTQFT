@@ -2,7 +2,7 @@
 
 using Test
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -25,7 +25,7 @@ include(joinpath(
 using .CyclicNearGroupCuntzCategory
 using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupSeedSurvivorCompilation
-using .Solve
+using .Verify
 
 const Artifact = CyclicNearGroupInvariantArtifact
 const Compilation = CyclicNearGroupSeedSurvivorCompilation
@@ -88,7 +88,7 @@ end
     @test Compilation._expected_near_group_fusion(3, 3) == category.fusion
     @test Compilation._expected_F_coordinate_count(
         category.labels, category.unit, category.fusion) == 263
-    schema = Solve.Verify.load_spec_document(joinpath(
+    schema = Verify.load_spec_document(joinpath(
         @__DIR__, "..", "schemas",
         "cyclic_near_group_seed_survivor_compilation_v1_candidate.schema.json"))
     @test schema["properties"]["schema"]["const"] == Compilation.SCHEMA
@@ -100,7 +100,7 @@ end
     mktempdir() do temporary
         spec_path = joinpath(temporary, "spec.json")
         coordinates = Any[]
-        Solve.emit_matrix_spec(
+        Verify.SpecIO.emit_matrix_spec(
             category.labels, category.unit, category.fusion, category.F,
             spec_path;
             rblocks=category.R, ring=category.ring, cat=category.category,
@@ -124,7 +124,7 @@ end
                   for value in values(receipt["body"]["authorities"]))
 
         replay_path = joinpath(temporary, "replay.json")
-        Solve.emit_matrix_spec(
+        Verify.SpecIO.emit_matrix_spec(
             category.labels, category.unit, category.fusion, category.F,
             replay_path;
             rblocks=category.R, ring=category.ring, cat=category.category)

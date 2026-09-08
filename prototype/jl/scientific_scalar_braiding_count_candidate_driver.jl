@@ -36,5 +36,5 @@ coverage = Solve.hexagon_completeness(
 # candidate must retain one exact witness or remain structurally unusable to
 # the Python candidate builder; no producer-side failure becomes a verdict.
 open(joinpath(output_directory, "hexagon-count-candidate.json"), "w") do io
-    write(io, Solve._cjson(coverage))
+    write(io, Solve.canonical_json(coverage))
 end

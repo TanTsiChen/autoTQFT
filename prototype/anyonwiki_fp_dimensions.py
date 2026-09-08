@@ -660,8 +660,12 @@ def validate_record(page_raw, multtab_raw, qdims_raw, ring):
     }
 
 
-def validate_pinned_corpus(configured_root):
-    """Stream all listed pages; current counts are sentinels, never caps."""
+def validate_pinned_corpus(configured_root, *, selected_rings=None, progress=None):
+    """Check all listed pages or an explicit subset; never imply wider coverage.
+
+    ``progress(completed, total, ring)`` observes record boundaries only.
+    The default result remains the full-snapshot comparison.
+    """
     root = SOURCE._resolve_root(configured_root)
     list_raw = open(
         os.path.join(root, "pages", "Lists", "losmffr.md"), "rb").read()
@@ -670,13 +674,31 @@ def validate_pinned_corpus(configured_root):
     if not rings or len(rings) != len(set(rings)):
         raise AnyonWikiFPDimensionRejected(
             "pinned based-ring page list is empty or repeated")
+    if selected_rings is not None:
+        selected_rings = list(selected_rings)
+        if (not selected_rings or
+                len(selected_rings) != len(set(selected_rings)) or
+                not set(selected_rings).issubset(rings)):
+            raise AnyonWikiFPDimensionRejected(
+                "selected records must be nonempty, distinct listed rings")
+        rings = selected_rings
     rings = sorted(rings)
+
+    def report(completed, ring):
+        if progress is not None:
+            try:
+                progress(completed, len(rings), ring)
+            except Exception:
+                # Observation cannot change the mathematical comparison.
+                pass
+
     totals = Counter()
     page_places = Counter()
     csv_places = Counter()
     residual_records = []
     record_results = []
     for ring in rings:
+        report(totals["records"], ring)
         base = os.path.join(root, "data", "FusionRings", ring)
         result = validate_record(
             open(os.path.join(root, "pages", "FRPages", ring + ".md"),
@@ -725,7 +747,8 @@ def validate_pinned_corpus(configured_root):
             "scientific_residuals": result["scientific_residuals"],
         })
         del result
-    return {
+    report(totals["records"], None)
+    output = {
         "profile": PROFILE,
         "pinned_snapshot_record_count": totals["records"],
         "pinned_snapshot_object_count": totals["objects"],
@@ -753,3 +776,6 @@ def validate_pinned_corpus(configured_root):
         "writer_authority_granted": False,
         "product_authority_granted": False,
     }
+    if selected_rings is not None:
+        output["selected_records"] = rings
+    return output

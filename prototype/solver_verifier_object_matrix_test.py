@@ -4,7 +4,7 @@ import os
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as EXECUTOR
+from autotqft.verification import closed_object as EXECUTOR
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))

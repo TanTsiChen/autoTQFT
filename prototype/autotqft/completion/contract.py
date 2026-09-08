@@ -300,9 +300,10 @@ def validate_artifact_bytes(reference, raw, label):
             label + " bytes differ from their artifact reference")
 
 
-def _origin_document(
+def build_origin(
         lane, route, source_mode, input_references, producer_artifacts,
         raw_origin_id, solver_index, proposal_reference):
+    """Bind recorded origin fields; this does not replay a constructor."""
     body = {
         "authority": (
             "untrusted_proposal_origin_no_verdict_no_identity_no_writer"),
@@ -332,6 +333,16 @@ def _origin_document(
         "origin_id": origin_id,
         "body": body,
     }
+
+
+def presentation_reference(raw, presentation_profile):
+    """The same typed complete-presentation identity on materialize and read."""
+    digest = hashlib.sha256(CI.canonical_bytes([
+        "autotqft-solver-proposal-artifact@v1", presentation_profile,
+        len(raw), hashlib.sha256(raw).hexdigest(),
+    ])).hexdigest()
+    return REFERENCE.build(
+        "solver-proposal-sha256-" + digest, presentation_profile, raw)
 
 
 class MaterializedProposalBatch:
@@ -471,18 +482,11 @@ def materialize_batch(
         raw_by_key[key] = spec_raw
         proposal_reference = references_by_key.get(key)
         if proposal_reference is None:
-            typed_digest = hashlib.sha256(CI.canonical_bytes([
-                "autotqft-solver-proposal-artifact@v1",
-                presentation_profile,
-                len(spec_raw),
-                key[1],
-            ])).hexdigest()
-            proposal_reference = REFERENCE.build(
-                "solver-proposal-sha256-" + typed_digest,
-                presentation_profile, spec_raw)
+            proposal_reference = presentation_reference(
+                spec_raw, presentation_profile)
             references_by_key[key] = proposal_reference
             origins_by_key[key] = []
-        origin = _origin_document(
+        origin = build_origin(
             lane, route, source_mode, exact_inputs, exact_producers,
             raw_origin_id, solver_index, proposal_reference)
         origin_documents.append(origin)

@@ -1,14 +1,14 @@
 """Exact verifier for one complete scalar braided spec@v3 presentation.
 
 This current kernel owns based-ring checks, scalar pentagon, and both scalar
-hexagon orientations.  Exact input materialization is owned by ScalarSpec.
+hexagon orientations.  Exact input materialization is owned by SpecIO.
 It does not solve, enumerate a family, compute equivalence, identity,
 admission, or product state.
 """
 module ClosedScalar
 
-using ..ScalarSpec
-using ..ScalarSpec.Exact: QQb
+using ..SpecIO
+using ..SpecIO.Exact: QQb
 using Nemo
 
 export SpecificationInputError, VerifierCapabilityError,

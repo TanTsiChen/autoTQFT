@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 """Reopen one completed survivor compilation under the current checker."""
 
-include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(
@@ -24,7 +24,7 @@ include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
 using .CyclicNearGroupSeedSurvivorCompilation
 using .ScientificExactVerifierProgress
-using .Solve
+using .Verify
 
 length(ARGS) == 3 || error(
     "usage: cyclic_near_group_seed_survivor_compilation_replay.jl " *
@@ -72,4 +72,4 @@ summary = Dict{String,Any}(
     "resume_authority" => false,
     "scientific_authority" => false,
 )
-print(stdout, Solve._cjson(summary), "\n")
+print(stdout, Verify.SpecIO.canonical_json(summary), "\n")

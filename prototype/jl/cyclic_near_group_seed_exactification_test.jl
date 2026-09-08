@@ -69,6 +69,26 @@ end
     @test reconstructed.b == primary.b
     @test reconstructed.invariants == primary
     @test reconstructed.recognition_parameters == [(8, 64), (8, 64)]
+    # Exercise Nemo's actual found=false path, not just a mocked rejection.
+    miss = try
+        recognize_b_approximation(branch, exact_approximation;
+            precision_bits=512, enclosure_radius=big"1e-120",
+            recognition_schedule=[(1, 1)])
+    catch error
+        error
+    end
+    @test miss isa SeedExactificationRejected
+    @test miss.reason == :RECOGNITION_MISS
+    for failure in (ErrorException("injected backend failure"),
+                    ArgumentError("invalid backend input"), InterruptException())
+        caught = try
+            recognize_b_approximation(branch, exact_approximation;
+                recognizer=(_args...) -> throw(failure))
+        catch error
+            error
+        end
+        @test caught === failure
+    end
     recognition_events = Any[]
     recognized = recognize_b_approximation(branch, exact_approximation;
         precision_bits=512, enclosure_radius=big"1e-120",
@@ -144,6 +164,15 @@ end
         precision_bits=512,
         enclosure_radius=big"1e-120",
         recognition_schedule=[(4, 32), (8, 64)])
+    invalid_exact = try
+        exactify_b_approximation(branch, wrong;
+            precision_bits=512, enclosure_radius=big"1e-120",
+            recognition_schedule=[(4, 32), (8, 64)])
+    catch error
+        error
+    end
+    @test invalid_exact isa SeedExactificationRejected
+    @test invalid_exact.reason == :EXACT_SOURCE_REJECTED
     irrelevant_b_zero = copy(exact_approximation)
     irrelevant_b_zero[1] = Complex{BigFloat}(19, -7)
     @test exactify_b_approximation(

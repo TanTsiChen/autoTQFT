@@ -99,7 +99,7 @@
         "rejection_has_negative_meaning"
       ],
       "properties": {
-        "status": {"enum": ["NOT_RUN", "REJECTED", "EXACT_INVARIANT_RECONSTRUCTED"]},
+        "status": {"enum": ["NOT_RUN", "REJECTED", "RECOGNITION_MISS", "EXACT_SOURCE_REJECTED", "EXACT_INVARIANT_RECONSTRUCTED"]},
         "recognition_parameters": {
           "type": "array",
           "maxItems": 4,

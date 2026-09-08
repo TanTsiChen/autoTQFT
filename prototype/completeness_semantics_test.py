@@ -69,6 +69,19 @@ def main():
     ])
     assert fully_closed["audited_scope_complete"]
 
+    # Prose cannot certify a ring or change the evidence denominator. Missing
+    # per-ring bindings are explicitly deferred, without rewriting the ledger.
+    for verdict in ("353/353 DEFINITIVE", "999999/353", "not a count", None):
+        rings = CA._union_ring_coverage({"count": 353, "verdict": verdict})
+        assert (rings["total"], rings["definitive"], rings["deferred"],
+                rings["unaccounted"]) == (353, 0, 353, 0)
+        assert CA._summary([rings])["accounting_green"]
+        assert not CA._summary([rings])["audited_scope_complete"]
+    assert CA._union_ring_coverage({"count": 353}) == rings
+    for invalid_count in (-1, True, "353"):
+        _assert_raises(ValueError, lambda: CA._union_ring_coverage(
+            {"count": invalid_count, "verdict": "353/353"}))
+
     # A historical R-spine minted under the inverted relative R character is a
     # named remint obligation, never current equivalence or coverage evidence.
     # An entry also covered by a current F/R spine remains definitive.

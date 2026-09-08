@@ -113,7 +113,7 @@ def main(argv=None):
         raise ValueError("--run-julia requires JULIA_BIN as an exact file")
     replay, replay_raw = candidate_replay(4)
     partition = P.build_partition(
-        replay, replay_raw, code_snapshot="4" * 40)
+        replay, replay_raw, code_snapshot="4" * 40, target="braided")
     partition_raw = CI.canonical_bytes(partition)
     with tempfile.TemporaryDirectory() as temporary:
         temporary = Path(temporary)
@@ -150,6 +150,22 @@ def main(argv=None):
             row["primary_independent_class_equal"] is True and
             row["primary_independent_conditions_equal"] is True
             for row in result["body"]["rows"])
+        assert result["body"]["target"] == "braided"
+        fusion_partition = P.build_partition(
+            replay, replay_raw, code_snapshot="4" * 40, target="fusion")
+        partition_path.write_bytes(CI.canonical_bytes(fusion_partition))
+        fusion_run = run_julia(julia, replay_path, partition_path)
+        assert fusion_run.returncode == 0, fusion_run.stderr.decode()
+        fusion_result = CI.loads_exact_json(fusion_run.stdout.decode())
+        jsonschema.validate(fusion_result, schema)
+        assert fusion_result["body"]["target"] == "fusion"
+        assert fusion_result["body"]["totals"] == result["body"]["totals"]
+        retagged = copy.deepcopy(partition)
+        retagged["body"]["target"] = "fusion"
+        partition_path.write_bytes(rebind_partition(retagged))
+        retagged_run = run_julia(julia, replay_path, partition_path)
+        assert retagged_run.returncode != 0
+        assert retagged_run.stdout == b""
         malformed = copy.deepcopy(result)
         malformed["body"]["rank"] = True
         try:

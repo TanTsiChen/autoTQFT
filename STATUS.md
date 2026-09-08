@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-07.
+Last state and structural-inventory review: 2026-09-08.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,19 +22,26 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-The local scientific/refactor checkpoint is committed as `46f2f586` and is
-integrated with remote main `40c3f749`, preserving both histories. Publication
-uses a separate integration branch and PR; it does not directly update remote
-main or authorize an automatic PR merge.
-The combined inventory is **669 executable sources / 266,790 lines**:
-100 live-core / 28,992 and 569 claim-scoped / 237,798. This includes the
+PR 31 merged the reviewed scientific/refactor and remote DSH histories into
+main `8a2fcf38`; the primary development worktree is synchronized to that
+checkpoint. Protected realization/full-chain work remains separately owned.
+The combined inventory is **669 executable sources / 266,940 lines**:
+100 live-core / 28,992 and 569 claim-scoped / 237,948. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
 local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
-and unchanged reopening of a remote-produced v2 result. Publication still
-requires the separate final exact-tip gate.
+and unchanged reopening of a remote-produced v2 result. Its exact-tip G0/G1
+publication gate passed before the PR was merged.
 The 300-source / 120,000-line maintainability ceilings remain unmet.
 Classification is not a reason for permanent retention or a completed refactor.
+
+The [semantic repair increment](docs/reports/theory-semantic-repairs-2026-09-08.md)
+now distinguishes exactification misses from backend faults, binds cheap
+obstructions to fusion/braided/modular targets, and names the 353 historical
+ring-summary entries as deferred pending per-ring evidence. Historical timing
+rows no longer generate an opaque-algebra ETA. Focused Python/Julia controls
+pass; this does not close issue 21's native/control-channel boundary, a full
+release gate, generic R4 or public complete-matrix result assembly.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. The integration under `integrations/dsh/` has, as of 2026-09-07, durable exit

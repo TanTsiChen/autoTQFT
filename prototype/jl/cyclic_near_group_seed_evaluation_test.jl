@@ -107,6 +107,32 @@ end
     custom_ansatz(_run, row) =
         "test-custom:$(row.branch_key):slot-$(row.slot_ordinal)"
     validated_inputs = Evaluation._validated_inputs(plan, target, proposal)
+    # Expected scientific-stage misses are distinguishable within the existing
+    # checkpoint. Operational and input faults produce no completed checkpoint.
+    for reason in (:RECOGNITION_MISS, :EXACT_SOURCE_REJECTED)
+        failure = Evaluation.Exactification.SeedExactificationRejected(
+            "injected stage rejection", reason)
+        rejected = Evaluation._evaluate_seed_slot_checkpoint(
+            run, validated_inputs, 1;
+            exactifier=(_args...; _kwargs...) -> throw(failure))
+        @test rejected["body"]["terminal_state"] == "EXACTIFICATION_REJECTED"
+        @test rejected["body"]["exactification"]["status"] == String(reason)
+        @test validate_seed_slot_checkpoint(
+            rejected, run, plan, target, proposal;
+            code_identity=identity).document == rejected
+    end
+    for failure in (ErrorException("injected backend failure"),
+                    Evaluation.Exactification.SeedExactificationRejected(
+                        "invalid input", :INVALID_INPUT))
+        caught = try
+            Evaluation._evaluate_seed_slot_checkpoint(
+                run, validated_inputs, 1;
+                exactifier=(_args...; _kwargs...) -> throw(failure))
+        catch error
+            error
+        end
+        @test caught === failure
+    end
     custom_checkpoint = evaluate_validated_seed_slot_checkpoint(
         run, validated_inputs, 1; ansatz_key_builder=custom_ansatz)
     @test custom_checkpoint["body"]["exactification"][

@@ -591,7 +591,8 @@ end
 
 function _evaluate_seed_slot_checkpoint(
         run, validated, global_ordinal; progress=nothing,
-        ansatz_key_builder=_ansatz_key)
+        ansatz_key_builder=_ansatz_key,
+        exactifier=Exactification.exactify_b_approximation)
     rows = _slot_rows(validated)
     ordinal = _machine_positive(global_ordinal, "global slot ordinal")
     ordinal <= length(rows) || reject("global slot ordinal is outside the plan")
@@ -644,7 +645,7 @@ function _evaluate_seed_slot_checkpoint(
     schedule = Tuple{Int,Int}[
         (entry[1], entry[2]) for entry in route["recognition_schedule"]]
     reconstruction = try
-        Exactification.exactify_b_approximation(
+        exactifier(
             row.branch, fine.approximation;
             precision_bits=route["fine_precision_bits"],
             enclosure_radius=ldexp(
@@ -654,10 +655,12 @@ function _evaluate_seed_slot_checkpoint(
             source_branch=row.branch_key,
             progress=slot_progress)
     catch error
-        error isa Exactification.SeedExactificationRejected || rethrow(error)
+        error isa Exactification.SeedExactificationRejected &&
+            error.reason in (:RECOGNITION_MISS, :EXACT_SOURCE_REJECTED) ||
+            rethrow()
         return _slot_checkpoint_document(
             run, validated, row, coarse, fine,
-            _empty_exactification("REJECTED"),
+            _empty_exactification(String(error.reason)),
             "EXACTIFICATION_REJECTED")
     end
     producer = validated.proposal["body"]["producer"]
@@ -741,9 +744,13 @@ function _validate_exactification(
             _coordinate_key(validated_artifact.document) ||
             reject("exact invariant coordinate key changed")
     else
-        expected_status = terminal_state == "EXACTIFICATION_REJECTED" ?
-            "REJECTED" : "NOT_RUN"
-        document["status"] == expected_status ||
+        # REJECTED remains readable as an unclassified historical nonresult;
+        # fresh execution records the precise stage and never checkpoints a
+        # backend/input failure. No old checkpoint is reinterpreted.
+        expected_statuses = terminal_state == "EXACTIFICATION_REJECTED" ?
+            ("REJECTED", "RECOGNITION_MISS", "EXACT_SOURCE_REJECTED") :
+            ("NOT_RUN",)
+        document["status"] in expected_statuses ||
             reject("non-success exactification status changed")
         isempty(parameters) ||
             reject("non-success slot retained recognition state")

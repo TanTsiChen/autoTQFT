@@ -699,12 +699,11 @@ def empirical_eta(
         summary: Mapping[str, Any], *, configuration_id: str,
         terminal_calibrations: Iterable[Mapping[str, Any]],
         ) -> dict[str, Any]:
-    """Estimate remaining wall time only from exact-configuration terminals.
+    """Describe labelled historical runtimes; never forecast opaque algebra.
 
-    This is deliberately not an algorithmic completion percentage.  It is a
-    historical runtime comparison and stays unavailable until at least one
-    independently reopened normal-return timing for the identical bound
-    configuration is supplied.
+    The existing analysis field/name is retained, but a caller's configuration
+    label does not establish workload equality or independent observations.
+    Neither row count nor a historical median determines remaining work.
     """
     if type(summary) is not dict or summary.get("schema") != SUMMARY_SCHEMA:
         raise SingularTelemetryRejected(
@@ -726,6 +725,8 @@ def empirical_eta(
         "current_elapsed_seconds":
             summary["latest_elapsed_nanoseconds"] / 1_000_000_000,
         "completion_fraction": None,
+        "eta_seconds": None,
+        "confidence": "NONE",
         "scientific_authority": False,
         "execution_authority": False,
         "resume_authority": False,
@@ -741,8 +742,8 @@ def empirical_eta(
             "terminal_elapsed_seconds_range": None,
             "elapsed_over_terminal_median_seconds": None,
             "boundary": (
-                "no reopened normal-return history exists for the exact "
-                "input, strategy, implementation, and runtime binding"),
+                "no terminal history was supplied for this configuration "
+                "label; remaining work is unknown"),
         }
     ordered = sorted(matched)
     middle = len(ordered) // 2
@@ -750,39 +751,18 @@ def empirical_eta(
         ordered[middle] if len(ordered) % 2 else
         (ordered[middle - 1] + ordered[middle]) / 2)
     current = summary["latest_elapsed_nanoseconds"]
-    confidence = "LOW" if len(ordered) < 3 else (
-        "MEDIUM" if len(ordered) < 8 else "HIGH")
-    if current >= median:
-        return {
-            **base,
-            "estimate_kind": "HISTORICAL_MEDIAN_EXCEEDED",
-            "eta_seconds": None,
-            "confidence": confidence,
-            "terminal_elapsed_seconds_median": median / 1_000_000_000,
-            "terminal_elapsed_seconds_range": [
-                ordered[0] / 1_000_000_000,
-                ordered[-1] / 1_000_000_000,
-            ],
-            "elapsed_over_terminal_median_seconds":
-                (current - median) / 1_000_000_000,
-            "boundary": (
-                "the live run has exceeded the historical terminal median; "
-                "its remaining wall time is unknown and is not reported as "
-                "zero"),
-        }
-    remaining = (median - current) / 1_000_000_000
     return {
         **base,
-        "estimate_kind": "EMPIRICAL_SAME_CONFIGURATION",
-        "eta_seconds": remaining,
-        "confidence": confidence,
+        "estimate_kind": "HISTORICAL_RUNTIME_ONLY",
         "terminal_elapsed_seconds_median": median / 1_000_000_000,
         "terminal_elapsed_seconds_range": [
             ordered[0] / 1_000_000_000,
             ordered[-1] / 1_000_000_000,
         ],
-        "elapsed_over_terminal_median_seconds": None,
+        "elapsed_over_terminal_median_seconds": (
+            (current - median) / 1_000_000_000 if current >= median else None),
         "boundary": (
-            "historical wall-time estimate only; system load and dynamic "
-            "Groebner behavior can differ, and no completion fraction follows"),
+            "descriptive timings grouped by caller-supplied label only; "
+            "no workload-equivalence, independent-sample, remaining-time "
+            "or completion-fraction inference"),
     }

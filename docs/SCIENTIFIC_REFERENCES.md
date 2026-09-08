@@ -297,6 +297,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies construction context for the toric-code calibration candidate and its stabilizer/loop conventions.
 - **Applicability:** the review separately checks the specified finite cellulation and numerical transcription. A reference-model reproduction does not establish automated proposal performance or identify a general candidate phase.
 
+### `Kitaev_cyclic_double_construction@arxiv_quant_ph_9707021v1`
+
+- **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1).
+- **Pin:** arXiv:quant-ph/9707021v1; DOI 10.1016/S0003-4916(02)00018-0.
+- **Locator:** Section 4, Eqs. (9)--(14), for the group basis, oriented local action, gauge average, zero-flux projector and Hamiltonian; Sections 5.1 and 6 for charge/flux sectors and braiding.
+- **Repository role:** supplies the known cyclic-double construction behind the proposed order-two/order-three sample. For abelian cyclic input, the chosen categorical gauge has `F=1` and `R(a,b)=chi_charge_b(flux_a)`; the supplied coordinate witness is checked against every stored N/F/R value.
+- **Applicability:** finite cyclic input with trivial associator, a conventional edge tensor product and the stated orientation. Reversing the vertex group generator permutes its full average; the discrete Fourier sum is checked against the zero-flux indicator independently. The sample uses `-sum(P)-sum(Q)`, differing from Eq. (13) by the explicit constant `-(number_of_vertices+number_of_faces)`. The reference theorem, finite transcription checks and future numerical measurements are distinct. No general center-decomposition or gauge-equivalence algorithm is supplied.
+
 ### `Bravyi_Hastings_Michalakis_local_TQO@arxiv_1001_0344v1`
 
 - **Source:** Sergey Bravyi, Matthew Hastings, and Spyridon Michalakis, [*Topological quantum order: stability under local perturbations*](https://arxiv.org/abs/1001.0344v1), *Journal of Mathematical Physics* 51, 093512 (2010).

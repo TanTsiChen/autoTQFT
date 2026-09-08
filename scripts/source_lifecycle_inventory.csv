@@ -89,6 +89,8 @@ prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
 prototype/autotqft/realization/category_input.py,live-core
 prototype/autotqft/realization/category_input_test.py,claim-scoped
+prototype/autotqft/realization/cyclic_double_example.py,claim-scoped
+prototype/autotqft/realization/cyclic_double_example_test.py,claim-scoped
 prototype/autotqft/realization/dense_reference.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core
 prototype/autotqft/realization/reference_study.py,claim-scoped

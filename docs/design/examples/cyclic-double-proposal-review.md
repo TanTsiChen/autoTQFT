@@ -1,0 +1,177 @@
+# A second category-to-Hamiltonian construction for review
+
+This is a concrete proposal for the next implementation increment. The
+recommended case is the untwisted cyclic quantum double of order three, with
+order two as a normalization control. The executable
+[sample](../../../prototype/autotqft/realization/cyclic_double_example.py)
+generates physical definitions for review; it is claim-scoped and is not a
+live category-conditioned proposer. The construction choice and promotion
+of its interface remain subject to joint scientific review.
+
+The existing [construction-backend responsibilities](../../THEORY_AND_REALIZATION_CONTRACTS.md#8-lattice-construction-backend-contract)
+and [proposal/assembly handoff](../category-proposal-input.md#proposal-and-assembly-consumer)
+remain the design owners. No new contract, global proposal strategy, or ED
+implementation is proposed here. General interacting lattice models remain
+the mainline; this controlled constructor would supply one reference and a
+possible deformation anchor.
+
+## Why this case
+
+| Case | Existing category support | What it tests | Recommendation |
+| --- | --- | --- | --- |
+| Untwisted Z3 quantum double | Public `pointed_quadratic_z3_z3.CONSTRUCTOR`, parameter `p00-q1`; complete N/F/R can enter the existing verifier and retained reader | Three-state local space; oriented inverse operators that Z2 cannot distinguish; full group averages; roots and exact normalization | First model-generation increment |
+| Double semion | Public `pointed_quadratic.V4`, parameter `p13-q0`, has twists 1, i, -i, 1 and nontrivial F | Nontrivial associator input, cocycle/string-net construction and a separate input-to-center relation | Follow-up for associator-sensitive generation; requires a reviewed microscopic construction and conventions |
+| General direct or mechanism-guided proposal | Existing method-neutral proposal/assembly responsibilities; a general proposer is not implemented | Models beyond the selected exact-construction domain and conditional effective-model arguments | Retain as an independent method; select a concrete scientific proposal to qualify it |
+
+The comparison favors Z3 for the first increment because the relevant complete
+category and group-algebra mathematics already have repository owners. It does
+not establish that exact-construction methods are better proposal strategies.
+The double-semion label above describes the displayed quadratic data, not a
+newly verified lattice model. A string-net construction consumes fusion data
+and produces its center; that relation must be supplied separately.
+[Levin and Wen, Section IV.2 and Appendix A](https://arxiv.org/abs/cond-mat/0404617v2)
+provides the alternative construction context.
+
+## Exact category input and the construction relation
+
+Use the existing constructor with `p_parameters=[0,0]`, `q01_parameter=1`.
+Its nine labels have the following explicit witness; names carry no inferred
+physical semantics:
+
+| Label | Flux f | Charge q |
+| --- | ---: | ---: |
+| 0 | 0 | 0 |
+| e1 | 1 | 0 |
+| 2e1 | 2 | 0 |
+| e2 | 0 | 1 |
+| 2e2 | 0 | 2 |
+| e1+e2 | 1 | 1 |
+| e1+2e2 | 1 | 2 |
+| 2e1+e2 | 2 | 1 |
+| 2e1+2e2 | 2 | 2 |
+
+With omega=exp(2*pi*i/3), the complete presentation is
+
+```text
+(f,q) * (f',q') = (f+f', q+q') mod 3
+F = 1 on every admissible associator coordinate
+R((f,q),(f',q')) = omega^(f*q')
+theta_(f,q) = omega^(f*q)
+```
+
+There are 81 nonzero fusion entries, 512 stored nonunit F entries and 64 stored
+nonunit R entries. Unit coordinates are fixed by the source format. The
+existing exact category writer, verifier, identity and retained reader remain
+responsible for category evidence. `match_output` separately checks all N/F/R
+against the explicit coordinate witness. It accepts no category name as proof
+and performs no implicit gauge or relabeling search.
+
+The mathematical input to the lattice construction is **Vec(Z3)** with trivial
+associator; the intended bulk output is **Z(Vec(Z3))**. The nine-object target
+is not itself the three-object fusion input. In this matched presentation,
+the standard one-dimensional positive fusion-space metric and trivial
+duality maps give d=1 and the displayed ribbon twists. These additional
+structures are a construction-specific interpretation, not a generic
+consequence of the retained reader.
+
+The previously retained rank-nine `p11-q0` control has the same fusion rules
+and F=1, but its R table differs. Its quadratic trace is omega^(f*f+q*q), whose
+normalized Gauss sum is -1; the selected target's sum is +1. It must not be
+substituted merely because its rank and group match. Failure of this
+construction matcher means no match under the declared witness, not invalid
+category data or a general lattice-realization obstruction.
+
+## Microscopic space and local operators
+
+Use a square reference cell with a horizontal edge at (1/2,0) and a vertical
+edge at (0,1/2). Every edge carries an orthonormal basis |g>, g=0,1,2, with
+the complete tensor-product space retained. No gauge-sector projection is
+part of the physical Hilbert-space definition.
+
+```text
+X|g> = |g+1 mod 3>
+Z|g> = omega^g |g>
+Z X = omega X Z
+X = [[0,0,1], [1,0,0], [0,1,0]]
+Z = diag(1, (-1+i*sqrt(3))/2, (-1-i*sqrt(3))/2)
+```
+
+The generator constructs every X^k and Z^k matrix from the order, including
+their inverses and identities. The square-cell choice, shape and couplings
+are proposal choices, not properties forced by the target category.
+
+For a cell r and positive coordinate directions ex,ey, define
+
+```text
+U_r = X_h(r) X_h(r-ex)^(-1) X_v(r) X_v(r-ey)^(-1)
+V_r = Z_h(r) Z_v(r+ex) Z_h(r+ey)^(-1) Z_v(r)^(-1)
+P_r = (I + U_r + U_r^2)/3
+Q_r = (I + V_r + V_r^2)/3
+H   = -sum_r P_r - sum_r Q_r
+```
+
+P is the gauge average and Q projects onto zero oriented flux. Their Hermitian
+projector properties and compatibility matter: simply placing the non-Hermitian
+U and V into the Z2 Pauli formula would change the physical definition.
+[Kitaev, Section 4, Eqs. (9)--(14)](https://arxiv.org/abs/quant-ph/9707021v1)
+is the construction source.
+`scientific-ref:Kitaev_cyclic_double_construction@arxiv_quant_ph_9707021v1`
+Our vertex generator uses the inverse group element relative to the paper's
+arrow convention, which permutes the complete average. The Hamiltonian differs
+from the paper's positive penalty convention by -(Nv+Np)*I. No string/ribbon
+operator or braiding measurement is generated by this sample.
+
+## Mechanical output and independent checks
+
+The sample produces ordinary `lattice-model@v2`: explicit local matrices,
+oriented support offsets and 2*n term definitions, each with coefficient -1/n.
+The k=0 identity contributions are included once per vertex and face. All
+powers are enumerated; adding `hc` would double-count adjoints already present
+in the group sum. Shape (2,2) has eight local factors and dimensions 256 for
+n=2 and 6561 for n=3. Other shapes >=2 can be defined without allocating a basis
+or matrix; the sample's chosen order/geometry domain does not constrain the
+general contract.
+
+The independent formula acts on integer edge configurations, without reading
+generated supports or matrices. It averages modular shifts around each vertex
+and uses a Boolean zero-flux test at each face. The declared reference factor
+index is 2*(x+Lx*y)+direction, with h=0 and v=1. Whole-column comparison checks
+the actual operator in that basis, including periodic seams and constant
+terms. Matching spectra alone would not discharge this obligation.
+
+The order-two regression requires
+
+```text
+H_generated = H_released_toric/2 - (Nv+Np)*I/2
+```
+
+at the released zero-field Jv=Jp=1 point. This explicitly accounts for the
+projector-versus-Pauli normalization. Other controls cover label renaming with
+a supplied witness, nonmatching category data, missing R, duplicate coordinates,
+local clock/shift algebra, Hermitian idempotence, and erroneous inverse or
+missing-average terms. Selected-state tests are labelled as such; they do not
+stand in for a complete 6561-column qualification.
+
+## Numerical follow-up and the review decision
+
+First confirm the exact proposal and conversion. Then bind the physical file
+to an existing capable numerical consumer, preserving basis, coverage and
+residual checks. Under the stated ribbon interpretation the theory predicts
+torus dimension nine, total quantum dimension three and conditional
+TEE constant ln(3). These predictions stay outside the physical contract;
+numerical selection must retain competing low-energy interpretations.
+
+The first spectral study should state the tested size/geometry, low-energy
+splitting, isolation gap, coverage and quality. Scaling, stability, larger
+local probes and anyon-sensitive measurements follow the actual missing
+evidence and cost. S/T and TEE require their existing applicability checks.
+A single exact-model control is not an automated phase-discovery result.
+
+The substantive review choice is whether **Z3 generation before an
+associator-sensitive double-semion construction** is the next increment.
+If selected, promote only the demonstrated reusable mechanism: a declared
+construction input/output relation, actual model generation, proposal/assembly
+bindings and independent conformance. Retain future direct, LLM-assisted,
+noncommuting and mechanism-guided routes within the existing method-neutral
+design. Do not build a universal constructor registry or autonomous formula
+translator on the strength of these two finite-order samples.

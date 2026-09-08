@@ -246,6 +246,16 @@ JULIA_DEPOT_PATH="$lattice_test_env/depot" julia --project="$lattice_test_env" -
 `harness/Project.toml` is the portable package declaration; concrete package
 resolution and `Manifest.toml` remain in the ignored local environment.
 
+An already prepared project containing the harness dependencies can also run
+the suite through `--project`; the script directory does not select a project.
+Same-environment test subprocesses use
+`lattice_numerics/harness/test/test_process.jl` to forward the active project
+and effective depot, including nested Julia processes after directory changes.
+This is test-only: explicitly selected numerical environments and missing-package
+probes keep their own settings. The regression in
+`lattice_numerics/harness/test/unit/test_process.jl` starts with `JULIA_PROJECT`
+unset and checks nested imports, directory changes, and explicit overrides.
+
 The anonymous integration in
 `lattice_numerics/harness/test/integration/planned_execution_summary.jl` joins
 capability planning, isolated standard-library preparation, independent

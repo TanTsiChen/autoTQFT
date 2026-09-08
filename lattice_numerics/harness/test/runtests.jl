@@ -1,9 +1,11 @@
 using Test
 
+include("test_process.jl")
 include(joinpath(@__DIR__, "..", "src", "LatticeNumericsHarness.jl"))
 import .LatticeNumericsHarness
 
 @testset "LatticeNumericsHarness" begin
+  include("unit/test_process.jl")
   include("unit/diagnostics.jl")
   include("unit/science_modules.jl")
   include("unit/low_energy_manifold_candidates.jl")

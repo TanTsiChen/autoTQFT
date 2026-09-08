@@ -77,7 +77,7 @@ function child_render_memory_metrics(request_path)
     print(LatticeNumericsHarness.Renderer.canonical_json(metrics))
   """
   output = read(
-    `$(Base.julia_cmd()) --startup-file=no -e $child_source $harness_source $request_path`,
+    `$(test_julia_cmd()) --startup-file=no -e $child_source $harness_source $request_path`,
     String,
   )
   return JSON3.read(output, Dict{String, Any})

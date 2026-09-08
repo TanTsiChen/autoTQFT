@@ -132,7 +132,7 @@ function acceptance_fixture(parent; fail_preflight = false, fail_target = false,
     request_path = joinpath(root, "request.toml")
     open(io -> TOML.print(io, request; sorted = true), request_path, "w")
     log_path = joinpath(root, "outer.log")
-    process = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(root, "driver.jl")) $root $request_path`);
+    process = run(pipeline(ignorestatus(`$(test_julia_cmd()) --startup-file=no $(joinpath(root, "driver.jl")) $root $request_path`);
         stdout = log_path, stderr = log_path))
     base = joinpath(root, "lattice_numerics", "work", "acceptance")
     directory = joinpath(base, only(readdir(base)))
@@ -165,7 +165,7 @@ end
         @assert ModelAcceptance._lease_alive(root, "anonymous-token", owner)
         @assert !alive()
         """
-        process = run(ignorestatus(`$(Base.julia_cmd()) --startup-file=no -e $code $root $lease $(string(owner))`))
+        process = run(ignorestatus(`$(test_julia_cmd()) --startup-file=no -e $code $root $lease $(string(owner))`))
         @test process.exitcode == 0
     end
     mktempdir() do temporary
@@ -285,7 +285,7 @@ end
         digest = bytes2hex(sha256(read(report_path)))
         fixture.request["acceptance_id"] = fixture.report["acceptance_id"]
         open(io -> TOML.print(io, fixture.request; sorted = true), fixture.request_path, "w")
-        resumed = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(temporary, "acceptance-child.jl")) $temporary $(fixture.request_path)`);
+        resumed = run(pipeline(ignorestatus(`$(test_julia_cmd()) --startup-file=no $(joinpath(temporary, "acceptance-child.jl")) $temporary $(fixture.request_path)`);
             stdout = devnull, stderr = devnull))
         @test resumed.exitcode == 1
         @test bytes2hex(sha256(read(report_path))) == digest

@@ -601,7 +601,7 @@ end
       @__DIR__, "..", "..", "..", "tools", "assemble_comprehensive_report.jl",
     )
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_output_path`;
+      `$(test_julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_output_path`;
       stdout = devnull, stderr = devnull,
     ))
     assembled = JSON3.read(read(assembly_output_path, String), Dict{String, Any})
@@ -611,7 +611,7 @@ end
       bytes2hex(sha256(read(assembly_cli)))
     assembly_replay_path = joinpath(directory, "assembled-report-replay.json")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_replay_path`;
+      `$(test_julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_replay_path`;
       stdout = devnull, stderr = devnull,
     ))
     @test read(assembly_output_path) == read(assembly_replay_path)
@@ -632,14 +632,14 @@ end
     write_pipeline_json(render_request_path, render_request)
     render_cli = joinpath(@__DIR__, "..", "..", "..", "tools", "render_diagnostic_report.jl")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path`;
+      `$(test_julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path`;
       stdout = devnull, stderr = devnull,
     ))
     report["data"]["rendered_markdown_sha256"] = bytes2hex(sha256(read(markdown_path)))
     write_pipeline_json(source_report_path, report)
     write_pipeline_json(render_request_path, render_request)
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path $receipt_path`;
+      `$(test_julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path $receipt_path`;
       stdout = devnull, stderr = devnull,
     ))
     receipt = JSON3.read(read(receipt_path, String), Dict{String, Any})
@@ -649,7 +649,7 @@ end
     markdown_replay_path = joinpath(directory, "report-replay.md")
     receipt_replay_path = joinpath(directory, "rendering-receipt-replay.json")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_replay_path $receipt_replay_path`;
+      `$(test_julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_replay_path $receipt_replay_path`;
       stdout = devnull, stderr = devnull,
     ))
     @test read(markdown_path) == read(markdown_replay_path)
@@ -681,7 +681,7 @@ end
     write_pipeline_json(export_request_path, export_request)
     export_cli = joinpath(@__DIR__, "..", "..", "..", "tools", "export_diagnostics.jl")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_path $manifest_path`;
+      `$(test_julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_path $manifest_path`;
       stdout = devnull, stderr = devnull,
     ))
     manifest = JSON3.read(read(manifest_path, String), Dict{String, Any})
@@ -693,7 +693,7 @@ end
     archive_replay_path = joinpath(directory, "diagnostics-replay.tar")
     manifest_replay_path = joinpath(directory, "manifest-artifact-replay.json")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_replay_path $manifest_replay_path`;
+      `$(test_julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_replay_path $manifest_replay_path`;
       stdout = devnull, stderr = devnull,
     ))
     @test read(archive_path) == read(archive_replay_path)

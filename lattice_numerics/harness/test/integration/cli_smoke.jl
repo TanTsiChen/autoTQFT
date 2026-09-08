@@ -322,7 +322,7 @@ end
       """)
     end
     cli = joinpath(@__DIR__, "..", "..", "..", "tools", "project_criterion_state.jl")
-    command = `$(Base.julia_cmd()) --startup-file=no $cli $request_path $output_path`
+    command = `$(test_julia_cmd()) --startup-file=no $cli $request_path $output_path`
     @test success(pipeline(command; stdout = devnull, stderr = devnull))
     @test occursin("\"status\":\"PASS\"", read(output_path, String))
   end
@@ -335,7 +335,7 @@ function cli_json_request(directory, tool_name, request)
     write(io, LatticeNumericsHarness.Renderer.canonical_json(request), '\n')
   end
   cli = joinpath(@__DIR__, "..", "..", "..", "tools", "$(tool_name).jl")
-  command = `$(Base.julia_cmd()) --startup-file=no $cli $request_path $output_path`
+  command = `$(test_julia_cmd()) --startup-file=no $cli $request_path $output_path`
   process = run(pipeline(ignorestatus(command); stdout = devnull, stderr = devnull))
   return (
     success = success(process),
@@ -419,7 +419,7 @@ end
     @test occursin("\"complete\":true", assembly.output)
     @test occursin("\"INSUFFICIENT_DATA\":10", assembly.output)
     validator = joinpath(@__DIR__, "..", "..", "..", "tools", "validate_artifact.jl")
-    validation_command = `$(Base.julia_cmd()) --startup-file=no $validator $(assembly.output_path)`
+    validation_command = `$(test_julia_cmd()) --startup-file=no $validator $(assembly.output_path)`
     @test success(pipeline(validation_command; stdout = devnull, stderr = devnull))
   end
 end

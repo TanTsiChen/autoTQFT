@@ -1,0 +1,340 @@
+{
+  "candidate_format": "reference-cell-supports-1",
+  "semantics": "reference-cell-supports.md#candidate-data-semantics",
+  "source": {"repository": "https://github.com/liangdonghu/autoTQFT", "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e"},
+  "length_unit": {"id": "a", "dimension": "length"},
+  "geometries": {
+    "square": {
+      "source_path": "lattice_contract/lattices/square/lattice.md",
+      "source_sha256": "62a60b0894ef70dada4117455c5a5464ec9dccfe5042269b6a4f35c609addbf1",
+      "origin": [0, 0],
+      "translation_vectors": [[1, 0], [0, 1]],
+      "basis": {"A": [0, 0]}
+    },
+    "triangular": {
+      "source_path": "lattice_contract/lattices/triangular/lattice.md",
+      "source_sha256": "2addac42ed9834acbd1cfe8346d41319c03646129a0191849a790e600f3c80ce",
+      "origin": [0, 0],
+      "translation_vectors": [[1, 0], [{"rational": [1, 2]}, {"product": [{"rational": [1, 2]}, {"sqrt": 3}]}]],
+      "basis": {"A": [0, 0]}
+    },
+    "honeycomb": {
+      "source_path": "lattice_contract/lattices/honeycomb/lattice.md",
+      "source_sha256": "914b813b6d5f53bf237a1cb80bb0741a0bcd03fc1406be1c8d01811bce2444c4",
+      "origin": [0, 0],
+      "translation_vectors": [
+        [{"rational": [3, 2]}, {"product": [{"rational": [1, 2]}, {"sqrt": 3}]}],
+        [{"rational": [3, 2]}, {"negate": {"product": [{"rational": [1, 2]}, {"sqrt": 3}]}}]
+      ],
+      "basis": {"A": [0, 0], "B": [1, 0]}
+    },
+    "kagome": {
+      "source_path": "lattice_contract/lattices/kagome/lattice.md",
+      "source_sha256": "1720e1071b176ddf9feb49d4c7fd6b03c5dc9896dc56fbd5ed421e4984f60e4f",
+      "origin": [0, 0],
+      "translation_vectors": [[2, 0], [1, {"sqrt": 3}]],
+      "basis": {"A": [0, 0], "B": [1, 0], "C": [{"rational": [1, 2]}, {"product": [{"rational": [1, 2]}, {"sqrt": 3}]}]}
+    },
+    "lieb": {
+      "source_path": "lattice_contract/lattices/lieb/lattice.md",
+      "source_sha256": "3a406a58d0810f3db87379353ca2a7252d10e1f2fd07d049445307ef6b6b8ef9",
+      "origin": [0, 0],
+      "translation_vectors": [[1, 0], [0, 1]],
+      "basis": {"A": [0, 0], "B": [{"rational": [1, 2]}, 0], "C": [0, {"rational": [1, 2]}]}
+    },
+    "checkerboard": {
+      "source_path": "lattice_contract/lattices/checkerboard/lattice.md",
+      "source_sha256": "2ae367835ec97768779f81b2c665b75e7e583147933030e353067c14079b20b9",
+      "origin": [0, 0],
+      "translation_vectors": [[1, 1], [1, -1]],
+      "basis": {"A": [0, 0], "B": [1, 0]}
+    }
+  },
+  "support_sets": {
+    "square_pairs": {
+      "geometry": "square",
+      "source_sections": ["NN"],
+      "source_relation": "unordered_pairs",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [1, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [0, 1]}}}
+      ]
+    },
+    "triangular_pairs": {
+      "geometry": "triangular",
+      "source_sections": ["NN"],
+      "source_relation": "unordered_pairs",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [1, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [0, 1]}}},
+        {"id": "r2", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [-1, 1]}}}
+      ]
+    },
+    "honeycomb_pairs": {
+      "geometry": "honeycomb",
+      "source_sections": ["NN_AB"],
+      "source_relation": "directed_pairs",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [-1, 0]}}},
+        {"id": "r2", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, -1]}}}
+      ]
+    },
+    "kagome_pairs": {
+      "geometry": "kagome",
+      "source_sections": ["NN"],
+      "source_relation": "unordered_pairs",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "C", "cell_offset": [0, 0]}}},
+        {"id": "r2", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "C", "cell_offset": [0, 0]}}},
+        {"id": "r3", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [-1, 0]}}},
+        {"id": "r4", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "C", "cell_offset": [0, -1]}}},
+        {"id": "r5", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "C", "cell_offset": [1, -1]}}}
+      ]
+    },
+    "lieb_pairs": {
+      "geometry": "lieb",
+      "source_sections": ["NN_AB", "NN_AC"],
+      "source_relation": "directed_pairs",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [-1, 0]}}},
+        {"id": "r2", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "C", "cell_offset": [0, 0]}}},
+        {"id": "r3", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "C", "cell_offset": [0, -1]}}}
+      ]
+    },
+    "checkerboard_pairs": {
+      "geometry": "checkerboard",
+      "source_sections": ["NN_AB"],
+      "source_relation": "directed_pairs",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [-1, -1]}}},
+        {"id": "r2", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, -1]}}},
+        {"id": "r3", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [-1, 0]}}}
+      ]
+    },
+    "square_loop": {
+      "geometry": "square",
+      "source_sections": ["SQUARE_PLAQUETTE_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1", "m2", "m3"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "A", "cell_offset": [1, 0]},
+            "m2": {"basis": "A", "cell_offset": [1, 1]},
+            "m3": {"basis": "A", "cell_offset": [0, 1]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2", "m3"]
+    },
+    "triangular_faces": {
+      "geometry": "triangular",
+      "source_sections": ["UP_TRIANGLE_CCW", "DOWN_TRIANGLE_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1", "m2"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "A", "cell_offset": [1, 0]},
+            "m2": {"basis": "A", "cell_offset": [0, 1]}
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [1, 0]},
+            "m1": {"basis": "A", "cell_offset": [1, 1]},
+            "m2": {"basis": "A", "cell_offset": [0, 1]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2"]
+    },
+    "honeycomb_loop": {
+      "geometry": "honeycomb",
+      "source_sections": ["HEXAGON_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1", "m2", "m3", "m4", "m5"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "B", "cell_offset": [0, 0]},
+            "m2": {"basis": "A", "cell_offset": [1, 0]},
+            "m3": {"basis": "B", "cell_offset": [1, -1]},
+            "m4": {"basis": "A", "cell_offset": [1, -1]},
+            "m5": {"basis": "B", "cell_offset": [0, -1]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2", "m3", "m4", "m5"]
+    },
+    "kagome_triangles": {
+      "geometry": "kagome",
+      "source_sections": ["UP_TRIANGLE_CCW", "DOWN_TRIANGLE_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1", "m2"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "B", "cell_offset": [0, 0]},
+            "m2": {"basis": "C", "cell_offset": [0, 0]}
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "B", "cell_offset": [-1, 0]},
+            "m2": {"basis": "C", "cell_offset": [0, -1]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2"]
+    },
+    "kagome_hexagon": {
+      "geometry": "kagome",
+      "source_sections": ["HEXAGON_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1", "m2", "m3", "m4", "m5"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "C", "cell_offset": [0, 0]},
+            "m1": {"basis": "B", "cell_offset": [0, 0]},
+            "m2": {"basis": "A", "cell_offset": [1, 0]},
+            "m3": {"basis": "C", "cell_offset": [1, 0]},
+            "m4": {"basis": "B", "cell_offset": [0, 1]},
+            "m5": {"basis": "A", "cell_offset": [0, 1]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2", "m3", "m4", "m5"]
+    },
+    "lieb_loop": {
+      "geometry": "lieb",
+      "source_sections": ["SQUARE_PLAQUETTE_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "B", "cell_offset": [0, 0]},
+            "m2": {"basis": "A", "cell_offset": [1, 0]},
+            "m3": {"basis": "C", "cell_offset": [1, 0]},
+            "m4": {"basis": "A", "cell_offset": [1, 1]},
+            "m5": {"basis": "B", "cell_offset": [0, 1]},
+            "m6": {"basis": "A", "cell_offset": [0, 1]},
+            "m7": {"basis": "C", "cell_offset": [0, 0]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7"]
+    },
+    "checkerboard_faces": {
+      "geometry": "checkerboard",
+      "source_sections": ["CROSSED_SQUARE_CCW", "EMPTY_SQUARE_CCW"],
+      "source_relation": "ordered_cycle",
+      "source_torus_minimum": [2, 2],
+      "member_slots": ["m0", "m1", "m2", "m3"],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "m0": {"basis": "A", "cell_offset": [0, 0]},
+            "m1": {"basis": "B", "cell_offset": [0, 0]},
+            "m2": {"basis": "A", "cell_offset": [1, 0]},
+            "m3": {"basis": "B", "cell_offset": [0, -1]}
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "m0": {"basis": "B", "cell_offset": [0, 0]},
+            "m1": {"basis": "A", "cell_offset": [1, 1]},
+            "m2": {"basis": "B", "cell_offset": [1, 0]},
+            "m3": {"basis": "A", "cell_offset": [1, 0]}
+          }
+        }
+      ],
+      "traversal": ["m0", "m1", "m2", "m3"]
+    },
+    "honeycomb_nnn_a": {
+      "geometry": "honeycomb",
+      "source_sections": ["NNN_A_CCW"],
+      "source_relation": "directed_pairs",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [1, 0]}}},
+        {"id": "r1", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [0, -1]}}},
+        {"id": "r2", "members": {"m0": {"basis": "A", "cell_offset": [0, 0]}, "m1": {"basis": "A", "cell_offset": [-1, 1]}}}
+      ]
+    },
+    "honeycomb_nnn_b": {
+      "geometry": "honeycomb",
+      "source_sections": ["NNN_B_CCW"],
+      "source_relation": "directed_pairs",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1"],
+      "patterns": [
+        {"id": "r0", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [1, -1]}}},
+        {"id": "r1", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [-1, 0]}}},
+        {"id": "r2", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, 1]}}}
+      ]
+    },
+    "checkerboard_diagonal_b": {
+      "geometry": "checkerboard",
+      "source_sections": ["CROSS_DIAGONAL_B"],
+      "source_relation": "unordered_pairs",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1"],
+      "patterns": [{"id": "r0", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, -1]}}}]
+    },
+    "checkerboard_axis_b": {
+      "geometry": "checkerboard",
+      "source_sections": ["NNN_B_A2"],
+      "source_relation": "unordered_pairs",
+      "source_torus_minimum": [3, 3],
+      "member_slots": ["m0", "m1"],
+      "patterns": [{"id": "r0", "members": {"m0": {"basis": "B", "cell_offset": [0, 0]}, "m1": {"basis": "B", "cell_offset": [0, 1]}}}]
+    }
+  },
+  "review_instances": {
+    "torus": {"cell_box": [[0, 3], [0, 4]], "periodic_axes": [true, true], "anchors": {"box": [[0, 3], [0, 4]]}, "outside": "error"},
+    "open": {"cell_box": [[0, 3], [0, 4]], "periodic_axes": [false, false], "anchors": {"box": [[0, 3], [0, 4]]}, "outside": "omit"},
+    "cylinder": {"cell_box": [[0, 3], [0, 4]], "periodic_axes": [true, false], "anchors": {"box": [[0, 3], [0, 4]]}, "outside": "omit"}
+  }
+}

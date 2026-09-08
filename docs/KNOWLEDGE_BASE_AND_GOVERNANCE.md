@@ -16,9 +16,11 @@ Scope: all scientific records produced, imported, reviewed, or used by autoTQFT
 ## 1. Purpose
 
 The autoTQFT knowledge base is the durable scientific memory of the project. It must
-support an evolving body of exact mathematical results, numerical evidence, proposed
-models, refutations, benchmark snapshots, and human scientific judgment without
-silently rewriting history.
+support an evolving body of exact mathematical results, numerical evidence,
+experimental predictions and measurements, proposed models, refutations,
+benchmark snapshots, and human scientific judgment without silently rewriting
+history. Experimental connections are part of the scientific objective;
+Section 16 bounds their design and distinguishes realization paths.
 
 The knowledge base is not merely a collection of current JSON files, and it is not a
 single mutable table of theories. Its logical model has three layers:
@@ -61,6 +63,11 @@ replayable exact evidence. A lattice-realization claim is normally an assessment
 of finite numerical evidence and may be inconclusive or analysis-sensitive. The
 knowledge model MUST NOT collapse these into a common confidence score or a
 common `verified` state.
+
+Experimental measurements require their own preparation, calibration,
+conditions, uncertainty, and interpretation evidence. They are distinct from
+numerically simulated measurements, even when both address the same predicted
+quantity. A shared knowledge view preserves these distinctions and dependencies.
 
 ### 2.4 Presentation is not mathematical identity
 
@@ -154,6 +161,8 @@ MAY represent:
 - a topological phase or physical enrichment;
 - a lattice Hamiltonian family or a specific parameter point;
 - a numerical experiment;
+- a physical experiment, its prepared state, implemented operation, or system
+  under study, with these subjects distinguished;
 - a material candidate in a future extension.
 
 Entity identifiers are administrative handles, not proofs of identity. Creating one
@@ -683,6 +692,8 @@ include:
   `VerificationProfile` and view-acceptance policy;
 - all known presentations of one entity;
 - all lattice proposals and evidence grades for a target TQFT;
+- conditional experimental predictions, measurement routes, and available
+  numerical or experimental evidence for a target or model;
 - unresolved candidates or active contradictions;
 - a named benchmark snapshot;
 - records affected by a verifier bug;
@@ -718,6 +729,9 @@ The logical API MUST support:
   method-assurance profile;
 - retrieval of required, optional, available, missing, unsupported, and
   inapplicable topological data for a named request/target;
+- traversal from target data to conditional physical predictions and actual
+  measurements, or from measurements to compatible and excluded hypotheses,
+  preserving the experimental subject, method, and unresolved alternatives;
 - queries over unresolved, refuted, retracted, or contradictory records;
 - export of a complete replay bundle for any exact or numerical claim;
 - stable pagination and machine-readable error semantics;
@@ -735,7 +749,8 @@ without requiring source-code inspection:
 
 - what object is being discussed and under which theory profile;
 - the preferred presentation and available alternatives;
-- exact, numerical, and curated claims shown as different classes;
+- exact, numerical, experimental, and curated claims shown as different
+  classes; a curated report of an experiment retains its source and access limits;
 - claim lifecycle, exact or numerical outcome, evidence validity,
   current-policy coverage, and disagreement shown as separate axes;
 - supporting evidence and separately asserted contrary claims or assessments;
@@ -743,6 +758,8 @@ without requiring source-code inspection:
   purpose-specific acceptance policy, engine, dataset snapshot, and analysis
   versions;
 - complete provenance and direct artifact links;
+- predicted, simulated, and measured quantities distinguished, with the
+  actual experimental task and model-to-system correspondence visible;
 - known equivalences and the strength of their evidence;
 - topological-data request coverage, including required missing or unsupported
   items;
@@ -753,33 +770,116 @@ without requiring source-code inspection:
 Human-readable names and summaries are conveniences. Copying or editing them MUST NOT
 alter the underlying entity, claim, or artifact.
 
-## 16. Future material-realization extension
+<a id="16-future-material-realization-extension"></a>
 
-The current project does not propose actual materials, but the knowledge model MUST
-allow that layer to be added without changing the identity of TQFT or lattice records.
-Future entity types may include:
+## 16. Experimental connections and future material extension
 
-- physical enrichment and symmetry-fractionalization data;
-- required local degrees of freedom, filling, and microscopic symmetries;
-- material candidates, structures, compositions, and preparation conditions;
-- ab initio and effective-model artifacts;
-- experimental signatures and measurements;
-- material-realization claims and counter-evidence.
+Connecting theory, numerical studies, and experiments is a confirmed purpose
+of the eventual database. Its outputs must include useful physical predictions
+and measurement routes, their conditions, and evidence for or against the
+resulting claims. The present work establishes these scientific connections;
+it does not introduce experimental schemas, acquisition software, or a writer.
 
-The extension should connect through typed relations such as:
+### Distinct realization paths
 
-```text
-TQFT --has_physical_enrichment--> EnrichedPhase
-EnrichedPhase --implemented_by--> LatticeModelFamily
-LatticeModelFamily --compatible_with--> MaterialCandidate
-MaterialCandidate --supported_by--> ExperimentalOrAbInitioEvidence
-```
+Real materials and quantum simulators do not share an interchangeable
+model-to-system inference. Preserve the actual relation in each study:
 
-Material compatibility and experimental realization are separate empirical claim
-classes. They MUST NOT retroactively change exact categorical or typed-TQFT
-construction claims. Material
-identifiers and external database links require their own versioned provenance, since
-external records and nomenclature may change.
+| Path | Subject and required correspondence | Current scope |
+|---|---|---|
+| Real materials | A specified sample and its conditions; a proposed effective Hamiltonian needs evidence that it describes the relevant material degrees of freedom and energy scales | Retain the future connection and its separate claims. DFT combined with strong-correlation numerical methods is a later source of material-modeling evidence; its workflow, interfaces, and implementation are outside the current version |
+| Quantum simulators | A physical device, its encoding, implemented controls, prepared states, and readout; relate the actual Hamiltonian, evolution, or operation to the intended one over the tested regime | Include these correspondence requirements in experiment-facing predictions. Select a concrete implementation and protocol only for a bounded study |
+
+For a simulator, analog, digital, or combined implementation describes how
+control is supplied. It does not determine whether the experiment addresses
+equilibrium matter, a prepared wavefunction, driven dynamics, or a sequence
+of operations. Device capabilities and the actual task must both be stated.
+Material modeling, simulator calibration, numerical solution, and physical
+measurement retain their separate evidence; one does not certify the others.
+A direct comparison with a universal prediction can be retained while the
+material-to-model relation remains unresolved; it does not establish that
+particular model correspondence.
+
+### Distinct experiments and claims
+
+The following examples describe different scientific tasks, not a closed or
+mutually exclusive classification. A study can contain several tasks and
+must retain the evidence connecting them. No row is assigned exclusively to
+an analog or digital implementation.
+
+| Actual experimental task | What the data can address | Additional link needed for a stronger claim |
+|---|---|---|
+| Characterize a system or calibrate its controls/readout | Accessible degrees of freedom, parameter estimates, measurement response, and errors in a stated regime | Correspondence to the model and the validity of its low-energy description |
+| Probe equilibrium or low-energy Hamiltonian physics | Spectral, thermodynamic, transport, or correlation evidence for the system under its actual conditions | Applicable phase predictions, finite-size/temperature analysis, and alternatives to topological order |
+| Prepare and measure a target state | Properties of the achieved state, such as correlations, charge constraints, or an entanglement estimator | A ground-state or stable-phase claim additionally needs a relation to a Hamiltonian and evidence about its low-energy spectrum and robustness |
+| Implement evolution or a response protocol | Dynamics under the implemented drive, quench, or pulse sequence, including its preparation and observation window | A topological interpretation needs a justified connection to the relevant low-energy excitations and discrimination from ordinary dynamics |
+| Manipulate quasiparticles or perform fusion, braiding, or interferometry | Outcome probabilities or coherently resolved transformations for the implemented process | Identify the physical excitations and operation, errors, and any claimed protection; executing a prescribed categorical operation alone does not establish an emergent phase |
+
+These distinctions matter even when the same observable name is used. A
+gap inferred from a spectrum, an entropy inferred from state measurements,
+and a programmed braid are different evidence objects. A state-preparation
+experiment can be a valuable result without establishing a native
+Hamiltonian's low-energy phase. For a concrete example of a study explicitly
+organized around prepared topological states and controlled anyon operations,
+see [Iqbal et al., arXiv:2305.03766](https://arxiv.org/abs/2305.03766).
+
+### Connections the database must preserve
+
+A useful experiment-facing entry connects the following, with missing links
+visible rather than filled by a desired category label:
+
+1. **Theoretical subject and prediction.** The verified target data actually
+   used, physical enrichment or response input where needed, the predicted
+   quantity, conventions, and applicability conditions. Category data do not
+   specify every microscopic response or absolute energy scale.
+2. **Physical correspondence.** The model, state, excitation, or operation
+   addressed and its relation to the actual system. Material-model inference
+   and simulator implementation use their own evidence paths above.
+3. **Actual protocol and data.** Preparation, control/probe, readout, scales,
+   and conditions used; raw data, calibration, uncertainties, and documented
+   selection, postselection, or mitigation when relevant. Keep a proposed
+   protocol distinct from an executed one.
+4. **Extraction and assessment.** The analysis, numerical comparisons,
+   dependencies, compatible alternatives, counterevidence, and claim scope.
+   Reusing measurements to fit a model and assess it must remain visible; it
+   is not independent confirmation by default.
+
+The existing artifact, scoped-claim, provenance, and derived-view rules apply.
+Do not encode physical measurements as `RawNumericalRun` artifacts or merge
+experimental and ab initio evidence into one undifferentiated source. When
+only a publication is available, retain a source-bound curated claim and its
+data-access limits; never fabricate a replayable acquisition record. Exact
+category identity and TQFT construction claims keep their original meaning.
+Future material identifiers and external database links need versioned
+provenance without changing the identity of linked category or model records.
+The earlier extension's scientific subjects remain relevant: structure,
+composition, preparation conditions, effective-model artifacts, and required
+local degrees of freedom, filling, or microscopic symmetries. Their concrete
+material representation is deferred with that extension.
+
+### Required scientific outputs
+
+The eventual database must support both a target-driven experimental question
+and interpretation of observations that arrived without an assigned target:
+
+- Given a target or candidate model, show conditional predictions, what
+  preparation/control/readout they need, which numerical studies can test
+  them, and which experimental realization paths have a justified mapping.
+- Given an actual experiment, show the subject tested, measured quantities,
+  applicable predictions, compatible or excluded hypotheses, and missing
+  evidence. A best match among stored targets is not a unique identification.
+- Show which parts of the target's topological data have evidence, which are
+  only derived predictions, and which remain inaccessible or undetermined.
+  Include shared-data dependence and useful discriminating follow-up, rather
+  than one experimental success score.
+
+These are linked views of scientific claims, not a new universal experiment
+format. The [realization design](design/realization-protocol.md#physical-predictions-and-measurement-routes)
+owns the physical prediction-to-measurement correspondence. Model fields
+remain in the lattice contract; predictions, protocols, measurements, and
+assessments remain separately linked objects. Concrete serialization follows
+review of an actual study, and material DFT/strong-correlation integration
+remains deferred.
 
 ## 17. Minimum governance checks
 

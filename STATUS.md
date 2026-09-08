@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-07.
+Last state and structural-inventory review: 2026-09-08.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,17 +22,137 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-The local scientific/refactor checkpoint is committed as `46f2f586` and is
-integrated with remote main `40c3f749`, preserving both histories. Publication
-uses a separate integration branch and PR; it does not directly update remote
-main or authorize an automatic PR merge.
-The combined inventory is **669 executable sources / 266,790 lines**:
-100 live-core / 28,992 and 569 claim-scoped / 237,798. This includes the
-remote DSH implementation and qualification sources, not a reversal of the
-local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
+The category-to-lattice integration line has delivered the initial physical
+contract and its interpretation, using existing ED/DMRG work as consumers.
+Current work connects category evidence to proposal and study inputs. The scientific goal
+remains verified categories, lattice candidates, and finite-size evidence for
+the intended or another legitimate low-energy TQFT. Known verified categories
+are sufficient for the initial chain; novel category production is not a
+prerequisite. The [realization design](docs/design/realization-protocol.md) and
+[scientific audit](docs/reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+retain the construction branches, unbiased assessment, and interpretation limits.
+
+The design now makes experiment-facing knowledge a scientific output, with
+distinct real-material and quantum-simulator paths and separate claims for
+state preparation, dynamics/operations, and low-energy Hamiltonian physics.
+[Knowledge governance, Section 16](docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+owns these requirements. This is a documentation scope clarification; no
+experimental integration or result is implemented. Material modeling through
+DFT and strong-correlation methods remains outside the current design version.
+
+The [lattice package](prototype/autotqft/lattice/__init__.py) now implements
+independent geometry/support expansion, local operator interpretation, coupling
+resolution, and a unified entry point with a generated English view. The
+[v2 contract](docs/design/lattice-model-contract-draft.md) defines one
+executable format for conventional local tensor products. Compact patterns
+and explicit records share the same action path; nonuniform couplings,
+disorder, exceptional long-range terms, pairing, mixed local dimensions and
+ordinary-boson actions need no model-name dispatch. The model carries its
+operator definition, not stability proofs, exhaustive symmetry classifications,
+solver controls, or phase acceptance fields.
+
+The [first executable release](docs/design/lattice-model-v2-release.md) uses
+`lattice-model@v2`, a JSON grammar and the authoritative interpretation CLI/API.
+Five v2 examples preserve the physical definitions of their candidate inputs,
+with new generated views and an optional complete support/contribution view.
+Source-bound predecessor inputs, views and reports remain unchanged. The
+original interpreter suite covers 19 tests, including independent source actions,
+six existing geometries, mixed parity/order, projection, and malformed
+bindings. Additional action checks cover the actual hu anonymous numerical
+worker and xiao edge-qubit formula. These are bounded definition/conformance
+checks, not eigenproblem or low-energy results.
+
+The release-specific checks additionally compare compact patterns, explicit
+records and expanded adjoints against the square formula on all 64 basis
+states; six valid-but-changed transcriptions produce different actions.
+The review view now names actual field-key rules, offset versus absolute-cell
+definitions, winding and per-term counts. String-valued basis lists are
+rejected, and interpretation snapshots caller inputs to prevent later caller
+mutation from changing the resolved action or displayed definition. CLI,
+schema-versus-semantic validation, malformed bindings and predecessor
+compatibility have focused acceptance checks. No autonomous formula converter
+or general numerical adapter was introduced.
+All 42 focused interpreter, target/request and release tests pass. The 30
+interpreter/release tests also pass in an isolated copy with no theory sources;
+its project imports are confined to the lattice package. The
+[release validation record](docs/design/lattice-model-v2-release.md#validation)
+states the tested scope and environment.
+The ordinary G0/G1 development gate and scoped documentation/privacy reviews
+also pass; this closes the initial executable contract, not a numerical
+realization study or scientific database release.
+
+The [consumer review](docs/reports/lattice-interpreter-consumer-review-2026-09-07.md)
+checks hu's fork at `7c6329ed`, xiao's `xiao_update` at `956ebb0e`, and pinned
+TeNPy/QuSpin sources. Hu's ED registry still distinguishes specification-only
+capabilities from executable planning/diagnostics and run-local workers;
+missing promoted solvers do not imply that numerical execution is impossible.
+The earlier [fork execution review](docs/reports/lattice-ed-fork-execution-review-2026-09-04.md)
+retains its scoped findings at `f76c64bd`; this new review does not requalify
+that entire numerical branch. No ED/DMRG solver or package adapter was added.
+
+A [concrete ED input probe](docs/reports/lattice-ed-input-conformance-2026-09-07.md)
+now maps a [binary-cell candidate](docs/design/examples/binary-cell-model.md)
+to hu's pinned anonymous worker. Three tiny cases pass 12 original/diagnostic,
+diagonal/dense executions. Complete Hamiltonian comparisons check basis order,
+local normalization and exact-to-Float64 conversion; 11 controls distinguish
+unsupported consumer input and incorrect mappings. This is a claim-scoped
+handoff example, not a general ED adapter or a low-energy TQFT result. It
+requires no additional physical-model fields.
+
+The older source-bound geometry/action examples and dated reports retain their
+original meaning. V2 supplies executable semantics alongside the unchanged
+historical structural v1 schema. It reads the named candidate predecessor
+without silently changing its input version; opaque v1 strings require actual
+definitions before conversion. Automatic formula conversion and a qualified
+general proposal-to-ED run remain open. The
+[consumer requirements](docs/design/lattice-contract-consumer-requirements.md)
+and [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development) own the
+conditional observations and next integration work.
+
+The [target-to-lattice walkthrough](docs/design/examples/pointed-target-study.md)
+now exports those two complete category records through public readers, with
+N/F/R, construction parameters, exact evidence and an explicit positive ribbon
+interpretation. It connects the `Vec(Z2) -> Z(Vec(Z2))` reference construction
+to an explicit edge-qubit candidate and a separate staged numerical request.
+The [handoff review](docs/reports/category-target-lattice-handoff-2026-09-07.md)
+records the original two complete source-action comparisons and six boundary
+controls. The [entropy and boundary review](docs/reports/lattice-target-observable-boundaries-2026-09-07.md)
+adds target-derived `gamma=ln(D)` and an independent conditional TEE request,
+with explicit state/region/scale prerequisites. Both paired targets have
+`D=2`, so TEE does not discriminate them. These 12 target/request tests join the
+19 interpreter tests and the v2 release checks. Physical model files and
+interpreter semantics were unchanged by
+these target and request extensions. The [observable capability audit](docs/reports/numerical-observable-capability-audit-2026-09-07.md)
+now checks the same contributor tips and pinned package interfaces. Isolated
+source controls confirm entropy normalization/state-dispatch differences,
+xiao's four-state MES restriction, and modular/transport convention boundaries.
+The [worked state/region handoff](docs/design/lattice-contract-consumer-requirements.md#worked-pure-state-and-region-handoff)
+now specifies pure-state columns in the physical reference basis and a
+literal two-factor region, with total von Neumann entropy requested per state.
+The exporter checks its factor binding and dimensions. An exact synthetic
+state control distinguishes correct physical membership from taking the
+first sites in a different backend order; malformed factor and state/entropy
+conventions are rejected. Hu's tested worker still supplies no reusable state
+payload; xiao retains MPS but its Renyi-2 MES calculation is not a TEE estimate.
+Numerical study stages remain unrun, and no new solver or physical-model field
+was added. The initial
+scope remains anyon/ribbon evidence, with absolute chiral response and full
+physical TQFT identification unresolved.
+
+
+PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
+checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.
+This tree also incorporates the published lattice release `9fc7f8b0`, using
+the previously reviewed merge `b476c8ac` as its integration base. Its lattice
+package, v2 grammar and examples retain the published bytes. Further category,
+proposal and numerical reference consumers develop separately on
+`integration/category-realization-loop`; they are outside this contract
+delivery. Existing theory, numerical and lattice worktrees remain independent.
+The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
-and unchanged reopening of a remote-produced v2 result. Publication still
-requires the separate final exact-tip gate.
+and unchanged reopening of a remote-produced v2 result. The executable
+inventory includes DSH and the lattice interpreter; use the current lifecycle
+inventory for counts rather than the pre-integration totals in dated reports.
 The 300-source / 120,000-line maintainability ceilings remain unmet.
 Classification is not a reason for permanent retention or a completed refactor.
 
@@ -60,6 +180,16 @@ the Julia and Python sides, deduplicated orbit signatures, pivot-proved
 saturation), an accounted stacking run took the rank-16 Deligne product of
 the V4 root with itself to a retained root reopened by the evidence owner. No dsh-side output carries scientific,
 execution, resume, writer, or product authority.
+
+PR #31 review also found inherited DSH limitations outside those positive
+controls: completion failures can be labelled verifier rejections; admitted
+off-stratum attempts and repeated validations can be undercounted; recursive
+stacking loses its label structure; construction summaries read the wrong
+specification level; and disposable-home cleanup uses an unsafe path-prefix
+test. Repair those paths before relying on automated allocation/negative
+feedback or cleanup. Direct retained-result readers remain the downstream
+integration boundary. These are implementation defects, not category
+refutations or failures introduced by the history merge.
 
 The retained implementation has:
 
@@ -114,12 +244,8 @@ historical source need not remain as duplicate live code merely for evidence.
 This increment's bounded R4 experiment ended without a complete basis, and
 all its qualification workers/watchers have ended. Old long R4/Z5 tasks have not
 been restarted. Other worktrees are outside that process statement.
-Protected `integration/category-lattice-ed` commits and
-dirty realization work are not integrated or changed here: main does not
-contain all latest local updates. Review that boundary before incorporation
-or local cleanup. The publication review commits only the scoped theoretical
-checkpoint and remote integration; it does not authorize product activation,
-credential changes or inclusion of that protected realization worktree.
+No uncommitted work from another worktree was included, and no product
+activation or completed-database rewrite is part of this work.
 
 ## Scientific state by lane
 

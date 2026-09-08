@@ -1,0 +1,931 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lattice-model@v2",
+  "description": "First executable physical lattice-model contract. This schema checks grammar; autotqft.lattice.interpret is authoritative for scoped references, dimensions, exact arithmetic, assignments, occurrence/field coverage and boundary actions. Schema acceptance does not establish an operator, Hermiticity, a numerical result or a phase. See docs/design/lattice-model-contract-draft.md.",
+  "type": "object",
+  "properties": {
+    "format": {"const": "lattice-model@v2"},
+    "id": {"$ref": "#/$defs/id"},
+    "units": {
+      "type": "object",
+      "properties": {
+        "energy": {"$ref": "#/$defs/id"},
+        "length": {"$ref": "#/$defs/id"}
+      },
+      "required": ["energy", "length"],
+      "additionalProperties": false
+    },
+    "lattice": {"$ref": "#/$defs/lattice"},
+    "local_spaces": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/space"}
+    },
+    "assignment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/id"}
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "factor": {"$ref": "#/$defs/factor"},
+              "space": {"$ref": "#/$defs/id"}
+            },
+            "required": ["factor", "space"],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      ]
+    },
+    "domains": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/domain"}
+    },
+    "terms": {"type": "array", "items": {"$ref": "#/$defs/term"}, "minItems": 0},
+    "instance": {"$ref": "#/$defs/instance"},
+    "reference_order": {
+      "type": "object",
+      "properties": {
+        "axes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/axis"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "basis": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["axes", "basis"],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/cycle"},
+        "minItems": 0
+      }
+    },
+    "fields": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    },
+    "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}, "minItems": 0},
+    "source_map": {"type": "object"}
+  },
+  "required": ["format", "units", "lattice", "local_spaces", "assignment", "domains", "terms", "instance"],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "label": {"type": ["string", "integer"]},
+    "cell": {"type": "array", "items": {"type": "integer"}, "minItems": 1},
+    "axis": {"type": "integer", "minimum": 0},
+    "key": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "integer"},
+        {"type": "array", "items": {"$ref": "#/$defs/key"}, "minItems": 0}
+      ]
+    },
+    "scalar": {
+      "oneOf": [
+        {"type": "number"},
+        {
+          "type": "object",
+          "properties": {"parameter": {"$ref": "#/$defs/id"}},
+          "required": ["parameter"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"value": {"$ref": "#/$defs/id"}},
+          "required": ["value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"extent": {"$ref": "#/$defs/axis"}},
+          "required": ["extent"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"anchor": {"$ref": "#/$defs/axis"}},
+          "required": ["anchor"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rational": {
+              "type": "array",
+              "prefixItems": [
+                {"type": "integer"},
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["rational"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "add": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/scalar"},
+              "minItems": 0
+            }
+          },
+          "required": ["add"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "multiply": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/scalar"},
+              "minItems": 0
+            }
+          },
+          "required": ["multiply"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "complex": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/scalar"},
+                {"$ref": "#/$defs/scalar"}
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["complex"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"sqrt": {"$ref": "#/$defs/scalar"}},
+          "required": ["sqrt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"conjugate": {"$ref": "#/$defs/scalar"}},
+          "required": ["conjugate"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"phase_pi": {"$ref": "#/$defs/scalar"}},
+          "required": ["phase_pi"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/id"},
+                {"$ref": "#/$defs/axis"},
+                {
+                  "enum": [
+                    "raw",
+                    "representative"
+                  ]
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["position"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "#/$defs/id"
+                    }
+                  ],
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "#/$defs/id"
+                    },
+                    {
+                      "$ref": "#/$defs/id"
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": ["field"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "occupation": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/state"
+                },
+                {
+                  "$ref": "#/$defs/label"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["occupation"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "if": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/condition"},
+                {"$ref": "#/$defs/scalar"},
+                {"$ref": "#/$defs/scalar"}
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["if"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "equal": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/scalar"
+                },
+                {
+                  "$ref": "#/$defs/scalar"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["equal"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ge": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/scalar"},
+                {"$ref": "#/$defs/scalar"}
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["ge"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/scalar"},
+                {"$ref": "#/$defs/scalar"}
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["gt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"not": {"$ref": "#/$defs/condition"}},
+          "required": ["not"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "if": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/condition"
+                },
+                {
+                  "$ref": "#/$defs/condition"
+                },
+                {
+                  "$ref": "#/$defs/condition"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["if"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"variable": {"$ref": "#/$defs/id"}},
+          "required": ["variable"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shift": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "$ref": "#/$defs/state"
+                },
+                "component": {
+                  "$ref": "#/$defs/label"
+                },
+                "by": {"type": "integer"}
+              },
+              "required": ["state", "component", "by"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["shift"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "if": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/condition"},
+                {"$ref": "#/$defs/state"},
+                {"$ref": "#/$defs/state"}
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["if"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "transitions": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "transitions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  },
+                  "amplitude": {
+                    "$ref": "#/$defs/scalar"
+                  }
+                },
+                "required": [
+                  "state",
+                  "amplitude"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0
+            }
+          },
+          "required": ["transitions"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "if": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/condition"
+                },
+                {
+                  "$ref": "#/$defs/transitions"
+                },
+                {
+                  "$ref": "#/$defs/transitions"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["if"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"operator": {"$ref": "#/$defs/id"}},
+          "required": ["operator"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sum": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/operator"},
+              "minItems": 0
+            }
+          },
+          "required": ["sum"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "product": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/operator"},
+              "minItems": 0
+            }
+          },
+          "required": ["product"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "array",
+              "prefixItems": [
+                {"$ref": "#/$defs/scalar"},
+                {
+                  "$ref": "#/$defs/operator"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["scale"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"adjoint": {"$ref": "#/$defs/operator"}},
+          "required": ["adjoint"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operatorDefinition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "matrix": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/scalar"
+                },
+                "minItems": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["matrix"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"expression": {"$ref": "#/$defs/operator"}},
+          "required": ["expression"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "basis_action": {
+              "type": "object",
+              "properties": {
+                "argument": {
+                  "$ref": "#/$defs/id"
+                },
+                "result": {
+                  "$ref": "#/$defs/transitions"
+                }
+              },
+              "required": [
+                "argument",
+                "result"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": ["basis_action"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "space": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "states": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/label"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": ["states"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "occupations": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/label"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": ["occupations"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "parity": {"type": "array", "items": {"enum": [-1, 1]}, "minItems": 0},
+        "operators": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {
+            "$ref": "#/$defs/operatorDefinition"
+          }
+        }
+      },
+      "required": ["basis", "operators"],
+      "additionalProperties": false
+    },
+    "factor": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/cell"}, {"$ref": "#/$defs/id"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "lattice": {
+      "type": "object",
+      "properties": {
+        "vectors": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/scalar"},
+            "minItems": 1
+          },
+          "minItems": 1
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "position": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/scalar"
+                },
+                "minItems": 1
+              }
+            },
+            "required": ["id", "position"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "origin": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/scalar"},
+          "minItems": 1
+        }
+      },
+      "required": ["vectors", "basis"],
+      "additionalProperties": false
+    },
+    "pattern": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "members": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "$ref": "#/$defs/id"
+              },
+              "offset": {
+                "$ref": "#/$defs/cell"
+              }
+            },
+            "required": [
+              "basis",
+              "offset"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "values": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/scalar"}
+        }
+      },
+      "required": ["id", "members"],
+      "additionalProperties": false
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "members": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "$ref": "#/$defs/id"
+              },
+              "cell": {
+                "$ref": "#/$defs/cell"
+              }
+            },
+            "required": ["basis", "cell"],
+            "additionalProperties": false
+          }
+        },
+        "values": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/scalar"}
+        }
+      },
+      "required": ["id", "members"],
+      "additionalProperties": false
+    },
+    "domain": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "members": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/id"},
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "patterns": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/pattern"},
+              "minItems": 0
+            },
+            "anchors": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/cell"},
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "outside": {"enum": ["omit", "error"]}
+          },
+          "required": ["members", "patterns"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "members": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/id"},
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "records": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/record"},
+              "minItems": 0
+            },
+            "outside": {"enum": ["omit", "error"]}
+          },
+          "required": ["members", "records"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "field": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"kind": {"const": "factor"}},
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"enum": ["occurrence", "pattern"]},
+            "domain": {"$ref": "#/$defs/id"}
+          },
+          "required": ["kind", "domain"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "term": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "domain": {"$ref": "#/$defs/id"},
+        "coefficient": {"$ref": "#/$defs/scalar"},
+        "operators": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {"$ref": "#/$defs/id"},
+              {"$ref": "#/$defs/id"},
+              {"$ref": "#/$defs/id"}
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 0
+        },
+        "hc": {"type": "boolean"}
+      },
+      "required": ["id", "domain", "coefficient", "operators"],
+      "additionalProperties": false
+    },
+    "cycle": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "unitary": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/scalar"
+                },
+                "minItems": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["unitary"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "occupation_phases_pi": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/scalar"
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["occupation_phases_pi"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "instance": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1},
+          "minItems": 1
+        },
+        "periodic": {
+          "type": "array",
+          "items": {"type": "boolean"},
+          "minItems": 1
+        },
+        "parameters": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/scalar"}
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "$ref": "#/$defs/key"
+                },
+                "value": {
+                  "$ref": "#/$defs/scalar"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        }
+      },
+      "required": ["shape", "periodic"],
+      "additionalProperties": false
+    }
+  }
+}

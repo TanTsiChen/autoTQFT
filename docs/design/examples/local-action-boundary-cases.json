@@ -1,0 +1,345 @@
+{
+  "example_format": "local-action-boundary-candidate-1",
+  "semantics": "local-action-boundary-cases.md#candidate-semantics",
+  "scope": "definition_fragments_not_a_hamiltonian_or_solver_input",
+  "sources": {
+    "one_mode": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/local_hilbert_spaces/bosons/spinless_boson.md",
+      "sha256": "625e3f6771847eb43a37523b3bcf5c7b0d3e27fcc43ab738b25caabf3746e7d9"
+    },
+    "two_modes": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/local_hilbert_spaces/bosons/two_component_spin_half_boson.md",
+      "sha256": "e67ff1bc41f3dccf65974ecfca90b2d317acceaa21f2da0fed9d4d1279cd7c68"
+    },
+    "three_modes": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/local_hilbert_spaces/bosons/three_component_spin_one_boson.md",
+      "sha256": "845a0e19a9cf5fdcc7315a0b2466967a17090028f9b74423eafd44b87b71497c"
+    },
+    "bose_hubbard": {
+      "repository": "https://github.com/liangdonghu/autoTQFT",
+      "commit": "f76c64bd20ecd3c07d985f71fd58b497d2cf600e",
+      "path": "lattice_contract/hamiltonian_specs/examples/square_bose_hubbard.md",
+      "sha256": "e3c61ba9642644eeda64de5a9f742115da531cbdd2660ac5feb12c56d4c54d78"
+    }
+  },
+  "local_spaces": {
+    "F": {
+      "basis": {"states": ["v", "f"]},
+      "inner_product": "orthonormal",
+      "fermion_parity": {"matrix": [[1, 0], [0, -1]]},
+      "operators": {
+        "a": {"matrix": [[0, 1], [0, 0]]},
+        "d": {"matrix": [[0, 0], [1, 0]]},
+        "n": {"expression": {"product": [{"operator": "d"}, {"operator": "a"}]}},
+        "I": {"matrix": [[1, 0], [0, 1]]},
+        "P": {"matrix": [[1, 0], [0, -1]]}
+      }
+    },
+    "Q": {
+      "basis": {"states": ["u", "v"]},
+      "inner_product": "orthonormal",
+      "fermion_parity": {"identity": true},
+      "operators": {"X": {"matrix": [[0, 1], [1, 0]]}, "Z": {"matrix": [[1, 0], [0, -1]]}, "I": {"matrix": [[1, 0], [0, 1]]}}
+    },
+    "B1": {
+      "basis": {"occupation_tuples": ["p"], "order": "total_then_descending_lexicographic"},
+      "inner_product": "orthonormal",
+      "fermion_parity": {"identity": true},
+      "action_domain": "finite_span_of_basis",
+      "operators": {
+        "b0": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {"equal": [{"occupation": [{"variable": "q"}, "p"]}, 0]},
+                [],
+                [
+                  {
+                    "state": {"shift": {"state": {"variable": "q"}, "component": "p", "by": -1}},
+                    "amplitude": {"sqrt": {"occupation": [{"variable": "q"}, "p"]}}
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "d0": {
+          "basis_action": {
+            "argument": "q",
+            "result": [
+              {
+                "state": {"shift": {"state": {"variable": "q"}, "component": "p", "by": 1}},
+                "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "q"}, "p"]}, 1]}}
+              }
+            ]
+          }
+        },
+        "n0": {"expression": {"product": [{"operator": "d0"}, {"operator": "b0"}]}}
+      }
+    },
+    "B2": {
+      "basis": {"occupation_tuples": ["p", "m"], "order": "total_then_descending_lexicographic"},
+      "inner_product": "orthonormal",
+      "fermion_parity": {"identity": true},
+      "action_domain": "finite_span_of_basis",
+      "operators": {
+        "b0": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {"equal": [{"occupation": [{"variable": "q"}, "p"]}, 0]},
+                [],
+                [
+                  {
+                    "state": {"shift": {"state": {"variable": "q"}, "component": "p", "by": -1}},
+                    "amplitude": {"sqrt": {"occupation": [{"variable": "q"}, "p"]}}
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "d0": {
+          "basis_action": {
+            "argument": "q",
+            "result": [
+              {
+                "state": {"shift": {"state": {"variable": "q"}, "component": "p", "by": 1}},
+                "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "q"}, "p"]}, 1]}}
+              }
+            ]
+          }
+        },
+        "n0": {"expression": {"product": [{"operator": "d0"}, {"operator": "b0"}]}},
+        "b1": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {"equal": [{"occupation": [{"variable": "q"}, "m"]}, 0]},
+                [],
+                [
+                  {
+                    "state": {"shift": {"state": {"variable": "q"}, "component": "m", "by": -1}},
+                    "amplitude": {"sqrt": {"occupation": [{"variable": "q"}, "m"]}}
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "d1": {
+          "basis_action": {
+            "argument": "q",
+            "result": [
+              {
+                "state": {"shift": {"state": {"variable": "q"}, "component": "m", "by": 1}},
+                "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "q"}, "m"]}, 1]}}
+              }
+            ]
+          }
+        },
+        "n1": {"expression": {"product": [{"operator": "d1"}, {"operator": "b1"}]}}
+      }
+    },
+    "B3": {
+      "basis": {"occupation_tuples": ["p", "z", "m"], "order": "total_then_descending_lexicographic"},
+      "inner_product": "orthonormal",
+      "fermion_parity": {"identity": true},
+      "action_domain": "finite_span_of_basis",
+      "operators": {
+        "b0": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {"equal": [{"occupation": [{"variable": "q"}, "p"]}, 0]},
+                [],
+                [
+                  {
+                    "state": {"shift": {"state": {"variable": "q"}, "component": "p", "by": -1}},
+                    "amplitude": {"sqrt": {"occupation": [{"variable": "q"}, "p"]}}
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "d0": {
+          "basis_action": {
+            "argument": "q",
+            "result": [
+              {
+                "state": {"shift": {"state": {"variable": "q"}, "component": "p", "by": 1}},
+                "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "q"}, "p"]}, 1]}}
+              }
+            ]
+          }
+        },
+        "n0": {"expression": {"product": [{"operator": "d0"}, {"operator": "b0"}]}},
+        "b1": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {"equal": [{"occupation": [{"variable": "q"}, "z"]}, 0]},
+                [],
+                [
+                  {
+                    "state": {"shift": {"state": {"variable": "q"}, "component": "z", "by": -1}},
+                    "amplitude": {"sqrt": {"occupation": [{"variable": "q"}, "z"]}}
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "d1": {
+          "basis_action": {
+            "argument": "q",
+            "result": [
+              {
+                "state": {"shift": {"state": {"variable": "q"}, "component": "z", "by": 1}},
+                "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "q"}, "z"]}, 1]}}
+              }
+            ]
+          }
+        },
+        "n1": {"expression": {"product": [{"operator": "d1"}, {"operator": "b1"}]}},
+        "b2": {
+          "basis_action": {
+            "argument": "q",
+            "result": {
+              "if": [
+                {"equal": [{"occupation": [{"variable": "q"}, "m"]}, 0]},
+                [],
+                [
+                  {
+                    "state": {"shift": {"state": {"variable": "q"}, "component": "m", "by": -1}},
+                    "amplitude": {"sqrt": {"occupation": [{"variable": "q"}, "m"]}}
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "d2": {
+          "basis_action": {
+            "argument": "q",
+            "result": [
+              {
+                "state": {"shift": {"state": {"variable": "q"}, "component": "m", "by": 1}},
+                "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "q"}, "m"]}, 1]}}
+              }
+            ]
+          }
+        },
+        "n2": {"expression": {"product": [{"operator": "d2"}, {"operator": "b2"}]}}
+      }
+    }
+  },
+  "boundary_cases": [
+    {
+      "id": "trivial",
+      "local_space": "F",
+      "cycles": [{"id": "c0", "unitary": [[1, 0], [0, 1]]}, {"id": "c1", "unitary": [[1, 0], [0, 1]]}],
+      "comparison_generator_images": {
+        "c0": {
+          "a": {"scale": [1, {"operator": "a"}]},
+          "d": {"adjoint": {"scale": [1, {"operator": "a"}]}},
+          "n": {"operator": "n"},
+          "I": {"operator": "I"},
+          "P": {"operator": "P"}
+        },
+        "c1": {
+          "a": {"operator": "a"},
+          "d": {"operator": "d"},
+          "n": {"operator": "n"},
+          "I": {"operator": "I"},
+          "P": {"operator": "P"}
+        }
+      }
+    },
+    {
+      "id": "charge_twist",
+      "local_space": "F",
+      "cycles": [{"id": "c0", "unitary": [[1, 0], [0, {"complex": [0, 1]}]]}, {"id": "c1", "unitary": [[1, 0], [0, 1]]}],
+      "comparison_generator_images": {
+        "c0": {
+          "a": {"scale": [{"complex": [0, -1]}, {"operator": "a"}]},
+          "d": {"adjoint": {"scale": [{"complex": [0, -1]}, {"operator": "a"}]}},
+          "n": {"operator": "n"},
+          "I": {"operator": "I"},
+          "P": {"operator": "P"}
+        },
+        "c1": {
+          "a": {"operator": "a"},
+          "d": {"operator": "d"},
+          "n": {"operator": "n"},
+          "I": {"operator": "I"},
+          "P": {"operator": "P"}
+        }
+      }
+    },
+    {
+      "id": "central_corner",
+      "local_space": "Q",
+      "cycles": [{"id": "c0", "unitary": [[0, 1], [1, 0]]}, {"id": "c1", "unitary": [[1, 0], [0, -1]]}]
+    }
+  ],
+  "representation_cases": [
+    {
+      "id": "occupation_cap_two",
+      "local_space": "B1",
+      "retained_basis": [[0], [1], [2]],
+      "compound_operator": {"product": [{"operator": "b0"}, {"operator": "d0"}]}
+    }
+  ],
+  "source_mapping": [
+    {
+      "definition": "B1",
+      "source": "one_mode",
+      "component_map": {"p": "single mode"},
+      "operator_map": {"b0": "b", "d0": "b_dagger", "n0": "n"},
+      "scope": "basis and ladder/number actions on the finite occupation span"
+    },
+    {
+      "definition": "B2",
+      "source": "two_modes",
+      "component_map": {"p": "up", "m": "down"},
+      "scope": "ordered occupation basis and component ladder/number actions; spin operators are not converted here"
+    },
+    {
+      "definition": "B3",
+      "source": "three_modes",
+      "component_map": {"p": "+1", "z": "0", "m": "-1"},
+      "scope": "ordered occupation basis and component ladder/number actions; spin operators are not converted here"
+    }
+  ],
+  "existing_example_bindings": [
+    {
+      "path": "square-lattice-coupling-definition.json",
+      "local_space": "F",
+      "operator_map": {"a": "c", "d": "c_dag", "n": "n"},
+      "basis_map": {"v": 0, "f": 1},
+      "boundary_case": "trivial",
+      "sha256": "325e4d26669b8f4248b73e5f9781f5c235a2c77e2c519295051f49ebbc4d78e5"
+    },
+    {
+      "path": "honeycomb-fermion-conversion.json",
+      "local_space": "spinless_fermion",
+      "operator_map": {"a": "c", "d": "c_dag", "n": "n", "I": "I", "P": "P"},
+      "basis_map": {"v": 0, "f": 1},
+      "boundary_case": "trivial",
+      "sha256": "af3f3dff88bc7d72c1dafed95428ceadb6ab6345874867514c72d9ae0b43c3ca"
+    }
+  ]
+}

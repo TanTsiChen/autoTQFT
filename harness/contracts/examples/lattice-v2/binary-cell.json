@@ -1,0 +1,55 @@
+{
+  "format": "lattice-model@v2",
+  "id": "binary_cell_conformance",
+  "units": {"energy": "E0", "length": "a"},
+  "lattice": {
+    "vectors": [[1, 0], [0, 1]],
+    "basis": [{"id": "A", "position": [0, 0]}, {"id": "B", "position": [{"rational": [1, 2]}, 0]}]
+  },
+  "local_spaces": {"Q": {"basis": {"states": [0, 1]}, "operators": {"n": {"matrix": [[0, 0], [0, 1]]}}}},
+  "assignment": {"A": "Q", "B": "Q"},
+  "domains": {
+    "cells": {
+      "members": ["a", "b"],
+      "patterns": [
+        {
+          "id": "r",
+          "members": {
+            "a": {"basis": "A", "offset": [0, 0]},
+            "b": {"basis": "B", "offset": [0, 0]}
+          }
+        }
+      ]
+    }
+  },
+  "terms": [
+    {
+      "id": "onsite_a",
+      "domain": "cells",
+      "coefficient": {"parameter": "alpha"},
+      "operators": [["Q", "n", "a"]]
+    },
+    {
+      "id": "onsite_b",
+      "domain": "cells",
+      "coefficient": {"parameter": "beta"},
+      "operators": [["Q", "n", "b"]]
+    },
+    {
+      "id": "density",
+      "domain": "cells",
+      "coefficient": {"parameter": "gamma"},
+      "operators": [["Q", "n", "a"], ["Q", "n", "b"]]
+    }
+  ],
+  "instance": {"shape": [2, 1], "periodic": [true, true], "parameters": {"alpha": 2, "beta": 5, "gamma": 3}},
+  "source_map": {
+    "input": {
+      "path": "docs/design/examples/binary-cell-model.json",
+      "sha256": "d8b49f70903a26b40dd70b507bab7f3905aab111a928b5b0fe834971e70c020b"
+    },
+    "changes": [
+      "The format marker selects lattice-model@v2; all physical definitions and the finite instance are unchanged. The predecessor retains its own source lineage."
+    ]
+  }
+}

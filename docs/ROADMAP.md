@@ -187,7 +187,10 @@ immutable safe copies, meaningful internal observation and one read-only
 watcher per admitted worker; increase concurrency only with measured headroom
 and distinct purposes. Do not create supervisors, agent swarms or duplicate
 frameworks. Publication must review the exact intended local changes, not
-blindly push all ahead commits or merge protected dirty work.
+blindly push all ahead commits or merge protected dirty work. For the current
+divergent local/remote checkpoint, preserve both histories on an integration
+branch and review a PR into main; do not directly push main or automatically
+merge the PR.
 
 ### M0 — active-mainline extraction publication boundary
 
@@ -532,6 +535,7 @@ this roadmap selects execution order.
 | --- | --- | --- |
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
+| DSH program completion | `T-DSH-P3` | Secondary to P1-A/P1-R and the scheduled R4 unit. The extension endpoint is retained; gauging and orbifold composition remain open. Do not equate an unsupported proposal verb with an implemented constructor. |
 | Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |
 | External qualification, native-profile reproduction, mappings and negatives | `T-EXT-QUAL`, `T-EXT-CENSUS`, `T-EXT-OBJECT`, `T-EXT-NEG`, `T-DISC-REFS`, `AUD-13` | Bounded FP assertion checks now; selected S+h and complete-record checks next as useful. Full census/union remains later. Discharge the comparisons required by a selected external/novelty claim, not every historical comparison before every trial. |
 | Characterization and realization applicability | `T-KB-CHAR`, `T-WITT` | A selected verified-category consumer; review protected lattice/ED code and include boundary/convention controls before integration. No new discovery prerequisite. |

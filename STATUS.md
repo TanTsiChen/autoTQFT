@@ -23,12 +23,16 @@ cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
 The local scientific/refactor checkpoint is committed as `46f2f586` and is
-being integrated with remote main `40c3f749`, preserving both histories.
-The combined inventory is **669 executable sources / 266,778 lines**:
-100 live-core / 28,991 and 569 claim-scoped / 237,787. This includes the
+integrated with remote main `40c3f749`, preserving both histories. Publication
+uses a separate integration branch and PR; it does not directly update remote
+main or authorize an automatic PR merge.
+The combined inventory is **669 executable sources / 266,790 lines**:
+100 live-core / 28,992 and 569 claim-scoped / 237,798. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
-local contraction. Integration qualification and publication remain separate
-from the earlier frozen local gate.
+local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
+records native differentials, eight complete F-only cases, DSH keyless checks
+and unchanged reopening of a remote-produced v2 result. Publication still
+requires the separate final exact-tip gate.
 The 300-source / 120,000-line maintainability ceilings remain unmet.
 Classification is not a reason for permanent retention or a completed refactor.
 
@@ -113,8 +117,9 @@ been restarted. Other worktrees are outside that process statement.
 Protected `integration/category-lattice-ed` commits and
 dirty realization work are not integrated or changed here: main does not
 contain all latest local updates. Review that boundary before incorporation
-or local cleanup. No commit, push, product activation or credential change
-has been made in this increment.
+or local cleanup. The publication review commits only the scoped theoretical
+checkpoint and remote integration; it does not authorize product activation,
+credential changes or inclusion of that protected realization worktree.
 
 ## Scientific state by lane
 

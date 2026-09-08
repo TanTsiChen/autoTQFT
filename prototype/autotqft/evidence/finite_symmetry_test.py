@@ -20,6 +20,7 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
+from autotqft.search import stacked_scalar as STACKED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3_MODULE
 from autotqft.verification import finite_symmetry as VERIFICATION
@@ -215,6 +216,13 @@ def main():
         source = parent / "source"
         source.mkdir()
         pointed = POINTED.all_parameters()[0]
+        pointed_spec = POINTED.construct(pointed)["body"]["spec"]
+        unit_spec = copy.deepcopy(pointed_spec)
+        unit = unit_spec["unit"]
+        unit_spec.update(labels=[unit], N=[[unit, unit, unit, 1]], F={}, R={})
+        stacked = STACKED.build_parameter(
+            RESULT.ID_PREFIX + "a" * 64, pointed_spec,
+            RESULT.ID_PREFIX + "b" * 64, unit_spec)
         control_file, control_candidate = _write_source(
             source, "control", pointed, POINTED,
             "deterministic_enumerator", "pointed-test-control@v1")
@@ -424,7 +432,8 @@ def main():
                  POINTED_QUADRATIC_Z2_Z4, (64, 343, 49)),
                 ("quadratic-z3-z3",
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
-                 POINTED_QUADRATIC_Z3_Z3, (81, 512, 64))):
+                 POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
+                ("stacked", stacked, STACKED, (16, 27, 9))):
             candidate_file, _candidate = _write_source(
                 source, stem, parameter, constructor,
                 "deterministic_enumerator", stem + "-test@v1")
@@ -436,37 +445,39 @@ def main():
             assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
                 expected_counts)
 
-        real_output = parent / "production-output"
-        with patch.object(RESULT, "_resolve", wraps=RESULT._resolve) as completed:
-            real = RESULT.run_real(
-                control_file, source_root=os.fspath(source),
-                output_directory=os.fspath(real_output), repo=RESULT.DEFAULT_REPO,
-                environment=os.environ.copy())
-            assert completed.call_count == 1
-        with patch.object(RESULT, "_resolve", no_work), \
-                patch.object(POINTED, "_component_reference", no_work), \
-                patch("subprocess.Popen", no_work):
-            assert RESULT.reopen(real_output) == real
-        assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-        assert real["complete_exact_nfr_materialized"] is True
-        identity_kernel = CI.loads_exact_json(
-            (real_output / RESULT._IDENTITY_KERNEL_FILE).read_text(
-                encoding="utf-8"))
-        result_document = CI.loads_exact_json(
-            (real_output / RESULT.RESULT_FILE).read_text(encoding="utf-8"))
-        assert identity_kernel["schema"] == IDENTITY.KERNEL_SCHEMA
-        assert "upstream_validity_receipts_consumed_by_python" not in (
-            identity_kernel)
-        assert result_document["body"][
-            "identity_domain_lattice_and_envelope_validated_against_complete_spec"
-        ] is True
-        assert "identity_kernel_validated_against_complete_spec" not in (
-            result_document["body"])
+        for stem, candidate_file in (
+                ("pointed", control_file), ("stacked", "stacked-candidate.json")):
+            real_output = parent / (stem + "-production-output")
+            with patch.object(RESULT, "_resolve", wraps=RESULT._resolve) as completed:
+                real = RESULT.run_real(
+                    candidate_file, source_root=os.fspath(source),
+                    output_directory=os.fspath(real_output), repo=RESULT.DEFAULT_REPO,
+                    environment=os.environ.copy())
+                assert completed.call_count == 1
+            with patch.object(RESULT, "_resolve", no_work), \
+                    patch.object(POINTED, "_component_reference", no_work), \
+                    patch("subprocess.Popen", no_work):
+                assert RESULT.reopen(real_output) == real
+            assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
+            assert real["complete_exact_nfr_materialized"] is True
+            identity_kernel = CI.loads_exact_json(
+                (real_output / RESULT._IDENTITY_KERNEL_FILE).read_text(
+                    encoding="utf-8"))
+            result_document = CI.loads_exact_json(
+                (real_output / RESULT.RESULT_FILE).read_text(encoding="utf-8"))
+            assert identity_kernel["schema"] == IDENTITY.KERNEL_SCHEMA
+            assert "upstream_validity_receipts_consumed_by_python" not in (
+                identity_kernel)
+            assert result_document["body"][
+                "identity_domain_lattice_and_envelope_validated_against_complete_spec"
+            ] is True
+            assert "identity_kernel_validated_against_complete_spec" not in (
+                result_document["body"])
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=7 complete=true qualified_verifier=true identity=true "
-        "production_vertical=1 completion_calls=1 reopen_completion_calls=0 "
+        "families=8 complete=true qualified_verifier=true identity=true "
+        "production_vertical=2 completion_calls=1 reopen_completion_calls=0 "
         "closed_artifacts=true atomic=true resume=false authority=false")
 
 

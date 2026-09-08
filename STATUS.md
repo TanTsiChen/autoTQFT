@@ -134,8 +134,8 @@ state control distinguishes correct physical membership from taking the
 first sites in a different backend order; malformed factor and state/entropy
 conventions are rejected. Hu's tested worker still supplies no reusable state
 payload; xiao retains MPS but its Renyi-2 MES calculation is not a TEE estimate.
-Numerical study stages remain unrun, and no new solver or physical-model field
-was added. The initial
+Numerical stages of that frozen entropy request remain unrun, and no new
+physical-model field was added. The initial
 scope remains anyon/ribbon evidence, with absolute chiral response and full
 physical TQFT identification unresolved.
 
@@ -148,11 +148,28 @@ the existing pointed interpretation is a separate consumer. Real strict
 pointed, nontrivial-associator quadratic and braided-TY inputs exercise the
 boundary. Historical v2 and current v3 records also export without changing
 their original bytes or starting a native process. Complete matrix, F-only
-and external-native input adapters, automated model proposal/normalization
-and numerical assessment feedback remain open. All 10 focused export tests
+and external-native input adapters and general automated model
+proposal/normalization remain open. All 10 focused export tests
 pass, including protection against output inside the evidence root. The
 [integration record](docs/reports/full-chain-integration-2026-09-08.md) states
 the checked scope alongside the ordinary G0/G1 gate.
+
+The [finite reference study](docs/reports/full-chain-reference-study-2026-09-08.md)
+now connects actual category verification and retained inputs, the existing
+checked pointed interpretation, a conditional construction choice, reviewable
+proposal/assembly, exact finite source-action checks, complete NumPy spectra
+and states, and hu's unchanged `SpectrumMetrics` module at `7c6329ed`.
+Three dimension-256 controls retain all 768 spectrum-prefix analyses before
+target comparison. The reference selects q=4; the perturbed point selects both
+q=1 and q=4; the product control selects q=1. Both targets share the conditional
+torus count, so the spectral comparison does not distinguish their twists.
+Single-site Pauli projections are measured with explicitly limited scope.
+The original category roots remain unchanged; completed-input reuse starts
+no native category process. All 54 focused realization/lattice tests and the
+ordinary G0/G1 development gate pass.
+This is a bounded reference consumer and finite feedback control; general
+proposal generation, production ED adaptation, size scaling, TEE and S/T
+measurements remain open. The lattice contract and theory owners are unchanged.
 
 PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
 checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.

@@ -67,15 +67,34 @@ and an imported record must retain its external provenance. These interfaces
 can be added independently of high-rank category production; no new discovery
 or full external-database census is required for development targets.
 
-## Next consumer
+## Proposal and assembly consumer
 
-Use this input with a qualified target interpretation and the existing
-`HamiltonianProposal` responsibilities: an explicit proposed formula or model,
-construction input/output relation, applicability assumptions and competing
-explanations. Keep formula-to-contract normalization reviewable against the
-original proposal. The released lattice interpreter checks mechanical model
-meaning; separate checks must assess Hermiticity, imposed constraints and any
-effective-model approximation.
+`autotqft.realization.proposal.prepare_proposal` implements a small reviewable
+view of the existing `HamiltonianProposal` and `HamiltonianAssemblySpec`
+responsibilities. It takes a lattice-model file, a source formula/definition
+file, a declared method and assembly notes. An optional retained category is
+read through the public exporter; an optional construction relation remains
+explicitly unverified. The result binds both input files, preserves the source
+text, renders the interpreted model, and records the finite instance and the
+remaining checks. Retain the bound physical file alongside this view; source
+prose and notes never add Hamiltonian semantics. A model can be prepared and
+computed without a target.
+
+Successful interpretation means that the structured model has mechanical
+meaning. It does not prove fidelity to an arbitrary source formula, Hermiticity,
+an imposed symmetry, an effective-model approximation, or a realization claim.
+Those require separate checks. The view does not implement automatic formula
+translation and does not introduce new physical-model fields or a registered
+proposal schema.
+
+The [executed reference study](../reports/full-chain-reference-study-2026-09-08.md)
+is a bounded second consumer: it reuses the existing positive pointed
+interpretation, chooses a construction by its actual complete N/F/R output,
+instantiates the existing edge-qubit definition and compares all columns with
+an independent coordinate/Pauli formula. Failure to match the construction
+does not imply nonrealizability. Reference, perturbation and product-control
+roles are preserved; their finite numerical outcomes cannot extend the
+reference construction's theorem to a parameter region.
 
 Then bind the candidate to an existing numerical consumer and a cost-staged
 study: physical-definition checks first, low-lying spectrum and ground-space
@@ -84,8 +103,9 @@ selected discriminating measurements. S/T applicability, entropy region/state
 requirements and alternative TQFT hypotheses retain their existing owners in
 the [consumer requirements](lattice-contract-consumer-requirements.md).
 Failure, unavailable capability and inconclusive evidence remain distinct
-from a physical refutation. This increment implements the category input;
-automated model proposal, normalization and numerical feedback remain open.
+from a physical refutation. Complete spectra and scoped feedback now execute
+in that reference study; general model proposal, normalization, numerical
+adaptation and effective-model analysis remain incremental work.
 
 Commands and focused validation are in
 [Install and operate](../INSTALL_AND_OPERATE.md#category-input-for-realization-proposals).

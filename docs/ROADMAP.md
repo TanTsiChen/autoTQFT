@@ -295,7 +295,7 @@ Continue incrementally from the concrete inputs and the
 2. Use the reusable [category input export](design/category-proposal-input.md)
    alongside the qualified interpretation in the
    [concrete proposal-facing target example](design/examples/pointed-target-study.md)
-   to define the next proposal consumer. The export preserves full exact data
+   with `realization.proposal.prepare_proposal`. The export preserves full exact data
    and provenance without two fixed record IDs or private theory helpers.
    Keep reusable category export separate from physical interpretation:
    the selected study must additionally bind its physical interpretation,
@@ -304,6 +304,11 @@ Continue incrementally from the concrete inputs and the
    invertible information before broadening the claim. Preserve verified
    external-origin inputs without waiting for high-rank category production;
    the current paired native example does not replace that route.
+   The [executed reference study](reports/full-chain-reference-study-2026-09-08.md)
+   now qualifies one construction choice and proposal/assembly handoff.
+   Next select a second concrete construction or a real formula-normalization
+   task with explicit applicability and source-action checks. Do not promote
+   its pointed rule into a universal proposer or enlarge the model contract.
 3. Use the [completed source/method audit](reports/numerical-observable-capability-audit-2026-09-07.md)
    and [capability map](design/lattice-contract-consumer-requirements.md#ed-dmrg-and-dynamics-capability-map)
    to review the [physical evidence design](design/realization-protocol.md#physical-predictions-and-measurement-routes)
@@ -329,21 +334,28 @@ Continue incrementally from the concrete inputs and the
    and [staged request](design/examples/pointed-target-study-request.json)
    provide one bounded interface case: pure-state columns, physical basis,
    literal region, total entropy convention, and passing synthetic controls.
-   An actual consumer still needs to supply retained states and achieved
-   quality/coverage. Numerical maintainers own missing solver/state export;
-   this integration line checks the handoff. If that entropy study is selected,
+   The new complete dense reference supplies actual states, full-space quality,
+   all-prefix splitting/isolation analysis through hu's existing module, and
+   one-site Pauli projections. Its control scope is one size and geometry.
+   Numerical maintainers still own production solver/state export; extend
+   the comparison to a capable hu worker when available. If the entropy study is selected,
    establish ordinary region entropy before a TEE estimator and adequate
    region/size sequence. Modular follow-up independently needs applicable
    geometry/path and state-space evidence; xiao's four-state MES specialization
    is not a general ground-space requirement. Use the
    [observation bindings](design/lattice-contract-consumer-requirements.md#binding-an-observation-to-a-physical-model).
-   Construction/source-action checks already pass; numerical stages are unrun.
+   The new spectral control executes independently of the older frozen entropy
+   request, whose numerical stages remain unrun. Size and geometry follow-up
+   must preserve coverage, basis mappings and the declared computational scope.
    Region, cycle, state-action and path inputs belong to the selected request;
    predictions remain outside the model contract.
-6. Connect evidence feedback while preserving intended-target support,
+6. Extend the executed finite spectral feedback while preserving intended-target support,
    alternative-TQFT support, physical counterevidence, and insufficient-data
    outcomes. Expected topology cannot choose states or erase competing
-   explanations. Keep full-chain execution and scientific qualification
+   explanations. The current controls preserve a unique finite ground state
+   alongside an isolated four-state low-energy cluster, and leave two targets
+   with the same torus count undiscriminated. Select the next measurement by
+   that missing evidence, not by the desired label. Keep full-chain execution and scientific qualification
    distinct from completion of the initial contract design.
 
 Structured physical authority, the model/instance/backend order split and the

@@ -40,7 +40,7 @@ The live Python code is under `prototype/autotqft/`:
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
-| `realization` | proposal-facing consumer views of retained category evidence | `category_input.export_category_input` and its JSON/Markdown CLI |
+| `realization` | retained-category input and reviewable proposal/assembly views | `category_input.export_category_input`, its JSON/Markdown CLI, and `proposal.prepare_proposal` |
 
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
@@ -49,7 +49,13 @@ model language. Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. The existing pointed interpretation remains a separate bounded
 example; complete matrix, F-only and external-native readers remain future
-consumer work.
+consumer work. `proposal.prepare_proposal` binds the supplied formula, physical
+model and assembly declarations without inferring source fidelity or a phase.
+The claim-scoped `reference_study` connects those live consumers to the existing
+pointed interpretation, the lattice column action, `dense_reference` using
+NumPy's complete eigensolver, and hu's pinned spectrum diagnostics. This
+qualifies one concrete handoff; it is not a production numerical owner or a
+general proposal framework. Live modules do not import either reference tool.
 
 The lattice package owns geometry/support expansion, local operator action,
 graded assembly, and a derived readable view under the
@@ -638,8 +644,10 @@ the main development worktree.
 ## 10. Realization, product, and knowledge boundaries
 
 Realization integration is a separate design and development line consuming
-completed theory results through reviewed public boundaries. It has no
-new live implementation owner in this design increment. Target interpretation,
+completed theory results through reviewed public boundaries. Its small live
+consumer owners are `realization.category_input` and `realization.proposal`;
+bounded physical interpretations and numerical qualification tools remain
+claim-scoped. Target interpretation,
 Hamiltonian representation, ED interfaces, and package layout are confirmed
 incrementally against concrete cases under
 [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).

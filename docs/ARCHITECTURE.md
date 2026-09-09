@@ -531,6 +531,16 @@ test file are retired, not wrapped. Existing causal consumers still separate
 preparation from producer execution; neither acquires verifier or coverage
 authority from this consolidation.
 
+Normal-return projection and persistence use the existing batch archive owner,
+`solver_verifier_normal_return_batch_archive_candidate.py`. Its `archive_batch`
+accepts the adapter's complete retained batch directly. The separate v1/v2
+bridge object and producer are gone; the historical bridge envelope remains
+an unchanged wire artifact. One complete producer-specific replay precedes
+publication and another checks the fresh physical reload. The archive reader
+reconstructs every origin and checks the shared v1/v2 outcome, proposals,
+certificates and frontiers. It does not trust a process-local factory, invoke
+solver/verifier algebra, or apply current-source locks to completed archives.
+
 Reading an archived producer descriptor checks its recorded canonical names,
 counts, digests, identity and authority flags, not today's physical file list.
 New producer startup additionally enforces its complete current inventory.

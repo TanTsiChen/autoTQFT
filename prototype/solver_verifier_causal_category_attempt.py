@@ -35,7 +35,6 @@ import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
@@ -2187,10 +2186,9 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id) from exc
 
     try:
-        bridge = BRIDGE.bridge_resolved_proposal_batch(batch)
         batch_session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
-        batch_capability = batch_session.archive_bridge(
-            bridge, os.path.join(attempt_directory, "batch"))
+        batch_capability = batch_session.archive_batch(
+            batch, os.path.join(attempt_directory, "batch"))
         batch_state = BATCH_ARCHIVE._capability_state(batch_capability)
         batch_root_ref = batch_state["root_reference"]
         batch_root_raw = CI.canonical_bytes(batch_state["root"])

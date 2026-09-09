@@ -565,8 +565,6 @@ prototype/solver_verifier_proposal_adapters.py,claim-scoped
 prototype/solver_verifier_proposal_adapters_test.py,claim-scoped
 prototype/solver_verifier_proposal_bundle_v2.py,claim-scoped
 prototype/solver_verifier_proposal_bundle_v2_test.py,claim-scoped
-prototype/solver_verifier_real_batch_v2_bridge_candidate.py,claim-scoped
-prototype/solver_verifier_real_batch_v2_bridge_candidate_test.py,claim-scoped
 prototype/solver_verifier_receipt_chain_test.py,claim-scoped
 prototype/solver_verifier_resolved_artifact_subclosure.py,claim-scoped
 prototype/solver_verifier_resolved_artifact_subclosure_test.py,claim-scoped

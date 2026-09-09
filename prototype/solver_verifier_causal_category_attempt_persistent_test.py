@@ -423,7 +423,7 @@ def main():
 
     original_intent = ATTEMPT._publish_intent
     original_archive = (
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge)
+        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch)
     original_terminal = ATTEMPT._publish_terminal
     original_execute = PROPOSER.CausalProposalCampaignSession.execute
     original_open = ATTEMPT._open_completed_attempt_state
@@ -463,7 +463,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as temporary:
         ATTEMPT._publish_intent = traced_intent
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
+        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
         ATTEMPT._open_completed_attempt_state = traced_open
@@ -523,7 +523,7 @@ def main():
             assert len(completed_opens) == 4, completed_opens
         finally:
             ATTEMPT._publish_intent = original_intent
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
+            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
             ATTEMPT._open_completed_attempt_state = original_open

@@ -22,17 +22,35 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-This local integration joins theory checkpoint `0c223f69` with remote main
-`d6ddd5a2`, including the published lattice contract `9fc7f8b0`. Both
-histories and their scientific boundaries are preserved. The predecessor
-qualifications below do not qualify this combined tree; its focused
-integration controls and ordinary development gate are pending. Protected
-uncommitted full-chain/proposer work remains outside this integration.
-The combined inventory is **670 executable sources / 267,827 lines**:
-116 live-core / 35,425 and 554 claim-scoped / 232,402. The thirteen added
+Local main now includes integration `d702bc6d`, joining theory checkpoint
+`0c223f69` with remote main `d6ddd5a2` and its published lattice contract
+`9fc7f8b0`. Both histories are preserved. Forty-two lattice/interpretation/
+handoff controls, the three complete cyclic N/F consumers (171.36 seconds),
+normal-return controls and G0/G1 (257.99 seconds) pass in
+`theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
+remains outside this integration. This is local qualification, not a push,
+release or automatic PR merge.
+The current inventory is **668 executable sources / 267,354 lines**:
+116 live-core / 35,425 and 552 claim-scoped / 231,929. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
+
+The normal-return producer/projection/replay/archive cut is implemented.
+The existing archive owner now accepts the adapter batch directly; the
+standalone bridge module and wrapper class are removed and their controls
+move into the archive suite. All historical wire artifacts remain unchanged.
+Four complete F/R/A1/empty consumer differentials preserve every artifact,
+root, selection and historical reload. Fresh archiving performs two exact
+normal-return replays instead of three, including the required physical
+post-publication reload. Outcome/owner/certificate/frontier disagreement,
+missing data, derived artifacts smuggled into the v1 input, corruption and
+pre-root selection reject. Focused archive and real causal F/R controls pass.
+This cut removes two executable files and 473 net source lines; it is not a
+category-solver speedup or completion of repository contraction. Final native
+atlas/R-family archive, persistent-worker and frozen G0/G1 qualification are
+pending. The next whole-consumer review is the causal attempt's selection,
+verification and terminal-reopen chain, not another compatibility wrapper.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -705,9 +723,13 @@ coefficient-image preparation take 48.24 seconds; the degree-96 base requires
 a degree-two extension, with 16.79 seconds in factorization and 23.43 seconds
 for the complete coefficient-home stage. Five progress/failure controls pass,
 and the native factorization exposes its internal method on stderr. The worker
-and watcher have ended. Complete rank-14, multiplicity-13 N/F, ordinary
-category verification, identity and retention remain next; this preflight is
-not a category, a full-path speedup or a reason to add another arithmetic route.
+and watcher have ended. One complete rank-14, multiplicity-13 N/F construction
+is now running in `z13-complete-nf-OZm3Hq` from the unchanged qualified frozen
+source, with internal Cuntz image/relation progress in `compile.log` and one
+visible watcher. Complete generation, ordinary category verification, scoped
+identity and retention remain open. The preflight is not a category, a
+full-path speedup or a reason to add another arithmetic route. Completed
+construction artifacts, once returned, feed verification without reconstruction.
 
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:
 

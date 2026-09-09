@@ -1,9 +1,10 @@
 """Durable-before-selection boundary for one replayed normal-return batch.
 
-The input is exactly one ``ResolvedProposalBatchV2Bridge``.  This module
-reopens the complete v1/v2/replay projection, binds every bridge artifact in
-one closure root, delegates objects-first/root-last persistence to
-``closed_artifact_archive``.  The public session returns a process-local
+The input is one ``ResolvedProposalBatch`` returned by a proposal adapter.
+This owner projects and replays its complete v1/v2 byte closure directly, then
+delegates objects-first/root-last persistence to ``closed_artifact_archive``.
+The historical bridge envelope remains an unchanged wire artifact, not a
+second process-local wrapper or an authority token.  The public session returns a process-local
 handle after a fresh physical reload, but neither the handle nor its private
 constructor token is evidence.  A single-selection call reopens the public
 archive path and manifest physically.  The transaction-scoped multi-selection
@@ -13,7 +14,7 @@ derives every requested complete owner set from that one immutable snapshot;
 callers cannot supply, trim, or rewrite origins.
 
 This candidate does not authenticate that a producer was causally invoked,
-does not cover interruption before the bridge reached this boundary, and does
+does not cover interruption before the batch reached this boundary, and does
 not invoke a solver, category verifier, C7, equivalence engine, release path,
 or writer.  Neither the archive root nor a selection qualification has
 scientific-verdict, object-validity, identity, admission, release, current-
@@ -33,10 +34,15 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
-import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 import symmetry_a1_s1 as A1
 
+
+BRIDGE_SCHEMA = "scientific-real-resolved-proposal-batch-v2-bridge@v1-candidate"
+BRIDGE_AUTHORITY = (
+    "process_local_exact_v1_to_v2_normal_return_bridge_no_durability_no_"
+    "causal_provenance_no_scientific_verdict_no_identity_no_admission_no_"
+    "release_no_writer_no_product")
 
 ROOT_SCHEMA = (
     "scientific-solver-normal-return-batch-archive-root@v1-candidate")
@@ -68,8 +74,8 @@ _SCHEMA_PATHS = {
         "schema.json"),
 }
 
-# These are exactly the artifact profiles used by the bridge's three direct
-# routes.  An unknown profile is an explicit unsupported residual, never an
+# These are exactly the artifact profiles used by the supported direct
+# normal-return routes.  An unknown profile is an explicit unsupported residual, never an
 # invitation to omit bytes or infer a profile from payload shape.
 _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     CONTRACT.REQUEST_SCHEMA,
@@ -77,7 +83,7 @@ _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     CONTRACT.RECEIPT_SCHEMA,
     BUNDLE_V2.SCHEMA,
     REPLAY.SCHEMA,
-    BRIDGE.SCHEMA,
+    BRIDGE_SCHEMA,
     ADAPTER.ORIGIN_SCHEMA,
     ADAPTER.CATEGORY_OUTPUT_SCHEMA,
     ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA,
@@ -122,7 +128,11 @@ class NormalReturnBatchArchiveRejected(ValueError):
 
 
 class NormalReturnBatchArchiveUnsupported(NormalReturnBatchArchiveRejected):
-    """The bridge contains an artifact profile outside the direct-route set."""
+    """The batch route, invocation topology or retained profile is unsupported."""
+
+
+class NormalReturnBatchNoNormalReturn(NormalReturnBatchArchiveRejected):
+    """The producer diagnostic is not a completed normal return."""
 
 
 def _sha256(raw):
@@ -409,7 +419,7 @@ def _bridge_reference_inventory(
         "normal-return replay receipt")
     envelope_raw = CI.canonical_bytes(envelope)
     put(CONTRACT.artifact_reference(
-        envelope["bridge_id"], BRIDGE.SCHEMA, envelope_raw),
+        envelope["bridge_id"], BRIDGE_SCHEMA, envelope_raw),
         "real-batch bridge envelope")
     for reference in request["body"]["input_artifacts"]:
         put(reference, "solver input")
@@ -432,14 +442,179 @@ def _bridge_reference_inventory(
     return references
 
 
-def _derive_state(
-        request, v1_bundle, v2_bundle, replay_receipt, envelope, resolver):
+def _put_exact(resolver, reference, raw):
+    _reference_matches_raw(reference, raw, "derived normal-return artifact")
+    artifact_id = reference["artifact_id"]
+    if artifact_id in resolver and resolver[artifact_id] != raw:
+        raise NormalReturnBatchArchiveRejected(
+            "derived artifact conflicts with retained exact bytes")
+    resolver[artifact_id] = raw
+
+
+def _find_return_artifact(route, artifacts):
+    if route in {
+            REPLAY.FUSION_ROUTE, REPLAY.BRAIDING_ROUTE,
+            REPLAY.BRAIDING_ENUMERATION_ROUTE}:
+        schema, prefix = (
+            ADAPTER.CATEGORY_OUTPUT_SCHEMA, "category-producer-output-sha256-")
+    elif route == REPLAY.FUSION_ATLAS_ROUTE:
+        schema, prefix = (
+            ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA,
+            "category-atlas-producer-output-sha256-")
+    elif route == REPLAY.A1_ROUTE:
+        schema, prefix = A1.PRIMARY_SCHEMA, "a1-primary-output-sha256-"
+    else:
+        raise NormalReturnBatchArchiveUnsupported(
+            "batch route has no direct normal-return replay")
+    candidates = []
+    for artifact_id, raw in sorted(artifacts.items()):
+        try:
+            document = _parse_canonical(raw, "retained producer candidate")
+        except NormalReturnBatchArchiveRejected:
+            # Required inputs, proposals and origins are checked by replay;
+            # this scan does not infer their roles from malformed payloads.
+            continue
+        if not isinstance(document, dict) or document.get("schema") != schema:
+            continue
+        if artifact_id != prefix + _sha256(raw):
+            raise NormalReturnBatchArchiveRejected(
+                "retained producer return has a stale content identity")
+        candidates.append(CONTRACT.artifact_reference(artifact_id, schema, raw))
+    if len(candidates) != 1:
+        raise NormalReturnBatchArchiveRejected(
+            "direct batch must retain exactly one producer return")
+    return candidates[0]
+
+
+def _state_from_batch(batch):
+    """Project the retained v1 batch, then replay once before publication."""
+    if isinstance(batch, (tuple, list)):
+        raise NormalReturnBatchArchiveUnsupported(
+            "one archive represents one direct invocation, not multiple batches")
+    if not isinstance(batch, ADAPTER.ResolvedProposalBatch):
+        raise NormalReturnBatchArchiveRejected(
+            "archive input must be ResolvedProposalBatch")
+    try:
+        request, v1_bundle = batch.request, batch.bundle
+        CONTRACT.validate_solver_proposal_bundle(v1_bundle, request)
+        artifact_ids = batch.artifact_ids
+        resolver = {key: batch.artifact_bytes(key) for key in artifact_ids}
+        if batch.artifact_ids != artifact_ids:
+            raise NormalReturnBatchArchiveRejected(
+                "batch artifact inventory changed during snapshot")
+        for document, reference in (
+                (request, CONTRACT.document_reference(request)),
+                (v1_bundle, ADAPTER._bundle_reference(v1_bundle))):
+            raw = resolver[reference["artifact_id"]]
+            _reference_matches_raw(reference, raw, "retained request/v1 bundle")
+            if raw != CI.canonical_bytes(document):
+                raise NormalReturnBatchArchiveRejected(
+                    "batch did not retain its exact request/v1 bundle")
+        outcome = v1_bundle["body"]["execution_outcome"]
+        if outcome != "COMPLETED":
+            raise NormalReturnBatchNoNormalReturn(
+                "producer declared " + outcome + "; not a NORMAL_RETURN")
+        route = request["body"]["solver_route_profile"]
+        return_reference = _find_return_artifact(route, resolver)
+        assignments = sorted((
+            {"origin_id": origin_id, "proposal_artifact": row["proposal_artifact"]}
+            for row in v1_bundle["body"]["proposals"]
+            for origin_id in row["origin_ids"]),
+            key=lambda row: (
+                row["origin_id"], row["proposal_artifact"]["artifact_id"]))
+        invocation = BUNDLE_V2.build_invocation(
+            request, 1, BUNDLE_V2.NORMAL_RETURN, assignments, [return_reference])
+        if route == REPLAY.FUSION_ATLAS_ROUTE:
+            raw_accounting = BUNDLE_V2.raw_candidate_disposition_manifest_bound(
+                return_reference)
+        elif route == REPLAY.A1_ROUTE:
+            parameter, ruleset = request["body"]["input_artifacts"]
+            raw_accounting = BUNDLE_V2.raw_candidates_not_applicable_constructor(
+                request, [parameter], [ruleset])
+        else:
+            raw_accounting = BUNDLE_V2.raw_candidates_not_exposed()
+        v2_bundle = BUNDLE_V2.build_solver_proposal_bundle(
+            request, outcome, v1_bundle["body"]["proposals"],
+            v1_bundle["body"]["certificate_candidates"],
+            v1_bundle["body"]["resume_frontiers"], [invocation], raw_accounting)
+        _put_exact(resolver, REPLAY._bundle_reference(v2_bundle),
+                   CI.canonical_bytes(v2_bundle))
+        state = _derive_state(request, v1_bundle, v2_bundle, resolver)
+        derived_ids = {
+            state["v2_bundle"]["bundle_id"],
+            state["replay_receipt"]["receipt_id"],
+            state["envelope"]["bridge_id"],
+        }
+        if set(artifact_ids) != set(state["references"]) - derived_ids:
+            raise NormalReturnBatchArchiveUnsupported(
+                "v1 source batch contains derived or extraneous artifacts")
+        return state
+    except NormalReturnBatchArchiveRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise NormalReturnBatchArchiveRejected(
+            "retained batch did not form an exact normal-return closure") from exc
+
+
+def _bridge_id(body):
+    return "real-batch-v2-bridge-sha256-" + _sha256(CI.canonical_bytes([
+        "autotqft-real-resolved-proposal-batch-v2-bridge@v1",
+        BRIDGE_SCHEMA,
+        body,
+    ]))
+
+
+def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
+    receipt_raw = CI.canonical_bytes(replay_receipt)
+    v2_reference = REPLAY._bundle_reference(v2_bundle)
+    receipt_reference = CONTRACT.artifact_reference(
+        replay_receipt["receipt_id"], REPLAY.SCHEMA, receipt_raw)
+    body = {
+        "authority": BRIDGE_AUTHORITY,
+        "request_reference": CONTRACT.document_reference(request),
+        "v1_proposal_bundle_reference": ADAPTER._bundle_reference(v1_bundle),
+        "v2_proposal_bundle_reference": _copy_exact(v2_reference),
+        "normal_return_replay_receipt_reference": _copy_exact(
+            receipt_reference),
+        "solver_route_profile": request["body"]["solver_route_profile"],
+        "bridged_declared_invocation_count": 1,
+        "v1_bundle_identity_preserved": True,
+        "v2_bundle_identity_preserved": True,
+        "normal_return_replay_completed": True,
+        "producer_or_solver_reinvoked": False,
+        "category_verifier_replayed": False,
+        "source_adapter_factory_authenticated": False,
+        "producer_normal_return_causally_established": False,
+        "causal_invocation_provenance_authority": False,
+        "process_local_only": True,
+        "durable_handoff_authority": False,
+        "arbitrary_interruption_losslessness_authority": False,
+        "raw_candidate_disposition_authority": False,
+        "coverage_authority": False,
+        "equivalence_authority": False,
+        "scientific_verdict": "NONE",
+        "verdict_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    envelope = {
+        "schema": BRIDGE_SCHEMA,
+        "canonicalizer": CONTRACT.CANONICALIZER,
+        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "bridge_id": _bridge_id(body),
+        "body": body,
+    }
+    return envelope
+
+
+def _derive_state(request, v1_bundle, v2_bundle, resolver):
     try:
         CONTRACT.validate_solver_request(request)
         CONTRACT.validate_solver_proposal_bundle(v1_bundle, request)
         BUNDLE_V2.validate_solver_proposal_bundle(v2_bundle, request)
-        REPLAY.validate_normal_return_replay_receipt(
-            replay_receipt, request, v2_bundle)
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "archived v1/v2 normal-return documents failed validation") from exc
@@ -455,35 +630,34 @@ def _derive_state(
         raise NormalReturnBatchArchiveRejected(
             "archive candidate is not one direct normal-return invocation")
     invocation = invocations[0]
-    if v1_bundle["body"]["proposals"] != v2_bundle["body"]["proposals"]:
+    if any(v1_bundle["body"][key] != v2_bundle["body"][key] for key in (
+            "execution_outcome", "proposals", "certificate_candidates",
+            "resume_frontiers")):
         raise NormalReturnBatchArchiveRejected(
-            "v1 and v2 proposal/owner projections differ")
+            "v1 and v2 outcome/proposal/certificate/frontier projections differ")
     try:
-        expected_receipt = REPLAY.replay_normal_return(
-            request, v2_bundle, resolver)
+        before_replay = dict(resolver)
+        replay_receipt = REPLAY.replay_normal_return(request, v2_bundle, resolver)
+        if resolver != before_replay:
+            raise NormalReturnBatchArchiveRejected(
+                "normal-return replay mutated the retained artifact closure")
+    except REPLAY.NormalReturnReplayUnsupported as exc:
+        raise NormalReturnBatchArchiveUnsupported(
+            "producer-specific replay refused the invocation topology") from exc
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "archived producer-specific normal-return replay failed") from exc
-    if expected_receipt != replay_receipt:
-        raise NormalReturnBatchArchiveRejected(
-            "retained normal-return replay receipt is stale")
-    snapshot = {
-        "request": request,
-        "request_reference": CONTRACT.document_reference(request),
-        "v1_bundle_reference": ADAPTER._bundle_reference(v1_bundle),
-    }
-    try:
-        expected_envelope = BRIDGE._build_envelope(
-            snapshot, v2_bundle, replay_receipt)[0]
-    except (KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnBatchArchiveRejected(
-            "bridge envelope could not be reconstructed") from exc
-    if envelope != expected_envelope:
-        raise NormalReturnBatchArchiveRejected(
-            "bridge envelope differs from its exact v1/v2/replay inputs")
+    envelope = _build_envelope(request, v1_bundle, v2_bundle, replay_receipt)
+    for document, key in ((replay_receipt, "receipt_id"), (envelope, "bridge_id")):
+        raw = CI.canonical_bytes(document)
+        _put_exact(resolver, CONTRACT.artifact_reference(
+            document[key], document["schema"], raw), raw)
 
     references = _bridge_reference_inventory(
         request, v1_bundle, v2_bundle, replay_receipt, envelope)
+    if set(resolver) - set(references):
+        raise NormalReturnBatchArchiveUnsupported(
+            "batch retains artifacts outside one direct invocation")
     if set(references) != set(resolver):
         raise NormalReturnBatchArchiveRejected(
             "bridge artifact inventory is missing required bytes or has extras")
@@ -520,28 +694,6 @@ def _derive_state(
     }
 
 
-def _state_from_bridge(bridge):
-    if not isinstance(bridge, BRIDGE.ResolvedProposalBatchV2Bridge):
-        raise NormalReturnBatchArchiveRejected(
-            "archive input must be ResolvedProposalBatchV2Bridge")
-    try:
-        artifact_ids = bridge.artifact_ids
-        resolver = {
-            artifact_id: bridge.artifact_bytes(artifact_id)
-            for artifact_id in artifact_ids}
-        if bridge.artifact_ids != artifact_ids:
-            raise NormalReturnBatchArchiveRejected(
-                "bridge artifact inventory changed during snapshot")
-        return _derive_state(
-            bridge.request, bridge.v1_bundle, bridge.v2_bundle,
-            bridge.normal_return_replay_receipt, bridge.envelope, resolver)
-    except NormalReturnBatchArchiveRejected:
-        raise
-    except (KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnBatchArchiveRejected(
-            "real-batch bridge did not reopen exactly") from exc
-
-
 def _build_archive_root(state):
     references = sorted(
         (_copy_exact(reference) for reference in state["references"].values()),
@@ -567,7 +719,7 @@ def _build_archive_root(state):
             state["replay_receipt"]["receipt_id"], REPLAY.SCHEMA,
             CI.canonical_bytes(state["replay_receipt"])),
         "bridge_envelope_reference": CONTRACT.artifact_reference(
-            state["envelope"]["bridge_id"], BRIDGE.SCHEMA,
+            state["envelope"]["bridge_id"], BRIDGE_SCHEMA,
             CI.canonical_bytes(state["envelope"])),
         "solver_route_profile": state["request"]["body"][
             "solver_route_profile"],
@@ -658,8 +810,11 @@ def _state_from_loaded_closure(resolved):
     envelope = _parse_canonical(
         resolver[body["bridge_envelope_reference"]["artifact_id"]],
         "archived real-batch bridge envelope")
-    state = _derive_state(
-        request, v1_bundle, v2_bundle, replay_receipt, envelope, resolver)
+    state = _derive_state(request, v1_bundle, v2_bundle, resolver)
+    if (state["replay_receipt"] != replay_receipt or
+            state["envelope"] != envelope):
+        raise NormalReturnBatchArchiveRejected(
+            "archived receipt/envelope differs from complete normal-return replay")
     rebuilt_root = _build_archive_root(state)
     if rebuilt_root != root:
         raise NormalReturnBatchArchiveRejected(
@@ -1040,9 +1195,9 @@ class NormalReturnBatchArchiveSession:
         return FreshLoadedNormalReturnBatch(
             self, archive_directory, state, _factory_token=_CAPABILITY_TOKEN)
 
-    def archive_bridge(
-            self, bridge, archive_directory, quarantine_directory=None):
-        state = _state_from_bridge(bridge)
+    def archive_batch(
+            self, batch, archive_directory, quarantine_directory=None):
+        state = _state_from_batch(batch)
         unsupported = {
             reference["artifact_schema"]
             for reference in state["references"].values()

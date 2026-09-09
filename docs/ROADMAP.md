@@ -93,7 +93,7 @@ enumeration closure.
    selected source's integrated rational-basis field transport now passes
    strict write/reopen and rejection controls on all four roots, plus G0/G1.
    The actual Cuntz coefficient extension and internal-progress preflight now
-   pass. Run one complete N/F consumer from a frozen heavy-task copy; its
+   pass. One complete N/F consumer is running from a frozen heavy-task copy; its
    full phase costs, not another optional field microbenchmark, select any
    subsequent mathematical optimization.
    Neither algebraic quotient dimension nor a source root is a category count.
@@ -146,13 +146,15 @@ enumeration closure.
    actual consumers, historical reads, explicit quotient-profile guards and
    G0/G1 qualify this cut. Frozen
    supplied-family manifests and archival storage retain their different
-   scientific roles; do not merge them merely for similar packaging. Next
-   inspect normal-return producer, v1/v2 projection, replay and archive as one
-   complete consumer chain for repeated projection/reconstruction. The full
-   synthetic bridge/replay/archive controls expose duplicated origin
-   reconstruction inside fresh production; fresh physical reloads have a
-   distinct role and remain checked. Both wire
-   versions still have real consumers; the bridge is not simply obsolete.
+   scientific roles; do not merge them merely for similar packaging. The
+   normal-return consumer now projects the adapter batch directly in the
+   existing archive owner. Its standalone bridge wrapper is retired, while
+   both wire versions, complete occurrence accounting and historical reads
+   remain. Whole-byte/selection differentials and physical archive controls
+   pass; finish actual native atlas/R-family and persistent consumers plus
+   frozen G0/G1 before closing the cut. Then review the whole causal-attempt
+   selection/verification/terminal-reopen chain for repeated reconstruction;
+   distinguish a reused immutable transaction from a new physical read.
    Retain every raw occurrence, failure disposition and historical read.
    A cut must remove a complete obsolete consumer or duplicate owner, not
    start a helper-by-helper migration or new evidence framework.

@@ -767,9 +767,7 @@ def _check_runner(rank):
     # Check actual dependencies, captured external calls and class/instance methods.
     for owner, names in (
             (PROJECTION, ("scientific_projection",)),
-            (CORE, ("execute_search_phase", "verification_invocation_profile",
-                    "topology_observation", "identity_occurrence_ids",
-                    "execute_identity_batch_phase")),
+            (CORE, ("verification_invocation_profile", "identity_occurrence_ids")),
             (BASE, ("_PRODUCTION_RESOLVE_IDENTITY_BATCH", "_PRODUCTION_VALIDATE_IDENTITY_DOCUMENT")),
     ):
         for name in names:

@@ -241,7 +241,7 @@ def main():
 
     print(
         "causal_discovery_positive_test: source-blind complete-batch archive "
-        "and one-process local verification with exactly two complete "
+        "and one-process local verification with exactly three complete "
         "archive reopens plus action-local/no-reopen "
         "checking PASS; independent replay, "
         "identity, novelty, admission, release, writer, and product authority "

@@ -1661,6 +1661,101 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
     return reopened
 
 
+def summarize_verified_attempt(attempt, verifications, role):
+    """Record one complete just-verified batch, without another archive read.
+
+    The returned records are candidate accounting, not independent replay.
+    Each wrapper must belong to this exact terminal, not merely the same
+    presentation. Later consumers must physically reopen the recorded attempt.
+    """
+    if type(attempt) is not CompletedCausalCategoryAttempt or role not in {
+            "fusion", "braiding"}:
+        raise CausalCategoryAttemptRejected("verified attempt or role is invalid")
+    verifications = tuple(verifications)
+    terminal = attempt.terminal
+    modes = {"fusion", "fusion_atlas"} if role == "fusion" else {"braiding"}
+    if terminal["body"]["mode"] not in modes:
+        raise CausalCategoryAttemptRejected("verified attempt role changed")
+    if any(type(row) is not ArchiveQualifiedProposalVerification
+           for row in verifications) or tuple(
+            row.proposal_id for row in verifications) != attempt.proposal_ids:
+        raise CausalCategoryAttemptRejected(
+            "verified attempt omitted, reordered or replaced a proposal")
+    rows, raw_by_id = [], {}
+    for verification in verifications:
+        if (verification.attempt_id != attempt.attempt_id or
+                verification._terminal_manifest_id != attempt.terminal_manifest_id or
+                verification._terminal_raw != attempt._terminal_raw):
+            raise CausalCategoryAttemptRejected(
+                "verification belongs to another archived attempt")
+        qualification = verification.qualification
+        receipt = verification.receipt
+        CONTRACT.validate_verification_receipt(receipt)
+        reference = qualification["body"]["selected_proposal"]
+        if (receipt["body"]["subject"] != reference or
+                reference["artifact_id"] != verification.proposal_id):
+            raise CausalCategoryAttemptRejected(
+                "verified attempt changed its exact proposal binding")
+        try:
+            raw = verification.execution.artifact_bytes(verification.proposal_id)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalCategoryAttemptRejected(
+                "verified attempt lost its complete proposal bytes") from exc
+        _reference_matches_raw(reference, raw, "verified archived proposal")
+        raw_by_id[verification.proposal_id] = raw
+        rows.append({
+            "proposal_reference": _copy_exact(reference),
+            "selection_qualification": _copy_exact(qualification),
+            "receipt": _copy_exact(receipt),
+        })
+    return raw_by_id, {
+        "role": role,
+        "attempt_id": attempt.attempt_id,
+        "terminal_manifest_id": attempt.terminal_manifest_id,
+        "terminal_reference": terminal_reference(terminal),
+        "proposal_ids": list(attempt.proposal_ids),
+        "verification_rows": rows,
+        "all_archived_proposals_locally_verified": True,
+    }
+
+
+def reopen_recorded_verifications(summary, base_directory, role):
+    """Read all recorded selection/receipt bindings in one physical transaction.
+
+    This validates archive membership and recorded receipt structure, not the
+    receipt's mathematics. It creates no verification capability or new proof.
+    Search order, positive-parent dependency and route-specific process
+    accounting remain obligations of the enclosing scientific consumer.
+    """
+    if role not in {"fusion", "braiding"} or summary["role"] != role:
+        raise CausalCategoryAttemptRejected("recorded attempt role changed")
+    state = _open_completed_attempt_state(
+        base_directory, summary["attempt_id"], summary["terminal_manifest_id"])
+    proposal_ids = state["proposal_ids"]
+    rows = summary["verification_rows"]
+    modes = {"fusion", "fusion_atlas"} if role == "fusion" else {"braiding"}
+    if (state["terminal"]["body"]["mode"] not in modes or
+            terminal_reference(state["terminal"]) != summary["terminal_reference"] or
+            list(proposal_ids) != summary["proposal_ids"] or
+            len(rows) != len(proposal_ids) or
+            summary["all_archived_proposals_locally_verified"] is not True):
+        raise CausalCategoryAttemptRejected(
+            "recorded attempt differs from its complete archive")
+    indexes = BATCH_ARCHIVE._selection_indexes(state["batch_state"])
+    raw_by_id = {}
+    for proposal_id, stored in zip(proposal_ids, rows):
+        qualification, reference, raw = _archived_selection_from_state(
+            state, proposal_id, selection_indexes=indexes)
+        CONTRACT.validate_verification_receipt(stored["receipt"])
+        if (stored["proposal_reference"] != reference or
+                stored["selection_qualification"] != qualification or
+                stored["receipt"]["body"]["subject"] != reference):
+            raise CausalCategoryAttemptRejected(
+                "recorded verification changed its archived selection")
+        raw_by_id[proposal_id] = raw
+    return state, raw_by_id
+
+
 def _validate_parent_matches_request(parent_execution, request):
     try:
         (

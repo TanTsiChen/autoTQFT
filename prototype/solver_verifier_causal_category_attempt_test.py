@@ -170,6 +170,41 @@ def run_synthetic(base, nonce, output, *, ordinal=1):
         ADAPTER._run_category_driver = original
 
 
+def check_recorded_verifications(attempt, verifications, role, base):
+    raw, summary = ATTEMPT.summarize_verified_attempt(
+        attempt, iter(verifications), role)
+    with patch.object(ATTEMPT, "_open_completed_attempt_state",
+                      wraps=ATTEMPT._open_completed_attempt_state) as opened:
+        state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, role)
+    assert opened.call_count == 1 and reopened == raw
+    assert state["terminal_raw"] == CI.canonical_bytes(attempt.terminal)
+    assert len(summary["verification_rows"]) == len(attempt.proposal_ids)
+    reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, [], role),
+           "an omitted verified member")
+    reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, [object()], role),
+           "a non-verification record")
+    for field, value in (("role", "wrong"), ("verification_rows", []),
+                         ("proposal_ids", []),
+                         ("all_archived_proposals_locally_verified", False)):
+        changed = copy.deepcopy(summary)
+        changed[field] = value
+        reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
+               "changed recorded " + field)
+    for archive_role in ("intent", "batch", "terminal"):
+        directory = os.path.join(ATTEMPT._attempt_directory(base, attempt.attempt_id),
+                                 archive_role, "objects")
+        target = os.path.join(directory, sorted(os.listdir(directory))[0])
+        saved = os.path.join(base, "absent-record-object")
+        os.replace(target, saved)
+        try:
+            reject(lambda: ATTEMPT.reopen_recorded_verifications(summary, base, role),
+                   "record with missing " + archive_role,
+                   expected=(ATTEMPT.CausalCategoryAttemptRejected,))
+        finally:
+            os.replace(saved, target)
+    return summary
+
+
 def main():
     # A locator may outlive any of its physical roots, even before first use.
     # Never let a cached initial state or a private factory token bypass the
@@ -514,7 +549,18 @@ def main():
                 ATTEMPT.ArchiveQualifiedProposalVerification)
             assert fusion_verification.verification_after_complete_archive_observed
             assert fusion_verification.receipt["body"]["outcome"] == "PROVED"
+            check_recorded_verifications(
+                real, [fusion_verification], "fusion", temporary)
             f_reference = fusion_verification.receipt["body"]["subject"]
+            foreign_output = scalar_output()
+            for row in foreign_output["complete_presentations"]:
+                row["spec"] = CI.loads_exact_json(fusion_verification.execution.artifact_bytes(
+                    f_reference["artifact_id"]).decode("utf-8"))
+            foreign = run_synthetic(temporary, "foreign-record-owner", foreign_output)
+            assert foreign.proposal_ids == real.proposal_ids
+            reject(lambda: ATTEMPT.summarize_verified_attempt(
+                foreign, [fusion_verification], "fusion"),
+                "verification from another attempt with identical proposal bytes")
             f_oracle = ADAPTER.OBJECT.execute_closed_presentation(
                 f_reference, fusion_verification.execution.artifact_bytes(
                     f_reference["artifact_id"]), "fusion_category")
@@ -622,6 +668,8 @@ def main():
                 parent_verification=fusion_verification)
             braided_receipt = braided_verification.receipt
             assert braided_receipt["body"]["outcome"] == "PROVED"
+            check_recorded_verifications(
+                braided, [braided_verification], "braiding", temporary)
             r_reference = braided_receipt["body"]["subject"]
             r_oracle = ADAPTER.CHILD.execute_braided_child_presentation(
                 fusion_verification.execution, r_reference,

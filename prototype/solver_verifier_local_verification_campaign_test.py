@@ -82,9 +82,9 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
     assert body["solver_invoked"] is False
     assert body["writer_authority"] is False
     assert body["product_authority"] is False
-    batch = _artifact_document(execution, CAMPAIGN.CAMPAIGN_BATCH_SCHEMA)
+    batch = _artifact_document(execution, BATCH.CAMPAIGN_BATCH_SCHEMA)
     assert batch["mode"] == expected_mode
-    assert batch["scope"] == CAMPAIGN.CAMPAIGN_BATCH_SCOPE
+    assert batch["scope"] == BATCH.CAMPAIGN_BATCH_SCOPE
     assert batch["item_count"] == 1
     assert batch["result_count"] == 1
     assert batch["item_ids"] == [expected_subject["artifact_id"]]
@@ -260,6 +260,30 @@ def main():
         primary_fusion[0], fusion_item[0], "primary")
     rank_one_batch = _assert_campaign_receipt(
         primary_rank_one[0], rank_one_item[0], "primary")
+    original_batch_bytes = CI.canonical_bytes(rank_one_batch)
+    validated = BATCH.validate_kernel_batch(
+        rank_one_batch, "primary", (rank_one_item,), "fusion_category",
+        persistent_worker=True)
+    assert CI.canonical_bytes(validated) == original_batch_bytes
+    assert CI.canonical_bytes(rank_one_batch) == original_batch_bytes
+    _rejects(lambda: BATCH.validate_kernel_batch(
+        rank_one_batch, "primary", (rank_one_item,), "fusion_category"),
+        BATCH.LocalVerificationBatchRejected,
+        "a persistent result selected as one-shot")
+    for field in ("item_count", "result_count"):
+        for value in (True, 1.0):
+            changed = copy.deepcopy(rank_one_batch)
+            changed[field] = value
+            _rejects(lambda: BATCH.validate_kernel_batch(
+                changed, "primary", (rank_one_item,), "fusion_category",
+                persistent_worker=True), BATCH.LocalVerificationBatchRejected,
+                "a Boolean or non-integer occurrence count")
+    changed = copy.deepcopy(rank_one_batch)
+    del changed["results"][0]["kernel"]["outcome"]
+    _rejects(lambda: BATCH.validate_kernel_batch(
+        changed, "primary", (rank_one_item,), "fusion_category",
+        persistent_worker=True), BATCH.LocalVerificationBatchRejected,
+        "a poisoned persistent result")
     for batch in (fusion_batch, rank_one_batch):
         assert batch["diagnostics"]["exact_n_domain_count"] == 1
         assert batch["diagnostics"]["based_ring_evaluation_count"] == 1
@@ -375,25 +399,25 @@ def main():
         changed_authority = copy.deepcopy(child_batch)
         changed_authority["writer_invoked"] = True
         _rejects(
-            lambda: CAMPAIGN._validate_campaign_batch(
+            lambda: BATCH.validate_kernel_batch(
                 changed_authority, "braided_child", (bad_braided_item,),
-                "fusion_category",
+                "fusion_category", persistent_worker=True,
                 parent_raw=fusion_raw,
                 parent_receipt_raw=CI.canonical_bytes(
                     primary_fusion[0].receipt)),
-            CAMPAIGN.LocalVerificationCampaignRejected,
+            BATCH.LocalVerificationBatchRejected,
             "a writer-authority escalation")
         changed_count = copy.deepcopy(child_batch)
         changed_count["diagnostics"][
             "braided_presentation_evaluation_count"] = True
         _rejects(
-            lambda: CAMPAIGN._validate_campaign_batch(
+            lambda: BATCH.validate_kernel_batch(
                 changed_count, "braided_child", (bad_braided_item,),
-                "fusion_category",
+                "fusion_category", persistent_worker=True,
                 parent_raw=fusion_raw,
                 parent_receipt_raw=CI.canonical_bytes(
                     primary_fusion[0].receipt)),
-            CAMPAIGN.LocalVerificationCampaignRejected,
+            BATCH.LocalVerificationBatchRejected,
             "a Boolean scientific count")
     except BaseException:
         session._abort()

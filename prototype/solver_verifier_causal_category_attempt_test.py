@@ -147,7 +147,7 @@ def counted_local_batch(action):
     return result, counts
 
 
-def run_synthetic(base, nonce, output, *, ordinal=1):
+def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
     original = ADAPTER._run_category_driver
 
     def driver(mode, _raw, _environment, *, launch_observer=None):
@@ -158,7 +158,7 @@ def run_synthetic(base, nonce, output, *, ordinal=1):
 
     ADAPTER._run_category_driver = driver
     try:
-        n_raw = CI.canonical_bytes(rank_one_n())
+        n_raw = CI.canonical_bytes(rank_one_n() if input_spec is None else input_spec)
         n_reference = CONTRACT.artifact_reference(
             "causal-attempt-rank-one-n",
             "complete-exact-n-presentation@v1", n_raw)
@@ -556,7 +556,8 @@ def main():
             for row in foreign_output["complete_presentations"]:
                 row["spec"] = CI.loads_exact_json(fusion_verification.execution.artifact_bytes(
                     f_reference["artifact_id"]).decode("utf-8"))
-            foreign = run_synthetic(temporary, "foreign-record-owner", foreign_output)
+            foreign = run_synthetic(temporary, "foreign-record-owner", foreign_output,
+                                    input_spec=rank_one_n("real-runtime-n-only"))
             assert foreign.proposal_ids == real.proposal_ids
             reject(lambda: ATTEMPT.summarize_verified_attempt(
                 foreign, [fusion_verification], "fusion"),

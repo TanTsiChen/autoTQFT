@@ -433,7 +433,7 @@ _PRODUCTION_VERIFIER_SESSION = (
     LOCAL_CAMPAIGN.LocalVerificationCampaignSession)
 _PRODUCTION_SUPERVISE_FUSION = ATTEMPT.supervise_scalar_fusion
 _PRODUCTION_SUPERVISE_BRAIDING = ATTEMPT.supervise_scalar_braiding
-_PRODUCTION_ATTEMPT_SUMMARY = BRAIDED._attempt_summary
+_PRODUCTION_ATTEMPT_SUMMARY = ATTEMPT.summarize_verified_attempt
 _PRODUCTION_RESOLVE_IDENTITY_BATCH = (
     SURVIVOR.resolve_braided_survivor_identity_batch)
 _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH = (
@@ -444,7 +444,7 @@ _G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY = (
     SURVIVOR.validate_immediate_result)
 _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY = BRAIDED._validate_attempt_summary
 _PRODUCTION_VALIDATE_PARENT_JOIN = BRAIDED._validate_parent_join
-_PRODUCTION_REOPEN_ATTEMPT_SUMMARY = BRAIDED._reopen_attempt_summary
+_PRODUCTION_REOPEN_ATTEMPT_SUMMARY = ATTEMPT.reopen_recorded_verifications
 _PRODUCTION_EXPECTED_ARCHIVE_BINDING = (
     IDENTITY_JOIN._expected_archive_binding)
 _PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = SURVIVOR._validate_document
@@ -1735,9 +1735,10 @@ def _check_callpoints(
             for owner, names in (
                 (vars(PROPOSER_CAMPAIGN), ("CausalProposalCampaignSession",)),
                 (vars(LOCAL_CAMPAIGN), ("LocalVerificationCampaignSession",)),
-                (vars(ATTEMPT), ("supervise_scalar_fusion", "supervise_scalar_braiding")),
-                (vars(BRAIDED), ("_attempt_summary", "_validate_attempt_summary",
-                    "_validate_parent_join", "_reopen_attempt_summary", "_guard_output_directory")),
+                (vars(ATTEMPT), ("supervise_scalar_fusion", "supervise_scalar_braiding",
+                    "summarize_verified_attempt", "reopen_recorded_verifications")),
+                (vars(BRAIDED), ("_validate_attempt_summary",
+                    "_validate_parent_join", "_guard_output_directory")),
                 (vars(SURVIVOR), ("resolve_braided_survivor_identity_batch",
                     "validate_immediate_batch_result", "_validate_document")),
                 (vars(IDENTITY_JOIN), ("_expected_archive_binding",)),

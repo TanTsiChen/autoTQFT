@@ -752,9 +752,9 @@ def main():
     rejected_public_patch(
         PILOT.ATTEMPT, "supervise_scalar_braiding", synthetic_callpoint)
     rejected_public_patch(
-        PILOT.BRAIDED, "_attempt_summary", synthetic_callpoint)
+        PILOT.ATTEMPT, "summarize_verified_attempt", synthetic_callpoint)
     rejected_public_patch(
-        PILOT.BRAIDED, "_reopen_attempt_summary", synthetic_callpoint)
+        PILOT.ATTEMPT, "reopen_recorded_verifications", synthetic_callpoint)
     rejected_public_patch(
         PILOT.SURVIVOR, "resolve_braided_survivor_identity_batch",
         synthetic_callpoint)

@@ -50,6 +50,12 @@ dependent-R contexts to that same body. Both context records and the worker's
 actual runtime checks remain; rebinding is not another probe or independence
 evidence. No observation is cached across executions. Historical v2/v3 context
 envelopes keep their distinct claims while consuming this common body owner.
+The shared batch validator checks the actual one-shot or persistent result
+format selected by its caller. It does not rewrite persistent diagnostics into
+a one-shot envelope. Complete item/parent bindings and C1/C4/C5 accounting are
+shared; one-shot protocol poisoning yields only implementation failures, while
+a persistent protocol violation poisons its worker before any batch result is
+sealed. This changes no native format or mathematical predicate.
 
 The lattice package owns geometry/support expansion, local operator action,
 graded assembly, and a derived readable view under the
@@ -290,7 +296,10 @@ complete released-N readers share this executor, without duplicate manifest
 generators or a rank-two private execution dependency.
 Complete ordered F/R accounting,
 archive reopening and atomic occurrence-preserving SP2 share one executor
-with the original low-rank and two-manifest controls. The rank-four A1 proposal and conservative
+with the original low-rank and two-manifest controls. Search, topology and
+identity-batch bodies are methods of that executor, without a second generic
+phase layer or error hierarchy. The captured production routes and separate
+nonproduction test seams remain checked. The rank-four A1 proposal and conservative
 whole-ring recovery consume this same owner. There are no rank-specific
 runner/manifest wrappers, new scheduler, or new resume format. Completed-result
 reads validate recorded provenance, canonical unique source paths, full archives,

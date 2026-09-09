@@ -126,6 +126,10 @@ enumeration closure.
    Do not add a second family verifier, partial-state resume or a generic
    input-hint framework. The experiment's successful image checks do not
    establish the cost of full category verification.
+   The first two pentagon windows now expose strongly nonuniform cost. Select
+   a complete slow block for any subsequent arithmetic-representation or
+   contraction experiment, preserving exact outputs and its whole denominator;
+   a block comparison does not replace the full ordinary verification.
    The observed degree-96-over-192 memory spike makes this a concrete
    algorithm/resource problem. The successful image route replaces repeated
    high-degree rediscovery with a structured basis and one quadratic extension;
@@ -188,9 +192,12 @@ enumeration closure.
    The duplicate runtime owner is now removed; one observation supplies two
    correctly bound persistent-worker context records, with actual probe counts
    and distinct live-versus-recorded Python checks. Its affected batch/cohort,
-   historical-read and ordinary gate qualification passes. Review the remaining
-   frozen-cohort/legacy batch-validation adapter
-   boundary, not another runtime wrapper or across-process cache.
+   historical-read and ordinary gate qualification passes. The legacy
+   batch-format adapter and generic cohort phase layer are now removed;
+   complete affected-consumer controls and their ordinary gate pass. Review
+   the remaining snapshot/result assembly across one-shot, persistent
+   and parent-dependent verifier consumers as whole ownership boundaries,
+   not another helper migration, runtime wrapper or across-process cache.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a
    contraction requirement. F-only and dependent-R scope remain distinct.

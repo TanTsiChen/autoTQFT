@@ -30,8 +30,8 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **667 executable sources / 267,120 lines**:
-116 live-core / 35,549 and 551 claim-scoped / 231,571. The thirteen added
+The current inventory is **667 executable sources / 266,986 lines**:
+116 live-core / 35,549 and 551 claim-scoped / 231,437. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
@@ -119,6 +119,30 @@ zero swaps. Its worker and watcher have ended; the clean temporary gate
 worktree is removed, with its logs retained and its source recoverable from
 that commit. The active science worktree is unchanged.
 This is one whole-owner contraction, not completion of the repository refactor.
+
+The batch validator now consumes the original one-shot or persistent format
+directly, without converting persistent results into synthetic one-shot
+diagnostics. Both existing formats, full per-item F/R accounting and distinct
+poisoning behavior remain. Boolean occurrence counts are now rejected before
+equality with integer counts. `f71ca44b` removes the conversion/validation
+adapter; `7095fdbf` moves the frozen cohort's three actual phases into its
+existing executor, removing the generic forwarding layer and duplicate error
+hierarchy. All 49 cohort methods remain, with 46 method bodies unchanged.
+Together these cuts remove 134 executable lines net, with no new file, schema,
+mathematical kernel, recovery format or completed-data lock.
+In `batch-validation-cut-Tp4S13`, six transport-shaped controls give 159 matching
+complete-document or rejection comparisons, with 12 strengthened Boolean-count
+controls and 12 retained float rejections. These use recorded kernel bytes and
+synthetic envelopes, not fresh category evidence. Complete persistent and
+one-shot F/R tests pass in 59.05 and 280.19 seconds, each below 1.81 GB peak RSS.
+After the cohort cut, rank-3/4, whole-ring resume, low-rank and atomic-SP2
+controls pass in 27.06, 7.33, 6.83 and 0.29 seconds; all report zero swaps.
+The initial test launch failed during working-directory-dependent environment
+initialization, before testing; the corrected launcher passed. Frozen G0/G1
+passes on `7095fdbf` in 252.65 seconds, peak RSS 3,107,848,192 bytes, zero swaps.
+Its worker/watcher ended and the clean temporary gate worktree is removed;
+logs remain and source is recoverable from that commit. The active Z13 copy
+is unchanged.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -904,9 +928,17 @@ seconds. The ordinary verifier's field-embedding replay takes 17.17 seconds,
 all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
 3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
 53 exact isometry certificates and no determinants. The full pentagon stage
-is active. A one-second sample during associator work locates substantial
-cost in native number-field multiplication and polynomial remainder, not
-field rediscovery; this is a sample, not a whole-run profile or speedup.
+is active: its first internal report checks 2,093,524 of 8,915,426 predicates
+after 907.58 seconds; the next reaches 2,155,072 after 1,808.68 seconds.
+That is 24.2% of equations, with only 61,548 additional predicates in the
+second approximately 15-minute window. This is not an elapsed-time fraction
+or ETA; the earlier aggregate rate is not representative of the slower blocks.
+One-second samples during associator and pentagon work
+locate substantial cost in native number-field multiplication and polynomial
+remainder, not field rediscovery; they are samples, not a whole-run profile or
+speedup. A next arithmetic comparison should cover a complete selected slow
+block with the same exact inputs and denominator; it must not relabel that
+benchmark as complete category verification.
 The run does not produce a Python verification receipt yet.
 The first launcher failed before algebra on an incorrect local source path;
 the corrected launch reads the existing completed source/N/F. The original

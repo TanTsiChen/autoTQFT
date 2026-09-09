@@ -285,6 +285,12 @@ weakening old checks or rewriting completed results. Count outer completion
 calls and inner formula evaluations separately: removing one layer of repeated
 work does not prove the other layer is gone.
 
+When an API promises physical reopening, share loaded state only within that
+call. A public handle may become stale before its first use; a one-shot cache
+is not a physical reopen. Tests must remove or corrupt an input between
+handle creation and first consumption, not only after a previous successful
+read.
+
 Minimal does not mean opaque. A five-line wrapper around a twenty-hour silent
 call is not adequate. Complexity should be spent inside the scientific
 bottleneck where it establishes correctness or meaningful progress.

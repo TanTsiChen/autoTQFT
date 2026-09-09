@@ -93,13 +93,23 @@ enumeration closure.
    selected source's integrated rational-basis field transport now passes
    strict write/reopen and rejection controls on all four roots, plus G0/G1.
    The actual Cuntz coefficient extension and internal-progress preflight now
-   pass. One complete N/F consumer is running from a frozen heavy-task copy; its
-   full phase costs, not another optional field microbenchmark, select any
-   subsequent mathematical optimization. Current rho-image observations point
-   to repeated QQBar derived products/factorization. A phase-grouping or
-   checked-field change first needs complete rho-block equality and cost,
-   then full construction/verification evidence; an isolated sample is not a
-   whole-path speedup or permission to omit a relation.
+   pass. The selected full N/F construction has returned and its ordinary
+   complete verification is running against those immutable outputs. Retain
+   only after the full proof and scoped identity join; do not restart completed
+   construction. Its full phase costs, not another optional field
+   microbenchmark, select subsequent mathematical optimization. Current
+   rho-image observations point to repeated QQBar products. For selected
+   Z13 p1/q12, the third rho-t term's 2,197 occurrences have only 169
+   (b-index, root-of-unity phase) keys; this is a static reuse opportunity,
+   not a measured speedup. A phase-grouping or checked-field change first
+   needs complete rho-block equality and cost, then full construction/
+   verification evidence; an isolated sample is not a whole-path speedup or
+   permission to omit a relation.
+   Separately inspect the ordinary verifier's current degree-48-on-48 field
+   factorization/LLL cost. The constructor's fast explicit coefficient home
+   does not make the verifier's generic field rediscovery cheap. A proposed
+   field presentation must still check irreducibility, the actual embedding,
+   every original coefficient/conjugate and all category predicates.
    Neither algebraic quotient dimension nor a source root is a category count.
    Keep real-root and excluded-stratum accounting explicit. Do not repeat the
    unfinished dense full-source row-space probe or transplant Z14's
@@ -156,13 +166,17 @@ enumeration closure.
    both wire versions, complete occurrence accounting and historical reads
    remain. Whole-byte/selection differentials and physical archive controls
    pass, as do actual native atlas/R-family and persistent consumers plus
-   frozen G0/G1. This bounded cut is closed. Next review the whole causal-attempt
-   selection/verification/terminal-reopen chain for repeated reconstruction;
-   distinguish a reused immutable transaction from a new physical read.
-   The existing reader's state/handle construction repeats reconstruction of
-   the same loaded batch; measure the whole causal consumer and retain all
-   intent/terminal joins before removing that work. Do not make a new wrapper
-   or a cached-handle authority out of the optimization.
+   frozen G0/G1. This bounded cut is closed. The whole causal-attempt review
+   identifies a first-use cached-state freshness defect and duplicate
+   state/handle reconstruction. Their removal and shared singleton/batch
+   dispatch pass physical-loss, unchanged historical-read, complete F/R,
+   persistent-worker, discovery, identity, empty-domain and frozen G0/G1
+   controls. This correctness/duplicate-dispatch cut is qualified; its new
+   controls make it a net line increase, not material physical contraction.
+   Next review the complete discovery-result/recorded-receipt assembly,
+   preserving its F-only versus dependent-R scope. Sharing an immutable
+   transaction does not authorize carrying it across public calls or skipping
+   the intent/terminal/batch join. No replacement wrapper or cache authority.
    Retain every raw occurrence, failure disposition and historical read.
    A cut must remove a complete obsolete consumer or duplicate owner, not
    start a helper-by-helper migration or new evidence framework.

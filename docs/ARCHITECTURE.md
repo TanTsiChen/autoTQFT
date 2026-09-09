@@ -541,6 +541,21 @@ reconstructs every origin and checks the shared v1/v2 outcome, proposals,
 certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
 
+The completed causal-attempt handle stores locators and display metadata,
+not a reusable loaded state or a nested batch capability. Each intent read,
+proposal-batch read, selection or verification reopens the three physical
+roots. Within that transaction the batch is reconstructed once. Singleton
+and multi-member verification share the existing batch executor; each
+selected F or dependent R still receives its complete mathematical checks.
+Selection documents retain every origin; a subset gains no family coverage.
+Historical receipts keep their recorded execution routes and source bytes.
+
+Coefficient-field factorization owns its native observation at the shared
+exact boundary, not in a special experiment launcher. When observed, Hecke
+method/subphase timings go to stderr and verbosity is restored on exit;
+structured start/return/failure events remain separate from mathematical
+results. A native atomic call can still lack an internal work denominator.
+
 Reading an archived producer descriptor checks its recorded canonical names,
 counts, digests, identity and authority flags, not today's physical file list.
 New producer startup additionally enforces its complete current inventory.

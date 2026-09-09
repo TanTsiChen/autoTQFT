@@ -30,35 +30,48 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **668 executable sources / 267,354 lines**:
-116 live-core / 35,425 and 552 claim-scoped / 231,929. The thirteen added
+The current inventory is **668 executable sources / 267,401 lines**:
+116 live-core / 35,440 and 552 claim-scoped / 231,961. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
 
-The normal-return producer/projection/replay/archive cut is implemented.
-The existing archive owner now accepts the adapter batch directly; the
-standalone bridge module and wrapper class are removed and their controls
-move into the archive suite. All historical wire artifacts remain unchanged.
-Four complete F/R/A1/empty consumer differentials preserve every artifact,
-root, selection and historical reload. Fresh archiving performs two exact
-normal-return replays instead of three, including the required physical
-post-publication reload. Outcome/owner/certificate/frontier disagreement,
-missing data, derived artifacts smuggled into the v1 input, corruption and
-pre-root selection reject. Focused archive and real causal F/R controls pass.
-This cut removes two executable files and 473 net source lines; it is not a
-category-solver speedup or completion of repository contraction. Final
-qualification of `4ad44332` passes in `normal-return-cut-4QOv4U`: native
-atlas/R-family proposal/verification/archive controls in 156.28 seconds,
-persistent causal F/R and worker-loss controls in 48.26 seconds, and G0/G1 in
-261.11 seconds. Peak measured RSS is 2,904,244,224 bytes, with zero swaps.
-All 668 executable sources and both Julia dependency files match that frozen
-qualification; later prose/ledger changes do not rerun or remint mathematics.
-The qualification worker and watcher have ended. Next review the whole causal
-attempt selection/verification/terminal-reopen chain; its current reader
-reconstructs the same loaded batch both for state and for a handle. Any cut
-must preserve the physical intent/terminal/batch join and immutable
-transaction boundary, not introduce another compatibility wrapper.
+Normal-return projection and persistence now share one archive owner.
+The separate bridge module/class is retired, with unchanged historical wire
+artifacts and readers. Four complete F/R/A1/empty comparisons preserve every
+artifact, root and selection. Fresh archiving replays twice rather than
+three times, including physical post-publication reload; owner, diagnostic,
+missing-artifact and pre-root controls remain strict. This qualified cut
+removed two files and 473 net lines. Its native atlas/R-family, persistent and
+G0/G1 evidence remains in `normal-return-cut-4QOv4U` at `4ad44332`;
+it was not a category-solver speedup or whole-refactor completion.
+
+The causal consumer now removes a reproduced first-use freshness defect:
+a missing batch object previously did not invalidate the cached initial
+intent read. The cache and nested batch handle are gone. Every public
+intent/batch read, selection and verification reopens intent, terminal and
+batch, with one batch reconstruction per transaction. Singleton verification
+shares the existing batch executor; display metadata is not a fresh read.
+Fifteen first-use object-loss controls and unchanged whole historical
+attempt/terminal/owner-selection/proposal-bundle reads pass.
+The old discovery control is corrected to count three real transactions,
+not to preserve the removed first-use cache.
+The already completed C2 result also reopens through its public reader with
+subprocess execution forbidden: all 30 retained files remain byte-identical
+despite the newer coefficient-field code. This is historical readability,
+not re-execution or qualification of new mathematics.
+
+Final qualification of `bb4ce0d2` in `causal-consumer-cut-vOSOQ8` passes:
+real F/R in 153.46 seconds, persistent F/R and worker loss in 48.41 seconds,
+fusion discovery in 36.89 seconds, braided discovery in 81.79 seconds,
+survivor identity in 64.48 seconds and the real empty-R domain in 146.84
+seconds. G0/G1 passes in 261.92 seconds, peak RSS 2,904,227,840 bytes;
+all measured stages report zero swaps. All 668 executable sources and both
+Julia dependency files match the frozen qualification. Its worker and
+watcher have ended. The native factor-progress repair below belongs to this
+same qualified cut.
+Together these changes remove 58 production lines but add 105 control lines:
+the increment grows by 47 lines, not a material repository size cut.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -731,13 +744,26 @@ coefficient-image preparation take 48.24 seconds; the degree-96 base requires
 a degree-two extension, with 16.79 seconds in factorization and 23.43 seconds
 for the complete coefficient-home stage. Five progress/failure controls pass,
 and the native factorization exposes its internal method on stderr. The worker
-and watcher have ended. One complete rank-14, multiplicity-13 N/F construction
-is now running in `z13-complete-nf-OZm3Hq` from the unchanged qualified frozen
-source, with internal Cuntz image/relation progress in `compile.log` and one
-visible watcher. Complete generation, ordinary category verification, scoped
-identity and retention remain open. The preflight is not a category, a
-full-path speedup or a reason to add another arithmetic route. Completed
-construction artifacts, once returned, feed verification without reconstruction.
+and watcher have ended. The selected rank-14, multiplicity-13 construction
+now returns all 209 N / 44,033 F / no R in `z13-complete-nf-OZm3Hq`.
+Complete source, Cuntz relations, path construction and coordinate emission
+return; the validated generation and 11,505,494-byte spec are retained.
+Elapsed time is 4,179.26 seconds including host sleep, versus 3,102.94 seconds
+of user plus system CPU time; peak RSS is 13,864,960,000 bytes, with zero swaps.
+Nested stage times are inclusive: rho-image propagation reports 3,271.40
+seconds including sleep, full endomorphism replay 3,747.88 seconds, and
+complete F compilation 268.42 seconds. Do not add these nested times or use
+the sleep-affected wall time as a matched performance baseline.
+Ordinary full fusion verification now consumes those unchanged complete bytes
+from the same frozen source, with one watcher and internal stages in
+`verification.log`. At launch all 21 verifier components matched the
+qualified owner; the running copy remains unchanged. The complete N implies
+3,264 nonempty associator blocks and 8,915,426 matrix-pentagon entries,
+independently counted by exact fusion-path convolution; these are future
+verification workloads, not checked F equations. Verification, scoped
+identity and retention remain open; construction alone is not an accepted
+category, braiding or novelty claim. Nothing resumes
+partial algebra, reconstructs the completed input or locks old data to new code.
 During rho-image construction, a one-second native sample contained 748 of
 829 main-thread samples in `qqbar_binary_op`, predominantly polynomial
 factorization. This is a local stack observation, not a whole-run percentage.
@@ -745,6 +771,21 @@ The paired coefficient implementation evaluates both QQBar and field images,
 including conjugates. Review repeated derived products and phase grouping at
 the complete rho-block boundary before changing arithmetic; do not optimize
 the already bounded coefficient extension or hot-patch the active source.
+
+The ordinary verifier currently factors a degree-48 polynomial over a
+degree-48 intermediate field. A one-second sample finds 827 of 844 main-thread
+samples in FLINT LLL, mostly integer-matrix multiplication. This is active
+work and a local cost observation, not a remaining-time estimate or a
+whole-verification runtime fraction. Review this actual field-construction
+cost separately from the constructor's already bounded extension.
+The earlier preflight enabled Hecke verbosity only in its launcher. The
+shared factor boundary now enables native phase/timing output on stderr,
+restores the caller's level on return or failure, and emits a failure event.
+The exact factors and scientific stdout remain unchanged in the ten new
+controls; the complete coefficient-home experiment passes in 26.31 seconds.
+This improvement applies to subsequent calls, not the already running frozen
+verifier. A native LLL call itself can still be silent; method/subphase
+visibility does not establish a quantitative total or an hourly guarantee.
 
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:
 

@@ -116,10 +116,13 @@ enumeration closure.
    a field descriptor leaves expensive coordinate-recovery factorizations in
    its current reader. The full structured-basis experiment now checks all
    229 actual values/conjugates in the existing coefficient-home contract.
-   Next qualify that untrusted arithmetic proposal at the ordinary verifier's
-   existing image-check boundary, preserving complete small positives and
-   wrong-field, wrong-conjugate, missing-input and observation-failure controls.
-   Then verify the retained full Z13 N/F and measure all matrix predicates.
+   The public native verifier now accepts that untrusted process-local home;
+   complete small positives, wrong-field/conjugate/missing-input controls and
+   observation failures are qualified. Measure the retained full Z13 N/F
+   through every ordinary matrix predicate before completing its Python
+   receipt-transport cutover. A native qualification run is not a retained
+   complete-category receipt. Preserve those negative controls at that boundary,
+   then close scoped identity/retention from the complete positive proof.
    Do not add a second family verifier, partial-state resume or a generic
    input-hint framework. The experiment's successful image checks do not
    establish the cost of full category verification.
@@ -182,12 +185,12 @@ enumeration closure.
    semantics. This bounded cut does not finish the cohort/runtime review.
    Continue with whole frozen-cohort consumers and their runtime-observation
    boundary, preserving captured production callables and complete outputs.
-   The persistent verifier currently launches the same runtime probe twice
-   for its primary and dependent-R contexts. Review one observation with two
-   correctly bound context records, without an across-process cache; preserve
-   their distinct records and report actual process counts. Consolidation must
-   also respect the different live-versus-recorded Python/runtime checks in
-   the two existing owners, rather than adding another attestation framework.
+   The duplicate runtime owner is now removed; one observation supplies two
+   correctly bound persistent-worker context records, with actual probe counts
+   and distinct live-versus-recorded Python checks. Its affected batch/cohort,
+   historical-read and ordinary gate qualification passes. Review the remaining
+   frozen-cohort/legacy batch-validation adapter
+   boundary, not another runtime wrapper or across-process cache.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a
    contraction requirement. F-only and dependent-R scope remain distinct.

@@ -41,6 +41,16 @@ The live Python code is under `prototype/autotqft/`:
 | `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
 
+`backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
+consumers. The duplicate flat runtime owner is removed without a forwarding
+module. Fresh observations require the producing Python; recorded validation
+preserves pinned-kernel checks but permits another host or Python patch.
+The persistent verifier observes once and separately binds its primary and
+dependent-R contexts to that same body. Both context records and the worker's
+actual runtime checks remain; rebinding is not another probe or independence
+evidence. No observation is cached across executions. Historical v2/v3 context
+envelopes keep their distinct claims while consuming this common body owner.
+
 The lattice package owns geometry/support expansion, local operator action,
 graded assembly, and a derived readable view under the
 [v2 contract](design/lattice-model-contract-draft.md). It uses no theory
@@ -666,6 +676,16 @@ gives an exact affine change before the existing absolutization path.
 The measured degree-48 reduction boundary limits only this optional proposal;
 larger or unrecognized inputs retain the general exact route. Process-local
 matrix arithmetic omits unused descriptor metadata, not mathematical checks.
+An explicit process-local `CoefficientHome` can instead propose the matrix
+arithmetic. The public native verifier still checks original N/F completeness
+and rigidity, the faithful field embedding, every F value and actual conjugate,
+and the same complete matrix equations. The shared coefficient owner can
+recognize in a supplied short basis using numerical LLL followed by exact
+image equality. It reuses the existing quadratic-coordinate implementation;
+misses prove nothing. This native argument adds no persisted hint format,
+family-specific verifier or partial-state resume. The ordinary Python receipt
+transport does not yet accept this proposal; full-consumer qualification
+precedes that cutover.
 
 The closed Z14 mechanical trial no longer has a dedicated target-binding,
 plan, slot/resume or native process-driver layer. Its fixed inputs and

@@ -30,8 +30,8 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **668 executable sources / 267,274 lines**:
-116 live-core / 35,445 and 552 claim-scoped / 231,829. The thirteen added
+The current inventory is **667 executable sources / 267,120 lines**:
+116 live-core / 35,549 and 551 claim-scoped / 231,571. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
@@ -97,6 +97,28 @@ progress events without treating its failure receipt as malformed progress.
 Prefixed, partially declared, wrong-schema and authority-bearing events stay
 strictly checked. Focused parser/stream controls pass; this adds five production
 and 17 test lines, not a mathematical route or a new logging framework.
+
+The v1 runtime body now has one owner, `autotqft.backends.exact_runtime`.
+At `691d6bfe`, the 309-line flat duplicate is removed, all current consumers
+bind the shared owner directly, and the whole cut removes 270 executable lines
+net without a forwarding module. Fresh and recorded validation retain their
+different Python/host semantics and the same pinned-kernel checks. One actual
+runtime probe supplies the persistent verifier's separately bound primary and
+dependent-R records; it is not a shared mathematical verdict or independent
+execution. No schema, across-process cache or completed-data lock is added.
+All 56 before/after complete runtime documents are byte-identical, with 14
+matching live/recorded rejection controls. The completed C2 result reopens
+without any process launch; all 30 files remain unchanged. Runtime v1/v2/v3,
+persistent and one-shot full F/R consumers, conservative whole-ring resume,
+and rank-3/4 cohort controls pass in `structured-verifier-Zf9EiX`.
+The initial cohort test snapshot lacked existing ring data and failed before
+execution; the complete snapshot passes without changing tests or data.
+Frozen G0/G1 passes on the same `691d6bfe` sources in
+`runtime-owner-gate-aidjDn`: 258.64 seconds, peak RSS 2,791,587,840 bytes,
+zero swaps. Its worker and watcher have ended; the clean temporary gate
+worktree is removed, with its logs retained and its source recoverable from
+that commit. The active science worktree is unchanged.
+This is one whole-owner contraction, not completion of the repository refactor.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -867,10 +889,30 @@ factorization over the degree-96 base takes 8.26 seconds. Seven small
 structured-basis controls reject wrong coordinates/embeddings and retain
 observer-failure inertness and nonterminal recognition misses.
 This is a complete arithmetic-image experiment, not a complete verifier
-speedup: all 3,264 associator blocks and 8,915,426 pentagon entries still
-require ordinary verification. No canonical algorithm or input format has
-changed, no partial algebra is resumed, and the original complete N/F remains
-unchanged. All experiment and qualification workers/watchers have ended.
+speedup. At `e4fe8096`, the existing coefficient owner shares its quadratic
+coordinate logic with the structured-basis proposal; the public native matrix
+verifier accepts an untrusted process-local home and rechecks the original
+complete input, field, every coefficient/conjugate and all equations.
+All 694 focused verifier/progress controls pass in 31.84 seconds, peak RSS
+1,981,202,432 bytes, zero swaps. Complete Ising predicates and denominators
+agree with QQBar; wrong coordinates, embeddings, conjugates, absent values,
+nonfields, damaged/incomplete F and observer failures are covered.
+The full Z13 qualification is running from immutable `e4fe8096`, work key
+`structured-verifier-Zf9EiX`, through all 3,264 associator blocks and 8,915,426
+pentagon entries. Checked coefficient-home construction returns in 770.43
+seconds. The ordinary verifier's field-embedding replay takes 17.17 seconds,
+all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
+3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
+53 exact isometry certificates and no determinants. The full pentagon stage
+is active. A one-second sample during associator work locates substantial
+cost in native number-field multiplication and polynomial remainder, not
+field rediscovery; this is a sample, not a whole-run profile or speedup.
+The run does not produce a Python verification receipt yet.
+The first launcher failed before algebra on an incorrect local source path;
+the corrected launch reads the existing completed source/N/F. The original
+complete N/F is unchanged, no partial arithmetic is resumed, and the old
+high-degree field-rediscovery verifier is not restarted. One read-only watcher
+follows the task; its meaningful phase/count events are not scientific evidence.
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,
 restores the caller's level on return or failure, and emits a failure event.

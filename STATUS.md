@@ -30,8 +30,8 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **668 executable sources / 267,401 lines**:
-116 live-core / 35,440 and 552 claim-scoped / 231,961. The thirteen added
+The current inventory is **668 executable sources / 267,348 lines**:
+116 live-core / 35,440 and 552 claim-scoped / 231,908. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
@@ -61,17 +61,37 @@ subprocess execution forbidden: all 30 retained files remain byte-identical
 despite the newer coefficient-field code. This is historical readability,
 not re-execution or qualification of new mathematics.
 
-Final qualification of `bb4ce0d2` in `causal-consumer-cut-vOSOQ8` passes:
-real F/R in 153.46 seconds, persistent F/R and worker loss in 48.41 seconds,
-fusion discovery in 36.89 seconds, braided discovery in 81.79 seconds,
-survivor identity in 64.48 seconds and the real empty-R domain in 146.84
-seconds. G0/G1 passes in 261.92 seconds, peak RSS 2,904,227,840 bytes;
-all measured stages report zero swaps. All 668 executable sources and both
-Julia dependency files match the frozen qualification. Its worker and
-watcher have ended. The native factor-progress repair below belongs to this
-same qualified cut.
-Together these changes remove 58 production lines but add 105 control lines:
-the increment grows by 47 lines, not a material repository size cut.
+The preceding first-use/native-observation cut retains its complete F/R,
+persistent-worker, discovery, identity and empty-R qualification in
+`causal-consumer-cut-vOSOQ8` at `bb4ce0d2`; its worker/watcher ended. Detailed
+stage measurements remain in the task ledger, not a current execution claim.
+
+Whole verified-attempt record assembly and physical selection/receipt reading
+now belong to the existing attempt owner. F-only and ordered dependent-R
+discovery retain their distinct schemas, process accounting, positive-parent
+joins and stopping semantics.
+The bounded cohort consumer now binds the same owner directly, including its
+production-callpoint guards. No predecessor forwarding functions remain.
+Identical proposal bytes do not permit a verification from another attempt
+to enter a freshly assembled record. Recorded reading checks complete archive
+membership and receipt structure; it does not reconstruct a verification
+capability or prove the stored receipt's mathematics.
+
+Whole old/new F and F-to-R construction, verification and record differentials
+pass in 74.56 seconds in `discovery-record-owner-HrfX0l`. The same observed
+executions produce unchanged record bytes; independently run complete output
+specs agree. Old discovery results retain all 34/71 files, with no algebra on
+reopen; their existing recorded Git-metadata check remains. Final qualification
+of `f9b057f4` passes in the reused frozen copy: complete F/R controls 155.10
+seconds, fusion discovery 36.21, braided discovery 80.93, identity 53.11,
+multi-N cohort 26.64 and rank-2 pilot 6.87. G0/G1 passes in 263.16 seconds,
+peak RSS 2,385,543,168 bytes; every measured stage reports zero swaps. All
+668 executable sources and both Julia dependency files match main. The
+corrected rank-2/3/4 structural and whole-ring resume controls also pass;
+these are not new rank-four searches. The test worker and watcher have ended.
+This cut removes 102 production lines and adds 49 control lines, net minus 53.
+It is bounded owner consolidation, not completion of whole-repository
+contraction or an algebraic solver speedup.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -772,12 +792,28 @@ including conjugates. Review repeated derived products and phase grouping at
 the complete rho-block boundary before changing arithmetic; do not optimize
 the already bounded coefficient extension or hot-patch the active source.
 
-The ordinary verifier currently factors a degree-48 polynomial over a
-degree-48 intermediate field. A one-second sample finds 827 of 844 main-thread
-samples in FLINT LLL, mostly integer-matrix multiplication. This is active
-work and a local cost observation, not a remaining-time estimate or a
-whole-verification runtime fraction. Review this actual field-construction
-cost separately from the constructor's already bounded extension.
+The ordinary verifier's two long degree-48-on-48 factorizations returned in
+1,711.99 and 1,725.32 seconds; degree-96-over-48 then returned in 1,761.83
+seconds. The new relative factor has degree four. Conversion to an absolute
+degree-192 intermediate field and transport of 57 existing coordinates have
+also returned (166.09 and 186.38 seconds). It has completed 56 of 226
+coefficient merges and is factoring the next degree-96 polynomial over that
+degree-192 field. This still precedes the F predicates; the intermediate
+degree is not a proved minimal coefficient-field degree.
+
+The first long factorization had 827 of 844 main-thread samples in FLINT
+LLL/integer-matrix multiplication. A later one-second sample of the
+degree-96-over-48 call instead contains finite-field polynomial factorization
+(27 of 82 main-thread samples in the named factor call). Working RSS rose to
+roughly 28 GB, fell below 9 GB after return, and rose again in the next call.
+These are local operational observations, not whole-verification percentages,
+a peak-memory result or an ETA.
+The existing relative-field constructor already reuses factorization for an
+identical polynomial within one unchanged field. A field descriptor alone is
+not a demonstrated fix: its current reader still factors every input minimal
+polynomial to recover coordinates. Any faster checked representation needs
+efficient coordinate recovery plus faithful-embedding and full-input checks;
+no such replacement is qualified by these observations.
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,
 restores the caller's level on return or failure, and emits a failure event.

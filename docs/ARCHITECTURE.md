@@ -550,6 +550,15 @@ selected F or dependent R still receives its complete mathematical checks.
 Selection documents retain every origin; a subset gains no family coverage.
 Historical receipts keep their recorded execution routes and source bytes.
 
+The same attempt owner assembles and physically reopens whole recorded
+verification selections for both discovery profiles and bounded cohorts.
+Fresh assembly consumes the just-computed immutable verification wrappers and
+checks their exact attempt/terminal binding; it is not a new physical read.
+Later record consumption reopens the complete three-root join once and checks
+every selection and receipt subject. Neither operation mints a proof from a
+stored receipt. F-only process accounting and dependent-R parent/order/stop
+rules stay in their scientific consumers, with unchanged result schemas.
+
 Coefficient-field factorization owns its native observation at the shared
 exact boundary, not in a special experiment launcher. When observed, Hecke
 method/subphase timings go to stderr and verbosity is restored on exit;

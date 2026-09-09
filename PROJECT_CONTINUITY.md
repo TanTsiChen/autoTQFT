@@ -291,6 +291,10 @@ is not a physical reopen. Tests must remove or corrupt an input between
 handle creation and first consumption, not only after a previous successful
 read.
 
+Retiring an entrypoint requires checking captured callables and production
+route bindings, not only direct calls. Migrate their substitution controls
+with the consumer; do not retain a forwarding wrapper to hide a missed binding.
+
 Minimal does not mean opaque. A five-line wrapper around a twenty-hour silent
 call is not adequate. Complexity should be spent inside the scientific
 bottleneck where it establishes correctness or meaningful progress.

@@ -105,11 +105,15 @@ enumeration closure.
    needs complete rho-block equality and cost, then full construction/
    verification evidence; an isolated sample is not a whole-path speedup or
    permission to omit a relation.
-   Separately inspect the ordinary verifier's current degree-48-on-48 field
-   factorization/LLL cost. The constructor's fast explicit coefficient home
+   Separately inspect the ordinary verifier's degree-48 and degree-96 field
+   factorization cost. The constructor's fast explicit coefficient home
    does not make the verifier's generic field rediscovery cheap. A proposed
    field presentation must still check irreducibility, the actual embedding,
    every original coefficient/conjugate and all category predicates.
+   Same-field/same-polynomial factor reuse already exists. Merely supplying
+   a field descriptor leaves expensive coordinate-recovery factorizations in
+   its current reader; establish a complete checked-coordinate path and its
+   cost before adding an input-hint interface or another representation.
    Neither algebraic quotient dimension nor a source root is a category count.
    Keep real-root and excluded-stratum accounting explicit. Do not repeat the
    unfinished dense full-source row-space probe or transplant Z14's
@@ -143,40 +147,27 @@ enumeration closure.
    are recorded in [status](../STATUS.md), not a competing chronology here.
    Their existence does not meet the whole-repository size ceilings.
 
-   The explicit-profile C8 entry contraction and zero-rank M1 repair retain
-   their complete qualification. Python input staging and command construction
-   now use the existing backend; R candidate writing shares one existing
-   format with an explicit empty/nonempty selection. Final qualification of
-   this cut is recorded in status. The whole covered-family execution/receipt
-   cluster now shares byte collection and component references in the existing
-   contract owner; its five predecessor containers are removed. Complete
-   F/R/empty/quotient/accounting consumers, whole receipt/artifact comparisons,
-   the corrected recorded-kernel proof join, unchanged historical reads and
-   final G0/G1 qualify this cut; measurements are in status. The whole
-   frozen-family/domain/archive review removes the duplicated empty-domain
-   input owner. Its functionality is integrated into
-   the existing solution-domain owner, preserving both schemas and distinct
-   nonempty/empty proof obligations. Complete input/receipt differentials,
-   actual consumers, historical reads, explicit quotient-profile guards and
-   G0/G1 qualify this cut. Frozen
-   supplied-family manifests and archival storage retain their different
-   scientific roles; do not merge them merely for similar packaging. The
-   normal-return consumer now projects the adapter batch directly in the
-   existing archive owner. Its standalone bridge wrapper is retired, while
-   both wire versions, complete occurrence accounting and historical reads
-   remain. Whole-byte/selection differentials and physical archive controls
-   pass, as do actual native atlas/R-family and persistent consumers plus
-   frozen G0/G1. This bounded cut is closed. The whole causal-attempt review
-   identifies a first-use cached-state freshness defect and duplicate
-   state/handle reconstruction. Their removal and shared singleton/batch
-   dispatch pass physical-loss, unchanged historical-read, complete F/R,
-   persistent-worker, discovery, identity, empty-domain and frozen G0/G1
-   controls. This correctness/duplicate-dispatch cut is qualified; its new
-   controls make it a net line increase, not material physical contraction.
-   Next review the complete discovery-result/recorded-receipt assembly,
-   preserving its F-only versus dependent-R scope. Sharing an immutable
-   transaction does not authorize carrying it across public calls or skipping
-   the intent/terminal/batch join. No replacement wrapper or cache authority.
+   Continue from the qualified existing owners: Python backend staging,
+   complete execution/receipt binding, empty/nonempty solution domains,
+   direct normal-return archives and fresh causal-attempt consumption.
+   Preserve explicit C8 profiles, zero-rank M1 behavior and actual proof/kernel
+   joins. Frozen supplied-family manifests and archival storage have different
+   scientific roles; similar packaging does not justify merging them.
+   The complete verified-attempt record assembly and physical reader now
+   belong to the existing attempt owner; both discovery profiles and bounded
+   cohorts use it directly. Whole record/spec differentials, unchanged
+   historical results, affected native consumers and frozen G0/G1 pass.
+
+   Next review the whole frozen-cohort/rank-four ring-resume consumer, including
+   captured production callables and duplicated execution/closure scaffolding.
+   Audit repeated runtime probes at their actual consumption boundaries rather
+   than adding a generic attestation or capability framework.
+   Preserve conservative whole-ring reuse and historical artifact reading;
+   neither partial algebra reuse nor re-running the solved R4 F-family is a
+   contraction requirement. F-only and dependent-R scope remain distinct.
+   Sharing an immutable transaction does not authorize carrying it across
+   public calls or skipping the intent/terminal/batch join. No replacement
+   wrapper or cache authority.
    Retain every raw occurrence, failure disposition and historical read.
    A cut must remove a complete obsolete consumer or duplicate owner, not
    start a helper-by-helper migration or new evidence framework.

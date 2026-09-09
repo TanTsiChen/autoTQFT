@@ -132,12 +132,14 @@ end
     )
 
     estimate = resource_estimate(feasible_small)
+    @test feasible_small.uses_krylov_basis
+    @test estimate.uses_krylov_basis
     @test estimate.vector_bytes == 1_600
     @test estimate.krylov_bytes == 8_000
     @test estimate.state_storage_bytes == 3_200
     @test estimate.total_memory_bytes == 12_800
     @test estimate.work_units == 5_000
-    @test estimate.formulas.vector_bytes == "largest_sector_dimension * bytes_per_amplitude"
+    @test estimate.formulas.vector_bytes == "largest_working_dimension * bytes_per_amplitude"
 
     @test evaluate_feasibility(feasible_small, budget).status == :FEASIBLE
     @test evaluate_feasibility(too_large, budget).status == :RESOURCE_UNAVAILABLE

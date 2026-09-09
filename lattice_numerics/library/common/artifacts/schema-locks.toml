@@ -81,7 +81,32 @@ schema_id = "diagnostic-export-manifest-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json"
 sha256 = "ca9714b20b24d31017929a41528633624b093c02d928ce5a00b4f421b45ef41b"
 
+[[schemas]]
+schema_id = "modular-data-series-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
+sha256 = "7f84e3aac97b6db04cad84ff06cb6c86b872c66a25fb252c4c0b6fa83f5306ec"
+
+[[schemas]]
+schema_id = "numerical-validation-summary-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
+sha256 = "4ad6172efef24d8bb15a8803609a96f9eebbba6bab04dfea7e750dae91d4b075"
+
+[[schemas]]
+schema_id = "numerical-summary-rendering-receipt-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json"
+sha256 = "3eb6c86faee714c54c5db0a58e1ec91879bc1b31c3dd6f2446400d7c88337b8f"
+
 [legacy_renderer]
 template_version = "criterion-markdown-v1"
 source_path = "lattice_numerics/harness/src/legacy/validate_diagnostic_report_v1.jl"
 source_sha256 = "1859128074f3081f868492674d734f4d066dd9f5df1ec65937097c3a3a9289ed"
+
+[[schemas]]
+schema_id = "fusion-rules-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json"
+sha256 = "d26ff83b8206499ef76f47482c499f4ba3943b2d543c518a62edee8eef2cd5be"
+
+[[schemas]]
+schema_id = "low-energy-manifold-candidates-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/low-energy-manifold-candidates-v1.schema.json"
+sha256 = "69ec5b4b2ee38f1d83f6de5501c3aa63fb45b7c6eed1338b64f2d1c3c658479a"

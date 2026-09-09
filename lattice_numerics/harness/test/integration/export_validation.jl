@@ -58,7 +58,7 @@ using SHA
     end
 
     validator = joinpath(repository_root, "lattice_numerics", "tools", "validate_artifact.jl")
-    validation = `$(Base.julia_cmd()) --startup-file=no $validator $manifest_path`
+    validation = `$(test_julia_cmd()) --startup-file=no $validator $manifest_path`
     @test success(pipeline(validation; stdout = devnull, stderr = devnull))
 
     original_archive = read(archive_path)

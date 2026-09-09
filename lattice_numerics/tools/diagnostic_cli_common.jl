@@ -6,8 +6,13 @@ using SHA
 include(joinpath(@__DIR__, "..", "harness", "src", "LatticeNumericsHarness.jl"))
 using .LatticeNumericsHarness
 
-export LatticeNumericsHarness, read_json, write_json, write_text, require_arity,
-  run_cli, artifact_envelope
+export LatticeNumericsHarness, read_json, write_json, write_text,
+  write_json_atomic, write_text_atomic, write_files_transactionally,
+  CLIUsageError, debug_enabled, format_user_error, print_user_error,
+  require_arity, run_cli, artifact_envelope
+
+include(joinpath(@__DIR__, "cli_user_errors.jl"))
+using .CLIUserErrors
 
 function read_json(path)
   path == "-" && return JSON3.read(read(stdin, String), Dict{String, Any})
@@ -43,8 +48,101 @@ function write_text(path, value)
   return value
 end
 
-function require_arity(args, minimum, maximum, usage)
-  minimum <= length(args) <= maximum || error("Usage: $(usage)")
+function byte_vector(value)
+  value isa Vector{UInt8} && return value
+  value isa AbstractVector{UInt8} && return collect(UInt8, value)
+  return collect(codeunits(String(value)))
+end
+
+function write_files_transactionally(files)
+  normalized = Pair{String, Vector{UInt8}}[]
+  seen = Set{String}()
+  for entry in files
+    destination = abspath(String(first(entry)))
+    destination in seen && error("Transactional output repeats path $(destination).")
+    push!(seen, destination)
+    push!(normalized, destination => byte_vector(last(entry)))
+  end
+  staged = Dict{String, String}()
+  backups = Dict{String, String}()
+  installed = String[]
+  try
+    for (destination, bytes) in normalized
+      parent = dirname(destination)
+      isdir(parent) || mkpath(parent)
+      temporary, io = mktemp(parent)
+      try
+        write(io, bytes)
+        flush(io)
+        close(io)
+        readback = read(temporary)
+        readback == bytes || error("Transactional output readback failed for $(destination).")
+        bytes2hex(sha256(readback)) == bytes2hex(sha256(bytes)) ||
+          error("Transactional output SHA-256 replay failed for $(destination).")
+        if endswith(lowercase(destination), ".json")
+          JSON3.read(String(readback))
+        end
+        staged[destination] = temporary
+      catch
+        isopen(io) && close(io)
+        ispath(temporary) && rm(temporary; force = true)
+        rethrow()
+      end
+    end
+    for (destination, _) in normalized
+      if ispath(destination)
+        backup, io = mktemp(dirname(destination))
+        close(io)
+        rm(backup; force = true)
+        mv(destination, backup)
+        backups[destination] = backup
+      end
+      mv(staged[destination], destination)
+      delete!(staged, destination)
+      push!(installed, destination)
+    end
+  catch
+    for destination in reverse(installed)
+      ispath(destination) && rm(destination; recursive = true, force = true)
+    end
+    for (destination, backup) in backups
+      ispath(backup) && mv(backup, destination; force = true)
+    end
+    for temporary in values(staged)
+      ispath(temporary) && rm(temporary; force = true)
+    end
+    rethrow()
+  end
+  for backup in values(backups)
+    ispath(backup) && rm(backup; recursive = true, force = true)
+  end
+  return [destination for (destination, _) in normalized]
+end
+
+function write_json_atomic(path, value)
+  path == "-" && return write_json(path, value)
+  encoded = LatticeNumericsHarness.Renderer.canonical_json(value) * "\n"
+  write_files_transactionally([String(path) => encoded])
+  return value
+end
+
+function write_text_atomic(path, value)
+  path == "-" && return write_text(path, value)
+  write_files_transactionally([String(path) => String(value)])
+  return value
+end
+
+function require_arity(
+  args,
+  minimum,
+  maximum,
+  usage;
+  reason = minimum == maximum ?
+    "This command needs $(minimum) input $(minimum == 1 ? "value" : "values")." :
+    "This command needs between $(minimum) and $(maximum) input values.",
+  example = "julia lattice_numerics/tools/$(usage)",
+)
+  minimum <= length(args) <= maximum || throw(CLIUsageError(reason, example))
   return args
 end
 
@@ -94,11 +192,22 @@ function artifact_envelope(
   )
 end
 
-function run_cli(main_function, args)
+function run_cli(
+  main_function,
+  args;
+  action = "complete the command",
+  next_step = "Check the input files and try again.",
+  error_io = stderr,
+)
   try
     main_function(args)
   catch exception
-    println(stderr, "ERROR: ", sprint(showerror, exception))
+    print_user_error(
+      error_io,
+      exception;
+      action = action,
+      next_step = next_step,
+    )
     return 1
   end
   return 0

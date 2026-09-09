@@ -1,10 +1,51 @@
 # Lattice Numerics
 
-`lattice_numerics` is the numerical-realization knowledge base for finite
-lattice calculations. It separates physical model facts, reusable observable
-workflows, numerical-method stages, geometry and representation adapters,
-callable implementations, environments, compute resources, and ignored run
-artifacts.
+lattice_numerics is a model-independent numerical-computation contract,
+orchestration, validation, and reporting framework. It reads a Hamiltonian,
+determines the capabilities required by the request, selects or prepares a
+suitable method and software environment, validates the implementation on a
+small legal system, executes the calculation, and writes a common numerical
+result and a short scientific report.
+
+## Quick start
+
+Provide either a built-in model, a model description stored elsewhere in this
+repository, or an external `model.md` file. The model description states the
+Hamiltonian and physical setup. The command or calculation request states which
+numerical results to compute.
+
+The project can report lowest-level multiplicity within numerical tolerance, candidate
+quasi-degenerate low-energy manifolds, the excitation gap, Modular S
+and T matrices, fusion rules, and how those results change with system size
+when the selected method supplies the required data. The normal result is saved
+as two files:
+
+```text
+lattice_numerics/work/<source>/<method>/<run>/outputs/summary/
+├── numerical_validation_summary.json
+└── numerical_validation_summary.md
+```
+
+The JSON file keeps the precise numerical record. The Markdown file explains
+the same result in a short form intended for a person to read.
+
+Starting a new calculation clears the temporary
+`lattice_numerics/work/` folder. Copy any result that must be kept before
+starting another calculation. A missing reusable implementation starts method
+and environment preparation. Suitable external packages and independently
+checked run-local generated implementations are normal execution options.
+Only after applicable alternatives have been assessed does the workflow report
+an unresolved dependency, capability, or resource requirement.
+
+Computer setup is local by default. The setup command records existing
+software without installing packages:
+
+```bash
+julia lattice_numerics/tools/init_resources.jl --all-environments
+julia lattice_numerics/tools/probe_resources.jl
+```
+
+## Developer details
 
 Read `lattice_numerics/AGENTS.md` before agent-driven work. That file owns the
 global lifecycle and safety rules. Algorithmic details are loaded on demand
@@ -48,8 +89,62 @@ out of version control.
 
 A workflow states an artifact DAG. A stage performs one numerical
 transformation. An adapter maps canonical model objects to a stage interface.
-An implementation is callable code whose registry status determines whether it
-may run automatically.
+An implementation supplies callable code. Registry status describes reusable
+promotion, while execution eligibility depends on the current capabilities,
+authorized environment, independent small-system checks, and output validation.
+
+## Default concise result
+
+When validated scientific parents are available and the summary stages run,
+the workflow-facing default is the additive numerical-validation summary, not
+the comprehensive diagnostic report. It is written below the run-local output
+tree as:
+
+```text
+lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
+├── numerical_validation_summary.json
+└── numerical_validation_summary.md
+```
+
+The Markdown contains compact run metadata and exactly two scientific topics:
+
+1. lowest-level multiplicity within numerical tolerance and every candidate low-energy manifold
+   at each size, internal multiplet splitting divided
+   by the excitation gap when applicable, and size dependence; and
+2. Modular S and T availability, one presentation representative when unique,
+   sparse fusion rules supported by validated branch checks, and
+   reference-size Modular dependence.
+
+It ends with explicit availability and limitations. It does not contain a
+phase guess, a prose identification of topological order, complete criterion
+tables, claim or artifact ledgers, MES or entropy sections, or benchmark
+comparisons. Ambiguous branch and candidate IDs remain in JSON while complete
+matrices and dense fusion tensors remain in their typed parents. An explicit
+audit invocation may write a rendering receipt, but it is not part of the
+default result. The complete contract is
+`lattice_numerics/library/common/diagnostics/numerical_summary_contract.md`.
+
+Availability is scientific data state, not process success. Validated values
+use `REPORTED` or `AVAILABLE`; surviving alternatives use `AMBIGUOUS`; absent
+required parents or too few compatible sizes use `INSUFFICIENT_DATA`;
+evidence that cannot select a valid representation uses `UNRESOLVED`; and
+`NOT_APPLICABLE` is reserved for a genuinely inapplicable registered route or
+quantity. In particular, a q=1 internal-multiplet ratio is
+`NOT_APPLICABLE`; this does not exclude an eligible multi-state low-energy
+manifold at the same size. Candidate results are grouped by dimension, with
+separate per-size method names and explicit evaluation/result states. A
+completed calculation failing quality checks remains completed diagnostic
+evidence. Summary assembly may complete with envelope status
+`COMPLETED` while its scientific generation status is `PARTIAL` or
+`UNAVAILABLE`.
+
+The existing row-complete v2 comprehensive report remains under
+`outputs/diagnostics/` for replay, validation, debugging, and an explicitly
+requested `full_diagnostics` or equivalent export. The
+`diagnostic_export_optional` stage retains its full-diagnostic meaning. The
+comprehensive-report contracts, frozen v1 bytes, and locked v1 export schema
+are unchanged; the concise projection does not remove or weaken any internal
+scientific parent.
 
 ## Built-in models
 
@@ -68,9 +163,10 @@ Candidate topology files are interpretation context, not solver inputs.
 Benchmark profiles and sealed oracles are separate. Neither may choose states,
 sectors, optimizer seeds, vacuum labels, or chirality.
 
-The two added fractional-Chern-insulator models remain calculation
-specifications until compatible statistics-aware ED implementations are
-promoted. Their paper-scale benchmark profiles are not ordinary smoke jobs.
+Built-in models describe physics; they do not select a numerical method.
+Unknown models do not require a preinstalled model-specific program. Their
+capabilities and requested observables determine execution candidates, with
+benchmark inputs kept outside selection and smoke calculations.
 
 ## Workflow taxonomy
 
@@ -146,26 +242,28 @@ operators.
 
 ## Implementation status
 
-- DMRG has a portable ITensor environment declaration and an educational
-  package example. Its reusable production solver and topology
-  post-processors remain `specification_only`; a run-local implementation must
-  pass the current smoke and artifact gates.
-- ED has a dedicated portable environment declaration, but every registered ED
-  capability remains `specification_only`. The environment does not promote an
-  implementation, so production ED remains `UNRESOLVED` until a compatible
-  implementation passes promotion and smoke review.
-- Common post-processing has its own implementation registry. Its diagnostic
-  harness capabilities are independently callable and `experimental`;
-  unrelated common workflow specifications retain their existing status. A
-  source file or workflow document alone never promotes a capability.
-- The global ED diagnosis, multi-size campaign, finite-size fitting,
-  competing-order checks, and conditional Modular router are likewise
-  `specification_only`. With the current registries, a real calculation stops
-  at implementation resolution as `UNRESOLVED` unless a run-local
-  implementation passes every required property, artifact, and smoke gate.
+`specification_only` means that no registered implementation has yet been
+promoted for reuse across runs. It does not mean that the model cannot be
+calculated. The framework may use a compatible promoted implementation, an
+external numerical package, or code generated for the current run. Each must
+pass the same independent small-system, state-reconstruction, residual, and
+result-validation checks. Generated code is never promoted automatically.
 
-Always consult the implementation registry rather than inferring availability
-from a file, old run, environment, model, or branch.
+The common harness contains callable post-processing, validation, reporting,
+and execution-planning functions. These functions do not themselves produce
+Hamiltonian spectra or MES minima. A calculation prepares and verifies the
+needed scientific producer before claiming that the target calculation ran.
+
+Method selection depends on requested observables, local degrees of freedom,
+statistics, verified symmetries, geometry, available software, and resources.
+It never depends on a model identifier, candidate topology, or reference
+answer. Feasibility compares alternative implementations at the same size and
+uses measured smoke costs before choosing among candidates.
+
+Quality is assessed by physical input interpretation, method applicability,
+implementation validation, complete numerical results, and correct common
+output. The number of generated code lines and the use of an external package
+are not quality scores.
 
 ## Local-first resources
 
@@ -187,6 +285,28 @@ does not install packages. Each run performs a fresh ignored capability probe
 with `lattice_numerics/tools/probe_resources.jl`.
 Remote execution is opt-in and follows the same probe, submit, monitor,
 collect, and validate lifecycle.
+
+## Fresh calculations and disposable work
+
+A fresh top-level scientific calculation or multi-size campaign must:
+
+1. acquire the workspace lifecycle lock;
+2. clear and recreate the singular `lattice_numerics/work/` tree;
+3. snapshot the model;
+4. create the new run or campaign; and
+5. hold the lock until the top-level calculation finishes.
+
+Use the non-interactive wrapper for that boundary:
+
+```bash
+julia lattice_numerics/tools/run_in_fresh_workspace.jl -- <calculation-command> [arguments...]
+```
+
+Cleanup occurs once before the campaign, never between sizes or stages and
+never for resume, replay, validation, rendering, or export. A competing fresh
+calculation is refused before deletion. The entire `work/` tree is disposable;
+export or copy any result that must survive before starting the next fresh
+calculation.
 
 ## Run artifacts
 
@@ -247,7 +367,7 @@ The reusable model-heading and contract-reference checks are isolated in
 mathematical-expression or symmetry proof.
 The integrated additive harness suite runs with
 `julia --project=<ignored-diagnostics-environment> lattice_numerics/harness/test/runtests.jl`
-after initializing the local environment described in
+after initializing and instantiating the explicit test environment described in
 `lattice_numerics/environments/diagnostics/README.md`.
 Cross-file diagnostic reports and rendering receipts are checked with
 `julia lattice_numerics/tools/validate_diagnostic_report.jl <report.json> <receipt.json>`.
@@ -260,3 +380,16 @@ diagnostics, generated code, logs, checkpoints, and results remain under
 ignored `resources/local/` or `work/`. A reusable item is promoted only by a
 separate reviewed maintenance change and must be reachable from its nearest
 index or manifest registry.
+
+
+## Model acceptance
+
+The tracked transactional entry point is
+`lattice_numerics/tools/run_model_acceptance.jl`. Invoke it once through
+`lattice_numerics/tools/run_in_fresh_workspace.jl`, passing a prepared
+acceptance request. Preflight completes before numerical work; immutable
+attempt plans are validated and hashed before their commands start. The
+workspace lock remains held until the final acceptance report is written.
+This maintenance entry point does not supply a model-specific solver or claim
+that a target calculation has been performed. See
+`lattice_numerics/harness/README.md` for the request and testing boundary.

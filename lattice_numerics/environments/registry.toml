@@ -45,6 +45,17 @@ optional_cuda = ["CUDA"]
 optional_mat_v7_3 = ["MAT"]
 
 [[environments]]
+id = "runtime"
+project = "lattice_numerics/environments/runtime/Project.toml"
+methods = ["common", "ed", "dmrg"]
+capabilities = ["runtime_resolution_metadata"]
+smoke_imports = ["TOML", "SHA"]
+implementation_status = "experimental"
+
+[environments.capability_probes]
+runtime_resolution_metadata = ["TOML", "SHA"]
+
+[[environments]]
 id = "dmrg"
 project = "lattice_numerics/environments/dmrg/Project.toml"
 methods = ["dmrg"]

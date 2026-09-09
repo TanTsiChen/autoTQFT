@@ -245,9 +245,14 @@ const REQUIRED_DIAGNOSTIC_IMPLEMENTATION_CAPABILITIES = Set([
   "diagnostic_exporter",
   "benchmark_eligibility_evaluator",
   "diagnostic_schema_compatibility_validator",
+  "modular_data_series",
+  "numerical_validation_summary_assembler",
+  "numerical_validation_summary_renderer",
+  "workspace_lifecycle",
 ])
 
 const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
+  "low-energy-manifold-candidates-v1",
   "criterion-record-v1",
   "observable-diagnostic-v1",
   "claim-ledger-v1",
@@ -262,8 +267,12 @@ const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
   "boundary-twist-flow-v2",
   "mes-basis-v2",
   "modular-s-v2",
+  "fusion-rules-v1",
   "benchmark-eligibility-receipt-v1",
   "diagnostic-export-manifest-v1",
+  "modular-data-series-v1",
+  "numerical-validation-summary-v1",
+  "numerical-summary-rendering-receipt-v1",
 ])
 
 const REQUIRED_DIAGNOSTIC_SUITES = Set([
@@ -1034,6 +1043,35 @@ function validate_workflows!(
       dependencies[stage_id] = String.(get(raw_stage, "depends_on", Any[]))
       component in components ||
         add_error!(errors, relative_path, "unindexed stage component: $(component)")
+      if haskey(raw_stage, "iteration_key")
+        raw_stage["iteration_key"] in (
+          ["size_id"], ["size_id", "candidate_ground_space_artifact_id"],
+        ) || add_error!(errors, relative_path, "unsupported candidate stage iteration key")
+      end
+      if haskey(raw_stage, "group_by")
+        raw_stage["group_by"] == ["candidate_manifold_dimension", "shape_family_id"] ||
+          add_error!(errors, relative_path, "candidate series must group by dimension and shape")
+      end
+      if haskey(raw_stage, "completion_policy")
+        raw_stage["completion_policy"] == "always_after_dependencies_terminal" ||
+          add_error!(errors, relative_path, "unsupported stage completion policy")
+      end
+      if stage_id == "low_energy_manifold_candidates"
+        Set(dependencies[stage_id]) == Set(["size_campaign", "per_size_spectrum_metrics"]) ||
+          add_error!(errors, relative_path, "candidate enumeration must depend on campaign spectra and validated metrics")
+        get(raw_stage, "executor_function", "") == "execute_candidate_workflow_stages" ||
+          add_error!(errors, relative_path, "candidate stages lack their manifest input adapter")
+        bindings = get(raw_stage, "input_bindings", Dict())
+        get(bindings, "spectrum", Dict()) == Dict("from_stage"=>"size_campaign", "artifact_type"=>"low-energy-spectrum-v1",
+          "cardinality"=>"one_per_physical_size", "campaign_entry_field"=>"low_energy_spectrum_artifact_id") ||
+          add_error!(errors, relative_path, "candidate spectrum binding must identify one campaign spectrum per physical size")
+        get(bindings, "coverage", Dict()) == Dict("from_stage"=>"per_size_spectrum_metrics", "artifact_type"=>"validation-report-v1",
+          "check_id"=>"low_energy_coverage_v1", "source_control"=>"low_energy_coverage") ||
+          add_error!(errors, relative_path, "candidate coverage binding must identify its sealed validation check")
+        get(bindings, "execution_method", Dict()) == Dict("from_stage"=>"size_campaign", "artifact_type"=>"low-energy-spectrum-v1",
+          "source_control"=>"execution_method", "same_source_as"=>"spectrum") ||
+          add_error!(errors, relative_path, "candidate method binding must reference the same sealed spectrum")
+      end
     end
     known_stage_ids = Set(stage_ids)
     optional_stage_ids = Set(
@@ -1054,6 +1092,12 @@ function validate_workflows!(
     )
     for route_group in route_groups
       route_group_id = String(get(route_group, "route_group_id", ""))
+      if haskey(route_group, "iteration_key")
+        route_group["iteration_key"] == ["size_id", "candidate_ground_space_artifact_id"] ||
+          add_error!(errors, relative_path, "Modular follow-up must retain the candidate ground-space key")
+        String(get(route_group, "branch_execution_component", "")) in components ||
+          add_error!(errors, relative_path, "unindexed candidate execution component")
+      end
       occursin(r"^[a-z][a-z0-9_]*$", route_group_id) ||
         add_error!(errors, relative_path, "invalid route_group_id: $(route_group_id)")
       route_group_id in route_group_ids &&
@@ -1119,6 +1163,13 @@ function validate_workflows!(
         route_value in unresolved_values &&
           add_error!(errors, relative_path, "unresolved route $(route_value) cannot have a branch")
         component = String(get(branch, "component", ""))
+        if get(route_group, "branch_execution_function", "") == "execute_candidate_branches"
+          without_cut = route_value in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
+            component == "modular_t_mapping_class"
+          get(branch, "requires_spatial_cut", nothing) === !without_cut || add_error!(
+            errors, relative_path, "candidate route spatial-cut requirement differs from its component",
+          )
+        end
         component in components || add_error!(
           errors,
           relative_path,
@@ -1308,7 +1359,7 @@ function validate_schema_locks!(
   schema_ids == REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS || add_error!(
     errors,
     lock_path,
-    "diagnostic schema lock set does not match the required immutable v1/v2 set",
+    "diagnostic schema lock set does not match the required locked contract set",
   )
 
   legacy_renderer = get(document, "legacy_renderer", Dict{String, Any}())

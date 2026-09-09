@@ -44,24 +44,39 @@ function model_contract_issues(content, known_files)
   issues = String[]
   headings = model_headings(content)
   for heading in REQUIRED_MODEL_HEADINGS
+    section_name = replace(heading, r"^##\s+" => "")
     count(==(heading), headings) > 0 ||
-      push!(issues, "missing model heading: $(heading)")
+      push!(issues, "Missing section: $(section_name).")
     count(==(heading), headings) <= 1 ||
-      push!(issues, "repeated model heading: $(heading)")
+      push!(
+        issues,
+        "The section \"$(section_name)\" appears more than once. " *
+        "Keep it only once.",
+      )
   end
   for heading in headings
+    section_name = replace(heading, r"^##\s+" => "")
     heading in REQUIRED_MODEL_HEADINGS ||
-      push!(issues, "unexpected model heading: $(heading)")
+      push!(
+        issues,
+        "Unexpected section: $(section_name). Remove it or rename it to a " *
+        "required section.",
+      )
   end
   headings == REQUIRED_MODEL_HEADINGS || push!(
     issues,
-    "model headings must appear exactly once in the required order",
+    "The model sections are not in the required order. " *
+    "Reorder them to match MODEL_SPEC.md.",
   )
 
   contract_references = contract_markdown_references(content)
   for contract_reference in contract_references
     contract_reference in known_files ||
-      push!(issues, "missing contract reference: $(contract_reference)")
+      push!(
+        issues,
+        "The model description points to a definition file that does not exist: " *
+        "$(contract_reference). Check the path in model.md.",
+      )
   end
 
   lattice_references = filter(
@@ -73,7 +88,8 @@ function model_contract_issues(content, known_files)
   )
   length(lattice_references) == 1 || push!(
     issues,
-    "must cite exactly one lattice_contract lattice.md; found $(length(lattice_references))",
+    "The model description must point to exactly one lattice-definition file. " *
+    "Found $(length(lattice_references)).",
   )
 
   symmetry_references = filter(
@@ -87,10 +103,15 @@ function model_contract_issues(content, known_files)
     lattice_directory = dirname(only(lattice_references))
     expected_symmetry = replace(joinpath(lattice_directory, "symmetries.md"), '\\' => '/')
     expected_symmetry in symmetry_references ||
-      push!(issues, "must cite matching contract symmetry file: $(expected_symmetry)")
+      push!(
+        issues,
+        "The model description does not point to the symmetry-definition file " *
+        "for the selected lattice: $(expected_symmetry). Check the path in model.md.",
+      )
     length(symmetry_references) == 1 || push!(
       issues,
-      "must cite exactly one lattice symmetry definition; found $(length(symmetry_references))",
+      "The model description must point to exactly one symmetry-definition file. " *
+      "Found $(length(symmetry_references)).",
     )
   end
 
@@ -101,7 +122,7 @@ function model_contract_issues(content, known_files)
   )
   isempty(local_space_references) && push!(
     issues,
-    "must cite at least one concrete lattice_contract local Hilbert space",
+    "The model description must point to at least one local-state definition file.",
   )
   return issues
 end

@@ -45,6 +45,13 @@ workflow contract is not callable merely because its manifest exists.
 | `diagnostic_exporter` | `lattice_numerics/tools/export_diagnostics.jl` | `experimental` | Allowlisted archives are link-safe, sealed-only, normalized, and byte-identical |
 | `benchmark_eligibility_evaluator` | `lattice_numerics/harness/src/validation/BenchmarkEligibility.jl` | `experimental` | Scientific-role requirements fail closed before any post-seal oracle comparison |
 | `diagnostic_schema_compatibility_validator` | `lattice_numerics/harness/src/validation/SchemaCompatibility.jl` | `experimental` | Locked schema families and the immutable legacy renderer hash replay exactly |
+| `modular_data_series` | `lattice_numerics/harness/src/topology/ModularSeries.jl` | `experimental` | Only the main S result enters physical-size-ordered comparisons, and missing shared T labels fail closed without changing per-size availability |
+| `numerical_validation_summary_assembler` | `lattice_numerics/tools/assemble_numerical_validation_summary.jl` | `experimental` | Ground ratios replay, display matrices and fusion rules are copied only at their selected sizes, and benchmark sources fail closed |
+| `numerical_validation_summary_renderer` | `lattice_numerics/tools/render_numerical_validation_summary.jl` | `experimental` | Plain concise headings and statuses, bounded display matrices, objective-language lint, and repeated bytes replay |
+| `low_energy_manifold_candidates` | `lattice_numerics/harness/src/campaign/LowEnergyManifoldCandidates.jl` | `experimental` | Declared search coverage, numerical multiplicity, conservative bounds, competing branches and manifest input identities replay |
+| `capability_method_planning` | `lattice_numerics/harness/src/campaign/MethodPlanning.jl` | `experimental` | Anonymous capability records select only executable alternatives with independent smoke checks |
+| `model_acceptance` | `lattice_numerics/tools/run_model_acceptance.jl` | `experimental` | Stub commands prove preflight order, immutable plans, failure evidence and one continuous lock |
+| `workspace_lifecycle` | `lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl` | `experimental` | Temporary repository fixtures prove plain lifecycle messages, one locked cleanup per fresh calculation, and exception-safe release |
 
 Promotion requires a nonempty entry point, source identity, focused tests, and
 the listed smoke gate. No capability is currently promoted.
@@ -95,7 +102,11 @@ The campaign and scientific post-processing modules are:
 - `lattice_numerics/harness/src/topology/MESBranchEnumeration.jl`
 - `lattice_numerics/harness/src/topology/ModularAlignment.jl`
 - `lattice_numerics/harness/src/topology/ModularQuality.jl`
+- `lattice_numerics/harness/src/topology/ModularSeries.jl`
 - `lattice_numerics/harness/src/topology/VerlindeBranches.jl`
+- `lattice_numerics/harness/src/reporting/NumericalSummary.jl`
+- `lattice_numerics/harness/src/reporting/NumericalSummaryRenderer.jl`
+- `lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl`
 
 The validation boundary is implemented by:
 

@@ -413,6 +413,124 @@ end
     @test [record.vacuum_index for record in unsafe.unsafe_vacua] == [1, 2]
 end
 
+@testset "Version-independent fusion envelopes replay every branch" begin
+    matrix = ComplexF64[1 1; 1 -1] / sqrt(2)
+    encoded = Dict("real" => [real.(matrix[i, :]) for i in axes(matrix, 1)],
+                   "imag" => [imag.(matrix[i, :]) for i in axes(matrix, 1)])
+    metadata = Dict("artifact_id" => "fusion.anonymous", "run_id" => "test-run",
+                    "model_snapshot_sha256" => repeat("a", 64))
+    for kind in ("modular-s-v1", "modular-s-v2")
+        source_data = kind == "modular-s-v1" ?
+            Dict{String, Any}("result_matrix" => encoded, "gauge_record" => Dict("ordering" => "recorded"), "quality_status" => "PASS") :
+            Dict{String, Any}("matrix_records" => Dict("blind_convention_aligned" => Dict("matrix" => encoded, "transformation_replay_status" => "PASS")),
+                             "branch_pair" => Dict("pairing_status" => "BLIND_VALID", "conditioning" => Dict("status" => "ACCEPTABLE")),
+                             "quality_evaluations" => [Dict("matrix_role" => "blind_convention_aligned", "status" => "PASS")],
+                             "blind_alignment_receipt" => Dict("status" => "ALIGNED", "alignment_replay_status" => "PASS"), "quality_status" => "PASS")
+        source = Dict{String, Any}("artifact_type" => kind, "artifact_id" => "modular-s.anonymous",
+            "model_snapshot_sha256" => repeat("a", 64), "run_id" => "test-run", "method" => "ed",
+            "status" => "COMPLETED", "data" => source_data)
+        binding = Dict("artifact" => source, "path" => "lattice_numerics/work/anonymous/ed/test-run/outputs/s.json", "sha256" => repeat("b", 64))
+        result = build_fusion_rules_artifact(binding; metadata, size_id = "size-1")
+        @test result["data"]["outcome"] == "AVAILABLE"
+        @test length(result["data"]["branches"]) == 2
+        @test result["data"]["candidate_vacua"] == [0, 1]
+        @test validate_fusion_rules_artifact(result, source)
+        @test result["data"]["request_state"] == Dict("applicable" => true, "evaluated" => true)
+        @test length(result["numerical_controls"]) == 4
+        @test all(control["semantic_role"] == "search_control" for control in result["numerical_controls"])
+        # Historical controls remain replayable, but cannot override request state.
+        legacy = deepcopy(result)
+        delete!(legacy["data"], "request_state")
+        for control in legacy["numerical_controls"]
+            control["semantic_role"] = "physical_scope"
+        end
+        append!(legacy["numerical_controls"], [
+            Dict("name" => "fusion_applicable", "semantic_role" => "physical_scope", "value" => true),
+            Dict("name" => "fusion_evaluated", "semantic_role" => "physical_scope", "value" => true),
+        ])
+        @test validate_fusion_rules_artifact(legacy, source)
+        contradictory = deepcopy(result)
+        push!(contradictory["numerical_controls"],
+            Dict("name" => "fusion_evaluated", "semantic_role" => "physical_scope", "value" => false))
+        @test_throws ErrorException validate_fusion_rules_artifact(contradictory, source)
+        changed_request = deepcopy(result)
+        changed_request["data"]["request_state"]["evaluated"] = false
+        @test_throws ErrorException validate_fusion_rules_artifact(changed_request, source)
+        wrong_role = deepcopy(result)
+        wrong_role["numerical_controls"][1]["semantic_role"] = "physical_scope"
+        @test_throws ErrorException validate_fusion_rules_artifact(wrong_role, source)
+        @test all(!haskey(branch, "fusion_coefficients") for branch in result["data"]["branches"])
+        forged = deepcopy(result)
+        forged["data"]["branches"][1]["rounded_fusion_table"][1][1][1] = 2
+        @test_throws ErrorException validate_fusion_rules_artifact(forged, source)
+        missing_branch = deepcopy(result)
+        pop!(missing_branch["data"]["branches"])
+        @test_throws ErrorException validate_fusion_rules_artifact(missing_branch, source)
+        pending = build_fusion_rules_artifact(binding; metadata, size_id = "size-1", evaluated = false)
+        @test pending["data"]["outcome"] == "UNRESOLVED"
+        @test validate_fusion_rules_artifact(pending, source)
+        excluded = build_fusion_rules_artifact(binding; metadata, size_id = "size-1", applicable = false)
+        @test excluded["data"]["outcome"] == "NOT_APPLICABLE"
+        @test validate_fusion_rules_artifact(excluded, source)
+        bad_binding = deepcopy(binding)
+        value = kind == "modular-s-v1" ? bad_binding["artifact"]["data"]["result_matrix"] :
+            bad_binding["artifact"]["data"]["matrix_records"]["blind_convention_aligned"]["matrix"]
+        value["real"][1][1] += 0.2
+        failed = build_fusion_rules_artifact(bad_binding; metadata, size_id = "size-1")
+        @test failed["data"]["outcome"] == "UNAVAILABLE"
+        @test all(!haskey(branch, "rounded_fusion_table") for branch in failed["data"]["branches"])
+        @test validate_fusion_rules_artifact(failed, bad_binding["artifact"])
+        if kind == "modular-s-v2"
+            adjusted = deepcopy(binding)
+            adjusted["artifact"]["data"]["matrix_records"]["polar_unitary"] = deepcopy(adjusted["artifact"]["data"]["matrix_records"]["blind_convention_aligned"])
+            push!(adjusted["artifact"]["data"]["quality_evaluations"], Dict("matrix_role" => "polar_unitary", "status" => "PASS"))
+            diagnostic = build_fusion_rules_artifact(adjusted; metadata, size_id = "size-1",
+                source_s_matrix_locator = "/data/matrix_records/polar_unitary/matrix")
+            @test diagnostic["data"]["outcome"] == "DIAGNOSTIC_ONLY"
+            @test validate_fusion_rules_artifact(diagnostic, adjusted["artifact"])
+            unresolved = deepcopy(binding)
+            unresolved["artifact"]["data"]["blind_alignment_receipt"]["status"] = "AMBIGUOUS"
+            @test build_fusion_rules_artifact(unresolved; metadata, size_id = "size-1")["data"]["outcome"] == "UNRESOLVED"
+        end
+    end
+    absent = build_fusion_rules_artifact(; metadata, size_id = "size-1")
+    @test absent["data"]["outcome"] == "INSUFFICIENT_DATA"
+    @test validate_fusion_rules_artifact(absent)
+end
+
+@testset "Nine anonymous objects retain every valid unclassified fusion table" begin
+    n = 9
+    matrix = [cis(2pi * a * b / n) / sqrt(n) for a in 0:n-1, b in 0:n-1]
+    result = evaluate_verlinde_branches(matrix)
+    @test length(result.branches) == n
+    for branch in result.branches
+        @test branch.status == :pass
+        @test branch.fusion_ring_isomorphism_class === nothing
+        vacuum = branch.vacuum_index - 1
+        # The Fourier sum gives this table directly, independently of classification.
+        @test all(branch.rounded_fusion_coefficients[a+1, b+1, c+1] ==
+            Int(c == mod(a + b - vacuum, n)) for a in 0:n-1, b in 0:n-1, c in 0:n-1)
+    end
+    encoded = Dict("real" => [real.(matrix[i, :]) for i in 1:n],
+                   "imag" => [imag.(matrix[i, :]) for i in 1:n])
+    source = Dict{String, Any}("artifact_type" => "modular-s-v1", "artifact_id" => "s.anonymous-nine",
+        "model_snapshot_sha256" => repeat("a", 64), "run_id" => "test-run", "method" => "ed",
+        "status" => "COMPLETED", "data" => Dict("result_matrix" => encoded,
+            "gauge_record" => Dict("ordering" => "recorded"), "quality_status" => "PASS"))
+    binding = Dict("artifact" => source, "path" => "lattice_numerics/work/anonymous/ed/test-run/outputs/s.json", "sha256" => repeat("b", 64))
+    metadata = Dict("artifact_id" => "fusion.anonymous-nine", "run_id" => "test-run",
+        "model_snapshot_sha256" => repeat("a", 64))
+    artifact = build_fusion_rules_artifact(binding; metadata, size_id = "size-nine")
+    @test artifact["data"]["outcome"] == "AVAILABLE"
+    @test length(artifact["data"]["branches"]) == n
+    @test all(branch["status"] == "PASS" && branch["fusion_ring_isomorphism_class"] === nothing &&
+        haskey(branch, "rounded_fusion_table") for branch in artifact["data"]["branches"])
+    @test validate_fusion_rules_artifact(artifact, source)
+    false_class = deepcopy(artifact)
+    false_class["data"]["branches"][1]["fusion_ring_isomorphism_class"] = "invented-class"
+    @test_throws ErrorException validate_fusion_rules_artifact(false_class, source)
+end
+
 @testset "Benchmark eligibility is scoped by scientific role" begin
     common_checks = [
         ScientificCheck("model", :MODEL_IDENTITY, "model-A", :pass),

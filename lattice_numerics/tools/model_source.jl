@@ -32,28 +32,33 @@ struct ResolvedModelSource
 end
 
 function normalized_repository_path(relative_path, role)
-  relative_path isa AbstractString || error("$(role) must be a string.")
+  relative_path isa AbstractString || error("The selected model-file path is not text.")
   path = String(relative_path)
-  isempty(path) && error("$(role) is empty.")
-  startswith(path, '/') && error("$(role) must be repository-relative.")
-  occursin('\\', path) && error("$(role) must use POSIX separators.")
+  isempty(path) && error("A required model-file path is empty.")
+  startswith(path, '/') && error(
+    "A model-file path must start from the project folder, not the filesystem root.",
+  )
+  occursin('\\', path) && error("Use / between folders in the model-file path.")
   parts = split(path, '/')
   any(part -> part in ("", ".", ".."), parts) &&
-    error("$(role) contains a forbidden path segment.")
+    error("The model-file path contains an unsafe folder step: $(path).")
   replace(normpath(path), '\\' => '/') == path ||
-    error("$(role) is not normalized.")
+    error("Simplify the model-file path and try again: $(path).")
   return path
 end
 
 function contained_repository_file(repository_root, relative_path, role)
   normalized = normalized_repository_path(relative_path, role)
   candidate = joinpath(repository_root, split(normalized, '/')...)
-  isfile(candidate) || error("$(role) does not exist.")
+  isfile(candidate) || error(
+    "The model description points to a file that does not exist:\n$(normalized)\n" *
+    "Check the path in model.md.",
+  )
   root_real = realpath(repository_root)
   candidate_real = realpath(candidate)
   relative_real = relpath(candidate_real, root_real)
   (relative_real == ".." || startswith(relative_real, "../")) &&
-    error("$(role) resolves outside the repository through a symbolic link.")
+    error("The model-file path points outside the project folder: $(normalized).")
   return candidate_real
 end
 
@@ -73,10 +78,12 @@ function builtin_model_paths(repository_root)
       String(row.captures[2]),
       "Built-in model path",
     )
-    haskey(paths, model_id) && error("Built-in model index repeats model ID $(model_id).")
+    haskey(paths, model_id) && error(
+      "The built-in model list includes $(model_id) more than once.",
+    )
     paths[model_id] = model_path
   end
-  isempty(paths) && error("Built-in model index contains no model rows.")
+  isempty(paths) && error("No built-in models were found in the project model list.")
   return paths
 end
 
@@ -97,19 +104,21 @@ function resolve_model_source(
 )
   source_kind = String(kind)
   source_kind in ("builtin", "repository", "external") ||
-    error("Unsupported model source kind: $(source_kind).")
+    error("Choose a built-in, repository, or external model description.")
   normalized_model_id = validate_optional_identifier(model_id, "Model ID")
   normalized_opaque_id =
     validate_optional_identifier(opaque_source_id, "Opaque source ID")
 
   if source_kind == "builtin"
-    normalized_model_id === nothing && error("A built-in source requires model_id.")
-    source_uri === nothing || error("A built-in source must not provide source_uri.")
-    external_path === nothing || error("A built-in source must not provide external_path.")
+    normalized_model_id === nothing && error("Choose which built-in model to use.")
+    source_uri === nothing || error("Do not give a separate file path for a built-in model.")
+    external_path === nothing || error("Do not give an external file for a built-in model.")
     normalized_opaque_id === nothing ||
-      error("A built-in source must not provide opaque_source_id.")
+      error("Do not give an external source name for a built-in model.")
     paths = builtin_model_paths(repository_root)
-    haskey(paths, normalized_model_id) || error("Unknown built-in model ID.")
+    haskey(paths, normalized_model_id) || error(
+      "The requested built-in model is not listed: $(normalized_model_id).",
+    )
     model_path = contained_repository_file(
       repository_root,
       paths[normalized_model_id],
@@ -123,13 +132,17 @@ function resolve_model_source(
       read(model_path),
     )
   elseif source_kind == "repository"
-    source_uri === nothing && error("A repository source requires source_uri.")
-    external_path === nothing || error("A repository source must not provide external_path.")
+    source_uri === nothing && error(
+      "Give the repo:// path to the model description in this project.",
+    )
+    external_path === nothing || error(
+      "Use either a project model path or an external file, not both.",
+    )
     normalized_opaque_id === nothing ||
-      error("A repository source must not provide opaque_source_id.")
+      error("Do not give an external source name for a project model.")
     uri = String(source_uri)
     occursin(REPOSITORY_SOURCE_PATTERN, uri) ||
-      error("Repository source URI is not normalized.")
+      error("The project model path must start with repo:// and use a simple relative path.")
     relative_path = uri[(length("repo://") + 1):end]
     model_path = contained_repository_file(
       repository_root,
@@ -145,10 +158,16 @@ function resolve_model_source(
     )
   end
 
-  normalized_model_id === nothing || error("An external source must not provide model_id.")
-  source_uri === nothing || error("An external source must not provide source_uri.")
-  external_path === nothing && error("An external source requires a runtime path.")
-  isfile(external_path) || error("External model source does not exist or is not a file.")
+  normalized_model_id === nothing || error(
+    "An external model file cannot also select a built-in model.",
+  )
+  source_uri === nothing || error(
+    "Use either an external model file or a repo:// path, not both.",
+  )
+  external_path === nothing && error("Choose the external model.md file to read.")
+  isfile(external_path) || error(
+    "The external model description does not exist or is not a file:\n$(external_path)",
+  )
   return ResolvedModelSource(
     source_kind,
     nothing,
@@ -169,12 +188,12 @@ end
 
 function discover_contract_dependencies(model_bytes::AbstractVector{UInt8})
   text = String(copy(model_bytes))
-  isvalid(text) || error("Model source is not valid UTF-8 Markdown.")
+  isvalid(text) || error("The model description is not valid UTF-8 text.")
   dependencies = Set{String}()
   for reference in contract_markdown_references(text)
     path = normalized_repository_path(reference, "Contract dependency path")
     occursin(BUNDLE_CONTRACT_PATH_PATTERN, path) ||
-      error("Contract dependency path is invalid.")
+      error("The model description contains an invalid definition-file path: $(path).")
     push!(dependencies, path)
   end
   return sort!(collect(dependencies))
@@ -182,20 +201,20 @@ end
 
 function model_source_contract_issues(model_bytes, known_contract_paths)
   text = String(copy(model_bytes))
-  isvalid(text) || error("Model source is not valid UTF-8 Markdown.")
+  isvalid(text) || error("The model description is not valid UTF-8 text.")
   return model_contract_issues(text, Set(String.(known_contract_paths)))
 end
 
 function bundle_entry(entry)
-  entry isa AbstractDict || error("Snapshot-file entry must be an object.")
-  haskey(entry, "bundle_path") || error("Snapshot-file entry lacks bundle_path.")
-  haskey(entry, "sha256") || error("Snapshot-file entry lacks sha256.")
+  entry isa AbstractDict || error("The saved model-file list contains an invalid entry.")
+  haskey(entry, "bundle_path") || error("A saved model-file entry has no file path.")
+  haskey(entry, "sha256") || error("A saved model-file entry has no content check.")
   path = normalized_repository_path(entry["bundle_path"], "Bundle path")
   (path == "model.md" || occursin(BUNDLE_CONTRACT_PATH_PATTERN, path)) ||
-    error("Bundle path is outside the model snapshot vocabulary.")
+    error("The saved model-file list contains an unsupported path: $(path).")
   digest = String(entry["sha256"])
   occursin(r"^[0-9a-f]{64}$", digest) ||
-    error("Snapshot-file SHA-256 is invalid.")
+    error("A saved model-file content check is invalid.")
   return path, digest
 end
 
@@ -204,11 +223,14 @@ function canonical_bundle_sha256(entries)
   paths = Set{String}()
   for entry in entries
     path, digest = bundle_entry(entry)
-    path in paths && error("Snapshot-file list repeats bundle path $(path).")
+    path in paths && error(
+      "The same model file was included twice: $(path). " *
+      "Remove the duplicate reference and try again.",
+    )
     push!(paths, path)
     push!(normalized, (path, digest))
   end
-  isempty(normalized) && error("Snapshot-file list is empty.")
+  isempty(normalized) && error("No model files were included.")
   sort!(normalized; by = first)
   manifest = join(["$(digest)  $(path)\n" for (path, digest) in normalized])
   return bytes2hex(sha256(codeunits(manifest)))
@@ -217,7 +239,7 @@ end
 function validated_snapshot_path(snapshot_path)
   path = normalized_repository_path(snapshot_path, "Snapshot model path")
   occursin(SNAPSHOT_MODEL_PATH_PATTERN, path) ||
-    error("Snapshot model path is outside the required run inputs/model layout.")
+    error("The model copy must be saved inside the current calculation folder.")
   return path
 end
 
@@ -235,9 +257,9 @@ function snapshot_destination(repository_root, snapshot_path)
   for component in split(dirname(snapshot_path), '/')
     current = joinpath(current, component)
     islink(current) &&
-      error("Snapshot destination traverses a symbolic link.")
+      error("The model copy cannot be saved through a symbolic link.")
     ispath(current) && !isdir(current) &&
-      error("Snapshot destination parent is not a directory.")
+      error("A parent of the model-copy location is not a folder.")
   end
   return joinpath(repository_root, split(snapshot_path, '/')...)
 end
@@ -264,7 +286,7 @@ function snapshot_model_source(
     dependency_paths,
   )
   isempty(contract_issues) || error(
-    "Model source violates MODEL_SPEC.md: " * join(contract_issues, "; "),
+    "The model description could not be used.\n" * join(contract_issues, "\n"),
   )
 
   snapshot_files = Any[
@@ -284,7 +306,9 @@ function snapshot_model_source(
   snapshot_absolute_path =
     snapshot_destination(repository_root, normalized_snapshot_path)
   snapshot_root = dirname(snapshot_absolute_path)
-  ispath(snapshot_root) && error("Snapshot model directory already exists.")
+  ispath(snapshot_root) && error(
+    "The model-copy folder already exists for this calculation.",
+  )
   snapshot_parent = dirname(snapshot_root)
   mkpath(snapshot_parent)
   staging_root = mktempdir(snapshot_parent; prefix = ".model-snapshot-")
@@ -293,7 +317,7 @@ function snapshot_model_source(
     for (bundle_path, bytes) in source_files
       written_path = write_snapshot_file(staging_root, bundle_path, bytes)
       bytes2hex(sha256(read(written_path))) == bytes2hex(sha256(bytes)) ||
-        error("Snapshot copy failed SHA-256 readback.")
+        error("A copied model file did not match its source.")
     end
     mv(staging_root, snapshot_root)
     moved = true

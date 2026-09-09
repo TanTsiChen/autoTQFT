@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "modular-data-series-v1"},
+        "artifact_type": {"const": "modular-data-series-v1"},
+        "status": {"const": "COMPLETED"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "per_size_records",
+            "size_dependence",
+            "size_metric",
+            "shape_family_handling",
+            "outcome",
+            "limitations"
+          ],
+          "properties": {
+            "candidate_manifold_dimension": {"type": "integer", "minimum": 2},
+            "candidate_ground_space_artifact_ids": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}
+            },
+            "per_size_records": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/perSizeRecord"}
+            },
+            "size_dependence": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/sizeDependence"}
+            },
+            "size_metric": {"type": "string", "minLength": 1},
+            "shape_family_handling": {"const": "SEPARATE_COMPARISONS"},
+            "outcome": {"$ref": "#/$defs/seriesStatus"},
+            "limitations": {"$ref": "#/$defs/limitations"}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    },
+    "nonemptyString": {"type": "string", "minLength": 1},
+    "availabilityStatus": {
+      "enum": ["AVAILABLE", "AMBIGUOUS", "INSUFFICIENT_DATA"]
+    },
+    "seriesStatus": {
+      "enum": [
+        "COMPARED",
+        "PARTIAL",
+        "AMBIGUOUS",
+        "INCONSISTENT",
+        "INSUFFICIENT_DATA",
+        "UNRESOLVED"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["real", "imag"],
+      "properties": {
+        "real": {"type": "number"},
+        "imag": {"type": "number"}
+      }
+    },
+    "permutation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "integer", "minimum": 1},
+      "uniqueItems": true
+    },
+    "canonicalLabelOrder": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/nonemptyString"},
+      "uniqueItems": true
+    },
+    "tCandidateRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "anyon_permutation",
+        "canonical_label_order",
+        "comparison_mode"
+      ],
+      "properties": {
+        "candidate_id": {"$ref": "#/$defs/nonemptyString"},
+        "anyon_permutation": {"$ref": "#/$defs/permutation"},
+        "canonical_label_order": {
+          "oneOf": [
+            {"$ref": "#/$defs/canonicalLabelOrder"},
+            {"type": "null"}
+          ]
+        },
+        "comparison_mode": {"enum": ["DIRECT", "PROJECTIVE"]}
+      }
+    },
+    "perSizeRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_id",
+        "shape_family_id",
+        "size_metric_value",
+        "N_sites",
+        "s_status",
+        "s_matrix_roles",
+        "s_record_ids",
+        "t_status",
+        "t_candidate_ids",
+        "t_candidate_records",
+        "fusion_status",
+        "fusion_ring_isomorphism_classes"
+      ],
+      "properties": {
+        "size_id": {"$ref": "#/$defs/identifier"},
+        "shape_family_id": {"$ref": "#/$defs/nonemptyString"},
+        "size_metric_value": {"type": "number", "exclusiveMinimum": 0},
+        "N_sites": {"type": "integer", "minimum": 1},
+        "s_status": {"$ref": "#/$defs/availabilityStatus"},
+        "s_matrix_roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "blind_convention_aligned",
+              "raw_overlap",
+              "lowdin_conditioned",
+              "polar_unitary"
+            ]
+          }
+        },
+        "s_record_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/nonemptyString"},
+          "uniqueItems": true
+        },
+        "t_status": {"$ref": "#/$defs/availabilityStatus"},
+        "t_candidate_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/nonemptyString"},
+          "uniqueItems": true
+        },
+        "t_candidate_records": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/tCandidateRecord"}
+        },
+        "fusion_status": {
+          "enum": ["AVAILABLE", "AMBIGUOUS", "INSUFFICIENT_DATA", "UNAVAILABLE", "UNRESOLVED", "NOT_APPLICABLE", "DIAGNOSTIC_ONLY"]
+        },
+        "fusion_source_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "fusion_ring_isomorphism_classes": {
+          "type": "array",
+          "items": {"type": ["string", "null"], "minLength": 1},
+          "uniqueItems": true
+        }
+      }
+    },
+    "tAlignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape_family_id",
+        "reference_size_id",
+        "size_id",
+        "size_candidate_id",
+        "reference_candidate_id",
+        "size_permutation",
+        "reference_permutation",
+        "canonical_label_order",
+        "comparison_mode",
+        "common_phase_treatment",
+        "applied_global_phase",
+        "phase_minimizer_status",
+        "normalized_frobenius_distance",
+        "status"
+      ],
+      "properties": {
+        "shape_family_id": {"$ref": "#/$defs/nonemptyString"},
+        "reference_size_id": {"$ref": "#/$defs/identifier"},
+        "size_id": {"$ref": "#/$defs/identifier"},
+        "size_candidate_id": {"$ref": "#/$defs/nonemptyString"},
+        "reference_candidate_id": {"$ref": "#/$defs/nonemptyString"},
+        "size_permutation": {"$ref": "#/$defs/permutation"},
+        "reference_permutation": {"$ref": "#/$defs/permutation"},
+        "canonical_label_order": {"$ref": "#/$defs/canonicalLabelOrder"},
+        "comparison_mode": {"enum": ["DIRECT", "PROJECTIVE"]},
+        "common_phase_treatment": {
+          "enum": ["IDENTIFIED_DIRECT", "ONE_GLOBAL_UNIT_PHASE_REMOVED"]
+        },
+        "applied_global_phase": {"$ref": "#/$defs/phase"},
+        "phase_minimizer_status": {"enum": ["NOT_APPLICABLE", "UNIQUE"]},
+        "normalized_frobenius_distance": {"type": "number", "minimum": 0},
+        "status": {"const": "COMPARED"}
+      }
+    },
+    "dependenceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_id",
+        "s_status",
+        "s_distance",
+        "t_status",
+        "t_distance",
+        "t_alignment",
+        "fusion_class_status",
+        "common_fusion_classes",
+        "status"
+      ],
+      "properties": {
+        "size_id": {"$ref": "#/$defs/identifier"},
+        "s_status": {
+          "enum": ["COMPARED", "AMBIGUOUS", "INSUFFICIENT_DATA", "UNRESOLVED"]
+        },
+        "s_distance": {"type": ["number", "null"], "minimum": 0},
+        "t_status": {
+          "enum": ["COMPARED", "AMBIGUOUS", "INSUFFICIENT_DATA", "UNRESOLVED"]
+        },
+        "t_distance": {"type": ["number", "null"], "minimum": 0},
+        "t_alignment": {
+          "oneOf": [
+            {"$ref": "#/$defs/tAlignment"},
+            {"type": "null"}
+          ]
+        },
+        "fusion_class_status": {
+          "enum": ["STABLE", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA", "UNRESOLVED"]
+        },
+        "common_fusion_classes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/nonemptyString"},
+          "uniqueItems": true
+        },
+        "status": {"$ref": "#/$defs/seriesStatus"}
+      }
+    },
+    "sizeDependence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape_family_id",
+        "reference_size_id",
+        "rows",
+        "status"
+      ],
+      "properties": {
+        "shape_family_id": {"$ref": "#/$defs/nonemptyString"},
+        "reference_size_id": {"$ref": "#/$defs/identifier"},
+        "rows": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/dependenceRow"}
+        },
+        "status": {"$ref": "#/$defs/seriesStatus"}
+      }
+    }
+  }
+}

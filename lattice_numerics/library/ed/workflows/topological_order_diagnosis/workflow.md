@@ -31,26 +31,49 @@ geometry-dependent multiplicities, and Hermiticity.
 ## Produced artifacts
 
 Unconditional scientific outputs remain `ed-size-campaign-v1`,
-`finite-size-scaling-v1`, `ground-space-series-v1`, `modular-route-v1`,
-`topological-order-diagnosis-v1`, and `validation-report-v1`. The callable
-post-processing path additionally emits `observable-diagnostic-v2`,
-`claim-ledger-v2`, `comprehensive-topology-report-v2`, and
-`report-rendering-receipt-v2`. Selected optional paths may add v1 raw
+`finite-size-scaling-v1`,
+`topological-order-diagnosis-v1`, `validation-report-v1`,
+and `numerical-validation-summary-v1`. An explicit audit or debug request may
+add `numerical-summary-rendering-receipt-v1`; the receipt is not produced or
+surfaced by default. Candidate sets, candidate ground spaces, branch-specific
+ground-space series and Modular routes are conditional on the corresponding
+spectrum and candidate evidence. Selected optional paths may add v1 raw
 local-indistinguishability, twist-flow, cut, purity, MES, mapping-class,
-Modular-S, or Modular-T artifacts together with their applicable v2 campaign,
-twist, MES, Modular, benchmark-eligibility, and export artifacts. Per-size
-spectra, ground spaces, symmetry fingerprints, and large states remain bound
-through campaign entries and run-local payloads; the v2 harness never rewrites
-those parents.
+Modular-S, Modular-T, or independent `fusion-rules-v1` artifacts together with their applicable v2 campaign,
+twist, MES, Modular, `modular-data-series-v1`, benchmark-eligibility,
+`observable-diagnostic-v2`, `claim-ledger-v2`,
+`comprehensive-topology-report-v2`, `report-rendering-receipt-v2`, and export
+artifacts. Per-size spectra, ground spaces, symmetry fingerprints, and large
+states remain bound through campaign entries and run-local payloads; the v2
+harness never rewrites those parents.
+
+## Default result surface
+
+The default user-facing result contains only the concise summary files under
+the run-local `outputs/summary/` directory:
+
+- `numerical_validation_summary.json`;
+- `numerical_validation_summary.md`.
+
+The summary assembly and rendering stages run unconditionally. Missing or
+inapplicable optional Modular parents are represented by explicit availability
+states rather than by skipping summary generation. The comprehensive diagnostic
+chain does not run for an ordinary concise-output request. A caller must set the
+explicit `full_diagnostics` request flag to activate the optional chain from
+`diagnostic_assembly` through `diagnostic_export_optional`; its output remains
+`diagnostic-export-manifest-v1` and is not folded into the concise summary.
 
 ## Algorithm stages
 
 1. Resolve the source kind, normalize and snapshot it, derive capabilities,
    and revalidate every candidate symmetry from the resolved coefficients.
-2. Resolve a compatible implementation and environment. If no promoted
-   implementation exists, a calculation request may create one ignored
-   run-local parameterized implementation; any source change invalidates its
-   smoke evidence.
+2. Compare capability-compatible methods and environments at every requested
+   size. Promoted implementations, external numerical packages, and ignored
+   run-local generated implementations are eligible on the same independent
+   validation basis. A source change invalidates its smoke evidence. Missing
+   promoted code does not terminate planning. Preserve candidate costs,
+   rejection reasons, reconstruction requirements, and the selected method in
+   the existing workflow plan.
 3. Pass parse, schema, index bijection, basis dimension, matrix-free versus
    independent dense action, Hermiticity, periodic multiplicity, symmetry,
    sector orthonormality and dimension sum, residual, global coverage,
@@ -63,11 +86,22 @@ those parents.
 5. Run each admitted size independently, retain all relevant sectors and at
    least one state above every candidate group, measure symmetry fingerprints,
    and use the callable spectrum post-processor to compute per-size `delta`,
-   edge `g`, bottom-to-excited `G`, residual-role summaries, conservative
-   uncertainty bounds, and honest q=1 applicability.
+   edge `g`, bottom-to-excited `G`, residual-role summaries, and conservative
+   uncertainty bounds. Independently record lowest-level multiplicity within
+   numerical tolerance, retaining uncertainty when residual intervals cross
+   the equality threshold. Enumerate every low-energy prefix from q=2 through the
+   declared search maximum with a converged first excluded state. Preserve
+   rejected and unresolved prefixes, and materialize one `ground-space-v1`
+   for every candidate passing the predeclared follow-up policy. A numerically
+   unique lowest state never suppresses a covered multi-state candidate.
+   Insufficient states for the declared maximum leave overall enumeration
+   unresolved without discarding already eligible smaller prefixes. The
+   manifest binds the campaign spectrum and execution method plus the preceding
+   metrics stage's sealed coverage validation for each size; the candidate
+   executor authenticates these inputs before enumeration and materialization.
 6. Use the callable correspondence, spectrum-series, and scaling modules to
-   assemble cross-size dimension and sector correspondence, test
-   commensurability classes, fit finite-size trends without overfitting, and
+   assemble separate same-dimension, compatible-shape candidate series with
+   validated sector correspondence, test commensurability classes, fit finite-size trends without overfitting, and
    assign a calibrated evidence grade.
 7. When feasible, project mechanically generated local operators and/or track
    the full low-energy subspace under U(1) twists. The callable analysis layer
@@ -75,24 +109,66 @@ those parents.
    twist subspace, and adaptively refines failed path segments. Spectral
    degeneracy alone cannot identify topological order.
 8. Emit `modular-route-v1` from exact microscopic homology action and cut/MES
-   evidence. `workflow-manifest-v2` executes exactly one selected route branch,
-   or no branch for `UNRESOLVED`, before diagnosis.
+   evidence for each `(size_id, candidate_ground_space_artifact_id)`.
+   `workflow-manifest-v2` executes exactly one selected route within each
+   eligible candidate, or no route for `UNRESOLVED`. Multiple eligible
+   candidate dimensions receive independent calculations; rank them only by
+   estimated cost and candidate ID if operational resources are limited.
+   Persist every failed or unexecuted branch with its reason. Two MES bases
+   must bind the same candidate ground space. T additionally requires an
+   independently validated microscopic mapping-class action.
+   Dispatch capabilities follow the selected manifest branch: MES/S routes
+   require valid spatial cuts, while mapping-class T routes do not. Every
+   selected route is authenticated and validated before dispatch; absence of
+   cuts cannot waive action, subspace, homology, or leakage validation.
 9. After the selected route branch completes or explicitly resolves to no
    branch, run the callable MES minima/branch, blind Modular-alignment,
    Modular-quality, and branchwise Verlinde post-processors wherever their
    typed parents exist. Every absent parent remains explicit; no oracle can
-   select a branch.
+   select a branch. Activate `modular_data_series_optional` only when at least
+   two per-size Modular records share a compatible shape family and satisfy the
+   registered S-dimension/reversible-gauge, T-label/common-phase, or fusion-ring
+   class comparison contract. Bind the series to exactly one typed ground-space
+   series for its physical size metadata. Whenever T evidence is present, also
+   bind exactly one passing validation report containing the versioned
+   `modular_t_candidate_alignment_v1` check over the exact T parents and
+   complete per-size candidate, tie-tolerance, comparison, and unresolved-pair
+   ledgers.
 10. Emit an ED validation report over every available raw artifact. Validate
     Modular matrices, fusion diagnostics, and every retained gauge, vacuum,
     chirality, or T/U branch, then synthesize the seven-level diagnosis without
-    benchmark input.
-11. Assemble the complete v2 criterion suites, quantify claims over their
-    selected scopes, assemble and deterministically render the comprehensive
-    report, and perform an optional sealed allowlist export. Post-seal benchmark
-    appendices enter only through role-specific eligibility receipts and never
-    become blind-claim parents.
+    benchmark input. If compatible S and T parents coexist, emit the versioned
+    `modular_s_t_basis_compatibility_v1` validation check with the exact series,
+    parent IDs, and per-size S-record/T-candidate ledger, including candidate
+    permutation, mode, and alignment-receipt ID; otherwise do not bind both
+    modalities into the concise summary.
+11. Unconditionally assemble `numerical-validation-summary-v1` from every
+    candidate set and available ground series, finite-size scaling, evidence validation, and every available
+    Modular parent, then deterministically render the concise Markdown. Generate
+    the dedicated rendering receipt only for an explicit audit or debug request.
+    Missing optional evidence produces partial or unavailable fields and never
+    forces an incompatible Modular route. Empty candidate inventories,
+    multiple candidates, resource skips, and completed failed Modular or
+    fusion checks all reach summary generation. Evaluation state remains
+    distinct from result quality. Candidate-specific series compare neither
+    different dimensions nor incompatible shape families. Neither stage depends on benchmark
+    execution.
+12. Only on an explicit `full_diagnostics` request, assemble the complete v2
+    criterion suites, quantify claims over their selected scopes, assemble and
+    deterministically render the comprehensive report, and perform the sealed
+    allowlist diagnostic export. Post-seal benchmark appendices enter only
+    through role-specific eligibility receipts and never become blind-claim or
+    concise-summary parents.
 
-The conditional route table is:
+Candidate enumeration uses the policies in
+`lattice_numerics/library/common/conventions/numerical-policies.toml`. Ratio
+thresholds retain their existing values. The follow-up policy is a search
+control, and a passing candidate is not a confirmed topological ground-state
+manifold. The only new scientific artifact family is
+`low-energy-manifold-candidates-v1`; its metrics replay from one spectrum.
+Legacy ground-space artifacts retain their historical validation rules.
+
+The conditional route table, applied independently to every candidate, is:
 
 | Selector value | Branch | Expected boundary |
 | --- | --- | --- |
@@ -123,8 +199,13 @@ derivations and residuals; commensurability periods retain supporting sizes and
 competing periods; route branches are mutually exclusive and acyclic; branch
 outputs agree with both the selected route and component contract; no
 benchmark is a raw parent; diagnosis evidence is a direct-parent closure; and
-v2 diagnostic, rendering, and export receipts replay against registered source
-hashes and locked schemas.
+the Modular series activation receipt proves at least two compatible per-size
+records before cross-size comparison. Summary assembly remains runnable when
+that optional series is absent, concise rendering binds only the summary parent,
+and the default result surface contains exactly the summary JSON and Markdown.
+The summary rendering receipt remains available outside that default surface.
+When explicitly requested, the v2 diagnostic, rendering, and export receipts
+continue to replay against registered source hashes and locked schemas.
 
 ## Ambiguity and failure semantics
 
@@ -138,10 +219,22 @@ a Boolean.
 
 ## Resource model
 
-The feasibility stage evaluates exact basis and conservative vector, Krylov,
-and retained-state storage before execution. It runs the smallest legal smoke
-first and re-estimates larger work from fresh evidence and a fresh local probe.
-No paper-scale production calculation is part of this tracked workflow change.
+The feasibility stage compares exact full and largest working dimensions,
+vector, Krylov, retained-state, and representation costs across applicable
+methods. Energy-only candidates cannot satisfy MES requests without common-basis
+eigenvector reconstruction. Used symmetries must be verified on the current
+Hamiltonian, and T requires a verified microscopic mapping-class action.
+Fusion requires preserved S conventions and vacuum candidates.
+
+Static estimates use current machine and explicit user limits, never hidden
+array budgets. Smallest-legal independent smoke measurements update target
+costs before selection. When a candidate fails, continue through verified
+symmetry blocks, matrix-free and on-demand action, restarted Lanczos,
+sequential sectors, capable packages, equivalent representations, and other
+authorized resources. Record all decisions in the workflow plan. Unknown
+models require no preinstalled model-specific program. Package preparation is
+authorized separately and remains in ignored runtime environments outside
+`work/`. No target scientific calculation is implied by this maintenance.
 
 ## Benchmark hook
 
@@ -170,14 +263,13 @@ benchmark oracle or a universal theorem outside its hypotheses.
 
 ## Implementation status
 
-The composite remains `specification_only` because the required ED eigensolver,
-state-reconstruction, and raw observable producers still have no promoted
-entry points. An actual calculation therefore reaches implementation
-resolution and returns `UNRESOLVED` unless a run-local scientific producer is
-generated and passes every dense-reference, property, artifact, privacy, and
-smoke gate. Once typed raw parents exist, the registered campaign,
-correspondence, scaling, role-selection, twist-transport, MES-branch, Modular,
-diagnostic, rendering, validation, and export modules are callable
-`experimental` post-processors with independent smoke evidence. This split
-does not promote ED diagonalization, MES optimization, Modular raw-data
-production, routing, or the final diagnosis.
+The composite's `specification_only` status describes reusable promotion only.
+A suitable external package or a run-local scientific producer may execute
+once it passes the independent dense-reference, property, state-reconstruction,
+result-integrity, privacy, and smoke gates. Such a calculation produces real
+numerical results without automatically promoting its implementation. The
+registered campaign, correspondence, scaling, role-selection, twist-transport,
+MES-branch, Modular, summary, validation, and diagnostic modules provide
+callable post-processing. Quality depends on method choice, independent
+validation, complete results, and correct common output, not temporary source
+line counts or a catalog of model-specific programs.

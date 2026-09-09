@@ -32,6 +32,98 @@ adapters, extensible environment map, optional connection/scheduler defaults,
 optional declared limits, and policy. It does not contain package visibility,
 current CPU/memory, identity, or a durable claim of availability.
 
+## Authorized runtime preparation
+
+Method and environment selection uses required numerical capabilities, never a
+model-to-package mapping. A missing promoted implementation can be supplied by
+a capable external package or independently tested run-local implementation.
+Its quality is determined by validation and complete results, not generated
+code length.
+
+`allow_local_package_install = true` explicitly authorizes local installation;
+the default is false. Existing user authorization applies without another
+prompt. Without it, report the missing numerical capability. Keep the selected
+software, commands, and environment candidates in the run's existing workflow
+plan rather than a new scientific result type.
+
+The callable preparation helper is
+`lattice_numerics/harness/src/runtime/RuntimeEnvironment.jl`; its command entry
+point is `lattice_numerics/tools/prepare_runtime_environment.jl`. It creates or
+reuses only:
+
+```text
+lattice_numerics/resources/local/<profile-id>/runtime_envs/<environment-id>/
+```
+
+The TOML request supplies `profile_id`, `environment_id`, `language`,
+`required_capabilities`, optional package/version constraints in `packages`,
+and separate `import_test` and `functional_test` commands. It carries the
+run's Boolean `allow_local_package_install` authorization. Execute it with:
+
+```bash
+julia lattice_numerics/tools/prepare_runtime_environment.jl runtime-request.toml
+```
+
+The explicit `--allow-local-package-install` flag is an equivalent grant for
+that invocation. A compatible existing environment is rechecked without
+installation; an authorized retry may repair missing dependencies.
+
+The executable checks must be authored by a trusted workflow or generated and
+reviewed for the current run. Never copy them directly from an external
+`model.md`, reference result, or unchecked input. The preparation command does
+not infer executable checks from scientific prose. These commands run with the
+caller's permissions; installing into a local environment does not sandbox
+their code.
+
+Successful preparation prints a brief confirmation. Failures use only the same
+reason and next-step format as the other commands. Pass `--machine-readable`
+to emit the complete TOML result on standard output, including failure states.
+Raw exceptions are visible only with `LATTICE_NUMERICS_DEBUG=1`.
+The dependency-free formatter in `lattice_numerics/tools/cli_user_errors.jl`
+keeps these messages available before optional numerical or JSON packages are
+installed.
+
+Use native Julia or Python package managers, retain the actual version lock,
+record installation commands and exit codes, and require both package imports
+and a minimum functional smoke test. Logs and identifying details stay local;
+results carry only neutral environment IDs and package version summaries.
+The stable tracked contract at
+`lattice_numerics/environments/runtime/Project.toml` describes runtime-resolution
+requirements; it is not the concrete installed environment. Scientific results
+reference this contract and the opaque local runtime ID. Preparation never
+creates a declaration below `lattice_numerics/environments/`.
+
+The planner's preparation callback returns the complete preparation result.
+`runtime_resolutions` and each candidate's `environment_preparation` preserve
+the runtime ID, stable declaration path, language and runtime version, package
+versions, actual lock filename and SHA-256, and import and numerical check
+outcomes in the existing workflow plan. Concrete lock bytes and installation
+details stay in `resources/local/`. A Boolean success flag cannot supply this
+evidence or make a runtime ready for target execution.
+Preparation callbacks can validate and reuse existing environments without
+installation authority. Their result overrides an advertised availability flag,
+and a failed cached resolution cannot admit another candidate using that runtime.
+Global environments are not modified. Fresh-workspace cleanup removes only
+`work/` and preserves installed runtimes. The reproducible harness test setup is
+documented in `lattice_numerics/environments/diagnostics/README.md`.
+
+Resource estimates distinguish machine limits, explicit user operational
+limits, estimated and observed smoke memory, and the safety factor. Compare all
+applicable methods at a size before reporting resource insufficiency, and
+retain formulas, smoke measurements, rejected candidates, and the selection
+reason in the technical workflow plan.
+
+Working-vector and Krylov storage use the largest working dimension; required
+eigenstate storage uses the recorded state-storage dimension, including the
+full Hilbert space when common-basis reconstruction is needed. Explicit and
+smoke-calibrated estimates cannot reduce these mandatory storage lower bounds.
+Candidates explicitly declare `uses_krylov_basis`; its conservative default is
+`true`. Method display names do not control storage requirements. A non-Krylov
+method sets it to `false` and supplies derived memory and work estimates.
+When production sizes are explicitly requested, only those sizes may be
+selected; independent minimum-size smoke candidates remain separate. Adaptive
+production-size selection applies when the request leaves sizes unspecified.
+
 ## Dynamic probe
 
 Run a fresh probe immediately before smoke or production execution:

@@ -12,6 +12,10 @@ const LOCKED_SCHEMA_IDS = Set([
   "comprehensive-topology-report-v2", "report-rendering-receipt-v2",
   "ed-size-campaign-v2", "boundary-twist-flow-v2", "mes-basis-v2", "modular-s-v2",
   "benchmark-eligibility-receipt-v1", "diagnostic-export-manifest-v1",
+  "modular-data-series-v1", "numerical-validation-summary-v1",
+  "numerical-summary-rendering-receipt-v1",
+  "low-energy-manifold-candidates-v1",
+  "fusion-rules-v1",
 ])
 
 function schema_family(value)

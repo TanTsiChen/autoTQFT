@@ -21,6 +21,10 @@ type = "low-energy-spectrum-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json"
 
 [[artifacts]]
+type = "low-energy-manifold-candidates-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/low-energy-manifold-candidates-v1.schema.json"
+
+[[artifacts]]
 type = "ground-space-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json"
 
@@ -155,3 +159,19 @@ schema = "lattice_numerics/library/common/artifacts/schemas/benchmark-eligibilit
 [[artifacts]]
 type = "diagnostic-export-manifest-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json"
+
+[[artifacts]]
+type = "modular-data-series-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
+
+[[artifacts]]
+type = "numerical-validation-summary-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
+
+[[artifacts]]
+type = "numerical-summary-rendering-receipt-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json"
+
+[[artifacts]]
+type = "fusion-rules-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/fusion-rules-v1.schema.json"

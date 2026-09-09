@@ -242,6 +242,16 @@ end
     for index in 1:30
   ]
   report, diagnostic, claims, _, _ = pipeline_report_artifact(restart_records)
+  diagnostic["data"]["criteria"][1]["source_artifacts"] = Any[Dict{String, Any}(
+    "artifact_type" => "ground-space-v1",
+    "artifact_id" => "ground.size-l24",
+    "path" => "$(TEST_RUN_PREFIX)/ground-size-l24.json",
+    "sha256" => TEST_SHA_A,
+  )]
+  missing_entry = only(report["data"]["missing_data_ledger"])
+  missing_entry["missing_input"] = "typed_source_operand"
+  missing_entry["next_executable_action"] =
+    "Produce the registered source artifact for this criterion scope."
   written = Dict{String, String}()
   writer = function (role, contents, digest)
     written[digest] = contents
@@ -260,13 +270,104 @@ end
   @test length(rendered.externalized_payloads) == 1
   payload = only(rendered.externalized_payloads)
   @test payload["record_count"] == 30
-  @test occursin("restart_count=30", payload["rendered_summary"])
-  @test occursin("converged_count=23", payload["rendered_summary"])
-  @test occursin("r2", payload["rendered_summary"])
+  @test occursin("30 optimization attempts were recorded", payload["rendered_summary"])
+  @test occursin("23 converged", payload["rendered_summary"])
+  @test occursin("2 attempts were selected", payload["rendered_summary"])
+  @test !occursin("restart_count", payload["rendered_summary"])
+  @test !occursin("converged_count", payload["rendered_summary"])
+  @test !occursin("r2", payload["rendered_summary"])
   @test bytes2hex(sha256(codeunits(written[payload["sha256"]]))) == payload["sha256"]
   @test !occursin("\"coefficient\":[", rendered.markdown)
   @test rendered.inline_usage["within_budget"]
   @test rendered.objective_language_lint["passed"]
+  for heading in (
+    "# Detailed Numerical Check Report",
+    "## Calculation details",
+    "## Checks performed",
+    "## Checks that could not be completed",
+    "## Conclusions supported by the checks",
+    "## Optional comparison with known results",
+    "## Technical details",
+    "### Identifiers",
+    "### Source files for individual checks",
+    "### Large saved result files",
+    "### Files used for this report",
+  )
+    @test occursin(heading, rendered.markdown)
+  end
+  @test occursin("| Check | System size or calculation part | Result | Measured value | Calculated value | Required value or limit | Reason |", rendered.markdown)
+  @test occursin("| Conclusion | Status |", rendered.markdown)
+  main_report, technical_details = split(
+    rendered.markdown, "\n## Technical details\n"; limit = 2,
+  )
+  @test occursin("minimum-entanglement state (MES)", main_report)
+  @test occursin("δ/Δ is the dimensionless finite-size splitting ratio", main_report)
+  @test findfirst("q is the candidate", main_report).start < findfirst("| Field |", main_report).start
+  @test !occursin("exact solver", lowercase(main_report))
+  @test occursin("### MES — Size l24", main_report)
+  @test occursin("MES restart summary", main_report)
+  @test occursin("Conclusion MES reproduced", main_report)
+  @test occursin("A required numerical result", main_report)
+  @test occursin(
+    "Run the calculation that provides the data needed for this check.", main_report,
+  )
+  @test occursin("The required numerical result was available", main_report)
+  @test occursin("See the saved result listed in Technical details.", main_report)
+  for internal in (
+    "mes.restart_summary", "claim.mes_reproduced", "diagnostic.mes",
+    "observable-diagnostic-v2", "typed_source_operand", "source artifact",
+    "criterion scope", "restart_count", "converged_count", TEST_SHA_A,
+    TEST_SHA_B, TEST_SHA_C, TEST_RUN_PREFIX, "report.test", "test-run",
+  )
+    @test !occursin(internal, main_report)
+  end
+  @test occursin("MES restart summary (`mes.restart_summary`)", technical_details)
+  @test occursin("$(TEST_RUN_PREFIX)/ground-size-l24.json", technical_details)
+  @test occursin("Ground size l24 (`ground.size-l24`)", technical_details)
+  @test occursin("Numerical checks (`BLIND_DIAGNOSTIC`)", technical_details)
+  @test occursin("Numerical checks file v2 (`observable-diagnostic-v2`)", technical_details)
+  @test occursin("MES checks (`diagnostic.mes`)", technical_details)
+  @test occursin(TEST_SHA_A, technical_details)
+  @test occursin(TEST_SHA_B, technical_details)
+  @test occursin(TEST_SHA_C, technical_details)
+  @test occursin("report.test", technical_details)
+  @test occursin("test-run", technical_details)
+  @test !occursin("Payload:", rendered.markdown)
+  @test !occursin("payload-required", rendered.markdown)
+  for forbidden in (
+    "Lattice Numerics Diagnostic Report", "Report metadata", "Criterion diagnostics",
+    "Missing-data ledger", "Claim ledger", "Post-seal benchmark appendix",
+    "External payloads", "Artifact ledger", "Selector", "Quantifier", "Decision rule",
+  )
+    @test !occursin(forbidden, rendered.markdown)
+  end
+  for code in (
+    "REPORTED", "INSUFFICIENT_DATA", "ESTABLISHED", "NOT_EVALUATED",
+    "NOT_APPLICABLE", "UNRESOLVED",
+  )
+    @test !occursin(Regex("\\b$(code)\\b"), rendered.markdown)
+  end
+
+  for technical_value in (
+    TEST_SHA_A,
+    "$(TEST_RUN_PREFIX)/raw-result.json",
+    "diagnostic.raw_result@size-l24",
+    "observable-diagnostic-v2",
+  )
+    technical_report, technical_diagnostic, technical_claims, _, _ =
+      pipeline_report_artifact(technical_value)
+    technical_render = RendererForTest.render_bounded_markdown(
+      technical_report, Any[technical_diagnostic], technical_claims,
+    ).markdown
+    technical_main = first(split(
+      technical_render, "\n## Technical details\n"; limit = 2,
+    ))
+    @test !occursin(technical_value, technical_main)
+    @test occursin(
+      "Recorded; the exact technical value is available in the JSON report",
+      technical_main,
+    )
+  end
 
   report_hash = bytes2hex(sha256(codeunits(RendererForTest.canonical_json(report) * "\n")))
   receipt_data = RendererForTest.rendering_receipt_data(
@@ -500,7 +601,7 @@ end
       @__DIR__, "..", "..", "..", "tools", "assemble_comprehensive_report.jl",
     )
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_output_path`;
+      `$(test_julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_output_path`;
       stdout = devnull, stderr = devnull,
     ))
     assembled = JSON3.read(read(assembly_output_path, String), Dict{String, Any})
@@ -510,7 +611,7 @@ end
       bytes2hex(sha256(read(assembly_cli)))
     assembly_replay_path = joinpath(directory, "assembled-report-replay.json")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_replay_path`;
+      `$(test_julia_cmd()) --startup-file=no $assembly_cli $assembly_request_path $assembly_replay_path`;
       stdout = devnull, stderr = devnull,
     ))
     @test read(assembly_output_path) == read(assembly_replay_path)
@@ -531,14 +632,14 @@ end
     write_pipeline_json(render_request_path, render_request)
     render_cli = joinpath(@__DIR__, "..", "..", "..", "tools", "render_diagnostic_report.jl")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path`;
+      `$(test_julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path`;
       stdout = devnull, stderr = devnull,
     ))
     report["data"]["rendered_markdown_sha256"] = bytes2hex(sha256(read(markdown_path)))
     write_pipeline_json(source_report_path, report)
     write_pipeline_json(render_request_path, render_request)
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path $receipt_path`;
+      `$(test_julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_path $receipt_path`;
       stdout = devnull, stderr = devnull,
     ))
     receipt = JSON3.read(read(receipt_path, String), Dict{String, Any})
@@ -548,7 +649,7 @@ end
     markdown_replay_path = joinpath(directory, "report-replay.md")
     receipt_replay_path = joinpath(directory, "rendering-receipt-replay.json")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_replay_path $receipt_replay_path`;
+      `$(test_julia_cmd()) --startup-file=no $render_cli $render_request_path $markdown_replay_path $receipt_replay_path`;
       stdout = devnull, stderr = devnull,
     ))
     @test read(markdown_path) == read(markdown_replay_path)
@@ -580,7 +681,7 @@ end
     write_pipeline_json(export_request_path, export_request)
     export_cli = joinpath(@__DIR__, "..", "..", "..", "tools", "export_diagnostics.jl")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_path $manifest_path`;
+      `$(test_julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_path $manifest_path`;
       stdout = devnull, stderr = devnull,
     ))
     manifest = JSON3.read(read(manifest_path, String), Dict{String, Any})
@@ -592,7 +693,7 @@ end
     archive_replay_path = joinpath(directory, "diagnostics-replay.tar")
     manifest_replay_path = joinpath(directory, "manifest-artifact-replay.json")
     @test success(pipeline(
-      `$(Base.julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_replay_path $manifest_replay_path`;
+      `$(test_julia_cmd()) --startup-file=no $export_cli $export_request_path $archive_replay_path $manifest_replay_path`;
       stdout = devnull, stderr = devnull,
     ))
     @test read(archive_path) == read(archive_replay_path)

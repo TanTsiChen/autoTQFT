@@ -227,14 +227,35 @@ function write_atomically(destination_path, content)
   end
 end
 
-function run_probe()
-  options = parse_options(ARGS)
-  repository_root = find_repository_root()
+function software_name(environment_id)
+  environment_id == "dmrg" && return "DMRG software"
+  environment_id == "ed" && return "exact-diagonalization software"
+  environment_id == "diagnostics" && return "result-processing software"
+  return replace(String(environment_id), '_' => ' ') * " software"
+end
+
+function check_name(name)
+  text = String(name)
+  text == "julia" && return "Julia"
+  return replace(text, '_' => ' ')
+end
+
+function readable_list(values)
+  items = sort!(unique(String.(values)))
+  return isempty(items) ? "none" : join(items, ", ")
+end
+
+function run_probe(
+  arguments = ARGS;
+  repository_root = find_repository_root(),
+  output = stdout,
+)
+  options = parse_options(arguments)
   profile_relative_path =
     "lattice_numerics/resources/local/$(options.profile_id)/profile.toml"
   profile_path = repository_path(repository_root, profile_relative_path)
   isfile(profile_path) || error(
-    "Static profile is missing; run init_resources.jl first.",
+    "This computer has not been prepared for lattice_numerics.",
   )
   profile = TOML.parsefile(profile_path)
   get(profile, "schema_version", nothing) == "resource-profile-v2" ||
@@ -330,17 +351,69 @@ function run_probe()
     output_path,
     json_text(document),
   )
-  println("Wrote dynamic resource probe: $(output_relative_path)")
+  available_items = String[]
+  missing_items = String[]
+  unchecked_items = String[]
+  for (name, status) in command_checks
+    push!(status == "available" ? available_items : missing_items, check_name(name))
+  end
+  for (environment_id, status) in load_tests
+    push!(
+      status == "available" ? available_items : missing_items,
+      software_name(environment_id),
+    )
+  end
+  for (name, status) in availability
+    target = status == "available" ? available_items :
+             status == "unavailable" ? missing_items : unchecked_items
+    push!(target, check_name(name))
+  end
+  if scheduler_reachability == "unavailable"
+    push!(missing_items, "job scheduler")
+  elseif scheduler_reachability == "unknown"
+    push!(unchecked_items, "job scheduler")
+  end
+  println(output, "The computer check finished.")
+  println(output, "Available: $(readable_list(available_items)).")
+  println(output, "Missing: $(readable_list(missing_items)).")
+  println(output, "Could not check: $(readable_list(unchecked_items)).")
+  println(output, "Details were saved to $(output_relative_path).")
+  return output_relative_path
+end
+
+function probe_error_reason(exception)
+  technical = lowercase(sprint(showerror, exception))
+  occursin("has not been prepared", technical) &&
+    return "This computer has not been prepared for lattice_numerics."
+  (occursin("older", technical) || occursin("resource-profile-v2", technical)) &&
+    return "The saved computer setup was created by an older project version."
+  occursin("unsupported option", technical) &&
+    return "A command option was not recognized."
+  occursin("not mapped", technical) &&
+    return "The requested software settings have not been saved."
+  return "The computer check could not be completed."
+end
+
+function print_probe_error(io, exception)
+  println(io, "Could not check this computer.")
+  println(io, "Reason: $(probe_error_reason(exception))")
+  if occursin("has not been prepared", lowercase(sprint(showerror, exception)))
+    println(io, "Next step: Run this setup command.")
+    println(io, "  julia lattice_numerics/tools/init_resources.jl --all-environments")
+  else
+    println(io, "Next step: Check the saved setup and command options, then try again.")
+  end
+  if get(ENV, "LATTICE_NUMERICS_DEBUG", "") == "1"
+    println(io, "Technical details: $(sprint(showerror, exception))")
+  end
+  return nothing
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
   try
     run_probe()
   catch exception
-    message = exception isa ErrorException ?
-              sprint(showerror, exception) :
-              "Resource probe failed."
-    println(stderr, "Error: $(message)")
+    print_probe_error(stderr, exception)
     exit(1)
   end
 end

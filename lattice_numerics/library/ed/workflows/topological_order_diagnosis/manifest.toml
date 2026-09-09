@@ -12,6 +12,9 @@ observables = [
   "modular_s",
   "modular_t_candidates",
   "modular_quality",
+  "fusion_rules",
+  "modular_data_size_dependence",
+  "numerical_validation_summary",
   "topological_order_diagnosis",
 ]
 
@@ -30,22 +33,24 @@ required_capabilities = [
 [requires_artifacts]
 types = ["model-snapshot-v1"]
 
+[optional_requires_artifacts]
+types = ["fusion-rules-v1"]
+
 [produces_artifacts]
 types = [
   "ed-size-campaign-v1",
-  "ground-space-series-v1",
   "finite-size-scaling-v1",
-  "modular-route-v1",
   "topological-order-diagnosis-v1",
   "validation-report-v1",
-  "observable-diagnostic-v2",
-  "claim-ledger-v2",
-  "comprehensive-topology-report-v2",
-  "report-rendering-receipt-v2",
+  "numerical-validation-summary-v1",
 ]
 
 [optional_produces_artifacts]
 types = [
+  "low-energy-manifold-candidates-v1",
+  "ground-space-v1",
+  "ground-space-series-v1",
+  "modular-route-v1",
   "local-indistinguishability-v1",
   "boundary-twist-flow-v1",
   "cut-spec-v1",
@@ -53,19 +58,49 @@ types = [
   "mes-basis-v1",
   "mapping-class-operator-v1",
   "modular-s-v1",
+  "fusion-rules-v1",
   "modular-t-v1",
   "ed-size-campaign-v2",
   "boundary-twist-flow-v2",
   "mes-basis-v2",
   "modular-s-v2",
+  "modular-data-series-v1",
   "benchmark-eligibility-receipt-v1",
+  "numerical-summary-rendering-receipt-v1",
+  "observable-diagnostic-v2",
+  "claim-ledger-v2",
+  "comprehensive-topology-report-v2",
+  "report-rendering-receipt-v2",
   "diagnostic-export-manifest-v1",
 ]
+
+[result_surface]
+default_surface = "concise_summary"
+default_files = [
+  "outputs/summary/numerical_validation_summary.json",
+  "outputs/summary/numerical_validation_summary.md",
+]
+default_artifact_types = [
+  "numerical-validation-summary-v1",
+]
+full_diagnostics_requires_explicit_request = true
+full_diagnostics_request_flag = "full_diagnostics"
+full_diagnostics_stage_id = "diagnostic_assembly"
+full_diagnostics_artifact_type = "diagnostic-export-manifest-v1"
+
+[[optional_inputs]]
+stage_id = "verlinde_branches_optional"
+types = ["modular-s-v1", "modular-s-v2"]
+
+[[stages]]
+stage_id = "method_candidates"
+component = "capability_method_planning"
+depends_on = []
 
 [[stages]]
 stage_id = "feasibility"
 component = "ed_feasibility_estimation"
-depends_on = []
+depends_on = ["method_candidates"]
 
 [[stages]]
 stage_id = "size_campaign"
@@ -93,6 +128,41 @@ component = "spectrum_metrics_postprocessor"
 depends_on = ["per_size_ground_spaces"]
 
 [[stages]]
+stage_id = "low_energy_manifold_candidates"
+component = "low_energy_manifold_candidates"
+depends_on = ["size_campaign", "per_size_spectrum_metrics"]
+optional = true
+iteration_key = ["size_id"]
+entry_function = "enumerate_low_energy_manifolds"
+executor_function = "execute_candidate_workflow_stages"
+
+[stages.input_bindings.spectrum]
+from_stage = "size_campaign"
+artifact_type = "low-energy-spectrum-v1"
+cardinality = "one_per_physical_size"
+campaign_entry_field = "low_energy_spectrum_artifact_id"
+
+[stages.input_bindings.coverage]
+from_stage = "per_size_spectrum_metrics"
+artifact_type = "validation-report-v1"
+check_id = "low_energy_coverage_v1"
+source_control = "low_energy_coverage"
+
+[stages.input_bindings.execution_method]
+from_stage = "size_campaign"
+artifact_type = "low-energy-spectrum-v1"
+source_control = "execution_method"
+same_source_as = "spectrum"
+
+[[stages]]
+stage_id = "candidate_ground_spaces"
+component = "low_energy_manifold_candidates"
+depends_on = ["low_energy_manifold_candidates"]
+optional = true
+iteration_key = ["size_id", "candidate_ground_space_artifact_id"]
+entry_function = "materialize_candidate_ground_spaces"
+
+[[stages]]
 stage_id = "sector_correspondence"
 component = "sector_correspondence_resolver"
 depends_on = ["campaign_index", "symmetry_fingerprints"]
@@ -116,7 +186,9 @@ depends_on = [
   "sector_correspondence",
   "size_role_selection",
   "finite_size_scaling",
+  "candidate_ground_spaces",
 ]
+group_by = ["candidate_manifold_dimension", "shape_family_id"]
 
 [[stages]]
 stage_id = "local_projection_optional"
@@ -145,7 +217,8 @@ optional = true
 [[stages]]
 stage_id = "modular_route"
 component = "modular_route_selection"
-depends_on = ["ground_space_series", "size_role_selection"]
+depends_on = ["ground_space_series", "size_role_selection", "candidate_ground_spaces"]
+iteration_key = ["size_id", "candidate_ground_space_artifact_id"]
 
 [[stages]]
 stage_id = "mes_minima_clustering_optional"
@@ -183,17 +256,66 @@ depends_on_route_groups = ["modular_calculation"]
 optional = true
 
 [[stages]]
+stage_id = "modular_data_series_optional"
+component = "modular_data_series"
+depends_on = [
+  "ground_space_series",
+  "modular_quality_optional",
+  "verlinde_branches_optional",
+]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
+
+[stages.activation_policy]
+policy_id = "minimum_compatible_modular_records_v1"
+minimum_compatible_records = 2
+required_size_fields = [
+  "size_id",
+  "shape_family_id",
+  "size_metric_value",
+  "N_sites",
+]
+same_shape_family = true
+s_requires_equal_matrix_dimension = true
+s_requires_reversible_gauge = true
+t_requires_shared_anyon_permutation = true
+t_common_phase_modes = ["DIRECT", "PROJECTIVE_ONE_GLOBAL_PHASE"]
+fusion_comparison_key = "fusion_ring_isomorphism_class"
+
+[[stages]]
 stage_id = "evidence_validation"
 component = "ed_result_validation_v1"
 depends_on = [
   "ground_space_series",
+  "finite_size_scaling",
   "local_indistinguishability_optional",
   "twist_subspace_tracking_optional",
   "modular_route",
   "modular_quality_optional",
   "verlinde_branches_optional",
+  "modular_data_series_optional",
 ]
 depends_on_route_groups = ["modular_calculation"]
+
+[[stages]]
+stage_id = "numerical_summary"
+component = "numerical_validation_summary_assembler"
+completion_policy = "always_after_dependencies_terminal"
+depends_on = [
+  "low_energy_manifold_candidates",
+  "ground_space_series",
+  "finite_size_scaling",
+  "evidence_validation",
+  "modular_route",
+  "modular_quality_optional",
+  "verlinde_branches_optional",
+  "modular_data_series_optional",
+]
+
+[[stages]]
+stage_id = "summary_rendering"
+component = "numerical_validation_summary_renderer"
+depends_on = ["numerical_summary"]
 
 [[stages]]
 stage_id = "diagnosis"
@@ -204,21 +326,25 @@ depends_on = ["ground_space_series", "modular_route", "evidence_validation"]
 stage_id = "diagnostic_assembly"
 component = "observable_diagnostic_assembler"
 depends_on = ["diagnosis", "evidence_validation"]
+optional = true
 
 [[stages]]
 stage_id = "claim_evaluation"
 component = "claim_ledger_evaluator"
 depends_on = ["diagnostic_assembly"]
+optional = true
 
 [[stages]]
 stage_id = "comprehensive_report"
 component = "comprehensive_report_assembler"
 depends_on = ["diagnostic_assembly", "claim_evaluation"]
+optional = true
 
 [[stages]]
 stage_id = "report_rendering"
 component = "comprehensive_report_renderer"
 depends_on = ["comprehensive_report"]
+optional = true
 
 [[stages]]
 stage_id = "diagnostic_export_optional"
@@ -228,6 +354,9 @@ optional = true
 
 [[route_groups]]
 route_group_id = "modular_calculation"
+iteration_key = ["size_id", "candidate_ground_space_artifact_id"]
+branch_execution_component = "low_energy_manifold_candidates"
+branch_execution_function = "execute_candidate_branches"
 selector_stage_id = "modular_route"
 selector_artifact_type = "modular-route-v1"
 selector_field = "route"
@@ -236,30 +365,35 @@ unresolved_values = ["UNRESOLVED"]
 
 [[route_groups.branches]]
 route_value = "ORDER_6_MAPPING_CLASS_COMPOSITE"
+requires_spatial_cut = false
 component = "modular_t_mapping_class"
 depends_on = ["modular_route"]
 expected_artifacts = ["mapping-class-operator-v1", "modular-t-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "ORDER_4_MODULAR_S"
+requires_spatial_cut = true
 component = "modular_s_two_basis"
 depends_on = ["modular_route"]
 expected_artifacts = ["modular-s-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "TWO_CUT_MODULAR_S"
+requires_spatial_cut = true
 component = "two_cut_torus_fci_topology"
 depends_on = ["modular_route"]
 expected_artifacts = ["cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1", "modular-s-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "THREE_CUT_MODULAR_S"
+requires_spatial_cut = true
 component = "modular_s_three_basis"
 depends_on = ["modular_route"]
 expected_artifacts = ["cut-spec-v1", "mes-basis-v1", "modular-s-v1", "validation-report-v1"]
 
 [[route_groups.branches]]
 route_value = "MAPPING_CLASS_WITHOUT_MES"
+requires_spatial_cut = false
 component = "modular_t_mapping_class"
 depends_on = ["modular_route"]
 expected_artifacts = ["mapping-class-operator-v1", "modular-t-v1", "validation-report-v1"]

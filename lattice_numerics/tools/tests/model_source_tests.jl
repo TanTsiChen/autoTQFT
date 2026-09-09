@@ -7,6 +7,15 @@ model_source_test_contract_path(parts...) =
 model_source_test_numerics_path(parts...) =
   join((MODEL_SOURCE_TEST_NUMERICS_ROOT, parts...), "/")
 
+function model_source_captured_error(f)
+  try
+    f()
+    return nothing
+  catch exception
+    return exception
+  end
+end
+
 function model_snapshot_test_artifact(data, snapshot_hash)
   artifact = validation_report()
   artifact["schema_version"] = "model-snapshot-v1"
@@ -235,7 +244,13 @@ end
       push!(duplicate_files, deepcopy(only(
         entry for entry in duplicate_files if entry["bundle_path"] == "model.md"
       )))
-      @test_throws ErrorException ModelSource.canonical_bundle_sha256(duplicate_files)
+      duplicate_error = model_source_captured_error(
+        () -> ModelSource.canonical_bundle_sha256(duplicate_files),
+      )
+      @test duplicate_error isa ErrorException
+      duplicate_message = sprint(showerror, duplicate_error)
+      @test occursin("The same model file was included twice: model.md.", duplicate_message)
+      @test occursin("Remove the duplicate reference and try again.", duplicate_message)
     end
   end
 end
@@ -256,11 +271,21 @@ end
       )
       missing_path =
         "lattice_numerics/work/missing/ed/missing/inputs/model/model.md"
-      @test_throws ErrorException ModelSource.snapshot_model_source(
-        repository_root,
-        missing_source,
-        missing_path,
+      missing_error = model_source_captured_error(
+        () -> ModelSource.snapshot_model_source(
+          repository_root,
+          missing_source,
+          missing_path,
+        ),
       )
+      @test missing_error isa ErrorException
+      missing_message = sprint(showerror, missing_error)
+      @test occursin("points to a file that does not exist", missing_message)
+      @test occursin(
+        model_source_test_contract_path("lattices", "test", "missing.md"),
+        missing_message,
+      )
+      @test occursin("Check the path in model.md.", missing_message)
       @test !ispath(dirname(joinpath(repository_root, split(missing_path, '/')...)))
 
       traversal_bytes = collect(codeunits(
@@ -316,11 +341,18 @@ end
       )
       invalid_path =
         "lattice_numerics/work/invalid/ed/invalid/inputs/model/model.md"
-      @test_throws ErrorException ModelSource.snapshot_model_source(
-        repository_root,
-        invalid_source,
-        invalid_path,
+      invalid_error = model_source_captured_error(
+        () -> ModelSource.snapshot_model_source(
+          repository_root,
+          invalid_source,
+          invalid_path,
+        ),
       )
+      @test invalid_error isa ErrorException
+      invalid_message = sprint(showerror, invalid_error)
+      @test occursin("The model description could not be used.", invalid_message)
+      @test occursin("Missing section: Hamiltonian Metadata.", invalid_message)
+      @test !occursin(';', invalid_message)
       @test !ispath(dirname(joinpath(
         repository_root,
         split(invalid_path, '/')...,

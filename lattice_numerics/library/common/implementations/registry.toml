@@ -20,7 +20,7 @@ capability_id = "ground_space_stability_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/campaign/SpectrumSeries.jl"
 entry_kind = "module"
-source_sha256 = "67e76d0fb1c2757061e8c36a61a21fb16a09f21a8444eeaf8455d49356cb58c4"
+source_sha256 = "31ed7dd792769fd9159f19e8c136e84d8352f795f727f56e60f33a5c7aef2003"
 smoke_gate = "Candidate dimensions, conservative gaps, commensurability, and sector maps replay"
 
 [[implementations]]
@@ -152,7 +152,7 @@ capability_id = "mes_branch_enumerator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/MESBranchEnumeration.jl"
 entry_kind = "module"
-source_sha256 = "3de481827047a1c319d4d6946e5b3b23a63589fe55e6d9ae65645dc609710673"
+source_sha256 = "cea61fed32f4604f274532acfe95d66bae2e0dec4fea50c76998aa785e8f4cd0"
 smoke_gate = "Every normalized orthogonal converged reproducible blind branch and cross-cut pair is retained"
 
 [[implementations]]
@@ -168,8 +168,8 @@ capability_id = "verlinde_branch_evaluator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/VerlindeBranches.jl"
 entry_kind = "module"
-source_sha256 = "00b918fbfb9dd86d3f292cad2f94fce031411cdade100991ccc6e21248993ce6"
-smoke_gate = "Every denominator-safe vacuum branch retains integer and fusion-ring checks"
+source_sha256 = "14e2341ae9aa91b831239247f7b93642689641cd7ca762bd453a6f88d7587e4f"
+smoke_gate = "Every denominator-safe vacuum branch retains algebraic checks and valid tables independently of optional relabeling classification"
 
 [[implementations]]
 capability_id = "criterion_state_projector"
@@ -288,5 +288,61 @@ capability_id = "diagnostic_schema_compatibility_validator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/validation/SchemaCompatibility.jl"
 entry_kind = "module"
-source_sha256 = "a0d2d686c761185262fe690c6ce421f109cceb24147b4c7598d25cecebed7c6e"
+source_sha256 = "e966e4173878cd07a4a3e99bb69d94dd7ecddaf1aff5b4ea0503dc7eeeb5242a"
 smoke_gate = "Locked schema families and the immutable legacy renderer hash replay exactly"
+
+[[implementations]]
+capability_id = "modular_data_series"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
+entry_kind = "module"
+source_sha256 = "9a151ea7d22768ba2feb9930450b6883a078deccaad84f1a4d7ad6d49fb5b7a3"
+smoke_gate = "Only the main S result enters physical-size-ordered comparisons, and missing shared T labels fail closed without changing per-size availability"
+
+[[implementations]]
+capability_id = "numerical_validation_summary_assembler"
+status = "experimental"
+entry_point = "lattice_numerics/tools/assemble_numerical_validation_summary.jl"
+entry_kind = "cli"
+source_sha256 = "1e3ce30c4475f701d24df306dfafd628b1c022b5b94243f7f6b39703a6a640f4"
+smoke_gate = "Ground ratios replay, classified display results select their own sizes, unclassified fusion branches remain at every size, and benchmark sources fail closed"
+
+[[implementations]]
+capability_id = "numerical_validation_summary_renderer"
+status = "experimental"
+entry_point = "lattice_numerics/tools/render_numerical_validation_summary.jl"
+entry_kind = "cli"
+source_sha256 = "d611f4f9d75f92f713a67ebb37c80aac2d8d557e0e33faa30f6dcd3a5eac9b49"
+smoke_gate = "Plain concise headings and statuses, bounded display matrices, objective-language lint, and repeated bytes replay"
+
+[[implementations]]
+capability_id = "workspace_lifecycle"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl"
+entry_kind = "module"
+source_sha256 = "eb678426d2689c038914bc0f928eeed8f5a3d4641eed5576a1746b9c4a836aa6"
+smoke_gate = "Temporary repository fixtures prove plain lifecycle messages, one locked cleanup per fresh calculation, and exception-safe release"
+
+[[implementations]]
+capability_id = "low_energy_manifold_candidates"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/LowEnergyManifoldCandidates.jl"
+entry_kind = "module"
+source_sha256 = "b073be64718f52329d4c7897a568c1c2bc71688e8ef39a26d1afce31e38e8c02"
+smoke_gate = "Declared search coverage, numerical multiplicity, conservative bounds, competing branches and manifest input identities replay"
+
+[[implementations]]
+capability_id = "capability_method_planning"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/MethodPlanning.jl"
+entry_kind = "module"
+source_sha256 = "36070054613a61ee65db91cf3f38f493ae495b3f7639b6934797f6b4700f5ecb"
+smoke_gate = "Anonymous capability records select only executable alternatives with independent smoke checks"
+
+[[implementations]]
+capability_id = "model_acceptance"
+status = "experimental"
+entry_point = "lattice_numerics/tools/run_model_acceptance.jl"
+entry_kind = "cli"
+source_sha256 = "ae2e4d96ec5ea5115abeca6309ead2348a66820776215f324d7a6b6fa60aeb7f"
+smoke_gate = "Stub commands prove serial preflight, immutable plans, failure preservation and one continuous fresh-workspace lease"

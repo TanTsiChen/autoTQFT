@@ -11,7 +11,7 @@ end
 function run_report_validation_cli(repository_root, tool_name, request, request_path, output_path)
   write_report_validation_json(request_path, request)
   tool = joinpath(repository_root, "lattice_numerics", "tools", "$(tool_name).jl")
-  command = `$(Base.julia_cmd()) --startup-file=no $tool $request_path $output_path`
+  command = `$(test_julia_cmd()) --startup-file=no $tool $request_path $output_path`
   success(pipeline(command; stdout = devnull, stderr = devnull)) ||
     error("$(tool_name) failed in report-validation integration test.")
   return JSON3.read(read(output_path, String), Dict{String, Any})
@@ -114,7 +114,7 @@ end
     )
     write_report_validation_json(render_request_path, render_request)
     renderer = joinpath(repository_root, "lattice_numerics", "tools", "render_diagnostic_report.jl")
-    preview = `$(Base.julia_cmd()) --startup-file=no $renderer $render_request_path $markdown_path`
+    preview = `$(test_julia_cmd()) --startup-file=no $renderer $render_request_path $markdown_path`
     @test success(pipeline(preview; stdout = devnull, stderr = devnull))
 
     report_metadata["rendered_markdown_sha256"] = bytes2hex(sha256(read(markdown_path)))
@@ -131,13 +131,13 @@ end
     )
     render_request["report"] = report
     write_report_validation_json(render_request_path, render_request)
-    final_render = `$(Base.julia_cmd()) --startup-file=no $renderer $render_request_path $markdown_path $receipt_path`
+    final_render = `$(test_julia_cmd()) --startup-file=no $renderer $render_request_path $markdown_path $receipt_path`
     @test success(pipeline(final_render; stdout = devnull, stderr = devnull))
 
     validator = joinpath(
       repository_root, "lattice_numerics", "tools", "validate_diagnostic_report.jl",
     )
-    validation = `$(Base.julia_cmd()) --startup-file=no $validator $report_path $receipt_path`
+    validation = `$(test_julia_cmd()) --startup-file=no $validator $report_path $receipt_path`
     @test success(pipeline(validation; stdout = devnull, stderr = devnull))
   finally
     rm(model_work_root; recursive = true, force = true)

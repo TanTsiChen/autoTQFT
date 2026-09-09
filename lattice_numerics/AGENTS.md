@@ -6,6 +6,13 @@
 
 ## 1. Scope and authority
 
+This is a model-independent numerical-computation contract, orchestration,
+validation, and reporting framework. It does not require a preinstalled program
+for each model. `specification_only` describes the absence of a promoted
+reusable implementation, not numerical impossibility. External numerical
+packages and run-local generated implementations are normal execution options
+when they pass independent small-system and common-output validation.
+
 - This contract governs `lattice_numerics/`. `lattice_contract/` is an additional
   permitted work surface; keep it standalone from `lattice_numerics/` unless the
   current user request explicitly requires integration. Do not modify any other
@@ -95,6 +102,25 @@ lattice_numerics/work/<model-or-source-id>/<method>/<run_id>/
 └── scratch/
 ```
 
+For each fresh top-level scientific calculation or multi-size campaign, the
+workspace boundary is mandatory and ordered:
+
+1. acquire the exclusive workspace lifecycle lock outside `work/`;
+2. clear and recreate exactly `lattice_numerics/work/`;
+3. snapshot the normalized model dependency bundle;
+4. create the new run or campaign below the recreated workspace; and
+5. keep the lock until the top-level calculation finishes.
+
+Perform this cleanup exactly once per fresh top-level calculation, before any
+run directory or input snapshot is created. Do not repeat it for a system
+size, workflow stage, Modular or MES subprocess, validation, rendering,
+export, replay, or resume operation. A concurrent fresh calculation must fail
+without deleting the active workspace. The singular `work/` tree is
+intentionally disposable: the user must export or copy results that need to be
+retained before starting the next fresh calculation. Never test deletion
+against the real repository workspace; inject a temporary fake repository
+root.
+
 Create directories only when needed. Generated code, normalized inputs,
 checkpoints, logs, probes, and results remain ignored and are never promoted as
 tracked knowledge.
@@ -146,6 +172,37 @@ filenames, benchmark proximity, or incomplete data. A report may state only
 claims produced by a registered mechanical decision rule, and benchmark
 criteria remain in a separate post-seal appendix.
 
+When validated scientific parents exist, the default surfaced result consists
+only of the concise numerical-validation JSON and Markdown under
+`outputs/summary/`. It separately reports per-size lowest-level multiplicity
+within numerical tolerance, every candidate quasi-degenerate low-energy manifold, and
+splitting-to-gap information, compact Modular S/T availability, at most one
+presentation representative of each matrix type, sparse fusion rules that
+pass their recorded gates, reference-size dependence, metadata, and
+limitations. Ambiguous branches and candidates retain all stable IDs and
+source references without copying every matrix. It must not guess a phase or
+identify a topological order in prose. Missing, ambiguous, inapplicable,
+insufficient, or unresolved S, T, fusion, and size-dependence data remain
+explicit rather than being filled by an incompatible route or benchmark
+choice. A rendering receipt is available only for an explicit audit request.
+
+Validated fusion rules remain available even when ring-isomorphism
+classification is unfinished. Preserve every unclassified passing branch and
+its rule table without inventing an equivalence class. A missing class makes
+cross-size class comparison unresolved; it never invalidates a single-size
+fusion algebra. Numerical acceptance tolerances are search controls, not
+Hamiltonian parameters; applicability and execution are run-request state.
+Cross-size fusion claims must bind the independent fusion result or a valid
+legacy embedded Verlinde result, separately from S-matrix provenance. A free
+class string is not scientific evidence. Every displayed sparse fusion table
+must exactly preserve the parent's complete ordered nonzero rules.
+
+The row-complete v2 comprehensive diagnostics and immutable v1 replay family
+remain unchanged and retain all scientific parents. They are internal by
+default and are surfaced or exported only through an explicit full-diagnostics
+request such as `full_diagnostics` or `diagnostic_export_optional`; absence
+from concise Markdown never authorizes deleting an artifact.
+
 After an explicit calculation request, continue through the applicable steps:
 
 1. resolve the request and requested observables;
@@ -177,6 +234,29 @@ After an explicit calculation request, continue through the applicable steps:
 A submitted job, zero exit code, or existing output file is not completion.
 `COMPLETED` requires production success and validated required artifacts.
 
+Candidate follow-up is keyed by physical size and candidate ground-space ID.
+Enumerate all covered prefixes under the declared policy, preserve rejected
+and unresolved candidates, and independently run every eligible branch for
+which the requested capabilities and resources exist. A one-state lowest
+eigenspace within numerical tolerance never blocks a multi-state candidate. Ground-space and
+Modular size series require the same candidate dimension, compatible shape,
+and validated sector correspondence where required. Keep evaluation state
+separate from quality: completed failed Modular or fusion calculations must
+never be described as not evaluated. An implementation exception is a failed
+attempt, not a completed scientific result. Each size retains its selected method.
+Incomplete coverage of the declared candidate search maximum remains
+unresolved even when a smaller candidate passes. Preserve planned ground-space
+IDs separately from IDs of materialized files. Bind every follow-up state and
+reason to a sealed parent; report completeness measures accounting, separately
+from ambiguity in the physical result.
+
+Tracked model acceptance uses `lattice_numerics/tools/run_model_acceptance.jl`
+as one child of `run_in_fresh_workspace.jl`. Complete and close every blocking
+preflight result before any numerical job. Read back and hash every immutable
+attempt plan before execution; a changed plan requires a new attempt ID.
+Preserve failures and keep the same workspace lock through the final report.
+A retry after lock release creates a fresh acceptance ID and workspace.
+
 ## 6. Status and failure semantics
 
 Use explicit states including `PREPARING`, `SMOKE_RUNNING`,
@@ -190,7 +270,68 @@ operational stop. A miss under the latter two classes cannot support a
 scientific negative. Preserve diagnostic evidence before repair and resume
 from the earliest affected stage without weakening requirements.
 
-## 7. Generated code and artifacts
+## 7. User communication
+
+Human-facing messages use plain language even when the saved machine data keeps
+stable technical keys and status codes. Reply in the language used by the
+user, but keep tracked source code and documentation in English. Do not add
+hard-coded translations or an internationalization framework.
+
+Before a calculation, tell the user:
+
+1. what will be calculated;
+2. that `lattice_numerics/work/` will be cleared for the new calculation;
+3. which final JSON and Markdown files will be produced; and
+4. which requested result the selected method cannot calculate.
+
+Describe the physical choice, not an internal stage, component, route, file
+format, or status identifier. For example, say that a geometry supports an S
+matrix but not a T matrix through the selected method.
+
+During a calculation, give short updates at useful milestones: the model input
+passed its checks, a system size finished, another size started, or a matrix was
+obtained. Do not expose hashes, component IDs, internal state codes, or file
+graph operations in ordinary updates.
+
+After a calculation, report information in this order:
+
+1. the numerical results;
+2. what is missing and why;
+3. where the JSON and Markdown files were saved; and
+4. a useful next action, only when one exists.
+
+When reusable code is missing, assess suitable external packages and prepare a
+run-local implementation as needed. Explain an unresolved capability only after
+assessing applicable alternatives. If evidence is insufficient, explain the
+concrete shortfall and what conclusion it does and does not support.
+
+Use standard numerical names: full diagonalization, Lanczos method, restarted
+Lanczos method, symmetry-resolved Lanczos method, matrix-free
+Hamiltonian-vector multiplication, stabilizer formalism, density-matrix
+renormalization group, and minimum-entanglement-state search. Do not call an
+unspecified algorithm an "exact solver" or "generic backend". Define q as the
+candidate low-energy manifold dimension, separately from lowest-level
+multiplicity within numerical tolerance; delta as the maximum splitting inside
+that candidate, Delta as the gap to the next computed state, and delta/Delta as
+the dimensionless finite-size splitting ratio before their first table.
+If residual intervals cross the equality threshold, report multiplicity as
+unresolved. Define other scientific terminology on first use. Show physical sizes and
+geometry instead of internal shape-family IDs.
+
+The main report states the calculation, numerical method, physical results,
+errors, missing quantities and their scientific or resource reasons, size
+dependence, and Modular S/T/fusion uncertainty. Paths, hashes, IDs, commands,
+software versions, seeds, Krylov controls, generated files, and installation
+records belong in the accompanying technical data or an explicit technical
+appendix. Terms such as artifact, payload, receipt, closure, replay, schema,
+source locator, route group, adapter, oracle, and profile ID belong only in
+that appendix. Never use generated code length as a quality score.
+
+Ask users about real choices such as numerical method, system sizes, or whether
+temporary results may be replaced. Never ask them to choose an internal route,
+component, file-format version, check suite, or computer-setup identifier.
+
+## 8. Generated code and artifacts
 
 - Import only dependencies used by the selected implementation.
 - Discover the repository root through Git; do not depend on launch directory.
@@ -209,7 +350,7 @@ from the earliest affected stage without weakening requirements.
   implementation and environment identity, numerical controls, limitations,
   and repository-relative payload paths.
 
-## 8. Benchmark firewall
+## 9. Benchmark firewall
 
 The order is mandatory:
 
@@ -229,20 +370,67 @@ Every allowed phase, permutation, conjugation, or convention transformation is
 reported. A benchmark failure is `OUTPUT_INVALID` for that comparison
 objective, not proof that a phase is absent.
 
-## 9. Resource and dependency behavior
+## 10. Resource and dependency behavior
 
 Local execution is the default. Static profiles configure access and
 environment mappings; they are not current availability evidence. Every run
 creates a fresh ignored probe for only the capabilities it requires. A run that
 does not need CUDA, SSH, or a scheduler must not probe or require it.
 
-Do not install packages, switch environments, authenticate remotely, or submit
-external work silently. Explain a missing dependency or authority and obtain
-the required authorization. ED remains `specification_only` until its registry
-contains a compatible promoted implementation with a passed smoke gate; a
-tracked environment declaration alone does not make it executable.
+Installation requires `allow_local_package_install = true` in the current run
+request; existing explicit user authorization satisfies this requirement and
+must not be requested again. Without it, explain the missing numerical
+capability and do not install. Authentication and external job submission also
+require authorization. Default initialization remains non-installing.
 
-## 10. Git and promotion
+Prepare or reuse packages only in ignored
+`lattice_numerics/resources/local/<profile-id>/runtime_envs/<environment-id>/`.
+Use the native package manager, lock actual versions, record command outcomes,
+and run both import and independent functional smoke checks. Keep identifying
+logs local; scientific results record only neutral environment IDs and version
+summaries. Workspace cleanup must preserve runtime environments.
+
+Dynamic runtime results reference the stable tracked runtime contract, while
+the concrete package resolution and lock remain under `resources/local/`.
+Never generate declarations under `environments/` during a normal run.
+Preparation returns structured runtime identity, version, lock-hash, and check
+evidence to the planner, which retains it in the existing workflow plan.
+
+Executable import and functional checks must come from a trusted workflow or
+be generated and reviewed for the current run. Never copy executable code
+directly from an external model description, reference result, or unchecked
+input. Environment isolation does not restrict the permissions of that code.
+
+Compare method candidates at each requested size by physical legality,
+requested observables, individually verified symmetries, common-basis state
+reconstruction, software availability, static resources, independent smallest
+legal smoke, and measured target estimates, in that order. Choose a lower-cost
+candidate among those that pass. Failed resource estimates trigger evaluation
+of verified sector decomposition, matrix-free multiplication, on-demand
+transitions, restarted Krylov iteration, sequential sectors, capable external
+packages, equivalent representations, and authorized alternate resources.
+Do not conclude that a size is infeasible from one implementation's failure.
+
+Limits come only from a fresh resource probe, explicit user operational limits,
+authorized resource configuration, or algorithmic addressability. Record
+machine and user limits, estimated memory, observed smoke memory, and safety
+factor separately. Preserve all candidate decisions in the existing run-local
+`workflow_plan_path`, including observables, physical capabilities,
+environments, rejected alternatives, selected method, reconstruction,
+smoke results, and post-smoke estimates. No model-name or fixed-size routing is
+permitted. Explicitly requested production sizes exclude all other production
+sizes; only the independent minimum-size smoke may run outside that set.
+Explicit and smoke-calibrated resource estimates cannot understate the required
+working-vector, Krylov, eigenstate, or common-basis reconstruction storage.
+Record the actual dimensions and any lower-bound correction in each formula.
+Declare Krylov basis storage with `uses_krylov_basis`, independently of the
+method's display name. The conservative default is true; non-Krylov methods
+declare false and provide explicit memory and work derivations.
+Without requested sizes, start at the smallest legal smoke size,
+seek at least two physically comparable sizes where resources allow, and
+retain the distinction between smoke, observational results, and a size series.
+
+## 11. Git and promotion
 
 - Calculations do not commit or push.
 - `lattice_numerics/work/` and `lattice_numerics/resources/local/` remain
@@ -253,7 +441,15 @@ tracked environment declaration alone does not make it executable.
 - Never promote a run copy, local profile, probe, manifest, diagnostic, log,
   checkpoint, or result.
 
-## 11. Acceptance after tracked changes
+## 12. Acceptance after tracked changes
+
+Assess correct model parsing and request identification; capability-based
+method choice; isolated and validated software; independent small-system
+implementation checks; method-specific resource estimates; actual target
+execution; residual and physical-invariant checks; correct JSON and Markdown
+results; and accurate unfinished-item explanations. A missing model-specific
+tracked program, an external package, or run-local code is not automatically a
+defect. This maintenance request does not itself claim a target calculation.
 
 Run at least:
 

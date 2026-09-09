@@ -90,7 +90,7 @@ end
     "lattice_contract/lattices/honeycomb/lattice.md" => "",
   )
   @test any(
-    issue -> occursin("must cite exactly one lattice_contract lattice.md", issue),
+    issue -> occursin("exactly one lattice-definition file", issue),
     model_contract_issues(without_lattice, known_files),
   )
 
@@ -99,15 +99,18 @@ end
     "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md" => "",
   )
   @test any(
-    issue -> occursin("must cite at least one concrete", issue),
+    issue -> occursin("at least one local-state definition file", issue),
     model_contract_issues(without_local_space, known_files),
   )
 
   nonexistent_reference =
     "lattice_" * "contract/lattices/not_registered/extra.md"
   nonexistent = valid_fixture * "\n" * nonexistent_reference
-  @test "missing contract reference: $(nonexistent_reference)" in
-    model_contract_issues(nonexistent, known_files)
+  @test any(
+    issue -> occursin(nonexistent_reference, issue) &&
+      occursin("does not exist", issue) && occursin("Check the path", issue),
+    model_contract_issues(nonexistent, known_files),
+  )
 
   old_headings = join((
     "## Model metadata",
@@ -123,7 +126,7 @@ end
     "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md",
   ), "\n")
   old_issues = model_contract_issues(old_headings, known_files)
-  @test any(issue -> occursin("missing model heading", issue), old_issues)
+  @test any(issue -> occursin("Missing section:", issue), old_issues)
 
   reordered = replace(
     valid_fixture,
@@ -131,18 +134,21 @@ end
       "## Lattice Reference\n\n## Hamiltonian Metadata";
     count = 1,
   )
-  @test "model headings must appear exactly once in the required order" in
+  @test "The model sections are not in the required order. " *
+    "Reorder them to match MODEL_SPEC.md." in
     model_contract_issues(reordered, known_files)
 
   repeated = valid_fixture * "\n\n## Hamiltonian Metadata\n"
   @test any(
-    issue -> occursin("repeated model heading", issue),
+    issue -> occursin("appears more than once", issue),
     model_contract_issues(repeated, known_files),
   )
 
   unexpected = valid_fixture * "\n\n## Extra Model Section\n"
-  @test "unexpected model heading: ## Extra Model Section" in
-    model_contract_issues(unexpected, known_files)
+  @test any(
+    issue -> occursin("Unexpected section: Extra Model Section.", issue),
+    model_contract_issues(unexpected, known_files),
+  )
 
   for transform in (
     reference -> "../$(reference)",
@@ -165,11 +171,11 @@ end
     )
     false_issues = model_contract_issues(false_references, known_files)
     @test any(
-      issue -> occursin("must cite exactly one lattice_contract lattice.md", issue),
+      issue -> occursin("exactly one lattice-definition file", issue),
       false_issues,
     )
     @test any(
-      issue -> occursin("must cite at least one concrete", issue),
+      issue -> occursin("at least one local-state definition file", issue),
       false_issues,
     )
   end
@@ -204,6 +210,93 @@ end
   invalid_hash = deepcopy(artifact)
   invalid_hash["model_snapshot_sha256"] = "not-a-hash"
   @test_throws ErrorException validate_registered_schema(invalid_hash, schema_path)
+
+  modular_data = LatticeNumericsHarness.assemble_modular_data_series([
+    (
+      size_id = "size-1",
+      shape_family_id = "square family",
+      size_metric_value = 4.0,
+      N_sites = 16,
+      t_candidates = Any[(
+        candidate_id = "candidate-1",
+        matrix = Matrix{ComplexF64}(I, 1, 1),
+        anyon_permutation = [1],
+        canonical_label_order = ["vacuum"],
+        comparison_mode = "DIRECT",
+      )],
+      fusion_classes = String[],
+    ),
+    (
+      size_id = "size-2",
+      shape_family_id = "square family",
+      size_metric_value = 5.0,
+      N_sites = 25,
+      t_candidates = Any[(
+        candidate_id = "candidate-2",
+        matrix = Matrix{ComplexF64}(I, 1, 1),
+        anyon_permutation = [1],
+        canonical_label_order = ["vacuum"],
+        comparison_mode = "DIRECT",
+      )],
+      fusion_classes = String[],
+    ),
+  ])
+  dependence = only(modular_data["size_dependence"])
+  row = only(dependence["rows"])
+  @test dependence["reference_size_id"] == "size-2"
+  @test row["size_id"] == "size-1"
+  @test row["t_status"] == "COMPARED"
+  @test row["t_alignment"]["common_phase_treatment"] == "IDENTIFIED_DIRECT"
+  @test Set(keys(modular_data)) == Set([
+    "per_size_records", "size_dependence", "size_metric",
+    "shape_family_handling", "outcome", "limitations",
+  ])
+  modular_artifact = LatticeNumericsHarness.modular_data_series_envelope(
+    modular_data;
+    metadata = Dict{String, Any}(
+      "artifact_id" => "modular-series.schema-smoke",
+      "run_id" => "schema-smoke",
+      "model_snapshot_sha256" => ZERO_HASH,
+    ),
+    parent_artifacts = Any[Dict{String, Any}(
+      "artifact_type" => "modular-t-v1",
+      "artifact_id" => "modular-t.schema-smoke",
+      "path" => "lattice_numerics/work/schema-smoke/ed/schema-smoke/outputs/modular-t.json",
+      "sha256" => ZERO_HASH,
+    )],
+  )
+  @test isnothing(validate_registered_schema(
+    modular_artifact,
+    joinpath(SCHEMA_ROOT, "modular-data-series-v1.schema.json"),
+  ))
+  @test isnothing(validate_artifact_semantics(modular_artifact))
+  legacy_matrix_stability = deepcopy(modular_artifact)
+  legacy_matrix_stability["data"]["outcome"] = "STABLE"
+  @test_throws ErrorException validate_registered_schema(
+    legacy_matrix_stability,
+    joinpath(SCHEMA_ROOT, "modular-data-series-v1.schema.json"),
+  )
+  legacy_ledger = deepcopy(modular_artifact)
+  legacy_ledger["data"]["legacy_pairwise_ledger"] = Any[]
+  @test_throws ErrorException validate_registered_schema(
+    legacy_ledger,
+    joinpath(SCHEMA_ROOT, "modular-data-series-v1.schema.json"),
+  )
+  inconsistent_distance = deepcopy(modular_artifact)
+  only(only(inconsistent_distance["data"]["size_dependence"])["rows"])[
+    "t_distance"
+  ] = 0.25
+  @test_throws ErrorException validate_artifact_semantics(inconsistent_distance)
+
+  summary_schema = JSON3.read(
+    read(joinpath(SCHEMA_ROOT, "numerical-validation-summary-v1.schema.json"), String),
+    Dict{String, Any},
+  )
+  summary_modular_outcomes = summary_schema["\$defs"]["modularSizeDependence"][
+    "properties"
+  ]["outcome"]["enum"]
+  @test "COMPARED" in summary_modular_outcomes
+  @test !("STABLE" in summary_modular_outcomes)
 end
 
 @testset "model-source conditionals" begin

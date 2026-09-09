@@ -48,19 +48,13 @@ def _bindings(suffix="base"):
     }
 
 
-class _SyntheticStop(RuntimeError):
-    pass
-
-
 class _FakeAdapter:
-    def __init__(self, *, mismatch=False, stop_after_validity=False):
+    def __init__(self, *, mismatch=False):
         self.producer_calls = []
         self.validated = []
         self.reverified = []
         self.sp2_calls = 0
-        self.closed = 0
         self.mismatch = mismatch
-        self.stop_after_validity = stop_after_validity
 
     def guard_paths(self, _output, _prior, _environment):
         pass
@@ -124,16 +118,8 @@ class _FakeAdapter:
         self.sp2_calls += 1
         return []
 
-    def after_validity(self, _output_path, _validity):
-        if self.stop_after_validity:
-            raise _SyntheticStop("synthetic interruption after validity")
-
     def check_current(self, _campaign, _environment):
         pass
-
-    def close(self):
-        self.closed += 1
-
 
 def _prepare_interrupted(prior, campaign, prefix_count=3):
     output = RESUME._require_fresh_output(prior)
@@ -220,12 +206,11 @@ def main():
     named_internal, reachable = _production_local_function_audit(
         original_guard)
     # These two globals are the guard and public route themselves; both have
-    # separate self-binding checks.  The three implementation aliases are
-    # deliberately guarded retained originals, not dynamic call edges.
+    # separate self-binding checks. There are no exported implementation
+    # aliases or separate fake-result producer in the production owner.
     assert reachable - set(named_internal) == {
         "_require_production_callpoints", "build_campaign"}
-    assert set(named_internal) - reachable == {
-        "_BUILD_IMPL", "_PREPARE_IMPL", "_RUN_IMPL"}
+    assert set(named_internal) - reachable == set()
     for name in sorted(named_internal):
         original = getattr(RESUME, name)
         setattr(
@@ -260,6 +245,32 @@ def main():
         _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
     finally:
         RESUME._ProductionAdapter._gate = original_gate
+    for name in ("prepare", "run", "_ProductionAdapter"):
+        original = getattr(RESUME, name)
+        setattr(RESUME, name, lambda *_args: entered.append(name))
+        try:
+            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
+        finally:
+            setattr(RESUME, name, original)
+    for route in (RESUME.prepare, RESUME.run):
+        original = route.__kwdefaults__
+        route.__kwdefaults__ = {**original, "repo": "changed"}
+        try:
+            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
+        finally:
+            route.__kwdefaults__ = original
+    cells = dict(zip(original_guard.__code__.co_freevars,
+                     (cell.cell_contents for cell in original_guard.__closure__)))
+    constant_reader = cells["constants"]
+    constant_cells = dict(zip(constant_reader.__code__.co_freevars,
+        (cell.cell_contents for cell in constant_reader.__closure__)))
+    for name in constant_cells["constant_names"]:
+        original = getattr(RESUME, name)
+        setattr(RESUME, name, "changed")
+        try:
+            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
+        finally:
+            setattr(RESUME, name, original)
     assert entered == []
 
     with tempfile.TemporaryDirectory(
@@ -319,18 +330,17 @@ def main():
         assert not missing_runtime_output.exists()
 
         fresh_adapter = _FakeAdapter()
-        fresh = RESUME._run_prepared(
+        fresh = RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "fresh",
             prior=None, adapter=fresh_adapter)
         assert fresh_adapter.producer_calls == list(RANK4.cohort_ids)
         assert fresh_adapter.reverified == list(RANK4.cohort_ids)
         assert fresh_adapter.sp2_calls == 0
-        assert fresh_adapter.closed == 1
         assert fresh["reused_ring_ids"] == []
 
         prior = _prepare_interrupted(root / "prior", campaign, 3)
         resume_adapter = _FakeAdapter()
-        resumed = RESUME._run_prepared(
+        resumed = RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "resumed",
             prior=prior, adapter=resume_adapter)
         assert resumed["reused_ring_ids"] == list(RANK4.cohort_ids[:3])
@@ -339,13 +349,11 @@ def main():
             (root / "resumed").rglob("partial.bin"))
         assert resume_adapter.reverified == list(RANK4.cohort_ids)
         assert resume_adapter.sp2_calls == 0
-        assert resume_adapter.closed == 1
         # The fake seam writes operational CAMPAIGN/ring checkpoints, but
         # stops before final validity/result/root publication.  Its in-memory
-        # projection remains execution-history free.
-        assert resumed["prepublication_projection_sha256"] == (
-            fresh["prepublication_projection_sha256"])
-        assert fresh["final_scientific_publication_performed"] is False
+        # state agrees in full, without a test-only observation envelope/hash.
+        for key in ("campaign", "complete_rows", "ring_runs", "live_survivors"):
+            assert resumed[key] == fresh[key]
         for output in (root / "fresh", root / "resumed"):
             assert not (output / RESUME.VALIDITY_FILE).exists()
             assert not (output / RESUME.RESULT_FILE).exists()
@@ -353,7 +361,7 @@ def main():
 
         # Exact campaign drift rejects the whole prior, never a subset.
         drift = RESUME.build_campaign(cohort, _bindings("drift"))
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=drift, environment={}, output=root / "drift-output",
             prior=prior, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
@@ -375,7 +383,7 @@ def main():
             handle.write(b"[" if first != b"[" else b"{")
             handle.flush()
             os.fsync(handle.fileno())
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "tamper-output",
             prior=prior, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
@@ -383,14 +391,14 @@ def main():
         # Build another clean interruption for remaining adversarial controls.
         prior2 = _prepare_interrupted(root / "prior2", campaign, 2)
         (prior2 / RESUME.RESULT_FILE).write_bytes(b"terminal")
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "final-output",
             prior=prior2, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
 
         prior3 = _prepare_interrupted(root / "prior3", campaign, 1)
         mismatch_adapter = _FakeAdapter(mismatch=True)
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "mismatch-output",
             prior=prior3, adapter=mismatch_adapter))
         assert mismatch_adapter.sp2_calls == 0
@@ -399,7 +407,7 @@ def main():
         prior4 = _prepare_interrupted(root / "prior4", campaign, 1)
         extra = prior4 / RESUME.RINGS_DIRECTORY / "UNPLANNED"
         extra.mkdir()
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "extra-output",
             prior=prior4, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
@@ -419,21 +427,22 @@ def main():
         RESUME._write_exact_document(
             stopped / RESUME.VALIDITY_FILE, old_validity)
         retry_adapter = _FakeAdapter()
-        retried = RESUME._run_prepared(
+        retried = RESUME._execute_prepublication(
             campaign=campaign, environment={},
             output=root / "retried-after-validity", prior=stopped,
             adapter=retry_adapter)
         assert retry_adapter.producer_calls == []
         assert retry_adapter.reverified == list(RANK4.cohort_ids)
         assert retry_adapter.sp2_calls == 0
-        assert retried["prepublication_projection_sha256"] == (
-            fresh["prepublication_projection_sha256"])
+        assert retried["reused_ring_ids"] == list(RANK4.cohort_ids)
+        for key in ("campaign", "complete_rows", "ring_runs", "live_survivors"):
+            assert retried[key] == fresh[key]
         assert not (root / "retried-after-validity" /
                     RESUME.VALIDITY_FILE).exists()
 
         # No caller-visible publication capability exists.  Even a forged
-        # adapter can emit only authority-false checkpoints and an in-memory
-        # operational observation, never validity/result/root files.
+        # adapter can emit only authority-false checkpoints and return internal
+        # prepublication state, never validity/result/root files.
         assert "_INJECTION_TOKEN" not in vars(RESUME)
         assert not any("publication_capability" in name
                        for name in vars(RESUME))

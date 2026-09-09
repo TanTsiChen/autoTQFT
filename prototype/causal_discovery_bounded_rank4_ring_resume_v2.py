@@ -820,45 +820,6 @@ def _execute_prepublication(
     }
 
 
-def _run_prepared(
-        *, campaign: Mapping[str, Any], environment: Mapping[str, str],
-        output: str | Path, prior: str | Path | None,
-        adapter: Any) -> dict[str, Any]:
-    """Exercise resume, stopping before final validity/result/root publish."""
-    if type(adapter) is _ProductionAdapter:
-        raise BoundedRank4RingResumeRejected(
-            "production adapter is reserved for the sealed public run")
-    try:
-        state = _execute_prepublication(
-            campaign=campaign, environment=environment, output=output,
-            prior=prior, adapter=adapter)
-        projection = {
-            "campaign": _document_reference(state["campaign"]),
-            "ring_complete_references": [
-                _document_reference(row) for row in state["complete_rows"]],
-            "ring_runs": _copy_exact(state["ring_runs"]),
-            "survivor_locators": [
-                _copy_exact(row[0]) for row in state["live_survivors"]],
-        }
-        return {
-            "schema": (
-                "causal-discovery-bounded-rank4-ring-operational-"
-                "observation@v2-in-memory"),
-            "prepublication_projection_sha256": _sha256(
-                CI.canonical_bytes(projection)),
-            "reused_ring_ids": state["reused_ring_ids"],
-            "ring_count": len(state["ring_runs"]),
-            "survivor_count": len(state["live_survivors"]),
-            "final_scientific_publication_performed": False,
-            "scientific_authority": False,
-            "execution_authority": False,
-            "identity_authority": False,
-            "result_authority": False,
-        }
-    finally:
-        adapter.close()
-
-
 class _ProductionAdapter:
     """Thin adapter over existing attempts, deep reopen, C4/C5, and SP2."""
 
@@ -1179,15 +1140,9 @@ def prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
     }
 
 
-def run(
-        *, output_dir, expected_commit, prior_dir=None, repo=COHORT.REPO,
-        environment=None):
-    raise BoundedRank4RingResumeRejected(
-        "unsealed rank4 ring-resume run implementation is not callable")
-
-
-def _seal_production_routes(build_impl, prepare_impl, run_impl):
+def _seal_production_routes(build_impl, prepare_impl):
     """Freeze public routes and their exact operational/scientific leaves."""
+    adapter_type = _ProductionAdapter
     adapter_methods = (
         _ProductionAdapter.guard_paths, _ProductionAdapter.after_validity,
         _ProductionAdapter.run_ring, _ProductionAdapter.validate_ring,
@@ -1195,50 +1150,25 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
         _ProductionAdapter.run_sp2, _ProductionAdapter.check_current,
         _ProductionAdapter.close, _ProductionAdapter._gate,
     )
-    named_internal = (
-        ("_BUILD_IMPL", build_impl), ("_PREPARE_IMPL", prepare_impl),
-        ("_RUN_IMPL", run_impl),
-        ("_sha256", _sha256), ("_copy_exact", _copy_exact),
-        ("_schema_validator", _schema_validator),
-        ("_document_id", _document_id), ("_mint", _mint),
-        ("_validate_document", _validate_document),
-        ("_loads_document", _loads_document),
-        ("_document_reference", _document_reference),
-        ("_no_occurrences", _no_occurrences),
-        ("_occurrence", _occurrence),
-        ("_ring_complete_occurrences", _ring_complete_occurrences),
-        ("_validity_occurrences", _validity_occurrences),
-        ("_result_occurrences", _result_occurrences),
-        ("_root_complete_occurrences", _root_complete_occurrences),
-        ("_profile", _profile), ("_archive_registry", _archive_registry),
-        ("_strict_archive_manifest", _strict_archive_manifest),
-        ("_ring_units", _ring_units),
-        ("_execute_prepublication", _execute_prepublication),
-        ("_run_prepared", _run_prepared),
-        ("_publish_archive", _publish_archive),
-        ("_load_archive", _load_archive),
-        ("_ring_complete_document", _ring_complete_document),
-        ("_validity_document", _validity_document),
-        ("_result_document", _result_document),
-        ("_root_complete_document", _root_complete_document),
-        ("_inventory_tree", _inventory_tree),
-        ("_read_bound_file", _read_bound_file),
-        ("_copy_inventory", _copy_inventory),
-        ("_require_fresh_output", _require_fresh_output),
-        ("_commonpath_contains", _commonpath_contains),
-        ("_guard_production_paths", _guard_production_paths),
-        ("_validate_complete_join", _validate_complete_join),
-        ("_scan_prior", _scan_prior),
-        ("_write_exact_document", _write_exact_document),
-        ("_file_bindings", _file_bindings),
-        ("_runtime_reference", _runtime_reference),
-        ("_production_bindings", _production_bindings),
-        ("_require_clean_exact_commit", _require_clean_exact_commit),
-        ("_source_blind_runtime_environment",
-         _source_blind_runtime_environment),
-    )
+    # Name each actual dependency once. Original public implementations are
+    # closure-local; they do not need exported implementation aliases.
+    named_internal = tuple((name, globals()[name]) for name in """
+        _sha256 _copy_exact _schema_validator _document_id _mint
+        _validate_document _loads_document _document_reference _no_occurrences
+        _occurrence _ring_complete_occurrences _validity_occurrences
+        _result_occurrences _root_complete_occurrences _profile _archive_registry
+        _strict_archive_manifest _ring_units _execute_prepublication
+        _publish_archive _load_archive _ring_complete_document _validity_document
+        _result_document _root_complete_document _inventory_tree _read_bound_file
+        _copy_inventory _require_fresh_output _commonpath_contains
+        _guard_production_paths _validate_complete_join _scan_prior
+        _write_exact_document _file_bindings _runtime_reference
+        _production_bindings _require_clean_exact_commit
+        _source_blind_runtime_environment
+    """.split())
     internal_functions = tuple(
-        expected for _name, expected in named_internal) + adapter_methods
+        expected for _name, expected in named_internal) + (
+            build_impl, prepare_impl, *adapter_methods)
 
     def function_contract(function):
         wrapped = getattr(function, "__wrapped__", None)
@@ -1293,22 +1223,30 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
     expected_contracts = tuple(
         function_contract(function) for function in internal_functions)
     canonical = CI.canonical_bytes
-    expected_constants = canonical({
-        "repo": _REPO, "here": _HERE, "schema_path": _SCHEMA_PATH,
-        "schema_relative": _SCHEMA_RELATIVE,
-        "module_relative": _MODULE_RELATIVE,
-        "document_id_fields": _DOCUMENT_ID_FIELDS,
-        "final_names": sorted(_FINAL_NAMES),
-        "schemas": [CAMPAIGN_SCHEMA, RING_COMPLETE_SCHEMA, VALIDITY_SCHEMA,
-                    RESULT_SCHEMA, ROOT_COMPLETE_SCHEMA],
-        "topology": [CAMPAIGN_DIRECTORY, RINGS_DIRECTORY,
-                     ATTEMPTS_DIRECTORY, RING_COMPLETE_DIRECTORY,
-                     VALIDITY_FILE, RESULT_FILE, ROOT_COMPLETE_DIRECTORY],
-    })
+    constant_names = """
+        _REPO _HERE _SCHEMA_PATH _SCHEMA_RELATIVE _MODULE_RELATIVE
+        _DOCUMENT_ID_FIELDS _FINAL_NAMES CAMPAIGN_SCHEMA RING_COMPLETE_SCHEMA
+        VALIDITY_SCHEMA RESULT_SCHEMA ROOT_COMPLETE_SCHEMA CAMPAIGN_DIRECTORY
+        RINGS_DIRECTORY ATTEMPTS_DIRECTORY RING_COMPLETE_DIRECTORY
+        VALIDITY_FILE RESULT_FILE ROOT_COMPLETE_DIRECTORY
+    """.split()
+
+    def constants():
+        return canonical({
+            name: sorted(globals()[name]) if name == "_FINAL_NAMES" else
+            globals()[name] for name in constant_names})
+
+    expected_constants = constants()
     sealed = {}
     rank4_guard = RANK4._require_production_callpoints
 
     def guard():
+        if (globals().get("_require_production_callpoints") is not guard or
+                globals().get("_ProductionAdapter") is not adapter_type or
+                any(globals().get(name) is not function
+                    for name, function in sealed.items())):
+            raise BoundedRank4RingResumeRejected(
+                "rank4 ring-resume public/adapter binding changed")
         if any(globals().get(name) is not expected
                for name, expected in named_internal):
             raise BoundedRank4RingResumeRejected(
@@ -1322,43 +1260,13 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
             raise BoundedRank4RingResumeRejected(
                 "rank4 ring-resume internal/default binding changed")
         current_public_contracts = tuple(
-            (function, function.__code__, function.__defaults__,
-             None if function.__kwdefaults__ is None else
-             tuple(sorted(function.__kwdefaults__.items())))
-            for function in public_functions)
+            function_contract(function) for function in public_functions)
         if current_public_contracts != expected_public_contracts:
             raise BoundedRank4RingResumeRejected(
                 "rank4 ring-resume public/default binding changed")
-        current_constants = canonical({
-            "repo": _REPO, "here": _HERE, "schema_path": _SCHEMA_PATH,
-            "schema_relative": _SCHEMA_RELATIVE,
-            "module_relative": _MODULE_RELATIVE,
-            "document_id_fields": _DOCUMENT_ID_FIELDS,
-            "final_names": sorted(_FINAL_NAMES),
-            "schemas": [CAMPAIGN_SCHEMA, RING_COMPLETE_SCHEMA,
-                        VALIDITY_SCHEMA, RESULT_SCHEMA, ROOT_COMPLETE_SCHEMA],
-            "topology": [CAMPAIGN_DIRECTORY, RINGS_DIRECTORY,
-                         ATTEMPTS_DIRECTORY, RING_COMPLETE_DIRECTORY,
-                         VALIDITY_FILE, RESULT_FILE, ROOT_COMPLETE_DIRECTORY],
-        })
-        if current_constants != expected_constants or any((
-                globals().get("_require_production_callpoints") is not guard,
-                globals().get("build_campaign") is not sealed["build"],
-                globals().get("prepare") is not sealed["prepare"],
-                globals().get("run") is not sealed["run"],
-                globals().get("_PRODUCTION_BUILD_CAMPAIGN") is not
-                    sealed["build"],
-                globals().get("_PRODUCTION_PREPARE") is not sealed["prepare"],
-                globals().get("_PRODUCTION_RUN") is not sealed["run"],
-                globals().get("_PRODUCTION_RUN_PREPARED") is not _run_prepared,
-                globals().get("_PRODUCTION_ADAPTER") is not _ProductionAdapter,
-                globals().get("_PRODUCTION_ADAPTER_AFTER_VALIDITY") is not
-                    adapter_methods[1],
-                globals().get("_PRODUCTION_ADAPTER_GATE") is not
-                    adapter_methods[-1],
-        )):
+        if constants() != expected_constants:
             raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume public/constant binding changed")
+                "rank4 ring-resume constant binding changed")
         rank4_guard()
 
     def public_build(cohort, bindings):
@@ -1428,27 +1336,14 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
             "reused_ring_ids": state["reused_ring_ids"],
         }
 
-    sealed.update({
-        "build": public_build, "prepare": public_prepare, "run": public_run})
+    sealed.update({"build_campaign": public_build,
+                   "prepare": public_prepare, "run": public_run})
     public_functions = (
         public_build, public_prepare, public_run, publish_state)
     expected_public_contracts = tuple(
-        (function, function.__code__, function.__defaults__,
-         None if function.__kwdefaults__ is None else
-         tuple(sorted(function.__kwdefaults__.items())))
-        for function in public_functions)
+        function_contract(function) for function in public_functions)
     return guard, public_build, public_prepare, public_run
 
 
-_BUILD_IMPL = build_campaign
-_PREPARE_IMPL = prepare
-_RUN_IMPL = run
 (_require_production_callpoints, build_campaign, prepare, run) = (
-    _seal_production_routes(_BUILD_IMPL, _PREPARE_IMPL, _RUN_IMPL))
-_PRODUCTION_BUILD_CAMPAIGN = build_campaign
-_PRODUCTION_RUN_PREPARED = _run_prepared
-_PRODUCTION_PREPARE = prepare
-_PRODUCTION_RUN = run
-_PRODUCTION_ADAPTER = _ProductionAdapter
-_PRODUCTION_ADAPTER_AFTER_VALIDITY = _ProductionAdapter.after_validity
-_PRODUCTION_ADAPTER_GATE = _ProductionAdapter._gate
+    _seal_production_routes(build_campaign, prepare))

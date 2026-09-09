@@ -162,6 +162,51 @@ end
         1+sqrt(Verify.QQb(2)))==1+Verify.Nemo.gen(embedded)
     @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)))===nothing
     @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)))===nothing
+    basis=[one(embedded),Verify.Nemo.gen(embedded)]
+    basis_images=C->[C(1),C(sqrt(Verify.QQb(2)))]
+    recognize=CF._basis_recognizer(basis,basis_images)
+    @test recognize(embedded,sqrt(Verify.QQb(2)),1/sqrt(Verify.QQb(2)))==basis[2]/2
+    @test recognize(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(5)))===nothing
+    @test recognize(embedded,-sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+    @test CF._basis_recognizer([basis[1],basis[2]+1],basis_images)(
+        embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+    failure_events=Any[]
+    @test_throws ErrorException CF._basis_recognizer(basis,C->error("bad basis proposal"))(
+        embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2));
+        progress=(phase,kind,id,ordinal,count,state;message=nothing)->push!(failure_events,(phase,state)))
+    @test failure_events==[("COEFFICIENT_HOME_BASIS_RECOGNITION","STARTED"),
+        ("COEFFICIENT_HOME_BASIS_RECOGNITION","FAILED")]
+    @test CF.relative_coefficient_home(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),
+        [sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3))];basis=basis,basis_images=basis_images)===nothing
+    # Include a nonreal coefficient but omit its conjugate from the input F
+    # map. The verifier must obtain that actual conjugate itself, not infer it
+    # from isometry or from a category equation it is about to check.
+    complex_values=[Verify.QQb(0),Verify.QQb(1),sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)),
+        -sqrt(Verify.QQb(-1)),sqrt(Verify.QQb(-2)),-sqrt(Verify.QQb(-2))]
+    complex_F=Dict(:control=>Dict(i=>v for (i,v) in enumerate(complex_values[1:4])))
+    for observer in (nothing,(args...;kwargs...)->error("broken basis observer"))
+        proposed=CF.relative_coefficient_home(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)),
+            complex_values;basis=basis,basis_images=basis_images,progress=observer)
+        @test proposed!==nothing && proposed.descriptor===nothing
+        image=Verify._matrix_coefficient_image(complex_F;coefficient_home=proposed)
+        @test all(CF.embedded_value_equals(image.field,image.embedding_root,c,v)
+            for (v,c) in image.values)
+        @test image.conjugates[image.values[sqrt(Verify.QQb(-1))]]==
+            image.values[-sqrt(Verify.QQb(-1))]
+        for damage in (:missing_conjugate,:wrong_conjugate,:wrong_parent,:wrong_embedding,:not_a_field)
+            coordinates=copy(proposed.val2field)
+            field,root=proposed.field,proposed.embedding_root
+            imaginary=sqrt(Verify.QQb(-1))
+            damage==:missing_conjugate && delete!(coordinates,-imaginary)
+            damage==:wrong_conjugate && (coordinates[-imaginary]=coordinates[imaginary])
+            damage==:wrong_parent && (coordinates[imaginary]=one(embedded))
+            damage==:wrong_embedding && (root=merge(root,(generator=sqrt(Verify.QQb(3)),)))
+            damage==:not_a_field && ((field,root)=(split_relative,
+                (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2)))))
+            bad=CF.CoefficientHome(proposed.route,field,root,coordinates,nothing)
+            @test_throws ErrorException Verify._matrix_coefficient_image(complex_F;coefficient_home=bad)
+        end
+    end
     reduced_events=Any[]
     observe_reduced(args...;kwargs...)=push!(reduced_events,(args,kwargs))
     # A nonintegral quadratic sector, repeated conjugate/sign variants and
@@ -645,46 +690,44 @@ end
         @test broken == ordinary
     end
 
-    # Exercise the entire matrix kernel over a genuine quadratic tower, even
-    # though this small category does not select the large-block field route.
+    # Compare the complete public verifier, including original completeness and
+    # rigidity, with QQBar. A supplied image must not select fewer equations.
     ising,_,_=build_spec(2)
     ising["indexing"]="multiplicity@v2"
     ising["F"]=Dict(key*"|1|1|1|1"=>value for (key,value) in ising["F"])
     ising["R"]=Dict(key*"|1|1"=>value for (key,value) in ising["R"])
     _with_spec(ising) do path
         loaded=Verify._load_matrix_spec_envelope(path)
-        @test Verify._verify_fusion_category_v2_loaded(loaded)[1]==:PROVED
+        ordinary=Verify.verify_fusion_category_v2(path)
+        @test ordinary[1]==:PROVED
         base,base_gen=Verify.Nemo.number_field(x^2-3,"base";cached=false)
-        polynomials,tower_x=Verify.Nemo.polynomial_ring(base,"tower")
-        tower,tower_gen=Verify.Nemo.number_field(tower_x^2-2,"tower";cached=false)
-        embedding=(base=sqrt(Verify.QQb(3)),generator=sqrt(Verify.QQb(2)))
-        @test CF.is_faithful_embedding(tower,embedding)
         original=unique([v for block in values(loaded.data[4]) for v in values(block)])
-        mapped=Dict{Verify.QQBarFieldElem,typeof(tower_gen)}()
-        for value in unique(vcat(original,[Verify.QQb(0),Verify.QQb(1)]))
-            coordinate=CF._recognize_coordinate(base,embedding.base,value)
-            mapped[value]=coordinate===nothing ?
-                tower_gen*CF._recognize_coordinate(base,embedding.base,value/embedding.generator) :
-                tower(coordinate)
-            @test CF.embedded_value_equals(tower,embedding,mapped[value],value)
-            @test isreal(value)
+        inputs=unique(vcat(original,conj.(original),[Verify.QQb(0),Verify.QQb(1)]))
+        proposed=CF.relative_coefficient_home(base,sqrt(Verify.QQb(3)),sqrt(Verify.QQb(2)),inputs;
+            basis=[one(base),base_gen],basis_images=C->[C(1),C(sqrt(Verify.QQb(3)))])
+        events=Any[]
+        @test Verify.verify_fusion_category_v2(path;coefficient_home=proposed,
+            progress=e->push!(events,e))==ordinary
+        @test Verify.verify_fusion_category_v2(path;coefficient_home=proposed,
+            progress=_event->error("broken relative matrix observer"))==ordinary
+        reference_events=Any[]
+        Verify.verify_fusion_category_v2(path;progress=e->push!(reference_events,e))
+        for phase in ("MATRIX_ASSOCIATOR_INVERTIBILITY","MATRIX_PENTAGON")
+            actual=only(e for e in events if e.phase==phase && e.state=="RETURNED")
+            expected=only(e for e in reference_events if e.phase==phase && e.state=="RETURNED")
+            @test actual.completed==actual.total==expected.completed==expected.total
         end
-        table=Dict(key=>Dict(index=>mapped[value] for (index,value) in block)
-            for (key,block) in loaded.data[4])
-        conjugates=Dict(value=>value for value in values(mapped))
-        for damaged in (false,true)
-            current=Dict(key=>copy(block) for (key,block) in table)
-            if damaged
-                key,index=first([(key,index) for (key,block) in loaded.data[4]
-                    for (index,value) in block if abs(value)==inverse_sqrt_two])
-                current[key][index]*=2
-                conjugates[current[key][index]]=current[key][index]
+        key=first(k for (k,v) in ising["F"] if abs(Verify.rebuild_algnum(v))==inverse_sqrt_two)
+        for damage in (:missing,:rigidity,:equation)
+            changed=deepcopy(ising)
+            damage==:missing && delete!(changed["F"],key)
+            damage==:rigidity && (changed["F"][key]=Dict("rat"=>[0,1]))
+            damage==:equation && (changed["F"][key]=Dict("rat"=>[1,1]))
+            _with_spec(changed) do changed_path
+                result=Verify.verify_fusion_category_v2(changed_path)
+                @test result[1] in (:INPUT_INCOMPLETE,:DISPROVED)
+                @test Verify.verify_fusion_category_v2(changed_path;coefficient_home=proposed)==result
             end
-            transported=merge(loaded,(data=(loaded.data[1:3]...,current,loaded.data[5]),))
-            result=Verify._verify_matrix_equations(transported,tower,conjugates)
-            @test result[1]==(damaged ? :DISPROVED : :PROVED)
-            @test Verify._verify_matrix_equations(transported,tower,conjugates;
-                progress=_event->error("broken relative matrix observer"))==result
         end
     end
 

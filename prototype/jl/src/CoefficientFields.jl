@@ -1098,36 +1098,10 @@ function _reduced_quadratic_home(ordered, minimal_polynomials;
     root=ordered[selected]+first(ordered)
     Nemo.degree(root)<=48 || return nothing
     K,root,_=_reduce_embedded_generator(root;progress=progress,unit_id="reduced-base")
+    proposed=_quadratic_coordinates(K,root,ordered,minimal_polynomials;progress=progress)
+    proposed===nothing && return nothing
+    coordinates,radical,square=proposed
     R,t=Nemo.polynomial_ring(K,"t")
-    coordinates=Dict{Nemo.QQBarFieldElem,Any}()
-    radical=square=nothing
-    # A previous exact hit predicts only which route to try first for another
-    # conjugate of that minimal polynomial. It never decides membership.
-    sectors=Dict{typeof(first(minimal_polynomials)),Bool}()
-    for (ordinal,(value,polynomial)) in enumerate(zip(ordered,minimal_polynomials))
-        options=get(sectors,polynomial,false) ? (true,false) : (false,true)
-        found=false
-        for quadratic in options
-            quadratic && radical===nothing && continue
-            target=quadratic ? value/radical : value
-            coordinate=_recognize_coordinate(K,root,target;progress=progress,
-                unit_id=quadratic ? "quadratic-coordinate" : "base-coordinate",
-                ordinal=ordinal,count=length(ordered))
-            coordinate===nothing && continue
-            coordinates[value]=quadratic ? coordinate*t : R(coordinate)
-            sectors[polynomial]=quadratic
-            found=true
-            break
-        end
-        found && continue
-        radical===nothing || return nothing
-        square=_recognize_coordinate(K,root,value^2;progress=progress,
-            unit_id="quadratic-square",ordinal=ordinal,count=length(ordered))
-        square===nothing && return nothing
-        radical=value
-        coordinates[value]=t
-        sectors[polynomial]=true
-    end
     if radical===nothing
         return CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,K,root,
             Dict{Nemo.QQBarFieldElem,Any}(v=>Nemo.coeff(p,0) for (v,p) in coordinates),
@@ -1152,6 +1126,101 @@ function _reduced_quadratic_home(ordered, minimal_polynomials;
     end
     relative_coefficient_home(K,root,(t-offset)^2-slope^2*square,relative_root,
         coordinates;progress=progress,descriptor=descriptor)
+end
+
+function _quadratic_coordinates(K,root,ordered,minimal_polynomials;
+        radical=nothing,square=nothing,recognize=_recognize_coordinate,progress=nothing)
+    R,t=Nemo.polynomial_ring(K,"t")
+    coordinates=Dict{Nemo.QQBarFieldElem,Any}()
+    # A previous exact hit predicts only which route to try first for another
+    # conjugate of that minimal polynomial. It never decides membership.
+    sectors=Dict{Nemo.QQPolyRingElem,Bool}()
+    for (ordinal,(value,polynomial)) in enumerate(zip(ordered,minimal_polynomials))
+        options=get(sectors,polynomial,false) ? (true,false) : (false,true)
+        found=false
+        for quadratic in options
+            quadratic && radical===nothing && continue
+            target=quadratic ? value/radical : value
+            coordinate=recognize(K,root,target;progress=progress,
+                unit_id=quadratic ? "quadratic-coordinate" : "base-coordinate",
+                ordinal=ordinal,count=length(ordered))
+            coordinate===nothing && continue
+            coordinates[value]=quadratic ? coordinate*t : R(coordinate)
+            sectors[polynomial]=quadratic
+            found=true
+            break
+        end
+        found && continue
+        radical===nothing || return nothing
+        square=recognize(K,root,value^2;progress=progress,
+            unit_id="quadratic-square",ordinal=ordinal,count=length(ordered))
+        square===nothing && return nothing
+        radical=value
+        coordinates[value]=t
+        sectors[polynomial]=true
+    end
+    coordinates,radical,square
+end
+
+"""Propose coordinates using a short basis instead of a tall power basis.
+
+The basis and its numerical images are untrusted search aids. Each LLL hit
+must pass exact embedded equality; a bounded miss proves no non-membership.
+Only the numeric basis is reused within this call, never across executions.
+"""
+function _basis_recognizer(basis,basis_images)
+    approximations=Dict{Int,Any}()
+    function recognize(K,root,value;progress=nothing,unit_id="basis-value",ordinal=1,count=1)
+        polynomial=Nemo.minpoly(parent(Nemo.defining_polynomial(K)),value)
+        Nemo.degree(polynomial)==1 && return K(-Nemo.coeff(polynomial,0)/Nemo.coeff(polynomial,1))
+        for bits in (256,512,1024)
+            started=time_ns()
+            phase="COEFFICIENT_HOME_BASIS_RECOGNITION"
+            _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"STARTED";
+                message="basis_size=$(length(basis)) precision_bits=$bits")
+            candidate=try
+                C=Nemo.AcbField(2*bits+64;cached=false)
+                balls=get!(() -> basis_images(C),approximations,bits)
+                length(balls)==length(basis) || error("coefficient basis/image sizes differ")
+                relation=Nemo.lindep(vcat(balls,[C(value)]),bits)
+                proposal=iszero(last(relation)) ? nothing :
+                    sum((K(relation[i])*basis[i] for i in eachindex(basis));init=K(0)) / -K(last(relation))
+                proposal!==nothing && embedded_value_equals(K,root,proposal,value) ? proposal : nothing
+            catch
+                _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"FAILED")
+                rethrow()
+            end
+            _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"RETURNED";
+                message="recognized=$(candidate!==nothing) precision_bits=$bits elapsed_ns=$(time_ns()-started)")
+            candidate===nothing || return candidate
+        end
+        nothing
+    end
+end
+
+"""Try a supplied base/basis and homogeneous quadratic sector for all values.
+
+This process-local proposal neither persists partial arithmetic nor selects a
+category family. A miss returns nothing, not a category or membership verdict.
+The existing explicit-coordinate owner checks the entire successful image.
+"""
+function relative_coefficient_home(K,root,radical,values;basis,basis_images,progress=nothing)
+    is_faithful_embedding(K,root) || error("proposed coefficient base is not faithful")
+    !iszero(radical) || error("proposed coefficient radical is zero")
+    length(basis)==Nemo.degree(K) && all(parent(v)===K for v in basis) ||
+        error("proposed coefficient basis has the wrong size or parent")
+    recognize=_basis_recognizer(basis,basis_images)
+    square=recognize(K,root,radical^2;progress=progress,unit_id="quadratic-square")
+    square===nothing && return nothing
+    ordered=unique(collect(values))
+    polynomials=[Nemo.minpoly(parent(Nemo.defining_polynomial(K)),v) for v in ordered]
+    proposed=_quadratic_coordinates(K,root,ordered,polynomials;
+        radical=radical,square=square,recognize=recognize,progress=progress)
+    proposed===nothing && return nothing
+    coordinates,_,_=proposed
+    P,t=Nemo.polynomial_ring(K,"t")
+    relative_coefficient_home(K,root,t^2-square,radical,coordinates;
+        descriptor=false,keep_relative=true,progress=progress)
 end
 
 """Exact coefficient-home construction using relative extensions.

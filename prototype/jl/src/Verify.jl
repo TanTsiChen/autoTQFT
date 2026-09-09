@@ -681,7 +681,7 @@ const _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION = 16
 function _verify_fusion_category_v2_loaded(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
-        progress = nothing)
+        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -762,8 +762,8 @@ function _verify_fusion_category_v2_loaded(
         sum(BigInt(Nv(a,b,e)) * Nv(e,c,d) for e in labels) >=
             _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
         for a in labels, b in labels, c in labels, d in labels)
-    if large
-        image = _matrix_coefficient_image(FM; progress=progress)
+    if large || coefficient_home!==nothing
+        image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
         mapped = Dict(key => Dict(index => image.values[value]
             for (index,value) in block) for (key,block) in FM)
         transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
@@ -777,9 +777,11 @@ end
 
 The shared constructor proposes coordinates. Irreducibility, the exact
 primitive-root equation and every original QQBar image are checked here before
-number-field zero tests may decide any matrix equation.
+number-field zero tests may decide any matrix equation. A supplied process-local
+CoefficientHome is equally untrusted; it bypasses only field rediscovery.
 """
-function _matrix_coefficient_image(FM; progress=nothing)
+function _matrix_coefficient_image(FM; progress=nothing,
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     original = unique([value for block in values(FM) for value in values(block)])
     inputs = unique(vcat(original, conj.(original), [QQb(0),QQb(1)]))
     started = time_ns()
@@ -791,8 +793,8 @@ function _matrix_coefficient_image(FM; progress=nothing)
             elapsed_nanoseconds=Int(time_ns()-started),
             scientific_authority=false, execution_authority=false,
             resume_authority=false, standalone_authority=false))
-    home = CoefficientFields.relative_coefficient_home(inputs;
-        progress=native_progress,reduced=true,descriptor=false,keep_relative=true)
+    home = coefficient_home===nothing ? CoefficientFields.relative_coefficient_home(inputs;
+        progress=native_progress,reduced=true,descriptor=false,keep_relative=true) : coefficient_home
     original_field = home.field === nothing ? Nemo.QQ : home.field
     field = original_field
     embedding_root = home.embedding_root
@@ -854,6 +856,7 @@ function _matrix_coefficient_image(FM; progress=nothing)
                 error("matrix field omitted an exact coefficient")
             original_field(-Nemo.coeff(polynomial,0)/Nemo.coeff(polynomial,1))
         end
+        parent(coordinate)===original_field || error("matrix coefficient has another field parent")
         if to_original !== nothing
             transformed=Hecke.preimage(to_original,coordinate)
             to_original(transformed)==coordinate ||
@@ -1073,7 +1076,8 @@ function _verify_matrix_equations(
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
-function verify_fusion_category_v2(path; progress = nothing)
+function verify_fusion_category_v2(path; progress = nothing,
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     loaded, input_error =
         _safe_load(
             input_path -> _load_matrix_spec_envelope(
@@ -1081,7 +1085,7 @@ function verify_fusion_category_v2(path; progress = nothing)
             path)
     input_error === nothing || return input_error
     _verify_fusion_category_v2_loaded(
-        loaded; progress = progress)
+        loaded; progress = progress, coefficient_home=coefficient_home)
 end
 
 """Process-local binding of one loaded scalar envelope to a proved based ring."""

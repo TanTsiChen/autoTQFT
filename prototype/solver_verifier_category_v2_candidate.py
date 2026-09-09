@@ -1016,6 +1016,98 @@ def loads_selected_scope(raw):
     return _loads(raw, validate_selected_scope)
 
 
+def plan_selected_partition(subjects, pair_dispositions):
+    """Request one missing exact pair, or build a finite selected partition.
+
+    Process canonical subject order, joining through the first available
+    equivalence edge; otherwise require distinctness from every class anchor.
+    The caller owns the complete selected denominator and qualified pair
+    evidence. This planner runs no kernel and grants no additional authority.
+    """
+    scope = build_selected_scope(tuple(subjects))
+    members = scope["canonical_identity"]["payload"]["members"]
+    by_key = {member["subject_key"]: member for member in members}
+    pairs, equivalent = {}, set()
+    for pair in pair_dispositions:
+        validate_pair_disposition(pair)
+        key = _pair_endpoints(pair)
+        disposition = pair["canonical_identity"]["payload"]["disposition"]
+        if disposition not in ("EQUIVALENT", "DISTINCT"):
+            raise CategoryV2CandidateRejected("partition plan needs terminal pairs")
+        if key in pairs:
+            raise CategoryV2CandidateRejected("partition plan repeats a pair")
+        pairs[key] = pair
+        if disposition == "EQUIVALENT":
+            equivalent.add(key)
+    _validate_pair_subject_scope_binding(scope, pairs.values())
+
+    # Check the entire supplied graph, including edges beyond the next request.
+    parent = {key: key for key in by_key}
+
+    def find(key):
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    for left, right in equivalent:
+        left, right = find(left), find(right)
+        parent[max(left, right)] = min(left, right)
+    for left, right in pairs.keys() - equivalent:
+        if find(left) == find(right):
+            raise CategoryV2CandidateRejected(
+                "terminal distinctness contradicts the equivalence closure")
+
+    classes, required = [], []
+
+    def result(processed, next_pair=None):
+        class_keys = tuple(tuple(group) for group in classes)
+        required_pairs = tuple(pairs[key] for key in required)
+        return {
+            "status": "COMPLETE" if next_pair is None else "PAIR_REQUIRED",
+            "selected_scope": scope,
+            "selected_member_count": len(members),
+            "processed_member_count": processed,
+            "classes": class_keys,
+            "required_pair_keys": tuple(required),
+            "required_pair_dispositions": required_pairs,
+            "terminal_input_pair_count": len(pairs),
+            "next_pair": next_pair,
+            "partition": (build_partition(scope, class_keys, required_pairs)
+                          if next_pair is None else None),
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "category_identity_authority": False,
+            "global_quotient_authority": False,
+            "census_authority": False,
+            "release_authority": False,
+            "writer_authority": False,
+            "product_authority": False,
+        }
+
+    # Classes remain equivalence-connected; distinct anchor edges separate
+    # every two classes. The full-graph check above therefore also excludes
+    # contradictions within/across assigned classes, without rescanning them.
+    for ordinal, key in enumerate(by_key):
+        edges = [((prior, key), index)
+                 for index, group in enumerate(classes) for prior in group
+                 if (prior, key) in equivalent]
+        if edges:
+            edge, index = min(edges)
+            classes[index].append(key)
+            required.append(edge)
+            continue
+        anchor_edges = [(group[0], key) for group in classes]
+        for edge in anchor_edges:
+            if edge not in pairs:
+                # Do not retain tentative distinct edges for an unassigned member.
+                return result(ordinal, tuple(by_key[value] for value in edge))
+        required.extend(anchor_edges)
+        classes.append([key])
+    return result(len(members))
+
+
 def _pair_endpoints(pair):
     subjects = pair["canonical_identity"]["payload"]["subjects"]
     return tuple(subject["subject_key"] for subject in subjects)

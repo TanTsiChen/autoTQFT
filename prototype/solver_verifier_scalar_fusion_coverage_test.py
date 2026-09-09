@@ -3,10 +3,12 @@
 import copy
 import os
 import pickle
+import subprocess
 import tempfile
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
+from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
@@ -42,6 +44,16 @@ def main():
             "solver_verifier_scalar_fusion_coverage_test: runtime "
             "unavailable; no scientific verdict")
         return
+    # A shared process entry must never infer or fall back to another science
+    # profile, including when no valid mathematical inputs were supplied.
+    driver = os.path.join(
+        os.path.dirname(__file__), "jl", "scientific_scalar_coverage_driver.jl")
+    invalid_profile = subprocess.run(
+        [os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no",
+         driver, "joint", *["unused"] * 6],
+        capture_output=True, check=False)
+    assert invalid_profile.returncode != 0
+    assert b"usage: scientific_scalar_coverage_driver.jl" in invalid_profile.stderr
     presentation_profile = "complete-exact-scalar-presentation@v1"
     rank_one = {
         "schema": "spec@v3",
@@ -167,6 +179,17 @@ def main():
     assert kernel["category_identity_computed"] is False
     rejects(lambda: pickle.dumps(execution), "a serializable execution")
     rejects(lambda: copy.copy(execution), "a copyable execution")
+    for mutation in (
+            lambda value: value.update(outcome="UNRESOLVED"),
+            lambda value: value.update(coverage_route="UNKNOWN"),
+            lambda value: value.update(solution_family_coverage_replayed=False)):
+        changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
+        rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, changed),
+            "hash-consistent coverage evidence contradicting its kernel")
+    primary_evidence = CONTRACT.ReceiptEvidence(object_receipt,
+        ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
+    rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, primary_evidence),
+        "primary object evidence substituted for family coverage")
 
     proposed_quotient = (
         POST_QUOTIENT.propose_scalar_fusion_quotient_candidate(

@@ -11,18 +11,16 @@ import functools
 import hashlib
 import os
 import subprocess
-import tempfile
 
 import jsonschema
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.backends import julia_process as BACKEND
 
 import canonical_identity as CI
-import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_solution_domain as DOMAIN
-import theory_candidate as CANDIDATE
 
 
 CANDIDATE_SCHEMA = (
@@ -67,12 +65,14 @@ _SCHEMA_PATH = os.path.join(
     "scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json")
 
 _COMPONENT_FILES = (
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
+    "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_scalar_braiding_coverage.py",
     "prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_braided_child_executor.py",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
-    "prototype/solver_verifier_empty_solution_domain.py",
     "prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json",
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
@@ -87,7 +87,7 @@ _COMPONENT_FILES = (
     "prototype/exact_runtime_attestation.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_scalar_braiding_coverage_driver.jl",
+    "prototype/jl/scientific_scalar_coverage_driver.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
@@ -398,15 +398,32 @@ def _validated_parent_request(
 def build_scalar_braiding_coverage_candidate(
         request, fusion_parent_subject, fusion_parent_receipt,
         proposal_references_in_solver_order, hexagon_coverage,
-        witness_bytes_by_logical_name):
-    """Freeze one untrusted nonempty per-F R-family coverage candidate."""
+        witness_bytes_by_logical_name, *, empty_locus=False):
+    """Freeze an untrusted per-F R candidate with an explicit empty profile.
+
+    Empty and nonempty claims share their existing byte contract, not their
+    mathematical proposition or executor. An absent proposal is not evidence
+    of emptiness; that profile still requires its full exact witness replay.
+    """
+    if not isinstance(empty_locus, bool):
+        raise ScalarBraidingCoverageRejected("empty-locus selection must be boolean")
     request_body, parent_receipt_reference = _validated_parent_request(
         request, fusion_parent_subject, fusion_parent_receipt,
-        "enumerate_declared_finite_solution_domain")
+        {"propose_empty_domain_certificate", "enumerate_declared_finite_solution_domain"}
+        if empty_locus else "enumerate_declared_finite_solution_domain")
     if not isinstance(proposal_references_in_solver_order, (list, tuple)) or (
-            not proposal_references_in_solver_order):
+            bool(proposal_references_in_solver_order) == empty_locus):
         raise ScalarBraidingCoverageRejected(
-            "positive R-family coverage requires materialized children")
+            "R proposal count differs from the selected empty/nonempty profile")
+    if empty_locus:
+        expected_route = (
+            "exact-scalar-hexagon-emptiness@v1"
+            if request_body["query_kind"] == "propose_empty_domain_certificate"
+            else "scalar-hexagon-enumeration-normal-return-batch@v1")
+        if (request_body["solver_route_profile"] != expected_route or
+                request_body["equivalence_profile"] != "joint-fr-equivalence@v1"):
+            raise ScalarBraidingCoverageRejected(
+                "empty R-locus request changed its exact route or equivalence scope")
     proposals = []
     for index, reference in enumerate(
             proposal_references_in_solver_order, 1):
@@ -421,6 +438,9 @@ def build_scalar_braiding_coverage_candidate(
         })
     route, coverage = _normalized_coverage(
         hexagon_coverage, len(proposals))
+    if empty_locus and route != "replayed_hexagon_empty_witness":
+        raise ScalarBraidingCoverageRejected(
+            "empty R-locus coverage requires a replayed exact emptiness witness")
     if not isinstance(witness_bytes_by_logical_name, dict):
         raise ScalarBraidingCoverageRejected(
             "braiding coverage requires an exact witness byte map")
@@ -479,81 +499,6 @@ def build_scalar_braiding_coverage_candidate(
     return validate_scalar_braiding_coverage_candidate(document)
 
 
-def build_scalar_braiding_empty_candidate(
-        request, fusion_parent_subject, fusion_parent_receipt,
-        hexagon_coverage, witness_bytes_by_logical_name):
-    """Freeze an untrusted exact claim that one proved F parent has no R child."""
-    request_body, parent_receipt_reference = _validated_parent_request(
-        request, fusion_parent_subject, fusion_parent_receipt,
-        {
-            "propose_empty_domain_certificate",
-            "enumerate_declared_finite_solution_domain",
-        })
-    expected_route = (
-        "exact-scalar-hexagon-emptiness@v1"
-        if request_body["query_kind"] == "propose_empty_domain_certificate"
-        else "scalar-hexagon-enumeration-normal-return-batch@v1")
-    if (
-            request_body["solver_route_profile"] != expected_route or
-            request_body["equivalence_profile"] != "joint-fr-equivalence@v1"):
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus request changed its exact route or equivalence scope")
-    route, coverage = _normalized_coverage(hexagon_coverage, 0)
-    if route != "replayed_hexagon_empty_witness":
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus coverage requires a replayed exact emptiness witness")
-    if not isinstance(witness_bytes_by_logical_name, dict):
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus coverage requires an exact witness byte map")
-    witness = coverage["witness"]
-    logical_name = witness["file"]
-    if set(witness_bytes_by_logical_name) != {logical_name}:
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus witness byte map differs from its exact proof")
-    raw = witness_bytes_by_logical_name[logical_name]
-    _validate_exact_json_bytes(raw, "empty R-locus witness")
-    if _sha256(raw) != witness["sha256"]:
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus witness bytes differ from their proof reference")
-    witness_rows = [{
-        "logical_name": logical_name,
-        "witness_kind": witness["kind"],
-        "artifact": CONTRACT.artifact_reference(
-            _witness_artifact_id(logical_name, witness["sha256"]),
-            "exact-polynomial-witness@v1", raw),
-    }]
-    body = {
-        "authority": CANDIDATE_AUTHORITY,
-        "solver_request": CONTRACT.document_reference(request),
-        "fusion_parent_subject": _copy_exact(fusion_parent_subject),
-        "fusion_parent_receipt": parent_receipt_reference,
-        "exact_coordinate_domain": _copy_exact(
-            request_body["exact_coordinate_domain"]),
-        "presentation_profile": request_body["presentation_profile"],
-        "member_proposition_profile": request_body["target_profile"],
-        "solver_route_profile": request_body["solver_route_profile"],
-        "coverage_domain_profile": COVERAGE_DOMAIN_PROFILE,
-        "coverage_route": route,
-        "proposal_bindings": [],
-        "coverage": coverage,
-        "witness_artifacts": witness_rows,
-        "scientific_verdict": "NONE",
-        "solution_family_exhaustion_authority": False,
-        "exact_equivalence_authority": False,
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    document = {
-        "schema": CANDIDATE_SCHEMA,
-        "canonicalizer": CANDIDATE_CANONICALIZER,
-        "digest_algorithm": CANDIDATE_DIGEST_ALGORITHM,
-        "candidate_id": _candidate_id(body),
-        "body": body,
-    }
-    return validate_scalar_braiding_coverage_candidate(document)
 
 
 def loads_exact_scalar_braiding_coverage_candidate(raw_bytes):
@@ -569,26 +514,6 @@ def candidate_reference(candidate):
         candidate["candidate_id"], CANDIDATE_SCHEMA, raw)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-scalar-braiding-coverage-component@v1",
-        relative,
-        _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "scalar-braiding-coverage-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -599,7 +524,8 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(
+                relative, raw, profile="scalar-braiding-coverage"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -641,21 +567,6 @@ def _implementation_snapshot():
     return document, raw, reference, closure, raw_by_file
 
 
-def _scrubbed_environment(environment, implementation_snapshot):
-    clean = dict(os.environ if environment is None else environment)
-    registry_raw = implementation_snapshot[
-        "prototype/theory_boundary_registry.json"]
-    registry = CANDIDATE._load_json_bytes(
-        registry_raw, "theory boundary registry", allow_float=False)
-    theory_controls = {
-        control
-        for entry in registry["entries"]
-        for control in entry["controls"]
-    }
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls | {
-            "KB_DIR"}:
-        clean.pop(key, None)
-    return clean
 
 
 def _implementation_failure(detail):
@@ -685,70 +596,40 @@ def _run_kernel(
         parent_raw, candidate_raw, proposal_raw_in_order,
         witness_bytes_by_logical_name, runtime_attestation, *,
         implementation_snapshot, environment):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+    try:
+        runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
+    except BACKEND.ExactBackendProcessConfigurationError:
         return _implementation_failure(
             "the pinned exact scalar braiding C8 runtime is unavailable")
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-scalar-braiding-c8-") as temporary:
-        parent_path = os.path.join(temporary, "fusion-parent.spec.json")
-        candidate_path = os.path.join(temporary, "coverage-candidate.json")
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
-        output_path = os.path.join(temporary, "coverage-kernel.json")
-        proposal_root = os.path.join(temporary, "proposals")
-        witness_root = os.path.join(temporary, "witnesses")
-        os.makedirs(proposal_root)
-        os.makedirs(witness_root)
-        for path, raw in (
-                (parent_path, parent_raw),
-                (candidate_path, candidate_raw),
-                (runtime_path, CI.canonical_bytes(runtime_attestation))):
-            with open(path, "xb") as handle:
-                handle.write(raw)
-        for index, raw in enumerate(proposal_raw_in_order, 1):
-            with open(os.path.join(
-                    proposal_root,
-                    "proposal-%06d.json" % index), "xb") as handle:
-                handle.write(raw)
-        for logical_name, raw in witness_bytes_by_logical_name.items():
-            path = os.path.join(witness_root, *logical_name.split("/"))
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "xb") as handle:
-                handle.write(raw)
-        snapshot_root = os.path.join(temporary, "jl")
-        for relative in _JULIA_SNAPSHOT_FILES:
-            suffix = relative.removeprefix("prototype/jl/")
-            target = os.path.join(snapshot_root, *suffix.split("/"))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "xb") as handle:
-                handle.write(implementation_snapshot[relative])
-        driver = os.path.join(
-            snapshot_root, "scientific_scalar_braiding_coverage_driver.jl")
+    files = {
+        "fusion-parent.spec.json": parent_raw,
+        "coverage-candidate.json": candidate_raw,
+        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
+        **{"proposals/proposal-%06d.json" % i: raw
+           for i, raw in enumerate(proposal_raw_in_order, 1)},
+        **{"witnesses/" + name: raw
+           for name, raw in witness_bytes_by_logical_name.items()},
+        **{relative.removeprefix("prototype/"): implementation_snapshot[relative]
+           for relative in _JULIA_SNAPSHOT_FILES},
+    }
+    with BACKEND.staged_julia_inputs(
+            files, prefix="autotqft-scalar-braiding-c8-") as temporary:
+        (parent_path, candidate_path, runtime_path, output_path,
+         proposal_root, witness_root, driver) = [
+            os.path.join(temporary, name) for name in (
+                "fusion-parent.spec.json", "coverage-candidate.json",
+                "runtime-attestation.json", "coverage-kernel.json",
+                "proposals", "witnesses", "jl/scientific_scalar_coverage_driver.jl")]
+        for directory in (proposal_root, witness_root):
+            os.makedirs(directory, exist_ok=True)
         try:
             completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    driver,
-                    parent_path,
-                    candidate_path,
-                    proposal_root,
-                    witness_root,
-                    runtime_path,
-                    output_path,
-                ],
-                cwd=_REPO,
-                env=environment,
-                check=False,
+                runtime.command(driver, "braiding", parent_path, candidate_path,
+                    proposal_root, witness_root, runtime_path, output_path),
+                cwd=_REPO, env=environment, check=False,
                 stdout=subprocess.DEVNULL,
-                stderr=(
-                    None if environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                    else subprocess.DEVNULL),
-            )
+                stderr=(None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
+                        else subprocess.DEVNULL))
         except OSError:
             return _implementation_failure(
                 "the exact scalar braiding C8 process could not start")
@@ -856,55 +737,14 @@ def _kernel_reference(kernel):
         KERNEL_SCHEMA, raw), raw
 
 
-def _put_artifact(store, artifact_id, raw):
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise ScalarBraidingCoverageRejected(
-            "braiding C8 artifact collision has unequal bytes")
-    store[artifact_id] = raw
 
 
-class ScalarBraidingCoverageExecution:
-    """Process-local per-F R-family receipt and exact evidence closure."""
-
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
-
-    def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("scalar braiding coverage executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("scalar braiding coverage executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("scalar braiding coverage executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("scalar braiding coverage executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise ScalarBraidingCoverageRejected(
-                "artifact is outside this braiding C8 execution") from exc
 
 
 def execute_scalar_braiding_solution_family_coverage(
         resolved_input, *, witness_bytes_by_logical_name, environment=None):
     """Replay one nonempty per-F R-family count without a joint quotient."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainFamilyInput):
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarBraidingCoverageRejected(
             "braiding C8 requires a resolved solution-domain input")
     if resolved_input.c8_replay_readiness != DOMAIN.READY:
@@ -1031,8 +871,9 @@ def execute_scalar_braiding_solution_family_coverage(
         for row in candidate_body["proposal_bindings"]]
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = _scrubbed_environment(
-        environment, implementation_snapshot)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -1128,27 +969,16 @@ def execute_scalar_braiding_solution_family_coverage(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    artifacts = {}
-    _put_artifact(artifacts, input_reference["artifact_id"], input_raw)
-    for artifact_id in resolved_input.artifact_ids:
-        _put_artifact(
-            artifacts, artifact_id,
-            resolved_input.artifact_bytes(artifact_id))
-    for artifact_id, raw in witness_bytes_by_id.items():
-        _put_artifact(artifacts, artifact_id, raw)
-    _put_artifact(artifacts, runtime_reference["artifact_id"], runtime_raw)
-    _put_artifact(
-        artifacts, implementation_reference["artifact_id"],
-        implementation_raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    _put_artifact(artifacts, kernel_reference["artifact_id"], kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return ScalarBraidingCoverageExecution(receipt_raw, artifacts)
+    return CONTRACT.ReceiptEvidence(
+        receipt,
+        ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
+        witness_bytes_by_id.items(),
+        [(input_reference["artifact_id"], input_raw),
+         (runtime_reference["artifact_id"], runtime_raw),
+         (implementation_reference["artifact_id"], implementation_raw),
+         (kernel_reference["artifact_id"], kernel_raw)],
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))
 
 
 def execute_scalar_braiding_empty_locus(
@@ -1164,13 +994,14 @@ def execute_scalar_braiding_empty_locus(
         request_or_resolved_input
         if isinstance(
             request_or_resolved_input,
-            EMPTY_DOMAIN.ResolvedEmptySolutionDomainInput)
+            DOMAIN.ResolvedSolutionDomainInput)
         else None)
     if resolved_empty_input is not None:
         if bundle is not None or parent_execution is not None or candidate is not None:
             raise ScalarBraidingCoverageRejected(
                 "resolved empty-domain replay forbids parallel legacy inputs")
         empty_input = resolved_empty_input.document
+        DOMAIN.validate_empty_solution_domain_input(empty_input)
         empty_body = empty_input["body"]
         try:
             request = CONTRACT.loads_exact_document(
@@ -1196,7 +1027,7 @@ def execute_scalar_braiding_empty_locus(
                 "resolved empty-domain input is not exactly closed") from exc
         input_raw = CI.canonical_bytes(empty_input)
         subject_reference = CONTRACT.artifact_reference(
-            empty_input["input_id"], EMPTY_DOMAIN.SCHEMA, input_raw)
+            empty_input["input_id"], DOMAIN.EMPTY_SCHEMA, input_raw)
         compatibility_mode = False
     else:
         request = request_or_resolved_input
@@ -1258,7 +1089,7 @@ def execute_scalar_braiding_empty_locus(
             "empty R-locus bindings do not close one exact parent domain")
     if not compatibility_mode and (
             empty_body["coverage_candidate_binding"] !=
-                EMPTY_DOMAIN.POST_ARCHIVE_CANDIDATE or
+                DOMAIN.POST_ARCHIVE_CANDIDATE or
             empty_body["solver_request"] != request_ref or
             empty_body["solver_proposal_bundle"] != bundle_ref or
             empty_body["coverage_certificate_candidate"] != candidate_ref or
@@ -1289,8 +1120,9 @@ def execute_scalar_braiding_empty_locus(
 
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = _scrubbed_environment(
-        environment, implementation_snapshot)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -1360,33 +1192,15 @@ def execute_scalar_braiding_empty_locus(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    artifacts = {}
-    if compatibility_mode:
-        for artifact_id in parent_execution.artifact_ids:
-            _put_artifact(
-                artifacts, artifact_id,
-                parent_execution.artifact_bytes(artifact_id))
-    else:
-        _put_artifact(artifacts, subject_reference["artifact_id"], input_raw)
-        for artifact_id in resolved_empty_input.artifact_ids:
-            _put_artifact(
-                artifacts, artifact_id,
-                resolved_empty_input.artifact_bytes(artifact_id))
-    for reference, raw in (
-            (request_ref, request_raw),
-            (bundle_ref, bundle_raw),
-            (candidate_ref, candidate_raw),
-            (runtime_reference, runtime_raw),
-            (implementation_reference, implementation_raw),
-            (kernel_reference, kernel_raw)):
-        _put_artifact(artifacts, reference["artifact_id"], raw)
-    for artifact_id, raw in witness_bytes_by_id.items():
-        _put_artifact(artifacts, artifact_id, raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return ScalarBraidingCoverageExecution(receipt_raw, artifacts)
+    parent = parent_execution if compatibility_mode else resolved_empty_input
+    return CONTRACT.ReceiptEvidence(
+        receipt,
+        ((key, parent.artifact_bytes(key)) for key in parent.artifact_ids),
+        [] if compatibility_mode else [(subject_reference["artifact_id"], input_raw)],
+        ((reference["artifact_id"], raw) for reference, raw in (
+            (request_ref, request_raw), (bundle_ref, bundle_raw),
+            (candidate_ref, candidate_raw), (runtime_reference, runtime_raw),
+            (implementation_reference, implementation_raw), (kernel_reference, kernel_raw))),
+        witness_bytes_by_id.items(),
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))

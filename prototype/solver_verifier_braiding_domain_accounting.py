@@ -13,16 +13,15 @@ import hashlib
 import os
 
 import jsonschema
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
-import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
-import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
+import solver_verifier_solution_domain as DOMAIN
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_scalar_braiding_quotient as QUOTIENT
-import theory_candidate as CANDIDATE
 
 
 SCHEMA = "scientific-braiding-domain-accounting-input@v1-candidate"
@@ -48,6 +47,8 @@ _SCHEMA_PATH = os.path.join(
     _HERE, "schemas",
     "scientific_braiding_domain_accounting_input_v1_candidate.schema.json")
 _COMPONENT_FILES = (
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/solver_verifier_braiding_domain_accounting.py",
     "prototype/schemas/scientific_braiding_domain_accounting_input_v1_candidate.schema.json",
     "prototype/solver_verifier_scalar_braiding_coverage.py",
@@ -56,7 +57,6 @@ _COMPONENT_FILES = (
     "prototype/schemas/scientific_scalar_braiding_quotient_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
-    "prototype/solver_verifier_empty_solution_domain.py",
     "prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json",
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
@@ -169,7 +169,7 @@ def _validated_execution_receipt(execution, expected_type, label):
 
 def _empty_terminal(execution):
     receipt, receipt_reference = _validated_execution_receipt(
-        execution, COVERAGE.ScalarBraidingCoverageExecution,
+        execution, CONTRACT.ReceiptEvidence,
         "empty R-locus")
     receipt_body = receipt["body"]
     if (
@@ -180,12 +180,15 @@ def _empty_terminal(execution):
             len(receipt_body["parent_receipt_ids"]) != 1):
         raise BraidingDomainAccountingRejected(
             "empty terminal is not a positive exact R-locus receipt")
+    COVERAGE.validate_scalar_braiding_coverage_kernel(
+        CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
+            schema=COVERAGE.KERNEL_SCHEMA), "replayed_hexagon_empty_witness")
     bundle_reference = receipt_body["subject"]
     subject_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
     try:
         subject = CI.loads_exact_json(subject_raw.decode("utf-8"))
-        if subject.get("schema") == EMPTY_DOMAIN.SCHEMA:
-            empty_input = EMPTY_DOMAIN.loads_exact_empty_solution_domain_input(
+        if subject.get("schema") == DOMAIN.EMPTY_SCHEMA:
+            empty_input = DOMAIN.loads_exact_empty_solution_domain_input(
                 subject_raw)
             empty_body = empty_input["body"]
             request_reference = empty_body["solver_request"]
@@ -214,7 +217,7 @@ def _empty_terminal(execution):
     if post_archive:
         if (
                 certificates or empty_body["coverage_candidate_binding"] !=
-                    EMPTY_DOMAIN.POST_ARCHIVE_CANDIDATE):
+                    DOMAIN.POST_ARCHIVE_CANDIDATE):
             raise BraidingDomainAccountingRejected(
                 "post-archive empty terminal changed candidate provenance")
     else:
@@ -283,7 +286,7 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
                 "an all-empty R-domain family cannot carry a positive quotient")
         return None, None, None
     receipt, receipt_reference = _validated_execution_receipt(
-        joint_quotient_execution, QUOTIENT.ScalarBraidingQuotientExecution,
+        joint_quotient_execution, CONTRACT.ReceiptEvidence,
         "global joint F/R quotient")
     body = receipt["body"]
     if (
@@ -292,6 +295,9 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
             body["outcome"] != "PROVED"):
         raise BraidingDomainAccountingRejected(
             "positive pairs lack a proved global joint F/R quotient")
+    QUOTIENT.validate_scalar_braiding_quotient_kernel(
+        CONTRACT.recorded_kernel(receipt, joint_quotient_execution.artifact_bytes,
+            schema=QUOTIENT.KERNEL_SCHEMA))
     family_reference = body["subject"]
     family_raw = joint_quotient_execution.artifact_bytes(
         family_reference["artifact_id"])
@@ -513,24 +519,6 @@ def input_reference(document):
     return CONTRACT.artifact_reference(document["input_id"], SCHEMA, raw)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-braiding-domain-accounting-component@v1",
-        relative,
-        _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "braiding-domain-accounting-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -541,7 +529,8 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(
+                relative, raw, profile="braiding-domain-accounting"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -578,17 +567,6 @@ def _implementation_snapshot():
     return document, raw, reference, closure, raw_by_file
 
 
-def _scrubbed_environment(environment, implementation_snapshot):
-    clean = dict(os.environ if environment is None else environment)
-    registry = CANDIDATE._load_json_bytes(
-        implementation_snapshot["prototype/theory_boundary_registry.json"],
-        "theory boundary registry", allow_float=False)
-    theory_controls = {
-        control for entry in registry["entries"] for control in entry["controls"]}
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls | {
-            "KB_DIR"}:
-        clean.pop(key, None)
-    return clean
 
 
 def _runtime_reference(runtime):
@@ -597,49 +575,8 @@ def _runtime_reference(runtime):
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 
-def _put_artifact(store, artifact_id, raw):
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise BraidingDomainAccountingRejected(
-            "braiding-domain accounting artifact collision has unequal bytes")
-    store[artifact_id] = raw
 
 
-class BraidingDomainAccountingExecution:
-    """Process-local accounting receipt and its exact evidence closure."""
-
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
-
-    def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("braiding-domain accounting executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("braiding-domain accounting executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("braiding-domain accounting executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("braiding-domain accounting executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise BraidingDomainAccountingRejected(
-                "artifact is outside this accounting execution") from exc
 
 
 def execute_braiding_domain_accounting(
@@ -659,8 +596,9 @@ def execute_braiding_domain_accounting(
     input_ref = input_reference(input_document)
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = _scrubbed_environment(
-        environment, implementation_snapshot)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -744,41 +682,23 @@ def execute_braiding_domain_accounting(
         outcome="PROVED",
         fresh_process=False)
 
-    artifacts = {}
     family_raw = CI.canonical_bytes(
         resolved_fusion_family.manifest_document())
-    _put_artifact(
-        artifacts, body["fusion_parent_family"]["artifact_id"], family_raw)
-    for subject_id in resolved_fusion_family.member_ids:
-        _put_artifact(
-            artifacts, subject_id,
-            resolved_fusion_family.subject_bytes(subject_id))
-        parent_receipt = resolved_fusion_family.parent_receipt(subject_id)
-        _put_artifact(
-            artifacts, parent_receipt["receipt_id"],
-            CI.canonical_bytes(parent_receipt))
-    for _resolved_input, execution in resolved_groups:
-        for artifact_id in execution.artifact_ids:
-            _put_artifact(
-                artifacts, artifact_id, execution.artifact_bytes(artifact_id))
-    for execution in resolved_empty:
-        for artifact_id in execution.artifact_ids:
-            _put_artifact(
-                artifacts, artifact_id, execution.artifact_bytes(artifact_id))
+    executions = [execution for _, execution in resolved_groups] + list(resolved_empty)
     if resolved_quotient is not None:
-        for artifact_id in resolved_quotient.artifact_ids:
-            _put_artifact(
-                artifacts, artifact_id,
-                resolved_quotient.artifact_bytes(artifact_id))
-    _put_artifact(artifacts, input_ref["artifact_id"], input_raw)
-    _put_artifact(artifacts, runtime_reference["artifact_id"], runtime_raw)
-    _put_artifact(
-        artifacts, implementation_reference["artifact_id"], implementation_raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return BraidingDomainAccountingExecution(receipt_raw, artifacts)
+        executions.append(resolved_quotient)
+    return CONTRACT.ReceiptEvidence(
+        receipt,
+        ((key, resolved_fusion_family.subject_bytes(key))
+         for key in resolved_fusion_family.member_ids),
+        ((parent["receipt_id"], CI.canonical_bytes(parent)) for parent in (
+            resolved_fusion_family.parent_receipt(key)
+            for key in resolved_fusion_family.member_ids)),
+        ((key, execution.artifact_bytes(key))
+         for execution in executions for key in execution.artifact_ids),
+        [(body["fusion_parent_family"]["artifact_id"], family_raw),
+         (input_ref["artifact_id"], input_raw),
+         (runtime_reference["artifact_id"], runtime_raw),
+         (implementation_reference["artifact_id"], implementation_raw)],
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))

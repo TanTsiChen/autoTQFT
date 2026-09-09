@@ -158,7 +158,7 @@ ordering_probe_negative = -ordering_probe
 @assert length(Solve.Witness._localized_compact_generators(
     [ordering_probe, ordering_probe_negative], Set([3]))) == 1
 
-# Full-ideal binomial implications preserve schemes, not just zero sets.
+# Full-ideal unit implications preserve schemes, not just zero sets.
 # Producer sparse polynomials and the independent Laurent replay must infer
 # the same units without sharing a normalization or closure implementation.
 let
@@ -185,13 +185,26 @@ let
         ([x+y+1], Set{Int}()),
         ([x*y*z-1, 7*x*y^2*z^3*(x+y), -2*x^2*y*z*(x+y)], Set([1,2,3])),
     ]
-    for (native, expected_units) in cases
+    polynomial_cases = vcat(cases, [
+        ([1-x-x^2*z^2], Set([1])),
+        ([1-x-x^2*z^2, x-y^2], Set([1,2])),
+        ([1-x-x^2*z^2, x*y^2, z], Set([1])),
+        ([x*y+x*z+1, x*z^2], Set([1])),
+        ([x^2*y+x*z+1], Set([1])),
+        ([x+y+z], Set{Int}()),
+        ([x*y+x*z+z], Set{Int}()),
+        ([x+x^2*z^2], Set{Int}()),
+    ])
+    for (binomial_only, selected) in ((true, cases), (false, polynomial_cases)),
+            (native, expected_units) in selected
         full = sparse.(native)
         original = deepcopy(full)
-        units = Solve._localized_binomial_units(full)
+        units = Solve._localized_quotient_units(full; binomial_only=binomial_only)
         replay = [W._presolve_to_lpoly(p, 3) for p in full]
-        @assert units == expected_units == W._localized_binomial_units(replay)
-        @assert Solve._localized_binomial_units(reverse(full)) == units
+        @assert units == expected_units ==
+            W._localized_quotient_units(replay; binomial_only=binomial_only)
+        @assert Solve._localized_quotient_units(reverse(full);
+            binomial_only=binomial_only) == units
         normalized = Solve._toric_compact_localized_generators(full, units)
         independent = W._localized_compact_generators(replay, expected_units)
         @assert normalized == W._lpoly_to_presolve.(independent)
@@ -207,13 +220,18 @@ let
     # Nilpotent y survives division by the genuinely invertible x.
     @assert Singular.vdim(Singular.std(Singular.Ideal(
         ring, [x^2-1, x*y^2, z]))) == 4
+    @assert Singular.vdim(Singular.std(Singular.Ideal(
+        ring, [1-x-x^2*z^2, x*y^2, z]))) == 2
+    # The longer relation must not silently widen the persisted binomial mode.
+    @assert isempty(Solve._localized_quotient_units(sparse.([1-x-x^2*z^2])))
     # Without an inverse relation, x*y=0 retains its x=0 component.
     @assert length(Solve._toric_compact_localized_generators(
-        sparse.([x*y]), Solve._localized_binomial_units(sparse.([x*y])))[1]) == 1
+        sparse.([x*y]), Solve._localized_quotient_units(sparse.([x*y])))[1]) == 1
     malformed = P.SP(P.SM([(1,-1)]) => P.Q(1), P.SM() => P.Q(-1))
-    for thunk in (
-        () -> Solve._localized_binomial_units([malformed]),
-        () -> W._localized_binomial_units([W._presolve_to_lpoly(malformed, 3)]))
+    for binomial_only in (true, false), thunk in (
+        () -> Solve._localized_quotient_units([malformed]; binomial_only=binomial_only),
+        () -> W._localized_quotient_units([W._presolve_to_lpoly(malformed, 3)];
+            binomial_only=binomial_only))
         rejected = try; thunk(); false; catch; true; end
         @assert rejected
     end
@@ -226,8 +244,141 @@ let
         generator_normalization="m1_unit_content_scalar_dedup@v1")
     @assert length(transformed.vars) == length(historical.vars)
     @assert transformed.factor_count == historical.factor_count
+    polynomial = Solve._localized_presolve_system(
+        sparse.([1-x-x^2*z^2, x*y^2, z]), Any[], [1,2,3], 3, Set{Int}();
+        generator_normalization="polynomial_unit_content_scalar_dedup@v1")
+    @assert length(polynomial.vars) == 3 && polynomial.factor_count == 0
+    @assert polynomial.vars[2]^2 in polynomial.gens
 end
-println("C4_BINOMIAL_UNIT_CONTROLS_PASS"); flush(stdout)
+println("C4_QUOTIENT_UNIT_CONTROLS_PASS"); flush(stdout)
+
+# Reversible proposer compression starts from the FULL inverse-backed ideal.
+# Independently replay every pivot and every generator, including nonreduced
+# controls. A small quotient dimension is not a replacement for this replay.
+let P = Solve.Presolve, W = Solve.Witness
+    ring, (x, y, z) = Singular.polynomial_ring(
+        Singular.QQ, ["x", "y", "z"]; ordering=:degrevlex)
+    sparse(p) = P.sp_from_sparse_terms(zip(Singular.exponent_vectors(p),
+        (P.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+    for native in ([x*y-1, y*z-1, z^2-z-1],
+                   [x*y-1, x*z^2, y-1], [x^2, y-1, z],
+                   [1-x-x^2*z^2, x*y^2, z], [x*y-1, x])
+        full = sparse.(native)
+        input = (ring=ring, vars=[x,y,z], gens=native)
+        reduction = Solve._localized_reversible_presolve(input)
+        @assert reduction !== nothing && sparse.(native) == full
+        current = Union{Nothing,W.LPoly{P.Q}}[
+            W._presolve_to_lpoly(p, 3) for p in full]
+        units = W._localized_quotient_units(current; binomial_only=false)
+        @assert units == reduction.units
+        occurrence = [Set{Int}() for _ in 1:3]
+        W._trace_replay_rebuild_occurrence!(occurrence, current)
+        for (variable, expression) in reduction.trace
+            q = W._sp_to_lpoly(expression)
+            hit, _, valid = W._trace_replay_pivot!(
+                current, occurrence, variable, q, units)
+            @assert valid && hit !== nothing
+            current[hit] = nothing
+            for index in eachindex(current)
+                current[index] === nothing && continue
+                current[index] = W._lsubst(current[index], variable, q)
+                @assert current[index] !== nothing
+            end
+            W._trace_replay_rebuild_occurrence!(occurrence, current)
+        end
+        replayed = [W._clear_laurent(p) for p in current
+                    if p !== nothing && !iszero(p)]
+        @assert W._lpoly_to_presolve.(replayed) == reduction.red
+        before = Singular.std(Singular.Ideal(ring, native))
+        after = Singular.std(Singular.Ideal(
+            reduction.system.ring, reduction.system.gens))
+        @assert Singular.dimension(before) == Singular.dimension(after)
+        @assert Singular.vdim(before) == Singular.vdim(after)
+        chain = Solve._localized_reversible_chain(input)
+        rows = [Dict("kept_indices" => round.kept,
+                     "trace" => [Dict("variable" => i,
+                                      "expression" => W.ser_trace_poly(q))
+                                 for (i,q) in round.trace]) for round in chain]
+        original = W._presolve_to_lpoly.(full, 3)
+        replay = W._replay_quotient_reductions(original, 3, rows)
+        @assert replay.replayed
+        final = last(chain).system
+        @assert replay.nvars == length(final.vars)
+        @assert W._lpoly_to_presolve.(replay.generators) == sparse.(final.gens)
+        # Check the complete certificate, not just equal engine dimensions.
+        # x^2 and x*z^2 controls retain their scheme multiplicities.
+        path = tempname()
+        W.emit_gb(path, final.ring, final.gens,
+            Dict("vdim" => Singular.vdim(before));
+            ordering=:degrevlex, system="quotient_control")
+        doc = JSON.parsefile(path)
+        @assert W._replay(doc, W._l_to_spoly.(replay.generators), nothing)["replayed"]
+        if native == [x*y-1, y*z-1, z^2-z-1]
+            omitted = W._replay_quotient_reductions(original[1:2], 3, rows)
+            @assert !omitted.replayed || !W._replay(
+                doc, W._l_to_spoly.(omitted.generators), nothing)["replayed"]
+        elseif native == [x*y-1, x*z^2, y-1]
+            @assert doc["claim"]["vdim"] == 2
+            nonreduced = deepcopy(doc)
+            nonreduced["claim"]["distinct_points"] = 1
+            nonreduced["claim"]["point_count_method"] = "trace_form_rank_char0"
+            @assert W._replay(nonreduced, W._l_to_spoly.(replay.generators), nothing)["replayed"]
+            nonreduced["claim"]["distinct_points"] = 2
+            @assert !W._replay(nonreduced, W._l_to_spoly.(replay.generators), nothing)["replayed"]
+        end
+        bad = deepcopy(doc)
+        pop!(bad["cofactors"])
+        @assert !W._replay(bad, W._l_to_spoly.(replay.generators), nothing)["replayed"]
+        bad = deepcopy(doc)
+        empty!(bad["cofactors"][1])
+        @assert !W._replay(bad, W._l_to_spoly.(replay.generators), nothing)["replayed"]
+        bad_rows = deepcopy(rows)
+        row = first(first(bad_rows)["trace"])
+        row["expression"] = W.ser_trace_poly(W._l_to_spoly(
+            W._lvar(3, row["variable"], P.Q(1))))
+        @assert !W._replay_quotient_reductions(original, 3, bad_rows).replayed
+        observed = W._replay_quotient_reductions(original, 3, rows;
+            progress=(_args...)->error("broken quotient observer"))
+        @assert observed == replay
+        quiet = Solve._localized_reversible_presolve(input;
+            progress=(_args...; _details...)->error("broken progress sink"))
+        @assert quiet.trace == reduction.trace && quiet.red == reduction.red
+    end
+    # A zero-coordinate component cannot be thrown away without an inverse
+    # relation. In particular, neither x*y=0 nor x^2=0 implies x is a unit.
+    @assert Solve._localized_reversible_presolve(
+        (ring=ring, vars=[x,y,z], gens=[x*y, x*(z-1)])) === nothing
+    unbacked = [Dict("kept_indices" => [2,3], "trace" => [Dict(
+        "variable" => 1, "expression" => W.ser_trace_poly(
+            W._l_to_spoly(W._lterm(3, [(2,-1)], P.Q(1)))))])]
+    @assert !W._replay_quotient_reductions(
+        W._presolve_to_lpoly.(sparse.([x-y,y^2,z]), 3), 3, unbacked).replayed
+    # Cancelling u-v exposes w*t+1, which proves new units only AFTER the
+    # first elimination. The next round must use its own complete inverse-
+    # backed presentation, not seed the first round with those later units.
+    staged_ring, (u,v,w,t) = Singular.polynomial_ring(
+        Singular.QQ, ["u","v","w","t"]; ordering=:degrevlex)
+    first_stage = Solve._localized_reversible_presolve(
+        (ring=staged_ring, vars=[u,v,w,t], gens=[u-v,u*v-1,u-v+w*t+1]))
+    @assert first_stage.units == Set([1,2])
+    next_stage = Solve._localized_reversible_presolve(first_stage.system)
+    @assert next_stage !== nothing
+    @assert length(next_stage.kept) < length(first_stage.kept)
+    @assert Singular.vdim(Singular.std(Singular.Ideal(
+        staged_ring,[u-v,u*v-1,u-v+w*t+1,t-1]))) == 2
+    monomial = P.SP(P.SM([(1,-2), (3,5)]) => P.Q(-2//3))
+    for exponent in 0:12
+        repeated = P.SP(P.SM() => P.Q(1))
+        for _ in 1:exponent
+            repeated = P._pmul(repeated, monomial)
+        end
+        @assert P._ppow(monomial, exponent) == repeated
+    end
+    @assert isempty(P._ppow(P.SP(), 4))
+    @assert P._ppow(P.SP(P.SM([(1,2)])=>P.Q(1)), 100_000) ==
+        P.SP(P.SM([(1,200_000)])=>P.Q(1))
+end
+println("C4_REVERSIBLE_QUOTIENT_CONTROLS_PASS"); flush(stdout)
 
 # Candidate-core compaction is an untrusted cost optimization.  It may remove a generator only
 # after a fresh exact membership hit on the smaller set; a miss remains a miss, and the result is
@@ -1882,6 +2033,32 @@ fib_toric = Solve._toric_full_determinant_analysis(
 @assert !fib_toric.certified
 @assert fib_toric.branches.survivors > 0
 
+# A rank-zero M1 gauge basis is still a globally covering partial gauge.
+# Fibonacci's required non-M1 zero chart must replay without inventing a
+# fixed coordinate; flipping its metadata cannot retain the proof.
+@assert isempty(Solve.m1_gauge_fixed_keys(fib_keys, fib_labels, fib_unit, fib_Nc))
+mktempdir() do directory
+    strata = Solve.pentagon_strata_certificate(
+        fib_labels, fib_unit, fib_Nc; witness_dir = directory,
+        strata_cover = "per_pivot", knife_only = true)
+    @assert strata["certified"] && strata["m1_pivots"] == 0
+    @assert strata["strata_pivots"] == 1
+    path = joinpath(directory, only(strata["strata"])["witness"]["file"])
+    document = JSON.parsefile(path)
+    @assert document["context"]["gauge_fixed"] === false
+    @assert document["context"]["gauge_mode"] == "m1_basis"
+    @assert document["context"]["localization_model"] == "rabinowitsch_factors@v1"
+    @assert Solve.Witness.replay_pentagon(path, fib_labels, fib_unit, fib_Nc)["replayed"]
+    document["context"]["gauge_fixed"] = true
+    rejected = try
+        !Solve.Witness._replay_localized_pentagon(
+            document, fib_labels, fib_unit, fib_Nc)["replayed"]
+    catch error
+        error isa ErrorException && occursin("gauge metadata", error.msg)
+    end
+    @assert rejected
+end
+
 # Statistics-only gauge diagnostics must never enter the optional bounded
 # Groebner fallback.  Fibonacci closes from direct exact identities alone, so
 # disabling that fallback preserves the complete exact complement.
@@ -2083,8 +2260,11 @@ try
     localized_progress_raw = String(take!(localized_progress_io))
     @assert occursin("\"stage\":\"presentation_ready\"",
                      localized_progress_raw)
-    @assert occursin("presentation_generators=10",
+    @assert occursin("presentation_generators=2",
                      localized_progress_raw)
+    @assert occursin("quotient_unit_inference_start", localized_progress_raw)
+    @assert occursin("quotient_sparse_presolve_returned", localized_progress_raw)
+    @assert fib_localized_first.evidence["quotient_presolve_eliminations"] > 0
     @assert fib_localized_first.solutions ==
             fib_affine_first.solutions
     @assert fib_localized_first.evidence[
@@ -2114,21 +2294,40 @@ try
         "m1_unit_content_scalar_dedup@v1"
     @assert fib_completeness["replay"]["checks"][
         "binding_generator_normalization"] === true
+    @assert fib_completeness["quotient_reduction_rounds"] > 0
+    @assert !isempty(fib_completeness_doc["context"]["quotient_reductions"])
+    @assert all(round["trace_exact"] for round in
+        fib_completeness["replay"]["checks"]["quotient_reductions"])
+    for change! in (
+            doc -> delete!(doc["context"], "quotient_reductions"),
+            doc -> pop!(doc["cofactors"]),
+            doc -> (doc["claim"]["vdim"] += 1),
+            doc -> (doc["claim"]["kind"] = "unsupported"),
+            doc -> push!(doc["context"]["quotient_reductions"][1]["kept_indices"], 9999))
+        altered = deepcopy(fib_completeness_doc)
+        change!(altered)
+        @assert !Solve.Witness._replay_localized_pentagon(
+            altered, fib_labels, fib_unit, fib_Nc)["replayed"]
+    end
     # Opt-in inference is independently reconstructed from N and the full
     # presolve trace by the existing positive completeness witness boundary.
-    binomial_context = deepcopy(fib_localized_first.proof_context)
-    binomial_context[:generator_normalization] =
-        "binomial_unit_content_scalar_dedup@v1"
-    binomial_witness_path = tempname()
-    binomial_completeness = Solve.pentagon_completeness(
-        fib_labels, fib_unit, fib_Nc,
-        length(fib_localized_first.solutions);
-        witness=binomial_witness_path, proof_context=binomial_context)
-    @assert binomial_completeness["certified"] === true
-    @assert binomial_completeness["replay"]["checks"]["binding_gens_sha256"] === true
-    @assert Solve.Witness.replay_pentagon(
-        binomial_witness_path, fib_labels, fib_unit, fib_Nc)["replayed"] === true
-    @assert first.(fib_witness_progress_events) == [
+    for mode in ("binomial_unit_content_scalar_dedup@v1",
+                 "polynomial_unit_content_scalar_dedup@v1")
+        quotient_context = deepcopy(fib_localized_first.proof_context)
+        quotient_context[:generator_normalization] = mode
+        quotient_witness_path = tempname()
+        quotient_completeness = Solve.pentagon_completeness(
+            fib_labels, fib_unit, fib_Nc,
+            length(fib_localized_first.solutions);
+            witness=quotient_witness_path, proof_context=quotient_context)
+        @assert quotient_completeness["certified"] === true
+        @assert quotient_completeness["replay"]["checks"]["binding_gens_sha256"] === true
+        @assert Solve.Witness.replay_pentagon(
+            quotient_witness_path, fib_labels, fib_unit, fib_Nc)["replayed"] === true
+    end
+    @assert filter(event -> startswith(event, "completeness_") ||
+        (startswith(event, "witness_") && !startswith(event, "witness_replay_")),
+        first.(fib_witness_progress_events)) == [
         "completeness_ideal_start",
         "completeness_ideal_returned",
         "completeness_basis_start",
@@ -2139,6 +2338,14 @@ try
         "witness_lift_returned",
         "witness_serialization_start",
         "witness_serialization_returned"]
+    @assert all(event in first.(fib_witness_progress_events) for event in (
+        "quotient_sparse_presolve_returned", "witness_replay_original_generators_returned",
+        "witness_replay_trace_returned", "witness_replay_quotient_returned",
+        "witness_replay_cofactors_returned", "witness_replay_membership_returned",
+        "witness_replay_buchberger_returned", "witness_replay_standard_monomials_returned",
+        "witness_replay_groebner_returned"))
+    @assert all(event[5] == 0 for event in fib_witness_progress_events
+        if startswith(event[1], "witness_replay_") && endswith(event[1], "_returned"))
     fib_plain_witness_path = tempname()
     fib_plain_witness = Solve.pentagon_completeness(
         fib_labels, fib_unit, fib_Nc,
@@ -2160,13 +2367,15 @@ try
                 (event, iteration, selected, basis_size, remaining,
                  Dict(details))))
     @assert fib_observed_completeness["certified"] === true
-    completeness_stages = first.(completeness_events)
+    completeness_stages = filter(event -> startswith(event, "completeness_"),
+        first.(completeness_events))
     @assert completeness_stages == [
         "completeness_ideal_start",
         "completeness_ideal_returned",
         "completeness_basis_start",
         "completeness_basis_returned"]
-    @assert all(event[3] == 10 for event in completeness_events)
+    @assert all(event[3] == fib_completeness_doc["n_gens"] for event in
+        completeness_events if startswith(event[1], "completeness_"))
     @assert completeness_events[end][4] > 0
     fib_broken_progress_completeness = Solve.pentagon_completeness(
         fib_labels, fib_unit, fib_Nc,
@@ -2303,7 +2512,7 @@ try
         "m1_unit_content_scalar_dedup@v1"
     # Certification consumes its operational handoff; retain a separate
     # shallow context for this second presentation before that release.
-    binomial_empty = Solve.PentagonEmptyCandidate(
+    quotient_empty = Solve.PentagonEmptyCandidate(
         copy(localized_empty.evidence), copy(localized_empty.proof_context))
     localized_empty_dir = mktempdir()
     localized_empty_admitted = Solve.certify_no_categorification(
@@ -2321,26 +2530,31 @@ try
         "generator_normalization"] ==
         "m1_unit_content_scalar_dedup@v1"
     # Qualify the opt-in negative witness from the same complete ideal.
-    negative_context = binomial_empty.proof_context
-    negative_full = [Solve.Presolve.sp_from_sparse_terms(zip(
-        Singular.exponent_vectors(p),
-        (Solve.Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
-        for p in negative_context[:gens]]
-    negative_normalized = Solve._toric_compact_localized_generators(
-        negative_full, Solve._localized_binomial_units(negative_full))
-    negative_ring = negative_context[:ring]
-    negative_context[:gens] = [Solve._singular_sparse_poly(
-        negative_ring, p, length(Singular.gens(negative_ring))) for p in negative_normalized]
-    negative_context[:generator_normalization] =
-        binomial_empty.evidence["generator_normalization"] =
-            "binomial_unit_content_scalar_dedup@v1"
-    pop!(negative_context, :core_indices, nothing)
-    pop!(negative_context, :core_power, nothing)
-    binomial_empty_admitted = Solve.certify_no_categorification(
-        labels, unit, Nc, binomial_empty, mktempdir())
-    @assert binomial_empty_admitted isa Solve.PentagonProvedEmpty
-    @assert binomial_empty_admitted.proof["slice"]["replay"]["checks"][
-        "binding_gens_sha256"] === true
+    for mode in ("binomial_unit_content_scalar_dedup@v1",
+                 "polynomial_unit_content_scalar_dedup@v1")
+        negative_candidate = Solve.PentagonEmptyCandidate(
+            copy(quotient_empty.evidence), copy(quotient_empty.proof_context))
+        negative_context = negative_candidate.proof_context
+        negative_full = [Solve.Presolve.sp_from_sparse_terms(zip(
+            Singular.exponent_vectors(p),
+            (Solve.Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+            for p in negative_context[:gens]]
+        negative_normalized = Solve._toric_compact_localized_generators(
+            negative_full, Solve._localized_quotient_units(negative_full;
+                binomial_only=mode == "binomial_unit_content_scalar_dedup@v1"))
+        negative_ring = negative_context[:ring]
+        negative_context[:gens] = [Solve._singular_sparse_poly(
+            negative_ring, p, length(Singular.gens(negative_ring))) for p in negative_normalized]
+        negative_context[:generator_normalization] =
+            negative_candidate.evidence["generator_normalization"] = mode
+        pop!(negative_context, :core_indices, nothing)
+        pop!(negative_context, :core_power, nothing)
+        quotient_empty_admitted = Solve.certify_no_categorification(
+            labels, unit, Nc, negative_candidate, mktempdir())
+        @assert quotient_empty_admitted isa Solve.PentagonProvedEmpty
+        @assert quotient_empty_admitted.proof["slice"]["replay"]["checks"][
+            "binding_gens_sha256"] === true
+    end
     normalization_omitted = deepcopy(localized_empty_doc)
     delete!(
         normalization_omitted["context"],
@@ -2498,6 +2712,47 @@ try
     @assert stratum_doc["context"]["gauge_complement_indices"] ==
             local_admitted.proof["strata"]["gauge_complement_indices"]
     @assert local_admitted.proof["strata"]["strata_cover"] == "per_pivot"
+
+    # Reversible stratum proofs rebuild the partial gauge and zero equation;
+    # they cannot be reinterpreted as emptiness of the main slice.
+    reversible_strata_dir = mktempdir()
+    reversible_strata = Solve.pentagon_strata_certificate(
+        labels, unit, Nc; witness_dir = reversible_strata_dir,
+        strata_cover = "per_pivot", gauge_complement = cost_complement,
+        knife_only = true)
+    @assert reversible_strata["certified"]
+    reversible_path = joinpath(reversible_strata_dir,
+        reversible_strata["strata"][1]["witness"]["file"])
+    reversible_doc = JSON.parsefile(reversible_path)
+    @assert reversible_doc["context"]["localization_model"] == "rabinowitsch_factors@v1"
+    @assert Solve.Witness.replay_pentagon_strata(
+        [reversible_path], labels, unit, Nc)[1]["replayed"]
+    silent_strata_dir = mktempdir()
+    silent_strata = Solve.pentagon_strata_certificate(
+        labels, unit, Nc; witness_dir = silent_strata_dir,
+        strata_cover = "auto", gauge_complement = cost_complement,
+        knife_only = true, progress = (args...; details...) -> error("display only"))
+    @assert silent_strata["certified"]
+    @assert silent_strata["strata_cover"] == "per_pivot"
+    @assert read(joinpath(silent_strata_dir, basename(reversible_path))) ==
+            read(reversible_path)
+    for change! in (
+        doc -> (doc["context"]["gauge_fixed"] = !doc["context"]["gauge_fixed"]),
+        doc -> (doc["context"]["gauge_mode"] = "full_basis"),
+        doc -> (doc["context"]["pivot_index"] = 0),
+        doc -> (doc["context"]["system"] = "pentagon_localized_rabinowitsch"),
+        doc -> (doc["context"]["trace_sha256"] = repeat("0",64)),
+        doc -> (doc["claim"]["kind"] = "vdim"),
+        doc -> (doc["n_gens"] += 1))
+        altered = deepcopy(reversible_doc)
+        change!(altered)
+        rejected = try
+            !Solve.Witness._replay_localized_pentagon(altered,labels,unit,Nc)["replayed"]
+        catch
+            true
+        end
+        @assert rejected
+    end
 
     # An interrupted outer campaign may have completed proof files without a terminal
     # ring_result.  Resume must replay and reuse those bytes instead of recomputing exact algebra.

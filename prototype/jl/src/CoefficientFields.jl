@@ -10,7 +10,8 @@ import Nemo, Hecke
 const QQBAR = Nemo.QQBarField()
 export CoefficientHome, coefficient_home, coefficient_home_from_descriptor,
        cyclotomic_home, primitive_coefficient_home, relative_coefficient_home,
-       embedded_value, certified_embedded_factor, observed_field_factorization
+       embedded_value, embedded_value_equals, is_faithful_embedding,
+       certified_embedded_factor, observed_field_factorization
 
 # ---- the hexagon solve over one exact coefficient field --------------------
 #
@@ -39,6 +40,62 @@ function embedded_value(K, root, value)
     # arithmetic) made degree-32 descriptor replay needlessly expensive.
     polynomial = parent(Nemo.defining_polynomial(K))(value)
     Nemo.evaluate(polynomial, root)
+end
+
+"""Check an exact power-basis image without constructing it again.
+
+FLINT checks minimal-polynomial composition and certified root uniqueness;
+this is exact equality, not numerical agreement of approximate embeddings.
+"""
+function embedded_value_equals(K, root, value, expected::Nemo.QQBarFieldElem)
+    polynomial = parent(Nemo.defining_polynomial(K))(value)
+    @ccall(Nemo.libflint.qqbar_equal_fmpq_poly_val(expected::Ref{Nemo.QQBarFieldElem},
+        polynomial::Ref{Nemo.QQPolyRingElem}, root::Ref{Nemo.QQBarFieldElem})::Cint) != 0
+end
+
+"""Prove injectivity from the exact primitive minimal polynomial, without
+reconstructing a high-degree QQBar polynomial image merely to compare to zero."""
+function is_faithful_embedding(K, root::Nemo.QQBarFieldElem)
+    defining = Nemo.defining_polynomial(K)
+    minimal = Nemo.minpoly(parent(defining), root)
+    Nemo.degree(minimal) == Nemo.degree(K) == Nemo.degree(defining) &&
+        defining * Nemo.leading_coefficient(minimal) ==
+        minimal * Nemo.leading_coefficient(defining)
+end
+
+# A process-local relative field retains its base embedding and selected
+# generator, not a persisted descriptor or a second arithmetic implementation.
+function embedded_value(K, root::NamedTuple{(:base,:generator)}, value)
+    base=Nemo.base_ring(parent(Nemo.defining_polynomial(K)))
+    result=QQBAR(0)
+    for j in (Nemo.degree(K)-1):-1:0
+        result=result*root.generator+embedded_value(base,root.base,Nemo.coeff(value,j))
+    end
+    result
+end
+
+function embedded_value_equals(K, root::NamedTuple{(:base,:generator)}, value,
+        expected::Nemo.QQBarFieldElem)
+    base=Nemo.base_ring(parent(Nemo.defining_polynomial(K)))
+    if Nemo.degree(K)==2
+        a,b=Nemo.coeff(value,0),Nemo.coeff(value,1)
+        iszero(b) && return embedded_value_equals(base,root.base,a,expected)
+        iszero(a) && !iszero(root.generator) && return embedded_value_equals(
+            base,root.base,b,expected/root.generator)
+    end
+    embedded_value(K,root,value)==expected
+end
+
+function is_faithful_embedding(K, root::NamedTuple{(:base,:generator)})
+    polynomial=Nemo.defining_polynomial(K)
+    base=Nemo.base_ring(parent(polynomial))
+    is_faithful_embedding(base,root.base) || return false
+    Nemo.is_irreducible(polynomial) || return false
+    result=QQBAR(0)
+    for j in Nemo.degree(polynomial):-1:0
+        result=result*root.generator+embedded_value(base,root.base,Nemo.coeff(polynomial,j))
+    end
+    iszero(result)
 end
 
 function _observed_coefficient_minimal_polynomial(
@@ -887,15 +944,16 @@ binary arithmetic.
 function _exact_root_from_certified_embedding(
         K, embedding;
         progress = nothing,
-        unit_id = "relative-final-root")
+        unit_id = "relative-final-root",
+        ordered = true)
     polynomial = _monic_coefficient_field_polynomial(
         Nemo.defining_polynomial(K))
     enumeration_started = time_ns()
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION", "FIELD",
         unit_id, 1, 1, "STARTED";
-        message = "field_degree=$(Nemo.degree(K))")
-    roots = unique(Nemo.roots(QQBAR, polynomial))
+        message = "field_degree=$(Nemo.degree(K)) ordered=$ordered")
+    roots = unique(ordered ? Nemo.roots(QQBAR, polynomial) : _unordered_exact_roots(polynomial))
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION", "FIELD",
         unit_id, 1, 1, "RETURNED";
@@ -921,30 +979,315 @@ function _exact_root_from_certified_embedding(
     root, roots
 end
 
+function _unordered_exact_roots(polynomial::Nemo.QQPolyRingElem)
+    # FLINT's outer UNSORTED flag is not propagated to recursive factor
+    # roots. Factor exactly first, then use IRREDUCIBLE|UNSORTED (1|2) only
+    # on proved irreducible factors. Keep every root and its multiplicity;
+    # persisted root-index conventions and exact validation stay unchanged.
+    roots = Nemo.QQBarFieldElem[]
+    Nemo.degree(polynomial) > 0 || return roots
+    for (factor, multiplicity) in Nemo.factor(polynomial)
+        count = Nemo.degree(factor)
+        buffer = Nemo.qqbar_vec(count)
+        try
+            @ccall Nemo.libflint.qqbar_roots_fmpq_poly(buffer::Ptr{Nemo.qqbar_struct},
+                factor::Ref{Nemo.QQPolyRingElem}, 3::Cint)::Cvoid
+            for _ in 1:multiplicity
+                append!(roots, Nemo.array(QQBAR, buffer, count))
+            end
+        finally
+            Nemo.qqbar_vec_clear(buffer, count)
+        end
+    end
+    roots
+end
+
+"""Propose a power-basis coordinate by integer-relation recognition.
+
+A hit is checked by exact embedded equality. A miss is only a failed bounded
+proposal, never a non-membership result; callers retain their exact fallback.
+"""
+function _recognize_coordinate(K, root, value; progress=nothing,
+        unit_id="recognized-value", ordinal=1, count=1)
+    degree=Nemo.degree(K)
+    degree % Nemo.degree(value)==0 || return nothing
+    isreal(root) && !isreal(value) && return nothing
+    initial=nextpow(2,max(256,64*degree))
+    for precision in (initial,2*initial)
+        started=time_ns()
+        _coefficient_home_progress(progress,"COEFFICIENT_HOME_COORDINATE_RECOGNITION",
+            "FIELD_VALUE",unit_id,ordinal,count,"STARTED";
+            message="field_degree=$degree precision_bits=$precision")
+        polynomial=parent(Nemo.defining_polynomial(K))()
+        found=@ccall(Nemo.libflint.qqbar_express_in_field(
+            polynomial::Ref{Nemo.QQPolyRingElem},root::Ref{Nemo.QQBarFieldElem},
+            value::Ref{Nemo.QQBarFieldElem},0::Int,0::Cint,precision::Int)::Cint)!=0
+        coordinate=found ? K(polynomial) : nothing
+        found && !embedded_value_equals(K,root,coordinate,value) &&
+            error("recognized coefficient failed exact embedded equality")
+        _coefficient_home_progress(progress,"COEFFICIENT_HOME_COORDINATE_RECOGNITION",
+            "FIELD_VALUE",unit_id,ordinal,count,"RETURNED";
+            message="recognized=$found precision_bits=$precision elapsed_ns=$(time_ns()-started)")
+        found && return coordinate
+    end
+    nothing
+end
+
+function _reduce_embedded_generator(root;progress=nothing,unit_id)
+    K,_=_field_from_embedded_generator(root)
+    started=time_ns()
+    _coefficient_home_progress(progress,"COEFFICIENT_HOME_BASE_REDUCTION",
+        "FIELD",unit_id,1,1,"STARTED";message="field_degree=$(Nemo.degree(K))")
+    scopes=(:Simplify,:AbsNumFieldOrder,:LLL)
+    levels=map(Hecke.get_verbosity_level,scopes)
+    reduced,to_original=try
+        for scope in scopes
+            Hecke.set_verbosity_level(scope,progress===nothing ? 0 : 1)
+        end
+        redirect_stdout(stderr) do
+            Hecke.simplify(K;canonical=false,cached=false,save_LLL_basis=false)
+        end
+    finally
+        for (scope,level) in zip(scopes,levels)
+            Hecke.set_verbosity_level(scope,level)
+        end
+    end
+    Nemo.degree(reduced)==Nemo.degree(K) || error("reduced base changed degree")
+    primitive=to_original(Nemo.gen(reduced))
+    polynomial=parent(Nemo.defining_polynomial(K))(primitive)
+    root=embedded_value(K,root,primitive)
+    K=reduced
+    is_faithful_embedding(K,root) || error("reduced base embedding is not faithful")
+    _coefficient_home_progress(progress,"COEFFICIENT_HOME_BASE_REDUCTION",
+        "FIELD",unit_id,1,1,"RETURNED";
+        message="field_degree=$(Nemo.degree(K)) elapsed_ns=$(time_ns()-started)")
+    K,root,polynomial
+end
+
+"""Optional reduced-base/quadratic-sector proposal for a complete alphabet.
+
+Every input must be recognized in K or beta*K and beta^2 must be in K.
+These are tested equalities, not a presumed grading of category coefficients.
+A failed proposal returns to the general relative-field construction. Initial
+reductions are attempted only through degree 48: the measured degree-96 order
+computations were costly, so this is a heuristic cost boundary, not an input
+or scientific-domain restriction. No coordinates or algebra state persist.
+"""
+function _reduced_quadratic_home(ordered, minimal_polynomials;
+        progress=nothing, descriptor=true, keep_relative=false)
+    isempty(ordered) && return nothing
+    maximum(Nemo.degree,minimal_polynomials)<=48 || return nothing
+    height(value)=@ccall(Nemo.libflint.qqbar_height_bits(value::Ref{Nemo.QQBarFieldElem})::Int)
+    selected=argmin([(-Nemo.degree(p),height(value))
+        for (value,p) in zip(ordered,minimal_polynomials)])
+    root=ordered[selected]+first(ordered)
+    Nemo.degree(root)<=48 || return nothing
+    K,root,_=_reduce_embedded_generator(root;progress=progress,unit_id="reduced-base")
+    R,t=Nemo.polynomial_ring(K,"t")
+    coordinates=Dict{Nemo.QQBarFieldElem,Any}()
+    radical=square=nothing
+    # A previous exact hit predicts only which route to try first for another
+    # conjugate of that minimal polynomial. It never decides membership.
+    sectors=Dict{typeof(first(minimal_polynomials)),Bool}()
+    for (ordinal,(value,polynomial)) in enumerate(zip(ordered,minimal_polynomials))
+        options=get(sectors,polynomial,false) ? (true,false) : (false,true)
+        found=false
+        for quadratic in options
+            quadratic && radical===nothing && continue
+            target=quadratic ? value/radical : value
+            coordinate=_recognize_coordinate(K,root,target;progress=progress,
+                unit_id=quadratic ? "quadratic-coordinate" : "base-coordinate",
+                ordinal=ordinal,count=length(ordered))
+            coordinate===nothing && continue
+            coordinates[value]=quadratic ? coordinate*t : R(coordinate)
+            sectors[polynomial]=quadratic
+            found=true
+            break
+        end
+        found && continue
+        radical===nothing || return nothing
+        square=_recognize_coordinate(K,root,value^2;progress=progress,
+            unit_id="quadratic-square",ordinal=ordinal,count=length(ordered))
+        square===nothing && return nothing
+        radical=value
+        coordinates[value]=t
+        sectors[polynomial]=true
+    end
+    if radical===nothing
+        return CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,K,root,
+            Dict{Nemo.QQBarFieldElem,Any}(v=>Nemo.coeff(p,0) for (v,p) in coordinates),
+            descriptor ? _embedded_field_descriptor(K,root) : nothing)
+    end
+    keep_relative && return relative_coefficient_home(K,root,t^2-square,radical,
+        coordinates;progress=progress,descriptor=descriptor,keep_relative=true)
+    # Simplify the small radical subfield, not the larger compositum. Split
+    # its exact generator polynomial P(beta) into a+b*beta using beta^2=square.
+    # This gives all new coordinates algebraically, without recognizing them
+    # again in the high-degree absolute power basis.
+    _,relative_root,image=_reduce_embedded_generator(radical;
+        progress=progress,unit_id="reduced-quadratic-generator")
+    offset=sum((K(Nemo.coeff(image,2*j))*square^j
+        for j in 0:div(Nemo.degree(image),2));init=K(0))
+    slope=sum((K(Nemo.coeff(image,2*j+1))*square^j
+        for j in 0:div(Nemo.degree(image)-1,2));init=K(0))
+    iszero(slope) && return nothing
+    replacement=(t-offset)/slope
+    for (value,p) in coordinates
+        coordinates[value]=Nemo.coeff(p,0)+Nemo.coeff(p,1)*replacement
+    end
+    relative_coefficient_home(K,root,(t-offset)^2-slope^2*square,relative_root,
+        coordinates;progress=progress,descriptor=descriptor)
+end
+
 """Exact coefficient-home construction using relative extensions.
 
-This explicit route is not selected by `coefficient_home`. Consumers select
-it after qualifying their complete arithmetic workload. At each value it
-factors the exact minimal polynomial over the current field,
-selects the unique embedded factor with certified Acb enclosures, constructs
-that relative extension, converts it exactly to an absolute simple field, and
-transports every retained coordinate through the exact isomorphism.  It
-enumerates an exact QQBar primitive root only once at the end.
-
-Every returned coordinate is exact number-field arithmetic.  Ball arithmetic
-only selects among complete finite exact root sets by unique rigorous overlap;
-it never decides an approximate equality or a scientific verdict.
+The general route factors each minimal polynomial over the current field,
+selects the embedded factor by certified root isolation and transports every
+coordinate through the resulting exact field isomorphism. `reduced=true`
+first tries the checked reduced-base/quadratic proposal; a bounded miss never
+replaces the general route with non-membership. `descriptor=false` omits only
+unused canonical metadata, not an exact coordinate or root check.
+`keep_relative=true` retains a successful quadratic proposal as a process-local
+field over its checked base; otherwise the exact absolute fallback is unchanged.
+Relative arithmetic requires `descriptor=false`.
+This explicit route is not selected by `coefficient_home`; consumers qualify
+their complete arithmetic workload before selecting it.
 """
-function relative_coefficient_home(values; progress = nothing)
+function relative_coefficient_home(values; progress=nothing, reduced=false, descriptor=true,
+        keep_relative=false)
+    reduced isa Bool && descriptor isa Bool && keep_relative isa Bool ||
+        error("coefficient route selections must be boolean")
+    keep_relative && descriptor && error("relative arithmetic has no persisted descriptor")
     classified = _classify_coefficient_values(
         values, progress, "relative-input")
+    if reduced
+        home=_reduced_quadratic_home(classified.values,classified.minimal_polynomials;
+            progress=progress,descriptor=descriptor,keep_relative=keep_relative)
+        home===nothing || return home
+        _coefficient_home_progress(progress,"COEFFICIENT_HOME_REDUCED_PROPOSAL",
+            "FIELD","reduced-proposal",1,1,"RETURNED";
+            message="recognized_complete_alphabet=false fallback=general-relative-field")
+    end
     _relative_coefficient_home_ordered(
         classified.values, classified.minimal_polynomials;
-        progress = progress)
+        progress=progress,descriptor=descriptor)
+end
+
+"""Build the same coefficient home from supplied polynomial coordinates.
+
+`base_root` fixes the embedding of K, `value` selects a root of `polynomial`
+over K, and coordinates maps exact QQBar inputs to K-polynomials in that root.
+These are untrusted arithmetic proposals: the base embedding, selected root
+and every resulting coordinate are checked exactly. Only the supplied low-
+degree polynomial is factored; the input values' common field is not rediscovered.
+`keep_relative=true` retains the native relative field with its checked base
+embedding and selected root, without a persisted field descriptor.
+`descriptor=false` omits only unused canonical metadata for a process-local
+arithmetic consumer; exact root selection and every coordinate check remain.
+"""
+function relative_coefficient_home(
+        K, base_root, polynomial, value, coordinates;
+        progress=nothing, descriptor=true, keep_relative=false)
+    descriptor isa Bool && keep_relative isa Bool || error("coefficient selections must be boolean")
+    keep_relative && descriptor && error("relative arithmetic has no persisted descriptor")
+    is_faithful_embedding(K, base_root) ||
+        error("explicit coefficient base embedding is not injective")
+    Nemo.base_ring(parent(polynomial)) === K && Nemo.degree(polynomial) >= 1 ||
+        error("explicit coefficient polynomial has the wrong base or degree")
+    image(v) = embedded_value(K, base_root, v)
+    evaluate(p) = sum((image(Nemo.coeff(p, j)) * value^j
+        for j in 0:Nemo.degree(p)); init=QQBAR(0))
+    iszero(evaluate(polynomial)) || error("explicit coefficient root is not a polynomial root")
+    all(parent(p) === parent(polynomial) for p in values(coordinates)) ||
+        error("explicit coefficient coordinates have another polynomial parent")
+    embedding = (v, precision) -> Nemo.AcbField(precision; cached=false)(image(v))
+    factorization = observed_field_factorization(K, polynomial;
+        progress=progress, unit_id="explicit-relative-polynomial")
+    factor = certified_embedded_factor(value, embedding, factorization;
+        progress=progress, unit_id="explicit-relative-polynomial")
+    if Nemo.degree(factor) == 1
+        generator = -Nemo.coeff(factor, 0) / Nemo.coeff(factor, 1)
+        val2field = Dict{Nemo.QQBarFieldElem,Any}(
+            q => Nemo.evaluate(p, generator) for (q,p) in coordinates)
+        home = CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
+            K, base_root, val2field, descriptor ? _embedded_field_descriptor(K, base_root) : nothing)
+    elseif keep_relative
+        relative,generator=Nemo.number_field(factor,"b";cached=false,check=false)
+        val2field=Dict{Nemo.QQBarFieldElem,Any}(
+            q=>Nemo.evaluate(p,generator) for (q,p) in coordinates)
+        home=CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,relative,
+            (base=base_root,generator=value),val2field,nothing)
+        is_faithful_embedding(home.field,home.embedding_root) ||
+            error("relative coefficient embedding is not injective")
+    else
+        relative, field, absolute_to_relative, selected_embedding = _relative_extension(
+            K, embedding, factor, value; progress=progress, unit_id="explicit-relative")
+        val2field = Dict{Nemo.QQBarFieldElem,Any}()
+        for (ordinal, (q,p)) in enumerate(coordinates)
+            _coefficient_home_progress(progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+                "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "STARTED")
+            val2field[q] = Hecke.preimage(absolute_to_relative, Nemo.evaluate(p, Nemo.gen(relative)))
+            _coefficient_home_progress(progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+                "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "RETURNED")
+        end
+        home = _finish_relative_home(field, selected_embedding, val2field;
+            progress=progress, descriptor=descriptor)
+    end
+    for (ordinal, (q, coordinate)) in enumerate(home.val2field)
+        _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_COORDINATE_REPLAY",
+            "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "STARTED")
+        embedded_value_equals(home.field, home.embedding_root, coordinate, q) ||
+            error("explicit coefficient coordinate failed exact replay")
+        _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_COORDINATE_REPLAY",
+            "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "RETURNED")
+    end
+    home
+end
+
+function _relative_extension(K, embedding, factor, value;
+        progress=nothing, unit_id, ordinal=1, count=1)
+    started = time_ns()
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION",
+        "FIELD_VALUE", unit_id, ordinal, count, "STARTED";
+        message="base_degree=$(Nemo.degree(K)) relative_degree=$(Nemo.degree(factor))")
+    relative, _ = Nemo.number_field(factor, "b"; cached=false, check=false)
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION",
+        "FIELD_VALUE", unit_id, ordinal, count, "RETURNED";
+        message="elapsed_ns=$(time_ns()-started)")
+    started = time_ns()
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION",
+        "FIELD", unit_id, ordinal, count, "STARTED";
+        message="base_degree=$(Nemo.degree(K)) relative_degree=$(Nemo.degree(factor))")
+    field, absolute_to_relative = Hecke.absolute_simple_field(
+        relative; cached=false, simplify=false)
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION",
+        "FIELD", unit_id, ordinal, count, "RETURNED";
+        message="absolute_degree=$(Nemo.degree(field)) elapsed_ns=$(time_ns()-started)")
+    primitive_image = absolute_to_relative(Nemo.gen(field))
+    selected = _certified_absolute_embedding(field,
+        precision -> _relative_element_ball(primitive_image, embedding, value, precision);
+        progress=progress, phase="COEFFICIENT_HOME_RELATIVE_EMBEDDING",
+        unit_id=unit_id, ordinal=ordinal, count=count)
+    relative, field, absolute_to_relative, selected
+end
+
+function _finish_relative_home(K, embedding, val2field; progress=nothing, descriptor=true)
+    root, enumerated_roots = _exact_root_from_certified_embedding(K, embedding;
+        progress=progress, ordered=descriptor)
+    descriptor || return CoefficientHome(
+        COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, nothing)
+    started = time_ns()
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
+        "relative-descriptor", 1, 1, "STARTED"; message="field_degree=$(Nemo.degree(K))")
+    descriptor = _embedded_field_descriptor(K, root; enumerated_roots=enumerated_roots)
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
+        "relative-descriptor", 1, 1, "RETURNED";
+        message="field_degree=$(Nemo.degree(K)) elapsed_ns=$(time_ns()-started)")
+    CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, descriptor)
 end
 
 function _relative_coefficient_home_ordered(
-        ordered, minimal_polynomials; progress = nothing)
+        ordered, minimal_polynomials; progress=nothing, descriptor=true)
     length(ordered) == length(minimal_polynomials) ||
         error("relative coefficient inputs lost minimal-polynomial bindings")
     isempty(ordered) &&
@@ -1024,49 +1367,9 @@ function _relative_coefficient_home_ordered(
             continue
         end
 
-        relative_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message =
-                "base_degree=$(Nemo.degree(K)) " *
-                "relative_degree=$factor_degree")
-        relative_field, relative_generator = Nemo.number_field(
-            factor, "b"; cached = false, check = false)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message = "elapsed_ns=$(time_ns() - relative_started)")
-
-        absolute_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION", "FIELD",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message =
-                "base_degree=$(Nemo.degree(K)) " *
-                "relative_degree=$factor_degree")
-        absolute_field, absolute_to_relative =
-            Hecke.absolute_simple_field(
-                relative_field; cached = false, simplify = false)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION", "FIELD",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message =
-                "absolute_degree=$(Nemo.degree(absolute_field)) " *
-                "elapsed_ns=$(time_ns() - absolute_started)")
-
-        primitive_image = absolute_to_relative(
-            Nemo.gen(absolute_field))
-        old_embedding = embedding
-        embedding = _certified_absolute_embedding(
-            absolute_field,
-            precision -> _relative_element_ball(
-                primitive_image, old_embedding, value, precision);
-            progress = progress,
-            phase = "COEFFICIENT_HOME_RELATIVE_EMBEDDING",
-            unit_id = unit_id,
-            ordinal = merge_ordinal,
-            count = merge_count)
+        relative_field, absolute_field, absolute_to_relative, embedding = _relative_extension(
+            K, embedding, factor, value; progress=progress,
+            unit_id=unit_id, ordinal=merge_ordinal, count=merge_count)
 
         transport_started = time_ns()
         _coefficient_home_progress(
@@ -1080,7 +1383,7 @@ function _relative_coefficient_home_ordered(
                 relative_field(coordinate))
         end
         transported[value] = Hecke.preimage(
-            absolute_to_relative, relative_generator)
+            absolute_to_relative, Nemo.gen(relative_field))
         _coefficient_home_progress(
             progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
             "FIELD", unit_id, merge_ordinal, merge_count, "RETURNED";
@@ -1100,24 +1403,7 @@ function _relative_coefficient_home_ordered(
                 "elapsed_ns=$(time_ns() - merge_started)")
     end
 
-    root, enumerated_roots = _exact_root_from_certified_embedding(
-        K, embedding; progress = progress)
-    descriptor_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
-        "relative-descriptor", 1, 1, "STARTED";
-        message = "field_degree=$(Nemo.degree(K))")
-    descriptor = _embedded_field_descriptor(
-        K, root; enumerated_roots = enumerated_roots)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
-        "relative-descriptor", 1, 1, "RETURNED";
-        message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "elapsed_ns=$(time_ns() - descriptor_started)")
-    CoefficientHome(
-        COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root,
-        val2field, descriptor)
+    _finish_relative_home(K, embedding, val2field; progress=progress,descriptor=descriptor)
 end
 
 """Exactly express every non-rational value in ONE cyclotomic field Q(zeta_N):

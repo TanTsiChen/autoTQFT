@@ -14,15 +14,14 @@ import subprocess
 import tempfile
 
 import jsonschema
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
-import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
-import theory_candidate as CANDIDATE
 
 
 CANDIDATE_SCHEMA = (
@@ -56,6 +55,8 @@ _SCHEMA_PATH = os.path.join(
     "scientific_scalar_braiding_quotient_candidate_v1_candidate.schema.json")
 
 _COMPONENT_FILES = (
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/solver_verifier_scalar_braiding_quotient.py",
     "prototype/schemas/scientific_scalar_braiding_quotient_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_scalar_braiding_coverage.py",
@@ -145,6 +146,7 @@ def _artifact_bytes_match(reference, raw, label):
 
 def _input_reference(resolved_input):
     document = resolved_input.document
+    DOMAIN.validate_solution_domain_family_input(document)
     raw = CI.canonical_bytes(document)
     return CONTRACT.artifact_reference(
         document["input_id"], DOMAIN.SCHEMA, raw), raw
@@ -176,10 +178,10 @@ def _validate_coverage_group(group, group_index):
             "joint quotient coverage group has the wrong capability fields")
     resolved_input = group["resolved_input"]
     execution = group["coverage_execution"]
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainFamilyInput):
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarBraidingQuotientRejected(
             "joint quotient group lacks a resolved R-family input")
-    if not isinstance(execution, COVERAGE.ScalarBraidingCoverageExecution):
+    if not isinstance(execution, CONTRACT.ReceiptEvidence):
         raise ScalarBraidingQuotientRejected(
             "joint quotient group lacks a scalar-braiding C8 capability")
     receipt = execution.receipt
@@ -218,6 +220,9 @@ def _validate_coverage_group(group, group_index):
     coverage_candidate = (
         COVERAGE.loads_exact_scalar_braiding_coverage_candidate(candidate_raw))
     candidate_body = coverage_candidate["body"]
+    COVERAGE.validate_scalar_braiding_coverage_kernel(
+        CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
+            schema=COVERAGE.KERNEL_SCHEMA), candidate_body["coverage_route"])
     parent_subject = candidate_body["fusion_parent_subject"]
     parent_receipt = candidate_body["fusion_parent_receipt"]
     dispositions = {
@@ -521,26 +526,6 @@ def build_scalar_braiding_quotient_candidate(
     return validate_scalar_braiding_quotient_candidate(document)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-scalar-braiding-quotient-component@v1",
-        relative,
-        _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "scalar-braiding-quotient-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -551,7 +536,8 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(
+                relative, raw, profile="scalar-braiding-quotient"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -595,21 +581,6 @@ def _implementation_snapshot():
     return document, raw, reference, closure, raw_by_file
 
 
-def _scrubbed_environment(environment, implementation_snapshot):
-    clean = dict(os.environ if environment is None else environment)
-    registry_raw = implementation_snapshot[
-        "prototype/theory_boundary_registry.json"]
-    registry = CANDIDATE._load_json_bytes(
-        registry_raw, "theory boundary registry", allow_float=False)
-    theory_controls = {
-        control
-        for entry in registry["entries"]
-        for control in entry["controls"]
-    }
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls | {
-            "KB_DIR"}:
-        clean.pop(key, None)
-    return clean
 
 
 def _implementation_failure(detail):
@@ -766,49 +737,8 @@ def _kernel_reference(kernel):
         KERNEL_SCHEMA, raw), raw
 
 
-def _put_artifact(store, artifact_id, raw):
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise ScalarBraidingQuotientRejected(
-            "joint-quotient artifact collision has unequal bytes")
-    store[artifact_id] = raw
 
 
-class ScalarBraidingQuotientExecution:
-    """Process-local joint quotient receipt and exact evidence closure."""
-
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
-
-    def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("scalar braiding quotient executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("scalar braiding quotient executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("scalar braiding quotient executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("scalar braiding quotient executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise ScalarBraidingQuotientRejected(
-                "artifact is outside this joint-quotient execution") from exc
 
 
 def execute_scalar_braiding_global_quotient(
@@ -847,8 +777,9 @@ def execute_scalar_braiding_global_quotient(
 
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = _scrubbed_environment(
-        environment, implementation_snapshot)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -947,34 +878,21 @@ def execute_scalar_braiding_global_quotient(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    artifacts = {}
     family_raw = CI.canonical_bytes(
         resolved_braided_family.manifest_document())
-    _put_artifact(artifacts, family_reference["artifact_id"], family_raw)
-    for subject_id in resolved_braided_family.member_ids:
-        _put_artifact(
-            artifacts, subject_id,
-            resolved_braided_family.subject_bytes(subject_id))
-        member_receipt = resolved_braided_family.parent_receipt(subject_id)
-        _put_artifact(
-            artifacts, member_receipt["receipt_id"],
-            CI.canonical_bytes(member_receipt))
-    for _resolved_input, coverage_execution in resolved_groups:
-        for artifact_id in coverage_execution.artifact_ids:
-            _put_artifact(
-                artifacts, artifact_id,
-                coverage_execution.artifact_bytes(artifact_id))
-    _put_artifact(artifacts, candidate_ref["artifact_id"], candidate_raw)
-    _put_artifact(artifacts, runtime_reference["artifact_id"], runtime_raw)
-    _put_artifact(
-        artifacts, implementation_reference["artifact_id"],
-        implementation_raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    _put_artifact(artifacts, kernel_reference["artifact_id"], kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return ScalarBraidingQuotientExecution(receipt_raw, artifacts)
+    return CONTRACT.ReceiptEvidence(
+        receipt,
+        ((key, resolved_braided_family.subject_bytes(key))
+         for key in resolved_braided_family.member_ids),
+        ((member["receipt_id"], CI.canonical_bytes(member)) for member in (
+            resolved_braided_family.parent_receipt(key)
+            for key in resolved_braided_family.member_ids)),
+        ((key, execution.artifact_bytes(key))
+         for _, execution in resolved_groups for key in execution.artifact_ids),
+        [(family_reference["artifact_id"], family_raw),
+         (candidate_ref["artifact_id"], candidate_raw),
+         (runtime_reference["artifact_id"], runtime_raw),
+         (implementation_reference["artifact_id"], implementation_raw),
+         (kernel_reference["artifact_id"], kernel_raw)],
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))

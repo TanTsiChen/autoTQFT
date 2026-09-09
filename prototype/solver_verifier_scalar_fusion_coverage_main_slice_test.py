@@ -89,7 +89,8 @@ def main():
         if completed.returncode != 0:
             raise AssertionError(
                 "Fibonacci main-slice fixture failed: " +
-                (completed.stdout or completed.stderr).strip())
+                "stdout:\n" + completed.stdout.strip() +
+                "\nstderr:\n" + completed.stderr.strip())
         coverage_claim = json.load(open(
             os.path.join(run_directory, "coverage.json"),
             encoding="utf-8"))
@@ -137,8 +138,9 @@ def main():
         (_implementation, _implementation_raw, _implementation_reference,
          _component_closure, implementation_snapshot) = (
             COVERAGE._implementation_snapshot())
-        scientific_environment = COVERAGE._scrubbed_environment(
-            environment, implementation_snapshot)
+        scientific_environment = COVERAGE.VERIFY_ENVIRONMENT.scrub_source_blind(
+            environment, registry_raw=implementation_snapshot[
+                "prototype/theory_boundary_registry.json"])
         runtime = RUNTIME.observe(
             scientific_environment,
             observation_context=(

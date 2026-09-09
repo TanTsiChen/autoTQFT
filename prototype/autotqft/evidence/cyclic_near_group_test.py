@@ -90,8 +90,13 @@ def main():
         before = {p.relative_to(root / name): p.read_bytes()
                   for p in (root / name).rglob("*") if p.is_file()}
         with patch.object(EVIDENCE.COMPLETION, "complete", side_effect=AssertionError("reconstruction")), \
-                patch.object(EVIDENCE.CLOSED, "execute_closed_presentation", side_effect=AssertionError("algebra")):
+                patch.object(EVIDENCE.CLOSED, "execute_closed_presentation", side_effect=AssertionError("algebra")), \
+                patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current source")):
             assert EVIDENCE.reopen(root / name) == result
+            retained = root / (name + "-retained")
+            assert EVIDENCE.retain_completed(root / name, root / name / "verification", retained) == result
+            assert before == {p.relative_to(retained): p.read_bytes()
+                              for p in retained.rglob("*") if p.is_file()}
         assert before == {p.relative_to(root / name): p.read_bytes()
                           for p in (root / name).rglob("*") if p.is_file()}
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
@@ -112,6 +117,37 @@ def main():
         shutil.rmtree(wrong_proof / "verification")
         shutil.copytree(root / "conjugate" / "verification", wrong_proof / "verification")
         must_fail(lambda: EVIDENCE.reopen(wrong_proof))
+        for name in ("source.json", "spec.json", "generation.json", "wrong-proof"):
+            rejected = temp / ("reject-" + name)
+            damaged = temp / name
+            must_fail(lambda: EVIDENCE.retain_completed(damaged, damaged / "verification", rejected))
+            assert not rejected.exists()
+        absent = temp / "absent-proof"
+        must_fail(lambda: EVIDENCE.retain_completed(root / "primary", absent, temp / "absent-result"))
+        assert not (temp / "absent-result").exists()
+        incomplete = temp / "incomplete-generation"
+        incomplete.mkdir()
+        for name in ("source.json", "spec.json"):
+            shutil.copyfile(root / "primary" / name, incomplete / name)
+        generation = CI.loads_canonical_document((root / "primary" / "generation.json").read_bytes())
+        generation["complete_F_coordinate_emission"] = False
+        FILES.write_bytes_new(incomplete / "generation.json", CI.canonical_bytes(generation))
+        must_fail(lambda: EVIDENCE.retain_completed(
+            incomplete, root / "primary" / "verification", temp / "incomplete-result"))
+        assert not (temp / "incomplete-result").exists()
+        partial_result = temp / "interrupted-retention"
+        write_new = FILES.write_bytes_new
+        def interrupt_identity(path, raw):
+            if path.name == "IDENTITY.json":
+                raise OSError("interrupted before terminal identity")
+            return write_new(path, raw)
+        with patch.object(FILES, "write_bytes_new", side_effect=interrupt_identity):
+            must_fail(lambda: EVIDENCE.retain_completed(
+                root / "primary", root / "primary" / "verification", partial_result))
+        assert not (partial_result / "IDENTITY.json").exists()
+        must_fail(lambda: EVIDENCE.reopen(partial_result))
+        must_fail(lambda: EVIDENCE.retain_completed(
+            root / "primary", root / "primary" / "verification", root / "primary"))
         with patch.object(EVIDENCE.COMPLETION, "complete", side_effect=RuntimeError("backend failure")):
             must_fail(lambda: EVIDENCE.run(root / "primary.source.json", temp / "failure", environment=env))
         assert not (temp / "failure" / "IDENTITY.json").exists()
@@ -121,7 +157,7 @@ def main():
         link = temp / "source-link"
         link.symlink_to(root / "primary.source.json")
         must_fail(lambda: FILES.read_regular(link))
-    print("cyclic_near_group_test: full N/F, independent orbit differential, root-last and no-algebra reopen PASS")
+    print("cyclic_near_group_test: full N/F, independent orbit differential, root-last and no-algebra retain/reopen PASS")
 
 
 if __name__ == "__main__":

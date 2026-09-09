@@ -55,6 +55,49 @@ fields = ScalarIdentity.braided_orbit_fields(
         "SP2_ENVELOPE_MINT")
     for state in ("STARTED", "RETURNED")]
 
+# Reuse actual context construction, not just a declared diagnostic count.
+# Repeated occurrences and distinct R on the same N are all evaluated.
+opposite = Dict(key => conj(value) for (key, value) in braiding)
+presentations = [(labels, "1", multiplicities, fusion, R)
+    for R in (braiding, opposite, braiding)]
+batch_events = Any[]
+batch = ScalarIdentity.braided_orbit_batch(presentations;
+    progress=payload -> push!(batch_events, payload))
+@assert batch[1] == batch[3] == fields
+@assert batch[2] == ScalarIdentity.braided_orbit_fields(
+    labels, "1", multiplicities, fusion, opposite, rows)
+@assert batch[1]["semantic_subject"] != batch[2]["semantic_subject"]
+@assert count(e -> e.phase == "CANONICAL_ORBIT_CONTEXT" &&
+    e.state == "STARTED", batch_events) == 1
+@assert count(e -> e.phase == "F_CHARACTER_LATTICE" &&
+    e.state == "RETURNED", batch_events) == 3
+@assert count(e -> e.phase == "JOINT_CHARACTER_LATTICE" &&
+    e.state == "RETURNED", batch_events) == 3
+@assert [(e.completed, e.total) for e in batch_events
+    if e.phase == "OCCURRENCE" && e.state == "RETURNED"] == [(1,3), (2,3), (3,3)]
+@assert ScalarIdentity.braided_orbit_batch(presentations;
+    progress=_ -> error("broken batch observer")) == batch
+for damage in (:F, :R, :N)
+    invalid = copy(presentations)
+    invalid[end] = (labels, "1", damage == :N ? empty(multiplicities) : multiplicities,
+        damage == :F ? empty(fusion) : fusion, damage == :R ? empty(braiding) : braiding)
+    observed = Any[]
+    failed = false
+    try
+        ScalarIdentity.braided_orbit_batch(invalid;
+            progress=event -> push!(observed, event))
+    catch
+        failed = true
+    end
+    @assert failed
+    if damage == :N
+        @assert isempty(observed) # Complete N checked before shared work.
+    else
+        @assert last(observed).phase == "OCCURRENCE" && last(observed).state == "FAILED"
+        @assert last(observed).completed == 3
+    end
+end
+
 renamed_labels, renamed_multiplicities, renamed_fusion,
 renamed_braiding, renamed_rows = z2_presentation("unit", "x")
 renamed = ScalarIdentity.braided_orbit_fields(

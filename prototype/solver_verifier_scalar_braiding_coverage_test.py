@@ -9,6 +9,7 @@ import canonical_identity as CI
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
+from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
@@ -183,6 +184,14 @@ def main():
         "resolved_input": resolved_input,
         "coverage_execution": execution,
     }]
+    for mutation in (
+            lambda value: value.update(outcome="UNRESOLVED"),
+            lambda value: value.update(coverage_route="UNKNOWN"),
+            lambda value: value.update(solution_family_coverage_replayed=False)):
+        changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
+        rejects(lambda: QUOTIENT._validate_coverage_group({
+            "resolved_input": resolved_input, "coverage_execution": changed}, 1),
+            "a reminted positive R-family receipt with a contradictory kernel")
     proposed_quotient = (
         POST_QUOTIENT.propose_scalar_braiding_quotient_candidate(
             resolved_family, coverage_groups))
@@ -258,6 +267,16 @@ def main():
         subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
         receipt_bytes_by_id={
             parent_receipt["receipt_id"]: parent_receipt_raw})
+    for mutation in (
+            lambda value: value.update(outcome="UNRESOLVED"),
+            lambda value: value.update(global_quotient_replayed=False)):
+        changed = changed_kernel_evidence(quotient_execution, QUOTIENT.KERNEL_SCHEMA, mutation)
+        rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+            resolved_fusion_family, coverage_groups, [], changed),
+            "a reminted positive quotient receipt with a contradictory kernel")
+    rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+        resolved_fusion_family, coverage_groups, [], execution),
+        "coverage evidence substituted for the global quotient")
     accounting_input = ACCOUNTING.build_braiding_domain_accounting_input(
         resolved_fusion_family, coverage_groups, [], quotient_execution)
     accounting_execution = ACCOUNTING.execute_braiding_domain_accounting(

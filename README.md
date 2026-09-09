@@ -66,19 +66,22 @@ vertical, unresolved scientific claims, and retained long computations.
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
 
-The complete cold Z14 chain has closed with exact N/F, verification, scoped
-source-orbit identity and retained evidence; it does not establish braiding,
-general-GL equivalence or novelty. The [complete-path report](docs/reports/unit-normalization-and-complete-cold-follow-through-2026-09-07.md)
-records the result and measured cost under the approximately 32 GB development
-budget. The [latest R4 reduction and exact-I/O cut](docs/reports/localized-elimination-and-exact-io-contraction-2026-09-07.md)
-preserves the full localized ideal but does not solve generic R4 or finish
-whole-repository contraction.
+The original cold Z14 chain and the selected C2 source now have complete
+exact N/F, verification, scoped source-orbit identity and retained evidence;
+neither establishes braiding, general-GL equivalence or novelty. The
+[complete-path report](docs/reports/unit-normalization-and-complete-cold-follow-through-2026-09-07.md)
+records the original cold comparison; [status](STATUS.md) owns the subsequent
+C2 result. For R4_005, the ordinary original-N solver returns three complete
+verifier-positive N/F presentations through reversible quotient-unit reduction;
+independent replay also closes the six omitted gauge charts. The ordinary
+public coverage/quotient join proves three fusion-equivalence classes for
+this selected ring. Broader rank-four coverage, braiding and
+whole-repository contraction remain open.
 
 The [source-completion follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
 resolves the remaining four representative Z14 source systems and contracts
 duplicate proof-handoff code. Exact source solutions are still upstream of
-complete categories; they do not confer category counts or novelty. A further
-reversible R4 coordinate probe lowers full-input degree, not a solver verdict.
+complete categories; they do not confer category counts or novelty.
 
 The integrated [DeepSeek Harness surface](integrations/dsh/README.md) retains
 the tools-on proposal arm, program interfaces and rank-16 stacking evidence.

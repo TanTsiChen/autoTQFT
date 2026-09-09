@@ -2,11 +2,13 @@
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
 using .Solve
 using .CyclicNearGroupCuntzCategory
 using SHA
 import Nemo
+import JSON
 
 const Cuntz = CyclicNearGroupCuntzCategory
 
@@ -38,7 +40,7 @@ let
         error("rho action observation changed exact terms")
     length(action_events) == 3 && action_events[end][end-2:end] ==
         (4, "total_word_pairs", 4) || error("rho action lost internal pair progress")
-    image = Cuntz._pure_word_path_image(left_paths, right, identity, Cuntz.Q(0))
+    span = Cuntz._pure_word_span(left_paths, right)
     context = (alphabet_size=2,)
     adjoints = Cuntz._star.(right)
     for index in 1:2
@@ -47,22 +49,31 @@ let
             _ -> nothing, ("control", index))
         actual = Cuntz._path_coordinates(context, right, adjoints, words[index],
             coordinate -> push!(events, coordinate), ("control", index);
-            pure_word_image=image)
+            orthonormal_word_span=span)
         actual == reference && length(events) == 3 ||
             error("pure-word coordinates or complete path replay changed")
+        last(events)[end] == "PATH_REPLAY_DERIVED_FROM_ORTHONORMAL_SPAN" ||
+            error("derived path replay was reported as explicit multiplication")
     end
-    changed = deepcopy(image)
-    changed.images[1][(1,)] += 1
+    # Span is not an orthogonality certificate. Such a perturbed family
+    # violates the upstream premise and the explicit generic replay rejects it.
+    changed = [Cuntz._scale(Cuntz.Q(2), right[1]), right[2]]
+    rejected_with(() -> Cuntz._path_coordinates(context, changed,
+        Cuntz._star.(changed), words[1], _ -> nothing, ("control", 1)),
+        "do not span") || error("nonorthonormal path family passed full replay")
     rejected_with(() -> Cuntz._path_coordinates(context, right, adjoints,
-        words[1], _ -> nothing, ("control", 1); pure_word_image=changed),
-        "do not span") || error("wrong field path image was accepted")
+        Cuntz._generator(3), _ -> nothing, ("control", 1);
+        orthonormal_word_span=span), "changed") ||
+        error("out-of-span coordinate request was accepted")
+    rejected_with(() -> Cuntz._pure_word_span(left_paths, right[1:1]),
+        "dimensions differ") || error("rectangular path family was accepted")
+    rejected_with(() -> Cuntz._pure_word_span([left_paths[1], left_paths[1]], right),
+        "not prefix-free") || error("repeated left path was accepted")
     overlapping = [left_paths[1], (0, 2, 1, Cuntz._rank_one((1, 1), ()))]
-    rejected_with(() -> Cuntz._pure_word_path_image(
-        overlapping, right, identity, Cuntz.Q(0)), "not prefix-free") ||
+    rejected_with(() -> Cuntz._pure_word_span(overlapping, right), "not prefix-free") ||
         error("overlapping pure-word paths were accepted")
     outside = [right[1], Cuntz._generator(3)]
-    rejected_with(() -> Cuntz._pure_word_path_image(
-        left_paths, outside, identity, Cuntz.Q(0)), "outside") ||
+    rejected_with(() -> Cuntz._pure_word_span(left_paths, outside), "outside") ||
         error("an incomplete pure-word span was accepted")
 end
 
@@ -115,8 +126,8 @@ for left in matrix_words, right in matrix_words
     original_terms = deepcopy(element.terms)
     generic = Cuntz._multiply(
         Cuntz._multiply(matrix_unit, element), matrix_unit_adjoint)
-    mapped = Cuntz._conjugate_matrix_units(element, matrix_action)
-    Cuntz._iszero_element(Cuntz._subtract(generic, mapped), 3) ||
+    mapped = Cuntz._conjugate_matrix_unit_terms(element, matrix_action)
+    Cuntz._assert_equal(generic, mapped, 3, "matrix-unit conjugation differs") ||
         error("matrix-unit conjugation changed an empty/prefix word")
     element.terms == original_terms ||
         error("matrix-unit conjugation mutated its input")
@@ -124,11 +135,11 @@ end
 matrix_range_zero = Cuntz._subtract(
     Cuntz._sum_elements(Cuntz._rank_one((i,), (i,)) for i in 1:3),
     Cuntz._one_element())
-isempty(Cuntz._conjugate_matrix_units(
-    matrix_range_zero, matrix_action).terms) ||
+isempty(Cuntz._conjugate_matrix_unit_terms(
+    matrix_range_zero, matrix_action)) ||
     error("matrix-unit range expansion failed to combine cancellations")
-isempty(Cuntz._conjugate_matrix_units(
-    Cuntz._zero_element(), matrix_action).terms) ||
+isempty(Cuntz._conjugate_matrix_unit_terms(
+    Cuntz._zero_element(), matrix_action)) ||
     error("matrix-unit conjugation changed zero")
 for malformed in (
         Cuntz._one_element(),
@@ -162,7 +173,7 @@ rejected_with(() -> Cuntz._matrix_unit_action(Cuntz._zero_element(), 0),
 matrix_observations = Any[]
 matrix_batch = Cuntz._sum_elements(
     Cuntz._rank_one(word, (1,)) for word in Cuntz._words(3, 4))
-matrix_replay = Cuntz._conjugate_matrix_units(
+matrix_replay = Cuntz._conjugate_matrix_unit_terms(
     matrix_batch, matrix_action;
     advance=function(coordinate; observe_only=false, periodic_only=false)
         observe_only && periodic_only ||
@@ -174,9 +185,9 @@ matrix_replay = Cuntz._conjugate_matrix_units(
 Cuntz._run_counted_progress_stage(
         _event -> error("broken observer"), "MATRIX_UNIT_CONTROL", 1;
         minimum_interval_ns=0, maximum_interval_ns=0) do advance
-    replay = Cuntz._conjugate_matrix_units(
+    replay = Cuntz._conjugate_matrix_unit_terms(
         matrix_batch, matrix_action; advance=advance)
-    replay.terms == matrix_replay.terms ||
+    replay == matrix_replay ||
         error("matrix-unit observer failure changed exact output")
     advance(("CONTROL_RETURNED",))
 end
@@ -442,6 +453,16 @@ counted_value = Cuntz._run_counted_progress_stage(
 end
 counted_value == :counted_value ||
     error("counted progress changed the builder result")
+all(event.observation_paced == (event.state == "OBSERVED")
+    for event in counted_progress) || error("counted pacing ownership changed")
+broken_output = Cuntz._run_counted_progress_stage(
+        _ -> error("unavailable output"), "BROKEN_PACED_OUTPUT", 2;
+        minimum_interval_ns=0) do advance
+    advance((1,))
+    advance((2,))
+    :unchanged_result
+end
+broken_output == :unchanged_result || error("output failure changed counted work")
 [(event.state, event.completed, event.total, event.coordinate)
  for event in counted_progress] == [
     ("STARTED", 0, 5, nothing),
@@ -490,6 +511,61 @@ end
     ("OBSERVED", 0, 60, ("inner", 64)),
     ("RETURNED", 1, 80, nothing),
 ] || error("counted periodic inner observation changed")
+
+# Exercise the actual composition, not each pacer in isolation. Raw events
+# from other producers still need the output pacer; counted Cuntz events do not.
+mktemp() do _path, io
+    clock = Ref(UInt64(0))
+    ticks = [60, 180, 420, 900, 1800, 2700, 3600, 4500, 5400, 6300]
+    callback = ScientificExactVerifierProgress._verifier_progress_callback(
+        "test", "COUNTED_COMPOSITION", "unit"; clock=() -> clock[])
+    internal = Int[]
+    forward = event -> begin
+        event.state == "OBSERVED" && push!(internal, event.elapsed_nanoseconds)
+        callback(event)
+    end
+    value = redirect_stderr(io) do
+        result = Cuntz._run_counted_progress_stage(forward, "PACED", length(ticks);
+                clock_ns=() -> clock[]) do advance
+            for tick in ticks
+                clock[] = UInt64(tick) * 1_000_000_000
+                advance(("inner", tick); observe_only=true, periodic_only=true)
+                advance(("complete", tick))
+            end
+            :unchanged_result
+        end
+        # A raw event in the same callback still takes the output-owned route.
+        for (state, count) in (("STARTED", 0), ("OBSERVED", 1), ("RETURNED", 2))
+            Cuntz._emit_progress(callback, "RAW", state, count, 2, clock[];
+                observed_ns=clock[])
+        end
+        rejected_with(() -> Cuntz._run_counted_progress_stage(
+                forward, "PACED_FAILURE", 2; clock_ns=() -> clock[]) do advance
+            advance(("partial",))
+        end, "work denominator was not completed") ||
+            error("composed output accepted an incomplete work denominator")
+        result
+    end
+    value == :unchanged_result || error("composed observer changed the result")
+    seekstart(io)
+    documents = [JSON.parse(line[length("AUTOTQFT_PROGRESS ") + 1:end])
+                 for line in eachline(io)]
+    internal == ticks .* 1_000_000_000 == [d["elapsed_nanoseconds"]
+        for d in documents if d["state"] == "OBSERVED"] ||
+        error("output pacer discarded an already-paced observation")
+    all(!haskey(d, "observation_paced") for d in documents) ||
+        error("internal pacing hint leaked into the wire format")
+    completed = only(d for d in documents
+        if d["phase"] == "PACED" && d["state"] == "RETURNED")
+    completed["unit_count"] == length(ticks) ||
+        error("composed pacing changed the work denominator")
+    [d["state"] for d in documents if d["phase"] == "RAW"] ==
+        ["STARTED", "RETURNED"] || error("raw observations lost output pacing")
+    documents[end]["state"] == "FAILED" &&
+        occursin("completed=1/2", documents[end]["message"]) ||
+        error("composed output suppressed the partial failure")
+end
+
 rejected_with(
     () -> Cuntz._run_counted_progress_stage(
             _event -> nothing, "COUNTED_PROGRESS_PERIODIC_MISUSE", 1;
@@ -549,6 +625,20 @@ for orientation in (false, true)
     invariants = z3_plus_3_invariants(conjugate_system=orientation)
     context = Cuntz._build_context(
         invariants, (_args...; _kwargs...) -> nothing, nothing)
+    alpha_events = Any[]
+    alpha_replay = Cuntz._alpha_terms(context, 1, matrix_batch;
+        advance=function(coordinate; observe_only=false, periodic_only=false)
+            observe_only && periodic_only || error("alpha changed scientific counting")
+            push!(alpha_events, coordinate)
+        end)
+    [row[3] for row in alpha_events] == [64, 81] || error("alpha term progress changed")
+    Cuntz._run_counted_progress_stage(
+            _ -> error("broken alpha observer"), "ALPHA_CONTROL", 1;
+            minimum_interval_ns=0, maximum_interval_ns=0) do advance
+        Cuntz._alpha_terms(context, 1, matrix_batch; advance=advance) == alpha_replay ||
+            error("alpha observer failure changed exact output")
+        advance(("CONTROL_RETURNED",))
+    end
     alpha_controls = [Cuntz._one_element(), Cuntz._generator(4),
         Cuntz._star(Cuntz._generator(4)),
         Cuntz._rank_one((4, 5), (6,), sqrt(Cuntz.Q(2))),
@@ -562,7 +652,7 @@ for orientation in (false, true)
                 Cuntz._generator(4 + index)) for index in 0:2])
         for element in vcat(context.rho_images, alpha_controls)
             generic = Cuntz._apply_images(element, alpha_images)
-            Cuntz._alpha(context, g, element).terms == generic.terms ||
+            Cuntz._alpha_terms(context, g, element) == generic.terms ||
                 error("combined alpha phase changed exact coefficients")
         end
     end
@@ -571,8 +661,8 @@ for orientation in (false, true)
         adjoint = Cuntz._star(unitary)
         for rho in context.rho_images
             generic = Cuntz._multiply(Cuntz._multiply(unitary, rho), adjoint)
-            mapped = Cuntz._conjugate_matrix_units(rho, action)
-            generic.terms == mapped.terms ||
+            mapped = Cuntz._conjugate_matrix_unit_terms(rho, action)
+            generic.terms == mapped ||
                 error("Z3 matrix-unit conjugation changed exact coefficients")
         end
     end
@@ -613,6 +703,7 @@ primary_exact_blocks = [
     if event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
         event.state == "PROGRESS"]
 primary_exact_blocks == [
+    ("SOURCE_CONSTANTS",),
     ("X_EQUATION_BLOCK", 0, "equation_count", 6),
     ("X_EQUATION_BLOCK", 1, "equation_count", 6),
     ("X_EQUATION_BLOCK", 2, "equation_count", 6),
@@ -897,15 +988,14 @@ catch
     invalid_rejected[] = true
 end
 invalid_rejected[] || error("invalid Z3+3 invariants were accepted")
-[(event.phase, event.state) for event in invalid_progress] == [
-    ("CUNTZ_INVARIANT_REPLAY", "STARTED"),
-    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED"),
-    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "FAILED"),
-    ("CUNTZ_INVARIANT_REPLAY", "FAILED"),
+[(event.phase, event.state, event.completed, event.coordinate)
+ for event in invalid_progress] == [
+    ("CUNTZ_INVARIANT_REPLAY", "STARTED", 0, nothing),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED", 0, nothing),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "PROGRESS", 0, ("SOURCE_CONSTANTS",)),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "FAILED", 1, ("B_ZERO", 0, -1)),
+    ("CUNTZ_INVARIANT_REPLAY", "FAILED", 0, nothing),
 ] || error("invalid Z3+3 progress did not fail at the invariant boundary")
-invalid_progress[3].completed == 1 &&
-    invalid_progress[3].coordinate == ("B_ZERO", 0, -1) ||
-    error("invalid Z3+3 exact failure coordinate changed")
 
 for (base, block) in primary.F
     conjugate_block = get(conjugate_category.F, base, nothing)

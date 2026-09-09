@@ -49,7 +49,7 @@ BATCH_AUTHORITY = (
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
 JULIA_DRIVER = os.path.join(
-    _HERE, "jl", "causal_survivor_scalar_identity_driver.jl")
+    _HERE, "jl", "scalar_identity_driver.jl")
 _IMPLEMENTATION_FILES = (
     "prototype/solver_verifier_causal_survivor_identity.py",
     "prototype/atlas_f_primary_artifact.py",
@@ -62,10 +62,9 @@ _IMPLEMENTATION_FILES = (
     "prototype/autotqft/verification/scalar_spec.py",
     "prototype/autotqft/verification/environment.py",
     "prototype/kb_identity_v2.py",
-    "prototype/jl/causal_survivor_scalar_identity_driver.jl",
-    "prototype/jl/src/ScalarOrbitIdentity.jl",
-    "prototype/jl/src/Spine.jl",
-    "prototype/jl/src/GaugeClasses.jl",
+    "prototype/jl/scalar_identity_driver.jl",
+    "prototype/jl/src/ScalarIdentity.jl",
+    "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CanonicalGaugeLattice.jl",
 )
 _FUSION_ROUTES = {
@@ -214,6 +213,27 @@ def _implementation_binding():
         "files": files,
         "complete_transitive_component_closure_claimed": False,
     }
+
+
+def _validate_recorded_implementation(binding):
+    """Recorded provenance is not a requirement to retain today's source."""
+    if (type(binding) is not dict or set(binding) != {
+            "profile", "files", "complete_transitive_component_closure_claimed"} or
+            binding["profile"] != "causal-survivor-scalar-orbit-identity@candidate-v1" or
+            binding["complete_transitive_component_closure_claimed"] is not False or
+            type(binding["files"]) is not list or not binding["files"]):
+        raise CausalSurvivorIdentityRejected("recorded identity implementation changed")
+    seen = set()
+    for row in binding["files"]:
+        if (type(row) is not dict or set(row) != {"file", "byte_length", "sha256"} or
+                type(row["file"]) is not str or row["file"] in seen or
+                "\\" in row["file"] or
+                any(part in ("", ".", "..") for part in row["file"].split("/")) or
+                type(row["byte_length"]) is not int or row["byte_length"] < 0 or
+                type(row["sha256"]) is not str or len(row["sha256"]) != 64 or
+                any(char not in "0123456789abcdef" for char in row["sha256"])):
+            raise CausalSurvivorIdentityRejected("recorded identity component is malformed")
+        seen.add(row["file"])
 
 
 def _artifact_binding(reopened):
@@ -431,50 +451,6 @@ def _reopen_pair(fusion_verification, braided_verification):
     return fusion, braided, fusion_coordinates, braided_coordinates
 
 
-def _run_kernel(spec_raw, environment):
-    environment = dict(os.environ if environment is None else environment)
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise CausalSurvivorIdentityUnavailable(
-            "the pinned Julia identity runtime is unavailable")
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-causal-survivor-identity-") as temporary:
-        path = os.path.join(temporary, "survivor.spec.json")
-        with open(path, "xb") as handle:
-            handle.write(spec_raw)
-        try:
-            completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    JULIA_DRIVER,
-                    path,
-                ],
-                cwd=_REPO,
-                env=environment,
-                text=True,
-                capture_output=True,
-                check=False)
-        except OSError as exc:
-            raise CausalSurvivorIdentityUnavailable(
-                "the exact survivor identity process could not start") from exc
-    if completed.returncode != 0:
-        detail = completed.stderr.strip().splitlines()
-        suffix = ": " + detail[-1] if detail else ""
-        raise CausalSurvivorIdentityUnavailable(
-            "the exact survivor identity process did not close; no identity "
-            "follows" + suffix)
-    try:
-        kernel = CI.loads_exact_json(completed.stdout)
-    except (TypeError, ValueError) as exc:
-        raise CausalSurvivorIdentityDisagreement(
-            "the exact survivor identity process emitted invalid JSON") from exc
-    return kernel
-
-
 def _validate_batch_occurrences(occurrences):
     if type(occurrences) is not list:
         raise CausalSurvivorIdentityRejected(
@@ -652,6 +628,7 @@ def _validate_kernel_batch_envelope(
 
 
 def _run_kernel_batch(prepared, environment):
+    """Transport untrusted kernels; final result validation owns the proof."""
     if not prepared:
         raise CausalSurvivorIdentityRejected(
             "the Julia survivor identity batch cannot be empty")
@@ -711,22 +688,7 @@ def _run_kernel_batch(prepared, environment):
             "the exact survivor identity batch emitted invalid JSON") from exc
     _validate_kernel_batch_envelope(
         document, occurrence_ids, len(groups))
-    kernels = []
-    total = len(prepared)
-    for ordinal, (occurrence, result) in enumerate(
-            zip(prepared, document["results"]), 1):
-        _emit_kernel_validation_progress(
-            occurrence["occurrence_id"], ordinal, total, "STARTED")
-        _validate_kernel(
-            result["kernel"], occurrence["coordinates"]["R"],
-            progress=lambda phase, state, occurrence=occurrence,
-                    ordinal=ordinal: _emit_kernel_validation_phase(
-                        occurrence["occurrence_id"], ordinal, total,
-                        phase, state))
-        kernels.append(_copy_exact(result["kernel"]))
-        _emit_kernel_validation_progress(
-            occurrence["occurrence_id"], ordinal, total, "RETURNED")
-    return kernels, _copy_exact(document["diagnostics"])
+    return [result["kernel"] for result in document["results"]], document["diagnostics"]
 
 
 _KERNEL_FIELDS = {
@@ -915,6 +877,9 @@ _BATCH_FALSE_FIELDS = (
 
 
 def _build_document(fusion, braided, coordinates, kernel):
+    if not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS:
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity kernel fields changed")
     body = {
         "authority": AUTHORITY,
         "scope": (
@@ -942,7 +907,7 @@ def _build_document(fusion, braided, coordinates, kernel):
     }
 
 
-def _validate_document(document):
+def _validate_document(document, *, progress=None):
     if (
             not isinstance(document, dict) or
             set(document) != {"schema", "result_id", "body"} or
@@ -965,7 +930,6 @@ def _validate_document(document):
             body["scope"] !=
                 "one_archive_qualified_complete_multiplicity_free_scalar_"
                 "braided_presentation" or
-            body["implementation"] != _implementation_binding() or
             body["one_presentation_orbit_identity_established"] is not True or
             body["equivalence_ruleset"] !=
                 "equivalence@v1-joint-fr-gauge@2" or
@@ -973,7 +937,8 @@ def _validate_document(document):
             any(body[field] is not False for field in _FALSE_FIELDS)):
         raise CausalSurvivorIdentityRejected(
             "survivor identity result crossed its authority boundary")
-    _validate_kernel(body["kernel"], body["logical_r"])
+    _validate_recorded_implementation(body["implementation"])
+    _validate_kernel(body["kernel"], body["logical_r"], progress=progress)
     try:
         _same_identity(
             body["logical_f"]["payload"]["n_logical_presentation"],
@@ -1063,7 +1028,6 @@ def _validate_batch_document(document):
     if (
             type(body) is not dict or set(body) != expected_fields or
             body["authority"] != BATCH_AUTHORITY or
-            body["implementation"] != _implementation_binding() or
             type(body["occurrence_ids"]) is not list or
             any(type(value) is not str or not value
                 for value in body["occurrence_ids"]) or
@@ -1097,6 +1061,7 @@ def _validate_batch_document(document):
             any(body[field] is not False for field in _BATCH_FALSE_FIELDS)):
         raise CausalSurvivorIdentityRejected(
             "survivor identity batch crossed its exact scope")
+    _validate_recorded_implementation(body["implementation"])
     expected_diagnostics = _expected_batch_diagnostics(
         body["occurrence_count"], body["exact_n_domain_count"])
     if (
@@ -1114,15 +1079,27 @@ def _validate_batch_document(document):
             body["diagnostics"] != expected_diagnostics):
         raise CausalSurvivorIdentityRejected(
             "survivor identity batch diagnostics changed its topology")
-    for occurrence_id, row in zip(
-            body["occurrence_ids"], body["occurrence_results"]):
+    total = body["occurrence_count"]
+    for ordinal, (occurrence_id, row) in enumerate(zip(
+            body["occurrence_ids"], body["occurrence_results"]), 1):
         if (
                 type(row) is not dict or
                 set(row) != {"occurrence_id", "result"} or
                 row["occurrence_id"] != occurrence_id):
             raise CausalSurvivorIdentityRejected(
                 "survivor identity batch occurrence order changed")
-        _validate_document(row["result"])
+        _emit_kernel_validation_progress(occurrence_id, ordinal, total, "STARTED")
+        try:
+            _validate_document(
+                row["result"],
+                progress=lambda phase, state: _emit_kernel_validation_phase(
+                    occurrence_id, ordinal, total, phase, state))
+            if row["result"]["body"]["implementation"] != body["implementation"]:
+                raise CausalSurvivorIdentityRejected("batch occurrence implementation differs")
+        except Exception:
+            _emit_kernel_validation_progress(occurrence_id, ordinal, total, "FAILED")
+            raise
+        _emit_kernel_validation_progress(occurrence_id, ordinal, total, "RETURNED")
     return document
 
 
@@ -1234,9 +1211,15 @@ def resolve_braided_survivor_identity(
     """Compute one SP2 identity without rerunning local category algebra."""
     fusion, braided, _fusion_coordinates, coordinates = _reopen_pair(
         fusion_verification, braided_verification)
-    kernel = _run_kernel(braided["proposal_raw"], environment)
-    _validate_kernel(kernel, coordinates["R"])
-    document = _build_document(fusion, braided, coordinates, kernel)
+    kernels, _diagnostics = _run_kernel_batch([{
+        "occurrence_id": "survivor",
+        "braided_raw": braided["proposal_raw"],
+        "coordinates": coordinates,
+    }], environment)
+    if type(kernels) is not list or len(kernels) != 1:
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity lost its evaluated occurrence")
+    document = _build_document(fusion, braided, coordinates, kernels[0])
     _validate_document(document)
     return CausalSurvivorIdentityResult(
         document, _factory_token=_FACTORY_TOKEN)
@@ -1256,11 +1239,9 @@ def resolve_braided_survivor_identity_batch(
             "survivor identity batch lost an evaluated occurrence")
     occurrence_results = []
     for occurrence, kernel in zip(prepared, kernels):
-        _validate_kernel(kernel, occurrence["coordinates"]["R"])
         document = _build_document(
             occurrence["fusion"], occurrence["braided"],
             occurrence["coordinates"], kernel)
-        _validate_document(document)
         occurrence_results.append({
             "occurrence_id": occurrence["occurrence_id"],
             "result": document,
@@ -1276,7 +1257,10 @@ def validate_immediate_result(result):
     if type(result) is not CausalSurvivorIdentityResult:
         raise CausalSurvivorIdentityRejected(
             "immediate survivor identity validation requires its live handle")
-    return _validate_document(result.document)
+    document = result.document
+    if document["body"]["implementation"] != _implementation_binding():
+        raise CausalSurvivorIdentityRejected("fresh identity implementation changed")
+    return _validate_document(document)
 
 
 def validate_immediate_batch_result(result):
@@ -1285,4 +1269,7 @@ def validate_immediate_batch_result(result):
         raise CausalSurvivorIdentityRejected(
             "immediate survivor identity batch validation requires its live "
             "handle")
-    return _validate_batch_document(result.document)
+    document = result.document
+    if document["body"]["implementation"] != _implementation_binding():
+        raise CausalSurvivorIdentityRejected("fresh identity batch implementation changed")
+    return _validate_batch_document(document)

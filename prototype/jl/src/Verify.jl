@@ -791,7 +791,8 @@ function _matrix_coefficient_image(FM; progress=nothing)
             elapsed_nanoseconds=Int(time_ns()-started),
             scientific_authority=false, execution_authority=false,
             resume_authority=false, standalone_authority=false))
-    home = CoefficientFields.relative_coefficient_home(inputs;progress=native_progress)
+    home = CoefficientFields.relative_coefficient_home(inputs;
+        progress=native_progress,reduced=true,descriptor=false,keep_relative=true)
     original_field = home.field === nothing ? Nemo.QQ : home.field
     field = original_field
     embedding_root = home.embedding_root
@@ -800,7 +801,8 @@ function _matrix_coefficient_image(FM; progress=nothing)
     # enormous rational coordinates. Use the existing exact field isomorphism,
     # not a product cache or another equation path. Final images remain checked
     # against every original QQBar input below, including its conjugate.
-    if home.field !== nothing && !Hecke.is_defining_polynomial_nice(field)
+    if home.field !== nothing && embedding_root isa QQBarFieldElem &&
+            !Hecke.is_defining_polynomial_nice(field)
         field,to_original = _observed_exact_operation(
                 progress,"MATRIX_FIELD_PRESENTATION_REDUCTION") do
             scopes=(:Simplify,:AbsNumFieldOrder,:LLL)
@@ -833,9 +835,8 @@ function _matrix_coefficient_image(FM; progress=nothing)
             polynomial = Nemo.defining_polynomial(field)
             Nemo.is_irreducible(polynomial) ||
                 error("matrix coefficient field is not a field")
-            Nemo.degree(polynomial) == Nemo.degree(field) &&
-                iszero(Nemo.evaluate(polynomial,embedding_root)) ||
-                error("matrix coefficient embedding is not a root")
+            CoefficientFields.is_faithful_embedding(field,embedding_root) ||
+                error("matrix coefficient embedding is not faithful")
         end
     end
     polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ,"t")
@@ -859,9 +860,9 @@ function _matrix_coefficient_image(FM; progress=nothing)
                 error("matrix field coordinate transport is not exact")
             coordinate=transformed
         end
-        replayed = home.field === nothing ? QQb(coordinate) :
-            CoefficientFields.embedded_value(field,embedding_root,coordinate)
-        replayed == value || error("matrix coefficient image is not exact")
+        exact = home.field === nothing ? QQb(coordinate) == value :
+            CoefficientFields.embedded_value_equals(field,embedding_root,coordinate,value)
+        exact || error("matrix coefficient image is not exact")
         mapped[value]=coordinate
         advance_progress!(tracker,ordinal)
     end
@@ -920,7 +921,9 @@ function _verify_matrix_equations(
     exact_isometry_attempts=0
     exact_isometry_certificates=0
     determinant_evaluations=0
-    stats()=(exact_isometry_attempts=exact_isometry_attempts,
+    scalar_nonzero_checks=0
+    stats()=(scalar_nonzero_checks=scalar_nonzero_checks,
+        exact_isometry_attempts=exact_isometry_attempts,
         exact_isometry_certificates=exact_isometry_certificates,
         determinant_evaluations=determinant_evaluations)
     for a in labels,b in labels,c in labels,d in labels
@@ -932,7 +935,11 @@ function _verify_matrix_equations(
             orientation="matrix-block-start",block_dimension=length(rows),stats()...)
         entries=[FMel_known_supported(a,b,c,d,r[1],cc[1],r[2],r[3],cc[2],cc[3])
             for r in rows,cc in cols]
-        if length(rows)>=_MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
+        # Field selection and invertibility certificates have different cost
+        # boundaries. A scalar needs only a nonzero test; once conjugates are
+        # certified, small unitary blocks can avoid costly field inversions
+        # just as the largest block does. Failed isometry still requires det.
+        if length(rows)>1 && conjugate_values!==nothing
             exact_isometry_attempts+=1
             advance=(row,other,completed,total)->_observe_equation_progress_if_due!(
                 associator_progress,(coordinate...,"ROW_PAIR",row,other,
@@ -946,8 +953,14 @@ function _verify_matrix_equations(
                 continue
             end
         end
-        determinant_evaluations+=1
-        if iszero(det(matrix(coefficient_field,entries)))
+        singular=if length(rows)==1
+            scalar_nonzero_checks+=1
+            iszero(entries[1,1])
+        else
+            determinant_evaluations+=1
+            iszero(det(matrix(coefficient_field,entries)))
+        end
+        if singular
             fail_progress!(associator_progress,coordinate;
                 orientation="matrix-block",block_dimension=length(rows),stats()...)
             return (:DISPROVED,"associator not invertible: [F^{$a,$b,$c}_$d] singular")

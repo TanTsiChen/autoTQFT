@@ -120,6 +120,76 @@ end
     # The conjugation map is the selected exact complex embedding, not a
     # number field's unspecified conjugate. Observer failure cannot alter it.
     nonreal = sqrt(Verify.QQb(2)) + sqrt(Verify.QQb(-1))
+    field_x,x = Verify.Nemo.polynomial_ring(Verify.Nemo.QQ,"embedding_control")
+    embedded,_ = Verify.Nemo.number_field(x^2-2,"a";cached=false)
+    @test Verify.CoefficientFields.is_faithful_embedding(embedded,sqrt(Verify.QQb(2)))
+    @test Verify.CoefficientFields.is_faithful_embedding(embedded,-sqrt(Verify.QQb(2)))
+    @test !Verify.CoefficientFields.is_faithful_embedding(embedded,sqrt(Verify.QQb(3)))
+    reducible,_ = Verify.Nemo.number_field((x^2-2)*(x-1),"b";cached=false,check=false)
+    @test !Verify.CoefficientFields.is_faithful_embedding(reducible,sqrt(Verify.QQb(2)))
+    @test Verify.CoefficientFields.embedded_value_equals(
+        embedded,sqrt(Verify.QQb(2)),Verify.Nemo.gen(embedded)+1,sqrt(Verify.QQb(2))+1)
+    @test !Verify.CoefficientFields.embedded_value_equals(
+        embedded,sqrt(Verify.QQb(2)),Verify.Nemo.gen(embedded)+2,sqrt(Verify.QQb(2))+1)
+    CF=Verify.CoefficientFields
+    relative_polynomials,t=Verify.Nemo.polynomial_ring(embedded,"relative_control")
+    relative,beta=Verify.Nemo.number_field(t^2-3,"b";cached=false)
+    relative_embedding=(base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(3)))
+    @test CF.is_faithful_embedding(relative,relative_embedding)
+    @test !CF.is_faithful_embedding(relative,merge(relative_embedding,(base=sqrt(Verify.QQb(3)),)))
+    @test !CF.is_faithful_embedding(relative,merge(relative_embedding,(generator=sqrt(Verify.QQb(5)),)))
+    split_relative,_=Verify.Nemo.number_field(t^2-2,"split";cached=false,check=false)
+    @test !CF.is_faithful_embedding(split_relative,
+        (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2))))
+    for coordinate in (relative(Verify.Nemo.gen(embedded)),beta,
+            relative(Verify.Nemo.gen(embedded))+beta,zero(beta))
+        expected=CF.embedded_value(relative,relative_embedding,coordinate)
+        @test CF.embedded_value_equals(relative,relative_embedding,coordinate,expected)
+        @test !CF.embedded_value_equals(relative,relative_embedding,coordinate+1,expected)
+    end
+    @test CF.embedded_value(relative,relative_embedding,
+        relative(Verify.Nemo.gen(embedded))+beta)==sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3))
+    complex_relative,complex_beta=Verify.Nemo.number_field(t^2+1,"complex";cached=false)
+    complex_embedding=(base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(-1)))
+    @test CF.is_faithful_embedding(complex_relative,complex_embedding)
+    for sign in (-1,1)
+        coordinate=complex_relative(Verify.Nemo.gen(embedded))+sign*complex_beta
+        expected=sqrt(Verify.QQb(2))+sign*sqrt(Verify.QQb(-1))
+        @test CF.embedded_value_equals(complex_relative,complex_embedding,coordinate,expected)
+        @test !CF.embedded_value_equals(complex_relative,complex_embedding,coordinate+1,expected)
+    end
+    @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),
+        1+sqrt(Verify.QQb(2)))==1+Verify.Nemo.gen(embedded)
+    @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)))===nothing
+    @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)))===nothing
+    reduced_events=Any[]
+    observe_reduced(args...;kwargs...)=push!(reduced_events,(args,kwargs))
+    # A nonintegral quadratic sector, repeated conjugate/sign variants and
+    # another independent extension exercise both recognition and fallback.
+    for input in ([sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3))/7,
+                   -sqrt(Verify.QQb(3))/7,sqrt(Verify.QQb(6))/7],
+                  [sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),sqrt(Verify.QQb(5))])
+        saved=deepcopy(input)
+        expected_degree=length(input)==4 ? 4 : 8
+        for keep_relative in (false,true),
+                observer in (observe_reduced,(args...;kwargs...)->error("broken reduced observer"))
+            home=CF.relative_coefficient_home(input;reduced=true,descriptor=false,
+                keep_relative=keep_relative,progress=observer)
+            @test Verify.Hecke.absolute_degree(home.field)==expected_degree
+            @test CF.is_faithful_embedding(home.field,home.embedding_root)
+            @test home.descriptor===nothing
+            for value in input
+                @test CF.embedded_value_equals(home.field,home.embedding_root,home.val2field[value],value)
+                @test !CF.embedded_value_equals(home.field,home.embedding_root,home.val2field[value]+1,value)
+            end
+        end
+        @test input==saved
+    end
+    @test any(event[1][1]=="COEFFICIENT_HOME_REDUCED_PROPOSAL" for event in reduced_events)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];reduced=1)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];descriptor=1)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];keep_relative=1)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];keep_relative=true)
     exact_values = Dict(:control => Dict(1 => nonreal, 2 => conj(nonreal)))
     original_exact_values = deepcopy(exact_values)
     image_events = Any[]
@@ -161,9 +231,29 @@ end
         @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
     end
     @test scaled_values==original_scaled
-    for phase in ("MATRIX_FIELD_PRESENTATION_REDUCTION","MATRIX_REDUCED_EMBEDDING_REPLAY")
+    for phase in ("COEFFICIENT_HOME_BASE_REDUCTION","MATRIX_COEFFICIENT_FIELD_EMBEDDING")
         @test any(event.phase==phase && event.state=="STARTED" for event in reduction_events)
         @test any(event.phase==phase && event.state=="RETURNED" for event in reduction_events)
+    end
+    # Two independent quadratic extensions do not fit the proposed sector.
+    # The general construction and its nonintegral-field reduction remain
+    # executable; neither a recognition miss nor observation is a verdict.
+    fallback_values=Dict(:control=>Dict(i=>sqrt(Verify.QQb(n))/7
+        for (i,n) in enumerate((2,3,5))))
+    fallback_events=Any[]
+    for observer in (event->push!(fallback_events,event),
+                     _event->error("broken fallback observer"))
+        image=Verify._matrix_coefficient_image(fallback_values;progress=observer)
+        @test Verify.Nemo.degree(image.field)==8
+        @test Verify.Hecke.is_defining_polynomial_nice(image.field)
+        for (value,coordinate) in image.values
+            @test CF.embedded_value_equals(image.field,image.embedding_root,coordinate,value)
+        end
+        @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
+    end
+    for phase in ("MATRIX_FIELD_PRESENTATION_REDUCTION","MATRIX_REDUCED_EMBEDDING_REPLAY")
+        @test any(event.phase==phase && event.state=="STARTED" for event in fallback_events)
+        @test any(event.phase==phase && event.state=="RETURNED" for event in fallback_events)
     end
 
     token_decoder = Verify._ExactSpecValueDecoder()
@@ -555,6 +645,49 @@ end
         @test broken == ordinary
     end
 
+    # Exercise the entire matrix kernel over a genuine quadratic tower, even
+    # though this small category does not select the large-block field route.
+    ising,_,_=build_spec(2)
+    ising["indexing"]="multiplicity@v2"
+    ising["F"]=Dict(key*"|1|1|1|1"=>value for (key,value) in ising["F"])
+    ising["R"]=Dict(key*"|1|1"=>value for (key,value) in ising["R"])
+    _with_spec(ising) do path
+        loaded=Verify._load_matrix_spec_envelope(path)
+        @test Verify._verify_fusion_category_v2_loaded(loaded)[1]==:PROVED
+        base,base_gen=Verify.Nemo.number_field(x^2-3,"base";cached=false)
+        polynomials,tower_x=Verify.Nemo.polynomial_ring(base,"tower")
+        tower,tower_gen=Verify.Nemo.number_field(tower_x^2-2,"tower";cached=false)
+        embedding=(base=sqrt(Verify.QQb(3)),generator=sqrt(Verify.QQb(2)))
+        @test CF.is_faithful_embedding(tower,embedding)
+        original=unique([v for block in values(loaded.data[4]) for v in values(block)])
+        mapped=Dict{Verify.QQBarFieldElem,typeof(tower_gen)}()
+        for value in unique(vcat(original,[Verify.QQb(0),Verify.QQb(1)]))
+            coordinate=CF._recognize_coordinate(base,embedding.base,value)
+            mapped[value]=coordinate===nothing ?
+                tower_gen*CF._recognize_coordinate(base,embedding.base,value/embedding.generator) :
+                tower(coordinate)
+            @test CF.embedded_value_equals(tower,embedding,mapped[value],value)
+            @test isreal(value)
+        end
+        table=Dict(key=>Dict(index=>mapped[value] for (index,value) in block)
+            for (key,block) in loaded.data[4])
+        conjugates=Dict(value=>value for value in values(mapped))
+        for damaged in (false,true)
+            current=Dict(key=>copy(block) for (key,block) in table)
+            if damaged
+                key,index=first([(key,index) for (key,block) in loaded.data[4]
+                    for (index,value) in block if abs(value)==inverse_sqrt_two])
+                current[key][index]*=2
+                conjugates[current[key][index]]=current[key][index]
+            end
+            transported=merge(loaded,(data=(loaded.data[1:3]...,current,loaded.data[5]),))
+            result=Verify._verify_matrix_equations(transported,tower,conjugates)
+            @test result[1]==(damaged ? :DISPROVED : :PROVED)
+            @test Verify._verify_matrix_equations(transported,tower,conjugates;
+                progress=_event->error("broken relative matrix observer"))==result
+        end
+    end
+
     matrix_spec = deepcopy(spec)
     matrix_spec["indexing"] = "multiplicity@v2"
     matrix_spec["F"] = Dict(
@@ -611,7 +744,8 @@ end
                event.state == "RETURNED"])
         @test associator_returned.exact_isometry_attempts == 0
         @test associator_returned.exact_isometry_certificates == 0
-        @test associator_returned.determinant_evaluations ==
+        @test associator_returned.determinant_evaluations == 0
+        @test associator_returned.scalar_nonzero_checks ==
               associator_returned.total
         @test any(
             event.phase == "MATRIX_HEXAGON" &&
@@ -677,6 +811,7 @@ end
                 "block_dimension=$(associator_block_start.block_dimension)",
                 document["message"])
             for field in (
+                    "scalar_nonzero_checks",
                     "exact_isometry_attempts",
                     "exact_isometry_certificates",
                     "determinant_evaluations")

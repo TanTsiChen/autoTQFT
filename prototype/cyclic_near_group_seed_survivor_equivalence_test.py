@@ -10,7 +10,6 @@ from unittest.mock import patch
 
 import canonical_identity as CI
 import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
-import cyclic_near_group_seed_survivor_partition_plan as PARTITION_PLAN
 import cyclic_near_group_seed_survivor_verification as VERIFY
 import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
 import solver_verifier_category_v2_candidate as CATEGORY_V2
@@ -175,21 +174,37 @@ def qualify_public_z5(public_root, historical_root, output_root):
         scope, [[s["subject_key"] for s in subjects]], [disposition])
     CATEGORY_V2.validate_partition_with_dependencies(partition, scope, [disposition])
     assert partition["canonical_identity"]["payload"]["class_count"] == 1
-    planned = PARTITION_PLAN.plan_selected_partition(subjects, [disposition])
+    planned = CATEGORY_V2.plan_selected_partition(subjects, [disposition])
     assert planned["next_pair"] is None
     _must_fail(lambda: CATEGORY_V2.build_partition(
         scope, [[s["subject_key"]] for s in subjects], [disposition]))
     for name, document in (("disposition", disposition), ("scope", scope),
                            ("partition", partition)):
         FILES.write_bytes_new(output / (name + ".json"), CI.canonical_bytes(document))
-    print("Z5_PUBLIC_C7_PARTITION_PASS parents=2 selected_classes=1 "
+    profiles = tuple(sorted({s["presentation"]["artifact_schema"] for s in subjects}))
+    archive = output / "archive"
+    archived = HANDOFF.archive_terminal_partition_closure(
+        [adapted], [[s["subject_key"] for s in subjects]], archive, subject_schemas=profiles)
+    assert archived["partition"] == partition
+    manifest = archived["archive_result"]["manifest_id"]
+    with patch.object(OBJECT, "_run_kernel", side_effect=AssertionError("archive reran algebra")), \
+            patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("archive read current code")):
+        assert HANDOFF.reopen_terminal_partition_archive(
+            archive, manifest, subject_schemas=profiles)["partition"] == partition
+    for wrong_profiles in ((VERIFY.SUBJECT_SCHEMA,), ("spec@v3",)):
+        _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(
+            archive, manifest, subject_schemas=wrong_profiles))
+    _exercise_partition_parent_join(output, execution=current)
+    print("Z5_PUBLIC_C7_PARTITION_ARCHIVE_PASS parents=2 selected_classes=1 "
           "inventory_partition_closed=false", flush=True)
 
 
-def _exercise_partition_parent_join(parent, verification_root):
-    document, raws = VERIFY._reopen_verification_bytes(verification_root)
-    execution = OBJECT.ClosedObjectExecution(
-        CI.canonical_bytes(document["body"]["receipt"]), raws)
+def _exercise_partition_parent_join(parent, verification_root=None, *, execution=None):
+    if execution is None:
+        document, raws = VERIFY._reopen_verification_bytes(verification_root)
+        execution = OBJECT.ClosedObjectExecution(
+            CI.canonical_bytes(document["body"]["receipt"]), raws)
+    profiles = (execution.receipt["body"]["subject"]["artifact_schema"],)
     for name, value in (("genuine", execution),
                         ("contradictory", VERIFY_TEST._contradictory_execution(execution))):
         receipt = value.receipt
@@ -209,7 +224,7 @@ def _exercise_partition_parent_join(parent, verification_root):
         assignments.extend((
             HANDOFF._category_v2_assignment(scope, CATEGORY_V2.selected_scope_reference),
             HANDOFF._category_v2_assignment(partition, CATEGORY_V2.partition_reference)))
-        registry = HANDOFF._z5_category_v2_profile_registry()
+        registry = HANDOFF._category_v2_profile_registry(subject_schemas=profiles)
         closure, _ = HANDOFF.CLOSURE.build_and_resolve_closure(
             (CATEGORY_V2.partition_reference(partition),), assignments, registry)
         session = HANDOFF.ARCHIVE.open_archive_session(registry)
@@ -220,15 +235,24 @@ def _exercise_partition_parent_join(parent, verification_root):
         assert inspected.manifest_id == closure.manifest_id
         if name == "genuine":
             reopened = HANDOFF.reopen_terminal_partition_archive(
-                output, result["manifest_id"])
+                output, result["manifest_id"], subject_schemas=profiles)
             assert reopened["partition"] == partition
         else:
-            _must_fail(lambda: HANDOFF._reopen_partition_closure(inspected))
+            _must_fail(lambda: HANDOFF._reopen_partition_closure(inspected, subject_schemas=profiles))
             _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(
-                output, result["manifest_id"]))
+                output, result["manifest_id"], subject_schemas=profiles))
 
 
 def main():
+    registry = HANDOFF._category_v2_profile_registry()
+    assert registry.document["registry_id"] == HANDOFF.Z5_CATEGORY_V2_PROFILE_REGISTRY_ID
+    for profiles in ((), ("unsupported@v1",), ("spec@v3", "spec@v3")):
+        _must_fail(lambda: HANDOFF._category_v2_profile_registry(subject_schemas=profiles))
+    modern = HANDOFF._category_v2_profile_registry(subject_schemas=("spec@v3",))
+    assert modern.document["registry_id"] != registry.document["registry_id"]
+    assert {row["artifact_schema"] for row in modern.document["body"]["profiles"]} == (
+        {row["artifact_schema"] for row in registry.document["body"]["profiles"]} -
+        {VERIFY.SUBJECT_SCHEMA}) | {"spec@v3"}
     if not (os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
         print(
@@ -256,13 +280,11 @@ def main():
         _exercise_pair_family_join(result)
 
         comparison_subjects = {
-            subject["presentation"]["artifact_id"]: subject
-            for subject in (
-                PARTITION_PLAN.comparison_subject_from_reopened_verification(
-                    left_root),
-                PARTITION_PLAN.comparison_subject_from_reopened_verification(
-                    right_root),
-            )
+            member["subject"]["artifact_id"]: CATEGORY_V2.unclassified_comparison_subject(
+                category_level="F", categorical_profile="fusion_category",
+                mathematical_ruleset="equivalence@v2", presentation=member["subject"],
+                local_validity_evidence=member["parent_receipt"])
+            for member in result["pair"]["body"]["members"]
         }
         original_run = HANDOFF.MATRIX_PAIR.subprocess.run
         replay_launches = []
@@ -377,7 +399,7 @@ def main():
             forged_projection_path.write_bytes(projection_raw)
             observe_proved_parent = (
                 HANDOFF.MATRIX_PAIR
-                .observe_fresh_proved_parent_terminal_replay)
+                .observe_fresh_terminal_replay)
             forged_observation = observe_proved_parent(
                     candidate_path=str(
                         materials["candidate"]["presentation_path"]),
@@ -394,6 +416,10 @@ def main():
                     proved_parent_pair_reference=forged_pair_reference,
                     julia_bin=os.environ["JULIA_BIN"],
                     julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+            assert type(forged_observation) is (
+                HANDOFF.MATRIX_PAIR.MatrixProvedParentPairReplayObservation)
+            _must_fail(lambda: HANDOFF.MATRIX_PAIR.adapt_terminal_observation(
+                forged_observation))
             adapt_proved_parent = (
                 HANDOFF.MATRIX_PAIR
                 .adapt_proved_parent_terminal_observation_with_positive_parents)

@@ -2,8 +2,11 @@
 """Request-causal archive controls for the persistent direct F/R proposer."""
 
 import io
+from contextlib import contextmanager
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import time
 
@@ -23,513 +26,243 @@ class _ExitedProcess:
         return self.returncode
 
 
-class _ProgressProcess:
-    def __init__(self, lines):
-        self.stdout = io.StringIO("".join(lines))
-
-    def poll(self):
-        return None
-
-
-class _DelayedProgressStream:
-    def __init__(self, delayed_lines):
-        self._delayed_lines = list(delayed_lines)
-
-    def readline(self):
-        if not self._delayed_lines:
-            return ""
-        delay_seconds, line = self._delayed_lines.pop(0)
-        time.sleep(delay_seconds)
-        return line
-
-
-class _DelayedCharacterStream:
-    def __init__(self, characters):
-        self._characters = list(characters)
-
-    def read(self, _count):
-        if not self._characters:
-            return ""
-        delay_seconds, character = self._characters.pop(0)
-        time.sleep(delay_seconds)
-        return character
-
-
-class _DelayedCharacterProcess:
-    def __init__(self, characters):
-        self.stdout = _DelayedCharacterStream(characters)
-
-    def poll(self):
-        return None
-
-
-class _DelayedProgressProcess:
-    def __init__(self, delayed_lines):
-        self.stdout = _DelayedProgressStream(delayed_lines)
-
-    def poll(self):
-        return None
-
-
 class _ShortProgressWriter(io.BytesIO):
     def write(self, raw):
         return super().write(bytes(raw[:7]))
+
+
+_MARKER = "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000003"
+
+
+@contextmanager
+def _progress_worker(chunks, control=_MARKER + "\n", returncode=0):
+    """Real independent descriptors, including native writes without newline."""
+    script = (
+        "import json,sys,time\n"
+        "chunks,control,status=json.loads(sys.argv[1])\n"
+        "for delay,chunk in chunks:\n"
+        " time.sleep(delay); sys.stderr.write(chunk); sys.stderr.flush()\n"
+        "sys.stdout.write(control); sys.stdout.flush()\n"
+        "sys.exit(status)\n")
+    with tempfile.TemporaryDirectory() as root:
+        path = os.path.join(root, "worker.stderr.log")
+        # Keep large native payloads out of argv (and its OS size limit).
+        input_path = os.path.join(root, "stream.json")
+        with open(input_path, "w") as handle:
+            json.dump([chunks, control, returncode], handle)
+        script = script.replace(
+            "json.loads(sys.argv[1])", "json.load(open(sys.argv[1]))")
+        with open(path, "xb") as stderr:
+            process = subprocess.Popen(
+                [sys.executable, "-c", script, input_path],
+                stdout=subprocess.PIPE, stderr=stderr, text=True)
+        session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+        session._process = process
+        session._stderr_path = path
+        session._stderr_reader = open(path, encoding="utf-8")
+        session._session_id = (
+            "causal-proposal-campaign-session-sha256-" + "3" * 64)
+        session._request_ordinal = 3
+        session._telemetry = {
+            "worker_protocol_log_line_count": 0,
+            "worker_progress_event_count": 0,
+            "worker_progress_observer_failure_count": 0}
+        try:
+            yield session
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            process.stdout.close()
+            if session._stderr_reader is not None:
+                session._stderr_reader.close()
+
+
+def _read_progress(session, observer=None):
+    session._read_marker(
+        _MARKER, progress_observer=observer,
+        progress_context={"request_id": "request-000003", "mode": "fusion"},
+        first_event_ordinal=2, started_nanoseconds=time.perf_counter_ns())
 
 
 def _cheap_progress_controls():
     short_writer = _ShortProgressWriter()
     short_event = {
         "schema": PROPOSER.PROGRESS_SCHEMA,
-        "scientific_authority": False,
-        "message": "short-write control",
-    }
-    ATTEMPT._write_persistent_worker_progress_event(
-        short_writer, short_event)
+        "scientific_authority": False, "message": "short-write control"}
+    ATTEMPT._write_persistent_worker_progress_event(short_writer, short_event)
     assert short_writer.getvalue() == CI.canonical_bytes(short_event) + b"\n"
 
+    lines = "presolve: vars 335 -> 121\npresolve: singular degrevlex GB start\n"
     events = []
-    session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-    session._process = _ProgressProcess([
-        "presolve: vars 335 -> 121\n",
-        "presolve: singular degrevlex GB start\n",
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000003\n",
-    ])
-    session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "3" * 64)
-    session._request_ordinal = 3
-    session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    dispatched = session._progress_event(
-        event_kind="REQUEST_DISPATCHED", request_id="request-000003",
-        mode="fusion", event_ordinal=1, elapsed_nanoseconds=7,
-        message=None)
-    assert dispatched["phase"] == "producer_request"
-    assert dispatched["state"] == "STARTED"
-    assert dispatched["unit_count"] is None
-    session._read_marker(
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000003",
-        progress_observer=events.append,
-        progress_context={
-            "request_id": "request-000003",
-            "mode": "fusion",
-        },
-        first_event_ordinal=2,
-        started_nanoseconds=time.perf_counter_ns())
+    with _progress_worker([(0, lines)]) as session:
+        dispatched = session._progress_event(
+            event_kind="REQUEST_DISPATCHED", request_id="request-000003",
+            mode="fusion", event_ordinal=1, elapsed_nanoseconds=7,
+            message=None)
+        assert (dispatched["phase"], dispatched["state"]) == (
+            "producer_request", "STARTED")
+        _read_progress(session, events.append)
+        assert session._telemetry == {
+            "worker_protocol_log_line_count": 2,
+            "worker_progress_event_count": 3,
+            "worker_progress_observer_failure_count": 0}
+        session_id = session._session_id
     assert [event["event_kind"] for event in events] == [
-        "WORKER_PROGRESS", "WORKER_PROGRESS",
-        "REQUEST_RESPONSE_RECEIVED"]
+        "WORKER_PROGRESS", "WORKER_PROGRESS", "REQUEST_RESPONSE_RECEIVED"]
     assert [event["event_ordinal"] for event in events] == [2, 3, 4]
-    assert events[0]["message"] == "presolve: vars 335 -> 121"
-    assert events[1]["message"] == (
-        "presolve: singular degrevlex GB start")
-    assert events[2]["message"] is None
-    assert all(event["schema"] == PROPOSER.PROGRESS_SCHEMA for event in events)
-    assert all(event["lane"] == "category_persistent_proposer"
-               for event in events)
-    assert all(event["context"] == session._session_id for event in events)
-    assert [event["phase"] for event in events] == [
-        "producer_worker", "producer_worker", "producer_request"]
-    assert [event["state"] for event in events] == [
-        "OBSERVED", "OBSERVED", "RETURNED"]
-    assert all(event["unit_kind"] == "proposal_request" for event in events)
-    assert all(event["unit_id"] == "request-000003" for event in events)
-    assert all(event["unit_ordinal"] == 3 for event in events)
-    assert all(event["unit_count"] is None for event in events)
-    assert all(event["request_ordinal"] == 3 for event in events)
-    assert all(event["request_id"] == "request-000003" for event in events)
-    assert all(event["mode"] == "fusion" for event in events)
-    assert all(event["elapsed_nanoseconds"] >= 0 for event in events)
-    assert all(
-        event["request_identity_influence"] is False and
-        event["proposal_result_identity_influence"] is False and
-        event["scientific_authority"] is False and
-        event["execution_authority"] is False and
-        event["resume_authority"] is False and
-        event["standalone_authority"] is False and
-        event["coverage_authority"] is False and
-        event["identity_authority"] is False
-        for event in events)
-    assert session._telemetry["worker_protocol_log_line_count"] == 2
-    assert session._telemetry["worker_progress_event_count"] == 3
-    assert session._telemetry[
-        "worker_progress_observer_failure_count"] == 0
-
-    # A native protocol line can remain open for hours.  Its control reader
-    # must not retain or publish the complete multi-megabyte line: only exact
-    # counters and a bounded tail survive, followed by the normal marker.
-    long_events = []
-    long_protocol = "s-" * (
-        PROPOSER._MAX_WORKER_PROTOCOL_LINE_CHARACTERS // 2 + 97)
-    long_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-    long_session._process = _ProgressProcess([
-        long_protocol + "\n",
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000010\n",
-    ])
-    long_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "a" * 64)
-    long_session._request_ordinal = 10
-    long_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    long_session._read_marker(
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000010",
-        progress_observer=long_events.append,
-        progress_context={
-            "request_id": "request-000010",
-            "mode": "fusion",
-        },
-        first_event_ordinal=1,
-        started_nanoseconds=time.perf_counter_ns())
-    assert [event["event_kind"] for event in long_events] == [
-        "WORKER_NATIVE_PROTOCOL_PROGRESS", "REQUEST_RESPONSE_RECEIVED"]
-    bounded = long_events[0]
-    assert "overlong protocol line is now complete" in bounded["message"]
-    assert len(bounded["message"]) < 2048
-    assert bounded["singular_native_observation"][
-        "protocol_character_total"] == len(long_protocol)
-    assert bounded["singular_native_observation"][
-        "new_standard_basis_elements_delta"] == len(long_protocol) // 2
-    assert bounded["singular_native_observation"][
-        "reductions_to_zero_delta"] == len(long_protocol) // 2
-    assert long_session._telemetry["worker_protocol_log_line_count"] == 1
-
-    # No observer means no operational heartbeat, but the pre-existing
-    # telemetry still counts dispatch-external worker lines and the response.
-    counted_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-    counted_session._process = _ProgressProcess([
-        "one worker line\n",
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000006\n",
-    ])
-    counted_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "6" * 64)
-    counted_session._request_ordinal = 6
-    counted_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    counted_session._read_marker(
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000006",
-        progress_context={
-            "request_id": "request-000006",
-            "mode": "fusion",
-        },
-        started_nanoseconds=time.perf_counter_ns())
-    assert counted_session._telemetry["worker_protocol_log_line_count"] == 1
-    assert counted_session._telemetry["worker_progress_event_count"] == 2
-    assert counted_session._telemetry[
-        "worker_progress_observer_failure_count"] == 0
-
-    failed_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-    failed_session._process = _ProgressProcess([
-        "one operational line\n",
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000004\n",
-    ])
-    failed_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "4" * 64)
-    failed_session._request_ordinal = 4
-    failed_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
+    assert [event["message"] for event in events] == lines.splitlines() + [None]
+    for index, event in enumerate(events):
+        assert event["schema"] == PROPOSER.PROGRESS_SCHEMA
+        assert event["lane"] == "category_persistent_proposer"
+        assert event["context"] == session_id
+        assert event["phase"] == (
+            "producer_request" if index == 2 else "producer_worker")
+        assert event["state"] == ("RETURNED" if index == 2 else "OBSERVED")
+        assert event["unit_kind"] == "proposal_request"
+        assert event["unit_id"] == event["request_id"] == "request-000003"
+        assert event["unit_ordinal"] == event["request_ordinal"] == 3
+        assert event["unit_count"] is None and event["mode"] == "fusion"
+        assert event["elapsed_nanoseconds"] >= 0
+        assert all(event[field] is False for field in (
+            "request_identity_influence", "proposal_result_identity_influence",
+            "scientific_authority", "execution_authority", "resume_authority",
+            "standalone_authority", "coverage_authority", "identity_authority"))
 
     def broken_observer(_event):
         raise OSError("focused progress sink failure")
 
-    failed_session._read_marker(
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000004",
-        progress_observer=broken_observer,
-        progress_context={
-            "request_id": "request-000004",
-            "mode": "fusion",
-        },
-        started_nanoseconds=time.perf_counter_ns())
-    assert failed_session._telemetry[
-        "worker_progress_observer_failure_count"] == 1
-    assert failed_session._telemetry["worker_progress_event_count"] == 2
+    # Same reader with no observer, failed observer, and closed display file.
+    for observer in (None, broken_observer):
+        with _progress_worker([(0, lines)]) as session:
+            _read_progress(session, observer)
+            assert session._telemetry["worker_progress_event_count"] == 3
+            assert session._telemetry[
+                "worker_progress_observer_failure_count"] == int(
+                    observer is not None)
+    with _progress_worker([(0, lines)]) as session:
+        session._stderr_reader.close()
+        _read_progress(session)
+        assert session._telemetry["worker_progress_event_count"] == 1
 
-    delayed_events = []
-    delayed_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-    delayed_session._process = _DelayedProgressProcess(
-        [
-            (0, "presolve: singular degrevlex GB start "
-                "(strategy=std, vars=121, gens=5504)\n"),
-            (0.03,
-             "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000005\n"),
-        ])
-    delayed_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "5" * 64)
-    delayed_session._request_ordinal = 5
-    delayed_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    original_interval = PROPOSER._progress_silence_interval_ns
-    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
-    try:
-        delayed_session._read_marker(
-            "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000005",
-            progress_observer=delayed_events.append,
-            progress_context={
-                "request_id": "request-000005",
-                "mode": "fusion",
-            },
-            started_nanoseconds=time.perf_counter_ns())
-    finally:
-        PROPOSER._progress_silence_interval_ns = original_interval
-    assert delayed_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
-    pending = [
-        event for event in delayed_events
-        if event["event_kind"] == "WORKER_RESPONSE_PENDING"]
-    assert pending
-    assert all(event["phase"] == "producer_worker" for event in pending)
-    assert all(event["state"] == "OBSERVED" for event in pending)
-    assert all("response pending" in event["message"] for event in pending)
-    assert all("last confirmed worker message: presolve: singular "
-               "degrevlex GB start" in event["message"] for event in pending)
-    assert all(event["scientific_authority"] is False for event in pending)
-    assert all(event["execution_authority"] is False for event in pending)
-    assert all(event["resume_authority"] is False for event in pending)
-    assert all(event["standalone_authority"] is False for event in pending)
+    # Native markers are only data. Multi-megabyte unterminated native output
+    # cannot eat the independent response, with or without a display observer.
+    long_protocol = "s-" * (1024 * 1024 + 97)
+    for suffix in ("", "\n"):
+        events = []
+        with _progress_worker([
+                (0, _MARKER + "\n"), (0, long_protocol + suffix)]) as session:
+            _read_progress(session, events.append)
+        assert events[0]["event_kind"] == "WORKER_PROGRESS"
+        assert events[0]["message"] == _MARKER
+        assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+        native = [event for event in events if
+                  event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
+        assert native and all(len(event["message"]) < 2048 for event in native)
+        assert native[-1]["singular_native_observation"][
+            "protocol_character_total"] == len(long_protocol)
+        for key in ("new_standard_basis_elements_delta",
+                    "reductions_to_zero_delta"):
+            assert sum(event["singular_native_observation"][key]
+                       for event in native) == len(long_protocol) // 2
+    with _progress_worker([(0, long_protocol)]) as session:
+        _read_progress(session)
 
-    # Native Singular protocol may advance through individual characters
-    # without a newline.  The reader retains a bounded partial-line tail and
-    # reports it only at the dynamically paced observation interval rather
-    # than either hiding it behind readline() or emitting one event per byte.
-    fragment_events = []
-    marker = "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000008\n"
-    stage_document = PROPOSER.SINGULAR_TELEMETRY.build_stage_event(
+    for control in ("", _MARKER, "wrong\n", "s" * 2048 + _MARKER + "\n"):
+        with _progress_worker([(0, _MARKER + "\n")], control) as session:
+            try:
+                _read_progress(session)
+            except PROPOSER.CausalProposalCampaignUnavailable:
+                pass
+            else:
+                raise AssertionError("native or malformed control was accepted")
+    with _progress_worker([(0, "native diagnostic")], "", 7) as session:
+        try:
+            _read_progress(session)
+        except PROPOSER.CausalProposalCampaignUnavailable:
+            process_exit = session._worker_exit_observation()
+            assert process_exit["exit_code"] == 7
+            assert process_exit["stderr_raw"] == b"native diagnostic"
+        else:
+            raise AssertionError("worker exit was accepted as a response")
+
+    stage = PROPOSER.SINGULAR_TELEMETRY.build_stage_event(
         stage="basis_start", iteration=2, selected=16, basis_size=10727,
-        remaining=5487,
-        details={
-            "basis_engine": "mstd", "input_total": 5504,
-            "resolved_count": 1,
+        remaining=5487, details={
+            "basis_engine": "mstd", "input_total": 5504, "resolved_count": 1,
             "duration_nanoseconds": 45_500_000_000})
-    structured_stage = (
-        PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +
-        CI.canonical_json(stage_document) + "\n")
-    human_stage = (
-        "pentagon: exact GB basis_start iteration=2 selected=16 "
-        "basis=10727 remaining=5487 input_total=5504 resolved_count=1 "
-        "basis_engine=mstd\n")
-    fragment_stream = [
-        (0, character) for character in structured_stage + human_stage
-    ] + [
-        (0, character) for character in "[42:7]12(31)sss--.h"
-    ] + [(0.02, character) for character in "\n" + marker]
-    fragment_session = object.__new__(
-        PROPOSER.CausalProposalCampaignSession)
-    fragment_session._process = _DelayedCharacterProcess(fragment_stream)
-    fragment_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "8" * 64)
-    fragment_session._request_ordinal = 8
-    fragment_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
-    try:
-        fragment_session._read_marker(
-            marker.rstrip("\n"),
-            progress_observer=fragment_events.append,
-            progress_context={
-                "request_id": "request-000008",
-                "mode": "fusion",
-            },
-            started_nanoseconds=time.perf_counter_ns())
-    finally:
-        PROPOSER._progress_silence_interval_ns = original_interval
-    fragment_progress = [
-        event for event in fragment_events
-        if event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
-    assert fragment_progress
-    assert any(
-        "Singular native protocol advanced by" in event["message"] and
-        "to 19 total" in event["message"] and
-        "new_standard_basis_elements=3" in event["message"] and
-        "reductions_to_zero=2" in event["message"] and
-        "postponed_reductions=1" in event["message"] and
-        "hilbert_criteria=1" in event["message"] and
-        "latest leading-term degree=12" in event["message"] and
-        "latest critical-pair queue=31" in event["message"] and
-        "raw protocol tail: [42:7]12(31)sss--.h" in event["message"] and
-        event["message"].index("internal events") <
-        event["message"].index("raw protocol tail")
-        for event in fragment_progress)
-    assert all(event["state"] == "PROGRESS" for event in fragment_progress)
-    native_event = next(
-        event for event in fragment_progress if "to 19 total" in event["message"])
-    native = native_event["singular_native_observation"]
-    assert native["schema"] == (
-        "singular-native-protocol-observation@v1-candidate")
-    assert native["protocol_character_total"] == 19
-    assert native["new_standard_basis_elements_delta"] == 3
-    assert native["reductions_to_zero_delta"] == 2
-    assert native["postponed_reductions_delta"] == 1
-    assert native["hilbert_criteria_delta"] == 1
-    assert native["latest_leading_term_degree"] == 12
-    assert native["latest_critical_pair_queue"] == 31
-    assert native["stage"]["iteration"] == 2
-    assert native["stage"]["selected"] == 16
-    assert native["stage"]["remaining"] == 5487
-    assert native["stage"]["details"]["input_total"] == 5504
-    assert native["stage"]["details"]["resolved_count"] == 1
-    assert native["stage"]["details"]["duration_nanoseconds"] == \
-        45_500_000_000
-    assert all(native[field] is False for field in (
-        "scientific_authority", "execution_authority", "resume_authority",
-        "standalone_authority"))
-    assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
-    durable_progress = _ShortProgressWriter()
-    for event in fragment_events:
-        ATTEMPT._write_persistent_worker_progress_event(
-            durable_progress, event)
-    assert durable_progress.getvalue().count(b"\n") == len(fragment_events)
-
-    # A finite float used to pass stage validation but fail only when the
-    # attempt observer encoded exact JSON, silently disabling every later
-    # progress event for that request.  Treat the legacy-shaped line as an
-    # ordinary retained message and prove the following exact stage and marker
-    # still cross the same reader -> canonical JSONL path.
-    float_stage = dict(stage_document)
-    float_stage["details"] = dict(float_stage["details"])
-    float_stage["details"]["seconds"] = 12.085
-    float_line = (
-        PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +
-        json.dumps(
-            float_stage, allow_nan=False, ensure_ascii=False,
-            sort_keys=True, separators=(",", ":")) + "\n")
-    post_float_marker = (
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000011\n")
-    post_float_session = object.__new__(
-        PROPOSER.CausalProposalCampaignSession)
-    post_float_session._process = _ProgressProcess([
-        float_line, structured_stage, post_float_marker])
-    post_float_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "b" * 64)
-    post_float_session._request_ordinal = 11
-    post_float_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    post_float_log = _ShortProgressWriter()
-
-    def durable_observer(event):
-        ATTEMPT._write_persistent_worker_progress_event(
-            post_float_log, event)
-
-    post_float_session._read_marker(
-        post_float_marker.rstrip("\n"),
-        progress_observer=durable_observer,
-        progress_context={
-            "request_id": "request-000011",
-            "mode": "fusion",
-        },
-        started_nanoseconds=time.perf_counter_ns())
-    post_float_rows = [
-        CI.loads_exact_json(line.decode("utf-8"))
-        for line in post_float_log.getvalue().splitlines()]
-    assert [row["event_kind"] for row in post_float_rows] == [
-        "WORKER_PROGRESS", "WORKER_PROGRESS", "REQUEST_RESPONSE_RECEIVED"]
-    assert "singular_exact_gb_stage" not in post_float_rows[0]
-    assert post_float_rows[1]["singular_exact_gb_stage"] == stage_document
-    assert post_float_session._telemetry[
-        "worker_progress_observer_failure_count"] == 0
-
-    # Typed parsing is an optional view over the retained raw protocol.  A
-    # broken typed-observation builder must neither poison the request nor
-    # suppress the already available operational message/terminal marker.
-    typed_failure_events = []
-    typed_failure_marker = (
-        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000009\n")
-    typed_failure_stream = [
-        (0, character) for character in human_stage
-    ] + [
-        (0, character) for character in "[7:2]13(29)ss-.h"
-    ] + [(0.02, character) for character in "\n" + typed_failure_marker]
-    typed_failure_session = object.__new__(
-        PROPOSER.CausalProposalCampaignSession)
-    typed_failure_session._process = _DelayedCharacterProcess(
-        typed_failure_stream)
-    typed_failure_session._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "9" * 64)
-    typed_failure_session._request_ordinal = 9
-    typed_failure_session._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
+    structured = PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX + CI.canonical_json(stage)
+    human = "pentagon: exact GB basis_start iteration=2 selected=16"
+    original_interval = PROPOSER._progress_silence_interval_ns
     original_builder = PROPOSER.SINGULAR_TELEMETRY.build_observation
-    PROPOSER.SINGULAR_TELEMETRY.build_observation = \
-        lambda **_fields: (_ for _ in ()).throw(
-            ValueError("focused typed-observation failure"))
     PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
     try:
-        typed_failure_session._read_marker(
-            typed_failure_marker.rstrip("\n"),
-            progress_observer=typed_failure_events.append,
-            progress_context={
-                "request_id": "request-000009",
-                "mode": "fusion",
-            },
-            started_nanoseconds=time.perf_counter_ns())
+        events = []
+        with _progress_worker([
+                (0, structured + "\n" + human + "\n"),
+                (0.04, "[42:7]12(31)sss--.h"), (0.05, "")]) as session:
+            _read_progress(session, events.append)
+        assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+        assert any(event["event_kind"] == "WORKER_RESPONSE_PENDING"
+                   and "last confirmed worker message: " + human in event["message"]
+                   for event in events)
+        native = next(event["singular_native_observation"] for event in events
+                      if event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS")
+        assert native["protocol_character_total"] == 19
+        assert native["new_standard_basis_elements_delta"] == 3
+        assert native["reductions_to_zero_delta"] == 2
+        assert native["postponed_reductions_delta"] == 1
+        assert native["hilbert_criteria_delta"] == 1
+        assert native["latest_leading_term_degree"] == 12
+        assert native["latest_critical_pair_queue"] == 31
+        assert native["stage"]["details"] == stage["details"]
+        assert native["stage"]["iteration"] == 2
+        assert all(native[field] is False for field in (
+            "scientific_authority", "execution_authority", "resume_authority",
+            "standalone_authority"))
+        durable = _ShortProgressWriter()
+        for event in events:
+            ATTEMPT._write_persistent_worker_progress_event(durable, event)
+        assert durable.getvalue().count(b"\n") == len(events)
+        with _progress_worker([(0.04, "")]) as session:
+            _read_progress(session, broken_observer)
+            assert session._telemetry[
+                "worker_progress_observer_failure_count"] == 1
+
+        def broken_builder(**_fields):
+            raise ValueError("focused typed-observation failure")
+        PROPOSER.SINGULAR_TELEMETRY.build_observation = broken_builder
+        events = []
+        with _progress_worker([(0, "ss-.h"), (0.04, "")]) as session:
+            _read_progress(session, events.append)
+        native = [event for event in events if
+                  event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
+        assert native and all("singular_native_observation" not in event
+                              for event in native)
+        assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
     finally:
         PROPOSER._progress_silence_interval_ns = original_interval
         PROPOSER.SINGULAR_TELEMETRY.build_observation = original_builder
-    raw_only_events = [
-        event for event in typed_failure_events
-        if event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
-    assert raw_only_events
-    assert all("singular_native_observation" not in event
-               for event in raw_only_events)
-    assert typed_failure_events[-1]["event_kind"] == \
-        "REQUEST_RESPONSE_RECEIVED"
 
-    # The real cadence starts relatively close to an unexpectedly silent
-    # request and widens for a demonstrated long-running opaque stage.
+    float_stage = dict(stage, details=dict(stage["details"], seconds=12.085))
+    malformed = (PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +
+                 json.dumps(float_stage))
+    durable = _ShortProgressWriter()
+    with _progress_worker([(0, malformed + "\n" + structured + "\n")]) as session:
+        _read_progress(session, lambda event:
+                       ATTEMPT._write_persistent_worker_progress_event(durable, event))
+        assert session._telemetry["worker_progress_observer_failure_count"] == 0
+    rows = [CI.loads_exact_json(line.decode())
+            for line in durable.getvalue().splitlines()]
+    assert [row["event_kind"] for row in rows] == [
+        "WORKER_PROGRESS", "WORKER_PROGRESS", "REQUEST_RESPONSE_RECEIVED"]
+    assert "singular_exact_gb_stage" not in rows[0]
+    assert rows[1]["singular_exact_gb_stage"] == stage
     assert PROPOSER._progress_silence_interval_ns(0) == 5 * 60 * 10**9
     assert PROPOSER._progress_silence_interval_ns(
         30 * 60 * 10**9) == 15 * 60 * 10**9
     assert PROPOSER._progress_silence_interval_ns(
         2 * 60 * 60 * 10**9) == 30 * 60 * 10**9
-
-    delayed_failure = object.__new__(
-        PROPOSER.CausalProposalCampaignSession)
-    delayed_failure._process = _DelayedProgressProcess([
-        (0.02, "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000007\n"),
-    ])
-    delayed_failure._session_id = (
-        "causal-proposal-campaign-session-sha256-" + "7" * 64)
-    delayed_failure._request_ordinal = 7
-    delayed_failure._telemetry = {
-        "worker_protocol_log_line_count": 0,
-        "worker_progress_event_count": 0,
-        "worker_progress_observer_failure_count": 0,
-    }
-    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
-    try:
-        delayed_failure._read_marker(
-            "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000007",
-            progress_observer=broken_observer,
-            progress_context={
-                "request_id": "request-000007",
-                "mode": "fusion",
-            },
-            started_nanoseconds=time.perf_counter_ns())
-    finally:
-        PROPOSER._progress_silence_interval_ns = original_interval
-    assert delayed_failure._telemetry[
-        "worker_progress_observer_failure_count"] == 1
-    assert delayed_failure._telemetry["worker_progress_event_count"] == 2
 
 
 def _captured_worker_exit(returncode, stderr_raw, request_ordinal):

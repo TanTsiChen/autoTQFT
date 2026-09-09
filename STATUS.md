@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-08.
+Last state and structural-inventory review: 2026-09-09.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -28,8 +28,8 @@ and the local theory follow-up. Subsequent remote-main commits have not yet
 been incorporated into this theory checkout; its qualification below is not
 qualification of that newer combined tree. Protected realization/full-chain
 work remains separately owned.
-The local inventory is **672 executable sources / 266,642 lines**:
-107 live-core / 32,930 and 565 claim-scoped / 233,712. This includes the
+The local inventory is **657 executable sources / 265,172 lines**:
+108 live-core / 34,347 and 549 claim-scoped / 230,825. This includes the
 remote DSH implementation and qualification sources, not a reversal of the
 local contraction. The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records native differentials, eight complete F-only cases, DSH keyless checks
@@ -37,14 +37,104 @@ and unchanged reopening of a remote-produced v2 result. Its exact-tip G0/G1
 publication gate passed before the PR was merged.
 The 300-source / 120,000-line maintainability ceilings remain unmet.
 Classification is not a reason for permanent retention or a completed refactor.
+C8 retains one explicit-profile native entrypoint, the repaired M1 basis
+binding and distinct F/R mathematics. Transient input staging uses the existing
+backend; the shared R candidate writer keeps empty selection explicit.
+F/R coverage, both global quotients and R-domain accounting now use one
+process-local receipt/evidence container in the existing contract owner.
+Five duplicate containers and their byte/component collectors are removed;
+source-blind environments use the existing verification firewall. The separate
+mathematical executors, predicates and byte formats remain. Including new
+controls and a proof-join repair, that Python cluster removed 201 net lines.
+The current cut removes the separate empty-domain input module, sharing the
+existing solution-domain owner and one frozen byte container. It retains both
+old schemas, explicit nonempty/empty propositions and archival bindings;
+quotient-family references reject empty-domain envelopes. No compatibility
+module or new schema is added. This cut removes one source and 92 net Python
+lines, including controls. Z13 mathematics, field transport and tests add
+434 lines, so this increment is a net increase of 342 lines, not
+whole-repository contraction.
+Whole frozen-family/domain/archive/C8/quotient/accounting comparisons pass in
+786.90 seconds, peak RSS 2,695,479,296 bytes and zero swaps, in
+`domain-owner-LSfEsE`. All 23 complete input build/resolve and 21 whole
+receipt/artifact-assembly differentials agree with the predecessor on the
+same observed native bytes; this is not independent mathematical execution.
+All 15 C8 kernels, three R4 identities and the whole F-quotient kernel remain
+identical. Old C2 and three R4 roots reopen with new processes forbidden and
+108 files unchanged; the contradictory receipt/kernel control stays rejected.
+Final explicit empty/family profile guards and complete F/R/empty consumers
+pass in 264.00 seconds. G0/G1 then passes in 253.86 seconds, peak RSS
+3,104,669,696 bytes and zero swaps, from `source-domain-final-LYdHJt`, work key
+`explicit-field-review-h5zRT3`. All 657 executable sources and both Julia
+dependency files matched then-main, before the field-transport integration
+below. Those qualification workers and watchers have ended; other workflows
+are untouched.
+
+A read-only control using actual retained R4 evidence reproduces a preexisting
+dependency-check gap: a reminted, hash-consistent positive receipt could hide
+an unresolved coverage kernel. The new recorded-kernel join rejects that same
+counterexample, without new algebra, current-code locks or changed old data.
+F/R coverage-to-quotient and empty/quotient-to-accounting now require the actual
+recorded kernel to agree with its receipt and pass its existing profile checks.
+Complete component references and all source-blind environment controls agree
+with the predecessor. In the preceding receipt-only cut, complete R4 and five
+F/R/empty consumers passed in
+737.88 seconds, peak RSS 2,918,842,368 bytes and zero swaps. All 21 complete
+receipt/artifact-assembly differentials agree when the predecessor consumes
+the same observed native kernel and runtime bytes; this checks assembly, not
+two independent mathematical proofs. All 15 C8 kernels, three R4 identities
+and the complete global F-quotient kernel also match the preceding outputs.
+Final G0/G1 passes in 339.99 seconds, peak RSS 2,900,557,824 bytes and zero
+swaps, from `covered-receipts-SBXmdi`, work key
+`explicit-field-review-h5zRT3`. All 658 executable sources and both Julia
+dependency files matched then-main. The worker and its watcher have ended.
+
+The preceding complete R4/F/R/empty comparison passed in 759.80 seconds,
+with all 15 coverage kernels, three R4 SP2 identities and the global F-quotient
+kernel unchanged. Its final candidate-writer comparison passed 321 cases and
+five complete kernels; G0/G1 passed in 350.47 seconds in
+`covered-final-TD6JO7`. Those workers ended, and the current cut is separately
+qualified rather than inheriting their source bindings. Old C2 and three R4
+object roots reopen again under current code with processes forbidden and
+108 files unchanged.
+No new schema, archive framework, partial resume, model campaign or remote
+write is part of this increment.
+The earlier closed-Z14 trial retirement removed seven binding/plan/slot/
+driver/test sources and 2,094 lines without a replacement wrapper.
+Historical diagnostics, native survivor controls, complete public consumers
+and G0/G1 qualify that cut in `z14-slot-cut-8AmZiT`; completed data is unchanged.
+The new Z5 planner cut removes two more sources and a net 422 lines, merging
+generic planning into the existing category-v2 owner and complete-inventory
+validation into the historical reader. Old controls pass unchanged through the
+new owners; 1,049 graph inputs give identical complete/partial outputs or
+rejections, including all four-member graphs. Reader controls pass in 19.31
+seconds, complete C7/partition/archive controls in 163.34 seconds, and the
+graph plus real-data comparisons in 108.82 seconds. The actual ten-member
+selection still requests 10-vs-7, with no terminal partition; 369 retained
+input files are unchanged. Frozen G0/G1 passes in 253.03 seconds with
+3,106,471,936-byte peak RSS and zero swaps in `partition-cut-83Bbv3`, work key
+`explicit-field-review-h5zRT3`. All 663 executable sources then matched main; the
+qualification worker and watcher have ended. This is not whole-repository
+P1-R completion or a new category/quotient result.
 
 The [semantic repair increment](docs/reports/theory-semantic-repairs-2026-09-08.md)
 now distinguishes exactification misses from backend faults, binds cheap
 obstructions to fusion/braided/modular targets, and names the 353 historical
 ring-summary entries as deferred pending per-ring evidence. Historical timing
 rows no longer generate an opaque-algebra ETA. Focused Python/Julia controls
-pass; this does not close issue 21's native/control-channel boundary, a full
-release gate or generic R4.
+pass. Issue 21's native/control separation is now implemented: a single Julia
+proposal entrypoint serves one-shot and persistent requests, stdout carries
+only control responses, and the existing stderr log carries native progress.
+One bounded control reader replaces the observer-dependent multiplex paths.
+Real-process adversarial controls cover unterminated multi-megabyte logs,
+forged native markers, malformed/absent control, process exit and broken
+observers. Complete one-shot/persistent F/R and persistent-attempt consumers
+pass before and after (110.20 versus 103.72 seconds in this observation).
+The cluster removes one source and a net 446 lines, without new schema or
+completed-data changes. Shared cohort/default-chart, whole-ring recovery and
+G0/G1 qualification pass in `three-target-byHNGW`; remote issue state is
+unchanged. The later coefficient-equality change has its own complete
+focused qualification and a subsequent frozen G0/G1 pass.
 
 The [cyclic complete-matrix consumer](docs/reports/cyclic-matrix-public-consumer-2026-09-08.md)
 now joins supplied exact sources, full N/F, the shared verifier and scoped
@@ -81,10 +171,29 @@ registry is not widened. Final review adds an exact frozen-family membership
 join and a self-consistently reminted wrong-family negative, discriminating
 before/after the fix. Net **330 executable lines** are removed with no new
 file. Final-source G0/G1 passes in 254.96 seconds with 3,336,978,432-byte peak
-RSS and zero swaps; all 672 executable sources match the qualified frozen copy.
-A selected new Z14 source is still in strict coefficient-field
-preflight, not complete N/F. This work is local, not remote publication or
+RSS and zero swaps; all 672 then-present executable sources matched its frozen copy.
+This work is local, not remote publication or
 qualification of the newer remote-main tree.
+
+Modern matrix parents now cross that same partition/archive boundary with
+explicit `spec@v3` or mixed historical/modern subject profiles. The fixed old
+registry is unchanged. Its duplicate implementation validator is removed;
+the shared closed-object owner resolves the full receipt/component/kernel
+join. A 159-input old/new validation differential agrees exactly. Complete
+object controls pass in 114.46 seconds, equivalent/distinct and three-member
+partition/archive controls in 167.22 seconds, and actual historical/direct
+pairs plus a public/historical Z5 two-parent, one-class archive in 124.63
+seconds. Wrong-profile reopen and contradictory parents are rejected.
+Four cyclic complete roots (including the previous Z14) and three R4 proof
+roots reopen without algebra or current-source checks, with 196 files unchanged.
+Core implementation shrinks by 68 lines; with new controls the total cut is
+six lines and no files. This is a qualified connection/consolidation, not a
+material whole-repository contraction, ten-member Z5 quotient or new category.
+Frozen G0/G1 passes in 260.40 seconds, peak RSS 2,813,673,472 bytes and zero
+swaps, from `matrix-archive-i9CKhN`, work key `explicit-field-review-h5zRT3`.
+All 665 then-present executable sources matched that snapshot; its worker and
+watcher have ended. The later planner cut is reported with the current inventory
+above; neither increment establishes the complete ten-member quotient.
 
 ADR 0054 (2026-09-06) adopts the external DeepSeek Harness, pinned at
 `dsh-v0.1.2-rc.1`, as the proposal host. The integration under `integrations/dsh/` has, as of 2026-09-07, durable exit
@@ -163,12 +272,166 @@ and [execution cut](docs/reports/closed-object-execution-and-proof-join-contract
 These retain full low-rank comparisons, independent assurance and failures;
 historical source need not remain as duplicate live code merely for evidence.
 
-The latest bounded R4 comparison ended without a complete basis. Old long
-R4/Z5 tasks have not been restarted. Source-suite, pair/archive controls and
-the development gate have returned. One selected new-source strict preflight
-remains in its isolated copy with one watcher, inside degree-48 number-field
-factorization. No complete N/F consumer is automatically queued. Other
-worktrees are outside that process statement.
+The selected `p1-q27-c2` preflight returns both strict source files, each
+passing all 239 source equations. Root 1's complete construction is retained
+in `complete-c2-root1-equality`, work key `explicit-field-review-h5zRT3`, from
+the immutable `coordinate-replay-rJiv7P` source. It contains all 239 N and
+57,738 F coordinates, with no R. All 54 source-coordinate checks, 28 rho
+images, 462 derived coefficients, 1,793 endomorphism checks, 198 rho-unitary
+checks and 61,940 F operations returned. Covariance took 1,663.454 seconds,
+rho-unitary replay 1,199.419 seconds and F construction 3,389.289 seconds;
+these are phase costs, not a full-path speedup. The completed source/N/F
+remain immutable downstream inputs; no partial arithmetic state is reused.
+
+The qualified word-span optimization derives exact reconstruction from the
+complete square orthonormal span and checked Cuntz/inclusion premises. It
+retains every F coordinate, the explicit fallback and full matrix verification.
+Both complete 12-by-12 Z3 blocks agree with explicit and prior-field replay in
+both conjugate orientations; corrupt-coordinate and broken-observer controls
+pass. The source-built 210-dimensional differential also closes all 44,100
+exact coordinates against the complete old C2 output. Extraction takes
+0.064254 seconds and removes 164,640 reconstruction products. The complete
+differential takes 4,133.96 seconds, peak RSS 7,576,403,968 bytes and zero swaps
+in `f-span-scalar-final-QHgfAP`. This is a block-level qualification, not a
+whole-compiler speedup or a new category verdict. Detailed phase observations
+and superseded diagnostics remain in the task ledger and original logs.
+
+The C2 coefficient-field and invertibility bottlenecks now have qualified
+replacements. The prior degree-48 merge spent 7,453.742 seconds establishing
+that its next value was already contained, not a new field extension.
+The shared coefficient owner instead proposes a reduced degree-48 base and
+one quadratic sector, checks every original value/conjugate exactly, and
+retains the native relative field for the matrix consumer. Base injectivity,
+extension irreducibility, the selected root and all images are rechecked by
+the ordinary verifier. Recognition misses retain the general exact fallback;
+other consumers keep their absolute-field/described defaults. No equation,
+schema, arithmetic cache or resume state is added.
+The compiler's degree-96 source field and subsequent sqrt-delta extension
+are distinct from this F-alphabet representation.
+
+On the same complete C2 input, the ordinary verifier's 478-value image replay
+takes 1.702 seconds versus 69.797 seconds in the qualified absolute
+representation. All 3,977 associator blocks pass in 6.610 seconds versus
+412.939 seconds, with identical accounting: 3,920 scalar nonzero checks,
+57 exact isometry certificates and zero determinants. A failed isometry still
+requires the exact determinant; it is not a category rejection by itself.
+The fixed-eight-input/64-product arithmetic comparison also passes every
+exact image and mutation, but neither these local timings nor the completed
+block checks are a whole-category speedup or verdict.
+
+`relative-home-y2JDRZ` passes 808 artifact controls, three full small cyclic
+consumers in 161.57 seconds and G0/G1 in 249.25 seconds, peak RSS
+2,886,025,216 bytes and zero swaps. The final 676 verifier controls, including
+complete relative Ising matrices, damaged entries, complex embeddings and
+broken observers, pass in 30.71 seconds. All executable sources match main.
+The same Python cyclic evidence owner can join complete generation/spec/source
+and a matching positive proof into fresh root-last evidence without algebra;
+whole-output byte comparisons, absent/wrong/incomplete inputs, interrupted
+writes and no-current-source controls pass.
+
+The ordinary C2 verifier now returns **PROVED**, checking all 13,371,512
+pentagon predicates in 2,229.301 seconds. The complete verification process
+takes 2,773.79 seconds, peak RSS 6,045,876,224 bytes and zero swaps. This is a
+complete rank-15 fusion-category result, not a prefix or field-only test.
+The existing public `retain` command joins the unchanged source, generation,
+full N/F and matching proof into `c2-relative-complete-result` in 0.65 seconds;
+public `reopen` passes in 0.32 seconds. All three construction files and the
+entire verification tree are byte-identical to their completed inputs.
+The identity binds the full canonical source tuple over all six cyclic
+automorphisms, with orbit size six. These are six representatives of one
+scoped source orbit, not six categories. The result carries no braiding,
+unrestricted GL-equivalence, census, novelty, admission or release claim.
+No full-path speedup against an unfinished predecessor is inferred.
+
+All three selected targets are now qualified: persistent consumer/control
+contraction, the complete C2 proof/identity/evidence endpoint, and R4_005's
+independently replayed omitted-chart coverage. Their qualification workers,
+the final C2 computation and its observer have ended. Root 2 and a new R4
+campaign are not queued. The subsequent R4 public family/quotient join is
+reported below. Whole-repository contraction remains open; this checkpoint does not close
+those larger obligations.
+
+Scalar archive-survivor calls now share the live `scalar_identity_driver.jl`
+and `ScalarIdentity.jl`, removing the old driver and `ScalarOrbitIdentity.jl`
+without wrappers. Complete N is compared before one group-local context is
+built; every occurrence receives exact invariant evaluation. The native
+control verifies actual construction/evaluation counts, duplicates, changed
+N, incomplete late F/R and broken observers, instead of locking a function's
+text hash. The existing single and batch wire formats are preserved.
+Final Python validation remains once per fresh occurrence; historical readers
+retain full mathematics and recorded provenance without current-source reads,
+while immediate live handles retain their execution binding. The actual
+three-occurrence batch takes 11.15 seconds versus the prior 15.86 seconds,
+and the singleton 10.40 versus 15.53 seconds, in one matched observation.
+All scientific document fields agree except self-source provenance and its
+enclosing IDs; three actual prior-source documents reopen byte-preserved with
+current-source reads and new native processes forbidden. This does not
+establish a general runtime ratio.
+
+The combined cut removes two executable sources and a net 193 lines,
+including its new controls. It is a bounded physical contraction, not P1-R
+completion. All 661 executable files and Julia dependency bytes match
+`f-span-scalar-final-QHgfAP`, work key `explicit-field-review-h5zRT3`.
+Native scalar/signature controls, all three full public consumers, whole
+old/new scalar documents, actual historical readers and six downstream stages
+pass. Complete source/N/F files are byte-identical to the prior controls.
+The public consumers take 168.99 seconds, the scalar differential 96.72 seconds,
+and final G0/G1 259.57 seconds with 3,130,753,024-byte peak RSS and zero swaps.
+The matched field comparison uses these same qualified sources. Those
+qualification workers and watchers have ended.
+
+The scalar family-partition proposer now has one native entrypoint for its
+existing F and joint F/R profiles, replacing both duplicate launchers without
+a compatibility wrapper. The mathematical classifier, separate C7 membership
+replayers, C8 coverage consumers and historical archive readers are unchanged.
+Six complete old/new family outputs agree, including the complete four-
+automorphism action on five-member controls; eight malformed-family outcomes
+also agree. All 16 input presentations pass the ordinary category verifier.
+New multi-member replay and missing-edge controls pass. This cut removes one
+net executable source and 78 lines including tests; it is not a family census,
+an identity-only substitute for coverage, or whole-repository contraction.
+Both full public C8/C7/archive controls pass in 56.01 and 71.05 seconds;
+the full differential takes 179.44 seconds. G0/G1 passes in 261.83 seconds
+with 3,007,365,120-byte peak RSS and zero swaps. Final focused controls also
+pass after four negative assertions are narrowed to the specific input-error
+type; production source is unchanged. All 660 then-current executable sources matched
+`scalar-family-cut-TPohGg`, work key `explicit-field-review-h5zRT3`.
+Its qualification worker and watcher have ended.
+This scalar cut implies neither remote publication nor protected-tree integration.
+
+The qualified arithmetic increment shares exact coefficient products only within
+rho orthogonality and range in one checked field. Both complete Z3 orientations
+match the original QQBar N/F construction and use 167 unique products for 722
+requests. A separate warmed coefficient-value experiment also compares every
+signature exactly; it is not a full range or C2 timing. Frozen Cuntz controls,
+435 artifact controls, three full public consumers, both fresh matrix replay
+modes and proved-parent C7/partition/archive controls pass. Entire source/N/F
+bytes match the previous controls. A selected historical receipt and 31 damaged
+variants retain their old parsing outcomes; 263 retained files are unchanged.
+Mathematical controls use `product-replay-ojrEU6`, work key
+`explicit-field-review-h5zRT3`. The initial archive-only gate lacks Git metadata;
+the code-identical detached `product-replay-gate-wDxCpX` passes G0/G1 in 249.99
+seconds, with 3,105,341,440-byte peak RSS and zero swaps. All 663 executable
+sources then matched main; that qualification worker and watcher have ended.
+The adapter contracts from 1,216 to 1,144 lines, retaining both assurance modes
+and native proof obligations. Arithmetic and regression additions leave a net
+two-line source increase and no file change; this is not material whole-P1-R
+contraction. No persistent arithmetic cache, new schema or resume is introduced.
+
+Main also shares one rho coefficient formula between ordinary and paired
+arithmetic, checking the complete source parameters once and preserving all
+image/endomorphism/category checks. All 420 affected artifact controls pass
+in 102.69 seconds with 1,919,385,600-byte peak RSS and zero swaps. Three full
+public consumers and no-algebra reopen pass in 160.96 seconds; their entire
+source and N/F files are byte-identical to the pre-cut controls. These run from
+`rho-formulas-dL8hOQ`; final G0/G1 passes there in 252.93 seconds with
+3,115,728,896-byte peak RSS and zero swaps. The qualification worker and watcher
+have ended. The completed C2 source and N/F remain bound to their immutable
+pre-formula-cut snapshot; downstream verification experiments consume those
+completed bytes without restarting the compiler or relabelling their source.
+The earlier source timing excludes these later constant, phase and equality
+changes; it is not a complete-path comparison. The C2 endpoint is reported
+above. Other worktrees are outside this process statement.
 Protected `integration/category-lattice-ed` commits and
 dirty realization work are not integrated or changed here: main does not
 contain all latest local updates. Review that boundary before incorporation
@@ -232,13 +495,88 @@ checked. All 239 source equations and 28 b coordinates replay; it is integrated
 in the existing target/artifact owner. This closes one branch, not all Z14.
 Further model allocation on that closed branch is not justified.
 
-The full necessary screen now covers 36 labelled base branches / 12
-automorphism orbits / 24 representative sign strata. Eighteen strata have
-exact contradictions; the known/conjugate controls survive, and only four
-previously unresolved branch orbits remain: p1-q27-c2/c3 and p3-q25-c2/c3,
-each with one sign and three free real coordinates. Residual quadratic/cubic
-completion and all 239 original equations remain required. The screen is not
-a source existence result or a category census.
+The full necessary screen covers 36 labelled base branches / 12 automorphism
+orbits / 24 representative sign strata, excluding 18 sign strata. Its four
+then-unresolved systems, p1-q27-c2/c3 and p3-q25-c2/c3, are now resolved by
+the [unified exact source method](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md).
+All 12 representative bases are accounted for: six excluded, six with two
+exact source vectors each, preserving every original residual and zero stratum.
+This closes the selected source domain, not compilation of every source or a
+category census. The selected C2 root-1 downstream endpoint is now complete,
+as recorded above; other sources do not inherit its category proof.
+
+The selected Z13 source now has complete exact real b solutions in the
+existing invariant-target owner. Its 36 labelled bases form six automorphism
+orbits. Four representatives have checked norm-ideal contradictions; the two
+survivors, `p1-q12-c1` and `p2-q24-c3`, each return four distinct complete
+13-coordinate b vectors with actual conjugates. These are source solutions,
+not eight categories, complete N/F, braiding, identity or novelty.
+
+The checked cyclotomic/real-quadratic embedding, full Fourier/conjugation
+elimination and invertible character transform preserve all 209 original
+residuals. The norm-linear constraint reduces four real coordinates to three
+bijectively, including every coordinate-zero stratum. On this declared real
+coordinate locus, all cubic remainders and actual coefficient conjugates give
+six quadratics; existing sparse
+polynomial arithmetic checks both ideal containments, the Groebner criterion
+and the reversible square-free quartic. The final affine b/conjugate maps
+are checked against that full polynomial replay.
+
+Root materialization uses exact rational-norm divisibility and a complete
+root denominator. Rigorous interval evaluation only excludes nonroots;
+retaining exactly the quartic's degree proves its entire root set. Coordinate
+characteristic-polynomial annihilators and unique rigorous enclosure matches
+then produce the exact b values. It does not accept an approximate fit or
+repeat expensive binary QQBar evaluation of every source expression.
+Twelve small controls agree with direct exact images, including clustered
+roots requiring increased precision, no-real-root and repeated-root cases,
+and broken observers. Both complete representative image sets pass in
+359.14 seconds, peak RSS 2,421,932,032 bytes and zero swaps, in
+`z13-images-xYmkxk.images.log`, work key `explicit-field-review-h5zRT3`.
+The final all-orbit/source-image/old-Z14 suite passes all 514 checks in
+804.95 seconds, peak RSS 3,266,543,616 bytes and zero swaps, from
+`z13-complete-4HfdUC`. Its worker and watcher have ended.
+
+The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
+the subsequent two-branch six-quadratic/quartic experiment passed in 35.10
+seconds. Dense source-row elimination and binary QQBar diagnostics stay
+stopped without negative or speedup claims. A later direct root-replay
+diagnostic was stopped after about three minutes in repeated FLINT
+factorization without returning its first root; that unfinished run does
+not define a timing ratio.
+
+The selected `p1-q12-c1` source-artifact experiment now completes the strict
+writer and reopen boundary. A rational power-basis solve inside the proved
+quartic yields all source coordinates and an irreducible degree-96 polynomial,
+avoiding repeated high-degree relative-field factorization. The ordinary
+checker still proves the actual embedding faithful, checks all 380 input
+occurrences through their 41 distinct exact images, and evaluates all 209
+source equations. The whole local experiment takes 236.88 seconds, peak RSS
+3,553,492,992 bytes and zero swaps; writer/reopen take 16.88/16.20 seconds and
+preserve all 51,625 canonical bytes. Wrong coordinates, a wrong conjugate
+embedding with the same minimal polynomial, a perturbed actual source and
+observer failure pass 56 controls in 69.69 seconds. Logs remain under work key
+`explicit-field-review-h5zRT3`.
+
+The superseded generic baseline `z13-artifact-2VNBya` was stopped after about
+31 minutes, still factoring a degree-96 polynomial over a degree-96 field;
+its logs and native sample are retained, but it produced no strict artifact.
+Neither that unfinished baseline nor an unsuccessful finite-precision
+coordinate proposal supplies a scientific negative or speedup ratio.
+Main integrates the smaller direct rational-basis calculation in the existing
+target/artifact owners, without the experiment's intermediate complex quartic.
+The complete root-1 source-byte comparison passes in 48.14 seconds, with all 51,625
+bytes unchanged; cold writer/reopen take 28.38/14.82 seconds. The full artifact
+suite passes 842 controls in 433.93 seconds, peak RSS 4,058,316,800 bytes and
+zero swaps. It includes all four selected source roots and the exact rejection
+controls. Final G0/G1 passes in 245.62 seconds, peak RSS 2,890,661,888 bytes and
+zero swaps, in `z13-field-integrated-L45C1X`. All 657 executable sources and
+both Julia dependency files match that qualification; the later documentation
+and development-subagent defaults are separately checked. The worker and its
+watcher have ended.
+Other source bases retain their original path. Complete rank-14,
+multiplicity-13 N/F, ordinary category verification, identity and retention
+remain next; this source boundary is not a category or novelty result.
 
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:
 
@@ -306,124 +644,112 @@ current equivalence evidence or resume units.
 
 ### Rank-four category lane
 
-The scoped `R4_005` existence question has a complete positive A1-level-7
-even-subcategory witness: N/F/R counts 30/335/23, ordinary exact verification,
-independent C6 and exact SP2. This is not generic N-to-F/R completion,
-enumeration or an all-rank-four census. See the
-[positive-resolution report](docs/reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+The selected `R4_005` original-N path now returns three complete, verified
+N/F presentations, an independently replayed slice count of three,
+**coverage of all nondegenerate F gauge orbits for this selected ring, and
+three exact fusion-equivalence classes through the ordinary public quotient**.
+This is not enumeration of all rank-four rings, a new braided result or
+novelty. The separate
+[known positive N/F/R witness](docs/reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md)
+has 30/335/23 coordinates and independent C6/SP2 evidence; it does not replace
+the generic algorithm obligation.
 
-Generic R4 remains a high-priority mathematical algorithm problem. The new
-bounded same-ideal unit-normalization comparison is finished; no R4 search
-worker remains. The old batch8, toric and fallback workers remain stopped;
-their partial Singular state is not resumable, and their specialized campaign
-implementations were retired at P1-R122 with producing revisions preserved.
+The original-N run rebuilds all 5,844 pentagon/gauge generators in 335
+coordinates. Original presolve and all M1 conditions give a 122-variable,
+5,458-generator localized ideal. Proved quotient units and reversible sparse
+elimination retain ten, then five coordinates; inverse equations give the
+final six-variable, 1,503-generator presentation. The ordinary solver restores
+every original coordinate. Its three complete 30-N/335-F specs match the prior
+verified presentations, and all pass fresh full fusion verification.
+The prior exact SP2 comparison also separates their three F-only identities;
+the slice count and identity alone were not used to infer chart coverage.
 
-The bounded evidence currently rules out easy substitutions:
+Completeness no longer runs the large original presentation through another
+standard-basis/lift calculation. The existing witness carries sparse
+substitutions, not trusted reduced generators. Independent replay starts from
+N, checks the original 216 eliminations and every M1 condition, proves each
+later round's units from its full ideal, checks all 112 and six subsequent
+pivots, and rebuilds every inverse equation. Both ideal containments,
+cofactor identities, Buchberger and the standard-monomial count pass on the
+final presentation: `certified=true`, `trust=witnessed`, `vdim=3`.
+A previously independent Fraction/Nemo replay of the complete 60-coordinate
+presentation identifies the same quotient as `Q[t]/(t^3-3t^2+3)`; it is
+supporting evidence, not a substitute for this original-input replay.
 
-- Matched batch-4/batch-8 runs both expand until the same 30-CPU-minute boundary;
-  neither returns complete accounting. No winner or full-ideal speedup follows.
-- The normalized primal graph remains dense with heuristic induced width 109.
-  Simple variable ordering is not a standalone breakthrough.
-- R4_005 has trivial ring automorphism group. Its 335 F coordinates have
-  gauge-character rank 20: 14 M1-backed and six non-M1 chart directions.
-  The proof-friendly direct chart trades fewer terms for more variables and
-  greater graph width; it is not globally established as the faster chart.
-- The direct chart has a strong local prefix-8 signal, but both charts fail
-  the prefix-12 budget. Same-presentation `std`/`slimgb` and projection onto
-  the 39 actually used variables do not cross that frontier. Chart-specific
-  prefixes and differently normalized CAS inputs are not comparable full ideals.
-- The twelve selected binomials have 13 proved M1 units and 26 nonunits.
-  They form one coupled component, with only four coprime toric-form binomials.
-  Treating every nonunit as invertible would discard scientifically required
-  zero strata. Exact support logic leaves 7,438,284 of 67,108,864 assignments
-  and a 543-cube cover, only for twelve of 5,542 selected reduced equations.
-  This is not a practical decomposition or solution count.
-- Exact full-M1 Rabinowitsch localization also fails the bounded immediate-
-  solvability test. The installed Singular library audit identifies no ready
-  specialized replacement; GAP is not a generic pentagon solver.
+The complete run takes 241.10 seconds and 3,778,805,760-byte peak RSS with zero
+swaps, including preflight, ordinary solving, comparison, emission, three full
+verifications, witness construction, independent polynomial replay and a
+second read/replay of the saved witness. The count's small basis takes
+0.0172 seconds, its full-input cofactor
+lift 0.8823 seconds, and the first independent GB check 17.8814 seconds.
+These are measured selected-path costs, not a ratio against an unfinished old
+basis run or a forecast for other rings. Source `r4-completeness-mac8FO`,
+log `r4-completeness.log` and complete output `r4-completeness-full` are under
+work key `explicit-field-review-h5zRT3`.
 
-The retained exact projection, unit-content normalization, Smith/character
-mathematics, complete verifier controls and read-only stage observations keep
-their own scopes. An empty proposal stream, timeout, proper prefix subideal
-or failed operational task is never category nonexistence. Progress reports
-separate current worker stage from an older native sample and cannot supply a
-global completion fraction or ETA.
+Small controls preserve zero components and nilpotent multiplicity and reject
+omitted necessary equations, altered pivots, unsupported inverses, missing or
+wrong cofactor rows, wrong counts and unknown claims. Full C4 regression
+passes in 76.22 seconds. Three actual old-producer witness profiles give
+identical old/new replay results, and final-kernel replay of the original-N
+R4 witness again proves count three. G0/G1 passes in 267.49 seconds with
+3,136,045,056-byte peak RSS and zero swaps. The independent proof now exposes
+original reconstruction, trace rounds, cofactors, membership, Buchberger and
+count stages. The final display-only remaining-count correction passes a
+full focused C4 rerun in 76.43 seconds, with 2,217,082,880-byte peak RSS and
+zero swaps; the mathematics and witness bytes are unchanged. All 660
+then-current executable sources and dependency files matched that frozen copy.
+The qualification worker and its watcher have ended.
+A superseded intermediate G0/G1 was deliberately ended after the full R4
+result; only the subsequent completed gate is cited as passing.
+No R4 search campaign is running. Earlier batch, split, rebasis and timeout
+experiments remain stopped; completed outputs are preserved and partial CAS
+states are not resume inputs.
 
-Next implementation requires a theory-motivated exact cellular/decomposition
-argument, complete zero-stratum accounting and reverse replay against the same
-M1-localized presentation. An alternative engine must first preserve low-rank
-complete results and then return terminal accounting on the fixed R4
-denominator. No longer timeout, batch sweep, engine toggle or new wrapper is
-currently justified. R4 does not gate P2 or whole-repository contraction.
-The [complete-system terminal comparison](docs/reports/r4-terminal-and-cohort-contraction-2026-09-07.md)
-closes the first bounded split experiment on the same 5,458-generator
-default-slice localized system. Original and inverse-backed nonzero systems
-both reach their 300-second diagnostic limit; the zero stratum returns `[1]`.
-An exact two-generator unit identity, independently replayed over QQ, proves
-the selected coordinate invertible in this quotient algebra. All 792 divisions
-can preserve the ideal and its multiplicity without another inverse variable.
-This is not a generic solve, gauge-cover proof or complete enumeration. A
-diagnostic binomial closure finds 31 provable units. It is now implemented as
-an opt-in full-ideal normalizer with an independent Witness reconstruction;
-the default route is unchanged pending a complete performance result. Full
-C4 controls pass, including positive completeness replay and nilpotent/zero-
-stratum controls. Independent Python/Fraction replay checks all 5,458 inputs,
-18 unit implications and 1,470 divisions, leaving 5,427 generators in the same
-122 variables. The first comparison preparation exposed a witness Tuple-key
-compilation bottleneck before any standard-basis call; exact string keys fix
-that representation cost. A subsequent wall-clock discrepancy invalidates the
-first timing pair, not the algebra checks. In the corrected monotonic-budget
-pair, both full ideals reach the 300-second basis limit without a terminal
-result. Whole durations including preparation/cleanup are 319.470/319.683
-seconds; sampled group RSS is 2,733,670,400/2,346,336,256 bytes. This establishes
-neither a solver-time improvement nor generic completion. The default remains
-unchanged. Both normalized-comparison arms, the three earlier split arms and
-their certificate probe are terminal.
+`R4_005` has trivial ring automorphisms and gauge-character rank 20, with
+14 M1-backed and six non-M1 directions. All six formerly missing pivot-zero
+strata are now proved empty from the full original equations with only the
+globally covering M1 partial gauge. Original-unit inverses and reversible
+quotient elimination produce constant contradictions; no additional pivot
+nonzero condition or large basis search is assumed. The existing witness
+replayer rebuilds every stratum, inverse and elimination independently.
+Full slice replay, three fresh full N/F verifications, coverage assembly and
+a second replay of all six saved witnesses pass in 203.65 seconds, with
+2,236,910,904-byte peak footprint and zero swaps. Source `r4-charts-Y6jw9o`,
+log `r4-chart-proof-2.log`, output `r4-chart-proof-full-2` share the work
+key above. Full C4 passes in 74.71 seconds, including altered scope, pivot,
+trace, count and witness-kind rejection. The default-auto path also returns
+the entire proof in 197.94 seconds. Full C4 including broken-observer
+byte-equality controls passes in 76.37 seconds; shared cohort/recovery and
+G0/G1 pass in `three-target-byHNGW`.
+The public object/frozen-family/C8/global-F-quotient join now returns PROVED
+for the whole three-member family. Each member has a fresh full N/F proof,
+reopened object evidence and complete SP2 identity; every proposal disposition
+is accounted for before coverage and quotient. Both driver versions pass the
+whole repaired R4 qualification, including wrong scope, mixed F/R profile,
+omitted zero stratum and repeated-point controls, in 248.16 seconds per arm.
+All five complete coverage kernels, three SP2 identities and the whole
+quotient kernel are byte-identical between arms. This is a
+consumer qualification, not a speedup measurement. The work key above contains
+`coverage-matched-output/r4` and `coverage-final-output/r4`; their local
+set-receipt/artifact collection is not a new public archived-family result API.
+Other unresolved rings and complete braiding where required remain scheduled;
+do not restart this solved F-family merely to keep a worker occupied.
+A failed prefix, timeout, empty proposal stream or solver fault is never
+nonexistence. Another longer timeout/batch/engine sweep is not the next method.
+R4 neither gates the rapid symmetry chain nor postpones whole-repository
+contraction. These proof extensions stay in existing Solve/Witness owners,
+with no source file or new solver/resume framework; they are not physical
+code-size cuts.
 
-The next [post-localization experiment](docs/reports/localized-elimination-and-exact-io-contraction-2026-09-07.md)
-reuses existing Presolve and independently replays all 44 eliminations,
-retained generators and nonzero conditions. The complete presentation shrinks
-from 122 to 79 variables but maximal degree grows from 78 to 110. The full
-5,273-generator basis call again reaches 300 seconds, without a complete basis
-or native movement beyond the start event. No generic category verdict or
-speedup follows; defaults remain unchanged. Nilpotent-length, zero-component,
-altered-trace and omitted-nonzero-condition controls pass.
-
-The residual unit-only relations have 24 unit coordinates (including the
-inverse), 21 binomials of exponent rank 19, all nonzero Smith factors one and
-all constants one. The [complete five-coordinate map](docs/reports/r4-unit-coordinate-comparison-2026-09-08.md)
-is now constructed and independently replayed as a localized quotient-algebra
-isomorphism. It gives 60 variables/5,125 generators, or 61/5,126 with the required
-inverse equation for the five remaining units; maximal degree drops to 73.
-Both original and reduced full-system arms reach the 300-second basis bound,
-with native activity but no returned basis. Sampled RSS is 2.12/15.96 GiB.
-Neither a speedup nor generic R4 closure follows. Investigate evolving
-coefficient/basis growth before another exact-method comparison; no longer
-timeout sweep or default promotion follows. Both arms and their watcher are terminal.
-
-The [read-only rebasis follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md#bounded-r4-mathematical-follow-up)
-then lowers full-input degree from 73 to 50 with a reversible unit-coordinate
-change. All 5,125 generators/24,470 terms survive a double-direction exact
-replay. Coefficients still need at most two numerator/denominator bits; this
-does not bound later basis growth. The [full matched comparison](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md#full-r4-comparison-not-an-equation-prefix)
-now runs both complete 61-variable / 5,126-equation inputs, preserving that
-inverse condition. Both reach the 300-second basis limit; sampled group RSS
-is 17,089,773,568 versus 4,347,084,800 bytes. This demonstrates lower observed
-space, not a returned basis or solver-time gain. A following exact one-term
-presolve removes seven variables and passes independent whole-generator replay,
-but raises degree 50 to 82. It is not a default promotion or another basis run.
-
-The earlier same-ambient/unit-normalization comparison, not the five-coordinate
-two-arm run above, used an 8-GiB sampled RSS stop. That was an overstrict local
-experimental choice, not the intended toy-profile policy. No arm reached it: sampled peaks
-were 2,477,801,472, 1,323,286,528 and 2,153,988,096 bytes. The two unresolved
-arms stopped on time, not memory. Future selected comparisons use the current
-development budget and a separately justified host-safety policy; the old
-launcher and its measurements remain immutable, not a default to restart.
-Detailed bounded measurements and producing revisions remain in the
-[scientific audit](docs/reports/scientific-implementation-and-structural-cost-audit-2026-09-06.md#r4-and-refactor-consequences),
-the [roadmap](docs/ROADMAP.md#p1-c--resolve-the-practical-rank-four-computation-boundary)
-and task ledger.
+Earlier comparisons and their limitations remain in the
+[whole-system comparison](docs/reports/r4-terminal-and-cohort-contraction-2026-09-07.md),
+[localized elimination](docs/reports/localized-elimination-and-exact-io-contraction-2026-09-07.md),
+[unit-coordinate comparison](docs/reports/r4-unit-coordinate-comparison-2026-09-08.md),
+[full rebasis comparison](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md#full-r4-comparison-not-an-equation-prefix)
+and ledger. Their 300-second/8-GiB diagnostic settings are historical, not
+current launch limits. The current approximately 32-GB, time-first policy
+still applies.
 
 ### Generic scalar category completion
 
@@ -480,13 +806,15 @@ restored executable path.
 
 The frozen mechanical plan has 144 slots over 36 labelled branches. Its first
 four directions completed as bounded coarse numerical misses; the other 140
-directions of that historical plan remain unopened. The current eight-plus-eight
-P2 cohort is a separately frozen experiment, described above. Exact cyclic automorphisms map the
+directions of that historical plan remain unopened; its dedicated execution
+layer is retired. Historical replay is scoped to the producing revisions,
+not current-code resume or a new negative claim. The later eight-plus-eight
+P2 cohort is a separate, now-closed experiment, described above. Exact cyclic automorphisms map the
 branches into twelve solver orbits without retrospectively changing that
 denominator. A matched diagnostic found five phase-route versus three direct
 linear-first numerical survivors; the latter lost two phase survivors.
-This motivates testing phase basin finding plus linear-space refinement, not
-assuming that fewer numerical evaluations improve complete-category yield.
+That diagnostic does not establish complete-category yield or justify
+reopening the now exactly solved source domain for another seed search.
 
 One formal, deeply reopened exact invariant artifact passed the complete
 239-residual checker. Its 7,032-byte file has SHA-256
@@ -534,15 +862,16 @@ remove the predecessor without a compatibility wrapper. Released data,
 historical evidence, dated reports, and exact producing revisions are outside
 the deletion boundary. Python/Julia changes follow the same rule.
 
-The [current consumer audit](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
-records the latest cut. Earlier contraction evidence remains in the dated P1-R
-reports and append-only task ledger rather than this current-state owner.
+The [consumer audit](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
+records the preceding pair-retention cut. Current qualification is summarized
+above; detailed earlier evidence remains in dated P1-R reports and the task
+ledger rather than a second current timeline.
 
 ## Nonclaims and known gaps
 
 - No current result establishes a new category.
-- No selected family census, global equivalence quotient, or external novelty
-  claim is complete.
+- No all-rank-four census, general matrix-equivalence quotient, or external
+  novelty claim is complete; the selected R4_005 F-family quotient is closed.
 - Development-local S1 and held-out S2 are terminal bounded calibrations, but
   neither establishes model advantage, a permanent LLM allocation, or a
   release-API transport qualification.

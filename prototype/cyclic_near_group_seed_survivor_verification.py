@@ -16,6 +16,7 @@ from typing import Any
 import jsonschema
 
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
+import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 
@@ -345,6 +346,77 @@ def reopen_proved_parent_member(output_root: Path | str):
     """
     document, raw_by_id = _reopen_verification_bytes(output_root)
     return _proved_parent_member(document, raw_by_id)
+
+
+def reopen_complete_inventory(output_roots):
+    """Require one proved complete N/F root per frozen inventory survivor.
+
+    Preserve recorded bytes, exact coordinates and the full denominator before
+    passing comparison subjects to the generic category-v2 partition planner.
+    This read-only boundary performs no new algebra or category identification.
+    """
+    roots = tuple(output_roots)
+    if not roots:
+        _reject("selected inventory has no verification roots")
+    common_reference, common_raw, observed = None, None, {}
+    for root in roots:
+        document, raws = _reopen_verification_bytes(root)
+        _proved_parent_member(document, raws)
+        body = document["body"]
+        reference = body["inventory"]
+        raw = raws[reference["artifact_id"]]
+        ordinal = body["survivor_ordinal"]
+        coordinate = body["exact_invariant_coordinate_key"]
+        if type(ordinal) is not int or ordinal <= 0 or ordinal in observed:
+            _reject("selected inventory has an invalid or repeated root ordinal")
+        if not isinstance(coordinate, str) or not coordinate:
+            _reject("selected inventory root has no exact coordinate key")
+        if common_reference is None:
+            common_reference, common_raw = reference, raw
+        elif reference != common_reference or raw != common_raw:
+            _reject("selected verification roots bind different inventories")
+        observed[ordinal] = {
+            "survivor_ordinal": ordinal,
+            "exact_invariant_coordinate_key": coordinate,
+            "subject": CATEGORY_V2.unclassified_comparison_subject(
+                category_level="F", categorical_profile="fusion_category",
+                mathematical_ruleset="equivalence@v2",
+                presentation=body["subject"],
+                local_validity_evidence=body["verification_receipt"]),
+            "verification_id": document["verification_id"],
+        }
+    try:
+        inventory = CI.loads_canonical_document(common_raw, "selected survivor inventory")
+        rows = inventory["body"]["survivors"]
+        count = inventory["body"]["distinct_exact_invariant_coordinate_key_count"]
+        if not isinstance(rows, list) or not rows:
+            _reject("selected inventory has no survivors")
+        if type(count) is not int or count != len(rows):
+            _reject("selected inventory survivor denominator changed")
+        expected = {}
+        for row in rows:
+            ordinal = row["survivor_ordinal"]
+            coordinate = row["exact_invariant_coordinate_key"]
+            if (type(ordinal) is not int or ordinal <= 0 or ordinal in expected
+                    or not isinstance(coordinate, str) or not coordinate):
+                _reject("selected inventory survivor row is invalid or repeated")
+            expected[ordinal] = coordinate
+    except (KeyError, TypeError) as exc:
+        raise SurvivorVerificationRejected("selected inventory document is invalid") from exc
+    if set(expected) != set(range(1, len(expected) + 1)):
+        _reject("selected inventory survivor ordinals are not contiguous")
+    if len(set(expected.values())) != len(expected):
+        _reject("selected inventory repeats one exact coordinate key")
+    if set(observed) != set(expected):
+        _reject("selected positive roots do not cover the frozen inventory")
+    if any(observed[i]["exact_invariant_coordinate_key"] != coordinate
+           for i, coordinate in expected.items()):
+        _reject("selected positive root changed its inventory coordinate")
+    records = tuple(observed[i] for i in sorted(observed))
+    subjects = tuple(row["subject"] for row in records)
+    if len({subject["subject_key"] for subject in subjects}) != len(subjects):
+        _reject("selected inventory roots repeat one comparison subject")
+    return {"inventory": dict(common_reference), "records": records, "subjects": subjects}
 
 
 if __name__ == "__main__":

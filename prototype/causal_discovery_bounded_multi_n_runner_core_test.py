@@ -631,7 +631,6 @@ def _check_runner(rank):
         original_freeze = RUNNER.validate_validity_freeze
         original_identity = (
             BASE._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT)
-        original_singleton = BASE.SURVIVOR._run_kernel
         original_batch = BASE.SURVIVOR._run_kernel_batch
         original_c4 = BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
         original_c5 = (
@@ -658,7 +657,6 @@ def _check_runner(rank):
         RUNNER.validate_validity_freeze = (
             freeze_without_archive_io)
         BASE._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = validate_identity
-        BASE.SURVIVOR._run_kernel = forbidden_execution
         BASE.SURVIVOR._run_kernel_batch = forbidden_execution
         BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
             forbidden_execution)
@@ -677,7 +675,6 @@ def _check_runner(rank):
         finally:
             del RUNNER.validate_validity_freeze
             BASE._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = original_identity
-            BASE.SURVIVOR._run_kernel = original_singleton
             BASE.SURVIVOR._run_kernel_batch = original_batch
             BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
             BASE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (

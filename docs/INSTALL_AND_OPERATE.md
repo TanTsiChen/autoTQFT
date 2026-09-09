@@ -241,44 +241,17 @@ Each slot uses the public complete `N/F/R`/verifier/SP2/retention bridge.
 `TRIAL.json` appears only after all eight retained member roots reopen. A
 partial output root is diagnostic and cannot be resumed by this command.
 
-The first bounded Z14 feasibility run is one mechanical slot, not the full
-144-slot denominator. Run it only from the reviewed frozen commit in a visible
-`tmux` session, with `JULIA_VERIFY_PROJECT` pointing to that safe copy and a
-fresh external output directory:
-
-```sh
-Z14_SLOT_OUTPUT="${AUTOTQFT_WORK}/z14-mechanical-slot-001"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.cyclic_near_group_z14_slot \
-  start "$Z14_SLOT_OUTPUT" 1
-```
-
-After an interruption, the identical commit, Julia runtime binding, inputs,
-ordinal, and output directory may use `resume` in place of `start`. Only an
-already complete checkpoint is skipped, and only after current Julia deep
-validation; partial numerical state is recomputed. `REQUEST.json` and
-`progress.log` are operational state. `CHECKPOINT.json`, when present, is one
-complete seed-to-exact slot and is still neither a complete category nor a
-database result.
-
-The selected next feasibility denominator is only the four mechanical
-directions of the first exact branch. Use a new external root and two serial
-invocations from one reviewed frozen commit:
-
-```sh
-Z14_SAMPLE_OUTPUT="${AUTOTQFT_WORK}/z14-first-branch-sample"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.cyclic_near_group_z14_slot \
-  sample-start "$Z14_SAMPLE_OUTPUT"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.cyclic_near_group_z14_slot \
-  sample-resume "$Z14_SAMPLE_OUTPUT"
-```
-
-`sample-start` evaluates only ordinal 1. `sample-resume` deeply reopens every
-complete contiguous slot and may recompute an interrupted whole slot before
-filling the suffix through ordinal 4. A later identical `sample-resume` is a
-zero-new-work deep-reopen check. The sample root contains only its four slot
-directories; keep terminal transcripts outside it. This is not a campaign or
-a persistent aggregate result. Do not use either command to open the other
-140 mechanical slots or an LLM arm.
+The historical Z14 first-branch mechanical sample is closed. Its dedicated
+trial/slot CLI is retired, with no replacement campaign or compatibility
+wrapper. The [trial record](reports/z14-seed-trial-readiness-2026-09-01.md)
+identifies producing commits `0b0e0753` and `88a08b57`, frozen inputs and
+complete diagnostic outcomes. A selected historical replay uses that source
+and the original data read-only; do not resume it against current code, remint
+its checkpoints, or reopen the other 140 old slots as current search.
+This retirement does not remove the generic numerical/exactification kernels
+or change another workflow's conservative resume boundary. Current selected
+Z14 work uses exact source completion and the public complete-category consumer
+below, not the obsolete mechanical trial.
 
 The fixed constrained-phase Z14 survivor has a strict persisted
 exact-invariant artifact, not a category or slot checkpoint. The exact
@@ -353,6 +326,14 @@ also retired. Use the public cyclic result command below for a new Z5 source.
 `reopen_proved_parent_member` remain read-only historical APIs; they do not
 recompute source/F equations or create a fresh verification result.
 
+For the complete historical Z5 selection, first call
+`cyclic_near_group_seed_survivor_verification.reopen_complete_inventory(roots)`.
+Pass its `subjects` to
+`solver_verifier_category_v2_candidate.plan_selected_partition(subjects, pairs)`.
+The reader rejects an incomplete or mixed inventory; the planner returns one
+`next_pair` or a terminal selected `partition`. Only qualified terminal pair
+dispositions are inputs. The dedicated Z5 planner is retired, without an alias.
+
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
 `solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
@@ -360,8 +341,16 @@ then pass its execution and the complete parent artifact bytes to
 `cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
 The existing partition/archive functions consume that result. Historical pair
 bundles still use `reopen_equivalence` and `adapt_reopened_terminal_pair`.
-The fixed historical archive registry is not widened for modern subject
-profiles; a successful direct C7 pair does not imply archive-profile support.
+The existing `build_terminal_partition_closure`,
+`archive_terminal_partition_closure` and `reopen_terminal_partition_archive`
+APIs take an explicit `subject_schemas` tuple. Omit it only for the unchanged
+historical `complete-exact-nf-presentation@v1` registry. For modern complete
+matrix parents, supply `subject_schemas=("spec@v3",)`. For an actual mixed pair,
+use `subject_schemas=("complete-exact-nf-presentation@v1", "spec@v3")` on both
+archive and reopen. Other profiles, mixed inputs under a single-profile
+registry and reopening with a different registry are rejected. These are
+selected fusion-category partitions, not braiding, general GL identity or
+family-coverage claims. The old registry and completed bytes are not rewritten.
 
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with
@@ -375,13 +364,20 @@ that join for one existing exact-invariant artifact:
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
   run EXACT-INVARIANTS.json FRESH-CYCLIC-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  retain COMPLETE-CONSTRUCTION-ROOT COMPLETE-PROOF-ROOT FRESH-RETAINED-RESULT
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
   reopen FRESH-CYCLIC-RESULT
 ```
 
 It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
 qualified alternative), performs full construction/verification, and writes
 `IDENTITY.json` last. An interrupted root is incomplete and is never resumed.
-Reopen does not launch Julia. This fusion-only cyclic source identity is not
+`retain` is the alternative when complete `source.json`, `spec.json` and
+`generation.json` already exist and the proof root has a matching positive
+`RECEIPT.json` with all its artifacts. It writes fresh evidence without changing
+those inputs or rerunning construction/verification; incomplete or mismatched
+components are rejected. Retain and reopen do not launch Julia.
+This fusion-only cyclic source identity is not
 braiding, unrestricted GL, novelty or a product result. Known-heavy inputs
 still require the frozen-copy/tmux/process-group policy above; no hidden
 per-call timeout or supervisor is installed. The roadmap owns trial execution order.
@@ -515,6 +511,11 @@ Before launch, record:
 - local resume boundary, if one exists; and
 - measured CPU/memory concurrency budget.
 
+Use the existing launcher, log and task record for this information; a separate
+report or complete run for every development version is not required. Retire
+superseded self-owned experiments under the
+[rapid-iteration boundary](../PROJECT_CONTINUITY.md#isolate-heavy-work).
+
 Do not remove the checkout until all worker, verifier, replay, and terminal
 assembly consumers have finished. Check process commands, working directories,
 and `tmux` panes before cleanup.
@@ -537,7 +538,7 @@ Track memory growth so a faster small case does not hide infeasible scaling.
 
 Record bytes and units explicitly: GB is decimal and GiB is binary. Distinguish
 the design budget, a comparison's optional performance target, and any actual
-host-protection stop. A stop needs a task-specific safety reason; a benchmark
+host-protection stop. A safety stop needs a task-specific safety reason; a benchmark
 target does not supply one. Review the aggregate of concurrent task trees,
 OS/development needs, RSS trend and compression/swap pressure, not only one
 worker's peak. Reduce concurrency before proliferating memory-saving machinery.
@@ -567,7 +568,9 @@ live-looking progress log.
 ### Observability-before-launch
 
 Before starting a known-long real run, exercise its progress path on the
-smallest representative exact input and on a fake failure. Require:
+smallest representative exact input and on a fake failure. Test the composed
+producer-to-output path: independently passing pacing tests can still hide
+events when two layers throttle them. Require:
 
 - immediate entry and terminal events around every known expensive phase;
 - an exact completed/total counter for finite loops;

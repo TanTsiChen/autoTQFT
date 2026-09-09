@@ -47,6 +47,11 @@ generic enumerator practical, enumerate all presentations, quotient them into
 categories, or establish novelty against external sources. Keep these claims
 and their evidence separate so an expensive enumeration cannot block a known
 existence result, and a known example cannot masquerade as discovery.
+The same separation protects ongoing discovery: non-exhaustive search can
+produce complete, exactly verified objects. A hard enumeration blocks only
+claims needing its result or coverage proof, not other qualified constructions,
+scoped validation or repository refactoring. Keep algorithm research active
+without making it a universal entry gate or weakening any output's profile.
 
 ## Build trust at proposition boundaries
 
@@ -126,8 +131,10 @@ input dimensions, basis/queue/degree or native protocol movement, elapsed
 time, and return/failure. Never invent progress percentages.
 
 Exercise the progress path on a small representative input and fake failure
-before launching a known-long run. Observation must be verdict-inert and must
-not change scientific bytes. An hour-scale silent phase is a reason to improve
+before launching a known-long run, including producer and output together.
+Give each observation one pacing owner; a second throttle can discard useful
+internal progress. Observation must be verdict-inert and must not change
+scientific bytes. An hour-scale silent phase is a reason to improve
 the next version's internal boundary, not by itself a reason to kill a running
 job.
 
@@ -135,6 +142,15 @@ Observability and performance experiments reinforce each other: early phase
 data should reveal where time is spent and allow a candidate optimization to
 be reviewed without waiting for the full run. Once a real run starts, keep its
 code immutable; do not hot-patch it.
+
+Before optimizing a costly arithmetic primitive, check whether its caller is
+reproving a consequence of already verified mathematics. For a square change
+between complete orthonormal bases, one-sided orthogonality and full support
+containment imply reconstruction; multiplying every reconstruction again is
+unnecessary. State and check the exact premises, compare complete blocks and
+full consumers, and distinguish derived checks in the log. This does not
+permit skipping checks on arbitrary input or inferring a full-chain speedup
+from a small arithmetic comparison.
 
 ### Separate process durability from resume
 
@@ -167,6 +183,14 @@ logs—decide whether a whole unit completed or may be reopened.
 Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create
 anonymous background tasks merely because cores are idle.
+
+Retire clearly superseded, reproducible development experiments owned by the
+active workflow without asking for permission at every iteration. A short note
+in the existing task record is enough; neither a complete run nor a separate
+report for every version is required. Keep useful diagnostics, but do not let
+archiving block the replacement experiment or development. This does not
+authorize deleting completed scientific results, stopping another owner's
+task, or silently discarding a still-needed independent comparison.
 
 Do not promote a toy-machine target into a project constraint. Current design
 uses approximately 32 GB per complete heavy task, with small controlled
@@ -217,6 +241,10 @@ work does not prove the other layer is gone.
 Minimal does not mean opaque. A five-line wrapper around a twenty-hour silent
 call is not adequate. Complexity should be spent inside the scientific
 bottleneck where it establishes correctness or meaningful progress.
+Inspect the selected library algorithm, not just the operation's name:
+a generic determinant may perform expensive inversions even on a scalar.
+Use the weakest sufficient exact test (nonzero or a checked isometry) and
+retain the general fallback when its sufficient certificate fails.
 
 ### Choose languages per fixed workload
 
@@ -288,6 +316,12 @@ current coefficient representation, not only its historical predecessor.
 Repeated calls alone do not establish a bottleneck; measure their contribution
 to the complete path. Keep parent-field invalidation and independent evidence
 boundaries even when more memory is available.
+For repeated validation, locate the exact trust boundary before removing work.
+A private transport may return untrusted kernels to one complete final-result
+validator; arbitrary supplied documents still receive every required check.
+Recorded implementation provenance is not a requirement to keep today's source
+bytes. Check fresh execution separately, and test old completed reads without
+current-code access or a new algebra process.
 
 ### Separate operation cost from acceptance
 
@@ -354,6 +388,9 @@ as read-only reproduction of separate external databases, an exact-byte audit,
 or a small isolated module/contract. State permitted files, authority, tests,
 and whether heavy work is allowed. The main agent reviews bytes and reruns the
 claim-scoped checks before integration.
+
+The development-subagent model requirement and project defaults are owned by
+[the delegation rules](AGENTS.md#delegation); they do not change this boundary.
 
 Parallelism should normally come from independent frozen computations while
 the main agent continues repository development, not from splitting one

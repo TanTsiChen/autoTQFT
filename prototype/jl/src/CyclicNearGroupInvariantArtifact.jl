@@ -640,7 +640,7 @@ function _checked_field_coordinates(home, sources, progress;
                 base(-Nemo.coeff(polynomial, 0) / Nemo.coeff(polynomial, 1))
             end
             parent(coordinates[value]) === base || error("source coordinate is in another field")
-            CoefficientFields.embedded_value(base, home.embedding_root, coordinates[value]) == value ||
+            CoefficientFields.embedded_value_equals(base, home.embedding_root, coordinates[value], value) ||
                 error("base coefficient coordinate failed exact replay")
             advance(("BASE_COEFFICIENT", ordinal))
         end
@@ -665,7 +665,23 @@ function _source_field_parameters(invariants, progress)
         Cuntz._emit_progress(progress, phase, state,
             state == "STARTED" ? ordinal - 1 : ordinal, count, started;
             coordinate=(kind, id, message))
-    home = CoefficientFields.relative_coefficient_home(sources; progress=native_progress)
+    rational = CyclicNearGroupInvariantTarget.z13_source_field_coordinates(
+        invariants; progress=progress)
+    home = if rational !== nothing
+        field,_ = Nemo.number_field(rational.polynomial,"source";cached=false,check=false)
+        # A proposal only. The common checker below must prove injectivity
+        # and every actual coordinate before any source equation is used.
+        CoefficientFields.CoefficientHome("embedded_primitive@v1",field,rational.root,
+            Dict(value=>field(p) for (value,p) in rational.coordinates),nothing)
+    else
+        supplied = CyclicNearGroupInvariantTarget.z14_source_field_coordinates(
+            invariants; progress=progress)
+        supplied === nothing ?
+            CoefficientFields.relative_coefficient_home(sources; progress=native_progress) :
+            CoefficientFields.relative_coefficient_home(supplied.field, supplied.base_root,
+                supplied.polynomial, supplied.root, supplied.coordinates;
+                progress=native_progress, descriptor=false)
+    end
     coordinates = _checked_field_coordinates(home, sources, progress;
         phase="CYCLIC_SOURCE_FIELD_REPLAY")
     mapped(values) = map(value -> coordinates[value], values)
@@ -698,20 +714,34 @@ function _relative_coefficient_image(invariants, progress; base_home=nothing)
     factor = CoefficientFields.certified_embedded_factor(
         sqrt_delta, embedding, factorization; progress=native_progress,
         unit_id="cuntz-sqrt-delta")
-    field, generator = Nemo.number_field(factor, "sqrt_delta"; cached=false, check=false)
+    field, generator = Cuntz._run_counted_progress_stage(
+            progress, "CUNTZ_SQRT_DELTA_EXTENSION", 1) do advance
+        extension = Nemo.number_field(factor, "sqrt_delta"; cached=false, check=false)
+        advance(("RELATIVE_DEGREE", Nemo.degree(first(extension))))
+        extension
+    end
     for value in sources
         coordinates[value] = field(coordinates[value])
     end
     coordinates[sqrt_delta] = generator
-    embed = function(value)
+    image_equals = function(value, expected)
+        parent(value) === field || error("coefficient image is in another field")
+        # Source and many derived coordinates lie in the base field. Check
+        # their exact image directly instead of constructing a high-degree
+        # QQBar value merely to compare it with an already known one.
+        if all(power -> iszero(Nemo.coeff(value, power)), 1:(Nemo.degree(field) - 1))
+            return CoefficientFields.embedded_value_equals(
+                base, home.embedding_root, Nemo.coeff(value, 0), expected)
+        end
+        # Genuine extension coordinates retain full exact evaluation.
         result = Cuntz.Q(0)
         for power in (Nemo.degree(field) - 1):-1:0
             result = result * sqrt_delta + CoefficientFields.embedded_value(
                 base, home.embedding_root, Nemo.coeff(value, power))
         end
-        result
+        result == expected
     end
-    Cuntz._rho_coefficient_image(invariants, coordinates, embed; progress=progress)
+    Cuntz._rho_coefficient_image(invariants, coordinates, image_equals; progress=progress)
 end
 
 """Load one strict artifact and compile it without repeating its equations.

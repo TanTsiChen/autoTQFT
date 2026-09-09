@@ -13,7 +13,6 @@ from unittest import mock
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
-import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
 from autotqft.verification import closed_object as EXECUTOR
 
 
@@ -94,7 +93,7 @@ def _exercise_progress_transport():
 def _exercise_retention(execution):
     implementation_id = execution.receipt["body"]["implementation"]["artifact_id"]
     implementation_raw = execution.artifact_bytes(implementation_id)
-    HANDOFF._loads_closed_object_implementation(implementation_raw)
+    EXECUTOR.loads_recorded_implementation(implementation_raw, scalar_only=False)
     with tempfile.TemporaryDirectory(prefix="closed-object-retention-") as temporary:
         destination = Path(temporary) / "complete"
         retained = EXECUTOR.persist_closed_execution(execution, destination)
@@ -161,6 +160,43 @@ def _exercise_retention(execution):
                 "reminted receipt contradicting its exact kernel")
         assert not (Path(temporary) / "wrong").exists()
 
+        missing = dict(body, component_closure=body["component_closure"][1:])
+        wrong = CONTRACT.build_primary_object_receipt(**{key: missing[key] for key in (
+            "subject", "proposition_profile", "verification_route_profile", "runtime_contract",
+            "implementation", "component_closure", "predicate_plan", "execution_trace", "outcome")})
+        rejects(lambda: EXECUTOR.resolve_recorded_execution(CI.canonical_bytes(wrong),
+            lambda ref: execution.artifact_bytes(ref["artifact_id"])),
+            "self-consistent receipt omitting a recorded implementation component")
+
+
+def _exercise_recorded_implementation():
+    rows = [dict(logical_name=name, artifact=EXECUTOR._component_reference(name, b"source"))
+            for name in ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")]
+    document, raw, _, _ = EXECUTOR._implementation_document(rows)
+    assert EXECUTOR.loads_recorded_implementation(raw) == document
+    assert EXECUTOR.loads_recorded_implementation(raw, scalar_only=False) == document
+    rejects(lambda: EXECUTOR.loads_recorded_implementation(raw, scalar_only=True), "matrix/scalar profile switch")
+    scalar_raw = EXECUTOR._implementation_document(rows, scalar_only=True)[1]
+    assert EXECUTOR.loads_recorded_implementation(scalar_raw)["body"]["implementation_profile"] != document["body"]["implementation_profile"]
+    rejects(lambda: EXECUTOR.loads_recorded_implementation(scalar_raw, scalar_only=False), "scalar/matrix profile switch")
+    for field, value in (("authority", "different"), ("solver_invoked", True),
+                         ("solver_invoked", 0), ("components", []), ("components", "invalid")):
+        changed = copy.deepcopy(document)
+        changed["body"][field] = value
+        changed["implementation_id"] = "closed-object-implementation-sha256-" + hashlib.sha256(
+            CI.canonical_bytes(["autotqft-closed-object-implementation@v1", changed["body"]])).hexdigest()
+        rejects(lambda: EXECUTOR.loads_recorded_implementation(CI.canonical_bytes(changed)), field)
+    for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\a.jl", ""):
+        changed = [dict(logical_name=name, artifact=EXECUTOR._component_reference(name, b"source"))]
+        rejects(lambda: EXECUTOR.loads_recorded_implementation(
+            EXECUTOR._implementation_document(changed)[1]), "noncanonical component name")
+    for changed in (rows + rows[:1], [dict(rows[0], extra=False)],
+                    [dict(rows[0], artifact=dict(rows[0]["artifact"], media_type="application/json"))],
+                    [dict(rows[0], artifact=dict(rows[0]["artifact"], sha256="0" * 64))]):
+        rejects(lambda: EXECUTOR.loads_recorded_implementation(
+            EXECUTOR._implementation_document(changed)[1]), "malformed component closure")
+    rejects(lambda: EXECUTOR.loads_recorded_implementation(raw + b"\n"), "noncanonical bytes")
+
 
 def _exercise_matrix_cli():
     with tempfile.TemporaryDirectory(prefix="closed-matrix-cli-") as temporary:
@@ -213,6 +249,7 @@ def _exercise_matrix_cli():
 
 def main():
     _exercise_progress_transport()
+    _exercise_recorded_implementation()
     fixture = os.path.join(
         HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
     document = CI.loads_exact_json(open(fixture, encoding="utf-8").read())

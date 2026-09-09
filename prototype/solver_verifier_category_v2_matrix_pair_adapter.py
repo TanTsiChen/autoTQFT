@@ -204,8 +204,8 @@ def _validate_reference(reference, label, expected_schema=None):
     return reference
 
 
-def _require_path_reference(path, reference, label):
-    _validate_reference(reference, label)
+def _require_path_reference(path, reference, label, expected_schema=None):
+    _validate_reference(reference, label, expected_schema)
     count, digest = _hash_path(path)
     if reference["byte_count"] != count or reference["sha256"] != digest:
         raise MatrixPairAdapterRejected(
@@ -359,28 +359,13 @@ def loads_replay_receipt_artifact(raw):
             bindings["expected_pair_claim_scope"] != PAIR_RESULT_CLAIM_SCOPE):
         raise MatrixPairAdapterRejected(
             "matrix replay receipt artifact changed its bindings")
-    for key, role in (
-            ("candidate", "candidate"),
-            ("reference", "reference"),
-            ("serialized_result", "serialized_pair_result")):
-        _validate_standalone_binding(
-            bindings[key], role, "matrix replay " + key)
-    if receipt["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID":
-        compact = {}
+    compact = {
+        key: _replay_reference(bindings, key, schema, "matrix-replay-")
         for key, schema in (
-                ("candidate", "matrix-presentation@candidate-v1"),
-                ("reference", "matrix-presentation@candidate-v1"),
-                ("serialized_result", PAIR_RESULT_SCHEMA)):
-            binding = bindings[key]
-            compact[key] = {
-                "schema": CONTRACT.ARTIFACT_REFERENCE_SCHEMA,
-                "artifact_id": "matrix-replay-" + key + "-sha256-" +
-                    binding["sha256"],
-                "artifact_schema": schema,
-                "media_type": binding["media_type"],
-                "byte_count": binding["byte_count"],
-                "sha256": binding["sha256"],
-            }
+            ("candidate", "matrix-presentation@candidate-v1"),
+            ("reference", "matrix-presentation@candidate-v1"),
+            ("serialized_result", PAIR_RESULT_SCHEMA))}
+    if receipt["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID":
         _validate_terminal_receipt(
             receipt, compact["candidate"], compact["reference"],
             compact["serialized_result"], {
@@ -397,6 +382,21 @@ def loads_replay_receipt_artifact(raw):
     return receipt
 
 
+def _replay_reference(bindings, key, artifact_schema, prefix):
+    binding = _validate_standalone_binding(
+        bindings.get(key),
+        "serialized_pair_result" if key == "serialized_result" else key,
+        prefix + key)
+    return {
+        "schema": CONTRACT.ARTIFACT_REFERENCE_SCHEMA,
+        "artifact_id": prefix + key + "-sha256-" + binding["sha256"],
+        "artifact_schema": artifact_schema,
+        "media_type": binding["media_type"],
+        "byte_count": binding["byte_count"],
+        "sha256": binding["sha256"],
+    }
+
+
 def loads_proved_parent_replay_receipt_artifact(raw):
     """Parse one terminal proved-parent replay receipt structurally."""
     receipt = _loads_unique_json(
@@ -411,28 +411,13 @@ def loads_proved_parent_replay_receipt_artifact(raw):
         raise MatrixPairAdapterRejected(
             "proved-parent replay artifact has no exact bindings")
 
-    def compact(key, artifact_schema):
-        binding = bindings.get(key)
-        role = (
-            "serialized_pair_result"
-            if key == "serialized_result" else key)
-        _validate_standalone_binding(
-            binding, role, "proved-parent replay " + key)
-        return {
-            "schema": CONTRACT.ARTIFACT_REFERENCE_SCHEMA,
-            "artifact_id": (
-                "proved-parent-replay-" + key + "-sha256-" +
-                binding["sha256"]),
-            "artifact_schema": artifact_schema,
-            "media_type": binding["media_type"],
-            "byte_count": binding["byte_count"],
-            "sha256": binding["sha256"],
-        }
-
-    candidate = compact("candidate", "matrix-presentation@candidate-v1")
-    reference = compact("reference", "matrix-presentation@candidate-v1")
-    result = compact("serialized_result", PAIR_RESULT_SCHEMA)
-    parent_pair = compact("proved_parent_pair", PROVED_PARENT_PAIR_SCHEMA)
+    candidate, reference, result, parent_pair = (
+        _replay_reference(bindings, key, schema, "proved-parent-replay-")
+        for key, schema in (
+            ("candidate", "matrix-presentation@candidate-v1"),
+            ("reference", "matrix-presentation@candidate-v1"),
+            ("serialized_result", PAIR_RESULT_SCHEMA),
+            ("proved_parent_pair", PROVED_PARENT_PAIR_SCHEMA)))
     _validate_proved_parent_terminal_receipt(
         receipt, candidate, reference, result, parent_pair,
         {
@@ -867,27 +852,40 @@ def _run_fresh_replay_process(arguments, temporary_prefix):
 def observe_fresh_terminal_replay(
         *, candidate_path, candidate_reference, reference_path,
         reference_reference, profile, result_path, result_reference,
-        julia_bin, julia_project):
-    """Run one fresh Julia persisted replay without a wall-time cutoff."""
+        julia_bin, julia_project, proved_parent_pair_path=None,
+        proved_parent_pair_reference=None):
+    """Replay C7 in a fresh process, proving parents unless explicitly supplied.
+
+    A proved-parent pair requires both its path and exact reference. The two
+    modes retain distinct receipts and observation types; only their input
+    binding and process mechanics are shared. Neither mode has a time cutoff.
+    """
+    proved_parent = proved_parent_pair_reference is not None
+    if proved_parent != (proved_parent_pair_path is not None):
+        raise MatrixPairAdapterRejected(
+            "proved-parent replay requires both pair path and reference")
     if profile not in _PROFILE:
         raise MatrixPairAdapterRejected("unsupported matrix pair profile")
     if not isinstance(julia_bin, str) or not julia_bin:
         raise MatrixPairAdapterRejected("matrix replay Julia runtime is absent")
     if not isinstance(julia_project, str) or not julia_project:
         raise MatrixPairAdapterRejected("matrix replay Julia project is absent")
-    _validate_reference(candidate_reference, "matrix candidate")
-    _validate_reference(reference_reference, "matrix reference")
-    _validate_reference(
-        result_reference, "matrix pair result", PAIR_RESULT_SCHEMA)
+    inputs = [
+        (candidate_path, candidate_reference, "matrix candidate", None),
+        (reference_path, reference_reference, "matrix reference", None),
+        (result_path, result_reference, "matrix pair result", PAIR_RESULT_SCHEMA)]
+    if proved_parent:
+        inputs.append((proved_parent_pair_path, proved_parent_pair_reference,
+                       "proved-parent pair", PROVED_PARENT_PAIR_SCHEMA))
+    for path, reference, label, schema in inputs:
+        _require_path_reference(path, reference, label, schema)
     if candidate_reference["artifact_id"] == reference_reference["artifact_id"]:
         raise MatrixPairAdapterRejected(
             "matrix pair requires two distinct presentation identities")
-    _require_path_reference(
-        candidate_path, candidate_reference, "matrix candidate")
-    _require_path_reference(
-        reference_path, reference_reference, "matrix reference")
-    _require_path_reference(
-        result_path, result_reference, "matrix pair result")
+    expected_parent_receipts, expected_parent_proposition = (
+        _proved_parent_pair_contract(proved_parent_pair_path, profile,
+            candidate_reference, reference_reference)
+        if proved_parent else (None, None))
     with open(result_path, "rb") as handle:
         result_raw = handle.read()
     result = _validate_result_document(
@@ -905,23 +903,34 @@ def observe_fresh_terminal_replay(
             reference_path,
             profile,
             result_path,
+            *([proved_parent_pair_path] if proved_parent else []),
         ],
+        "autotqft-matrix-proved-parent-pair-replay-" if proved_parent else
         "autotqft-matrix-pair-replay-")
 
-    _require_path_reference(
-        candidate_path, candidate_reference, "matrix candidate")
-    _require_path_reference(
-        reference_path, reference_reference, "matrix reference")
-    _require_path_reference(
-        result_path, result_reference, "matrix pair result")
-    receipt = _validate_terminal_receipt(
-        _loads_unique_json(receipt_raw, "matrix replay receipt"),
-        candidate_reference, reference_reference, result_reference,
-        result, profile)
+    for path, reference, label, schema in inputs:
+        _require_path_reference(path, reference, label, schema)
+    receipt = _loads_unique_json(receipt_raw, "matrix replay receipt")
+    if proved_parent:
+        _validate_proved_parent_terminal_receipt(
+            receipt, candidate_reference, reference_reference, result_reference,
+            proved_parent_pair_reference, result, profile,
+            expected_parent_proposition)
+    else:
+        _validate_terminal_receipt(receipt, candidate_reference,
+            reference_reference, result_reference, result, profile)
     receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     receipt_reference = CONTRACT.artifact_reference(
-        "matrix-equivalence-persisted-replay-sha256-" + receipt_digest,
-        REPLAY_SCHEMA, receipt_raw)
+        ("matrix-equivalence-proved-parent-persisted-replay-sha256-" if proved_parent
+         else "matrix-equivalence-persisted-replay-sha256-") + receipt_digest,
+        PROVED_PARENT_REPLAY_SCHEMA if proved_parent else REPLAY_SCHEMA, receipt_raw)
+    if proved_parent:
+        return MatrixProvedParentPairReplayObservation(
+            _PROVED_PARENT_OBSERVATION_TOKEN,
+            candidate_reference, reference_reference, result_reference,
+            proved_parent_pair_reference, receipt_reference, receipt_raw, profile,
+            receipt["replayed_pair_outcome"], receipt["replayed_pair_proof_kind"],
+            expected_parent_receipts, expected_parent_proposition)
     return MatrixPairReplayObservation(
         _OBSERVATION_TOKEN,
         candidate_reference, reference_reference, result_reference,
@@ -964,87 +973,6 @@ def _proved_parent_pair_contract(
         },
         body["member_proposition_profile"],
     )
-
-
-def observe_fresh_proved_parent_terminal_replay(
-        *, candidate_path, candidate_reference, reference_path,
-        reference_reference, profile, result_path, result_reference,
-        proved_parent_pair_path, proved_parent_pair_reference,
-        julia_bin, julia_project):
-    """Freshly replay C7 while consuming an exact positive-parent pair."""
-    if profile not in _PROFILE:
-        raise MatrixPairAdapterRejected("unsupported matrix pair profile")
-    if not isinstance(julia_bin, str) or not julia_bin:
-        raise MatrixPairAdapterRejected("matrix replay Julia runtime is absent")
-    if not isinstance(julia_project, str) or not julia_project:
-        raise MatrixPairAdapterRejected("matrix replay Julia project is absent")
-    for item, label, schema in (
-            (candidate_reference, "matrix candidate", None),
-            (reference_reference, "matrix reference", None),
-            (result_reference, "matrix pair result", PAIR_RESULT_SCHEMA),
-            (proved_parent_pair_reference, "proved-parent pair",
-             PROVED_PARENT_PAIR_SCHEMA)):
-        _validate_reference(item, label, schema)
-    if candidate_reference["artifact_id"] == reference_reference["artifact_id"]:
-        raise MatrixPairAdapterRejected(
-            "matrix pair requires two distinct presentation identities")
-    for path, reference, label in (
-            (candidate_path, candidate_reference, "matrix candidate"),
-            (reference_path, reference_reference, "matrix reference"),
-            (result_path, result_reference, "matrix pair result"),
-            (proved_parent_pair_path, proved_parent_pair_reference,
-             "proved-parent pair")):
-        _require_path_reference(path, reference, label)
-    expected_parent_receipts, expected_parent_proposition = (
-        _proved_parent_pair_contract(
-            proved_parent_pair_path, profile,
-            candidate_reference, reference_reference))
-    with open(result_path, "rb") as handle:
-        result_raw = handle.read()
-    result = _validate_result_document(
-        _loads_unique_json(result_raw, "matrix pair result"),
-        candidate_reference, reference_reference, profile)
-
-    receipt_raw = _run_fresh_replay_process(
-        [
-            julia_bin,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + julia_project,
-            _DRIVER,
-            candidate_path,
-            reference_path,
-            profile,
-            result_path,
-            proved_parent_pair_path,
-        ],
-        "autotqft-matrix-proved-parent-pair-replay-")
-
-    for path, reference, label in (
-            (candidate_path, candidate_reference, "matrix candidate"),
-            (reference_path, reference_reference, "matrix reference"),
-            (result_path, result_reference, "matrix pair result"),
-            (proved_parent_pair_path, proved_parent_pair_reference,
-             "proved-parent pair")):
-        _require_path_reference(path, reference, label)
-    receipt = _validate_proved_parent_terminal_receipt(
-        _loads_unique_json(
-            receipt_raw, "proved-parent matrix replay receipt"),
-        candidate_reference, reference_reference, result_reference,
-        proved_parent_pair_reference, result, profile,
-        expected_parent_proposition)
-    receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
-    receipt_reference = CONTRACT.artifact_reference(
-        "matrix-equivalence-proved-parent-persisted-replay-sha256-" +
-        receipt_digest,
-        PROVED_PARENT_REPLAY_SCHEMA, receipt_raw)
-    return MatrixProvedParentPairReplayObservation(
-        _PROVED_PARENT_OBSERVATION_TOKEN,
-        candidate_reference, reference_reference, result_reference,
-        proved_parent_pair_reference, receipt_reference, receipt_raw, profile,
-        receipt["replayed_pair_outcome"],
-        receipt["replayed_pair_proof_kind"],
-        expected_parent_receipts, expected_parent_proposition)
 
 
 def _adapt_consumed_terminal(

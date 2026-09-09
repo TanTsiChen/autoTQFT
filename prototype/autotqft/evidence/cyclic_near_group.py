@@ -1,7 +1,7 @@
 """Complete supplied cyclic source -> N/F -> verification -> scoped identity.
 
-One public entrypoint retains the existing source, generation receipt and
-closed-object proof. IDENTITY.json is written last, not an attempt checkpoint.
+The public owner retains the source, generation receipt and closed-object
+proof. IDENTITY.json is written last, not an attempt checkpoint.
 Reopening validates recorded joins and the finite orbit without rerunning
 construction or algebra. It does not authenticate the archive or mint a DB.
 """
@@ -55,6 +55,37 @@ def reopen(output_root):
     return identity
 
 
+def _publish_identity(root, identity):
+    FILES.fsync_directory(root)
+    FILES.write_bytes_new(root / "IDENTITY.json", CI.canonical_bytes(identity))
+    FILES.fsync_directory(root)
+    FILES.fsync_directory(root.parent)
+    return reopen(root)
+
+
+def retain_completed(construction_root, verification_root, output_root):
+    """Join complete immutable inputs into fresh evidence; never resume algebra.
+
+    The generation record, full spec and positive proof must match exactly.
+    Original components are preserved without requiring today's source/runtime.
+    """
+    construction = Path(construction_root)
+    if construction.is_symlink() or not construction.is_dir():
+        raise ValueError("cyclic construction is not one directory")
+    inputs = {name: FILES.read_regular(construction / name)
+              for name in ("source.json", "spec.json", "generation.json")}
+    generation = CI.loads_canonical_document(inputs["generation.json"])
+    execution = CLOSED.reopen_closed_execution(verification_root)
+    identity = _identity(inputs["source.json"], inputs["spec.json"], generation, execution)
+    _, resolved = FILES.resolve_output_path(output_root, COMPLETION.PROTOTYPE.parent, "cyclic result")
+    root = Path(resolved)
+    root.mkdir(parents=False, exist_ok=False)
+    for name, raw in inputs.items():
+        FILES.write_bytes_new(root / name, raw)
+    CLOSED.persist_closed_execution(execution, root / "verification")
+    return _publish_identity(root, identity)
+
+
 def run(source_path, output_root, *, coefficient_arithmetic="relative_field", environment=None):
     """Accept only a complete positive endpoint; retain failures as incomplete roots."""
     source_raw = FILES.read_regular(Path(source_path))
@@ -76,11 +107,7 @@ def run(source_path, output_root, *, coefficient_arithmetic="relative_field", en
     execution = CLOSED.persist_closed_execution(CLOSED.execute_closed_presentation(
         subject, spec_raw, "fusion_category", environment=environment), root / "verification")
     identity = _identity(source_raw, spec_raw, generation, execution)
-    FILES.fsync_directory(root)
-    FILES.write_bytes_new(root / "IDENTITY.json", CI.canonical_bytes(identity))
-    FILES.fsync_directory(root)
-    FILES.fsync_directory(root.parent)
-    return reopen(root)
+    return _publish_identity(root, identity)
 
 
 def main():
@@ -90,9 +117,18 @@ def main():
     run_parser.add_argument("source")
     run_parser.add_argument("output")
     run_parser.add_argument("--arithmetic", choices=("qqbar", "relative_field"), default="relative_field")
+    retain_parser = commands.add_parser("retain")
+    retain_parser.add_argument("construction")
+    retain_parser.add_argument("verification")
+    retain_parser.add_argument("output")
     commands.add_parser("reopen").add_argument("output")
     args = parser.parse_args()
-    result = run(args.source, args.output, coefficient_arithmetic=args.arithmetic) if args.command == "run" else reopen(args.output)
+    if args.command == "run":
+        result = run(args.source, args.output, coefficient_arithmetic=args.arithmetic)
+    elif args.command == "retain":
+        result = retain_completed(args.construction, args.verification, args.output)
+    else:
+        result = reopen(args.output)
     print(CI.canonical_json(result))
 
 

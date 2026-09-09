@@ -1,7 +1,9 @@
 """Focused adversarial controls for the ADR 0039 candidate contracts."""
 
 import copy
+import hashlib
 import json
+import pickle
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
@@ -60,6 +62,25 @@ def _remint(document, mutation, refresh_reuse_key=False):
     if refresh_reuse_key and document["schema"] == CONTRACT.RECEIPT_SCHEMA:
         body["reuse_key"] = CONTRACT.verification_reuse_key(body)
     return CONTRACT._mint_document(document["schema"], body)
+
+
+def changed_kernel_evidence(execution, schema, mutation):
+    """Adversarial, hash-consistent evidence; never a scientific result."""
+    receipt = execution.receipt
+    kernel = CONTRACT.recorded_kernel(receipt, execution.artifact_bytes, schema=schema)
+    mutation(kernel)
+    raw = CI.canonical_bytes(kernel)
+    reference = CONTRACT.artifact_reference(
+        "mutated-kernel-sha256-" + hashlib.sha256(raw).hexdigest(), schema, raw)
+    def change(body):
+        for row in body["execution_trace"]:
+            row["evidence_artifacts"] = sorted([
+                reference if ref["artifact_schema"] == schema else ref
+                for ref in row["evidence_artifacts"]], key=lambda ref: ref["artifact_id"])
+    changed = _remint(receipt, change, refresh_reuse_key=True)
+    return CONTRACT.ReceiptEvidence(changed,
+        ((key, execution.artifact_bytes(key)) for key in execution.artifact_ids),
+        [(reference["artifact_id"], raw)])
 
 
 def _receipt_inputs():
@@ -667,6 +688,49 @@ def main():
         execution_trace=positive_trace(family_plan, "family"),
         outcome="PROVED")
     CONTRACT.validate_verification_receipt(family)
+    # One frozen byte container replaces profile-specific copies, not any
+    # proposition or proof check. Returned dictionaries are detached; nothing
+    # may mutate a stored receipt or hide a collision, even for empty bytes.
+    evidence = CONTRACT.ReceiptEvidence(family, [("binary", b"\x00\xff")],
+        [("binary", b"\x00\xff"), ("empty", b"")])
+    assert evidence.receipt == family
+    assert evidence.artifact_ids == tuple(sorted([
+        family["receipt_id"], "binary", "empty"]))
+    assert evidence.artifact_bytes("binary") == b"\x00\xff"
+    detached = evidence.receipt
+    detached["body"]["outcome"] = "UNRESOLVED"
+    assert evidence.receipt == family
+    for entries in (
+            [("empty", b""), ("empty", b"different")],
+            [(family["receipt_id"], b"different")],
+            [("binary", bytearray(b"mutable"))], [("", b"bytes")]):
+        rejects(lambda: CONTRACT.ReceiptEvidence(family, entries), "unfrozen or colliding evidence")
+    rejects(lambda: evidence.artifact_bytes("absent"), "absent evidence")
+    for action in (lambda: copy.copy(evidence), lambda: copy.deepcopy(evidence),
+            lambda: pickle.dumps(evidence)):
+        try:
+            action()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("receipt evidence escaped its process-local boundary")
+
+    kernel_schema = "test-family-kernel@v1"
+    kernel = {"schema": kernel_schema, "outcome": "PROVED"}
+    raw = CI.canonical_bytes(kernel)
+    ref = CONTRACT.artifact_reference("test-family-kernel", kernel_schema, raw)
+    recorded = _remint(family, lambda body:
+        body["execution_trace"][-1]["evidence_artifacts"].append(ref))
+    joined = CONTRACT.ReceiptEvidence(recorded, [(ref["artifact_id"], raw)])
+    assert CONTRACT.recorded_kernel(recorded, joined.artifact_bytes, schema=kernel_schema) == kernel
+    wrong = changed_kernel_evidence(joined, kernel_schema,
+        lambda value: value.update(outcome="UNRESOLVED"))
+    rejects(lambda: CONTRACT.recorded_kernel(wrong.receipt, wrong.artifact_bytes,
+        schema=kernel_schema), "a positive receipt hiding an unresolved kernel")
+    rejects(lambda: CONTRACT.recorded_kernel(family, evidence.artifact_bytes,
+        schema=kernel_schema), "missing selected kernel")
+    rejects(lambda: CONTRACT.recorded_kernel(recorded, lambda _: b"{}",
+        schema=kernel_schema), "changed kernel bytes")
     rejects(
         lambda: CONTRACT.build_set_certificate_receipt(
             verification_scope="exact_presentation_pair",

@@ -12,16 +12,15 @@ import functools
 import hashlib
 import os
 import subprocess
-import tempfile
 
 import jsonschema
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.backends import julia_process as BACKEND
 
 import canonical_identity as CI
-import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_solution_domain as DOMAIN
-import theory_candidate as CANDIDATE
 
 
 CANDIDATE_SCHEMA = (
@@ -62,6 +61,9 @@ _SCHEMA_PATH = os.path.join(
     "scientific_scalar_fusion_coverage_candidate_v1_candidate.schema.json")
 
 _COMPONENT_FILES = (
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
+    "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_scalar_fusion_coverage.py",
     "prototype/schemas/scientific_scalar_fusion_coverage_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_solution_domain.py",
@@ -79,7 +81,7 @@ _COMPONENT_FILES = (
     "prototype/exact_runtime_attestation.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_scalar_fusion_coverage_driver.jl",
+    "prototype/jl/scientific_scalar_coverage_driver.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
@@ -418,26 +420,6 @@ def candidate_reference(candidate):
         candidate["candidate_id"], CANDIDATE_SCHEMA, raw)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-scalar-fusion-coverage-component@v1",
-        relative,
-        _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "scalar-fusion-coverage-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -448,7 +430,8 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(
+                relative, raw, profile="scalar-fusion-coverage"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -488,21 +471,6 @@ def _implementation_snapshot():
     return document, raw, reference, closure, raw_by_file
 
 
-def _scrubbed_environment(environment, implementation_snapshot):
-    clean = dict(os.environ if environment is None else environment)
-    registry_raw = implementation_snapshot[
-        "prototype/theory_boundary_registry.json"]
-    registry = CANDIDATE._load_json_bytes(
-        registry_raw, "theory boundary registry", allow_float=False)
-    theory_controls = {
-        control
-        for entry in registry["entries"]
-        for control in entry["controls"]
-    }
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls | {
-            "KB_DIR"}:
-        clean.pop(key, None)
-    return clean
 
 
 def _implementation_failure(detail):
@@ -531,71 +499,40 @@ def _run_kernel(
         domain_raw, candidate_raw, proposal_raw_in_order,
         witness_bytes_by_logical_name, runtime_attestation, *,
         implementation_snapshot, environment):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+    try:
+        runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
+    except BACKEND.ExactBackendProcessConfigurationError:
         return _implementation_failure(
             "the pinned exact scalar coverage runtime is unavailable")
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-scalar-fusion-c8-") as temporary:
-        domain_path = os.path.join(temporary, "coordinate-domain.spec.json")
-        candidate_path = os.path.join(temporary, "coverage-candidate.json")
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
-        output_path = os.path.join(temporary, "coverage-kernel.json")
-        proposal_root = os.path.join(temporary, "proposals")
-        witness_root = os.path.join(temporary, "witnesses")
-        os.makedirs(proposal_root)
-        os.makedirs(witness_root)
-        for path, raw in (
-                (domain_path, domain_raw),
-                (candidate_path, candidate_raw),
-                (runtime_path, CI.canonical_bytes(runtime_attestation))):
-            with open(path, "xb") as handle:
-                handle.write(raw)
-        for index, raw in enumerate(proposal_raw_in_order, 1):
-            path = os.path.join(
-                proposal_root, "proposal-%06d.json" % index)
-            with open(path, "xb") as handle:
-                handle.write(raw)
-        for logical_name, raw in witness_bytes_by_logical_name.items():
-            path = os.path.join(witness_root, *logical_name.split("/"))
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "xb") as handle:
-                handle.write(raw)
-
-        snapshot_root = os.path.join(temporary, "jl")
-        for relative in _JULIA_SNAPSHOT_FILES:
-            suffix = relative.removeprefix("prototype/jl/")
-            target = os.path.join(snapshot_root, *suffix.split("/"))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "xb") as handle:
-                handle.write(implementation_snapshot[relative])
-        driver = os.path.join(
-            snapshot_root, "scientific_scalar_fusion_coverage_driver.jl")
+    files = {
+        "coordinate-domain.spec.json": domain_raw,
+        "coverage-candidate.json": candidate_raw,
+        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
+        **{"proposals/proposal-%06d.json" % i: raw
+           for i, raw in enumerate(proposal_raw_in_order, 1)},
+        **{"witnesses/" + name: raw
+           for name, raw in witness_bytes_by_logical_name.items()},
+        **{relative.removeprefix("prototype/"): implementation_snapshot[relative]
+           for relative in _JULIA_SNAPSHOT_FILES},
+    }
+    with BACKEND.staged_julia_inputs(
+            files, prefix="autotqft-scalar-fusion-c8-") as temporary:
+        (domain_path, candidate_path, runtime_path, output_path,
+         proposal_root, witness_root, driver) = [
+            os.path.join(temporary, name) for name in (
+                "coordinate-domain.spec.json", "coverage-candidate.json",
+                "runtime-attestation.json", "coverage-kernel.json",
+                "proposals", "witnesses", "jl/scientific_scalar_coverage_driver.jl")]
+        for directory in (proposal_root, witness_root):
+            os.makedirs(directory, exist_ok=True)
         try:
             completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    driver,
-                    domain_path,
-                    candidate_path,
-                    proposal_root,
-                    witness_root,
-                    runtime_path,
-                    output_path,
-                ],
-                cwd=_REPO,
-                env=environment,
-                check=False,
+                runtime.command(driver, "fusion", domain_path, candidate_path,
+                    proposal_root, witness_root, runtime_path, output_path),
+                cwd=_REPO, env=environment, check=False,
                 stdout=subprocess.DEVNULL,
-                stderr=(
-                    None if environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                    else subprocess.DEVNULL),
-            )
+                stderr=(None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
+                        else subprocess.DEVNULL))
         except OSError:
             return _implementation_failure(
                 "the exact scalar coverage process could not start")
@@ -700,55 +637,14 @@ def _kernel_reference(kernel):
         KERNEL_SCHEMA, raw), raw
 
 
-def _put_artifact(store, artifact_id, raw):
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise ScalarFusionCoverageRejected(
-            "coverage execution artifact collision has unequal bytes")
-    store[artifact_id] = raw
 
 
-class ScalarFusionCoverageExecution:
-    """Process-local C8 receipt plus its complete exact evidence closure."""
-
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
-
-    def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("scalar fusion coverage executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("scalar fusion coverage executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("scalar fusion coverage executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("scalar fusion coverage executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise ScalarFusionCoverageRejected(
-                "artifact is outside this scalar fusion coverage execution") from exc
 
 
 def execute_scalar_fusion_solution_family_coverage(
         resolved_input, *, witness_bytes_by_logical_name, environment=None):
     """Freshly replay one C8 coverage claim without computing a quotient."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainFamilyInput):
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarFusionCoverageRejected(
             "scalar fusion C8 requires a resolved solution-domain input")
     if resolved_input.c8_replay_readiness != DOMAIN.READY:
@@ -851,8 +747,9 @@ def execute_scalar_fusion_solution_family_coverage(
 
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = _scrubbed_environment(
-        environment, implementation_snapshot)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -945,26 +842,13 @@ def execute_scalar_fusion_solution_family_coverage(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    artifacts = {}
-    _put_artifact(artifacts, input_reference["artifact_id"], input_raw)
-    for artifact_id in resolved_input.artifact_ids:
-        _put_artifact(
-            artifacts, artifact_id,
-            resolved_input.artifact_bytes(artifact_id))
-    for artifact_id, raw in witness_bytes_by_id.items():
-        _put_artifact(artifacts, artifact_id, raw)
-    _put_artifact(
-        artifacts, runtime_reference["artifact_id"], runtime_raw)
-    _put_artifact(
-        artifacts, implementation_reference["artifact_id"],
-        implementation_raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    _put_artifact(
-        artifacts, kernel_reference["artifact_id"], kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return ScalarFusionCoverageExecution(receipt_raw, artifacts)
+    return CONTRACT.ReceiptEvidence(
+        receipt,
+        ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
+        witness_bytes_by_id.items(),
+        [(input_reference["artifact_id"], input_raw),
+         (runtime_reference["artifact_id"], runtime_raw),
+         (implementation_reference["artifact_id"], implementation_raw),
+         (kernel_reference["artifact_id"], kernel_raw)],
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))

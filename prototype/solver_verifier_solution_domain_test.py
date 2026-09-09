@@ -193,6 +193,13 @@ def main():
     assert resolved.c8_replay_readiness == DOMAIN.READY
     assert resolved.document == c8_input
     assert resolved.artifact_bytes(proposal_b["artifact_id"]) == raw_b
+    rejects(lambda: DOMAIN.loads_exact_empty_solution_domain_input(raw_input),
+            "a nonempty-family document as an empty-domain input")
+    rejects(lambda: DOMAIN.validate_empty_solution_domain_input(resolved.document),
+            "a nonempty resolved capability as an empty-domain input")
+    detached = resolved.document
+    detached["body"]["scientific_verdict"] = "PROVED"
+    assert resolved.document == c8_input
     rejects(lambda: pickle.dumps(resolved), "a serializable capability")
     rejects(lambda: copy.copy(resolved), "a copyable capability")
 

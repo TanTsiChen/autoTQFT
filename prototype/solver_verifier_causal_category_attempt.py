@@ -30,7 +30,6 @@ import canonical_identity as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
-import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_local_verification_batch as LOCAL_BATCH
 import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
@@ -38,6 +37,7 @@ import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
+import solver_verifier_solution_domain as DOMAIN
 
 
 INTENT_SCHEMA = "scientific-causal-category-attempt-intent@v1-candidate"
@@ -2380,14 +2380,10 @@ def propose_archived_scalar_braiding_coverage_candidate(
                 raise CausalCategoryAttemptRejected(
                     "braiding count witness is absent") from exc
     try:
-        candidate = (
-            R_COVERAGE.build_scalar_braiding_coverage_candidate(
-                request, parent_reference, parent_receipt,
-                proposal_references, coverage, witness_bytes)
-            if proposal_references else
-            R_COVERAGE.build_scalar_braiding_empty_candidate(
-                request, parent_reference, parent_receipt,
-                coverage, witness_bytes))
+        candidate = R_COVERAGE.build_scalar_braiding_coverage_candidate(
+            request, parent_reference, parent_receipt,
+            proposal_references, coverage, witness_bytes,
+            empty_locus=not proposal_references)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "braiding count output did not form an exact coverage candidate") \
@@ -2578,13 +2574,13 @@ def resolve_archived_scalar_braiding_empty_domain_input(
             "archived empty candidate differs from the zero-member R batch")
     candidate_raw = CI.canonical_bytes(candidate)
     try:
-        document = EMPTY_DOMAIN.build_empty_solution_domain_input(
+        document = DOMAIN.build_empty_solution_domain_input(
             request, bundle, upstream["execution"],
             coverage_candidate_bytes=candidate_raw,
-            coverage_candidate_binding=EMPTY_DOMAIN.POST_ARCHIVE_CANDIDATE,
+            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
             coverage_candidate_reference=R_COVERAGE.candidate_reference(
                 candidate))
-        return EMPTY_DOMAIN.resolve_empty_solution_domain_input(
+        return DOMAIN.resolve_empty_solution_domain_input(
             document,
             request_bytes=CI.canonical_bytes(request),
             bundle_bytes=CI.canonical_bytes(bundle),

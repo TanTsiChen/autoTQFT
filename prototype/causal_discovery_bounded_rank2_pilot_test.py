@@ -597,7 +597,6 @@ def main():
         lattice = PILOT.SURVIVOR.SCALAR_IDENTITY.GAUGE_LATTICE
         original_lattice_validator = (
             lattice.validate_canonical_saturated_left_kernel)
-        original_singleton_sp2 = PILOT.SURVIVOR._run_kernel
         original_batch_sp2 = PILOT.SURVIVOR._run_kernel_batch
         original_c4 = PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
         original_c5 = (
@@ -634,7 +633,6 @@ def main():
             counted_identity_validation)
         lattice.validate_canonical_saturated_left_kernel = (
             counted_identity_lattice_validation)
-        PILOT.SURVIVOR._run_kernel = forbidden_post_freeze_execution
         PILOT.SURVIVOR._run_kernel_batch = forbidden_post_freeze_execution
         PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
             forbidden_post_freeze_execution)
@@ -649,7 +647,6 @@ def main():
                 original_identity_validator)
             lattice.validate_canonical_saturated_left_kernel = (
                 original_lattice_validator)
-            PILOT.SURVIVOR._run_kernel = original_singleton_sp2
             PILOT.SURVIVOR._run_kernel_batch = original_batch_sp2
             PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
             PILOT.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (

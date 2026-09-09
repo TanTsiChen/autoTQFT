@@ -17,8 +17,8 @@ writer, or product authority.
 from __future__ import annotations
 
 import hashlib
-from functools import lru_cache
-from pathlib import Path, PurePosixPath
+from functools import lru_cache, partial
+from pathlib import Path
 import tempfile
 
 import canonical_identity as CI
@@ -130,84 +130,6 @@ def _loads_closed_object_kernel(raw):
     return document
 
 
-def _loads_closed_object_implementation(raw):
-    document = CLOSURE.parse_canonical_exact_json(raw)
-    if (
-            not isinstance(document, dict) or
-            set(document) != {
-                "schema", "canonicalizer", "digest_algorithm",
-                "implementation_id", "body"} or
-            document.get("schema") != OBJECT.IMPLEMENTATION_SCHEMA or
-            document.get("canonicalizer") != CONTRACT.CANONICALIZER or
-            document.get("digest_algorithm") != CONTRACT.DIGEST_ALGORITHM or
-            not isinstance(document.get("body"), dict)):
-        _reject("Z5 closed-object implementation contract changed")
-    body = document["body"]
-    false_fields = (
-        "unknown_coordinates_selected", "solver_invoked",
-        "solution_family_exhaustion_authority", "equivalence_authority",
-        "global_quotient_authority", "category_identity_authority",
-        "admission_authority", "writer_authority", "product_authority",
-    )
-    if (
-            set(body) != {
-                "authority", "implementation_profile", "components",
-                *false_fields} or
-            body["authority"] != OBJECT.IMPLEMENTATION_AUTHORITY or
-            body["implementation_profile"] !=
-                "exact-spec-v3-scalar-or-multiplicity-closed-object@v1" or
-            any(body[field] is not False for field in false_fields) or
-            not isinstance(body["components"], list)):
-        _reject("Z5 closed-object implementation crossed its authority")
-    logical_names = []
-    artifact_ids = []
-    for row in body["components"]:
-        if (
-                not isinstance(row, dict) or
-                set(row) != {"logical_name", "artifact"} or
-                not isinstance(row["logical_name"], str) or
-                not row["logical_name"]):
-            _reject("Z5 closed-object implementation component is malformed")
-        logical_name = row["logical_name"]
-        reference = row["artifact"]
-        CONTRACT._validate_artifact_reference(reference)
-        suffix = logical_name.rsplit(".", 1)[-1]
-        expected_schema = (
-            "julia-source@v1" if suffix == "jl" else
-            "json-schema-source@v1" if (
-                suffix == "json" and (
-                    "/schemas/" in logical_name or
-                    logical_name.endswith(".schema.json"))) else
-            "json-document-source@v1" if suffix == "json" else
-            "python-source@v1" if suffix == "py" else
-            "implementation-source@v1")
-        expected_media = _SOURCE_MEDIA[expected_schema]
-        expected_id = "closed-object-component-sha256-" + hashlib.sha256(
-            CI.canonical_bytes([
-                "autotqft-closed-object-component@v1", logical_name,
-                reference["sha256"]])).hexdigest()
-        if (
-                reference["artifact_schema"] != expected_schema or
-                reference["media_type"] != expected_media or
-                reference["artifact_id"] != expected_id):
-            _reject("Z5 closed-object implementation binding changed")
-        logical_names.append(logical_name)
-        artifact_ids.append(reference["artifact_id"])
-    if (
-            not logical_names or logical_names != sorted(set(logical_names)) or
-            any(PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or
-                PurePosixPath(name).as_posix() != name or "\\" in name
-                for name in logical_names) or
-            len(artifact_ids) != len(set(artifact_ids))):
-        _reject("Z5 closed-object implementation closure changed")
-    expected_id = "closed-object-implementation-sha256-" + hashlib.sha256(
-        CI.canonical_bytes([
-            "autotqft-closed-object-implementation@v1", body])).hexdigest()
-    if document["implementation_id"] != expected_id:
-        _reject("Z5 closed-object implementation identity changed")
-    return document
-
-
 def _implementation_occurrences(document):
     return tuple(
         _occurrence(
@@ -216,13 +138,13 @@ def _implementation_occurrences(document):
         for index, row in enumerate(document["body"]["components"]))
 
 
-def _loads_positive_parent_receipt(raw):
+def _loads_positive_parent_receipt(raw, *, subject_schemas):
     document = CONTRACT.loads_exact_document(raw)
     body = document["body"]
     if (
             body["verifier_role"] != "primary_exact" or
             body["verification_scope"] != "one_closed_presentation" or
-            body["subject"]["artifact_schema"] != SURVIVOR.SUBJECT_SCHEMA or
+            body["subject"]["artifact_schema"] not in subject_schemas or
             body["proposition_profile"] != "fusion-category-validity@v1" or
             body["verification_route_profile"] !=
                 "exact-matrix-closed-object@v1" or
@@ -265,18 +187,23 @@ def _receipt_occurrences(document):
     return tuple(rows)
 
 
-@lru_cache(maxsize=1)
-def _compile_z5_category_v2_profile_registry_unchecked():
-    """Compile only the 17 artifact types in the fixed Z5 proposition."""
+@lru_cache(maxsize=3)
+def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
+    """Keep the historical registry exact; select modern spec profiles explicitly."""
+    if (not isinstance(subject_schemas, tuple) or not subject_schemas or
+            subject_schemas != tuple(sorted(set(subject_schemas))) or
+            not set(subject_schemas) <= {SURVIVOR.SUBJECT_SCHEMA, "spec@v3"}):
+        _reject("partition requires an explicit supported complete-subject profile set")
     no_dependencies = lambda _document: ()
     profiles = (
-        _profile(
-            SURVIVOR.SUBJECT_SCHEMA, (),
+        *(_profile(
+            schema, (),
             lambda raw: MATRIX_PAIR.loads_matrix_presentation_artifact(
                 raw, "spec@v3"),
             no_dependencies,
-            "z5-matrix-complete-nf-exact-byte-content-address@candidate-v1",
-            canonical_json=False),
+            ("z5-" if schema == SURVIVOR.SUBJECT_SCHEMA else "") +
+            "matrix-complete-nf-exact-byte-content-address@candidate-v1",
+            canonical_json=False) for schema in subject_schemas),
         _profile(
             RUNTIME.SCHEMA, (), _loads_recorded_runtime, no_dependencies,
             "z5-recorded-exact-runtime-content-address@candidate-v1"),
@@ -297,7 +224,7 @@ def _compile_z5_category_v2_profile_registry_unchecked():
         _profile(
             CATEGORY_V2.PAIR_SCHEMA, (
                 ("pair_subject_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
-                ("pair_subject_presentation", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("pair_subject_presentation", subject_schemas),
                 ("pair_terminal_evidence", tuple(sorted((
                     MATRIX_PAIR.PAIR_RESULT_SCHEMA,
                     MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
@@ -309,7 +236,7 @@ def _compile_z5_category_v2_profile_registry_unchecked():
         _profile(
             OBJECT.IMPLEMENTATION_SCHEMA, (
                 ("validator_component", tuple(sorted(_SOURCE_MEDIA))),
-            ), _loads_closed_object_implementation,
+            ), partial(OBJECT.loads_recorded_implementation, scalar_only=False),
             _implementation_occurrences,
             "z5-closed-object-implementation-content-address@candidate-v1"),
         _profile(
@@ -320,21 +247,21 @@ def _compile_z5_category_v2_profile_registry_unchecked():
             PAIR.PAIR_SCHEMA, (
                 ("proved_parent_family", (FAMILY.SCHEMA,)),
                 ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
-                ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("proved_parent_subject", subject_schemas),
             ), PAIR.loads_exact_presentation_pair,
             _proved_parent_pair_occurrences,
             "z5-exact-proved-parent-pair-content-address@candidate-v1"),
         _profile(
             FAMILY.SCHEMA, (
                 ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
-                ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("proved_parent_subject", subject_schemas),
             ), FAMILY.loads_exact_frozen_parent_family,
             _proved_parent_family_occurrences,
             "z5-frozen-proved-parent-family-content-address@candidate-v1"),
         _profile(
             CATEGORY_V2.SCOPE_SCHEMA, (
                 ("scope_member_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
-                ("scope_member_presentation", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("scope_member_presentation", subject_schemas),
             ), CATEGORY_V2.loads_selected_scope,
             CATEGORY_V2.artifact_occurrences,
             "category-v2-selected-scope-content-address@v1"),
@@ -349,38 +276,16 @@ def _compile_z5_category_v2_profile_registry_unchecked():
                 ("predicate_evidence", (OBJECT.KERNEL_SCHEMA,)),
                 ("runtime_contract", (RUNTIME.SCHEMA,)),
                 ("validator_component", tuple(sorted(_SOURCE_MEDIA))),
-                ("verified_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("verified_subject", subject_schemas),
                 ("verifier_implementation", (
                     OBJECT.IMPLEMENTATION_SCHEMA,)),
-            ), _loads_positive_parent_receipt, _receipt_occurrences,
+            ), partial(_loads_positive_parent_receipt, subject_schemas=subject_schemas),
+            _receipt_occurrences,
             "z5-positive-primary-receipt-content-address@candidate-v1"),
     )
     registry = CLOSURE.compile_candidate_profile_registry(profiles)
-    schemas = tuple(row["artifact_schema"]
-                    for row in registry.document["body"]["profiles"])
-    if len(schemas) != 17 or schemas != tuple(sorted({
-            SURVIVOR.SUBJECT_SCHEMA,
-            RUNTIME.SCHEMA,
-            *_SOURCE_MEDIA,
-            MATRIX_PAIR.PAIR_RESULT_SCHEMA,
-            MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
-            CATEGORY_V2.PAIR_SCHEMA,
-            OBJECT.IMPLEMENTATION_SCHEMA,
-            OBJECT.KERNEL_SCHEMA,
-            PAIR.PAIR_SCHEMA,
-            FAMILY.SCHEMA,
-            CATEGORY_V2.SCOPE_SCHEMA,
-            CATEGORY_V2.PARTITION_SCHEMA,
-            CONTRACT.RECEIPT_SCHEMA,
-    })):
-        _reject("Z5 closure profile universe changed")
-    return registry
-
-
-def _z5_category_v2_profile_registry():
-    registry = _compile_z5_category_v2_profile_registry_unchecked()
-    if registry.document["registry_id"] != (
-            Z5_CATEGORY_V2_PROFILE_REGISTRY_ID):
+    if (subject_schemas == (SURVIVOR.SUBJECT_SCHEMA,) and
+            registry.document["registry_id"] != Z5_CATEGORY_V2_PROFILE_REGISTRY_ID):
         _reject("Z5 matrix handoff profile registry differs from its binding")
     return registry
 
@@ -576,17 +481,14 @@ def adapt_matrix_pair_execution(
             parent_raw = retain(member["parent_receipt"])
             parent = CONTRACT.loads_exact_document(parent_raw)
             if (parent["body"]["subject"] != member["subject"] or
-                    parent["body"]["outcome"] != "PROVED"):
+                    parent["body"]["outcome"] != "PROVED" or
+                    parent["body"]["proposition_profile"] != "fusion-category-validity@v1"):
                 _reject("positive parent proves a different pair subject")
             references = SURVIVOR._artifact_references(parent)
             for reference in references.values():
                 retain(reference)
-            object_kernels = [ref for ref in references.values()
-                              if ref["artifact_schema"] == OBJECT.KERNEL_SCHEMA]
-            if len(object_kernels) != 1:
-                _reject("positive parent has no unique object kernel")
-            OBJECT.validate_proof(parent_raw,
-                raw_by_id[object_kernels[0]["artifact_id"]], "fusion_category")
+            OBJECT.resolve_recorded_execution(parent_raw,
+                lambda reference: raw_by_id[reference["artifact_id"]])
             path = root / ("subject-%d.json" % index)
             FILES.write_bytes_new(path, subject_raw)
             endpoints.append(dict(presentation_path=path,
@@ -622,7 +524,7 @@ def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
         projection_path = Path(temporary) / "matrix-result.json"
         with open(projection_path, "xb") as handle:
             handle.write(projection_raw)
-        observation = MATRIX_PAIR.observe_fresh_proved_parent_terminal_replay(
+        observation = MATRIX_PAIR.observe_fresh_terminal_replay(
             candidate_path=str(candidate["presentation_path"]),
             candidate_reference=candidate["presentation_reference"],
             reference_path=str(reference["presentation_path"]),
@@ -676,7 +578,8 @@ def _category_v2_assignment(document, reference_builder):
     return reference, raw
 
 
-def build_terminal_partition_closure(adapted_pairs, classes):
+def build_terminal_partition_closure(
+        adapted_pairs, classes, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
     """Close terminal pair handoffs as one existing category-v2 partition."""
     try:
         adapted_values = list(adapted_pairs)
@@ -743,7 +646,7 @@ def build_terminal_partition_closure(adapted_pairs, classes):
         assignments, partition_reference, partition_raw,
         "terminal category-v2 partition")
 
-    registry = _z5_category_v2_profile_registry()
+    registry = _category_v2_profile_registry(subject_schemas=subject_schemas)
     try:
         resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
             (partition_reference,), tuple(assignments.values()), registry)
@@ -760,12 +663,12 @@ def build_terminal_partition_closure(adapted_pairs, classes):
             fresh.root_ids != (partition_reference["artifact_id"],) or
             fresh.artifact_ids != resolved.artifact_ids):
         _reject("fresh terminal partition closure replay changed")
-    reopened = _reopen_partition_closure(fresh)
+    reopened = _reopen_partition_closure(fresh, subject_schemas=subject_schemas)
     reopened["profile_registry"] = registry
     return reopened
 
 
-def _reopen_partition_closure(resolved):
+def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         _reject("terminal partition archive did not reopen as one closure")
     if len(resolved.root_ids) != 1:
@@ -788,17 +691,11 @@ def _reopen_partition_closure(resolved):
                 reference["artifact_id"]) != reference:
             _reject("partition member lost its positive parent reference")
         receipt_raw = resolved.artifact_bytes(reference["artifact_id"])
-        receipt = _loads_positive_parent_receipt(receipt_raw)
+        receipt = _loads_positive_parent_receipt(receipt_raw, subject_schemas=subject_schemas)
         if receipt["body"]["subject"] != member["presentation"]:
             _reject("partition member differs from its proved subject")
-        kernels = [r for r in SURVIVOR._artifact_references(receipt).values()
-                   if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA]
-        if len(kernels) != 1 or resolved.artifact_reference(
-                kernels[0]["artifact_id"]) != kernels[0]:
-            _reject("partition parent must bind one complete exact kernel")
-        OBJECT.validate_proof(receipt_raw,
-            resolved.artifact_bytes(kernels[0]["artifact_id"]),
-            "fusion_category")
+        OBJECT.resolve_recorded_execution(receipt_raw,
+            lambda ref: resolved.artifact_bytes(ref["artifact_id"]))
     pairs = []
     for proof in partition_body["pair_proofs"]:
         reference = proof["pair_disposition"]
@@ -822,9 +719,9 @@ def _reopen_partition_closure(resolved):
 
 
 def archive_terminal_partition_closure(
-        adapted_pairs, classes, output_directory):
+        adapted_pairs, classes, output_directory, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
     """Persist a terminal finite partition through the common archive."""
-    built = build_terminal_partition_closure(adapted_pairs, classes)
+    built = build_terminal_partition_closure(adapted_pairs, classes, subject_schemas=subject_schemas)
     output = Path(output_directory).absolute()
     if (
             output.exists() or output.is_symlink() or
@@ -840,7 +737,7 @@ def archive_terminal_partition_closure(
             OSError, TypeError, ValueError) as exc:
         raise SurvivorCategoryV2HandoffRejected(
             "terminal category-v2 partition archive failed") from exc
-    replay = _reopen_partition_closure(reopened)
+    replay = _reopen_partition_closure(reopened, subject_schemas=subject_schemas)
     if (
             replay["selected_scope"] != built["selected_scope"] or
             replay["partition"] != built["partition"] or
@@ -850,9 +747,10 @@ def archive_terminal_partition_closure(
     return replay
 
 
-def reopen_terminal_partition_archive(output_directory, manifest_id):
+def reopen_terminal_partition_archive(
+        output_directory, manifest_id, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
     """Publicly reopen one persisted terminal partition without category algebra."""
-    registry = _z5_category_v2_profile_registry()
+    registry = _category_v2_profile_registry(subject_schemas=subject_schemas)
     session = ARCHIVE.open_archive_session(registry)
     try:
         resolved = session.load(
@@ -863,4 +761,4 @@ def reopen_terminal_partition_archive(output_directory, manifest_id):
             OSError, TypeError, ValueError) as exc:
         raise SurvivorCategoryV2HandoffRejected(
             "terminal category-v2 partition archive did not reopen") from exc
-    return _reopen_partition_closure(resolved)
+    return _reopen_partition_closure(resolved, subject_schemas=subject_schemas)

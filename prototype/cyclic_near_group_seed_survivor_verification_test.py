@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Historical Z5-format reader controls; fixtures are not Z5 source claims."""
 
+import copy
 import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 import canonical_identity as CI
 import cyclic_near_group_seed_survivor_verification as VERIFY
+import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
@@ -20,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 def _must_fail(callback):
     try:
         callback()
-    except (OSError, ValueError):
+    except (OSError, TypeError, ValueError):
         return
     raise AssertionError("expected exact verification closure rejection")
 
@@ -38,6 +41,9 @@ def _source(raw, presentation):
     inventory = {
         "schema": VERIFY.INVENTORY_SCHEMA,
         "inventory_id": inventory_id,
+        "body": {"survivors": [{"survivor_ordinal": 1,
+                                "exact_invariant_coordinate_key": coordinate_key}],
+                 "distinct_exact_invariant_coordinate_key_count": 1},
     }
     compilation = {
         "schema": VERIFY.COMPILATION_SCHEMA,
@@ -156,7 +162,72 @@ def _contradictory_execution(execution):
     return OBJECT.ClosedObjectExecution(forged_raw, raw)
 
 
+def _exercise_inventory_boundary():
+    # Mock only the per-root proof boundary; real positive/contradictory roots
+    # exercise that join below. These three rows are not Z5 scientific data.
+    rows = [{"survivor_ordinal": i, "exact_invariant_coordinate_key": "c%d" % i}
+            for i in (1, 2, 3)]
+
+    def fixture(declared=rows, count=3):
+        inventory_raw = CI.canonical_bytes({"body": {"survivors": declared,
+            "distinct_exact_invariant_coordinate_key_count": count}})
+        inventory_ref = CONTRACT.artifact_reference(
+            "test-inventory-sha256-" + VERIFY._sha256(inventory_raw),
+            VERIFY.INVENTORY_SCHEMA, inventory_raw)
+        documents = []
+        for row in rows:
+            raw = CI.canonical_bytes(row)
+            subject = CONTRACT.artifact_reference(
+                "test-subject-sha256-" + VERIFY._sha256(raw), "spec@v3", raw)
+            receipt = CONTRACT.artifact_reference(
+                "test-receipt-sha256-" + VERIFY._sha256(raw), CONTRACT.RECEIPT_SCHEMA, raw)
+            documents.append(({"verification_id": "v%d" % row["survivor_ordinal"],
+                "body": dict(row, inventory=inventory_ref, subject=subject,
+                             verification_receipt=receipt)},
+                {inventory_ref["artifact_id"]: inventory_raw}))
+        return documents
+
+    documents = fixture()
+    with patch.object(VERIFY, "_reopen_verification_bytes", side_effect=lambda i: documents[i]), \
+            patch.object(VERIFY, "_proved_parent_member") as proved:
+        selected = VERIFY.reopen_complete_inventory((2, 1, 0))
+        assert proved.call_count == 3
+        assert selected == VERIFY.reopen_complete_inventory((0, 1, 2))
+        assert selected["inventory"] == documents[0][0]["body"]["inventory"]
+        assert tuple(row["verification_id"] for row in selected["records"]) == ("v1", "v2", "v3")
+        assert tuple(row["survivor_ordinal"] for row in selected["records"]) == (1, 2, 3)
+        assert selected["subjects"] == tuple(row["subject"] for row in selected["records"])
+        assert CATEGORY_V2.plan_selected_partition(selected["subjects"], ())["selected_member_count"] == 3
+        for roots in ((), None, (0, 1), (0, 0, 2)):
+            _must_fail(lambda: VERIFY.reopen_complete_inventory(roots))
+        for declared, count in ((rows, 2), (rows, True), ([], 0), (None, 3),
+                (rows[:2] + [dict(rows[2], survivor_ordinal=4)], 3),
+                ([rows[0], rows[0], rows[2]], 3),
+                (rows[:2] + [dict(rows[2], exact_invariant_coordinate_key="c1")], 3),
+                (rows[:2] + [dict(rows[2], survivor_ordinal=True)], 3),
+                (rows[:2] + [dict(rows[2], exact_invariant_coordinate_key="")], 3)):
+            documents = fixture(declared, count)
+            _must_fail(lambda: VERIFY.reopen_complete_inventory((0, 1, 2)))
+        for field, value in (("survivor_ordinal", True), ("survivor_ordinal", 0),
+                             ("exact_invariant_coordinate_key", "rebound"),
+                             ("exact_invariant_coordinate_key", "")):
+            documents = fixture()
+            documents[2][0]["body"][field] = value
+            _must_fail(lambda: VERIFY.reopen_complete_inventory((0, 1, 2)))
+        documents = fixture()
+        for field in ("subject", "verification_receipt"):
+            documents[2][0]["body"][field] = copy.deepcopy(documents[0][0]["body"][field])
+        _must_fail(lambda: VERIFY.reopen_complete_inventory((0, 1, 2)))
+        documents = fixture()
+        documents[2] = fixture(rows, 4)[2]
+        _must_fail(lambda: VERIFY.reopen_complete_inventory((0, 1, 2)))
+        documents = fixture()
+        with patch.object(VERIFY, "_proved_parent_member", side_effect=ValueError("not proved")):
+            _must_fail(lambda: VERIFY.reopen_complete_inventory((0, 1, 2)))
+
+
 def main():
+    _exercise_inventory_boundary()
     if not (os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
         print(
@@ -188,6 +259,10 @@ def main():
         assert member["subject_reference"] == source["subject"]
         assert member["subject_bytes"] == raw
         assert member["receipt"] == execution.receipt
+        selected = VERIFY.reopen_complete_inventory((root,))
+        assert selected["inventory"] == source["inventory"]
+        assert selected["subjects"][0]["presentation"] == member["subject_reference"]
+        assert selected["subjects"][0]["local_validity_evidence"] == CONTRACT.document_reference(execution.receipt)
         family = FAMILY.build_frozen_parent_family(
             "fusion-category-validity@v1", [member])
         resolved = FAMILY.resolve_frozen_parent_family(
@@ -209,6 +284,7 @@ def main():
         # Recorded bytes remain inspectable; the forged positive cannot enter C7.
         _write_fixture(forged_root, forged_document, forged_raws)
         _must_fail(lambda: VERIFY.reopen_proved_parent_member(forged_root))
+        _must_fail(lambda: VERIFY.reopen_complete_inventory((forged_root,)))
 
         first = root.joinpath(*document["body"]["artifact_index"][0][
             "file"].split("/"))
@@ -230,7 +306,7 @@ def main():
 
     print(
         "cyclic_near_group_seed_survivor_verification_test: exact matrix "
-        "receipt closure, proved-parent export, artifacts-first/root-last "
+        "receipt closure, proved-parent export, complete inventory denominator, artifacts-first/root-last "
         "reopen, mutation, extra-file, interrupted-root, and fresh-root "
         "controls passed")
 

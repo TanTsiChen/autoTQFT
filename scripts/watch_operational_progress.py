@@ -111,7 +111,8 @@ def parse_event(raw_line: bytes) -> dict[str, Any] | None:
     if not raw_line.endswith(b"\n"):
         raise OperationalProgressRejected("progress line is incomplete")
     payload = raw_line[:-1]
-    if payload.startswith(PREFIX):
+    prefixed = payload.startswith(PREFIX)
+    if prefixed:
         payload = payload[len(PREFIX):]
     elif not payload.startswith(b"{"):
         return None
@@ -120,6 +121,10 @@ def parse_event(raw_line: bytes) -> dict[str, Any] | None:
         "schema", "lane", "context", "phase", "unit_kind", "unit_id",
         "unit_ordinal", "unit_count", "state", *_FALSE_AUTHORITIES,
     }
+    # The mixed log also carries a plain JSON terminal summary. It is not a
+    # progress event; prefixed or partially declared events stay strict.
+    if not prefixed and required.isdisjoint(document):
+        return None
     if not required.issubset(document):
         raise OperationalProgressRejected(
             "progress event omits its common display contract")

@@ -633,13 +633,13 @@ function _observe_equation_progress_if_due!(
     tracker.callback === nothing && return nothing
     try
         now = time_ns()
-        if (
-                tracker.completed == 0 ||
-                now - tracker.last_report_ns >=
-                    _EQUATION_PROGRESS_MIN_INTERVAL_NS)
+        timed = now - tracker.last_report_ns >=
+            _EQUATION_PROGRESS_MIN_INTERVAL_NS
+        if tracker.completed == 0 || timed
             _emit_equation_progress(
                 tracker, "OBSERVED";
                 coordinate = coordinate, orientation = orientation,
+                observation_paced = timed,
                 details...)
         end
     catch

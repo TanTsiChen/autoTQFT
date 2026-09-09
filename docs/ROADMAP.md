@@ -126,10 +126,13 @@ enumeration closure.
    Do not add a second family verifier, partial-state resume or a generic
    input-hint framework. The experiment's successful image checks do not
    establish the cost of full category verification.
-   The first two pentagon windows now expose strongly nonuniform cost. Select
-   a complete slow block for any subsequent arithmetic-representation or
-   contraction experiment, preserving exact outputs and its whole denominator;
-   a block comparison does not replace the full ordinary verification.
+   Pentagon windows now expose strongly nonuniform cost. The selected complete
+   four-rho/output-g0 block compares relative arithmetic before and after an
+   exact simplification of its absolute base. Require the faithful embedding,
+   every original coefficient/conjugate and all 33,124 LHS/RHS values to agree;
+   include simplification and transport in cost. This is an arithmetic
+   experiment, not another family verifier or a substitute for full ordinary
+   verification. Keep the active full run immutable.
    The observed degree-96-over-192 memory spike makes this a concrete
    algorithm/resource problem. The successful image route replaces repeated
    high-degree rediscovery with a structured basis and one quadratic extension;
@@ -186,17 +189,21 @@ enumeration closure.
 
    Rank-four resume's test-only observation producer and unused execution
    aliases are retired with whole-file differentials and retained publication
-   semantics. This bounded cut does not finish the cohort/runtime review.
-   Continue with whole frozen-cohort consumers and their runtime-observation
-   boundary, preserving captured production callables and complete outputs.
+   semantics. Frozen-cohort consumers retain their captured production
+   callables, complete outputs and runtime-observation boundary.
    The duplicate runtime owner is now removed; one observation supplies two
    correctly bound persistent-worker context records, with actual probe counts
    and distinct live-versus-recorded Python checks. Its affected batch/cohort,
    historical-read and ordinary gate qualification passes. The legacy
    batch-format adapter and generic cohort phase layer are now removed;
-   complete affected-consumer controls and their ordinary gate pass. Review
-   the remaining snapshot/result assembly across one-shot, persistent
-   and parent-dependent verifier consumers as whole ownership boundaries,
+   complete affected-consumer controls and their ordinary gate pass. The
+   dependent-R result assembly now has one owner across standalone, one-shot
+   batch and persistent execution. Whole result/artifact differentials,
+   historical reads, complete consumers and frozen G0/G1 qualify the cut.
+   Snapshot profiles remain distinct because they describe different
+   execution boundaries; similar dictionaries alone are
+   not a reason to merge them. Review the remaining shared receipt/evidence
+   containers and actual historical readers as a whole-consumer boundary,
    not another helper migration, runtime wrapper or across-process cache.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a

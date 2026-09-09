@@ -56,6 +56,18 @@ a one-shot envelope. Complete item/parent bindings and C1/C4/C5 accounting are
 shared; one-shot protocol poisoning yields only implementation failures, while
 a persistent protocol violation poisons its worker before any batch result is
 sealed. This changes no native format or mathematical predicate.
+The general equation producers use the existing internal already-paced hint
+only after their own timed interval elapses. The serializer does not apply a
+second backoff to those events; untimed observations retain adaptive pacing.
+The hint has no serialized field, mathematical or recovery authority.
+Dependent-R receipt and artifact assembly belongs to the existing
+`BraidedChildExecution.from_validated_kernel` owner. Standalone, one-shot batch
+and persistent consumers pass their already checked kernels directly to it;
+the duplicate batch assembler is removed, without a forwarding function.
+Each consumer retains its own implementation snapshot, runtime context,
+process/route flags and kernel validation. Shared assembly preserves complete
+parent bytes, checks every referenced payload and rejects evidence collisions;
+it supplies neither a fusion replay nor independent mathematical evidence.
 
 The lattice package owns geometry/support expansion, local operator action,
 graded assembly, and a derived readable view under the

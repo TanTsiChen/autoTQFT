@@ -595,7 +595,7 @@ def _reopen_attempt_summary(summary, base_directory, role):
         raise CausalDiscoveryBraidedPositiveRejected(
             "causal attempt archive did not reopen") from exc
     terminal = ATTEMPT.loads_terminal(state["terminal_raw"])
-    proposal_ids = list(state["batch_capability"].proposal_ids)
+    proposal_ids = list(state["proposal_ids"])
     route = state["request"]["body"]["solver_route_profile"]
     if (
             ATTEMPT.terminal_reference(terminal) !=

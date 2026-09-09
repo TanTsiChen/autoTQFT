@@ -508,7 +508,7 @@ def validate_result(
         raise CausalDiscoveryPositiveRejected(
             "causal discovery attempt archive did not reopen") from exc
     terminal = ATTEMPT.loads_terminal(state["terminal_raw"])
-    proposal_ids = list(state["batch_capability"].proposal_ids)
+    proposal_ids = list(state["proposal_ids"])
     if (
             ATTEMPT.terminal_reference(terminal) !=
                 attempt_row["terminal_reference"] or

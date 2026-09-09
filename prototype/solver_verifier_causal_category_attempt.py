@@ -2,8 +2,8 @@
 
 One attempt freezes and durably publishes an exact launch intent before a
 single scalar F or R producer process is started.  A typed ``COMPLETED``
-producer return is converted to the existing v2 normal-return bridge and
-published as one complete objects-first/root-last batch before a terminal
+producer return is archived directly through the existing normal-return owner
+as one complete objects-first/root-last batch before a terminal
 attempt root becomes visible.  Loading a completed attempt freshly reopens
 the intent archive, terminal archive, and complete batch archive.
 
@@ -1253,11 +1253,11 @@ class CompletedCausalCategoryAttempt:
 
     __slots__ = (
         "_base_directory", "_attempt_id", "_terminal_manifest_id",
-        "_terminal_raw", "_batch_capability", "_initial_state", "_sealed")
+        "_terminal_raw", "_proposal_ids", "_sealed")
 
     def __init__(
             self, base_directory, attempt_id, terminal_manifest_id,
-            terminal_raw, batch_capability, initial_state, *,
+            terminal_raw, proposal_ids, *,
             _factory_token=None):
         if _factory_token is not _FACTORY_TOKEN:
             raise CausalCategoryAttemptRejected(
@@ -1266,8 +1266,7 @@ class CompletedCausalCategoryAttempt:
         object.__setattr__(self, "_attempt_id", attempt_id)
         object.__setattr__(self, "_terminal_manifest_id", terminal_manifest_id)
         object.__setattr__(self, "_terminal_raw", terminal_raw)
-        object.__setattr__(self, "_batch_capability", batch_capability)
-        object.__setattr__(self, "_initial_state", initial_state)
+        object.__setattr__(self, "_proposal_ids", tuple(proposal_ids))
         object.__setattr__(self, "_sealed", True)
 
     def __setattr__(self, _name, _value):
@@ -1293,7 +1292,7 @@ class CompletedCausalCategoryAttempt:
 
     @property
     def proposal_ids(self):
-        return self._batch_capability.proposal_ids
+        return self._proposal_ids
 
     @property
     def scientific_authority(self):
@@ -1316,9 +1315,10 @@ class CompletedCausalCategoryAttempt:
         return False
 
     def qualify_many(self, proposal_ids=None):
-        # Selection remains archive-bound and performs a fresh complete batch
-        # reload.  The terminal handle itself grants no standalone authority.
-        return self._batch_capability.qualify_many(proposal_ids)
+        """Select from a fresh intent/terminal/batch join, never cached state."""
+        state = _fresh_completed_attempt_state(self)
+        return BATCH_ARCHIVE._qualifications_from_state(
+            state["batch_state"], proposal_ids)
 
     def verify_one(
             self, proposal_id, *, parent_verification=None, environment=None):
@@ -1519,8 +1519,6 @@ def _open_completed_attempt_state(
             batch_directory,
             terminal["body"]["batch_archive_manifest_id"])
         batch_state = BATCH_ARCHIVE._state_from_loaded_closure(loaded_batch)
-        batch_capability = batch_session._fresh_capability(
-            loaded_batch, batch_directory)
         if (
                 batch_state["root_reference"] != batch_root_ref or
                 CI.canonical_bytes(batch_state["root"]) != batch_root_raw or
@@ -1545,7 +1543,8 @@ def _open_completed_attempt_state(
         "intent": intent,
         "request": intent_request,
         "batch_state": batch_state,
-        "batch_capability": batch_capability,
+        "proposal_ids": tuple(row["proposal_artifact"]["artifact_id"]
+            for row in batch_state["v2_bundle"]["body"]["proposals"]),
     }
 
 
@@ -1556,7 +1555,7 @@ def load_completed_attempt(base_directory, attempt_id, terminal_manifest_id):
     return CompletedCausalCategoryAttempt(
         state["base_directory"], state["attempt_id"],
         state["terminal_manifest_id"], state["terminal_raw"],
-        state["batch_capability"], state, _factory_token=_FACTORY_TOKEN)
+        state["proposal_ids"], _factory_token=_FACTORY_TOKEN)
 
 
 def reopen_completed_attempt_intent(completed_attempt):
@@ -1781,75 +1780,6 @@ def _fusion_parent_binding(parent_verification):
     }
 
 
-def _verify_archived_proposal_from_state(
-        state, proposal_id, *, parent_verification=None,
-        prevalidated_upstream_parent=None, environment=None):
-    """Verify one member derived from one already complete loaded snapshot."""
-    qualification, reference, raw = _archived_selection_from_state(
-        state, proposal_id)
-    request = state["request"]
-    body = request["body"]
-    route = body["solver_route_profile"]
-    if route in {
-            "scalar-pentagon-normal-return-batch@v1",
-            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
-        expected_query = (
-            "enumerate_declared_finite_solution_domain"
-            if route ==
-                "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"
-            else "find_one_presentation")
-        if (
-                parent_verification is not None or
-                body["query_kind"] != expected_query or
-                body["target_profile"] != "fusion-category-validity@v1" or
-                body["presentation_profile"] !=
-                    ADAPTER.FUSION_PRESENTATION_PROFILE or
-                reference["artifact_schema"] !=
-                    ADAPTER.FUSION_PRESENTATION_PROFILE):
-            raise CausalCategoryAttemptRejected(
-                "archived scalar F proposal has the wrong verifier binding")
-        execution = ADAPTER.OBJECT.execute_closed_presentation(
-            reference, raw, "fusion_category", environment=environment)
-    elif route in {
-            "scalar-hexagon-normal-return-batch@v1",
-            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
-        expected_query = (
-            "enumerate_declared_finite_solution_domain"
-            if route ==
-                "scalar-hexagon-enumeration-normal-return-batch@v1"
-            else "complete_partial_presentation")
-        if (
-                parent_verification is None or
-                body["query_kind"] != expected_query or
-                body["target_profile"] !=
-                    "braided-fusion-category-validity@v1" or
-                body["presentation_profile"] !=
-                    ADAPTER.BRAIDED_PRESENTATION_PROFILE or
-                reference["artifact_schema"] !=
-                    ADAPTER.BRAIDED_PRESENTATION_PROFILE):
-            raise CausalCategoryAttemptRejected(
-                "archived scalar R proposal has the wrong verifier binding")
-        upstream_parent = (
-            prevalidated_upstream_parent
-            if prevalidated_upstream_parent is not None else
-            _fusion_parent_binding(parent_verification))
-        if (
-                state["intent"]["body"]["upstream_parent_binding"] !=
-                upstream_parent["binding"]):
-            raise CausalCategoryAttemptRejected(
-                "R verifier parent differs from the prelaunch parent binding")
-        _validate_parent_matches_request(
-            upstream_parent["execution"], request)
-        execution = ADAPTER.CHILD.execute_braided_child_presentation(
-            upstream_parent["execution"], reference, raw,
-            environment=environment)
-    else:
-        raise CausalCategoryAttemptRejected(
-            "completed causal attempt has no registered verifier dispatch")
-    return _archive_qualified_execution(
-        state, proposal_id, qualification, reference, execution)
-
-
 def _archived_selection_from_state(
         state, proposal_id, *, selection_indexes=None):
     """Resolve and bind one proposal without running category algebra."""
@@ -1901,19 +1831,12 @@ def _fresh_completed_attempt_state(completed_attempt):
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires an exact completed "
             "attempt capability")
-    state = completed_attempt._initial_state
-    if state is None:
-        state = _open_completed_attempt_state(
-            completed_attempt._base_directory,
-            completed_attempt._attempt_id,
-            completed_attempt._terminal_manifest_id)
-    else:
-        # ``load_completed_attempt`` already freshly reopened all three roots
-        # after terminal publication.  Consume that exact process-local state
-        # once instead of immediately performing an identical physical reopen.
-        # Any later verification, cross-attempt parent handoff, or persisted
-        # result validation still performs its own fresh reopen.
-        object.__setattr__(completed_attempt, "_initial_state", None)
+    # Every public use starts a new physical transaction.  No state survives
+    # in the locator, including between loading it and its first use.
+    state = _open_completed_attempt_state(
+        completed_attempt._base_directory,
+        completed_attempt._attempt_id,
+        completed_attempt._terminal_manifest_id)
     if state["terminal_raw"] != completed_attempt._terminal_raw:
         raise CausalCategoryAttemptRejected(
             "completed attempt handle differs from the fresh terminal root")
@@ -1937,10 +1860,10 @@ def verify_one_archived_proposal(
     if not isinstance(proposal_id, str) or not proposal_id:
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires one proposal identity")
-    state = _fresh_completed_attempt_state(completed_attempt)
-    return _verify_archived_proposal_from_state(
-        state, proposal_id, parent_verification=parent_verification,
-        environment=environment)
+    return verify_many_archived_proposals(
+        completed_attempt, [proposal_id],
+        parent_verification=parent_verification,
+        environment=environment)[0]
 
 
 def verify_many_archived_proposals(

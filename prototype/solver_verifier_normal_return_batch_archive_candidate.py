@@ -1079,7 +1079,11 @@ def qualify_archived_proposals(capability, proposal_ids=None):
     coverage or completeness authority; it only avoids reloading the identical
     immutable archive once per selected proposal.
     """
-    state = _capability_state(capability)
+    return _qualifications_from_state(_capability_state(capability), proposal_ids)
+
+
+def _qualifications_from_state(state, proposal_ids=None):
+    """Derive the selected owner-complete documents within one read transaction."""
     all_ids = tuple(sorted(
         row["proposal_artifact"]["artifact_id"]
         for row in state["v2_bundle"]["body"]["proposals"]))

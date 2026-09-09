@@ -492,7 +492,7 @@ def main():
                 "producer_normal_return_causally_observed"] is False
             assert fusion_terminal[
                 "persistent_worker_alive_after_response_observed"] is True
-            assert fusion._initial_state["intent"]["body"][
+            assert fusion.reopen_intent()["body"][
                 "selected_component_bytes_bound"] is False
             assert proposer.worker_alive
 
@@ -516,11 +516,9 @@ def main():
             assert proposer.telemetry["worker_process_started_count"] == 1
             assert proposer.telemetry["request_count"] == 2
             assert proposer.next_request_ordinal == 3
-            # Each completed attempt is freshly loaded once when its terminal
-            # becomes visible. The first verifier consumes that exact loaded
-            # capability; the two additional opens are the independent F-parent
-            # freshness checks at R proposal and R verification handoffs.
-            assert len(completed_opens) == 4, completed_opens
+            # Two terminal loads, one explicit intent read, two verifications,
+            # and two independent F-parent handoffs each reopen all roots.
+            assert len(completed_opens) == 7, completed_opens
         finally:
             ATTEMPT._publish_intent = original_intent
             ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (

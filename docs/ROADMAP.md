@@ -93,8 +93,10 @@ enumeration closure.
    selected source's integrated rational-basis field transport now passes
    strict write/reopen and rejection controls on all four roots, plus G0/G1.
    The actual Cuntz coefficient extension and internal-progress preflight now
-   pass. The selected full N/F construction has returned and its ordinary
-   complete verification is running against those immutable outputs. Retain
+   pass. The selected full N/F construction has returned; its ordinary
+   verifier was stopped after the measured field-factorization memory spike.
+   Qualify a complete checked arithmetic replacement before restarting
+   verification against those immutable outputs. Retain
    only after the full proof and scoped identity join; do not restart completed
    construction. Its full phase costs, not another optional field
    microbenchmark, select subsequent mathematical optimization. Current
@@ -112,12 +114,22 @@ enumeration closure.
    every original coefficient/conjugate and all category predicates.
    Same-field/same-polynomial factor reuse already exists. Merely supplying
    a field descriptor leaves expensive coordinate-recovery factorizations in
-   its current reader; establish a complete checked-coordinate path and its
-   cost before adding an input-hint interface or another representation.
+   its current reader. The full structured-basis experiment now checks all
+   229 actual values/conjugates in the existing coefficient-home contract.
+   Next qualify that untrusted arithmetic proposal at the ordinary verifier's
+   existing image-check boundary, preserving complete small positives and
+   wrong-field, wrong-conjugate, missing-input and observation-failure controls.
+   Then verify the retained full Z13 N/F and measure all matrix predicates.
+   Do not add a second family verifier, partial-state resume or a generic
+   input-hint framework. The experiment's successful image checks do not
+   establish the cost of full category verification.
    The observed degree-96-over-192 memory spike makes this a concrete
-   algorithm/resource problem. Review the actual Trager norm path and field
-   presentation, not merely a factor-method keyword. Qualify complete exact
-   factors or coefficient images and full input accounting before any cutover;
+   algorithm/resource problem. The successful image route replaces repeated
+   high-degree rediscovery with a structured basis and one quadratic extension;
+   its current cost is predominantly coordinate recognition. Review the
+   complete consumer's field arithmetic and repeated precision attempts before
+   optional further factor-method tuning. Preserve full input accounting and
+   exact field/embedding checks at cutover;
    no restart of the same heavy path or partial field-state resume follows
    automatically. Use footprint/compression and host swap alongside RSS when
    judging headroom; current liveness does not erase an excessive peak.
@@ -170,8 +182,12 @@ enumeration closure.
    semantics. This bounded cut does not finish the cohort/runtime review.
    Continue with whole frozen-cohort consumers and their runtime-observation
    boundary, preserving captured production callables and complete outputs.
-   Audit repeated runtime probes at their actual consumption boundaries rather
-   than adding a generic attestation or capability framework.
+   The persistent verifier currently launches the same runtime probe twice
+   for its primary and dependent-R contexts. Review one observation with two
+   correctly bound context records, without an across-process cache; preserve
+   their distinct records and report actual process counts. Consolidation must
+   also respect the different live-versus-recorded Python/runtime checks in
+   the two existing owners, rather than adding another attestation framework.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a
    contraction requirement. F-only and dependent-R scope remain distinct.

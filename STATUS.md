@@ -30,69 +30,43 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **668 executable sources / 267,252 lines**:
-116 live-core / 35,440 and 552 claim-scoped / 231,812. The thirteen added
+The current inventory is **668 executable sources / 267,274 lines**:
+116 live-core / 35,445 and 552 claim-scoped / 231,829. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
 
-Normal-return projection and persistence now share one archive owner.
-The separate bridge module/class is retired, with unchanged historical wire
-artifacts and readers. Four complete F/R/A1/empty comparisons preserve every
-artifact, root and selection. Fresh archiving replays twice rather than
-three times, including physical post-publication reload; owner, diagnostic,
-missing-artifact and pre-root controls remain strict. This qualified cut
-removed two files and 473 net lines. Its native atlas/R-family, persistent and
-G0/G1 evidence remains in `normal-return-cut-4QOv4U` at `4ad44332`;
-it was not a category-solver speedup or whole-refactor completion.
+Normal-return projection and persistence share one archive owner, without
+the predecessor bridge. Fresh archiving replays twice, including physical
+post-publication reload. Complete F/R/A1/empty differentials preserve historical
+artifacts, roots and selections; diagnostic and missing-artifact controls
+remain strict. Native/persistent qualification is retained under
+`normal-return-cut-4QOv4U`.
 
-The causal consumer now removes a reproduced first-use freshness defect:
-a missing batch object previously did not invalidate the cached initial
-intent read. The cache and nested batch handle are gone. Every public
-intent/batch read, selection and verification reopens intent, terminal and
-batch, with one batch reconstruction per transaction. Singleton verification
-shares the existing batch executor; display metadata is not a fresh read.
-Fifteen first-use object-loss controls and unchanged whole historical
-attempt/terminal/owner-selection/proposal-bundle reads pass.
-The old discovery control is corrected to count three real transactions,
-not to preserve the removed first-use cache.
-The already completed C2 result also reopens through its public reader with
-subprocess execution forbidden: all 30 retained files remain byte-identical
-despite the newer coefficient-field code. This is historical readability,
-not re-execution or qualification of new mathematics.
-
-The preceding first-use/native-observation cut retains its complete F/R,
-persistent-worker, discovery, identity and empty-R qualification in
-`causal-consumer-cut-vOSOQ8` at `bb4ce0d2`; its worker/watcher ended. Detailed
-stage measurements remain in the task ledger, not a current execution claim.
+Every public causal intent/batch read, selection and verification now reopens
+intent, terminal and batch, with one reconstruction per transaction. The
+first-use cache and nested batch handle are gone; singleton verification uses
+the existing batch executor. First-use object-loss and whole historical-read
+controls pass. The completed C2 result reopens with subprocess execution
+forbidden and all 30 files unchanged. This proves recorded readability, not
+re-execution or new mathematics. The corresponding complete F/R, persistent,
+discovery, identity and empty-R qualification is in `causal-consumer-cut-vOSOQ8`.
 
 Whole verified-attempt record assembly and physical selection/receipt reading
-now belong to the existing attempt owner. F-only and ordered dependent-R
-discovery retain their distinct schemas, process accounting, positive-parent
-joins and stopping semantics.
-The bounded cohort consumer now binds the same owner directly, including its
-production-callpoint guards. No predecessor forwarding functions remain.
-Identical proposal bytes do not permit a verification from another attempt
-to enter a freshly assembled record. Recorded reading checks complete archive
-membership and receipt structure; it does not reconstruct a verification
-capability or prove the stored receipt's mathematics.
-
-Whole old/new F and F-to-R construction, verification and record differentials
-pass in 74.56 seconds in `discovery-record-owner-HrfX0l`. The same observed
-executions produce unchanged record bytes; independently run complete output
-specs agree. Old discovery results retain all 34/71 files, with no algebra on
-reopen; their existing recorded Git-metadata check remains. Final qualification
-of `f9b057f4` passes in the reused frozen copy: complete F/R controls 155.10
-seconds, fusion discovery 36.21, braided discovery 80.93, identity 53.11,
-multi-N cohort 26.64 and rank-2 pilot 6.87. G0/G1 passes in 263.16 seconds,
-peak RSS 2,385,543,168 bytes; every measured stage reports zero swaps. All
-668 executable sources and both Julia dependency files matched main at that
-checkpoint. The
-corrected rank-2/3/4 structural and whole-ring resume controls also pass;
-these are not new rank-four searches. The test worker and watcher have ended.
-This cut removes 102 production lines and adds 49 control lines, net minus 53.
-It is bounded owner consolidation, not completion of whole-repository
-contraction or an algebraic solver speedup.
+belong to the existing attempt owner. Both discovery and bounded cohorts bind
+it directly, without predecessor forwarding functions. F-only and ordered
+dependent-R discovery retain distinct schemas, process accounting,
+positive-parent joins and stopping semantics. Equal proposal bytes cannot
+substitute another attempt's verification. Recorded reading checks complete
+archive membership and receipt structure; it does not recreate a verification
+capability or prove stored mathematics.
+Complete old/new construction, verification and record differentials pass in
+`discovery-record-owner-HrfX0l`; the historical 34/71-file results reopen
+unchanged without algebra, retaining their existing Git-metadata check.
+Affected native, discovery, identity and cohort consumers were qualified at
+`f9b057f4`. Detailed timings and retired-source deltas belong to the task
+ledger. These are bounded owner consolidations, not whole-repository
+contraction or solver speedups; their workers and watchers have ended.
 
 The rank-four whole-ring resume boundary at `b5a999f6` removes its test-only
 observation-result producer, unused implementation aliases and duplicate
@@ -109,12 +83,20 @@ controls pass in 7.27, 27.69 and 7.06 seconds, with zero swaps and less than
 new rank-four algebra or a complete ten-ring scientific result. The final
 launcher retains the configured executable and points its project at the
 frozen checkout; earlier launch-configuration failures did not alter tests.
-Logs are in `ring-resume-cut-iUf4FA`. All executable sources and Julia
-dependency files match this frozen Python qualification. No new native
-mathematical qualification or complete G0/G1 run was admitted during the Z13
-resource spike below; the preceding gate remains separately
-scoped. Production removes 105 lines, tests add nine, net minus 96; no new
+Logs are in `ring-resume-cut-iUf4FA`. At that checkpoint all executable sources
+and Julia dependency files matched the frozen Python qualification. The G0/G1 run
+deferred during the Z13 resource spike now passes on the same `b5a999f6`
+source: 253.58 seconds, peak RSS 2,896,052,224 bytes, zero swaps. It is not
+a new rank-four search or a Z13 verifier qualification. Production removes
+105 lines, tests add nine, net minus 96; no new
 module, persisted schema, runtime cache or completed-data lock is introduced.
+
+The subsequent watcher correction distinguishes a plain JSON terminal summary
+from an operational event. The actual cancelled Z13 log reopens all 3,150
+progress events without treating its failure receipt as malformed progress.
+Prefixed, partially declared, wrong-schema and authority-bearing events stay
+strictly checked. Focused parser/stream controls pass; this adds five production
+and 17 test lines, not a mathematical route or a new logging framework.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -797,10 +779,10 @@ Nested stage times are inclusive: rho-image propagation reports 3,271.40
 seconds including sleep, full endomorphism replay 3,747.88 seconds, and
 complete F compilation 268.42 seconds. Do not add these nested times or use
 the sleep-affected wall time as a matched performance baseline.
-Ordinary full fusion verification now consumes those unchanged complete bytes
-from the same frozen source, with one watcher and internal stages in
-`verification.log`. At launch all 21 verifier components matched the
-qualified owner; the running copy remains unchanged. The complete N implies
+The ordinary full fusion verifier was stopped after explicit user approval;
+its worker and sole watcher have exited. Its unchanged frozen source and
+internal stages remain in `verification.log`. At launch all 21 verifier
+components matched the qualified owner. The complete N implies
 3,264 nonempty associator blocks and 8,915,426 matrix-pentagon entries,
 independently counted by exact fusion-path convolution; these are future
 verification workloads, not checked F equations. Verification, scoped
@@ -813,15 +795,15 @@ factorization. This is a local stack observation, not a whole-run percentage.
 The paired coefficient implementation evaluates both QQBar and field images,
 including conjugates. Review repeated derived products and phase grouping at
 the complete rho-block boundary before changing arithmetic; do not optimize
-the already bounded coefficient extension or hot-patch the active source.
+the already bounded coefficient extension or change retained source snapshots.
 
 The ordinary verifier's two long degree-48-on-48 factorizations returned in
 1,711.99 and 1,725.32 seconds; degree-96-over-48 then returned in 1,761.83
 seconds. The new relative factor has degree four. Conversion to an absolute
 degree-192 intermediate field and transport of 57 existing coordinates have
-also returned (166.09 and 186.38 seconds). It has completed 56 of 226
-coefficient merges and is factoring the next degree-96 polynomial over that
-degree-192 field. This still precedes the F predicates; the intermediate
+also returned (166.09 and 186.38 seconds). It completed 56 of 226
+coefficient merges before cancellation during the next degree-96 polynomial
+factorization over that degree-192 field. This precedes the F predicates; the intermediate
 degree is not a proved minimal coefficient-field degree.
 
 The first long factorization had 827 of 844 main-thread samples in FLINT
@@ -835,12 +817,16 @@ The subsequent degree-96-over-192 call has exposed a materially larger memory
 spike than RSS alone showed. A system sample reports footprint 66.5 G and
 recorded peak 80.8 G; all 90 main-thread samples are in garbage collection and
 FLINT/GMP finalization. Host swap reached approximately 27.6 GiB before falling
-below 10 GiB; a later summary reports footprint 18.7 G and CPU work has resumed.
+below 10 GiB; a later summary reported footprint 18.7 G and CPU work resumed.
 Footprint, RSS, swap and reserved virtual address space are different metrics;
 neither the low later RSS nor a large reserved range is a complete memory
 measurement. The spike is real, but the sample is not proof of a hang or an
-overall garbage-collection fraction. Stopping this verifier was recommended
-and awaits user direction; complete construction inputs remain retained.
+overall garbage-collection fraction. The subsequent approved stop returned an
+`IMPLEMENTATION_FAILURE` receipt, not a category refutation or positive proof.
+Elapsed time was 8,590.82 seconds and maximum RSS 35,484,024,832 bytes; the
+process accounting does not erase the separately sampled footprint/swap peak.
+The complete construction remains unchanged and the same heavy path was not
+restarted. No partial field state is retained as a resume unit.
 
 In installed Hecke 0.39.21, `NfAbs/Elem.jl::_factor` selects Trager whenever
 the polynomial degree is below the field degree. Its norm can reach degree
@@ -849,14 +835,42 @@ sums and traces. This is a static cost diagnosis, not a measured count of
 completed internal operations. The same branch condition also overrides the
 nominal `:van_hoeij` choice at these degrees, so changing that keyword alone
 does not establish another algorithm. No library patch or replacement has
-been applied to the running source. Review a complete, checked field/coordinate
+been applied to the retained source. Review a complete, checked field/coordinate
 path or explicitly qualified factorization route before another heavy launch.
 The existing relative-field constructor already reuses factorization for an
 identical polynomial within one unchanged field. A field descriptor alone is
 not a demonstrated fix: its current reader still factors every input minimal
 polynomial to recover coordinates. Any faster checked representation needs
-efficient coordinate recovery plus faithful-embedding and full-input checks;
-no such replacement is qualified by these observations.
+efficient coordinate recovery plus faithful-embedding and full-input checks.
+The following experiment closes that arithmetic boundary, not canonical
+integration or full category verification.
+
+In `z13-factor-review-9KNJRK`, 24 complete small factorization comparisons
+pass 124 controls for units, multiplicities, exact factors/products and the
+selected embedding. They exercise the lower-level modular route without
+patching Hecke or proving a target speedup. A plain degree-96 power-basis
+recognition trial then misses even the dimension coordinate at 8,192 and
+16,384 bits: 143.93 seconds, peak RSS 2,351,464,448 bytes. This is a failed
+heuristic proposal, not non-membership or category refutation.
+
+The structured basis `zeta^i * delta^j * b[2]^k` for `i=0:11`, `j=0:1`,
+`k=0:3` has checked rational rank 96. The existing source owner rechecks all
+209 source equations and its actual coefficient images. Numerical LLL in
+this basis only proposes coordinates; the existing exact polynomial-image
+predicate accepts them. All 229 distinct input values, covering all 44,033 F
+entries and their actual conjugates, pass the common relative-home checker
+and final exact replay. Base embedding, irreducibility and the selected
+quadratic root are checked; no categorical equation supplies a conjugate.
+The whole experiment returns in 835.36 seconds, peak RSS 3,726,278,656 bytes,
+zero swaps. Coordinate proposals take 717.18 seconds; the observed degree-two
+factorization over the degree-96 base takes 8.26 seconds. Seven small
+structured-basis controls reject wrong coordinates/embeddings and retain
+observer-failure inertness and nonterminal recognition misses.
+This is a complete arithmetic-image experiment, not a complete verifier
+speedup: all 3,264 associator blocks and 8,915,426 pentagon entries still
+require ordinary verification. No canonical algorithm or input format has
+changed, no partial algebra is resumed, and the original complete N/F remains
+unchanged. All experiment and qualification workers/watchers have ended.
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,
 restores the caller's level on return or failure, and emits a failure event.

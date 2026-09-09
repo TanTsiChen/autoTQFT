@@ -66,6 +66,31 @@ set is a different proposition, not an acceleration of the original one.
 For known-long work follow the repository's frozen-copy, progress and tmux
 rules; exercise the real progress path and failure path before launching.
 
+## Budget one SOS run
+
+Use `[solver.sos_budget]` in the common run configuration or the corresponding
+CLI flags; read the [run reference](references/run-interface.md) for the exact
+fields. Set a finite wall budget before expensive execution, with a deliberate
+per-attempt allowance, memory stop threshold, thread count and attempt count.
+Inspect the no-write plan. Dimension caps choose complete methods; execution
+budgets stop attempts. Neither forecasts runtime or guarantees target accuracy.
+
+Budgeted auto runs serially, retaining a cheap bound before the selected
+structural method when the attempt count allows it. It can make one numerical
+refinement from solver residuals or repair loss. Use `schedule` to see the
+actual controls, measured cost, stop reason and recommended next action. A
+hierarchy diagnostic needs a deliberate next method/size budget; the controller
+does not automatically expand the hierarchy. Do not spend another attempt on
+the same mathematical relaxation merely because the reference gap is large.
+
+An exhausted or failed run can still contain a valid earlier exact lower
+bound. Report both facts. Memory is observed process-group RSS, with sampling
+overshoot and no reservation; thread limits are native pool controls. Read
+per-attempt logs for expensive phase progress and retain the whole selected
+attempt with its hashed payloads. Start a fresh run for further work; partial
+numerical or exact-algebra state cannot be resumed. Existing frozen-worktree
+and tmux rules still apply to known-long runs.
+
 ## Finish with evidence of the right claim
 
 Replay through `verify_energy_lower_bound`, retain and reopen exact problem,

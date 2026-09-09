@@ -246,7 +246,12 @@ and reuse retained same-subject numerical references. The actionable method
 and run guidance lives in the
 [SOS skill](.claude/skills/sos-lattice-energy/SKILL.md); instance-specific
 measurements live in the linked reports. A small-model success is not a
-fixed-filling scalability result or a certified numerical upper bound.
+fixed-filling scalability result or a certified numerical upper bound. Separate method-size budgets
+from execution stops: use the SOS common entry's explicit wall/RSS/attempt
+limits, retain fully verified incumbents through a later failure, and diagnose
+numerical residuals versus repair loss before spending the next attempt.
+Measured previous cost can reject an implausibly short retry window; it is not
+a forecast for a new model or a larger hierarchy.
 
 ## Human decisions remain explicit
 

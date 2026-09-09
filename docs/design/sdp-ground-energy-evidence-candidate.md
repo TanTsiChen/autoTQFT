@@ -139,6 +139,37 @@ absolute total-energy difference to the replayed bound and the target.
 A comparison pass does not certify a two-sided bracket. Output attempts are
 fresh; an existing SOS directory is never overwritten or partially resumed.
 
+### Bounded SOS execution
+
+`sos_budget_candidate.py` owns the optional SOS-only sequential controller
+selected by `[solver.sos_budget]` or CLI budget flags. It delegates each complete
+construction, exact replay, export and fresh validation to the existing common
+stage in a fresh process group. Total and per-attempt wall time, sampled group
+RSS, native thread controls and attempt count are operational controls. They
+never clip a mathematical denominator or turn resource exhaustion into a
+scientific verdict. The process monitor stops remaining group descendants too.
+It is a bounded invocation, not a durable supervisor or partial-state resume.
+
+The automatic plan consists of an optional cheap termwise incumbent and the
+existing structure-selected method. Internal numerical residuals and exact
+certificate repair loss can schedule one refinement of numerical controls;
+reference values do not construct methods or coefficients. A verified target
+comparison can stop the schedule. A diagnosed hierarchy gap is reported for a
+separate deliberate method choice. Retry admission uses measured prior wall
+time and does not claim a runtime prediction. See the operating instructions
+for thresholds, defaults and their sampling/cleanup limitations.
+
+Only a fully returned stage with identical model/config/operator/scope hashes,
+runtime/dependencies and verifier source binding can supply the incumbent.
+The parent reopens its artifact and all exact payload hashes; it does not
+repeat the worker's expensive verifier outside the worker budget. Public
+validation of external artifacts continues to require fresh exact replay.
+Payloads may occupy one numbered `attempts/001` through `attempts/999` directory;
+mixed-attempt payloads reject. The common artifact copies the selected attempt's
+already validated bytes exactly. An operationally failed or exhausted run can
+therefore retain a valid earlier lower bound, with both claims reported
+separately. This changes no proof acceptance condition or reference grade.
+
 ## Exact Hamiltonian subject (v2)
 
 `exact-pauli-hamiltonian@v2-candidate` contains:

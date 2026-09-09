@@ -714,6 +714,14 @@ and an ED-style timing/result sidecar. Inputs use the unchanged ED/DMRG
 `run.toml` convention plus an explicitly resolved exact operator and scope.
 The [integration report](docs/reports/sos-common-run-integration-2026-09-07.md)
 records focused controls and faster checkerboard complete-particle routing.
+The common entry also supports SOS-only execution budgets: sequential immutable
+attempts, total/per-attempt deadlines, sampled worker-group memory stops,
+native thread limits and a bounded numerical retry. It retains the best fully
+verified bound through later operational failure and reports cost, diagnostics
+and stop reasons. Process cleanup, reference target stopping, common TOML/CLI
+routing, retry admission and exact nested-artifact replay passed focused
+controls. Hierarchy expansion remains a deliberate method choice; there is no
+cross-method scheduler or universal runtime predictor.
 The [SOS skill](.claude/skills/sos-lattice-energy/SKILL.md) captures method and
 cost decisions for later models. This is a usable claim-scoped candidate
 workflow, not a released general solver, an upstream ED/DMRG dispatcher, or a

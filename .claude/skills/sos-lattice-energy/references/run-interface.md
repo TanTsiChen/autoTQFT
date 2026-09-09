@@ -47,6 +47,31 @@ explicit `qubit`/`fermion` is available for custom documents.
 methods have no numerical SDP solver; their tolerance means candidate search
 width. Do not pass incompatible SDP controls to those methods.
 
+Enable SOS-only execution controls in a fresh configuration:
+
+```toml
+[solver.sos_budget]
+wall_seconds = 300
+attempt_seconds = 120
+memory_mib = 2048
+threads = 1
+max_attempts = 3
+```
+
+The same entry accepts `--wall-seconds`, `--attempt-seconds`, `--memory-mib`,
+`--threads` and `--max-attempts`; CLI values override TOML without rewriting it.
+Pass the same controls to `--plan-only`. These control one sequential SOS
+invocation. They do not start ED/DMRG. Defaults and observed-RSS limitations
+are documented in the operating instructions. No execution budget is implied
+by method-size selection alone.
+
+Budgeted output adds `plan.json` and immutable `attempts/001/`, etc. The common
+artifact points to the best attempt's payloads. `result.json` adds `budget`
+and `schedule` with cost, retry diagnostics, pending attempts and stop reason.
+`BUDGET_EXHAUSTED` and `FAILED` describe the run; previously verified bounds
+remain available and keep their own validity. These states exit 1. Preserve
+all referenced payloads when retaining a selected artifact.
+
 The reference must be a successful `low-energy-spectrum-v1` artifact with the
 same model bundle hash and exactly one each of the `hamiltonian_id` and
 `energy_scope` numerical controls, marked `physical_scope`. The minimum
@@ -68,7 +93,9 @@ and limitations in the result, not just the exit code. Outputs are fresh and
 never overwrite an existing SOS stage; partial attempts are not resumed.
 
 A minimal focused validation after changing the consumer is
-`prototype/lattice_numerics_energy_bound_bridge_candidate_test.py`.
+`prototype/lattice_numerics_energy_bound_bridge_candidate_test.py`. Execution
+control changes also require `prototype/sos_budget_candidate_test.py`, which
+checks real process cleanup and the complete small-model retention path.
 Method changes also need the automatic-route and actual small-operator
 controls in `prototype/sos_dmrg_comparison_candidate_test.py`; its full suite
 requires optional TeNPy. Changes to proof acceptance require the complete

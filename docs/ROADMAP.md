@@ -697,8 +697,9 @@ restriction to local hierarchies, certified two-sided bracket or additional
 model set is a new proposition. This candidate benchmark does not change
 category-search or release priority or authority.
 
-The common model/run integration and structural default selection are now
-implemented; see [operation](INSTALL_AND_OPERATE.md#sos-common-stage).
+The common model/run integration, structural default selection and bounded
+SOS-only execution are implemented; see
+[operation](INSTALL_AND_OPERATE.md#sos-common-stage).
 Further integration with an upstream ED/DMRG executor, new model translations
 or larger-lattice precision qualification remains scoped follow-on work,
 rather than evidence implied by these four small-model comparisons.

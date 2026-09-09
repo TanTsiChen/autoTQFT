@@ -442,6 +442,57 @@ and solver overrides. These budgets choose complete formulations; they do not
 promise a runtime or target accuracy. The 6x6 spin model selects a local
 hierarchy under default budgets; it has no inherited 1e-4 result.
 
+For SOS execution budgets, add the following table to a fresh run configuration:
+
+```toml
+[solver.sos_budget]
+wall_seconds = 300
+attempt_seconds = 120
+memory_mib = 2048
+threads = 1
+max_attempts = 3
+```
+
+The CLI and Python `run_sos_stage` both honor this table. CLI flags
+`--wall-seconds`, `--attempt-seconds`, `--memory-mib`, `--threads` and
+`--max-attempts` override it without rewriting input bytes. `wall_seconds` is
+required when enabling execution budgets; the remaining defaults are the full
+wall budget per attempt, 2048 MiB, one numerical thread and three attempts.
+Without this table or these flags, the original single-stage behavior remains.
+Use `--plan-only` with the same controls to inspect the actual initial plan.
+
+Budgeted `auto` runs one worker at a time: retain an inexpensive termwise
+bound when more than one attempt is allowed, then use the structural selector.
+A poorly converged numerical solve or excessive certificate repair loss can
+trigger one refinement with tighter tolerance, more iterations and a larger
+rounding denominator. It is admitted only if the remaining total budget is at
+least the measured previous attempt duration; this is a heuristic, not an ETA.
+The controller stops when a requested same-subject comparison meets the target.
+It reports a possible hierarchy gap for agent review, without automatically
+expanding hierarchies. Explicit comma-separated `--levels` run sequentially
+within the same budget. Method dimensions and complete equations are unchanged.
+
+Each worker's process group is stopped at the total/per-attempt deadline or
+observed memory excess. Memory is sampled summed process-group RSS, not a
+kernel allocation cap or reservation: samples can miss short peaks, shared
+pages can be counted twice, and the parent controller is excluded. Thread
+controls constrain supported native numerical pools, not an OS CPU quota.
+Process creation, resource sampling and cleanup can overrun a time threshold
+slightly. The plan leaves its wall-time forecast unset; retry admission uses
+observed cost only.
+
+Budgeted runs retain attempts under `<run>/outputs/sos/attempts/001/`, etc.
+The common `energy_bound.json` contains the exact best completed artifact bytes
+and points into its immutable attempt. `plan.json` records the initial plan;
+`result.json` adds `budget` and `schedule`, measured attempt times, observed peak
+RSS, diagnostics, pending work and the precise stop reason. Final ED-style
+wall times aggregate the attempts, including failed worker time. The attempt
+count includes the baseline. Time, memory, attempt-count or retry-budget limits
+produce `BUDGET_EXHAUSTED`; worker, monitor or readback failures produce
+`FAILED`. Neither erases an earlier complete bound or establishes target
+accuracy. Exit 1 includes these operational stops; inspect retained artifacts
+as well as run status. Partial attempts are never resumed.
+
 The optional reference is a `low-energy-spectrum-v1` artifact with the same
 model bundle hash and two `physical_scope` numerical controls:
 `hamiltonian_id` (the exact subject ID) and `energy_scope` (the exact scope

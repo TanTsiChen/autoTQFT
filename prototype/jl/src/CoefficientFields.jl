@@ -215,9 +215,24 @@ function observed_field_factorization(
         message =
             "field_degree=$(Nemo.degree(K)) " *
             "minimal_polynomial_degree=$(Nemo.degree(minimal_polynomial))")
-    polynomial_over_field = Nemo.change_base_ring(
-        K, minimal_polynomial)
-    factorization = Nemo.factor(polynomial_over_field)
+    # This boundary is shared by ordinary verification and construction.
+    # Do not rely on an experiment launcher to enable native phase output.
+    level = Hecke.get_verbosity_level(:PolyFactor)
+    factorization = try
+        progress === nothing || Hecke.set_verbosity_level(:PolyFactor, max(level, 2))
+        polynomial_over_field = Nemo.change_base_ring(K, minimal_polynomial)
+        redirect_stdout(stderr) do
+            Nemo.factor(polynomial_over_field)
+        end
+    catch
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
+            unit_id, ordinal, count, "FAILED";
+            message = "elapsed_ns=$(time_ns() - factor_started)")
+        rethrow()
+    finally
+        Hecke.set_verbosity_level(:PolyFactor, level)
+    end
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
         unit_id, ordinal, count, "RETURNED";

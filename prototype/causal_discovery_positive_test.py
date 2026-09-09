@@ -141,10 +141,9 @@ def main():
         assert observations[0] == "supervise"
         assert observations[1:] == [("batch", len(
             result["body"]["attempt"]["proposal_ids"]))]
-        # Supervision returns one freshly reopened complete state.  The batch
-        # verifier consumes that process-local state once; persisted result
-        # validation performs the second independent physical reopen.
-        assert len(complete_archive_reopens) == 2
+        # Terminal publication, public verification and persisted-result
+        # validation are three distinct physical transactions.
+        assert len(complete_archive_reopens) == 3, complete_archive_reopens
         assert result["body"]["outcome"] == "VERIFIED_POSITIVE"
         attempt = result["body"]["attempt"]
         assert attempt["proposal_ids"]

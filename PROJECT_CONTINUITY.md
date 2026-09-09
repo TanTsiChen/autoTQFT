@@ -7,15 +7,24 @@ own current status, priorities, commands, or task history; those belong to
 
 ## Preserve the scientific mainline
 
-The project exists to discover and classify mathematically complete,
-exactly verified categories and to retain enough evidence for another
-researcher to inspect the claim. Infrastructure is useful only when it makes
-that loop more correct, executable, observable, or efficient.
+The project connects exact category search and verification to lattice-model
+proposal and verifiable numerical evidence for the proposed low-energy TQFT.
+Retain enough evidence for another researcher to inspect each conclusion and
+its limits. Infrastructure serves these scientific responsibilities.
 
-The required order is proposal, exact completion, verification,
-identity/equivalence, and retained evidence. Product, database, and realization
-layers consume these outputs later; they must not pull the theory work away
-from the current scientific bottleneck.
+The eventual knowledge base connects theory, numerics, and experiment. Keep
+real-material modeling distinct from quantum-simulator implementation, and
+record what each experiment actually tests. State preparation, controlled
+dynamics or braiding, and evidence for a Hamiltonian's low-energy phase do not
+establish one another. Analog/digital labels alone do not determine the claim.
+DFT combined with strong-correlation numerical methods belongs to a later
+material-modeling extension, outside the current version's design scope.
+
+The theory order is proposal, exact completion, verification,
+identity/equivalence, and retained evidence. Realization can consume a suitable
+fixed target while theory development continues independently. Keep exact
+category validity, numerical support, and product/database authority distinct;
+progress in one does not establish the others.
 
 ### Complete objects, not attractive fragments
 
@@ -225,6 +234,44 @@ artifact review, not file-count enthusiasm.
 
 ### Prefer minimal scientific machinery
 
+Confirmed scientific objectives and evidence boundaries guide development.
+Concrete interfaces, algorithms, and numerical protocols are proposals until
+reviewed together at the relevant increment with bounded evidence. A design
+document or successful prototype does not silently settle every downstream
+choice. Routine work within a confirmed scope can proceed without repeatedly
+reopening that decision. Treat illustrative examples as coverage cases unless
+a design is explicitly selected; an example does not establish a preferred
+workflow or representation.
+
+Derive requirements from the scientific goal, then reconcile them with the
+existing design owners, historical decisions, code and prior audit findings
+before proposing a change. Reading a source or citing an audit is not enough:
+each recommendation should identify the current behavior, a concrete example
+or counterexample, the smallest justified amendment, and its consumers.
+Preserve useful definitions and route connections instead of replacing them
+with a new high-level framework. Bring substantive semantic choices to joint
+review while they are still proposals; a written draft does not settle them.
+
+For lattice contracts, conventional geometry and local tensor factors do not
+imply periodicity, translation invariance, uniform couplings or finite range
+of H. Keep general Hamiltonian definition separate from assessed properties,
+benchmark structure and numerical-backend capabilities.
+Define the operator with local spaces, supports, coefficients and conventions;
+keep proofs of stability or self-adjointness, exhaustive symmetry discovery,
+and phase acceptance out of mandatory model fields. Preserve the parent
+ordinary-boson action when a numerical request selects a sector or cutoff.
+Use package comparisons to remove unnecessary abstractions: translated
+patterns and explicit records should resolve to the same ordered term objects.
+At a numerical handoff, bind local normalization, basis transport and scalar
+conversion explicitly. Equal sorted spectra cannot establish operator equality
+in a declared basis. Keep source instrumentation distinct from an unmodified
+worker. Choose development and conformance test sizes from the validation
+objective and estimated or measured reference-construction, backend-assembly
+and solving costs. Use a matrix dimension around 16,384 as a flexible upper
+reference for tests, allowing modest variation as needed. Smaller tests are
+appropriate when sufficient. This guidance applies only to tests and imposes
+no bound on production calculations or the lattice contract.
+
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an
 existing exact contract when it fits. Avoid framework-building before a real
@@ -356,12 +403,15 @@ own process group survives the parent's terminal. Give exact backends their
 own descriptors, reassert the parent's mode before reads, and stop process
 groups, not sessions.
 
-### Charge a budget for what was produced, not for what was asked
+### Keep attempt denominators separate from successful outputs
 
-A budget charged when a call is admitted spends the run on a malformed
-first attempt and denies the corrected retry. Admit within the remaining
-budget, charge on the result for what the worker actually wrote, and let a
-refused call cost nothing.
+Distinguish a call refused before scientific admission from an admitted
+attempt that fails, produces no candidate ID, or falls outside the selected
+stratum. Keep admitted attempts and their costs in the declared denominator;
+otherwise allocation rewards methods for unreported failures. A malformed
+tool invocation may be refused without consuming a scientific slot, but its
+transport cost does not disappear. Repeated validations need their complete
+cost history, even when only the latest verdict is displayed.
 
 ### Exhaustive canonicalization dies on ties
 

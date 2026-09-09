@@ -145,53 +145,52 @@ facet and uses `IMPLEMENTATION_CONFORMANCE_OUTCOME`.
 
 ### L3 — Empirical numerical (lattice)
 
-Proposition: a scoped phase-realization inference. It is **never** a theorem. The
-grade has two facets, both required for the lattice bar:
+Proposition: a scoped phase-realization inference. Finite numerical evidence
+is not a mathematical proof of the thermodynamic-limit phase. The assessment
+keeps two requirements separate:
 
-- **(3a) implementation conformance** — that the simulated Hamiltonian is the
-  declared one; graded on the L2 ladder and **not waived**;
-- **(3b) inference strength** — the four registered axes (`direction`,
-  `discrimination`, `robustness`, `data_adequacy`) evaluated across a registered
-  analysis family.
+- implementation conformance: evidence that the computation implements the
+  declared Hamiltonian and finite problem, at the assurance actually checked;
+- numerical inference: the registered axes `direction`, `discrimination`,
+  `robustness`, and `data_adequacy`, evaluated for the declared protocol.
 
-The lattice assurance bar is `LatticeNumericalBar@v1`; it is met — `VERIFIED`
-(lattice, within scope) — when (3a established) **and** (3b at top:
-`SUPPORTS_TARGET` × distinguishes within the
-frozen hypothesis set × robust across the registered analyses × adequate data =
-`TARGET_SUPPORTED_WITHIN_SCOPE`). It is **always scope-bound** (hypothesis-set
-snapshot, analysis family, sizes) and is never promoted to an exact proof. An
-exact lattice-construction theorem, if one exists, is a separate L1 claim.
+`LatticeNumericalBar@v1` names the intended lattice assurance bar.
+Meeting it requires established conformance and adequate, robust,
+discriminating evidence supporting the target within the stated scope.
+The summary `TARGET_SUPPORTED_WITHIN_SCOPE` must display its hypothesis set,
+analysis family, data, and protocol. A label alone does not qualify a method
+or supply a missing criterion. Concrete ED profiles are confirmed and
+qualified incrementally under
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
 
-**(3c) effective-theory consilience — DEMOTED to companion-evidence ANNOTATIONS
-(lead ruling 2026-07-24; supersedes the ADR 0004 framing).** The converged ET design
-(design/realization-protocol.md, master invariant) rules that effective-theory
-existence or quality NEVER affects whether a result is verified nor its confidence
-tier: the L3 grade is decided by the numerical axes (3a/3b) ALONE — the numerical
-floor is also the ceiling. The two names below survive as ANNOTATIONS recording
-true facts about companion evidence (they feed the ET artifact's track record and
-the argument-path archive), never as grade modifiers:
+Finite-observable compatibility, evidence for a nonzero thermodynamic gap,
+intrinsic topological order, target discrimination, and parameter-region
+stability are different claims. Inconclusive or unidentified outcomes are
+valid. Numerical agreement never becomes an exact category-identity proof.
+ED does not require DMRG to supply a scoped assessment; stronger conclusions
+may need additional data.
 
-| Annotation | Records that |
+Effective-theory or mechanism companions retain their own propositions,
+premises, and evidence:
+
+| Companion annotation | Meaning and limit |
 |---|---|
-| `NUMERICALLY_SUPPORTED` | (3a) established and (3b) at its top — the numerical L3 grade itself |
-| `EFT_CORROBORATED` *(annotation)* | a rigid effective action (Chern–Simons / BF / K-matrix …) reproduces the measured invariants **including the discriminating ones** (chiral central charge, edge), tying independent observables into one over-constrained structure |
-| `EFT_DERIVED` *(annotation)* | that action is produced by a **machine-checked derivation** through an audited paradigm kernel (`paradigm@v`: parton, flux-attachment/CSGL, coupled-wire, …) applied to declared ansatz data, with the non-rigor quarantined to two explicit, numerically-tested premises: the paradigm+ansatz choice and the faithfulness of the mean-field to H's IR |
+| `EFT_CORROBORATED` | Declared predictions agree with observations in a stated domain; data reuse and independence are explicit |
+| `EFT_DERIVED` | The named derivation steps have the recorded checks; unverified assumptions and the link to the microscopic IR remain visible |
 
-Annotations stay outside the grade: **non-proof, scope-bound, never `VERIFIED`,
-never grade-raising.** `EFT_DERIVED`'s faithfulness premise is its irreducible
-epistemic residual — recorded in the annotation, invisible to the grade. Where the lattice realizes a **Witt-trivial** entry via the LW/QD construction, the
-lattice→object relation is instead a **theorem** and moves to **L1** (the
-Drinfeld-center / quantum-double construction bridge), not L3. *(Corrected
-2026-07-24 — the earlier "commuting-projector ⟺ c = 0" biconditional was wrong.
-The theorem structure, STRICTLY IN (2+1)d: commuting-projector ⇒ c = 0
-(Kapustin-Fidkowski); Witt-trivial ⇒ commuting-projector realizable (LW). The
-converse fails: c = 0 does not imply a commuting-projector realization (c = 0
-Witt-NONTRIVIAL classes are not Drinfeld centers), and "commuting-projector ⇒
-Witt-trivial" is itself only partially established. The (2+1)d restriction is
-essential: a 3+1d Walker-Wang bulk is commuting-projector and hosts a chiral
-c ≠ 0 boundary — see design/realization-protocol.md.)* The paradigm
-kernels are part of the released rule/checker library whose growth raises the
-reachable ceiling (§6); an unformalized paradigm is a first-class **blocker**.
+Neither annotation substitutes for numerical-quality evidence or changes
+the four measured axes merely by being present. Independently checked exact
+subclaims keep their own L1/L2 evidence. Controlled approximations must state
+their domain and error obligations; empirical adequacy is a separate claim.
+A combined argument exposes the dependencies and cannot count the same
+observation or conditional theorem twice.
+
+An exact lattice-construction theorem is a separate exact claim with checked
+premises and an explicit relation between construction input, actual output,
+and target. A valid mechanism is not required before studying a model, and
+failure of a mechanism does not by itself refute its phase. The
+[realization design](design/realization-protocol.md) owns the corresponding
+scientific boundaries and method-review questions.
 
 ### L4 — Judgment
 

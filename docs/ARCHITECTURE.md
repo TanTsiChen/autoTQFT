@@ -39,6 +39,26 @@ The live Python code is under `prototype/autotqft/`:
 | `identity` | based-ring spine, gauge lattice, complete scalar SP2 and scoped cyclic source orbits | compute or validate identity at the declared scope for the same complete proof |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
+| `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
+
+The lattice package owns geometry/support expansion, local operator action,
+graded assembly, and a derived readable view under the
+[v2 contract](design/lattice-model-contract-draft.md). It uses no theory
+private helpers and implements no ED/DMRG solver. Numerical consumers own their
+representations, basis transformations, checks, and observations; proposal and
+verification own physical assessment. The
+[first executable release guide](design/lattice-model-v2-release.md) identifies
+the current grammar, public entry, compatibility and consumer obligations.
+Historical v1 remains a structural validator; the named candidate predecessor
+shares the physical interpreter while retaining its input version. No live
+module imports the historical flat validator.
+The separate claim-scoped `lattice.hu_worker_conformance` probe consumes a
+pinned external test worker for complete small-Hamiltonian comparisons; no
+live module depends on that probe or on a numerical contributor's checkout.
+The claim-scoped `lattice.target_handoff_example` exporter consumes public
+retained-category readers and the public lattice interpreter to produce one
+reviewable target/proposal/request example. It owns no theory verifier,
+general TQFT profile, solver or live admission path.
 
 The retained finite-symmetry entrypoint is
 `autotqft.evidence.finite_symmetry.run_real`; its public read path is
@@ -860,11 +880,22 @@ repository/kernel invariants. Heavy real computations run separately from a
 frozen snapshot. A long test known from prior evidence must not be launched in
 the main development worktree.
 
-## 10. Product and knowledge layers
+## 10. Realization, product, and knowledge boundaries
 
-The knowledge base, external-source comparison, realization, and product
-planes remain valid later layers, but they are not on the immediate rapid
-search critical path. They consume only appropriately verified scientific
+Realization integration is a separate design and development line consuming
+completed theory results through reviewed public boundaries. Its current
+model-definition owner is the lattice package above; further target/proposal
+and numerical consumers remain separately developed. Target interpretation,
+Hamiltonian representation, ED interfaces, and package layout are confirmed
+incrementally against concrete cases under
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
+Private theory helpers and mutable files in another worktree are outside that
+consumer boundary. A suitable fixed category can support a study while theory
+development continues; no whole-catalogue completion gate applies.
+
+The knowledge base, external-source comparison, and product
+planes are not on the immediate rapid-search critical path.
+They consume only appropriately verified scientific
 objects and preserve claim provenance, conflicts, invalidation, and release
 scope. Current theory success does not activate public writer or product
 state. No current-view or product-writer implementation is selected in the

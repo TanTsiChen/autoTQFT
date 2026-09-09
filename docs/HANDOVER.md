@@ -1,8 +1,10 @@
 # Maintainer handover
 
-autoTQFT is a scientific-development repository for discovering and exactly
-validating fusion and braided fusion categories. It is not a production
-database, and it currently makes no new-category claim.
+autoTQFT is a scientific-development repository connecting complete exact
+category search to lattice proposal and verifiable numerical assessment.
+The theory loop and the independent lattice-definition package have qualified
+bounded consumers; broader full-chain work remains separately developed.
+It is not a production database and currently makes no new-category claim.
 
 This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
@@ -52,6 +54,7 @@ The active Python implementation is under `prototype/autotqft/`:
 | identity/equivalence | `identity` |
 | retained evidence | `evidence` |
 | runtime adaptation | `backends` |
+| physical model definition | `lattice` |
 
 The active Julia exact-kernel closure is listed in
 [the Julia guide](../prototype/jl/README.md). Python owns control and evidence;

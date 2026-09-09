@@ -113,6 +113,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** fixes the categorical `S` trace and balancing conventions, the twist scalar, the inverse-twist diagonal modular-group generator, the projective normalization boundary, and the distinction between a modular datum and its categorical realization.
 - **Applicability:** the repository must first verify the exact premodular/modular child and its spherical/ribbon hypotheses, translate its stored `F/R` convention to the cited trace and balancing equations, and then apply the separately accepted AnyonWiki translation `theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. It must serialize the complete label-indexed standard and source-facing exact results and replay that derivation independently. The citation does not define AnyonWiki's otherwise blank global twist-factor page, authenticate an external value, prove categorifiability of a ring-level datum, make modular data a complete category invariant, or grant source-correctness, mapping, external-error, disposition, release, writer, product, novelty, census, or union authority.
 
+### `EGNO_modular_Galois_normalization@tensor_categories_2015_sections_8_14_8_15`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015); [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final PDF identity recorded in the adjacent EGNO entries.
+- **Locator:** proof of Theorem 8.14.7, Definition 8.15.1, Equations (8.57) and (8.60), printed pages 228--230.
+- **Repository role:** bounds modular Galois transformation laws and central-charge normalization.
+- **Applicability:** transport ribbon data and record the output normalization; the signed-permutation description of normalized S does not supply an identical permutation law for every datum or preserve a unitary profile.
+
 ### `EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
@@ -225,6 +233,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the modular-subcategory/centralizer ribbon-factorization theorem, the corresponding definition of a prime modular category, finite prime-factor existence, and the warning that such factorizations need not be unique.
 - **Applicability:** a repository factorization claim must still identify and verify the exact full modular subcategory, its centralizer or another complete product-equivalence witness, and the claimed ribbon equivalence; the theorem does not turn absence of a stored factor edge into a primeness proof.
 
+### `Lu_Vishwanath_E8_invertible_response@arxiv_1205_3156v1`
+
+- **Source:** Yuan-Ming Lu and Ashvin Vishwanath, [*Theory and classification of interacting 'integer' topological phases in two dimensions: A Chern-Simons approach*](https://arxiv.org/abs/1205.3156v1).
+- **Pin:** arXiv:1205.3156v1.
+- **Locator:** Section II.2.2, Equation (20) and following paragraphs.
+- **Repository role:** illustrates why anyon content does not fix an invertible response or a real chiral-central-charge lift.
+- **Applicability:** the bosonic Abelian E8 example; this use neither classifies all invertible phases nor qualifies a lattice realization or numerical estimator.
+
+### `Williamson_Dua_Cheng_spurious_TEE@arxiv_1808_05221v1`
+
+- **Source:** Dominic J. Williamson, Arpit Dua, and Meng Cheng, [*Spurious topological entanglement entropy from subsystem symmetries*](https://arxiv.org/abs/1808.05221v1).
+- **Pin:** arXiv:1808.05221v1.
+- **Locator:** Abstract and the section "An example with spurious TEE," including the cluster-state construction and its entropy values.
+- **Repository role:** supplies a counterexample to treating a nonzero extracted entropy constant as universal proof of intrinsic topological order.
+- **Applicability:** the stated regions and subsystem-symmetry setting; the counterexample motivates checking an estimator's assumptions and does not invalidate every entropy protocol.
+
 ### `Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
 
 - **Source:** Michaël Mignard and Peter Schauenburg, [*Modular categories are not determined by their modular data*](https://arxiv.org/abs/1708.02796) (2017; revised 2021).
@@ -232,6 +256,126 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Lemma 3.1 and Corollary 4.2, especially the pairwise braided-inequivalent centers sharing the same modular data.
 - **Repository role:** forbids promoting equality of `S/T` modular data, twists, or a derived modular fingerprint to braided-category identity or an exact external-record mapping.
 - **Applicability:** the counterexamples show that modular data are not a complete invariant; they do not make modular data scientifically irrelevant, and exact `S/T` agreement remains admissible non-identifying validation evidence.
+
+### `Zhang_Grover_Vishwanath_MES_interferometry@arxiv_1412_0677v2`
+
+- **Source:** Yi Zhang, Tarun Grover, and Ashvin Vishwanath, [*General procedure for determining braiding and statistics of anyons using entanglement interferometry*](https://arxiv.org/abs/1412.0677v2), *Physical Review B* 91, 035127 (2015).
+- **Pin:** arXiv:1412.0677v2; DOI 10.1103/PhysRevB.91.035127.
+- **Locator:** Sections II--V; the toric-code example in Section V.A.
+- **Repository role:** constrains MES extraction through the three-cut symmetry-independent construction and its phase and quasiparticle-label ambiguities; the realization design must not infer a unique vacuum from overlap magnitudes alone or assume that S determines a unique T.
+- **Applicability:** the entanglement-interferometry construction requires its stated bipartition and ground-space information. It does not qualify finite-size numerics or make the method mandatory for every ED study.
+
+### `Tu_Zhang_Qi_momentum_polarization@arxiv_1212_6951v1`
+
+- **Source:** Hong-Hao Tu, Yi Zhang, and Xiao-Liang Qi, [*Momentum polarization: an entanglement measure of topological spin and chiral central charge*](https://arxiv.org/abs/1212.6951v1), *Physical Review B* 88, 195412 (2013).
+- **Pin:** arXiv:1212.6951v1; DOI 10.1103/PhysRevB.88.195412.
+- **Locator:** Eqs. (1) and (11), including the one-site partial translation and finite-size corrections.
+- **Repository role:** fixes the circumference normalization and correction obligations when reviewing a candidate momentum-polarization extractor.
+- **Applicability:** the analytic derivation uses the stated edge-CFT assumptions and cylinder geometry. Its formula is not a universal finite-cluster identity, and sector ratios require declared conventions and correction control.
+
+### `You_Cheng_lattice_shear_modular_matrices@arxiv_1502_03192v1`
+
+- **Source:** Yi-Zhuang You and Meng Cheng, [*Measuring Modular Matrices by Shearing Lattices*](https://arxiv.org/abs/1502.03192v1).
+- **Pin:** arXiv:1502.03192v1.
+- **Locator:** Eq. (4), gap discussion following Eq. (5), and finite-size phase separation in Eq. (1).
+- **Repository role:** distinguishes adiabatic modular transport from static index permutations and identifies path, gap, and phase-control obligations.
+- **Applicability:** the demonstrated model and path do not supply a universal extractor. Each candidate requires its own boundary, subspace, and deformation checks; the paper does not qualify repository numerics or establish category identification from S/T alone.
+
+### `Niu_Thouless_Wu_boundary_phase_response@doi_10.1103_PhysRevB.31.3372`
+
+- **Source:** Qian Niu, D. J. Thouless, and Yong-Shi Wu, [*Quantized Hall conductance as a topological invariant*](https://doi.org/10.1103/PhysRevB.31.3372), *Physical Review B* 31, 3372--3377 (1985).
+- **Pin:** published DOI 10.1103/PhysRevB.31.3372.
+- **Locator:** Section II, pages 3373--3375, boundary conditions (2.4b--e), Equation (2.8), and the subsequent gap and boundary-phase averaging discussion.
+- **Repository role:** motivates boundary-phase, charge, and isolation inputs for a prospective many-body response consumer.
+- **Applicability:** this binding uses the nondegenerate gapped setting in Section II; it supplies no generic degenerate-bundle algorithm or finite-size qualification.
+
+### `Kitaev_toric_code@arxiv_quant_ph_9707021v1`
+
+- **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1), *Annals of Physics* 303 (2003), 2–30.
+- **Pin:** arXiv:quant-ph/9707021v1; DOI 10.1016/S0003-4916(02)00018-0.
+- **Locator:** Section 1, Eqs. (1)–(2), the two stabilizer-product relations, and the noncontractible-loop discussion.
+- **Repository role:** supplies construction context for the toric-code calibration candidate and its stabilizer/loop conventions.
+- **Applicability:** the review separately checks the specified finite cellulation and numerical transcription. A reference-model reproduction does not establish automated proposal performance or identify a general candidate phase.
+
+### `Bravyi_Hastings_Michalakis_local_TQO@arxiv_1001_0344v1`
+
+- **Source:** Sergey Bravyi, Matthew Hastings, and Spyridon Michalakis, [*Topological quantum order: stability under local perturbations*](https://arxiv.org/abs/1001.0344v1), *Journal of Mathematical Physics* 51, 093512 (2010).
+- **Pin:** arXiv:1001.0344v1; DOI 10.1063/1.3490195.
+- **Locator:** Section 2.2, condition TQO-1; Theorem 1 and Section 2.4 delimit the stronger stability claim.
+- **Repository role:** identifies the scalar ground-space projection condition used to review local-indistinguishability diagnostics, including the allowed zero scalar.
+- **Applicability:** a finite set of numerical projections does not establish the theorem's local-domain, TQO-2, or perturbation hypotheses. The review's normalization counterexample is a separate elementary calculation.
+
+### `Levin_Wen_string_net_construction@arxiv_cond_mat_0404617v2`
+
+- **Source:** Michael A. Levin and Xiao-Gang Wen, [*String-net condensation: A physical mechanism for topological phases*](https://arxiv.org/abs/cond-mat/0404617v2).
+- **Pin:** arXiv:cond-mat/0404617v2.
+- **Locator:** Section IV.2, Eqs. (10)--(14) and the subsequent fixed-point coefficient discussion.
+- **Repository role:** motivates controlled lattice constructors, exact reference claims, and deformation anchors.
+- **Applicability:** check the selected construction's categorical data, unitarity, coefficients, finite geometry, and actual output. This source does not establish an arbitrary target's membership in the construction domain or qualify repository numerics.
+
+### `Christian_et_al_string_net_center@arxiv_2303_04711v1`
+
+- **Source:** Jessica Christian, David Green, Peter Huston, and David Penneys, [*A lattice model for condensation in Levin-Wen systems*](https://arxiv.org/abs/2303.04711v1).
+- **Pin:** arXiv:2303.04711v1.
+- **Locator:** Abstract, statement identifying localized excitations with the Drinfeld center of the unitary fusion input.
+- **Repository role:** distinguishes a string-net construction's fusion-category input from its anyon-theory output in the capability map.
+- **Applicability:** a descriptive route boundary only; a particular input, center computation, target equivalence, or condensation construction still requires its own premises and checks. Abstract-level inspection does not qualify a theorem implementation.
+
+### `Walker_Wang_bulk_construction_scope@arxiv_1104_2632v2`
+
+- **Source:** Kevin Walker and Zhenghan Wang, [*(3+1)-TQFTs and Topological Insulators*](https://arxiv.org/abs/1104.2632v2).
+- **Pin:** arXiv:1104.2632v2.
+- **Locator:** Abstract, unitary braided input and (3+1)-dimensional construction scope.
+- **Repository role:** preserves a distinct bulk-construction route and prevents its dimensional claim from being silently identified with a standalone lower-dimensional model.
+- **Applicability:** this binding covers input and dimensional scope only. It does not certify a chosen boundary, universal realization coverage, finite-slab reduction, or repository implementation.
+
+### `Teo_Kane_coupled_wire_construction@arxiv_1111_2617v1`
+
+- **Source:** Jeffrey C. Y. Teo and C. L. Kane, [*From Luttinger liquid to non-Abelian quantum Hall states*](https://arxiv.org/abs/1111.2617v1).
+- **Pin:** arXiv:1111.2617v1.
+- **Locator:** Abstract, coupled interacting wires and the anisotropic-lattice/FCI starting-point discussion.
+- **Repository role:** motivates wire construction, anchor, and comparison studies as concrete complementary uses.
+- **Applicability:** this descriptive binding does not qualify a compiler grammar, an arbitrary coupling's relevance, an isotropic continuation, or a numerical phase claim. Those require a selected construction and independent evidence.
+
+### `DMNO_Lagrangian_algebra_center@arxiv_1009_2117v2`
+
+- **Source:** Alexei Davydov, Michael Mueger, Dmitri Nikshych, and Victor Ostrik, [*The Witt group of non-degenerate braided fusion categories*](https://arxiv.org/abs/1009.2117v2).
+- **Pin:** arXiv:1009.2117v2.
+- **Locator:** Section 2.4, Definition 3.1, Definition 4.6, and Corollary 4.1.
+- **Repository role:** identifies the algebraic hypotheses missing from a construction-coverage scan based solely on modular data.
+- **Applicability:** requires the connected etale algebra in the stated non-degenerate braided setting. A dimension filter or proposed scan does not supply that witness or qualify a repository implementation.
+
+### `Kapustin_Fidkowski_commuting_projector_Hall@arxiv_1810_07756v1`
+
+- **Source:** Anton Kapustin and Lukasz Fidkowski, [*Local Commuting Projector Hamiltonians and the Quantum Hall Effect*](https://arxiv.org/abs/1810.07756v1).
+- **Pin:** arXiv:1810.07756v1.
+- **Locator:** Section 1, theorem on the ground-state bundle over holonomies, and its following thermodynamic interpretation.
+- **Repository role:** corrects the historical attribution of an electric Hall obstruction as a general chirality or solvability obstruction.
+- **Applicability:** local commuting projectors, on-site `U(1)`, and the stated torus/range conditions; the thermodynamic interpretation has additional assumptions. No generic-model no-go checker is qualified here.
+
+### `Kapustin_Spodyneiko_commuting_projector_thermal_Hall@arxiv_1905_06488v2`
+
+- **Source:** Anton Kapustin and Lev Spodyneiko, [*Thermal Hall conductance and a relative topological invariant of gapped two-dimensional systems*](https://arxiv.org/abs/1905.06488v2).
+- **Pin:** arXiv:1905.06488v2.
+- **Locator:** commuting-projector discussion immediately before Eq. (74).
+- **Repository role:** supplies the thermal Hall and edge chiral-central-charge argument when reviewing the old construction restrictions.
+- **Applicability:** retain locality, commuting-projector, reference-state, and limiting assumptions. This does not prohibit general interacting or other exactly solvable Hamiltonians.
+
+### `Chapman_Flammia_injective_free_fermion_mapping@arxiv_2003_05465v2`
+
+- **Source:** Adrian Chapman and Steven T. Flammia, [*Characterization of solvable spin models via graph invariants*](https://arxiv.org/abs/2003.05465v2).
+- **Pin:** arXiv:2003.05465v2.
+- **Locator:** Section 3, Theorem 1 and Eqs. (20)--(25); qualifications in Section 1.1.
+- **Repository role:** bounds a proposed solvability recognizer to the specified injective free-fermion mapping.
+- **Applicability:** the theorem concerns the declared Pauli-term mapping and frustration graph. Failure does not exclude other solution methods, and the citation does not qualify a repository recognizer.
+
+### `Gong_Zhu_Sheng_spontaneous_chiral_spin_liquid@arxiv_1312_4519v1`
+
+- **Source:** Shou-Shu Gong, Wei Zhu, and D. N. Sheng, [*Emergent Chiral Spin Liquid: Fractional Quantum Hall Effect in a Kagome Heisenberg Model*](https://arxiv.org/abs/1312.4519v1).
+- **Pin:** arXiv:1312.4519v1.
+- **Locator:** abstract, reported chiral order and spontaneous time-reversal breaking in a time-reversal-invariant model.
+- **Repository role:** motivates retaining spontaneous symmetry breaking when reviewing a proposed automatic chirality rejection.
+- **Applicability:** this is a reported numerical example, not an exact proof or a qualified repository control. A concrete symmetry-based obstruction must state its own hypotheses.
 
 ### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
 

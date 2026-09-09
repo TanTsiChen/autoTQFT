@@ -42,6 +42,23 @@ requires a configured real endpoint; a fake backend is transport evidence.
 Free-form reasoning narrows into a contract before it can affect scientific
 state.
 
+## Current lattice boundary
+
+New lattice proposals use `format: "lattice-model@v2"`, the
+[mechanical specification](lattice-model-contract-draft.md), and its
+[JSON grammar](../../harness/contracts/lattice-model.v2.schema.json).
+The actual entry is `autotqft.lattice.interpret`, also exposed as
+`python -m autotqft.lattice validate INPUT.json`. Grammar-only checking is
+insufficient: scoped references, factor assignment, field coverage and operator
+action must resolve. The [authoring and consumer guide](lattice-model-v2-release.md)
+provides executable examples without requiring a generic agent scheduler.
+
+Target data, proposal rationale, computation requests and evidence stay
+outside the physical model. Mechanical validity does not establish that a
+formula was transcribed faithfully or that its low-energy phase realizes a
+target. Historical `lattice-model@v1` remains a structural skeleton; no model
+name or opaque selector is automatically upgraded to a physical definition.
+
 ## Nomination versus confirmation
 
 An executor may nominate a symmetry, conversion, convergence rule, or physical

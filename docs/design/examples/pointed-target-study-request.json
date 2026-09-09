@@ -1,0 +1,116 @@
+{
+  "status": "exploratory_design_example_not_a_registered_campaign",
+  "logical_contracts": ["HamiltonianInstantiationSpec", "CompilationSpec", "ImplementationConformanceSpec", "NumericalCampaignSpec", "ReproducibilityPolicy"],
+  "model": "toric-code-lattice-model.json",
+  "purpose": "Check the target-to-proposal-to-numerics interface using an existing reference construction and an unassessed perturbation.",
+  "selection_history": "The reference model and paired targets are known literature controls. This is not a blind discovery, held-out evaluation or phase search.",
+  "parameter_points": {
+    "reference": {"Jv": 1, "Jp": 1, "hx": 0, "hz": 0},
+    "perturbed": {"Jv": 1, "Jp": 1, "hx": {"rational": [1, 13]}, "hz": {"rational": [1, 17]}}
+  },
+  "numerical_input_policy": {
+    "target_data_available_to_solver": [],
+    "sector": "full_product_hilbert_space",
+    "symmetry_reduction": "none_requested",
+    "local_cutoff": "none_for_finite_qubits",
+    "basis_map": "consumer_must_return_explicit_map_to_model_reference_order",
+    "state_output": {
+      "kind": "pure_state_columns",
+      "basis": "model_reference_product_basis",
+      "axes": ["basis_row", "state"],
+      "retain": ["coefficient_array", "state_ids_in_column_order", "energies_in_column_order", "per_state_residuals", "orthonormality", "achieved_spectral_coverage", "native_to_reference_conversion"]
+    },
+    "scalar_precision": "complex128",
+    "quality_tolerances": {"relative_eigenpair_residual": 1e-10, "orthonormality_operator_norm": 1e-10},
+    "relative_eigenpair_residual_definition": "norm(H*v-E*v) / ((E0+abs(E))*norm(v))",
+    "tolerance_status": "initial_design_choices_for_review",
+    "implementation": null,
+    "implementation_status": "not_selected; hu's tested anonymous worker does not support these offdiagonal and intercell terms"
+  },
+  "stages": [
+    {
+      "id": "definition",
+      "kind": "construction_conformance",
+      "depends_on": [],
+      "instances": [{"shape": [2, 2], "point": "reference"}, {"shape": [2, 2], "point": "perturbed"}],
+      "comparison": "all product-basis column actions against independent coordinate/bit-action formulas",
+      "tolerance": "exact",
+      "checks": ["complete finite factor and support counts", "local normalization and basis transport", "Hermiticity assessment for the selected instance", "actual method and resource feasibility"],
+      "return": ["input and implementation identities", "construction agreement or precise mismatch", "unsupported capabilities", "separate assembly and solve cost estimates"],
+      "execution_status": "conformance_can_run; numerical_consumer_not_selected"
+    },
+    {
+      "id": "screen",
+      "kind": "full_spectrum_and_local_observations",
+      "depends_on": ["definition"],
+      "instances": [{"shape": [2, 2], "point": "reference"}, {"shape": [2, 2], "point": "perturbed"}],
+      "spectral_request": {"range": "complete", "retain_eigenvectors": "all", "state_kind": "pure_eigenvector"},
+      "observables": ["ordered energies", "adjacent energy differences", "per-eigenpair residuals", "eigenvector orthonormality", "single-edge X and Z expectations"],
+      "interpretation": "Report spectral cluster candidates and their sensitivity to resolution; do not fix their dimension from the target rank. These data alone do not identify a TQFT.",
+      "return": ["raw spectrum and states", "achieved quality and coverage", "candidate clusters and unresolved alternatives"],
+      "execution_status": "REQUEST_NOT_RUN"
+    },
+    {
+      "id": "region_entropy_conformance",
+      "kind": "ordinary_region_entropy_conformance",
+      "depends_on": ["screen"],
+      "source_stage": "screen",
+      "states": "all_returned_individually",
+      "region_factors": [[[0, 0], "h"], [[0, 0], "v"]],
+      "complement": "all_other_model_factors",
+      "entropy_definition": {"type": "von_Neumann", "log_base": "e", "unit": "nat", "normalization": "total_subsystem_entropy"},
+      "checks": ["state normalization and binding to a retained column", "physical factor membership and reference basis mapping", "reduced-state Hermiticity, trace one and positivity", "agreement of partial-trace and Schmidt-weight results", "pure-state complement entropy equality"],
+      "quality_tolerance": 1e-10,
+      "tolerance_status": "initial_design_choice_for_review; absolute matrix/norm errors and entropy errors in nats",
+      "return": ["source run and state identity for each estimate", "resolved region and complement", "reduced state on the region and Schmidt weights", "total region and complement entropies", "achieved checks and any precision correction"],
+      "interpretation": "An interface conformance check for each retained pure state, including excited states. No mixture, target-selected superposition, area-law fit or TEE value is inferred.",
+      "execution_status": "REQUEST_NOT_RUN"
+    },
+    {
+      "id": "size_followup",
+      "kind": "conditional_low_energy_comparison",
+      "depends_on": ["screen"],
+      "trigger": "A documented ambiguity from screening can be addressed by a larger finite instance within the measured budget.",
+      "instances": [{"shape": [2, 3], "point": "reference"}, {"shape": [2, 3], "point": "perturbed"}],
+      "spectral_request": {"range": "lowest", "initial_eigenpair_count": 8, "retain_eigenvectors": "all_returned", "state_kind": "pure_eigenvector"},
+      "count_rationale": "An initial work allocation independent of target rank; it is neither measured degeneracy nor a ground-space projector.",
+      "coverage_rule": "A cluster reaching the returned spectral boundary is unresolved. Request more states with a recorded cost decision; inability to extend is insufficient coverage, not refutation.",
+      "observables": ["ordered returned energies", "residuals and orthonormality", "candidate-cluster widths and separation from subsequent states"],
+      "return": ["achieved spectral coverage", "size dependence with uncertainties", "remaining alternative explanations"],
+      "execution_status": "REQUEST_NOT_RUN"
+    },
+    {
+      "id": "topological_entanglement",
+      "kind": "conditional_entropy_measurement",
+      "depends_on": ["region_entropy_conformance"],
+      "trigger": "Retained ground-state data and a reviewed region/size plan support a controlled entropy estimator within budget; S/T availability is not a prerequisite.",
+      "entropy_definition": {"type": "von_Neumann", "log_base": "e", "unit": "nat", "normalization": "total_subsystem_entropy"},
+      "method": null,
+      "methods_for_review": ["Kitaev-Preskill or Levin-Wen region subtraction with explicit cancellation geometry", "cylinder entropy scaling with explicit flux sector and boundary count"],
+      "missing_inputs": ["selected estimator and signed combination", "physical factor sets for every region and union, with boundary topology", "pure-state or density-matrix definition and independently established sector information", "size/region sequence and correlation-length evidence", "finite-size, boundary and state-quality uncertainty controls"],
+      "return": ["raw region entropies with state and region bindings", "entropy-constant estimate and uncertainty, or an explicit reason it is not extractable", "scale-dependence checks and unresolved state/sector ambiguities"],
+      "execution_status": "REQUEST_NOT_RUN",
+      "readiness": "incomplete_observation_binding; the tiny conformance instances do not establish adequate TEE geometry or scale separation"
+    },
+    {
+      "id": "target_discrimination",
+      "kind": "conditional_topological_observation",
+      "depends_on": ["screen"],
+      "trigger": "Numerical quality and isolation support a specified topological measurement; select the measurement to resolve an explicit ambiguity.",
+      "target_discriminator": "topological twists or another independently justified discriminator; S alone does not separate the selected target pair",
+      "implementation": null,
+      "missing_inputs": ["selected extraction method and applicability evidence", "identified low-energy states with leakage/coverage checks", "method-specific cycles, regions or excitation paths", "microscopic state actions or transport with endpoint and phase/framing conventions", "twist-diagonal versus framed-T convention and the applicable projective modular relation", "label and gauge matching with uncertainty"],
+      "execution_status": "REQUEST_NOT_RUN",
+      "readiness": "incomplete_observation_binding; no S/T extraction is authorized by geometry alone"
+    }
+  ],
+  "assessment_policy": {
+    "target_comparison_uses": "retained observations and separately bound predictions",
+    "observation_routing": "Assess each method's prerequisites separately. Missing modular extraction does not block an applicable entropy or other observation, and does not refute a TQFT.",
+    "retain_outcomes": ["support_for_intended_target", "support_for_another_verified_target", "scoped_counterevidence", "insufficient_data", "unsupported_method_or_resource_failure"],
+    "alternative_scope": "The paired categories are a discrimination control, not an exhaustive list of phases. Trivial, symmetry-broken, gapless and other topological explanations remain open.",
+    "stopping_rule": "Stop at missing applicability, inadequate data or the declared computation budget with that reason recorded. Never stop on expected-target agreement alone.",
+    "reproducibility": "Retain physical inputs, source/conversion identities, backend basis maps, runtime/precision, solver settings and seeds when used, raw states/observations, quality checks and analysis choices.",
+    "confirmation": "No thermodynamic-gap, stable-region or full-TQFT claim is specified by this exploratory request. Those require a subsequent study design."
+  }
+}

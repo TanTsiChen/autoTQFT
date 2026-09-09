@@ -953,7 +953,15 @@ cannot be hidden behind a favorable summary.
 
 The labels `NUMERICALLY_VERIFIED_TQFT` and `PROVED_LATTICE_REALIZATION` MUST NOT be used for generic finite-data inference. If a particular lattice construction has an exact analytic proof, that proof belongs in the exact-claim system as a separate proposition.
 
-*[Vocabulary gap, registered 2026-07-24: the Track-R canon (design/realization-protocol.md §1b) adds claim kinds this registry predates — the per-entry realization tiers (LW/QD | Majorana | Walker-Wang-boundary with its two-segment bulk-exact + boundary-measured certificate | generic), theorem-backed realization OBSTRUCTION certificates, and honest NAMED-DEFERRED outcomes. Their claim-envelope integration lands with the Track-R implementation wave; until then this section's registry is theory-side complete but realization-side partial.]*
+Realization records must distinguish a checked construction, its actual
+output-to-target relation, finite numerical evidence, and any claimed boundary
+or standalone realization. A construction or a partial certificate cannot
+stand in for missing physical evidence. Exact obstruction claims retain their
+theorem hypotheses and scope; a search miss is not such an obstruction.
+Concrete realization record formats and method-specific acceptance profiles
+remain to be confirmed under the
+[realization design](design/realization-protocol.md). The vocabulary in this
+document does not establish their implementation or numerical qualification.
 
 ### 10.7 Abstention is required behavior
 

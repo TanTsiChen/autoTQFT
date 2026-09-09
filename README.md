@@ -1,14 +1,34 @@
 # autoTQFT
 
-autoTQFT is a research codebase for exact, evidence-backed discovery and
-classification of fusion and braided fusion categories, with TQFT and
-realization layers built only on top of verified categorical data.
+autoTQFT aims to automate propose-and-verify research for topological phases:
+search for and exactly verify categories, propose lattice models for a given
+typed TQFT target, and assess their low-energy realization using verifiable
+finite-size numerical evidence. Results feed subsequent proposals and tests.
+The eventual knowledge base connects theory and numerics to experimental
+predictions and evidence, preserving the distinct requirements of real
+materials and quantum simulators.
 
 The repository is in rapid scientific development. It is not a production
 category database, and no search miss, proposal, partial associator, numerical
 fit, or running computation is a released mathematical claim.
 
 ## Scientific mainline
+
+The scientific objective spans category search, model proposal, numerical
+characterization, and evidence assessment. A suitable verified target can
+support a realization study while category development continues. Concrete
+realization designs are confirmed incrementally. The released human- and
+AI-readable lattice contract supplies the shared physical-model definition
+for proposal and numerical development. Known categories can exercise the full design;
+new-category discovery is a separate scientific result. Coupled-wire,
+continuum model, and action outputs remain within the broader
+[scientific scope](docs/SCIENCE_OVERVIEW.md#from-category-to-realization).
+See the [realization design](docs/design/realization-protocol.md).
+
+The [first executable lattice contract](docs/design/lattice-model-v2-release.md)
+provides `lattice-model@v2`, mechanical validation, independent and unified
+interpretation, reviewed examples and the numerical handoff. It defines the
+physical operator; category predictions and study protocols remain separate.
 
 The current theory loop is:
 
@@ -121,7 +141,8 @@ The decisions governing the current search and repository shape are
 [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md),
 [ADR 0053](docs/decisions/0053-scientific-mainline-repository-contraction.md),
 the [S1 transport decision](docs/decisions/0054-development-local-and-release-api-s1-transports.md),
-and the [DSH host decision](docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md).
+[DSH host decision](docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
+and [realization decision](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
 
 ## Local checks
 

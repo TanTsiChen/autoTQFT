@@ -1,0 +1,2106 @@
+{
+  "status": "generated_development_example_not_a_database_or_admission_record",
+  "logical_contracts": [
+    "TQFTPresentation",
+    "RealizationTargetSpec",
+    "TopologicalDataRequest",
+    "TopologicalDataManifest",
+    "LatticeBackendContract"
+  ],
+  "reader": {
+    "source_revision": "1d981da247a8ed00876cfa0920d9d2fc7f56e026",
+    "public_functions": [
+      "autotqft.evidence.finite_symmetry.reopen",
+      "autotqft.evidence.finite_symmetry.inspect_retained_result"
+    ],
+    "source_sha256": "736026cae4b85c5eb81ae35ce8f59edffe528d8b78f26e54a34a6e0b0852c053"
+  },
+  "exporter_sha256": "1e4b88ea03af4a07e4114a3810362484dae9e5e0d346d35734bb93aeb0c8f501",
+  "scientific_sources": {
+    "pointed_trace": "https://arxiv.org/abs/2005.05243v1",
+    "ribbon_and_gauss_sum": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
+    "quantum_double_and_edge_qubits": "https://arxiv.org/abs/quant-ph/9707021v1",
+    "topological_entanglement_entropy": "https://arxiv.org/abs/hep-th/0510092v2"
+  },
+  "targets": [
+    {
+      "id": "toric_code",
+      "source_evidence": {
+        "result": {
+          "artifact_id": "finite-symmetry-verified-category-sha256-e350e2f1aa17f35bb300474d6d2e0e3317b357b39c9dc70abafd5216ada5b6e2",
+          "artifact_schema": "finite-symmetry-verified-category@v2-candidate",
+          "byte_count": 12902,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "adcfe5026339fc29a7e180679b6f9da3674ce393ff50819595f38650d31d6d64"
+        },
+        "complete_presentation": {
+          "artifact_id": "solver-proposal-sha256-f5542e3f49c989f4e71e6df6c979eadc7c02047c5a727e472c0584d0c489be51",
+          "artifact_schema": "complete-exact-nfr-presentation@v1",
+          "byte_count": 1695,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "0edd22b8952794a172476841f42efae92da5d2d086b87180df2f42c248228689"
+        },
+        "verification_receipt": {
+          "artifact_id": "verification-receipt-sha256-d98572d9ac2048d44593c9ca7e0c4ab37a24b5dd0eb0d8ee38388c2e8000012f",
+          "artifact_schema": "scientific-verification-receipt@v1-candidate",
+          "byte_count": 9978,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "4ca8a0c4e2f9fd7644abc4341edc43cad9e3d6e6fed1a374b17ca3e37ac73846"
+        },
+        "identity_kernel": {
+          "artifact_id": "finite-symmetry-identity-kernel-sha256-15621c0a1cc17b7a8d13b34d96ec183eb4847e54a1b7b9b8694a9e8a2d9b4240",
+          "artifact_schema": "causal-survivor-scalar-identity-kernel@v2-candidate",
+          "byte_count": 10437,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "15621c0a1cc17b7a8d13b34d96ec183eb4847e54a1b7b9b8694a9e8a2d9b4240"
+        },
+        "braided_identity": "SP2-sha256-5ded8201242ff3bc88f1ad877f00988ebac6418d2de4b47a939b1e3404bd3d67",
+        "source_parameter": {
+          "artifact_id": "symmetry-pointed-bicharacter-parameter-sha256-66afa8e3f0291e92bdf768cb6fa09f8ff05bd0655861c17f8a8eef0654967ecb",
+          "artifact_schema": "symmetry-pointed-bicharacter-parameter@v1-candidate",
+          "byte_count": 1017,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "5b97d3a7e2e932049dde290a37c78d066bfa4699ca3866df098747f7b9ae873b"
+        },
+        "source_candidate": {
+          "artifact_id": "theory-candidate-sha256:727de5e38a7a006d3347b7cb1fbb749e608ef8f3dbc6358e24ae80aa1b7d553b",
+          "artifact_schema": "theory-candidate@v1",
+          "byte_count": 862,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "09779e4c60d73ffbaa54a2957f8ba54c8c478765de80f14711bab75d7b28ec04"
+        },
+        "origin": {
+          "coordinate_lane": "symmetry_coordinate",
+          "producer_kind": "deterministic_enumerator",
+          "producer_ruleset": "v4-lexicographic-first-four@v1"
+        },
+        "collection_source_revision": "e3e5edf3e3d8f729afdf3f3d852be1a058556463",
+        "public_reopen": "PASS"
+      },
+      "complete_presentation": {
+        "F": {
+          "e12|e12|e12|e12|0|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e12|e1|e1|0|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e12|e2|e2|0|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e1|e12|e1|e2|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e1|e1|e12|e2|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e1|e2|0|e2|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e12|e2|e1|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e1|0|e1|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e2|e12|e1|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e12|e1|e2|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e1|e12|e2|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e2|0|e2|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|e12|e12|0|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|e1|e1|0|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|e2|e2|0|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e12|0|e12|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e1|e2|e12|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e2|e1|e12|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e12|e2|e1|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e1|0|e1|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e2|e12|e1|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e12|0|e12|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e1|e2|e12|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e2|e1|e12|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e2|e12|e12|0|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e2|e1|e1|0|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e2|e2|e2|0|0": {
+            "rat": [
+              1,
+              1
+            ]
+          }
+        },
+        "N": [
+          [
+            "0",
+            "0",
+            "0",
+            1
+          ],
+          [
+            "0",
+            "e1",
+            "e1",
+            1
+          ],
+          [
+            "0",
+            "e2",
+            "e2",
+            1
+          ],
+          [
+            "0",
+            "e12",
+            "e12",
+            1
+          ],
+          [
+            "e1",
+            "0",
+            "e1",
+            1
+          ],
+          [
+            "e1",
+            "e1",
+            "0",
+            1
+          ],
+          [
+            "e1",
+            "e2",
+            "e12",
+            1
+          ],
+          [
+            "e1",
+            "e12",
+            "e2",
+            1
+          ],
+          [
+            "e2",
+            "0",
+            "e2",
+            1
+          ],
+          [
+            "e2",
+            "e1",
+            "e12",
+            1
+          ],
+          [
+            "e2",
+            "e2",
+            "0",
+            1
+          ],
+          [
+            "e2",
+            "e12",
+            "e1",
+            1
+          ],
+          [
+            "e12",
+            "0",
+            "e12",
+            1
+          ],
+          [
+            "e12",
+            "e1",
+            "e2",
+            1
+          ],
+          [
+            "e12",
+            "e2",
+            "e1",
+            1
+          ],
+          [
+            "e12",
+            "e12",
+            "0",
+            1
+          ]
+        ],
+        "R": {
+          "e12|e12|0": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e12|e1|e2": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e12|e2|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e1": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e2|e1|e12": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e2|e2|0": {
+            "rat": [
+              1,
+              1
+            ]
+          }
+        },
+        "cat": "pointed-v4-sign-bicharacter-0010",
+        "indexing": "scalar@v1",
+        "labels": [
+          "0",
+          "e1",
+          "e2",
+          "e12"
+        ],
+        "multiplicity_free": true,
+        "ring": "pointed-v4-group-law",
+        "schema": "spec@v3",
+        "unit": "0",
+        "unrecognised": []
+      },
+      "presentation_conventions": {
+        "format": "spec@v3 scalar@v1",
+        "N_row": "[a,b,c,multiplicity]; omitted triples have zero multiplicity",
+        "F_key": "a|b|c|d|e|f: channels (a*b->e, e*c->d) and (b*c->f, a*f->d)",
+        "R_key": "a|b|c: braiding a,b in output channel c",
+        "unit_normalization": "Unit F/R are 1 and omitted; all nonunit admissible F/R coordinates are present.",
+        "scalar": "rat=[numerator,denominator] in the source presentation; rational=[numerator,denominator] in the derived lattice-facing values",
+        "entropy_prediction": "gamma_nats={log_base:e, argument:x} denotes the exact natural logarithm ln(x). This target value is not part of the Hamiltonian scalar grammar.",
+        "embedding": "Exact rational numbers in the standard real embedding into C"
+      },
+      "construction_coordinates": {
+        "family": "strict-pointed-v4-trivial-associator-sign-bicharacter@v1",
+        "sign_bicharacter_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "meaning": "Coordinates used to construct this category; not a microscopic lattice symmetry or automatically the gauge group of a quantum-double model."
+      },
+      "TQFTPresentation": {
+        "kind": "positive_pointed_modular_category_RT_interpretation",
+        "interpretation_status": "exact_checks_in_this_bounded_example; not_a_registered_TQFT_construction_or_admission_record",
+        "additional_structure": {
+          "fusion_space_metric": "orthonormal",
+          "evaluation_and_coevaluation": 1,
+          "pivotal_dimensions": "all_positive_one",
+          "twist_convention": "theta_a=R(a,a)"
+        },
+        "derived_data": {
+          "labels": [
+            "0",
+            "e1",
+            "e2",
+            "e12"
+          ],
+          "group_coordinates": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "fusion_table": [
+            [
+              "0",
+              "e1",
+              "e2",
+              "e12"
+            ],
+            [
+              "e1",
+              "0",
+              "e12",
+              "e2"
+            ],
+            [
+              "e2",
+              "e12",
+              "0",
+              "e1"
+            ],
+            [
+              "e12",
+              "e2",
+              "e1",
+              "0"
+            ]
+          ],
+          "duals": [
+            "0",
+            "e1",
+            "e2",
+            "e12"
+          ],
+          "quantum_dimensions": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "total_quantum_dimension": 2,
+          "topological_entanglement_entropy": {
+            "status": "theory_prediction_not_a_lattice_measurement",
+            "gamma_nats": {
+              "log_base": "e",
+              "argument": 2
+            },
+            "definition": "gamma = ln(D), D = sqrt(sum_a d_a^2), using the anyons of the interpreted output TQFT",
+            "entropy_convention": "von Neumann; S(A) = alpha*boundary_length - gamma + corrections",
+            "applicability": [
+              "2+1D unitary modular gapped phase",
+              "ground state, contractible disk in the vacuum sector",
+              "region and complement scales large compared with the correlation length; controlled boundary and finite-size corrections"
+            ],
+            "inference_scope": "Total quantum dimension only; equal gamma does not identify equal categories.",
+            "source": "https://arxiv.org/abs/hep-th/0510092v2"
+          },
+          "R_table": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1
+            ]
+          ],
+          "normalized_S": [
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          ],
+          "twists": [
+            1,
+            1,
+            1,
+            -1
+          ],
+          "multiplicative_central_charge": 1,
+          "chiral_central_charge_mod_8": 0,
+          "transparent_simple_objects": [
+            "0"
+          ],
+          "lagrangian_subgroups_in_this_pointed_profile": [
+            [
+              "0",
+              "e1"
+            ],
+            [
+              "0",
+              "e2"
+            ]
+          ],
+          "z_vec_z2_matches_complete_nfr_in_declared_gauge": true,
+          "checks": {
+            "fusion_products": 16,
+            "stored_nonunit_F_coordinates": 27,
+            "stored_nonunit_R_coordinates": 9,
+            "full_R_entries": 16,
+            "balancing_equations": 16,
+            "normalized_S_unitarity": true,
+            "projective_modular_relation": true
+          }
+        },
+        "scope": "Anyon/ribbon data and projective modular relations. A framed T matrix including an absolute central-charge lift is not supplied."
+      },
+      "RealizationTargetSpec": {
+        "spatial_dimension": 2,
+        "spacetime_dimension": 3,
+        "microscopic_class": "bosonic_local_tensor_product_Hermitian_equilibrium",
+        "transparent_sector": "vacuum_only",
+        "spin_structure": "not_required_for_this_bosonic_target",
+        "orientation": "fixed",
+        "mirror_equivalence": "not_quotiented",
+        "imposed_microscopic_symmetry": [],
+        "invertible_stacking": "not_quotiented; absolute_invertible_response_remains_unresolved",
+        "requested_scope": "initial_anyon_ribbon_discrimination; full_physical_TQFT_identification_remains_open",
+        "proposal_constraints": "Strictly two-dimensional finite-range local candidates for this study; commuting-projector form is optional.",
+        "gap_and_region": "A candidate point may be proposed. A thermodynamic gap or stable parameter region needs separate evidence.",
+        "anomaly_scope": "No symmetry anomaly is asserted or classified. Nonzero c mod 8 is not treated as an obstruction to a general strictly two-dimensional Hamiltonian."
+      },
+      "proposal_guidance": {
+        "available_inputs": [
+          "complete N/F/R",
+          "construction coordinates and origin",
+          "positive ribbon convention",
+          "exact derived discriminators",
+          "total quantum dimension and conditional TEE prediction",
+          "candidate Lagrangian subgroups"
+        ],
+        "quantum_double_route": {
+          "constructor_input": {
+            "fusion_category": "Vec(Z2)",
+            "group_order": 2,
+            "fusion_table": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "associator": "1 on all triples"
+          },
+          "actual_output": "Z(Vec(Z2))",
+          "output_rank": 4,
+          "target_relation": "complete N/F/R match in stated gauge",
+          "matching_coordinates": "label coordinates (charge,flux); R(a,b)=(-1)^(flux_a*charge_b)",
+          "projector_convention": "Pv=(I+star_X)/2; Pp=(I+face_Z)/2",
+          "energy_normalization": "At zero fields, -Jv*sum(star_X)-Jp*sum(face_Z) = -2*Jv*sum(Pv)-2*Jp*sum(Pp)+(Nv*Jv+Np*Jp)*I.",
+          "source": "https://arxiv.org/abs/quant-ph/9707021v1",
+          "guarantee_scope": "Literature reference construction at zero fields and positive star/face coefficients; perturbed candidates require assessment."
+        },
+        "center_of_entire_underlying_fusion_category": {
+          "input": "Vec((Z2)^2)",
+          "output_rank": 16,
+          "target_relation": "rank mismatch; not the intended rank-four target"
+        },
+        "other_routes": "General noncommuting lattice proposals and complementary wire/continuum/action routes remain open; no additional construction is selected here."
+      },
+      "requested_but_missing": [
+        {
+          "datum": "absolute_chiral_central_charge_and_invertible_response",
+          "status": "REQUEST_NOT_RUN",
+          "impact": "No complete physical-TQFT or invertible-stacking identification."
+        },
+        {
+          "datum": "registered_target_interpretation_and_admission",
+          "status": "REQUEST_NOT_RUN",
+          "impact": "This is an exploratory interface example, not production admission."
+        },
+        {
+          "datum": "numerical_topological_observations",
+          "status": "REQUEST_NOT_RUN",
+          "impact": "Predictions and construction guidance supply no measured lattice evidence."
+        }
+      ]
+    },
+    {
+      "id": "three_fermion",
+      "source_evidence": {
+        "result": {
+          "artifact_id": "finite-symmetry-verified-category-sha256-b7229233b3e9d9c2d13e81f069efd9b0f3df1c89f8a0a44322988a7779f43e53",
+          "artifact_schema": "finite-symmetry-verified-category@v2-candidate",
+          "byte_count": 12909,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "536940dfe9e9dd691f0b2367ff4d41933065574a859f99533d7873b3bef4ff34"
+        },
+        "complete_presentation": {
+          "artifact_id": "solver-proposal-sha256-3714ae0072dfe6147e9a68e1059f8640b98131b08635f542188f7bacb0583982",
+          "artifact_schema": "complete-exact-nfr-presentation@v1",
+          "byte_count": 1697,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "de4bff9450a4d66a9981641b03b860570bad9d0cd5fc3c5a3037828184e66587"
+        },
+        "verification_receipt": {
+          "artifact_id": "verification-receipt-sha256-8ff6256de35d8401d93653e622d0ac5d7b88d0501f59982d7ada535f30574ce0",
+          "artifact_schema": "scientific-verification-receipt@v1-candidate",
+          "byte_count": 9978,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "1e35ec9484eda435f0dcf5394f6f86850fd4492bf9598ba72dcee43d7c97b69b"
+        },
+        "identity_kernel": {
+          "artifact_id": "finite-symmetry-identity-kernel-sha256-e92782e7ff4cdc33b1a3231a70623a08a588df1d6b8a537a5e6f714e0d087527",
+          "artifact_schema": "causal-survivor-scalar-identity-kernel@v2-candidate",
+          "byte_count": 10437,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "e92782e7ff4cdc33b1a3231a70623a08a588df1d6b8a537a5e6f714e0d087527"
+        },
+        "braided_identity": "SP2-sha256-24748f9594f23bc1f0c47c182c994547f5c598b669103e0b8332ad29f019f421",
+        "source_parameter": {
+          "artifact_id": "symmetry-pointed-bicharacter-parameter-sha256-27e6f776c9edd4d5f482cd582fb2e47a7b32cb4a75448c068519c01abb3df572",
+          "artifact_schema": "symmetry-pointed-bicharacter-parameter@v1-candidate",
+          "byte_count": 1017,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "3f2faacb84bf773d21bc325986e4ba6c0b593457d491fe7c1da4b5e6f0183648"
+        },
+        "source_candidate": {
+          "artifact_id": "theory-candidate-sha256:9bdc80c7b7bbc56224c0fb452ed7821417ed809ef2a74721f581ac4fced83ad4",
+          "artifact_schema": "theory-candidate@v1",
+          "byte_count": 866,
+          "media_type": "application/json",
+          "schema": "scientific-artifact-reference@v1",
+          "sha256": "b25b5da18fe57c979b9bafccf6fd93b43a1592052152f40c710eeae988c91b06"
+        },
+        "origin": {
+          "coordinate_lane": "symmetry_coordinate",
+          "producer_kind": "untrusted_worker",
+          "producer_ruleset": "bounded-tool-free-v4-bicharacter-selection@v1"
+        },
+        "collection_source_revision": "e3e5edf3e3d8f729afdf3f3d852be1a058556463",
+        "public_reopen": "PASS"
+      },
+      "complete_presentation": {
+        "F": {
+          "e12|e12|e12|e12|0|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e12|e1|e1|0|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e12|e2|e2|0|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e1|e12|e1|e2|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e1|e1|e12|e2|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e1|e2|0|e2|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e12|e2|e1|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e1|0|e1|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e2|e12|e1|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e12|e1|e2|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e1|e12|e2|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e12|e2|0|e2|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|e12|e12|0|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|e1|e1|0|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e1|e2|e2|0|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e12|0|e12|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e1|e2|e12|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e1|e2|e2|e1|e12|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e12|e2|e1|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e1|0|e1|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e2|e12|e1|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e12|0|e12|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e1|e2|e12|0": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e2|e1|e12|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e2|e12|e12|0|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e2|e1|e1|0|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e2|e2|e2|0|0": {
+            "rat": [
+              1,
+              1
+            ]
+          }
+        },
+        "N": [
+          [
+            "0",
+            "0",
+            "0",
+            1
+          ],
+          [
+            "0",
+            "e1",
+            "e1",
+            1
+          ],
+          [
+            "0",
+            "e2",
+            "e2",
+            1
+          ],
+          [
+            "0",
+            "e12",
+            "e12",
+            1
+          ],
+          [
+            "e1",
+            "0",
+            "e1",
+            1
+          ],
+          [
+            "e1",
+            "e1",
+            "0",
+            1
+          ],
+          [
+            "e1",
+            "e2",
+            "e12",
+            1
+          ],
+          [
+            "e1",
+            "e12",
+            "e2",
+            1
+          ],
+          [
+            "e2",
+            "0",
+            "e2",
+            1
+          ],
+          [
+            "e2",
+            "e1",
+            "e12",
+            1
+          ],
+          [
+            "e2",
+            "e2",
+            "0",
+            1
+          ],
+          [
+            "e2",
+            "e12",
+            "e1",
+            1
+          ],
+          [
+            "e12",
+            "0",
+            "e12",
+            1
+          ],
+          [
+            "e12",
+            "e1",
+            "e2",
+            1
+          ],
+          [
+            "e12",
+            "e2",
+            "e1",
+            1
+          ],
+          [
+            "e12",
+            "e12",
+            "0",
+            1
+          ]
+        ],
+        "R": {
+          "e12|e12|0": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e12|e1|e2": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e12|e2|e1": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e1|e12|e2": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e1|e1|0": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e1|e2|e12": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e12|e1": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "e2|e1|e12": {
+            "rat": [
+              -1,
+              1
+            ]
+          },
+          "e2|e2|0": {
+            "rat": [
+              -1,
+              1
+            ]
+          }
+        },
+        "cat": "pointed-v4-sign-bicharacter-1011",
+        "indexing": "scalar@v1",
+        "labels": [
+          "0",
+          "e1",
+          "e2",
+          "e12"
+        ],
+        "multiplicity_free": true,
+        "ring": "pointed-v4-group-law",
+        "schema": "spec@v3",
+        "unit": "0",
+        "unrecognised": []
+      },
+      "presentation_conventions": {
+        "format": "spec@v3 scalar@v1",
+        "N_row": "[a,b,c,multiplicity]; omitted triples have zero multiplicity",
+        "F_key": "a|b|c|d|e|f: channels (a*b->e, e*c->d) and (b*c->f, a*f->d)",
+        "R_key": "a|b|c: braiding a,b in output channel c",
+        "unit_normalization": "Unit F/R are 1 and omitted; all nonunit admissible F/R coordinates are present.",
+        "scalar": "rat=[numerator,denominator] in the source presentation; rational=[numerator,denominator] in the derived lattice-facing values",
+        "entropy_prediction": "gamma_nats={log_base:e, argument:x} denotes the exact natural logarithm ln(x). This target value is not part of the Hamiltonian scalar grammar.",
+        "embedding": "Exact rational numbers in the standard real embedding into C"
+      },
+      "construction_coordinates": {
+        "family": "strict-pointed-v4-trivial-associator-sign-bicharacter@v1",
+        "sign_bicharacter_matrix": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "meaning": "Coordinates used to construct this category; not a microscopic lattice symmetry or automatically the gauge group of a quantum-double model."
+      },
+      "TQFTPresentation": {
+        "kind": "positive_pointed_modular_category_RT_interpretation",
+        "interpretation_status": "exact_checks_in_this_bounded_example; not_a_registered_TQFT_construction_or_admission_record",
+        "additional_structure": {
+          "fusion_space_metric": "orthonormal",
+          "evaluation_and_coevaluation": 1,
+          "pivotal_dimensions": "all_positive_one",
+          "twist_convention": "theta_a=R(a,a)"
+        },
+        "derived_data": {
+          "labels": [
+            "0",
+            "e1",
+            "e2",
+            "e12"
+          ],
+          "group_coordinates": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "fusion_table": [
+            [
+              "0",
+              "e1",
+              "e2",
+              "e12"
+            ],
+            [
+              "e1",
+              "0",
+              "e12",
+              "e2"
+            ],
+            [
+              "e2",
+              "e12",
+              "0",
+              "e1"
+            ],
+            [
+              "e12",
+              "e2",
+              "e1",
+              "0"
+            ]
+          ],
+          "duals": [
+            "0",
+            "e1",
+            "e2",
+            "e12"
+          ],
+          "quantum_dimensions": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "total_quantum_dimension": 2,
+          "topological_entanglement_entropy": {
+            "status": "theory_prediction_not_a_lattice_measurement",
+            "gamma_nats": {
+              "log_base": "e",
+              "argument": 2
+            },
+            "definition": "gamma = ln(D), D = sqrt(sum_a d_a^2), using the anyons of the interpreted output TQFT",
+            "entropy_convention": "von Neumann; S(A) = alpha*boundary_length - gamma + corrections",
+            "applicability": [
+              "2+1D unitary modular gapped phase",
+              "ground state, contractible disk in the vacuum sector",
+              "region and complement scales large compared with the correlation length; controlled boundary and finite-size corrections"
+            ],
+            "inference_scope": "Total quantum dimension only; equal gamma does not identify equal categories.",
+            "source": "https://arxiv.org/abs/hep-th/0510092v2"
+          },
+          "R_table": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              -1,
+              -1
+            ]
+          ],
+          "normalized_S": [
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          ],
+          "twists": [
+            1,
+            -1,
+            -1,
+            -1
+          ],
+          "multiplicative_central_charge": -1,
+          "chiral_central_charge_mod_8": 4,
+          "transparent_simple_objects": [
+            "0"
+          ],
+          "lagrangian_subgroups_in_this_pointed_profile": [],
+          "z_vec_z2_matches_complete_nfr_in_declared_gauge": false,
+          "checks": {
+            "fusion_products": 16,
+            "stored_nonunit_F_coordinates": 27,
+            "stored_nonunit_R_coordinates": 9,
+            "full_R_entries": 16,
+            "balancing_equations": 16,
+            "normalized_S_unitarity": true,
+            "projective_modular_relation": true
+          }
+        },
+        "scope": "Anyon/ribbon data and projective modular relations. A framed T matrix including an absolute central-charge lift is not supplied."
+      },
+      "RealizationTargetSpec": {
+        "spatial_dimension": 2,
+        "spacetime_dimension": 3,
+        "microscopic_class": "bosonic_local_tensor_product_Hermitian_equilibrium",
+        "transparent_sector": "vacuum_only",
+        "spin_structure": "not_required_for_this_bosonic_target",
+        "orientation": "fixed",
+        "mirror_equivalence": "not_quotiented",
+        "imposed_microscopic_symmetry": [],
+        "invertible_stacking": "not_quotiented; absolute_invertible_response_remains_unresolved",
+        "requested_scope": "initial_anyon_ribbon_discrimination; full_physical_TQFT_identification_remains_open",
+        "proposal_constraints": "Strictly two-dimensional finite-range local candidates for this study; commuting-projector form is optional.",
+        "gap_and_region": "A candidate point may be proposed. A thermodynamic gap or stable parameter region needs separate evidence.",
+        "anomaly_scope": "No symmetry anomaly is asserted or classified. Nonzero c mod 8 is not treated as an obstruction to a general strictly two-dimensional Hamiltonian."
+      },
+      "proposal_guidance": {
+        "available_inputs": [
+          "complete N/F/R",
+          "construction coordinates and origin",
+          "positive ribbon convention",
+          "exact derived discriminators",
+          "total quantum dimension and conditional TEE prediction",
+          "candidate Lagrangian subgroups"
+        ],
+        "quantum_double_route": {
+          "constructor_input": {
+            "fusion_category": "Vec(Z2)",
+            "group_order": 2,
+            "fusion_table": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "associator": "1 on all triples"
+          },
+          "actual_output": "Z(Vec(Z2))",
+          "output_rank": 4,
+          "target_relation": "does not produce this target",
+          "matching_coordinates": "label coordinates (charge,flux); R(a,b)=(-1)^(flux_a*charge_b)",
+          "projector_convention": "Pv=(I+star_X)/2; Pp=(I+face_Z)/2",
+          "energy_normalization": "At zero fields, -Jv*sum(star_X)-Jp*sum(face_Z) = -2*Jv*sum(Pv)-2*Jp*sum(Pp)+(Nv*Jv+Np*Jp)*I.",
+          "source": "https://arxiv.org/abs/quant-ph/9707021v1",
+          "guarantee_scope": "Literature reference construction at zero fields and positive star/face coefficients; perturbed candidates require assessment."
+        },
+        "center_of_entire_underlying_fusion_category": {
+          "input": "Vec((Z2)^2)",
+          "output_rank": 16,
+          "target_relation": "rank mismatch; not the intended rank-four target"
+        },
+        "other_routes": "General noncommuting lattice proposals and complementary wire/continuum/action routes remain open; no additional construction is selected here."
+      },
+      "requested_but_missing": [
+        {
+          "datum": "absolute_chiral_central_charge_and_invertible_response",
+          "status": "REQUEST_NOT_RUN",
+          "impact": "No complete physical-TQFT or invertible-stacking identification."
+        },
+        {
+          "datum": "registered_target_interpretation_and_admission",
+          "status": "REQUEST_NOT_RUN",
+          "impact": "This is an exploratory interface example, not production admission."
+        },
+        {
+          "datum": "numerical_topological_observations",
+          "status": "REQUEST_NOT_RUN",
+          "impact": "Predictions and construction guidance supply no measured lattice evidence."
+        }
+      ]
+    }
+  ],
+  "HypothesisSetSnapshot": {
+    "intended": "toric_code",
+    "paired_alternative": "three_fermion",
+    "coverage": "paired_control_only; other_phases_remain_open"
+  },
+  "HamiltonianProposal": {
+    "model_file": "toric-code-lattice-model.json",
+    "model_sha256": "e8456dd0ab1c27e8699d69264c1e89e939860d15400fd302e06937720264547c",
+    "method": "explicit_literature_reference_and_unassessed_perturbation",
+    "constructor_input": "Vec(Z2)",
+    "constructor_output": "Z(Vec(Z2))",
+    "exact_reference_point": "hx=hz=0, Jv>0, Jp>0",
+    "perturbed_correspondence": "hypothesis_requiring_evidence",
+    "mapping": "edge states |g> for g in Z2 -> |0>,|1>; addition of the nontrivial group element -> Pauli X; character (-1)^g -> Pauli Z; vertex/face terms -> explicit star/face supports"
+  },
+  "request_file": "pointed-target-study-request.json",
+  "request_sha256": "db78b7f8b3f50394f4fc3655e2bb176cc952d08f9d4ab802f84aab662496299f",
+  "numerical_request": {
+    "status": "exploratory_design_example_not_a_registered_campaign",
+    "logical_contracts": [
+      "HamiltonianInstantiationSpec",
+      "CompilationSpec",
+      "ImplementationConformanceSpec",
+      "NumericalCampaignSpec",
+      "ReproducibilityPolicy"
+    ],
+    "model": "toric-code-lattice-model.json",
+    "purpose": "Check the target-to-proposal-to-numerics interface using an existing reference construction and an unassessed perturbation.",
+    "selection_history": "The reference model and paired targets are known literature controls. This is not a blind discovery, held-out evaluation or phase search.",
+    "parameter_points": {
+      "reference": {
+        "Jv": 1,
+        "Jp": 1,
+        "hx": 0,
+        "hz": 0
+      },
+      "perturbed": {
+        "Jv": 1,
+        "Jp": 1,
+        "hx": {
+          "rational": [
+            1,
+            13
+          ]
+        },
+        "hz": {
+          "rational": [
+            1,
+            17
+          ]
+        }
+      }
+    },
+    "numerical_input_policy": {
+      "target_data_available_to_solver": [],
+      "sector": "full_product_hilbert_space",
+      "symmetry_reduction": "none_requested",
+      "local_cutoff": "none_for_finite_qubits",
+      "basis_map": "consumer_must_return_explicit_map_to_model_reference_order",
+      "state_output": {
+        "kind": "pure_state_columns",
+        "basis": "model_reference_product_basis",
+        "axes": [
+          "basis_row",
+          "state"
+        ],
+        "retain": [
+          "coefficient_array",
+          "state_ids_in_column_order",
+          "energies_in_column_order",
+          "per_state_residuals",
+          "orthonormality",
+          "achieved_spectral_coverage",
+          "native_to_reference_conversion"
+        ]
+      },
+      "scalar_precision": "complex128",
+      "quality_tolerances": {
+        "relative_eigenpair_residual": 1e-10,
+        "orthonormality_operator_norm": 1e-10
+      },
+      "relative_eigenpair_residual_definition": "norm(H*v-E*v) / ((E0+abs(E))*norm(v))",
+      "tolerance_status": "initial_design_choices_for_review",
+      "implementation": null,
+      "implementation_status": "not_selected; hu's tested anonymous worker does not support these offdiagonal and intercell terms"
+    },
+    "stages": [
+      {
+        "id": "definition",
+        "kind": "construction_conformance",
+        "depends_on": [],
+        "instances": [
+          {
+            "shape": [
+              2,
+              2
+            ],
+            "point": "reference"
+          },
+          {
+            "shape": [
+              2,
+              2
+            ],
+            "point": "perturbed"
+          }
+        ],
+        "comparison": "all product-basis column actions against independent coordinate/bit-action formulas",
+        "tolerance": "exact",
+        "checks": [
+          "complete finite factor and support counts",
+          "local normalization and basis transport",
+          "Hermiticity assessment for the selected instance",
+          "actual method and resource feasibility"
+        ],
+        "return": [
+          "input and implementation identities",
+          "construction agreement or precise mismatch",
+          "unsupported capabilities",
+          "separate assembly and solve cost estimates"
+        ],
+        "execution_status": "conformance_can_run; numerical_consumer_not_selected"
+      },
+      {
+        "id": "screen",
+        "kind": "full_spectrum_and_local_observations",
+        "depends_on": [
+          "definition"
+        ],
+        "instances": [
+          {
+            "shape": [
+              2,
+              2
+            ],
+            "point": "reference"
+          },
+          {
+            "shape": [
+              2,
+              2
+            ],
+            "point": "perturbed"
+          }
+        ],
+        "spectral_request": {
+          "range": "complete",
+          "retain_eigenvectors": "all",
+          "state_kind": "pure_eigenvector"
+        },
+        "observables": [
+          "ordered energies",
+          "adjacent energy differences",
+          "per-eigenpair residuals",
+          "eigenvector orthonormality",
+          "single-edge X and Z expectations"
+        ],
+        "interpretation": "Report spectral cluster candidates and their sensitivity to resolution; do not fix their dimension from the target rank. These data alone do not identify a TQFT.",
+        "return": [
+          "raw spectrum and states",
+          "achieved quality and coverage",
+          "candidate clusters and unresolved alternatives"
+        ],
+        "execution_status": "REQUEST_NOT_RUN"
+      },
+      {
+        "id": "region_entropy_conformance",
+        "kind": "ordinary_region_entropy_conformance",
+        "depends_on": [
+          "screen"
+        ],
+        "source_stage": "screen",
+        "states": "all_returned_individually",
+        "region_factors": [
+          [
+            [
+              0,
+              0
+            ],
+            "h"
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            "v"
+          ]
+        ],
+        "complement": "all_other_model_factors",
+        "entropy_definition": {
+          "type": "von_Neumann",
+          "log_base": "e",
+          "unit": "nat",
+          "normalization": "total_subsystem_entropy"
+        },
+        "checks": [
+          "state normalization and binding to a retained column",
+          "physical factor membership and reference basis mapping",
+          "reduced-state Hermiticity, trace one and positivity",
+          "agreement of partial-trace and Schmidt-weight results",
+          "pure-state complement entropy equality"
+        ],
+        "quality_tolerance": 1e-10,
+        "tolerance_status": "initial_design_choice_for_review; absolute matrix/norm errors and entropy errors in nats",
+        "return": [
+          "source run and state identity for each estimate",
+          "resolved region and complement",
+          "reduced state on the region and Schmidt weights",
+          "total region and complement entropies",
+          "achieved checks and any precision correction"
+        ],
+        "interpretation": "An interface conformance check for each retained pure state, including excited states. No mixture, target-selected superposition, area-law fit or TEE value is inferred.",
+        "execution_status": "REQUEST_NOT_RUN"
+      },
+      {
+        "id": "size_followup",
+        "kind": "conditional_low_energy_comparison",
+        "depends_on": [
+          "screen"
+        ],
+        "trigger": "A documented ambiguity from screening can be addressed by a larger finite instance within the measured budget.",
+        "instances": [
+          {
+            "shape": [
+              2,
+              3
+            ],
+            "point": "reference"
+          },
+          {
+            "shape": [
+              2,
+              3
+            ],
+            "point": "perturbed"
+          }
+        ],
+        "spectral_request": {
+          "range": "lowest",
+          "initial_eigenpair_count": 8,
+          "retain_eigenvectors": "all_returned",
+          "state_kind": "pure_eigenvector"
+        },
+        "count_rationale": "An initial work allocation independent of target rank; it is neither measured degeneracy nor a ground-space projector.",
+        "coverage_rule": "A cluster reaching the returned spectral boundary is unresolved. Request more states with a recorded cost decision; inability to extend is insufficient coverage, not refutation.",
+        "observables": [
+          "ordered returned energies",
+          "residuals and orthonormality",
+          "candidate-cluster widths and separation from subsequent states"
+        ],
+        "return": [
+          "achieved spectral coverage",
+          "size dependence with uncertainties",
+          "remaining alternative explanations"
+        ],
+        "execution_status": "REQUEST_NOT_RUN"
+      },
+      {
+        "id": "topological_entanglement",
+        "kind": "conditional_entropy_measurement",
+        "depends_on": [
+          "region_entropy_conformance"
+        ],
+        "trigger": "Retained ground-state data and a reviewed region/size plan support a controlled entropy estimator within budget; S/T availability is not a prerequisite.",
+        "entropy_definition": {
+          "type": "von_Neumann",
+          "log_base": "e",
+          "unit": "nat",
+          "normalization": "total_subsystem_entropy"
+        },
+        "method": null,
+        "methods_for_review": [
+          "Kitaev-Preskill or Levin-Wen region subtraction with explicit cancellation geometry",
+          "cylinder entropy scaling with explicit flux sector and boundary count"
+        ],
+        "missing_inputs": [
+          "selected estimator and signed combination",
+          "physical factor sets for every region and union, with boundary topology",
+          "pure-state or density-matrix definition and independently established sector information",
+          "size/region sequence and correlation-length evidence",
+          "finite-size, boundary and state-quality uncertainty controls"
+        ],
+        "return": [
+          "raw region entropies with state and region bindings",
+          "entropy-constant estimate and uncertainty, or an explicit reason it is not extractable",
+          "scale-dependence checks and unresolved state/sector ambiguities"
+        ],
+        "execution_status": "REQUEST_NOT_RUN",
+        "readiness": "incomplete_observation_binding; the tiny conformance instances do not establish adequate TEE geometry or scale separation"
+      },
+      {
+        "id": "target_discrimination",
+        "kind": "conditional_topological_observation",
+        "depends_on": [
+          "screen"
+        ],
+        "trigger": "Numerical quality and isolation support a specified topological measurement; select the measurement to resolve an explicit ambiguity.",
+        "target_discriminator": "topological twists or another independently justified discriminator; S alone does not separate the selected target pair",
+        "implementation": null,
+        "missing_inputs": [
+          "selected extraction method and applicability evidence",
+          "identified low-energy states with leakage/coverage checks",
+          "method-specific cycles, regions or excitation paths",
+          "microscopic state actions or transport with endpoint and phase/framing conventions",
+          "twist-diagonal versus framed-T convention and the applicable projective modular relation",
+          "label and gauge matching with uncertainty"
+        ],
+        "execution_status": "REQUEST_NOT_RUN",
+        "readiness": "incomplete_observation_binding; no S/T extraction is authorized by geometry alone"
+      }
+    ],
+    "assessment_policy": {
+      "target_comparison_uses": "retained observations and separately bound predictions",
+      "observation_routing": "Assess each method's prerequisites separately. Missing modular extraction does not block an applicable entropy or other observation, and does not refute a TQFT.",
+      "retain_outcomes": [
+        "support_for_intended_target",
+        "support_for_another_verified_target",
+        "scoped_counterevidence",
+        "insufficient_data",
+        "unsupported_method_or_resource_failure"
+      ],
+      "alternative_scope": "The paired categories are a discrimination control, not an exhaustive list of phases. Trivial, symmetry-broken, gapless and other topological explanations remain open.",
+      "stopping_rule": "Stop at missing applicability, inadequate data or the declared computation budget with that reason recorded. Never stop on expected-target agreement alone.",
+      "reproducibility": "Retain physical inputs, source/conversion identities, backend basis maps, runtime/precision, solver settings and seeds when used, raw states/observations, quality checks and analysis choices.",
+      "confirmation": "No thermodynamic-gap, stable-region or full-TQFT claim is specified by this exploratory request. Those require a subsequent study design."
+    }
+  },
+  "executed_checks": {
+    "action_comparisons": [
+      {
+        "point": "reference",
+        "complete_columns_checked": 256,
+        "shape": [
+          2,
+          2
+        ]
+      },
+      {
+        "point": "perturbed",
+        "complete_columns_checked": 256,
+        "shape": [
+          2,
+          2
+        ]
+      }
+    ],
+    "planned_instances": [
+      {
+        "stage": "definition",
+        "shape": [
+          2,
+          2
+        ],
+        "point": "reference",
+        "dimension": 256
+      },
+      {
+        "stage": "definition",
+        "shape": [
+          2,
+          2
+        ],
+        "point": "perturbed",
+        "dimension": 256
+      },
+      {
+        "stage": "screen",
+        "shape": [
+          2,
+          2
+        ],
+        "point": "reference",
+        "dimension": 256
+      },
+      {
+        "stage": "screen",
+        "shape": [
+          2,
+          2
+        ],
+        "point": "perturbed",
+        "dimension": 256
+      },
+      {
+        "stage": "size_followup",
+        "shape": [
+          2,
+          3
+        ],
+        "point": "reference",
+        "dimension": 4096
+      },
+      {
+        "stage": "size_followup",
+        "shape": [
+          2,
+          3
+        ],
+        "point": "perturbed",
+        "dimension": 4096
+      }
+    ],
+    "region_bindings": [
+      {
+        "stage": "region_entropy_conformance",
+        "source_stage": "screen",
+        "shape": [
+          2,
+          2
+        ],
+        "point": "reference",
+        "reference_factor_order": [
+          [
+            [
+              0,
+              0
+            ],
+            "h"
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            "v"
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            "h"
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            "v"
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            "h"
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            "v"
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            "h"
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            "v"
+          ]
+        ],
+        "local_dimensions": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "region_reference_indices": [
+          0,
+          1
+        ],
+        "complement_reference_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "coefficient_matrix_shape": [
+          4,
+          64
+        ],
+        "product_dimension": 256
+      },
+      {
+        "stage": "region_entropy_conformance",
+        "source_stage": "screen",
+        "shape": [
+          2,
+          2
+        ],
+        "point": "perturbed",
+        "reference_factor_order": [
+          [
+            [
+              0,
+              0
+            ],
+            "h"
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            "v"
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            "h"
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            "v"
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            "h"
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            "v"
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            "h"
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            "v"
+          ]
+        ],
+        "local_dimensions": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "region_reference_indices": [
+          0,
+          1
+        ],
+        "complement_reference_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "coefficient_matrix_shape": [
+          4,
+          64
+        ],
+        "product_dimension": 256
+      }
+    ],
+    "eigensolves": 0,
+    "entropies_measured": 0
+  }
+}

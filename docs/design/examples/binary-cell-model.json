@@ -1,0 +1,37 @@
+{
+  "format": "lattice-model-candidate-1",
+  "id": "binary_cell_conformance",
+  "units": {"energy": "E0", "length": "a"},
+  "lattice": {
+    "vectors": [[1, 0], [0, 1]],
+    "basis": [{"id": "A", "position": [0, 0]}, {"id": "B", "position": [{"rational": [1, 2]}, 0]}]
+  },
+  "local_spaces": {
+    "Q": {"basis": {"states": [0, 1]}, "operators": {"n": {"matrix": [[0, 0], [0, 1]]}}}
+  },
+  "assignment": {"A": "Q", "B": "Q"},
+  "domains": {
+    "cells": {
+      "members": ["a", "b"],
+      "patterns": [{"id": "r", "members": {"a": {"basis": "A", "offset": [0, 0]}, "b": {"basis": "B", "offset": [0, 0]}}}]
+    }
+  },
+  "terms": [
+    {"id": "onsite_a", "domain": "cells", "coefficient": {"parameter": "alpha"}, "operators": [["Q", "n", "a"]]},
+    {"id": "onsite_b", "domain": "cells", "coefficient": {"parameter": "beta"}, "operators": [["Q", "n", "b"]]},
+    {"id": "density", "domain": "cells", "coefficient": {"parameter": "gamma"}, "operators": [["Q", "n", "a"], ["Q", "n", "b"]]}
+  ],
+  "instance": {"shape": [2, 1], "periodic": [true, true], "parameters": {"alpha": 2, "beta": 5, "gamma": 3}},
+  "source_map": {
+    "repository": "https://github.com/liangdonghu/autoTQFT",
+    "commit": "7c6329ed45817c318da4cd6b2d04760374198028",
+    "path": "lattice_numerics/harness/test/integration/planned_execution_summary.jl",
+    "definition": "ANONYMOUS_NUMERICAL_WORKER: H = sum_cell(alpha*n_a + beta*n_b + gamma*n_a*n_b).",
+    "conversion_choices": [
+      "The worker fixes two binary factors per cell and n = diag(0,1); the explicit coefficients 2,5,3 are conformance inputs.",
+      "The reference vectors, factor positions, periodic flags and energy/length labels are explicit choices for this example, not geometry inferred from the worker.",
+      "The probe maps cells by x + Lx*y and the declared basis entries to the worker's two bits; reference tensor order is mapped separately.",
+      "This input exercises a numerical handoff and makes no topological-phase claim."
+    ]
+  }
+}

@@ -476,14 +476,129 @@ class BraidedChildExecution:
             raise BraidedChildRejected(
                 "artifact is outside this braided-child execution") from exc
 
+    @classmethod
+    def from_validated_kernel(
+            cls, parent_execution, parent_state, subject, kernel, *,
+            runtime, implementation, verification_route_profile,
+            fresh_process, batch_evidence=None):
+        """Assemble one dependent result after its caller validates the kernel.
+
+        Standalone, one-shot batch and persistent callers retain their own
+        validation, runtime and source-snapshot boundaries. Only dependent-R
+        receipt/evidence assembly is shared; a batch never becomes fresh or
+        independent, and no parent fusion predicate is recomputed here.
+        """
+        (parent_receipt, parent_receipt_reference, _,
+         parent_reference, _) = parent_state
+        child_reference, child_raw = subject
+        runtime_reference, runtime_raw = runtime
+        (implementation, implementation_raw, implementation_reference,
+         component_closure, implementation_snapshot) = implementation
+        kernel_reference, kernel_raw = _kernel_reference(kernel)
+        predicate_plan = [
+            {
+                "predicate_id": "parent_receipt_contract",
+                "cost_class": "C0_contract_bytes",
+                "depends_on": [],
+                "proposition": (
+                    "exact-positive-fusion-parent-receipt-and-child-bytes@v1"),
+            },
+            {
+                "predicate_id": "parent_nf_binding",
+                "cost_class": "C0_contract_bytes",
+                "depends_on": ["parent_receipt_contract"],
+                "proposition": "exact-child-to-parent-nf-coordinate-binding@v1",
+            },
+            {
+                "predicate_id": "braided_coherence",
+                "cost_class": "C5_child_profile",
+                "depends_on": ["parent_nf_binding"],
+                "proposition": "exact-braided-fusion-category-child-validity@v1",
+            },
+        ]
+        contract_evidence = [
+            child_reference, parent_reference, parent_receipt_reference,
+            kernel_reference,
+        ]
+        kernel_evidence = [kernel_reference]
+        if batch_evidence is not None:
+            batch_reference, batch_raw = batch_evidence
+            contract_evidence.append(batch_reference)
+            kernel_evidence.append(batch_reference)
+        for references in (contract_evidence, kernel_evidence):
+            references.sort(key=lambda reference: reference["artifact_id"])
+            if len({ref["artifact_id"] for ref in references}) != len(references):
+                raise BraidedChildRejected(
+                    "braided-child evidence identity repeated")
+        execution_trace = [{
+            "predicate_id": "parent_receipt_contract",
+            "outcome": kernel["contract"]["outcome"],
+            "evidence_artifacts": contract_evidence,
+        }]
+        if kernel["contract"]["outcome"] == "PROVED":
+            execution_trace.append({
+                "predicate_id": "parent_nf_binding",
+                "outcome": kernel["parent_binding"]["outcome"],
+                "evidence_artifacts": kernel_evidence,
+            })
+        if kernel["parent_binding"] is not None and kernel[
+                "parent_binding"]["outcome"] == "PROVED":
+            execution_trace.append({
+                "predicate_id": "braided_coherence",
+                "outcome": kernel["braided"]["outcome"],
+                "evidence_artifacts": kernel_evidence,
+            })
+        receipt = CONTRACT.build_dependent_object_receipt(
+            subject=child_reference,
+            proposition_profile=PROPOSITION_PROFILE,
+            verification_route_profile=verification_route_profile,
+            runtime_contract=runtime_reference,
+            implementation=implementation_reference,
+            component_closure=component_closure,
+            parent_receipt_ids=[parent_receipt["receipt_id"]],
+            predicate_plan=predicate_plan,
+            execution_trace=execution_trace,
+            outcome=kernel["outcome"],
+            fresh_process=fresh_process)
+
+        artifacts = {}
+        for artifact_id in parent_execution.artifact_ids:
+            _put_artifact(
+                artifacts, artifact_id,
+                parent_execution.artifact_bytes(artifact_id))
+        bindings = [
+            (parent_reference,
+             artifacts[parent_reference["artifact_id"]]),
+            (parent_receipt_reference,
+             artifacts[parent_receipt_reference["artifact_id"]]),
+            (child_reference, child_raw),
+            (runtime_reference, runtime_raw),
+            (implementation_reference, implementation_raw),
+            (kernel_reference, kernel_raw),
+            *((row["artifact"], implementation_snapshot[row["logical_name"]])
+              for row in implementation["body"]["components"]),
+        ]
+        if batch_evidence is not None:
+            bindings.append(batch_evidence)
+        for reference, raw in bindings:
+            CONTRACT.validate_artifact_reference(reference)
+            if CONTRACT.artifact_reference(
+                    reference["artifact_id"], reference["artifact_schema"],
+                    raw, media_type=reference["media_type"]) != reference:
+                raise BraidedChildRejected(
+                    "braided-child evidence bytes differ from their reference")
+            _put_artifact(artifacts, reference["artifact_id"], raw)
+        receipt_raw = CI.canonical_bytes(receipt)
+        receipt_reference = CONTRACT.document_reference(receipt)
+        _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
+        return cls(receipt_raw, artifacts)
+
 
 def execute_braided_child_presentation(
         parent_execution, child_reference, child_raw, *, environment=None):
     """Check one complete R child while consuming, not replaying, its F parent."""
-    (
-        parent_receipt, parent_receipt_reference, parent_receipt_raw,
-        parent_reference, parent_raw,
-    ) = _validate_parent_execution(parent_execution)
+    parent_state = _validate_parent_execution(parent_execution)
+    _, _, parent_receipt_raw, _, parent_raw = parent_state
     if not isinstance(child_raw, bytes):
         raise BraidedChildRejected("braided-child subject bytes are not frozen")
     try:
@@ -523,84 +638,11 @@ def execute_braided_child_presentation(
         implementation_snapshot=implementation_snapshot,
         environment=scientific_environment)
     validate_braided_child_kernel(kernel)
-    kernel_reference, kernel_raw = _kernel_reference(kernel)
-
-    predicate_plan = [
-        {
-            "predicate_id": "parent_receipt_contract",
-            "cost_class": "C0_contract_bytes",
-            "depends_on": [],
-            "proposition": (
-                "exact-positive-fusion-parent-receipt-and-child-bytes@v1"),
-        },
-        {
-            "predicate_id": "parent_nf_binding",
-            "cost_class": "C0_contract_bytes",
-            "depends_on": ["parent_receipt_contract"],
-            "proposition": "exact-child-to-parent-nf-coordinate-binding@v1",
-        },
-        {
-            "predicate_id": "braided_coherence",
-            "cost_class": "C5_child_profile",
-            "depends_on": ["parent_nf_binding"],
-            "proposition": "exact-braided-fusion-category-child-validity@v1",
-        },
-    ]
-    contract_evidence = sorted(
-        [
-            child_reference, parent_reference, parent_receipt_reference,
-            kernel_reference,
-        ],
-        key=lambda reference: reference["artifact_id"])
-    execution_trace = [{
-        "predicate_id": "parent_receipt_contract",
-        "outcome": kernel["contract"]["outcome"],
-        "evidence_artifacts": contract_evidence,
-    }]
-    if kernel["contract"]["outcome"] == "PROVED":
-        execution_trace.append({
-            "predicate_id": "parent_nf_binding",
-            "outcome": kernel["parent_binding"]["outcome"],
-            "evidence_artifacts": [kernel_reference],
-        })
-    if kernel["parent_binding"] is not None and kernel[
-            "parent_binding"]["outcome"] == "PROVED":
-        execution_trace.append({
-            "predicate_id": "braided_coherence",
-            "outcome": kernel["braided"]["outcome"],
-            "evidence_artifacts": [kernel_reference],
-        })
-    receipt = CONTRACT.build_dependent_object_receipt(
-        subject=child_reference,
-        proposition_profile=PROPOSITION_PROFILE,
+    return BraidedChildExecution.from_validated_kernel(
+        parent_execution, parent_state, (child_reference, child_raw), kernel,
+        runtime=(runtime_reference, runtime_raw),
+        implementation=(implementation, implementation_raw,
+                        implementation_reference, component_closure,
+                        implementation_snapshot),
         verification_route_profile=VERIFICATION_ROUTE_PROFILE,
-        runtime_contract=runtime_reference,
-        implementation=implementation_reference,
-        component_closure=component_closure,
-        parent_receipt_ids=[parent_receipt["receipt_id"]],
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=kernel["outcome"],
         fresh_process=True)
-
-    artifacts = {}
-    for artifact_id in parent_execution.artifact_ids:
-        _put_artifact(
-            artifacts, artifact_id,
-            parent_execution.artifact_bytes(artifact_id))
-    _put_artifact(artifacts, child_reference["artifact_id"], child_raw)
-    _put_artifact(
-        artifacts, runtime_reference["artifact_id"], runtime_raw)
-    _put_artifact(
-        artifacts, implementation_reference["artifact_id"],
-        implementation_raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    _put_artifact(
-        artifacts, kernel_reference["artifact_id"], kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return BraidedChildExecution(receipt_raw, artifacts)

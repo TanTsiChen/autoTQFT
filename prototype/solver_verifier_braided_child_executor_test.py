@@ -67,6 +67,41 @@ def _exercise_progress_transport():
         CHILD._JULIA_SNAPSHOT_FILES)
 
 
+def _assembly_roundtrip(parent, execution):
+    """Whole dependent results reopen and assemble without another kernel."""
+    body = execution.receipt["body"]
+    raw = lambda ref: execution.artifact_bytes(ref["artifact_id"])
+    implementation_raw = raw(body["implementation"])
+    implementation = CI.loads_exact_json(implementation_raw.decode("utf-8"))
+    kernel_ref = next(ref for row in body["execution_trace"]
+                      for ref in row["evidence_artifacts"]
+                      if ref["artifact_schema"] == CHILD.KERNEL_SCHEMA)
+    arguments = dict(
+        runtime=(body["runtime_contract"], raw(body["runtime_contract"])),
+        implementation=(implementation, implementation_raw,
+                        body["implementation"], body["component_closure"],
+                        {row["logical_name"]: raw(row["artifact"])
+                         for row in implementation["body"]["components"]}),
+        verification_route_profile=body["verification_route_profile"],
+        fresh_process=body["fresh_process"])
+    parent_state = CHILD._validate_parent_execution(parent)
+    subject = body["subject"], raw(body["subject"])
+    kernel = CI.loads_exact_json(raw(kernel_ref).decode("utf-8"))
+    rebuild = lambda **changes: CHILD.BraidedChildExecution.from_validated_kernel(
+        parent, parent_state, subject, kernel, **(arguments | changes))
+    rebuilt = rebuild()
+    assert rebuilt.artifact_ids == execution.artifact_ids
+    assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key)
+               for key in execution.artifact_ids)
+    rejects(lambda: rebuild(runtime=(body["runtime_contract"], b"{}")),
+            "changed runtime evidence in assembly")
+    rejects(lambda: rebuild(batch_evidence=(kernel_ref, raw(kernel_ref))),
+            "repeated batch evidence identity")
+    rejects(lambda: rebuild(batch_evidence=(
+        CONTRACT.artifact_reference("assembly-batch", "test-batch@v1", b"{}"),
+        b"changed")), "batch evidence bytes outside their reference")
+
+
 def main():
     _exercise_progress_transport()
     fixture = os.path.join(
@@ -193,6 +228,9 @@ def main():
     ] == [
         "parent_receipt_contract", "parent_nf_binding",
         "braided_coherence"]
+
+    for result in (execution, changed_f_execution, bad_r_execution):
+        _assembly_roundtrip(parent, result)
 
     rejects(
         lambda: CHILD.execute_braided_child_presentation(

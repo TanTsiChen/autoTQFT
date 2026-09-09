@@ -47,10 +47,18 @@ post-publication reload. Outcome/owner/certificate/frontier disagreement,
 missing data, derived artifacts smuggled into the v1 input, corruption and
 pre-root selection reject. Focused archive and real causal F/R controls pass.
 This cut removes two executable files and 473 net source lines; it is not a
-category-solver speedup or completion of repository contraction. Final native
-atlas/R-family archive, persistent-worker and frozen G0/G1 qualification are
-pending. The next whole-consumer review is the causal attempt's selection,
-verification and terminal-reopen chain, not another compatibility wrapper.
+category-solver speedup or completion of repository contraction. Final
+qualification of `4ad44332` passes in `normal-return-cut-4QOv4U`: native
+atlas/R-family proposal/verification/archive controls in 156.28 seconds,
+persistent causal F/R and worker-loss controls in 48.26 seconds, and G0/G1 in
+261.11 seconds. Peak measured RSS is 2,904,244,224 bytes, with zero swaps.
+All 668 executable sources and both Julia dependency files match that frozen
+qualification; later prose/ledger changes do not rerun or remint mathematics.
+The qualification worker and watcher have ended. Next review the whole causal
+attempt selection/verification/terminal-reopen chain; its current reader
+reconstructs the same loaded batch both for state and for a handle. Any cut
+must preserve the physical intent/terminal/batch join and immutable
+transaction boundary, not introduce another compatibility wrapper.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -179,7 +187,7 @@ Five duplicate containers and their byte/component collectors are removed;
 source-blind environments use the existing verification firewall. The separate
 mathematical executors, predicates and byte formats remain. Including new
 controls and a proof-join repair, that Python cluster removed 201 net lines.
-The current cut removes the separate empty-domain input module, sharing the
+The preceding domain cut removed the separate empty-domain input module, sharing the
 existing solution-domain owner and one frozen byte container. It retains both
 old schemas, explicit nonempty/empty propositions and archival bindings;
 quotient-family references reject empty-domain envelopes. No compatibility
@@ -226,7 +234,7 @@ The preceding complete R4/F/R/empty comparison passed in 759.80 seconds,
 with all 15 coverage kernels, three R4 SP2 identities and the global F-quotient
 kernel unchanged. Its final candidate-writer comparison passed 321 cases and
 five complete kernels; G0/G1 passed in 350.47 seconds in
-`covered-final-TD6JO7`. Those workers ended, and the current cut is separately
+`covered-final-TD6JO7`. Those workers ended, and the later domain cut was separately
 qualified rather than inheriting their source bindings. Old C2 and three R4
 object roots reopen again under current code with processes forbidden and
 108 files unchanged.
@@ -730,6 +738,13 @@ visible watcher. Complete generation, ordinary category verification, scoped
 identity and retention remain open. The preflight is not a category, a
 full-path speedup or a reason to add another arithmetic route. Completed
 construction artifacts, once returned, feed verification without reconstruction.
+During rho-image construction, a one-second native sample contained 748 of
+829 main-thread samples in `qqbar_binary_op`, predominantly polynomial
+factorization. This is a local stack observation, not a whole-run percentage.
+The paired coefficient implementation evaluates both QQBar and field images,
+including conjugates. Review repeated derived products and phase grouping at
+the complete rho-block boundary before changing arithmetic; do not optimize
+the already bounded coefficient extension or hot-patch the active source.
 
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:
 

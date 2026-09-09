@@ -95,7 +95,11 @@ enumeration closure.
    The actual Cuntz coefficient extension and internal-progress preflight now
    pass. One complete N/F consumer is running from a frozen heavy-task copy; its
    full phase costs, not another optional field microbenchmark, select any
-   subsequent mathematical optimization.
+   subsequent mathematical optimization. Current rho-image observations point
+   to repeated QQBar derived products/factorization. A phase-grouping or
+   checked-field change first needs complete rho-block equality and cost,
+   then full construction/verification evidence; an isolated sample is not a
+   whole-path speedup or permission to omit a relation.
    Neither algebraic quotient dimension nor a source root is a category count.
    Keep real-root and excluded-stratum accounting explicit. Do not repeat the
    unfinished dense full-source row-space probe or transplant Z14's
@@ -151,10 +155,14 @@ enumeration closure.
    existing archive owner. Its standalone bridge wrapper is retired, while
    both wire versions, complete occurrence accounting and historical reads
    remain. Whole-byte/selection differentials and physical archive controls
-   pass; finish actual native atlas/R-family and persistent consumers plus
-   frozen G0/G1 before closing the cut. Then review the whole causal-attempt
+   pass, as do actual native atlas/R-family and persistent consumers plus
+   frozen G0/G1. This bounded cut is closed. Next review the whole causal-attempt
    selection/verification/terminal-reopen chain for repeated reconstruction;
    distinguish a reused immutable transaction from a new physical read.
+   The existing reader's state/handle construction repeats reconstruction of
+   the same loaded batch; measure the whole causal consumer and retain all
+   intent/terminal joins before removing that work. Do not make a new wrapper
+   or a cached-handle authority out of the optimization.
    Retain every raw occurrence, failure disposition and historical read.
    A cut must remove a complete obsolete consumer or duplicate owner, not
    start a helper-by-helper migration or new evidence framework.

@@ -13,7 +13,7 @@ from functools import lru_cache
 
 import jsonschema
 
-import exact_runtime_attestation as V1
+from autotqft.backends import exact_runtime as V1
 
 
 SCHEMA = "exact-runtime-attestation@v2"
@@ -51,13 +51,7 @@ def _load_schema():
 
 
 def _surrogate(body):
-    return {
-        "schema": V1.SCHEMA,
-        "attestation_id": V1._attestation_id(
-            BASE_VALIDATION_CONTEXT, body),
-        "observation_context": BASE_VALIDATION_CONTEXT,
-        "body": body,
-    }
+    return V1.bind_observation(body, BASE_VALIDATION_CONTEXT)
 
 
 def _validate_envelope(attestation):

@@ -17,7 +17,7 @@ import jsonschema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
@@ -74,7 +74,7 @@ _COMPONENT_FILES = (
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
-    "prototype/exact_runtime_attestation.py",
+    "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/jl/scientific_scalar_braiding_quotient_driver.jl",

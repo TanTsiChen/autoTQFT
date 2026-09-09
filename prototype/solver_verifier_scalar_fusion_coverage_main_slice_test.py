@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_scalar_fusion_coverage_atlas_test as ATLAS

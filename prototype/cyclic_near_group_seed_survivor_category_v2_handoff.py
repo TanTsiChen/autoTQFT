@@ -26,7 +26,7 @@ import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
 import cyclic_near_group_seed_survivor_verification as SURVIVOR
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
 import solver_verifier_contract as CONTRACT

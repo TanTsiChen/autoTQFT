@@ -29,7 +29,7 @@ import canonical_identity as CI
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 
 RANK4 = COHORT.BoundedCohortRunner(4)

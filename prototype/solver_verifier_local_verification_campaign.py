@@ -15,7 +15,7 @@ import tempfile
 import time
 
 import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_batch as LOCAL
@@ -167,8 +167,8 @@ def _implementation_snapshot():
         "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
         "components": rows,
         "one_implementation_snapshot_per_worker": True,
-        "runtime_observations_per_worker": 2,
-        "one_runtime_observation_per_verifier_context": True,
+        "runtime_observations_per_worker": 1,
+        "one_runtime_observation_per_verifier_context": False,
         "one_julia_process_per_worker": True,
         "multiple_separately_bound_immutable_batches": True,
         "fresh_process_per_batch": False,
@@ -328,18 +328,19 @@ class LocalVerificationCampaignSession:
             self._runtime_references = {}
             self._runtime_raws = {}
             started = time.perf_counter_ns()
+            observed = RUNTIME.observe(
+                self._environment, observation_context=LOCAL.PRIMARY_CONTEXT,
+                operational_timeout_seconds=None, repo=_REPO)
+            self._telemetry["runtime_observation_count"] = 1
+            self._telemetry["runtime_attestation_process_launch_count"] = 1
             for runtime_mode, context in (
                     ("primary", LOCAL.PRIMARY_CONTEXT),
                     ("braided_child", LOCAL.CHILD_CONTEXT)):
-                runtime = RUNTIME.observe(
-                    self._environment, observation_context=context,
-                    operational_timeout_seconds=None, repo=_REPO)
+                runtime = RUNTIME.bind_observation(observed["body"], context)
+                RUNTIME.validate_live(runtime, repo=_REPO, expected_context=context)
                 reference, raw = LOCAL._runtime_reference(runtime)
                 self._runtime_references[runtime_mode] = reference
                 self._runtime_raws[runtime_mode] = raw
-                self._telemetry["runtime_observation_count"] += 1
-                self._telemetry[
-                    "runtime_attestation_process_launch_count"] += 1
             self._telemetry["runtime_observation_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._temporary = tempfile.TemporaryDirectory(

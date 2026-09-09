@@ -1,13 +1,14 @@
 """Focused portability and fail-closed tests for exact runtime evidence."""
 
 import copy
+import hashlib
 import json
 import math
 import os
 import shutil
 import tempfile
 
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,8 +24,8 @@ def _must_fail(action):
 
 
 def _rehash(attestation):
-    attestation["attestation_id"] = RUNTIME._attestation_id(
-        attestation["observation_context"], attestation["body"])
+    attestation["attestation_id"] = RUNTIME.bind_observation(
+        attestation["body"], attestation["observation_context"])["attestation_id"]
     return attestation
 
 
@@ -103,8 +104,8 @@ def main():
     assert solver["attestation_id"] != braiding_coverage["attestation_id"]
     assert solver["attestation_id"] != scalar_quotient["attestation_id"]
     assert solver["attestation_id"] != braiding_quotient["attestation_id"]
-    assert RUNTIME.canonical_digest(solver) != (
-        RUNTIME.canonical_digest(replay))
+    assert hashlib.sha256(RUNTIME.CI.canonical_bytes(solver)).digest() != (
+        hashlib.sha256(RUNTIME.CI.canonical_bytes(replay)).digest())
 
     # Persisted evidence contains stable logical identity and hashes, never
     # machine-local executable/project/depot paths.
@@ -144,6 +145,18 @@ def main():
     _rehash(other_python)
     RUNTIME.validate_recorded(other_python, repo=REPO)
     _must_fail(lambda: RUNTIME.validate_live(other_python, repo=REPO))
+    _must_fail(lambda: RUNTIME.validate_live(
+        solver, repo=REPO, expected_context="archived_proposal_batch_primary_process"))
+    _must_fail(lambda: RUNTIME.validate_recorded(solver, repo=REPO, required_keys=[]))
+    shared = [RUNTIME.bind_observation(solver["body"], context) for context in (
+        "archived_proposal_batch_primary_process", "archived_proposal_batch_braided_child_process")]
+    assert shared[0]["body"] == shared[1]["body"] == solver["body"]
+    assert shared[0]["attestation_id"] != shared[1]["attestation_id"]
+    for document in shared:
+        RUNTIME.validate_live(document, repo=REPO, expected_context=document["observation_context"])
+    shared[0]["body"]["python_runtime"]["version"] = "3.99.1"
+    assert shared[1]["body"] == solver["body"]
+    _must_fail(lambda: RUNTIME.validate_recorded(shared[0], repo=REPO))
 
     for invalid_timeout in (
             True, False, 0, -1, math.nan, math.inf, -math.inf, "1"):

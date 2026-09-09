@@ -217,7 +217,6 @@ prototype/discovery_candidate_context.py,claim-scoped
 prototype/discovery_claims.py,claim-scoped
 prototype/discovery_claims_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
-prototype/exact_runtime_attestation.py,claim-scoped
 prototype/exact_runtime_attestation_test.py,claim-scoped
 prototype/exact_runtime_attestation_v2.py,claim-scoped
 prototype/exact_runtime_attestation_v2_test.py,claim-scoped

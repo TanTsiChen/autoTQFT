@@ -21,7 +21,7 @@ import tempfile
 
 import canonical_identity as CI
 import candidate_equivalence as CANDIDATE_EQUIVALENCE
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR_CONTRACT
 
@@ -69,7 +69,8 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/canonical_identity.py",
     "prototype/candidate_equivalence.py",
-    "prototype/exact_runtime_attestation.py",
+    "prototype/autotqft/backends/exact_runtime.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/discovery_campaign.py",
     "prototype/theory_boundary_registry.json",

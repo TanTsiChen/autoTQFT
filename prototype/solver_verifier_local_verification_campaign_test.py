@@ -101,9 +101,9 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
             implementation_reference["artifact_id"]).decode("utf-8"))
     implementation_body = implementation["body"]
     assert implementation_body["one_julia_process_per_worker"] is True
-    assert implementation_body["runtime_observations_per_worker"] == 2
+    assert implementation_body["runtime_observations_per_worker"] == 1
     assert implementation_body[
-        "one_runtime_observation_per_verifier_context"] is True
+        "one_runtime_observation_per_verifier_context"] is False
     assert implementation_body["multiple_separately_bound_immutable_batches"] is True
     assert implementation_body["fresh_process_per_batch"] is False
     assert implementation_body["exact_n_domain_reuse_across_batches"] is False
@@ -157,7 +157,7 @@ def _instrumented_session():
     assert counts == {
         "implementation_snapshot": 1,
         "snapshot_write": 1,
-        "runtime_observation": 2,
+        "runtime_observation": 1,
         "worker_launch": 1,
     }
     return session
@@ -175,8 +175,8 @@ def _assert_telemetry(telemetry, *, batch_count, primary_count, child_count):
         type(value) is int and value >= 0
         for value in telemetry["result_outcome_counts"].values())
     assert telemetry["implementation_snapshot_count"] == 1
-    assert telemetry["runtime_observation_count"] == 2
-    assert telemetry["runtime_attestation_process_launch_count"] == 2
+    assert telemetry["runtime_observation_count"] == 1
+    assert telemetry["runtime_attestation_process_launch_count"] == 1
     assert telemetry["runtime_attestation_file_write_count"] == 2
     assert telemetry["worker_process_launch_attempt_count"] == 1
     assert telemetry["worker_process_started_count"] == 1
@@ -239,10 +239,16 @@ def main():
     )
 
     # Two immutable batches share exactly one implementation snapshot and
-    # Julia process.  The worker binds one runtime observation for each of its
-    # primary and child contexts.  The batches do not share a C1 verdict: each
+    # Julia process. One observation has separately bound primary and child
+    # contexts. The batches do not share a C1 verdict: each
     # accounts for its own complete N and F proof.
     session = _instrumented_session()
+    runtime_rows = {mode: CI.loads_exact_json(raw.decode("utf-8"))
+                    for mode, raw in session._runtime_raws.items()}
+    assert runtime_rows["primary"]["body"] == runtime_rows["braided_child"]["body"]
+    assert runtime_rows["primary"]["observation_context"] == CAMPAIGN.LOCAL.PRIMARY_CONTEXT
+    assert runtime_rows["braided_child"]["observation_context"] == CAMPAIGN.LOCAL.CHILD_CONTEXT
+    assert runtime_rows["primary"]["attestation_id"] != runtime_rows["braided_child"]["attestation_id"]
     assert not (
         set(OBJECT.VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
         set(session._environment))

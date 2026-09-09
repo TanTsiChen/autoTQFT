@@ -73,7 +73,7 @@ _PARENT_PATH = re.compile(
     r"^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/(?:(?:inputs/model)|outputs)/"
     r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$")
 _PAYLOAD_PATH = re.compile(
-    r"^(lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/([a-z0-9][a-z0-9._-]*))/outputs/sos/([a-z0-9_]+\.json)$")
+    r"^(lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/([a-z0-9][a-z0-9._-]*))/outputs/sos(?:/attempts/([0-9]{3}))?/([a-z0-9_]+\.json)$")
 _IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 _ARTIFACT_TYPE = re.compile(r"^[a-z0-9][a-z0-9-]*-v[0-9]+$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -189,6 +189,18 @@ def _decimal_pair(value, field) -> dict[str, str]:
     return {"lower": value.decimal_lower_bound(DECIMAL_DIGITS), "upper": value.decimal_upper_bound(DECIMAL_DIGITS)}
 
 
+def sos_output_directory(run_directory, attempt_id=None):
+    """One common output or one immutable, numbered SOS attempt beneath it."""
+    if not isinstance(run_directory, str) or not _RUN_DIRECTORY.fullmatch(run_directory):
+        _reject("invalid SOS run directory")
+    output = run_directory + "/outputs/sos"
+    if attempt_id is not None:
+        if type(attempt_id) is not str or not re.fullmatch(r"[0-9]{3}", attempt_id) or int(attempt_id) == 0:
+            _reject("SOS attempt identifier must be 001 through 999")
+        output += "/attempts/" + attempt_id
+    return output
+
+
 def emit_energy_bound_artifact(
     *,
     run_id: str,
@@ -203,6 +215,7 @@ def emit_energy_bound_artifact(
     numerical_controls: Sequence[Mapping[str, object]] = (),
     implementation_source_sha256: str | None = None,
     limitations: Sequence[str] = (),
+    attempt_id: str | None = None,
 ) -> tuple[dict[str, object], dict[str, bytes]]:
     """Build the envelope and the canonical payload bytes keyed by repository-relative path.
 
@@ -266,7 +279,7 @@ def emit_energy_bound_artifact(
         "refuted_estimate_indices": refuted,
         "note": CONSISTENCY_NOTE,
     }
-    output_root = run_directory + "/outputs/sos"
+    output_root = sos_output_directory(run_directory, attempt_id)
     documents = {"sos_problem": problem, "sos_certificate": certificate, "sos_receipt": fresh,
                  "sos_brackets": {"schema": BRACKET_LIST_SCHEMA, "brackets": brackets}}
     payload_documents = {role: (output_root + "/" + PAYLOAD_FILES[role], documents[role]) for role in PAYLOAD_ROLES}
@@ -351,6 +364,7 @@ def write_payloads(repository_root: os.PathLike | str, envelope: dict[str, objec
         match = _PAYLOAD_PATH.fullmatch(relative)
         if match is None or match.group(2) != envelope["run_id"]:
             _reject("payload path is not an SOS output path of this run: " + relative)
+        sos_output_directory(match.group(1), match.group(3))
         if relative not in payload_bytes:
             _reject("no payload bytes supplied for " + relative)
         data = payload_bytes[relative]
@@ -395,10 +409,11 @@ def _payload_paths(envelope: dict[str, object]) -> dict[str, str]:
         match = _PAYLOAD_PATH.fullmatch(payload["path"])
         if match is None:
             _reject("payload path is not a lattice_numerics SOS output path: " + payload["path"])
-        run_directory, run_segment, file_name = match.groups()
+        run_directory, run_segment, attempt_id, file_name = match.groups()
+        sos_output_directory(run_directory, attempt_id)
         if run_segment != envelope["run_id"] or file_name != PAYLOAD_FILES[payload["role"]] or payload["media_type"] != "application/json":
             _reject("payload %s has a run, file name, or media type that does not match the artifact" % payload["role"])
-        run_directories.add(run_directory)
+        run_directories.add((run_directory, attempt_id))
         paths[payload["role"]] = payload["path"]
     if len(run_directories) != 1:
         _reject("payloads must share one run directory")
@@ -683,7 +698,7 @@ def write_run_metadata(root, relative, document):
 
 def run_sos_stage(root, config_path, *, hamiltonian_path=None, scope_path=None, reference_path=None,
                   levels=("auto",), operator_algebra="auto", translation_shape=None,
-                  target_total_error="1e-4", method_budget=None, solver_options=None):
+                  target_total_error="1e-4", method_budget=None, solver_options=None, attempt_id=None):
     """Execute SOS in the existing ED/DMRG run, producing its typed artifact and sidecar.
 
     Reference data are opened only after the bound has been constructed and
@@ -695,11 +710,18 @@ def run_sos_stage(root, config_path, *, hamiltonian_path=None, scope_path=None, 
     root = Path(root).resolve()
     config, h, scope, inputs = load_run_inputs(root, config_path,
         hamiltonian_path=hamiltonian_path, scope_path=scope_path)
+    execution_budget = config.get("solver", {}).get("sos_budget")
+    if attempt_id is None and execution_budget is not None:
+        import sos_budget_candidate as BUDGET
+        return BUDGET.run_sos_budget(root, config_path, execution_budget=execution_budget,
+            hamiltonian_path=hamiltonian_path, scope_path=scope_path, reference_path=reference_path,
+            levels=levels, operator_algebra=operator_algebra, translation_shape=translation_shape,
+            target_total_error=target_total_error, method_budget=method_budget, solver_options=solver_options)
     run = config["run"]["run_directory"]
-    output = run + "/outputs/sos"
+    output = sos_output_directory(run, attempt_id)
     output_path = run_file(root, output)
     for declared in config["outputs"].values():
-        if declared["artifact_type"] == ARTIFACT_TYPE and declared["metadata_path"] != output + "/energy_bound.json":
+        if declared["artifact_type"] == ARTIFACT_TYPE and declared["metadata_path"] != sos_output_directory(run) + "/energy_bound.json":
             _reject("declared SOS artifact path differs from the common stage output path")
     checkout = Path(__file__).resolve().parents[1]
     if (output_path.resolve() == checkout or checkout in output_path.resolve().parents
@@ -783,7 +805,7 @@ def run_sos_stage(root, config_path, *, hamiltonian_path=None, scope_path=None, 
         envelope, payloads = emit_energy_bound_artifact(
             run_id=config["run"]["run_id"], run_directory=run, hamiltonian=h,
             problem=docs["problem"], certificate=docs["certificate"], receipt=docs["receipt"],
-            upper_evidence=upper, residuals=residuals, parent_artifacts=parents,
+            upper_evidence=upper, residuals=residuals, parent_artifacts=parents, attempt_id=attempt_id,
             numerical_controls=[{"name": "selected_sos_level", "semantic_role": "search_control",
                                  "value": best["level"]}])
         if envelope["status"] != "PASS" or envelope["data"]["certified_lower_bound"] is None:
@@ -837,10 +859,39 @@ def main(argv=None):
     parser.add_argument("--solver-tolerance", type=float)
     parser.add_argument("--solver-max-iterations", type=int)
     parser.add_argument("--denominator-limit", type=int)
+    parser.add_argument("--wall-seconds", type=float, help="total SOS execution budget; enables bounded sequential attempts")
+    parser.add_argument("--attempt-seconds", type=float, help="maximum seconds for each complete construction/export attempt")
+    parser.add_argument("--memory-mib", type=float, help="sampled worker process-group RSS stop threshold")
+    parser.add_argument("--threads", type=int, help="numerical thread limit per SOS worker")
+    parser.add_argument("--max-attempts", type=int, help="maximum complete SOS attempts, including a cheap baseline")
     parser.add_argument("--plan-only", action="store_true", help="validate inputs and print selection without running algebra")
     args = parser.parse_args(argv)
     budget = {key: getattr(args, key) for key in ("max_particle_dimension", "max_pauli_words", "max_basis_words")}
     shape = tuple(map(int, args.translation_shape.split("x"))) if args.translation_shape else None
+    config, _, _, _ = load_run_inputs(args.root, args.config,
+                                     hamiltonian_path=args.hamiltonian, scope_path=args.scope)
+    execution = dict(config.get("solver", {}).get("sos_budget", {}))
+    execution.update({key: getattr(args, key) for key in
+                      ("wall_seconds", "attempt_seconds", "memory_mib", "threads", "max_attempts")
+                      if getattr(args, key) is not None})
+    if execution:
+        import sos_budget_candidate as BUDGET
+        result = BUDGET.run_sos_budget(args.root, args.config,
+            execution_budget=execution, plan_only=args.plan_only,
+            hamiltonian_path=args.hamiltonian, scope_path=args.scope,
+            reference_path=args.reference, levels=tuple(args.levels.split(",")),
+            operator_algebra=args.operator_algebra, translation_shape=shape,
+            target_total_error=args.target_total_error, method_budget=budget,
+            solver_options={key: getattr(args, key) for key in
+                            ("solver", "solver_tolerance", "solver_max_iterations", "denominator_limit")
+                            if getattr(args, key) is not None})
+        print(json.dumps(result if args.plan_only else {key: result[key] for key in
+                         ("run", "selection", "comparison", "timing", "artifacts", "budget", "schedule")}, indent=2))
+        if args.plan_only:
+            return 0
+        if result["run"]["status"] != "COMPLETED":
+            return 1
+        return 2 if args.reference and result["comparison"]["status"] != "WITHIN_TARGET" else 0
     if args.plan_only:
         import sos_dmrg_comparison_candidate as C
         _, h, scope, _ = load_run_inputs(args.root, args.config, hamiltonian_path=args.hamiltonian, scope_path=args.scope)

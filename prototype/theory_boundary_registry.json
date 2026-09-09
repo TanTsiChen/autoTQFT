@@ -3199,6 +3199,51 @@
         "insufficient basis budget chooses an explicit termwise bound",
         "invalid inferred translations fall back and explicit invalid translations are rejected"
       ]
+    },
+    {
+      "id": "sos_execution_budget",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "SOS-only wall-time, sampled process-group RSS, thread and attempt controls stop execution without weakening a complete exact certificate.",
+      "current_scope": "One finite model/run configuration, sequential immutable SOS attempts, preserved best completed bound, no partial-state resume or cross-method scheduling.",
+      "locations": [
+        "prototype/sos_budget_candidate.py",
+        "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+        "prototype/sdp_numerical_backend_candidate.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--wall-seconds"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--attempt-seconds"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--memory-mib"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--threads"
+        },
+        {
+          "path": "prototype/lattice_numerics_energy_bound_bridge_candidate.py",
+          "token": "--max-attempts"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A resource stop, worker failure or insufficient retry budget is nonterminal for the requested computation and never certifies target precision. Earlier fully verified immutable lower bounds remain valid.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain completed exact bounds, disclose the stop and measured cost, and plan any stronger or longer SOS attempt explicitly within its next declared budget.",
+      "required_tests": [
+        "real process-group deadline and descendant cleanup",
+        "sampled memory stop and monitor failure remain nonterminal",
+        "best complete exact artifact survives a later timeout or failure",
+        "tampered or mixed-attempt results reject",
+        "common run budget flags and no-write planning"
+      ]
     }
   ]
 }

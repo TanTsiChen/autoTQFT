@@ -1174,7 +1174,7 @@ def select_sos_method(hamiltonian, *, scope=None, operator_algebra="auto", trans
                 controls["solver"] = "SCS"
         return selected("sdp-u1-car-degree-2" if degree == 2 else "sdp-u1-car-occupation-pairs",
                         "CAR-informed fixed-degree hierarchy within the declared basis budget", controls)
-    weight = 2 if 1 + 3 * n + 9 * math.comb(n, 2) <= max_basis_words else 1
+    weight = min(n, 2 if 1 + 3 * n + 9 * math.comb(n, 2) <= max_basis_words else 1)
     if 1 + 3 * n > max_basis_words:
         return selected("termwise", "weight-one global basis exceeds resource budget; explicit termwise lower bound")
     controls = {"solver_tolerance": 1e-8, "denominator_limit": 10 ** 9}
@@ -1192,7 +1192,7 @@ def select_sos_method(hamiltonian, *, scope=None, operator_algebra="auto", trans
 def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("auto",), denominator_limit=None,
             solver=None, real_gram=None, solver_tolerance=None, solver_max_iterations=50_000, solver_progress=False,
             translation_shape=None, translation_algebra="auto", sparse_multipliers=False, real_momentum_irreps=False,
-            sector_diagonal_repair=False, proposal_directory: Path | None = None, method_budget=None):
+            sector_diagonal_repair=False, proposal_directory: Path | None = None, method_budget=None, solver_threads=None):
     """Exact certified bounds per requested level; unreplayed SDP objectives are reported separately.
 
     Every entry retains the exact problem, certificate, and receipt under ``exact`` (the
@@ -1203,6 +1203,8 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("auto",), denom
         selection = select_sos_method(hamiltonian, scope=scope, operator_algebra=translation_algebra,
                                      translation_shape=translation_shape, **(method_budget or {}))
         controls = dict(selection["controls"])
+        if solver_threads is not None:
+            controls["solver_threads"] = solver_threads
         for key, value in (("denominator_limit", denominator_limit), ("solver", solver),
                            ("real_gram", real_gram), ("solver_tolerance", solver_tolerance)):
             if value is not None:
@@ -1491,7 +1493,7 @@ def run_sos(hamiltonian, *, scope=None, levels: Sequence[str] = ("auto",), denom
                     level, len(block_sizes), max(block_sizes), entry["basis_word_count"], cone_entries, use_real_gram, chosen))
                 solve_started = time.time()
                 proposal = NB.solve_relaxation(problem, hamiltonian, solver=chosen, solver_tolerance=tolerance,
-                                               solver_max_iterations=solver_max_iterations, real_gram=use_real_gram,
+                                               solver_max_iterations=solver_max_iterations, real_gram=use_real_gram, solver_threads=solver_threads,
                                                solver_progress=solver_progress,
                                                translation_shape=translation_shape,
                                                translation_algebra=translation_algebra, su2_graded=su2_level,

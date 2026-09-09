@@ -638,6 +638,8 @@ prototype/solver_verifier_solution_domain.py,claim-scoped
 prototype/solver_verifier_solution_domain_test.py,claim-scoped
 prototype/solver_verifier_three_database_reference_scope.py,claim-scoped
 prototype/solver_verifier_three_database_reference_scope_test.py,claim-scoped
+prototype/sos_budget_candidate.py,claim-scoped
+prototype/sos_budget_candidate_test.py,claim-scoped
 prototype/sos_dmrg_comparison_candidate.py,claim-scoped
 prototype/sos_dmrg_comparison_candidate_test.py,claim-scoped
 prototype/sos_dmrg_comparison_models_test.py,claim-scoped

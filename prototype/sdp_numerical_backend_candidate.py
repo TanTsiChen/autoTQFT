@@ -811,6 +811,7 @@ def solve_relaxation(
     *,
     solver: str = DEFAULT_SOLVER,
     solver_tolerance: float = 1e-9,
+    solver_threads: int | None = None,
     solver_max_iterations: int = 200_000,
     real_gram: bool = False,
     solver_progress: bool = False,
@@ -1115,12 +1116,16 @@ def solve_relaxation(
         system.shape[0], len(cone_dimensions), max(cone_dimensions), sum(d*d for d in cone_dimensions)))
     started = time.time()
     preparation_wall = started - preparation_started
+    if solver_threads is not None and (type(solver_threads) is not int or solver_threads < 1):
+        raise ValueError("solver_threads must be a positive integer")
     options = {"verbose": False, "solver_verbose": solver_progress}
     if solver == "SCS":
         options.update({"eps": solver_tolerance, "max_iters": solver_max_iterations})
     else:
         options.update({"tol_gap_abs": solver_tolerance, "tol_gap_rel": solver_tolerance,
                         "tol_feas": solver_tolerance, "max_iter": solver_max_iterations})
+    if solver == "CLARABEL" and solver_threads is not None:
+        options["max_threads"] = solver_threads
     import warnings
     from contextlib import redirect_stdout
     import sys

@@ -574,9 +574,16 @@ zero swaps, in `z13-field-integrated-L45C1X`. All 657 executable sources and
 both Julia dependency files match that qualification; the later documentation
 and development-subagent defaults are separately checked. The worker and its
 watcher have ended.
-Other source bases retain their original path. Complete rank-14,
-multiplicity-13 N/F, ordinary category verification, identity and retention
-remain next; this source boundary is not a category or novelty result.
+Other source bases retain their original path. The actual selected Cuntz
+coefficient preflight now returns in 58.73 seconds, peak RSS 2,899,296,256
+bytes and zero swaps, in `z13-cuntz-preflight-YkEc1q`. Source reopen and
+coefficient-image preparation take 48.24 seconds; the degree-96 base requires
+a degree-two extension, with 16.79 seconds in factorization and 23.43 seconds
+for the complete coefficient-home stage. Five progress/failure controls pass,
+and the native factorization exposes its internal method on stderr. The worker
+and watcher have ended. Complete rank-14, multiplicity-13 N/F, ordinary
+category verification, identity and retention remain next; this preflight is
+not a category, a full-path speedup or a reason to add another arithmetic route.
 
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:
 

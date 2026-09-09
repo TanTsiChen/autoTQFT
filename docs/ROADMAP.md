@@ -87,8 +87,10 @@ enumeration closure.
    their actual conjugates. All-orbit and old-Z14 qualification passes. The
    selected source's integrated rational-basis field transport now passes
    strict write/reopen and rejection controls on all four roots, plus G0/G1.
-   Preflight the actual Cuntz coefficient extension and internal progress,
-   then run one complete N/F consumer from a frozen heavy-task copy.
+   The actual Cuntz coefficient extension and internal-progress preflight now
+   pass. Run one complete N/F consumer from a frozen heavy-task copy; its
+   full phase costs, not another optional field microbenchmark, select any
+   subsequent mathematical optimization.
    Neither algebraic quotient dimension nor a source root is a category count.
    Keep real-root and excluded-stratum accounting explicit. Do not repeat the
    unfinished dense full-source row-space probe or transplant Z14's

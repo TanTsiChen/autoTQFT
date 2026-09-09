@@ -559,6 +559,12 @@ every selection and receipt subject. Neither operation mints a proof from a
 stored receipt. F-only process accounting and dependent-R parent/order/stop
 rules stay in their scientific consumers, with unchanged result schemas.
 
+Rank-four attempt recovery retains only complete reopened ring units and
+freshly reexecutes verification before identity/publication. Its production
+owner has no separate test-observation result producer or exported
+implementation aliases; tests inspect internal prepublication state directly.
+The public execution/publication boundary and persisted formats are unchanged.
+
 Coefficient-field factorization owns its native observation at the shared
 exact boundary, not in a special experiment launcher. When observed, Hecke
 method/subphase timings go to stderr and verbosity is restored on exit;

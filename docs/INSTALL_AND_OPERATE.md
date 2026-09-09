@@ -623,6 +623,12 @@ target does not supply one. Review the aggregate of concurrent task trees,
 OS/development needs, RSS trend and compression/swap pressure, not only one
 worker's peak. Reduce concurrency before proliferating memory-saving machinery.
 
+RSS alone can conceal compressed or swapped native allocations. When memory
+growth is suspect, also inspect the platform's footprint and compression/swap
+accounting. Keep current usage, recorded peak and merely reserved virtual
+address space distinct. A later garbage-collection drop does not erase an
+excessive peak; a large virtual reservation alone is not physical exhaustion.
+
 Old 3/8/12-GiB experiments keep their original cost outcomes and immutable
 outputs. Those targets do not block current complete-chain qualification.
 Do not reuse a stopped experiment's launcher unchanged if it embeds such a

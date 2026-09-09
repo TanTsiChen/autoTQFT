@@ -114,6 +114,13 @@ enumeration closure.
    a field descriptor leaves expensive coordinate-recovery factorizations in
    its current reader; establish a complete checked-coordinate path and its
    cost before adding an input-hint interface or another representation.
+   The observed degree-96-over-192 memory spike makes this a concrete
+   algorithm/resource problem. Review the actual Trager norm path and field
+   presentation, not merely a factor-method keyword. Qualify complete exact
+   factors or coefficient images and full input accounting before any cutover;
+   no restart of the same heavy path or partial field-state resume follows
+   automatically. Use footprint/compression and host swap alongside RSS when
+   judging headroom; current liveness does not erase an excessive peak.
    Neither algebraic quotient dimension nor a source root is a category count.
    Keep real-root and excluded-stratum accounting explicit. Do not repeat the
    unfinished dense full-source row-space probe or transplant Z14's
@@ -158,8 +165,11 @@ enumeration closure.
    cohorts use it directly. Whole record/spec differentials, unchanged
    historical results, affected native consumers and frozen G0/G1 pass.
 
-   Next review the whole frozen-cohort/rank-four ring-resume consumer, including
-   captured production callables and duplicated execution/closure scaffolding.
+   Rank-four resume's test-only observation producer and unused execution
+   aliases are retired with whole-file differentials and retained publication
+   semantics. This bounded cut does not finish the cohort/runtime review.
+   Continue with whole frozen-cohort consumers and their runtime-observation
+   boundary, preserving captured production callables and complete outputs.
    Audit repeated runtime probes at their actual consumption boundaries rather
    than adding a generic attestation or capability framework.
    Preserve conservative whole-ring reuse and historical artifact reading;

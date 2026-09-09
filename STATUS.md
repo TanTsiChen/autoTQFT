@@ -30,8 +30,8 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **668 executable sources / 267,348 lines**:
-116 live-core / 35,440 and 552 claim-scoped / 231,908. The thirteen added
+The current inventory is **668 executable sources / 267,252 lines**:
+116 live-core / 35,440 and 552 claim-scoped / 231,812. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
@@ -86,12 +86,35 @@ of `f9b057f4` passes in the reused frozen copy: complete F/R controls 155.10
 seconds, fusion discovery 36.21, braided discovery 80.93, identity 53.11,
 multi-N cohort 26.64 and rank-2 pilot 6.87. G0/G1 passes in 263.16 seconds,
 peak RSS 2,385,543,168 bytes; every measured stage reports zero swaps. All
-668 executable sources and both Julia dependency files match main. The
+668 executable sources and both Julia dependency files matched main at that
+checkpoint. The
 corrected rank-2/3/4 structural and whole-ring resume controls also pass;
 these are not new rank-four searches. The test worker and watcher have ended.
 This cut removes 102 production lines and adds 49 control lines, net minus 53.
 It is bounded owner consolidation, not completion of whole-repository
 contraction or an algebraic solver speedup.
+
+The rank-four whole-ring resume boundary at `b5a999f6` removes its test-only
+observation-result producer, unused implementation aliases and duplicate
+binding inventories. The actual prepare/run/publish bodies, complete-ring
+reuse, fresh C4/C5 and atomic SP2 publication are unchanged. Tests consume
+prepublication state directly and compare complete values, not an extra
+observation hash. Public-route, adapter, default-argument and constant
+substitutions remain rejected before execution.
+All 322 old/new synthetic control files agree byte-for-byte and the old tree
+is unchanged. Static comparison preserves 45 retained top-level owners and
+six execution/publication bodies. Frozen resume, rank-3/4 cohort and rank-2
+controls pass in 7.27, 27.69 and 7.06 seconds, with zero swaps and less than
+90 MB measured peak RSS per stage. This is control/closure qualification, not
+new rank-four algebra or a complete ten-ring scientific result. The final
+launcher retains the configured executable and points its project at the
+frozen checkout; earlier launch-configuration failures did not alter tests.
+Logs are in `ring-resume-cut-iUf4FA`. All executable sources and Julia
+dependency files match this frozen Python qualification. No new native
+mathematical qualification or complete G0/G1 run was admitted during the Z13
+resource spike below; the preceding gate remains separately
+scoped. Production removes 105 lines, tests add nine, net minus 96; no new
+module, persisted schema, runtime cache or completed-data lock is introduced.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -808,6 +831,26 @@ degree-96-over-48 call instead contains finite-field polynomial factorization
 roughly 28 GB, fell below 9 GB after return, and rose again in the next call.
 These are local operational observations, not whole-verification percentages,
 a peak-memory result or an ETA.
+The subsequent degree-96-over-192 call has exposed a materially larger memory
+spike than RSS alone showed. A system sample reports footprint 66.5 G and
+recorded peak 80.8 G; all 90 main-thread samples are in garbage collection and
+FLINT/GMP finalization. Host swap reached approximately 27.6 GiB before falling
+below 10 GiB; a later summary reports footprint 18.7 G and CPU work has resumed.
+Footprint, RSS, swap and reserved virtual address space are different metrics;
+neither the low later RSS nor a large reserved range is a complete memory
+measurement. The spike is real, but the sample is not proof of a hang or an
+overall garbage-collection fraction. Stopping this verifier was recommended
+and awaits user direction; complete construction inputs remain retained.
+
+In installed Hecke 0.39.21, `NfAbs/Elem.jl::_factor` selects Trager whenever
+the polynomial degree is below the field degree. Its norm can reach degree
+96 times 192 = 18,432 here; the large-degree norm implementation uses power
+sums and traces. This is a static cost diagnosis, not a measured count of
+completed internal operations. The same branch condition also overrides the
+nominal `:van_hoeij` choice at these degrees, so changing that keyword alone
+does not establish another algorithm. No library patch or replacement has
+been applied to the running source. Review a complete, checked field/coordinate
+path or explicitly qualified factorization route before another heavy launch.
 The existing relative-field constructor already reuses factorization for an
 identical polynomial within one unchanged field. A field descriptor alone is
 not a demonstrated fix: its current reader still factors every input minimal

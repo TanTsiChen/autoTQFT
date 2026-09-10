@@ -46,6 +46,11 @@ collection and separate blind analysis retain the original outputs. A lost
 compute-driver control confirms that resource observation cannot release its
 reservation. Zero or unavailable observations never invent a positive budget.
 
+The boundary registry classifies the study-level memory option with numerical
+resource allocation. Its scope explicitly separates initial readiness from
+scientifically adequate size coverage. Registry discovery and phase-gate
+controls pass after adding the initially omitted CLI entry.
+
 These controls use small physical spaces; large dimensions in the preflight
 control are evaluated without constructing H or solving. No actual-model
 inference is used for this engineering qualification.

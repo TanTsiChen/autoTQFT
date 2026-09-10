@@ -113,7 +113,7 @@ def recall(principles, resources, query):
     return matches
 
 
-def reopen_sources(root, ledger, materials, records):
+def reopen_sources(root, ledger, materials, records, references=()):
     """Retain explicitly cited proposal/response context without importing later work.
 
     Research prefixes already contain their own files. A cited model also needs
@@ -122,7 +122,7 @@ def reopen_sources(root, ledger, materials, records):
     """
     from autotqft.realization.study_handoff import read_file
 
-    pending = [ref for record in records for ref in dependencies(record)]
+    pending = list(references) + [ref for record in records for ref in dependencies(record)]
     revisions = set()
 
     def include_revision(revision):
@@ -174,8 +174,8 @@ def reopen_sources(root, ledger, materials, records):
             raise ValueError("Changed construction research dependency: " + key)
 
 
-def prepare_construction_task(output, *, base_task, research_run, principle, checks=()):
-    """Import a selected research prefix into a fresh task, possibly for a new target.
+def prepare_construction_task(output, *, base_task, research_run, principle=None, checks=()):
+    """Import a selected prefix, or all recorded principles, into a fresh task.
 
     Keep the full frozen input context and all research up to this principle.
     The base may already contain independently selected histories. Append one
@@ -185,6 +185,14 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
     settings and unrelated later work are excluded. Original PDF references
     stay binary alongside extracted text;
     other unsupported binary history is refused rather than silently discarded.
+
+    With no principle selection, expose every principle recorded in this run
+    and its explicitly indexed input histories, in original order. Merge exact
+    duplicate versions and their required checks, never rank or select by outcome.
+    This is a supplied archive, not a filesystem search or a complete knowledge
+    base. Earlier unindexed versions require their original run to be supplied.
+    Runs without a principle still retain their research notes and failures as
+    references. The scoped research ledger records the captured denominator.
     """
     # Reuse the public retained-artifact reader; it never follows supplied links.
     from autotqft.realization.study_handoff import read_file
@@ -192,10 +200,10 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
     for source in (base_task, research_run):
         if Path(output).resolve().is_relative_to(Path(source).resolve()):
             raise ValueError("Prepare construction inputs outside the source evidence.")
-    if not re.fullmatch(r"research/[0-9]+/record.json", principle):
+    if principle is not None and not re.fullmatch(r"research/[0-9]+/record.json", principle):
         raise ValueError("Select a principle recorded by this session.")
     manifest, inputs, _ = read_task(base_task)
-    previous = read_history(manifest, {"inputs/" + name: raw for name, raw in inputs.items()})
+    read_history(manifest, {"inputs/" + name: raw for name, raw in inputs.items()})
     root = Path(research_run) / "lattice"
     old_manifest, old_inputs, raw_manifest = read_task(root / "inputs")
     ledger_raw = read_file(research_run, "worker/ledger.json")
@@ -203,22 +211,36 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
     if ledger["input_binding"] != binding(raw_manifest):
         raise ValueError("Research ledger and input snapshot differ.")
     records = ledger.get("research", [])
-    matches = [i for i, ref in enumerate(records) if ref["resource"] == principle]
-    if len(matches) != 1:
-        raise ValueError("Select one recorded construction principle.")
+    if principle is None:
+        stop = len(records)
+    else:
+        matches = [i for i, ref in enumerate(records) if ref["resource"] == principle]
+        if len(matches) != 1:
+            raise ValueError("Select one recorded construction principle.")
+        stop = matches[0] + 1
     materials = {"inputs/" + name: raw for name, raw in old_inputs.items()}
     materials["inputs/inputs.json"] = raw_manifest
+    if principle is None:
+        materials["research-ledger.json"] = json_text(ledger).encode()
     prefix_records = []
-    for ref in records[:matches[0] + 1]:
+    for ref in records[:stop]:
         raw = read_file(root, ref["resource"], ref)
         materials[ref["resource"]] = raw
         record = json.loads(raw)
         prefix_records.append(record)
         for item in record["files"]:
             materials[item["resource"]] = read_file(root, item["resource"], item)
-    reopen_sources(root, ledger, materials, prefix_records)
-    read_history(old_manifest, materials)
-    view(principle, materials)
+    context = []
+    if principle is None:
+        keys = (["revisions/" + r["revision"] + "/record.json" for r in ledger["revisions"]] +
+                [r["resource"] for r in ledger["responses"]])
+        context = [{"resource": key, **binding(read_file(root, key))} for key in keys]
+    reopen_sources(root, ledger, materials, prefix_records, context)
+    imported = read_history(old_manifest, materials)
+    selections = ([view(principle, materials)] if principle is not None else
+                  imported + [view(ref["resource"], materials)
+                              for ref, record in zip(records[:stop], prefix_records)
+                              if record.get("operation") == "construction_principle"])
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
     refs = {}
     for name, raw in materials.items():
@@ -233,24 +255,48 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
             raise ValueError("History input name collides with the base task.")
         files[dest] = ("reference", raw)
         refs[name] = {"resource": "inputs/" + dest, **binding(raw)}
-    feedback = []
-    check_offset = sum(e["kind"] == "construction_check" for e in manifest["files"])
-    for i, path in enumerate(checks, check_offset + 1):
+    indices = {json.loads(inputs[e["name"]])["principle"]["sha256"]:
+               (e["name"], json.loads(inputs[e["name"]]))
+               for e in manifest["files"] if e["kind"] == "construction_history"}
+    if principle is not None and selections[0]["sha256"] in indices:
+        raise ValueError("Import each construction principle once with all required feedback.")
+    subjects = {item["sha256"]: {"principle_binding": binding(materials[item["resource"]])}
+                for item in selections}
+    feedback = {digest: [] for digest in subjects}
+    for item in selections:
+        feedback[item["sha256"]].extend(materials[key] for key in item["required_feedback"])
+    for path in checks:
         path = Path(path)
         raw = read_file(path.parent, path.name)
-        read_scoped_check(raw, {"principle_binding": binding(materials[principle])})
-        name = "construction-check-%04d.json" % i
-        if name in files:
-            raise ValueError("Construction feedback name collides with the base task.")
-        files[name] = ("construction_check", raw)
-        feedback.append({"resource": "inputs/" + name, **binding(raw)})
-    index = {"principle": refs[principle], "required_feedback": feedback,
-             "files": list({ref["resource"]: ref for ref in refs.values()}.values()),
-             "origin": {"ledger_binding": binding(ledger_raw), "input_binding": binding(raw_manifest)}}
-    name = "construction-history-%04d.json" % (len(previous) + 1) if previous else "construction-history.json"
-    if name in files:
-        raise ValueError("Construction history name collides with the base task.")
-    files[name] = ("construction_history", json_text(index).encode())
+        subject = json.loads(raw).get("subject")
+        digest = next((key for key, expected in subjects.items() if subject == expected), None)
+        if digest is None:
+            raise ValueError("Construction check must bind an exact subject in the supplied selection.")
+        read_scoped_check(raw, subjects[digest])
+        feedback[digest].append(raw)
+    check_offset = sum(e["kind"] == "construction_check" for e in manifest["files"])
+    for item in selections:
+        digest = item["sha256"]
+        if digest not in indices:
+            name = "construction-history-%04d.json" % (len(indices) + 1) if indices else "construction-history.json"
+            if name in files:
+                raise ValueError("Construction history name collides with the base task.")
+            indices[digest] = (name, {"principle": refs[item["resource"]], "required_feedback": [],
+                "files": list({ref["resource"]: ref for ref in refs.values()}.values()),
+                "origin": {"ledger_binding": binding(ledger_raw), "input_binding": binding(raw_manifest)}})
+        name, index = indices[digest]
+        for raw in feedback[digest]:
+            read_scoped_check(raw, subjects[digest])
+            bound = binding(raw)
+            if any({k: ref[k] for k in bound} == bound for ref in index["required_feedback"]):
+                continue
+            check_offset += 1
+            check_name = "construction-check-%04d.json" % check_offset
+            if check_name in files:
+                raise ValueError("Construction feedback name collides with the base task.")
+            files[check_name] = ("construction_check", raw)
+            index["required_feedback"].append({"resource": "inputs/" + check_name, **bound})
+        files[name] = ("construction_history", json_text(index).encode())
     # Validate the complete catalogue before writing a new task. In particular,
     # a second selection cannot expose a checkless duplicate of a checked version.
     read_history({"files": [{"name": name, "kind": kind} for name, (kind, _) in files.items()]},
@@ -260,8 +306,12 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("output", "base-task", "research-run", "principle"):
+    for name in ("output", "base-task", "research-run"):
         parser.add_argument("--" + name, required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--principle")
+    selection.add_argument("--all-principles", action="store_true",
+                           help="Import every recorded principle and indexed input history without outcome selection.")
     parser.add_argument("--check", action="append", default=[])
     args = parser.parse_args()
     result = prepare_construction_task(args.output, base_task=args.base_task,

@@ -570,6 +570,15 @@ Identical resource bytes are copied once. The new task can have a different targ
 The base task may already contain other selections. Repeated preparation
 appends exact versions and all their supplied checks without overwriting those
 selections; duplicate versions are refused, including checkless duplicates.
+The alternative `--all-principles` imports every recorded principle of the
+explicitly supplied run and its indexed input histories. It merges identical
+versions with the union of their required checks. Research notes survive even
+when a run produced no principle; its scoped ledger preserves that denominator.
+This makes all supplied versions discoverable without manually selecting a
+preferred successor. It does not scan other runs, rank outcomes, index unprovided
+ancestors or imply a complete knowledge base. Supply the original runs when
+earlier histories retained unindexed versions. The selected-prefix mode retains
+its narrower behavior. Both modes leave original evidence unchanged.
 `describe` pages the resource catalogue; `recall` lists or searches principles.
 Reading a selected principle at offset zero exposes its current dependency
 identifiers without rewriting old records. Reuse needs a new applicability argument. It cannot
@@ -584,7 +593,7 @@ required feedback report must receive a retained response. Research calculations
 remain author diagnostics and cannot be relabelled as independent feedback by
 the proposer. No generic scientific acceptance score is introduced.
 
-The current handoff explicitly imports selected research. Original PDF
+The current handoff explicitly imports supplied research. Original PDF
 references retain their exact bytes alongside the extracted text; text-reading
 tools direct the agent to that extraction. Other unsupported binary material
 is refused instead of being dropped. `recall` searches the prepared catalogue

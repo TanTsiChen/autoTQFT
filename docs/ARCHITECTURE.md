@@ -98,8 +98,11 @@ and withdrawals. The `principle` verb uses the existing research writer for clai
 assumptions, derivations, sources and reasoned successor decisions. Research
 imports install no code and carry no phase/admission authority. The physical
 lattice contract and numerical input remain unchanged. The current handoff
-supports multiple explicit histories and original PDF references, not global knowledge search or autonomous
-program adoption; see the [construction research boundary](design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
+supports selected prefixes or every recorded principle of an explicit run,
+preserving indexed ancestors, exact-version feedback and unsuccessful notes.
+Whole-run import merges duplicate versions and their checks without ranking.
+This is a supplied catalogue, not global knowledge search or autonomous program
+adoption; see the [construction research boundary](design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
 `proposal_check_program` owns the separate check-producing context, explicit
 subject task, confined calculations and existing scoped report output. Its
 generated checker remains unqualified; mathematical independence, adequacy

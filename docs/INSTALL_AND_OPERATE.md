@@ -927,6 +927,27 @@ Focused controls add `autotqft.realization.proposal_check_feedback_test` to the
 Python tests above; the DSH composition suite exercises a four-state sign-error
 repair and independent recheck with a scripted model.
 
+### Construction research catalogue
+
+Import the entire recorded principle set from one explicitly supplied research
+run, including its indexed input histories and unsuccessful research notes:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.construction_research \
+  --base-task "$AUTOTQFT_WORK/lattice-task" \
+  --research-run "$AUTOTQFT_WORK/research-run" \
+  --all-principles --output "$AUTOTQFT_WORK/research-catalogue-task"
+```
+
+Use the resulting task as `--base-task` to append another supplied run. Exact
+duplicate versions merge with all required checks; no outcome is preferred.
+Repeat `--check` to attach independently supplied reports to their exact
+principle subjects. These reports still need separate scientific qualification.
+`--principle research/NNNN/record.json` instead selects the original narrower
+prefix mode. No filesystem search, generated-code installation or inference of
+unprovided histories occurs. The proposer uses `recall` to choose experience;
+ordinary notes remain references rather than invented principle records.
+
 ### Independent numerical session
 
 Prepare inputs on the trusted handoff side. Select the operational cell,

@@ -189,7 +189,7 @@ def validate_history(history, document):
             read(analysis["first_round"])
         if study.get("source_computation"):
             provenance = read(study["source_computation"])
-            if set(provenance) != {"ledger_binding", "completion_binding", "execution_result_binding"}:
+            if set(provenance) - {"execution_request_binding"} != {"ledger_binding", "completion_binding", "execution_result_binding"}:
                 raise ValueError("Unexpected numerical computation provenance.")
             computation = read(provenance["completion_binding"])
             if (computation["role"] != "numerical_computation" or

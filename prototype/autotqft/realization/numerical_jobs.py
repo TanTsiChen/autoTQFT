@@ -102,6 +102,9 @@ class StudyJob:
         if max(policy.get("memory_bytes", 0), policy.get("low_energy", {}).get("memory_bytes", 0)) > prepared["specification"]["memory_bytes"]:
             raise ValueError("The numerical solver allocation exceeds the granted job memory.")
         self.job = prepared["job"]
+        # C writes canonical JSON. Collection verifies these bytes against the
+        # original request binding before retaining them outside the catalogue.
+        self.request_bytes = (json.dumps(prepared["specification"], sort_keys=True, allow_nan=False) + "\n").encode()
         self.ledger = {"job": self.job, "request": prepared["request"],
                        "state": "PREPARED", "collection": None}
         self.collected = False
@@ -177,6 +180,10 @@ class StudyJob:
         result_raw = (json.dumps(result, sort_keys=True, allow_nan=False) + "\n").encode()
         if binding(result_raw) != collected["result_binding"]:
             raise ValueError("The collected operational result changed its original bytes.")
+        request_raw = self.request_bytes
+        if (binding(request_raw) != result["request"] or result["request"] != self.ledger["request"] or
+                collected["job"] != self.job or json.loads(request_raw)["job"] != self.job):
+            raise ValueError("The collected result belongs to a different numerical job.")
         self.ledger["state"] = result["state"]
         if result["state"] != "SUCCEEDED":
             self.ledger["collection"] = binding(result_raw)
@@ -201,6 +208,8 @@ class StudyJob:
             shutil.copytree(source, temporary / "study")
             with (temporary / "study/execution-result.json").open("xb") as stream:
                 stream.write(result_raw)
+            with (temporary / "study/execution-request.json").open("xb") as stream:
+                stream.write(request_raw)
             (temporary / "study").rename(session.root / "computation")
         finally:
             shutil.rmtree(temporary)
@@ -216,7 +225,8 @@ class StudyJob:
         session.first_round_schedule = rules["instance_schedule"]
         provenance = {"ledger_binding": reopened["ledger_binding"],
                       "completion_binding": reopened["computation"],
-                      "execution_result_binding": binding(result_raw)}
+                      "execution_result_binding": binding(result_raw),
+                      "execution_request_binding": binding(request_raw)}
         session.ledger["source_computation"] = session.store("source-computation.json", encoded(provenance))
         self.ledger["collection"] = binding(result_raw)
         self.collected = True

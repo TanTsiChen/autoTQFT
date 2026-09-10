@@ -362,6 +362,15 @@ The deterministic first-round driver writes a computation completion record
 without initial analysis. Collection checks the complete original output,
 including the producer ledger and arrays, and retains it unchanged inside a
 fresh blind analysis run. `study_handoff` checks both records and their joins.
+The analysis execution record must agree with the original result's request,
+collection binding and terminal state. New collections also retain the original
+C request bytes as a private operational file and bind them in
+`source-computation.json`; reopening checks the job identity through that
+request. Only its binding enters blind history, not the request's source or
+runtime catalogue. Historical collections without the request copy retain
+their existing checks and readable bytes; they do not acquire independent
+job-ID verification. A fresh collection of an old completed job can retain its
+original request without recomputing or rewriting the old study.
 Only a frozen analysis can enter comparison. Operational success with no
 feasible numerical attempts cannot manufacture that analysis.
 

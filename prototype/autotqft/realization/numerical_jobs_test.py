@@ -237,6 +237,103 @@ class JobsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             reopen_numerical(worker.run_root, worker.numerical_session.document)
 
+    def test_execution_ledger_must_match_the_original_collection(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker("run", task, receipt)
+        worker.dispatch("numerical-study.submit", {})
+        self.done(job)
+        worker.dispatch("numerical-study.collect", {})
+        self.finish(worker)
+        path = worker.run_root / "worker/ledger.json"
+        raw = path.read_bytes()
+        changes = {"job": "nexec-" + "0" * 32,
+                   "request": {"sha256": "0" * 64, "byte_count": 0},
+                   "collection": {"sha256": "0" * 64, "byte_count": 0},
+                   "state": "CANCELLED"}
+        for field, value in changes.items():
+            with self.subTest(field=field):
+                ledger = json.loads(raw)
+                ledger["numerical_study"]["execution"][field] = value
+                path.write_bytes(numerical.encoded(ledger))
+                with self.assertRaises(ValueError):
+                    reopen_numerical(worker.run_root, worker.numerical_session.document)
+        ledger = json.loads(raw)
+        del ledger["numerical_study"]["execution"]
+        path.write_bytes(numerical.encoded(ledger))
+        with self.assertRaises(ValueError):
+            reopen_numerical(worker.run_root, worker.numerical_session.document)
+        path.write_bytes(raw)
+        self.assertEqual(len(reopen_numerical(worker.run_root, worker.numerical_session.document)["attempts"]), 2)
+
+    def test_collection_retains_the_private_request_and_rejects_loss_or_changes(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker("run", task, receipt)
+        worker.dispatch("numerical-study.submit", {})
+        self.done(job)
+        original = self.pool.collect(job)
+        worker.dispatch("numerical-study.collect", {})
+        view = self.finish(worker)
+        request_path = worker.numerical_session.root / "computation/execution-request.json"
+        raw = request_path.read_bytes()
+        self.assertEqual(raw, (original["output_root"].parent / "request.json").read_bytes())
+        self.assertEqual(json.loads(raw)["job"], job)
+        self.assertEqual(numerical.binding(raw), original["result"]["request"])
+        for name in ("execution-request.json", "computation/execution-request.json"):
+            self.assertNotIn(name, view["files"])
+            with self.assertRaises(WorkerRefused):
+                worker.dispatch("numerical-study.read", {"resource": name})
+        # Neither a missing request nor removal of its declaration may downgrade
+        # a new collection to the historical reader boundary.
+        request_path.unlink()
+        with self.assertRaises(ValueError):
+            reopen_numerical(worker.run_root, worker.numerical_session.document)
+        request_path.write_bytes(raw + b" ")
+        with self.assertRaises(ValueError):
+            reopen_numerical(worker.run_root, worker.numerical_session.document)
+        request_path.write_bytes(raw)
+        provenance_path = worker.numerical_session.root / "source-computation.json"
+        provenance = json.loads(provenance_path.read_bytes())
+        del provenance["execution_request_binding"]
+        provenance_path.write_bytes(numerical.encoded(provenance))
+        ledger_path = worker.run_root / "worker/ledger.json"
+        ledger = json.loads(ledger_path.read_bytes())
+        ledger["numerical_study"]["source_computation"].update(numerical.binding(provenance_path.read_bytes()))
+        ledger_path.write_bytes(numerical.encoded(ledger))
+        with self.assertRaises(ValueError):
+            reopen_numerical(worker.run_root, worker.numerical_session.document)
+
+    def test_historical_collection_without_request_copy_remains_readable(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker("run", task, receipt)
+        worker.dispatch("numerical-study.submit", {})
+        self.done(job)
+        worker.dispatch("numerical-study.collect", {})
+        current = self.finish(worker)
+        legacy = self.root / "historical-copy"
+        shutil.copytree(worker.run_root, legacy)
+        provenance_path = legacy / "numerical/source-computation.json"
+        provenance = json.loads(provenance_path.read_bytes())
+        del provenance["execution_request_binding"]
+        provenance_path.write_bytes(numerical.encoded(provenance))
+        (legacy / "numerical/computation/execution-request.json").unlink()
+        ledger_path = legacy / "worker/ledger.json"
+        ledger = json.loads(ledger_path.read_bytes())
+        ledger["numerical_study"]["source_computation"].update(numerical.binding(provenance_path.read_bytes()))
+        ledger_path.write_bytes(numerical.encoded(ledger))
+        physical = worker.numerical_session.document
+        old = reopen_numerical(legacy, physical)
+        self.assertEqual(old["attempts"], current["attempts"])
+        self.assertEqual(old["runs"], current["runs"])
+        numerical.validate_history(blind_history(old, physical), physical)
+        for field, value in (("request", {"sha256": "0" * 64, "byte_count": 0}),
+                             ("collection", None), ("state", "CANCELLED")):
+            with self.subTest(field=field):
+                changed = deepcopy(ledger)
+                changed["numerical_study"]["execution"][field] = value
+                ledger_path.write_bytes(numerical.encoded(changed))
+                with self.assertRaises(ValueError):
+                    reopen_numerical(legacy, physical)
+
     def test_configured_role_cannot_bypass_the_compute_driver(self):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)

@@ -498,6 +498,12 @@ worker disposal and inference availability. Actual DSH disposal/reconnection
 controls preserve one driver start, original attempts and complete output;
 77 affected Python tests, all 35 DSH tests and ordinary G0/G1 pass. Optional blind history and
 generated first-round bindings survive collection and downstream comparison.
+The [execution provenance correction](docs/reports/numerical-execution-provenance-2026-09-09.md)
+is connected on the ED study branch. Collection retains C's bound original
+request outside the blind catalogue; reopening checks job/request/result/state
+agreement. Historical collections keep their original assurance. All 98
+combined numerical controls pass, and the actual F study reopens and recollects
+without submission or solving, with 91 original files unchanged.
 The compute-only producer freezes attempts before a fresh blind context freezes
 analysis. No process-success flag or zero-attempt refusal becomes scientific
 acceptance. The unconfigured dense `run` remains synchronous for bounded

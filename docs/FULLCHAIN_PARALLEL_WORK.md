@@ -74,6 +74,12 @@ fresh-host collection control passes. `T-FULLCHAIN-C-INTEGRATION` records this
 separate consumer qualification; the legacy synchronous route remains usable
 for bounded controls.
 
+The [execution provenance correction](reports/numerical-execution-provenance-2026-09-09.md)
+checks analysis-side execution accounting against the original C result. New
+collections retain the bound original request privately to verify job identity;
+historical archives remain unchanged. The correction is a bounded shared-reader
+handoff from main `5d74a623`, separate from the inherited C development delta.
+
 E's [bounded episode](reports/integrated-research-episode-2026-09-09.md) now
 reopens the retained category/proposal/check inputs and two actual frozen
 numerical/comparison/feedback rounds. The first `continue` caused the declared

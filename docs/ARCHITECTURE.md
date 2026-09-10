@@ -125,7 +125,11 @@ typed submit/inspect/control/collect tools. Its local receipt is separate from
 physical inputs and is not a model resource. The compute-only driver freezes
 original attempts; collection preserves its entire output and ledger before a
 fresh blind context freezes analysis. Reconnection reuses the same job. The
-older synchronous path remains available for bounded reference controls.
+analysis reader checks the collected execution record against the original C
+result. New collections retain C's original request privately to bind job
+identity; only its digest enters the blind catalogue/history. Historical
+collections without the request remain readable at their recorded assurance.
+The older synchronous path remains available for bounded reference controls.
 The local adapter has no solver resume, live parameter edit or reboot recovery;
 its current first-round study is one whole stage. Solver/size adaptation belongs
 to numerical policy and the separately qualified low-energy consumer.

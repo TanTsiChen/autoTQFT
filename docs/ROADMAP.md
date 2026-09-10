@@ -395,12 +395,13 @@ frameworks. Publication must review the exact intended local changes, not
 blindly push all ahead commits or merge protected dirty work. This integration
 preserves the theory follow-up and the published PR #32 lattice history.
 PRs #34 and #35 are already included in local main. Their theory and full-chain
-publication branches remain historical checkpoints. The next publication
-selects the reviewed full-chain increments and committed theory `03d46162`
-on `research/fullchain-ed-studies`. The combined consumers are qualified on
-merge `2b748e8e`; final publication uses the native G0/G1 gate. The adaptive D
-delivery and C compatibility controls are accepted on that branch; their
-receiving review records exact source selection.
+publication branches remain historical checkpoints.
+[PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36) presents the reviewed
+full-chain increments and committed theory `03d46162` against `main`.
+Combined consumers pass on merge `2b748e8e`, and the native G0/G1 gate passes
+on published source `2b353295`. Review and merge remain open. The adaptive D
+delivery and C compatibility controls are accepted on the integration branch;
+their receiving review records exact source selection.
 Do not publish the inherited dirty source trees as additional copies of already delivered work. Publication and
 merge do not establish a scientific release.
 

@@ -22,7 +22,7 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-Remote main `4575bb44` contains PRs #34 and #35 and the published lattice
+Published checkpoint `4575bb44` contains PRs #34 and #35 and the lattice
 contract from PR #32. This branch combines their histories with the committed
 theory updates through `03d46162` and the reviewed C/D/F increments below.
 The [earlier publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
@@ -41,9 +41,11 @@ controls. The [receiving review](docs/reports/adaptive-study-integration-2026-09
 records exact delivery comparisons and unchanged numerical archives. The
 combined source passes all 281 affected Python tests, TypeScript build and
 36 DSH tests on frozen merge `2b748e8e`; its source inventory is unchanged.
-These increments and the reviewed committed theory checkpoint `03d46162`
-await publication through the native G0/G1 gate. Concurrent uncommitted
-theory work remains separately owned. The
+These increments and committed theory `03d46162` are published for review in
+[PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36), targeting `main`.
+The native G0/G1 gate passes on published source `2b353295`; all bound source
+entries remain unchanged. PR review and merge remain open. Concurrent
+uncommitted theory work stays separately owned. The
 [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
 sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the

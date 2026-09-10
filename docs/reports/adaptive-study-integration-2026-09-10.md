@@ -87,10 +87,20 @@ Combined-source qualification passes on frozen merge commit `2b748e8e`:
   and publication. The operating guide's optional fields are checked against
   the actual low-energy schema before publication.
 
-The native pre-push hook separately checks the final outbound commit through
-ordinary G0/G1. Neither consumer qualification nor a successful source merge
-adds braiding to complete N/F data, supplies physical interpretation, or
-establishes a new category.
+The native pre-push hook passes ordinary G0/G1 on `2b353295`, and that exact
+commit is pushed to `research/fullchain-ed-studies`. The whole hook/push takes
+252.47 seconds, maximum RSS 2,904,588,288 bytes and zero swaps. All 7,570 bound
+entries remain unchanged under source manifest
+`28146360c77abf2e4dd878e6e468e857fe7af78db9800b7f2ec20c6004c0cc98`;
+the remote ref matches the tested commit. No hook is bypassed.
+[PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36) presents the combined
+change against `main`; review and merge remain open. The final publication
+receipt changes only current documentation, this report and ledger events.
+Each subsequent push still passes through the native hook.
+
+Neither consumer qualification nor a successful source merge adds braiding
+to complete N/F data, supplies physical interpretation, or establishes a new
+category.
 
 ## Remaining scientific work and ownership
 

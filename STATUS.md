@@ -1233,13 +1233,18 @@ These are source/coefficient-stage measurements, not full-category speedups.
 The report retains full denominators, negative controls, RSS and source binding.
 The source entry point now shares the existing absolute/relative faithful
 embedding checker; all 879 native controls and ordinary G0/G1 pass. A complete
-first-source comparison of a 64-by-2 tower against the degree-128 power basis
-is running. Both represent all 128 rational dimensions if qualification passes;
-neither a smaller degree nor a smaller file alone establishes a speedup.
+first-source comparison now qualifies the 64-by-2 tower against the degree-128
+power basis, preserving all 128 rational dimensions. Both complete coefficient
+consumers pass 1,052 checks and agree on every actual returned value. The
+whole supplied-coordinate-to-image path takes 449.24 versus 39.75 seconds;
+source coordinates shrink from 54,166,215 to 1,128,015 bytes. The separate full
+quotient/preparation/replay preflight takes 183.12 seconds. These are complete
+coefficient-stage measurements, not full-category speedups. The report records
+the exact costs, coefficient heights and remaining integration boundary.
 No model or complete Z15 category has run. The other three representatives
-remain exact proposals. The 54 MB source coordinates expose large coefficient
-heights; compare equivalent exact representations and complete-constructor
-cost before a full launch. The fusion-path denominator is 271 N / 74,387 F / no R,
+remain exact proposals. Integrate the qualified representation in the existing
+source owner, then qualify complete-constructor cost before a full launch.
+The fusion-path denominator is 271 N / 74,387 F / no R,
 with 19,541,250 ordinary scalar pentagon predicates, not an ETA.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;

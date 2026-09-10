@@ -128,14 +128,47 @@ seconds / 2,886,205,440 B maximum RSS, zero swaps. Its fixed prototype/scripts
 tree matches the main candidate exactly; the qualification worker has ended.
 
 An exact first-source diagnostic finds degree 64 for
-`u = sqrt(15) * b[2] * c`, and degree 128 for `b[2] * c`. A proposed basis
-therefore retains both `1,u,...,u^63` and `sqrt(15)*(1,u,...,u^63)`; it does
-not discard half the source field. Qualification must still prove the full
-128-dimensional quotient span, every coordinate, all original source
-equations and the complete coefficient consumer. The diagnostic alone is
-neither a performance result nor category construction.
-The complete representation comparison is running from that fixed source;
-no arithmetic or category result is inferred while it remains unfinished.
+`u = sqrt(15) * b[2] * c`, and degree 128 for `b[2] * c`. The qualified basis
+retains both `1,u,...,u^63` and `sqrt(15)*(1,u,...,u^63)`. Its rational rank
+is exactly 128, not 64. Rebuilding the original quotient rechecks both ideal
+containments and all 626 original/conjugate/norm-multiple inputs. Exact
+substitution proves every source coordinate and the degree-64 relation;
+irreducibility of that relation and `t^2-15` over its field, plus the actual
+selected embedding, qualify the complete 64-by-2 tower. Fresh decoding then
+rechecks every actual source image and all 271 original equations.
+
+This whole quotient-to-source/coefficient preflight takes 183.12 seconds,
+maximum RSS 4,589,305,856 B, zero swaps. It includes coordinate preparation,
+fresh strict source replay and an 18.60-second coefficient-image stage.
+It is reported separately from the following matched consumption of supplied
+coordinates; preparation cost is not hidden in a claimed cold-path speedup.
+
+Both matched runs use the same fixed implementation and exact 21,716-byte
+source. Each passes 1,052 checks: all 271 source equations, 49 Cuntz coefficient
+inputs and 276 returned paired occurrences, covering 61 distinct exact values.
+Every actual image/conjugate is checked. All 61 canonical exact-scalar values
+match the old complete normalized image; its absolute-coordinate bytes also
+remain exactly unchanged. Only arithmetic coordinates differ for the tower.
+
+| Same first-source coefficient workload | Absolute degree-128 basis | Degree-64 base with quadratic extension |
+| --- | ---: | ---: |
+| Source coordinate bytes, all 47 values | 54,166,215 | 1,128,015 |
+| Longest rational coordinate, characters | 10,081 | 398 |
+| Nonzero rational coordinates | 6,018 / 6,145 | 2,949 / 6,273 |
+| Coefficient-image stage | 161.46 s | 24.34 s |
+| Whole supplied-input to normalized-image process | 449.24 s | 39.75 s |
+| Maximum RSS | 7,135,969,280 B | 3,244,539,904 B |
+| Normalized coordinate-image bytes | 70,242,421 | 1,439,395 |
+
+Both runs finish with zero swaps. This is one non-isolated complete-stage
+comparison, not a full-category or whole-search speedup. The selected source
+bytes have SHA-256 `e2693e71b3520a93d46ef64681ea9e660313d32de2c5ba47fd0ae69827a83e9c`;
+the new untrusted source coordinates have SHA-256
+`c040c5b013a14ecb0d18076dd3e0f4f855b0ba3ebfa794605a5788c08ab9357b`.
+The work root retains the full quotient recipe, both complete consumers and
+their outputs. The worker and watcher have ended. This qualifies the first
+source representation only; it does not construct full Z15 N/F or give a new
+claim for the other sources.
 
 ## Next boundary
 
@@ -145,6 +178,9 @@ model advantage or physical TQFT. The current fusion-path denominator predicts
 pentagon predicates, including the normalized unit equations. The same count
 calculation reproduces the recorded complete Z3, Z5 and Z13 denominators; it
 is operational workload accounting, not an ETA or verification result.
-Review coefficient extension and complete-constructor cost before launching
-that known-heavy family. Do not carry partial field/compiler/verifier state
-forward as acceptance or interruption recovery.
+Integrate the proved quotient and basis work into the existing source owner,
+sharing actual mathematical operations with Z13 without conflating its
+96-dimensional source subalgebra with this full 128-dimensional quotient.
+Then qualify complete-constructor cost before launching that known-heavy
+family. Do not copy the local recipe into another solver or carry partial
+field/compiler/verifier state forward as acceptance or interruption recovery.

@@ -144,7 +144,9 @@ subprocess in 1.12 seconds / 42,090,496 B; adverse history controls pass in
 20.97 seconds / 1,812,660,224 B. Ordinary G0/G1 passes in 284.23 seconds /
 2,891,300,864 B. All these runs have zero swaps. All 1,146 remaining
 prototype/scripts files match the qualified candidate; its worker and watcher
-have ended. Completed canonical inputs remain unchanged.
+have ended. Completed canonical inputs remain unchanged. Its redundant test
+worktree was removed after byte and process checks; the source is recoverable
+from `ff8e36bf` and all run logs remain in the work root.
 
 The first candidate test expected the artifact exception for two inputs that
 the existing polar-direction validator rejects with `ErrorException`.

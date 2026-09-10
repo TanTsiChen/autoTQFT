@@ -49,4 +49,42 @@ The origin consumer retains the exact F/R subject for each released A1 level
 and rejects all three level-one same-N wrong-category matches. Ordinary G0/G1
 passes, both changed files equal the fixed candidate, and the worker/watcher
 have ended. The broader A1 levels-one-to-four fixed producer is a separate
-next contraction; its qualification is not implied by this result.
+qualified contraction, recorded below.
+
+## Separate fixed A1 family producer
+
+The candidate over `6ab3a38e` removes five fixed levels-one-to-four production
+functions from `symmetry_a1_s1_campaign.py`: fresh run, materialization, member
+write/resume, write-or-compare and promotion. All 17 remaining reader/replay
+function bodies are unchanged. The general A1 constructor and exact formula,
+pentagon, both hexagon, modular, identity and origin checks remain, including
+the level-five no-cap control. The CLI keeps `validate` and `release-validate`.
+Implementation and tests lose 214 and 28 lines respectively, a net 242-line
+cut without a replacement producer, new fixture or schema.
+
+Work key `a1-campaign-reader-tA8zLMzX` retains the fixed baseline, two-file
+candidate and logs. The unchanged original full test freshly reconstructs all
+four complete N/F/R artifacts and compares them with the historical release.
+Its canonical writer also supplies a captured synthetic-envelope control;
+that metadata is not an authenticated campaign or a new scientific result.
+The post-cut test repeats all mathematical checks. All four artifact byte
+strings and the complete family replay agree. The retained reader accepts
+both historical and synthetic-envelope bytes without executing algebra, while
+historical authentication correctly rejects the synthetic source snapshot.
+All original bytes are unchanged; path escape and changed identity controls
+remain.
+
+| Complete operation | Elapsed seconds | Maximum RSS bytes |
+| --- | ---: | ---: |
+| Original full A1 control and capture | 169.41 | 1,178,779,648 |
+| Post-cut full A1 control | 170.96 | 1,174,159,360 |
+| Both complete recorded readers | 0.47 | 45,383,680 |
+| Affected cross-path consumer | 112.46 | 1,379,532,800 |
+| Affected origin consumer | 356.52 | 1,380,909,056 |
+| Ordinary G0/G1 | 268.88 | 2,911,223,808 |
+
+All listed operations pass with zero swaps; no speedup is claimed. Both changed
+files match the frozen candidate, and the worker/watcher have ended. Both A1
+cuts are qualified: 575 executable lines removed, no source file removed and
+no scientific kernel or completed artifact changed. Whole-repository contraction
+is not complete.

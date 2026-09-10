@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current committed inventory is **698 executable sources / 275,948 lines**:
-141 live-core / 43,613 lines and 557 claim-scoped / 232,335 lines.
+The current committed inventory is **698 executable sources / 275,706 lines**:
+141 live-core / 43,613 lines and 557 claim-scoped / 232,093 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -67,6 +67,7 @@ them with wrappers:
 | Cyclic survivor compiler | 3 | 782 |
 | Cyclic inventory, fixed evaluation and fixed proposal/calibration | 9 | 2,256 |
 | Fixed A1 level-one cross-path producer | 0 | 333 |
+| Fixed A1 levels-one-to-four family producer | 0 | 242 |
 
 The [compiler comparison](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
 reproduces all ten complete Z5 N/F presentations byte-for-byte.
@@ -84,8 +85,11 @@ function bodies. Both old and freshly produced complete N-only-ring results
 retain two F classes, four F/R classes and one A1 match; the full comparison
 bytes agree. Recorded reads forbid fresh category algebra, tampered source
 bytes reject, and all evidence bytes remain unchanged. The affected origin
-consumer and ordinary G0/G1 pass. The next A1 fixed-family producer cut is
-under development, separately from the pending Z15 native qualification.
+consumer and ordinary G0/G1 pass. The separate levels-one-to-four producer cut
+also passes all complete artifact/family comparisons, retained-reader,
+cross-path, origin and G0/G1 controls. Its 17 reader/replay bodies and the
+level-five no-cap control remain. Both A1 cuts are qualified, with their
+workers/watchers ended; Z15 native qualification remains separate and running.
 
 The GAP character/full-N mathematics and existing native constructors are
 unchanged. The existing GAP control directly exercises complete `Rep(S3)`,

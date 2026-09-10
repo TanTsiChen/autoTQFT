@@ -1,14 +1,9 @@
-"""Durable finite-manifest campaign for the released A1 S1 construction lane.
+"""Read and exactly replay the completed A1 S1 levels-one-to-four campaign.
 
-The campaign is source blind, clean-snapshot bound, resumable member by member,
-and no-ingest.  Its terminal proposition is exactly the parameter set in
-``symmetry_a1_s1_release_v1.json``.  It persists construction identities for
-the product-origin adapter and writes the family replay only after every
-member, real released-L0 match, independent formula/verifier replay, and
-ordinary exact scalar spine identity has closed.
-
-The output directory is machine-local evidence under ``AUTOTQFT_WORK`` (or an
-equivalent external workspace), never a canonical repository data tree.
+Historical source bindings, complete family membership and independent
+formula/verifier replay remain checked. Fixed fresh production, member resume
+and repository promotion are retired; general A1 construction is unchanged.
+These readers do not grant product-ingest or release authority.
 """
 
 import argparse
@@ -160,60 +155,6 @@ def _outside_repository(path, repo):
     return output
 
 
-def _write_or_compare(path, document):
-    raw = CI.canonical_bytes(document)
-    directory = os.path.dirname(path)
-    os.makedirs(directory, exist_ok=True)
-    pending = path + ".pending-" + _sha256(raw)
-
-    if os.path.exists(path):
-        existing, existing_raw = _exact_json_file(
-            path, "resumed A1 S1 campaign artifact")
-        if existing_raw != raw or existing != document:
-            raise ValueError(
-                "resumed A1 S1 campaign artifact differs from exact replay")
-        if os.path.exists(pending):
-            pending_document, pending_raw = _exact_json_file(
-                pending, "resumed pending A1 S1 campaign artifact")
-            if pending_raw != raw or pending_document != document:
-                raise ValueError(
-                    "pending A1 S1 campaign artifact differs from exact replay")
-            os.unlink(pending)
-        return _sha256(raw)
-
-    # Write and fsync a content-addressed sibling first, then install it with a
-    # no-overwrite hard link.  If the process stops before the link or unlink,
-    # the next exact replay can finish the same write; a different pending byte
-    # string fails closed.  Campaign members are written once, not checkpointed
-    # inside the algebraic computation.
-    try:
-        with open(pending, "xb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-    except FileExistsError:
-        pending_document, pending_raw = _exact_json_file(
-            pending, "resumed pending A1 S1 campaign artifact")
-        if pending_raw != raw or pending_document != document:
-            raise ValueError(
-                "pending A1 S1 campaign artifact differs from exact replay")
-    try:
-        os.link(pending, path)
-    except FileExistsError:
-        existing, existing_raw = _exact_json_file(
-            path, "resumed A1 S1 campaign artifact")
-        if existing_raw != raw or existing != document:
-            raise ValueError(
-                "resumed A1 S1 campaign artifact differs from exact replay")
-    os.unlink(pending)
-    directory_fd = os.open(directory, os.O_RDONLY)
-    try:
-        os.fsync(directory_fd)
-    finally:
-        os.close(directory_fd)
-    return _sha256(raw)
-
-
 def _validate_run(run, *, expected_implementation_files=None):
     required = {
         "schema", "code_snapshot", "family_manifest",
@@ -354,72 +295,6 @@ def _expected_evidence_files(run):
     return expected
 
 
-def _persist_member(root, artifact, *, already_validated):
-    if not already_validated:
-        A1.validate_artifact(artifact)
-    level = artifact["family_member_identity"]["payload"][
-        "coordinates"]["level"]
-    relative = "members/level-%04d/artifact.json" % level
-    artifact_sha256 = _write_or_compare(
-        os.path.join(root, *relative.split("/")), artifact)
-    identity_rows = []
-    for field, filename in (
-            ("family_manifest_identity", "family_manifest_identity"),
-            ("family_member_identity", "family_member_identity"),
-            ("construction_replay_identity", "construction_replay_identity")):
-        identity = artifact[field]
-        identity_relative = _identity_path(level, filename)
-        identity_rows.append({
-            "role": field,
-            "file": identity_relative,
-            "sha256": _write_or_compare(
-                os.path.join(root, *identity_relative.split("/")),
-                identity),
-            "identity_id": identity["id"],
-        })
-    return {
-        "level": level,
-        "artifact": relative,
-        "artifact_sha256": artifact_sha256,
-        "identity_artifacts": identity_rows,
-    }
-
-
-def materialize_evidence(
-        root, run, artifacts, family_replay, *, artifacts_already_validated=False):
-    """Write or exactly resume one already validated in-memory campaign."""
-    if (
-            not isinstance(run, dict) or run.get("schema") != RUN_SCHEMA or
-            not isinstance(artifacts, list) or not artifacts or
-            not isinstance(family_replay, dict) or
-            family_replay.get("schema") != A1.FAMILY_REPLAY_SCHEMA):
-        raise ValueError("invalid A1 S1 campaign materialization input")
-    _validate_run(run)
-    root = os.path.realpath(os.path.abspath(root))
-    os.makedirs(root, exist_ok=True)
-    _write_or_compare(os.path.join(root, RUN_FILE), run)
-    rows = []
-    for artifact in artifacts:
-        rows.append(_persist_member(
-            root,
-            artifact,
-            already_validated=artifacts_already_validated))
-    rows.sort(key=lambda row: row["level"])
-    expected_levels = [
-        point["level"] for point in run["parameter_points"]]
-    if [row["level"] for row in rows] != expected_levels:
-        raise ValueError("A1 S1 campaign materialization misses a member")
-    replay = {
-        "schema": REPLAY_SCHEMA,
-        "run": run,
-        "family_replay": family_replay,
-        "persisted_members": rows,
-        "checks": dict(REPLAY_CHECKS),
-    }
-    _write_or_compare(os.path.join(root, REPLAY_FILE), replay)
-    return replay
-
-
 def load_evidence(root, *, fresh_validate_members=True):
     """Validate persisted byte bindings without granting fresh-replay authority."""
     root = os.path.realpath(os.path.abspath(root))
@@ -529,53 +404,6 @@ def load_evidence(root, *, fresh_validate_members=True):
     return run, artifacts, replay
 
 
-def run_campaign(manifest_path, output_root, *, repo=REPO):
-    """Generate or exactly resume, then freshly close, one governed run."""
-    _require_source_blind_environment()
-    snapshot = _require_clean_snapshot(repo)
-    output_root = _outside_repository(output_root, repo)
-    manifest, manifest_raw = _exact_json_file(
-        manifest_path,
-        "A1 S1 family manifest",
-        require_canonical=False)
-    A1.validate_manifest(manifest)
-    expected_manifest_path = _repo_file(repo, MANIFEST_RELATIVE)
-    if (
-            os.path.realpath(manifest_path) != expected_manifest_path or
-            _git(repo, "show", "HEAD:" + MANIFEST_RELATIVE) != manifest_raw):
-        raise ValueError("A1 S1 campaign manifest is not committed at HEAD")
-    run = _run_document(repo, snapshot, manifest, manifest_raw)
-    os.makedirs(output_root, exist_ok=True)
-    _write_or_compare(os.path.join(output_root, RUN_FILE), run)
-
-    artifacts = []
-    for point in manifest["parameter_points"]:
-        level = point["level"]
-        relative = "members/level-%04d/artifact.json" % level
-        path = os.path.join(output_root, *relative.split("/"))
-        if os.path.isfile(path):
-            artifact, _raw = _exact_json_file(
-                path, "resumed A1 S1 member")
-            A1.validate_artifact(artifact)
-        else:
-            artifact = A1.build_artifact(manifest, level)
-        # Persist a closed member before starting the next one.  A stopped run
-        # therefore resumes the exact remaining parameter points rather than
-        # repeating an already closed construction.
-        _persist_member(
-            output_root, artifact, already_validated=True)
-        artifacts.append(artifact)
-    family_replay = A1.build_family_replay(
-        manifest, artifacts, repo=repo)
-    replay = materialize_evidence(
-        output_root,
-        run,
-        artifacts,
-        family_replay,
-        artifacts_already_validated=True)
-    return replay
-
-
 def validate_campaign(manifest_path, output_root, *, repo=REPO):
     """Freshly replay a persisted run from its clean matching snapshot."""
     _require_source_blind_environment()
@@ -605,40 +433,6 @@ def validate_campaign(manifest_path, output_root, *, repo=REPO):
     return persisted
 
 
-def promote_campaign(manifest_path, output_root, *, repo=REPO):
-    """Publish an already closed clean-snapshot campaign into the repo.
-
-    The scientific calculations and fresh replay finish before the first
-    repository file is written.  The destination must not exist, so this
-    writer cannot silently replace a prior release.
-    """
-    persisted = validate_campaign(
-        manifest_path, output_root, repo=repo)
-    release_root = os.path.join(
-        repo, *RELEASE_ROOT_RELATIVE.split("/"))
-    if os.path.exists(release_root):
-        raise ValueError("refusing to replace an A1 S1 family release")
-    os.makedirs(release_root)
-    run = persisted["run"]
-    artifacts = []
-    for row in persisted["persisted_members"]:
-        artifact, _raw = _exact_json_file(
-            os.path.join(output_root, *row["artifact"].split("/")),
-            "promoted A1 S1 member")
-        artifacts.append(artifact)
-    promoted = materialize_evidence(
-        release_root,
-        run,
-        artifacts,
-        persisted["family_replay"],
-        artifacts_already_validated=True)
-    _loaded_run, _loaded_artifacts, loaded = load_evidence(
-        release_root, fresh_validate_members=False)
-    if loaded != promoted or loaded != persisted:
-        raise ValueError("promoted A1 S1 release bytes differ")
-    return promoted
-
-
 def validate_promoted_release(*, repo=REPO):
     """Freshly replay the committed release with the current exact code."""
     _require_source_blind_environment()
@@ -664,23 +458,15 @@ def validate_promoted_release(*, repo=REPO):
 
 def main(arguments=None):
     parser = argparse.ArgumentParser(
-        description="run or validate the finite A1 S1 family campaign")
+        description="validate recorded finite A1 S1 family evidence")
     subparsers = parser.add_subparsers(dest="action", required=True)
-    run = subparsers.add_parser("run")
-    run.add_argument("output_root")
     validate = subparsers.add_parser("validate")
     validate.add_argument("output_root")
-    promote = subparsers.add_parser("promote")
-    promote.add_argument("output_root")
     subparsers.add_parser("release-validate")
     args = parser.parse_args(arguments)
     manifest = os.path.join(REPO, *MANIFEST_RELATIVE.split("/"))
-    if args.action == "run":
-        replay = run_campaign(manifest, args.output_root)
-    elif args.action == "validate":
+    if args.action == "validate":
         replay = validate_campaign(manifest, args.output_root)
-    elif args.action == "promote":
-        replay = promote_campaign(manifest, args.output_root)
     else:
         replay = validate_promoted_release()
     print(json.dumps({

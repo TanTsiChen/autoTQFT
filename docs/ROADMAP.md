@@ -145,8 +145,9 @@ enumeration closure.
    plan/proposal producer retirement also passes its full historical consumers
    and ordinary gate. The fixed A1 level-one cross-path producer is also
    retired after complete old/fresh family comparisons, wrong-category
-   controls and G0/G1. Next qualify the separate A1 levels-one-to-four fixed
-   producer cut, then continue the wider claim-scoped corpus. Retain arbitrary-input
+   controls and G0/G1. The separate A1 levels-one-to-four fixed producer cut
+   also passes complete old/fresh family, retained-reader and affected-consumer
+   checks. Continue the wider claim-scoped corpus, preserving arbitrary-input
    controls, historical failures and duplicates.
    Current whole-ring recovery is not part of these fixed-trial cuts. Neither
    reachability nor source count alone authorizes removal.

@@ -647,15 +647,25 @@ their prior match consumers were already absent. The original schemas,
 source records, complete A1 evidence and scientific references remain. A
 recorded A1 implementation inventory is validated as historical data and its
 declared bytes are authenticated at the producing commit, not against today's
-filename list. Fresh attempt construction still binds the complete current
-list; resume/replay still requires exact current-run equality. These distinct
-checks share the existing campaign reader, without a second archive layer.
+filename list. Explicit same-snapshot attempt replay still checks its complete
+run binding; ordinary completed-release reading uses historical authentication.
+These distinct checks share the existing campaign reader, without a second
+archive layer.
 A selected theorem match must join the actual current complete endpoint and
 all source/convention hypotheses; an old approval document is not that join.
 The [retirement review](reports/a1-decision-producer-retirement-2026-09-09.md)
 records the exact capability boundary. Unresolved source records remain
 unresolved. No repository cut may turn an archived observation into source
 truth, external-error disposition, novelty, release, or product authority.
+
+The fixed A1 level-one cross-path module retains complete historical readers,
+fresh F/R comparison and wrong-category rejection; its fresh solve, comparison
+writer and promotion helpers are retired. The separate levels-one-to-four
+campaign similarly retains complete member/origin joins and independent
+replay, with its fixed production, member-resume and promotion helpers removed.
+The general A1 formulas, ordinary category solver, complete exact verification
+and scoped identity owners are unchanged. These are producer cuts, not a new
+family framework or a replacement for current whole-ring recovery.
 
 Targeted source-assertion validation is another input to scientific checking,
 not a third search coordinate or a parallel theory framework. The retained

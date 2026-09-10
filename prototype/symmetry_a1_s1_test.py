@@ -4,6 +4,8 @@ import copy
 import hashlib
 import json
 import os
+from pathlib import Path
+import shutil
 import sys
 import tempfile
 from unittest.mock import patch
@@ -120,6 +122,10 @@ def _exercise_historical_run():
 
 
 def main():
+    release_root = os.path.join(
+        os.path.dirname(HERE), *CAMPAIGN.RELEASE_ROOT_RELATIVE.split("/"))
+    original_bytes = {p.relative_to(release_root): p.read_bytes()
+                      for p in Path(release_root).rglob("*") if p.is_file()}
     _exercise_historical_run()
     schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
@@ -301,8 +307,6 @@ def main():
     # reconstructed above.  Historical implementation bytes are authenticated
     # at the bound producer commit; no second mathematical replay is needed
     # merely to compare the same in-process exact result with persisted bytes.
-    release_root = os.path.join(
-        os.path.dirname(HERE), *CAMPAIGN.RELEASE_ROOT_RELATIVE.split("/"))
     released_run, released_artifacts, released = CAMPAIGN.load_evidence(
         release_root, fresh_validate_members=False)
     CAMPAIGN._validate_historical_implementation(
@@ -314,53 +318,17 @@ def main():
     assert released["family_replay"] == family
     assert released["checks"] == CAMPAIGN.REPLAY_CHECKS
 
-    # Persistence is a byte-exact resume layer over the already validated
-    # scientific objects.  Avoid rerunning the expensive mathematical checks
-    # solely to exercise filesystem resume mechanics; this test's artifacts
-    # and family replay were genuinely reconstructed and checked immediately
-    # above.
-    implementation_rows = [
-        {"file": relative, "sha256": (
-            hashlib.sha256(CI.canonical_bytes(manifest)).hexdigest()
-            if relative == CAMPAIGN.MANIFEST_RELATIVE else "0" * 64)}
-        for relative in sorted(CAMPAIGN._IMPLEMENTATION_FILES)]
-    run_document = {
-        "schema": CAMPAIGN.RUN_SCHEMA,
-        "code_snapshot": "0" * 40,
-        "family_manifest": {
-            "file": CAMPAIGN.MANIFEST_RELATIVE,
-            "sha256": hashlib.sha256(
-                CI.canonical_bytes(manifest)).hexdigest(),
-        },
-        "construction_ruleset": A1.RULESET,
-        "parameter_points": copy.deepcopy(manifest["parameter_points"]),
-        "member_artifacts": [
-            "members/level-%04d/artifact.json" % point["level"]
-            for point in manifest["parameter_points"]],
-        "implementation": {
-            "files": implementation_rows,
-            "file_set_sha256": hashlib.sha256(
-                CI.canonical_bytes(implementation_rows)).hexdigest(),
-        },
-        "environment_contract": {
-            "external_source_input_used": False,
-            "prior_product_kb_input_used": False,
-            "operational_time_is_scientific_boundary": False,
-            "operational_memory_is_scientific_boundary": False,
-        },
-    }
-    original_validate_artifact = A1.validate_artifact
-    A1.validate_artifact = lambda artifact, **_kwargs: artifact
-    try:
+    # The fixed writer is retired. Read its complete retained output without
+    # algebra, and corrupt only a disposable copy to exercise the same guards.
+    with patch.object(A1, "validate_artifact", side_effect=AssertionError(
+            "recorded reading must not reconstruct a category")):
         with tempfile.TemporaryDirectory(
                 prefix="autotqft-a1-s1-campaign-test-") as run_root:
-            persisted = CAMPAIGN.materialize_evidence(
-                run_root, run_document, artifacts, family)
-            assert CAMPAIGN.materialize_evidence(
-                run_root, run_document, artifacts, family) == persisted
+            shutil.copytree(release_root, run_root, dirs_exist_ok=True)
+            persisted = released
             loaded_run, loaded_artifacts, loaded_replay = (
-                CAMPAIGN.load_evidence(run_root))
-            assert loaded_run == run_document
+                CAMPAIGN.load_evidence(run_root, fresh_validate_members=False))
+            assert loaded_run == released_run
             assert [CI.canonical_bytes(value) for value in loaded_artifacts] == [
                 CI.canonical_bytes(value) for value in artifacts]
             assert loaded_replay == persisted
@@ -372,7 +340,7 @@ def main():
             with open(replay_path, "wb") as handle:
                 handle.write(CI.canonical_bytes(escaped))
             rejects(
-                lambda: CAMPAIGN.load_evidence(run_root),
+                lambda: CAMPAIGN.load_evidence(run_root, fresh_validate_members=False),
                 "persisted member path escaped its exact evidence slot",
                 "member binding is malformed")
             with open(replay_path, "wb") as handle:
@@ -389,11 +357,9 @@ def main():
             with open(changed_path, "wb") as handle:
                 handle.write(CI.canonical_bytes(changed_identity))
             rejects(
-                lambda: CAMPAIGN.load_evidence(run_root),
-                "mutated resumed family-member identity",
+                lambda: CAMPAIGN.load_evidence(run_root, fresh_validate_members=False),
+                "mutated recorded family-member identity",
                 "identity differs")
-    finally:
-        A1.validate_artifact = original_validate_artifact
 
     # A released symmetry origin gets authority only through a fresh replay,
     # and every member inside the real released ranks-1--7 L0 window carries
@@ -483,6 +449,12 @@ def main():
         mint_based_ring_identity=K2.mint_based_ring_identity,
         validate_based_ring_identity=K2.validate_based_ring_identity)
     assert validated_origin == origin
+
+    assert {p.relative_to(release_root): p.read_bytes()
+            for p in Path(release_root).rglob("*") if p.is_file()} == original_bytes
+    for name in ("_write_or_compare", "_persist_member", "materialize_evidence",
+                 "run_campaign", "promote_campaign"):
+        assert not hasattr(CAMPAIGN, name)
 
     print(
         "A1 S1 release controls pass: finite manifest levels 1-4, "

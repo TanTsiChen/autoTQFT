@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-09.
+Last theory-state and structural-inventory review: 2026-09-10.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -41,8 +41,8 @@ match that qualified snapshot and their selected parent bytes. Logs and retained
 are in `main-integration-IBPQ38KH`. Integration does not release a database,
 establish a topological phase or change a running computation's frozen source.
 
-The current inventory is **709 executable sources / 277,890 lines**:
-139 live-core / 42,428 and 570 claim-scoped / 235,462. The added full-chain
+The current inventory is **709 executable sources / 277,940 lines**:
+139 live-core / 42,429 and 570 claim-scoped / 235,511. The added full-chain
 implementations and controls enlarge the audited scope; whole-repository
 contraction remains open. The existing 1,397-event local ledger prefix is
 preserved, and all 60 distinct remote events are replayed through its committed
@@ -98,7 +98,8 @@ remains nonterminal. All 82 historical files are unchanged. The general
 attempt, braided discovery, post-freeze identity, persistent proposer and
 batched identity controls pass in 176.86, 82.40, 57.54, 64.12 and 70.79 seconds.
 Frozen G0/G1 passes in 305.98 seconds, peak RSS 3,293,462,528 bytes, zero swaps.
-All 709 executables and Julia dependency files equal tested tree
+At the committed F-only discovery cut, all 709 executables and Julia dependency
+files match tested tree
 `4d0055560c3d408f69e69d4e77c2f20e56bc416c` over `25b5ad81`.
 Its worker and watcher have ended; logs and complete comparisons remain in
 `fusion-discovery-cut-AqcmsV8u`. This is not whole-repository refactor closure.
@@ -164,9 +165,9 @@ removed; logs remain and source is recoverable from the commit.
 
 Detailed prior cut, failure, timing and differential records remain in the
 [task ledger](tasks/ledger.jsonl); the live [architecture](docs/ARCHITECTURE.md)
-owns the resulting boundaries. The full Z13 verifier remains active and
-immutable; the separate base-simplification experiment is stopped as described
-below, with its source and logs retained.
+owns the resulting boundaries. The full Z13 native verifier and complete-block
+prefix comparison have finished as described below; the separate rejected
+base-simplification experiment is not restarted. Sources and logs are retained.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -1229,29 +1230,27 @@ All 694 focused verifier/progress controls pass in 31.84 seconds, peak RSS
 1,981,202,432 bytes, zero swaps. Complete Ising predicates and denominators
 agree with QQBar; wrong coordinates, embeddings, conjugates, absent values,
 nonfields, damaged/incomplete F and observer failures are covered.
-The full Z13 qualification is running from immutable `e4fe8096`, work key
+The full Z13 qualification returns **PROVED** from immutable `e4fe8096`, work key
 `structured-verifier-Zf9EiX`, through all 3,264 associator blocks and 8,915,426
 pentagon entries. Checked coefficient-home construction returns in 770.43
 seconds. The ordinary verifier's field-embedding replay takes 17.17 seconds,
 all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
 3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
-53 exact isometry certificates and no determinants. The full pentagon stage
-is active: its first internal report checks 2,093,524 of 8,915,426 predicates
-after 907.58 seconds; the latest reaches 3,194,252 after 16,319.40 seconds.
-That is 35.8% of equations. Earlier slow 15-minute windows add 61,548
-predicates each; the latest published interval adds 129,340 in 1,816.01 seconds.
-The frozen run retains the old double-pacing behavior: later published
-observations can be about 30 minutes apart.
-This is not an elapsed-time fraction or ETA;
-the earlier aggregate rate is not representative of the slower blocks.
+53 exact isometry certificates and no determinants. All 8,915,426 pentagons
+pass in 24,584.25 seconds. Whole-process time is 25,544.54 seconds, maximum RSS
+13,748,355,072 bytes, zero swaps; the normal-return sentinel is present and
+worker/watcher have ended. The complete 209 N / 44,033 F input is unchanged.
+This establishes its native fusion-category validity, not braiding, a Python
+receipt, scoped identity/retention, novelty or family coverage. The frozen
+producer's nonuniform windows and old double pacing explain why intermediate
+equation fractions were not elapsed-time estimates.
 One-second samples during associator and pentagon work
 locate substantial cost in native number-field multiplication and polynomial
 remainder, not field rediscovery; they are samples, not a whole-run profile or
 speedup. Independent integer fusion-path accounting reproduces the full
 denominator: 2,058,589 predicates have other outer inputs, each of the 13
 four-rho/group-output blocks has 33,124, and the final four-rho/rho-output
-block has 6,426,225. The latest reported coordinate has entered that largest
-block; this transition supplies no time forecast or complete verdict.
+block has 6,426,225. All of those blocks are now covered by the complete return.
 A separate comparison in `z13-relative-block-s3dQ82`, immutable `c90142ca`,
 targeted all 33,124 LHS/RHS values for output g0 before and after base-field
 simplification and coefficientwise transport of the relative extension.
@@ -1278,13 +1277,13 @@ The block driver collects both sides before its final comparison: that full
 comparison did not run, so neither complete LHS/RHS equality nor a new
 category verdict follows. Native preparation samples show maximal-order HNF
 and number-field arithmetic, not a whole-run profile. The full ordinary Z13
-verifier continues unchanged. A simpler field polynomial alone was not a
-useful proxy for this workload's coefficient and operation cost.
+verifier completed on its unchanged source. A simpler field polynomial alone
+was not a useful proxy for this workload's coefficient and operation cost.
 A subsequent exact-support audit in `z13-prefix-audit-f6djK97U` identifies
 repeated s2 contractions across l: neither prefix factor depends on l, but
-the current row cache is rebuilt inside that loop. Complete support accounting
+the baseline row cache was rebuilt inside that loop. Complete support accounting
 reproduces the 33,124-predicate g0 block and 6,426,225-predicate rho block.
-Proposed cross-l row reuse reduces their prefix nonzero-product counts from
+Cross-l row reuse reduces their prefix nonzero-product counts from
 118,976 to 57,460 and 2,374,957 to 1,203,956 respectively, without increasing
 the maximum cached values per row (182 and 2,366). These are exact structural
 operation counts, not measured arithmetic times, peak RSS, complete equality
@@ -1292,22 +1291,30 @@ qualification or a whole-verifier speedup. The audit takes 0.25 seconds,
 maximum RSS 103,350,272 bytes, and performs no number-field arithmetic.
 A direct traversal of all 33,124 g0 predicates independently cross-checks
 the factored counts in 0.66 seconds, with no coefficient arithmetic or verdict.
-No native loop or active worker is changed. A bounded complete-block comparison
-must still preserve every coordinate/value, invalid-input and observer-failure
-behavior; changing traversal order also requires review of first-counterexample
-and progress semantics. The run does not produce a Python verification receipt yet.
-The first launcher failed before algebra on an incorrect local source path;
-the corrected launch reads the existing completed source/N/F. The original
-complete N/F is unchanged, no partial arithmetic is resumed, and the old
-high-degree field-rediscovery verifier is not restarted. One read-only watcher
-follows the task; its meaningful phase/count events are not scientific evidence.
+The [cross-l prefix qualification](docs/reports/matrix-cross-l-prefix-reuse-2026-09-10.md)
+moves the existing row-local cache outside l without dropping equations or
+adding a module. Both arithmetic control sets preserve all 25,072 coordinate
+pairs; exact counterexamples, observer failures, all 700 verifier/progress
+controls, complete A4 N/F/R and the public Python matrix receipt pass. Frozen
+G0/G1 passes in 256.41 seconds and all executable/dependency bytes match.
+First-counterexample order may change, but exact failure and full accounting
+remain required. The complete 33,124-predicate Z13 g0 comparison passes
+in `z13-cross-l-block-7TnAMhAp`: the shared checked field takes 742.70 seconds,
+and contractions/recording take 477.20 seconds before versus 433.64 seconds
+after (9.13% less elapsed time in this serial pair). All coordinate LHS/RHS
+values match exactly and satisfy the block equations. The minimal change is
+retained. This is a single, non-isolated contraction measurement, not a
+whole-verifier or universal speedup. The original full verifier ended during
+the candidate run. Whole comparison time is 1,747.93 seconds, maximum RSS
+8,882,126,848 bytes, zero swaps. Both workers and their watchers have ended; no new search
+job is started. Public Python receipt transport and identity/retention remain open.
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,
 restores the caller's level on return or failure, and emits a failure event.
 The exact factors and scientific stdout remain unchanged in the ten new
 controls; the complete coefficient-home experiment passes in 26.31 seconds.
-This improvement applies to subsequent calls, not the already running frozen
-verifier. A native LLL call itself can still be silent; method/subphase
+This improvement applies to subsequent calls, not that frozen verifier run.
+A native LLL call itself can still be silent; method/subphase
 visibility does not establish a quantitative total or an hourly guarantee.
 
 The fresh complete cold consumer in `cold-unit-8traid/cold-02` returns:

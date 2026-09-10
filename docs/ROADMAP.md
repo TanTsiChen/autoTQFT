@@ -94,12 +94,11 @@ enumeration closure.
    selected source's integrated rational-basis field transport now passes
    strict write/reopen and rejection controls on all four roots, plus G0/G1.
    The actual Cuntz coefficient extension and internal-progress preflight now
-   pass. The selected full N/F construction has returned; its ordinary
-   verifier was stopped after the measured field-factorization memory spike.
-   Qualify a complete checked arithmetic replacement before restarting
-   verification against those immutable outputs. Retain
-   only after the full proof and scoped identity join; do not restart completed
-   construction. Its full phase costs, not another optional field
+   pass. The selected full N/F construction and complete ordinary native
+   verification have returned positively on immutable outputs; the failed
+   field-rediscovery route is not restarted. Finish public Python receipt
+   transport, then retain only after the full proof and scoped identity join. Do not restart
+   completed construction. Full phase costs, not another optional field
    microbenchmark, select subsequent mathematical optimization. Current
    rho-image observations point to repeated QQBar products. For selected
    Z13 p1/q12, the third rho-t term's 2,197 occurrences have only 169
@@ -119,10 +118,10 @@ enumeration closure.
    229 actual values/conjugates in the existing coefficient-home contract.
    The public native verifier now accepts that untrusted process-local home;
    complete small positives, wrong-field/conjugate/missing-input controls and
-   observation failures are qualified. Measure the retained full Z13 N/F
-   through every ordinary matrix predicate before completing its Python
-   receipt-transport cutover. A native qualification run is not a retained
-   complete-category receipt. Preserve those negative controls at that boundary,
+   observation failures are qualified. The full Z13 N/F now passes every
+   ordinary matrix predicate. Complete its Python receipt-transport cutover;
+   the native positive alone is not a retained Python category receipt.
+   Preserve the original proof and negative controls at that boundary,
    then close scoped identity/retention from the complete positive proof.
    Do not add a second family verifier, partial-state resume or a generic
    input-hint framework. The experiment's successful image checks do not
@@ -135,15 +134,21 @@ enumeration closure.
    using the actual coefficient-coordinate sizes and repeated contractions,
    not defining-polynomial size alone. A new candidate must preserve the
    faithful embedding, every coefficient/conjugate and complete LHS/RHS
-   accounting, including setup/transport cost. Keep the active ordinary full
-   verifier immutable; no second family verifier or partial-state reuse.
-   The selected next operation-level candidate is row-local s2-prefix reuse
+   accounting, including setup/transport cost. Preserve the completed ordinary
+   proof and immutable input; no second family verifier or partial-state reuse.
+   The selected operation-level candidate is row-local s2-prefix reuse
    across l, which is absent from both prefix factors. Complete support counts
-   identify repeated work without increasing the peak number of cached values;
-   they are not measured speedup or arithmetic qualification. Compare the whole
-   fixed block on the current field, including all zero predicates, and review
-   first-counterexample/progress semantics if traversal order changes. Do not
-   replace the complete-path cost question with another cache framework.
+   identify repeated work; the unchanged peak number of cached values applies
+   to the two measured Z13 blocks, not arbitrary input supports. The local loop
+   change passes complete small-coordinate LHS/RHS, counterexample, progress
+   and public-consumer controls, plus exact equality of the whole fixed Z13
+   block, including zero predicates. Retain this simple reuse; its measured
+   pair is not a repeated isolated or whole-verifier benchmark. Further
+   optimization follows complete-consumer costs, not another immediate heavy
+   probe. Failure coordinates follow the reviewed new traversal; they
+   are not canonical representatives. Do not replace the complete-path cost
+   question with another cache framework or infer whole-verifier speedup from
+   prefix-operation counts.
    The observed degree-96-over-192 memory spike makes this a concrete
    algorithm/resource problem. The successful image route replaces repeated
    high-degree rediscovery with a structured basis and one quadratic extension;

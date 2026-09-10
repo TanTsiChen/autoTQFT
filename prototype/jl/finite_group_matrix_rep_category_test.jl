@@ -72,6 +72,29 @@ function emit_category(category, path)
         cat = category.category)
 end
 
+# Replay a reported counterexample directly, without support indexing or a
+# contracted-prefix cache. A traversal change need not preserve the first
+# failing coordinate, but that coordinate must still be an exact failure.
+function direct_pentagon_sides(category, F, coordinate)
+    a,b,c,d,e,f,g,k,l,m1,m2,m3,n1,r1,r2 = coordinate
+    N(a,b,c) = get(category.fusion,(a,b,c),0)
+    zero,one = Solve.Verify.QQb(0),Solve.Verify.QQb(1)
+    function entry(a,b,c,d,e,f,al,be,ga,de)
+        a==category.unit && return (e==b && f==d && be==ga) ? one : zero
+        b==category.unit && return (e==a && f==c && be==de) ? one : zero
+        c==category.unit && return (e==d && f==b && al==de) ? one : zero
+        F[(a,b,c,d,e,f)][(al,be,ga,de)]
+    end
+    lhs = sum((entry(f,c,d,e,g,l,m2,m3,n1,n2) *
+        entry(a,b,l,e,f,k,m1,n2,r1,r2) for n2 in 1:N(f,l,e));init=zero)
+    rhs = sum((entry(a,b,c,g,f,h,m1,m2,s1,s2) *
+        entry(a,h,d,e,g,k,s2,m3,t1,r2) *
+        entry(b,c,d,k,h,l,s1,t1,n1,r1)
+        for h in category.labels for s1 in 1:N(b,c,h)
+        for s2 in 1:N(a,h,g) for t1 in 1:N(h,d,k));init=zero)
+    lhs,rhs
+end
+
 a4 = construct_matrix_category(
     a4_irreducibles();
     ring = "Rep(A4)-fusion-ring",
@@ -199,6 +222,32 @@ mktempdir() do directory
     ) || error("A4 matrix first-failure coordinate changed")
     failed.completed == 210 ||
         error("A4 matrix first-failure completed count changed")
+
+    # Scaling a whole nonunit associator keeps it invertible but breaks its
+    # compatibility with other associators. Exercise multiplicity-bearing
+    # failures, without treating one historical traversal as an authority.
+    scaled_F = deepcopy(a4.F)
+    for (key,block) in scaled_F
+        key[1:4] == ("3","3","3","3") || continue
+        for index in keys(block)
+            block[index] *= 2
+        end
+    end
+    scaled_path = joinpath(directory,"a4-scaled.spec.json")
+    Solve.emit_matrix_spec(a4.labels,a4.unit,a4.fusion,scaled_F,scaled_path)
+    scaled_events = Any[]
+    scaled_verdict = Solve.Verify.verify_fusion_category_v2(scaled_path;
+        progress=event -> push!(scaled_events,event))
+    scaled_verdict[1] == :DISPROVED || error("scaled associator was accepted")
+    scaled_failure = only(event for event in scaled_events if
+        event.phase == "MATRIX_PENTAGON" && event.state == "FAILED")
+    lhs,rhs = direct_pentagon_sides(a4,scaled_F,scaled_failure.coordinate)
+    lhs != rhs || error("reported matrix counterexample is not an exact failure")
+    0 <= scaled_failure.completed < scaled_failure.total == 1846 ||
+        error("matrix failure progress lost its complete denominator")
+    Solve.Verify.verify_fusion_category_v2(scaled_path;
+        progress=_ -> error("intentional observer failure")) == scaled_verdict ||
+        error("observer failure changed a matrix counterexample")
 
     incomplete_F = deepcopy(a4.F)
     incomplete_base = ("3", "3", "3", "3", "3", "3")

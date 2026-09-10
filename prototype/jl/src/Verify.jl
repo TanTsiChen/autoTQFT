@@ -983,7 +983,9 @@ function _verify_matrix_equations(
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is
     # support evaluation, not equation pruning: every external predicate below
-    # is still visited in its original order, including all-zero contractions.
+    # is still visited, including all-zero contractions. Input rows precede
+    # l below; the first counterexample follows that traversal, not a canonical
+    # ordering of all possible counterexamples.
     rhs_columns = Dict{
         Tuple{String,String,String,String,String,String,Int,Int},
         Vector{Tuple{Int,Int,typeof(Z)}}}()
@@ -1003,17 +1005,16 @@ function _verify_matrix_equations(
             for g in positive_outputs[(f, c)]
                 Nc(g, d, e) || continue
                 for k in positive_right_inputs[(a, e)]
-                    for l in positive_outputs[(c, d)]
-                        Nc(b, l, k) || continue
-                        for m1 in 1:Nv(a, b, f),
-                            m2 in 1:Nv(f, c, g),
-                            m3 in 1:Nv(g, d, e)
-                            # Sum the contracted s2 index once for this fixed
-                            # input row; (n1,r1) does not occur in either factor.
-                            # This replaces the much larger product-by-product
-                            # cache and is discarded before the next input row.
-                            rhs_prefix_cache = Dict{
-                                Tuple{String,Int,Int,Int},typeof(Z)}()
+                    for m1 in 1:Nv(a, b, f),
+                        m2 in 1:Nv(f, c, g),
+                        m3 in 1:Nv(g, d, e)
+                        # Neither prefix factor depends on (l,n1,r1). Sum s2
+                        # once per supported (h,s1,t1,r2), across every l for
+                        # this row, then discard the cache before the next row.
+                        rhs_prefix_cache = Dict{
+                            Tuple{String,Int,Int,Int},typeof(Z)}()
+                        for l in positive_outputs[(c, d)]
+                            Nc(b, l, k) || continue
                             for n1 in 1:Nv(c, d, l),
                                 r1 in 1:Nv(b, l, k),
                                 r2 in 1:Nv(a, k, e)

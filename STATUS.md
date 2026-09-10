@@ -55,9 +55,14 @@ finds that research transfer is executable. The new cohort qualifies one
 specific category-conditioned reuse; broader applicability and adoption of
 learned construction programs still need qualification. Independent-check
 selection and production remain claim-scoped;
-their generic handoff does not itself automate scientific review. A further
-numerical-method delivery reports new finite evidence but is not yet accepted
-into this source. Its progress does not revise the retained studies below.
+their generic handoff does not itself automate scientific review. The
+[ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
+at `4b1e4d44` integrates the qualified numerical increment and carries its
+per-prefix gap assessment into the shared guide and size series. All 190
+focused receiving tests and final frozen G0/G1 pass. Seven actual
+archives preserve all 28 files, including old failures. Its counted 18-state
+F 3-by-3 band is not a GSD or a thermodynamic scaling result and does not revise
+the original studies below.
 The fixed-instance F comparison/feedback loop is complete; its separately
 allocated missing-geometry study closes with a collected 3-by-3 timeout and
 two larger memory-preflight nonresults. Useful two-dimensional gap/GSD scaling
@@ -579,6 +584,13 @@ finite Pauli interval counts. All seven original physical controls return
 eight checked states, including the tiny-field window. The
 [adaptive D report](docs/reports/adaptive-low-energy-manifolds-2026-09-10.md)
 retains measured comparisons, unfavorable experiments and domain limits.
+The [foundation successor](docs/reports/ed-foundation-qualification-2026-09-10.md)
+adds complete Clifford-reference acceleration, exact integer block counts and
+count-informed refinement. The shared consumer retains supported gap intervals,
+one-sided terminal bounds and the distinction between ordered energies and
+state-subspace accuracy. The original F main/stricter-repeat 3-by-3 frames pass
+their counted lowest-band join; their finite result does not finish useful
+two-dimensional scaling or the frozen blind-analysis/comparison loop.
 
 The optional mixed complete-pilot/partial-spectrum policy selects the adaptive
 solver. Complete pilots, minimum windows and applicable physical counts inform

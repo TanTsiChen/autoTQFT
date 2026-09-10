@@ -3,7 +3,7 @@
 The qualified numerical-methods increment has been received on
 `research/fullchain-evidence-loop`, with a separate correction to its shared
 consumer. Focused receiving qualification passes. The final ordinary frozen
-G0/G1 gate remains pending at this source checkpoint.
+G0/G1 gate also passes on accepting source `4b1e4d44`.
 
 The source delivery is the 19-file increment against `6ebcb9d0`, patch SHA-256
 `e6a193c10b5ae0598e7f2c9a048b5c109a9fe38c134d675695b8a5cc74116bb1`.
@@ -70,6 +70,14 @@ incomplete exterior coverage, count conflict and compact-guide persistence.
 The producer's separately retained qualification covers 231 distinct tests,
 38 historical archives and its final frozen G0/G1; those are not relabeled as
 new receiving executions.
+
+The receiving G0/G1 gate passes in 278.32 seconds with a 3,100,753,920-byte
+peak RSS and zero swaps. All 7,589 bound source entries remain unchanged and
+the source checkout stays clean. The gate and its passive watcher have ended.
+Structural, scientific-reference, privacy and relative-link checks pass.
+The four exported numerical task events were replayed through the canonical
+writer with only their sequence numbers reassigned; their bodies are unchanged.
+No remote publication or scientific release is performed by this integration.
 
 Seven actual new/old archives reopen through the combined reader in 2.453
 seconds with a peak RSS of 857,866,240 bytes; all 28 files remain unchanged.

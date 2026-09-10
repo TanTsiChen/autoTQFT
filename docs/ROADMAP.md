@@ -501,19 +501,15 @@ execution order is:
    construction applicability, independent error controls, operational failures
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
-2. **P0 in parallel: receive the next C/D delivery and continue F.** Numerical
-   methods retains reliable gap assessment, adaptive state selection, solver
-   choices and study policy. Review its final delivered delta against the
-   accepted `1c55b4bd` source, with shared-consumer and historical-read checks.
-   The current working delivery reports a converged F 3-by-3 frame and a counted
-   finite band, but its final qualification and receiving review are unfinished.
-   Distinguish returned states, counted intervals, coverage uncertainty and
-   physical ground-state degeneracy; empirical complementary checks do not gain
-   exact-count authority. Check C provenance and blind-role access as part of
-   integration. A directory's old branch head or copied dirty delta is not the
-   delivery baseline.
-   Once received, the numerical role uses observed resources to justify a
-   comparable size/geometry study on the existing F candidate. F consumes frozen
+2. **P0 in parallel: continue F through the received numerical capability.** The
+   [receiving change](reports/ed-foundation-receiving-integration-2026-09-10.md)
+   at `4b1e4d44` passes 190 focused tests and seven actual archive reopens;
+   final frozen G0/G1 also passes. It preserves C provenance, blind history and
+   the original source of every numerical result. The shared guide now carries
+   gap uncertainty, counted terminal bands and unresolved subspace evidence.
+   Numerical methods keeps gap/coverage reliability, adaptive allocation,
+   solver choices and study policy. The numerical role uses observed costs to
+   justify a comparable size/geometry study on the existing F candidate. F consumes frozen
    blind splitting/gap/coverage and applicable local, correlation and EE/ES
    analysis before target-aware comparison and proposer feedback. Retain
    competing manifold dimensions and physical explanations. The
@@ -545,6 +541,11 @@ execution order is:
    numerical blindness or already running jobs. Preparation may overlap the
    broader-input work; qualification must address the capability's actual domain.
    General library infrastructure follows demonstrated reuse needs.
+   The checked shared-gauge simple-path rule from the new G/B cohort is one
+   concrete program candidate. Its first qualification would concern physical
+   operator construction on new paths and refusal of violated premises, not
+   the unresolved target-TQFT correspondence. Keep it optional; do not turn
+   that example into the only proposal architecture or a Hamiltonian catalogue.
 5. **P2: add discriminating measurements and later consumers as justified.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions keep
    their individual prerequisites and cost allocations. DMRG follows a

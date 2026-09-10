@@ -899,7 +899,10 @@ signs, checks the full real linear system, certified linear consequences of
 all thirteen norms, a Bezout-replayed univariate gcd, real embeddings,
 actual conjugates and all 239 residuals. Unsupported elimination shapes are
 unresolved, not empty solution claims. The fixed invariant-artifact CLI keeps
-its original branch/output scope while using this shared kernel. A newly
+its exact `complete` branch/output scope while using this shared kernel. Its
+obsolete fixed numerical `build` and summary-only `reopen` consumers are
+retired, including their unnecessary exactification-module import. The strict
+source reader and general numerical/exactification mathematics remain. A newly
 solved branch still needs complete F construction and qualified verification.
 The same owner exposes `screen_z14_branch`: both self-inverse-coordinate
 signs, complete real Fourier/conjugation elimination and all thirteen norm

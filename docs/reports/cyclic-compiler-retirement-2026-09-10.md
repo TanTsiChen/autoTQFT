@@ -161,3 +161,34 @@ F bytes, positive parent proof and this metric witness before consuming the
 source criterion as a complex-linear tensor-equivalence proof. It must reject
 wrong-source/parent substitutions and account for every selected member. A
 theorem proof must be labelled as such, not as an executed matrix-gauge solve.
+
+## Fixed numerical Z14 producer retirement
+
+The source-completion CLI retains its exact `complete` operation and original
+branch/output semantics. Its obsolete fixed numerical `build`, summary-only
+`reopen`, numerical constants and output-summary code are removed, together
+with the unnecessary `CyclicNearGroupSeedExactification` import. The entire
+`complete_branch` body is byte-identical. General refinement/exactification,
+strict source validation, exact elimination, both sign strata and existing
+completed artifacts remain. No replacement wrapper, schema or file is added.
+
+Work key `z14-source-cli-cut-5NhQzzjg` fixes `a752aaaa` and its one-file candidate
+patch `4a30f0b763829e8d2ec869d647e4813d69e97124b4d17b79d898fb527833dc5d`.
+The old and new CLI each emit both complete roots for the default branch and
+an exactly empty root set for `p1-q13-c1`. All source and summary bytes agree;
+all 478 positive source residuals are replayed by each strict writer. Exactly
+one new root matches the historical constrained survivor in all source
+coordinates and base data. Both retired commands now reject without output.
+
+| Complete CLI case | Before seconds | After seconds | Before / after peak RSS bytes |
+| --- | ---: | ---: | ---: |
+| Default branch, two roots | 46.67 | 51.37 | 2,186,149,888 / 2,270,838,784 |
+| Excluded branch, no roots | 22.12 | 23.09 | 1,983,250,432 / 2,022,932,480 |
+
+All checks pass with zero swaps; no speedup is claimed. The worker and watcher
+have ended. The 145-line cut retires an entire obsolete fixed producer path,
+not a mathematical kernel or evidence artifact. It offsets the separate
+125-line unitary implementation/test increment: this combined source delta is
+minus 20 lines and no file-count change. Whole-repository contraction remains
+far above its ceiling at 698 sources / 276,011 lines. Do not describe this
+bounded retirement as completion of P1-R.

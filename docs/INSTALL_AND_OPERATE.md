@@ -278,8 +278,12 @@ The destination must not already exist. The command retains both sign strata
 in its exact proof and writes `root-1.json` and `root-2.json`, each with all
 239 source equations checked for each surviving root. An exactly excluded
 branch writes no roots. Source vectors are not category or novelty verdicts.
-The default branch retains its original provenance and root ordering. Historical `build`
-and `reopen` operations and completed artifacts are unchanged. This is a
+The default branch retains its original provenance and root ordering. The
+obsolete fixed numerical `build` and summary-only `reopen` modes are retired;
+the strict `CyclicNearGroupInvariantArtifact.load_exact_invariant_artifact`
+reader and general refinement/exactification kernels remain. A selected replay
+of that old producer uses its historical source, not restored wrappers or
+rewritten artifacts. This is a
 from-zero computation, not resume; a partially written directory does not
 establish completion of the two-root operation.
 

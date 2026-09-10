@@ -218,6 +218,67 @@ end
             output, plan, target, proposal;
             repository_root=repository_root,
             code_identity=test_code_identity('e'), maximum_new_slots=0)
+
+        # Completed historical runs are not resume attempts or inventories.
+        # Preserve all failed and duplicate occurrences in the retained reader.
+        @test_throws SeedEvaluationRejected reopen_completed_seed_evaluation(
+            output, plan, target, proposal; repository_root=repository_root)
+        rows = Evaluation._slot_rows(validated_inputs)
+        duplicate = deepcopy(checkpoint)
+        duplicate["body"]["global_ordinal"] = 2
+        duplicate["body"]["slot_ordinal"] = 2
+        duplicate["body"]["seed_key"] = rows[2].seed_key
+        source = duplicate["body"]["exactification"]["exact_invariant_artifact"]
+        source["body"]["ansatz_key"] =
+            "z5-seed-calibration:mechanical_control:$(rows[2].branch_key):slot-2"
+        source["artifact_id"] = CyclicNearGroupInvariantArtifact._artifact_id(source["body"])
+        rebind_checkpoint!(duplicate)
+        duplicate_path = joinpath(output, "slots", Evaluation._checkpoint_name(rows[2]))
+        Evaluation._atomic_write_checkpoint(duplicate_path, duplicate)
+        coarse_miss = (status=:ITERATION_LIMIT, precision_bits=256, iterations=80,
+            residual_evaluations=1, jacobian_builds=0, accepted_steps=0,
+            residual_norm=BigFloat(1), maximum_residual=BigFloat(1),
+            last_step_norm=BigFloat(0))
+        for row in rows[3:end]
+            missed = Evaluation._slot_checkpoint_document(run, validated_inputs,
+                row, coarse_miss, nothing, Evaluation._empty_exactification("NOT_RUN"),
+                "COARSE_NUMERICAL_MISS")
+            Evaluation._atomic_write_checkpoint(
+                joinpath(output, "slots", Evaluation._checkpoint_name(row)), missed)
+        end
+        recorded = Dict(name => read(joinpath(output, "slots", name))
+            for name in readdir(joinpath(output, "slots")))
+        handoff_events = Any[]
+        handoff = reopen_completed_seed_evaluation(output, plan, target, proposal;
+            repository_root=repository_root, progress=e -> push!(handoff_events, e))
+        @test handoff.run == run
+        @test length(handoff.checkpoints) == 48
+        @test [row["body"]["global_ordinal"] for row in handoff.checkpoints] == collect(1:48)
+        @test count(row -> row["body"]["terminal_state"] == "COARSE_NUMERICAL_MISS",
+            handoff.checkpoints) == 46
+        exact = filter(row -> row["body"]["terminal_state"] == "EXACT_INVARIANT_RECONSTRUCTED",
+            handoff.checkpoints)
+        @test length(exact) == 2
+        @test exact[1]["body"]["exactification"]["exact_invariant_coordinate_key"] ==
+            exact[2]["body"]["exactification"]["exact_invariant_coordinate_key"]
+        @test last(handoff_events).state == "RETURNED"
+        @test last(handoff_events).completed == last(handoff_events).total == 48
+        @test reopen_completed_seed_evaluation(output, plan, target, proposal;
+            repository_root=repository_root, progress=_ -> error("observer failed")) == handoff
+        # A valid first checkpoint substituted for the second is still wrong.
+        rm(duplicate_path)
+        Evaluation._atomic_write_checkpoint(duplicate_path, checkpoint)
+        @test_throws SeedEvaluationRejected reopen_completed_seed_evaluation(
+            output, plan, target, proposal; repository_root=repository_root)
+        rm(duplicate_path)
+        Evaluation._atomic_write_checkpoint(duplicate_path, duplicate)
+        missing_path = joinpath(output, "slots", Evaluation._checkpoint_name(last(rows)))
+        saved_path = joinpath(temporary, "saved-last-checkpoint.json")
+        mv(missing_path, saved_path)
+        @test_throws SeedEvaluationRejected reopen_completed_seed_evaluation(
+            output, plan, target, proposal; repository_root=repository_root)
+        mv(saved_path, missing_path)
+        @test all(read(joinpath(output, "slots", name)) == raw for (name, raw) in recorded)
     end
 end
 

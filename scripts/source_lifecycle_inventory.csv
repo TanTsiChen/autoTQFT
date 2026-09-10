@@ -361,8 +361,6 @@ prototype/jl/cyclic_near_group_seed_experiment_artifact_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_llm_proposal_import.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_llm_proposal_import_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_proposal_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_survivor_inventory.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_survivor_inventory_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/enum_rings.jl,claim-scoped
@@ -457,7 +455,6 @@ prototype/jl/src/CyclicNearGroupSeedEvaluation.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupSeedExperimentArtifact.jl,claim-scoped
 prototype/jl/src/CyclicNearGroupSeedProposal.jl,claim-scoped
-prototype/jl/src/CyclicNearGroupSeedSurvivorInventory.jl,claim-scoped
 prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/FiniteGroupScalarRepCategory.jl,claim-scoped

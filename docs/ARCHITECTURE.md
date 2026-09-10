@@ -970,6 +970,12 @@ live search or completed-category readers. The shared target, seed proposal,
 numerical/exactification and seed-evaluation kernels remain for their actual
 consumers. Complete supplied sources use `autotqft.completion.cyclic_near_group`
 and `autotqft.evidence.cyclic_near_group`, not a family-specific slot pipeline.
+The retired fixed Z5 survivor-inventory producer has no replacement adapter.
+Complete 48-slot historical runs remain readable through the seed-evaluation
+owner, preserving failed and duplicate occurrences and replaying every exact
+source. Python's completed-category readers retain their original proof and
+selection-denominator joins. These are distinct historical and mathematical
+obligations, not reasons to retain an obsolete inventory-emission pipeline.
 
 The claim-scoped cyclic near-group kernel now contains two additional solver
 routes inside its existing exactification owner, not a second framework.

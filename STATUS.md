@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **707 executable sources / 278,481 lines**:
-141 live-core / 43,607 lines and 566 claim-scoped / 234,874 lines. The public
+The current physical inventory is **704 executable sources / 277,662 lines**:
+141 live-core / 43,607 lines and 563 claim-scoped / 234,055 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
@@ -68,6 +68,12 @@ G0/G1 passes in 285.80 seconds with zero swaps. The
 records the scope and measurements; no replacement compiler is introduced.
 The checked source-field input adds 18 implementation and 39 test lines to
 the existing native owner and suite, with no new executable or framework.
+The subsequent [survivor-inventory cut](docs/reports/cyclic-inventory-retirement-2026-09-10.md)
+removes three more executables and 819 net lines. All 48 actual historical
+slots, 25 numerical misses, 23 exact occurrences, 10 coordinate groups and ten
+complete positive parents retain their original bytes. Native 63-control
+and historical-reader checks pass; ordinary G0/G1 passes in 258.83 seconds,
+maximum RSS 3,106,390,016 B and zero swaps. The worker and watcher have ended.
 The 300-source / 120,000-line ceilings
 remain unmet, including the independently owned full-chain additions.
 

@@ -291,6 +291,11 @@ compiler retirement qualifies all ten actual historical source/F byte joins,
 ordinary complete verification, adverse controls and no-process history
 reading using the retained owners. Preserve those scientific obligations,
 not a second receipt-producing compiler or a compatibility wrapper.
+An aggregate positive inventory is not the complete trial history: retain
+failed slots, repeated exact sources and their original denominator when
+retiring a producer. Qualify those through the existing completed-run reader,
+without rebuilding a second inventory framework or binding completed results
+to today's source tree.
 
 ### Prefer minimal scientific machinery
 

@@ -167,12 +167,26 @@ def validate_candidate(params, worker, program):
         entry["seconds"] = round(time.time() - started, 3)
         entry["cpu_seconds"] = round(time.process_time() - cpu0, 3)
         entry["verifier_cpu_seconds"] = round(_children_cpu_seconds() - children0, 3)
+    # Compare qualified identities only within this run and the same domain.
+    # Expose this immediately to the proposer; the host's final manifest is
+    # too late to inform its next proposal in the current session.
+    prior = [row["ordinal"] for row in worker.ledger["validations"][:-1]
+             if row.get("outcome") == "verifier_positive_identity_terminal"
+             and entry.get("identity") is not None
+             and row.get("identity") == entry["identity"]]
+    entry["identity_comparison"] = {
+        "scope": "earlier successful validations in this run and identity domain",
+        "status": ("duplicate" if prior else "first_observed") if entry.get("identity") else "not_computed",
+        "prior_validation_ordinals": prior,
+        "novelty_assessed": False,
+    }
     return {"authority": AUTHORITY, "candidate_record_id": record_id, "outcome": entry["outcome"],
             "stage_reached": entry["stage"], "verification_proved": entry["verification_proved"],
             "reason": entry.get("reason"),
             "retained_root_reference": entry.get("retained_root_reference"),
             "identity": ({"status": "computed", **entry["identity"]}
                          if entry.get("retained_root_reference") else {"status": "not_computed"}),
+            "identity_comparison": entry["identity_comparison"],
             "retained_root": entry.get("retained_root"),
             "seconds": entry["seconds"],
             "verifier_cpu_seconds": entry["verifier_cpu_seconds"],

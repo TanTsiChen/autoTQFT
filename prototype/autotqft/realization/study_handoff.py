@@ -1,0 +1,683 @@
+"""Reopen one proposal/study correspondence and prepare downstream role inputs.
+
+These checks bind existing research records. They do not rerun verification or
+ED, certify upstream access isolation, or judge finite-size evidence strength.
+"""
+
+from __future__ import annotations
+
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+
+from autotqft.lattice.expressions import load
+from autotqft.realization.category_input import export_category_input
+from autotqft.realization.lattice_task import (
+    binding, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
+from autotqft.realization.numerical_input import prepare_numerical_input
+
+
+def read_file(root, name, expected=None, *, check_only=False):
+    """Read an explicit regular artifact; never follow a supplied outside path."""
+    relative = PurePosixPath(name)
+    if relative.is_absolute() or str(relative) != name or any(p in {".", ".."} for p in relative.parts):
+        raise ValueError("Invalid artifact reference.")
+    root = Path(root)
+    path = root / name
+    if root.is_symlink() or any((root / Path(*relative.parts[:i])).is_symlink()
+                                for i in range(1, len(relative.parts) + 1)):
+        raise ValueError("Linked research artifacts are not accepted.")
+    if not path.is_file():
+        raise ValueError("Missing research artifact: " + name)
+    if check_only:
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for part in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(part)
+        actual, raw = {"sha256": digest.hexdigest(), "byte_count": path.stat().st_size}, None
+    else:
+        raw = path.read_bytes()
+        actual = binding(raw)
+    if expected is not None and actual != {k: expected[k] for k in ("sha256", "byte_count")}:
+        raise ValueError("Changed research artifact: " + name)
+    return raw
+
+
+def reopen_research(root, references):
+    """Check retained research records and payloads without granting check authority."""
+    if not isinstance(references, list):
+        raise ValueError("Expected an ordered research record list.")
+    for ordinal, ref in enumerate(references, 1):
+        prefix = "research/%04d/" % ordinal
+        if ref["resource"] != prefix + "record.json":
+            raise ValueError("Invalid or reordered research reference.")
+        material = json.loads(read_file(root, ref["resource"], ref))
+        for resource in material["files"]:
+            if not resource["resource"].startswith(prefix):
+                raise ValueError("Research payload belongs to a different record.")
+            read_file(root, resource["resource"], resource, check_only=True)
+    return deepcopy(references)
+
+
+def reopen_proposal(run, revision, category_root):
+    """Reopen a valid physical proposal and its original, publicly checked target."""
+    if not re.fullmatch(r"r[0-9]+", revision):
+        raise ValueError("Expected an explicit retained revision identifier.")
+    root = Path(run) / "lattice"
+    manifest, inputs, raw_manifest = read_task(root / "inputs")
+    ledger_raw = read_file(run, "worker/ledger.json")
+    ledger = json.loads(ledger_raw)["lattice_proposal"]
+    if ledger["input_binding"] != binding(raw_manifest):
+        raise ValueError("Proposal input manifest does not match its ledger.")
+    files = {name: read_file(root, "revisions/" + revision + "/" + name)
+             for name in ("record.json", "model.json", "source.md", "proposal.json")}
+    record, proposal = json.loads(files["record.json"]), json.loads(files["proposal.json"])
+    records = [r for r in ledger["revisions"] if r["revision"] == revision]
+    if records != [record] or record["status"] != "definition_valid_proposal":
+        raise ValueError("The selected revision is not a retained definition-valid proposal.")
+    for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
+        if record[field] != binding(files[name]) or proposal[name.split(".")[0]]["binding"] != binding(files[name]):
+            raise ValueError("Proposal source/model binding differs.")
+    category = json.loads(inputs["category.json"])
+    if (category != export_category_input(category_root) or proposal["category_input"] != category or
+            proposal["research_input_binding"] != binding(raw_manifest)):
+        raise ValueError("Proposal target does not match the reopened category and task.")
+    research = record.get("research", [])
+    if not isinstance(research, list) or research != ledger.get("research", [])[:len(research)]:
+        raise ValueError("Proposal research references differ from its recorded history.")
+    reopen_research(root, research)
+    # Research inputs remain on the target-aware side; only physical H enters
+    # the numerical view. Content binding supplies no independent-check authority.
+    # Physical-only export is checked against the actual numerical input below.
+    physical = prepare_numerical_input(load(root / "revisions" / revision / "model.json"))
+    origin = {"revision": revision, "record_binding": binding(files["record.json"]),
+              "input_manifest_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
+    return {"manifest": manifest, "inputs": inputs, "files": files, "physical": physical,
+            "record": record, "origin": origin, "research": research}
+
+
+def reopen_numerical(run, physical, *, stage="analysis"):
+    """Reopen a frozen computation or analysis; comparison requires analysis.
+
+    A collected computation keeps its original producer ledger and all bytes.
+    A later blind analysis refers to those same attempts, not new measurements.
+    """
+    if stage not in {"analysis", "computation"}:
+        raise ValueError("Unknown numerical reopening stage.")
+    root = Path(run) / "numerical"
+    ledger_raw = read_file(run, "worker/ledger.json")
+    worker = json.loads(ledger_raw)
+    ledger = worker["numerical_study"]
+    if stage == "analysis" and not ledger["analysis"]:
+        raise ValueError("Initial numerical analysis must freeze before comparison.")
+    if stage == "computation" and (ledger["analysis"] is not None or not ledger.get("computation")):
+        raise ValueError("A separately frozen computation is required.")
+    files, raw_arrays = {}, []
+    source = None
+    data_root = root
+    source_ref = ledger.get("source_computation")
+    if source_ref is not None:
+        if stage != "analysis" or source_ref["resource"] != "source-computation.json":
+            raise ValueError("Only an analysis may refer to a collected computation.")
+        raw = read_file(root, source_ref["resource"], source_ref)
+        files[source_ref["resource"]] = raw
+        provenance = json.loads(raw)
+        source_run = root / "computation"
+        source = reopen_numerical(source_run, physical, stage="computation")
+        files["computation.json"] = source["files"]["computation.json"]
+        result = read_file(source_run, "execution-result.json", provenance["execution_result_binding"])
+        result = json.loads(result)
+        if (set(provenance) != {"ledger_binding", "completion_binding", "execution_result_binding"} or
+                provenance["ledger_binding"] != source["ledger_binding"] or
+                provenance["completion_binding"] != source["computation"] or
+                result["state"] != "SUCCEEDED"):
+            raise ValueError("The analysis lost its collected computation provenance.")
+        # Check the complete collected study, including producer-only records.
+        for name, ref in result["outputs"].items():
+            if not name.startswith("study/"):
+                raise ValueError("Unexpected output in the fixed numerical study job.")
+            read_file(source_run, name.removeprefix("study/"), ref, check_only=True)
+        retained_names = set()
+        for path in source_run.rglob("*"):
+            if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                raise ValueError("Linked or special collected outputs are forbidden.")
+            name = path.relative_to(source_run).as_posix()
+            if path.is_file() and name != "execution-result.json":
+                retained_names.add("study/" + name)
+        if retained_names != set(result["outputs"]):
+            raise ValueError("The copied computation differs from its complete collected inventory.")
+        original = json.loads(read_file(source_run, "worker/ledger.json"))["numerical_study"]
+        if any(ledger[key] != original[key] for key in ("input_bindings", "plans", "runs")):
+            raise ValueError("The analysis changed the original computation or its attempt accounting.")
+        data_root = source_run / "numerical"
+
+    def read(ref):
+        name = ref["resource"]
+        owner = root if name in {"analysis.json", "first-round.json"} else data_root
+        if name.endswith(".npz"):
+            read_file(owner, name, ref, check_only=True)
+            raw_arrays.append(deepcopy(ref))
+            return None
+        raw = read_file(owner, name, ref)
+        files[name] = raw
+        return json.loads(raw)
+
+    for name, ref in ledger["input_bindings"].items():
+        read({"resource": "inputs/" + name, **ref})
+    base = json.loads(files["inputs/model.json"])
+    first_round = "first_round" in json.loads(files["inputs/policy.json"])
+    if first_round and "inputs/first-round.json" not in files:
+        raise ValueError("First-round rules and schedule are missing from the input bindings.")
+    if base != physical:
+        raise ValueError("Numerical input belongs to a different physical proposal.")
+    if "inputs/history.json" in files:
+        from autotqft.realization.numerical_program import validate_history
+        history = json.loads(files["inputs/history.json"])
+        validate_history(history, physical)
+        for ordinal, study in enumerate(history["studies"], 1):
+            for name, text in study["files"].items():
+                files["history/s%04d/" % ordinal + name] = text.encode()
+    # Preserve the original optional presentation for readers of the analysis.
+    # It is not an additional physical definition or numerical measurement.
+    readable = data_root / "inputs/model.md"
+    if readable.exists() or readable.is_symlink():
+        files["inputs/model.md"] = read_file(data_root, "inputs/model.md")
+    analysis = read(ledger["analysis"] if stage == "analysis" else ledger["computation"])
+    if stage == "analysis" and first_round and not analysis.get("first_round"):
+        raise ValueError("The frozen first-round report is required by this study's policy.")
+    if stage == "analysis" and analysis.get("first_round") is not None:
+        read(analysis["first_round"])
+    if (analysis["role"] != ("numerical_initial_analysis" if stage == "analysis" else "numerical_computation") or
+            analysis["input_bindings"] != ledger["input_bindings"]):
+        raise ValueError("Numerical analysis input bindings differ.")
+    plans = {}
+    planned_models = {}
+    for ref in ledger["plans"]:
+        request = read(ref)
+        key = request["plan"]
+        if key in plans or not re.fullmatch(r"p[0-9]+", key):
+            raise ValueError("Duplicate or invalid numerical plan.")
+        model = read(request["model"])
+        expected = deepcopy(base)
+        instance = request["instance"]
+        if (set(instance) != set(base["instance"]) or
+                set(instance.get("parameters", {})) != set(base["instance"].get("parameters", {}))):
+            raise ValueError("A numerical plan changed the physical parameter declaration.")
+        expected["instance"] = deepcopy(instance)
+        if prepare_numerical_input(expected) != model:
+            raise ValueError("A numerical plan changed microscopic definitions.")
+        if request["policy_binding"] != ledger["input_bindings"]["policy.json"]:
+            raise ValueError("A numerical plan changed its policy binding.")
+        plans[key] = request
+        planned_models[key] = model
+    refs, attempts = [], []
+    for entry in ledger["runs"]:
+        ref = {k: entry[k] for k in ("resource", "sha256", "byte_count")}
+        record = read(ref)
+        if record != {k: v for k, v in entry.items() if k not in ref}:
+            raise ValueError("Numerical run record differs from its ledger.")
+        key = record["plan"]
+        if key not in plans or key in attempts or record["model"] != plans[key]["model"]:
+            raise ValueError("Numerical run is not bound to one frozen plan.")
+        attempts.append(key)
+        refs.append(ref)
+        if record["status"] not in {"computed", "unavailable", "physical_check_failed", "quality_failed", "implementation_failure"}:
+            raise ValueError("Unknown numerical outcome.")
+        from autotqft.realization.numerical_program import read_result
+        read_result(record, read, planned_models[key])
+        if record["status"] == "computed" and not all(record.get(k) for k in ("arrays", "summary", "prefixes")):
+            raise ValueError("Computed numerical output is incomplete.")
+        if first_round and record["status"] == "computed" and not record.get("first_round"):
+            raise ValueError("Computed first-round observations or their failure record are missing.")
+    if (stage == "analysis" and not refs) or analysis["runs"] != refs:
+        raise ValueError("Frozen analysis must bind every attempted run, in order.")
+    runs_root = data_root / "runs"
+    recorded_directories = {p.name for p in runs_root.iterdir() if p.is_dir()} if runs_root.exists() else set()
+    if recorded_directories != set(attempts):
+        raise ValueError("A numerical attempt directory is missing from the frozen accounting.")
+    return {"files": files, "raw_arrays": raw_arrays, "ledger_binding": binding(ledger_raw),
+            "input_bindings": ledger["input_bindings"], "plans": ledger["plans"], "analysis": ledger["analysis"],
+            "runs": refs, "attempts": [{"plan": r["plan"], "status": r["status"]} for r in ledger["runs"]],
+            "request_errors": (source["request_errors"] if source else []) +
+                [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
+            **({"computation": ledger["computation"]} if stage == "computation" else {}),
+            **({"source_computation": source_ref} if source_ref else {})}
+
+
+COMPARISON_BRIEF = """# Compare a frozen finite numerical study with its proposed target
+
+Read the complete category and its separately supplied physical interpretation,
+the physical definition, original frozen numerical analysis, all attempted-run
+outcomes, and relevant original numerical results. Preserve each method's
+complete or partial coverage and unresolved windows; empirical stability does
+not establish omitted lowest indices or multiplicities. The handoff index maps original
+resource references to this catalogue; references never grant filesystem access.
+
+Assess precisely scoped predictions with their assumptions and discrimination
+limits. Preserve alternative manifolds and explanations, quality failures and
+missing measurements. A finite-size mismatch is not automatically thermodynamic
+refutation; compatible data need not distinguish categories. Record conditions
+for claims of alternative TQFTs. Do not invent measurements or an acceptance
+score. Your comparison neither edits numerical data nor admits a phase to a DB.
+This role has no execution or raw-state estimator; arrays remain bound in the
+upstream numerical archive for a separately qualified reanalysis capability.
+"""
+
+
+def prepare_comparison_task(output, *, proposal_run, revision, category_root, numerical_run,
+                            reviews=()):
+    """Join one original proposal to one complete frozen numerical study."""
+    for source in (proposal_run, numerical_run, category_root):
+        if Path(output).resolve().is_relative_to(Path(source).resolve()):
+            raise ValueError("Prepare a fresh task outside the source evidence.")
+    proposal = reopen_proposal(proposal_run, revision, category_root)
+    numerical = reopen_numerical(numerical_run, proposal["physical"])
+    files = {"category.json": ("category", proposal["inputs"]["category.json"]),
+             "brief.md": ("brief", COMPARISON_BRIEF.encode())}
+    for e in proposal["manifest"]["files"]:
+        if e["kind"] in {"physical_interpretation", "reference"} and e["name"] not in REFERENCES:
+            files[e["name"]] = (e["kind"], proposal["inputs"][e["name"]])
+    for name, raw in proposal["files"].items():
+        files["proposal-" + name] = ("reference", raw)
+    mapping = {}
+    for key, raw in numerical["files"].items():
+        name = "blind-" + key.replace("/", "-")
+        files[name] = ("blind_feedback", raw)
+        mapping[key] = {"name": name, **binding(raw)}
+    index = {"proposal": proposal["origin"], "model_binding": proposal["record"]["model_binding"],
+             "category_binding": binding(proposal["inputs"]["category.json"]),
+             "numerical": {k: v for k, v in numerical.items() if k != "files"},
+             "numerical_resources": mapping, "physical_correspondence": "checked_original_model_and_each_plan",
+             "scope": "Artifact/model joins only; upstream numerical quality and access isolation require their own qualification."}
+    files["handoff.json"] = ("reference", json_text(index).encode())
+    for i, path in enumerate(reviews):
+        files["review-%04d.json" % (i + 1)] = ("reference", Path(path).read_bytes())
+    return freeze_task(output, role="target_comparison", files=files)
+
+
+CHECK_FEEDBACK_BRIEF = """# Respond to independent checks of the previous proposal
+
+Read previous, its formula/model and every required proposal-check resource.
+The prior research inputs remain available as references. Distinguish source
+conformance, physical constraints, mechanism subclaims and unperformed checks.
+Use respond on previous to record a reasoned revise, continue or stop decision,
+citing every required check. A revision names previous and explains its changes.
+For an unchanged source formula, propose may use previous's source_resource
+directly; its original bytes are then retained without copying text into a draft.
+Changed model or source bytes require new independent checks. A reported pass
+does not transfer automatically to a successor. Preserve failures and unavailable
+checks. No numerical study, phase judgment or forced revision is requested.
+"""
+
+
+def prepare_check_feedback_task(output, *, proposal_run, revision, category_root, checks):
+    """Join supplied independent checks to their exact retained proposal."""
+    if not checks:
+        raise ValueError("At least one independently produced check is required.")
+    for source in (proposal_run, category_root):
+        if Path(output).resolve().is_relative_to(Path(source).resolve()):
+            raise ValueError("Prepare a fresh task outside the source evidence.")
+    proposal = reopen_proposal(proposal_run, revision, category_root)
+    reports = []
+    for path in checks:
+        path = Path(path)
+        raw = read_file(path.parent, path.name)
+        read_proposal_check(raw, proposal["record"])
+        reports.append(raw)
+    # Old inputs remain research context, not new checks of this revision.
+    files = {}
+
+    def add(name, kind, raw):
+        if name in files:
+            raise ValueError("A check-feedback resource collides with an existing input.")
+        files[name] = (kind, raw)
+
+    for entry in proposal["manifest"]["files"]:
+        direct = entry["kind"] in {"category", "physical_interpretation"}
+        name = entry["name"] if direct else "prior-" + entry["name"]
+        add(name, entry["kind"] if direct else "reference", proposal["inputs"][entry["name"]])
+    add("brief.md", "brief", CHECK_FEEDBACK_BRIEF.encode())
+    repo = Path(__file__).resolve().parents[3]
+    for name, path in REFERENCES.items():
+        add(name, "reference", (repo / path).read_bytes())
+    for name, raw in proposal["files"].items():
+        add("proposal-" + name, "reference", raw)
+    names = ["check-%04d.json" % i for i in range(1, len(reports) + 1)]
+    for name, raw in zip(names, reports):
+        add(name, "proposal_check", raw)
+    parent = {"origin": proposal["origin"],
+              "category_binding": binding(proposal["inputs"]["category.json"]),
+              "files": {name: {"name": "proposal-" + name, **binding(raw)}
+                        for name, raw in proposal["files"].items()},
+              "required_feedback": names}
+    add("predecessor.json", "predecessor", json_text(parent).encode())
+    return freeze_task(output, role="lattice_proposer", files=files)
+
+
+FEEDBACK_BRIEF = """# Respond to the frozen study and separate target-aware comparison
+
+This is a continuation of the bound previous proposal, not a new authoring task
+by default. Read the predecessor, original blind analysis, numerical outcomes
+and the separate comparison. Retain their distinctions and uncertainties.
+Use respond on revision previous to record a reasoned continue, revise or stop.
+A revision may change the physical model or mechanism when justified; if you
+submit one, name previous as predecessor and explain the change. No forced
+revision is required. Do not select numerical methods or rewrite prior results.
+Both frozen analyses must be cited. A research decision is not a phase verdict.
+"""
+
+
+def prepare_feedback_task(output, *, comparison_run):
+    """Freeze the same observations and a separate assessment for the proposer."""
+    reopened = reopen_comparison(comparison_run)
+    manifest, inputs, assessment = reopened["manifest"], reopened["inputs"], reopened["assessment_raw"]
+    if Path(output).resolve().is_relative_to(Path(comparison_run).resolve()):
+        raise ValueError("Prepare a fresh feedback task outside the comparison run.")
+    files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+    files["brief.md"] = ("brief", FEEDBACK_BRIEF.encode())
+    files["comparison.json"] = ("target_aware_analysis", assessment)
+    repo = Path(__file__).resolve().parents[3]
+    for name, path in REFERENCES.items():
+        files[name] = ("reference", (repo / path).read_bytes())
+    index = json.loads(inputs["handoff.json"])
+    parent = {"origin": index["proposal"], "category_binding": index["category_binding"],
+              "files": {name: {"name": "proposal-" + name, **binding(inputs["proposal-" + name])}
+                        for name in ("model.json", "source.md", "record.json", "proposal.json")},
+              "required_feedback": [index["numerical_resources"][index["numerical"]["analysis"]["resource"]]["name"], "comparison.json"]}
+    files["predecessor.json"] = ("predecessor", json_text(parent).encode())
+    return freeze_task(output, role="lattice_proposer", files=files)
+
+
+def reopen_comparison(run):
+    """Reopen a frozen assessment, its original analysis and every citation."""
+    root = Path(run) / "comparison"
+    manifest, inputs, raw_manifest = read_task(root / "inputs", role="target_comparison")
+    ledger_raw = read_file(run, "worker/ledger.json")
+    ledger = json.loads(ledger_raw)["target_comparison"]
+    if ledger["input_binding"] != binding(raw_manifest) or not ledger["assessment"]:
+        raise ValueError("A frozen comparison with its original input is required.")
+    raw = read_file(root, ledger["assessment"]["resource"], ledger["assessment"])
+    assessment, index = json.loads(raw), json.loads(inputs["handoff.json"])
+    if (assessment["role"] != "target_aware_comparison" or
+            assessment["input_binding"] != binding(raw_manifest) or
+            assessment["proposal"] != index["proposal"] or
+            assessment["original_analysis"] != index["numerical"]["analysis"] or
+            assessment["all_numerical_runs"] != index["numerical"]["runs"] or
+            index["category_binding"] != binding(inputs["category.json"]) or
+            index["model_binding"] != binding(inputs["proposal-model.json"])):
+        raise ValueError("The comparison changed its original subject or frozen study.")
+    kinds = {"inputs/" + entry["name"]: entry["kind"] for entry in manifest["files"]}
+    for row in assessment["comparisons"]:
+        for field, allowed in (("target_resources", {"category", "physical_interpretation", "reference"}),
+                               ("evidence_resources", {"blind_feedback", "reference"})):
+            for ref in row[field]:
+                key = ref["resource"]
+                if (kinds.get(key) not in allowed or
+                        binding(inputs[key.removeprefix("inputs/")]) !=
+                        {k: ref[k] for k in ("sha256", "byte_count")}):
+                    raise ValueError("A comparison citation no longer matches its declared resource.")
+    return {"manifest": manifest, "inputs": inputs, "index": index,
+            "assessment": assessment, "assessment_raw": raw,
+            "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
+
+
+def reopen_feedback(run, comparison):
+    """Retain every response; the last response must address the bound previous model."""
+    root = Path(run) / "lattice"
+    manifest, inputs, raw_manifest = read_task(root / "inputs")
+    ledger_raw = read_file(run, "worker/ledger.json")
+    worker = json.loads(ledger_raw)
+    ledger = worker["lattice_proposal"]
+    if ledger["input_binding"] != binding(raw_manifest):
+        raise ValueError("Feedback inputs differ from their recorded session.")
+    index = comparison["index"]
+    parent = json.loads(inputs["predecessor.json"])
+    if (set(parent["files"]) != {"model.json", "source.md", "record.json", "proposal.json"} or
+            parent["origin"] != index["proposal"] or
+            parent["category_binding"] != index["category_binding"] or
+            binding(inputs["category.json"]) != index["category_binding"] or
+            inputs["comparison.json"] != comparison["assessment_raw"]):
+        raise ValueError("Feedback does not refer to the reopened comparison and proposal.")
+    for name, ref in parent["files"].items():
+        raw = inputs[ref["name"]]
+        if (raw != comparison["inputs"]["proposal-" + name] or
+                binding(raw) != {k: ref[k] for k in ("sha256", "byte_count")}):
+            raise ValueError("Feedback predecessor bytes differ.")
+    analysis_name = index["numerical_resources"][index["numerical"]["analysis"]["resource"]]["name"]
+    required = {analysis_name, "comparison.json"}
+    if (set(parent["required_feedback"]) != required or
+            inputs[analysis_name] != comparison["inputs"][analysis_name]):
+        raise ValueError("Feedback must preserve both original blind and target-aware analyses.")
+    responses = []
+    for ordinal, entry in enumerate(ledger["responses"], 1):
+        key = "responses/%04d.json" % ordinal
+        raw = read_file(root, key)
+        record = json.loads(raw)
+        if entry != {"resource": key, **record}:
+            raise ValueError("A proposer response differs from its ledger.")
+        for ref in record["feedback"]:
+            read_file(root, ref["resource"], ref)
+        if record["decision"] not in {"continue", "revise", "stop"}:
+            raise ValueError("Unknown proposer research decision.")
+        responses.append({"resource": key, **binding(raw), **record})
+    if not responses or responses[-1]["revision"] != "previous":
+        raise ValueError("The latest feedback response must address the selected previous proposal.")
+    last = responses[-1]
+    subject = json.loads(inputs[parent["files"]["record.json"]["name"]])
+    if (last["subject"] != {k: subject[k] for k in ("model_binding", "source_binding")} | {"origin": index["proposal"]} or
+            not {"inputs/" + name for name in required} <= {ref["resource"] for ref in last["feedback"]}):
+        raise ValueError("The selected response changed its subject or omitted required feedback.")
+    recorded = {Path(row["resource"]).name for row in responses}
+    if {p.name for p in (root / "responses").iterdir()} != recorded:
+        raise ValueError("A feedback response is missing from the recorded history.")
+    return {"responses": responses, "revisions": ledger["revisions"],
+            "research": reopen_research(root, ledger.get("research", [])),
+            "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
+            "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
+
+
+def proposal_checks(paths, subject):
+    """Reopen explicitly supplied checks without grading their scientific strength."""
+    if not paths:
+        raise ValueError("Supply the scoped checks, including explicit unavailable checks when applicable.")
+    results = []
+    for path in paths:
+        path = Path(path)
+        raw = read_file(path.parent, path.name)
+        results.append({"binding": binding(raw), "report": read_proposal_check(raw, subject)})
+    return results
+
+
+def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
+             comparison_run, feedback_run, checks):
+    from autotqft.realization.category_handoff import inspect_category_run, POSITIVE
+
+    category = inspect_category_run(category_run)
+    if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
+        raise ValueError("Select a recorded category validation explicitly.")
+    selected = category["validations"][validation - 1]
+    if selected["outcome"] != POSITIVE:
+        raise ValueError("The selected category has no retained verified result.")
+    category_root = Path(category_run) / selected["retained_root"]
+    proposal = reopen_proposal(proposal_run, revision, category_root)
+    reviews = proposal_checks(checks, proposal["record"])
+    numerical = reopen_numerical(numerical_run, proposal["physical"])
+    comparison = reopen_comparison(comparison_run)
+    index = comparison["index"]
+    if index["proposal"] != proposal["origin"]:
+        raise ValueError("Comparison belongs to a different proposal episode.")
+    for name, raw in proposal["files"].items():
+        if comparison["inputs"]["proposal-" + name] != raw:
+            raise ValueError("Comparison proposal resources differ from the original.")
+    if comparison["inputs"]["category.json"] != proposal["inputs"]["category.json"]:
+        raise ValueError("Comparison changed the proposal's verified category input.")
+    for entry in proposal["manifest"]["files"]:
+        if (entry["kind"] == "physical_interpretation" and
+                comparison["inputs"].get(entry["name"]) != proposal["inputs"][entry["name"]]):
+            raise ValueError("Comparison changed the supplied physical interpretation.")
+    for key in ("raw_arrays", "ledger_binding", "input_bindings", "analysis", "runs", "attempts", "request_errors"):
+        if index["numerical"][key] != numerical[key]:
+            raise ValueError("Comparison differs from the reopened complete numerical study.")
+    if "plans" in index["numerical"] and index["numerical"]["plans"] != numerical["plans"]:
+        raise ValueError("Comparison changed numerical plan accounting.")
+    if index["numerical"].get("source_computation") != numerical.get("source_computation"):
+        raise ValueError("Comparison changed original computation provenance.")
+    if set(index["numerical_resources"]) != set(numerical["files"]):
+        raise ValueError("Comparison omitted or added numerical resources.")
+    for name, raw in numerical["files"].items():
+        ref = index["numerical_resources"][name]
+        if (comparison["inputs"][ref["name"]] != raw or
+                binding(raw) != {k: ref[k] for k in ("sha256", "byte_count")}):
+            raise ValueError("Comparison numerical bytes differ from the original blind study.")
+    supplied_reviews = {entry["binding"]["sha256"] for entry in reviews}
+    compared_reviews = {binding(raw)["sha256"] for name, raw in comparison["inputs"].items()
+                        if re.fullmatch(r"review-[0-9]+\.json", name)}
+    if not supplied_reviews <= compared_reviews:
+        raise ValueError("The comparison omitted a supplied independent proposal check.")
+    feedback = reopen_feedback(feedback_run, comparison)
+    record = {"selected_validation": validation, "category": category,
+              "proposal": proposal["origin"], "checks": reviews,
+              "numerical": {k: v for k, v in numerical.items() if k != "files"},
+              "comparison": {"input_binding": comparison["input_binding"],
+                             "ledger_binding": comparison["ledger_binding"],
+                             "assessment_binding": binding(comparison["assessment_raw"])},
+              "feedback": feedback, "decision": feedback["responses"][-1]["decision"],
+              "scope": "Reopened category/proposal/check/study/comparison/decision joins; no phase, novelty, scaling or upstream access-isolation verdict."}
+    return record, proposal, numerical, category_root
+
+
+def inspect_episode(**sources):
+    """Reopen one complete research episode without executing any scientific kernel."""
+    return _episode(**sources)[0]
+
+
+def prepare_followup_task(output, *, policy, successor_revision=None, successor_checks=(), **sources):
+    """Route a recorded decision to fresh numerical input, preserving role boundaries.
+
+    The numerical side supplies policy. The proposer chooses neither it nor
+    solver settings. The returned routing record remains outside numerical
+    inputs; no target-aware response text or checks reach the numerical role.
+    """
+    from autotqft.realization import numerical_program
+
+    for key in ("category_run", "proposal_run", "numerical_run", "comparison_run", "feedback_run"):
+        if Path(output).resolve().is_relative_to(Path(sources[key]).resolve()):
+            raise ValueError("Prepare follow-up inputs outside every source run.")
+    episode, proposal, numerical, category_root = _episode(**sources)
+    route = {"episode": episode, "task_created": False, "input_bindings": None,
+             "selected_proposal": proposal["origin"], "prior_model_binding": episode["numerical"]["input_bindings"]["model.json"]}
+    decision = episode["decision"]
+    if decision == "stop":
+        return {**route, "status": "stopped_by_proposer"}
+    if decision == "continue" and (successor_revision is not None or successor_checks):
+        raise ValueError("An unchanged continuation cannot substitute a revised proposal.")
+    model = Path(sources["proposal_run"]) / "lattice/revisions" / sources["revision"] / "model.json"
+    selected_checks = episode["checks"]
+    if decision == "revise":
+        if successor_revision is None:
+            return {**route, "status": "revision_required"}
+        successor = reopen_proposal(sources["feedback_run"], successor_revision, category_root)
+        if (successor["record"]["predecessor"] != "previous" or
+                successor["record"].get("predecessor_origin") != proposal["origin"]):
+            raise ValueError("The selected revision does not descend from the response's subject.")
+        selected_checks = proposal_checks(successor_checks, successor["record"])
+        model = Path(sources["feedback_run"]) / "lattice/revisions" / successor_revision / "model.json"
+        route["selected_proposal"] = successor["origin"]
+        route["successor_checks"] = selected_checks
+        proposal = successor
+    defects = [row for review in selected_checks for row in review["report"]["checks"]
+               if row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"]
+    if defects:
+        return {**route, "status": "definition_or_source_repair_required"}
+    history = None
+    if numerical_program.binding(numerical_program.encoded(proposal["physical"])) == route["prior_model_binding"]:
+        history_raw = numerical["files"].get("inputs/history.json")
+        history = json.loads(history_raw) if history_raw else {
+            "model_binding": route["prior_model_binding"], "studies": []}
+        study = {k: deepcopy(v) for k, v in numerical.items() if k != "files"}
+        study["files"] = {name: raw.decode("utf-8") for name, raw in numerical["files"].items()
+                          if name != "inputs/history.json" and not name.startswith("history/")}
+        history["studies"].append(study)
+    inputs = numerical_program.prepare_task(model, output, policy, history=history)
+    return {**route, "status": "numerical_input_ready", "task_created": True,
+            "input_bindings": inputs,
+            "blind_history_studies": len(history["studies"]) if history else 0,
+            "history_scope": "same_physical_model_only; changed models start a fresh blind study while the episode retains earlier evidence"}
+
+
+def reopen_followup(preparation, numerical_run):
+    """Check that a prepared transition reached a fresh frozen numerical study."""
+    if preparation.get("status") != "numerical_input_ready" or not preparation.get("task_created"):
+        raise ValueError("This research decision did not create a numerical task.")
+    raw = read_file(Path(numerical_run) / "numerical", "inputs/model.json",
+                    preparation["input_bindings"]["model.json"])
+    study = reopen_numerical(numerical_run, json.loads(raw))
+    supplied = {k: v for k, v in study["input_bindings"].items() if k != "first-round.json"}
+    if supplied != preparation["input_bindings"]:
+        raise ValueError("The follow-up study did not consume its prepared numerical input.")
+    if study["ledger_binding"] == preparation["episode"]["numerical"]["ledger_binding"]:
+        raise ValueError("The old study cannot stand in for an executed follow-up.")
+    return {"status": "followup_study_frozen", "input_bindings": study["input_bindings"],
+            "ledger_binding": study["ledger_binding"], "analysis": study["analysis"],
+            "attempts": study["attempts"],
+            "scope": "Executed and frozen attempts, including failures; no phase or evidence-strength verdict."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    compare = sub.add_parser("compare")
+    for flag in ("proposal-run", "revision", "category-root", "numerical-run", "output"):
+        compare.add_argument("--" + flag, required=True)
+    compare.add_argument("--review", action="append", default=[])
+    feedback = sub.add_parser("feedback")
+    feedback.add_argument("--comparison-run", required=True)
+    feedback.add_argument("--output", required=True)
+    checks = sub.add_parser("check-feedback")
+    for flag in ("proposal-run", "revision", "category-root", "output"):
+        checks.add_argument("--" + flag, required=True)
+    checks.add_argument("--check", action="append", required=True)
+    for command in ("inspect-episode", "followup"):
+        selected = sub.add_parser(command)
+        for flag in ("category-run", "proposal-run", "revision", "numerical-run", "comparison-run", "feedback-run"):
+            selected.add_argument("--" + flag, required=True)
+        selected.add_argument("--validation", required=True, type=int)
+        selected.add_argument("--check", action="append", required=True)
+        if command == "followup":
+            selected.add_argument("--output", required=True)
+            selected.add_argument("--policy", required=True, help="Policy supplied by the numerical side, not the proposer.")
+            selected.add_argument("--successor-revision")
+            selected.add_argument("--successor-check", action="append", default=[])
+    complete = sub.add_parser("followup-complete")
+    complete.add_argument("--preparation", required=True)
+    complete.add_argument("--numerical-run", required=True)
+    a = parser.parse_args()
+    if a.command == "compare":
+        result = prepare_comparison_task(a.output, proposal_run=a.proposal_run, revision=a.revision,
+                                         category_root=a.category_root, numerical_run=a.numerical_run, reviews=a.review)
+    elif a.command == "feedback":
+        result = prepare_feedback_task(a.output, comparison_run=a.comparison_run)
+    elif a.command == "check-feedback":
+        result = prepare_check_feedback_task(a.output, proposal_run=a.proposal_run,
+                    revision=a.revision, category_root=a.category_root, checks=a.check)
+    elif a.command == "followup-complete":
+        path = Path(a.preparation)
+        result = reopen_followup(json.loads(read_file(path.parent, path.name)), a.numerical_run)
+    else:
+        sources = {key: getattr(a, key) for key in (
+            "category_run", "validation", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")}
+        sources["checks"] = a.check
+        if a.command == "inspect-episode":
+            result = inspect_episode(**sources)
+        else:
+            path = Path(a.policy)
+            result = prepare_followup_task(a.output, policy=json.loads(read_file(path.parent, path.name)),
+                        successor_revision=a.successor_revision, successor_checks=a.successor_check, **sources)
+    print(json_text(result), end="")
+
+
+if __name__ == "__main__":
+    main()

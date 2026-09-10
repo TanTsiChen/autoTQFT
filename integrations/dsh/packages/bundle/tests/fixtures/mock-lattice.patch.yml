@@ -1,0 +1,8 @@
+# Keyless fixture for the existing DSH agent/tool loop, not a proposal method.
+- insert:
+    - id: autotqft-mock-lattice
+      name: ./mock-lattice.js
+- id: agent-default-model
+  config:
+    provider: autotqft-mock
+    model: mock

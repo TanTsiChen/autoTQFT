@@ -1,0 +1,245 @@
+"""Independent tiny action checks, exact feedback joins and actual revisions.
+
+The category value is transport-only; public retained-category reopening is
+qualified separately and in the retained actual-model episode. No synthetic
+positive category receipt or phase evidence is created here.
+"""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.lattice.expressions import load
+from autotqft.lattice.model import interpret
+from autotqft.realization import honeycomb_proposal_check as honeycomb
+from autotqft.realization import study_handoff as handoff
+from autotqft.realization.lattice_task import (
+    binding, freeze_task, json_text, read_proposal_check, read_task)
+
+
+ROOT = Path(__file__).resolve().parents[3]
+CATEGORY = {"fixture": "transport only; not verified category evidence"}
+SOURCE = "H/E0 = 2*n_A + 5*n_B + 3*n_A*n_B on one cell; n=diag(0,1).\n"
+
+
+def density_check(model_path, source_path):
+    """Independent fixed-formula action on all four states; no eigensolve."""
+    model = interpret(load(model_path))
+    if Path(source_path).read_text() != SOURCE or model.dimension != 4:
+        raise ValueError("Outside this test checker's source and finite scope.")
+    witnesses = []
+    for state in model.full_basis():
+        a, b = state
+        energy = 2*a + 5*b + 3*a*b
+        expected = {state: energy} if energy else {}
+        actual = model.column(state)
+        if actual != expected:
+            witnesses.append({"state": list(state), "expected_energy": energy,
+                              "actual_diagonal": str(actual.get(state, 0))})
+    return {"subject": {"model_binding": binding(Path(model_path).read_bytes()),
+                        "source_binding": binding(Path(source_path).read_bytes())},
+            "checker": {"name": "independent density-formula test control",
+                        "source_binding": binding(Path(__file__).read_bytes())},
+            "checks": [{"id": "density_action", "area": "source_fidelity",
+                        "status": "failed" if witnesses else "passed",
+                        "claim": "The model expresses H/E0=2*n_A+5*n_B+3*n_A*n_B.",
+                        "scope": "Every basis state in the four-dimensional one-cell space.",
+                        "findings": {"states_checked": 4, "counterexamples": witnesses}}],
+            "phase_assessment": "not_assessed"}
+
+
+def setup_fixture(root):
+    """Freeze a definition-valid transcription error using the ordinary writer."""
+    root = Path(root)
+    freeze_task(root / "input", role="lattice_proposer", files={
+        "category.json": ("category", json_text(CATEGORY).encode()),
+        "brief.md": ("brief", b"Explicit transcription-repair control; not a model-discovery experiment.")})
+    worker = Worker(root / "proposal", "lattice-proposal", root / "input")
+    model = load(ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json")
+    model["instance"]["shape"] = [1, 1]
+    model["terms"][-1]["coefficient"] = -3
+    worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
+    worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": SOURCE})
+    worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                    "assembly_notes": ["Deliberately introduced transcription defect for a feedback control."]})
+    worker.checkpoint()
+    revision = root / "proposal/lattice/revisions/r0001"
+    review = density_check(revision / "model.json", revision / "source.md")
+    (root / "check.json").write_text(json_text(review))
+    return worker, review
+
+
+class ProposalCheckFeedbackTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.worker, self.review = setup_fixture(self.root)
+        patched = patch.object(handoff, "export_category_input", return_value=deepcopy(CATEGORY))
+        patched.start(); self.addCleanup(patched.stop)
+
+    def prepare(self, output="feedback-input", checks=None, proposal="proposal"):
+        return handoff.prepare_check_feedback_task(
+            self.root / output, proposal_run=self.root / proposal, revision="r0001",
+            category_root=self.root / "category", checks=checks or [self.root / "check.json"])
+
+    def test_injected_checker_failures_preserve_nonresults_per_requested_case(self):
+        # Fault-injection control only; no honeycomb conformance is asserted.
+        path = self.root / "proposal/lattice/revisions/r0001"
+        cases = [{"shape": [2, 2], "periodic": [True, True]},
+                 {"shape": [3, 2], "periodic": [False, True]}]
+        with patch.object(honeycomb, "SOURCE_SHA256", binding(SOURCE.encode())["sha256"]):
+            with patch.object(honeycomb, "interpret", side_effect=MemoryError):
+                report = honeycomb.review_candidate(path / "model.json", path / "source.md", instances=cases)
+            self.assertEqual(report["checks"][0]["status"], "unresolved")
+            with patch.object(honeycomb, "check_action", side_effect=[TimeoutError, RuntimeError]):
+                report = honeycomb.review_candidate(path / "model.json", path / "source.md", instances=cases)
+            action = next(c for c in report["checks"] if c["id"] == "finite_source_action")
+            self.assertEqual(action["status"], "implementation_failure")
+            self.assertEqual([c["status"] for c in action["findings"]["instances"]],
+                             ["unresolved", "implementation_failure"])
+            self.assertEqual([c["status"] for c in report["checks"] if c["area"] == "mechanism"],
+                             ["not_checked", "not_checked"])
+            read_proposal_check(json_text(report), report["subject"])
+
+    def test_failed_action_feedback_drives_a_revision_and_independent_recheck(self):
+        before = {p.relative_to(self.root): p.read_bytes() for p in (self.root / "proposal").rglob('*') if p.is_file()}
+        self.assertEqual(self.review["checks"][0]["findings"]["counterexamples"],
+                         [{"state": [1, 1], "expected_energy": 10, "actual_diagonal": "4"}])
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("No solver or model in preparation.")):
+            self.prepare()
+        author = Worker(self.root / "repair", "lattice-proposal", self.root / "feedback-input")
+        previous = author.dispatch("lattice-proposal.describe", {})["predecessor"]
+        self.assertEqual(previous["feedback_stage"], "proposal_checks")
+        author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "revise",
+                        "reason": "The independent |11> action is 4 rather than 10; restore the density coefficient.",
+                        "feedback_resources": previous["required_feedback"]})
+        model = json.loads((self.root / "feedback-input/proposal-model.json").read_text())
+        model["terms"][-1]["coefficient"] = 3
+        author.dispatch("lattice-proposal.write", {"name": "corrected.json", "text": json_text(model)})
+        revised = author.dispatch("lattice-proposal.propose", {"model": "corrected.json", "source": previous["source_resource"],
+                    "assembly_notes": ["Correct the model against the unchanged source formula."],
+                    "predecessor": "previous", "change_reason": "Independent source-action counterexample."})
+        author.checkpoint()
+        self.assertEqual(revised["source_binding"], previous["source_binding"])
+        self.assertNotEqual(revised["model_binding"], previous["model_binding"])
+        self.assertEqual(revised["predecessor_origin"], previous["origin"])
+        self.assertEqual(revised["physical_constraints"], "not_checked")
+        with self.assertRaisesRegex(WorkerRefused, "bind this model/source"):
+            author.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
+                            "reason": "A stale check must not apply to the changed candidate.",
+                            "feedback_resources": previous["required_feedback"]})
+        response = author.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
+                        "reason": "The new definition is valid; independent source conformance still needs a fresh check.",
+                        "feedback_resources": ["revisions/r0001/record.json"]})
+        self.assertEqual(response["subject"]["model_binding"], revised["model_binding"])
+        author.checkpoint()
+        path = self.root / "repair/lattice/revisions/r0001"
+        recheck = density_check(path / "model.json", path / "source.md")
+        self.assertEqual(recheck["checks"][0]["status"], "passed")
+        (self.root / "recheck.json").write_text(json_text(recheck))
+        self.prepare("rechecked-input", [self.root / "recheck.json"], "repair")
+        _, inputs, _ = read_task(self.root / "rechecked-input")
+        self.assertEqual(json.loads(inputs["check-0001.json"])["subject"], recheck["subject"])
+        self.assertEqual(json.loads(inputs["prior-check-0001.json"])["subject"], self.review["subject"])
+        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in (self.root / "proposal").rglob('*') if p.is_file()})
+
+    def test_every_supplied_check_is_required_including_nonresults(self):
+        second = deepcopy(self.review)
+        second["checks"] = [{"id": "resource_control", "area": "mechanism", "status": "unresolved",
+                             "claim": "Explicitly injected nonresult transport control.", "scope": "Fixture only.",
+                             "findings": {"reason": "Injected resource exhaustion, not physical counterevidence."}}]
+        (self.root / "nonresult.json").write_text(json_text(second))
+        self.prepare(checks=[self.root / "check.json", self.root / "nonresult.json"])
+        author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
+        args = {"revision": "previous", "decision": "stop", "reason": "Retain failure and the separate nonresult.",
+                "feedback_resources": ["inputs/check-0001.json"]}
+        with self.assertRaisesRegex(WorkerRefused, "every required"):
+            author.dispatch("lattice-proposal.respond", args)
+        args["feedback_resources"].append("inputs/check-0002.json")
+        result = author.dispatch("lattice-proposal.respond", args)
+        self.assertEqual(result["decision_authority"], "proposer_research_decision_not_a_scientific_verdict")
+        self.assertEqual(author.ledger["lattice_proposal"]["revisions"], [])
+
+    def test_unavailable_source_checker_remains_explicit_feedback(self):
+        path = self.root / "proposal/lattice/revisions/r0001"
+        with patch.object(honeycomb, "interpret", side_effect=AssertionError("No calculation for an unsupported source.")):
+            unavailable = honeycomb.review_candidate(path / "model.json", path / "source.md")
+        self.assertEqual(unavailable["checks"][0]["status"], "unsupported")
+        (self.root / "unavailable.json").write_text(json_text(unavailable))
+        self.prepare(checks=[self.root / "unavailable.json"])
+        author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
+        result = author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "continue",
+                    "reason": "This checker cannot interpret the source; the candidate is not refuted.",
+                    "feedback_resources": ["inputs/check-0001.json"]})
+        self.assertEqual(result["decision"], "continue")
+
+    def test_mismatched_and_malformed_check_reports_never_prepare_a_task(self):
+        for case in ("model", "source", "phase", "status", "empty", "scope", "duplicate_id", "checker"):
+            value = deepcopy(self.review)
+            if case in ("model", "source"):
+                value["subject"][case + "_binding"]["sha256"] = "0"*64
+            elif case == "phase": value["phase_assessment"] = "verified"
+            elif case == "status": value["checks"][0]["status"] = "phase_verified"
+            elif case == "empty": value["checks"] = []
+            elif case == "scope": value["checks"][0].pop("scope")
+            elif case == "duplicate_id": value["checks"].append(value["checks"][0])
+            else: value["checker"]["source_binding"]["byte_count"] = True
+            path = self.root / (case + ".json"); path.write_text(json_text(value))
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                self.prepare(case, [path])
+            self.assertFalse((self.root / case).exists())
+
+    def test_ambiguous_json_and_empty_requests_are_refused(self):
+        raw = json_text(self.review)
+        for bad in (raw.replace('"phase_assessment":', '"phase_assessment":"not_assessed","phase_assessment":'),
+                    raw.replace('"states_checked": 4', '"states_checked": NaN')):
+            with self.assertRaises(ValueError): read_proposal_check(bad, self.review["subject"])
+        with self.assertRaisesRegex(ValueError, "At least one"):
+            handoff.prepare_check_feedback_task(self.root / "empty", proposal_run=self.root / "proposal",
+                                               revision="r0001", category_root=self.root / "category", checks=[])
+
+    def test_linked_reviews_and_output_inside_evidence_are_refused(self):
+        linked = self.root / "linked.json"; linked.symlink_to(self.root / "check.json")
+        with self.assertRaisesRegex(ValueError, "Linked"):
+            self.prepare(checks=[linked])
+        with self.assertRaisesRegex(ValueError, "outside"):
+            self.prepare("proposal/new-input")
+        self.assertFalse((self.root / "proposal/new-input").exists())
+
+    def test_task_tampering_and_mixed_feedback_do_not_bypass_subject_or_numerical_requirements(self):
+        self.prepare()
+        root = self.root / "feedback-input"
+        manifest, inputs, _ = read_task(root)
+        for case in ("subject", "mixed"):
+            changed = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+            if case == "subject":
+                review = deepcopy(self.review); review["subject"]["model_binding"]["sha256"] = "1"*64
+                changed["check-0001.json"] = ("proposal_check", json_text(review).encode())
+            else:
+                parent = json.loads(inputs["predecessor.json"]); parent["required_feedback"].append("blind.json")
+                changed["predecessor.json"] = ("predecessor", json_text(parent).encode())
+                changed["blind.json"] = ("blind_feedback", b"{}")
+            task = self.root / (case + "-input"); freeze_task(task, role="lattice_proposer", files=changed)
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                Worker(self.root / case, "lattice-proposal", task)
+
+    def test_reuse_requires_the_declared_predecessor_and_other_roles_remain_unavailable(self):
+        self.prepare()
+        author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
+        previous = author.dispatch("lattice-proposal.describe", {})["predecessor"]
+        author.dispatch("lattice-proposal.write", {"name": "same.json", "text": (self.root / "feedback-input/proposal-model.json").read_text()})
+        with self.assertRaises(WorkerRefused):
+            author.dispatch("lattice-proposal.propose", {"model": "same.json", "source": previous["source_resource"],
+                            "assembly_notes": ["Must name the predecessor before source reuse."]})
+        for method in ("numerical-study.run", "finite-symmetry.validate", "target-comparison.assess"):
+            with self.assertRaises(WorkerRefused): author.dispatch(method, {})
+
+
+if __name__ == "__main__":
+    unittest.main()

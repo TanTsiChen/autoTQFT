@@ -1,0 +1,202 @@
+"""Bound archive reopening, physical basis and failed-attempt controls."""
+
+import hashlib
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+import uuid
+
+import numpy as np
+
+from autotqft.realization import low_energy as low, low_energy_run as run
+from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS
+from autotqft.lattice.expressions import DefinitionError, load
+
+
+class LowEnergyRunTest(unittest.TestCase):
+    def test_current_execution_collects_success_and_numerical_failure(self):
+        from autotqft.realization import numerical_execution as execution
+
+        parent = os.environ.get("AUTOTQFT_C_TEST_OUTPUT")
+        root = Path(tempfile.mkdtemp(prefix="low-energy-execution-", dir=parent)).resolve()
+        if parent is None:
+            self.addCleanup(shutil.rmtree, root)
+        pool = execution.LocalExecution.create(root / "pool", threads=1, memory_bytes=2**29)
+        source = Path(__file__).resolve().parents[3]
+        paths = ["prototype/autotqft/__init__.py", "prototype/autotqft/realization/__init__.py"]
+        paths += ["prototype/autotqft/lattice/" + name + ".py" for name in
+                  ("__init__", "model", "couplings", "expressions", "geometry", "operators", "render")]
+        paths += ["prototype/autotqft/realization/" + name + ".py" for name in
+                  ("numerical_input", "dense_reference", "first_round_observables", "matrix_free", "low_energy", "low_energy_run")]
+        document = physical("square-fermion")
+        inputs = {"physical.json": (json.dumps(document) + "\n").encode()}
+        stages = []
+        for name, iterations in (("success", 200), ("failure", 1)):
+            inputs[name + ".options.json"] = json.dumps({**OPTIONS, "max_iterations": iterations}).encode()
+            stages.extend([
+                {"id": name + "-solve", "argv": ["python", "-B", "-m", "autotqft.realization.low_energy_run", "solve",
+                    "--input", "../input/physical.json", "--options", "../input/" + name + ".options.json",
+                    "--output", name], "required_outputs": [name + "/manifest.json", name + "/states.npz"]},
+                {"id": name + "-reopen", "argv": ["python", "-B", "-m", "autotqft.realization.low_energy_run", "reopen",
+                    "--result", name, "--binding", name + ".binding.json", "--memory-bytes", str(2**29),
+                    "--output", name + ".reopened.json"], "required_outputs": [name + ".reopened.json"]}])
+        prepared = pool.prepare(source_root=source, source_paths=paths, inputs=inputs, stages=stages,
+                                threads=1, memory_bytes=2**29, wall_seconds=30)
+        job = prepared["job"]
+        try:
+            self.assertEqual(pool.prepared(job)["inputs"], inputs)
+            pool.submit(job)
+            deadline = time.monotonic() + 40
+            while time.monotonic() < deadline:
+                view = pool.reconcile(job)
+                if view["last_observation"]["state"] in execution.TERMINAL and not view["reservation_held"]:
+                    break
+                time.sleep(.1)
+            collected = execution.LocalExecution(pool.root).collect(job)
+            self.assertEqual(collected["result"]["state"], "SUCCEEDED")
+            self.assertEqual([s["id"] for s in collected["result"]["stages"]], [s["id"] for s in stages])
+            for name, status in (("success", "returned_pairs_revalidated"), ("failure", "failed_attempt_reopened")):
+                directory = collected["output_root"] / name
+                expected = collected["result"]["outputs"][name + "/manifest.json"]["sha256"]
+                with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+                    result, checked = run.reopen(directory, expected_manifest_sha256=expected, memory_bytes=2**29)
+                self.assertEqual(checked["status"], status)
+                self.assertEqual(low.prepare_numerical_input(result.model.document), document)
+                self.assertEqual(json.loads(json.dumps(result.summary(), allow_nan=False)),
+                                 json.loads((directory / "summary.json").read_bytes()))
+                self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
+                self.assertEqual(result.quality["coverage"], "unresolved")
+        finally:
+            view = pool.inspect(job, log_bytes=0)
+            if view["backend"] == "running":
+                pool.control(job, control_id=uuid.uuid4().hex, action="cancel",
+                             expected_request=view["request"], observed_at=view["last_observation"]["observed_at"])
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline and pool.reconcile(job)["reservation_held"]:
+                    time.sleep(.1)
+
+    def test_cli_preserves_exact_physical_numbers_and_rejects_duplicate_keys(self):
+        source = (EXAMPLES / "binary-cell.json").read_text()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            options = root / "options.json"
+            options.write_text(json.dumps(OPTIONS))
+            for kind, replacement in (("decimal", '"alpha": 2.0000000000000001'),
+                                      ("duplicate", '"alpha": 100, "alpha": 2')):
+                path, output = root / (kind + ".json"), root / kind
+                path.write_text(source.replace('"alpha": 2', replacement))
+                argv = ["low_energy_run", "solve", "--input", str(path),
+                        "--options", str(options), "--output", str(output)]
+                with self.subTest(kind=kind), patch.object(sys, "argv", argv), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    if kind == "duplicate":
+                        with patch.object(low, "solve_matrix_free", side_effect=AssertionError("must reject before solve")), \
+                             self.assertRaises(DefinitionError):
+                            run.main()
+                        self.assertFalse(output.exists())
+                    else:
+                        run.main()
+                        self.assertEqual(load(output / "physical.json"), low.prepare_numerical_input(load(path)))
+
+    def test_reopen_preserves_producer_versions_under_a_later_runtime(self):
+        result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
+        original = result.summary()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "result"
+            binding = run.save(result, root)
+            with patch.object(low.scipy, "__version__", "later-scipy"), \
+                 patch.object(low.np, "__version__", "later-numpy"), \
+                 patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+                reopened, _ = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+                self.assertEqual(result.summary(), original)
+                self.assertEqual(reopened.summary(), original)
+
+    def test_reopen_revalidates_pairs_without_solver_or_global_matrix(self):
+        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "result"
+            binding = run.save(result, root)
+            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")), \
+                 patch.object(low, "index_coverage", side_effect=AssertionError("must not materialize")):
+                reopened, evidence = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+            self.assertEqual(evidence["status"], "returned_pairs_revalidated")
+            self.assertEqual(evidence["spectral_coverage"], "unresolved")
+            np.testing.assert_array_equal(reopened.states, result.states)
+            np.testing.assert_array_equal(reopened.energies, result.energies)
+            self.assertEqual(reopened.summary(), result.summary())
+            with self.assertRaises(FileExistsError):
+                run.save(result, root)
+
+    def test_missing_changed_unbound_and_unexpected_files_reject(self):
+        result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
+        with tempfile.TemporaryDirectory() as temporary:
+            for kind in ("missing", "changed", "unbound", "extra", "linked"):
+                root = Path(temporary) / kind
+                binding = run.save(result, root)
+                expected = binding["sha256"]
+                if kind == "missing":
+                    (root / "states.npz").unlink()
+                elif kind == "changed":
+                    (root / "summary.json").write_text("{}\n")
+                elif kind == "unbound":
+                    expected = "0" * 64
+                elif kind == "extra":
+                    (root / "extra.json").write_text("{}\n")
+                else:
+                    (root / "states.npz").rename(Path(temporary) / "linked-states.npz")
+                    (root / "states.npz").symlink_to(Path(temporary) / "linked-states.npz")
+                with self.subTest(kind=kind), self.assertRaises(ValueError):
+                    run.reopen(root, expected_manifest_sha256=expected, memory_bytes=2**29)
+
+    def test_bound_wrong_basis_state_and_claim_are_rejected(self):
+        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        with tempfile.TemporaryDirectory() as temporary:
+            for kind in ("basis", "states", "coverage", "duplicate_physical_key"):
+                root = Path(temporary) / kind
+                run.save(result, root)
+                summary = json.loads((root / "summary.json").read_bytes())
+                if kind == "basis":
+                    summary["basis"]["factors"].reverse()
+                elif kind == "states":
+                    broken = result.states.copy()
+                    broken[:, 1] = broken[:, 0]
+                    np.savez(root / "states.npz", energies=result.energies, states=broken)
+                elif kind == "coverage":
+                    summary["quality"]["coverage"] = "numerically_checked_lowest_prefix"
+                else:
+                    physical_path = root / "physical.json"
+                    raw = physical_path.read_text()
+                    physical_path.write_text(raw.replace('"instance":', '"instance": {}, "instance":', 1))
+                (root / "summary.json").write_text(json.dumps(summary, allow_nan=False))
+                manifest = json.loads((root / "manifest.json").read_bytes())
+                for name in run.FILES:
+                    raw = (root / name).read_bytes()
+                    manifest["files"][name] = {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
+                raw = json.dumps(manifest).encode()
+                (root / "manifest.json").write_bytes(raw)
+                with self.subTest(kind=kind), self.assertRaises(ValueError):
+                    run.reopen(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
+
+    def test_failed_attempt_reopens_and_budget_refuses_before_arrays(self):
+        result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "result"
+            binding = run.save(result, root)
+            _, checked = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+            self.assertEqual(checked["status"], "failed_attempt_reopened")
+            self.assertEqual(checked["returned_count"], 0)
+            with patch.object(np, "load", side_effect=AssertionError("must refuse first")):
+                with self.assertRaises(low.dense_reference.ReferenceUnavailable):
+                    run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=1)
+
+
+if __name__ == "__main__":
+    unittest.main()

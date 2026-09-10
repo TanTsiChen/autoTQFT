@@ -55,7 +55,7 @@ export async function apply(ctx: Context): Promise<void> {
   await worker.ready
   ctx.tools.register(defineTool({
     name: LIST_PROGRAMS_TOOL,
-    description: 'List every autoTQFT proposal program with its coordinate, firewall class, constructor state, verbs, and whether it is served in this session. Programs without a constructor register describe and propose only; their propose returns the typed nonresult unsupported. [untrusted proposal method, no validity authority]',
+    description: 'List the programs in this role with their coordinate, firewall class, constructor state, verbs, and whether each is served in this session. Category construction, lattice authoring and numerical study have separate capabilities. [no scientific validity authority]',
     parameters: {},
     output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
     async execute(_args, exec) {

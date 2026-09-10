@@ -46,6 +46,8 @@
     "run_kind": {
      "enum": [
       "proposing",
+      "comparison",
+      "numerical",
       "comparison"
      ]
     },
@@ -108,7 +110,10 @@
       "coordinate": {
        "enum": [
         "category",
-        "symmetry"
+        "symmetry",
+        "lattice",
+        "numerical",
+        "comparison"
        ]
       },
       "heavy": {
@@ -177,7 +182,9 @@
       "program_class": {
        "enum": [
         "source_blind",
-        "literature_informed"
+        "literature_informed",
+        "target_blind",
+        "target_aware"
        ]
       },
       "loaded_classes": {
@@ -188,7 +195,9 @@
          "source_blind",
          "literature_informed",
          "external_rows",
-         "none"
+         "none",
+         "target_blind",
+         "target_aware"
         ]
        }
       },
@@ -214,7 +223,7 @@
      "properties": {
       "slots": {
        "type": "integer",
-       "minimum": 1
+       "minimum": 0
       },
       "max_model_calls": {
        "type": "integer",
@@ -790,6 +799,402 @@
        }
       }
      }
+    },
+    "lattice_proposal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "revisions",
+      "response_count",
+      "ledger_artifact"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "response_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "revisions": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "revision",
+         "status",
+         "artifact",
+         "model_binding"
+        ],
+        "properties": {
+         "revision": {
+          "type": "string",
+          "pattern": "^r[0-9]+$"
+         },
+         "status": {
+          "enum": [
+           "definition_valid_proposal",
+           "definition_invalid"
+          ]
+         },
+         "artifact": {
+          "type": "string",
+          "pattern": "^lattice/revisions/r[0-9]+/record.json$"
+         },
+         "model_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "sha256",
+           "byte_count"
+          ],
+          "properties": {
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           },
+           "byte_count": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "numerical_study": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_bindings",
+      "ledger_artifact",
+      "plan_count",
+      "runs",
+      "analysis"
+     ],
+     "properties": {
+      "input_bindings": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "model.json",
+        "policy.json"
+       ],
+       "properties": {
+        "model.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "policy.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "history.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "first-round.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "plan_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "runs": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count",
+         "plan",
+         "status"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^numerical/|^(inputs|plans|runs)/|^analysis.json$"
+         },
+         "plan": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+         },
+         "status": {
+          "enum": [
+           "computed",
+           "unavailable",
+           "physical_check_failed",
+           "quality_failed",
+           "implementation_failure"
+          ]
+         }
+        }
+       }
+      },
+      "analysis": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "type": "string",
+           "pattern": "^numerical/|^(inputs|plans|runs)/|^analysis.json$"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "execution": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "job",
+        "request",
+        "state",
+        "collection"
+       ],
+       "description": "Operational job accounting; a completed agent session need not mean that the job has completed.",
+       "properties": {
+        "job": {
+         "type": "string",
+         "pattern": "^nexec-[0-9a-f]{32}$"
+        },
+        "request": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "PREPARED",
+          "RUNNING",
+          "SUBMISSION_UNKNOWN",
+          "EXECUTION_UNRESOLVED",
+          "SUCCEEDED",
+          "FAILED",
+          "OUTPUT_INVALID",
+          "STOPPED",
+          "CANCELLED",
+          "TIMEOUT",
+          "MEMORY_LIMIT",
+          "RESOURCE_REFUSED",
+          "INPUT_INVALID"
+         ]
+        },
+        "collection": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "sha256",
+            "byte_count"
+           ],
+           "properties": {
+            "sha256": {
+             "type": "string",
+             "pattern": "^[0-9a-f]{64}$"
+            },
+            "byte_count": {
+             "type": "integer",
+             "minimum": 0
+            }
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "target_comparison": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "ledger_artifact",
+      "assessment"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "assessment": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "const": "assessment.json"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
     }
    },
    "allOf": [
@@ -840,6 +1245,207 @@
          }
         }
        }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "lattice"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "lattice_proposal"
+      ],
+      "properties": {
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "lattice_proposal"
+       ]
+      },
+      "properties": {}
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "numerical"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "numerical_study"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "numerical"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "target_blind"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "numerical_study"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "enum": [
+           "category",
+           "symmetry"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "budget": {
+        "properties": {
+         "slots": {
+          "minimum": 1
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "comparison"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "target_comparison"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "comparison"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "target_aware"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "target_comparison"
+       ]
       }
      }
     }

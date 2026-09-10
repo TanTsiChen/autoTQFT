@@ -1,0 +1,228 @@
+"""Prepare a lattice proposer's read-only inputs through public category readers.
+
+This is a local research-task snapshot, not a category or phase admission
+format. The operator selects sources; the agent can only read their snapshots.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from autotqft.realization.category_input import export_category_input
+from autotqft.lattice.expressions import load
+
+
+KINDS = {"category", "brief", "reference", "physical_interpretation",
+         "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
+         "construction_history", "construction_check"}
+_REPO = Path(__file__).resolve().parents[3]
+REFERENCES = {
+    "authoring.md": "docs/design/lattice-model-authoring-template.md",
+    "model-contract.md": "docs/design/lattice-model-contract-draft.md",
+    "model-schema.json": "harness/contracts/lattice-model.v2.schema.json",
+}
+
+
+def artifact_name(name, *, allow_pdf=False):
+    """Accept a flat data-file name, never a path or executable file."""
+    if (not isinstance(name, str) or
+            not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\." +
+                            (r"(json|md|txt|pdf)" if allow_pdf else r"(json|md|txt)"), name)):
+        raise ValueError("Use a flat .json, .md or .txt artifact name.")
+    return name
+
+
+def json_text(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2,
+                      allow_nan=False) + "\n"
+
+
+def binding(raw):
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
+
+
+def read_proposal_check(raw, subject):
+    """Read a source/model check; retain the existing physical proposal boundary."""
+    return read_scoped_check(raw, {key: subject[key] for key in ("model_binding", "source_binding")})
+
+
+def read_scoped_check(raw, expected):
+    """Check a supplied review's structure and exact subject, not its science.
+
+    A trusted check producer must qualify its own implementation and scope.
+    These fields neither discover a checker nor authorize supplied code.
+    """
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("Duplicate proposal-check JSON key.")
+            result[key] = value
+        return result
+
+    report = json.loads(raw, object_pairs_hook=pairs)
+    json_text(report)  # Reject nonfinite values throughout the report.
+    if (not isinstance(report, dict) or report.get("subject") != expected or
+            report.get("phase_assessment") != "not_assessed"):
+        label = "this model/source" if set(expected) == {"model_binding", "source_binding"} else "the exact subject"
+        raise ValueError("Check must bind " + label + " and carry no phase assessment.")
+    checker = report.get("checker")
+    if (not isinstance(checker, dict) or not isinstance(checker.get("name"), str) or
+            not checker["name"].strip() or not isinstance(checker.get("source_binding"), dict)):
+        raise ValueError("A proposal check must identify its producer and source binding.")
+    ref = checker["source_binding"]
+    if (set(ref) != {"sha256", "byte_count"} or not isinstance(ref["sha256"], str) or
+            not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"]) or
+            type(ref["byte_count"]) is not int or ref["byte_count"] < 1):
+        raise ValueError("Invalid checker source binding.")
+    checks = report.get("checks")
+    if not isinstance(checks, list) or not checks:
+        raise ValueError("A proposal check must preserve explicit scoped outcomes.")
+    ids = set()
+    for check in checks:
+        if (not isinstance(check, dict) or any(not isinstance(check.get(k), str) or
+                not check[k].strip() for k in ("id", "area", "status", "claim", "scope")) or
+                check["id"] in ids or check["area"] not in {
+                    "definition", "source_fidelity", "physical_constraint", "mechanism"} or
+                check["status"] not in {"passed", "failed", "unsupported", "not_checked",
+                                       "unresolved", "implementation_failure"} or
+                "findings" not in check):
+            raise ValueError("Malformed or unscoped proposal-check outcome.")
+        ids.add(check["id"])
+    return report
+
+
+def read_task(root, *, role="lattice_proposer"):
+    """Reopen every bound input; no symlinks, omitted bytes or extra readers."""
+    root = Path(root).resolve(strict=True)
+    manifest_path = root / "inputs.json"
+    if manifest_path.is_symlink():
+        raise ValueError("Task manifest must be a regular file.")
+    raw_manifest = manifest_path.read_bytes()
+    manifest = load(manifest_path)
+    if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
+            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison"} or
+            not isinstance(manifest["files"], list)):
+        raise ValueError("Expected inputs for the selected research role.")
+    files = {}
+    for entry in manifest["files"]:
+        if (not isinstance(entry, dict) or set(entry) != {"name", "kind", "sha256", "byte_count"} or
+                type(entry["byte_count"]) is not int or not isinstance(entry["kind"], str)):
+            raise ValueError("Invalid input binding.")
+        name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference")
+        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in KINDS or
+                name.casefold() == "inputs.json"):
+            raise ValueError("Invalid or duplicate task input.")
+        path = root / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Task inputs must be regular files.")
+        raw = path.read_bytes()
+        if binding(raw) != {k: entry[k] for k in ("sha256", "byte_count")}:
+            raise ValueError("Task input bytes changed: " + name)
+        if not name.endswith(".pdf"):
+            raw.decode("utf-8")
+        files[name] = raw
+    kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
+    if kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
+        raise ValueError("A category input and research brief are required.")
+    return manifest, files, raw_manifest
+
+
+def freeze_task(output, *, role, files):
+    """Write text inputs and optional original PDF references for one role."""
+    if role not in {"lattice_proposer", "target_comparison"}:
+        raise ValueError("Unknown research role.")
+    for name, (kind, raw) in files.items():
+        artifact_name(name, allow_pdf=kind == "reference")
+        if kind not in KINDS or name == "inputs.json":
+            raise ValueError("Invalid task resource.")
+        if not name.endswith(".pdf"):
+            raw.decode("utf-8")
+    manifest = {"role": role, "files": [
+        {"name": name, "kind": kind, **binding(raw)}
+        for name, (kind, raw) in files.items()]}
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=False)
+    for name, (_, raw) in files.items():
+        (output / name).write_bytes(raw)
+    (output / "inputs.json").write_text(json_text(manifest), encoding="utf-8")
+    read_task(output, role=role)
+    return manifest
+
+
+def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
+                         interpretation_profile=None, resources=()):
+    """Freeze verified category data and selected research resources in a fresh root.
+
+    Each resource is (flat name, kind, path or bytes); only PDF references may
+    contain non-UTF-8 bytes. Feedback is supplied by its
+    owning stage; snapshot integrity does not qualify that stage's science
+    or assert that its original execution was target blind.
+    """
+    if interpretation is not None and interpretation_profile is not None:
+        raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
+    category = export_category_input(category_root)
+    files = {"category.json": ("category", json_text(category).encode("utf-8")),
+             "brief.md": ("brief", Path(brief).read_bytes())}
+    if not files["brief.md"][1].decode("utf-8").strip():
+        raise ValueError("A nonempty research brief is required.")
+    selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
+    if interpretation_profile is not None:
+        from autotqft.realization.tqft_interpretation import (
+            InterpretationUnavailable, interpret_retained_category)
+        interpreted = interpret_retained_category(category_root, profile=interpretation_profile)
+        if interpreted["retained_result_reference"] != category["retained_result_reference"]:
+            raise ValueError("The interpretation and category input must bind the same retained result.")
+        if interpreted["status"] != "interpreted":
+            raise InterpretationUnavailable(interpreted)
+        selected.append(("interpretation.json", "physical_interpretation",
+                         json_text(interpreted).encode("utf-8")))
+    if interpretation is not None:
+        selected.append(("interpretation.json", "physical_interpretation", interpretation))
+    selected.extend(resources)
+    for name, kind, path in selected:
+        artifact_name(name, allow_pdf=kind == "reference")
+        if (name.casefold() in {n.casefold() for n in files} or name.casefold() == "inputs.json" or
+                kind not in KINDS - {"category", "brief"}):
+            raise ValueError("Invalid or duplicate resource: " + name)
+        raw = path if isinstance(path, bytes) else Path(path).read_bytes()
+        files[name] = (kind, raw)
+    output = Path(output).absolute()
+    source = Path(category_root).resolve(strict=True)
+    if output.resolve().is_relative_to(source):
+        raise ValueError("Task output must be outside retained category evidence.")
+    return freeze_task(output, role="lattice_proposer", files=files)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--category-root", required=True)
+    parser.add_argument("--brief", required=True)
+    parser.add_argument("--interpretation")
+    parser.add_argument("--interpretation-profile")
+    parser.add_argument("--output", required=True)
+    for flag in ("reference", "blind-feedback", "target-aware-analysis"):
+        parser.add_argument("--" + flag, action="append", default=[], metavar="NAME=FILE")
+    args = parser.parse_args(argv)
+    resources = []
+    try:
+        for key in ("reference", "blind_feedback", "target_aware_analysis"):
+            for item in getattr(args, key):
+                name, path = item.split("=", 1)
+                resources.append((name, key, path))
+        manifest = prepare_lattice_task(args.output, category_root=args.category_root,
+                                       brief=args.brief, interpretation=args.interpretation,
+                                       interpretation_profile=args.interpretation_profile,
+                                       resources=resources)
+    except (OSError, ValueError) as exc:
+        parser.exit(2, str(exc) + "\n")
+    print(json_text(manifest), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

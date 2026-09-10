@@ -1,0 +1,2 @@
+# Optional bounded low-energy ED consumer; base dependencies remain in requirements.txt.
+scipy==1.18.0

@@ -1,0 +1,472 @@
+# Deterministic first numerical round
+
+This is the initial executable study policy for physical lattice proposals.
+[`first_round.py`](../../prototype/autotqft/realization/first_round.py) owns the
+ordered decisions; [`first_round_observables.py`](../../prototype/autotqft/realization/first_round_observables.py)
+owns its finite reference measurements. The policy runs without an LLM and is
+also enforced by the existing `numerical-study` worker. It is a versioned
+starting point for subsequent numerical development, not a phase classifier.
+Its small dense controls qualify implementation and finite observations, and
+their full spectra inform subsequent low-energy study planning. They do not
+provide an adequate scientific finite-size-scaling campaign on their own.
+Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#independent-numerical-session).
+
+## Inputs and ownership
+
+The numerical task contains the normalized physical model and numerical policy.
+Select `first_round` version 1 when preparing a new initial study. The lattice
+contract gains no observables, target category, predictions or study settings.
+Category/TQFT interpretation and its conditional predictions remain available
+only to the separate comparison after numerical results freeze. Neither the
+target rank nor expected degeneracy enters allocation or analysis.
+
+The default execution capability is the existing complete finite dense
+reference. The optional `low_energy` policy connects the reviewed matrix-free
+consumer through the same numerical role, with separate returned-frame and
+coverage semantics described below. Further consumers must report their actual
+state/sector coverage, truncation and numerical errors before corresponding
+screening rules are enabled. This does not qualify a DMRG adapter. A selected DMRG
+state or a partial ED spectrum is not a complete spectrum by assertion.
+
+The optional older/manual study mode remains available for separately specified
+research. It must not be described as execution of this first-round protocol.
+An LLM can read the first-round results and write a separate interpretation;
+the worker prevents it from changing this round's instances or order.
+
+## Observable inputs and spectral scope
+
+The initial ground-state measurement routes do not inherently require the full
+eigensystem of the physical Hamiltonian. Their shared numerical input is a
+qualified low-energy window and usable wave functions in the physical basis.
+The complete-spectrum requirement of the currently registered dense consumer
+is an implementation/qualification boundary, not an observable requirement.
+
+| Observable or check | Required spectral/state information | Further input or computation |
+| --- | --- | --- |
+| Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries; a target multiplicity cannot select the window. |
+| Local distinguishability within a candidate manifold | All q orthonormal candidate vectors with their relative phases and physical basis maps | Compute the full q-by-q projected operator matrices, including off-diagonal elements. Excited eigenvectors are unnecessary. |
+| Equal-time connected correlations | The selected pure state or all q vectors defining the declared ensemble P/q | Apply physical operator products or use region density matrices. Do not replace a product of physical operators by a product of their ground-space projections. |
+| Ordinary EE and ES | The selected wave function(s), their physical factorization and fermionic grading/order when applicable | Form Schmidt decompositions or reduced density matrices on declared cuts. Full EE needs all Schmidt weights or a controlled tail error; selected ES levels need the corresponding weights. This is not the spectrum of H. |
+| TEE | Suitable ground state(s) and their region entropies | A qualified subtraction/scaling estimator, region family, state/sector conventions and scale separation. No high-energy eigensystem is required, but one ordinary entropy is insufficient. |
+| S through MES or a qualified microscopic action | A covered torus low-energy subspace | Entropy optimization and overlap matrices for appropriate cuts, or a physically justified action; retain phase, basis and cycle conventions. High-energy eigenvectors are unnecessary for these routes. |
+| T or a modular word through an action/path | The covered subspace on the relevant geometry; for a path, subspaces and exterior-gap information at its samples | Apply the identified microscopic transformation or compute controlled subspace transport and endpoint identification. One eigensolve at the starting Hamiltonian does not supply a path. |
+| Chiral information through a ground-state partial-translation route | Suitable ground state(s) on the required cylinder geometry and size family | Measure the partial-translation expectation and extract the universal term under the method's symmetry, sector, scale and phase-lift assumptions. This route does not require the full spectrum of H. |
+| c_minus modulo 8 from modular observations | Already measured modular data and a qualified bosonic unitary modular interpretation | Algebraic post-processing with fixed dimension, twist and orientation conventions. No additional eigensolve; this is dependent evidence, not an independent chiral measurement. |
+
+TEE and MES routes explicitly use ground-state entanglement in
+[Kitaev and Preskill](https://arxiv.org/abs/hep-th/0510092) and
+[Zhang et al.](https://arxiv.org/abs/1111.2342). The
+[momentum-polarization construction](https://arxiv.org/abs/1212.6951) measures
+the combination h_a-c_minus/24 under its assumptions. These are method-specific
+routes, not permission to infer those quantities from arbitrary ordinary EE/ES.
+The conditional methods above still have the missing qualifications recorded
+below; inspecting their input requirements does not implement their estimators.
+
+For a pure state, rho_A=Tr_B(|psi><psi|). Its eigenvalues and the entanglement
+energies -log(lambda) follow from that wave function alone. Diagonalizing rho_A
+or taking a dense Schmidt SVD can itself become expensive, but it does not
+require the excited eigenvectors of H. A state chosen within a degenerate
+manifold and the mixed state P/q give different entropy questions; preserve
+that distinction. Sparse Schmidt truncation requires a separate error policy
+before it can replace the current full Schmidt calculation.
+
+Likewise, with P the candidate-manifold projector,
+
+\[
+P O_i O_j P = P O_i P O_j P + P O_i(1-P)O_j P.
+\]
+
+The second term need not vanish. Ground-state wave functions and physical
+operator action include it without computing an excited-state eigenbasis;
+the small matrices P O_i P alone generally do not. Keep the microscopic
+wave-function representation or an equivalent qualified contraction/map,
+rather than retaining only an effective q-dimensional Hamiltonian.
+
+Independent thermal/transport or dynamical measurements require their own
+response information. A truncated ground-space Hamiltonian is generally
+insufficient. Some routes use time evolution, resolvent or Krylov action on
+O|psi> and need no full diagonalization; they still require more than the
+stored ground vectors alone. Such routes are separate capabilities in the
+[observable map](lattice-contract-consumer-requirements.md#ed-dmrg-and-dynamics-capability-map).
+
+### Consequence for the low-energy consumer
+
+The low-energy consumer must retain low energies and usable vectors, basis/sector
+maps, the physical Hamiltonian action, numerical quality, and the actual
+low-energy-window coverage. A q-column frame represents the projector without
+allocating a D-by-D P. Requested and converged counts, omitted/unresolved
+sectors and the window's upper edge must remain visible. Operator/region
+consumers can request only the vectors they use; gap studies need exterior
+levels as well. Adapt those existing consumers before introducing any new
+general result framework.
+
+Current `local_diagnostics` and `ordinary_entanglement` read selected columns
+and their physical model; neither reads H or the unused excited vectors.
+The dense `validate_eigensystem` retains complete coverage and full-basis
+reconstruction for its ordered-energy error diagnostic. The first-round
+`screen` now separately handles the qualified matrix-free returned frame:
+residual/conversion margins and empirical block stability leave lowest-index
+and multiplicity coverage unresolved. They never inherit the dense indexed
+error estimate. Ordinary probes on such a frame require explicit numerical
+policy permission and stable empirical subspaces; their scope remains partial.
+
+### Small full spectra as pilot studies
+
+The numerical side owns this entire pilot-to-larger-size loop, including its
+resource estimates and analysis. It acts within the declared numerical policy
+without requiring a lattice proposer to choose sizes or eigenpair counts.
+An upstream request for further evidence follows the
+[role and continuation boundary](realization-protocol.md#agent-roles-and-information-boundaries);
+it does not supply a numerical plan or target context.
+
+Where affordable, full diagonalization on small representative shapes supplies
+pilot spectroscopy for subsequent sizes. It reveals the complete finite-level
+structure: competing low-energy clusters, internal splittings, exterior gaps
+and nearby excitation counts. Verified symmetry labels can add sector
+information. These data help choose an initial low-energy window and calibrate
+the iterative solver against a complete reference. Implementation qualification
+and scientific planning are both useful roles for the same calculation.
+
+The target-blind pilot/low-energy sequence is:
+
+1. Obtain full spectra on affordable representative instances with fixed
+   couplings and compatible physical geometries. Inspect more than one size
+   when feasible; record shape, parity and commensurability differences rather
+   than transferring counts between unrelated geometries.
+2. Retain competing candidate prefixes and use the pilot level structure to
+   initialize the next size's requested eigenpair count/window, including
+   exterior levels. Record the pilot records and numerical rule that motivated
+   the request. A window is an allocation choice, not a claim that no further
+   relevant states exist. Neither target rank nor expected GSD selects it.
+3. At the larger size, reassess the actual level structure. Expand the window
+   when a candidate reaches its edge, too few exterior states are resolved,
+   candidate/gap estimates change under expansion, or state/sector coverage
+   remains unresolved. Qualify iterative convergence and degenerate-subspace
+   coverage separately; stable returned energies alone do not prove completeness.
+4. Track competing candidates and their splitting/exterior-gap series across
+   sizes. Allow the useful window and candidate count to change. Preserve level
+   crossings, new low states, unresolved candidates and resource stops, instead
+   of forcing larger sizes to reproduce the pilot multiplicity.
+
+The initial eigenpair count is therefore informed by small-size data and
+updated using the larger-size results. A candidate that is not visibly isolated
+on the smallest cluster need not be absent at larger sizes. Pilot data guide
+the allocation; they do not fix the thermodynamic ground-manifold dimension.
+No universal fixed state count or padding is adopted here. Its explicit
+expansion rule and resource limits must be qualified with the low-energy solver.
+
+The optional `low_energy` policy connects this sequence to the existing guide,
+retained studies and C execution. It requires an explicit dense-pilot dimension,
+initial and maximum state counts, and solver memory allocation. Full summaries
+with identical physical definitions apart from shape, and matching shape
+parity, supply every candidate prefix plus the declared exterior padding.
+Parity is a conservative compatibility heuristic, not a geometry theorem.
+The effective initial count is at least the configured initial allocation.
+The optional `minimum_count` fixes how far the study requests observation
+before stopping at a stable smaller prefix; it is raised to the effective
+initial count when the pilot already asks for more. Both settings are retained.
+No compatible pilot uses that allocation directly; an unresolved or oversized
+pilot window produces an explicit nonresult. The qualified D solver owns
+independent starts and block expansion within the existing allocation, and an
+unsuccessful small block may grow without accepting its failed states. An
+unresolved final window stops further size growth. This first connection does
+not supply dynamic size selection, a scaling fit or a coverage certificate.
+
+The same planner can reuse bound complete summaries from earlier blind studies
+without reopening old eigenvectors or repeating their solves. A `smoke` record
+can inform follow-up numerical planning while
+remaining excluded from automatic scaling series. Such exclusion prevents
+silent fit inclusion; it does not discard its spectral information or require
+recomputing the same full spectrum to use it as a pilot.
+
+## Fixed order and branches
+
+| Order | Execute or decide | Failure or insufficient input |
+| --- | --- | --- |
+| 1 | Resolve the numerical policy's explicit `size_plan`, including each shape's `smoke` or `spectrum` role. Without one, the original shape and all-axis +1/+2 sequence are smoke checks only. Preserve boundaries, parameters, fields and microscopic definitions. Preflight cells, finite Hilbert space and dimension for every shape. | Record every requested size before matrix assembly. Execute ready shapes in order; no smaller control substitutes for an unfulfilled spectrum size. |
+| 2 | For each admitted shape, check exact finite-H Hermiticity, solve the complete matrix and check conversion, residuals, orthogonality and complete coverage. | Preserve the attempted outcome and stop further growth on a solver, physical or quality failure. Resource refusal is not physical counterevidence. |
+| 3 | Retain every ordered spectral prefix, its splitting and exterior gap, and apply the declared probe-allocation rule below. | Keep unresolved gaps, broad prefixes and the terminal prefix without an exterior level. No isolated prefix means no allocated subspace probes. |
+| 4 | Preflight the local-probe allocation; measure complete parity-even onsite projected matrices and all connected pair correlations in each allocated subspace. | Record a budget deferral or estimator failure. Retain the qualified spectrum and continue to the independent entropy calculation when feasible. |
+| 5 | Preflight the entanglement allocation; measure ordinary total EE and full Schmidt/entanglement spectra on the declared physical cuts for each allocated eigenvector. | Record a budget deferral, estimator failure or single-factor inapplicability. Do not replace missing data with zero. |
+| 6 | Compare the same q across computed `spectrum` sizes, retaining changes in allocation. Report requested/computed counts and unfulfilled sizes separately from smoke observations. | Fewer than two computed spectrum sizes gives `insufficient_spectrum_sizes`. Multiple points give `raw_series_available`; `scaling_assessment` remains `not_performed`. Neither a role label nor a completed size count establishes adequate scaling. |
+| 7 | Check the explicit prerequisites for TEE, modular observations and chiral observations, in that order. | Return the missing method, state, geometry, convention and scale checks. These measurements are currently deferred by the finite reference capability. |
+| 8 | Freeze the first-round report and initial analysis, binding every actual attempt and available result. | With no admitted execution, emit `not_started` and a bound-input guide; no completed numerical study or phase rejection is implied. |
+
+Within-instance steps 2–5 finish before another size is planned. The study
+also stops at the declared run budget. All requested preflight rows remain in the
+report, including ready sizes not executed because of a run limit or an earlier
+failure. An estimator failure alone does not discard a valid eigensystem.
+
+Smoke checks and scientific spectrum sizes are different uses of finite data.
+The default all-axis growth is only a reference check sequence; it is not a
+scientific-size planner. A scientific study declares its size set explicitly
+and retains it when the current consumer or budget cannot fulfill it. The
+numerical side owns this plan, without target category or expected q. Sizes
+must be unique, have the model's spatial dimension, and place smoke entries
+before spectrum entries. A spectrum label is only a requested use; it does
+not certify adequate size, geometry or coverage. All smoke observations remain
+available as finite evidence and to inform follow-up numerical planning, but
+are excluded from the automatic spectrum
+series and cannot fill missing scientific sizes.
+
+The plan assumes no translation symmetry of H. Size parity and aspect ratio
+can change; an explicit disordered field may not define a larger instance.
+Disorder-ensemble studies, parameter/perturbation scans,
+boundary changes and new surface constructions require a subsequent declared
+study. There is no automatic torus/sphere or higher-genus conversion. The
+[existing gap and genus requirements](realization-protocol.md#low-energy-spectrum-geometry-and-scaling)
+still govern the scientific interpretation.
+
+## Scientific size requirements and the current consumer gap
+
+For the existing two-qubit-cell example, 2-by-2 and 2-by-3 contain only 8 and
+12 qubits. These are useful implementation controls and finite diagnostics;
+they do not provide strong two-dimensional gap/GSD scaling evidence. Adding
+more tiny clusters or merely extending one fixed width does not establish
+access to the two-dimensional large-size regime.
+
+Size planning must start from the scientific question: both physical lengths,
+the shortest noncontractible cycles, aspect/commensurability families,
+correlation or crossover scales, and the effects of removing small-size data.
+Track candidate q without selecting the target's rank. Compare internal
+splitting, exterior gap and their ratio under adequate spectral/sector coverage,
+then examine finite-size correction models and alternatives. A particular
+number of sites or a positive fitted intercept is not a universal adequacy
+criterion. Neither is the flexible development-test dimension reference a
+production bound.
+
+Hu's pinned design already separates smoke and spectrum size sets in
+[`multi_size_spectrum_campaign`](https://github.com/liangdonghu/autoTQFT/blob/7c6329ed45817c318da4cd6b2d04760374198028/lattice_numerics/library/ed/stages/multi_size_spectrum_campaign.md)
+and uses physical-cycle/shape information and consumer costs in
+[`feasibility_estimation`](https://github.com/liangdonghu/autoTQFT/blob/7c6329ed45817c318da4cd6b2d04760374198028/lattice_numerics/library/ed/stages/feasibility_estimation.md).
+The present size-role amendment follows that distinction. The inspected
+[`registry`](https://github.com/liangdonghu/autoTQFT/blob/7c6329ed45817c318da4cd6b2d04760374198028/lattice_numerics/library/ed/implementations/registry.toml)
+marks feasibility experimental and the general matrix-free action,
+sectorwise Lanczos and multi-size campaign as specification-only. That pinned
+registry is a historical capability review. The later D consumer is now
+connected here, with its own qualification and explicit coverage limitations;
+the pinned registry itself supplies no qualification for that implementation.
+
+The dense reference's complete-basis requirement is its own qualification
+scope. Scientific gap studies need a qualified low-energy solver, appropriate
+matrix-free/sparse representations, verified symmetries when used, and covered
+low-energy windows across all relevant sectors. They do not inherently require
+every excited eigenvector. Residual convergence alone does not establish that
+all lowest states or sectors have been found; any adaptive state-count expansion
+must retain coverage and the next-state/isolation checks without using target q.
+
+Budget estimates should cover assembly, iterative work, retained states and
+observations, with measured time/memory calibration. Maximize useful spectral
+size coverage independently of the more demanding EE/ES or modular state set.
+The present dimension/run/probe limits are reference execution controls, not
+an implemented automatic scientific cost planner. If scientific sizes are
+unavailable, return the incomplete request and missing consumer/resource
+capability. Enlarging the dense reference's dimension limit or treating
+small-instance comparisons as scaling does not close this capability gap.
+
+### Memory and low-energy state coverage
+
+The shared [local resource policy](numerical-input.md#local-resource-planning)
+owns host observations, user allocations, concurrent work and measured-cost
+adaptation. Those are numerical/runtime responsibilities; the formulas below
+describe ED costs within that policy.
+
+A roughly 32 GB allocation is a reasonable starting budget for a numerical
+study, not a universal dimension or production limit. Record the budget in
+bytes, distinguish it from the host's total RAM, and include simultaneous
+workers and runtime headroom. The following is a planning calculation; the
+current reference driver does not implement this resource planner.
+
+For an explicit complex128 CSR/CSC matrix with working dimension D, index
+width b_i bytes and nnz stored entries,
+
+\[
+M_H \simeq (16+b_i)\,\mathrm{nnz}+b_i(D+1),\qquad
+M_{\rm solve}\simeq 2M_H+16D N_{\rm live}+M_{\rm basis}+M_{\rm other}.
+\]
+
+Two sparse matrices are a conservative allowance for a retained matrix and a
+copy; they are not a guaranteed bound on construction or solver temporaries.
+N_live counts simultaneously retained Krylov, locked/returned and working
+vectors without assuming a three-vector recurrence describes the whole solver.
+Use the actual scalar/index types. Account separately for basis maps, triplet
+assembly, restart/orthogonalization workspace and serialization. Compare the
+peaks of construction, solving and state reconstruction/measurement, retaining
+the persistent allocations in each phase. Shift-invert factorization requires
+its own fill-in estimate; two H arrays do not bound it. Matrix-free action can
+avoid explicit H storage, but its caches and action time still need estimates.
+The [SciPy eigsh documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.eigsh.html)
+specifies the Krylov-vector control, linear-operator interface and additional
+linear solves required by shift-invert.
+
+For two qubits per cell without symmetry reduction, one complex128 vector is
+4 MiB at 3-by-3 (D=262144), 256 MiB at 3-by-4 (D=16777216), and 64 GiB at
+4-by-4 (D=4294967296). Sixty-four live vectors at 3-by-4 alone occupy 16 GiB.
+These are storage arithmetic examples, not recommended solver settings,
+admitted runs or a claim that these shapes suffice for scaling. The existing
+dense reference would require a 1 TiB H at 3-by-3 before its full eigenvectors
+and diagnostics. Its limits cannot be used to infer sparse ED feasibility.
+
+The required result is a covered low-energy window, including candidate
+manifolds and exterior excited levels. Expand the requested window when a
+candidate reaches its edge; do not set its size from a target degeneracy.
+An exactly degenerate eigenspace is a further coverage concern: a single
+starting vector cannot generate its full multiplicity in exact arithmetic.
+Qualify block or independent-start/deflation methods, orthogonality and sector
+coverage against complete small controls, and retain uncertainty when coverage
+is unresolved. [KrylovKit's repeated-eigenvalue discussion](https://jutho.github.io/KrylovKit.jl/stable/man/eig/)
+explains both this limitation and the starting-block multiplicity limit.
+
+Ground-manifold vectors suffice for many static local and entanglement
+measurements, once that manifold is established. Gap studies also need exterior
+levels; adiabatic modular protocols need qualified states/gaps along the path.
+Dynamical responses can instead require action on an excited state such as
+O|psi>, spectral-window information or time evolution. Finite-temperature
+studies need additional thermal information. None of these requirements implies
+that every study must compute and retain the entire eigensystem.
+
+The [current hu implementation audit](../reports/numerical-size-role-correction-2026-09-08.md#current-hu-source-review)
+records the executable estimator, solver specifications and actual integration
+worker separately. Reuse those boundaries when qualifying a low-energy consumer;
+do not silently replace the complete-spectrum reference's quality contract.
+
+## Spectrum and candidate allocation
+
+For every q from 1 through the full finite dimension, retain
+
+\[
+\delta_q=E_q-E_1,\qquad \Delta_q=E_{q+1}-E_q.
+\]
+
+The terminal q has no exterior level. With the consumer's ordered-energy
+error estimate r, allocation requires \(\Delta_q-2r>0\). A resolved q=1 is
+retained as a single-state reference. For q>1, also require
+
+\[
+\frac{\delta_q+2r}{\Delta_q-2r}\leq\eta,\qquad \eta=0.1.
+\]
+
+The initial ratio reuses the earlier
+[`reference_study` policy](../../prototype/autotqft/realization/reference_study.py).
+It assigns computational effort, not degeneracy, topological order or database
+admission. It is explicit and adjustable before a fresh study. Every prefix
+remains available even when it receives no local/entropy probes; competing q
+values are preserved. Floating-point margins are diagnostics, not interval
+certificates. The count of levels within 2r of E1 is separately labelled a
+diagnostic-resolution cluster; `ground_state_degeneracy` remains null.
+
+Size comparison reports raw splitting, gap, error-adjusted ratio and allocation
+for each common q in the explicit spectrum size set. It records `size_coverage`
+as `not_requested`, `incomplete` or `declared_sizes_completed`, with excluded
+smoke plan IDs. Even a completed set of tiny, explicitly labelled spectrum
+sizes supplies no scaling certificate. `bulk_gap` and `topological_GSD` remain null. Fitting
+windows, correction models, geometry classes, sector completeness and stability
+tests require a separately qualified analysis method.
+
+## Local and entanglement measurements
+
+For each physical factor, use diagonal matrix units and the real and imaginary
+Hermitian combinations of off-diagonal units of equal local parity. These
+operators have norm one and span the parity-even onsite Hermitian algebra.
+For ordinary bosons/qudits this is the whole onsite Hermitian algebra; for
+fermions it deliberately excludes parity-odd onsite operators.
+
+For each allocated subspace with orthonormal columns V and projector P, retain
+the entire \(V^\dagger O_i V\), including off-diagonal entries, and
+
+\[
+\left\|V^\dagger O_iV-\frac{\operatorname{Tr}(V^\dagger O_iV)}q I_q\right\|_2.
+\]
+
+The scalar deviation is invariant under a change of basis within this fixed
+subspace. Comparing only diagonal expectations would miss the local
+distinguishability of symmetry-breaking states expressed in a cat-state basis.
+For q=1 this test is vacuous and is labelled accordingly. Vanishing onsite
+deviations do not establish indistinguishability for all bounded regions.
+
+For every pair of distinct factors and every pair of the declared onsite basis
+operators, retain the connected correlation in \(P/q\). No translation or
+short-range assumption is used. This state is an explicitly chosen subspace
+mixture, not a claim about a prepared pure state or a thermal ensemble.
+Odd-odd fermion correlators, larger-support local tests, fitted correlation
+lengths and dynamical responses remain subsequent measurement capabilities.
+
+Ordinary cuts contain all factors in cells below `floor(extent/2)` on each
+nontrivial cell axis. A single-factor cut is the fallback when there is more
+than one factor but no such cell cut; a one-factor system has no proper cut.
+Every output includes the exact region and complement. Fermionic regrouping
+uses the graded permutation in the declared physical factor order. It does
+not add a second Hamiltonian JW string.
+
+For each selected individual solver eigenvector, report the full Schmidt
+probabilities, entanglement energies and total von Neumann entropy in nats.
+An exactly zero Schmidt weight has null entanglement energy, explicitly meaning
+positive infinity. No clipping threshold is applied. Small normalization
+corrections are recorded and must satisfy the numerical tolerance. Eigenvectors
+inside degeneracies are basis-dependent; these are not MES, parity-sector
+resolved states by construction, or an identified edge spectrum. The records
+leave `gamma`, `edge_CFT` and `chiral_central_charge` null.
+
+`max_probe_elements` separately bounds the declared dense-work/output proxy
+for each diagnostic. Its initial value is 1,000,000 elements and can be changed
+when preparing a study; it is not a Hilbert-dimension limit or production
+resource prescription. The proxy includes dense onsite bases, pair matrices,
+subspace columns and numeric result arrays. It is computed before materializing
+the probes, and is not a guaranteed peak-memory or time estimate. If a complete
+diagnostic exceeds it, defer that diagnostic with the estimate and limit; do
+not silently select fewer q values, operators or states. The spectrum remains
+available. More efficient estimators can replace this bounded reference work
+without changing the physical model contract.
+
+## Conditional quantities
+
+`conditional_requests(facts)` is executable Boolean readiness logic. Facts
+must come from a qualified numerical capability and its checks; the function
+does not certify a method because an LLM supplied `true`. Missing facts are
+false, unknown fact names are rejected, and readiness means only permission
+to attempt a measurement under the recorded prerequisites.
+
+| Quantity | Required information beyond the spectrum |
+| --- | --- |
+| TEE | Qualified estimator; physical region/width sequence; state/sector and boundary conventions; correlation-length and scale checks in 2D |
+| S | Covered candidate subspace; oriented cycles; a qualified MES or microscopic-action method; phase and label conventions in 2D |
+| T or a measured modular word | Qualified microscopic action or isolated adiabatic path; endpoint homology; framing, phases and nonuniversal corrections in 2D |
+| Chiral response | A qualified physical-response or partial-translation method; suitable state/geometry/scales; response or phase normalization and the permitted lift of c_minus |
+| Derived c_minus modulo 8 | Measured modular data plus a qualified unitary modular interpretation and dimension, twist and orientation conventions |
+
+A lattice rotation is one possible microscopic operation, not a universal
+prerequisite for all S/T methods. Conversely, an arbitrary rotation overlap
+does not automatically implement S or T. TEE needs an actual estimator and
+appropriate scales; a single ordinary entropy is insufficient. A value of
+c_minus derived from measured modular data is dependent on those observations,
+not an independent chiral measurement. These distinctions follow the existing
+[observable capability audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
+and [physical prediction routes](realization-protocol.md#physical-predictions-and-measurement-routes).
+
+The current driver supplies only facts established by its finite input and
+qualified complete spectrum. It has no qualified TEE, S/T or chiral estimator,
+so all five requests are explicitly deferred. This is an implemented guide to
+the next capabilities, not a claim that those observables have been computed.
+
+## Execution, review and evidence
+
+`guide` returns the only next permissible `plan`, `run` or `analyze` command.
+The worker checks that order independently of the caller. The standalone CLI
+uses the same worker and commands without a model provider. Changed couplings,
+skipped ready baseline instances, premature analysis and post-freeze execution
+are refused. A revised numerical policy requires a fresh study.
+
+The session retains compiled rules, all proposed sizes and implementation-file
+bindings in `inputs/first-round.json`. Every computed run binds its spectrum,
+raw arrays, all prefixes and `runs/pXXXX/first-round.json`; the latter contains
+computed observations or their explicit failures/deferrals. The final
+`first-round.json` records decisions across sizes and missing prerequisites.
+`analysis.json` binds that report and every actual run. The downstream handoff
+requires these first-round records when selected by policy and checks their
+bindings before preparing a target-aware comparison.
+
+The [qualification record](../reports/deterministic-first-numerical-round-2026-09-08.md)
+identifies actual executions and controls. Later changes should be motivated
+by those results and real consumer needs, then qualified with fresh policies
+and studies. Neither familiar model recognition nor a desired target may
+silently change this round's order, tolerances or recorded evidence.

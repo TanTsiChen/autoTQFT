@@ -73,6 +73,22 @@ interface WorkerLedger {
   candidates?: Array<Record<string, unknown>>
   validations?: Array<Record<string, unknown>>
   errors?: Array<Record<string, unknown>>
+  lattice_proposal?: {
+    input_binding: { sha256: string; byte_count: number }
+    revisions: Array<{ revision: string; status: string; artifact: string; model_binding: { sha256: string; byte_count: number } }>
+    responses: unknown[]
+  }
+  numerical_study?: {
+    input_bindings: Record<string, { sha256: string; byte_count: number }>
+    plans: unknown[]
+    runs: Array<{ plan: string; status: string; resource: string; sha256: string; byte_count: number }>
+    analysis: { resource: string; sha256: string; byte_count: number } | null
+    execution?: { job: string; request: { sha256: string; byte_count: number }; state: string; collection: { sha256: string; byte_count: number } | null }
+  }
+  target_comparison?: {
+    input_binding: { sha256: string; byte_count: number }
+    assessment: { resource: string; sha256: string; byte_count: number } | null
+  }
 }
 
 const STAGES = new Set(['completion', 'verification', 'identity', 'retention'])
@@ -132,7 +148,7 @@ export function profileDrift(input: {
     const expectedProfile = `sha256:${sha256(input.checkoutProfilePatch)}`
     if (expectedProfile !== input.installedProfileDigest) return `installed profile patch ${input.installedProfileDigest} differs from the checkout's ${expectedProfile}`
   }
-  const rank: Record<string, number> = { none: 0, source_blind: 1, literature_informed: 2, external_rows: 3 }
+  const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
   const expected = new Set<string>(['autotqft_list_programs'])
   for (const program of input.programs) {
     for (const tool of program.allowed_dsh_tools) expected.add(tool)
@@ -241,6 +257,12 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     }
     if (ledgerSource === 'none') terminal = 'accounting_mismatch'
     const program = hello.programs.find(p => p.name === worker.config.program) ?? hello.programs[0]
+    const lattice = program?.coordinate === 'lattice'
+    const numerical = program?.coordinate === 'numerical'
+    const comparison = program?.coordinate === 'comparison'
+    if (lattice && workerLedger.lattice_proposal === undefined) terminal = 'accounting_mismatch'
+    if (numerical && workerLedger.numerical_study === undefined) terminal = 'accounting_mismatch'
+    if (comparison && workerLedger.target_comparison === undefined) terminal = 'accounting_mismatch'
     const validations = (workerLedger.validations ?? []).filter(v => typeof v.candidate_record_id === 'string')
     const verifierCpu = validations.reduce((sum, v) => sum + (typeof v.verifier_cpu_seconds === 'number' ? v.verifier_cpu_seconds : 0), 0)
     const seenIdentity = new Set<string>()
@@ -307,7 +329,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const cpu = process.cpuUsage(cpuStart)
     const body = {
       authority: AUTHORITY,
-      run_kind: 'proposing',
+      run_kind: comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
       driver: { name: '@autotqft/dsh-run-surface', version: config.bundleVersion, started_utc: startedUtc, tmux_session: config.tmuxSession === '' ? null : config.tmuxSession },
       source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: 'main-worktree', snapshot_root: null },
       dsh: {
@@ -321,11 +343,11 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       program: {
         name: worker.config.program, version: program?.version ?? '0.0.0', digest: `sha256:${program?.manifest_sha256 ?? '0'.repeat(64)}`,
         coordinate: program?.coordinate ?? 'symmetry', heavy: hello.programs.some(p => p.heavy),
-        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
+        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: lattice ? workerLedger.lattice_proposal?.responses.length ?? 0 : policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
       },
-      firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: ['source_blind', 'none'], external_rows_loaded: false },
+      firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
-        slots: Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
+        slots: lattice || numerical || comparison ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
         proposal_slots_used: policy.budget.proposal_slots_used, proposal_denials: policy.budget.proposal_denials,
         ...policy.allocation === null ? {} : {
           allocation: {
@@ -341,6 +363,26 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       validation_requests: validationRequests,
       candidates,
+      ...!lattice || workerLedger.lattice_proposal === undefined ? {} : {
+        lattice_proposal: {
+          input_binding: workerLedger.lattice_proposal.input_binding,
+          ledger_artifact: 'worker/ledger.json',
+          response_count: workerLedger.lattice_proposal.responses.length,
+          revisions: workerLedger.lattice_proposal.revisions.map(({ revision, status, artifact, model_binding }) => ({ revision, status, artifact, model_binding })),
+        },
+      },
+      ...!numerical || workerLedger.numerical_study === undefined ? {} : {
+        numerical_study: {
+          input_bindings: workerLedger.numerical_study.input_bindings,
+          ledger_artifact: 'worker/ledger.json', plan_count: workerLedger.numerical_study.plans.length,
+          runs: workerLedger.numerical_study.runs.map(({ plan, status, resource, sha256, byte_count }) => ({ plan, status, resource, sha256, byte_count })),
+          analysis: workerLedger.numerical_study.analysis,
+          ...workerLedger.numerical_study.execution === undefined ? {} : { execution: workerLedger.numerical_study.execution },
+        },
+      },
+      ...!comparison || workerLedger.target_comparison === undefined ? {} : {
+        target_comparison: { ...workerLedger.target_comparison, ledger_artifact: 'worker/ledger.json' },
+      },
       terminal: {
         state: terminal, seconds: (Date.now() - startedAt) / 1000, cpu_seconds: (cpu.user + cpu.system) / 1e6,
         peak_rss_bytes: process.resourceUsage().maxRSS * 1024, written_last: true, verifier_cpu_seconds: verifierCpu,

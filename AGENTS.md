@@ -19,6 +19,9 @@ Then inspect `git status`, active `tmux` sessions/processes, and the task ledger
 plus `tasks/checkpoint.json`. The ledger/checkpoint preserve detailed backlog
 and coordination context; they do not override current priority. Reconcile any
 disagreement instead of silently choosing the most recent-looking paragraph.
+Full-chain development also follows the
+[concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
+at work-unit, interface-change and integration checkpoints.
 
 ## Scientific invariants
 
@@ -237,15 +240,25 @@ directories, and terminal panes before cleanup.
 
 ### Visible durability and monitoring
 
-Run the computation itself in a descriptively named `tmux` session; name its
-`compute` and `progress` panes/windows. Running only the controlling client in
-`tmux` is insufficient. The repository has no generic durable supervisor.
+For local work outside a batch scheduler, run the computation itself in a
+descriptively named `tmux` session; name its `compute` and `progress`
+panes/windows. Running only the controlling client in `tmux` is insufficient.
+For batch numerical work, the compute-side scheduler must own the driver and
+solvers independently of agent/SSH lifetime, inference availability and credits.
+Declared deterministic stages must progress without agent heartbeats or LLM
+calls. See the [numerical execution boundary](docs/design/numerical-input.md#execution-lifetime-and-backend-choice).
+Use a qualified executor for long automatic numerical work; a synchronous
+tool-owned subprocess alone does not satisfy this requirement. The repository
+has no generic durable supervisor.
 `tmux` protects against client/session loss, not host shutdown or reboot; after
 a host interruption, audit terminal artifacts and the declared resume boundary
 before starting any replacement worker.
 
 One watcher observes one worker. It is read-only: it does not launch, stop,
-resume, validate, or supervise science. Keep monitoring dynamically paced and
+resume, validate, or supervise science. A numerical agent may use those
+observations to request authorized actions through the separate
+[job-control boundary](docs/design/numerical-input.md#live-supervision-and-interventions);
+the watcher itself remains passive. Keep monitoring dynamically paced and
 report meaningful changes, not repetitive liveness spam.
 
 ### Observability-before-launch
@@ -283,6 +296,21 @@ appear idle.
 
 ## Delegation
 
+Every development subagent must use model `gpt-6-astra` with reasoning effort
+`max` (the requested `gpt-6-astra-max` configuration). This applies to all
+delegated development, review and validation tasks, including nested subagents.
+It does not authorize delegation where the scope rules below do not permit it.
+
+Set `model: "gpt-6-astra"` and `reasoning_effort: "max"` explicitly whenever
+the spawning interface permits overrides. A full-context fork that only
+inherits settings is allowed only when the parent's effective model and effort
+are confirmed to match. Otherwise use an explicitly configurable fork with
+the required task context, or continue locally. Never assume a default or
+silently substitute another model or lower effort because a task is small,
+credits are limited or the required model is unavailable. A different setting
+requires an explicit user instruction. Carry this rule into every development
+handoff; existing sessions and other worktrees do not automatically reload it.
+
 Core repository development belongs to the active context-bearing main
 workflow. Do not create subagents to fill capacity, split one coupled edit, or
 compensate for a long computation.
@@ -294,12 +322,6 @@ expected outputs, authority, tests, and whether heavy work is allowed. Avoid
 overlapping edits and use an isolated worktree when an authorized delegated
 edit needs one.
 
-Every development subagent, including read-only reviewers and any further
-delegation, must use `gpt-6-astra` with reasoning effort `max`
-(`gpt-6-astra-max` in project shorthand). Pin both settings at launch; do not
-silently use another model, lower effort, or an unverified inherited setting.
-If that combination is unavailable, continue in the main workflow or report
-the limitation; only an explicit user decision permits an exception.
 The project Codex defaults are in [.codex/config.toml](.codex/config.toml).
 Defaults are not an enforcement lock: explicit launches and custom agent
 profiles must also comply. This rule does not authorize delegation, change

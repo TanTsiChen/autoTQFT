@@ -1298,16 +1298,16 @@
       "required_tests": [
         "synthetic equal-prefix different-content spine records are rejected both within one batch and against an existing spine file",
         "equal authoritative identity is idempotent only after canonical-byte equality is checked",
-      "validity-event references remain unambiguous under a forced short-prefix collision",
+        "validity-event references remain unambiguous under a forced short-prefix collision",
         "event identities are invariant under log-sequence and evidence-reference presentation order while duplicate log occurrences are rejected",
         "a genesis migration target resolves to the same complete envelope in the closed target set, and compatibility-only event-v2 cannot enter the clean product",
         "independent implementations resolve identical content-bound registry entries; duplicate, unordered, reused, caller-selected, runtime-mutated, and proposal-as-released state fails closed",
-      "sparse-row order, simple-object names, incoming label order, backend kernel-basis choice, and arbitrary exact gauge transforms leave the full based-ring and spine identities unchanged under an independently replayed canonical saturated-lattice normal form",
-      "an R spine parent has the same exact based-ring and F-orbit envelope, and every validity subject, relation, migration target, and downstream correspondence embeds or resolves and byte-compares its complete expected identity envelope",
-      "one object reached through category, symmetry, or multiple construction paths retains a canonical nonempty set of every validated origin/provenance edge without changing object identity or misclassifying record evolution as a digest collision",
-      "every normalized edge endpoint resolves to the exact embedded envelope, every cited artifact replays the exact assertion, compatible evidence additions create immutable superseding revisions, and incompatible valid exclusive claims block the snapshot with a typed conflict",
-      "every real authoritative root is declared logically, every file is classified exactly once by a registered complete format scan, every required surface and semantic occurrence is embedded, byte-identical distinct roots retain provenance, physical aliases and concurrent mutation fail, and released consumption reruns every scanner",
-      "full remint binds a released all-canon root manifest and migrates every parent, member, relation, campaign exclusion, realization correspondence, and event subject without orphaned old IDs",
+        "sparse-row order, simple-object names, incoming label order, backend kernel-basis choice, and arbitrary exact gauge transforms leave the full based-ring and spine identities unchanged under an independently replayed canonical saturated-lattice normal form",
+        "an R spine parent has the same exact based-ring and F-orbit envelope, and every validity subject, relation, migration target, and downstream correspondence embeds or resolves and byte-compares its complete expected identity envelope",
+        "one object reached through category, symmetry, or multiple construction paths retains a canonical nonempty set of every validated origin/provenance edge without changing object identity or misclassifying record evolution as a digest collision",
+        "every normalized edge endpoint resolves to the exact embedded envelope, every cited artifact replays the exact assertion, compatible evidence additions create immutable superseding revisions, and incompatible valid exclusive claims block the snapshot with a typed conflict",
+        "every real authoritative root is declared logically, every file is classified exactly once by a registered complete format scan, every required surface and semantic occurrence is embedded, byte-identical distinct roots retain provenance, physical aliases and concurrent mutation fail, and released consumption reruns every scanner",
+        "full remint binds a released all-canon root manifest and migrates every parent, member, relation, campaign exclusion, realization correspondence, and event subject without orphaned old IDs",
         "independent implementations reproduce the domain-separated full canonical identity",
         "a released identity-domain registry admits exactly one domain, namespace, canonicalizer, value language, and digest algorithm for each product profile and rejects caller-selected alternatives"
       ]
@@ -1829,7 +1829,7 @@
         },
         {
           "path": "prototype/jl/src/Witness.jl",
-          "token": "tracked_basis_route_threshold \u00f7 4"
+          "token": "tracked_basis_route_threshold ÷ 4"
         },
         {
           "path": "prototype/jl/src/Witness.jl",
@@ -2713,6 +2713,167 @@
       ]
     },
     {
+      "id": "finite_realization_reference_dimension_budget",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "The claim-scoped dense realization reference requires an explicit per-run dimension budget before allocating a full basis or matrix.",
+      "current_scope": "The known-category control selects dimension 256 and computes its entire unreduced finite space. The caller supplies a positive budget; it is neither a production limit nor a typical test dimension. No prefix of the Hilbert space is substituted on exhaustion.",
+      "locations": [
+        "prototype/autotqft/realization/reference_study.py",
+        "prototype/autotqft/realization/dense_reference.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/reference_study.py",
+          "token": "--max-dimension"
+        },
+        {
+          "path": "prototype/autotqft/realization/dense_reference.py",
+          "token": "model.dimension > max_dimension"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "ReferenceUnavailable or an incomplete run, never a negative physical result, accepted phase, or truncated-space full-coverage claim.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use an explicit budget covering the selected complete reference instance, or select another capable numerical consumer. This qualification tool sets no production window. Every selected calculation must complete with its declared coverage or remain a recorded nonresult.",
+      "required_tests": [
+        "budget rejection happens before full basis enumeration",
+        "infinite spaces are unsupported without a declared numerical projection",
+        "full-state coverage is required independently of small eigenpair residuals",
+        "test budgets cannot become a physical refutation or production dimension policy"
+      ]
+    },
+    {
+      "id": "numerical_execution_resource_allocation",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "A persistent numerical job declares CPU, sampled-memory and wall-time allocations before admission to a shared local pool.",
+      "current_scope": "The fixed first-round connection requires explicit positive local allocations. Admission refusal or runtime exhaustion retains an operational nonresult; resource capacity never fixes system size, ground-state multiplicity or target agreement.",
+      "locations": [
+        "prototype/autotqft/realization/numerical_jobs.py",
+        "prototype/autotqft/realization/numerical_execution.py"
+      ],
+      "source_tokens": [
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--threads"},
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--memory-bytes"},
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--wall-seconds"}
+      ],
+      "controls": [],
+      "miss_semantics": "RESOURCE_REFUSED, MEMORY_LIMIT and TIMEOUT grant no numerical or scientific conclusion. An unresolved job retains its reservation and is not automatically replaced.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Preserve original attempts and nonresults. A new numerical allocation requires an explicit separate plan; never admit or reject a TQFT because a job exhausted resources.",
+      "required_tests": [
+        "shared admission preserves CPU and memory reservations",
+        "resource exhaustion retains operational outcomes without fabricated numerical analysis",
+        "failed observations do not release capacity or launch replacement jobs"
+      ]
+    },
+    {
+      "id": "low_energy_execution_and_reopening_budgets",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Low-energy block solves and returned-frame reopening require explicit memory and iteration allocations; resource refusal supplies no spectral or phase verdict.",
+      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. Failed block solves can grow within the same explicit count and memory allocation; failed states remain rejected. An optional minimum_count requests a larger observed window before stopping at a stable smaller candidate, without certifying unseen indices or imposing a physical cutoff. The matrix-free archive reader checks its array workspace before loading states. Estimates are not reservations or portable peak bounds; the qualified execution backend separately measures actual resource use.",
+      "locations": [
+        "prototype/autotqft/realization/low_energy.py",
+        "prototype/autotqft/realization/low_energy_run.py",
+        "prototype/autotqft/realization/matrix_free.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/low_energy_run.py",
+          "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/low_energy.py",
+          "token": "window_growth_memory_unavailable"
+        },
+        {
+          "path": "prototype/autotqft/realization/low_energy.py",
+          "token": "minimum_study_window_not_reached"
+        },
+        {
+          "path": "prototype/autotqft/realization/matrix_free.py",
+          "token": "Matrix-free action workspace exceeds its planning allocation."
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Resource refusal, eigensolver nonconvergence and unavailable reopening remain explicit nonresults; a previously checked frame may be retained without promoting its coverage. Increasing a budget does not establish omitted lowest indices or multiplicities.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Allocate a supported full-state calculation and preserve actual costs, failures and spectral evidence scope. Never replace the physical Hilbert space with a hidden truncated basis or treat an execution terminal as numerical acceptance.",
+      "required_tests": [
+        "insufficient solve allocation is refused before global state allocation",
+        "growth refusal preserves the previous checked frame and the refused count",
+        "reopening memory refusal precedes loading state arrays",
+        "nonconvergence and nonfinite output remain retained failures",
+        "empirical block stability does not establish lowest-index coverage",
+        "failed small blocks expand without admitting failed states",
+        "a requested minimum window prevents premature stopping at a smaller candidate"
+      ]
+    },
+    {
+      "id": "first_round_spectral_probe_selection",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "The target-blind numerical policy uses a declared splitting-to-exterior-gap ratio to select finite spectral prefixes for additional diagnostics, retaining every original prefix and its selection reason.",
+      "current_scope": "The complete-spectrum first-round reference allocates probes to resolved prefixes satisfying the declared ratio and to a resolved q=1 prefix. The ratio is a diagnostic selection rule, not a ground-state multiplicity, thermodynamic gap or phase criterion.",
+      "locations": [
+        "prototype/autotqft/realization/numerical_program.py",
+        "prototype/autotqft/realization/first_round.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/numerical_program.py",
+          "token": "--multiplet-ratio-max"
+        },
+        {
+          "path": "prototype/autotqft/realization/first_round.py",
+          "token": "ratio <= ratio_limit"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "An unselected prefix remains in the spectral record; absent exterior coverage and unresolved gaps stay explicit. No selection or exclusion identifies a physical phase.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain the numerical policy, complete spectral diagnostics, selected prefixes and all unselected reasons. Check sensitivity when interpreting later observations; neither target data nor this allocation threshold can decide a TQFT claim.",
+      "required_tests": [
+        "every spectral prefix and its selection reason are preserved",
+        "a resolved q=1 prefix is retained without a target multiplicity",
+        "multiple eligible manifolds remain distinct",
+        "unresolved exterior gaps never become positive allocation evidence"
+      ]
+    },
+    {
+      "id": "first_round_observable_work_budget",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "The numerical policy limits a declared dense-work/output element estimate separately for local and entanglement diagnostics.",
+      "current_scope": "max_probe_elements is an explicit per-task allocation proxy, not a physical dimension bound, production default, peak-memory guarantee or time estimate. Exceeding it defers the whole diagnostic without dropping selected manifolds or operators from a claimed complete result.",
+      "locations": [
+        "prototype/autotqft/realization/numerical_program.py",
+        "prototype/autotqft/realization/first_round.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/numerical_program.py",
+          "token": "--max-probe-elements"
+        },
+        {
+          "path": "prototype/autotqft/realization/first_round.py",
+          "token": "deferred_probe_budget"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "deferred_probe_budget records an uncomputed observable while preserving the qualified spectrum. It is neither a zero measurement nor evidence against the candidate.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use a separately justified numerical allocation or capable consumer for deferred observables. Preserve each nonresult and the prior spectra; no resource stop changes category validity, the microscopic model or a physical claim.",
+      "required_tests": [
+        "insufficient allocation defers a complete diagnostic rather than a selected subset",
+        "spectra remain available when observable computation is deferred",
+        "local and entanglement allocations are checked separately",
+        "uncomputed observables remain typed nonresults"
+      ]
+    },
+    {
       "id": "diagnostic_category_prefix_caps",
       "semantic_class": "diagnostic_scope",
       "status": "active",
@@ -3011,6 +3172,42 @@
         "two source objects with one T fingerprint both survive",
         "signature buckets preserve every source-local ID",
         "the final union uses exact entity resolution rather than T fingerprints"
+      ]
+    },
+    {
+      "id": "lattice_research_retrieval_and_execution_budgets",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Public-source retrieval and confined proposal diagnostics have explicit resource budgets and no verification or phase authority.",
+      "current_scope": "arXiv pages declare start/count and remaining metadata; source retrieval has byte/time caps. Short Python diagnostics use CPU/wall/output limits and a sampled RSS threshold. These are proposal tooling budgets, not production ED/DMRG allocations or scientific search coverage. macOS is the currently qualified execution backend.",
+      "locations": [
+        "prototype/autotqft/realization/lattice_research.py",
+        "prototype/autotqft/realization/lattice_program.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/lattice_research.py",
+          "token": "MAX_SOURCE_BYTES"
+        },
+        {
+          "path": "prototype/autotqft/realization/lattice_research.py",
+          "token": "polled_resident_bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/lattice_research.py",
+          "token": "requested_seconds"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Unavailable retrieval, incomplete extraction, execution failure or resource stop remains a retained diagnostic nonresult; none establishes a model refutation, category invalidity, novelty or phase support.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain actual sources, code, inputs and nonresults. Use a separately qualified capability or numerical allocation for work outside these limits; never convert a diagnostic stop into a scientific verdict.",
+      "required_tests": [
+        "pagination preserves the remaining result count",
+        "unavailable and malformed responses differ from an empty retrieved page",
+        "real subprocess denies private reads, external writes, network, fork and inherited environment",
+        "timeouts and missing outputs never become successful calculations",
+        "an unavailable backend never executes without confinement"
       ]
     }
   ]

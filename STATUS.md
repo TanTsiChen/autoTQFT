@@ -22,19 +22,16 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-Local main now includes integration `d702bc6d`, joining theory checkpoint
-`0c223f69` with remote main `d6ddd5a2` and its published lattice contract
-`9fc7f8b0`. Both histories are preserved. Forty-two lattice/interpretation/
-handoff controls, the three complete cyclic N/F consumers (171.36 seconds),
-normal-return controls and G0/G1 (257.99 seconds) pass in
-`theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
-remains outside this integration. This is local qualification, not a push,
-release or automatic PR merge.
-The current inventory is **667 executable sources / 266,986 lines**:
-116 live-core / 35,549 and 551 claim-scoped / 231,437. The thirteen added
-lattice sources account for this integration's increase, not a reversal of
-the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
-records PR 31's distinct qualification boundary.
+This publication combines theory checkpoint `c90142ca` with the reviewed
+category-to-lattice research loop, C execution and D partial-spectrum consumer.
+It preserves both Git histories and the published lattice contract from
+PR #32. The separate theory and full-chain branches are development review
+checkpoints; they do not release a database or establish a topological phase.
+The [publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
+records source selection, ledger reconciliation and combined-consumer checks.
+Use the executable lifecycle inventory for the current source counts.
+Theory results below are scoped to the frozen theory checkpoint; later theory
+development and its running computations remain in their original worktrees.
 
 Normal-return projection and persistence share one archive owner, without
 the predecessor bridge. Fresh archiving replays twice, including physical
@@ -232,8 +229,8 @@ and [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development) own the
 conditional observations and next integration work.
 
 The [target-to-lattice walkthrough](docs/design/examples/pointed-target-study.md)
-now exports those two complete category records through public readers, with
-N/F/R, construction parameters, exact evidence and an explicit positive ribbon
+exports two selected complete pointed category records through public readers,
+with N/F/R, construction parameters, exact evidence and an explicit positive ribbon
 interpretation. It connects the `Vec(Z2) -> Z(Vec(Z2))` reference construction
 to an explicit edge-qubit candidate and a separate staged numerical request.
 The [handoff review](docs/reports/category-target-lattice-handoff-2026-09-07.md)
@@ -256,10 +253,293 @@ state control distinguishes correct physical membership from taking the
 first sites in a different backend order; malformed factor and state/entropy
 conventions are rejected. Hu's tested worker still supplies no reusable state
 payload; xiao retains MPS but its Renyi-2 MES calculation is not a TEE estimate.
-Numerical study stages remain unrun, and no new solver or physical-model field
-was added. The initial
+Numerical stages of that frozen entropy request remain unrun, and no new
+physical-model field was added. The initial
 scope remains anyon/ribbon evidence, with absolute chiral response and full
 physical TQFT identification unresolved.
+
+The reusable [category input exporter](docs/design/category-proposal-input.md)
+now consumes the public retained-result reader independently of those two
+record IDs. JSON and Markdown preserve complete N/F/R, construction
+parameters, candidate origin, scoped identity and evidence references.
+Physical interpretation remains explicitly unassessed by this generic view;
+the qualified pointed interpretation is a separate consumer. Real strict
+pointed, nontrivial-associator quadratic and braided-TY inputs exercise the
+boundary. Historical v2 and current v3 records also export without changing
+their original bytes or starting a native process. Complete matrix, F-only
+and external-native input adapters remain open. The open proposer below has
+bounded qualification; general proposal quality is still a research question.
+All 10 focused export tests
+pass, including protection against output inside the evidence root. The
+[integration record](docs/reports/full-chain-integration-2026-09-08.md) states
+the checked scope alongside the ordinary G0/G1 gate.
+
+The [P0/A handoff](docs/reports/category-program-proposal-handoff-2026-09-08.md)
+now connects an actual finite-symmetry category-agent run to a prepared lattice
+task. Public readers check its retained positives and source joins; explicit
+validation selection preserves all recorded attempts and scoped duplicate
+feedback. Validation replies expose that feedback before the agent's next
+proposal. The live `strict-pointed-v4-positive-ribbon@v1` consumer derives
+physical data from the actual fusion/braiding, including conditional surface
+counts and entropy constants, with applicability and framing limits explicit.
+Unsupported interpretations do not change category validity. The actual agent
+retained one off-stratum attempt and three positive validations, responded to
+a duplicate and selected a different identity. A separate lattice-role Worker
+read every prepared input byte. This completes the bounded category-to-input
+work package; the check-feedback connection below consumes this same actual
+category input. No category discovery or numerical phase evidence is claimed.
+
+The [finite reference study](docs/reports/full-chain-reference-study-2026-09-08.md)
+now connects actual category verification and retained inputs, the existing
+checked pointed interpretation, a conditional construction choice, reviewable
+proposal/assembly, exact finite source-action checks, complete NumPy spectra
+and states, and hu's unchanged `SpectrumMetrics` module at `7c6329ed`.
+Three dimension-256 controls retain all 768 spectrum-prefix analyses before
+target comparison. The reference selects q=4; the perturbed point selects both
+q=1 and q=4; the product control selects q=1. Both targets share the conditional
+torus count, so the spectral comparison does not distinguish their twists.
+Single-site Pauli projections are measured with explicitly limited scope.
+The original category roots remain unchanged; completed-input reuse starts
+no native category process. All 54 focused realization/lattice tests and the
+ordinary G0/G1 development gate pass.
+This is a bounded reference consumer and finite feedback control; general
+proposal generation, production ED adaptation, size scaling, TEE and S/T
+measurements remain open. The lattice contract and theory owners are unchanged.
+
+A [second construction review](docs/design/examples/cyclic-double-proposal-review.md)
+now generates order-two and order-three cyclic-double physical definitions
+without loading a Hamiltonian template. The selected rank-nine `p00-q1` input
+passes the existing complete verifier/identity/retention path. Exact independent
+group-action comparisons cover all 256 and 6561 basis columns; the retained
+`p11-q0` category remains valid but does not match the selected construction.
+The complex target also exercises the already documented modular-generator
+convention that the real V4 control cannot distinguish. The
+[qualification report](docs/reports/cyclic-double-proposal-review-2026-09-08.md)
+records these results. This is a claim-scoped construction sample, separate
+from the open proposer described below; no Z3 eigenproblem study has run. Toric code and Z3 quantum
+double are the selected full-chain calibration cases under the
+[route design](docs/design/realization-protocol.md#construction-capabilities-and-complementary-outputs).
+The toric-code reference reaches one-size spectral/state analysis and bounded
+feedback; Z3 currently reaches verified category input, generated model,
+proposal/assembly binding and complete independent action checks. Neither
+demonstrates a new model family or general automated proposal capability.
+
+The [agent-boundary design](docs/design/realization-protocol.md#agent-roles-and-information-boundaries)
+now assigns numerical planning and initial analysis to target-blind contexts,
+with separate target-aware analysis after results are frozen. The
+[physical input exporter](docs/design/numerical-input.md) now validates and
+transports v2 identifiers and references while excluding source metadata.
+Its definition tests cover the five released inputs, graded reference order,
+occupation actions, boundaries, fields and exact decimals, without an eigensolver.
+Separate numerical-consumer integration checks exercise the existing reference
+solver using the transferred input in a fresh process. Applicability and
+eigensystem quality remain numerical checks; process payload/import separation
+does not establish a filesystem sandbox. The new DSH `lattice-proposal` role
+provides prepared category/research inputs, scoped text drafts, definition
+checks, immutable proposal versions and recorded proposer responses. It runs
+alone with a fresh home/session and only its program skill/tools. A keyless
+composition control through the actual pinned CLI and worker preserves an
+invalid attempt, corrects the model and binds separate feedback resources;
+outcomes remain separate from category validation. An optional read-only local
+Codex login source now connects the existing native model provider without
+importing Codex context or copying auth into DSH. An actual LLM pilot read the
+complete prepared inputs, authored an eight-spin honeycomb candidate, retained
+one definition-valid revision and corrected an invalid feedback-reference
+request before recording its response. The
+[local-auth pilot](docs/reports/local-codex-auth-lattice-pilot-2026-09-08.md)
+records that authoring-only attempt and its privacy controls. A separate
+[source and numerical review](docs/reports/honeycomb-proposal-and-numerical-role-2026-09-08.md)
+now checks every Hamiltonian column for twelve small instances, geometry,
+local actions, exact Hermiticity and selected local perturbative subclaims.
+The original proposal record remains unchanged; these checks establish neither
+a complete finite effective Hamiltonian nor a topological phase.
+
+The [independent-check feedback connection](docs/reports/proposal-check-feedback-and-revision-2026-09-09.md)
+now returns scoped proposal checks to a fresh proposer, binds its response to
+the original candidate and requires fresh checks for changed model/source
+bytes. In an explicitly injected honeycomb transcription-error control using
+the actual category handoff, the LLM cited all required feedback and repaired
+only the XX coupling sign while preserving the source formula. Independent
+rechecking passes every column on twelve finite instances, exact Hermiticity
+and the existing selected local mechanism subclaims; a complete finite
+effective Hamiltonian and phase remain unchecked. A fresh continuation reopens
+the new report, while the original failure survives. The generic handoff does
+not depend on the fixed-source checker. Python, scripted DSH composition and
+ordinary G0/G1 controls pass. Broader formula checking remains separate work.
+
+Open lattice research now connects public arXiv retrieval, confined short Python
+diagnostics and optional finite operator checking/linear solving through the
+existing research writer. The
+[initial shielding episode](docs/reports/open-lattice-research-and-scoped-stop-2026-09-09.md)
+retains an independently checked, scoped mechanism failure without a phase
+refutation. The subsequent
+[prospective algebra-tool pilot](docs/reports/proposer-algebra-ablation-results-2026-09-09.md)
+retains all nine scheduled attempts: six completed open episodes, two completed
+fixed diagnostics and one diagnostic interrupted by a provider WebSocket error.
+All six submitted formulas pass complete finite Pauli conformance review;
+duplicate normalization/support comparisons leave four microscopic forms.
+Failed optional relations corrected claims or motivated revisions without
+becoming phase verdicts. One actual linear query found compensation in its
+declared span. The sample remains concentrated on familiar perturbative routes
+to one V4 target and establishes neither diversity gains nor absence of bias.
+The kernel is separate from the proposer, and the physical contract is unchanged.
+Focused Python, DSH composition and G0/G1 checks pass. Residual successful DSH
+hosts required cleanup, with research completion preserved separately from
+process status. Retrieval remains arXiv-only and confinement is qualified on
+macOS. No lattice phase, novelty, ED feasibility or numerical-study result is
+claimed by these research episodes.
+
+Construction-principle continuation now uses the existing research ledger and
+fixed task inputs. It preserves readable derivations, scoped claims, exact
+predecessors and responses to every required check. Three actual DSH sessions
+completed `propose -> revise -> reuse`: abstraction of a retained mediator
+mechanism, extension to data-only compensation terms, and application to a
+different open qubit/qutrit cluster. Separate formal coefficient checks and a
+literal 18-dimensional matrix review support selected claims; phase and
+novelty remain unassessed. The
+[results report](docs/reports/construction-principle-loop-results-2026-09-09.md)
+retains the unsuccessful diagnostic, corrected retention request and provider
+host cleanup separately from scientific completion. Final code also preserves
+original PDFs and reconstructs both actual continuation inputs byte-for-byte.
+The 48 focused Python tests, DSH controls and ordinary G0/G1 pass. Research
+imports grant no code-installation authority and change neither the physical
+contract nor the numerical role. Automatic research-question selection,
+library retrieval and generality across construction mechanisms remain open.
+
+The separate DSH `numerical-study` role now plans physical instances, invokes
+the existing finite dense reference, retains full spectra/quality and freezes
+initial analysis. An actual model planned and executed three small instances
+and reported their different low-energy structures without selecting the
+target's multiplicity. The physical contract did not gain numerical-policy
+or target fields. Actual CLI controls deny other-role/file access, exclude
+ambient instructions and skills, and preserve unsuccessful runs and analysis
+immutability. This is a qualified model-facing tool boundary with trusted
+host code, not an OS sandbox for arbitrary generated programs.
+
+The separate `target-comparison` role now reads frozen numerical text and
+complete target data and records scoped assumptions, comparisons, alternatives
+and missing evidence. `study_handoff` checks the original proposal, each
+numerical instance and all attempted runs before joining the target. A fresh
+proposer receives the original blind analysis and separate assessment, with a
+bound `previous` candidate that needs no duplicate submission. An actual model
+froze 13 comparisons of the retained honeycomb study: finite quartet tension,
+limited nonexclusive compatibility and a geometry-inapplicable torus inference
+remain distinct; overall TQFT attribution is unresolved. A second actual model
+read both complete analyses, recorded `continue` for the unchanged original
+candidate and submitted no duplicate model. All attempted numerical outcomes
+and original evidence remain unchanged. See the
+[comparison and feedback report](docs/reports/target-comparison-and-proposer-feedback-2026-09-08.md).
+For the comparison role, live literature retrieval, scratch-code execution and
+raw-state reanalysis remain unfinished. The bounded dynamic
+category-to-lattice feedback connection is qualified by
+the [integrated episode](docs/reports/integrated-research-episode-2026-09-09.md).
+Existing handoff/numerical owners now reopen the actual category-to-decision
+joins and route continue/revise/stop to a fresh checked numerical task. Same-model
+continuations preserve complete original blind history; changed models require
+fresh checks, and target-aware routing records remain outside numerical input.
+Python, scripted DSH continuation and final G0/G1 controls pass. Six actual
+role sessions completed two frozen numerical/comparison/feedback rounds using
+the retained verified V4 category and independently checked honeycomb revision.
+The first `continue` caused a dimension-4096 follow-up to the dimension-256
+study; the second `continue` is retained beyond the declared allocation.
+Both episodes and the executed follow-up reopen with every original outcome,
+supporting research note and refused response request. The fixed blind rule
+allocates q=1,2 initially and q=3 on continuation, preserving competing prefixes
+without a target-dependent multiplicity choice. A prior provider interruption
+after computation but before analysis freeze remains a failed session; the
+handoff refused it, and the identical retry preserves the same numerical
+outputs. These are integration smoke studies, not useful scaling or phase
+evidence. Earlier proposer feedback notes remain in their original episode;
+automatic import into a later proposer context is a separate G connection.
+The [authoring qualification](docs/reports/lattice-proposer-dsh-qualification-2026-09-08.md)
+records the actual inputs, scripted repair sequence and evidence limits.
+
+The [first numerical round](docs/design/first-round-numerical-protocol.md) is
+now executable without an LLM. Its `guide` enforces size preflight, eigensystem
+quality, all spectral prefixes, parity-even onsite projections and pair
+correlations, ordinary EE/ES, size comparison and conditional TEE/modular/chiral
+prerequisites. It preserves allocation decisions, failed attempts and budget
+deferrals before the frozen target-aware handoff. Four retained small-instance
+executions on the binary-cell control, edge-qubit reference and original
+honeycomb proposal compute those observations. The honeycomb spectrum allocates
+q=1 and q=2 without target input; it does not produce a phase conclusion.
+The [qualification report](docs/reports/deterministic-first-numerical-round-2026-09-08.md)
+records these concrete results and scientific limits. The subsequent
+[size-role correction](docs/reports/numerical-size-role-correction-2026-09-08.md)
+adds an explicit numerical-side `size_plan`, separates smoke from spectrum
+sizes and retains requested/computed coverage. Default small controls no longer
+enter automatic scientific size series. Even a completed spectrum size set
+reports `scaling_assessment: not_performed`. Its retained control executes only
+the 2-by-2 instance and records three unfulfilled larger spectrum sizes.
+All 65 focused Python cases, the TypeScript build and all 33 DSH cases pass.
+That size-role qualification used dense full diagonalization; the optional D
+connection below adds partial frames. Budgets remain explicit caller settings;
+[local resource planning](docs/design/numerical-input.md#local-resource-planning)
+does not yet derive scientific sizes automatically. C supplies current host
+admission and measured job costs. The inspected hu probe supplies
+total-capacity hints, while its estimator needs an available-memory budget;
+the inspected xiao example takes a supplied Dmax. None establishes automatic
+current-host-to-size/bond-dimension selection in this integration.
+The [execution design](docs/design/numerical-input.md#numerical-execution-and-scheduling)
+also requires coordinated parallel work, dependency scheduling and numerical
+job lifecycle control independent of agent sessions and inference services.
+C's [reviewed local backend is connected](docs/reports/numerical-execution-integration-2026-09-09.md)
+to the blind numerical role through a separately prepared local execution
+receipt. Typed submit/inspect/control/collect tools operate on one fixed job.
+Shared CPU/memory admission and the tmux compute driver are independent of DSH
+worker disposal and inference availability. Actual DSH disposal/reconnection
+controls preserve one driver start, original attempts and complete output;
+77 affected Python tests, all 35 DSH tests and ordinary G0/G1 pass. Optional blind history and
+generated first-round bindings survive collection and downstream comparison.
+The compute-only producer freezes attempts before a fresh blind context freezes
+analysis. No process-success flag or zero-attempt refusal becomes scientific
+acceptance. The unconfigured dense `run` remains synchronous for bounded
+reference work. Supported controls are whole-stage stop and explicit cancel;
+the current whole study is one stage. There is no solver resume, live retuning,
+reboot recovery, cluster adapter or adaptive size/window execution in C.
+The D delivery is now present as a bounded low-energy consumer:
+exact local-product matrix-free action, adaptive LOBPCG blocks, returned-state
+persistence and reopening. Its independently retained 18-qubit control returns
+eight states through C without assembling the global Hamiltonian. Agreement
+between starts and expanded blocks remains empirical; it does not certify
+lowest-index coverage. Integration review corrected exact JSON parsing,
+producer-version preservation and nonfinite sparse failure diagnostics.
+The [D integration report](docs/reports/low-energy-ed-integration-2026-09-09.md)
+records the solver qualification and limits. The live numerical role now has
+an optional mixed complete-pilot/partial-spectrum policy. Bound complete
+summaries, including blind history, inform the initial window; D owns its
+expansion. C executes the same fixed study independently of the agent and
+exposes typed solver progress. The result/history reader retains D's original
+archive and coverage limits without loading arrays or repeating the solve.
+Partial local and ordinary EE/ES probes require explicit empirical-subspace
+permission. The latest frame's conditional prerequisites cannot borrow a
+smaller pilot's full coverage. The standalone archive remains a partial frame.
+The [shared-study report](docs/reports/partial-spectrum-study-integration-2026-09-09.md)
+records the reviewed perturbation increment, frozen consumer checks and actual
+retained-proposal calibration.
+See the [parallel handoff](docs/FULLCHAIN_PARALLEL_WORK.md) for ownership.
+The [observable input review](docs/design/first-round-numerical-protocol.md#observable-inputs-and-spectral-scope)
+separates physical low-energy/state requirements from that consumer's full
+spectrum checks. A dimension-4 Bell-state probe gives identical local and EE/ES
+outputs with only its ground vector and no H supplied to those routines;
+it does not qualify a sparse solver or partial-spectrum screening.
+Further convergence/coverage qualification and scientifically useful gap/GSD
+size studies remain the immediate numerical gaps;
+controlled scaling, TEE, S/T, chiral extraction and DMRG adaptation remain
+subsequent capabilities.
+
+PR #31 merged the scientific/refactor checkpoint `46f2f586` and remote
+checkpoint `40c3f749` into main at `8a2fcf38`, preserving both histories.
+PR #32 then merged the published lattice release `9fc7f8b0` into main at
+`d6ddd5a2`. This full-chain branch incorporates that shared baseline and keeps
+the additional category, proposal and numerical reference consumers described
+above. The lattice package, v2 grammar and examples retain the published bytes.
+Existing theory, numerical and lattice worktrees remain independent.
+The [integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
+records native differentials, eight complete F-only cases, DSH keyless checks
+and unchanged reopening of a remote-produced v2 result. The executable
+inventory includes DSH and the lattice interpreter; use the current lifecycle
+inventory for counts rather than the pre-integration totals in dated reports.
 The 300-source / 120,000-line maintainability ceilings remain unmet.
 Classification is not a reason for permanent retention or a completed refactor.
 C8 retains one explicit-profile native entrypoint, the repaired M1 basis
@@ -449,9 +729,10 @@ PR #31 review also found inherited DSH limitations outside those positive
 controls: completion failures can be labelled verifier rejections; admitted
 off-stratum attempts and repeated validations can be undercounted; recursive
 stacking loses its label structure; construction summaries read the wrong
-specification level; and disposable-home cleanup uses an unsafe path-prefix
-test. Repair those paths before relying on automated allocation/negative
-feedback or cleanup. Direct retained-result readers remain the downstream
+specification level. Repair those category paths before relying on automated
+allocation/negative feedback. The authoring integration fixes disposable-home
+cleanup to require a strict real descendant of the run root, excluding the
+run itself, siblings and symlink escapes. Direct retained-result readers remain the downstream
 integration boundary. These are implementation defects, not category
 refutations or failures introduced by the history merge.
 

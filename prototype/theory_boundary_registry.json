@@ -2778,8 +2778,9 @@
       "semantic_class": "diagnostic_scope",
       "status": "active",
       "summary": "Generated ED qualification declares finite families, seeds, dimensions, fault controls and numerical accuracy requirements independently of physical study or category claims.",
-      "current_scope": "Complete-spectrum controls at 6 through 10 qubits retain all cases and failures. Fixed pair tolerance and explicitly allocated arithmetic resolution are separate experiments; subspace precision remains independently required. Same-case comparison rejects changed requirements or fault controls and is followed by fresh validation seeds.",
+      "current_scope": "Complete-spectrum controls at 6 through 10 qubits, or explicitly declared local sites with complete dimension 64 through 2048, retain all cases and failures. Spin-1, clock, mixed qudit and fermionic models use an independent complete occupation-action oracle and the ordinary physical compiler. Fixed pair tolerance and explicitly allocated arithmetic resolution are separate experiments; subspace precision remains independently required. Same-case comparison rejects changed requirements or fault controls and is followed by fresh validation seeds.",
       "locations": [
+        "prototype/autotqft/realization/ed_local_controls.py",
         "prototype/autotqft/realization/ed_qualification.py",
         "prototype/autotqft/realization/ed_qualification_test.py",
         "docs/design/first-round-numerical-protocol.md"
@@ -2789,6 +2790,7 @@
         {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-start"},
         {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-count"},
         {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--qubits"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--sites"},
         {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--fault"},
         {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--count-physical"},
         {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--precision-policy"}

@@ -15,6 +15,7 @@ METHOD = "whole_window_lookahead_and_complement"
 POLYNOMIAL_METHOD = "gaussian_chebyshev_complement"
 PROBE_DOMAIN = 0x435047
 PROBE_FAILURE_BUDGET = 1e-12
+COMPLEMENT_PREFIX_RULE = "reassess_supported_returned_boundaries"
 
 
 def gap_intervals(energies, residuals, *, conversion, orthogonality,
@@ -286,7 +287,7 @@ def polynomial_evidence(parameters, observations, termination):
 
 
 def reassess_polynomial(evidence, *, boundary_energy, boundary_residual):
-    """Use the same fixed-operator norm event at a smaller threshold.
+    """Use the same fixed-operator norm event at another retained threshold.
 
     The event holds for all degrees and thresholds simultaneously. This is
     scalar reuse of one probe, never an independent-start credit or new draw.
@@ -352,7 +353,7 @@ def prefix_separated(energies, residuals, conversion, q):
 
 def assess(energies, quality, *, conversion, minimum_count, independent_starts,
            exterior_levels, expanded, comparisons, complement=None, align_clusters=False,
-           at_allocation_limit=False, counted_minimum_count=1):
+           at_allocation_limit=False, counted_minimum_count=1, reassess_boundaries=False):
     """Require a larger solve to check a whole previously observed window.
 
     The prior window must reach the declared observation floor. Its full
@@ -371,6 +372,8 @@ def assess(energies, quality, *, conversion, minimum_count, independent_starts,
               "meaning": "bounded empirical exploration; no GSD selection or missing-state probability guarantee"}
     if align_clusters:
         result["boundary_rule"] = "extend_through_boundary_cluster"
+    if reassess_boundaries:
+        result["complement_prefix_rule"] = COMPLEMENT_PREFIX_RULE
     if at_allocation_limit:
         result["at_allocation_limit"] = True
     if quality["status"] != "passed_returned_pair_checks":
@@ -435,6 +438,15 @@ def assess(energies, quality, *, conversion, minimum_count, independent_starts,
         if q is None or q + exterior_levels > len(energies):
             result["reason"] = "boundary_cluster_needs_more_exterior_states"
             return result
+    if reassess_boundaries and complement is not None and complement.get("method") == POLYNOMIAL_METHOD:
+        # A fixed full-frame complement may support a larger retained
+        # boundary. Its threshold must be explicitly reassessed and bound;
+        # expansion, independent starts and exteriors are checked below for
+        # that larger prefix too. No gap-ratio or manifold choice enters.
+        q = next((r["q"] for r in cuts if r["q"] >= q and r["resolved_in_returned_frame"] and
+                  r["q"]+exterior_levels <= len(energies) and
+                  energies[r["q"]-1] == complement["boundary_energy"] and
+                  quality["residuals"][r["q"]-1] == complement["boundary_residual"]), q)
     records = expanded["prefixes"] + (expanded.get("enlarged_prefixes", []) if align_clusters else [])
     expansion = next((r for r in records if r["q"] == q), {})
     starts = [next((r for r in c["prefixes"] if r["q"] == q), {}) for c in comparisons]
@@ -493,6 +505,8 @@ def validate(summary):
         if summary["quality"].get("stability", {}).get("candidate_rule") == "all_resolved_boundaries":
             raise ValueError("The current candidate rule lost its window exploration evidence.")
         return
+    if assessment.get("complement_prefix_rule") not in {None, COMPLEMENT_PREFIX_RULE}:
+        raise ValueError("Unknown retained complement-prefix policy.")
     quality = summary["quality"]
     stability = quality.get("stability", {})
     conversion = quality.get("coefficient_conversion_operator_norm_error_estimate",
@@ -562,6 +576,7 @@ def validate(summary):
         comparisons=stability.get("start_comparisons", []), complement=complement,
         align_clusters=assessment.get("boundary_rule") == "extend_through_boundary_cluster",
         at_allocation_limit=assessment.get("at_allocation_limit", False),
-        counted_minimum_count=summary["window"].get("counted_minimum_count", 1))
+        counted_minimum_count=summary["window"].get("counted_minimum_count", 1),
+        reassess_boundaries=assessment.get("complement_prefix_rule") == COMPLEMENT_PREFIX_RULE)
     if assessment != expected:
         raise ValueError("Window exploration evidence changed its retained decision.")

@@ -107,6 +107,7 @@ prototype/autotqft/realization/construction_research_test.py,claim-scoped
 prototype/autotqft/realization/cyclic_double_example.py,claim-scoped
 prototype/autotqft/realization/cyclic_double_example_test.py,claim-scoped
 prototype/autotqft/realization/dense_reference.py,live-core
+prototype/autotqft/realization/ed_local_controls.py,claim-scoped
 prototype/autotqft/realization/ed_qualification.py,claim-scoped
 prototype/autotqft/realization/ed_qualification_test.py,claim-scoped
 prototype/autotqft/realization/first_round.py,live-core

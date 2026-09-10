@@ -1085,14 +1085,25 @@ holdout seeds after they have informed a fix:
   --output "$ED_VALIDATION" --seed-start 100 --seed-count 4 --qubits 6 7 8 9 10
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_qualification \
   --compare "$ED_BASELINE" "$ED_CANDIDATE" --output "$ED_COMPARISON"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_qualification \
+  --output "$ED_LOCAL_CONTROLS" --families spin_one qutrit_clock \
+  --sites 4 5 --seed-start "$ED_UNUSED_SEED" --seed-count 4
 ```
 
 Each campaign writes `plan.json`, every case record and `report.json`;
 counterexamples additionally retain full oracle arrays and physical input.
 Failures complete the current finite denominator and return a nonzero status.
 `--fault omit_lowest` and `--fault biased_boundary` are explicit negative
-controls. `--count-physical` enables independent interval counting only for
-actual local-Pauli inputs. `--precision-policy arithmetic_floor` declares a
+controls. `--sites` selects the non-Pauli/fermion controls and cannot be combined
+with `--qubits`. Available additional families are `spin_one`, `qutrit_clock`,
+`mixed_qudit`, `fermion_hopping`, `fermion_pairing` and `fermion_qutrit`.
+These small qualification campaigns require complete dimension 64 through 2048;
+this is a diagnostic allocation, not a solver or lattice-contract limit. For
+example, use 5/6 sites for mixed factors and 6/8 sites for the two-state fermion models.
+`--count-physical` requests interval counting for actual local inputs; its
+mathematical applicability is checked independently, and an unsupported local
+representation receives no count certificate. Synthetic spectra never receive
+physical counting. `--precision-policy arithmetic_floor` declares a
 separate pair-accuracy allocation while preserving the subspace tolerance;
 it cannot count as repairing a run made with the fixed tolerance.
 Prepare known-long campaigns as C stages with the complete qualification,

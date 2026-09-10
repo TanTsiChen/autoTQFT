@@ -9,6 +9,27 @@ from autotqft.realization import spectral_window as window
 
 
 class GapEvidenceTest(unittest.TestCase):
+    def test_reassessed_threshold_binds_the_end_of_an_exact_multiplet(self):
+        energies = [0., 1., 1., 2., 3., 4.]
+        records = [{"q": q, "passed": True, "exterior_energy_count": 2,
+                    "exterior_spectrum_agrees": True} for q in [1, 3]]
+        quality = {"status": "passed_returned_pair_checks", "residuals": [0.]*6,
+                   "stability": {"observed_prefixes": [{"q": q, "evidence": {
+                       "prefix_residual_separation_passed": True, "empirical_candidate": True}} for q in [1, 3]]}}
+        options = dict(conversion=0., minimum_count=1, independent_starts=2, exterior_levels=2,
+            expanded={"reference_count": 1, "prefixes": records[:1], "enlarged_prefixes": records[1:]},
+            comparisons=[{"prefixes": records}], align_clusters=True, reassess_boundaries=True,
+            complement={"method": window.POLYNOMIAL_METHOD, "status": "checked_no_missing_state_observed",
+                        "boundary_energy": 1., "boundary_residual": 0.})
+        result = window.assess(energies, quality, **options)
+        self.assertEqual(result["checked_prefix_count"], 3)
+        self.assertEqual(result["status"], "empirically_checked")
+        # The shared energy and zero residual at q=2 cannot cut the multiplet.
+        for changed in [dict(comparisons=[{"prefixes": records[:1]}]),
+                        dict(expanded={"reference_count": 1, "prefixes": records[:1]})]:
+            result = window.assess(energies, quality, **{**options, **changed})
+            self.assertEqual(result["status"], "unresolved")
+
     def intervals(self, energies, *, residuals=None, **kwargs):
         return window.gap_intervals(list(energies), [0.]*len(energies) if residuals is None else residuals,
             conversion=kwargs.pop("conversion", 0.), orthogonality=kwargs.pop("orthogonality", 0.), **kwargs)

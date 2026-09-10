@@ -648,6 +648,25 @@ candidate passes precision, the result stays unresolved. The metadata reader
 recomputes these scalar decisions; historical records retain their original
 policy without acquiring a new precision check on read.
 
+An energy-checked window with no sufficiently accurate candidate uses any
+remaining window allocation to seek a larger containing subspace. Returning
+accurate ordered energies alone does not close the adaptive state search.
+If growth is refused, its attempt remains explicit and a second finalization
+preserves the pre-precision spectral claims.
+
+The `reassess_supported_returned_boundaries` policy also checks whether an
+already computed polynomial complement supports a larger returned prefix.
+The full deflated frame, filter, random vectors and operator stay fixed. The
+same Gaussian projection event bounds every degree and retained threshold;
+only the boundary energy and its residual allowance change in the scalar
+reassessment. No new draw, independent-start credit, eigenstate or stronger
+floating-point certificate is inferred. Expansion/inclusion, fresh-start
+subspace agreement and the declared exterior states must still support the
+larger prefix. The original probe is retained and the archive reader replays
+the threshold reassessment. Old assessments lacking the policy marker retain
+their original coverage scope. This extends usable evidence without selecting
+a manifold by a gap ratio or assuming a representation's expected degeneracy.
+
 The shared `first_round.screen`, compact guide and `size_comparison` carry
 these per-prefix records as `gap_assessment`. Returned adjacent Ritz gaps
 remain separately named diagnostics. A supported terminal prefix is included
@@ -674,8 +693,8 @@ cycle through the existing numerical execution boundary. Its finite campaigns
 declare every structural family, seed, dimension, precision allocation and
 fault injection before running. Ordinary cases expose no reference states,
 counts or gaps to the solver. Synthetic real/complex full spectra exercise
-the actual iterative kernels; independently assembled local Pauli controls
-also exercise the physical compiler. Complete diagonalization supplies the
+the actual iterative kernels; independently assembled local controls also
+exercise the physical compiler. Complete diagonalization supplies the
 assessment oracle, whose residual accuracy is retained and checked separately.
 
 The initial generators cover degeneracy beyond the state allocation, nested
@@ -686,6 +705,19 @@ solvers omit a lowest direction or return the same rotated boundary across
 starts. These named negative controls alone use oracle-derived vectors to
 construct incorrect native outputs. They never supply positive reference
 information to ordinary runs.
+
+Additional local controls exercise spin-1 exchange and anisotropy, chiral
+three-state clocks, mixed two/three-state factors, complex fermion hopping,
+pairing with density interactions, and interleaved fermion/qutrit factors.
+Their explicit `sites` coordinate declares complete dimensions from 64 through
+2048; it is a diagnostic allocation, not a solver or lattice-contract limit.
+The reference applies spin ladder, clock and occupation rules directly to
+every basis state, including both fermion parities and reversed reference
+orders. It does not call the lattice interpreter or matrix-free compiler.
+Exact local algebra, adjoint and grading checks qualify these representations;
+deliberately removed Fock signs and changed spin matrices must fail the
+independent full-action comparison. These random finite problems are not a
+matched physical finite-size series.
 
 Every accepted energy, splitting, gap interval and subspace is compared with
 the complete oracle. Required useful-recovery cases prevent blanket
@@ -722,6 +754,32 @@ code-promotion service. Finite campaign success establishes no universal or
 implementation-wide missed-state probability. The retained F 3×3 Hamiltonian
 is one physical convergence/coverage/cost regression; it is neither the whole
 qualification denominator nor a comparable finite-size scaling series.
+
+### Local algebra and representation choice
+
+A future representation constructor can produce the existing `local_spaces`
+boundary from generators, relations and an explicitly selected representation.
+Relations alone generally do not determine the Hilbert space: spin commutators
+still require a spin/Casimir choice, and direct sums can change multiplicities
+while preserving the same relations. The request also needs the star/adjoint
+structure, positive Hilbert inner product, grading, central-character or sector
+choices where relevant, and the finite/infinite representation domain.
+
+The output should include the declared basis, dimension, matrices or occupation
+actions, parity and complete checks of the asserted relations and adjoints.
+Representations not known to be complete remain candidates. Local
+representation choices must not silently select a global many-body sector.
+The current numerical consumer continues to accept explicit physical data;
+these checks do not authorize the ED solver to infer or replace that data.
+
+An infinite-dimensional algebra needs a separate approximation declaration
+before finite ED. For example, finite matrices cannot satisfy `[a,a†]=I`
+exactly, since taking traces gives zero on the left and a positive dimension
+on the right. An explicit finite projection must retain its relation defect
+and cutoff-convergence obligation. The current local controls establish
+concrete representations and test this consumer boundary; a general
+relation-to-representation search tool remains deferred until concrete reuse
+justifies its scope and the public upstream interface is agreed.
 
 ## Scientific size requirements and the current consumer gap
 

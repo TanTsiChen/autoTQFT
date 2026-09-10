@@ -1,7 +1,7 @@
 """Generated, complete-spectrum controls for adaptive ED development.
 
 This is a qualification driver, not a physical study or a new solver. Synthetic
-spectra replace only the Hamiltonian factory; local Pauli models exercise the
+spectra replace only the Hamiltonian factory; finite local models exercise the
 public compiler. No reference state, multiplicity or gap reaches the solver.
 Run disjoint seed ranges for exploration and subsequent validation. Each run
 has a declared finite denominator and retains every case, including failures.
@@ -18,13 +18,14 @@ from unittest.mock import patch
 
 import numpy as np
 
-from autotqft.realization import low_energy, low_energy_run, matrix_free, spectral_window
+from autotqft.realization import ed_local_controls, low_energy, low_energy_run, matrix_free, spectral_window
 
 
 FAMILIES = ("degenerate", "nested", "first_gap", "closing_gap", "crowded_exterior",
             "log_ladder", "energy_scale", "energy_offset", "local_fields",
             "ising_disorder", "heisenberg_exchange", "random_pauli")
 PAULI_FAMILIES = FAMILIES[8:]
+LOCAL_FAMILIES = ed_local_controls.FAMILIES
 
 
 def _document(qubits, terms):
@@ -81,19 +82,31 @@ def _local_case(family, qubits, rng):
     return _document(qubits, terms), matrix
 
 
-def make_case(family, seed, qubits, *, fault="none", count_physical=False, precision_policy="fixed"):
+def make_case(family, seed, qubits=None, *, sites=None, fault="none", count_physical=False, precision_policy="fixed"):
     """Generate an independently reproducible problem and a complete oracle."""
-    if (family not in FAMILIES or type(seed) is not int or seed < 0 or
-            type(qubits) is not int or not 6 <= qubits <= 10):
-        raise ValueError("Choose a named family, nonnegative seed and 6..10 qubits.")
+    local = sites is not None
+    if type(seed) is not int or seed < 0:
+        raise ValueError("Choose a nonnegative integer seed.")
+    if local:
+        if qubits is not None:
+            raise ValueError("Declare local sites or qubits, never both.")
+        ed_local_controls.local_kinds(family, sites)
+    elif family not in FAMILIES or type(qubits) is not int or not 6 <= qubits <= 10:
+        raise ValueError("Choose a named legacy family and 6..10 qubits, or local --sites.")
     if fault not in {"none", "omit_lowest", "biased_boundary"} or precision_policy not in {"fixed", "arithmetic_floor"}:
         raise ValueError("Unknown fault or precision policy.")
-    n = 2**qubits
-    rng = np.random.default_rng(np.random.SeedSequence([0x454451, FAMILIES.index(family), seed, qubits]))
+    parameters = {}
+    if local:
+        document, matrix, parameters = ed_local_controls.make_model(family, seed, sites)
+        n, analytic = len(matrix), None
+    else:
+        n = 2**qubits
+        rng = np.random.default_rng(np.random.SeedSequence([0x454451, FAMILIES.index(family), seed, qubits]))
     maximum, required = min(24, n//10), []
     floor = min(8, maximum)
-    parameters = {}
-    if family in PAULI_FAMILIES:
+    if local:
+        pass
+    elif family in PAULI_FAMILIES:
         document, matrix = _local_case(family, qubits, rng)
         analytic = None
     else:
@@ -140,9 +153,13 @@ def make_case(family, seed, qubits, *, fault="none", count_physical=False, preci
     oracle_residual = np.linalg.norm(matrix @ basis-basis*values, axis=0)
     norm = float(np.max(np.abs(values)))
     resolution = float(max(np.max(oracle_residual), 16*np.finfo(float).eps*max(1., norm)))
-    if family in PAULI_FAMILIES:
-        required = [q for q in range(1, min(floor, maximum-2)+1)
-                    if values[q]-values[q-1] > .01*max(1., norm)]
+    if local or family in PAULI_FAMILIES:
+        # Reference-only positive controls also demand the first resolvable
+        # larger local multiplet when no smaller cut meets this test criterion.
+        # No reference cut sets the solver allocation or physical band choice.
+        separated = [q for q in range(1, (maximum-2 if local else min(floor, maximum-2))+1)
+                     if values[q]-values[q-1] > .01*max(1., norm)]
+        required = [q for q in separated if q <= floor] or separated[:1]
     norm_bound = float(np.max(np.sum(np.abs(matrix), axis=1)))
     tolerance = float(1e-8 if precision_policy == "fixed" else max(1e-8, 64*np.finfo(float).eps*norm_bound))
     reference_relative = float(np.max(oracle_residual[:maximum]/(1+np.abs(values[:maximum]))))
@@ -157,7 +174,9 @@ def make_case(family, seed, qubits, *, fault="none", count_physical=False, preci
         # tolerance or turn an unresolved output into an accepted subspace.
         recovery["status"] = "reference_does_not_meet_requested_pair_accuracy"
         required = []
-    return {"id": f"{family}-q{qubits}-s{seed}", "family": family, "seed": seed, "qubits": qubits,
+    size = {"sites": sites} if local else {"qubits": qubits}
+    identity = f"{family}-l{sites}-s{seed}" if local else f"{family}-q{qubits}-s{seed}"
+    return {"id": identity, "family": family, "seed": seed, **size,
         "dimension": n, "parameters": parameters, "document": document, "matrix": matrix,
         "fault": fault, "count_physical": count_physical, "precision_policy": precision_policy,
         "recovery_expectation": recovery,
@@ -167,7 +186,7 @@ def make_case(family, seed, qubits, *, fault="none", count_physical=False, preci
         "options": {"initial_count": 2, "minimum_count": floor, "max_count": maximum,
             "memory_bytes": 2**30, "max_iterations": 160, "subspace_max_basis": min(128, n-1),
             "seed": 100000+seed, "solver": "adaptive",
-            "count_max_sectors": n if count_physical and family in PAULI_FAMILIES else 0,
+            "count_max_sectors": n if count_physical and (local or family in PAULI_FAMILIES) else 0,
             "subspace_tolerance": 1e-5, "tolerance": tolerance}}
 
 
@@ -222,11 +241,14 @@ def assess_case(case, result):
 def run_case(case, *, observer=None):
     """Run the actual ED policy. Reference information remains in the assessor."""
     document, matrix = case["document"], case["matrix"]
+    before, action = time.monotonic(), None
     operator = matrix_free.compile_hamiltonian(document, memory_bytes=case["options"]["memory_bytes"])
-    if case["family"] in PAULI_FAMILIES:
+    if case["family"] in PAULI_FAMILIES+LOCAL_FAMILIES:
         action_error = float(np.max(np.abs(operator @ np.eye(case["dimension"])-matrix)))
         if action_error > case["oracle_resolution"]:
-            raise ValueError(f"Independent full Pauli action disagrees: {action_error}")
+            raise ValueError(f"Independent full local action disagrees: {action_error}")
+        action = {"maximum_absolute_error": action_error, "dimension": case["dimension"],
+                  "compile_and_full_action_seconds": time.monotonic()-before}
         factory = nullcontext()
     else:
         operator.dtype = matrix.dtype
@@ -258,20 +280,31 @@ def run_case(case, *, observer=None):
             # wrong native solver. Oracle vectors never enter ordinary runs.
             stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
         result = low_energy.solve_matrix_free(document, **case["options"], observer=observer)
-    return assess_case(case, result), result.summary()
+    assessment = assess_case(case, result)
+    if action is not None:
+        assessment["independent_action_check"] = action
+    return assessment, result.summary()
 
 
-def campaign(output, *, families=FAMILIES, seeds, qubits, fault="none", count_physical=False, precision_policy="fixed"):
+def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault="none", count_physical=False, precision_policy="fixed"):
     """Retain a complete finite campaign; a failed case never erases later cases."""
-    families, seeds, qubits = tuple(families), tuple(seeds), tuple(qubits)
-    if (not all((families, seeds, qubits)) or any(len(set(xs)) != len(xs) for xs in [families, seeds, qubits]) or
-            any(f not in FAMILIES for f in families) or any(type(s) is not int or s < 0 for s in seeds) or
-            any(type(q) is not int or not 6 <= q <= 10 for q in qubits)):
+    if (sites is None) == (qubits is None):
+        raise ValueError("Declare exactly one size coordinate: qubits or local sites.")
+    local, size_key = sites is not None, "sites" if sites is not None else "qubits"
+    families, seeds, sizes = tuple(families), tuple(seeds), tuple(sites if local else qubits)
+    if (not all((families, seeds, sizes)) or any(len(set(xs)) != len(xs) for xs in [families, seeds, sizes]) or
+            any(f not in (LOCAL_FAMILIES if local else FAMILIES) for f in families) or
+            any(type(s) is not int or s < 0 for s in seeds) or
+            (not local and any(type(q) is not int or not 6 <= q <= 10 for q in sizes))):
         raise ValueError("Declare unique nonempty families, seeds and supported dimensions.")
+    if local:
+        for family in families:
+            for count in sizes:
+                ed_local_controls.local_kinds(family, count)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    planned = [(f, s, q) for f in families for q in qubits for s in seeds]
-    plan = {"families": list(families), "seeds": list(seeds), "qubits": list(qubits),
+    planned = [(f, s, q) for f in families for q in sizes for s in seeds]
+    plan = {"families": list(families), "seeds": list(seeds), size_key: list(sizes),
         "case_count": len(planned), "scope": "finite generated ED qualification; no universal miss probability",
         "required_policy": "no false acceptance and all declared useful-recovery controls pass",
         "resume": "none; start a fresh campaign; preserve completed source-bound reports",
@@ -279,32 +312,32 @@ def campaign(output, *, families=FAMILIES, seeds, qubits, fault="none", count_ph
         "oracle_boundary": "ordinary solver receives no reference states/count/gap; named fault controls alone inject deliberately wrong oracle-derived native frames"}
     (output/"plan.json").write_text(json.dumps(plan, indent=2)+"\n")
     rows, started = [], time.monotonic()
-    for index, (family, seed, qubit_count) in enumerate(planned):
-        identity = f"{family}-q{qubit_count}-s{seed}"
+    for index, (family, seed, size) in enumerate(planned):
+        identity = f"{family}-{'l' if local else 'q'}{size}-s{seed}"
         print(json.dumps({"phase": "ed_qualification_case_start", "case": identity,
                           "completed": index, "total": len(planned)}), flush=True)
         before, case = time.monotonic(), None
         try:
-            case = make_case(family, seed, qubit_count, fault=fault,
+            case = make_case(family, seed, **{size_key: size}, fault=fault,
                              count_physical=count_physical, precision_policy=precision_policy)
             record, summary = run_case(case)
             if record["status"] != "passed":
                 (output/(identity+".summary.json")).write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
         except Exception as error:
-            record = {"status": "failed", "family": family, "seed": seed, "qubits": qubit_count,
+            record = {"status": "failed", "family": family, "seed": seed, size_key: size,
                 "errors": [{"kind": "execution_or_assessment_failure", "type": type(error).__name__, "message": str(error)}]}
         record.update(id=identity, elapsed_seconds=time.monotonic()-before)
         if case is not None:
             # Solver/assessor exceptions still belong to the same generated
             # problem and requirements; retain them for subsequent repairs.
-            record.update({k: case[k] for k in ["family", "seed", "qubits", "dimension", "parameters", "matrix_sha256", "options", "required_counts", "oracle_resolution", "recovery_expectation", "fault", "count_physical", "precision_policy"]})
+            record.update({k: case[k] for k in ["family", "seed", size_key, "dimension", "parameters", "matrix_sha256", "options", "required_counts", "oracle_resolution", "recovery_expectation", "fault", "count_physical", "precision_policy"]})
             record["oracle_energies"] = case["oracle_values"].tolist()
         if record["status"] != "passed" and case is not None:
             np.savez(output/(identity+".oracle.npz"), matrix=case["matrix"],
                      energies=case["oracle_values"], states=case["oracle_states"])
             (output/(identity+".physical.json")).write_text(json.dumps(case["document"], indent=2)+"\n")
         (output/(identity+".json")).write_text(json.dumps(record, indent=2, allow_nan=False)+"\n")
-        rows.append({k: record[k] for k in ["id", "family", "seed", "qubits", "status", "elapsed_seconds", "errors"]})
+        rows.append({k: record[k] for k in ["id", "family", "seed", size_key, "status", "elapsed_seconds", "errors"]})
         print(json.dumps({"phase": "ed_qualification_case_return", **rows[-1],
                           "completed": index+1, "total": len(planned)}), flush=True)
     failures = Counter(error["kind"] for row in rows for error in row["errors"])
@@ -370,10 +403,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True)
     parser.add_argument("--compare", nargs=2, metavar=("BASELINE", "CANDIDATE"))
-    parser.add_argument("--families", nargs="+", choices=FAMILIES, default=list(FAMILIES))
+    parser.add_argument("--families", nargs="+", choices=FAMILIES+LOCAL_FAMILIES)
     parser.add_argument("--seed-start", type=int, default=0)
     parser.add_argument("--seed-count", type=int, default=4)
-    parser.add_argument("--qubits", nargs="+", type=int, choices=range(6, 11), default=[7, 8])
+    dimensions = parser.add_mutually_exclusive_group()
+    dimensions.add_argument("--qubits", nargs="+", type=int, choices=range(6, 11))
+    dimensions.add_argument("--sites", nargs="+", type=int, choices=range(3, 11),
+                            help="Local controls only; complete Hilbert dimension must be 64..2048.")
     parser.add_argument("--fault", choices=["none", "omit_lowest", "biased_boundary"], default="none")
     parser.add_argument("--count-physical", action="store_true")
     parser.add_argument("--precision-policy", choices=["fixed", "arithmetic_floor"], default="fixed")
@@ -384,10 +420,12 @@ def main():
             stream.write(json.dumps(result, indent=2, allow_nan=False)+"\n")
         print(json.dumps(result), flush=True)
         raise SystemExit(0 if result["eligible_for_disjoint_validation"] else 1)
-    if args.seed_start < 0 or args.seed_count < 1 or len(set(args.families)) != len(args.families) or len(set(args.qubits)) != len(args.qubits):
+    families = args.families or list(LOCAL_FAMILIES if args.sites is not None else FAMILIES)
+    qubits = args.qubits if args.sites is not None else args.qubits or [7, 8]
+    if args.seed_start < 0 or args.seed_count < 1:
         parser.error("Declare a nonempty seed range and unique families and dimensions.")
-    result = campaign(args.output, families=args.families,
-                      seeds=range(args.seed_start, args.seed_start+args.seed_count), qubits=args.qubits,
+    result = campaign(args.output, families=families,
+                      seeds=range(args.seed_start, args.seed_start+args.seed_count), qubits=qubits, sites=args.sites,
                       fault=args.fault, count_physical=args.count_physical, precision_policy=args.precision_policy)
     print(json.dumps({k: result[k] for k in ["status", "planned", "completed", "failure_counts"]}), flush=True)
     raise SystemExit(0 if result["status"] == "passed" else 1)

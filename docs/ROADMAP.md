@@ -545,6 +545,11 @@ The completed
    G0/G1 at `57663add` pass. It preserves C provenance, blind history and
    the original source of every numerical result. The shared guide now carries
    gap uncertainty, counted terminal bands and unresolved subspace evidence.
+   The [local-space increment](reports/local-space-ed-receiving-2026-09-10.md)
+   receives continued precision recovery and reassessment of larger returned
+   subspaces, qualified on additional spin, clock and fermionic inputs.
+   Shared consumers and unchanged archive reads pass; close its receiving
+   G0/G1 before using the increment for a new physical study.
    Numerical methods keeps gap/coverage reliability, adaptive allocation,
    solver choices and study policy. The numerical role uses observed costs to
    justify a comparable size/geometry study on the existing F candidate. F consumes frozen

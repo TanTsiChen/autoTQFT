@@ -19,7 +19,7 @@ import numpy as np
 
 from autotqft.lattice import load
 from autotqft.lattice.model import interpret
-from autotqft.realization import ed_qualification as qualification, low_energy as low, low_energy_run, spectral_window
+from autotqft.realization import ed_local_controls, ed_qualification as qualification, low_energy as low, low_energy_run, spectral_window
 from autotqft.realization.matrix_free import Hamiltonian
 from autotqft.realization.matrix_free_test import EXAMPLES
 
@@ -94,6 +94,166 @@ class EDQualificationTest(unittest.TestCase):
 
 
 class GeneratedQualificationTest(unittest.TestCase):
+    def test_local_representations_satisfy_exact_algebra_adjoint_and_grading_relations(self):
+        import sympy as sp
+        from autotqft.lattice.operators import LocalSpace, matrix_equal
+        definitions = {}
+        for family, sites in [("spin_one", 4), ("qutrit_clock", 4), ("fermion_pairing", 6)]:
+            definitions.update(ed_local_controls.make_model(family, 400, sites)[0]["local_spaces"])
+        spin, clock, fermion = (LocalSpace(definitions[k]) for k in ["S", "T", "F"])
+        x, y, z = (spin.matrix(k) for k in ["Sx", "Sy", "Sz"])
+        for a, b, c in [(x, y, z), (y, z, x), (z, x, y)]:
+            self.assertTrue(matrix_equal(a*b-b*a, sp.I*c))
+            self.assertTrue(matrix_equal(a, a.H))
+        self.assertTrue(matrix_equal(x*x+y*y+z*z, 2*sp.eye(3)))
+        shift, phase = clock.matrix("X"), clock.matrix("Z")
+        omega = -sp.Rational(1, 2)+sp.I*sp.sqrt(3)/2
+        for a, name in [(shift, "Xh"), (phase, "Zh")]:
+            self.assertTrue(matrix_equal(a**3, sp.eye(3)))
+            self.assertTrue(matrix_equal(a.H, clock.matrix(name)))
+            self.assertTrue(matrix_equal(a*a.H, sp.eye(3)))
+        self.assertTrue(matrix_equal(phase*shift, omega*shift*phase))
+        c, cd = fermion.matrix("c"), fermion.matrix("cd")
+        self.assertTrue(matrix_equal(cd, c.H))
+        self.assertTrue(matrix_equal(c*c, sp.zeros(2)))
+        self.assertTrue(matrix_equal(c*cd+cd*c, sp.eye(2)))
+        self.assertTrue(matrix_equal(cd*c, fermion.matrix("n")))
+        parity = sp.diag(*fermion.parities)
+        self.assertTrue(matrix_equal(parity*c+c*parity, sp.zeros(2)))
+        # Global CAR, including an intervening three-state even factor and
+        # both reference orders, independently qualify the Fock oracle signs.
+        for order in [[0, 1, 2], [2, 1, 0]]:
+            operators = [ed_local_controls.occupation_matrix(["F", "T", "F"],
+                [(1, 1, [(site, "c")], False)], order) for site in (0, 2)]
+            for i, a in enumerate(operators):
+                for j, b in enumerate(operators):
+                    np.testing.assert_allclose(a @ b+b @ a, 0, atol=0)
+                    np.testing.assert_allclose(a @ b.conj().T+b.conj().T @ a, np.eye(12) if i == j else 0, atol=0)
+
+    def test_local_spaces_and_fermion_orders_match_independent_complete_actions(self):
+        from autotqft.realization.matrix_free import compile_hamiltonian
+        for family in qualification.LOCAL_FAMILIES:
+            sites = 6 if family in {"fermion_hopping", "fermion_pairing"} else 5 if "mixed" in family or family == "fermion_qutrit" else 4
+            for seed in (400, 401):
+                with self.subTest(family=family, seed=seed):
+                    document, matrix, parameters = ed_local_controls.make_model(family, seed, sites)
+                    again = ed_local_controls.make_model(family, seed, sites)
+                    np.testing.assert_array_equal(matrix, again[1])
+                    self.assertEqual(document, again[0])
+                    operator = compile_hamiltonian(document, memory_bytes=2**30)
+                    np.testing.assert_allclose(operator @ np.eye(len(matrix)), matrix, atol=2e-13, rtol=0)
+                    np.testing.assert_allclose(matrix, matrix.conj().T, atol=1e-14, rtol=0)
+                    self.assertEqual(parameters["reference_order"], list(range(sites))[::1 if seed % 2 == 0 else -1])
+                    if parameters["fermionic_sites"]:
+                        dimensions = parameters["local_dimensions"]
+                        assignment = [document["assignment"][f"s{i:02d}"] for i in parameters["reference_order"]]
+                        parity = np.ones(1)
+                        for kind, dimension in zip(assignment, dimensions):
+                            parity = np.kron(parity, [1, -1] if kind == "F" else np.ones(dimension))
+                        np.testing.assert_allclose(parity[:, None]*matrix, matrix*parity[None, :], atol=1e-14)
+                        self.assertEqual(np.count_nonzero(parity == 1), len(matrix)//2)
+
+    def test_local_reference_detects_wrong_fermion_statistics_and_wrong_spin_matrix(self):
+        from autotqft.realization.matrix_free import compile_hamiltonian
+        for family, sites in [("fermion_pairing", 6), ("spin_one", 4)]:
+            document, matrix, _ = ed_local_controls.make_model(family, 403, sites)
+            changed = deepcopy(document)
+            if family == "fermion_pairing":
+                del changed["local_spaces"]["F"]["parity"]
+            else:
+                changed["local_spaces"]["S"]["operators"]["Sx"]["matrix"] = [[0, 1, 0], [1, 0, 1], [0, 1, 0]]
+            operator = compile_hamiltonian(changed, memory_bytes=2**30)
+            self.assertGreater(np.linalg.norm(operator @ np.eye(len(matrix))-matrix), .1)
+
+    def test_generated_spin_multiplet_requires_growth_and_all_fermion_sectors_remain(self):
+        spin = qualification.make_case("spin_one", 400, sites=5)
+        self.assertEqual(spin["required_counts"], [11])
+        self.assertEqual(spin["options"]["minimum_count"], 8)
+        self.assertGreater(spin["oracle_values"][11]-spin["oracle_values"][10], .01)
+        np.testing.assert_allclose(spin["oracle_values"][:11], spin["oracle_values"][0], atol=1e-13)
+        fermion = qualification.make_case("fermion_hopping", 400, sites=6)
+        self.assertEqual(fermion["dimension"], 64)
+        np.testing.assert_allclose(fermion["oracle_values"][:4], fermion["oracle_values"][0], atol=1e-13)
+        np.testing.assert_allclose(fermion["oracle_values"][::4], fermion["oracle_values"][3::4], atol=1e-13)
+
+    def test_inaccurate_small_spin_prefix_recovers_a_larger_containing_band(self):
+        for seed in (401, 405):
+            case = qualification.make_case("spin_one", seed, sites=5)
+            result, summary = qualification.run_case(case)
+            self.assertEqual(result["status"], "passed", result["errors"])
+            self.assertIn(11, result["accepted_counts"])
+            self.assertEqual(result["returned_count"], 16)
+            self.assertEqual(summary["window"]["subspace_tolerance"], 1e-5)
+            assessment = summary["window"]["search_assessment"]
+            self.assertEqual(assessment["complement_prefix_rule"], spectral_window.COMPLEMENT_PREFIX_RULE)
+            self.assertGreaterEqual(assessment["checked_prefix_count"], 11)
+            self.assertEqual(assessment["complement_search"]["termination"], "retained_probe_reassessment")
+            low_energy_run.validate_prefix_evidence(summary)
+            # A new scope cannot borrow another frame's probe or silently
+            # reinterpret an old archive under the new policy.
+            for corruption in ("original", "policy", "threshold"):
+                changed = deepcopy(summary)
+                if corruption == "original":
+                    changed["costs"]["complement_searches"] = []
+                elif corruption == "policy":
+                    del changed["window"]["search_assessment"]["complement_prefix_rule"]
+                else:
+                    changed["window"]["search_assessment"]["checked_prefix_count"] += 1
+                with self.assertRaises(ValueError):
+                    low_energy_run.validate_prefix_evidence(changed)
+        # Bind the new policy through the actual writer/reader as well as the
+        # scalar validator. Reopening may verify actions, but cannot solve.
+        result = low.solve_matrix_free(case["document"], **case["options"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"archive"
+            binding = low_energy_run.save(result, path)
+            original = {p.name: p.read_bytes() for p in path.iterdir()}
+            with patch.object(low, "solve_matrix_free", side_effect=AssertionError("no solve on read")), \
+                 patch.object(low, "lobpcg", side_effect=AssertionError("no native solve on read")):
+                reopened, _ = low_energy_run.reopen(path, expected_manifest_sha256=binding["sha256"], memory_bytes=2**30)
+            self.assertEqual(reopened.summary(), result.summary())
+            self.assertEqual(original, {p.name: p.read_bytes() for p in path.iterdir()})
+            self.assertTrue(spectral_window.gap_report(reopened.summary())["prefixes"][10]["subspace_supported"])
+
+    def test_precision_recovery_memory_refusal_preserves_spectral_claims(self):
+        case = qualification.make_case("spin_one", 401, sites=5)
+        original = low.matrix_free_storage_estimate
+        def limited(model, count, **options):
+            estimate = original(model, count, **options)
+            if count > 16:
+                estimate["estimated_peak_bytes"] = case["options"]["memory_bytes"]+1
+            return estimate
+        with patch.object(low, "matrix_free_storage_estimate", side_effect=limited), \
+             patch.object(spectral_window, "reassess_polynomial", return_value=None):
+            result = low.solve_matrix_free(case["document"], **case["options"])
+        summary = result.summary()
+        self.assertEqual(summary["window"]["reason"], "subspace_precision_unresolved")
+        self.assertEqual(summary["attempts"][-1]["status"], "resource_refused")
+        self.assertTrue(any(r["evidence"]["spectral_candidate"] for r in summary["quality"]["stability"]["observed_prefixes"]))
+        self.assertFalse(summary["window"]["diagnostic_candidates"])
+        low_energy_run.validate_prefix_evidence(summary)
+
+    def test_local_size_coordinate_is_explicit_and_invalid_scope_leaves_no_output(self):
+        with self.assertRaises(ValueError):
+            qualification.make_case("spin_one", 400, 6, sites=4)
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)/"run"
+            for keywords in [dict(qubits=[6], sites=[4]), dict(sites=[3]), dict(qubits=[6])]:
+                with self.assertRaises(ValueError):
+                    qualification.campaign(path, families=["spin_one"], seeds=[400], **keywords)
+                self.assertFalse(path.exists())
+
+    def test_local_campaign_retains_site_dimensions_and_real_action_evidence(self):
+        with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
+            path = Path(root)/"run"
+            result = qualification.campaign(path, families=["fermion_hopping"], seeds=[400], sites=[6])
+            self.assertEqual(result["status"], "passed", result)
+            record = json.loads((path/"fermion_hopping-l6-s400.json").read_text())
+            self.assertEqual(record["parameters"]["local_dimensions"], [2]*6)
+            self.assertLess(record["independent_action_check"]["maximum_absolute_error"], 1e-13)
+            self.assertNotIn("qubits", record)
+            self.assertEqual(json.loads((path/"plan.json").read_text())["sites"], [6])
+
     def test_generator_reproduces_full_inputs_and_varies_structures(self):
         hashes = set()
         for family in qualification.FAMILIES:

@@ -1266,6 +1266,29 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             assess_search(result, result.window.get("search_assessment", {}).get("complement_search"))
             assessment = result.window["search_assessment"]
             complement = assessment.get("complement_search")
+            if (assessment["status"] == "empirically_checked" and complement is not None and
+                    complement.get("method") == spectral_window.POLYNOMIAL_METHOD):
+                # Reuse this exact fixed-frame probe event for all larger
+                # supported boundaries. It is not another random draw or an
+                # independence credit. The original probe remains retained.
+                for row in reversed(result.quality.get("stability", {}).get("observed_prefixes", [])):
+                    q, evidence = row["q"], row["evidence"]
+                    if (q <= assessment["checked_prefix_count"] or
+                            q+exterior_levels > len(result.energies) or
+                            evidence["independent_start_status"] != "passed" or
+                            evidence["expanded_block_status"] != "passed" or
+                            evidence["exterior_start_status"] != "passed" or
+                            not evidence.get("prefix_residual_separation_passed", True)):
+                        continue
+                    checked = spectral_window.reassess_polynomial(complement,
+                        boundary_energy=float(result.energies[q-1]),
+                        boundary_residual=result.quality["residuals"][q-1])
+                    if checked is not None and checked["status"] == "checked_no_missing_state_observed":
+                        candidate = assess_search(result, checked)
+                        if candidate["status"] == "empirically_checked" and candidate["checked_prefix_count"] == q:
+                            assessment, complement = candidate, checked
+                            break
+                result.window["search_assessment"] = assessment
             if (status == "unresolved" and assessment["status"] == "unresolved" and
                     not (complement and complement["status"] == "additional_low_direction_observed")):
                 assessment = assess_search(result, at_allocation_limit=True)
@@ -1286,7 +1309,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             for row in rows:
                 evidence = row["evidence"]
                 evidence["window_search_status"] = assessment["status"]
-                evidence["empirical_candidate"] &= (
+                # Finalization may run again if a precision-recovery growth
+                # cannot obtain a new frame. Preserve the pre-precision
+                # spectral claim instead of erasing it on that second pass.
+                evidence["empirical_candidate"] = evidence.get(
+                    "spectral_candidate", evidence["empirical_candidate"]) and (
                     (assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
                      row["q"] <= assessment["checked_prefix_count"]) or
                     evidence.get("interval_count_status") == "counted_subspace_numerically_checked")
@@ -1327,7 +1354,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             independent_starts=independent_starts, exterior_levels=exterior_levels,
             expanded=stability.get("expanded_block_comparison"),
             comparisons=stability.get("start_comparisons", []), complement=complement, align_clusters=True,
-            at_allocation_limit=at_allocation_limit, counted_minimum_count=minimum_count)
+            at_allocation_limit=at_allocation_limit, counted_minimum_count=minimum_count,
+            reassess_boundaries=True)
         result.window["search_assessment"] = assessment
         return assessment
 
@@ -1448,8 +1476,16 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             if assessment["reason"] == "complement_search_required":
                 assessment = assess_search(result, challenge_complement(result, assessment))
             if assessment["status"] in {"empirically_checked", "counted_interval_checked"}:
-                return finish(result, "empirically_stable" if passed else "partially_stable",
-                              assessment["reason"])
+                completed = finish(result, "empirically_stable" if passed else "partially_stable",
+                                   assessment["reason"])
+                if completed.window["reason"] == "subspace_precision_unresolved" and count < limit:
+                    # Checked ordered energies need not resolve the state
+                    # frame. A larger comparison can qualify a containing
+                    # low-energy band without tightening or relaxing the
+                    # declared accuracy, or selecting a preferred gap ratio.
+                    previous, count = completed, grow(completed, "subspace_precision_unresolved")
+                    continue
+                return completed
         if other_quality["status"] == "failed_returned_pair_checks":
             if count == limit:
                 return finish(result, "unresolved", "independent_start_quality_failed")

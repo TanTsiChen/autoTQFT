@@ -169,7 +169,11 @@ Per-prefix state precision uses coverage-limited separation and normalized
 residual leakage, independently of spectral-prefix support. The metadata
 reader reconstructs those decisions without importing an iterative kernel.
 The claim-scoped `ed_qualification` driver generates complete-spectrum and
-local-Pauli controls, retains counterexamples and compares policy revisions.
+finite local controls, retains counterexamples and compares policy revisions.
+Its `ed_local_controls` fixtures supply spin-1, clock, mixed-dimension and
+fermionic inputs with an independent full occupation-action oracle. Explicit
+local representations continue to enter through the existing physical contract;
+general relation-to-representation construction remains a separate design.
 Its campaigns run through C; live solver and consumer modules do not depend
 on this development driver. It neither chooses a physical study nor promotes
 code automatically.

@@ -161,6 +161,20 @@ end
                     progress=e -> push!(events, e))
                 @test result.invariants == selected
                 @test all(iszero(row.residual) for row in actual)
+                supplied_events = Any[]
+                supplied = validate_exact_invariant_artifact(document;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=parameters.home,
+                    progress=e -> push!(supplied_events,e))
+                @test supplied.invariants == selected
+                replay = only(filter(e -> e.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+                    e.state == "RETURNED",supplied_events))
+                @test replay.completed == replay.total == selected.order^2 + 3 * selected.order + 1
+                @test validate_exact_invariant_artifact(document;
+                    coefficient_arithmetic=:relative_field,proposed_coefficient_home=parameters.home,
+                    progress=_ -> error("observer failed")).invariants == selected
+                @test_throws ErrorException validate_exact_invariant_artifact(
+                    document;proposed_coefficient_home=parameters.home)
             else
                 @test any(!iszero(row.residual) for row in actual)
                 @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(
@@ -170,6 +184,10 @@ end
                     e.state == "FAILED", events)
                 @test !any(e -> e.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
                     e.state == "RETURNED", events)
+                # Correct field coordinates for a false source do not prove its equations.
+                @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(
+                    document;coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=parameters.home)
             end
         end
     end
@@ -180,6 +198,20 @@ end
     value = only(n1_invariants().b)
     changed = copy(home.val2field)
     changed[value] += 1
+    document = Artifact.encode_exact_invariant_artifact(n1_invariants();
+        pairing_parameter=0,ansatz_key="supplied-home-control",
+        producer_kind="deterministic_constructor",producer_ruleset="untrusted-field-control")
+    other_root = only(filter(!=(home.embedding_root),
+        Artifact.Nemo.roots(Cuntz.Q,Artifact.Nemo.defining_polynomial(home.field))))
+    for proposal in (Artifact.CoefficientFields.CoefficientHome(
+                home.route,home.field,home.embedding_root,changed,nothing),
+            Artifact.CoefficientFields.CoefficientHome(
+                home.route,home.field,home.embedding_root+1,home.val2field,nothing),
+            Artifact.CoefficientFields.CoefficientHome(
+                home.route,home.field,other_root,home.val2field,nothing))
+        @test_throws ErrorException validate_exact_invariant_artifact(document;
+            coefficient_arithmetic=:relative_field,proposed_coefficient_home=proposal)
+    end
     @test_throws ErrorException Artifact._checked_field_coordinates(
         (field=home.field, embedding_root=home.embedding_root, val2field=changed),
         [value], nothing)
@@ -607,9 +639,12 @@ end
         @test count(event -> event.state == "STARTED", load_progress) == 1
 
         field_path = joinpath(directory, "field-written.json")
+        supplied_home = Artifact._source_field_parameters(n1,nothing).home
         @test write_exact_invariant_artifact(field_path, first_artifact;
-            coefficient_arithmetic=:relative_field) == raw
+            coefficient_arithmetic=:relative_field,proposed_coefficient_home=supplied_home) == raw
         @test load_exact_invariant_artifact(field_path).invariants == n1
+        @test load_exact_invariant_artifact(field_path;coefficient_arithmetic=:relative_field,
+            proposed_coefficient_home=supplied_home).invariants == n1
         unavailable_path = joinpath(directory, "unsupported-arithmetic.json")
         @test_throws ErrorException write_exact_invariant_artifact(
             unavailable_path, first_artifact; coefficient_arithmetic=:unsupported)
@@ -649,6 +684,10 @@ end
                 progress=event -> push!(events, event))
             @test mapped.document == document
             @test mapped.category == ordinary
+            supplied = load_exact_invariant_artifact(selected;coefficient_arithmetic=:relative_field)
+            @test construct_category_from_exact_invariant_artifact(selected;
+                coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=supplied.coefficient_home).category == ordinary
             @test read(selected) == before
             n = mapped.invariants.order
             for (phase, total) in (

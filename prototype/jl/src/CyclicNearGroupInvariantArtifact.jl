@@ -239,7 +239,8 @@ function _decode_exact_vector(value, order, label)
         for (index, entry) in enumerate(value)]
 end
 
-function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqbar)
+function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqbar,
+        proposed_coefficient_home=nothing)
     order = _machine_positive_integer(body["order"], "order")
     multiplicity = _machine_positive_integer(
         body["multiplicity"], "multiplicity")
@@ -275,7 +276,8 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
             CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
                 invariants; progress=progress)
         else
-            parameters = _source_field_parameters(invariants, progress)
+            parameters = _source_field_parameters(invariants, progress;
+                proposed_coefficient_home=proposed_coefficient_home)
             coefficient_home = parameters.home
             CyclicNearGroupCuntzCategory.visit_cyclic_near_group_b_residuals(
                     order, parameters.delta, parameters.pairing, parameters.a,
@@ -301,11 +303,18 @@ The opt-in source field evaluates every original equation after proving its
 embedding faithful and replaying all input coordinates, including conjugates.
 Its returned coefficient home is process-local arithmetic, not saved evidence
 or a permission to skip validation when the artifact is reopened.
+A supplied coefficient home is an untrusted arithmetic proposal, not a cache
+of accepted equations. Its embedding, every actual source/conjugate image and
+all source equations are checked on every use; no producer identity is trusted.
 """
 function validate_exact_invariant_artifact(
-        document; progress=nothing, coefficient_arithmetic=:qqbar)
+        document; progress=nothing, coefficient_arithmetic=:qqbar,
+        proposed_coefficient_home=nothing)
     coefficient_arithmetic in (:qqbar, :relative_field) ||
         error("unsupported invariant coefficient arithmetic")
+    proposed_coefficient_home === nothing || (coefficient_arithmetic == :relative_field &&
+        proposed_coefficient_home isa CoefficientFields.CoefficientHome) ||
+        error("a proposed coefficient home requires relative-field arithmetic")
     _fields(document, _TOP_FIELDS, "artifact")
     document["schema"] == SCHEMA || _reject("schema changed")
     document["artifact_id"] isa String || _reject("artifact ID is not a string")
@@ -337,7 +346,8 @@ function validate_exact_invariant_artifact(
     all(authorities[field] === false for field in _FALSE_AUTHORITIES) ||
         _reject("artifact gained authority")
     derived = _derived_invariants(body;
-        progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+        progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+        proposed_coefficient_home=proposed_coefficient_home)
     document["artifact_id"] == _artifact_id(body) ||
         _reject("artifact ID does not bind the exact body")
 
@@ -605,18 +615,22 @@ end
 
 """Write one canonical exact-invariant artifact to a fresh path."""
 function write_exact_invariant_artifact(
-        path, document; progress=nothing, coefficient_arithmetic=:qqbar)
+        path, document; progress=nothing, coefficient_arithmetic=:qqbar,
+        proposed_coefficient_home=nothing)
     validated = validate_exact_invariant_artifact(
-        document; progress=progress, coefficient_arithmetic=coefficient_arithmetic).document
+        document; progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+        proposed_coefficient_home=proposed_coefficient_home).document
     _write_canonical_document(path, validated)
 end
 
 """Load canonical exact-invariant bytes with duplicate-key rejection."""
 function load_exact_invariant_artifact(
-        path; progress=nothing, coefficient_arithmetic=:qqbar)
+        path; progress=nothing, coefficient_arithmetic=:qqbar,
+        proposed_coefficient_home=nothing)
     validate_exact_invariant_artifact(
         _load_canonical_document(path);
-        progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+        progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+        proposed_coefficient_home=proposed_coefficient_home)
 end
 
 function _checked_field_coordinates(home, sources, progress;
@@ -648,7 +662,7 @@ function _checked_field_coordinates(home, sources, progress;
     coordinates
 end
 
-function _source_field_parameters(invariants, progress)
+function _source_field_parameters(invariants, progress; proposed_coefficient_home=nothing)
     Cuntz = CyclicNearGroupCuntzCategory
     n = invariants.order
     Cuntz.validate_cyclic_near_group_base(n, invariants.multiplicity,
@@ -665,9 +679,12 @@ function _source_field_parameters(invariants, progress)
         Cuntz._emit_progress(progress, phase, state,
             state == "STARTED" ? ordinal - 1 : ordinal, count, started;
             coordinate=(kind, id, message))
-    rational = CyclicNearGroupInvariantTarget.z13_source_field_coordinates(
-        invariants; progress=progress)
-    home = if rational !== nothing
+    rational = proposed_coefficient_home === nothing ?
+        CyclicNearGroupInvariantTarget.z13_source_field_coordinates(
+            invariants; progress=progress) : nothing
+    home = if proposed_coefficient_home !== nothing
+        proposed_coefficient_home
+    elseif rational !== nothing
         field,_ = Nemo.number_field(rational.polynomial,"source";cached=false,check=false)
         # A proposal only. The common checker below must prove injectivity
         # and every actual coordinate before any source equation is used.
@@ -757,13 +774,14 @@ equations or resumes partial context.
 """
 function construct_category_from_exact_invariant_artifact(
         path; ring=nothing, category=nothing, progress=nothing,
-        coefficient_arithmetic=:qqbar)
+        coefficient_arithmetic=:qqbar, proposed_coefficient_home=nothing)
     coefficient_arithmetic in (:qqbar, :relative_field) ||
         error("unsupported Cuntz coefficient arithmetic")
     validated = CyclicNearGroupCuntzCategory._run_progress_stage(
             progress, "CUNTZ_INVARIANT_REPLAY", 1) do
         load_exact_invariant_artifact(path;
-            progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+            progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+            proposed_coefficient_home=proposed_coefficient_home)
     end
     coefficient_image = coefficient_arithmetic == :relative_field ?
         CyclicNearGroupCuntzCategory._run_progress_stage(

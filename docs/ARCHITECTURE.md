@@ -908,6 +908,15 @@ coordinates retain exact evaluation. Endomorphism and complete-category
 verification remain separate required checks. This is process-local arithmetic,
 not persisted state, a resume mechanism or a new backend.
 
+The existing strict invariant-artifact entry points may receive an untrusted
+process-local `proposed_coefficient_home` with relative-field arithmetic.
+They still prove embedding injectivity, replay every actual source/conjugate
+image and evaluate every original source equation. The constructor consumes
+that checked arithmetic through its existing coefficient-image boundary; it
+does not skip Cuntz relations or general category verification. No new Python
+wire contract, artifact schema, saved accepted state or family-specific owner
+is introduced. Ordinary source inputs retain their existing default route.
+
 Primitive-field embeddings are checked by exact minimal-polynomial
 proportionality and equal degree. The ordinary matrix verifier independently
 checks every supplied coefficient and conjugate through the shared exact

@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **707 executable sources / 278,424 lines**:
-141 live-core / 43,589 lines and 566 claim-scoped / 234,835 lines. The public
+The current physical inventory is **707 executable sources / 278,481 lines**:
+141 live-core / 43,607 lines and 566 claim-scoped / 234,874 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
@@ -66,6 +66,8 @@ verification, retained history and missing-zero-coordinate controls pass.
 G0/G1 passes in 285.80 seconds with zero swaps. The
 [whole-consumer report](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
 records the scope and measurements; no replacement compiler is introduced.
+The checked source-field input adds 18 implementation and 39 test lines to
+the existing native owner and suite, with no new executable or framework.
 The 300-source / 120,000-line ceilings
 remain unmet, including the independently owned full-chain additions.
 
@@ -1189,9 +1191,35 @@ The complete four-branch run takes 443.54 seconds, maximum RSS 4,844,109,824
 bytes and zero swaps, from fixed `9d1babe1` in work key
 `z15-source-quotients-VNkEot2t`. Individual branches take 112.35, 105.47,
 107.90 and 112.76 seconds. This extends the earlier 117.74-second first-branch
-control. Exact real roots, complete source vectors and downstream categories
-remain separate obligations; no model is invoked. The finite quotient worker
-and watcher have ended.
+control. The finite quotient worker and watcher have ended.
+
+All four representatives now also have reversible square-free quartics, each
+with four rigorously isolated real roots and all 15 b/conjugate images. The
+first complete root experiment takes 157.68 seconds / 3,511,517,184 B RSS;
+the other three take 431.82 seconds / 5,688,213,504 B RSS, with zero swaps.
+Work keys `z15-real-roots-XIOgkrZG` and `z15-remaining-roots-G64227Qs`
+retain all sixteen exact source proposals. All eight cyclic automorphisms
+give four selected source-orbit groups of four; these are not sixteen
+categories or a category-count claim. Both root workers/watchers have ended.
+The first representative's four roots now pass strict persisted source
+acceptance, including a fresh reopen and two actual high-degree negative
+controls. These four sources occupy one source orbit, not four category
+classes. An untrusted degree-128 coefficient-field proposal supplies all 498
+source occurrences; the ordinary checker proves its embedding, replays every
+actual image/conjugate and evaluates all 271 original equations. Complete
+root/field/write/reopen/negative qualification takes 1,205.39 seconds, maximum
+RSS 5,553,291,264 B and zero swaps. The existing native artifact suite passes
+870 controls in 494.94 seconds. A first b-only degree-64 power basis failed
+full-span replay and produced no strict source; the corrected generator
+`b[2] + c` spans the full quotient and all four actual components have degree
+128. This is not a speedup comparison against the failed attempt.
+The [source-field report](docs/reports/z15-source-field-qualification-2026-09-10.md)
+records the exact boundary. Ordinary G0/G1 passes in 251.00 seconds, maximum
+RSS 2,895,167,488 B and zero swaps. The fixed worker and watcher have ended.
+No model or complete Z15 category has run. The other three representatives
+remain exact proposals. Next review coefficient extension and complete
+constructor cost: the fusion-path denominator is 271 N / 74,387 F / no R,
+with 19,541,250 ordinary scalar pentagon predicates, not an ETA.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

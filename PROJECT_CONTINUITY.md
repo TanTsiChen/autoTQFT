@@ -286,6 +286,11 @@ The large flat prototype corpus is claim-scoped history and laboratory code.
 It can remain when an exact claim or replay needs it, but it must not silently
 re-enter the live dependency graph. Retirement requires source-binding and
 artifact review, not file-count enthusiasm.
+Completed data does not require retaining its obsolete producer. The cyclic
+compiler retirement qualifies all ten actual historical source/F byte joins,
+ordinary complete verification, adverse controls and no-process history
+reading using the retained owners. Preserve those scientific obligations,
+not a second receipt-producing compiler or a compatibility wrapper.
 
 ### Prefer minimal scientific machinery
 

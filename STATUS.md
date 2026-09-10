@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **710 executable sources / 279,206 lines**:
-141 live-core / 43,589 lines and 569 claim-scoped / 235,617 lines. The public
+The current physical inventory is **707 executable sources / 278,424 lines**:
+141 live-core / 43,589 lines and 566 claim-scoped / 234,835 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
@@ -59,6 +59,13 @@ native implementation lines and 64 test lines, without another module.
 The subsequent category-v2 membership producer cut removes one executable
 file and 341 net source lines, preserving historical readers and current
 matrix/pair/partition consumers.
+The old seed-survivor compiler/CLI/test cut removes three more executable
+files and 782 net lines. The existing strict constructor reproduces all ten
+complete Z5 historical N/F presentations byte-for-byte; ordinary public
+verification, retained history and missing-zero-coordinate controls pass.
+G0/G1 passes in 285.80 seconds with zero swaps. The
+[whole-consumer report](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
+records the scope and measurements; no replacement compiler is introduced.
 The 300-source / 120,000-line ceilings
 remain unmet, including the independently owned full-chain additions.
 
@@ -1171,14 +1178,20 @@ Fourier/conjugation and norm accounting excludes eight representatives by
 checked contradictions; four retain five real coordinates and all 271
 original residuals, including all 225 cubics. This is a necessary source
 screen, not four sources or categories. Its 192 new controls pass in 38.6
-seconds. On `p1-q14-c1` only, the full cubic/conjugate audit additionally
-derives two real linear relations. A separate 117.74-second exact experiment
-checks a bijective three-coordinate substitution, both ideal containments
-and six quadratics' Groebner criterion, yielding a four-dimensional quotient.
-All 626 original/conjugate/norm-multiple inputs are accounted for. Peak RSS
-is 2,659,680,256 bytes with zero swaps. Real roots, complete source vectors,
-other surviving branches and downstream categories are not proved by this
-experiment; no model is invoked. Both finite cubic diagnostics have ended.
+seconds. The full cubic/conjugate audit now closes on all four surviving
+representatives: `p1-q14-c1`, `p2-q28-c3`, `p7-q8-c3`, `p11-q4-c1`.
+Each accounts for 626 original/conjugate/norm-multiple inputs, with 290
+distinct normalized rows and a checked rank-52 row space. Two certified real
+linear relations give a bijective five-to-three-coordinate substitution.
+Six quadratics pass both ideal containments and the Groebner criterion;
+the quotient has dimension four. No variable division discards zero strata.
+The complete four-branch run takes 443.54 seconds, maximum RSS 4,844,109,824
+bytes and zero swaps, from fixed `9d1babe1` in work key
+`z15-source-quotients-VNkEot2t`. Individual branches take 112.35, 105.47,
+107.90 and 112.76 seconds. This extends the earlier 117.74-second first-branch
+control. Exact real roots, complete source vectors and downstream categories
+remain separate obligations; no model is invoked. The finite quotient worker
+and watcher have ended.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

@@ -756,6 +756,14 @@ stages. GAP may support group, cohomology, orbit, or representation
 subproblems, but is not presumed to solve generic symbolic pentagon systems.
 Backend selection remains proposition- and fixed-workload-specific.
 
+Fresh cyclic source completion uses the strict invariant-artifact constructor
+through the existing Python completion/evidence owners. The old seed-survivor
+compiler, CLI and exclusive test are retired without an adapter. Historical
+compilation schemas and Python proved-parent/inventory readers remain: all ten
+complete Z5 source/F correspondences and recorded positive proof joins are
+qualified. Source completion is not ordinary category verification, and neither
+alone establishes generic matrix equivalence or a selected category partition.
+
 The claim-scoped scalar/A1 proposal boundary has one owner,
 `solver_verifier_proposal_adapters.py`: single-presentation F, per-F R,
 finite-domain F/R and A1 construction retain the same request/bundle and exact

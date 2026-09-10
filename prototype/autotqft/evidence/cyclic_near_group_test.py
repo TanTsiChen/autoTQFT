@@ -56,6 +56,30 @@ end
 '''
 
 
+COMPLETENESS_PROGRAM = r'''
+using JSON, Test
+include(joinpath(ARGS[1], "prototype/jl/src/Verify.jl"))
+document = JSON.parsefile(ARGS[2])
+@test (length(document["N"]),length(document["F"]),length(document["R"])) == (19,263,0)
+# An explicit zero is still a required coordinate, not sparse absence.
+zero_key = first(k for (k,v) in document["F"] if v == Dict("rat"=>Any[0,1]))
+missing = deepcopy(document)
+delete!(missing["F"],zero_key)
+empty_fusion = deepcopy(document)
+empty!(empty_fusion["N"]); empty!(empty_fusion["F"])
+mktempdir() do output
+    for (name,changed) in (("missing-zero",missing),("empty-fusion",empty_fusion))
+        path = joinpath(output,name*".json")
+        open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(changed)); end
+        outcome = first(Verify.verify_fusion_category_v2(path))
+        @test outcome != :PROVED
+        name == "missing-zero" && @test outcome == :INPUT_INCOMPLETE
+    end
+end
+println("COMPLETE_CYCLIC_INPUT_CONTROLS_PASS")
+'''
+
+
 def must_fail(callback):
     try:
         callback()
@@ -87,6 +111,14 @@ def main():
     for name in ("trivial", "primary", "conjugate"):
         result = EVIDENCE.run(root / (name + ".source.json"), root / name, environment=env)
         assert result["source_orbit"] == orbits[name]
+        spec_raw = (root / name / "spec.json").read_bytes()
+        spec = CI.loads_canonical_document(spec_raw)
+        assert tuple(len(spec[key]) for key in ("N", "F", "R")) == (
+            (5, 5, 0) if name == "trivial" else (19, 263, 0))
+        generation = CI.loads_canonical_document((root / name / "generation.json").read_bytes())
+        generation["general_matrix_pentagon_verifier_executed"] = True
+        must_fail(lambda: EVIDENCE.COMPLETION.validate_generation(
+            (root / name / "source.json").read_bytes(), spec_raw, generation))
         before = {p.relative_to(root / name): p.read_bytes()
                   for p in (root / name).rglob("*") if p.is_file()}
         with patch.object(EVIDENCE.COMPLETION, "complete", side_effect=AssertionError("reconstruction")), \
@@ -100,6 +132,9 @@ def main():
         assert before == {p.relative_to(root / name): p.read_bytes()
                           for p in (root / name).rglob("*") if p.is_file()}
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
+    subprocess.run(JuliaProcessRuntime.from_environment(env).command(
+        "-e", COMPLETENESS_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
+        root / "primary" / "spec.json"), env=env, check=True)
     with tempfile.TemporaryDirectory(prefix="cyclic-retention-controls-") as temporary:
         temp = Path(temporary)
         for name in ("source.json", "spec.json", "generation.json", "IDENTITY.json"):

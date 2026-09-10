@@ -143,8 +143,10 @@ enumeration closure.
    read. The fixed Z5 seed startup/resume/dispatch producer is also removed;
    its historical reader and common exact methods remain. The fixed Z5
    plan/proposal producer retirement also passes its full historical consumers
-   and ordinary gate. Continue whole-consumer cuts of the wider claim-scoped
-   corpus. Retain arbitrary-input
+   and ordinary gate. The fixed A1 level-one cross-path producer is also
+   retired after complete old/fresh family comparisons, wrong-category
+   controls and G0/G1. Next qualify the separate A1 levels-one-to-four fixed
+   producer cut, then continue the wider claim-scoped corpus. Retain arbitrary-input
    controls, historical failures and duplicates.
    Current whole-ring recovery is not part of these fixed-trial cuts. Neither
    reachability nor source count alone authorizes removal.

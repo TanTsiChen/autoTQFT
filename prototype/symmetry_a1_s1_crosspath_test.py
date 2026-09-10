@@ -2,6 +2,7 @@
 
 import copy
 import os
+from unittest import mock
 
 import jsonschema
 
@@ -24,6 +25,8 @@ def rejects(function, label, contains=None):
 def main():
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     manifest, _manifest_raw = CROSSPATH._manifest(repo)
+    release_root = os.path.join(repo, *CROSSPATH.RELEASE_ROOT_RELATIVE.split("/"))
+    original_bytes = CROSSPATH._tree_rows(release_root)
 
     # The solve manifest selects an N-only L0 leaf and a symmetry coordinate;
     # it contains no expected F/R table or target spine identity.
@@ -125,13 +128,24 @@ def main():
         "duplicate evidence key collapsed",
         "duplicate JSON key")
 
-    poisoned = {name: "forbidden" for name in (
-        set(CROSSPATH.BRAIDED.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"})}
-    rejects(
-        lambda: CROSSPATH._require_source_blind_environment(poisoned),
-        "external or prior-product input visible to category solve",
-        "forbidden inputs")
-    CROSSPATH._require_source_blind_environment({})
+    # Completed evidence does not need a fixed fresh producer or today's
+    # source hash. The explicit non-algebra read retains every original join.
+    with mock.patch.object(CROSSPATH.BRAIDED, "_replay_result",
+                           side_effect=AssertionError("unexpected fresh algebra")):
+        loaded = CROSSPATH._load_category_phase(evidence_root, fresh_replay=False, repo=repo)
+    assert loaded[1] == run and loaded[2] == spec and loaded[3] == result
+    source_path = os.path.join(evidence_root, CROSSPATH.CATEGORY_ROOT, "R2_001.json")
+    original_reader = CROSSPATH._file_bytes
+    def corrupted(path, label):
+        raw = original_reader(path, label)
+        return raw + b"\n" if path == source_path else raw
+    with mock.patch.object(CROSSPATH, "_file_bytes", side_effect=corrupted):
+        rejects(lambda: CROSSPATH._load_category_phase(evidence_root, fresh_replay=False, repo=repo),
+                "changed completed source", "artifact digest differs")
+    for name in ("solve_category", "compare_category_to_symmetry", "promote_campaign",
+                 "_install_bytes", "_write_document", "_clean_snapshot"):
+        assert not hasattr(CROSSPATH, name)
+    assert CROSSPATH._tree_rows(release_root) == original_bytes
 
     print(
         "symmetry A1 S1 cross-path test: PASS "

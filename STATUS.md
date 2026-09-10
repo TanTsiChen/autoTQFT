@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **698 executable sources / 276,281 lines**:
-141 live-core / 43,613 lines and 557 claim-scoped / 232,668 lines.
+The current committed inventory is **698 executable sources / 275,948 lines**:
+141 live-core / 43,613 lines and 557 claim-scoped / 232,335 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -66,6 +66,7 @@ them with wrappers:
 | Old category-v2 evidence/membership | 1 | 341 |
 | Cyclic survivor compiler | 3 | 782 |
 | Cyclic inventory, fixed evaluation and fixed proposal/calibration | 9 | 2,256 |
+| Fixed A1 level-one cross-path producer | 0 | 333 |
 
 The [compiler comparison](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
 reproduces all ten complete Z5 N/F presentations byte-for-byte.
@@ -76,6 +77,15 @@ The latest plan/proposal cut retains all 15 validation/reader function bodies,
 the current 27-function evaluation reader, common mathematics and whole-ring
 recovery. Focused controls and ordinary G0/G1 pass; the fixed test worker and
 watcher have ended. Detailed costs and failure controls stay in the report.
+
+The [A1 cross-path cut](docs/reports/a1-crosspath-producer-retirement-2026-09-10.md)
+removes ten fixed production helpers and retains all 25 reader/comparison
+function bodies. Both old and freshly produced complete N-only-ring results
+retain two F classes, four F/R classes and one A1 match; the full comparison
+bytes agree. Recorded reads forbid fresh category algebra, tampered source
+bytes reject, and all evidence bytes remain unchanged. The affected origin
+consumer and ordinary G0/G1 pass. The next A1 fixed-family producer cut is
+under development, separately from the pending Z15 native qualification.
 
 The GAP character/full-N mathematics and existing native constructors are
 unchanged. The existing GAP control directly exercises complete `Rep(S3)`,

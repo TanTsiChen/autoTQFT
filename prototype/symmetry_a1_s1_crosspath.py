@@ -1,9 +1,10 @@
-"""Governed category/symmetry cross-path replay for A1 level one.
+"""Read and scientifically replay the completed A1 level-one cross-path.
 
-The category phase receives only the released L0 ``R2_001`` fusion tensor.  It
-must finish and freeze its strict complete F/R evidence before the comparison
-phase imports or reads the A1 symmetry release.  The finite manifest contains
-no expected F table, R table, or spine identity.
+The recorded category phase received only the released L0 ``R2_001`` fusion
+tensor, then froze complete F/R evidence before comparison with A1. Preserve
+its complete inputs, coverage, exact identities and historical provenance.
+Fresh category/symmetry work uses the current stage owners, not a second fixed
+solve, resume, copy and release pipeline here.
 
 This closes one concrete dual-lane agreement proposition.  It is not a rank
 census, an expansion of the A1 family manifest, a unitarity proof, a novelty
@@ -17,8 +18,6 @@ import json
 import os
 import re
 import subprocess
-import sys
-import tempfile
 
 import braided_campaign as BRAIDED
 import canonical_identity as CI
@@ -163,34 +162,6 @@ def _repo_path(repo, relative, *, require_file=True):
     return path
 
 
-def _outside_repository(path, repo):
-    output = os.path.realpath(os.path.abspath(path))
-    root = os.path.realpath(os.path.abspath(repo))
-    if output == root or os.path.commonpath([root, output]) == root:
-        raise ValueError("cross-path work evidence must live outside the repository")
-    return output
-
-
-def _require_source_blind_environment(environment=None):
-    environment = os.environ if environment is None else environment
-    forbidden = set(BRAIDED.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
-    present = sorted(name for name in forbidden if name in environment)
-    if present:
-        raise ValueError(
-            "cross-path category phase sees forbidden inputs: " +
-            ", ".join(present))
-
-
-def _clean_snapshot(repo):
-    if _git(repo, "status", "--porcelain=v1", "--untracked-files=all"):
-        raise ValueError("cross-path execution requires a clean worktree")
-    snapshot = _git(repo, "rev-parse", "HEAD").decode("ascii").strip()
-    tree = _git(repo, "rev-parse", "HEAD^{tree}").decode("ascii").strip()
-    if _COMMIT.fullmatch(snapshot) is None or _COMMIT.fullmatch(tree) is None:
-        raise ValueError("cross-path snapshot is not a full Git identity")
-    return snapshot, tree
-
-
 def _validate_historical_snapshot(repo, snapshot, tree):
     if _COMMIT.fullmatch(str(snapshot)) is None or _COMMIT.fullmatch(
             str(tree)) is None:
@@ -201,46 +172,6 @@ def _validate_historical_snapshot(repo, snapshot, tree):
         repo, "rev-parse", snapshot + "^{tree}").decode("ascii").strip()
     if historical_tree != tree:
         raise ValueError("cross-path historical tree binding differs")
-
-
-def _install_bytes(path, raw):
-    directory = os.path.dirname(path)
-    os.makedirs(directory, exist_ok=True)
-    pending = path + ".pending-" + _sha256(raw)
-    if os.path.exists(path):
-        if os.path.islink(path) or _file_bytes(path, "resumed artifact") != raw:
-            raise ValueError("resumed cross-path artifact differs")
-        if os.path.exists(pending):
-            if os.path.islink(pending) or _file_bytes(
-                    pending, "resumed pending artifact") != raw:
-                raise ValueError("resumed pending cross-path artifact differs")
-            os.unlink(pending)
-        return _sha256(raw)
-    try:
-        with open(pending, "xb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-    except FileExistsError:
-        if os.path.islink(pending) or _file_bytes(
-                pending, "resumed pending artifact") != raw:
-            raise ValueError("resumed pending cross-path artifact differs")
-    try:
-        os.link(pending, path)
-    except FileExistsError:
-        if os.path.islink(path) or _file_bytes(path, "resumed artifact") != raw:
-            raise ValueError("resumed cross-path artifact differs")
-    os.unlink(pending)
-    directory_fd = os.open(directory, os.O_RDONLY)
-    try:
-        os.fsync(directory_fd)
-    finally:
-        os.close(directory_fd)
-    return _sha256(raw)
-
-
-def _write_document(path, document):
-    return _install_bytes(path, CI.canonical_bytes(document))
 
 
 def _manifest(repo):
@@ -429,73 +360,6 @@ def _validate_strict_result(result, spec, snapshot):
     return result
 
 
-def _artifact_rows(raw_run_root, result, spec_raw):
-    rows = [{
-        "file": CATEGORY_ROOT + "/" + result["ring"] + ".json",
-        "sha256": _sha256(spec_raw),
-        "source": None,
-        "raw": spec_raw,
-    }]
-    summary_path = os.path.join(raw_run_root, "run_summary.json")
-    summary, summary_raw = _json_file(
-        summary_path, "cross-path run summary")
-    _validate_run_summary(summary, result["ring"])
-    rows.append({
-        "file": CATEGORY_ROOT + "/run_summary.json",
-        "sha256": _sha256(summary_raw),
-        "source": summary_path,
-        "raw": summary_raw,
-    })
-    ring_root = os.path.join(raw_run_root, result["ring"])
-    for relative in _referenced_category_files(result):
-        source = os.path.realpath(os.path.join(ring_root, *relative.split("/")))
-        if os.path.commonpath([os.path.realpath(ring_root), source]) != os.path.realpath(
-                ring_root) or not os.path.isfile(source) or os.path.islink(source):
-            raise ValueError("cross-path referenced category artifact is unavailable")
-        raw = _file_bytes(source, "cross-path category artifact")
-        rows.append({
-            "file": CATEGORY_ROOT + "/" + result["ring"] + "/" + relative,
-            "sha256": _sha256(raw),
-            "source": source,
-            "raw": raw,
-        })
-    rows.sort(key=lambda row: row["file"])
-    if len({row["file"] for row in rows}) != len(rows):
-        raise ValueError("cross-path category artifact set repeats a path")
-    return rows
-
-
-def _run_document(
-        manifest, manifest_raw, snapshot, tree, origin, spec, artifact_rows):
-    document = {
-        "schema": RUN_SCHEMA,
-        "code_snapshot": snapshot,
-        "code_tree": tree,
-        "manifest": {
-            "file": MANIFEST_RELATIVE,
-            "sha256": _sha256(manifest_raw),
-            "id": manifest["id"],
-        },
-        "category_origin": origin,
-        "category_input_spec_sha256": _sha256(CI.canonical_bytes(spec)),
-        "category_artifacts": [
-            {"file": row["file"], "sha256": row["sha256"]}
-            for row in artifact_rows],
-        "solver_contract": {
-            "environment": copy.deepcopy(BRAIDED.FROZEN_SOLVER_ENVIRONMENT),
-            "ring_worker_count": 1,
-            "threads_per_worker": 1,
-            "operational_wall_time_seconds_per_ring": 0,
-            "aggregate_worker_tree_memory_envelope_gb": 0,
-            "ingest": False,
-        },
-        "phase_contract": copy.deepcopy(EXPECTED_PHASE_CONTRACT),
-        "resource_policy": copy.deepcopy(BRAIDED.RESOURCE_POLICY),
-    }
-    CI.canonical_bytes(document)
-    return document
-
-
 def _category_phase_expected_files(run):
     return {
         RUN_FILE,
@@ -618,82 +482,6 @@ def _load_category_phase(root, *, fresh_replay=True, allow_comparison=True,
     if actual != expected_files:
         raise ValueError("cross-path evidence file universe differs")
     return manifest, run, spec, result, replay
-
-
-def solve_category(output_root, *, repo=REPO):
-    """Freeze strict category evidence without importing the symmetry lane."""
-    _require_source_blind_environment()
-    snapshot, tree = _clean_snapshot(repo)
-    output_root = _outside_repository(output_root, repo)
-    if os.path.exists(os.path.join(output_root, RUN_FILE)):
-        manifest, run, _spec, _result, replay = _load_category_phase(
-            output_root, fresh_replay=True, allow_comparison=False, repo=repo)
-        if run["code_snapshot"] != snapshot:
-            raise ValueError("resumed cross-path evidence uses another snapshot")
-        return {"manifest": manifest, "run": run, "category_replay": replay}
-    if os.path.exists(output_root) and _actual_files(output_root):
-        raise ValueError("cross-path output root contains incomplete evidence")
-    parent = os.path.dirname(output_root)
-    os.makedirs(parent, exist_ok=True)
-    manifest, manifest_raw = _manifest(repo)
-    origin, spec = _category_origin(repo, manifest)
-    spec_raw = CI.canonical_bytes(spec)
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-a1-crosspath-category-", dir=parent) as temporary:
-        spec_path = os.path.join(temporary, spec["ring"] + ".json")
-        with open(spec_path, "wb") as handle:
-            handle.write(spec_raw)
-        raw_run_root = os.path.join(temporary, "run")
-        environment = BRAIDED.algorithm_environment(
-            code_snapshot=snapshot, threads_per_worker=1)
-        for name in set(BRAIDED.EXTERNAL_SOURCE_ENVIRONMENT) | {
-                "KB_DIR", "AUTOTQFT_DATA", "OUT"}:
-            environment.pop(name, None)
-        command = [
-            sys.executable,
-            os.path.join(repo, "prototype", "ring_pipeline.py"),
-            spec_path,
-            "--run", raw_run_root,
-            "--jobs", "1",
-            "--budget", "0",
-            "--mem-envelope-gb", "0",
-            "--no-ingest",
-        ]
-        completed = subprocess.run(
-            command, cwd=repo, env=environment,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            text=True, check=False)
-        if completed.returncode != 0:
-            lines = completed.stdout.strip().splitlines()
-            raise ValueError(
-                "cross-path category solver failed: " +
-                (lines[-1] if lines else "no diagnostic"))
-        result_path = os.path.join(
-            raw_run_root, spec["ring"], "ring_result.json")
-        result, _result_raw = _json_file(
-            result_path, "cross-path raw ring result")
-        _validate_strict_result(result, spec, snapshot)
-        replay = BRAIDED._replay_result(
-            result_path, snapshot, 1, repo=repo)
-        artifact_rows = _artifact_rows(
-            raw_run_root, result, spec_raw)
-        run = _run_document(
-            manifest, manifest_raw, snapshot, tree, origin, spec,
-            artifact_rows)
-        os.makedirs(output_root, exist_ok=True)
-        _write_document(os.path.join(output_root, RUN_FILE), run)
-        for row in artifact_rows:
-            _install_bytes(
-                os.path.join(output_root, *row["file"].split("/")),
-                row["raw"])
-        _write_document(
-            os.path.join(output_root, CATEGORY_REPLAY_FILE), replay)
-    # The independent replay above already ran against the raw producer tree.
-    # This pass checks only byte-preserving materialization; the comparison
-    # phase independently replays the frozen copy before reading A1.
-    _load_category_phase(
-        output_root, fresh_replay=False, allow_comparison=False, repo=repo)
-    return {"manifest": manifest, "run": run, "category_replay": replay}
 
 
 def _symmetry_target(repo, manifest):
@@ -892,28 +680,6 @@ def _build_comparison(root, manifest, run, spec, result, replay, *, repo=REPO):
     return document
 
 
-def compare_category_to_symmetry(output_root, *, repo=REPO):
-    """Read A1 only after the already frozen category phase validates."""
-    _require_source_blind_environment()
-    output_root = _outside_repository(output_root, repo)
-    manifest, run, spec, result, replay = _load_category_phase(
-        output_root, fresh_replay=True, allow_comparison=False, repo=repo)
-    comparison = _build_comparison(
-        output_root, manifest, run, spec, result, replay, repo=repo)
-    _write_document(os.path.join(output_root, COMPARISON_FILE), comparison)
-    persisted, _raw = _exact_json_file(
-        os.path.join(output_root, COMPARISON_FILE),
-        "written cross-path comparison", require_canonical=True)
-    if persisted != comparison:
-        raise ValueError("written cross-path comparison bytes differ")
-    # File-universe and byte checks are cheap.  Do not repeat the same exact
-    # algebra in this call: validate_campaign and promotion each own their
-    # explicit fresh scientific replay.
-    _load_category_phase(
-        output_root, fresh_replay=False, allow_comparison=True, repo=repo)
-    return comparison
-
-
 def validate_campaign(output_root, *, repo=REPO):
     output_root = os.path.realpath(os.path.abspath(output_root))
     manifest, run, spec, result, replay = _load_category_phase(
@@ -940,93 +706,6 @@ def _tree_rows(root):
 
 def _tree_digest(rows):
     return _sha256(CI.canonical_bytes(rows))
-
-
-def promote_campaign(output_root, *, repo=REPO):
-    """Freshly reproduce, compare scientific content, then publish once."""
-    _require_source_blind_environment()
-    snapshot, _tree = _clean_snapshot(repo)
-    output_root = _outside_repository(output_root, repo)
-    source_comparison = validate_campaign(output_root, repo=repo)
-    source_run, _raw = _exact_json_file(
-        os.path.join(output_root, RUN_FILE), "cross-path source run",
-        require_canonical=True)
-    if source_run["code_snapshot"] != snapshot:
-        raise ValueError("cross-path promotion source uses another snapshot")
-    parent = os.path.dirname(output_root)
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-a1-crosspath-fresh-", dir=parent) as fresh_root:
-        solve_category(fresh_root, repo=repo)
-        fresh_comparison = compare_category_to_symmetry(
-            fresh_root, repo=repo)
-        if (
-                fresh_comparison["scientific_projection"] !=
-                    source_comparison["scientific_projection"] or
-                fresh_comparison["scientific_projection_sha256"] !=
-                    source_comparison["scientific_projection_sha256"]):
-            raise ValueError("fresh cross-path solve changed scientific content")
-        source_rows = _tree_rows(output_root)
-        fresh_rows = _tree_rows(fresh_root)
-        attestation = {
-            "schema": PROMOTION_SCHEMA,
-            "code_snapshot": snapshot,
-            "source_evidence_artifact_set_sha256":
-                _tree_digest(source_rows),
-            "fresh_evidence_artifact_set_sha256":
-                _tree_digest(fresh_rows),
-            "scientific_projection_sha256":
-                fresh_comparison["scientific_projection_sha256"],
-            "checks": {
-                "fresh_category_solver_rerun_before_promotion": True,
-                "fresh_independent_category_replay_passed": True,
-                "fresh_symmetry_replay_passed": True,
-                "source_and_fresh_scientific_projections_equal": True,
-                "operational_timing_or_memory_not_used_as_scientific_input":
-                    True,
-                "product_ingest_performed": False,
-            },
-        }
-        release_root = os.path.join(
-            repo, *RELEASE_ROOT_RELATIVE.split("/"))
-        if os.path.exists(release_root):
-            raise ValueError("refusing to replace a cross-path release")
-        os.makedirs(release_root)
-        for row in fresh_rows:
-            raw = _file_bytes(
-                os.path.join(fresh_root, *row["file"].split("/")),
-                "fresh cross-path artifact")
-            _install_bytes(
-                os.path.join(release_root, "evidence", *row["file"].split("/")),
-                raw)
-        _write_document(
-            os.path.join(release_root, PROMOTION_FILE), attestation)
-        release_rows = _tree_rows(release_root)
-        release = {
-            "schema": RELEASE_SCHEMA,
-            "claim_grade": CLAIM_GRADE,
-            "code_snapshot": snapshot,
-            "manifest": {
-                "file": MANIFEST_RELATIVE,
-                "sha256": _sha256(_file_bytes(
-                    _repo_path(repo, MANIFEST_RELATIVE),
-                    "cross-path manifest")),
-            },
-            "evidence_root": "evidence",
-            "scientific_projection_sha256":
-                fresh_comparison["scientific_projection_sha256"],
-            "promotion_attestation_sha256": _sha256(CI.canonical_bytes(attestation)),
-            "artifact_set_sha256": _tree_digest(release_rows),
-            "artifacts": release_rows,
-            "checks": {
-                "release_written_only_after_fresh_reproduction": True,
-                "release_file_written_last": True,
-                "immutable_no_overwrite_writer": True,
-                "external_source_input_used": False,
-                "product_ingest_performed": False,
-            },
-        }
-        _write_document(os.path.join(release_root, RELEASE_FILE), release)
-    return validate_promoted_release(repo=repo)
 
 
 def validate_promoted_release(*, repo=REPO):
@@ -1108,42 +787,16 @@ def validate_promoted_release(*, repo=REPO):
 
 def main(arguments=None):
     parser = argparse.ArgumentParser(
-        description="governed A1 level-one category/symmetry cross-path")
+        description="read and scientifically replay the completed A1 cross-path")
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("solve", "compare", "validate", "promote"):
-        command = commands.add_parser(name)
-        command.add_argument("output_root")
+    commands.add_parser("validate").add_argument("output_root")
     commands.add_parser("release-validate")
     args = parser.parse_args(arguments)
-    if args.action == "solve":
-        result = solve_category(args.output_root)
-        output = {
-            "schema": result["run"]["schema"],
-            "code_snapshot": result["run"]["code_snapshot"],
-            "category_replayed": result["category_replay"]["replayed"],
-            "symmetry_release_read": False,
-        }
-    elif args.action == "compare":
-        comparison = compare_category_to_symmetry(args.output_root)
-        output = {
-            "schema": comparison["schema"],
-            "claim_grade": comparison["claim_grade"],
-            "unique_match_pair_ordinal":
-                comparison["unique_exact_joint_f_r_match_pair_ordinal"],
-        }
-    elif args.action == "validate":
+    if args.action == "validate":
         comparison = validate_campaign(args.output_root)
         output = {
             "schema": comparison["schema"],
             "claim_grade": comparison["claim_grade"],
-            "scientific_projection_sha256":
-                comparison["scientific_projection_sha256"],
-        }
-    elif args.action == "promote":
-        release, comparison = promote_campaign(args.output_root)
-        output = {
-            "schema": release["schema"],
-            "claim_grade": release["claim_grade"],
             "scientific_projection_sha256":
                 comparison["scientific_projection_sha256"],
         }

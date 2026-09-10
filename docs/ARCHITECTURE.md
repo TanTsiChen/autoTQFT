@@ -100,6 +100,11 @@ imports install no code and carry no phase/admission authority. The physical
 lattice contract and numerical input remain unchanged. The current handoff
 supports multiple explicit histories and original PDF references, not global knowledge search or autonomous
 program adoption; see the [construction research boundary](design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
+`proposal_check_program` owns the separate check-producing context, explicit
+subject task, confined calculations and existing scoped report output. Its
+generated checker remains unqualified; mathematical independence, adequacy
+and scientific acceptance require separate claim-selected qualification.
+It imports no whole proposer history and owns no model or numerical study.
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes

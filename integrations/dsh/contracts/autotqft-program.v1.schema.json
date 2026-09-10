@@ -43,7 +43,8 @@
     "symmetry",
     "lattice",
     "numerical",
-    "comparison"
+    "comparison",
+    "check"
    ]
   },
   "firewall_class": {
@@ -135,7 +136,8 @@
     "matrix-N/F/R",
     "lattice-model@v2",
     "finite-numerical-study",
-    "target-comparison"
+    "target-comparison",
+    "scoped-proposal-check"
    ]
   },
   "theorem_dependencies": {
@@ -246,7 +248,8 @@
       "not": {
        "enum": [
         "numerical",
-        "comparison"
+        "comparison",
+        "check"
        ]
       }
      }
@@ -345,20 +348,6 @@
      "output_profile": {
       "not": {
        "const": "lattice-model@v2"
-      }
-     },
-     "verbs": {
-      "items": {
-       "properties": {
-        "role": {
-         "not": {
-          "enum": [
-           "author",
-           "check"
-          ]
-         }
-        }
-       }
       }
      }
     }
@@ -508,7 +497,57 @@
       "not": {
        "const": "target-comparison"
       }
-     },
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "lattice",
+        "check"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "author",
+           "check"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "comparison",
+        "check"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
      "verbs": {
       "items": {
        "properties": {
@@ -518,6 +557,65 @@
          }
         }
        }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "check"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "literature_informed"
+     },
+     "output_profile": {
+      "const": "scoped-proposal-check"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "author",
+          "check",
+          "assess"
+         ]
+        },
+        "firewall_class": {
+         "enum": [
+          "none",
+          "literature_informed"
+         ]
+        }
+       }
+      },
+      "contains": {
+       "properties": {
+        "role": {
+         "const": "assess"
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "scoped-proposal-check"
       }
      }
     }

@@ -1,0 +1,58 @@
+/** Check-role transport control, not independent mathematical qualification. */
+import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+
+class CheckMock extends LlmAdapter {
+  step = 0
+  async resolveModel(provider, model) { return { provider, id: model, name: model } }
+  async *stream() {
+    const calls = []
+    const call = (verb, args) => calls.push([`autotqft_proposal_check_${verb}`, args])
+    switch (this.step++) {
+      case 0:
+        call('describe', {})
+        calls.push(['skill', { name: 'program-proposal-check' }])
+        call('read', { resource: 'inputs/claim.json' })
+        call('read', { resource: 'inputs/category.json' })
+        calls.push(['autotqft_numerical_study_describe', {}], ['autotqft_lattice_proposal_describe', {}])
+        break
+      case 1:
+        call('write', { name: 'checker.txt', text: 'print("bounded transport control")' })
+        break
+      case 2:
+        call('calculate', { code: 'checker.txt', inputs: [{ name: 'claim.json', resource: 'inputs/claim.json' }] })
+        break
+      case 3:
+        call('write', { name: 'report.json', text: JSON.stringify({ checks: [{
+          id: 'fixture', area: 'mechanism', status: 'not_checked', claim: 'No mathematical claim in this transport fixture.',
+          scope: 'Role isolation and report transport only.', findings: 'Generated checker qualification is outside this fixture.',
+        }], phase_assessment: 'not_assessed' }) })
+        break
+      case 4:
+        call('report', { report: 'report.json', checker: 'calculations/0001/code.txt',
+          evidence: ['calculations/0001/record.json', 'inputs/claim.json'] })
+        break
+      case 5:
+        call('write', { name: 'after.txt', text: 'Must be refused after report freeze.' })
+        break
+      default:
+        yield { type: 'block-start', index: 0, blockType: 'text' }
+        yield { type: 'text-delta', index: 0, text: 'Check-role transport complete; no scientific qualification.' }
+        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Complete.' } }
+        yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+        return
+    }
+    for (const [index, [name, args]] of calls.entries()) {
+      const id = ToolCallId(`check-producer-${this.step}-${index}`); const text = JSON.stringify(args)
+      yield { type: 'block-start', index, blockType: 'tool-call' }
+      yield { type: 'tool-call-delta', index, id, name, argumentsDelta: text }
+      yield { type: 'block-end', index, block: { type: 'tool-call', id, name, arguments: text } }
+    }
+    yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+    yield { type: 'finish', reason: { kind: 'tool-calls' } }
+  }
+}
+
+export const name = 'autotqft-mock-check-producer'
+export const inject = ['llm']
+export function apply(ctx) { ctx.llm.registerAdapter(['autotqft-mock'], new CheckMock()) }

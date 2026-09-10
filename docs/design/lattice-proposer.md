@@ -335,6 +335,26 @@ from that research decision.
 
 ## Independent proposal checks and revision
 
+The separate `proposal-check` role selects and produces checks for an explicit
+principle or model/source pair. Its prepared task contains the exact subject,
+a brief and selected references; it does not import the proposer's whole
+history or numerical context. `describe`, `read`, `write`, `calculate` and
+`report` are its only scientific tools. Calculations reuse the existing
+confined backend and preserve actual code, copied inputs, outputs and failures.
+The host freezes the existing scoped report with exact subject and checker
+source bindings. It adds no mathematical verifier or universal check selector.
+
+The generated checker and report remain unqualified until their actual claims
+and methods receive separate scientific qualification. A fresh context is
+not algorithmic independence, and a report schema is not a proof. Qualify
+useful positives, counterexamples and applicable transformations before
+reusing a generated checker or passing its results as independent feedback.
+An operator still selects the inputs and exposure; a `reference` filename
+cannot certify target blindness. The role supplies no numerical study, phase
+assessment, model proposal, code installation or DB admission. Its first
+scientific qualification follows the
+[check-production protocol](../reports/independent-check-production-protocol-2026-09-10.md).
+
 The existing `study_handoff check-feedback` command reopens the retained
 proposal and its category through public readers, checks each supplied report's
 model/source binding, and prepares a fresh lattice-proposer task. It runs no

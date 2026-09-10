@@ -48,7 +48,8 @@
       "proposing",
       "comparison",
       "numerical",
-      "comparison"
+      "comparison",
+      "check"
      ]
     },
     "source": {
@@ -113,7 +114,8 @@
         "symmetry",
         "lattice",
         "numerical",
-        "comparison"
+        "comparison",
+        "check"
        ]
       },
       "heavy": {
@@ -1195,6 +1197,67 @@
        ]
       }
      }
+    },
+    "proposal_check": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "ledger_artifact",
+      "report"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "report": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "const": "report.json"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
     }
    },
    "allOf": [
@@ -1445,6 +1508,67 @@
       "not": {
        "required": [
         "target_comparison"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "check"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "proposal_check"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "check"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "literature_informed"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "proposal_check"
        ]
       }
      }

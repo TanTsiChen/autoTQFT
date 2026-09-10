@@ -29,7 +29,7 @@ export interface WorkerVerb {
 export interface WorkerProgram {
   readonly name: string
   readonly version: string
-  readonly coordinate: 'category' | 'symmetry' | 'lattice' | 'numerical' | 'comparison'
+  readonly coordinate: 'category' | 'symmetry' | 'lattice' | 'numerical' | 'comparison' | 'check'
   readonly firewall_class: 'source_blind' | 'target_blind' | 'target_aware' | 'literature_informed'
   readonly constructor_state: 'exists' | 'proposal_only'
   readonly heavy: boolean

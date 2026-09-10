@@ -102,6 +102,10 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   const lattice = worker.programs.some(p => p.coordinate === 'lattice')
   const numerical = worker.programs.some(p => p.coordinate === 'numerical')
   const comparison = worker.programs.some(p => p.coordinate === 'comparison')
+  const checking = worker.programs.some(p => p.coordinate === 'check')
+  if (checking && (worker.programs.length !== 1 || worker.config.program !== 'proposal-check')) {
+    throw new Error('proposal checks must run as their own role, never in a program union')
+  }
   if (lattice && (worker.programs.length !== 1 || worker.config.program !== 'lattice-proposal')) {
     throw new Error('lattice proposal must run as its own role, never in a program union')
   }
@@ -111,7 +115,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   if (comparison && (worker.programs.length !== 1 || worker.config.program !== 'target-comparison')) {
     throw new Error('target comparison must run as its own role, never in a program union')
   }
-  if ((lattice || numerical || comparison) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
+  if ((lattice || numerical || comparison || checking) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
     throw new Error('category proposal slots, validation budgets and allocations do not apply to lattice authoring, numerical study or target comparison')
   }
   const allowed = new Set<string>([LIST_PROGRAMS_TOOL])
@@ -133,7 +137,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       }
       allowed.add(tool)
       if (verb.role === 'validate') validateTools.add(tool)
-      if (verb.role === 'propose' && !lattice && !numerical && !comparison) {
+      if (verb.role === 'propose' && !lattice && !numerical && !comparison && !checking) {
         proposeTools.add(tool)
         const max = (verb.parameters.properties as Record<string, { maximum?: number }> | undefined)?.slots?.maximum
         if (typeof max === 'number') verbMax = Math.max(verbMax, max)

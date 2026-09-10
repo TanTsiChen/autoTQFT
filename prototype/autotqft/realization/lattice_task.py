@@ -1,7 +1,9 @@
-"""Prepare a lattice proposer's read-only inputs through public category readers.
+"""Freeze explicit realization-role inputs; category export uses public readers.
 
 This is a local research-task snapshot, not a category or phase admission
 format. The operator selects sources; the agent can only read their snapshots.
+Independent-context check tasks bind a principle or model/source pair and do
+not require category data or import another role's complete history.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from autotqft.lattice.expressions import load
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
-         "construction_history", "construction_check", "research_policy"}
+         "construction_history", "construction_check", "research_policy", "check_subject"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
@@ -131,7 +133,7 @@ def read_task(root, *, role="lattice_proposer"):
     raw_manifest = manifest_path.read_bytes()
     manifest = load(manifest_path)
     if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
-            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison"} or
+            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison", "proposal_check"} or
             not isinstance(manifest["files"], list)):
         raise ValueError("Expected inputs for the selected research role.")
     files = {}
@@ -153,7 +155,11 @@ def read_task(root, *, role="lattice_proposer"):
             raw.decode("utf-8")
         files[name] = raw
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
-    if kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
+    if role == "proposal_check":
+        if (kinds.get("subject.json") != "check_subject" or kinds.get("brief.md") != "brief" or
+                not set(kinds.values()) <= {"brief", "reference", "check_subject"}):
+            raise ValueError("A check task contains an explicit subject, brief and selected references only.")
+    elif kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
         raise ValueError("A category input and research brief are required.")
     research_policy(manifest, files)
     return manifest, files, raw_manifest
@@ -161,7 +167,7 @@ def read_task(root, *, role="lattice_proposer"):
 
 def freeze_task(output, *, role, files):
     """Write text inputs and optional original PDF references for one role."""
-    if role not in {"lattice_proposer", "target_comparison"}:
+    if role not in {"lattice_proposer", "target_comparison", "proposal_check"}:
         raise ValueError("Unknown research role.")
     for name, (kind, raw) in files.items():
         artifact_name(name, allow_pdf=kind == "reference")

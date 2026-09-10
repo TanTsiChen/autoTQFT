@@ -85,6 +85,11 @@ interface WorkerLedger {
     analysis: { resource: string; sha256: string; byte_count: number } | null
     execution?: { job: string; request: { sha256: string; byte_count: number }; state: string; collection: { sha256: string; byte_count: number } | null }
   }
+  proposal_check?: {
+    input_binding: { sha256: string; byte_count: number }
+    calculations: Array<{ resource: string; sha256: string; byte_count: number }>
+    report: { resource: string; sha256: string; byte_count: number } | null
+  }
   target_comparison?: {
     input_binding: { sha256: string; byte_count: number }
     assessment: { resource: string; sha256: string; byte_count: number } | null
@@ -260,6 +265,8 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const lattice = program?.coordinate === 'lattice'
     const numerical = program?.coordinate === 'numerical'
     const comparison = program?.coordinate === 'comparison'
+    const checking = program?.coordinate === 'check'
+    if (checking && workerLedger.proposal_check === undefined) terminal = 'accounting_mismatch'
     if (lattice && workerLedger.lattice_proposal === undefined) terminal = 'accounting_mismatch'
     if (numerical && workerLedger.numerical_study === undefined) terminal = 'accounting_mismatch'
     if (comparison && workerLedger.target_comparison === undefined) terminal = 'accounting_mismatch'
@@ -329,7 +336,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const cpu = process.cpuUsage(cpuStart)
     const body = {
       authority: AUTHORITY,
-      run_kind: comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
+      run_kind: checking ? 'check' : comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
       driver: { name: '@autotqft/dsh-run-surface', version: config.bundleVersion, started_utc: startedUtc, tmux_session: config.tmuxSession === '' ? null : config.tmuxSession },
       source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: 'main-worktree', snapshot_root: null },
       dsh: {
@@ -347,7 +354,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
-        slots: lattice || numerical || comparison ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
+        slots: lattice || numerical || comparison || checking ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
         proposal_slots_used: policy.budget.proposal_slots_used, proposal_denials: policy.budget.proposal_denials,
         ...policy.allocation === null ? {} : {
           allocation: {
@@ -379,6 +386,10 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           analysis: workerLedger.numerical_study.analysis,
           ...workerLedger.numerical_study.execution === undefined ? {} : { execution: workerLedger.numerical_study.execution },
         },
+      },
+      ...!checking || workerLedger.proposal_check === undefined ? {} : {
+        proposal_check: { input_binding: workerLedger.proposal_check.input_binding,
+          report: workerLedger.proposal_check.report, ledger_artifact: 'worker/ledger.json' },
       },
       ...!comparison || workerLedger.target_comparison === undefined ? {} : {
         target_comparison: { ...workerLedger.target_comparison, ledger_artifact: 'worker/ledger.json' },

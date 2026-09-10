@@ -17,6 +17,7 @@
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
+ *        [--check-task prepared-root] (for --program proposal-check only)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
  * `--slots n` is a category run's proposal budget (default 4 in run mode, the S1
@@ -61,6 +62,7 @@ interface Args {
   latticeTask: string
   numericalTask: string
   comparisonTask: string
+  checkTask: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
@@ -71,7 +73,7 @@ function parse(argv: string[]): Args {
     mode: 'run', program: 'finite-symmetry', runRoot: '', route: process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
     model: process.env.AUTOTQFT_DSH_MODEL ?? '', effort: process.env.AUTOTQFT_DSH_EFFORT ?? '', port: '3080',
     retainedRoots: process.env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '',
+    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '', checkTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -96,6 +98,7 @@ function parse(argv: string[]): Args {
     else if (a === '--lattice-task') out.latticeTask = next()
     else if (a === '--numerical-task') out.numericalTask = next()
     else if (a === '--comparison-task') out.comparisonTask = next()
+    else if (a === '--check-task') out.checkTask = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -167,7 +170,7 @@ function copySkills(checkout: string, dshHome: string, program: string): void {
   mkdirSync(skillsTarget, { recursive: true })
   for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
     const selected = program === 'free-exploration'
-      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison'].includes(entry.name)
+      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-proposal-check'].includes(entry.name)
       : entry.name === `program-${program}`
     if (entry.isDirectory() && selected) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
   }
@@ -187,7 +190,13 @@ function main(): number {
   const lattice = args.program === 'lattice-proposal'
   const numerical = args.program === 'numerical-study'
   const comparison = args.program === 'target-comparison'
-  const separateRole = lattice || numerical || comparison
+  const checking = args.program === 'proposal-check'
+  const separateRole = lattice || numerical || comparison || checking
+  if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
+  }
+  if (!checking && args.checkTask !== '') { console.error('--check-task is only for proposal-check'); return 2 }
+  if (checking) args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
   if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
     console.error('lattice-proposal needs --mode run and --lattice-task; category slots, allocation and S1 do not apply'); return 2
   }
@@ -237,7 +246,7 @@ function main(): number {
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
-  const profile = comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const profile = checking ? 'autotqft-check' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
   const env: NodeJS.ProcessEnv = {
     ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', AUTOTQFT_CHECKOUT: checkout, AUTOTQFT_RUN_ROOT: runRoot,
     AUTOTQFT_PROGRAM: args.program, AUTOTQFT_DSH_ROUTE: args.route, AUTOTQFT_DSH_MODEL: args.model, AUTOTQFT_DSH_EFFORT: args.effort,
@@ -249,6 +258,8 @@ function main(): number {
   if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)
   else delete env.AUTOTQFT_NUMERICAL_TASK
   if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
+  if (checking) env.AUTOTQFT_CHECK_TASK = resolve(args.checkTask)
+  else delete env.AUTOTQFT_CHECK_TASK
   if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
   else delete env.AUTOTQFT_COMPARISON_TASK
   if (slots !== '') env.AUTOTQFT_SLOTS = slots

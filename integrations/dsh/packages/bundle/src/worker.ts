@@ -108,6 +108,7 @@ export default class AutotqftWorker extends Service {
       ...this.config.program !== 'lattice-proposal' || process.env.AUTOTQFT_LATTICE_TASK === undefined ? {} : { AUTOTQFT_LATTICE_TASK: process.env.AUTOTQFT_LATTICE_TASK },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_TASK === undefined ? {} : { AUTOTQFT_NUMERICAL_TASK: process.env.AUTOTQFT_NUMERICAL_TASK },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_EXECUTION === undefined ? {} : { AUTOTQFT_NUMERICAL_EXECUTION: process.env.AUTOTQFT_NUMERICAL_EXECUTION },
+      ...this.config.program !== 'proposal-check' || process.env.AUTOTQFT_CHECK_TASK === undefined ? {} : { AUTOTQFT_CHECK_TASK: process.env.AUTOTQFT_CHECK_TASK },
       ...this.config.program !== 'target-comparison' || process.env.AUTOTQFT_COMPARISON_TASK === undefined ? {} : { AUTOTQFT_COMPARISON_TASK: process.env.AUTOTQFT_COMPARISON_TASK },
       ...process.env.AUTOTQFT_IDENTITY_WALL_SECONDS === undefined ? {} : { AUTOTQFT_IDENTITY_WALL_SECONDS: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS },
       ...process.env.AUTOTQFT_RETAINED_ROOTS === undefined ? {} : { AUTOTQFT_RETAINED_ROOTS: process.env.AUTOTQFT_RETAINED_ROOTS },

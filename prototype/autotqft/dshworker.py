@@ -2,8 +2,8 @@
 
 Speaks newline-delimited JSON-RPC 2.0 on stdio.  Dispatches program verbs to
 ``autotqft.search.programs`` and validation to the public evidence bridge.
-Separate lattice-proposal and numerical-study sessions bind their respective
-realization-owned tools; neither is served in the category exploration union.
+Separate proposal, numerical, comparison and check-production sessions bind
+their realization-owned tools; none is served in the category exploration union.
 Category verbs return record ids, run-root paths, typed outcomes and identity
 status. The realization roles return only their scoped resources and results.
 Every result carries the untrusted authority literal; no verb can write
@@ -57,11 +57,11 @@ def _git(*args):
 
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
-                 numerical_execution=None):
+                 numerical_execution=None, check_task=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles are never included in the category exploration union.
-        if program in {"lattice-proposal", "numerical-study", "target-comparison"}:
+        if program in {"lattice-proposal", "numerical-study", "target-comparison", "proposal-check"}:
             entry = PROGRAMS.Program(_REPO / "integrations/dsh/programs" / program)
             self.registry = {program: entry}
         else:
@@ -78,6 +78,10 @@ class Worker:
             from autotqft.realization.numerical_program import Session
             self.numerical_session = Session(self.run_root, numerical_task, execution=numerical_execution)
             self.ledger["numerical_study"] = self.numerical_session.ledger
+        if program == "proposal-check":
+            from autotqft.realization.proposal_check_program import Session
+            self.check_session = Session(self.run_root, check_task)
+            self.ledger["proposal_check"] = self.check_session.ledger
         if program == "target-comparison":
             from autotqft.realization.comparison_program import Session
             self.comparison_session = Session(self.run_root, comparison_task)
@@ -225,7 +229,8 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_LATTICE_TASK"),
                     os.environ.get("AUTOTQFT_NUMERICAL_TASK"),
                     os.environ.get("AUTOTQFT_COMPARISON_TASK"),
-                    os.environ.get("AUTOTQFT_NUMERICAL_EXECUTION"))
+                    os.environ.get("AUTOTQFT_NUMERICAL_EXECUTION"),
+                    os.environ.get("AUTOTQFT_CHECK_TASK"))
     for line in _frames(stdin):
         line = line.strip()
         if not line:

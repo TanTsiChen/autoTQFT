@@ -856,6 +856,30 @@ the category value is transport-only, never a synthetic verifier receipt.
 
 ### Independent proposal-check feedback
 
+For a claim that needs check development, prepare a separate check-producing
+task. Select the subject and references explicitly; do not include prior
+independent answers or unrelated proposer/numerical context:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.proposal_check_program \
+  --principle "$CONSTRUCTION_PRINCIPLE" --brief "$CHECK_BRIEF" \
+  --reference method.txt="$PROPOSED_METHOD" --output "$CHECK_TASK"
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program proposal-check --check-task "$CHECK_TASK" --run-root "$CHECK_RUN" \
+  --route openai-codex --model <model-id> --effort <supported-effort>
+```
+
+For a lattice proposal, replace `--principle` with both `--model` and `--source`.
+The existing host selects a fresh check profile, scratch workspace and resource
+catalogue. The role receives no category slots, arbitrary-file or numerical
+execution tools. It writes confined calculations under `checks/calculations/`
+and one `checks/report.json`; the worker ledger and run manifest bind that
+report separately from proposals and numerical studies. An absent report is
+incomplete check production even if the host turn completes. Qualification of
+the generated mathematics remains required before using its report as
+independent scientific feedback. Keep source and negative controls alongside
+that qualification; no tool is installed by report creation.
+
 Produce independent checks outside the proposer, with explicit claims, finite
 scope and nonresults. For the previously reviewed honeycomb source only, the
 existing checker accepts a revised mechanical model:

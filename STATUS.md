@@ -62,9 +62,11 @@ actual fresh-session reuse. Thirty independent finite controls pass; a new
 qubit/qutrit instance and its failed-invariance modification are separately
 checked through their actual invocation and research decision. This qualifies
 one quarantined finite diagnostic, with no general yield, autonomous tool
-adoption or lattice/TQFT result. Independent-check selection and production
-remain claim-scoped development work; the generic handoff does not automate
-scientific review. The
+adoption or lattice/TQFT result. A separate check-producing role now connects
+explicit subjects, confined calculations and the existing scoped report.
+Its first [scientific qualification](docs/reports/independent-check-production-protocol-2026-09-10.md)
+is in progress; generated checks still require independent qualification.
+The generic handoff does not automate scientific review. The
 [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)

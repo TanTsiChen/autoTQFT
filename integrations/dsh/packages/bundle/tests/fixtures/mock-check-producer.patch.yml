@@ -1,0 +1,5 @@
+- insert:
+    - id: autotqft-mock-check-producer
+      name: ./mock-check-producer.js
+- id: agent-default-model
+  config: {provider: autotqft-mock, model: mock}

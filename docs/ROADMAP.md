@@ -523,7 +523,7 @@ The completed
    Broader arithmetic/size domains and ordinary source promotion require
    their own justification. Importing research still installs no code; general
    library infrastructure follows demonstrated reuse needs.
-3. **P0 next: strengthen independent B check production.**
+3. **P0 in progress: strengthen independent B check production.**
    Use the actual claims to improve independent check selection, executable
    checks and feedback through existing handoffs. Separate physical definition,
    source fidelity, algebraic mechanism, effective-model assumptions and phase
@@ -531,6 +531,10 @@ The completed
    diagnostic into independent positive evidence. The executable-method
    increment supplies checked cases and actual failures; selecting and
    producing their independent checks was still development-side work.
+   The separate check-producing role is connected. Complete its first
+   [claim-selected qualification](reports/independent-check-production-protocol-2026-09-10.md)
+   with withheld controls before treating generated checks as scientific
+   feedback. A second context or successful report transport is insufficient.
 4. **P1: reduce manual research preparation, then expand the cohort.** Let the
    proposer select applicable experience and qualified tools, a research
    question and an evidence-dependent next action. Qualify these decisions in

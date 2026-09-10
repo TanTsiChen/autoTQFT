@@ -14,6 +14,8 @@ numerical quality and phase evidence have separate authorities.
    `inputs/category.json`, supplied interpretation, and relevant references.
    The catalogue labels independent proposal checks, numerical feedback and
    target-aware analysis separately.
+   `describe` pages the catalogue with `offset`, `count`, `total_resources` and
+   `next_offset`; follow that continuation to inspect every supplied resource.
    Follow `next_offset` when a resource spans pages. Missing premises stay explicit.
    A feedback continuation exposes `previous` with its original record binding.
    For `previous.feedback_stage = proposal_checks`, read every required check,
@@ -92,8 +94,10 @@ questions. State how a new microscopic instance could be obtained and what
 would have to be checked. Do not force all research into this representation;
 ordinary notes, candidate models and scoped unsuccessful outcomes remain useful.
 
-`describe.construction_principles` lists available exact versions and current
-read identifiers for their dependencies. When history is supplied, use `recall`
+`describe.construction_research` reports the available principle count. `recall`
+lists or searches exact versions. Reading a selected principle at offset zero
+also returns `construction_principle`, with current read identifiers for every
+historical dependency and required check. When history is supplied, use `recall`
 to inspect the available principles and search for a relevant limitation or
 mechanism. An empty query lists all versions with pagination. Search requires
 every whitespace-separated term, case-insensitively, across that version's
@@ -112,7 +116,7 @@ its resource and your assessment, retaining failures and nonresults. Feedback
 checks that predecessor only. A changed version needs fresh checks. `reuse`
 requires a new applicability argument; transferring the record does not transfer
 its validity to another target, geometry or perturbative regime. Historical
-resource labels may change; use the current dependency identifiers in `describe`.
+resource labels may change; use the dependency identifiers returned by `read`.
 These records neither install a skill/program nor determine scientific DB
 admission. Principles and frameworks remain revisable research objects.
 Original PDF references can accompany imported history. Read their associated

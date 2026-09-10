@@ -154,17 +154,26 @@ class Session:
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 
 
-@verb()
+@verb({"offset": {"type": "integer", "minimum": 0},
+       "count": {"type": "integer", "minimum": 1, "maximum": 50}})
 def describe(params, session):
-    """List the complete read-only input/revision catalogue and editable drafts."""
+    """Page the read-only catalogue. Use recall for principles and read for their dependencies."""
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
+    resources = list(session.resources.items())
+    offset = params.get("offset", 0)
+    if offset > len(resources):
+        raise ValueError("Offset exceeds resource count.")
+    end = min(len(resources), offset + params.get("count", 25))
     return {
         "role": "lattice_proposer", "coordinate": "lattice",
         "resources": [{"resource": key, "kind": kinds.get(key, "research_material" if key.startswith("research/") else "proposal_record"),
-                       **binding(raw)} for key, raw in session.resources.items()],
+                       **binding(raw)} for key, raw in resources[offset:end]],
+        "total_resources": len(resources), "offset": offset,
+        "next_offset": end if end < len(resources) else None,
         "drafts": sorted(session.drafts),
         "predecessor": deepcopy(session.predecessor),
-        "construction_principles": deepcopy(session.principles),
+        "construction_research": {"total_principles": len(session.principles),
+            "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},
         "response_guidance": {
             "available_feedback_resources": [key for key in session.resources
                 if kinds.get(key) in {"blind_feedback", "target_aware_analysis", "proposal_check"}
@@ -242,7 +251,7 @@ def principle(params, session):
     if previous is not None:
         parent = next((p for p in session.principles if p["resource"] == previous), None)
         if parent is None:
-            raise ValueError("Select a construction principle from describe, not a model revision.")
+            raise ValueError("Select a construction principle from recall, not a model revision.")
     feedback = params["feedback"]
     provided = [f["resource"] for f in feedback]
     if (len(set(provided)) != len(provided) or
@@ -271,7 +280,7 @@ def principle(params, session):
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1}}, ("resource",))
 def read(params, session):
-    """Read a catalogue resource or drafts/NAME with explicit pagination and no omitted tail."""
+    """Page a resource or drafts/NAME; a principle's first page also maps its historical dependencies."""
     key = params["resource"]
     if key.startswith("drafts/"):
         raw = session._draft(key[len("drafts/"):])
@@ -290,9 +299,11 @@ def read(params, session):
     if offset > len(text):
         raise ValueError("Offset exceeds resource length.")
     end = min(len(text), offset + count)
+    principle = next((item for item in session.principles if item["resource"] == key), None)
     return {"resource": key, **binding(raw), "text": text[offset:end],
             "total_characters": len(text), "offset": offset,
-            "next_offset": end if end < len(text) else None}
+            "next_offset": end if end < len(text) else None,
+            **({"construction_principle": deepcopy(principle)} if principle is not None and offset == 0 else {})}
 
 
 @verb({"name": TEXT, "text": {"type": "string"},

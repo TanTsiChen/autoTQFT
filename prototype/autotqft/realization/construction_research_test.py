@@ -59,7 +59,7 @@ class ConstructionResearchTest(unittest.TestCase):
         initial = self.record(self.worker)
         original = dict(self.worker.lattice_session.resources)
         second = Worker(self.root / "second", "lattice-proposal", self.handoff(initial, [self.check(initial)]))
-        parent = second.dispatch("lattice-proposal.describe", {})["construction_principles"][0]
+        parent = second.dispatch("lattice-proposal.recall", {})["matches"][0]
         revised = self.record(second, predecessor=parent["resource"], decision="revise",
                               reason="Restrict the failed hypothesis to a narrower domain.",
                               feedback=[{"resource": parent["required_feedback"][0], "response": "Retain the failure; amend the scope."}])
@@ -69,7 +69,7 @@ class ConstructionResearchTest(unittest.TestCase):
         prepare_construction_task(next_task, base_task=self.base("reuse", target="a different transport target"),
                                   research_run=self.root / "second", principle=revised["resource"])
         third = Worker(self.root / "third", "lattice-proposal", next_task)
-        imported = third.dispatch("lattice-proposal.describe", {})["construction_principles"][0]
+        imported = third.dispatch("lattice-proposal.recall", {})["matches"][0]
         self.assertEqual(imported["decision"], "revise")
         reused = self.record(third, decision="reuse", predecessor=imported["resource"],
                              reason="The new instance needs its own applicability analysis.")
@@ -178,6 +178,14 @@ class ConstructionResearchTest(unittest.TestCase):
         found = worker.dispatch("lattice-proposal.recall", {"query": "MEDIATOR counterexample"})
         self.assertEqual(found["total_matches"], 1)
         parent = found["matches"][0]
+        read = worker.dispatch("lattice-proposal.read", {"resource": parent["resource"], "characters": 40})
+        view = read["construction_principle"]
+        self.assertEqual(view["sha256"], parent["sha256"])
+        for dependency in view["dependencies"]:
+            self.assertEqual(binding(worker.lattice_session.resources[dependency["resource"]])["sha256"],
+                             dependency["sha256"])
+        tail_read = worker.dispatch("lattice-proposal.read", {"resource": parent["resource"], "offset": read["next_offset"]})
+        self.assertNotIn("construction_principle", tail_read)
         check = parent["required_feedback"][0]
         self.assertIn(check, [r["resource"] for r in parent["matched_resources"]])
         self.assertEqual(json.loads(worker.lattice_session.resources[check])["checks"][0]["status"], "failed")
@@ -219,6 +227,24 @@ class ConstructionResearchTest(unittest.TestCase):
         for params in ({"offset": 3}, {"count": 21}, {"count": 0}):
             with self.subTest(params=params), self.assertRaises(WorkerRefused):
                 self.worker.dispatch("lattice-proposal.recall", params)
+
+    def test_resource_catalogue_pages_preserve_every_identifier_in_order(self):
+        self.record(self.worker)
+        resources = list(self.worker.lattice_session.resources)
+        found, offset = [], 0
+        while offset is not None:
+            page = self.worker.dispatch("lattice-proposal.describe", {"offset": offset, "count": 2})
+            self.assertEqual(page["total_resources"], len(resources))
+            self.assertEqual(page["construction_research"]["total_principles"], 1)
+            found.extend(item["resource"] for item in page["resources"])
+            offset = page["next_offset"]
+        self.assertEqual(found, resources)
+        end = self.worker.dispatch("lattice-proposal.describe", {"offset": len(resources)})
+        self.assertEqual(end["resources"], [])
+        self.assertIsNone(end["next_offset"])
+        for params in ({"offset": len(resources) + 1}, {"count": 51}, {"count": 0}):
+            with self.subTest(params=params), self.assertRaises(WorkerRefused):
+                self.worker.dispatch("lattice-proposal.describe", params)
 
     def test_original_pdf_and_extracted_text_survive_research_reuse(self):
         raw = b"%PDF-1.7\n\xff\x00 transport fixture, not a parsed or fetched paper"

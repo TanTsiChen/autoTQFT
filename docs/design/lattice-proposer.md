@@ -482,8 +482,9 @@ identical resource bytes are copied once. The new task can have a different targ
 The base task may already contain other selections. Repeated preparation
 appends exact versions and all their supplied checks without overwriting those
 selections; duplicate versions are refused, including checkless duplicates.
-`describe` exposes current read identifiers for historical dependencies without
-rewriting old records. Reuse needs a new applicability argument. It cannot
+`describe` pages the resource catalogue; `recall` lists or searches principles.
+Reading a selected principle at offset zero exposes its current dependency
+identifiers without rewriting old records. Reuse needs a new applicability argument. It cannot
 inherit the predecessor's check as evidence for changed claims or a new model.
 
 Independent feedback uses the existing scoped-check shape, with

@@ -22,8 +22,24 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Ren-Cang Li, [*Relative Perturbation Theory: (I) Eigenvalue and Singular Value Variations*](https://www.netlib.org/lapack/lawnspdf/lawn84.pdf), LAPACK Working Note 84.
 - **Pin:** January 1996 revision, inspected 2026-09-09; original note July 1994. The qualification evidence retains the consulted PDF bytes and digest.
 - **Locator:** Theorem 4.3 and equation (4.3), printed page 21, especially the spectral-norm specialization for ordered eigenvalues of two Hermitian matrices.
-- **Repository role:** supports the independent finite square-edge perturbation control. Exact physical term matching, stabilizer relations/ranks and a rational perturbation-norm upper bound establish a model-specific count below a fixed separating threshold when the bound separates the two bands. The solver receives no reference count.
+- **Repository role:** supports the independent finite square-edge qualification control and the live commuting-Pauli interval counter. Complete reference eigenvalue multiplicities and an exact rational perturbation-norm bound fix a physical count below a separating threshold. Live adaptive allocation may use that physical count; the earlier qualification control kept it external to the solver.
 - **Applicability:** the unperturbed model, complete finite Hilbert space, Hermiticity and norm bound must be checked. A nonseparating bound is inconclusive. Numerical returned-subspace residual estimates are separate from the exact count; neither supplies general ordered-index coverage, a bulk gap or a phase conclusion.
+
+### `Gottesman_stabilizer@quant-ph_9705052v1`
+
+- **Source:** Daniel Gottesman, [*Stabilizer Codes and Quantum Error Correction*](https://arxiv.org/abs/quant-ph/9705052).
+- **Pin:** arXiv:quant-ph/9705052v1; inspected PDF retained with the D qualification inputs.
+- **Locator:** Section 3.2, printed page 18: dimension of the simultaneous eigenspace of an Abelian Pauli stabilizer; Section 3.4 for the binary description.
+- **Repository role:** complete character enumeration for independent commuting Hermitian Pauli generators. Every character has multiplicity `2^(n-r)`; exact dependent-product signs remain part of the Hamiltonian.
+- **Applicability:** full finite qubit tensor products, exact rational coefficients, and a complete enumeration within the declared sector/workspace budget. Unsupported local factors and incomplete enumeration supply no count. A reference multiplicity alone is not a perturbed ground-state degeneracy.
+
+### `SLEPc_block_Rayleigh_Ritz@3.25.1`
+
+- **Source:** SLEPc developers, [Eigenvalue Problem Solver manual](https://slepc.upv.es/release/documentation/manual/eps.html); [STR-10, *Davidson Type Subspace Expansions for the Linear Eigenvalue Problem*](https://slepc.upv.es/release/_downloads/33b50dff48e2dd15691576f9b9d823d9/str10.pdf).
+- **Pin:** manual version 3.25.1 and inspected STR-10, retained with the D qualification inputs on 2026-09-09.
+- **Locator:** manual “Projection Methods,” equation (4), and “Selecting the Eigensolver”; STR-10 Sections 1 and 4 for residual expansion, bounded search spaces and thick restart.
+- **Repository role:** mathematical ingredients of the small NumPy/SciPy block residual search, with identity preconditioning and soft retention of the working Ritz block. This is not an SLEPc backend or a reproduction of its complete solver.
+- **Applicability:** complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 `zgemm` supplies conjugate BLAS products without tall-basis conjugation copies.
 
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 

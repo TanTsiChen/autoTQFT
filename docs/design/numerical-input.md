@@ -483,8 +483,11 @@ the role never relabels a partial frame as a complete spectrum. See the
 [pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
 Infinite-space projection, code authoring, controlled scaling,
 TEE, modular and chiral measurements need separately qualified numerical
-capabilities. The registered iterative route does not yet establish lowest-index
-or full multiplicity coverage, even when its block-stability checks pass.
+capabilities. The iterative route retains per-prefix subspace, exterior and
+interval-count evidence. Its adaptive fallback and count budgets are owned by
+the [D solver contract](first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence).
+Applicable exact interval counts plus numerical subspace checks do not imply
+coverage of every returned index or an exact ground-state degeneracy.
 
 The actual CLI composition control checks fresh skills/context, denial of
 other-role and filesystem tools, catalogue traversal and indirect-reference

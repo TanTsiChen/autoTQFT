@@ -95,6 +95,8 @@ prototype/autotqft/lattice/render.py,live-core
 prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
+prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped
+prototype/autotqft/realization/block_ritz.py,live-core
 prototype/autotqft/realization/category_handoff.py,live-core
 prototype/autotqft/realization/category_handoff_test.py,claim-scoped
 prototype/autotqft/realization/category_input.py,live-core
@@ -129,6 +131,8 @@ prototype/autotqft/realization/numerical_jobs_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
 prototype/autotqft/realization/partial_study_test.py,claim-scoped
+prototype/autotqft/realization/pauli_count.py,live-core
+prototype/autotqft/realization/pauli_count_test.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core
 prototype/autotqft/realization/proposal_check_feedback_test.py,claim-scoped
 prototype/autotqft/realization/reference_study.py,claim-scoped

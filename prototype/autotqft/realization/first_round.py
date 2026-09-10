@@ -21,7 +21,8 @@ from autotqft.realization.dense_reference import spectral_prefixes
 DEFAULT = {"version": 1, "multiplet_ratio_max": 0.1, "max_probe_elements": 1_000_000}
 LOW_ENERGY_DEFAULTS = {"max_iterations": 200, "seed": 0, "exterior_levels": 2,
                        "independent_starts": 2, "subspace_tolerance": 1e-5,
-                       "chunk_rows": 65536, "block_padding": 0,
+                       "chunk_rows": 65536, "block_padding": 0, "solver": "adaptive",
+                       "subspace_max_basis": 128, "count_max_sectors": 262144,
                        "allow_empirical_observables": False}
 LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
     "required": ["dense_pilot_max_dimension", "initial_count", "max_count", "memory_bytes"],
@@ -30,6 +31,9 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
          "max_iterations", "exterior_levels", "chunk_rows", "minimum_count")},
         "seed": {"type": "integer", "minimum": 0},
         "block_padding": {"type": "integer", "minimum": 0},
+        "solver": {"enum": ["lobpcg", "adaptive"], "type": "string"},
+        "subspace_max_basis": {"type": "integer", "minimum": 2},
+        "count_max_sectors": {"type": "integer", "minimum": 0},
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
         "allow_empirical_observables": {"type": "boolean"}}}
@@ -146,11 +150,12 @@ def method_request(document, numeric_policy, pilots=()):
         result["availability"] = "minimum_window_exceeds_allocation"
     if memory is not None and "availability" not in result:
         try:
-            from autotqft.realization.low_energy import matrix_free_storage_estimate
+            from autotqft.realization.low_energy import matrix_free_storage_estimate, matrix_free_working_count
         except ImportError:
             result["availability"] = "optional_low_energy_runtime_unavailable"
             return result
-        working = options["initial_count"] + options["block_padding"]
+        working = matrix_free_working_count(options["initial_count"],
+            block_padding=options["block_padding"], solver=options["solver"])
         if 5 * working > dimension:
             result["availability"] = "initial_working_block_requires_dense_fallback"
             return result
@@ -222,23 +227,24 @@ def screen(summary, policy, *, allow_empirical=False):
         raise ValueError("A finite allocation ratio strictly between zero and one is required.")
     e = summary["energies"]
     quality = summary["quality"]
-    if summary.get("method") == "scipy.sparse.linalg.lobpcg_matrix_free_block":
-        from autotqft.realization.low_energy import observed_prefixes
+    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
+    if summary.get("method") in MATRIX_FREE_METHODS:
+        from autotqft.realization.low_energy import empirical_prefixes
         passed = quality["status"] == "passed_returned_pair_checks"
         if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
             raise ValueError("Matrix-free observations cannot claim indexed coverage.")
-        stable = (passed and summary["window"]["status"] == "empirically_stable" and
-                  quality.get("stability", {}).get("status") == "passed")
-        conversion = summary["costs"]["operator"]["conversion_operator_norm_error_estimate"]
-        rows = observed_prefixes(e, quality, conversion, ratio_limit) if passed else []
+        rows = empirical_prefixes(summary, ratio_limit=ratio_limit) if passed else []
+        stable = any(row["empirical_eligible"] for row in rows)
         for row in rows:
             row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
-                       probe_allocation=bool(allow_empirical and stable and row["diagnostic_candidate"] and
-                                             row["q"] in summary["window"]["diagnostic_candidates"]))
+                       probe_allocation=bool(allow_empirical and row["empirical_eligible"]))
         return {"status": "partial_spectrum" if passed else "failed_returned_pair_checks",
                 "policy": deepcopy(policy), "prefixes": rows,
                 "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
+                "stable_subspace_q": [row["q"] for row in rows
+                                      if row.get("evidence", {}).get("subspace_status") == "empirically_stable"],
                 "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
+                "interval_count_evidence": quality.get("interval_count_evidence"),
                 "prefix_basis": "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
                 "window": summary["window"], "ground_state_degeneracy": None,
                 "scope": "returned-frame diagnostics; omitted lowest indices and multiplicities remain unresolved"}
@@ -362,7 +368,8 @@ def size_comparison(attempts, schedule, document=None):
     computed = [item for item in attempts if item.get("screen") is not None and
                 item["status"] == "computed" and item["size_role"] == "spectrum"]
     requested = [row for row in schedule if row["size_role"] == "spectrum"]
-    qs = sorted({q for item in computed for q in item["screen"]["candidate_q"]})
+    qs = sorted({q for item in computed for q in
+                 [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", [])]})
     return {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
             "requested_spectrum_sizes": len(requested), "computed_spectrum_sizes": len(computed),
             "size_coverage": ("not_requested" if not requested else "declared_sizes_completed"
@@ -380,7 +387,8 @@ def size_comparison(attempts, schedule, document=None):
                  **{key: item["screen"]["prefixes"][q-1][key]
                     for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
                                 "splitting_plus_error", "exterior_gap_minus_error",
-                                "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation")
+                                "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation",
+                                "evidence")
                     if key in item["screen"]["prefixes"][q-1]}}
                 for item in computed if q <= len(item["screen"]["prefixes"])],
                 "missing_points": [{"shape": row["instance"]["shape"],
@@ -441,7 +449,9 @@ def guide(session):
     facts = {"two_spatial_dimensions": len(session.document["instance"]["shape"]) == 2, "qualified_states": qualified,
              "covered_candidate_subspace": bool(latest and latest["candidate_q"] and
                                                    latest.get("lowest_indices_checked", True))}
-    compact = [{**item, "screen": {k: v for k, v in item["screen"].items() if k != "prefixes"}
+    compact = [{**item, "screen": {**{k: v for k, v in item["screen"].items() if k != "prefixes"},
+                                  "prefix_evidence": [{"q": r["q"], **r["evidence"]}
+                                                      for r in item["screen"]["prefixes"] if "evidence" in r]}
                 if item["screen"] else None} for item in attempts]
     report = {"definition": definition(policy, session.policy.get("low_energy")), "instance_schedule": scheduled, "attempts": compact,
               "size_comparison": size_comparison(attempts, scheduled, session.document), "conditional_observations": conditional_requests(facts),

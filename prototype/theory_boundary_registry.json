@@ -2778,11 +2778,13 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Low-energy block solves and returned-frame reopening require explicit memory and iteration allocations; resource refusal supplies no spectral or phase verdict.",
-      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. Failed block solves can grow within the same explicit count and memory allocation; failed states remain rejected. An optional minimum_count requests a larger observed window before stopping at a stable smaller candidate, without certifying unseen indices or imposing a physical cutoff. The matrix-free archive reader checks its array workspace before loading states. Estimates are not reservations or portable peak bounds; the qualified execution backend separately measures actual resource use.",
+      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. The adaptive policy budgets automatic auxiliary width, native iterations and a bounded block residual-search fallback. Failed frames stay rejected; individually qualified candidate subspaces may stop within a declared observation floor while other prefixes remain unresolved. Exact Pauli interval counts enumerate their entire reference-character denominator or return unavailable; no sampled count is accepted. The matrix-free archive reader checks workspace before loading states. Estimates are not reservations or portable peak bounds; C measures actual resource use.",
       "locations": [
         "prototype/autotqft/realization/low_energy.py",
         "prototype/autotqft/realization/low_energy_run.py",
-        "prototype/autotqft/realization/matrix_free.py"
+        "prototype/autotqft/realization/matrix_free.py",
+        "prototype/autotqft/realization/block_ritz.py",
+        "prototype/autotqft/realization/pauli_count.py"
       ],
       "source_tokens": [
         {
@@ -2800,6 +2802,14 @@
         {
           "path": "prototype/autotqft/realization/matrix_free.py",
           "token": "Matrix-free action workspace exceeds its planning allocation."
+        },
+        {
+          "path": "prototype/autotqft/realization/low_energy.py",
+          "token": "residual_search_workspace_unavailable"
+        },
+        {
+          "path": "prototype/autotqft/realization/pauli_count.py",
+          "token": "Complete commuting-reference character count exceeds its allocation."
         }
       ],
       "controls": [],
@@ -2813,7 +2823,11 @@
         "nonconvergence and nonfinite output remain retained failures",
         "empirical block stability does not establish lowest-index coverage",
         "failed small blocks expand without admitting failed states",
-        "a requested minimum window prevents premature stopping at a smaller candidate"
+        "a requested minimum window prevents premature stopping at a smaller candidate",
+        "automatic auxiliary columns and fallback search bases obey their declared allocations",
+        "complete interval counts detect a stable omitted ground partner",
+        "failed or unavailable counts cannot promote any returned index",
+        "candidate subspaces retain separate exterior and count evidence"
       ]
     },
     {

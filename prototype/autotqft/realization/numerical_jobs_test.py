@@ -158,6 +158,46 @@ class JobsTest(unittest.TestCase):
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
             jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
 
+    def test_preview_does_not_admit_or_retry_a_job_after_headroom_changes(self):
+        task = self.root / "requested-task"
+        numerical.prepare_task(self.source, task, POLICY)
+        original = numerical.task_inputs(task)
+        with patch.object(execution, "host_headroom", return_value={
+                "threads": 2, "available_memory_bytes": 256 * MIB, "observed_at": 1.0}):
+            report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
+        self.assertEqual(report["status"], "planned")
+        planned, receipt, job = self.prepare("planned", policy=report["policy"],
+                                             memory=report["allocation"]["memory_bytes"])
+        job_root = self.pool.root / "jobs" / job
+        self.assertFalse((job_root / "reservation.json").exists())
+        initial = self.worker("initial", planned, receipt)
+        with patch.object(execution, "host_headroom", return_value={
+                "threads": 2, "available_memory_bytes": 128 * MIB, "observed_at": 2.0}):
+            initial.dispatch("numerical-study.submit", {})
+        original_result = (job_root / "result.json").read_bytes()
+        result = self.pool.collect(job)["result"]
+        self.assertEqual(result["state"], "RESOURCE_REFUSED")
+        self.assertEqual(result["request"], json.loads(receipt.read_bytes())["request"])
+        self.assertEqual(result["outputs"], {})
+        fresh = self.worker("fresh", planned, receipt)
+        # Restored headroom cannot change the retained refusal into a new attempt.
+        with patch.object(execution, "host_headroom", return_value={
+                "threads": 2, "available_memory_bytes": 512 * MIB, "observed_at": 3.0}):
+            fresh.dispatch("numerical-study.submit", {})
+        collected = fresh.dispatch("numerical-study.collect", {})
+        self.assertFalse(collected["computation_collected"])
+        self.assertEqual(fresh.numerical_session.runs, {})
+        self.assertIsNone(fresh.dispatch("numerical-study.guide", {})["next"])
+        with self.assertRaises(WorkerRefused):
+            fresh.dispatch("numerical-study.analyze", {
+                "observations": "none", "limitations": "resource refusal", "next_questions": "new allocation"})
+        self.assertEqual((job_root / "result.json").read_bytes(), original_result)
+        self.assertFalse((job_root / "dispatch.json").exists())
+        self.assertFalse((job_root / "reservation.json").exists())
+        self.assertFalse(self.pool.inspect(job)["reservation_held"])
+        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [job_root])
+        self.assertEqual(numerical.task_inputs(task), original)
+
     def test_history_survives_computation_and_a_subsequent_history_transfer(self):
         task, receipt, job = self.prepare()
         worker = self.worker("first", task, receipt)

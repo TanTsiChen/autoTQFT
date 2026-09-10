@@ -8,7 +8,7 @@ assigns development ownership and explains how to deliver and close a change.
 The earlier C implementation instructions remain in this file's Git history
 and its [qualification report](reports/numerical-execution-backend-qualification-2026-09-09.md).
 
-## Objective and active owners
+## Objective and allocation
 
 The scientific objective is to propose a lattice Hamiltonian whose low-energy
 theory realizes a rigorously verified category's qualified TQFT interpretation,
@@ -17,12 +17,28 @@ interpretation unresolved, including evidence for another admissible theory.
 Known verified categories suffice. Complete rank/ring enumeration and
 new-category discovery do not block this work.
 
-| Work | Current development branch | Ownership |
+| Session | Current development branch | Ownership |
 | --- | --- | --- |
-| Full-chain integration and F studies | `research/fullchain-ed-studies` | The integration session owns shared numerical/proposal consumers, reconciliation, integrated qualification and the next reviewable publication. It preserves E's completed research episodes while advancing F. |
-| D numerical methods | `research/low-energy-manifolds` | The D session owns solver, candidate-subspace and spectral-coverage changes, their bounded controls and a source-bound delivery. Shared policy/history/execution changes are proposed for integration. |
-| C compatibility review | `review/c-df-execution` | A temporary review task checks the delivered D increment against F resource planning and C execution/collection. It separates inherited D code from its own controls and findings. It does not become another integration branch. |
-| G proposer capability | Assigned by the integration session when a concrete task is selected | Continue from reviewed integrated source. The old proposer checkout is a retained delivery source, not the current integration owner. A separate branch is warranted only for an independently assigned task. |
+| Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
+| Full-chain | `research/fullchain-ed-studies` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
+| Numerical methods | `research/low-energy-manifolds` for the current D task | Solvers, convergence, spectral coverage, mathematical reductions of numerical problems and numerical performance. Maintain C execution/resource/lifetime capabilities here after the temporary C task closes. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
+
+These are development assignments. The full-chain session frames research
+questions and connects F workflows; isolated numerical roles select concrete
+sizes and methods, schedule work, and perform initial analysis from allowed
+physical inputs and blind history. Target-aware comparison follows that frozen
+analysis. A context-bearing development session cannot substitute for a blind
+scientific role. No central runtime agent is required by this arrangement.
+Research questions and target-aware development context are not extra
+free-text numerical inputs. Qualified deterministic policies may make their
+declared adaptive choices without an LLM at each step.
+
+`review/c-df-execution` is the temporary C compatibility handoff for the current
+D increment. It separates inherited D code from its own controls and findings.
+After receiving acceptance, retain its evidence and close its independent
+development role. Further execution-method work belongs to the numerical
+methods session; the full-chain session retains shared-consumer integration.
+An additional branch/session is used only for an independently assigned task.
 
 Concurrent category/TQFT development stays separately owned. Locate its active
 checkout through Git metadata and follow the
@@ -73,11 +89,15 @@ attribution, historical-read limits and the private raw-request boundary when
 reviewing D. The old `fix/numerical-execution-provenance` source is a completed
 delivery; its branch head alone does not contain that uncommitted correction.
 
-The pending D delivery and C compatibility review share numerical files.
-Compare C's review changes against its declared D baseline, then review the
-combined result on the active integration branch. Do not transfer the D patch
-twice or accept C's entire dirty tree as a separate implementation. D method
-qualification and C execution compatibility have separate completion evidence.
+The [adaptive D delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md)
+and [C compatibility review](reports/c-adaptive-execution-compatibility-2026-09-10.md)
+are accepted on the integration branch. C contributes two test overlays and a
+report over the exact D baseline; the inherited D implementation is transferred
+once. The [receiving review](reports/adaptive-study-integration-2026-09-10.md)
+records source comparisons, affected consumers and unchanged historical reads.
+These bounded deliveries are closed. Further C/D work starts from the accepted
+shared baseline in the numerical-methods session, with a separately selected
+proposition; their qualification does not complete F.
 
 F retains its qualified resource preflight, working-column accounting,
 geometry/size requests, original failures and frozen blind analyses. Further
@@ -94,7 +114,7 @@ The following earlier branches no longer select new full-chain development:
 | --- | --- |
 | `integration/category-realization-loop`, `research/proposer-algebra-ablation` | Earlier full-chain/E/G delivery sources. Their inherited dirty files require comparison with the accepted publication snapshots, not a new wholesale merge. |
 | `research/numerical-execution`, `research/low-energy-ed` | Original C and D delivery sources, superseded for development by the current owners above. |
-| `fix/numerical-execution-provenance` | Original source of the correction already accepted by the active integration branch. |
+| `fix/numerical-execution-provenance`, `review/c-df-execution` | Completed C correction and compatibility-review sources accepted by the active integration branch. |
 | `integration/fullchain-checkpoint-20260909`, `integration/theory-publication-20260909`, `integration/lattice-contract-main`, `integration/category-lattice-ed` | Historical publication/review checkpoints already included in local main. |
 
 Retiring a development role does not make its directory disposable. An old

@@ -141,7 +141,11 @@ sizes; the numerical-policy memory ceiling also covers dense preflight.
 `dense_reference` and `low_energy` own their representation-specific estimates.
 This connection does not choose scientific shape families or forecast runtime.
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
-reviewed D action, solver and original returned-state archive. The optional
+D action, adaptive solver and original returned-state archive. `block_ritz`
+owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
+commuting-reference interval counts with separate numerical subspace joins.
+Both use the physical tensor compiler; neither owns scheduling or target data.
+The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from
 blind history; the solver owns subsequent expansion. Optional auxiliary

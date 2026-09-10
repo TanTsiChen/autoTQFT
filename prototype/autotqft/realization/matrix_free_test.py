@@ -24,6 +24,22 @@ def physical(name):
     return low.prepare_numerical_input(load(EXAMPLES / (name + ".json")))
 
 
+def checked_boundary_result():
+    """Retained tiny-field frame with failed, finite larger-block controls."""
+    doc = load(EXAMPLES / "edge-qubits.json")
+    doc["instance"]["parameters"].update(hx={"rational": [1, 10000]}, hz={"rational": [7, 100000]})
+    reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+    def spoiled_exterior(operator, initial, **kwargs):
+        k = initial.shape[1]
+        states = reference.states[:, :k].copy()
+        if k > 4:
+            states[:, -1] = (states[:, -1] + reference.states[:, -1]) / np.sqrt(2)
+        return reference.energies[:k].copy(), states, [np.zeros(k)]
+    with patch.object(low, "lobpcg", side_effect=spoiled_exterior):
+        result = low.solve_matrix_free(doc, **OPTIONS, minimum_count=8)
+    return result, reference
+
+
 class MatrixFreeTest(unittest.TestCase):
     def test_complete_action_and_block_action_match_reference(self):
         for name in ("binary-cell", "square-fermion", "edge-qubits"):
@@ -178,6 +194,78 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(result.quality["coverage"], "unresolved")
         self.assertEqual(low.prefixes(result.summary(), ratio_limit=.1)["prefixes"], [])
         self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
+
+    def test_prefix_comparison_separates_internal_rotations_and_remote_excitations(self):
+        e = np.array([0., 1e-6, 2e-6, 3e-6, 1., 1.1, 2., 3.])
+        v = np.eye(10, dtype=complex)[:, :8]
+        other_e, other_v = e.copy(), v.copy()
+        other_e[-1] += 1
+        theta = 1e-3
+        other_v[:, :2] = v[:, :2] @ np.array([[np.cos(theta), -np.sin(theta)],
+                                             [np.sin(theta), np.cos(theta)]])
+        report = low.compare_frames(e, v, other_e, other_v, [1, 4],
+                                    tolerance=1e-8, subspace_tolerance=1e-5)
+        self.assertFalse(report["spectrum_agrees"])
+        self.assertFalse(report["prefixes"][0]["passed"])
+        self.assertTrue(report["prefixes"][1]["passed"])
+        self.assertTrue(report["prefixes"][1]["exterior_spectrum_agrees"])
+        other_e[4] += .1
+        report = low.compare_frames(e, v, other_e, other_v, [4],
+                                    tolerance=1e-8, subspace_tolerance=1e-5)
+        self.assertTrue(report["prefixes"][0]["passed"])
+        self.assertFalse(report["prefixes"][0]["exterior_spectrum_agrees"])
+
+    def test_residual_margin_uses_only_the_prefix_and_its_boundary(self):
+        e = [0., .001, .002, .003, 1., 2., 3.]
+        quality = {"residuals": [1e-10] * 6 + [.5]}
+        legacy = low.observed_prefixes(e, quality, 0, .1)
+        local = low.observed_prefixes(e, quality, 0, .1, residual_scope="prefix_and_first_exterior")
+        self.assertFalse(legacy[3]["diagnostic_candidate"])
+        self.assertTrue(local[3]["diagnostic_candidate"])
+        quality["residuals"][4] = .5
+        self.assertFalse(low.observed_prefixes(e, quality, 0, .1,
+                                              residual_scope="prefix_and_first_exterior")[3]["diagnostic_candidate"])
+
+    def test_failed_expansion_checks_retained_boundary_without_accepting_failed_states(self):
+        result, reference = checked_boundary_result()
+        self.assertEqual(len(result.energies), 4)
+        self.assertEqual(result.window["status"], "unresolved")
+        np.testing.assert_array_equal(result.states, reference.states[:, :4])
+        boundary = result.quality["stability"]["observed_prefixes"][3]["evidence"]
+        self.assertEqual(boundary["subspace_status"], "empirically_stable")
+        self.assertEqual(boundary["exterior_status"], "missing_exterior_level")
+        self.assertEqual(boundary["lowest_index_coverage"], "unresolved")
+        self.assertFalse(boundary["empirical_candidate"])
+        failed = [a for a in result.attempts if a["status"] == "failed_returned_pair_checks"]
+        self.assertEqual([a["requested_count"] for a in failed], [8, 12])
+        self.assertTrue(all(a["retained_prefix_comparison"]["prefixes"][3]["passed"] for a in failed))
+        self.assertFalse(low.empirical_prefixes(result.summary(), ratio_limit=.1)[3]["empirical_eligible"])
+
+    def test_stable_four_state_candidate_survives_unstable_internal_singleton(self):
+        doc = load(EXAMPLES / "edge-qubits.json")
+        doc["instance"]["parameters"].update(hx={"rational": [1, 100]}, hz={"rational": [7, 1000]})
+        reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        calls = []
+        def rotated_prefix(operator, initial, **kwargs):
+            k = initial.shape[1]
+            v = reference.states[:, :k].copy()
+            if len(calls) % 2:
+                theta = 2e-5
+                v[:, :2] = v[:, :2] @ np.array([[np.cos(theta), -np.sin(theta)],
+                                               [np.sin(theta), np.cos(theta)]])
+            calls.append(k)
+            return reference.energies[:k].copy(), v, [np.zeros(k)]
+        with patch.object(low, "lobpcg", side_effect=rotated_prefix):
+            result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
+        self.assertEqual(result.window["status"], "unresolved")
+        self.assertEqual(result.window["diagnostic_candidates"], [4])
+        rows = low.empirical_prefixes(result.summary(), ratio_limit=.1)
+        self.assertFalse(rows[0]["empirical_eligible"])
+        self.assertTrue(rows[3]["empirical_eligible"])
+        self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
+        report = low.observe(result, max_probe_elements=10**6, allow_empirical=True)
+        self.assertEqual(report["candidate_q"], [4])
+        self.assertEqual(report["coverage"], "unresolved")
 
     def test_nonconvergence_and_native_failure_remain_unresolved(self):
         result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})

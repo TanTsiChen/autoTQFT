@@ -53,11 +53,13 @@ def progress_event(event):
     """Expose finite solver counters, excluding native exception text and paths."""
     phases = {"operator_compile_start", "operator_compile_return", "operator_compile_failure",
               "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure",
-              "window_stability", "window_expand"}
+              "window_stability", "window_expand", "solver_fallback", "block_ritz_iteration",
+              "count_start", "count_characters", "count_return", "matrix_free_action_return", "solver_continuation"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
-    for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total"):
+    for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
+                 "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count"):
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
@@ -100,8 +102,9 @@ def read_result(record, read, physical):
               if record.get(field) is not None}
     summary = values.get("summary")
     archive_ref = record.get("low_energy_archive")
+    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
     if archive_ref is None:
-        if summary and summary.get("method") == "scipy.sparse.linalg.lobpcg_matrix_free_block":
+        if summary and summary.get("method") in MATRIX_FREE_METHODS:
             raise ValueError("A partial numerical frame lost its original archive.")
         return values
     from autotqft.realization.low_energy_run import validate_metadata
@@ -322,7 +325,7 @@ class Session:
             rules["instance_schedule"] = self.first_round_schedule
             sources = ["first_round.py", "first_round_observables.py"]
             if "low_energy" in self.policy:
-                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py"]
+                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py"]
             rules["implementation"] = {name: binding((Path(__file__).parent / name).read_bytes()) for name in sources}
             ref = self.store("inputs/first-round.json", encoded(rules))
             self.ledger["input_bindings"]["first-round.json"] = {k: ref[k] for k in ("sha256", "byte_count")}

@@ -17,11 +17,23 @@ import uuid
 import numpy as np
 
 from autotqft.realization import low_energy as low, low_energy_run as run
-from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS
+from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS, checked_boundary_result
 from autotqft.lattice.expressions import DefinitionError, load
 
 
 class LowEnergyRunTest(unittest.TestCase):
+    def test_boundary_evidence_reopens_without_repeating_comparisons(self):
+        result, _ = checked_boundary_result()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "boundary"
+            binding = run.save(result, root)
+            original = {p.name: p.read_bytes() for p in root.iterdir()}
+            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")), \
+                 patch.object(low, "compare_frames", side_effect=AssertionError("bound comparisons remain historical")):
+                reopened, _ = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+            self.assertEqual(reopened.summary(), result.summary())
+            self.assertEqual(original, {p.name: p.read_bytes() for p in root.iterdir()})
+
     def test_current_execution_collects_success_and_numerical_failure(self):
         from autotqft.realization import numerical_execution as execution
 

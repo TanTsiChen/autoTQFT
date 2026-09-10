@@ -360,8 +360,8 @@ PRs #34 and #35 are already included in local main. Their theory and full-chain
 publication branches remain historical checkpoints. The next publication
 should select the reviewed increments of the active full-chain integration
 branch, reconcile the then-current committed theory changes, and qualify the
-combined consumers. Pending D methods and C compatibility checks must have
-explicit dispositions in that selection. Do not publish the inherited dirty
+combined consumers. The adaptive D delivery and C compatibility controls are
+accepted on that branch; their receiving review records exact source selection. Do not publish the inherited dirty
 source trees as additional copies of already delivered work. Publication and
 merge do not establish a scientific release.
 
@@ -433,7 +433,7 @@ calculations and the second boundary.
 The letters below identify work packages, not new modules, schemas or agent roles.
 
 The [working agreement](FULLCHAIN_PARALLEL_WORK.md) assigns current development
-owners and distinguishes pending D/C review work from completed source copies.
+owners and distinguishes accepted C/D deliveries from retained source copies.
 It governs handoff closure without introducing another scientific module.
 
 | Priority / dependency | Work | Reviewable completion boundary |
@@ -441,38 +441,14 @@ It governs handoff closure without introducing another scientific module.
 | A / P0, complete for the qualified route | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input through existing owners. Immediate duplicate feedback informs a subsequent proposal. The live strict pointed-V4 interpretation preserves complete input and conditional predictions; explicit nonresult and applicability controls preserve failure semantics. Broader programs and interpretation profiles need their own qualification. |
 | B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
 | C / P0, connected for the fixed first-round route | Connect numerical execution and live supervision | The reviewed local backend serves typed submit/inspect/control/collect. Actual role disposal/reconnection, original producer preservation, shared reservations, supported controls, failure semantics and history/consumer joins are qualified. The [provenance correction](reports/numerical-execution-provenance-2026-09-09.md) is integrated with F: new collections bind the original request and job identity, while historical records keep their original assurance. The whole study is one stage; there is no solver resume, live retuning or reboot recovery. |
-| D / P0, bounded producer and shared study connection implemented | Qualify low-energy ED and numerical study decisions | The reviewed matrix-free consumer retains returned states, adaptive windows and failures through C. The optional numerical policy connects complete pilots, partial archives, blind history and frozen analysis without a target-dependent count. Independent-start/expanded-block stability remains empirical. Qualify further convergence and coverage controls; local and EE/ES probes retain explicit empirical scope and their separate resource limits. |
+| D / P0, bounded method qualification and integration complete | Qualify low-energy ED and numerical study decisions | The [adaptive delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md) and [receiving review](reports/adaptive-study-integration-2026-09-10.md) qualify requested-state checks, per-prefix evidence, bounded continuation/fallback, applicable finite Pauli counts and C/E history joins. All seven original physical controls return eight checked states. Generic lowest-index coverage and convergence on additional inputs remain unresolved; partial probes retain explicit permission and resource limits. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
 | F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
 | G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
 
 The next execution order is:
 
-1. **Review the pending D methods and C compatibility on the integration branch.**
-   D owns its algorithm/coverage delivery; C reviews that declared source with
-   F resource planning and execution. Separate C's own changes from inherited
-   D files, transfer each delta once, and retain the integrated C provenance
-   and F resource/geometry behavior. Record the accepting commit and close the
-   old delivery roles before selecting follow-up work. Use the controls below
-   to assess unresolved windows without launching a duplicate study during
-   handoff review.
-   The shared numerical policy, result/history reader and blind analysis now
-   preserve the [reviewed D delivery](reports/low-energy-ed-integration-2026-09-09.md).
-   Small complete pilots inform allocations; new sizes reassess competing
-   manifolds and exterior states within granted resources. D's qualified
-   [perturbation increment](reports/low-energy-perturbation-qualification-2026-09-09.md)
-   now grows failed blocks and honors a minimum observation window, retaining
-   original failures and all competing prefixes. The subsequent
-   [excited-window integration](reports/excited-window-integration-2026-09-10.md)
-   connects optional auxiliary working columns; six of its seven D controls
-   have empirically stable windows, while the tiny-field window and generic
-   index coverage remain unresolved. Use these measured controls to select
-   further solver or study changes. Stable returned
-   frames remain empirical while lowest-index coverage is unresolved. The
-   numerical side owns these choices. Preserve retained E/C episodes and
-   selected noncommuting controls before a useful F size series; no additional
-   scheduler or generic ED framework is required.
-2. **Use C/D to complete F.** Resource-informed preflight is now connected:
+1. **Use the accepted C/D capability to complete F.** Resource-informed preflight is now connected:
    a read-only preview derives an allocation from explicit ceilings and C's
    observed capacity/reservations, retaining every requested shape and refusal.
    The [retained-candidate preview](reports/numerical-resource-preflight-2026-09-10.md)
@@ -488,11 +464,13 @@ The next execution order is:
    attempted frame fails quality, and the remaining requested sizes stay
    uncomputed. The completed fixed-instance iteration comparison retains eight
    checked eigenpairs and all failed expansions, with unresolved window
-   coverage. Both blind analyses are frozen. Review qualified D method changes
-   against these cases before the missing two-dimensional size series.
-   Further D integration must preserve the
-   reviewed C attribution and F resource/geometry accounting.
-3. **Keep capability growth tied to these episodes.** After E, bounded G work
+   coverage. Both blind analyses and the four-study history remain unchanged
+   under the accepted adaptive D/C source. The numerical side should first
+   select a bounded comparison on F's distinct retained input, then justify
+   the missing two-dimensional size series. D's improved method controls do
+   not establish convergence or coverage for that input. Preserve original
+   failures, C attribution and F resource/geometry accounting.
+2. **Keep capability growth tied to these episodes.** After E, bounded G work
    may run alongside C/D/F: select a question from retained limitations,
    retrieve relevant construction principles and qualify reuse or revision.
    Connect prior proposer responses/research notes to later proposer contexts
@@ -505,7 +483,7 @@ The next execution order is:
    braiding or a modular TQFT. Broader proposer/tool/library development is
    neither a prerequisite for F nor a substitute for E. Move beyond the
    current target/mechanism concentration without fixed constructor quotas.
-4. **Add discriminating measurements and later consumers as justified.** TEE,
+3. **Add discriminating measurements and later consumers as justified.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions keep
    their individual prerequisites and cost allocations. DMRG follows a
    concrete larger-system question. The initial evidence index retains all

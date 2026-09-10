@@ -7,6 +7,7 @@ does not rerun empirical start/block comparisons or establish missing indices.
 """
 
 import argparse
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -20,6 +21,138 @@ from autotqft.realization.numerical_input import prepare_numerical_input
 
 
 FILES = ("physical.json", "summary.json", "states.npz")
+MATRIX_FREE_METHODS = {"scipy.sparse.linalg.lobpcg_matrix_free_block", "adaptive_matrix_free_block"}
+
+
+def validate_interval_counts(summary):
+    """Validate count/frame joins using bound metadata, without doing a count."""
+    counts = summary["quality"].get("interval_count_evidence")
+    if counts is None:
+        return {}
+    if (counts.get("method") != "commuting_pauli_reference_and_exact_norm_bound" or
+            counts.get("status") not in {"unavailable", "counted_reference"} or
+            counts.get("eigensolver_data_consumed") is not False or
+            type(counts.get("frame_conflict")) is not bool):
+        raise ValueError("Unexpected interval-count evidence scope.")
+    intervals = counts["intervals"]
+    if counts["status"] == "unavailable":
+        if counts["counted_sectors"] != 0 or intervals or counts["frame_checks"]:
+            raise ValueError("An unavailable count acquired interval evidence.")
+    elif (counts["dimension"] != summary["dimension"] or
+          type(counts["reference_rank"]) is not int or not 0 <= counts["reference_rank"] < summary["dimension"].bit_length() or
+          counts["counted_sectors"] != counts["total_sectors"] or
+          counts["total_sectors"] != 2**counts["reference_rank"] or
+          not 1 <= counts["counted_sectors"] <= counts["max_sectors"] or
+          counts["total_sectors"] * counts["sector_multiplicity"] != counts["dimension"]):
+        raise ValueError("The count lost its complete physical denominator.")
+
+    def rational(encoded):
+        pair = encoded["rational"]
+        if (len(pair) != 2 or any(type(v) is not int for v in pair) or pair[1] <= 0):
+            raise ValueError("Invalid exact interval endpoint.")
+        return Fraction(*pair)
+
+    previous, by_q = 0, {}
+    for row in intervals:
+        q = row["count"]
+        inside, cut, outside = [rational(row[key]) for key in
+                               ("inside_upper_bound", "threshold", "outside_lower_bound")]
+        if (type(q) is not int or not previous < q < summary["dimension"] or
+                row["status"] != "exact_interval_count" or not inside < cut < outside or
+                rational(row["gap_lower_bound"]) != outside - inside):
+            raise ValueError("Invalid counted interval or ordering.")
+        previous, by_q[q] = q, row
+    checks = counts["frame_checks"]
+    passed = summary["quality"]["status"] == "passed_returned_pair_checks"
+    if [r["count"] for r in checks] != (list(by_q) if passed else []):
+        raise ValueError("Counted interval/frame comparison inventory changed.")
+    for check in checks:
+        q = check["count"]
+        if check["threshold"] != by_q[q]["threshold"]:
+            raise ValueError("The numerical check moved its counted threshold.")
+        cut = float(rational(check["threshold"]))
+        conversion = summary["quality"]["coefficient_conversion_operator_norm_error_estimate"]
+        pairs = list(zip(summary["energies"], summary["quality"]["residuals"]))
+        below = sum(e + (r + conversion) < cut for e, r in pairs)
+        above = sum(e - (r + conversion) > cut for e, r in pairs)
+        ambiguous = len(pairs) - below - above
+        conflict = not ambiguous and (below > q or (above > 0 and below < q))
+        if (check["returned_below"] != below or check["returned_above"] != above or
+                check["ambiguous"] != ambiguous or
+                (check["status"] == "count_conflict") != conflict or
+                check["status"] not in {"count_conflict", "unresolved", "counted_subspace_numerically_checked",
+                                        "returned_window_ends_inside_counted_interval"}):
+            raise ValueError("Count evidence contradicts its returned frame.")
+        expected = "count_conflict" if conflict else "unresolved"
+        tolerance = check["subspace_tolerance"]
+        if type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0:
+            raise ValueError("Invalid counted-subspace tolerance.")
+        leakage = None
+        if not conflict and not ambiguous and below == q:
+            separation = float(rational(by_q[q]["outside_lower_bound"])) - pairs[q-1][0] - conversion
+            if check.get("exterior_separation_lower_estimate") != separation:
+                raise ValueError("The subspace comparison changed its exterior separation.")
+            if separation > 0:
+                leakage = math.sqrt(math.fsum((r+conversion)**2 for _, r in pairs[:q])) / separation
+                if leakage <= tolerance:
+                    expected = "counted_subspace_numerically_checked"
+        elif not conflict and below < q and not above:
+            expected = "returned_window_ends_inside_counted_interval"
+        retained = check["leakage_frobenius_estimate"]
+        if (check["status"] != expected or
+                (retained is not None if leakage is None else
+                 type(retained) not in (int, float) or not math.isfinite(retained) or
+                 not math.isclose(retained, leakage, rel_tol=1e-12, abs_tol=0.))):
+            raise ValueError("The counted-subspace status differs from its retained residuals.")
+    if counts["frame_conflict"] != any(c["status"] == "count_conflict" for c in checks):
+        raise ValueError("The window hid a count conflict.")
+    return {c["count"]: c["status"] for c in checks}
+
+
+def validate_prefix_evidence(summary):
+    """Check the declared evidence scopes; never reexecute producer comparisons."""
+    quality, window = summary["quality"], summary["window"]
+    count_statuses = validate_interval_counts(summary)
+    count_conflict = quality.get("interval_count_evidence", {}).get("frame_conflict", False)
+    stability = quality.get("stability", {})
+    if "comparison_scope" not in stability:
+        return  # Historical whole-window producers keep their original meaning.
+    rows = stability.get("observed_prefixes", [])
+    required = window.get("exterior_levels")
+    if (stability["comparison_scope"] != "per_prefix" or
+            stability.get("residual_scope") != "prefix_and_first_exterior" or
+            quality["status"] != "passed_returned_pair_checks" or
+            len(rows) != summary["returned_count"] or type(required) is not int or required < 1):
+        raise ValueError("Unexpected per-prefix numerical evidence scope.")
+    qualified = []
+    for q, row in enumerate(rows, 1):
+        evidence = row.get("evidence", {})
+        if (type(row.get("q")) is not int or row["q"] != q or
+                evidence.get("returned_pair_status") != "passed_returned_pair_checks" or
+                evidence.get("lowest_index_coverage") != "unresolved" or
+                evidence.get("exterior_levels_required") != required or
+                evidence.get("exterior_levels_observed") != min(required, len(rows) - q)):
+            raise ValueError("Prefix evidence changed its states or coverage scope.")
+        subspace = (evidence.get("independent_start_status") == "passed" and
+                    evidence.get("expanded_block_status") == "passed")
+        expected = bool(row["diagnostic_candidate"] and subspace and
+                        evidence["exterior_levels_observed"] == required and
+                        evidence.get("exterior_start_status") == "passed" and
+                        evidence.get("exterior_expansion_status") in {"passed", "unavailable"} and
+                        not count_conflict)
+        if "interval_count_evidence" in quality and (evidence.get("interval_count_status") != count_statuses.get(q, "unresolved") or
+                                                     evidence.get("count_conflict") != count_conflict):
+            raise ValueError("Prefix evidence changed its independent count support.")
+        if (evidence.get("subspace_status") != ("empirically_stable" if subspace else "unresolved") or
+                type(evidence.get("empirical_candidate")) is not bool or
+                evidence["empirical_candidate"] != expected or
+                (q == len(rows) and (row["returned_exterior_gap"] is not None or
+                                    evidence.get("exterior_status") != "missing_exterior_level"))):
+            raise ValueError("Prefix evidence promotes an unresolved subspace or exterior.")
+        if expected:
+            qualified.append(q)
+    if window["diagnostic_candidates"] != qualified:
+        raise ValueError("Window candidates disagree with per-prefix evidence.")
 
 
 def validate_metadata(physical, summary, manifest):
@@ -39,12 +172,13 @@ def validate_metadata(physical, summary, manifest):
             any(type(x) not in (int, float) or not math.isfinite(x) for x in energies) or
             any(b < a for a, b in zip(energies, energies[1:])) or
             quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None or
-            summary["method"] != "scipy.sparse.linalg.lobpcg_matrix_free_block"):
+            summary["method"] not in MATRIX_FREE_METHODS):
         raise ValueError("Low-energy archive changed its returned-frame scope.")
     if ((quality["status"] == "passed_returned_pair_checks" and not energies) or
             (quality["status"] == "failed_returned_pair_checks" and energies) or
             quality["status"] not in {"passed_returned_pair_checks", "failed_returned_pair_checks"}):
         raise ValueError("Unsupported low-energy frame disposition.")
+    validate_prefix_evidence(summary)
 
 
 def _encoded(value):

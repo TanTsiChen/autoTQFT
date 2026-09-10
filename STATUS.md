@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-09.
+Last state and structural-inventory review: 2026-09-10.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -35,16 +35,17 @@ Theory results below are scoped to the frozen theory checkpoint; later theory
 development and its running computations remain in their original worktrees.
 
 The active full-chain integration branch is `research/fullchain-ed-studies`.
-Its reviewed increments through `6cc133e7` include C's provenance correction,
-F resource/geometry planning and the recorded blind-study outcomes. They are
-local and not yet published. The separate D manifold-method delivery and
-`review/c-df-execution` compatibility review remain pending integration;
-their dirty source is not included merely because a review checkout contains
-it. The coordination audit compares full-chain `6cc133e7` with local theory
-main `03d46162`; nine theory commits are absent from that full-chain checkpoint.
-They require review before combined publication. The
-[working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) replaces the
-obsolete C-startup and proposer-tree routing with current development owners.
+It includes C's provenance correction, F resource/geometry planning and frozen
+blind-study outcomes, plus the accepted adaptive D delivery and C compatibility
+controls. The [receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
+records exact delivery comparisons, 171 affected tests and unchanged numerical
+archives. These increments are local and await combined publication with the
+reviewed committed theory checkpoint `03d46162`. Concurrent uncommitted theory
+work remains separately owned. The
+[working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
+sessions: theory, full-chain integration and numerical methods. The temporary
+C compatibility delivery is closed; C capability maintenance joins D in the
+numerical-methods session, with shared consumers integrated by full-chain.
 
 Normal-return projection and persistence share one archive owner, without
 the predecessor bridge. Fresh archiving replays twice, including physical
@@ -531,23 +532,31 @@ acceptance. The unconfigured dense `run` remains synchronous for bounded
 reference work. Supported controls are whole-stage stop and explicit cancel;
 the current whole study is one stage. There is no solver resume, live retuning,
 reboot recovery, cluster adapter or adaptive size/window execution in C.
-The D delivery is now present as a bounded low-energy consumer:
-exact local-product matrix-free action, adaptive LOBPCG blocks, returned-state
-persistence and reopening. Its independently retained 18-qubit control returns
-eight states through C without assembling the global Hamiltonian. Agreement
-between starts and expanded blocks remains empirical; it does not certify
-lowest-index coverage. Integration review corrected exact JSON parsing,
-producer-version preservation and nonfinite sparse failure diagnostics.
-The [D integration report](docs/reports/low-energy-ed-integration-2026-09-09.md)
-records the solver qualification and limits. The live numerical role now has
-an optional mixed complete-pilot/partial-spectrum policy. Bound complete
-summaries, including blind history, inform the initial window; D owns its
-expansion. C executes the same fixed study independently of the agent and
-exposes typed solver progress. The result/history reader retains D's original
-archive and coverage limits without loading arrays or repeating the solve.
-Partial local and ordinary EE/ES probes require explicit empirical-subspace
-permission. The latest frame's conditional prerequisites cannot borrow a
-smaller pilot's full coverage. The standalone archive remains a partial frame.
+The initial D numerical foundation is qualified and integrated: exact
+local-product matrix-free action, adaptive working widths, bounded native
+continuation and residual-search fallback, per-prefix evidence, and independent
+finite Pauli interval counts. All seven original physical controls return
+eight checked states, including the tiny-field window. The
+[adaptive D report](docs/reports/adaptive-low-energy-manifolds-2026-09-10.md)
+retains measured comparisons, unfavorable experiments and domain limits.
+
+The optional mixed complete-pilot/partial-spectrum policy selects the adaptive
+solver. Complete pilots, minimum windows and applicable physical counts inform
+observation; each prefix retains returned-pair, subspace, exterior and count
+evidence. Exact finite counts, floating subspace estimates and empirical
+stability remain distinct. Generic lowest-index coverage remains unresolved.
+Partial local and ordinary EE/ES probes require explicit permission; a larger
+frame cannot borrow a smaller pilot's coverage. C executes the fixed study
+independently of the agent and retains original request/job/result attribution.
+
+The receiving integration passes 171 numerical and interface tests. All 29
+selected D archives reopen without solving or new counts. Four completed D/F
+study archives preserve all 156 files with SciPy, array loading, submission and
+runtime qualification disabled; the F continuation's four-study blind history
+also validates unchanged. The
+[C compatibility report](docs/reports/c-adaptive-execution-compatibility-2026-09-10.md)
+records adaptive working-width preflight, fresh admission and source-closure
+controls. Its two test overlays preserve the qualified D production bytes.
 The [shared-study report](docs/reports/partial-spectrum-study-integration-2026-09-09.md)
 records the reviewed perturbation increment, frozen consumer checks and actual
 retained-proposal calibration.
@@ -564,8 +573,10 @@ history. The integration reopens all 19 retained D archives and the actual
 partial-study episode without solving; its small persistent control exercises
 the option before separate blind analysis. See the
 [excited-window integration](docs/reports/excited-window-integration-2026-09-10.md).
-Further convergence/coverage qualification and scientifically useful gap/GSD
-size studies remain the immediate numerical gaps;
+The bounded D method delivery and C compatibility review are complete;
+convergence on F's distinct retained input and a scientifically useful gap/GSD
+size series remain open. Method controls do not resolve that candidate's
+original failures or establish a phase. Further
 controlled scaling, TEE, S/T, chiral extraction and DMRG adaptation remain
 subsequent capabilities.
 

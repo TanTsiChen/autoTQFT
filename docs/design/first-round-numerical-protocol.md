@@ -207,11 +207,13 @@ They do not supply exterior levels or multiplicity/index evidence. The
 supports this optional allocation on its stated controls, not a universal
 padding value or a change to quality tolerances.
 No compatible pilot uses that allocation directly; an unresolved or oversized
-pilot window produces an explicit nonresult. The qualified D solver owns
-independent starts and block expansion within the existing allocation, and an
-unsuccessful small block may grow without accepting its failed states. An
-unresolved final window stops further size growth. This first connection does
-not supply dynamic size selection, a scaling fit or a coverage certificate.
+pilot window produces an explicit nonresult. The D solver owns independent
+starts and block expansion within the existing allocation, and an unsuccessful
+small block may grow without accepting its failed states. An unresolved final
+window stops further size growth. A `partially_stable` window permits
+continuation using its individually eligible candidates; unresolved nested
+prefixes remain visible. This connection does not supply dynamic size
+selection, a scaling fit or universal index coverage.
 
 The same planner can reuse bound complete summaries from earlier blind studies
 without reopening old eigenvectors or repeating their solves. A `smoke` record
@@ -219,6 +221,91 @@ can inform follow-up numerical planning while
 remaining excluded from automatic scaling series. Such exclusion prevents
 silent fit inclusion; it does not discard its spectral information or require
 recomputing the same full spectrum to use it as a pilot.
+
+### Adaptive solver and candidate evidence
+
+The shared policy defaults to `solver: adaptive`; `solver: lobpcg` retains the
+single-kernel path. Both use full physical vectors and exact local-product
+Hamiltonian actions. `block_padding` defaults to zero. Adaptive solves use
+`max(requested + block_padding, 2 * requested)` working columns, automatically
+providing auxiliary directions; the single-kernel policy uses the requested
+count plus padding. These columns are iterative workspace. Before each solve
+the requested prefix is fixed; every one of
+its columns must pass residual and orthogonality checks. Failed frames never
+become shorter accepted frames. A previously checked frame survives a failed
+expansion.
+
+An adaptive start first uses LOBPCG. If its complete working output is finite
+but requested-pair checks fail, a short native continuation uses that entire
+working block for at most `min(40, max_iterations // 5)` further iterations.
+These unaccepted in-memory vectors supply no independent-start evidence and
+are never persisted as a resume checkpoint. Every requested pair is checked
+again. Continued failure triggers a block residual Rayleigh--Ritz search if
+its workspace fits the allocation.
+This search retains the working Ritz block, expands orthogonal residual
+directions, and restarts when the declared basis limit is reached. It neither
+locks approximate states nor projects out a physical sector. The basis cap
+defaults to `subspace_max_basis: 128`; the actual admitted cap and planning
+estimate are recorded. The initial call receives `max_iterations`; the short
+continuation consumes part of a second allocation of the same size, leaving
+the remainder for the residual search. The sum of requested iteration
+allocations is therefore at most `2 * max_iterations`, across at most three
+calls and two kernel kinds. Native initialization, postprocessing and pair
+verification have separate operator-action costs. All failed native
+attempts, fallback choices, iteration/basis movement and costs are retained.
+Measured RSS belongs to C; the solver estimate is a planning proxy.
+Random streams use the declared seed, window-round index and independent-start
+index. Skipping a comparison or invoking a fallback does not shift later
+starts. This preserves reproducibility of the allocation, not a guarantee of
+convergence for every seed.
+
+Candidates have separate returned-pair, subspace, exterior and coverage
+evidence. Independent starts compare each whole q-dimensional subspace and
+its nearby exterior energies. Expanded blocks compare the same prefixes.
+Changes in an unrelated higher excitation or in a nested singleton do not
+invalidate a stable larger subspace. The candidate gap margin uses its own
+prefix and first exterior residuals plus coefficient conversion. A stable
+boundary subspace without an exterior state remains explicitly unisolated.
+A failed larger solve may compare already retained, fully checked prefixes;
+it contributes no accepted state or failed exterior column.
+
+The adaptive policy delays extra independent starts until an observed
+candidate has the required exterior states and observation floor. It stops
+when at least one candidate qualifies within that floor. All competing
+prefixes and unresolved evidence survive that stop; it is not an assertion
+that the window exhausts every relevant low-energy manifold. The configured
+minimum window and any complete-pilot allocation remain visible.
+
+### Independent finite interval counts
+
+`count_max_sectors` defaults to 262144 in the shared policy; zero disables the
+counter. For rational Pauli tensor Hamiltonians on a complete qubit space,
+`pauli_count` chooses a deterministic commuting reference from physical terms.
+It enumerates every reference character, including dependent-product signs
+and physical multiplicities. The exact norm bound for the remaining terms
+can separate reference bands and establish a finite count below a rational
+energy threshold. Unsupported factors, an unaffordable complete enumeration,
+or overlapping bounds leave the relevant count unavailable or inconclusive.
+No target label, expected GSD or Ritz vector enters this exact calculation.
+
+An applicable lowest counted interval can raise the adaptive observation
+floor to its count plus exterior levels. The counter also checks returned
+interval occupancy: a consistent omission across random starts cannot override
+a contradicting independent count. Count conflicts prevent candidate use.
+For a q-dimensional returned frame inside a counted q-state interval, residuals
+and separation from the bounded exterior give a numerical subspace leakage
+estimate. The exact count and this floating estimate are distinct evidence;
+neither certifies every index in a larger returned window. The count is
+independent of the eigensolver, while sharing the qualified exact physical
+compiler. Its qualification includes separately constructed finite matrices
+and the existing independent square-edge audit.
+
+Archive, study, blind-history and size-series readers retain this per-prefix
+evidence and the producer's count records. Reopening rechecks bound bytes and,
+when requested, the returned pairs; it does not repeat the original searches,
+start comparisons or exact character enumeration. Empirical observables keep
+their explicit policy permission. These finite diagnostics do not determine
+exact ground-state degeneracy, thermodynamic scaling or a topological phase.
 
 ## Fixed order and branches
 

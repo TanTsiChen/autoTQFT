@@ -1,0 +1,87 @@
+# Adaptive numerical study integration
+
+The full-chain branch accepts the qualified adaptive D implementation and C
+compatibility controls while preserving the existing F studies, original
+execution attribution and blind analysis. This is a source and consumer
+qualification. It does not establish a useful finite-size series or a phase.
+
+## Source selection
+
+The receiving baseline is `5bca4e67`. D's implementation baseline is
+`5ead051a`, which already contains the C request/job/result provenance repair.
+The complete D patch includes its scientific references, contracts, tests and
+source classifications. C contributes two test overlays and its report over
+the declared D baseline; inherited implementation is applied once.
+
+| Delivery | SHA-256 |
+| --- | --- |
+| D full patch | `d785f62d292d779cf7dcd142cda0b19f111d69bc74bf326037cac7f8d0c506d8` |
+| D qualified source manifest | `da0a74a0d79de5d849028422c91781327c387e0e2659223c384abbe4e616a4ec` |
+| C compatibility patch | `9772edc97c016af0767c504e0a476a799aeba04b426b2f69259ba8bbeeeb597b` |
+
+The selected D implementation matches its qualified source. The two C test
+overlays match C's delivery. All 28 execution/reader source files match D's
+combined manifest; `numerical_jobs.py` and `study_handoff.py` retain the
+accepted provenance-repair bytes. The original handoff sources are preserved.
+Eight D/C task events are replayed through the ledger writer without changing
+their bodies, apart from the receiving sequence numbers.
+
+See the [D method report](adaptive-low-energy-manifolds-2026-09-10.md) and
+[C compatibility report](c-adaptive-execution-compatibility-2026-09-10.md) for
+their separately retained scientific controls, rejected mutations, adverse
+experiments and ordinary gates. The receiving review reuses their completed
+experiments and checks the affected consumers; it does not repeat the cohort.
+
+## Receiving qualification
+
+On the integrated D/C source:
+
+- 171 affected numerical/interface tests pass in 37.127 seconds. They cover
+  matrix-free action, adaptive solves and counts, archived low-energy results,
+  first-round interpretation, partial studies, execution, jobs and handoffs.
+- All 29 selected D archives reopen in 4.690 seconds. Their stored arrays and
+  summaries validate without invoking LOBPCG, residual fallback or new Pauli
+  counts. Raw evidence is unchanged and generic coverage remains unresolved.
+- Four completed D/F study archives retain all 156 files with SciPy, numerical
+  solvers, array loading, job submission and runtime qualification disabled.
+  Original request attribution remains bound; the raw execution request is
+  excluded from blind history. Historical quality failures retain their type.
+- The completed F iteration retains its original frozen analysis and the
+  complete four-study blind history validates unchanged. Its analysis digest
+  remains `57d001db0e1a9fd126a0fc721dd96ebedc3285b75ff9c2763d413217543efa0e`.
+
+Local audit outputs are retained under work key
+`fullchain-cdf-publication-9eephvp8`. The 29-archive array validation and the
+156-file blind-reader check have different scopes; neither creates new
+numerical evidence or retrospectively proves the original agents' isolation.
+
+## Theory and publication boundary
+
+Committed theory `03d46162` is reviewed for the combined publication. Its
+changes consolidate dependent braiding receipts and complete C7 pair evidence,
+correct duplicate observation pacing, and retire unused producer wrappers
+while preserving historical readers. They do not change the numerical source
+closure or provide a new complete braided target. Concurrent uncommitted
+theory work and its running computations remain outside this handoff.
+
+Combined-source qualification and publication are recorded separately from
+the accepted D/C delivery. A successful source merge does not add braiding to
+complete N/F data, supply physical interpretation, or establish a new category.
+
+## Remaining scientific work and ownership
+
+D's seven original physical controls now return eight checked states. Those
+controls differ from F's retained honeycomb candidate. F still has incomplete
+larger-window coverage and no adequate two-dimensional size series; its
+original failures and frozen analyses remain in the
+[study report](finite-size-geometry-study-2026-09-10.md). A separately selected
+numerical comparison must establish whether the new methods help that input.
+Exact finite interval counts, floating subspace estimates, empirical stability
+and thermodynamic phase claims remain distinct.
+
+The [working agreement](../FULLCHAIN_PARALLEL_WORK.md) assigns three development
+sessions. Numerical methods maintains C execution and D algorithms; full-chain
+integration accepts shared-consumer changes and organizes F research. Blind
+scientific numerical roles retain study selection and initial analysis. The
+temporary C review is closed after acceptance. No source directory, runtime
+dependency or frozen computation is removed as part of this integration.

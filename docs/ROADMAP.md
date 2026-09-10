@@ -489,7 +489,7 @@ The [construction-capability audit](reports/fullchain-proposer-capability-audit-
 reviews the actual code, experiments and concurrent deliveries. The next
 execution order is:
 
-1. **P0 completed for the declared G/B cohort.** The
+The completed
    [category-conditioned result](reports/category-conditioned-reuse-results-2026-09-10.md)
    retains three completed initial sessions, a history condition censored by
    two transport failures, independent source/mechanism checks and two fresh
@@ -501,7 +501,43 @@ execution order is:
    construction applicability, independent error controls, operational failures
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
-2. **P0 in parallel: continue F through the received numerical capability.** The
+
+1. **P0: qualify broader categorical applicability with independent B checks.**
+   Execute the [nontrivial-associator protocol](reports/construction-applicability-protocol-2026-09-10.md)
+   through the existing category, interpretation, proposal and check owners.
+   Extend only the selected public consumer's required physical premises.
+   A new input must influence construction or expose a precise failed transfer;
+   matching dimensions or local identities alone does not establish the target
+   TQFT. Retain complete verified input, independent checks, errors, exposure
+   and checked feedback. New-category discovery and full enumeration remain
+   unnecessary. This is the active `T-FULLCHAIN-CATEGORY-APPLICABILITY` increment.
+2. **P0 next: qualify one learned construction capability as an executable tool.**
+   Select a repeatedly useful step from actual research, preserve its derivation
+   and domain, and obtain a proposed program with explicit failure behavior.
+   Reuse existing program/worker and quarantine boundaries. Independently check
+   unseen applicable inputs and violated premises before a fresh frozen lattice
+   session invokes the qualified capability. Show actual output correspondence
+   and reuse value; importing research never installs code. The current host
+   decision permits quarantined proposals and reviewed adoption. Autonomous
+   adoption needs its own qualified extension, without changing verifier rules,
+   numerical blindness or already running jobs. Preparation may overlap the
+   broader-input work; qualification must address the capability's actual domain.
+   General library infrastructure follows demonstrated reuse needs. Existing
+   local cycle and shared-gauge path rules are possible program candidates,
+   not required proposal architectures or certificates of their target TQFTs.
+3. **P0 alongside these increments: strengthen independent B check production.**
+   Use the actual claims to improve independent check selection, executable
+   checks and feedback through existing handoffs. Separate physical definition,
+   source fidelity, algebraic mechanism, effective-model assumptions and phase
+   correspondence. Do not require a universal checker or turn a proposer
+   diagnostic into independent positive evidence.
+4. **P1: reduce manual research preparation, then expand the cohort.** Let the
+   proposer select applicable experience and qualified tools, a research
+   question and an evidence-dependent next action. Qualify these decisions in
+   fresh sessions before broadening category/mechanism coverage. Keep exact
+   and non-exact candidates in the same loop, and record repair cost, failures,
+   reuse and unresolved hypotheses as well as useful candidates.
+5. **P0 in parallel: continue F through the received numerical capability.** The
    [receiving change](reports/ed-foundation-receiving-integration-2026-09-10.md)
    at `4b1e4d44` passes 190 focused tests and seven actual archive reopens;
    final frozen G0/G1 also passes. It preserves C provenance, blind history and
@@ -518,35 +554,10 @@ execution order is:
    keep their producing sources and outcomes. One successful 3-by-3 result does
    not supply bulk scaling. `T-FULLCHAIN-F-2D-EVIDENCE` remains open; receiving
    capability and obtaining useful physical evidence have separate completion
-   boundaries. This queue does not wait for a new lattice proposal.
-3. **P1: test broader categorical applicability.** Select a complete existing
-   input that changes an assumption of the first research rule, such as a
-   nontrivial associator already supported by the scalar exporter. Extend the
-   public input/physical interpreter only where the chosen question requires it.
-   Recheck unitary/ribbon/modular premises and the relation between construction
-   input and target. Do not infer these from a family label or complete N/F.
-   Qualified transfer or a precise failure of applicability is useful evidence;
-   repeating a local product-vacuum trial alone does not settle correspondence.
-   New-category discovery, full rank/ring enumeration and a general interpreter
-   are not prerequisites.
-4. **P1: qualify one learned construction capability as an executable tool.**
-   Select a repeatedly useful step from actual research, preserve its derivation
-   and domain, and obtain a proposed program with explicit failure behavior.
-   Reuse existing program/worker and quarantine boundaries. Independently check
-   unseen applicable inputs and violated premises before a fresh frozen lattice
-   session invokes the qualified capability. Show actual output correspondence
-   and reuse value; importing research never installs code. The current host
-   decision permits quarantined proposals and reviewed adoption. Autonomous
-   adoption needs its own qualified extension, without changing verifier rules,
-   numerical blindness or already running jobs. Preparation may overlap the
-   broader-input work; qualification must address the capability's actual domain.
-   General library infrastructure follows demonstrated reuse needs.
-   The checked shared-gauge simple-path rule from the new G/B cohort is one
-   concrete program candidate. Its first qualification would concern physical
-   operator construction on new paths and refusal of violated premises, not
-   the unresolved target-TQFT correspondence. Keep it optional; do not turn
-   that example into the only proposal architecture or a Hamiltonian catalogue.
-5. **P2: add discriminating measurements and later consumers as justified.** TEE,
+   boundaries. This queue does not wait for a new lattice proposal. Receive
+   completed numerical reliability corrections before relying on affected
+   subspace-accuracy evidence; solver development remains independently owned.
+6. **P2: add discriminating measurements and later consumers as justified.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions keep
    their individual prerequisites and cost allocations. DMRG follows a
    concrete larger-system question. The initial evidence index retains all

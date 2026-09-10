@@ -53,12 +53,23 @@ Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
-consumer now supplies the bounded `strict-pointed-v4-positive-ribbon@v1`
-interpretation through `interpret_retained_category`. It reopens retained data
-and checks fusion, strict F=1, sign bicharacter, positive ribbon structure,
-transparent objects and exact modular consistency. It reads the actual fusion
-and braiding, without category-name, record-ID or matrix-code dispatch. The
-historical pointed walkthrough retains its original artifacts and scope.
+consumer supplies two bounded profiles through `interpret_retained_category`.
+`strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and
+historical output. `pointed-v4-fourth-root-positive-ribbon@v1` also accepts
+nontrivial associators when every supplied F/R coefficient is an exact fourth
+root of unity. Both infer V4 fusion from the complete tensor, preserve the
+supplied gauge and label order, check positive ribbon applicability,
+transparent objects and exact modular consistency, and select no construction
+by category name or parameter code.
+
+Coherent N/F/R remains the category verifier's prerequisite. The interpreter
+does not add a second pentagon/hexagon verifier. For the extended pointed
+profile, unit-modulus scalar F/R gives the orthonormal unitary structure; the
+canonical positive spherical structure has dimensions one and twist R(a,a).
+Nontrivial associators require compatible rigidity phases, so evaluation and
+coevaluation cannot all be asserted to equal one. R itself need not be a
+bicharacter; its monodromy is the pairing used for S. These facts use
+[EGNO, Sections 8.4, 8.15 and Proposition 9.5.1](https://math.mit.edu/~etingof/egnobookfinal.pdf).
 
 The separate interpretation preserves the supplied label order and derives
 dimensions, fusion and duals, normalized S, twists and topological T, the Gauss
@@ -69,11 +80,15 @@ phase. Surface counts do not assert exact finite-lattice degeneracy, and the
 entropy constant retains state, region and scale requirements. None of these
 data chooses a microscopic Hamiltonian or a numerical state-count allocation.
 
-Other supplied gauges/profiles return `unsupported`; failure of a checked
+The extended profile preserves imaginary phases as the original exact indexed
+roots of x²+1. Other coefficient gauges/profiles return `unsupported`; this
+does not test whether a suitable equivalent unitary gauge exists. Failure of a checked
 modularity premise returns `inapplicable`. Neither changes retained category
 validity or proves that no realization exists. The selected category program
 already restricts its eight matrix points to nondegenerate braiding; transparent
 presentations are mathematical boundary controls, not outputs of that stratum.
+The broader quadratic constructor can also produce coherent presentations
+with transparent objects; their complete verification does not make them modular.
 Broader interpretation needs a concrete profile and qualification. Target
 predictions, study settings and assessments remain outside `lattice-model@v2`
 and outside blind numerical input.

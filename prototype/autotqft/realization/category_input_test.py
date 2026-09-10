@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json, finite_symmetry, reference
-from autotqft.realization import category_input
+from autotqft.realization import category_input, lattice_task, tqft_interpretation
 from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
 
 
@@ -34,6 +34,9 @@ class CategoryInputTest(unittest.TestCase):
             ("quadratic", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 1),
              "main_agent", (4, 16, 27, 9)),
+            ("quadratic_modular", pointed_quadratic.V4,
+             pointed_quadratic.V4.build_parameter([1, 3], 0),
+             "human_proposal", (4, 16, 27, 9)),
             ("ty", braided_ty, braided_ty.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
@@ -92,6 +95,32 @@ class CategoryInputTest(unittest.TestCase):
                              "not_assessed_by_this_export")
             self.assertNotIn("derived_data", exported["physical_interpretation"])
             self.assertNotIn("TQFTPresentation", exported)
+
+    def test_nontrivial_associator_reaches_a_separate_interpreted_task(self):
+        case = self.cases["quadratic_modular"]
+        brief = self.parent / "nontrivial-brief.md"
+        brief.write_text("Research a realization using the complete category and its qualified interpretation.\n")
+        output = self.parent / "nontrivial-task"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on handoff")):
+            lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief,
+                interpretation_profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+        _, files, _ = lattice_task.read_task(output)
+        category = json.loads(files["category.json"])
+        target = json.loads(files["interpretation.json"])
+        self.assertEqual(category["complete_presentation"], case["spec"])
+        self.assertEqual(category["physical_interpretation"]["status"], "not_assessed_by_this_export")
+        self.assertEqual(target["retained_result_reference"], category["retained_result_reference"])
+        self.assertEqual(target["status"], "interpreted")
+        self.assertTrue(target["checks"]["nontrivial_associator_in_supplied_gauge"])
+        self.assertEqual(target["derived_data"]["chiral_central_charge_mod_8"], 0)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        for profile, selected in ((tqft_interpretation.PROFILE, case),
+                                  (tqft_interpretation.FOURTH_ROOT_PROFILE, self.cases["quadratic"])):
+            destination = self.parent / ("unavailable-" + profile)
+            with self.assertRaises(tqft_interpretation.InterpretationUnavailable):
+                lattice_task.prepare_lattice_task(destination, category_root=selected["root"], brief=brief,
+                                                 interpretation_profile=profile)
+            self.assertFalse(destination.exists())
 
     def test_exact_references_bind_original_bytes(self):
         case = self.cases["strict"]

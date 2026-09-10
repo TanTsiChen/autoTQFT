@@ -710,6 +710,9 @@ retained validation ordinals. `AUTOTQFT_CATEGORY_RUN` names that run and
 
 Success produces a normal lattice-proposer task with complete category data,
 a separately checked interpretation and the original category-run feedback.
+For a compatible complete V4 input with nontrivial associator or imaginary
+braiding phases, select `--profile pointed-v4-fourth-root-positive-ribbon@v1`.
+The strict profile and its historical interpretation remain available.
 Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an
 invalid or inconsistent input. A same-run duplicate remains a usable known

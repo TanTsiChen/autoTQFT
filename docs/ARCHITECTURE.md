@@ -47,8 +47,10 @@ reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
 model language. Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
-boundary. `realization.tqft_interpretation` separately checks the selected strict
-pointed-V4 positive-ribbon profile and derives conditional physical data.
+boundary. `realization.tqft_interpretation` separately checks selected pointed-V4
+positive-ribbon profiles: historical strict sign data, or exact fourth-root
+F/R including nontrivial associators. It derives conditional physical data
+after public category verification; it owns no coherence verifier.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
 recorded outcomes. Category validation exposes immediate same-run identity

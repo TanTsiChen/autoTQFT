@@ -330,9 +330,11 @@ now connects an actual finite-symmetry category-agent run to a prepared lattice
 task. Public readers check its retained positives and source joins; explicit
 validation selection preserves all recorded attempts and scoped duplicate
 feedback. Validation replies expose that feedback before the agent's next
-proposal. The live `strict-pointed-v4-positive-ribbon@v1` consumer derives
-physical data from the actual fusion/braiding, including conditional surface
-counts and entropy constants, with applicability and framing limits explicit.
+proposal. The physical consumer derives data from actual fusion/braiding,
+including conditional surface counts and entropy constants, with applicability
+and framing limits explicit. Its strict pointed-V4 profile preserves historical
+outputs; the fourth-root profile also supports nontrivial associators and
+imaginary braiding phases through the same public category/task interfaces.
 Unsupported interpretations do not change category validity. The actual agent
 retained one off-stratum attempt and three positive validations, responded to
 a duplicate and selected a different identity. A separate lattice-role Worker

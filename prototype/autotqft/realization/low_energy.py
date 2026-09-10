@@ -25,7 +25,7 @@ from scipy.sparse.linalg import lobpcg
 import sympy as sp
 
 from autotqft.lattice.model import interpret
-from autotqft.realization import dense_reference, first_round_observables
+from autotqft.realization import dense_reference, first_round_observables, spectral_window
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.matrix_free import Hamiltonian, compile_hamiltonian
 
@@ -620,7 +620,8 @@ def _history_diagnostic(history):
 
 def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, observer, working_count=None,
                        reference=None, subspace_tolerance=1e-5, exterior_levels=2,
-                       kernel="lobpcg", basis_limit=None, initial_state=None, working_state=None):
+                       kernel="lobpcg", basis_limit=None, initial_state=None, working_state=None,
+                       explore_enlargement=False):
     # scientific-ref:SciPy_low_energy_algorithms@1.18.0
     # Guard 5*k <= n before invoking SciPy: this route never uses its fallback.
     working_count = count if working_count is None else working_count
@@ -682,13 +683,14 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 # without contributing any accepted state or exterior column.
                 comparison = compare_frames(reference.energies, reference.states, energies, states,
                     range(1, len(reference.energies) + 1), tolerance=tolerance,
-                    subspace_tolerance=subspace_tolerance, exterior_levels=exterior_levels)
+                    subspace_tolerance=subspace_tolerance, exterior_levels=exterior_levels,
+                    explore_enlargement=explore_enlargement)
                 norms, residuals, relative, defect = _pair_metrics(operator, energies, states)
                 errors = np.sqrt(np.diag(np.cumsum(np.cumsum(np.abs(defect)**2, axis=0), axis=1)))
                 pair_checks = [bool(np.all(norms[:q] > 0) and np.all(np.isfinite(relative[:q]))
                                     and np.max(relative[:q]) <= tolerance and errors[q-1] <= tolerance)
                                for q in range(1, len(energies) + 1)]
-                for row in comparison["prefixes"]:
+                for row in comparison["prefixes"] + comparison.get("enlarged_prefixes", []):
                     q = row["q"]
                     row["returned_pair_checks"] = bool(q <= len(pair_checks) and pair_checks[q-1])
                     row["passed"] &= row["returned_pair_checks"]
@@ -747,7 +749,7 @@ def observed_prefixes(energies, quality, conversion, ratio_limit, *, residual_sc
 
 
 def compare_frames(energies, states, other_energies, other_states, candidates, *,
-                   tolerance, subspace_tolerance, exterior_levels=2):
+                   tolerance, subspace_tolerance, exterior_levels=2, explore_enlargement=False):
     """Empirical energy/subspace agreement; does not establish omitted indices."""
     count = min(len(energies), len(other_energies))
     differences = np.abs(energies[:count] - other_energies[:count])
@@ -773,20 +775,46 @@ def compare_frames(energies, states, other_energies, other_states, candidates, *
                      "exterior_energy_count": exterior_count,
                      "exterior_spectrum_agrees": exterior_agrees,
                      "passed": bool(available and prefix_agrees and leakage <= subspace_tolerance)})
-    return {"compared_energy_count": count, "spectrum_agrees": spectrum_agrees,
+    result = {"compared_energy_count": count, "spectrum_agrees": spectrum_agrees,
             "maximum_energy_difference": float(np.max(differences)) if count else None,
             "subspace_tolerance": subspace_tolerance, "prefixes": rows,
             "meaning": "stability under this start/block change; no lowest-index or multiplicity certificate"}
+    if explore_enlargement and len(other_energies) > len(energies):
+        # Compare inclusion, not equality, when the old boundary cut a cluster.
+        # Incremental projections need one N-by-old_count buffer, never N-by-N.
+        old_count = len(energies)
+        overlap = other_states.conj().T @ states
+        remainder = states - other_states[:, :old_count] @ overlap[:old_count]
+        enlarged = []
+        for q in range(old_count+1, len(other_energies)+1):
+            remainder -= other_states[:, q-1:q] @ overlap[q-1:q]
+            leakage = float(np.linalg.norm(remainder, "fro"))
+            enlarged.append({"q": q, "available": True, "retained_count": old_count,
+                "relation": "retained_subspace_inclusion", "subspace_leakage_frobenius": leakage,
+                "spectrum_agrees": spectrum_agrees, "exterior_energy_count": 0,
+                "exterior_spectrum_agrees": None,
+                "passed": bool(spectrum_agrees and leakage <= subspace_tolerance)})
+        result["enlarged_prefixes"] = enlarged
+    return result
 
 
-def _record_stability(result, comparisons, expanded, *, independent_starts, exterior_levels, ratio_limit):
+def _record_stability(result, comparisons, expanded, *, independent_starts, exterior_levels, ratio_limit,
+                      candidate_rule="splitting_gap_ratio"):
     """Keep each prefix's evidence separate from the requested whole window."""
     rows = observed_prefixes(result.energies, result.quality, result.matrix.conversion_error, ratio_limit,
                              residual_scope="prefix_and_first_exterior")
+    if candidate_rule == "all_resolved_boundaries":
+        cuts, _ = spectral_window.boundaries(result.energies.tolist(), result.quality["residuals"],
+                                             result.matrix.conversion_error)
+        for i, row in enumerate(rows):
+            row["ratio_candidate"] = row["diagnostic_candidate"]
+            row["diagnostic_candidate"] = i < len(cuts) and cuts[i]["resolved_in_returned_frame"]
     for row in rows:
         q = row["q"]
         starts = [next((r for r in check["prefixes"] if r["q"] == q), {}) for check in comparisons]
         expansion = next((r for r in expanded["prefixes"] if r["q"] == q), {}) if expanded else {}
+        if not expansion and expanded and candidate_rule == "all_resolved_boundaries":
+            expansion = next((r for r in expanded.get("enlarged_prefixes", []) if r["q"] == q), {})
         starts_pass = len(starts) == independent_starts - 1 and all(r.get("passed", False) for r in starts)
         expanded_pass = expansion.get("passed", False)
         exterior_count = min(exterior_levels, len(result.energies) - q)
@@ -796,11 +824,16 @@ def _record_stability(result, comparisons, expanded, *, independent_starts, exte
         expanded_exterior = expansion.get("exterior_spectrum_agrees")
         eligible = bool(row["diagnostic_candidate"] and starts_pass and expanded_pass and
                         exterior_count == exterior_levels and exterior_starts and expanded_exterior is not False)
+        separated = spectral_window.prefix_separated(result.energies, result.quality["residuals"],
+                                                      result.matrix.conversion_error, q)
+        if candidate_rule == "all_resolved_boundaries":
+            eligible &= separated
         row["evidence"] = {
             "returned_pair_status": "passed_returned_pair_checks",
             "independent_start_status": "passed" if starts_pass else "unresolved",
             "expanded_block_status": ("passed" if expanded_pass else "unresolved" if expansion.get("available")
                                       else "unavailable"),
+            "expanded_block_relation": expansion.get("relation", "equal_dimension_subspaces"),
             "subspace_status": "empirically_stable" if starts_pass and expanded_pass else "unresolved",
             "exterior_levels_observed": exterior_count, "exterior_levels_required": exterior_levels,
             "exterior_status": ("missing_exterior_level" if row["returned_exterior_gap"] is None else
@@ -809,6 +842,8 @@ def _record_stability(result, comparisons, expanded, *, independent_starts, exte
             "exterior_expansion_status": ("unavailable" if expanded_exterior is None else
                                           "passed" if expanded_exterior else "unresolved"),
             "empirical_candidate": eligible, "lowest_index_coverage": "unresolved"}
+        if candidate_rule == "all_resolved_boundaries":
+            row["evidence"]["prefix_residual_separation_passed"] = bool(separated)
     candidates = [r["q"] for r in rows if r["diagnostic_candidate"]]
     qualified = [r["q"] for r in rows if r["evidence"]["empirical_candidate"]]
     stable = [r["q"] for r in rows if r["evidence"]["subspace_status"] == "empirically_stable"]
@@ -816,6 +851,7 @@ def _record_stability(result, comparisons, expanded, *, independent_starts, exte
     result.quality["stability"] = {
         "status": "passed" if passed else "unresolved", "comparison_scope": "per_prefix",
         "residual_scope": "prefix_and_first_exterior", "ratio_limit": ratio_limit,
+        "candidate_rule": candidate_rule,
         "method": "independent_starts_and_expanded_block",
         "independent_starts": independent_starts, "start_comparisons": comparisons,
         "expanded_block_comparison": expanded, "observed_prefixes": rows,
@@ -840,6 +876,9 @@ def empirical_prefixes(summary, *, ratio_limit):
     for row in rows:
         if stability.get("comparison_scope") == "per_prefix":
             row["evidence"] = deepcopy(stability["observed_prefixes"][row["q"]-1]["evidence"])
+            if stability.get("candidate_rule") == "all_resolved_boundaries":
+                row["ratio_candidate"] = row["diagnostic_candidate"]
+                row["diagnostic_candidate"] = stability["observed_prefixes"][row["q"]-1]["diagnostic_candidate"]
             eligible = row["evidence"]["empirical_candidate"]
         else:
             eligible = legacy_ready and row["q"] in summary["window"]["diagnostic_candidates"]
@@ -924,10 +963,14 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     ``max_iterations``; continuation uses at most min(40, max_iterations//5)
     iterations from the second allocation. The residual search uses at most
     ``subspace_max_basis`` vectors. Only starts
-    needed for an observable candidate/floor are compared, and eligible
-    prefixes can stop independently of unresolved nested ones. A nonzero
+    needed at the observation floor are compared. An enlarged solve must
+    reproduce the whole observed window, extending through an unresolved
+    boundary cluster. Independent Gaussian polynomial probes challenge missing
+    directions in the complementary space before an empirical stop; their
+    degree allocation is twice max_iterations. This does not choose a unique
+    manifold or certify a floating-point missing-state probability. A nonzero
     ``count_max_sectors`` enables exact commuting-Pauli interval counts and
-    separate numerical subspace joins; zero preserves the unguarded scope.
+    separate numerical subspace joins; zero disables that exact counter.
     """
     for name, value in (("initial_count", initial_count), ("max_count", max_count),
                         ("memory_bytes", memory_bytes), ("max_iterations", max_iterations),
@@ -978,6 +1021,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     if solver == "adaptive" and counts is not None and counts["intervals"]:
         observation_floor = max(observation_floor, counts["intervals"][0]["count"] + exterior_levels)
     count, attempts, previous = initial_count, [], None
+    complement_attempts = []
     round_index = 0
     method_limit = model.dimension // 5 - block_padding
     if solver == "adaptive":
@@ -987,7 +1031,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     def frame(reference, frame_seed):
         args = dict(seed=frame_seed, tolerance=tolerance, max_iterations=max_iterations, observer=observer,
                     working_count=working_size(count), reference=reference,
-                    subspace_tolerance=subspace_tolerance, exterior_levels=exterior_levels)
+                    subspace_tolerance=subspace_tolerance, exterior_levels=exterior_levels,
+                    explore_enlargement=solver == "adaptive")
         working = {}
         first = _matrix_free_frame(operator, count, **args,
                                    working_state=working if solver == "adaptive" else None)
@@ -1000,12 +1045,19 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             _observe(observer, "solver_continuation", requested=count, working_count=working_size(count),
                      iteration_allocation=refinement, reason="lobpcg_returned_pair_checks_failed")
             first = _matrix_free_frame(operator, count, **{**args, "max_iterations": refinement},
-                                        initial_state=working.pop("states"))
+                                        initial_state=working.pop("states"), working_state=working)
             first[-1].update(estimate=estimate, follows_attempt=len(attempts)-1)
             attempts.append(first[-1])
             if first[2]["status"] == "passed_returned_pair_checks":
                 return first
-        working.clear()
+        if count < observation_floor and count < limit:
+            # A failed coarse window cannot meet this study's observation
+            # requirement. Spend the next allocation on a larger full-space
+            # block instead of another kernel at the same insufficient width.
+            first[-1]["fallback"] = "expand_toward_observation_floor"
+            _observe(observer, "solver_expand_after_failure", requested=count,
+                     observation_floor=observation_floor, reason="failed_coarse_window")
+            return first
         # This is an iterative workspace cap. No physical sector or requested
         # state is removed when memory limits the auxiliary search basis.
         lower, upper = 2*working_size(count), min(subspace_max_basis, model.dimension-1)
@@ -1026,7 +1078,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         _observe(observer, "solver_fallback", requested=count, working_count=working_size(count),
                  basis_limit=selected, reason="lobpcg_returned_pair_checks_failed")
         retry = _matrix_free_frame(operator, count, **{**args, "max_iterations": max_iterations-refinement},
-                                   kernel="block_ritz", basis_limit=selected)
+                                   kernel="block_ritz", basis_limit=selected,
+                                   initial_state=working.pop("states", None))
         retry[-1].update(estimate=fallback_estimate, follows_attempt=len(attempts)-1,
                          subspace_max_basis=subspace_max_basis)
         attempts.append(retry[-1])
@@ -1035,11 +1088,81 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     def finish(result, status, reason):
         if counts is not None and _record_counts(result, counts, subspace_tolerance=subspace_tolerance):
             status, reason = "unresolved", "independent_interval_count_conflict"
+        if solver == "adaptive":
+            assess_search(result, result.window.get("search_assessment", {}).get("complement_search"))
+            assessment = result.window["search_assessment"]
+            complement = assessment.get("complement_search")
+            if (status == "unresolved" and assessment["status"] == "unresolved" and
+                    not (complement and complement["status"] == "additional_low_direction_observed")):
+                assessment = assess_search(result, at_allocation_limit=True)
+                if assessment["reason"] == "allocation_limited_complement_required":
+                    outcome = challenge_complement(result, assessment)
+                    if outcome["status"] != "checked_no_missing_state_observed":
+                        for q in reversed(assessment["eligible_prefixes_at_limit"]):
+                            checked = spectral_window.reassess_polynomial(outcome,
+                                boundary_energy=float(result.energies[q-1]),
+                                boundary_residual=result.quality["residuals"][q-1])
+                            if checked is not None and checked["status"] == "checked_no_missing_state_observed":
+                                outcome = checked
+                                break
+                    assessment = assess_search(result, outcome, at_allocation_limit=True)
+                    if assessment["status"] == "partially_checked":
+                        status, reason = "partially_stable", assessment["reason"]
+            rows = result.quality.get("stability", {}).get("observed_prefixes", [])
+            for row in rows:
+                evidence = row["evidence"]
+                evidence["window_search_status"] = assessment["status"]
+                evidence["empirical_candidate"] &= (
+                    (assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
+                     row["q"] <= assessment["checked_prefix_count"]) or
+                    evidence.get("interval_count_status") == "counted_subspace_numerically_checked")
+            result.window["diagnostic_candidates"] = [r["q"] for r in rows if r["evidence"]["empirical_candidate"]]
+            if rows:
+                result.quality["stability"]["status"] = ("passed" if result.window["diagnostic_candidates"] and
+                    all(not r["diagnostic_candidate"] or r["evidence"]["empirical_candidate"] for r in rows)
+                    else "unresolved")
         result.window.update(status=status, reason=reason)
         result.costs.update(total_seconds=time.monotonic() - started, operator=operator.statistics(),
+                            complement_searches=complement_attempts,
                             maximum_attempt_estimate_bytes=max(
-                                (a["estimate"]["estimated_peak_bytes"] for a in attempts if "estimate" in a), default=0))
+                                (a["estimate"]["estimated_peak_bytes"] for a in attempts + complement_attempts if "estimate" in a), default=0))
         return result
+
+    def assess_search(result, complement=None, *, at_allocation_limit=False):
+        stability = result.quality.get("stability", {})
+        assessment = spectral_window.assess(result.energies.tolist(), result.quality,
+            conversion=operator.conversion_error, minimum_count=observation_floor,
+            independent_starts=independent_starts, exterior_levels=exterior_levels,
+            expanded=stability.get("expanded_block_comparison"),
+            comparisons=stability.get("start_comparisons", []), complement=complement, align_clusters=True,
+            at_allocation_limit=at_allocation_limit)
+        result.window["search_assessment"] = assessment
+        return assessment
+
+    def challenge_complement(result, assessment):
+        from autotqft.realization.spectral_guard import probe
+        q = assessment["checked_prefix_count"]
+        probe_estimate = matrix_free_storage_estimate(model, 8,
+            previous_count=3*len(result.energies), chunk_rows=chunk_rows,
+            local_matrix_bytes=operator.local_matrix_bytes, max_iterations=2*max_iterations,
+            working_count=8)
+        probe_seed = [seed, spectral_window.PROBE_DOMAIN,
+                      round_index + (max_count+1 if assessment.get("at_allocation_limit") else 0)]
+        started_probe = time.monotonic()
+        outcome = probe(operator, result.states, boundary_energy=float(result.energies[q-1]),
+            boundary_residual=result.quality["residuals"][q-1], conversion=operator.conversion_error,
+            seed=probe_seed, max_degree=2*max_iterations, tolerance=tolerance,
+            failure_probability=spectral_window.PROBE_FAILURE_BUDGET/max_count,
+            observer=observer, workspace_available=probe_estimate["estimated_peak_bytes"] <= memory_bytes)
+        complement_attempts.append({"role": "complement_search", "method": outcome["method"],
+            "seed": probe_seed, "status": outcome["status"], "estimate": probe_estimate,
+            "evidence": outcome,
+            "deflated_count": len(result.energies), "returned_count": 0,
+            "solve_seconds": time.monotonic()-started_probe,
+            "completed_degree": outcome["history"][-1]["degree"] if outcome["history"] else 0,
+            "max_degree": 2*max_iterations, "probe_count": 8,
+            "scope": "spectral threshold diagnostic; no accepted state or physical sector removal"})
+        return outcome
 
     def grow(result, reason, candidates=()):
         nonlocal round_index
@@ -1073,6 +1196,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
              "compilation_seconds": compilation_seconds, "memory_budget_bytes": memory_bytes}, attempts,
             {"status": "unresolved", "requested_count": count, "max_count": max_count,
              "minimum_count": minimum_count, "block_padding": block_padding,
+             "complement_rule": spectral_window.POLYNOMIAL_METHOD if solver == "adaptive" else None,
+             "prefix_residual_rule": "whole_prefix_and_first_exterior" if solver == "adaptive" else None,
+             "complement_failure_probability_budget": spectral_window.PROBE_FAILURE_BUDGET if solver == "adaptive" else None,
+             "complement_max_degree": 2*max_iterations if solver == "adaptive" else None,
              "count_max_sectors": count_max_sectors,
              "observation_floor": observation_floor, "subspace_max_basis": subspace_max_basis,
              "kernels_per_start_max": 2 if solver == "adaptive" else 1,
@@ -1082,14 +1209,16 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
              "seed_rule": "seed + round_index * independent_starts + start_index" if solver == "adaptive" else "seed + attempt_index",
              "method_max_count": method_limit, "exterior_levels": exterior_levels,
              "full_physical_dimension": model.dimension, "allocated_candidates": [],
-             "diagnostic_candidates": [], "selection": "observed spectral prefixes; no target q"})
+             "diagnostic_candidates": [], "selection": ("all numerically resolved boundaries; no selected manifold count"
+                 if solver == "adaptive" else "observed spectral prefixes; no target q")})
         if quality["status"] != "passed_returned_pair_checks":
             retained = (previous if previous is not None and
                         previous.quality["status"] == "passed_returned_pair_checks" else result)
-            if retained is previous and attempt.get("retained_prefix_comparison"):
+            if solver == "lobpcg" and retained is previous and attempt.get("retained_prefix_comparison"):
                 prior_checks = retained.quality.get("stability", {}).get("start_comparisons", [])
                 _record_stability(retained, prior_checks, attempt["retained_prefix_comparison"],
-                    independent_starts=independent_starts, exterior_levels=exterior_levels, ratio_limit=ratio_limit)
+                    independent_starts=independent_starts, exterior_levels=exterior_levels, ratio_limit=ratio_limit,
+                    candidate_rule="all_resolved_boundaries" if solver == "adaptive" else "splitting_gap_ratio")
             if count == limit:
                 return finish(retained, "unresolved", "eigensolver_quality_failed")
             previous, count = retained, grow(retained, "eigensolver_quality_failed")
@@ -1098,9 +1227,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         other_quality = {"status": "not_requested"}
         observed = observed_prefixes(energies, quality, operator.conversion_error, ratio_limit,
                                      residual_scope="prefix_and_first_exterior")
-        compare_now = solver == "lobpcg" or (count >= observation_floor and any(
-            row["diagnostic_candidate"] and row["q"] + exterior_levels <= count for row in observed))
-        result.window["independent_start_decision"] = "compare" if compare_now else "await_candidate_and_observation_floor"
+        compare_now = solver == "lobpcg" or count >= observation_floor
+        result.window["independent_start_decision"] = "compare" if compare_now else "await_observation_floor"
         for restart in range(1, independent_starts):
             if not compare_now:
                 break
@@ -1115,12 +1243,17 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         if expanded is not None:
             expanded["previous_count"] = len(previous.energies)
         passed, candidates = _record_stability(result, comparisons, expanded,
-            independent_starts=independent_starts, exterior_levels=exterior_levels, ratio_limit=ratio_limit)
+            independent_starts=independent_starts, exterior_levels=exterior_levels, ratio_limit=ratio_limit,
+            candidate_rule="all_resolved_boundaries" if solver == "adaptive" else "splitting_gap_ratio")
         if counts is not None and _record_counts(result, counts, subspace_tolerance=subspace_tolerance):
             passed = False
-        if solver == "adaptive" and result.window["diagnostic_candidates"] and count >= observation_floor:
-            return finish(result, "empirically_stable" if passed else "partially_stable",
-                          "qualified_candidates_within_declared_observation_window")
+        if solver == "adaptive":
+            assessment = assess_search(result)
+            if assessment["reason"] == "complement_search_required":
+                assessment = assess_search(result, challenge_complement(result, assessment))
+            if assessment["status"] in {"empirically_checked", "counted_interval_checked"}:
+                return finish(result, "empirically_stable" if passed else "partially_stable",
+                              assessment["reason"])
         if other_quality["status"] == "failed_returned_pair_checks":
             if count == limit:
                 return finish(result, "unresolved", "independent_start_quality_failed")
@@ -1128,7 +1261,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             continue
         _observe(observer, "window_stability", requested=count, candidates=candidates,
                  stable_candidates=result.quality["stability"]["stable_candidates"], passed=passed)
-        if passed and count >= observation_floor:
+        if solver == "lobpcg" and passed and count >= observation_floor:
             return finish(result, "empirically_stable", "starts_expansion_subspaces_and_exterior_agree")
         if count == limit:
             reason = "matrix_free_method_window_limit" if limit < max_count else "window_allocation_exhausted"

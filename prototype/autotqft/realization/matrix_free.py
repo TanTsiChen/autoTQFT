@@ -215,11 +215,40 @@ class Hamiltonian(LinearOperator):
                 columns = np.argmax(matrix != 0, axis=1)
                 monomial.append((axis, columns, matrix[np.arange(matrix.shape[0]), columns]))
             self.terms.append((coefficient, factors, monomial))
+        # Scalar Pauli products are signed bit permutations. Group equal
+        # permutations so diagonal strings and repeated flips share a gather.
+        # Only local descriptors are stored; every physical row is still used.
+        self.pauli_groups, self.generic_terms = {}, []
+        qubits = all(d == 2 for d in self.dimensions)
+        for term in self.terms:
+            coefficient, factors, monomial = term
+            flip = sign = 0
+            phase = coefficient
+            pauli = qubits and monomial is not None
+            if pauli:
+                for axis, columns, elements in monomial:
+                    if elements[0] == 0 or elements[1] not in (elements[0], -elements[0]):
+                        pauli = False
+                        break
+                    if np.array_equal(columns, [1, 0]):
+                        flip |= self.strides[axis]
+                    elif not np.array_equal(columns, [0, 1]):
+                        pauli = False
+                        break
+                    if elements[1] == -elements[0]:
+                        sign |= self.strides[axis]
+                    phase *= elements[0]
+            if pauli:
+                self.pauli_groups.setdefault(flip, []).append((sign, phase))
+            else:
+                self.generic_terms.append(term)
         super().__init__(dtype=np.dtype(np.complex128), shape=(model.dimension, model.dimension))
 
     def statistics(self):
         return {"representation": "matrix_free_local_products", "global_matrix_materialized": False,
                 "tensor_terms": len(self.terms), "monomial_terms": sum(m is not None for _, _, m in self.terms),
+                "pauli_permutation_groups": len(self.pauli_groups),
+                "action_groups": len(self.pauli_groups) + len(self.generic_terms),
                 "local_matrix_bytes": self.local_matrix_bytes, "chunk_rows": self.chunk_rows,
                 "action_calls": self.calls, "action_columns": self.columns,
                 "maximum_block_columns": self.maximum_columns, "action_seconds": self.action_seconds,
@@ -247,10 +276,27 @@ class Hamiltonian(LinearOperator):
         self.calls += 1
         self.columns += columns
         self.maximum_columns = max(self.maximum_columns, columns)
-        _emit(self.observer, "matrix_free_action_start", call=self.calls, columns=columns, total=len(self.terms))
+        total = len(self.pauli_groups) + len(self.generic_terms)
+        _emit(self.observer, "matrix_free_action_start", call=self.calls, columns=columns, total=total)
         result = np.zeros_like(vectors)
         try:
-            for number, (coefficient, factors, monomial) in enumerate(self.terms, 1):
+            for number, (flip, strings) in enumerate(self.pauli_groups.items(), 1):
+                for start in range(0, self.shape[0], self.chunk_rows):
+                    end = min(self.shape[0], start + self.chunk_rows)
+                    rows = np.arange(start, end, dtype=np.int64)
+                    values = np.zeros(end-start, dtype=np.complex128)
+                    for sign, coefficient in strings:
+                        if sign:
+                            parity = np.bitwise_count(rows & sign) & 1
+                            # Signed arithmetic: unsigned 1 - 2*parity wraps.
+                            values += coefficient * (1 - 2*parity.astype(np.int8))
+                        else:
+                            values += coefficient
+                    result[start:end] += values[:, None] * vectors[rows ^ flip]
+                if number == total or number % max(1, total // 4) == 0:
+                    _emit(self.observer, "matrix_free_action_terms", call=self.calls,
+                          completed=number, total=total)
+            for number, (coefficient, factors, monomial) in enumerate(self.generic_terms, len(self.pauli_groups)+1):
                 if monomial is not None:
                     for start in range(0, self.shape[0], self.chunk_rows):
                         end = min(self.shape[0], start + self.chunk_rows)
@@ -271,9 +317,9 @@ class Hamiltonian(LinearOperator):
                             following[:, row] += matrix[row, column] * view[:, column]
                         current = following.reshape(vectors.shape)
                     result += coefficient * current
-                if number == len(self.terms) or number % max(1, len(self.terms) // 4) == 0:
+                if number == total or number % max(1, total // 4) == 0:
                     _emit(self.observer, "matrix_free_action_terms", call=self.calls,
-                          completed=number, total=len(self.terms))
+                          completed=number, total=total)
             if not np.all(np.isfinite(result)):
                 raise FloatingPointError("Nonfinite matrix-free action.")
         except Exception as exc:

@@ -148,6 +148,12 @@ D action, adaptive solver and original returned-state archive. `block_ritz`
 owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
 Both use the physical tensor compiler; neither owns scheduling or target data.
+`spectral_window` owns scalar exploration and prefix-eligibility decisions;
+`spectral_guard` performs the independent full-complement polynomial probe.
+Resolved cuts remain competing interpretations. The recorded probe is empirical,
+with no certified floating-point miss probability or general index coverage.
+Archive readers replay its scalar decisions without rerunning that kernel;
+historical results retain their original producing policy.
 The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from

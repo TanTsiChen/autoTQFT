@@ -186,6 +186,22 @@ Path('answer').write_text('provider-independent')
         (self.root / 'intermediate-observation.json').write_bytes(execution._encoded(view))
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
 
+    def test_dispatch_transition_during_backend_poll_keeps_fresh_stage_observation(self):
+        job = self.prepare()
+        directory = self.pool._job(job)
+        def transition(*args):
+            state = execution._read(directory / "state.json")
+            state.update(state="RUNNING", stage="calculate", completed_stages=0,
+                         sampled_rss_bytes=1024, observed_at=time.time())
+            execution._write(directory / "state.json", state, replace=True)
+            (directory / "logs" / "0000.log").write_text("stage diagnostic\n")
+            return "running"
+        with patch.object(execution, "_backend", side_effect=transition):
+            view = self.pool.inspect(job)
+        self.assertIn("stage diagnostic", view["log_tail"])
+        self.assertEqual(view["last_observation"]["state"], "RUNNING")
+        self.assertEqual(view["last_observation"]["stage"], "calculate")
+
     def test_lost_compute_driver_remains_unresolved_and_holds_capacity(self):
         job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(30)")
         self.pool.submit(job)

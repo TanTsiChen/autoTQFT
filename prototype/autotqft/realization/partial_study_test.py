@@ -480,8 +480,15 @@ class PartialExecutionTest(unittest.TestCase):
         progress = fresh.dispatch("numerical-study.inspect", {})["solver_progress"]
         summary = json.loads(session.resources[session.runs["p0002"]["summary"]["resource"]])
         actual_blocks = {(a["requested_count"], a["working_count"]) for a in summary["attempts"]}
-        self.assertTrue(any((e.get("requested"), e.get("working_count")) in actual_blocks
-                            for e in progress if e["phase"] in {"eigensolve_start", "eigensolve_return"}))
+        actual_degrees = {a["completed_degree"] for a in summary["costs"].get("complement_searches", [])}
+        # The bounded log tail can end in the independent spectral challenge.
+        # Its degree must refer to a retained real probe, just as solve events
+        # must refer to a retained real block allocation.
+        self.assertTrue(any(
+            (e["phase"] in {"eigensolve_start", "eigensolve_return"} and
+             (e.get("requested"), e.get("working_count")) in actual_blocks) or
+            (e["phase"] == "complement_search_return" and e.get("completed_degree") in actual_degrees)
+            for e in progress))
         self.assertTrue(any(e["phase"] == "matrix_free_action_return" and e.get("call", 0) > 0
                             for e in progress))
 

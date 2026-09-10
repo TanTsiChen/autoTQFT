@@ -240,8 +240,11 @@ but requested-pair checks fail, a short native continuation uses that entire
 working block for at most `min(40, max_iterations // 5)` further iterations.
 These unaccepted in-memory vectors supply no independent-start evidence and
 are never persisted as a resume checkpoint. Every requested pair is checked
-again. Continued failure triggers a block residual Rayleigh--Ritz search if
-its workspace fits the allocation.
+again. A failed coarse window below the required observation floor grows
+before spending another kernel allocation at that width. Otherwise continued
+failure triggers a block residual Rayleigh--Ritz search if its workspace fits.
+That fallback reuses the entire finite native working block, without awarding
+it accepted-state or independent-start credit.
 This search retains the working Ritz block, expands orthogonal residual
 directions, and restarts when the declared basis limit is reached. It neither
 locks approximate states nor projects out a physical sector. The basis cap
@@ -262,19 +265,114 @@ convergence for every seed.
 Candidates have separate returned-pair, subspace, exterior and coverage
 evidence. Independent starts compare each whole q-dimensional subspace and
 its nearby exterior energies. Expanded blocks compare the same prefixes.
+When the old boundary cuts a numerically unresolved cluster, the new boundary
+extends through that cluster. Its larger subspace must contain the complete
+old frame and reproduce across fresh starts; inclusion and equal-dimension
+comparisons are labelled separately.
 Changes in an unrelated higher excitation or in a nested singleton do not
 invalidate a stable larger subspace. The candidate gap margin uses its own
 prefix and first exterior residuals plus coefficient conversion. A stable
 boundary subspace without an exterior state remains explicitly unisolated.
-A failed larger solve may compare already retained, fully checked prefixes;
-it contributes no accepted state or failed exterior column.
+A failed larger solve retains its comparisons in the attempt record; it
+contributes no accepted state or failed exterior column. It cannot overwrite
+the successful frame and boundary to which an earlier complement check belongs.
 
-The adaptive policy delays extra independent starts until an observed
-candidate has the required exterior states and observation floor. It stops
-when at least one candidate qualifies within that floor. All competing
-prefixes and unresolved evidence survive that stop; it is not an assertion
-that the window exhausts every relevant low-energy manifold. The configured
-minimum window and any complete-pilot allocation remain visible.
+The adaptive candidate rule retains every boundary resolved by the adjacent
+Ritz residuals, coefficient conversion estimate and energy-subtraction
+roundoff allowance. Connected unresolved levels are resolution clusters, not
+assertions of exact or physically meaningful degeneracy. Splitting/gap ratios
+remain descriptions. Candidate use additionally requires a positive gap
+relative to the residuals of the entire prefix and its first exterior state,
+including conversion and subtraction roundoff. A resolved adjacent pair alone
+does not qualify an internally inaccurate subspace. Varying the ratio cannot
+select a unique manifold or
+change this policy's stopping point. The legacy single-kernel policy and
+complete-reference screening keep their original rules. Multiple nested
+prefixes, a terminal prefix without an exterior level, and the unexamined
+upper spectrum remain visible.
+
+Extra independent starts begin at the observation floor. A small stable
+prefix alone cannot stop exploration: a larger requested frame must include
+the previous observation window, complete any cluster at its boundary, retain
+the required exterior levels and reproduce the corresponding subspace across
+starts. An independent Gaussian/Chebyshev probe then challenges the
+complement of **all** checked returned vectors. It uses full physical vectors
+and Hamiltonian actions, without selecting a physical sector or converging
+individual exterior eigenpairs. An observed additional low direction prevents
+candidate use and triggers growth. Inconclusive, failed or unaffordable checks
+remain unresolved.
+
+For an orthonormal retained frame `Q`, let `P = I - QQ*` and
+`K = PHP + M QQ*`. The represented span is shifted to `M`; the other block is
+the entire complementary compression. Choose an interval `[a, M]` with
+`a` above the retained upper energy, using the retained energy span as
+lookahead. The physical operator norm estimate sets the scale. Apply
+`T_m((2K - (M+a)I)/(M-a))` to eight independent complex Gaussian columns.
+These probes use `SeedSequence([seed, 0x435047, round_index])`, separate from
+the eigensolver starts. The maximum degree is `2 * max_iterations` and checks
+occur every 16 degrees, including the final allocated degree.
+
+For a fixed unit eigenvector `u` and ideal independent `CN(0,I)` columns
+`g_j`, `P(max_j |u* g_j| < alpha) = (1-exp(-alpha^2))^8`. Set this probability
+to `delta = 1e-12 / max_count`. On the complementary event, the largest
+computed polynomial-column norm divided by `alpha` bounds the magnitude of
+the same polynomial at the least eigenvalue. Inverting the hyperbolic form of
+`T_m` below `a` gives a lower estimate. The event concerns a fixed eigenvector
+and holds across all degrees of this probe, so adaptive degree stopping needs
+no extra union factor. New retained frames use fresh streams; there can be
+at most `max_count` probes, giving an ideal-arithmetic union budget of
+`1e-12`. A poor upper filter scale can make this check inefficient; it does
+not turn its lower spectral estimate into an indexed Ritz residual bound.
+The derivation is a complex-Gaussian specialization of the a posteriori norm
+approach recorded in the [scientific references](../SCIENTIFIC_REFERENCES.md).
+
+The implementation is floating point and uses a finite pseudorandom stream.
+It **does not claim a certified actual missing-state probability**. Returned
+frame orthogonality, coupling to its complement, coefficient conversion and
+an explicit degree-dependent sensitivity allowance enter the comparison.
+That allowance is `32 * epsilon * dimension * scale * (degree + 1)^2`, in
+addition to twice the measured coupling, twice conversion error and the
+checked boundary's residual. It is a conservative policy proxy, not a proved
+forward-error enclosure for arbitrary matrix-free actions. Near that
+uncertainty scale the result stays unresolved. Every checked degree retains
+its polynomial norm, lower estimate, projected Rayleigh diagnostic and
+orthogonality check. Rescaling the recurrence preserves its logarithmic norm;
+nonfinite actions terminate without positive evidence.
+
+Probe vectors are neither appended to the state archive nor reused as
+accepted exterior states. Their costs and degree budget are separate from
+native solver iterations. Metadata-only readers reproduce scalar decisions
+and bindings without importing the numerical kernel or repeating the probe.
+The complete derivation, adversarial cases and fixed-input costs belong to the
+[method qualification report](../reports/adaptive-window-qualification-2026-09-10.md).
+
+An independently counted finite interval, joined to a checked and stable
+returned subspace, can instead close that interval without the empirical
+challenge. This stronger but restricted branch preserves the observation floor
+and required exterior levels. It cannot override a count conflict.
+Eligible empirical probes are restricted to the checked prefix or such a
+counted interval. The search never elects a unique manifold dimension; physical
+near-degeneracy and useful energy ranges still require the blind study's
+physical scales, finite-size evidence and competing interpretations.
+
+After an allocation or larger-frame failure has already stopped growth, an
+otherwise stable prefix can receive its own complementary check. This is
+available only after reaching the observation floor, with the original
+independent-start, expanded-subspace and exterior-state checks for that
+prefix. It cannot stop the search early. A positive result is
+`partially_checked`, with `whole_observation_window_checked: false`, and
+permits only the checked prefix and smaller independently eligible ones.
+A previously observed missing low direction prevents this recovery. All
+complement attempts retain their full evidence and separate costs; a final
+check uses a separate stream offset by `max_count + 1`. The same conservative
+union allocation includes this bounded final probe. This preserves a useful
+low-energy subspace when a remote excited cluster exhausts the allocation,
+without marking the entire observed window complete.
+One probe's norm event also applies simultaneously to smaller energy
+thresholds. If the largest eligible prefix is inconclusive, the policy can
+reuse its retained observations at a smaller eligible boundary. This adds no
+random draw or independent-start credit. The reader binds the reassessment
+to that original probe; numerical-failure observations cannot qualify it.
 
 ### Independent finite interval counts
 

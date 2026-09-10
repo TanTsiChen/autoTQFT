@@ -17,6 +17,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** defines the software contracts used by the low-energy consumer. The sparse route's separate indexed calculation checks missing lowest indices and multiplicities. The matrix-free route supplies local-product block actions and refuses the dense fallback; independent starts and block expansion supply empirical stability diagnostics only. The complete NumPy reference supplies independent small-control spectral qualification.
 - **Applicability:** finite unreduced complex Hermitian operators only. The consumer verifies exact action Hermiticity before conversion and checks every returned vector. Conversion, residual and roundoff estimates are numerical diagnostics, not rigorous enclosures. Dense indexed coverage has an explicit memory limit; unavailable checks remain unresolved. Small-problem EVR vectors and its EVR guard are not algorithmically independent. Agreement across matrix-free starts and block sizes leaves lowest-index/multiplicity coverage unresolved, including consistent omissions. No sector reduction, bulk gap, topological degeneracy or phase conclusion follows from this reference.
 
+### `Halko_Martinsson_Tropp_randomized_norm@arxiv_0909.4061v2`
+
+- **Source:** Nathan Halko, Per-Gunnar Martinsson and Joel A. Tropp, [*Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions*](https://arxiv.org/abs/0909.4061).
+- **Pin:** arXiv:0909.4061v2; inspected 2026-09-10 through the [author manuscript](https://www.math.ucdavis.edu/~strohmer/courses/270/0909.4061.pdf).
+- **Locator:** Section 4.3 and Lemma 4.1, a posteriori Gaussian norm estimates.
+- **Repository role:** motivates independent random norm probes of a matrix-free polynomial. The repository derives its complex-Gaussian overlap probability and Chebyshev inversion explicitly in the numerical protocol; the real-Gaussian lemma's constants are not copied into the complex calculation.
+- **Applicability:** a fixed operator/eigenvector and independent ideal Gaussian draws in exact arithmetic. Adaptive window changes require fresh streams and a union allocation. Floating actions, pseudorandom generation and the repository's sensitivity allowance do not yield a certified actual miss probability or an exact eigenvalue count.
+
+### `vanDorsselaer_Hochstenbach_vanderVorst_extreme_bounds@SIMAX_2000`
+
+- **Source:** J. L. M. van Dorsselaer, M. E. Hochstenbach and H. A. van der Vorst, [*Computing Probabilistic Bounds for Extreme Eigenvalues of Symmetric Matrices with the Lanczos Method*](https://epubs.siam.org/doi/10.1137/S0895479800366859).
+- **Pin:** SIAM Journal on Matrix Analysis and Applications 22(3), 837--852 (2000); [retained institutional manuscript](https://pure.tue.nl/ws/portalfiles/portal/4384612/532451.pdf), inspected 2026-09-10.
+- **Locator:** Section 5, Chebyshev polynomial bounds, and the discussion of extreme-eigenvalue misconvergence.
+- **Repository role:** methodological review of why small Ritz residuals cannot rule out missed extreme eigenvalues and why a separate spectral bound is useful.
+- **Applicability:** the repository's block Gaussian norm probe is its own construction, not an implementation of the paper's Lanczos confidence algorithm. First-kind Chebyshev estimates can be conservative; neither this citation nor observed convergence certifies the present floating-point implementation.
+
 ### `Li_Hermitian_perturbation@LAWN84_1996`
 
 - **Source:** Ren-Cang Li, [*Relative Perturbation Theory: (I) Eigenvalue and Singular Value Variations*](https://www.netlib.org/lapack/lawnspdf/lawn84.pdf), LAPACK Working Note 84.

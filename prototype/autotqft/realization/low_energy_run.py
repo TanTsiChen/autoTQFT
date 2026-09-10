@@ -111,6 +111,8 @@ def validate_interval_counts(summary):
 
 def validate_prefix_evidence(summary):
     """Check the declared evidence scopes; never reexecute producer comparisons."""
+    from autotqft.realization import spectral_window
+    spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
     count_statuses = validate_interval_counts(summary)
     count_conflict = quality.get("interval_count_evidence", {}).get("frame_conflict", False)
@@ -140,6 +142,23 @@ def validate_prefix_evidence(summary):
                         evidence.get("exterior_start_status") == "passed" and
                         evidence.get("exterior_expansion_status") in {"passed", "unavailable"} and
                         not count_conflict)
+        if window.get("prefix_residual_rule") == "whole_prefix_and_first_exterior":
+            separated = spectral_window.prefix_separated(summary["energies"], quality["residuals"],
+                summary["costs"]["operator"]["conversion_operator_norm_error_estimate"], q)
+            if evidence.get("prefix_residual_separation_passed") is not separated:
+                raise ValueError("Prefix separation ignored its internal residual uncertainty.")
+            expected &= separated
+        assessment = window.get("search_assessment")
+        if assessment is not None:
+            if evidence.get("window_search_status") != assessment["status"]:
+                raise ValueError("Prefix eligibility lost its window exploration evidence.")
+            expected &= ((assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
+                          q <= assessment["checked_prefix_count"]) or
+                         count_statuses.get(q) == "counted_subspace_numerically_checked")
+            if stability.get("candidate_rule") == "all_resolved_boundaries":
+                cuts = assessment["boundaries"]
+                if row["diagnostic_candidate"] != (q <= len(cuts) and cuts[q-1]["resolved_in_returned_frame"]):
+                    raise ValueError("Window candidates dropped a resolution-separated boundary.")
         if "interval_count_evidence" in quality and (evidence.get("interval_count_status") != count_statuses.get(q, "unresolved") or
                                                      evidence.get("count_conflict") != count_conflict):
             raise ValueError("Prefix evidence changed its independent count support.")

@@ -394,16 +394,11 @@ class LocalExecution:
         if type(log_bytes) is not int or not 0 <= log_bytes <= 65536:
             raise ValueError("Select an explicit bounded log page up to 65536 bytes.")
         job = self._job(job_id)
-        state = _read(job / "state.json")
         try:
             backend = _backend(job, self.config["tmux"])
             observation = "available"
         except (OSError, ValueError, subprocess.SubprocessError):
             backend, observation = "unknown", "unavailable"
-        if (job / "dispatch.json").exists() and state["state"] == "PREPARED":
-            state = {**state, "state": "SUBMISSION_UNKNOWN"}
-        elif state["state"] == "RUNNING" and backend in {"dead", "absent"}:
-            state = {**state, "state": "EXECUTION_UNRESOLVED"}
         logs = sorted((job / "logs").glob("*.log"))
         tail = ""
         if logs and log_bytes:
@@ -417,6 +412,14 @@ class LocalExecution:
             controls.append({"control": path.name.split(".")[0], "request": _read(path),
                              "acceptance": _read(accepted) if accepted.exists() else None,
                              "result": _read(reply) if reply.exists() else None})
+        # Backend polling and log reads can span the PREPARED -> RUNNING
+        # transition. Read the atomic driver observation afterwards so a fresh
+        # stage diagnostic does not carry the pre-dispatch observation.
+        state = _read(job / "state.json")
+        if (job / "dispatch.json").exists() and state["state"] == "PREPARED":
+            state = {**state, "state": "SUBMISSION_UNKNOWN"}
+        elif state["state"] == "RUNNING" and backend in {"dead", "absent"}:
+            state = {**state, "state": "EXECUTION_UNRESOLVED"}
         request = _read(job / "request.json")
         return {"job": job_id, "request": _binding(job / "request.json"), "last_observation": state,
                 "observation": observation, "backend": backend,
@@ -619,7 +622,7 @@ def first_round_sources(checkout):
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
               ("numerical_program", "numerical_input", "dense_reference", "first_round", "first_round_observables",
-               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "pauli_count")]
+               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "pauli_count", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
               {"hu_worker_conformance.py", "target_handoff_example.py"}]

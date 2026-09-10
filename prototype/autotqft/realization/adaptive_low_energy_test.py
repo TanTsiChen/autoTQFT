@@ -19,6 +19,15 @@ def tiny_document():
 
 
 class AdaptiveLowEnergyTest(unittest.TestCase):
+    def test_requested_window_above_dimension_remains_invalid(self):
+        document = load(EXAMPLES / "square-fermion.json")
+        for initial_count in (40, 65):
+            with self.subTest(initial_count=initial_count), \
+                 patch.object(low, "compile_hamiltonian", side_effect=AssertionError("invalid window cannot compile")), \
+                 self.assertRaisesRegex(ValueError, "Requested window exceeds the complete finite dimension"):
+                low.solve_matrix_free(document, initial_count=initial_count, max_count=65,
+                                      memory_bytes=MEMORY, solver="adaptive")
+
     def test_continuation_reuses_whole_working_block_without_independent_start_credit(self):
         doc = load(EXAMPLES / "edge-qubits.json")
         doc["instance"]["parameters"].update(hx={"rational": [1, 20]}, hz={"rational": [3, 100]})

@@ -954,13 +954,16 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     def working_size(requested):
         return matrix_free_working_count(requested, block_padding=block_padding, solver=solver)
 
+    # A valid physical window may need an unsupported auxiliary block. Keep
+    # that method refusal distinct from invalid input before estimating storage.
+    if model.dimension is not None:
+        if max_count > model.dimension:
+            raise ValueError("Requested window exceeds the complete finite dimension.")
+        if 5 * working_size(initial_count) > model.dimension:
+            raise dense_reference.ReferenceUnavailable("Requested initial block requires SciPy's dense fallback.")
     estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
                                             max_iterations=max_iterations,
                                             working_count=working_size(initial_count))
-    if max_count > model.dimension:
-        raise ValueError("Requested window exceeds the complete finite dimension.")
-    if 5 * working_size(initial_count) > model.dimension:
-        raise dense_reference.ReferenceUnavailable("Requested initial block requires SciPy's dense fallback.")
     if estimate["estimated_peak_bytes"] > memory_bytes:
         raise dense_reference.ReferenceUnavailable("Matrix-free block estimate exceeds the numerical allocation.")
     started = time.monotonic()

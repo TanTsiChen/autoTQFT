@@ -319,6 +319,41 @@ class PartialStudyTest(unittest.TestCase):
             self.assertEqual(worker.numerical_session.runs["p0001"]["status"], "unavailable")
             self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 0)
 
+    def test_oversized_working_block_without_memory_preflight_stays_unavailable(self):
+        document = load(EXAMPLES / "square-fermion.json")
+        self.assertEqual(interpret(document).dimension, 64)
+        self.source.write_bytes(numerical.encoded(document))
+        for name, options in (("adaptive-default", {}),
+                              ("lobpcg", {"solver": "lobpcg"}),
+                              ("padded-lobpcg", {"solver": "lobpcg", "block_padding": 30})):
+            with self.subTest(solver=name):
+                policy = deepcopy(POLICY)
+                policy.update(max_cells=6, max_runs=1)
+                policy["first_round"]["size_plan"] = [
+                    {"shape": document["instance"]["shape"], "role": "spectrum"}]
+                policy["low_energy"].update(dense_pilot_max_dimension=1,
+                                             initial_count=40, max_count=40, **options)
+                self.assertNotIn("memory_bytes", policy)
+                worker = self.worker(name, policy)
+                with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("method refusal cannot compile")), \
+                     patch.object(low, "lobpcg", side_effect=AssertionError("method refusal cannot solve")), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    report = finish(worker)
+                session = worker.numerical_session
+                request = session.plans["p0001"][1]
+                self.assertEqual(request["availability"], "ready")
+                self.assertEqual(request["method"], "matrix_free_low_energy")
+                result = session.runs["p0001"]
+                self.assertEqual(result["status"], "unavailable")
+                self.assertEqual(result["reason"], "Requested initial block requires SciPy's dense fallback.")
+                self.assertIsNone(result["arrays"])
+                self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 0)
+                reopened = reopen_numerical(worker.run_root, session.document)
+                history = blind_history(reopened, session.document)
+                numerical.validate_history(history, session.document)
+                self.assertEqual(history["studies"][0]["attempts"],
+                                 [{"plan": "p0001", "status": "unavailable"}])
+
 
 class PartialExecutionTest(unittest.TestCase):
     # Reuse the backend fixture lifecycle without importing its test cases.

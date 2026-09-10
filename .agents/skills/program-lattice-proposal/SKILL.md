@@ -110,6 +110,11 @@ or conclude that none applies; importing a catalogue does not prescribe a
 constructor. Follow `next_offset` to inspect the complete matching set.
 Use an immutable resource as each
 source; freeze drafts before citing them. An initial principle uses `propose`.
+Sources can include a submitted model revision or your recorded `respond`
+decision. A later research handoff retains those cited bytes, their model/source
+and predecessor context, and the cited feedback. This does not activate the old
+candidate in the new task. Historical response references keep their original
+bindings; match those bindings to the current resource catalogue when needed.
 Later `revise`, `retain`, `withdraw` or `reuse` decisions name a predecessor and
 give a reason. Respond to every required construction check in `feedback` with
 its resource and your assessment, retaining failures and nonresults. Feedback

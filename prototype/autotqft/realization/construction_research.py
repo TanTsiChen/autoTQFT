@@ -113,14 +113,77 @@ def recall(principles, resources, query):
     return matches
 
 
+def reopen_sources(root, ledger, materials, records):
+    """Retain explicitly cited proposal/response context without importing later work.
+
+    Research prefixes already contain their own files. A cited model also needs
+    its source and predecessor; a cited response needs its subject and feedback.
+    These are retained proposer records, not independent scientific checks.
+    """
+    from autotqft.realization.study_handoff import read_file
+
+    pending = [ref for record in records for ref in dependencies(record)]
+    revisions = set()
+
+    def include_revision(revision):
+        if revision in revisions:
+            return
+        selected = [r for r in ledger["revisions"] if r["revision"] == revision]
+        if len(selected) != 1 or not re.fullmatch(r"r[0-9]+", revision):
+            raise ValueError("Unknown retained proposal revision.")
+        record = selected[0]
+        prefix = "revisions/" + revision + "/"
+        raw = read_file(root, prefix + "record.json")
+        if json.loads(raw) != record or record["artifact"] != "lattice/" + prefix + "record.json":
+            raise ValueError("Proposal revision differs from its ledger.")
+        revisions.add(revision)
+        materials[prefix + "record.json"] = raw
+        for name in ("model", "source"):
+            key = prefix + name + (".json" if name == "model" else ".md")
+            materials[key] = read_file(root, key, record[name + "_binding"])
+        pending.extend(record.get("research", []))
+        predecessor = record.get("predecessor")
+        if predecessor and predecessor != "previous":
+            earlier = [r for r in ledger["revisions"] if r["revision"] == predecessor]
+            if len(earlier) != 1 or earlier[0]["ordinal"] >= record["ordinal"]:
+                raise ValueError("Proposal predecessor is not an earlier retained revision.")
+            include_revision(predecessor)
+
+    while pending:
+        ref = pending.pop()
+        key = ref["resource"]
+        if key not in materials:
+            version = re.fullmatch(r"revisions/(r[0-9]+)/(record\.json|model\.json|source\.md|proposal\.json|model\.md)", key)
+            if version:
+                include_revision(version[1])
+            elif re.fullmatch(r"responses/[0-9]+\.json", key):
+                selected = [r for r in ledger["responses"] if r["resource"] == key]
+                raw = read_file(root, key, ref)
+                if len(selected) != 1 or json.loads(raw) != {k: v for k, v in selected[0].items() if k != "resource"}:
+                    raise ValueError("Proposer response differs from its ledger.")
+                materials[key] = raw
+                response = selected[0]
+                pending.extend(response["feedback"])
+                if response["revision"] != "previous":
+                    include_revision(response["revision"])
+            else:
+                raise ValueError("Missing or unrecorded construction research dependency: " + key)
+            if key not in materials:
+                materials[key] = read_file(root, key, ref)
+        if binding(materials[key]) != {k: ref[k] for k in ("sha256", "byte_count")}:
+            raise ValueError("Changed construction research dependency: " + key)
+
+
 def prepare_construction_task(output, *, base_task, research_run, principle, checks=()):
     """Import a selected research prefix into a fresh task, possibly for a new target.
 
     Keep the full frozen input context and all research up to this principle.
     The base may already contain independently selected histories. Append one
     selection with all its current checks, retaining those earlier selections.
-    Identical bytes are copied once. Transcript, local settings and later work
-    are excluded. Original PDF references stay binary alongside extracted text;
+    Include cited model/response records with their source, predecessor and
+    feedback dependencies. Identical bytes are copied once. Transcript, local
+    settings and unrelated later work are excluded. Original PDF references
+    stay binary alongside extracted text;
     other unsupported binary history is refused rather than silently discarded.
     """
     # Reuse the public retained-artifact reader; it never follows supplied links.
@@ -145,11 +208,15 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
         raise ValueError("Select one recorded construction principle.")
     materials = {"inputs/" + name: raw for name, raw in old_inputs.items()}
     materials["inputs/inputs.json"] = raw_manifest
+    prefix_records = []
     for ref in records[:matches[0] + 1]:
         raw = read_file(root, ref["resource"], ref)
         materials[ref["resource"]] = raw
-        for item in json.loads(raw)["files"]:
+        record = json.loads(raw)
+        prefix_records.append(record)
+        for item in record["files"]:
             materials[item["resource"]] = read_file(root, item["resource"], item)
+    reopen_sources(root, ledger, materials, prefix_records)
     read_history(old_manifest, materials)
     view(principle, materials)
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}

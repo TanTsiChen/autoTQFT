@@ -86,7 +86,8 @@ defines residuals, graded embeddings and computational limits. This does not
 make an exact relation or a conserved quantity a proposal-admission condition.
 `construction_research` reopens selected construction-principle research
 prefixes and appends exact-version feedback or reuse inputs for a fresh proposer
-session. `recall` searches this frozen catalogue and current-session principles
+session, including explicitly cited model/response context and its dependencies.
+`recall` searches this frozen catalogue and current-session principles
 with transparent lexical matching and complete pagination, including failures
 and withdrawals. The `principle` verb uses the existing research writer for claims,
 assumptions, derivations, sources and reasoned successor decisions. Research

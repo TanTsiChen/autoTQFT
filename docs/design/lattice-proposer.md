@@ -478,7 +478,11 @@ flowchart LR
 [`construction_research`](../../prototype/autotqft/realization/construction_research.py)
 imports a selected principle into a separately prepared task. The original
 input context and research prefix are reopened from their existing ledger;
-identical resource bytes are copied once. The new task can have a different target.
+explicitly cited model revisions and proposer responses carry their source,
+predecessor and feedback dependencies. Invalid predecessors remain available;
+unrelated later revisions and responses are excluded. Imported responses remain
+research context, not a new task's active candidate or numerical history.
+Identical resource bytes are copied once. The new task can have a different target.
 The base task may already contain other selections. Repeated preparation
 appends exact versions and all their supplied checks without overwriting those
 selections; duplicate versions are refused, including checkless duplicates.

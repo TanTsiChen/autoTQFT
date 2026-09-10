@@ -96,6 +96,69 @@ class ConstructionResearchTest(unittest.TestCase):
                 {"resource": "drafts/principle.md", "response": "Invented positive"}])
         self.assertEqual(second.lattice_session.ledger["research"], [])
 
+    def test_cited_responses_keep_models_failed_predecessors_and_feedback(self):
+        w = self.worker
+        w.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Transport fixture formula.\n"})
+        w.dispatch("lattice-proposal.write", {"name": "model.json", "text": "{}"})
+        bad = w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                                                     "assembly_notes": ["Invalid transport control."]})
+        response = w.dispatch("lattice-proposal.respond", {"revision": bad["revision"], "decision": "revise",
+            "reason": "Retain the invalid definition before correction.",
+            "feedback_resources": ["revisions/r0001/record.json"]})
+        example = Path(__file__).resolve().parents[3] / "harness/contracts/examples/lattice-v2/square-fermion.json"
+        w.dispatch("lattice-proposal.write", {"name": "model.json", "text": example.read_text()})
+        good = w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+            "assembly_notes": ["Valid transport control, not a phase claim."],
+            "predecessor": bad["revision"], "change_reason": "Correct the definition."})
+        self.assertEqual(good["status"], "definition_valid_proposal")
+        continued = w.dispatch("lattice-proposal.respond", {"revision": good["revision"], "decision": "continue",
+            "reason": "Further checks are needed.", "feedback_resources": ["revisions/r0002/record.json"]})
+        selected = self.record(w, sources=[continued["resource"], response["resource"]])
+        before = dict(w.lattice_session.resources)
+        # A later model and note must not leak backward into the selected history.
+        w.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Unrelated later formula.\n"})
+        w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                                               "assembly_notes": ["Later work."]})
+        later = self.record(w, title="Unrelated later principle")
+        imported = Worker(self.root / "second", "lattice-proposal", self.handoff(selected))
+        values = list(imported.lattice_session.resources.values())
+        for key, raw in before.items():
+            if key.startswith("responses/") or key in {
+                    "revisions/" + revision + "/" + name for revision in ("r0001", "r0002")
+                    for name in ("record.json", "model.json", "source.md")}:
+                self.assertIn(raw, values, key)
+                self.assertEqual((self.root / "first/lattice" / key).read_bytes(), raw)
+        self.assertNotIn(b"Unrelated later formula.\n", values)
+        self.assertNotIn(w.lattice_session.resources[later["resource"]], values)
+        self.assertEqual(imported.lattice_session.ledger["revisions"], [])
+        self.assertEqual(imported.lattice_session.ledger["responses"], [])
+        with self.assertRaises(WorkerRefused):
+            imported.dispatch("numerical-study.describe", {})
+
+    def test_cited_response_reopens_its_uncited_subject_and_rejects_tampering(self):
+        w = self.worker
+        for name, text in (("model.json", "{}"), ("source.md", "Original formula.\n")):
+            w.dispatch("lattice-proposal.write", {"name": name, "text": text})
+        w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                                               "assembly_notes": ["Invalid transport control."]})
+        response = w.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "stop",
+            "reason": "Stop the fixture, without a physical refutation.",
+            "feedback_resources": ["revisions/r0001/record.json"]})
+        selected = self.record(w, sources=[response["resource"]])
+        for ordinal, name in enumerate(("revisions/r0001/source.md", response["resource"])):
+            path = self.root / "first/lattice" / name
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+                self.handoff(selected, name="changed%d" % ordinal)
+            path.write_bytes(original)
+        ledger_path = self.root / "first/worker/ledger.json"
+        ledger = json.loads(ledger_path.read_bytes())
+        ledger["lattice_proposal"]["responses"][0]["decision"] = "continue"
+        ledger_path.write_text(json_text(ledger))
+        with self.assertRaisesRegex(ValueError, "response differs from its ledger"):
+            self.handoff(selected, name="changed-ledger")
+
     def test_stale_check_cannot_be_used_for_a_new_version(self):
         initial = self.record(self.worker)
         second = Worker(self.root / "second", "lattice-proposal", self.handoff(initial, [self.check(initial)]))

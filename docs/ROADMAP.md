@@ -499,24 +499,41 @@ The next execution order is:
    inconclusive evidence and evidence favoring another interpretation remain
    valid research outcomes.
    The [first declared F study](reports/finite-size-geometry-study-2026-09-10.md)
-   now has a frozen blind analysis: its complete pilot passes, the larger
-   attempted frame fails quality, and the remaining requested sizes stay
-   uncomputed. The completed fixed-instance iteration comparison retains eight
-   checked eigenpairs and all failed expansions, with unresolved window
-   coverage. Both blind analyses and the four-study history remain unchanged
-   under the accepted adaptive D/C source. The numerical side should first
-   select a bounded comparison on F's distinct retained input, then justify
-   the missing two-dimensional size series. D's improved method controls do
-   not establish convergence or coverage for that input. Preserve original
-   failures, C attribution and F resource/geometry accounting.
-2. **Keep capability growth tied to these episodes.** After E, bounded G work
-   may run alongside C/D/F: select a question from retained limitations,
-   retrieve relevant construction principles and qualify reuse or revision.
-   Connect prior proposer responses/research notes to later proposer contexts
-   through the existing research-continuation mechanism; E currently retains
-   those notes in their original episodes without automatic retrieval. Improve
-   eligible-feedback reference guidance using the retained request errors.
-   Neither change belongs in blind numerical history.
+   retains its complete pilot, failed frame, eight-state iteration comparison
+   and uncomputed shapes. The subsequent
+   [fixed-instance evidence loop](reports/research-retrieval-and-evidence-loop-2026-09-10.md)
+   obtains 16 checked states on the unchanged 2-by-4 input, freezes a fifth
+   blind analysis and completes separate comparison/proposer feedback. The
+   candidate continues without a model edit or phase verdict. Those repeated
+   instances do not provide additional physical sizes. The separately allocated
+   missing-geometry study reaches its 7,200-second deadline on 3-by-3 with no
+   accepted states; 3-by-4 and 4-by-4 remain memory-preflight nonresults. Its
+   original source, five-study blind history and operational terminal are
+   retained. This closes the bounded assessment, not the two-dimensional
+   evidence obligation. `T-FULLCHAIN-F-2D-EVIDENCE` tracks the next scoped
+   study; preserve missing coverage rather than fitting an inadequate series.
+   The next adaptive-window method is accepted at `1c55b4bd`, with stronger
+   empirical exploration and fixed-input qualification in its
+   [method report](reports/adaptive-window-qualification-2026-09-10.md).
+   It neither supplies general index coverage nor upgrades earlier numerical
+   outcomes. The numerical-methods session should first qualify convergence
+   and complete-path cost on the retained missing-geometry input. The numerical
+   role then selects a justified budget and size family; F receives its frozen
+   analysis before comparison/feedback. A successful single 3-by-3 result would
+   still not supply bulk scaling. Preserve original failures, C attribution
+   and F resource/geometry accounting.
+2. **Keep capability growth tied to these episodes.** The bounded
+   [multi-version retrieval and feedback connection](reports/research-retrieval-and-evidence-loop-2026-09-10.md)
+   now includes actual question selection and a response to independently
+   scoped construction checks. Cited proposer responses/model revisions carry
+   their dependencies through the existing research handoff; eligible feedback
+   identifiers and complete catalogue pagination are exposed mechanically.
+   Use the retained limitations and new F feedback to select the next research
+   question and assess applicability across further mechanisms or targets.
+   The conditional full-compensation result still lacks a supplied nontrivial,
+   volume-uniform parent and an established TQFT correspondence. Do not treat
+   another tiny matrix as resolving those premises. Research histories remain
+   outside blind numerical inputs.
    Extend the target interpreter when a selected non-V4 target requires it;
    verify the physical premises instead of assuming that complete N/F supplies
    braiding or a modular TQFT. Broader proposer/tool/library development is

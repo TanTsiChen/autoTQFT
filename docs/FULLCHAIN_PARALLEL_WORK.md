@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/low-energy-manifolds` for the current D task | Solvers, convergence, spectral coverage, mathematical reductions of numerical problems and numerical performance. Maintain C execution/resource/lifetime capabilities here after the temporary C task closes. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-methods`, from merged `c082fc8f` | Solvers, convergence, spectral coverage, mathematical reductions of numerical problems and numerical performance. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -33,11 +33,11 @@ Research questions and target-aware development context are not extra
 free-text numerical inputs. Qualified deterministic policies may make their
 declared adaptive choices without an LLM at each step.
 
-`review/c-df-execution` is the temporary C compatibility handoff for the current
-D increment. It separates inherited D code from its own controls and findings.
-After receiving acceptance, retain its evidence and close its independent
-development role. Further execution-method work belongs to the numerical
-methods session; the full-chain session retains shared-consumer integration.
+`review/c-df-execution` was the temporary C compatibility handoff for the
+accepted D increment. Its independent development role is closed; the original
+controls, findings and source dependencies remain retained. Further
+execution-method work belongs to the numerical-methods session; the full-chain
+session retains shared-consumer integration.
 An additional branch/session is used only for an independently assigned task.
 
 Concurrent category/TQFT development stays separately owned. Locate its active
@@ -99,6 +99,15 @@ These bounded deliveries are closed. Further C/D work starts from the accepted
 shared baseline in the numerical-methods session, with a separately selected
 proposition; their qualification does not complete F.
 
+The next [adaptive-window delivery](reports/adaptive-window-qualification-2026-09-10.md)
+is accepted at full-chain commit `1c55b4bd`, after exact source comparison,
+207 combined controls, unchanged historical/current F readers and frozen G0/G1.
+Use that receiving commit for subsequent numerical-method work. Its original
+`research/numerical-methods` source is retained as delivery evidence; do not
+mistake its older branch head or dirty delta for the shared accepted baseline.
+The [receiving report](reports/research-retrieval-and-evidence-loop-2026-09-10.md#numerical-methods-receiving-review)
+separates this capability from F jobs produced on earlier frozen sources.
+
 F retains its qualified resource preflight, working-column accounting,
 geometry/size requests, original failures and frozen blind analyses. Further
 D integration must preserve these consumers. The
@@ -114,6 +123,7 @@ The following earlier branches no longer select new full-chain development:
 | --- | --- |
 | `integration/category-realization-loop`, `research/proposer-algebra-ablation` | Earlier full-chain/E/G delivery sources. Their inherited dirty files require comparison with the accepted publication snapshots, not a new wholesale merge. |
 | `research/numerical-execution`, `research/low-energy-ed` | Original C and D delivery sources, superseded for development by the current owners above. |
+| `research/low-energy-manifolds` | The adaptive D source accepted in PR #36; new method development uses `research/numerical-methods`. |
 | `fix/numerical-execution-provenance`, `review/c-df-execution` | Completed C correction and compatibility-review sources accepted by the active integration branch. |
 | `integration/fullchain-checkpoint-20260909`, `integration/theory-publication-20260909`, `integration/lattice-contract-main`, `integration/category-lattice-ed` | Historical publication/review checkpoints already included in local main. |
 

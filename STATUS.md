@@ -22,28 +22,26 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-Published checkpoint `4575bb44` contains PRs #34 and #35 and the lattice
-contract from PR #32. This branch combines their histories with the committed
-theory updates through `03d46162` and the reviewed C/D/F increments below.
-The [earlier publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
-retains the preceding qualification; the
-[receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
-records this integration. Use the executable lifecycle inventory for current
-source counts. Scientific results retain their own qualified sources and
-claim boundaries; a merge does not confer new verification, phase or release
-authority. Later uncommitted theory work and running computations remain in
-their separately owned worktrees.
-
 The active full-chain branch is `research/fullchain-evidence-loop`, based on
-merged `main` commit `c082fc8f`. PR #36 includes C's provenance correction,
+merged `main` commit `c082fc8f`. That baseline includes the lattice contract
+from PR #32, PRs #34/#35 and the reviewed theory/C/D/F integration in PR #36.
+PR #36 includes C's provenance correction,
 F resource/geometry planning and frozen blind outcomes, plus the accepted
-adaptive D delivery and C compatibility controls. The
+adaptive D delivery and C compatibility controls. The earlier
+[publication review](docs/reports/fullchain-publication-review-2026-09-09.md) and
 [receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
-records exact delivery comparisons and unchanged numerical archives. Combined
-consumers pass on merge `2b748e8e`; the final oversized-working-block correction
-passes 85 affected tests and native G0/G1 on `b3782e8d`. The merge preserves that
-qualified tree. Further F evidence and research retrieval are in progress on
-the new branch. Concurrent theory work stays separately owned. The
+retain their source comparisons, qualifications and unchanged numerical archives.
+Scientific results keep their own producing sources and claim boundaries;
+integration supplies no new phase or release authority. Use the executable
+lifecycle inventory for current source counts.
+
+Research retrieval and checked continuation are qualified on this branch.
+The new fixed-instance F comparison/feedback loop is complete; its separately
+allocated missing-geometry study closes with a collected 3-by-3 timeout and
+two larger memory-preflight nonresults. Useful two-dimensional gap/GSD scaling
+remains open. Numerical-method delivery
+`1c55b4bd` adds the reviewed whole-window and complementary-spectrum checks.
+Concurrent theory work and running sources stay separately owned. The
 [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
 sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
@@ -415,22 +413,29 @@ process status. Retrieval remains arXiv-only and confinement is qualified on
 macOS. No lattice phase, novelty, ED feasibility or numerical-study result is
 claimed by these research episodes.
 
-Construction-principle continuation now uses the existing research ledger and
-fixed task inputs. It preserves readable derivations, scoped claims, exact
-predecessors and responses to every required check. Three actual DSH sessions
-completed `propose -> revise -> reuse`: abstraction of a retained mediator
-mechanism, extension to data-only compensation terms, and application to a
-different open qubit/qutrit cluster. Separate formal coefficient checks and a
-literal 18-dimensional matrix review support selected claims; phase and
-novelty remain unassessed. The
-[results report](docs/reports/construction-principle-loop-results-2026-09-09.md)
-retains the unsuccessful diagnostic, corrected retention request and provider
-host cleanup separately from scientific completion. Final code also preserves
-original PDFs and reconstructs both actual continuation inputs byte-for-byte.
-The 48 focused Python tests, DSH controls and ordinary G0/G1 pass. Research
-imports grant no code-installation authority and change neither the physical
-contract nor the numerical role. Automatic research-question selection,
-library retrieval and generality across construction mechanisms remain open.
+Construction-principle continuation uses the existing research ledger and fixed
+task inputs. It preserves readable derivations, scoped claims, exact predecessors
+and responses to every required check. The initial
+[`propose -> revise -> reuse` pilot](docs/reports/construction-principle-loop-results-2026-09-09.md)
+is now followed by an actual
+[multi-version retrieval and feedback episode](docs/reports/research-retrieval-and-evidence-loop-2026-09-10.md).
+A fresh proposer searches three retained versions with all their checks, chooses
+a question about full mediator compensation and derives a restricted quartic,
+kernel and conditional gap/path relation. Separate literal finite controls and
+analytic review support the stated scope. A second fresh proposer reads the
+check sources/results and retains the conditional construction while preserving
+the missing volume-uniform parent and TQFT premises. No new lattice model or
+phase is established by these two research sessions.
+
+The handoff now appends multiple exact histories; paged catalogues and lexical
+`recall` retain all matching versions, including failures and withdrawals.
+Explicitly cited model revisions and proposer responses retain their source,
+predecessor and feedback dependencies. Original PDFs and completed task bytes
+remain unchanged. These imports neither activate a previous candidate in a new
+task nor grant code-installation, numerical-policy or scientific-admission
+authority. The physical contract and blind numerical role are unchanged.
+Broader usefulness across construction mechanisms and targets remains open;
+the present research still has substantial related-mechanism context.
 
 The separate DSH `numerical-study` role now plans physical instances, invokes
 the existing finite dense reference, retains full spectra/quality and freezes
@@ -585,10 +590,23 @@ history. The integration reopens all 19 retained D archives and the actual
 partial-study episode without solving; its small persistent control exercises
 the option before separate blind analysis. See the
 [excited-window integration](docs/reports/excited-window-integration-2026-09-10.md).
-The bounded D method delivery and C compatibility review are complete;
-convergence on F's distinct retained input and a scientifically useful gap/GSD
-size series remain open. Method controls do not resolve that candidate's
-original failures or establish a phase. Further
+The subsequent [adaptive-window delivery](docs/reports/adaptive-window-qualification-2026-09-10.md)
+is received at `1c55b4bd`. Its whole-window exploration retains all resolved
+cuts, tests the full complement with independent Gaussian/Chebyshev probes,
+and permits separately qualified partial prefixes after allocation exhaustion.
+It supplies empirical evidence with no certified floating-point miss probability
+or general lowest-index coverage. Grouped Pauli actions preserve the full
+operator. The receiving source passes 207 combined tests and G0/G1; 32 retained
+archives and the actual new F blind study reopen with their original bytes and
+coverage. Detailed costs and scope belong to the
+[receiving report](docs/reports/research-retrieval-and-evidence-loop-2026-09-10.md#numerical-methods-receiving-review).
+F's fixed 2-by-4 comparison now retains 16 checked states and a frozen blind
+analysis, followed by separate target comparison and proposer continuation.
+The later 3-by-3 job on the original source reaches its declared 7,200-second
+deadline with no accepted states. Its operational result is collected without
+manufacturing an analysis; two larger requests remain memory-preflight
+nonresults. The bounded F assessment is complete, while a scientifically
+useful gap/GSD size series remains open. Further
 controlled scaling, TEE, S/T, chiral extraction and DMRG adaptation remain
 subsequent capabilities.
 

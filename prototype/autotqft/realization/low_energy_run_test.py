@@ -35,14 +35,18 @@ class LowEnergyRunTest(unittest.TestCase):
 
     def test_exact_block_count_reopens_with_its_distinct_verification_scope(self):
         from copy import deepcopy
-        from autotqft.realization import pauli_reference, pauli_block_counts
+        from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
 
         result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
                                       minimum_count=8, solver="adaptive", count_max_sectors=256)
         reference = pauli_reference.prepare(result.model.document, dtype=result.matrix.dtype, memory_bytes=2**29)
         counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
         self.assertTrue(counts['intervals'])
-        low._record_counts(result, counts, subspace_tolerance=1e-5)
+        # Supply the actual independently computed proof before production
+        # assessment, so every dependent precision/eligibility field agrees.
+        with patch.object(pauli_count, 'interval_counts', return_value=counts):
+            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
+                                          minimum_count=8, solver="adaptive", count_max_sectors=256)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'counted'
             binding = run.save(result, root)

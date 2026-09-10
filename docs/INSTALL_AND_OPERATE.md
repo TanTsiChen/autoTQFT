@@ -1073,6 +1073,34 @@ a thermodynamic gap. The reusable complete-spectrum adversarial ED cohort is
 `python -B -m unittest autotqft.realization.ed_qualification_test` in the
 configured numerical environment; it runs the actual iterative solver against
 known finite spectra and checks useful recovery as well as false acceptance.
+For continuing development, the generated driver declares a broader finite
+cohort and retains every case. Use separate fresh output roots and seed ranges
+for exploration and validation; the values below are examples, not reusable
+holdout seeds after they have informed a fix:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_qualification \
+  --output "$ED_EXPLORATION" --seed-start 0 --seed-count 4 --qubits 7 8 9
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_qualification \
+  --output "$ED_VALIDATION" --seed-start 100 --seed-count 4 --qubits 6 7 8 9 10
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_qualification \
+  --compare "$ED_BASELINE" "$ED_CANDIDATE" --output "$ED_COMPARISON"
+```
+
+Each campaign writes `plan.json`, every case record and `report.json`;
+counterexamples additionally retain full oracle arrays and physical input.
+Failures complete the current finite denominator and return a nonzero status.
+`--fault omit_lowest` and `--fault biased_boundary` are explicit negative
+controls. `--count-physical` enables independent interval counting only for
+actual local-Pauli inputs. `--precision-policy arithmetic_floor` declares a
+separate pair-accuracy allocation while preserving the subspace tolerance;
+it cannot count as repairing a run made with the fixed tolerance.
+Prepare known-long campaigns as C stages with the complete qualification,
+solver and compiler source dependencies frozen. Use failed-case comparison
+as a prerequisite to fresh validation, with physical regressions as their own
+stages. The existing executor owns resources, progress and retained outputs;
+the qualification driver introduces no separate scheduler or automatic code
+promotion. See the [development cycle](design/first-round-numerical-protocol.md#generated-qualification-and-numerical-agent-improvement).
 Empirical block stability leaves lowest-index coverage unresolved. See the
 [qualification and integration review](reports/low-energy-ed-integration-2026-09-09.md).
 

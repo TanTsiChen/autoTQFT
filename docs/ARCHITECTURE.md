@@ -165,6 +165,14 @@ Resolved cuts remain competing interpretations. The recorded probe is empirical,
 with no certified floating-point miss probability or general index coverage.
 Archive readers replay its scalar decisions without rerunning that kernel;
 historical results retain their original producing policy.
+Per-prefix state precision uses coverage-limited separation and normalized
+residual leakage, independently of spectral-prefix support. The metadata
+reader reconstructs those decisions without importing an iterative kernel.
+The claim-scoped `ed_qualification` driver generates complete-spectrum and
+local-Pauli controls, retains counterexamples and compares policy revisions.
+Its campaigns run through C; live solver and consumer modules do not depend
+on this development driver. It neither chooses a physical study nor promotes
+code automatically.
 The shared first-round guide and size series preserve the per-prefix gap
 assessment, including one-sided terminal bounds and unresolved interior
 subspaces. They do not convert counted bands into GSD or probe authorization.

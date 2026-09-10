@@ -538,9 +538,11 @@ The completed
    and non-exact candidates in the same loop, and record repair cost, failures,
    reuse and unresolved hypotheses as well as useful candidates.
 5. **P0 in parallel: continue F through the received numerical capability.** The
-   [receiving change](reports/ed-foundation-receiving-integration-2026-09-10.md)
-   at `4b1e4d44` passes 190 focused tests and seven actual archive reopens;
-   final frozen G0/G1 also passes. It preserves C provenance, blind history and
+   [reliability receiving change](reports/adaptive-ed-reliability-receiving-2026-09-10.md)
+   builds on `4b1e4d44` with separate spectral support and state precision,
+   normalized counted spans and bounded recovery. Its 151 selected tests,
+   seven actual archive reopens and 41 metadata-only reads pass; finish the
+   receiving frozen G0/G1 gate before closing integration. It preserves C provenance, blind history and
    the original source of every numerical result. The shared guide now carries
    gap uncertainty, counted terminal bands and unresolved subspace evidence.
    Numerical methods keeps gap/coverage reliability, adaptive allocation,

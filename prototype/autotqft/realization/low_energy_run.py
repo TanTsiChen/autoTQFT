@@ -82,8 +82,17 @@ def validate_interval_counts(summary):
         cut = float(rational(check["threshold"]))
         conversion = summary["quality"]["coefficient_conversion_operator_norm_error_estimate"]
         pairs = list(zip(summary["energies"], summary["quality"]["residuals"]))
-        below = sum(e + (r + conversion) < cut for e, r in pairs)
-        above = sum(e - (r + conversion) > cut for e, r in pairs)
+        factor = 1.
+        defect = summary["quality"]["orthonormality_frobenius_error"]
+        span_rule = "span_orthonormalization_factor" in check
+        if span_rule:
+            factor = 1/math.sqrt(1-defect) if 0 <= defect < 1 else None
+            if check["span_orthonormalization_factor"] != factor:
+                raise ValueError("Counted-subspace normalization changed its frame bound.")
+        elif summary["window"].get("subspace_precision_rule") == "covered_gap_residual_estimate":
+            raise ValueError("Counted-subspace precision lost its frame normalization bound.")
+        below = sum(e + (r*factor + conversion) < cut for e, r in pairs) if factor is not None else 0
+        above = sum(e - (r*factor + conversion) > cut for e, r in pairs) if factor is not None else 0
         ambiguous = len(pairs) - below - above
         conflict = not ambiguous and (below > q or (above > 0 and below < q))
         if (check["returned_below"] != below or check["returned_above"] != above or
@@ -101,11 +110,12 @@ def validate_interval_counts(summary):
             separation = float(rational(by_q[q]["outside_lower_bound"])) - pairs[q-1][0] - conversion
             if check.get("exterior_separation_lower_estimate") != separation:
                 raise ValueError("The subspace comparison changed its exterior separation.")
-            if separation > 0:
-                leakage = math.sqrt(math.fsum((r+conversion)**2 for _, r in pairs[:q])) / separation
+            if separation > 0 and factor is not None:
+                scale = math.sqrt(1+defect) if span_rule else 1.
+                leakage = math.sqrt(math.fsum((r+conversion*scale)**2 for _, r in pairs[:q]))*factor / separation
                 if leakage <= tolerance:
                     expected = "counted_subspace_numerically_checked"
-        elif not conflict and below < q and not above:
+        elif factor is not None and not conflict and below < q and not above:
             expected = "returned_window_ends_inside_counted_interval"
         retained = check["leakage_frobenius_estimate"]
         if (check["status"] != expected or
@@ -123,6 +133,10 @@ def validate_prefix_evidence(summary):
     from autotqft.realization import spectral_window
     spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
+    if quality["status"] == "passed_returned_pair_checks":
+        defect = quality.get("orthonormality_frobenius_error")
+        if type(defect) not in (int, float) or not math.isfinite(defect) or not 0 <= defect < 1:
+            raise ValueError("A qualified numerical frame requires an independent represented span.")
     count_statuses = validate_interval_counts(summary)
     count_conflict = quality.get("interval_count_evidence", {}).get("frame_conflict", False)
     stability = quality.get("stability", {})
@@ -135,6 +149,16 @@ def validate_prefix_evidence(summary):
             quality["status"] != "passed_returned_pair_checks" or
             len(rows) != summary["returned_count"] or type(required) is not int or required < 1):
         raise ValueError("Unexpected per-prefix numerical evidence scope.")
+    precision = None
+    if "prefix_precision" in quality or "subspace_precision_rule" in window:
+        if window.get("subspace_precision_rule") != "covered_gap_residual_estimate":
+            raise ValueError("Unexpected subspace precision rule.")
+        if window.get("counted_minimum_count") != window["minimum_count"]:
+            raise ValueError("An early counted boundary cannot reduce the declared observation requirement.")
+        precision = spectral_window.prefix_precision_checks(summary,
+            subspace_tolerance=window.get("subspace_tolerance"))
+        if quality.get("prefix_precision") != precision:
+            raise ValueError("Subspace precision differs from its residual and coverage evidence.")
     qualified = []
     for q, row in enumerate(rows, 1):
         evidence = row.get("evidence", {})
@@ -180,6 +204,13 @@ def validate_prefix_evidence(summary):
         if "interval_count_evidence" in quality and (evidence.get("interval_count_status") != count_statuses.get(q, "unresolved") or
                                                      evidence.get("count_conflict") != count_conflict):
             raise ValueError("Prefix evidence changed its independent count support.")
+        if precision is not None:
+            check = precision["checks"][q-1]
+            if (type(evidence.get("spectral_candidate")) is not bool or
+                    evidence["spectral_candidate"] != expected or
+                    evidence.get("subspace_precision_status") != check["status"]):
+                raise ValueError("Prefix eligibility lost its separate spectrum and subspace precision checks.")
+            expected &= check["status"] == "passed"
         if (evidence.get("subspace_status") != ("empirically_stable" if subspace else "unresolved") or
                 type(evidence.get("empirical_candidate")) is not bool or
                 evidence["empirical_candidate"] != expected or

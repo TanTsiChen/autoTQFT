@@ -55,14 +55,15 @@ def finish(worker):
 
 class PartialStudyTest(unittest.TestCase):
     def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
-        from autotqft.realization import pauli_reference, pauli_block_counts
+        from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
         from autotqft.realization.matrix_free_test import physical, OPTIONS
-        result = low.solve_matrix_free(physical('edge-qubits'), **OPTIONS,
-            minimum_count=8, solver='adaptive', count_max_sectors=256)
-        reference = pauli_reference.prepare(result.model.document, dtype=result.matrix.dtype, memory_bytes=2**29)
+        document = physical('edge-qubits')
+        reference = pauli_reference.prepare(document, dtype=np.dtype('complex128'), memory_bytes=2**29)
         counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
         self.assertTrue(counts['intervals'])
-        low._record_counts(result, counts, subspace_tolerance=1e-5)
+        with patch.object(pauli_count, 'interval_counts', return_value=counts):
+            result = low.solve_matrix_free(document, **OPTIONS,
+                minimum_count=8, solver='adaptive', count_max_sectors=256)
         self.source.write_bytes(numerical.encoded(result.model.document))
         policy = deepcopy(POLICY)
         policy['first_round']['size_plan'] = [{'shape':[2, 2], 'role':'spectrum'}]

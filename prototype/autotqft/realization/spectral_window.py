@@ -117,11 +117,13 @@ def gap_report(summary):
         orthogonality=quality["orthonormality_frobenius_error"],
         complement_lower_estimate=lower, indexed_count=max(checked, default=0),
         counted_exteriors=counted_exteriors)
-    empirical = {r["q"] for r in quality.get("stability", {}).get("observed_prefixes", [])
-                 if r.get("evidence", {}).get("empirical_candidate", False)}
+    prefixes = quality.get("stability", {}).get("observed_prefixes", [])
+    empirical = {r["q"] for r in prefixes if r.get("evidence", {}).get("empirical_candidate", False)}
+    spectral = {r["q"] for r in prefixes if r.get("evidence", {}).get("spectral_candidate",
+                                                 r.get("evidence", {}).get("empirical_candidate", False))}
     for row in rows:
         supported = not counts.get("frame_conflict", False) and (
-            row["q"] <= max(checked, default=0) or row["q"] in empirical)
+            row["q"] <= max(checked, default=0) or row["q"] in spectral)
         row["spectral_prefix_supported"] = supported
         # A complete counted band also identifies its interior ordered
         # energies. It does not give every smaller eigenvector subspace the
@@ -143,6 +145,47 @@ def gap_report(summary):
     report.update(status="assessed", prefixes=rows, complement_lower_estimate=lower,
                   window_search_status=assessment.get("status", "unavailable"))
     return report
+
+
+def prefix_precision_checks(summary, *, subspace_tolerance):
+    """Estimate each span's leakage using its independently supported gap.
+
+    In the exterior eigenbasis, (lambda_j-theta_i) <u_j,v_i> = <u_j,r_i>.
+    Thus the Frobenius leakage is bounded by the residual Frobenius norm
+    divided by an exterior separation. Replacing V by an orthonormal basis
+    of its span adds 1/sqrt(1-||V*V-I||). This numerical estimate remains
+    conditional on the coverage and floating-point gap evidence. It supplies
+    neither an independent count nor an implementation-wide miss probability.
+    """
+    if type(subspace_tolerance) not in (int, float) or not math.isfinite(subspace_tolerance) or subspace_tolerance <= 0:
+        raise ValueError("A positive subspace tolerance is required.")
+    quality = summary["quality"]
+    result = {"method": "covered_gap_residual_estimate", "subspace_tolerance": subspace_tolerance,
+              "checks": [], "meaning": "floating subspace estimate conditional on retained coverage evidence"}
+    if quality["status"] != "passed_returned_pair_checks":
+        return result
+    counts = {r["count"]: r for r in quality.get("interval_count_evidence", {}).get("frame_checks", [])}
+    conversion = summary["costs"]["operator"]["conversion_operator_norm_error_estimate"]
+    defect = quality["orthonormality_frobenius_error"]
+    root = math.sqrt(1-defect) if 0 <= defect < 1 else 0.
+    for gap in gap_report(summary)["prefixes"]:
+        q = gap["q"]
+        row = {"q": q, "status": "unresolved", "leakage_frobenius_estimate": None,
+               "exterior_separation_lower_estimate": gap["conditional_gap_lower_estimate"],
+               "evidence": "covered_gap_and_collective_residual"}
+        counted = counts.get(q, {})
+        if counted.get("status") == "counted_subspace_numerically_checked":
+            row.update(status="passed", leakage_frobenius_estimate=counted["leakage_frobenius_estimate"],
+                exterior_separation_lower_estimate=counted["exterior_separation_lower_estimate"],
+                evidence="independent_interval_count_and_residual")
+        elif root and row["exterior_separation_lower_estimate"] > 0:
+            residual = math.hypot(*(r+conversion*math.sqrt(1+defect) for r in quality["residuals"][:q]))
+            leakage = residual / (root*row["exterior_separation_lower_estimate"])
+            row["leakage_frobenius_estimate"] = leakage
+            if leakage <= subspace_tolerance:
+                row["status"] = "passed"
+        result["checks"].append(row)
+    return result
 
 
 def interval_change(before, after):
@@ -309,7 +352,7 @@ def prefix_separated(energies, residuals, conversion, q):
 
 def assess(energies, quality, *, conversion, minimum_count, independent_starts,
            exterior_levels, expanded, comparisons, complement=None, align_clusters=False,
-           at_allocation_limit=False):
+           at_allocation_limit=False, counted_minimum_count=1):
     """Require a larger solve to check a whole previously observed window.
 
     The prior window must reach the declared observation floor. Its full
@@ -351,6 +394,7 @@ def assess(energies, quality, *, conversion, minimum_count, independent_starts,
                   if r["evidence"]["empirical_candidate"]}
         counted = [r["count"] for r in counts.get("frame_checks", [])
                    if r["status"] == "counted_subspace_numerically_checked" and
+                   r["count"] >= counted_minimum_count and
                    r["count"] in stable and r["count"]+exterior_levels <= len(energies)]
         if counted and not counts.get("frame_conflict", False):
             result.update(status="counted_interval_checked", reason="independent_finite_interval_count",
@@ -517,6 +561,7 @@ def validate(summary):
         expanded=stability.get("expanded_block_comparison"),
         comparisons=stability.get("start_comparisons", []), complement=complement,
         align_clusters=assessment.get("boundary_rule") == "extend_through_boundary_cluster",
-        at_allocation_limit=assessment.get("at_allocation_limit", False))
+        at_allocation_limit=assessment.get("at_allocation_limit", False),
+        counted_minimum_count=summary["window"].get("counted_minimum_count", 1))
     if assessment != expected:
         raise ValueError("Window exploration evidence changed its retained decision.")

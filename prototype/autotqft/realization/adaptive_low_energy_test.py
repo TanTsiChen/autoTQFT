@@ -22,6 +22,46 @@ def tiny_document():
 
 
 class AdaptiveLowEnergyTest(unittest.TestCase):
+    def test_native_checkpoint_keeps_the_remaining_iteration_budget_for_recovery(self):
+        document = load(EXAMPLES / "edge-qubits.json")
+        exact = dense.solve(document, max_dimension=256, tolerance=1e-8)
+        def inaccurate_native(operator, initial, **kwargs):
+            width = initial.shape[1]
+            return exact.energies[:width]+1, exact.states[:, :width].copy(), [np.ones(width)]
+        def recovered(operator, initial, **kwargs):
+            width = initial.shape[1]
+            return exact.energies[:width].copy(), exact.states[:, :width].copy(), [{"residuals": [0.]*width}]
+        with patch.object(low, "lobpcg", side_effect=inaccurate_native), \
+             patch.object(block_ritz, "solve", side_effect=recovered):
+            result = low.solve_matrix_free(document, initial_count=2, max_count=8,
+                memory_bytes=MEMORY, solver="adaptive", count_max_sectors=256, max_iterations=200)
+        for seed in (0, 1):
+            attempts = [a for a in result.attempts if a["seed"] == seed]
+            self.assertEqual([a["max_iterations"] for a in attempts], [40, 8, 352])
+            self.assertEqual([a["status"] for a in attempts],
+                ["failed_returned_pair_checks", "failed_returned_pair_checks", "passed_returned_pair_checks"])
+        self.assertEqual(result.window["diagnostic_candidates"], [4])
+        run.validate_prefix_evidence(result.summary())
+
+    def test_counted_span_requires_independence_and_normalization_even_with_loose_pair_tolerance(self):
+        repeated = np.array([[1., 1.], [0., 0.]])
+        with self.assertRaises(dense.NumericalQualityFailed):
+            low.validate_pairs(np.diag([0., 1.]), np.array([0., 0.]), repeated, tolerance=2.)
+        interval = {"count": 2, "threshold": {"rational": [1, 2]},
+                    "outside_lower_bound": {"rational": [1, 1]}}
+        quality = {"status": "passed_returned_pair_checks", "residuals": [0., 0., 0.],
+                   "orthonormality_frobenius_error": 1.4}
+        checks, _ = low.counted_frame_checks([0., 0., 2.], quality, 0., [interval], subspace_tolerance=1e-5)
+        self.assertEqual(checks[0]["status"], "unresolved")
+        self.assertIsNone(checks[0]["span_orthonormalization_factor"])
+        # Scaling two independent vectors down cannot make their span's
+        # leakage smaller. The former unnormalized residual bound did so.
+        quality.update(residuals=[0., 3.2e-5, 0.],
+                       orthonormality_frobenius_error=float(np.sqrt(2)*.36))
+        checks, _ = low.counted_frame_checks([0., 1.6e-9, 2.], quality, 0., [interval], subspace_tolerance=3.5e-5)
+        self.assertEqual(checks[0]["status"], "unresolved")
+        self.assertGreater(checks[0]["leakage_frobenius_estimate"], 3.5e-5)
+
     def test_exact_lowest_count_skips_known_underfilled_starts_within_the_user_ceiling(self):
         for maximum, expected in ((12, 8), (3, 3)):
             result = low.solve_matrix_free(tiny_document(), initial_count=2, max_count=maximum,
@@ -149,7 +189,11 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
                                           memory_bytes=MEMORY, solver="adaptive")
         self.assertEqual([a["seed"] for a in result.attempts], [0, 2, 4, 4, 5])
         self.assertEqual([a["requested_count"] for a in result.attempts], [2, 4, 8, 8, 8])
-        self.assertEqual(result.window["diagnostic_candidates"], [1, 3, 4])
+        self.assertEqual(result.window["diagnostic_candidates"], [4])
+        for q in (1, 3):
+            evidence = result.quality["stability"]["observed_prefixes"][q-1]["evidence"]
+            self.assertTrue(evidence["spectral_candidate"])
+            self.assertEqual(evidence["subspace_precision_status"], "unresolved")
         self.assertEqual(result.window["search_assessment"]["status"], "partially_checked")
         self.assertEqual(result.window["search_assessment"]["checked_prefix_count"], 4)
         self.assertEqual(result.window["search_assessment"]["complement_search"]["termination"],

@@ -235,13 +235,19 @@ its columns must pass residual and orthogonality checks. Failed frames never
 become shorter accepted frames. A previously checked frame survives a failed
 expansion.
 
-An adaptive start first uses LOBPCG. If its complete working output is finite
-but requested-pair checks fail, a short native continuation uses that entire
-working block for at most `min(40, max_iterations // 5)` further iterations.
+An adaptive start first uses LOBPCG for at most `min(40, max_iterations)`
+iterations. If its complete working output is finite but requested-pair or
+counted-subspace checks fail, a short native continuation uses that entire
+working block for at most `min(8, max_iterations // 5)` further iterations.
 These unaccepted in-memory vectors supply no independent-start evidence and
 are never persisted as a resume checkpoint. Every requested pair is checked
 again. A failed coarse window below the required observation floor grows
-before spending another kernel allocation at that width. Otherwise continued
+before spending another kernel allocation when a later comparison width will
+remain. At the last coarse width before the state/method ceiling, the policy
+tries recovery within its original iteration allocation: otherwise the first
+checked frame can reach the ceiling without any checked expansion reference.
+An unavailable or failed reference never becomes an accepted shorter frame.
+Otherwise continued
 failure triggers a block residual Rayleigh--Ritz search if its workspace fits.
 That fallback reuses the entire finite native working block, without awarding
 it accepted-state or independent-start credit.
@@ -249,10 +255,11 @@ This search retains the working Ritz block, expands orthogonal residual
 directions, and restarts when the declared basis limit is reached. It neither
 locks approximate states nor projects out a physical sector. The basis cap
 defaults to `subspace_max_basis: 128`; the actual admitted cap and planning
-estimate are recorded. The initial call receives `max_iterations`; the short
-continuation consumes part of a second allocation of the same size, leaving
-the remainder for the residual search. The sum of requested iteration
-allocations is therefore at most `2 * max_iterations`, across at most three
+estimate are recorded. The residual search receives
+`2 * max_iterations - native_initial_allocation - continuation_allocation`.
+An earlier native checkpoint transfers unused iterations to the residual
+search; it does not reduce the declared per-start budget. The sum of requested
+iteration allocations is at most `2 * max_iterations`, across at most three
 calls and two kernel kinds. Native initialization, postprocessing and pair
 verification have separate operator-action costs. All failed native
 attempts, fallback choices, iteration/basis movement and costs are retained.
@@ -341,7 +348,11 @@ bijectively. This also applies to complex Hermitian forms.
 
 A verified lowest interval raises the **initial** requested width to cover its
 count, the exterior allocation and the study's minimum. The existing doubling
-ladder supplies the preferred width. Its complete workspace must fit; otherwise
+ladder supplies the preferred width. If that count is below the study minimum
+and the preferred start reaches the state/method ceiling, the policy reserves
+the preceding growth width as an initial expansion reference. The small count
+cannot close the broader observation, which still needs comparison evidence.
+The complete workspace must fit; otherwise
 the policy tries the exact count floor, then the configured diagnostic start.
 State and method ceilings remain enforced. Configured, preferred and effective
 counts are recorded separately. This avoids known insufficient starts without
@@ -446,7 +457,9 @@ The complete derivation, adversarial cases and fixed-input costs belong to the
 An independently counted finite interval, joined to a checked and stable
 returned subspace, can instead close that interval without the empirical
 challenge. This stronger but restricted branch preserves the observation floor
-and required exterior levels. Independent starts must still agree; a separate
+and required exterior levels: its count must reach the user's declared
+`minimum_count`. A smaller exact interval remains useful evidence but cannot
+stop the requested broader observation. Independent starts must still agree; a separate
 expanded-block comparison is unnecessary for this already counted boundary.
 The archive's `counted_interval_stop_rule` records this alternative explicitly,
 without claiming that an unperformed expansion passed. It cannot override a
@@ -600,11 +613,40 @@ The report separates `spectral_prefix_supported` from `subspace_supported`.
 Counting and checking a complete band also supports its interior ordered
 energies, but small internal gaps can amplify eigenvector rotations. Each
 smaller state subspace needs its own count/leakage or empirical stability
-evidence. An interior positive gap therefore does not automatically qualify
+and precision evidence. An interior positive gap therefore does not automatically qualify
 those vectors for observables. Historical whole-window records without
 per-prefix evidence retain unresolved prefix support when assessed today.
 All intervals remain conditional numerical estimates, not certified floating
 arithmetic enclosures or phase evidence.
+
+Current adaptive results additionally require a residual/separation estimate
+for **every** accepted state subspace. Repeating an identically biased frame
+across starts or widths cannot establish its accuracy. For a prefix of width
+`q`, conversion estimate `c`, complete-frame orthogonality defect `d < 1`, and
+coverage-limited positive exterior separation `g`, the estimate is
+
+```text
+leakage <= sqrt(sum(i < q, (r_i + c sqrt(1+d))^2)) / (sqrt(1-d) g).
+```
+
+In the exterior eigenbasis the residual equation is
+`(lambda_j - theta_i) <u_j,v_i> = <u_j,r_i>`; division by a lower separation
+bounds each component. Replacing the returned vectors by an orthonormal basis
+of their span adds the factor `1/sqrt(1-d)`. The complete-frame Frobenius defect
+conservatively bounds every prefix's Gram defect. A frame with `d >= 1` cannot
+pass pair checks, even if a caller supplies a loose tolerance. Counted-subspace
+joins use this same normalization factor and their independent exterior bound.
+The generic branch uses the covered gap estimate above, including collective
+residual and roundoff allowances; it does not infer coverage from this residual
+identity. Acceptance requires leakage no greater than `subspace_tolerance`.
+
+The archive retains pre-precision `spectral_candidate` evidence separately from
+the precision-qualified `empirical_candidate`, plus `quality.prefix_precision`
+and the declared tolerance. An inaccurate smaller subspace can retain useful
+ordered energies while a larger containing subspace remains usable. If no
+candidate passes precision, the result stays unresolved. The metadata reader
+recomputes these scalar decisions; historical records retain their original
+policy without acquiring a new precision check on read.
 
 The shared `first_round.screen`, compact guide and `size_comparison` carry
 these per-prefix records as `gap_assessment`. Returned adjacent Ritz gaps
@@ -624,6 +666,62 @@ mixed-parity collection establishes a thermodynamic gap. The complete-spectrum
 ED controls include hidden nearest excitations with `1/L` gaps behind an
 apparently constant returned gap, overlapping errors, large scalar origins,
 unresolved tiny energy scales and nested multiplets.
+
+### Generated qualification and numerical-agent improvement
+
+The claim-scoped `ed_qualification` driver supplies a repeatable development
+cycle through the existing numerical execution boundary. Its finite campaigns
+declare every structural family, seed, dimension, precision allocation and
+fault injection before running. Ordinary cases expose no reference states,
+counts or gaps to the solver. Synthetic real/complex full spectra exercise
+the actual iterative kernels; independently assembled local Pauli controls
+also exercise the physical compiler. Complete diagonalization supplies the
+assessment oracle, whose residual accuracy is retained and checked separately.
+
+The initial generators cover degeneracy beyond the state allocation, nested
+bands, misleading first gaps, closing gaps, crowded exterior levels, irregular
+gap ladders, energy scales/origins, random local fields, disordered Ising,
+Heisenberg and random multibody Pauli operators. Deliberately faulty native
+solvers omit a lowest direction or return the same rotated boundary across
+starts. These named negative controls alone use oracle-derived vectors to
+construct incorrect native outputs. They never supply positive reference
+information to ordinary runs.
+
+Every accepted energy, splitting, gap interval and subspace is compared with
+the complete oracle. Required useful-recovery cases prevent blanket
+`unresolved` from qualifying as an improvement. When the complete floating
+oracle itself cannot meet the requested pair tolerance, that positive recovery
+expectation is unavailable; false-acceptance checks still apply. An explicitly
+declared arithmetic-resolution allocation is a separate control, not a silent
+tolerance change or repair of the original run.
+
+One failing case does not erase the remaining denominator. Each campaign
+retains its plan, all case outcomes, costs and a final complete report; failures
+also retain the full matrix and oracle states. Solver or assessor exceptions
+retain their input and accuracy requirements. A failed campaign exits with a
+nonzero status, preventing dependent validation stages from claiming completion.
+Old failures and completed campaigns remain immutable.
+
+The numerical agent uses this cycle for each proposed policy improvement:
+
+1. Declare a broad exploration cohort and add retained failures as regressions.
+2. Diagnose the mathematical or implementation defect without weakening the
+   original input, accuracy requirement or negative control.
+3. Compare the same cases under the candidate policy. The comparison rejects
+   changed fault controls, inputs, allocations or recovery requirements,
+   continuing failures, and loss of all previously correct usable subspaces.
+   It reports elapsed-cost ratios separately from correctness.
+4. Run a complete, previously unused seed cohort and the relevant retained
+   physical cases, then check affected consumers and archives before adoption.
+   A validation counterexample used to guide another fix becomes exploration
+   evidence; the revised policy needs fresh validation seeds.
+5. Extend dimensions, structures and operator domains from remaining gaps.
+
+This is an executable qualification/feedback mechanism, not an automatic
+code-promotion service. Finite campaign success establishes no universal or
+implementation-wide missed-state probability. The retained F 3×3 Hamiltonian
+is one physical convergence/coverage/cost regression; it is neither the whole
+qualification denominator nor a comparable finite-size scaling series.
 
 ## Scientific size requirements and the current consumer gap
 

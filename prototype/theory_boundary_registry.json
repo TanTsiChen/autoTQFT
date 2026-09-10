@@ -2774,6 +2774,37 @@
       ]
     },
     {
+      "id": "generated_ed_qualification_controls",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "Generated ED qualification declares finite families, seeds, dimensions, fault controls and numerical accuracy requirements independently of physical study or category claims.",
+      "current_scope": "Complete-spectrum controls at 6 through 10 qubits retain all cases and failures. Fixed pair tolerance and explicitly allocated arithmetic resolution are separate experiments; subspace precision remains independently required. Same-case comparison rejects changed requirements or fault controls and is followed by fresh validation seeds.",
+      "locations": [
+        "prototype/autotqft/realization/ed_qualification.py",
+        "prototype/autotqft/realization/ed_qualification_test.py",
+        "docs/design/first-round-numerical-protocol.md"
+      ],
+      "source_tokens": [
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--families"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-start"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-count"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--qubits"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--fault"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--count-physical"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--precision-policy"}
+      ],
+      "controls": [],
+      "miss_semantics": "A failed or incomplete campaign is retained development evidence. Unresolved recovery, resource exhaustion and oracle accuracy limits do not prove a physical negative; a finite passing cohort supplies no universal missed-state probability.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Preserve completed failures and validate revisions on previously unused inputs through the existing executor. Qualification does not promote code, select physical manifolds or authorize database changes.",
+      "required_tests": [
+        "every planned case completes or remains explicitly uncomputed after an execution interruption",
+        "accepted spectra and subspaces agree with complete independent oracles",
+        "changed accuracy or removed fault controls cannot count as repair",
+        "loss of all previously correct usable subspaces blocks repair qualification"
+      ]
+    },
+    {
       "id": "low_energy_execution_and_reopening_budgets",
       "semantic_class": "operational_stop",
       "status": "active",

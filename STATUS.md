@@ -57,10 +57,13 @@ learned construction programs still need qualification. Independent-check
 selection and production remain claim-scoped;
 their generic handoff does not itself automate scientific review. The
 [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
-at `4b1e4d44` integrates the qualified numerical increment and carries its
-per-prefix gap assessment into the shared guide and size series. All 190
-focused receiving tests and final frozen G0/G1 pass. Seven actual
-archives preserve all 28 files, including old failures. Its counted 18-state
+at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
+series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)
+now integrates separate spectral support and state precision, normalized
+counted spans and bounded recovery. Its 151 receiving tests, seven actual
+archive reopens and 41 metadata-only reads pass; the receiving frozen G0/G1
+gate remains to be run. The producer's 1,548 generated checks include fresh
+seeds and useful-recovery requirements. Its counted 18-state
 F 3-by-3 band is not a GSD or a thermodynamic scaling result and does not revise
 the original studies below.
 The fixed-instance F comparison/feedback loop is complete; its separately

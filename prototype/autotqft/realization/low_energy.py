@@ -170,7 +170,7 @@ def validate_pairs(matrix, energies, states, *, tolerance):
     if (not all(np.all(np.isfinite(x)) for x in (residuals, relative, orthogonality))
             or (operator and h.hermiticity["status"] != "exact")
             or (not operator and (not math.isfinite(hermiticity) or hermiticity > tolerance))
-            or orthogonality > tolerance or np.max(relative) > tolerance):
+            or orthogonality >= 1 or orthogonality > tolerance or np.max(relative) > tolerance):
         raise dense_reference.NumericalQualityFailed("Returned-frame residual, Hermiticity or orthogonality check failed.")
     return {"status": "passed_returned_pair_checks", "returned_count": len(e),
             "residuals": residuals.tolist(), "relative_residuals": relative.tolist(),
@@ -723,7 +723,7 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 norms, residuals, relative, defect = _pair_metrics(operator, energies, states)
                 errors = np.sqrt(np.diag(np.cumsum(np.cumsum(np.abs(defect)**2, axis=0), axis=1)))
                 pair_checks = [bool(np.all(norms[:q] > 0) and np.all(np.isfinite(relative[:q]))
-                                    and np.max(relative[:q]) <= tolerance and errors[q-1] <= tolerance)
+                                    and np.max(relative[:q]) <= tolerance and errors[q-1] <= tolerance and errors[q-1] < 1)
                                for q in range(1, len(energies) + 1)]
                 for row in comparison["prefixes"] + comparison.get("enlarged_prefixes", []):
                     q = row["q"]
@@ -931,11 +931,14 @@ def counted_frame_checks(energies, quality, conversion, intervals, *, subspace_t
     checks, conflict = [], False
     if quality["status"] == "passed_returned_pair_checks":
         e = np.asarray(energies)
+        defect = quality["orthonormality_frobenius_error"]
+        factor = 1/math.sqrt(1-defect) if 0 <= defect < 1 else None
         for interval in intervals:
             q = interval["count"]
             threshold = float(Fraction(*interval["threshold"]["rational"]))
             # Include conversion and pair residuals in the interval assignment.
-            margin = np.asarray(quality["residuals"]) + conversion
+            margin = (np.asarray(quality["residuals"])*factor + conversion if factor is not None
+                      else np.full(len(e), float("inf")))
             below = int(np.count_nonzero(e + margin < threshold))
             above = int(np.count_nonzero(e - margin > threshold))
             ambiguous = len(e) - below - above
@@ -945,16 +948,18 @@ def counted_frame_checks(energies, quality, conversion, intervals, *, subspace_t
                      "returned_below": below, "returned_above": above, "ambiguous": ambiguous,
                      "status": "count_conflict" if mismatch else "unresolved",
                      "leakage_frobenius_estimate": None, "subspace_tolerance": subspace_tolerance,
+                     "span_orthonormalization_factor": factor,
                      "meaning": "exact interval count plus floating residual/separation estimate"}
             if not mismatch and not ambiguous and below == q:
                 separation = float(Fraction(*interval["outside_lower_bound"]["rational"])) - e[q-1] - conversion
                 check["exterior_separation_lower_estimate"] = float(separation)
                 if separation > 0:
-                    leakage = float(np.linalg.norm(margin[:q]) / separation)
+                    leakage = float(np.linalg.norm(np.asarray(quality["residuals"][:q]) +
+                        conversion*math.sqrt(1+defect)) * factor / separation)
                     check["leakage_frobenius_estimate"] = leakage
                     if leakage <= subspace_tolerance:
                         check["status"] = "counted_subspace_numerically_checked"
-            elif not mismatch and below < q and not above:
+            elif factor is not None and not mismatch and below < q and not above:
                 check["status"] = "returned_window_ends_inside_counted_interval"
             checks.append(check)
     return checks, conflict
@@ -1014,10 +1019,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     Only the prescribed first ``count`` ordered columns are returned and all
     must pass quality checks. Auxiliary diagnostics never count as accepted
     states, exterior evidence or an independent spectral guard.
-    ``solver="adaptive"`` first tries a short native continuation, then bounded
+    ``solver="adaptive"`` checks the first native block after at most 40
+    iterations, then tries a short native continuation and bounded
     block residual expansion, when pair or counted-subspace accuracy is unmet.
     The total allocation per start is at most twice
-    ``max_iterations``; continuation uses at most min(40, max_iterations//5)
+    ``max_iterations``; continuation uses at most min(8, max_iterations//5)
     iterations from the second allocation. The residual search uses at most
     ``subspace_max_basis`` vectors. Only starts
     needed at the observation floor are compared. An enlarged solve must
@@ -1121,8 +1127,17 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         counted_floor = counts["intervals"][0]["count"] + exterior_levels
         required = max(initial_count, min(limit, observation_floor))
         preferred = initial_count
+        previous_width = initial_count
         while preferred < required:
+            previous_width = preferred
             preferred = min(limit, 2*preferred)
+        reserve_comparison = (counts["intervals"][0]["count"] < minimum_count and
+                              preferred == limit and previous_width < limit)
+        if reserve_comparison:
+            # A small exact interval cannot close the broader observation.
+            # Jumping directly to the ceiling would discard its last chance
+            # to obtain a checked expansion reference for other prefixes.
+            preferred = previous_width
         # Preserve the existing growth ladder: narrow blocks can cut a nearby
         # cluster and cost more despite having fewer requested columns. Admit
         # the broader start only when its complete workspace fits; otherwise
@@ -1137,7 +1152,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                 break
         initial_allocation.update(effective_count=count, counted_floor=counted_floor,
                                   preferred_count=preferred,
-                                  reason="exact_lowest_interval_count_on_growth_ladder")
+                                  reason=("exact_count_with_reserved_comparison_width" if reserve_comparison
+                                          else "exact_lowest_interval_count_on_growth_ladder"))
         _observe(observer, "window_count_allocation", previous=initial_count, requested=count,
                  counted_count=counts["intervals"][0]["count"])
 
@@ -1179,7 +1195,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             complete(candidate)
             return best[1] if best is not None else candidate
 
-        first = _matrix_free_frame(operator, count, **args,
+        native_allocation = min(40, max_iterations) if solver == "adaptive" else max_iterations
+        first = _matrix_free_frame(operator, count, **{**args, "max_iterations": native_allocation},
                                    working_state=working if solver == "adaptive" else None)
         first[-1]["estimate"] = estimate
         attempts.append(first[-1])
@@ -1190,7 +1207,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         if best is not None and "absolute_residual_target" not in args:
             first[-1]["refinement"] = "coefficient_resolution_unavailable"
             return first
-        refinement = min(40, max_iterations//5) if "states" in working else 0
+        refinement = min(8, max_iterations//5) if "states" in working else 0
         if refinement:
             _observe(observer, "solver_continuation", requested=count, working_count=working_size(count),
                      iteration_allocation=refinement, reason=refinement_reason)
@@ -1201,10 +1218,13 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             attempts.append(first[-1])
             if complete(first):
                 return first
-        if count < observation_floor and count < limit:
+        if count < observation_floor and 2*count < limit:
             # A failed coarse window cannot meet this study's observation
             # requirement. Spend the next allocation on a larger full-space
-            # block instead of another kernel at the same insufficient width.
+            # block when another comparison width will remain. At the last
+            # width before the ceiling, try recovery: skipping every coarse
+            # frame can leave the first checked frame at the ceiling with no
+            # valid expansion reference, even for a well-isolated ground state.
             first[-1]["fallback"] = "expand_toward_observation_floor"
             _observe(observer, "solver_expand_after_failure", requested=count,
                      observation_floor=observation_floor, reason="failed_coarse_window")
@@ -1218,7 +1238,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             candidate = matrix_free_storage_estimate(model, count,
                 previous_count=len(reference.energies) if reference is not None else 0,
                 chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
-                max_iterations=max_iterations, working_count=working_size(count), basis_limit=middle,
+                max_iterations=2*max_iterations, working_count=working_size(count), basis_limit=middle,
                 reference_bytes=reference_bytes)
             if candidate["estimated_peak_bytes"] <= memory_bytes:
                 selected, fallback_estimate, lower = middle, candidate, middle+1
@@ -1229,7 +1249,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             return retain(first)
         _observe(observer, "solver_fallback", requested=count, working_count=working_size(count),
                  basis_limit=selected, reason=refinement_reason)
-        retry = _matrix_free_frame(operator, count, **{**args, "max_iterations": max_iterations-refinement},
+        remaining = 2*max_iterations-native_allocation-refinement
+        retry = _matrix_free_frame(operator, count, **{**args, "max_iterations": remaining},
                                    kernel="block_ritz", basis_limit=selected,
                                    initial_state=working.pop("states", None),
                                    preconditioner_shift=float(working["energies"][0]) if "energies" in working else None)
@@ -1269,7 +1290,23 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                     (assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
                      row["q"] <= assessment["checked_prefix_count"]) or
                     evidence.get("interval_count_status") == "counted_subspace_numerically_checked")
+                evidence["spectral_candidate"] = evidence["empirical_candidate"]
+            if rows:
+                result.window["subspace_precision_rule"] = "covered_gap_residual_estimate"
+                result.window["subspace_tolerance"] = subspace_tolerance
+                snapshot = result.summary()
+                snapshot["costs"] = {**snapshot["costs"], "operator": operator.statistics()}
+                precision = spectral_window.prefix_precision_checks(snapshot,
+                    subspace_tolerance=subspace_tolerance)
+                result.quality["prefix_precision"] = precision
+                for row, check in zip(rows, precision["checks"]):
+                    evidence = row["evidence"]
+                    evidence["subspace_precision_status"] = check["status"]
+                    evidence["empirical_candidate"] &= check["status"] == "passed"
             result.window["diagnostic_candidates"] = [r["q"] for r in rows if r["evidence"]["empirical_candidate"]]
+            if (rows and any(r["evidence"]["spectral_candidate"] for r in rows) and
+                    not result.window["diagnostic_candidates"]):
+                status, reason = "unresolved", "subspace_precision_unresolved"
             if rows:
                 result.quality["stability"]["status"] = ("passed" if result.window["diagnostic_candidates"] and
                     all(not r["diagnostic_candidate"] or r["evidence"]["empirical_candidate"] for r in rows)
@@ -1290,7 +1327,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             independent_starts=independent_starts, exterior_levels=exterior_levels,
             expanded=stability.get("expanded_block_comparison"),
             comparisons=stability.get("start_comparisons", []), complement=complement, align_clusters=True,
-            at_allocation_limit=at_allocation_limit)
+            at_allocation_limit=at_allocation_limit, counted_minimum_count=minimum_count)
         result.window["search_assessment"] = assessment
         return assessment
 
@@ -1358,8 +1395,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
              "count_max_sectors": count_max_sectors,
              "initial_allocation": initial_allocation,
              "observation_floor": observation_floor, "subspace_max_basis": subspace_max_basis,
+             "counted_minimum_count": minimum_count if solver == "adaptive" else 1,
              "kernels_per_start_max": 2 if solver == "adaptive" else 1,
              "native_calls_per_start_max": 2 if solver == "adaptive" and max_iterations >= 5 else 1,
+             "native_initial_iteration_allocation": min(40, max_iterations) if solver == "adaptive" else max_iterations,
+             "native_continuation_iteration_allocation_max": min(8, max_iterations//5) if solver == "adaptive" else 0,
              "iteration_allocation_per_start_max": (2 if solver == "adaptive" else 1) * max_iterations,
              "working_count_rule": "max(requested + block_padding, 2 * requested)" if solver == "adaptive" else "requested + block_padding",
              "seed_rule": "seed + round_index * independent_starts + start_index" if solver == "adaptive" else "seed + attempt_index",

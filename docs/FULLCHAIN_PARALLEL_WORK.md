@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-methods`, from merged `c082fc8f` | Solvers, convergence, spectral coverage, mathematical reductions of numerical problems and numerical performance. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-methods`, from merged `c082fc8f` | Reliable low-energy gap assessment and adaptive state/subspace selection, supported by qualified solvers, spectral coverage checks, mathematical reductions and numerical performance. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -147,10 +147,21 @@ The [numerical input design](design/numerical-input.md) and
 [first-round protocol](design/first-round-numerical-protocol.md) remain the
 contracts. C owns accepted-job lifetime, resource admission, inspection,
 controls and collection. D and the numerical policy own solver choices,
-convergence and coverage. Numerical agents choose and assess studies under
-those contracts. Lattice proposal does not acquire those responsibilities.
+convergence, coverage, low-energy gap assessment and adaptive state/subspace
+selection. Numerical agents choose and assess studies under those contracts.
+Lattice proposal does not acquire those responsibilities.
 Reuse the reviewed implementation, including hu's qualified source where
 applicable, before adding another mechanism.
+
+Numerical qualification addresses internal manifold splitting, exterior gaps
+and their numerical uncertainty, while distinguishing the number of computed
+states from the dimensions of candidate low-energy subspaces. Window growth,
+degenerate-state and omitted-state checks must support these assessments;
+unresolved isolation, coverage or competing dimensions remain explicit.
+Neither the target category nor its expected GSD chooses either count. The
+retained 3-by-3 convergence/cost case is one qualification input. The method
+objective applies across its declared domain; a completed case does not alone
+establish this reliability or a thermodynamic gap/GSD claim.
 
 Development sessions may know the scientific target. The numerical planning
 and initial-analysis roles must run in fresh isolated contexts with only

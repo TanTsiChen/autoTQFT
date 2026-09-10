@@ -230,21 +230,35 @@ swaps. All four changed source files match the frozen candidate; intervening
 A1 producer/documentation cuts changed no other live source. The qualification
 worker and watcher have ended. Integration adds 208 implementation and 103
 test lines in existing owners, with no new source file. This is required
-exact arithmetic, not repository contraction. Complete Z15 N/F has not yet
-been constructed or verified; one complete constructor cost experiment is
-the next boundary, without automatically scheduling the 19,541,250-predicate
-general verifier.
+exact arithmetic, not repository contraction. The subsequent complete
+constructor result is recorded below; it does not automatically schedule the
+19,541,250-predicate general verifier.
 
-The complete-constructor experiment now runs from clean `82c61418` in
+The complete-constructor experiment finished from clean `82c61418` in
 `z15-complete-nf-NhHmigGl`, using the unchanged first strict source and public
 `autotqft.completion.cyclic_near_group.complete` with relative-field arithmetic.
-It targets `construction/source.json`, complete `spec.json` and `generation.json`.
-Computation runs in its own tmux session, with one passive observer of
-`construction.log`, under the approximately 32 GB task budget and aggregate
-host-headroom review. Real source-equation and quotient-row progress is visible.
+It emits `construction/source.json`, complete `spec.json` and `generation.json`:
+271 N / 74,387 F / no R, with 9,024,409 spec bytes and SHA-256
+`ea28d04f782d576b7afd31c9cae13617db9d87cc6c102c7a1a597c22b4374a44`.
+The complete process returns zero in 904.50 seconds, with maximum RSS
+10,358,505,472 B and zero swaps. Current-main generation validation reopens
+all three files with subprocess execution disabled; all bytes and the original
+source remain unchanged. The worker and its passive watcher have ended.
+
+Meaningful complete phase counts are source equations 271, Cuntz endomorphism
+checks 2,056, rho-unitarity checks 227, fusion bases 4,096, inclusion-family
+orthonormality checks 1,155, F path work 54,000, exact F operations 79,444 and
+serialized coordinates 74,388. The enclosing endomorphism replay takes
+647.96 seconds; its rho coefficient propagation takes 428.83 seconds.
+F compilation takes 62.79 seconds and serialization 5.45 seconds. These
+nested timings must not be added as disjoint phases. Source replay is
+117.10 seconds and coefficient-home preparation 17.59 seconds.
+
 Only complete returned artifacts may become downstream inputs; partial algebra
-is not resumed. This is a running cost experiment, not completed N/F or a
-positive category result. Full pentagon verification is not scheduled by it.
+is not resumed. This is complete N/F construction, not a positive category
+verdict, braiding or complete family enumeration. Review coefficient transport
+on these actual F bytes before deciding on full verification. The selected Z13
+and Z15 inputs differ, so their total times are not a matched speedup result.
 
 The live log exposed a reader-only unit mismatch: one compiler ID returns an
 entire 271-equation loop, but the display called that `returned_units=1/271`.
@@ -252,6 +266,6 @@ The reader now labels the distinct returned-ID count without an equation
 denominator; native ordinals, messages, parsing and finite trends are unchanged.
 Both progress-reader and Singular-analysis controls pass. Every parsed event
 and all other rendered content agree across an actual 283-event log prefix;
-original log bytes are unchanged. Only the passive watcher is replaced, not
-the fixed computation or its source. The constructor has reached rho coefficient
-propagation; this intermediate movement is not complete N/F.
+original log bytes are unchanged. Only the passive watcher was replaced, not
+the fixed computation or its source. It is now closed after the successful
+constructor exit.

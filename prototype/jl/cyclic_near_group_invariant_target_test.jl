@@ -323,7 +323,7 @@ end
         branch.delta,branch.pairing,branch.a,branch.c+1))
 end
 
-@testset "complete Z15 source target accounting, not source solutions or categories" begin
+@testset "complete Z15 source targets and exact quartic quotients, not categories" begin
     branches = enumerate_cyclic_near_group_branches(15)
     orbits = cyclic_branch_automorphism_orbits(branches)
     @test length(branches)==24 && length(orbits)==12
@@ -367,8 +367,37 @@ end
             # Surviving this necessary screen is not an exact source solution:
             # all 225 original cubic polynomials remain in the same target.
             @test any(!iszero(row.residual) for row in target.residuals if row.equation=="CUBIC")
+            quotient_events = Any[]
+            f,coordinates = Target._z15_source_parameterization(target;progress=e->begin
+                push!(quotient_events,e)
+                if e.phase=="CYCLIC_Z15_QUARTIC_REDUCTION"
+                    println("Z15_QUOTIENT ",branch_key(branch)," ",e.state," ",e.coordinate);flush(stdout)
+                end
+            end)
+            @test degree(f)==4 && length(coordinates)==d
+            @test degree(gcd(f,derivative(f)))==0
+            substitute(p) = sum((c*prod(coordinates[i]^e[i] for i in 1:d)
+                for (e,c) in zip(exponent_vectors(p),coefficients(p)));init=zero(parent(f)))
+            @test all(iszero(rem(substitute(row.residual),f)) for row in target.residuals)
+            @test all(base.bar(c)==c for p in coordinates for c in coefficients(p))
+            @test any(e.phase=="CYCLIC_Z15_QUARTIC_REPLAY" && e.state=="RETURNED" &&
+                e.completed==e.total==626 for e in quotient_events)
+            @test all(!e.scientific_authority && !e.resume_authority for e in quotient_events)
+            if length(survivors)==1
+                @test Target._z15_source_parameterization(target;
+                    progress=_ -> error("observer unavailable"))==(f,coordinates)
+                changed = copy(target.residuals)
+                changed[1] = merge(changed[1],(residual=one(parent(first(target.b))),))
+                failures = Any[]
+                @test_throws ErrorException Target._z15_source_parameterization(
+                    merge(target,(residuals=changed,));progress=e->push!(failures,e))
+                @test last(failures).state=="FAILED"
+                @test_throws ErrorException Target._z15_source_parameterization(
+                    merge(target,(residuals=target.residuals[1:end-1],)))
+            end
         else
             @test d in (3,4)
+            @test Target._z15_source_parameterization(target)===nothing
         end
         println("Z15_TARGET_RETURN ",branch_key(branch)," norm_excluded=",target.norm_reduction===nothing);flush(stdout)
         if branch==first(first(orbits))
@@ -381,6 +410,7 @@ end
         "z15-plus-15-p7-q8-c3","z15-plus-15-p11-q4-c1"]
     @test_throws ErrorException complete_z13_branch(first(branches))
     @test z13_source_field_coordinates((order=15,multiplicity=15))===nothing
+    @test z15_source_field_coordinates((order=13,multiplicity=13))===nothing
     failures = Any[]
     @test_throws ErrorException reduce_odd_cyclic_branch(
         first(enumerate_cyclic_near_group_branches(14));progress=e->push!(failures,e))

@@ -100,10 +100,11 @@ enumeration closure.
 
    Z15 source arithmetic now reuses its checked dimension relation, avoids a
    trivial extension and has a qualified complete coefficient-consumer comparison
-   for the first source's 64-by-2 tower. Integrate the proved quotient and basis
-   work in the existing source owner, sharing mathematics with Z13 without
-   conflating its source subalgebra with Z15's full rational quotient. Then
-   qualify complete N/F constructor cost, including preparation and transport.
+   for the first source's 64-by-2 tower. The proved quotient and basis are now
+   integrated and qualified in the existing source owner, sharing mathematics
+   with Z13 without conflating its source subalgebra with Z15's full rational
+   quotient. Next run one complete N/F constructor cost experiment, including
+   preparation and transport, before deciding on full pentagon verification.
    Neither smaller field coordinates nor coefficient-stage speedup alone proves
    a full-category improvement; do not add another family solver or wrapper.
 

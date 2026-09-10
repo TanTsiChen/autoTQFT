@@ -908,4 +908,77 @@ end
     end
 end
 
+@testset "selected Z15 source quotient reaches the ordinary strict field consumer" begin
+    Target,CF = CyclicNearGroupInvariantTarget,Artifact.CoefficientFields
+    observe = e -> begin
+        if e.state in ("STARTED","RETURNED","FAILED")
+            println("Z15_ARTIFACT ",e.phase," ",e.state," ",e.completed,"/",e.total);flush(stdout)
+        end
+    end
+    branch = only(b for b in Target.enumerate_cyclic_near_group_branches(15;pairing_parameters=[1])
+        if Target.branch_key(b)=="z15-plus-15-p1-q14-c1")
+    target = Target.reduce_odd_cyclic_branch(branch;progress=observe)
+    f,free = Target._z15_source_parameterization(target;progress=observe)
+    b = Target._affine_b_polynomials(target.affine,f,free,target.base.imaginary_unit)
+    conjugates = [parent(f)([target.base.bar(coeff(p,j)) for j in 0:degree(p)]) for p in b]
+    result = Target._real_quotient_images(f,[b;conjugates],target.image;progress=observe)
+    @test length(result.roots)==4
+    @test all(length(row)==30 && row[16:30]==conj.(row[1:15]) for row in result.images)
+    @test Target.z15_source_field_coordinates(n1_invariants())===nothing
+    other = first(Target.enumerate_cyclic_near_group_branches(15;pairing_parameters=[2]))
+    @test Target.z15_source_field_coordinates(merge(n1_invariants(),
+        (order=15,multiplicity=15,delta=other.delta,pairing=other.pairing,a=other.a,c=other.c)))===nothing
+    mktempdir() do directory
+        for (index,row) in enumerate(result.images)
+            invariants = (order=15,multiplicity=15,delta=branch.delta,pairing=branch.pairing,
+                a=branch.a,b=row[1:15],c=branch.c,source_branch=Target.branch_key(branch))
+            document = encode_exact_invariant_artifact(invariants;pairing_parameter=1,
+                ansatz_key=Target.branch_key(branch),producer_kind="deterministic_constructor",
+                producer_ruleset="z15-source-coordinate-control")
+            path = joinpath(directory,"root-$index.json")
+            events = Any[]
+            checked = validate_exact_invariant_artifact(document;coefficient_arithmetic=:relative_field,
+                progress=e->begin push!(events,e);observe(e) end)
+            @test checked.document==document && checked.invariants==invariants
+            home = checked.coefficient_home
+            @test degree(home.field)==2 && degree(base_ring(parent(defining_polynomial(home.field))))==64
+            @test any(e.phase=="CYCLIC_SOURCE_FIELD_REPLAY" && e.state=="RETURNED" &&
+                e.completed==e.total==47 for e in events)
+            @test any(e.phase=="CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" && e.state=="RETURNED" &&
+                e.completed==e.total==271 for e in events)
+            @test !any(e.phase=="COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION" for e in events)
+            @test all(!e.scientific_authority && !e.resume_authority for e in events)
+            index==1 || continue
+            raw = write_exact_invariant_artifact(path,document;coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=home,progress=observe)
+            reopened = load_exact_invariant_artifact(path;coefficient_arithmetic=:relative_field,
+                progress=_ -> error("observer unavailable"))
+            @test reopened.document==document && reopened.invariants==invariants && read(path)==raw
+            value = invariants.delta
+            wrong = copy(home.val2field);wrong[value]+=1
+            @test_throws ErrorException validate_exact_invariant_artifact(document;
+                coefficient_arithmetic=:relative_field,proposed_coefficient_home=CF.CoefficientHome(
+                    home.route,home.field,home.embedding_root,wrong,nothing))
+            wrong_root = (base=home.embedding_root.base,generator=-home.embedding_root.generator)
+            @test_throws ErrorException validate_exact_invariant_artifact(document;
+                coefficient_arithmetic=:relative_field,proposed_coefficient_home=CF.CoefficientHome(
+                    home.route,home.field,wrong_root,home.val2field,nothing))
+            # Correct arithmetic for a false b still fails the ORIGINAL equations.
+            changed = copy(invariants.b);changed[3]+=1
+            bad = encode_exact_invariant_artifact(merge(invariants,(b=changed,));pairing_parameter=1,
+                ansatz_key="false-source",producer_kind="deterministic_constructor",producer_ruleset="control")
+            actual = copy(home.val2field)
+            actual[changed[3]] = home.val2field[invariants.b[3]]+1
+            actual[conj(changed[3])] = home.val2field[conj(invariants.b[3])]+1
+            @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(bad;
+                coefficient_arithmetic=:relative_field,proposed_coefficient_home=CF.CoefficientHome(
+                    home.route,home.field,home.embedding_root,actual,nothing))
+            failed_path = joinpath(directory,"must-not-exist.json")
+            @test_throws ErrorException write_exact_invariant_artifact(failed_path,bad;
+                coefficient_arithmetic=:relative_field,progress=observe)
+            @test !ispath(failed_path) && read(path)==raw
+        end
+    end
+end
+
 println("cyclic_near_group_invariant_artifact_test: PASS")

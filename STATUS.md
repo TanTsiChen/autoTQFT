@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current committed inventory is **698 executable sources / 275,706 lines**:
-141 live-core / 43,613 lines and 557 claim-scoped / 232,093 lines.
+The current committed inventory is **698 executable sources / 276,017 lines**:
+141 live-core / 43,821 lines and 557 claim-scoped / 232,196 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -89,7 +89,8 @@ consumer and ordinary G0/G1 pass. The separate levels-one-to-four producer cut
 also passes all complete artifact/family comparisons, retained-reader,
 cross-path, origin and G0/G1 controls. Its 17 reader/replay bodies and the
 level-five no-cap control remain. Both A1 cuts are qualified, with their
-workers/watchers ended; Z15 native qualification remains separate and running.
+workers/watchers ended. Z15 native qualification is also complete, as reported
+in the scientific section below; its necessary arithmetic is not a code cut.
 
 The fixed GAP cut retains complete `Rep(S3)`, `Rep(D11-order22)` and
 `Rep(A4)` N/F/R controls, all 434 independent full-N coordinates including
@@ -793,77 +794,51 @@ roots requiring increased precision, no-real-root and repeated-root cases,
 and broken observers. Both complete representative image sets pass in
 359.14 seconds, peak RSS 2,421,932,032 bytes and zero swaps, in
 `z13-images-xYmkxk.images.log`, work key `explicit-field-review-h5zRT3`.
-The current all-orbit/source-image/Z15/old-Z14 suite passes all 706 checks in
+The earlier all-orbit/source-image/Z15/old-Z14 suite passes all 706 checks in
 887.00 seconds, peak RSS 4,340,465,664 bytes and zero swaps, from fixed
 `65ddf969` plus the shared odd-target patch, work key `odd-source-floor-hOUnAyQt`.
 The new zero-constraint case preserves all free coordinates and the identity
 substitution; the old Z13 complete solver remains explicitly Z13-only.
 
-Z15's 24 labelled bases form 12 automorphism orbits. Complete real
-Fourier/conjugation and norm accounting excludes eight representatives by
-checked contradictions; four retain five real coordinates and all 271
-original residuals, including all 225 cubics. This is a necessary source
-screen, not four sources or categories. Its 192 new controls pass in 38.6
-seconds. The full cubic/conjugate audit now closes on all four surviving
-representatives: `p1-q14-c1`, `p2-q28-c3`, `p7-q8-c3`, `p11-q4-c1`.
-Each accounts for 626 original/conjugate/norm-multiple inputs, with 290
-distinct normalized rows and a checked rank-52 row space. Two certified real
-linear relations give a bijective five-to-three-coordinate substitution.
-Six quadratics pass both ideal containments and the Groebner criterion;
-the quotient has dimension four. No variable division discards zero strata.
-The complete four-branch run takes 443.54 seconds, maximum RSS 4,844,109,824
-bytes and zero swaps, from fixed `9d1babe1` in work key
-`z15-source-quotients-VNkEot2t`. Individual branches take 112.35, 105.47,
-107.90 and 112.76 seconds. This extends the earlier 117.74-second first-branch
-control. The finite quotient worker and watcher have ended.
+Z15's 24 labelled bases form 12 source automorphism orbits. Eight
+representatives are excluded by checked norm contradictions; the four survivors
+each have a complete dimension-four quotient. All 626 original, conjugate and
+norm-multiple inputs participate in both ideal containments. Two certified
+linear relations give a reversible five-to-three real-coordinate projection;
+six quadratics and a reversible square-free quartic retain every zero stratum.
+The sixteen exact real-root proposals form four source-orbit groups under all
+eight automorphisms. They are not sixteen categories.
 
-All four representatives now also have reversible square-free quartics, each
-with four rigorously isolated real roots and all 15 b/conjugate images. The
-first complete root experiment takes 157.68 seconds / 3,511,517,184 B RSS;
-the other three take 431.82 seconds / 5,688,213,504 B RSS, with zero swaps.
-Work keys `z15-real-roots-XIOgkrZG` and `z15-remaining-roots-G64227Qs`
-retain all sixteen exact source proposals. All eight cyclic automorphisms
-give four selected source-orbit groups of four; these are not sixteen
-categories or a category-count claim. Both root workers/watchers have ended.
-The first representative's four roots now pass strict persisted source
-acceptance, including a fresh reopen and two actual high-degree negative
-controls. These four sources occupy one source orbit, not four category
-classes. An untrusted degree-128 coefficient-field proposal supplies all 498
-source occurrences; the ordinary checker proves its embedding, replays every
-actual image/conjugate and evaluates all 271 original equations. Complete
-root/field/write/reopen/negative qualification takes 1,205.39 seconds, maximum
-RSS 5,553,291,264 B and zero swaps. The existing native artifact suite passes
-870 controls in 494.94 seconds. A first b-only degree-64 power basis failed
-full-span replay and produced no strict source; the corrected generator
-`b[2] + c` spans the full quotient and all four actual components have degree
-128. This is not a speedup comparison against the failed attempt.
+For selected `p1-q14-c1`, all four actual roots pass strict source acceptance
+and belong to one source orbit. The native source owner now automatically
+derives its full 128-dimensional arithmetic basis: 64 powers of
+`sqrt(15)*b[2]*c`, and their products with `sqrt(15)`. Z13 shares the exact
+quartic/rational-coordinate mathematics but retains its distinct
+96-dimensional subalgebra in a 192-dimensional quotient. Actual minimal
+polynomials, irreducibility, embeddings, all source/conjugate images and all
+271 source equations remain checked. The selected square root of delta is
+already in the source field; no trivial extension is created.
+
 The [source-field report](docs/reports/z15-source-field-qualification-2026-09-10.md)
-records the exact boundary. Ordinary G0/G1 passes in 251.00 seconds, maximum
-RSS 2,895,167,488 B and zero swaps. The fixed worker and watcher have ended.
-The first-source coefficient preflight now proves that its square root of
-delta is already in the degree-128 source field. The existing owner factors
-the checked dimension relation and reuses that field when the factor is
-linear. All 875 native controls, ten complete Z5 N/F byte joins and ordinary
-G0/G1 pass. On identical Z15 inputs, complete normalized coefficient images
-are byte-equal; the coefficient stage takes 231.25 versus 150.85 seconds and
-the whole comparison takes 516.97 versus 428.12 seconds, with zero swaps.
-These are source/coefficient-stage measurements, not full-category speedups.
-The report retains full denominators, negative controls, RSS and source binding.
-The source entry point now shares the existing absolute/relative faithful
-embedding checker; all 879 native controls and ordinary G0/G1 pass. A complete
-first-source comparison now qualifies the 64-by-2 tower against the degree-128
-power basis, preserving all 128 rational dimensions. Both complete coefficient
-consumers pass 1,052 checks and agree on every actual returned value. The
-whole supplied-coordinate-to-image path takes 449.24 versus 39.75 seconds;
-source coordinates shrink from 54,166,215 to 1,128,015 bytes. The separate full
-quotient/preparation/replay preflight takes 183.12 seconds. These are complete
-coefficient-stage measurements, not full-category speedups. The report records
-the exact costs, coefficient heights and remaining integration boundary.
-No model or complete Z15 category has run. The other three representatives
-remain exact proposals. Integrate the qualified representation in the existing
-source owner, then qualify complete-constructor cost before a full launch.
-The fusion-path denominator is 271 N / 74,387 F / no R,
-with 19,541,250 ordinary scalar pentagon predicates, not an ETA.
+records complete qualification: 743 target checks, 913 artifact checks,
+the 1,053-check complete native coefficient comparison and ordinary G0/G1
+all pass, with zero swaps. The four changed files match the frozen candidate.
+Qualification workers/watchers have ended. No schema, wrapper, cache or
+partial resume is introduced.
+
+The complete supplied-coordinate comparison takes 449.24 versus 39.75 seconds,
+with source-coordinate size falling from 54,166,215 to 1,128,015 bytes.
+Native source-to-coefficient preparation takes 161.94 seconds and reproduces
+the entire 1,439,395-byte coefficient image. These are complete coefficient
+workloads, not a whole-category speedup. The failed b-only 64-dimensional
+proposal remains a failed span check, not a scientific negative or a timing
+baseline; detailed old attempts remain in the report and ledger.
+
+Complete Z15 N/F and a new model trial have not run. The other three source
+representatives remain proposals. Next measure one complete constructor through
+all 271 N / 74,387 F / no R, including preparation and transport. Its
+19,541,250 ordinary pentagon predicates are a separate later verification
+decision, not an automatic follow-up, percentage or ETA.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10
@@ -894,7 +869,7 @@ coordinate proposal supplies a scientific negative or speedup ratio.
 Main integrates the smaller direct rational-basis calculation in the existing
 target/artifact owners, without the experiment's intermediate complex quartic.
 The complete root-1 source-byte comparison passes in 48.14 seconds, with all 51,625
-bytes unchanged; cold writer/reopen take 28.38/14.82 seconds. The current full
+bytes unchanged; cold writer/reopen take 28.38/14.82 seconds. The then-qualified
 artifact suite passes 842 controls in 476.51 seconds, peak RSS 4,045,471,744
 bytes and zero swaps. It includes all four selected source roots and exact
 rejection controls. G0/G1 passes in 290.68 seconds, peak RSS 3,113,598,976

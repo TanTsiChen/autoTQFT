@@ -1024,24 +1024,32 @@ the reduced coordinates; no variable is divided out or assumed nonzero. The
 process-local `norm_reduction` records this substitution and its original
 constraints, or the checked norm contradiction, not a persisted solver state.
 The reduction target itself is not a b solution or persisted search state.
-`complete_z13_branch` explicitly rejects other orders; it reuses
-`SparsePoly.jl` for both source-ideal containments
-on the declared real-coordinate locus, the six-quadratic Groebner criterion
-and a reversible quartic presentation.
+`complete_z13_branch` still explicitly rejects other orders. The Z13 and Z15
+source reductions use `SparsePoly.jl` for both source-ideal containments on
+the real-coordinate locus and their six-quadratic Groebner criteria. They
+share one reversible quartic-coordinate reconstruction. Z15 additionally
+derives and certifies two real linear constraints from the full original,
+conjugate and norm-multiple row space; its inverse affine projection retains
+every zero stratum. This is mathematics in the existing source owner, not a
+second family solver or a new category-completion entrypoint.
 That existing exact-arithmetic layer is now an explicit live dependency;
 this does not promote the general solver or confer implementation independence.
 Exact rational norms supply complete root supersets. Rigorous enclosures only
 exclude candidates; exact degree accounting and coordinate annihilators prove
 the retained roots and b/conjugate images without repeated binary QQBar
 resultants. No approximate fit, variable division or partial resume is used.
-For the selected `p1-q12-c1` base, `z13_source_field_coordinates` derives
-rational power-basis coordinates directly inside that original quartic.
-The exact rational matrix solve, quotient replay and irreducibility proof
-replace high-degree relative-field factorization for this one base. The
-existing artifact owner treats this as an untrusted field proposal: its
-ordinary faithful-embedding, actual-coordinate and complete source-equation
-checks still apply. Unsupported bases keep their existing route. No new
-schema, arithmetic framework or persisted solver state is introduced.
+For selected Z13 `p1-q12-c1`, `z13_source_field_coordinates` derives a
+96-dimensional source subalgebra inside the original 192-dimensional rational
+quotient. Selected Z15 `p1-q14-c1` instead uses the whole 128-dimensional
+quotient: the 64 powers of `sqrt(15)*b[2]*c` and their products with `sqrt(15)`.
+Both share the exact rational solve, independence check and full quotient
+substitution replay; their field dimensions and actual-embedding conditions
+remain distinct. The existing artifact owner treats these as untrusted
+proposals. Z15 reuses the existing relative-field constructor with its native
+quadratic tower; Z14 retains its old route. Faithful embedding, every actual
+source/conjugate coordinate and all original equations remain mandatory.
+Unsupported bases keep their general route. No new schema, arithmetic
+framework or persisted solver state is introduced.
 These source artifacts still precede full N/F construction and the qualified
 category verifier; qualification status is owned by [status](../STATUS.md).
 

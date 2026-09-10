@@ -689,13 +689,14 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         CoefficientFields.CoefficientHome("embedded_primitive@v1",field,rational.root,
             Dict(value=>field(p) for (value,p) in rational.coordinates),nothing)
     else
-        supplied = CyclicNearGroupInvariantTarget.z14_source_field_coordinates(
-            invariants; progress=progress)
+        supplied = n==15 ?
+            CyclicNearGroupInvariantTarget.z15_source_field_coordinates(invariants;progress=progress) :
+            CyclicNearGroupInvariantTarget.z14_source_field_coordinates(invariants;progress=progress)
         supplied === nothing ?
             CoefficientFields.relative_coefficient_home(sources; progress=native_progress) :
             CoefficientFields.relative_coefficient_home(supplied.field, supplied.base_root,
                 supplied.polynomial, supplied.root, supplied.coordinates;
-                progress=native_progress, descriptor=false)
+                progress=native_progress, descriptor=false, keep_relative=n==15)
     end
     coordinates = _checked_field_coordinates(home, sources, progress;
         phase="CYCLIC_SOURCE_FIELD_REPLAY")

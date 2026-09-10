@@ -178,9 +178,59 @@ model advantage or physical TQFT. The current fusion-path denominator predicts
 pentagon predicates, including the normalized unit equations. The same count
 calculation reproduces the recorded complete Z3, Z5 and Z13 denominators; it
 is operational workload accounting, not an ETA or verification result.
-Integrate the proved quotient and basis work into the existing source owner,
-sharing actual mathematical operations with Z13 without conflating its
-96-dimensional source subalgebra with this full 128-dimensional quotient.
-Then qualify complete-constructor cost before launching that known-heavy
-family. Do not copy the local recipe into another solver or carry partial
-field/compiler/verifier state forward as acceptance or interruption recovery.
+Complete-constructor cost is the next boundary after the native integration
+below. Do not carry partial field/compiler/verifier state forward as acceptance
+or interruption recovery.
+
+## Native source-owner integration
+
+The four-file candidate over `9a7a8753` integrates the actual quotient and
+basis mathematics into the existing source owner. Z13 and Z15 share reversible
+quartic reconstruction and exact rational-coordinate solving. Z13 still uses
+a 96-dimensional subalgebra of a 192-dimensional quotient; Z15 spans all 128
+dimensions. The selected Z15 base automatically proposes its degree-64 field
+and quadratic extension through the existing coefficient-field contract.
+Other bases retain their existing route. No new solver, CLI, field codec,
+cache, schema or saved accepted state is added.
+
+All 626 original/conjugate/norm-multiple equations participate in the Z15
+ideal-equality proof. Both affine inverse projection and zero strata remain.
+Rational-basis independence, every requested quotient image, actual minimal
+polynomial and quadratic irreducibility are checked before the ordinary
+consumer replays every actual source/conjugate coordinate and 271 original
+equations. A supplied or automatically derived basis never supplies validity.
+
+Work key `z15-native-quotient-AEbG8RiD` retains the fixed candidate and logs.
+Starting with only the original strict source, not supplied coordinates, its
+complete source/coefficient comparison passes 1,053 checks in 161.94 seconds,
+maximum RSS 5,688,197,120 B, zero swaps. All 49 source inputs, 276 paired
+occurrences and 61 unique values agree, and the whole 1,439,395-byte normalized
+image is byte-identical to the qualified tower. The coefficient stage takes
+18.95 seconds. This is not a complete-category speedup measurement.
+
+The initial local diagnostic passed its exact image checks but incorrectly
+expected one residual-stage return. This path checks 271 equations during
+target generation and again during strict replay; the corrected observation
+assertion requires both complete returns. Native source did not change between
+those attempts. Neither attempt's partial state was reused.
+
+The full target suite passes 743 checks, including all four Z15 quotients,
+excluded branches, invalid equations, observer failures and unchanged Z13/Z14
+domains: 1,384.42 seconds, maximum RSS 10,577,920,000 B, zero swaps. Artifact
+qualification passes all 913 checks in 1,299.72 seconds, maximum RSS
+11,186,061,312 B, zero swaps. All four selected actual roots pass the ordinary
+strict field consumer with degree 64-by-2, all 47 actual source images and
+all 271 equations. Wrong coordinates, a wrong legitimate embedding, correct
+arithmetic for false source data, failed writes and broken observers reject
+without changing original bytes. Complete trivial/Z3/conjugate construction
+and actual public CLI/progress transport remain qualified.
+
+Ordinary G0/G1 passes in 255.75 seconds, maximum RSS 2,819,162,112 B, zero
+swaps. All four changed source files match the frozen candidate; intervening
+A1 producer/documentation cuts changed no other live source. The qualification
+worker and watcher have ended. Integration adds 208 implementation and 103
+test lines in existing owners, with no new source file. This is required
+exact arithmetic, not repository contraction. Complete Z15 N/F has not yet
+been constructed or verified; one complete constructor cost experiment is
+the next boundary, without automatically scheduling the 19,541,250-predicate
+general verifier.

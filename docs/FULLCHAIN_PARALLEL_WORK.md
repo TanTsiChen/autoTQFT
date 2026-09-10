@@ -86,8 +86,7 @@ A source handoff, integrated qualification and publication are distinct states.
 The [combined numerical receiving review](reports/numerical-methods-receiving-2026-09-10.md)
 records the exact finite-size, Majorana reference-count and double-arithmetic
 increments received from the independent numerical session. Shared consumer,
-source-closure, scheduled-assessment and historical-read checks pass; the
-ordinary frozen gate is pending. The physical contract and default solver
+source-closure, scheduled-assessment and historical-read checks and ordinary frozen G0/G1 pass on `fda7d1fe`. The physical contract and default solver
 policy are unchanged. Subsequent numerical development belongs to the
 standard-block-policy and physical-vector-cost tasks, with separate receiving
 review before shared cutover. Existing source patches and original producer

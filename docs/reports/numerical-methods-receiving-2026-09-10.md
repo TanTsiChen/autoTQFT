@@ -5,7 +5,8 @@ The three qualified numerical increments are integrated into
 passes 278 affected tests, twelve actual archive reopens and 46 metadata-only
 reads. A separate scheduled five-size control computes its conditional
 assessment before any agent analysis and preserves it through reconnection.
-The ordinary frozen G0/G1 gate is the remaining acceptance check.
+The ordinary frozen G0/G1 gate also passes on integrated source `fda7d1fe`.
+This bounded receiving increment is complete.
 
 This receives numerical capabilities and their shared consumers. It neither
 changes the default eigensolver policy nor supplies new physical F evidence.
@@ -109,6 +110,12 @@ conditional assessment and no agent analysis. A fresh numerical worker
 collects, analyzes and reopens it with the identical assessment. There are no
 model-provider calls. This qualifies the execution boundary, not topological
 order or a recommended two-dimensional size sequence.
+
+The ordinary gate passes in 258.99 seconds with 2,896,510,976-byte peak RSS
+and zero swaps. The frozen checkout remains clean and all qualified numerical
+source bytes agree. Structural inventories, scientific references, privacy and
+290 local documentation links pass receiving review. Workers and passive
+observers have ended. Publication and scientific admission remain separate.
 
 The missing local environment file and an incorrectly resolved virtual-env
 interpreter caused setup failures before scientific tests. Their logs remain;

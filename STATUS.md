@@ -87,8 +87,8 @@ now integrates conditional finite-size assessment, complete cubic reference
 counts and double arithmetic. The shared guide adapts complete dense gap
 records and executes explicitly declared fits; 278 affected tests, twelve
 actual archive reopens, 46 metadata reads and an independent scheduled
-assessment pass. Original evidence is unchanged. The final ordinary frozen
-gate remains pending. Standard block-solver qualification and physical-vector
+assessment pass. Original evidence is unchanged. The ordinary frozen G0/G1 gate
+passes on `fda7d1fe`; this bounded receiving increment is complete. Standard block-solver qualification and physical-vector
 cost remain numerical-session work; useful larger F evidence is still open.
 The [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size

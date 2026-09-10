@@ -543,14 +543,14 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **P0 receiving qualification complete; close the ordinary gate.**
+5. **P0 receiving complete; numerical methods continues independently.**
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
    deterministic study invocation, sanitized progress and immutable evidence
-   readers pass receiving checks. Close `T-FULLCHAIN-FINITE-SIZE-RECEIVING`,
-   `T-FULLCHAIN-MAJORANA-RECEIVING` and
-   `T-FULLCHAIN-NUMERICAL-ARITHMETIC-RECEIVING` after the frozen ordinary gate.
+   readers and frozen ordinary G0/G1 pass on `fda7d1fe`.
+   `T-FULLCHAIN-FINITE-SIZE-RECEIVING`, `T-FULLCHAIN-MAJORANA-RECEIVING` and
+   `T-FULLCHAIN-NUMERICAL-ARITHMETIC-RECEIVING` are closed.
    The [standard-library audit](reports/ed-hermitian-solver-audit-2026-09-10.md)
    retains residual-passing coverage failures; its raw library comparisons do
    not replace the adaptive solver policy. Numerical methods next qualifies

@@ -128,12 +128,15 @@ enumeration closure.
    input-hint framework. The experiment's successful image checks do not
    establish the cost of full category verification.
    Pentagon windows now expose strongly nonuniform cost. The selected complete
-   four-rho/output-g0 block compares relative arithmetic before and after an
-   exact simplification of its absolute base. Require the faithful embedding,
-   every original coefficient/conjugate and all 33,124 LHS/RHS values to agree;
-   include simplification and transport in cost. This is an arithmetic
-   experiment, not another family verifier or a substitute for full ordinary
-   verification. Keep the active full run immutable.
+   four-rho/output-g0 block has rejected the absolute-base simplification
+   candidate on observed arithmetic cost. Exact input transport passes, but
+   the full comparison was stopped and is not a qualification or category
+   verdict. Do not repeat or adopt this failed candidate. Select further work
+   using the actual coefficient-coordinate sizes and repeated contractions,
+   not defining-polynomial size alone. A new candidate must preserve the
+   faithful embedding, every coefficient/conjugate and complete LHS/RHS
+   accounting, including setup/transport cost. Keep the active ordinary full
+   verifier immutable; no second family verifier or partial-state reuse.
    The observed degree-96-over-192 memory spike makes this a concrete
    algorithm/resource problem. The successful image route replaces repeated
    high-degree rediscovery with a structured basis and one quadratic extension;
@@ -214,8 +217,12 @@ enumeration closure.
    and current source-assertion/complete-category consumers. Complete scoped,
    A1 and rank-two cross-path controls and frozen G0/G1 qualify that cut and
    the discovered historical-reader correction. Current attempt bindings
-   remain exact; completed records do not inherit today's filename list. Subsequent
-   work still selects whole redundant reader/producer clusters, not another
+   remain exact; completed records do not inherit today's filename list.
+   The qualified direct R4 A1-even control preserves complete source-blind
+   construction, exhaustive subring/map accounting, both coherence
+   implementations and exact SP2 identities through the general owners.
+   This one witness does not replace generic R4 coverage. Subsequent work
+   still selects whole redundant reader/producer clusters, not another
    byte-access helper migration, runtime wrapper or across-process cache.
    Shared storage is not pair authority.
    Preserve conservative whole-ring reuse and historical artifact reading;

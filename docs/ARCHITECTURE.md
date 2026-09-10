@@ -458,8 +458,13 @@ archive reopening and atomic occurrence-preserving SP2 share one executor
 with the original low-rank and two-manifest controls. Search, topology and
 identity-batch bodies are methods of that executor, without a second generic
 phase layer or error hierarchy. The captured production routes and separate
-nonproduction test seams remain checked. The rank-four A1 proposal and conservative
-whole-ring recovery consume this same owner. There are no rank-specific
+nonproduction test seams remain checked. Conservative whole-ring recovery and
+the direct rank-four A1 scientific control consume this same N-only cohort
+owner. The A1 control composes the general constructor, full-subcategory
+enumerator, closed-object verifier, independent C6 and complete scalar
+identity directly; no ring-specific production wrapper or proposal-archive
+reconstructor remains. Its historical experimental closures retain their
+producing revision, not a current replay API. There are no rank-specific
 runner/manifest wrappers, new scheduler, or new resume format. Completed-result
 reads validate recorded provenance, canonical unique source paths, full archives,
 the result/freeze implementation join and Python identity evidence. They do not

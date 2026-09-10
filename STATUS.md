@@ -41,8 +41,8 @@ match that qualified snapshot and their selected parent bytes. Logs and retained
 are in `main-integration-IBPQ38KH`. Integration does not release a database,
 establish a topological phase or change a running computation's frozen source.
 
-The current inventory is **711 executable sources / 278,853 lines**:
-139 live-core / 42,428 and 572 claim-scoped / 236,425. The added full-chain
+The current inventory is **710 executable sources / 278,459 lines**:
+139 live-core / 42,428 and 571 claim-scoped / 236,031. The added full-chain
 implementations and controls enlarge the audited scope; whole-repository
 contraction remains open. The existing 1,397-event local ledger prefix is
 preserved, and all 60 distinct remote events are replayed through its committed
@@ -152,7 +152,9 @@ removed; logs remain and source is recoverable from the commit.
 
 Detailed prior cut, failure, timing and differential records remain in the
 [task ledger](tasks/ledger.jsonl); the live [architecture](docs/ARCHITECTURE.md)
-owns the resulting boundaries. The two active science worktrees remain unchanged.
+owns the resulting boundaries. The full Z13 verifier remains active and
+immutable; the separate base-simplification experiment is stopped as described
+below, with its source and logs retained.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -1223,9 +1225,9 @@ all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
 3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
 53 exact isometry certificates and no determinants. The full pentagon stage
 is active: its first internal report checks 2,093,524 of 8,915,426 predicates
-after 907.58 seconds; the latest reaches 2,934,680 after 12,702.44 seconds.
-That is 32.9% of equations. Earlier slow 15-minute windows add 61,548
-predicates each; the latest published interval adds 142,720 in 1,812.73 seconds.
+after 907.58 seconds; the latest reaches 3,064,912 after 14,503.40 seconds.
+That is 34.4% of equations. Earlier slow 15-minute windows add 61,548
+predicates each; the latest published interval adds 130,232 in 1,800.96 seconds.
 The frozen run retains the old double-pacing behavior: later published
 observations can be about 30 minutes apart.
 This is not an elapsed-time fraction or ETA;
@@ -1239,24 +1241,33 @@ four-rho/group-output blocks has 33,124, and the final four-rho/rho-output
 block has 6,426,225. The latest reported coordinate has entered that largest
 block; this transition supplies no time forecast or complete verdict.
 A separate comparison in `z13-relative-block-s3dQ82`, immutable `c90142ca`,
-targets all 33,124 LHS/RHS values for output g0 before and after base-field
+targeted all 33,124 LHS/RHS values for output g0 before and after base-field
 simplification and coefficientwise transport of the relative extension.
 It reuses [Hecke's exact field isomorphism](https://docs.hecke.thofma.com/v0.39/manual/number_fields/fields),
 with faithful embedding and every input/conjugate rechecked, rather than
 implementing a new arithmetic engine. All 576 arbitrary small-block values
 and inert-observer controls pass in 7.11 seconds, peak RSS 953,532,416 bytes,
 zero swaps. Target preparation returns all 229 exact images in 795.70 seconds;
-the complete 33,124-predicate baseline returns in 519.0081 seconds. Base-field
-simplification is active in the native maximal-order calculation: local
-overorders progress through 3, 5, 13 and 17 to later primes including 383,267
-and 521.
-A one-second
-sample of that phase enters FLINT modular Hermite normal form and large-integer
-division; this is preparation cost, not pentagon arithmetic or a whole-run
-profile. The original degree-96 presentation's defining polynomial is not
-integral monic; its coefficients have up to 54 decimal digits and input
-coordinates up to 389 digits. Complete before/after cost and any speedup remain unproved. This
-benchmark does not replace category verification.
+the complete 33,124-pair arithmetic baseline returns in 519.0081 seconds.
+The degree-96 base simplification and all 229 coefficient/conjugate transports
+then pass their exact irreducibility, embedding and backward-image checks.
+The new defining polynomial is integral monic with maximum coefficient height
+50 decimal digits, versus the original nonintegral-monic 54 digits. However,
+the actual input coordinate height grows from 389 to 2,878 digits.
+The new arithmetic reaches only 1,669 of 33,124 pairs in 545.6729 seconds,
+already exceeding the original complete block. This rejects the candidate
+for the observed block-cost objective; it is not a universal backend result
+or a mathematical refutation. The reproducible experiment is stopped at this
+decision point. Whole process time is 11,990.06 seconds, maximum RSS
+12,758,745,088 bytes, zero swaps; it was not stopped for exceeding the memory
+budget. Worker and watcher have ended. Source, full logs and native samples
+remain; there is no unchanged restart or canonical cutover.
+The block driver collects both sides before its final comparison: that full
+comparison did not run, so neither complete LHS/RHS equality nor a new
+category verdict follows. Native preparation samples show maximal-order HNF
+and number-field arithmetic, not a whole-run profile. The full ordinary Z13
+verifier continues unchanged. A simpler field polynomial alone was not a
+useful proxy for this workload's coefficient and operation cost.
 The run does not produce a Python verification receipt yet.
 The first launcher failed before algebra on an incorrect local source path;
 the corrected launch reads the existing completed source/N/F. The original
@@ -1480,7 +1491,17 @@ manifest/run/resume wrapper and level-specific replay adapter after their three
 focused controls pass. Git and the immutable external result roots retain the
 historical computation. The general A1 constructor and independent formula
 replay remain, as does the complete verified R4_005 level-7 even-subcategory
-path. No release, product, admission, identity, or census authority follows
+path. Its ring-specific proposal wrapper is retired;
+the existing focused test now calls the general constructor, full-subcategory
+enumerator, ordinary verifier, independent C6 and complete scalar identity
+owners directly. Pre/post complete controls pass in 71.27/75.94 seconds with
+zero swaps. The entire parent, target, subring/map output and N/F/R are
+byte-identical, and both SP2 identities and independent C6 remain positive.
+Frozen G0/G1 also passes in 298.83 seconds, maximum RSS 3,101,949,952 bytes,
+zero swaps. The bounded worker and watcher have ended. The
+[wrapper-retirement review](docs/reports/r4-a1-wrapper-retirement-2026-09-09.md)
+states the historical-proposal and current scientific boundaries.
+No release, product, admission, identity, or census authority follows
 from the historical levels-5-through-13 result.
 
 ### Z14 and external sources

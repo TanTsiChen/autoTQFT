@@ -56,10 +56,15 @@ candidate, independent source/local/finite-kernel checks and a fresh unchanged
 response. A positive Hermitian completion rule is checked under its stated
 restricted-vacuum assumptions. Microscopic TQFT correspondence and all-size
 consistency remain unresolved. The
-[next executable-method protocol](docs/reports/learned-construction-program-protocol-2026-09-10.md)
-and a bound authoring task are prepared; no learned program is yet qualified
-and reused. Independent-check selection and production remain claim-scoped
-development work; the generic handoff does not automate scientific review. The
+[executable-method increment](docs/reports/learned-construction-program-results-2026-09-10.md)
+now closes research-selected program authoring, independent qualification and
+actual fresh-session reuse. Thirty independent finite controls pass; a new
+qubit/qutrit instance and its failed-invariance modification are separately
+checked through their actual invocation and research decision. This qualifies
+one quarantined finite diagnostic, with no general yield, autonomous tool
+adoption or lattice/TQFT result. Independent-check selection and production
+remain claim-scoped development work; the generic handoff does not automate
+scientific review. The
 [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)

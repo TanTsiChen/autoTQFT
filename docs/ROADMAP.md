@@ -511,26 +511,26 @@ The completed
    response. All-size consistency and microscopic TQFT correspondence remain
    unresolved; no general yield or new framework follows. Future broader-input
    increments retain this distinction and do not require new-category discovery.
-2. **P0 next: qualify one learned construction capability as an executable tool.**
-   Execute the [program protocol](reports/learned-construction-program-protocol-2026-09-10.md)
-   using the prepared checked-history authoring task. Select a useful step from actual research, preserve its derivation
-   and domain, and obtain a proposed program with explicit failure behavior.
-   Reuse existing program/worker and quarantine boundaries. Independently check
-   unseen applicable inputs and violated premises before a fresh frozen lattice
-   session invokes the qualified capability. Show actual output correspondence
-   and reuse value; importing research never installs code. The current host
-   decision permits quarantined proposals and reviewed adoption. Autonomous
-   adoption needs its own qualified extension, without changing verifier rules,
-   numerical blindness or already running jobs. Qualification must address the capability's actual domain.
-   General library infrastructure follows demonstrated reuse needs. Existing
-   local cycle and shared-gauge path rules are possible program candidates,
-   not required proposal architectures or certificates of their target TQFTs.
-3. **P0 alongside these increments: strengthen independent B check production.**
+2. **P0, bounded increment complete: executable construction-method reuse.**
+   The [program result](reports/learned-construction-program-results-2026-09-10.md)
+   closes `T-FULLCHAIN-LEARNED-CAPABILITY`: the research role selected a finite
+   positive-completion operation, authored a program, and exercised it before
+   independent source/mathematical checks. A fresh role actually invoked the
+   unchanged program on a different formula and used the applicable and
+   failed-premise results in its research decision. Its input/output joins and
+   finite claims were independently checked. This qualifies one quarantined
+   operation, not general yield, autonomous adoption or a target TQFT.
+   Broader arithmetic/size domains and ordinary source promotion require
+   their own justification. Importing research still installs no code; general
+   library infrastructure follows demonstrated reuse needs.
+3. **P0 next: strengthen independent B check production.**
    Use the actual claims to improve independent check selection, executable
    checks and feedback through existing handoffs. Separate physical definition,
    source fidelity, algebraic mechanism, effective-model assumptions and phase
    correspondence. Do not require a universal checker or turn a proposer
-   diagnostic into independent positive evidence.
+   diagnostic into independent positive evidence. The executable-method
+   increment supplies checked cases and actual failures; selecting and
+   producing their independent checks was still development-side work.
 4. **P1: reduce manual research preparation, then expand the cohort.** Let the
    proposer select applicable experience and qualified tools, a research
    question and an evidence-dependent next action. Qualify these decisions in

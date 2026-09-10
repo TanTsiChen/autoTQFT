@@ -853,6 +853,15 @@ scrubbing, failure semantics, and evidence assembly. Julia remains where an
 exact algebraic kernel, measured threaded kernel, independent implementation,
 or historical compatibility boundary justifies it.
 
+The fixed GAP `Rep(S3)`, `Rep(D11-order22)` and `Rep(A4)` controls directly
+compose the existing character/full-N replay, native Clebsch--Gordan
+constructors, method-labelled candidate boundary, ordinary closed-object
+verifier and scalar identity owner. They have no separate plan/observation
+adapter or current-source-locked proposal archive. GAP does not verify F/R;
+complete matrix identity is not inferred from A4's positive N/F/R verification.
+Historical source-bound diagnostic observations retain their producing code;
+completed candidates and verification receipts use their existing public readers.
+
 Exact Z14 source completion lives in the existing
 `CyclicNearGroupInvariantTarget.complete_z14_branch` native algebra owner.
 One implementation replaces the fixed-branch predecessor. It derives both

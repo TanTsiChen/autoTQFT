@@ -122,14 +122,15 @@ enumeration closure.
    wrapper layer. Preserve complete ordinary inputs, independent assurance
    where needed, profile distinctions and old completed readers.
 
-   The next bounded retirement audit targets the fixed three-group GAP
-   proposal adapter and its exclusive controls, now outside the live search
-   namespace. Review its imports, dynamic source bindings, full N comparison,
-   complete N/F/R outputs and historical observations before deciding removal.
-   Keep GAP's actual character/fusion mathematics and the independent native
-   representation constructors. No deletion is authorized by an unused-import
-   count alone; if a current scientific consumer still needs the adapter,
-   retain that boundary and select another whole redundant producer cluster.
+   The fixed three-group GAP plan/observation producer is removed after its
+   full before/after consumer, recorded-read controls and ordinary gate. Keep
+   the actual character/fusion mathematics,
+   native constructors and direct complete-category controls. The next audit
+   concerns the category-v2 evidence/membership/pair/partition consumers and
+   their actual historical joins, not another helper rename. Its remaining
+   matrix-pair, selected Z5 partition and cyclic historical consumers are real
+   obligations; only a demonstrated duplicate producer may be cut. Neither
+   reachability nor source count alone authorizes removal.
 
    The causal braided/cohort chain is not an unused wrapper: it still consumes
    ordered F-to-R attempts, persistent verification and whole-ring recovery.
@@ -211,7 +212,7 @@ correctness, completeness and safe memory growth remain prerequisites.
 | Order | Concrete delivery | Acceptance and overlap |
 | --- | --- | --- |
 | 1 | Selected Z13 public endpoint | After small full-consumer qualification of the coordinate transport, obtain an actual ordinary closed-object receipt for the unchanged complete N/F, then scoped source identity and retained no-algebra reopen. Preserve the native proof and construction; never reinterpret an old log as a new receipt. A newly selected heavy verifier uses a fixed copy and meaningful internal progress, not the main development worktree. |
-| 2, concurrent | Whole-consumer P1-R cut | Audit the fixed GAP-to-three-group proposal adapter, exclusive controls and all source-bound/historical consumers; preserve GAP mathematics, full N comparison and complete native N/F/R controls. Remove a whole redundant producer only after non-weakening qualification. Do not wait for Z13 or generic R4; do not delete the still-consumed causal braided/cohort chain by reachability alone. |
+| 2, concurrent | Whole-consumer P1-R cut | The fixed GAP producer cut is qualified. Next audit category-v2 evidence/membership/pair/partition consumers, preserving actual matrix/Z5 and historical joins. Do not wait for Z13 or generic R4; do not delete the still-consumed causal braided/cohort chain by reachability alone. |
 | 3 | New LLM/symmetry question | Select an unsaturated domain and qualify its deterministic constructor/floor before a bounded matched model experiment. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates. The closed V4/Z14 parameter choices are not evidence of new model value. Question design can proceed during the independently selected verifier. |
 | 4 | Next category/R4 mathematical unit | R4_005's selected full F-family and three-class quotient are closed. Select another unresolved ring or a named complete braiding obligation; preserve original equations, inverse conditions, zero charts, reconstruction and independent coverage evidence. No restart of the solved ring or unchanged timeout sweep. |
 | 5 | Selected Z5 partition | Resolve the missing 10-versus-7 pair with general C7 bound to both complete positive parents, then the ten-presentation partition. This does not depend on all R4. Partial algebra is not a resume unit, and ten presentations are not ten categories. |

@@ -50,12 +50,34 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **713 executable sources / 280,238 lines**:
-141 live-core / 43,584 lines and 572 claim-scoped / 236,654 lines. The public
-coefficient-coordinate increment adds 281 net executable lines, including
-104 control lines, and no executable file. This needed functionality and the
-merged numerical additions are not P1-R contraction; the 300-source / 120,000-line
-ceilings remain unmet. The next whole-consumer cut is selected in the roadmap.
+The current physical inventory is **711 executable sources / 279,478 lines**:
+141 live-core / 43,584 lines and 570 claim-scoped / 235,894 lines. The public
+coefficient-coordinate increment was needed functionality, not contraction.
+The subsequent fixed GAP consumer cut removes two executable files and 760
+net lines, with no replacement producer. The 300-source / 120,000-line ceilings
+remain unmet, including the independently owned full-chain additions.
+
+The GAP character/full-N mathematics and existing native constructors are
+unchanged. The existing GAP control directly exercises complete `Rep(S3)`,
+`Rep(D11-order22)` and `Rep(A4)` N/F/R, all 434 independent full-N coordinates
+including zeros, ordinary braided verification, the two scalar SP2 identities
+and A4's explicit matrix-identity capability gap. All three complete spec and
+verifier-kernel byte comparisons pass against the pre-cut `ecfa03ca` snapshot.
+Old candidate envelopes and completed receipts reopen with process execution
+and current-source lookup forbidden; recorded bytes are unchanged. Missing
+F/R, wrong N, overwrite, tamper and interrupted root-last retention controls
+pass. The old full control takes 133.53 seconds, maximum RSS 2,111,504,384 bytes;
+the new, broader negative/history qualification takes 263.75 seconds, maximum
+RSS 2,041,200,640 bytes, both with zero swaps. These unequal test workloads are
+not a performance comparison. Work key `gap-consumer-cut-9dnsMoDo` retains the
+fixed sources, full outputs, historical observations and logs. The removed
+plan/observation producer had only its exclusive test as a current consumer;
+its original source-bound observation reader remains available at its producing
+revision, not as a new lock on completed category evidence. Frozen ordinary
+G0/G1 passes in 263.49 seconds, maximum RSS 2,889,728,000 bytes and zero swaps.
+All 17 surviving dependencies in the old adapter's declared source set are
+unchanged. No mathematical kernel, completed dataset or numerical-session
+implementation is modified by this cut.
 
 The [unused A1 external-decision producer cut](docs/reports/a1-decision-producer-retirement-2026-09-09.md)
 removes four executables / 1,648 lines with no replacement. Both old approval
@@ -1371,8 +1393,16 @@ is introduced. The source snapshot is `e277192d` plus the five-file coordinate
 patch `feacef436561c5354270368180c8bfa9e301f208f0d6197524bd301252932c9f`.
 Logs and retained controls are in `coefficient-coordinate-qualification-Qs1kYp`.
 An initial launcher working-directory/environment error preceded the successful
-qualification; its failure log is retained separately. The worker and watcher
-have ended. No new Z13/R4 computation or remote write follows from these tests.
+qualification; its failure log is retained separately. That worker and watcher
+have ended. The subsequently selected Z13 public endpoint is now running on
+fixed `ecfa03ca`, work key `z13-public-endpoint-f3gwdOss`, using unchanged complete
+construction bytes. The complete two-field/229-value arithmetic input is
+exported in an 870.05-second process, maximum RSS 3,875,209,216 bytes, zero swaps;
+its bytes are mathematical coordinates, not saved verifier state. Public
+decoding, field/input replay and associator checks have returned, and the
+8,915,426-predicate pentagon stage has started. The public receipt, scoped
+identity and retained no-algebra reopen are still pending normal return.
+No new R4 search or remote write is started.
 
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,

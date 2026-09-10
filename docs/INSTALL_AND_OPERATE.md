@@ -105,6 +105,14 @@ Optional tool variables are documented in `.autotqft/env.local.example`:
 Never convert a missing optional executable, timeout, or resource exit into a
 negative category or source verdict.
 
+The fixed GAP character/full-N control is
+`prototype/gap_rep_character_fusion_trial_candidate_test.py`. Add
+`--complete-categories` to also construct and fully verify the three fixed
+N/F/R presentations, exercise retention and compute the two available scalar
+identities. This known-minute-scale qualification requires configured `GAP_BIN`,
+`JULIA_BIN` and `JULIA_VERIFY_PROJECT` and runs from a fixed copy. It is not a
+general GAP category search; A4's matrix identity remains explicitly unavailable.
+
 ## Ordinary development
 
 Load the environment and active Python package:

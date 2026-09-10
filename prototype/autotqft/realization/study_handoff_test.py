@@ -23,12 +23,14 @@ ROOT = Path(__file__).resolve().parents[3]
 CATEGORY = {"fixture": "category transport only; public-reader join mocked"}
 
 
-def setup_fixture(root):
+def setup_fixture(root, *, literature_access=None):
     """Create real proposal and numerical records using their existing writers."""
     root = Path(root)
     files = {"category.json": ("category", json_text(CATEGORY).encode()),
              "brief.md": ("brief", b"A scoped interface control."),
              "interpretation.json": ("physical_interpretation", b'{"fixture":"conditional target data"}')}
+    if literature_access is not None:
+        files["access.json"] = ("research_policy", json_text({"literature_access": literature_access}).encode())
     freeze_task(root / "proposal-input", role="lattice_proposer", files=files)
     author = Worker(root / "proposal", "lattice-proposal", lattice_task=root / "proposal-input")
     model = (ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
@@ -78,6 +80,22 @@ class StudyHandoffTest(unittest.TestCase):
     def snapshot(self):
         return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
                 for p in (self.root / name).rglob('*') if p.is_file()}
+
+    def test_comparison_feedback_keeps_research_policy_outside_numerical_inputs(self):
+        root = self.root / "closed"
+        setup_fixture(root, literature_access="disabled")
+        handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
+            revision="r0001", category_root=self.root / "category", numerical_run=root / "numerical")
+        comparison = Worker(root / "comparison", "target-comparison", comparison_task=root / "comparison-input")
+        comparison.dispatch("target-comparison.assess", comparison_args())
+        comparison.checkpoint()
+        handoff.prepare_feedback_task(root / "feedback-input", comparison_run=root / "comparison")
+        author = Worker(root / "feedback", "lattice-proposal", lattice_task=root / "feedback-input")
+        self.assertEqual(author.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": "disabled"})
+        for path in (root / "numerical/numerical/inputs").iterdir():
+            self.assertNotIn(b'literature_access', path.read_bytes())
+        self.assertEqual((root / "numerical/numerical/inputs/model.json").read_bytes(),
+                         (self.root / "numerical/numerical/inputs/model.json").read_bytes())
 
     def test_complete_join_comparison_and_old_candidate_response_preserve_upstream(self):
         before = self.snapshot()

@@ -453,6 +453,39 @@ Changing prompts or improving runtime alone does not fulfill that ambition.
 Known quantum-double and Levin-Wen constructions are useful subjects and
 calibrations, not the allowed output vocabulary or a mandatory solution route.
 
+Two connected research directions serve this objective. Exact-solvable models
+can expose construction rules, operator algebras and controlled anchors.
+Interacting models can have a TQFT low-energy limit without a known exact
+solution. Shared principles may pass from an anchor to a deformation or
+effective model, and from an interacting mechanism to a useful exact limit.
+Each transfer needs its own assumptions, locality/scale conditions and checks.
+Neither an exact parent nor a failed commutator is an admission condition for
+the interacting direction; noncommuting summands alone do not establish
+non-solvability. The current principle/source/feedback records support these
+relations without separate model classes, agents or construction quotas.
+
+Known-framework reconstruction is a capability benchmark. Distinguish supplied
+construction reproduction, a self-contained derivation, a reusable family rule
+and independently checked transfer to a new instance. A single finite anchor
+does not establish a general framework. Derivation trials disclose every
+supplied resource and can disable new literature retrieval; comparison with
+the reference construction occurs after the original result is frozen.
+This cannot remove pretrained knowledge or prove psychological independence.
+Record recalled methods and actual exposure, and assess derivations and transfer
+instead of treating constructor names or lack of tool use as success. Beyond
+known frameworks requires new research and separately checked claims; retrieval
+and model confidence supply no novelty authority.
+
+The construction's input category and realized excitation theory require an
+explicit correspondence. For example, a string-net fusion input has a center
+as its excitation theory; supplying the target modular category as that input
+does not by itself realize the original target. See
+`scientific-ref:Christian_et_al_string_net_center@arxiv_2303_04711v1` and
+`scientific-ref:Levin_Wen_string_net_construction@arxiv_cond_mat_0404617v2`.
+An anchor-to-interacting phase argument also needs the actual stability
+premises; see `scientific-ref:Bravyi_Hastings_Michalakis_local_TQO@arxiv_1001_0344v1`.
+These are review references, not mandatory constructor inputs for a proposer.
+
 The executable first increment reuses `lattice-proposal` and its immutable
 research ledger. `principle` retains a readable Markdown derivation and a small
 structured list of claim IDs, statements, assumptions and scopes. It records
@@ -520,6 +553,18 @@ generated code and changes no verification, numerical or admission rule.
 Qualified program changes follow the existing quarantine/adoption boundary;
 active frozen sessions and independently submitted compute jobs retain their
 original capabilities and inputs.
+
+The optional task resource of kind `research_policy` has exactly one field,
+`literature_access`, either `enabled` or `disabled`. The existing task builder
+exposes it as `--literature-access`; omission preserves the historical enabled
+behavior. `describe` reports the frozen choice. Disabled `search` and `fetch`
+retain an unavailable request without reaching retrieval or pacing; drafts
+cannot change it. Confined diagnostics and supplied-resource reading keep their
+existing boundaries. Independent proposal-check feedback and later comparison
+feedback preserve the policy. Construction reuse obeys the destination task's
+policy while retaining the historical policy as source context. This permission
+does not certify source independence, remove imported literature, select a
+model family or enter the physical/numerical contract.
 
 The [bounded pilot protocol](../reports/construction-principle-loop-protocol-2026-09-09.md)
 and its [results](../reports/construction-principle-loop-results-2026-09-09.md)

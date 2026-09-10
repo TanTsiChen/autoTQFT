@@ -84,6 +84,32 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
+    def test_history_keeps_original_policy_but_destination_controls_retrieval(self):
+        for i, (old, new) in enumerate([("enabled", "disabled"), ("disabled", "enabled")]):
+            with self.subTest(old=old, new=new):
+                tasks = []
+                for suffix, access in [("old", old), ("new", new)]:
+                    base = self.base(str(i) + suffix)
+                    manifest, inputs, _ = read_task(base)
+                    files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+                    files["access.json"] = ("research_policy", json_text({"literature_access": access}).encode())
+                    task = self.root / (str(i) + suffix + "-policy")
+                    freeze_task(task, role="lattice_proposer", files=files)
+                    tasks.append(task)
+                source = self.root / (str(i) + "-source")
+                author = Worker(source, "lattice-proposal", tasks[0])
+                record = self.record(author)
+                original = dict(author.lattice_session.resources)
+                output = self.root / (str(i) + "-handoff")
+                prepare_construction_task(output, base_task=tasks[1], research_run=source, principle=record["resource"])
+                successor = Worker(self.root / (str(i) + "-successor"), "lattice-proposal", output)
+                self.assertEqual(successor.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": new})
+                manifest, inputs, _ = read_task(output)
+                self.assertEqual(sum(e["kind"] == "research_policy" for e in manifest["files"]), 1)
+                self.assertTrue(any(e["kind"] == "reference" and inputs[e["name"]] == original["inputs/access.json"]
+                                    for e in manifest["files"]))
+                self.assertEqual(author.lattice_session.resources, original)
+
     def test_required_feedback_cannot_be_omitted_or_self_authored(self):
         initial = self.record(self.worker)
         second = Worker(self.root / "second", "lattice-proposal", self.handoff(initial, [self.check(initial)]))

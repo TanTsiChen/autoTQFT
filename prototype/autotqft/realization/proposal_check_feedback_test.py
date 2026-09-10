@@ -53,12 +53,15 @@ def density_check(model_path, source_path):
             "phase_assessment": "not_assessed"}
 
 
-def setup_fixture(root):
+def setup_fixture(root, *, literature_access=None):
     """Freeze a definition-valid transcription error using the ordinary writer."""
     root = Path(root)
-    freeze_task(root / "input", role="lattice_proposer", files={
+    files = {
         "category.json": ("category", json_text(CATEGORY).encode()),
-        "brief.md": ("brief", b"Explicit transcription-repair control; not a model-discovery experiment.")})
+        "brief.md": ("brief", b"Explicit transcription-repair control; not a model-discovery experiment.")}
+    if literature_access is not None:
+        files["access.json"] = ("research_policy", json_text({"literature_access": literature_access}).encode())
+    freeze_task(root / "input", role="lattice_proposer", files=files)
     worker = Worker(root / "proposal", "lattice-proposal", root / "input")
     model = load(ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json")
     model["instance"]["shape"] = [1, 1]
@@ -87,6 +90,17 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         return handoff.prepare_check_feedback_task(
             self.root / output, proposal_run=self.root / proposal, revision="r0001",
             category_root=self.root / "category", checks=checks or [self.root / "check.json"])
+
+    def test_independent_check_feedback_preserves_research_permission(self):
+        root = self.root / "closed"
+        author, _ = setup_fixture(root, literature_access="disabled")
+        original = dict(author.lattice_session.resources)
+        handoff.prepare_check_feedback_task(root / "feedback", proposal_run=root / "proposal",
+            revision="r0001", category_root=self.root / "category", checks=[root / "check.json"])
+        next_author = Worker(root / "repair", "lattice-proposal", root / "feedback")
+        self.assertEqual(next_author.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": "disabled"})
+        self.assertEqual(next_author.lattice_session.resources["inputs/access.json"], original["inputs/access.json"])
+        self.assertEqual(author.lattice_session.resources, original)
 
     def test_injected_checker_failures_preserve_nonresults_per_requested_case(self):
         # Fault-injection control only; no honeycomb conformance is asserted.

@@ -18,7 +18,7 @@ from autotqft.lattice.expressions import load
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
-         "construction_history", "construction_check"}
+         "construction_history", "construction_check", "research_policy"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
@@ -96,6 +96,32 @@ def read_scoped_check(raw, expected):
     return report
 
 
+def research_policy(manifest, files):
+    """Read the frozen proposer's retrieval permission, including historical defaults.
+
+    This controls new literature access, not prior knowledge or supplied sources.
+    Imported historical policies are references; only the destination task's
+    explicitly typed policy controls its proposer.
+    """
+    names = [e["name"] for e in manifest["files"] if e["kind"] == "research_policy"]
+    if not names:
+        return {"literature_access": "enabled"}
+    if len(names) != 1:
+        raise ValueError("A task has at most one active research policy.")
+
+    def pairs(items):
+        if len(items) != len(dict(items)):
+            raise ValueError("Duplicate research-policy JSON key.")
+        return dict(items)
+
+    policy = json.loads(files[names[0]], object_pairs_hook=pairs)
+    if (not isinstance(policy, dict) or set(policy) != {"literature_access"} or
+            not isinstance(policy["literature_access"], str) or
+            policy["literature_access"] not in {"enabled", "disabled"}):
+        raise ValueError("Research policy requires literature_access: enabled or disabled.")
+    return policy
+
+
 def read_task(root, *, role="lattice_proposer"):
     """Reopen every bound input; no symlinks, omitted bytes or extra readers."""
     root = Path(root).resolve(strict=True)
@@ -129,6 +155,7 @@ def read_task(root, *, role="lattice_proposer"):
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
     if kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
         raise ValueError("A category input and research brief are required.")
+    research_policy(manifest, files)
     return manifest, files, raw_manifest
 
 
@@ -145,6 +172,7 @@ def freeze_task(output, *, role, files):
     manifest = {"role": role, "files": [
         {"name": name, "kind": kind, **binding(raw)}
         for name, (kind, raw) in files.items()]}
+    research_policy(manifest, {name: raw for name, (_, raw) in files.items()})
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     for name, (_, raw) in files.items():
@@ -155,7 +183,7 @@ def freeze_task(output, *, role, files):
 
 
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
-                         interpretation_profile=None, resources=()):
+                         interpretation_profile=None, resources=(), literature_access=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); only PDF references may
@@ -171,6 +199,9 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if not files["brief.md"][1].decode("utf-8").strip():
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
+    if literature_access is not None:
+        selected.append(("research-policy.json", "research_policy",
+                         json_text({"literature_access": literature_access}).encode()))
     if interpretation_profile is not None:
         from autotqft.realization.tqft_interpretation import (
             InterpretationUnavailable, interpret_retained_category)
@@ -204,6 +235,7 @@ def main(argv=None):
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
+    parser.add_argument("--literature-access", choices=("enabled", "disabled"))
     parser.add_argument("--output", required=True)
     for flag in ("reference", "blind-feedback", "target-aware-analysis"):
         parser.add_argument("--" + flag, action="append", default=[], metavar="NAME=FILE")
@@ -217,7 +249,7 @@ def main(argv=None):
         manifest = prepare_lattice_task(args.output, category_root=args.category_root,
                                        brief=args.brief, interpretation=args.interpretation,
                                        interpretation_profile=args.interpretation_profile,
-                                       resources=resources)
+                                       resources=resources, literature_access=args.literature_access)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(manifest), end="")

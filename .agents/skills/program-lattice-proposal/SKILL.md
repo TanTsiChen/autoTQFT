@@ -25,9 +25,12 @@ numerical quality and phase evidence have separate authorities.
    If a revision is justified, name `previous` as predecessor and explain the change.
 2. Read the authoring worksheet, normative model contract and grammar in the
    input catalogue. Choose microscopic degrees of freedom and mechanisms from
-   the research task, rather than assuming a fixed constructor. Known quantum
-   doubles are calibration examples, not the mandatory proposal family.
-   Use `search` for public arXiv metadata and `fetch` for a selected article's
+   the research task, rather than assuming a fixed constructor. Check
+   `describe.research_policy.literature_access`: `disabled` prevents new
+   literature retrieval for this task. Supplied sources and pretrained
+   knowledge remain possible influences; identify recalled constructions and
+   do not claim independent discovery from the absence of retrieval.
+   When enabled, use `search` for public arXiv metadata and `fetch` for a selected article's
    `html` or `pdf`. `abs` contains only abstract/metadata. Read the retained
    `text.txt` with pagination; original source bytes remain separate. Cite the
    article ID/version and relevant argument or equation, not only a title.
@@ -93,6 +96,17 @@ Separate what was demonstrated, what is conjectured, counterexamples and open
 questions. State how a new microscopic instance could be obtained and what
 would have to be checked. Do not force all research into this representation;
 ordinary notes, candidate models and scoped unsuccessful outcomes remain useful.
+
+Exact construction research and interacting low-energy candidates may inform
+one another. When transferring an argument, state the exact anchor or effective
+limit, the changed Hamiltonian/assumptions, what survives, what fails and what
+needs new evidence. A nonzero commutator alone does not prove non-solvability;
+an exactly related deformation can remain soluble. A controlled finite example
+does not establish a volume-uniform gap or the target TQFT. Direct interacting
+proposals need no exact parent. A framework claim needs a usable construction
+rule, its domain and nontrivial transfer checks; a named example or a parameter
+change alone does not establish that capability. Preserve failed generalizations
+and distinguish derivation, recalled knowledge, supplied sources and later checks.
 
 `describe.construction_research` reports the available principle count. `recall`
 lists or searches exact versions. Reading a selected principle at offset zero

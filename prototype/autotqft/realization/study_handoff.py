@@ -295,7 +295,7 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
     files = {"category.json": ("category", proposal["inputs"]["category.json"]),
              "brief.md": ("brief", COMPARISON_BRIEF.encode())}
     for e in proposal["manifest"]["files"]:
-        if e["kind"] in {"physical_interpretation", "reference"} and e["name"] not in REFERENCES:
+        if e["kind"] in {"physical_interpretation", "reference", "research_policy"} and e["name"] not in REFERENCES:
             files[e["name"]] = (e["kind"], proposal["inputs"][e["name"]])
     for name, raw in proposal["files"].items():
         files["proposal-" + name] = ("reference", raw)
@@ -353,7 +353,7 @@ def prepare_check_feedback_task(output, *, proposal_run, revision, category_root
         files[name] = (kind, raw)
 
     for entry in proposal["manifest"]["files"]:
-        direct = entry["kind"] in {"category", "physical_interpretation"}
+        direct = entry["kind"] in {"category", "physical_interpretation", "research_policy"}
         name = entry["name"] if direct else "prior-" + entry["name"]
         add(name, entry["kind"] if direct else "reference", proposal["inputs"][entry["name"]])
     add("brief.md", "brief", CHECK_FEEDBACK_BRIEF.encode())

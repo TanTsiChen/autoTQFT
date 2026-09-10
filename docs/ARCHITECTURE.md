@@ -68,6 +68,9 @@ It calls public lattice/proposal consumers and
 imports no numerical reference or private theory implementation. Its DSH
 manifest lives under `integrations/dsh/programs/lattice-proposal`; the worker
 serves it alone, outside the category registry's free-exploration union.
+The optional frozen `research_policy` resource controls new literature access
+through the same task/program owners. Feedback preserves it; imported histories
+retain their original permission as context without overriding the destination.
 `lattice_research` supplies its public arXiv retrieval and short confined
 Python diagnostics. Original sources, copied inputs, generated code, outputs
 and nonresults remain research material; they have no independent-check or

@@ -20,7 +20,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
-    artifact_name, binding, json_text, read_proposal_check, read_task)
+    artifact_name, binding, json_text, read_proposal_check, read_task, research_policy)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
@@ -64,6 +64,7 @@ class Session:
         for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
             self._store("inputs/" + name, raw)
         self.manifest = manifest
+        self.research_policy = research_policy(manifest, inputs)
         self.principles = construction_research.read_history(manifest, self.resources)
         self.ledger = {"input_binding": binding(raw_manifest),
                        "revisions": [], "responses": [], "research": []}
@@ -172,6 +173,7 @@ def describe(params, session):
         "next_offset": end if end < len(resources) else None,
         "drafts": sorted(session.drafts),
         "predecessor": deepcopy(session.predecessor),
+        "research_policy": deepcopy(session.research_policy),
         "construction_research": {"total_principles": len(session.principles),
             "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},
         "response_guidance": {
@@ -184,12 +186,15 @@ def describe(params, session):
         "feedback": deepcopy(session.ledger),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
-                         "record proposer responses", "search and fetch public arXiv sources",
+                         "record proposer responses",
                          "retain, revise, withdraw and reuse construction principles",
                          "recall all matching retained principles with their scoped feedback",
-                         "run confined Python proposal diagnostics"],
+                         "run confined Python proposal diagnostics"] +
+                        (["search and fetch public arXiv sources"]
+                         if session.research_policy["literature_access"] == "enabled" else []),
         "diagnostic_execution": lattice_research.execution_capability(),
         "limits": ["No arbitrary filesystem or network access; retrieval is arXiv-only",
+                   "Research policy controls new retrieval, not supplied sources or pretrained knowledge",
                    "No numerical planning, solver or phase/admission verdict",
                    "Scratch calculations are not independent checks or blind numerical evidence",
                    "Definition checks do not establish source fidelity or Hermiticity"],
@@ -335,6 +340,9 @@ def write(params, session):
        "count": {"type": "integer", "minimum": 1, "maximum": 25}}, ("query",))
 def search(params, session):
     """Search public arXiv metadata; freeze the actual paginated response and sources."""
+    if session.research_policy["literature_access"] == "disabled":
+        return session.record_research("literature_search", {"status": "unavailable",
+            "reason": "literature_disabled_by_task_policy", "request": deepcopy(params)}, {})
     session.pace_retrieval()
     result, files = lattice_research.search_arxiv(params["query"], params.get("start", 0), params.get("count", 8))
     return session.record_research("literature_search", result, files)
@@ -343,6 +351,9 @@ def search(params, session):
 @verb({"arxiv_id": TEXT, "representation": {"type": "string", "enum": ["html", "pdf", "abs"]}}, ("arxiv_id",))
 def fetch(params, session):
     """Fetch an arXiv article by ID. Retain original bytes and available extracted text; abs is metadata only."""
+    if session.research_policy["literature_access"] == "disabled":
+        return session.record_research("literature_fetch", {"status": "unavailable",
+            "reason": "literature_disabled_by_task_policy", "request": deepcopy(params)}, {})
     session.pace_retrieval()
     result, files = lattice_research.fetch_arxiv(params["arxiv_id"], params.get("representation", "html"))
     return session.record_research("literature_fetch", result, files)

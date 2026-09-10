@@ -49,6 +49,64 @@ class LatticeProgramTest(unittest.TestCase):
     def write(self, name, text):
         return self.call("write", name=name, text=text)
 
+    def test_frozen_research_policy_blocks_retrieval_without_blocking_proposals(self):
+        task = self.root / "closed-task"
+        with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}):
+            lattice_task.prepare_lattice_task(task, category_root=self.category_root,
+                brief=self.root / "brief.md", literature_access="disabled")
+        worker = Worker(self.root / "closed-run", "lattice-proposal", task)
+        description = worker.dispatch("lattice-proposal.describe", {})
+        self.assertEqual(description["research_policy"], {"literature_access": "disabled"})
+        self.assertNotIn("search and fetch public arXiv sources", description["capabilities"])
+        # A same-named draft cannot change the bound task or elevate its permission.
+        worker.dispatch("lattice-proposal.write", {"name": "research-policy.json",
+                         "text": '{"literature_access":"enabled"}'})
+        with patch("autotqft.realization.lattice_research.search_arxiv", side_effect=AssertionError("No retrieval")), \
+                patch("autotqft.realization.lattice_research.fetch_arxiv", side_effect=AssertionError("No fetch")), \
+                patch("autotqft.realization.lattice_program.Session.pace_retrieval", side_effect=AssertionError("No wait")):
+            for name, params in [("search", {"query": "all:lattice"}), ("fetch", {"arxiv_id": "0001.00001"})]:
+                result = worker.dispatch("lattice-proposal." + name, params)
+                self.assertEqual(result["status"], "unavailable")
+                self.assertEqual(result["reason"], "literature_disabled_by_task_policy")
+                self.assertEqual(result["request"], params)
+                self.assertEqual(result["files"], [])
+        worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": EXAMPLE.read_text()})
+        worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Transport fixture, source fidelity unchecked."})
+        candidate = worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+            "assembly_notes": ["Retrieval permission imposes no exact-solvability requirement."]})
+        self.assertEqual(candidate["status"], "definition_valid_proposal")
+        self.assertEqual(candidate["phase_assessment"], "not_assessed")
+        self.assertEqual(lattice_task.read_task(task)[1]["research-policy.json"],
+                         b'{\n  "literature_access": "disabled"\n}\n')
+
+    def test_legacy_and_explicitly_enabled_research_keep_retrieval(self):
+        manifest, inputs, raw = lattice_task.read_task(self.task)
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        files["access.json"] = ("research_policy", b'{"literature_access":"enabled"}')
+        lattice_task.freeze_task(self.root / "enabled-task", role="lattice_proposer", files=files)
+        enabled = Worker(self.root / "enabled-run", "lattice-proposal", self.root / "enabled-task")
+        for worker in [self.worker, enabled]:
+            self.assertEqual(worker.dispatch("lattice-proposal.describe", {})["research_policy"]["literature_access"], "enabled")
+            with patch("autotqft.realization.lattice_research.search_arxiv", return_value=({"status": "retrieved"}, {})) as retrieve:
+                self.assertEqual(worker.dispatch("lattice-proposal.search", {"query": "transport fixture"})["status"], "retrieved")
+                retrieve.assert_called_once()
+        self.assertEqual(lattice_task.read_task(self.task), (manifest, inputs, raw))
+
+    def test_research_policy_rejects_ambiguous_or_malformed_inputs(self):
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        original = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        for i, raw in enumerate([b'{}', b'[]', b'{"literature_access":[]}', b'{"literature_access":true}',
+                b'{"literature_access":"maybe"}', b'{"literature_access":"disabled","extra":1}',
+                b'{"literature_access":"disabled","literature_access":"enabled"}']):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                lattice_task.freeze_task(self.root / str(i), role="lattice_proposer",
+                    files={**original, "access.json": ("research_policy", raw)})
+            self.assertFalse((self.root / str(i)).exists())
+        with self.assertRaisesRegex(ValueError, "at most one"):
+            lattice_task.freeze_task(self.root / "duplicate", role="lattice_proposer", files={**original,
+                "one.json": ("research_policy", b'{"literature_access":"enabled"}'),
+                "two.json": ("research_policy", b'{"literature_access":"disabled"}')})
+
     def test_confined_algebra_results_keep_source_scope_and_nonresults(self):
         from autotqft.backends.operator_algebra_test import problem, local
         p = problem(1)

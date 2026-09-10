@@ -351,14 +351,9 @@ prototype/jl/cyclic_near_group_equation_target_generate_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_equation_target_replay.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_artifact_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_target_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_calibration_generate.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_calibration_generate_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_calibration_replay.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_evaluation_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_experiment_artifact_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_llm_proposal_import.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_llm_proposal_import_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_proposal_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped

@@ -1,4 +1,6 @@
-"""Frozen two-arm seed-calibration artifacts for the cyclic near-group lane.
+"""Read the historical two-arm seed calibration for the cyclic near-group lane.
+
+Fresh plan/proposal production is retired; complete validation and reads remain.
 
 The v1 plan is intentionally narrow: the already frozen source-blind `Z5+5`
 calibration target, four polar seed slots per branch, zero feedback rounds, and
@@ -23,17 +25,10 @@ using ..Verify
 
 export PLAN_SCHEMA,
        PROPOSAL_SCHEMA,
-       LLM_RESPONSE_SCHEMA,
        SeedExperimentArtifactRejected,
-       build_z5_seed_calibration_plan,
        validate_z5_seed_calibration_plan,
-       build_seed_proposal_artifact,
-       build_llm_seed_proposal_artifact,
-       build_mechanical_seed_proposal_artifact,
        validate_seed_proposal_artifact,
-       write_seed_calibration_plan,
        load_seed_calibration_plan,
-       write_seed_proposal_artifact,
        load_seed_proposal_artifact
 
 const InvariantArtifact = CyclicNearGroupInvariantArtifact
@@ -45,8 +40,6 @@ const PLAN_ID_PREFIX =
     "cyclic-near-group-seed-calibration-plan-sha256-"
 const PROPOSAL_SCHEMA =
     "cyclic-near-group-seed-proposals@v1-candidate"
-const LLM_RESPONSE_SCHEMA =
-    "cyclic-near-group-seed-llm-response@v1-candidate"
 const PROPOSAL_ID_PREFIX =
     "cyclic-near-group-seed-proposals-sha256-"
 const _PLAN_DOMAIN = Vector{UInt8}(codeunits(
@@ -61,8 +54,6 @@ const _PROPOSAL_AUTHORITY =
 const _ARMS = ("mechanical_control", "llm_guided")
 const _SLOTS_PER_BRANCH = 4
 const _MECHANICAL_RULESET = "cyclic-near-group-polar-control@v1"
-const _LLM_IMPORT_RULESET =
-    "clean-context-z5-polar-structural-proposal@v1"
 const _LLM_PRODUCER_KINDS = Set([
     "main_agent", "untrusted_worker", "human_proposal"])
 const _FALSE_AUTHORITIES = (
@@ -95,7 +86,6 @@ const _FIREWALL_FIELDS = (
 )
 const _PLAN_TOP_FIELDS = Set(["schema", "plan_id", "body"])
 const _PROPOSAL_TOP_FIELDS = Set(["schema", "proposal_id", "body"])
-const _LLM_RESPONSE_FIELDS = Set(["schema", "branch_seed_sets"])
 const _PLAN_BODY_FIELDS = Set([
     "authority", "experiment_key", "target", "arms",
     "equal_seed_slots_per_branch", "total_seed_slots_per_arm",
@@ -252,17 +242,6 @@ function _plan_body(target)
     )
 end
 
-"""Build the fixed four-plus-four-per-branch Z5 calibration plan."""
-function build_z5_seed_calibration_plan(target)
-    body = _plan_body(target)
-    Dict{String,Any}(
-        "schema" => PLAN_SCHEMA,
-        "plan_id" => _content_id(
-            PLAN_ID_PREFIX, _PLAN_DOMAIN, body),
-        "body" => body,
-    )
-end
-
 """Re-derive the complete fixed plan from its target."""
 function validate_z5_seed_calibration_plan(document, target)
     _fields(document, _PLAN_TOP_FIELDS, "plan")
@@ -305,16 +284,6 @@ function _decode_rational(value, label)
     selected
 end
 
-function _direction_document(direction, slot_ordinal)
-    Dict{String,Any}(
-        "slot_ordinal" => slot_ordinal,
-        "seed_key" => direction.seed_key,
-        "weights" => [_encode_rational(value) for value in direction.weights],
-        "phase_turns" =>
-            [_encode_rational(value) for value in direction.phase_turns],
-    )
-end
-
 function _decode_direction(document, branch, slot_ordinal)
     _fields(document, _SEED_FIELDS, "seed direction")
     document["slot_ordinal"] == slot_ordinal ||
@@ -332,71 +301,6 @@ function _decode_direction(document, branch, slot_ordinal)
             _decode_rational(value, "phase turn") for value in phases],
     )
     SeedProposal.validate_polar_seed_direction(branch, direction)
-end
-
-function _proposal_body(
-        plan, target, arm, producer_kind, producer_ruleset,
-        directions_by_branch)
-    validated_plan = validate_z5_seed_calibration_plan(plan, target)
-    selected_target = _target_reference(target)
-    arm in _ARMS || reject("proposal arm is unsupported")
-    producer = _plain_string(producer_kind, "producer kind")
-    ruleset = _plain_string(producer_ruleset, "producer ruleset")
-    if arm == "mechanical_control"
-        producer == "deterministic_constructor" ||
-            reject("mechanical arm producer changed")
-        ruleset == _MECHANICAL_RULESET ||
-            reject("mechanical arm ruleset changed")
-    else
-        producer in _LLM_PRODUCER_KINDS ||
-            reject("LLM-guided producer kind is unsupported")
-    end
-    directions_by_branch isa AbstractDict ||
-        reject("branch directions must be a mapping")
-    expected_keys = [branch_key(branch) for branch in selected_target.branches]
-    all(key isa String for key in keys(directions_by_branch)) ||
-        reject("branch direction keys must be strings")
-    Set(keys(directions_by_branch)) == Set(expected_keys) ||
-        reject("branch direction denominator changed")
-
-    branch_sets = Any[]
-    for (branch, key) in zip(selected_target.branches, expected_keys)
-        directions = directions_by_branch[key]
-        directions isa AbstractVector &&
-            length(directions) == _SLOTS_PER_BRANCH ||
-            reject("each branch must contain four seed slots")
-        checked = SeedProposal.PolarSeedDirection[
-            SeedProposal.validate_polar_seed_direction(branch, direction)
-            for direction in directions]
-        length(unique(direction.seed_key for direction in checked)) ==
-            _SLOTS_PER_BRANCH || reject("branch seed keys are not unique")
-        length(unique((direction.weights, direction.phase_turns)
-                      for direction in checked)) == _SLOTS_PER_BRANCH ||
-            reject("branch seed directions are not distinct")
-        push!(branch_sets, Dict{String,Any}(
-            "branch_key" => key,
-            "seeds" => Any[
-                _direction_document(direction, ordinal)
-                for (ordinal, direction) in enumerate(checked)],
-        ))
-    end
-    Dict{String,Any}(
-        "authority" => _PROPOSAL_AUTHORITY,
-        "experiment_key" => _EXPERIMENT_KEY,
-        "plan_id" => validated_plan["plan_id"],
-        "target_artifact_id" => selected_target.reference["artifact_id"],
-        "arm" => arm,
-        "producer" => Dict{String,Any}(
-            "producer_kind" => producer,
-            "producer_ruleset" => ruleset,
-        ),
-        "branch_seed_sets" => branch_sets,
-        "proposal_slot_count" =>
-            length(branch_sets) * _SLOTS_PER_BRANCH,
-        "source_firewall" => _false_map(_FIREWALL_FIELDS),
-        "payload_absence" => _false_map(_PAYLOAD_ABSENCE_FIELDS),
-        "authorities" => _false_map(_FALSE_AUTHORITIES),
-    )
 end
 
 function _decode_branch_seed_sets(rows, branches, label)
@@ -421,63 +325,6 @@ function _decode_branch_seed_sets(rows, branches, label)
         recovered[key] = directions
     end
     recovered
-end
-
-"""Build one complete, still-untrusted arm payload."""
-function build_seed_proposal_artifact(
-        plan, target;
-        arm,
-        producer_kind,
-        producer_ruleset,
-        directions_by_branch)
-    arm isa AbstractString || reject("proposal arm must be text")
-    body = _proposal_body(
-        plan, target, String(arm), producer_kind, producer_ruleset,
-        directions_by_branch)
-    document = Dict{String,Any}(
-        "schema" => PROPOSAL_SCHEMA,
-        "proposal_id" => _content_id(
-            PROPOSAL_ID_PREFIX, _PROPOSAL_DOMAIN, body),
-        "body" => body,
-    )
-    validate_seed_proposal_artifact(document, plan, target).document
-end
-
-"""Wrap one untrusted clean-context response in the fixed LLM arm contract.
-
-This checks only exact response bytes and the bounded direction denominator.
-Whether the producing context was actually clean is an operational condition,
-not an authority inferred by this importer.
-"""
-function build_llm_seed_proposal_artifact(response, plan, target)
-    _fields(response, _LLM_RESPONSE_FIELDS, "LLM response")
-    response["schema"] == LLM_RESPONSE_SCHEMA ||
-        reject("LLM response schema changed")
-    selected_target = _target_reference(target)
-    directions = _decode_branch_seed_sets(
-        response["branch_seed_sets"], selected_target.branches,
-        "LLM response")
-    build_seed_proposal_artifact(
-        plan, target;
-        arm="llm_guided",
-        producer_kind="main_agent",
-        producer_ruleset=_LLM_IMPORT_RULESET,
-        directions_by_branch=directions)
-end
-
-"""Build the fixed deterministic control payload."""
-function build_mechanical_seed_proposal_artifact(plan, target)
-    selected_target = _target_reference(target)
-    directions = Dict{String,Any}(
-        branch_key(branch) =>
-            SeedProposal.mechanical_polar_seed_directions(branch)
-        for branch in selected_target.branches)
-    build_seed_proposal_artifact(
-        plan, target;
-        arm="mechanical_control",
-        producer_kind="deterministic_constructor",
-        producer_ruleset=_MECHANICAL_RULESET,
-        directions_by_branch=directions)
 end
 
 """Validate a full arm denominator and recover typed directions."""
@@ -542,20 +389,9 @@ function validate_seed_proposal_artifact(document, plan, target)
     (document=document, directions_by_branch=recovered)
 end
 
-function write_seed_calibration_plan(path, document, target)
-    validated = validate_z5_seed_calibration_plan(document, target)
-    InvariantArtifact._write_canonical_document(path, validated)
-end
-
 function load_seed_calibration_plan(path, target)
     document = InvariantArtifact._load_canonical_document(path)
     validate_z5_seed_calibration_plan(document, target)
-end
-
-function write_seed_proposal_artifact(path, document, plan, target)
-    validated = validate_seed_proposal_artifact(
-        document, plan, target).document
-    InvariantArtifact._write_canonical_document(path, validated)
 end
 
 function load_seed_proposal_artifact(path, plan, target)

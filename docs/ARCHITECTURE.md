@@ -974,6 +974,10 @@ live search or completed-category readers. The shared target, seed proposal
 and numerical/exactification kernels remain for their actual consumers.
 The fixed Z5 evaluation module now only reads recorded runs and checks every
 embedded exact source; its startup/resume/dispatch producer and CLI are removed.
+The fixed calibration-input module likewise only validates and reads its
+historical complete plan and proposal denominator. Its fresh plan/proposal
+builders and generation/import CLIs are retired. The shared polar-direction
+and numerical/exactification methods remain separate mathematical consumers.
 Complete supplied sources use `autotqft.completion.cyclic_near_group`
 and `autotqft.evidence.cyclic_near_group`, not a family-specific slot pipeline.
 The retired fixed Z5 survivor-inventory producer has no replacement adapter.

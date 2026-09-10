@@ -1,4 +1,4 @@
-# Cyclic inventory and fixed-evaluation producer retirement
+# Cyclic historical-producer retirement
 
 ## Boundary
 
@@ -103,7 +103,7 @@ the original failure, corrected audit, frozen candidate and full comparisons.
 All 1,151 current prototype/scripts files, including the canonically regenerated
 fixture, match that candidate. The worker and passive watcher have ended.
 
-## Remaining scope
+## Evaluation-cut scope
 
 This follow-up removes one executable and 791 net source lines; its one new
 data fixture replaces dependence on a retired producer inside tests. Inventory
@@ -112,3 +112,49 @@ is 703 executables / 276,901 lines: 141 live-core / 43,615 and 562 claim-scoped 
 Continue whole-consumer contraction of obsolete operational producers,
 separately from their exact methods and completed readers. No generic C7,
 selected Z5 partition, all-R4 census, new model advantage or release is claimed.
+
+## Fixed plan/proposal producer retirement
+
+Baseline `3130396c`, tracked patch
+`6915615174200c31d74da8b46b74ca4c2701d0f661573f6d924de9942a0e6556`.
+Remove the closed Z5 calibration's generation, replay and response-import CLIs,
+their two exclusive tests and eight fresh-production functions. Keep every
+one of the 15 validation/reader function bodies unchanged, with all 31 AST
+comparisons passing; every retained function body is also byte-identical.
+The evaluation reader and the five shared source,
+target, Cuntz, polar-proposal and exactification owners remain byte-identical.
+No current LLM execution method, mathematical constructor, completed record
+or whole-ring recovery mechanism is removed.
+
+The original artifact, generation and import controls pass respectively:
+42 checks in 11.94 seconds / 994,656,256 B RSS; 20 checks in 21.49 seconds /
+941,342,720 B; and 14 checks in 27.70 seconds / 962,904,064 B. The generation
+control reproduces the complete original plan and mechanical proposal bytes.
+These retired endpoint tests are not represented as surviving runtime tests.
+
+The retained test exercises complete canonical inputs and arbitrary synthetic
+LLM-arm directions, including invalid shapes, order, rational encodings,
+weights, phases, origin, forbidden payload, claimed authority and rebound IDs.
+It passes 45 checks in 11.29 seconds / 923,779,072 B. The original evaluation
+reader's 28 controls pass in 18.41 seconds / 1,675,837,440 B. The full actual
+48-slot reader passes 254 checks in 134.99 seconds / 1,699,004,416 B, preserving
+all 25 misses, 23 exact occurrences, ten groups, 39,834 recorded evaluations
+and original bytes. Ten complete positive category parents reopen without a
+subprocess in 1.12 seconds / 42,090,496 B; adverse history controls pass in
+20.97 seconds / 1,812,660,224 B. Ordinary G0/G1 passes in 284.23 seconds /
+2,891,300,864 B. All these runs have zero swaps. All 1,146 remaining
+prototype/scripts files match the qualified candidate; its worker and watcher
+have ended. Completed canonical inputs remain unchanged.
+
+The first candidate test expected the artifact exception for two inputs that
+the existing polar-direction validator rejects with `ErrorException`.
+The corrected tests check that exact type and both actual rejection messages;
+no mathematical implementation or rejection condition changed. The failed
+test log remains in work key `cyclic-proposal-reader-6KvSrA2T` alongside the
+baseline and final qualification logs.
+
+This cut removes five executables and 646 net source lines without a new
+fixture, schema or compatibility wrapper. The resulting inventory is 698 sources /
+276,281 lines: 141 live-core / 43,613 and 557 claim-scoped / 232,668. The
+whole-repository ceilings remain unmet; broader claim-scoped contraction and
+the scientific obligations above remain open.

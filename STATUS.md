@@ -50,40 +50,32 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **703 executable sources / 276,927 lines**:
-141 live-core / 43,613 lines and 562 claim-scoped / 233,314 lines. The public
-coefficient-coordinate increment was needed functionality, not contraction.
-The subsequent fixed GAP consumer cut removes two executable files and 760
-net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
-native implementation lines and 64 test lines, without another module.
-The subsequent category-v2 membership producer cut removes one executable
-file and 341 net source lines, preserving historical readers and current
-matrix/pair/partition consumers.
-The old seed-survivor compiler/CLI/test cut removes three more executable
-files and 782 net lines. The existing strict constructor reproduces all ten
-complete Z5 historical N/F presentations byte-for-byte; ordinary public
-verification, retained history and missing-zero-coordinate controls pass.
-G0/G1 passes in 285.80 seconds with zero swaps. The
-[whole-consumer report](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
-records the scope and measurements; no replacement compiler is introduced.
-The checked source-field input adds 18 implementation and 39 test lines to
-the existing native owner and suite, with no new executable or framework.
-The subsequent [survivor-inventory cut](docs/reports/cyclic-inventory-retirement-2026-09-10.md)
-removes three more executables and 819 net lines. All 48 actual historical
-slots, 25 numerical misses, 23 exact occurrences, 10 coordinate groups and ten
-complete positive parents retain their original bytes. Native 63-control
-and historical-reader checks pass; ordinary G0/G1 passes in 258.83 seconds,
-maximum RSS 3,106,390,016 B and zero swaps. The worker and watcher have ended.
-The subsequent fixed Z5 evaluation cut removes its 22 production functions
-and dedicated CLI, retaining all 27 reader function bodies unchanged. Its
-28 current reader controls, complete before/after 48-slot comparisons and all
-ten historical positive category reads pass with original bytes unchanged.
-The same report records this further one-executable / 791-line contraction;
-numerical/exact methods and current whole-ring recovery remain unchanged.
-Ordinary G0/G1 passes in 269.99 seconds, maximum RSS 2,888,548,352 B and zero
-swaps. All 1,151 prototype/scripts files match the frozen candidate.
-The 300-source / 120,000-line ceilings
-remain unmet, including the independently owned full-chain additions.
+The current physical inventory is **698 executable sources / 276,281 lines**:
+141 live-core / 43,613 lines and 557 claim-scoped / 232,668 lines.
+The live scientific stages are extracted, but the whole-repository
+300-source / 120,000-line ceilings remain unmet. New required arithmetic
+support is not physical contraction; independently owned full-chain additions
+also need their owner's review.
+
+The recent whole-consumer cuts remove obsolete producers without replacing
+them with wrappers:
+
+| Retired producer cluster | Executables removed | Net source lines removed |
+| --- | ---: | ---: |
+| Fixed GAP plan/observation | 2 | 760 |
+| Old category-v2 evidence/membership | 1 | 341 |
+| Cyclic survivor compiler | 3 | 782 |
+| Cyclic inventory, fixed evaluation and fixed proposal/calibration | 9 | 2,256 |
+
+The [compiler comparison](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
+reproduces all ten complete Z5 N/F presentations byte-for-byte.
+The [historical-reader comparison](docs/reports/cyclic-inventory-retirement-2026-09-10.md)
+retains all 48 original slots, 25 misses, 23 exact occurrences, ten source
+groups and ten complete positive parents, with original bytes unchanged.
+The latest plan/proposal cut retains all 15 validation/reader function bodies,
+the current 27-function evaluation reader, common mathematics and whole-ring
+recovery. Focused controls and ordinary G0/G1 pass; the fixed test worker and
+watcher have ended. Detailed costs and failure controls stay in the report.
 
 The GAP character/full-N mathematics and existing native constructors are
 unchanged. The existing GAP control directly exercises complete `Rep(S3)`,

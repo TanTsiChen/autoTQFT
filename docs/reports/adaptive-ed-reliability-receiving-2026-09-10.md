@@ -60,6 +60,19 @@ environment. A documentation apply check found changed shared paragraphs;
 the integration preserves those paragraphs and applies the numerical additions
 in their current owners. Neither failure altered scientific results.
 
-The receiving ordinary frozen G0/G1 gate is the remaining integration check
-at this source commit. No new F physical study, thermodynamic scaling,
-microscopic-category conclusion, remote publication or release follows.
+The receiving ordinary G0/G1 gate passes on frozen `57663add`: 282.87 s
+measured command time, 3,095,330,816-byte peak RSS and zero swaps. The source
+checkout remains clean. The first two retained gate attempts stopped because
+a root dependency symlink was an untracked local path. Restoring the already
+qualified ignored dependency-directory layout addressed that finding. A third
+attempt exposed a working-directory-dependent Julia environment; the final
+compute-side shell loads the configured environment from its development
+directory before entering frozen source. No authentication file was copied or
+published, and no tracked scientific code changed between these attempts.
+
+The current theory public reader at `3130396c` also exports the selected
+changed-associator category unchanged with algebra backends forbidden. That
+compatibility check is scoped to the retained scalar input. All receiving
+workers and their passive watchers have ended. No new F physical study,
+thermodynamic scaling, microscopic-category conclusion, remote publication or
+release follows.

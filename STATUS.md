@@ -50,19 +50,23 @@ failures. Independent checks and two fresh responses qualify scoped reuse of
 physical charge motion and a conditional shared-gauge ququart construction.
 The initial comparison is frozen before feedback. No improved general yield,
 new phase or general categorical framework discovery is established.
-The [capability audit](docs/reports/fullchain-proposer-capability-audit-2026-09-10.md)
-finds that research transfer is executable. The new cohort qualifies one
-specific category-conditioned reuse; broader applicability and adoption of
-learned construction programs still need qualification. Independent-check
-selection and production remain claim-scoped;
-their generic handoff does not itself automate scientific review. The
+The [nontrivial-associator increment](docs/reports/construction-applicability-results-2026-09-10.md)
+now qualifies a changed categorical premise through a new explicit honeycomb
+candidate, independent source/local/finite-kernel checks and a fresh unchanged
+response. A positive Hermitian completion rule is checked under its stated
+restricted-vacuum assumptions. Microscopic TQFT correspondence and all-size
+consistency remain unresolved. The
+[next executable-method protocol](docs/reports/learned-construction-program-protocol-2026-09-10.md)
+and a bound authoring task are prepared; no learned program is yet qualified
+and reused. Independent-check selection and production remain claim-scoped
+development work; the generic handoff does not automate scientific review. The
 [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)
 now integrates separate spectral support and state precision, normalized
 counted spans and bounded recovery. Its 151 receiving tests, seven actual
-archive reopens and 41 metadata-only reads pass; the receiving frozen G0/G1
-gate remains to be run. The producer's 1,548 generated checks include fresh
+archive reopens, 41 metadata-only reads and frozen G0/G1 at `57663add`
+pass. The producer's 1,548 generated checks include fresh
 seeds and useful-recovery requirements. Its counted 18-state
 F 3-by-3 band is not a GSD or a thermodynamic scaling result and does not revise
 the original studies below.

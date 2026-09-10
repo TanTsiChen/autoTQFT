@@ -477,10 +477,10 @@ It governs handoff closure without introducing another scientific module.
 
 | Priority / dependency | Work | Reviewable completion boundary |
 | --- | --- | --- |
-| A / P0, complete for the qualified route | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input through existing owners. Immediate duplicate feedback informs a subsequent proposal. The live strict pointed-V4 interpretation preserves complete input and conditional predictions; explicit nonresult and applicability controls preserve failure semantics. Broader programs and interpretation profiles need their own qualification. |
+| A / P0, complete for the qualified routes | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input. Immediate duplicate feedback informs a subsequent proposal. The strict and opt-in fourth-root pointed-V4 interpretations preserve complete input and conditional predictions; the [changed-associator episode](reports/construction-applicability-results-2026-09-10.md) qualifies the latter through actual research and checks. Broader domains still need their own qualification. |
 | B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
 | C / P0, connected for the fixed first-round route | Connect numerical execution and live supervision | The reviewed local backend serves typed submit/inspect/control/collect. Actual role disposal/reconnection, original producer preservation, shared reservations, supported controls, failure semantics and history/consumer joins are qualified. The [provenance correction](reports/numerical-execution-provenance-2026-09-09.md) is integrated with F: new collections bind the original request and job identity, while historical records keep their original assurance. The whole study is one stage; there is no solver resume, live retuning or reboot recovery. |
-| D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [adaptive delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md) and [receiving review](reports/adaptive-study-integration-2026-09-10.md) qualify requested-state checks, per-prefix evidence, bounded continuation/fallback, applicable finite Pauli counts and C/E history joins. All seven original physical controls return eight checked states. Generic lowest-index coverage and convergence on additional inputs remain unresolved; partial probes retain explicit permission and resource limits. |
+| D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [reliability receiving review](reports/adaptive-ed-reliability-receiving-2026-09-10.md) integrates separate spectral support and state precision, normalized counted spans, bounded recovery and generated counterexample qualification. Its predecessors retain their original outcomes. Applicable exact counts and generic empirical coverage remain distinct; universal coverage and broader operator domains stay open. Numerical methods owns the continuing qualification cycle. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
 | F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
 | G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
@@ -502,17 +502,18 @@ The completed
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
 
-1. **P0: qualify broader categorical applicability with independent B checks.**
-   Execute the [nontrivial-associator protocol](reports/construction-applicability-protocol-2026-09-10.md)
-   through the existing category, interpretation, proposal and check owners.
-   Extend only the selected public consumer's required physical premises.
-   A new input must influence construction or expose a precise failed transfer;
-   matching dimensions or local identities alone does not establish the target
-   TQFT. Retain complete verified input, independent checks, errors, exposure
-   and checked feedback. New-category discovery and full enumeration remain
-   unnecessary. This is the active `T-FULLCHAIN-CATEGORY-APPLICABILITY` increment.
+1. **P0, bounded increment complete: categorical applicability and B checks.**
+   The [nontrivial-associator episode](reports/construction-applicability-results-2026-09-10.md)
+   closes `T-FULLCHAIN-CATEGORY-APPLICABILITY`. Complete new F/R changes the
+   target-bearing anchor, producing an explicit honeycomb candidate and a
+   checked conditional positive-completion method. Independent source/local
+   checks and three finite kernel calculations precede a fresh unchanged
+   response. All-size consistency and microscopic TQFT correspondence remain
+   unresolved; no general yield or new framework follows. Future broader-input
+   increments retain this distinction and do not require new-category discovery.
 2. **P0 next: qualify one learned construction capability as an executable tool.**
-   Select a repeatedly useful step from actual research, preserve its derivation
+   Execute the [program protocol](reports/learned-construction-program-protocol-2026-09-10.md)
+   using the prepared checked-history authoring task. Select a useful step from actual research, preserve its derivation
    and domain, and obtain a proposed program with explicit failure behavior.
    Reuse existing program/worker and quarantine boundaries. Independently check
    unseen applicable inputs and violated premises before a fresh frozen lattice
@@ -520,8 +521,7 @@ The completed
    and reuse value; importing research never installs code. The current host
    decision permits quarantined proposals and reviewed adoption. Autonomous
    adoption needs its own qualified extension, without changing verifier rules,
-   numerical blindness or already running jobs. Preparation may overlap the
-   broader-input work; qualification must address the capability's actual domain.
+   numerical blindness or already running jobs. Qualification must address the capability's actual domain.
    General library infrastructure follows demonstrated reuse needs. Existing
    local cycle and shared-gauge path rules are possible program candidates,
    not required proposal architectures or certificates of their target TQFTs.
@@ -541,8 +541,8 @@ The completed
    [reliability receiving change](reports/adaptive-ed-reliability-receiving-2026-09-10.md)
    builds on `4b1e4d44` with separate spectral support and state precision,
    normalized counted spans and bounded recovery. Its 151 selected tests,
-   seven actual archive reopens and 41 metadata-only reads pass; finish the
-   receiving frozen G0/G1 gate before closing integration. It preserves C provenance, blind history and
+   seven actual archive reopens, 41 metadata-only reads and receiving frozen
+   G0/G1 at `57663add` pass. It preserves C provenance, blind history and
    the original source of every numerical result. The shared guide now carries
    gap uncertainty, counted terminal bands and unresolved subspace evidence.
    Numerical methods keeps gap/coverage reliability, adaptive allocation,

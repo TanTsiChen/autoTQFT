@@ -62,11 +62,17 @@ actual fresh-session reuse. Thirty independent finite controls pass; a new
 qubit/qutrit instance and its failed-invariance modification are separately
 checked through their actual invocation and research decision. This qualifies
 one quarantined finite diagnostic, with no general yield, autonomous tool
-adoption or lattice/TQFT result. A separate check-producing role now connects
+adoption or lattice/TQFT result. The separate check-producing role now connects
 explicit subjects, confined calculations and the existing scoped report.
-Its first [scientific qualification](docs/reports/independent-check-production-protocol-2026-09-10.md)
-is in progress; generated checks still require independent qualification.
-The generic handoff does not automate scientific review. The
+Its first [scientific qualification](docs/reports/independent-check-production-results-2026-09-10.md)
+passes source review and all 91 withheld controls: 15 useful positives,
+56 rejected false conclusions and 20 preserved nonresults. An independent
+exact-field implementation also checks the returned matrices and certificates.
+A fresh proposer retained the unchanged method, addressed all 13 check
+findings and preserved the physical nonresults. Its exact response and a
+separate receiving check reopen through the public handoff. This qualifies
+one finite checker and feedback episode; generated checks still require
+separate scientific review, and the generic handoff grants no such authority. The
 [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)

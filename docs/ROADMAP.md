@@ -523,18 +523,17 @@ The completed
    Broader arithmetic/size domains and ordinary source promotion require
    their own justification. Importing research still installs no code; general
    library infrastructure follows demonstrated reuse needs.
-3. **P0 in progress: strengthen independent B check production.**
-   Use the actual claims to improve independent check selection, executable
-   checks and feedback through existing handoffs. Separate physical definition,
-   source fidelity, algebraic mechanism, effective-model assumptions and phase
-   correspondence. Do not require a universal checker or turn a proposer
-   diagnostic into independent positive evidence. The executable-method
-   increment supplies checked cases and actual failures; selecting and
-   producing their independent checks was still development-side work.
-   The separate check-producing role is connected. Complete its first
-   [claim-selected qualification](reports/independent-check-production-protocol-2026-09-10.md)
-   with withheld controls before treating generated checks as scientific
-   feedback. A second context or successful report transport is insufficient.
+3. **P0, bounded increment complete: independent B check production.**
+   The [claim-selected episode](reports/independent-check-production-results-2026-09-10.md)
+   closes `T-FULLCHAIN-B-CHECK-CAPABILITY`: the separate role selected and
+   implemented finite checks; source review, all 91 withheld controls and
+   independent mathematical re-evaluation qualify its actual program. A fresh
+   proposer addressed all 13 findings and retained the unchanged method with
+   physical nonresults intact. Its receiving check reopens through the public
+   handoff. Broader formula/physical checks and implementation domains remain
+   separate scientific work. Keep definition, source fidelity, mechanism,
+   effective-model premises and phase correspondence distinct; neither a
+   second context nor report transport supplies scientific qualification.
 4. **P1: reduce manual research preparation, then expand the cohort.** Let the
    proposer select applicable experience and qualified tools, a research
    question and an evidence-dependent next action. Qualify these decisions in

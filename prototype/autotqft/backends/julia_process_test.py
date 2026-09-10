@@ -45,6 +45,26 @@ class _Process:
 
 
 def main():
+    files = {"input.json": b"{}", "jl/src/kernel.jl": b"\x00\xffexact\n"}
+    try:
+        with BACKEND.staged_julia_inputs(files, prefix="autotqft-input-test-") as root:
+            assert {p.relative_to(root).as_posix(): p.read_bytes()
+                    for p in Path(root).rglob("*") if p.is_file()} == files
+            raise RuntimeError("caller failed")
+    except RuntimeError as exc:
+        assert str(exc) == "caller failed"
+    assert not Path(root).exists()
+    for name in ("", ".", "../escape", "/absolute", "a/../b", "a//b", "a\\b", 1):
+        try:
+            with BACKEND.staged_julia_inputs({name: b""}, prefix="autotqft-input-test-"):
+                raise AssertionError("unsafe input name accepted")
+        except ValueError:
+            pass
+    try:
+        with BACKEND.staged_julia_inputs({"input": "not bytes"}, prefix="autotqft-input-test-"):
+            raise AssertionError("mutable/nonbyte input accepted")
+    except TypeError:
+        pass
     _must_reject(lambda: BACKEND.JuliaProcessRuntime.from_environment({}))
     _must_reject(lambda: BACKEND.JuliaProcessRuntime.from_environment({
         "JULIA_BIN": "julia",

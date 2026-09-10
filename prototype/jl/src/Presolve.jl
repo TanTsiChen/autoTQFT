@@ -89,7 +89,19 @@ function _pmul(a::SP, b::SP)
     out
 end
 
-_ppow(p::SP, k::Int) = k == 0 ? SP(SM() => one(Q)) : k == 1 ? p : reduce(_pmul, fill(p, k))
+function _ppow(p::SP, k::Int)
+    k >= 0 || error("polynomial substitution requires a nonnegative power")
+    k == 0 && return SP(SM() => one(Q))
+    k == 1 && return p
+    isempty(p) && return SP()
+    # A unit-binomial pivot is one Laurent monomial: powering it changes
+    # exponents and one rational coefficient, never the number of terms.
+    if length(p) == 1
+        m, c = only(p)
+        return SP(SM([(v, Base.Checked.checked_mul(e, k)) for (v, e) in m]) => c^k)
+    end
+    reduce(_pmul, fill(p, k))
+end
 
 "substitute x_i := q into p (exact; q must not contain x_i)"
 function _subst(p::SP, i::Int, q::SP)

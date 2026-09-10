@@ -1,7 +1,7 @@
 """Small Python boundary for configured Julia exact-process commands.
 
-This module owns only executable/project/sysimage resolution and the fixed
-Julia command shape.  Callers retain environment scrubbing, input/output
+This module owns executable/project/sysimage resolution, the fixed Julia
+command shape and transient materialization of frozen bytes. Callers retain environment scrubbing, input/output
 contracts, progress, failure semantics, persistence, resume, and every
 scientific decision.
 """
@@ -9,13 +9,41 @@ scientific decision.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from contextlib import contextmanager
 import os
+from pathlib import PurePosixPath
 import subprocess
+import tempfile
 from typing import Callable, Mapping
 
 
 class ExactBackendProcessConfigurationError(ValueError):
     """The configured Julia process boundary is incomplete."""
+
+
+@contextmanager
+def staged_julia_inputs(files: Mapping[str, bytes], *, prefix: str):
+    """Materialize frozen input/source bytes for one call, then remove them.
+
+    Relative POSIX names are caller-owned input contracts. This transient
+    tree is neither retained evidence nor a resumable computation. Empty
+    semantic directories and output/result interpretation stay with callers.
+    """
+    for name, raw in files.items():
+        if (not isinstance(name, str) or not name or "\\" in name or
+                PurePosixPath(name).is_absolute() or
+                ".." in PurePosixPath(name).parts or
+                PurePosixPath(name).as_posix() != name or name == "."):
+            raise ValueError("Julia input name must be a normalized relative path")
+        if not isinstance(raw, bytes):
+            raise TypeError("Julia input must be frozen bytes")
+    with tempfile.TemporaryDirectory(prefix=prefix) as root:
+        for name, raw in files.items():
+            path = os.path.join(root, *name.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "xb") as handle:
+                handle.write(raw)
+        yield root
 
 
 @dataclass(frozen=True)

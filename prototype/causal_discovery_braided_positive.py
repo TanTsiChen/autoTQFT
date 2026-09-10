@@ -52,14 +52,6 @@ _FALSE_AUTHORITIES = (
 )
 _GUARDED_REPOSITORY_ROOTS = (
     "kb", "rings", "symmetry", "prototype/fixtures", "tasks")
-_FUSION_ROUTES = {
-    "scalar-pentagon-normal-return-batch@v1",
-    "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
-}
-_BRAIDING_ROUTES = {
-    "scalar-hexagon-normal-return-batch@v1",
-    "scalar-hexagon-enumeration-normal-return-batch@v1",
-}
 _POST_FREEZE_CONSUMER_TOKEN = object()
 
 
@@ -172,59 +164,6 @@ def _base_body(context):
         "request": _copy_exact(context["request"]),
         "ruleset": _copy_exact(bindings["ruleset"]),
         "source_mode": "source_blind_discovery",
-    }
-
-
-def _attempt_summary(attempt, verifications, role):
-    if role not in {"fusion", "braiding"}:
-        raise CausalDiscoveryBraidedPositiveRejected(
-            "causal attempt summary role is unsupported")
-    if tuple(row.proposal_id for row in verifications) != tuple(
-            attempt.proposal_ids):
-        raise CausalDiscoveryBraidedPositiveRejected(
-            "canonical verifier omitted or reordered one archived proposal")
-    rows = []
-    raw_by_id = {}
-    for verification in verifications:
-        if type(verification) is not ATTEMPT.ArchiveQualifiedProposalVerification:
-            raise CausalDiscoveryBraidedPositiveRejected(
-                "canonical verifier returned an unqualified result")
-        qualification = verification.qualification
-        receipt = verification.receipt
-        CONTRACT.validate_verification_receipt(receipt)
-        reference = qualification["body"]["selected_proposal"]
-        if receipt["body"]["subject"] != reference:
-            raise CausalDiscoveryBraidedPositiveRejected(
-                "canonical verifier changed its archived subject")
-        try:
-            raw = verification.execution.artifact_bytes(
-                verification.proposal_id)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalDiscoveryBraidedPositiveRejected(
-                "canonical verifier lost selected proposal bytes") from exc
-        _reference_matches(reference, raw, "verified archived proposal")
-        if reference["artifact_id"] != verification.proposal_id:
-            raise CausalDiscoveryBraidedPositiveRejected(
-                "canonical verifier changed proposal identity")
-        raw_by_id[verification.proposal_id] = raw
-        rows.append({
-            "proposal_reference": _copy_exact(reference),
-            "selection_qualification": _copy_exact(qualification),
-            "receipt": _copy_exact(receipt),
-        })
-    terminal = attempt.terminal
-    terminal_raw = _canonical_bytes(terminal)
-    terminal_reference = ATTEMPT.terminal_reference(terminal)
-    _reference_matches(
-        terminal_reference, terminal_raw, "causal terminal root")
-    return raw_by_id, {
-        "role": role,
-        "attempt_id": attempt.attempt_id,
-        "terminal_manifest_id": attempt.terminal_manifest_id,
-        "terminal_reference": terminal_reference,
-        "proposal_ids": list(attempt.proposal_ids),
-        "verification_rows": rows,
-        "all_archived_proposals_locally_verified": True,
     }
 
 
@@ -396,7 +335,7 @@ def run(
                 environment=environment) as verifier:
             fusion_verifications = tuple(fusion.verify_many(
                 environment=environment, verifier_session=verifier))
-            _fusion_raw_by_id, fusion_summary = _attempt_summary(
+            _fusion_raw_by_id, fusion_summary = ATTEMPT.summarize_verified_attempt(
                 fusion, fusion_verifications, "fusion")
             for parent_ordinal, parent in enumerate(fusion_verifications, 1):
                 if parent.receipt["body"]["outcome"] != "PROVED":
@@ -433,7 +372,7 @@ def run(
                     if not proposer.worker_alive:
                         break
                     continue
-                child_raw_by_id, child_summary = _attempt_summary(
+                child_raw_by_id, child_summary = ATTEMPT.summarize_verified_attempt(
                     braided, braided_verifications, "braiding")
                 row["status"] = "COMPLETED"
                 row["attempt"] = child_summary
@@ -583,47 +522,6 @@ def _validate_attempt_summary(summary, role):
             raise CausalDiscoveryBraidedPositiveRejected(
                 "causal attempt verification row changed its exact binding")
     return rows
-
-
-def _reopen_attempt_summary(summary, base_directory, role):
-    _validate_attempt_summary(summary, role)
-    try:
-        state = ATTEMPT._open_completed_attempt_state(
-            base_directory, summary["attempt_id"],
-            summary["terminal_manifest_id"])
-    except (OSError, TypeError, ValueError) as exc:
-        raise CausalDiscoveryBraidedPositiveRejected(
-            "causal attempt archive did not reopen") from exc
-    terminal = ATTEMPT.loads_terminal(state["terminal_raw"])
-    proposal_ids = list(state["batch_capability"].proposal_ids)
-    route = state["request"]["body"]["solver_route_profile"]
-    if (
-            ATTEMPT.terminal_reference(terminal) !=
-                summary["terminal_reference"] or
-            proposal_ids != summary["proposal_ids"] or
-            (role == "fusion" and route not in _FUSION_ROUTES) or
-            (role == "braiding" and route not in _BRAIDING_ROUTES)):
-        raise CausalDiscoveryBraidedPositiveRejected(
-            "causal attempt summary differs from its archive")
-    try:
-        indexes = ATTEMPT.BATCH_ARCHIVE._selection_indexes(state["batch_state"])
-        reopened = tuple(
-            ATTEMPT._archived_selection_from_state(
-                state, proposal_id, selection_indexes=indexes)
-            for proposal_id in proposal_ids)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalDiscoveryBraidedPositiveRejected(
-            "causal archive selection could not be reconstructed") from exc
-    raw_by_id = {}
-    for stored, (qualification, reference, raw) in zip(
-            summary["verification_rows"], reopened):
-        if (
-                stored["proposal_reference"] != reference or
-                stored["selection_qualification"] != qualification):
-            raise CausalDiscoveryBraidedPositiveRejected(
-                "causal verification row changed its archive membership")
-        raw_by_id[reference["artifact_id"]] = raw
-    return state, raw_by_id
 
 
 def _reopen_nonterminal_intent(summary, base_directory):
@@ -858,7 +756,7 @@ def validate_result(
         return document
     base_directory = os.path.join(
         os.path.realpath(result_root), ATTEMPT_DIRECTORY)
-    fusion_state, _fusion_raw = _reopen_attempt_summary(
+    fusion_state, _fusion_raw = ATTEMPT.reopen_recorded_verifications(
         body["fusion_attempt"], base_directory, "fusion")
     producer_session_binding = fusion_state["intent"]["body"][
         "producer_session_binding"]
@@ -876,7 +774,7 @@ def validate_result(
                 raise CausalDiscoveryBraidedPositiveRejected(
                     "nonterminal child changed persistent proposer session")
             continue
-        state, raw_by_id = _reopen_attempt_summary(
+        state, raw_by_id = ATTEMPT.reopen_recorded_verifications(
             row["attempt"], base_directory, "braiding")
         if state["intent"]["body"]["producer_session_binding"] != (
                 producer_session_binding):

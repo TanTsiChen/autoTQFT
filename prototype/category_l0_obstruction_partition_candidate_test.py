@@ -55,7 +55,7 @@ def main():
 
     replay, replay_raw = candidate_replay(4)
     partition = P.build_partition(
-        replay, replay_raw, code_snapshot="4" * 40)
+        replay, replay_raw, code_snapshot="4" * 40, target="braided")
     assert P.validate_partition(partition, replay, replay_raw) == partition
     totals = partition["body"]["totals"]
     assert totals == {
@@ -80,10 +80,32 @@ def main():
 
     vec_s3 = CI.loads_exact_json(
         (HERE / "fixtures" / "vec_s3.json").read_text())
-    direct = P._classify_spec(vec_s3)
+    direct = P._classify_spec(vec_s3, "braided")
     assert direct["partition_class"] == P.EXACT_NEGATIVE
     assert direct["failed_conditions"] == ["commutative_fusion"]
     assert direct["d_number_certificate_replayed"] is False
+    fusion = P._classify_spec(vec_s3, "fusion")
+    assert fusion["partition_class"] == P.UNDECIDED
+    assert fusion["failed_conditions"] == []
+    raw_fusion = CI.loads_exact_json(fusion["obstruction_result_json"])
+    assert raw_fusion["target"] == "fusion"
+    assert raw_fusion["conditions"][0]["passed"] is False
+    assert P._classify_spec(vec_s3, "modular")["partition_class"] == P.EXACT_NEGATIVE
+    rejects(lambda: P._classify_spec(vec_s3, "unknown"), "unknown target")
+    fusion_partition = P.build_partition(
+        replay, replay_raw, code_snapshot="4" * 40, target="fusion")
+    assert fusion_partition["body"]["totals"] == totals  # d-number applies to both
+    assert fusion_partition["partition_id"] != partition["partition_id"]
+    changed_scope = copy.deepcopy(partition)
+    changed_scope["body"]["target"] = "fusion"
+    changed_scope["partition_id"] = P.ID_PREFIX + hashlib.sha256(
+        CI.canonical_bytes(changed_scope["body"])).hexdigest()
+    rejects(lambda: P.validate_partition(changed_scope, replay, replay_raw),
+            "retagged target without scoped replay")
+    missing_scope = copy.deepcopy(partition)
+    del missing_scope["body"]["target"]
+    rejects(lambda: P.validate_partition(missing_scope, replay, replay_raw),
+            "scope-less historical document is not current evidence")
 
     first_spec = ORIGIN.based_ring_spec_from_l0_leaf(replay["rings"][0])
     assert first_spec["schema_version"] == "BasedRingPresentationSpec@v1"

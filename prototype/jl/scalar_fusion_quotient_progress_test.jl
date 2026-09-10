@@ -5,6 +5,9 @@ using SHA
 import Nemo
 
 include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
+module Proposal
+    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
+end
 
 @testset "scalar fusion quotient progress is verdict-inert" begin
     QQBAR = Nemo.QQBarField()
@@ -158,6 +161,32 @@ include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
         replay_quotient(
             domain_path, candidate_path, proposal_root;
             progress=_progress_callback())
+        proposed = Proposal.propose("fusion",domain_path,proposal_root,1)
+        @test proposed["quotient_claim"] == merge(claim,Dict(
+            "certified"=>true,"equivalence"=>RULESET))
+        @test proposed["scientific_verdict"] == "NONE"
+        @test all(proposed[k] === false for k in (
+            "exact_equivalence_authority","global_quotient_authority",
+            "category_identity_authority","writer_authority","product_authority"))
+        second_path = joinpath(proposal_root,"proposal-000002.json")
+        other = deepcopy(proposal)
+        other["F"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in fkeys)
+        open(io->JSON.print(io,other),second_path,"w")
+        full_family = Proposal.propose("fusion",domain_path,proposal_root,2)
+        @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
+        candidate["body"]["proposal_bindings"] = [Dict("solver_index"=>i) for i in 1:2]
+        candidate["body"]["quotient_claim"] = full_family["quotient_claim"]
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(domain_path,candidate_path,proposal_root)["outcome"] == "PROVED"
+        pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(domain_path,candidate_path,proposal_root)["outcome"] != "PROVED"
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,1)
+        empty!(other["F"])
+        open(io->JSON.print(io,other),second_path,"w")
+        @test Proposal.propose("fusion",domain_path,proposal_root,2)["execution_outcome"] == "UNRESOLVED"
+        open(io->JSON.print(io,proposal),second_path,"w")
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,2)
     end
 end
 

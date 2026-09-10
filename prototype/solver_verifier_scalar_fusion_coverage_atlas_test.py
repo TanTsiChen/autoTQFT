@@ -70,7 +70,8 @@ def _run_ring(domain_raw, run_directory, environment):
     if completed.returncode != 0:
         raise AssertionError(
             "Vec(Z2) full-atlas producer failed: " +
-            (completed.stdout or completed.stderr).strip())
+            "stdout:\n" + completed.stdout.strip() +
+            "\nstderr:\n" + completed.stderr.strip())
     result = json.load(open(
         os.path.join(run_directory, "ring_result.json"),
         encoding="utf-8"))

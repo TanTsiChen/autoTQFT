@@ -180,14 +180,31 @@ def main():
                 changed_lineage["body"])
             _must_fail(lambda: IDENTITY._validate_document(changed_lineage))
 
+            original_binding = IDENTITY._implementation_binding
+            def unavailable_source():
+                raise IDENTITY.CausalSurvivorIdentityUnavailable("retired source")
+            IDENTITY._implementation_binding = unavailable_source
+            try:
+                assert IDENTITY._validate_document(document) == document
+                _must_raise_exact(lambda: IDENTITY.validate_immediate_result(result),
+                    IDENTITY.CausalSurvivorIdentityUnavailable)
+            finally:
+                IDENTITY._implementation_binding = original_binding
+            for field, value in (("file", "../outside.py"), ("file", "/outside.py"),
+                    ("byte_length", True), ("byte_length", -1), ("sha256", "x" * 64)):
+                damaged = copy.deepcopy(document)
+                damaged["body"]["implementation"]["files"][0][field] = value
+                damaged["result_id"] = IDENTITY._result_id(damaged["body"])
+                _must_fail(lambda: IDENTITY._validate_document(damaged))
+
             original_run = IDENTITY.subprocess.run
             try:
                 IDENTITY.subprocess.run = lambda *_args, **_kwargs: (
                     types.SimpleNamespace(
                         returncode=7, stdout="", stderr="worker stopped"))
                 _must_raise_exact(
-                    lambda: IDENTITY._run_kernel(
-                        b"{}", dict(os.environ)),
+                    lambda: IDENTITY.resolve_braided_survivor_identity(
+                        fusion, braided, environment=dict(os.environ)),
                     IDENTITY.CausalSurvivorIdentityUnavailable)
             finally:
                 IDENTITY.subprocess.run = original_run
@@ -221,7 +238,8 @@ def main():
     driver = open(IDENTITY.JULIA_DRIVER, encoding="utf-8").read()
     assert "_certify_scalar_fusion_loaded" not in driver
     assert "_certify_scalar_braided_loaded" not in driver
-    assert "ScalarOrbitIdentity.braided_orbit_fields" in driver
+    assert "ScalarIdentity.braided_orbit_batch" in driver
+    assert "Spine.jl" not in driver and "Solve.jl" not in driver
     print(
         "solver_verifier_causal_survivor_identity_test: one archive-qualified "
         "F-to-R survivor produced one exact scalar SP2 identity without "

@@ -215,7 +215,9 @@ def main() -> int:
         assert report["analyses"]["heartbeat_only"]["analysis_state"] == \
             "NO_NATIVE_OBSERVATIONS"
         estimate = report["analyses"]["batch16"]["empirical_eta"]
-        assert estimate["estimate_kind"] == "EMPIRICAL_SAME_CONFIGURATION"
+        assert estimate["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
+        assert estimate["eta_seconds"] is None
+        assert estimate["confidence"] == "NONE"
         assert estimate["matching_terminal_sample_count"] == 1
         assert estimate["completion_fraction"] is None
 

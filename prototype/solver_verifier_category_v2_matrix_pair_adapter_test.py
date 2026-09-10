@@ -16,6 +16,7 @@ import pickle
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
@@ -59,6 +60,26 @@ def structural_controls():
     candidate_validity = _reference("candidate-validity")
     reference_validity = _reference("reference-validity")
     support = _reference("nonterminal-support")
+
+    # Selecting the cheaper proved-parent mode requires the complete pair
+    # binding. Reject a half-specified mode before reading or running anything.
+    with patch.object(MATRIX_PAIR, "_hash_path") as hashed, \
+            patch.object(MATRIX_PAIR.subprocess, "run") as launched:
+        for pair_path, pair_reference in (("pair.json", None), (None, support)):
+            try:
+                MATRIX_PAIR.observe_fresh_terminal_replay(
+                    candidate_path="candidate.json", candidate_reference=candidate,
+                    reference_path="reference.json", reference_reference=reference,
+                    profile="fusion_category", result_path="result.json",
+                    result_reference=support, julia_bin="julia", julia_project="jl",
+                    proved_parent_pair_path=pair_path,
+                    proved_parent_pair_reference=pair_reference)
+            except MATRIX_PAIR.MatrixPairAdapterRejected as exc:
+                assert "both pair path and reference" in str(exc)
+            else:
+                raise AssertionError("half-specified proved-parent mode accepted")
+        hashed.assert_not_called()
+        launched.assert_not_called()
 
     indeterminate = MATRIX_PAIR.record_indeterminate_pair(
         candidate_reference=candidate,
@@ -266,6 +287,9 @@ def julia_controls():
         finally:
             MATRIX_PAIR.subprocess.run = original_run
         assert len(replay_launches) == 1
+        assert type(observation) is MATRIX_PAIR.MatrixPairReplayObservation
+        assert replay_launches[0][-5:-1] == (
+            FIXTURE, reference_path, "fusion_category", result_path)
         original_candidate_id = candidate_reference["artifact_id"]
         candidate_reference["artifact_id"] = "mutated-caller-owned-reference"
         rejects(lambda: copy.copy(observation), "copied replay observation")
@@ -322,6 +346,9 @@ def julia_controls():
             receipt_raw
         ).hexdigest()
         receipt_document = json.loads(receipt_raw.decode("utf-8"))
+        assert MATRIX_PAIR.loads_replay_receipt_artifact(receipt_raw) == receipt_document
+        rejects(lambda: MATRIX_PAIR.loads_proved_parent_replay_receipt_artifact(
+            receipt_raw), "standalone replay read as proved-parent evidence")
         assert receipt_document["replay_state"] == (
             "EXACT_TERMINAL_REPLAY_VALID"
         )

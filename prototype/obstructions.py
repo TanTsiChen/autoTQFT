@@ -1,10 +1,14 @@
-"""Cheap obstructions to a braided/modular categorification (prototype).
+"""Target-scoped cheap obstructions to categorification (prototype).
 
 Phase-1 cheap tier of the certificate cascade (ADR 0006): rigorous NECESSARY
 conditions that rule out a braided (hence modular) categorification of a fusion
 ring WITHOUT the expensive pentagon/hexagon solve. A failed condition is a cheap
 non-existence certificate; passing every condition is NOT existence -- only the
 absence of a cheap obstruction.
+
+The explicit ``fusion`` target uses only conditions necessary for any fusion
+categorification. Commutativity is retained as a diagnostic, not a fusion
+obstruction. Every result names its target; the original default is braided.
 
 Each condition records its trust basis (the theorem it rests on), per ADR 0006 §3:
 a structural condition we prove directly is more self-contained than one resting
@@ -34,11 +38,12 @@ NO_CHEAP_OBSTRUCTION = "NO_CHEAP_OBSTRUCTION"
 UNRESOLVED = "UNRESOLVED"
 INPUT_INVALID = "INPUT_INVALID"
 INPUT_INCOMPLETE = "INPUT_INCOMPLETE"
+TARGETS = ("fusion", "braided", "modular")
 
 
-def _res(outcome, detail, conditions):
+def _res(outcome, detail, conditions, target):
     return {"outcome": outcome, "profile": PROFILE, "detail": detail,
-            "conditions": conditions}
+            "conditions": conditions, "target": target}
 
 
 def _quantum_dims(labels, unit, Nc):
@@ -253,12 +258,19 @@ def validate_d_number_certificate(x, certificate):
     return all(check["divisible"] for check in expected_checks)
 
 
-def check(spec):
+def check(spec, *, target="braided"):
+    """Keep both diagnostics; only target-necessary conditions can obstruct.
+
+    The default retains the original braided question. In particular, a
+    noncommutative fusion ring is not obstructed for the fusion target.
+    """
+    if target not in TARGETS:
+        raise ValueError("unknown categorification target")
     br = VBR.check(spec)
     if br["outcome"] in (VBR.INPUT_INVALID, VBR.INPUT_INCOMPLETE):
-        return _res(br["outcome"], "not a valid based ring: " + br["detail"], [])
+        return _res(br["outcome"], "not a valid based ring: " + br["detail"], [], target)
     if br["outcome"] == VBR.DISPROVED:
-        return _res(INPUT_INVALID, "not a valid based ring: " + br["detail"], [])
+        return _res(INPUT_INVALID, "not a valid based ring: " + br["detail"], [], target)
 
     labels = spec["basis_labels"]
     unit = spec["unit_label"]
@@ -306,12 +318,13 @@ def check(spec):
                            "fpdim": str(FPdim),
                            "certificate": certificate})
 
-    failed = [c for c in conditions if c["passed"] is False]
+    required = conditions[1:] if target == "fusion" else conditions
+    failed = [c for c in required if c["passed"] is False]
     if failed:
         return _res(OBSTRUCTED,
-                    "no braided/modular categorification: " + failed[0]["name"] + " fails",
-                    conditions)
-    if any(c["passed"] is None for c in conditions):
-        return _res(UNRESOLVED, "a cheap condition could not be decided", conditions)
+                    "no " + target + " categorification: " + failed[0]["name"] + " fails",
+                    conditions, target)
+    if any(c["passed"] is None for c in required):
+        return _res(UNRESOLVED, "a cheap condition could not be decided", conditions, target)
     return _res(NO_CHEAP_OBSTRUCTION, "no cheap obstruction found (not a proof of existence)",
-                conditions)
+                conditions, target)

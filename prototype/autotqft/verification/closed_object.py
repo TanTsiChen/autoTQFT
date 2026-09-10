@@ -8,7 +8,7 @@ native kernels; neither selects unknown coordinates or invokes a solver.
 import argparse
 import hashlib
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import stat
 import subprocess
 import tempfile
@@ -100,9 +100,9 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _component_reference(relative, raw):
+def _component_binding(relative, digest):
     logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-closed-object-component@v1", relative, _sha256(raw)]))
+        "autotqft-closed-object-component@v1", relative, digest]))
     suffix = relative.rsplit(".", 1)[-1]
     artifact_schema = (
         "julia-source@v1" if suffix == "jl" else
@@ -115,9 +115,14 @@ def _component_reference(relative, raw):
         "implementation-source@v1")
     media_type = (
         "application/json" if suffix == "json" else "text/plain")
-    return REFERENCE.build(
+    return (
         "closed-object-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
+        artifact_schema, media_type)
+
+
+def _component_reference(relative, raw):
+    identity, schema, media = _component_binding(relative, _sha256(raw))
+    return REFERENCE.build(identity, schema, raw, media_type=media)
 
 
 def _implementation_snapshot(*, scalar_only=False):
@@ -171,6 +176,39 @@ def _implementation_document(rows, *, scalar_only=False):
         [row["artifact"] for row in rows],
         key=lambda reference: reference["artifact_id"])
     return document, raw, reference, closure
+
+
+def loads_recorded_implementation(raw, *, scalar_only=None):
+    """Check the recorded contract, not a fingerprint of today's source files."""
+    document = CI.loads_canonical_document(raw, "closed-object implementation")
+    body = document.get("body", {})
+    if not isinstance(body, dict) or body.get("implementation_profile") not in _IMPLEMENTATION_PROFILES.values():
+        raise ClosedObjectRejected("retained implementation profile is unknown")
+    observed_scalar = body["implementation_profile"] == _IMPLEMENTATION_PROFILES[True]
+    if scalar_only is not None and (type(scalar_only) is not bool or scalar_only != observed_scalar):
+        raise ClosedObjectRejected("retained implementation uses a different verifier profile")
+    rows = body.get("components")
+    if not isinstance(rows, list) or not rows:
+        raise ClosedObjectRejected("retained implementation has no component closure")
+    names, identities = set(), set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"logical_name", "artifact"}:
+            raise ClosedObjectRejected("retained implementation component is malformed")
+        name = row["logical_name"]
+        if (not isinstance(name, str) or not name or name in names or
+                PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or
+                PurePosixPath(name).as_posix() != name or "\\" in name):
+            raise ClosedObjectRejected("retained implementation logical name is invalid")
+        reference = REFERENCE.validate(row["artifact"])
+        if (reference["artifact_id"] in identities or
+                (reference["artifact_id"], reference["artifact_schema"], reference["media_type"]) !=
+                _component_binding(name, reference["sha256"])):
+            raise ClosedObjectRejected("retained implementation component binding changed")
+        names.add(name)
+        identities.add(reference["artifact_id"])
+    if _implementation_document(rows, scalar_only=observed_scalar)[1] != raw:
+        raise ClosedObjectRejected("retained implementation contract changed")
+    return document
 
 
 def implementation_failure(profile, detail):
@@ -572,7 +610,7 @@ def _receipt_artifact_references(receipt):
     return references
 
 
-def _resolve_recorded_execution(receipt_raw, read_artifact):
+def resolve_recorded_execution(receipt_raw, read_artifact):
     """Resolve recorded evidence; do not rerun algebra or grant new authority."""
     receipt = RECEIPT.loads_exact_document(receipt_raw)
     if receipt["schema"] != RECEIPT.SCHEMA:
@@ -596,19 +634,15 @@ def _resolve_recorded_execution(receipt_raw, read_artifact):
     kernel_raw = artifacts[kernel_ref["artifact_id"]]
     kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
     implementation_raw = artifacts[body["implementation"]["artifact_id"]]
-    implementation = CI.loads_exact_json(implementation_raw.decode("utf-8"))
+    implementation = loads_recorded_implementation(implementation_raw)
     implementation_profile = implementation["body"]["implementation_profile"]
-    if implementation_profile not in _IMPLEMENTATION_PROFILES.values():
-        raise ClosedObjectRejected("retained implementation profile is unknown")
     scalar_only = implementation_profile == _IMPLEMENTATION_PROFILES[True]
     validate_proof(receipt_raw, kernel_raw, kernel["categorical_profile"], scalar_only=scalar_only)
     rows = implementation["body"]["components"]
-    expected_document, expected_raw, expected_reference, expected_closure = _implementation_document(rows, scalar_only=scalar_only)
-    if (expected_document != implementation or expected_raw != implementation_raw or
-            expected_reference != body["implementation"] or expected_closure != body["component_closure"] or
-            len({row["logical_name"] for row in rows}) != len(rows) or
-            any(row["artifact"] != _component_reference(
-                row["logical_name"], artifacts[row["artifact"]["artifact_id"]]) for row in rows)):
+    expected_reference = REFERENCE.build(
+        implementation["implementation_id"], IMPLEMENTATION_SCHEMA, implementation_raw)
+    expected_closure = sorted([row["artifact"] for row in rows], key=lambda ref: ref["artifact_id"])
+    if expected_reference != body["implementation"] or expected_closure != body["component_closure"]:
         raise ClosedObjectRejected("retained implementation closure changed")
     artifacts[receipt["receipt_id"]] = receipt_raw
     return ClosedObjectExecution(receipt_raw, artifacts)
@@ -621,7 +655,7 @@ def persist_closed_execution(execution, output_root):
     outcomes remain the recorded outcomes. A partial directory is not resumable.
     """
     receipt_raw = execution.artifact_bytes(execution.receipt["receipt_id"])
-    resolved = _resolve_recorded_execution(
+    resolved = resolve_recorded_execution(
         receipt_raw, lambda reference: execution.artifact_bytes(reference["artifact_id"]))
     if resolved.artifact_ids != execution.artifact_ids:
         raise ClosedObjectRejected("execution contains unbound extra artifacts")
@@ -668,7 +702,7 @@ def reopen_closed_execution(output_root):
             raise ClosedObjectRejected("retained leaf changed during read")
         return raw
 
-    execution = _resolve_recorded_execution(read_leaf("RECEIPT.json"),
+    execution = resolve_recorded_execution(read_leaf("RECEIPT.json"),
         lambda reference: read_leaf(reference["sha256"] + ".bin"))
     expected = {"RECEIPT.json"} | {
         reference["sha256"] + ".bin"

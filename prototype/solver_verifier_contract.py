@@ -288,6 +288,108 @@ def artifact_reference(
     return _validate_artifact_reference(reference)
 
 
+def source_component_reference(relative, raw, *, profile):
+    """Bind a logical source component using the caller's existing ID domain."""
+    digest = _sha256(CI.canonical_bytes([
+        "autotqft-" + profile + "-component@v1", relative, _sha256(raw)]))
+    suffix = relative.rsplit(".", 1)[-1]
+    schema = (
+        "julia-source@v1" if suffix == "jl" else
+        "json-schema-source@v1" if suffix == "json" and (
+            "/schemas/" in relative or relative.endswith(".schema.json")) else
+        "json-document-source@v1" if suffix == "json" else
+        "python-source@v1" if suffix == "py" else "implementation-source@v1")
+    return artifact_reference(
+        profile + "-component-sha256-" + digest, schema, raw,
+        media_type="application/json" if suffix == "json" else "text/plain")
+
+
+class ReceiptEvidence:
+    """Process-local frozen receipt bytes, not scientific or execution authority.
+
+    Each source yields (artifact_id, bytes) pairs; repeated IDs require byte
+    equality. Consumers must still validate their exact proposition, complete
+    subject, parents and kernel. This class does not replay or persist evidence.
+    """
+
+    __slots__ = ("_receipt_raw", "_artifact_bytes")
+
+    def __init__(self, receipt, *artifact_sources):
+        validate_verification_receipt(receipt)
+        self._receipt_raw = CI.canonical_bytes(receipt)
+        self._artifact_bytes = {receipt["receipt_id"]: self._receipt_raw}
+        for source in artifact_sources:
+            for artifact_id, raw in source:
+                if (not isinstance(artifact_id, str) or
+                        not _ARTIFACT_ID.fullmatch(artifact_id) or
+                        not isinstance(raw, bytes)):
+                    raise ExecutionContractRejected(
+                        "receipt evidence requires artifact IDs and frozen bytes")
+                prior = self._artifact_bytes.get(artifact_id)
+                if prior is not None and prior != raw:
+                    raise ExecutionContractRejected(
+                        "receipt evidence artifact collision has unequal bytes")
+                self._artifact_bytes[artifact_id] = raw
+
+    def __reduce__(self):
+        raise TypeError("receipt evidence is process-local")
+
+    def __reduce_ex__(self, _protocol):
+        raise TypeError("receipt evidence is process-local")
+
+    def __copy__(self):
+        raise TypeError("receipt evidence cannot be copied")
+
+    def __deepcopy__(self, _memo):
+        raise TypeError("receipt evidence cannot be copied")
+
+    @property
+    def receipt(self):
+        return loads_exact_document(self._receipt_raw)
+
+    @property
+    def artifact_ids(self):
+        return tuple(sorted(self._artifact_bytes))
+
+    def artifact_bytes(self, artifact_id):
+        try:
+            return self._artifact_bytes[artifact_id]
+        except KeyError as exc:
+            raise ExecutionContractRejected(
+                "artifact is outside this receipt evidence") from exc
+
+
+def recorded_kernel(receipt, read_artifact, *, schema):
+    """Read the one selected kernel and join its outcome to its recorded receipt.
+
+    No execution or current-source lookup occurs. The scientific consumer must
+    still validate this kernel's exact profile and mathematical accounting.
+    """
+    validate_verification_receipt(receipt)
+    references = {}
+    for row in receipt["body"]["execution_trace"]:
+        for ref in row["evidence_artifacts"]:
+            if ref["artifact_schema"] != schema:
+                continue
+            key = ref["artifact_id"]
+            if key in references and references[key] != ref:
+                raise ExecutionContractRejected("recorded kernel has conflicting references")
+            references[key] = ref
+    if len(references) != 1:
+        raise ExecutionContractRejected("receipt must name exactly one selected kernel")
+    ref = next(iter(references.values()))
+    raw = read_artifact(ref["artifact_id"])
+    if artifact_reference(ref["artifact_id"], schema, raw,
+            media_type=ref["media_type"]) != ref:
+        raise ExecutionContractRejected("recorded kernel bytes differ from their reference")
+    kernel = CI.loads_exact_json(raw.decode("utf-8"))
+    if (not isinstance(kernel, dict) or CI.canonical_bytes(kernel) != raw or
+            kernel.get("schema") != schema or
+            kernel.get("outcome") != receipt["body"]["outcome"]):
+        raise ExecutionContractRejected("recorded kernel contradicts its receipt")
+    return kernel
+
+
 def document_reference(document):
     """Return a portable byte binding after validating a contract document."""
     validate_document(document)

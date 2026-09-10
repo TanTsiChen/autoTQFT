@@ -266,6 +266,17 @@ def main():
         [BATCH.PRIMARY_ROUTE["scalar@v1"]] * 4 +
         [BATCH.PRIMARY_ROUTE["UNKNOWN"]])
     primary_batch = _batch_document(primary[0])
+    assert BATCH.validate_kernel_batch(
+        primary_batch, "primary", tuple(primary_items), "fusion_category") == primary_batch
+    rejects(lambda: BATCH.validate_kernel_batch(
+        primary_batch, "primary", tuple(primary_items), "fusion_category",
+        persistent_worker=True), "a one-shot result selected as persistent")
+    for field in ("item_count", "result_count"):
+        changed = copy.deepcopy(primary_batch)
+        changed[field] = float(changed[field])
+        rejects(lambda: BATCH.validate_kernel_batch(
+            changed, "primary", tuple(primary_items), "fusion_category"),
+            "a non-integer occurrence count")
     assert all(_batch_document(row) == primary_batch for row in primary)
     assert primary_batch["item_ids"] == [
         reference["artifact_id"] for reference, _raw in primary_items]
@@ -290,7 +301,7 @@ def main():
     # per-item evaluation-accounting disagreement has the same disposition.
     malformed_row = copy.deepcopy(primary_batch)
     del malformed_row["results"][0]["kernel"]["outcome"]
-    poisoned = BATCH._validate_batch(
+    poisoned = BATCH.validate_kernel_batch(
         malformed_row, "primary", tuple(primary_items), "fusion_category")
     assert [row["kernel"]["outcome"] for row in poisoned["results"]] == [
         "IMPLEMENTATION_FAILURE"] * len(primary_items)
@@ -318,7 +329,7 @@ def main():
     bad_count = copy.deepcopy(primary_batch)
     bad_count["diagnostics"][
         "fusion_presentation_evaluation_count"] -= 1
-    poisoned_count = BATCH._validate_batch(
+    poisoned_count = BATCH.validate_kernel_batch(
         bad_count, "primary", tuple(primary_items), "fusion_category")
     assert [
         row["kernel"]["outcome"]

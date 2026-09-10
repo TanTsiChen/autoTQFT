@@ -79,6 +79,7 @@ function _message(event, elapsed_nanoseconds)
             (:residual_cache_entries, "residual_cache_entries"),
             (:residual_cache_saturated,
              "residual_cache_saturated"),
+            (:scalar_nonzero_checks, "scalar_nonzero_checks"),
             (:exact_isometry_attempts, "exact_isometry_attempts"),
             (:exact_isometry_certificates,
              "exact_isometry_certificates"),
@@ -169,7 +170,10 @@ function _verifier_progress_callback(
         emit = true
         if state == "STARTED"
             phase_state[phase] = (now, observed_initial_interval_ns)
-        elseif state == "OBSERVED"
+        elseif state == "OBSERVED" &&
+                _optional(event, :observation_paced, false) !== true
+            # Already-paced producer events must not undergo a second backoff.
+            # This internal hint is not part of the serialized progress record.
             prior = get(phase_state, phase, nothing)
             if prior === nothing
                 phase_state[phase] = (now, observed_initial_interval_ns)

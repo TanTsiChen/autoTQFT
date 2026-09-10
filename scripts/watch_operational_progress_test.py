@@ -47,6 +47,23 @@ def main() -> int:
     raw = _raw()
     event = WATCH.parse_event(WATCH.PREFIX + raw + b"\n")
     assert event is not None
+    terminal = {
+        "fresh_verification_executed": True,
+        "identity_executed": False,
+        "outcome": "IMPLEMENTATION_FAILURE",
+        "recorded_complete_closure_reopened": True,
+        "release_authority": False,
+    }
+    terminal_raw = json.dumps(
+        terminal, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+    assert WATCH.parse_event(terminal_raw) is None
+    _reject(WATCH.PREFIX + terminal_raw)
+    _reject(_raw(schema="changed-progress-schema") + b"\n")
+    incomplete_event = json.loads(raw)
+    del incomplete_event["schema"]
+    _reject(json.dumps(incomplete_event, sort_keys=True,
+                       separators=(",", ":")).encode() + b"\n")
+    assert WATCH.parse_event(raw + b"\n") == event
     legacy_event = json.loads(raw)
     del legacy_event["elapsed_nanoseconds"]
     legacy_raw = json.dumps(

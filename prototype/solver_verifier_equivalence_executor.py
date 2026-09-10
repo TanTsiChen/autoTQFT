@@ -20,7 +20,7 @@ import jsonschema
 
 import canonical_identity as CI
 import candidate_equivalence as EQUIVALENCE
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 

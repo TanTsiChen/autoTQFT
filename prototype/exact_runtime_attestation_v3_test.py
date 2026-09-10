@@ -6,7 +6,7 @@ import os
 
 import jsonschema
 
-import exact_runtime_attestation as V1
+from autotqft.backends import exact_runtime as V1
 import exact_runtime_attestation_v3 as V3
 
 

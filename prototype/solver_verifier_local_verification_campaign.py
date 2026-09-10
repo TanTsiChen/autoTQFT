@@ -15,7 +15,7 @@ import tempfile
 import time
 
 import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_batch as LOCAL
@@ -25,10 +25,6 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 CAMPAIGN_COMMAND_SCHEMA = (
     "scientific-local-verification-campaign-command@v1-candidate")
-CAMPAIGN_BATCH_SCHEMA = (
-    "scientific-local-verification-campaign-batch@v1-candidate")
-CAMPAIGN_BATCH_SCOPE = (
-    "one_immutable_batch_in_one_bound_persistent_exact_worker")
 IMPLEMENTATION_SCHEMA = (
     "scientific-local-verification-campaign-implementation@v1-candidate")
 IMPLEMENTATION_AUTHORITY = (
@@ -47,24 +43,6 @@ _COMPONENT_FILES = tuple(dict.fromkeys((
 _SNAPSHOT_FILES = tuple(dict.fromkeys((
     *LOCAL._JULIA_SNAPSHOT_FILES, _DRIVER_RELATIVE,
 )))
-_DIAGNOSTIC_FIELDS = {
-    "exact_n_domain_count", "based_ring_evaluation_count",
-    "fusion_presentation_evaluation_count",
-    "braided_presentation_evaluation_count", "parent_load_count",
-    "worker_runtime_binding_consumed", "shared_process_campaign_worker",
-    "fresh_process_per_batch", "independent_replay_shared",
-    "validated_campaign_result_completed",
-}
-_BOOLEAN_DIAGNOSTIC_FIELDS = {
-    "worker_runtime_binding_consumed", "shared_process_campaign_worker",
-    "fresh_process_per_batch", "independent_replay_shared",
-    "validated_campaign_result_completed",
-}
-_SCIENTIFIC_COUNTER_FIELDS = (
-    "exact_n_domain_count", "based_ring_evaluation_count",
-    "fusion_presentation_evaluation_count",
-    "braided_presentation_evaluation_count", "parent_load_count",
-)
 _TELEMETRY_INTEGER_FIELDS = {
     "implementation_snapshot_count",
     "implementation_snapshot_elapsed_ns",
@@ -102,7 +80,7 @@ _TELEMETRY_INTEGER_FIELDS = {
     "explicit_fsync_count",
     "worker_protocol_log_line_count",
     "worker_poison_count",
-    *["scientific_" + field for field in _SCIENTIFIC_COUNTER_FIELDS],
+    *["scientific_" + field for field in LOCAL.SCIENTIFIC_COUNTER_FIELDS],
 }
 
 
@@ -167,8 +145,8 @@ def _implementation_snapshot():
         "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
         "components": rows,
         "one_implementation_snapshot_per_worker": True,
-        "runtime_observations_per_worker": 2,
-        "one_runtime_observation_per_verifier_context": True,
+        "runtime_observations_per_worker": 1,
+        "one_runtime_observation_per_verifier_context": False,
         "one_julia_process_per_worker": True,
         "multiple_separately_bound_immutable_batches": True,
         "fresh_process_per_batch": False,
@@ -226,78 +204,6 @@ def _launch_worker(arguments, *, environment):
         text=True, encoding="utf-8", bufsize=1)
 
 
-def _adapt_for_existing_scientific_validator(document):
-    legacy = _copy_exact(document)
-    diagnostics = legacy["diagnostics"]
-    legacy["schema"] = LOCAL.BATCH_SCHEMA
-    legacy["scope"] = LOCAL.BATCH_SCOPE
-    legacy["diagnostics"] = {
-        "kernel_process_launch_attempt_count": 1,
-        "kernel_process_started_count": 1,
-        "runtime_attestation_observation_count": 1,
-        "kernel_runtime_binding_validation_count": 1,
-        "exact_n_domain_count": diagnostics["exact_n_domain_count"],
-        "based_ring_evaluation_count":
-            diagnostics["based_ring_evaluation_count"],
-        "fusion_presentation_evaluation_count":
-            diagnostics["fusion_presentation_evaluation_count"],
-        "braided_presentation_evaluation_count":
-            diagnostics["braided_presentation_evaluation_count"],
-        "parent_load_count": diagnostics["parent_load_count"],
-        "shared_process_local_batch": True,
-        "fresh_process_per_item": False,
-        "independent_replay_shared": False,
-        "validated_kernel_result_completed": True,
-    }
-    return legacy
-
-
-def _validate_campaign_batch(
-        document, mode, items, categorical_profile, *,
-        parent_raw=None, parent_receipt_raw=None):
-    required = {
-        "schema", "scope", "mode", "item_ids", "item_count",
-        "result_count", "results", "parent_sha256",
-        "parent_receipt_sha256", "diagnostics", *LOCAL._FALSE_BATCH_FIELDS,
-    }
-    if not isinstance(document, dict) or set(document) != required:
-        raise LocalVerificationCampaignRejected(
-            "persistent worker batch fields changed")
-    diagnostics = document["diagnostics"]
-    if (
-            document["schema"] != CAMPAIGN_BATCH_SCHEMA or
-            document["scope"] != CAMPAIGN_BATCH_SCOPE or
-            not isinstance(diagnostics, dict) or
-            set(diagnostics) != _DIAGNOSTIC_FIELDS or
-            diagnostics["worker_runtime_binding_consumed"] is not True or
-            diagnostics["shared_process_campaign_worker"] is not True or
-            diagnostics["fresh_process_per_batch"] is not False or
-            diagnostics["independent_replay_shared"] is not False or
-            diagnostics["validated_campaign_result_completed"] is not True):
-        raise LocalVerificationCampaignRejected(
-            "persistent worker batch scope or topology changed")
-    integer_fields = _DIAGNOSTIC_FIELDS - _BOOLEAN_DIAGNOSTIC_FIELDS
-    if any(
-            type(diagnostics[field]) is not int or diagnostics[field] < 0
-            for field in integer_fields):
-        raise LocalVerificationCampaignRejected(
-            "persistent worker batch count is invalid")
-    legacy = _adapt_for_existing_scientific_validator(document)
-    try:
-        validated = LOCAL._validate_batch(
-            legacy, mode, items, categorical_profile,
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise LocalVerificationCampaignRejected(
-            "persistent worker batch failed exact scientific validation") from exc
-    if not validated["diagnostics"]["validated_kernel_result_completed"]:
-        raise LocalVerificationCampaignRejected(
-            "persistent worker emitted a poisoned shared-process result")
-    normalized = _copy_exact(document)
-    normalized["results"] = validated["results"]
-    return normalized
-
-
 class LocalVerificationCampaignSession:
     """One content-bound persistent exact C1/C4/C5 verifier worker."""
 
@@ -328,18 +234,19 @@ class LocalVerificationCampaignSession:
             self._runtime_references = {}
             self._runtime_raws = {}
             started = time.perf_counter_ns()
+            observed = RUNTIME.observe(
+                self._environment, observation_context=LOCAL.PRIMARY_CONTEXT,
+                operational_timeout_seconds=None, repo=_REPO)
+            self._telemetry["runtime_observation_count"] = 1
+            self._telemetry["runtime_attestation_process_launch_count"] = 1
             for runtime_mode, context in (
                     ("primary", LOCAL.PRIMARY_CONTEXT),
                     ("braided_child", LOCAL.CHILD_CONTEXT)):
-                runtime = RUNTIME.observe(
-                    self._environment, observation_context=context,
-                    operational_timeout_seconds=None, repo=_REPO)
+                runtime = RUNTIME.bind_observation(observed["body"], context)
+                RUNTIME.validate_live(runtime, repo=_REPO, expected_context=context)
                 reference, raw = LOCAL._runtime_reference(runtime)
                 self._runtime_references[runtime_mode] = reference
                 self._runtime_raws[runtime_mode] = raw
-                self._telemetry["runtime_observation_count"] += 1
-                self._telemetry[
-                    "runtime_attestation_process_launch_count"] += 1
             self._telemetry["runtime_observation_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._temporary = tempfile.TemporaryDirectory(
@@ -562,19 +469,19 @@ class LocalVerificationCampaignSession:
             mode, items, categorical_profile,
             parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
         try:
-            batch = _validate_campaign_batch(
+            batch = LOCAL.validate_kernel_batch(
                 emitted, mode, items, categorical_profile,
                 parent_raw=parent_raw,
-                parent_receipt_raw=parent_receipt_raw)
-        except LocalVerificationCampaignRejected as exc:
+                parent_receipt_raw=parent_receipt_raw, persistent_worker=True)
+        except (KeyError, TypeError, ValueError) as exc:
             self._poison(
                 "persistent exact worker emitted an invalid batch", exc)
         batch_raw = CI.canonical_bytes(batch)
         batch_reference = CONTRACT.artifact_reference(
             "local-verification-campaign-batch-sha256-" +
-            _sha256(batch_raw), CAMPAIGN_BATCH_SCHEMA, batch_raw)
+            _sha256(batch_raw), LOCAL.CAMPAIGN_BATCH_SCHEMA, batch_raw)
         diagnostics = batch["diagnostics"]
-        for field in _SCIENTIFIC_COUNTER_FIELDS:
+        for field in LOCAL.SCIENTIFIC_COUNTER_FIELDS:
             self._telemetry["scientific_" + field] += diagnostics[field]
         for row in batch["results"]:
             self._telemetry["result_outcome_counts"][

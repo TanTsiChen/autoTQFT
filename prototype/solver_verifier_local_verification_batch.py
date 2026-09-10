@@ -14,7 +14,7 @@ import subprocess
 import tempfile
 
 import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
@@ -27,6 +27,10 @@ BATCH_SCHEMA = (
     "scientific-local-verification-batch-kernel@v1-candidate")
 BATCH_SCOPE = (
     "one_immutable_batch_one_process_item_scoped_exact_local_verification")
+CAMPAIGN_BATCH_SCHEMA = (
+    "scientific-local-verification-campaign-batch@v1-candidate")
+CAMPAIGN_BATCH_SCOPE = (
+    "one_immutable_batch_in_one_bound_persistent_exact_worker")
 IMPLEMENTATION_SCHEMA = (
     "scientific-local-verification-batch-implementation@v1-candidate")
 IMPLEMENTATION_AUTHORITY = (
@@ -67,7 +71,6 @@ _COMPONENT_FILES = (
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
-    "prototype/exact_runtime_attestation.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     _DRIVER_RELATIVE,
@@ -105,6 +108,18 @@ _DIAGNOSTIC_FIELDS = {
     "braided_presentation_evaluation_count", "parent_load_count",
     "shared_process_local_batch", "fresh_process_per_item",
     "independent_replay_shared", "validated_kernel_result_completed",
+}
+SCIENTIFIC_COUNTER_FIELDS = (
+    "exact_n_domain_count", "based_ring_evaluation_count",
+    "fusion_presentation_evaluation_count",
+    "braided_presentation_evaluation_count", "parent_load_count",
+)
+_CAMPAIGN_BOOLEAN_DIAGNOSTICS = {
+    "worker_runtime_binding_consumed": True,
+    "shared_process_campaign_worker": True,
+    "fresh_process_per_batch": False,
+    "independent_replay_shared": False,
+    "validated_campaign_result_completed": True,
 }
 _EVALUATION_FIELDS = {
     "based_ring_c1_evaluated", "fusion_c4_evaluated",
@@ -448,9 +463,20 @@ def _run_kernel(
     return document
 
 
-def _validate_batch(
+def validate_kernel_batch(
         document, mode, items, categorical_profile, *,
-        parent_raw=None, parent_receipt_raw=None):
+        parent_raw=None, parent_receipt_raw=None, persistent_worker=False):
+    """Check the actual one-shot or persistent output without converting it.
+
+    The caller selects the transport contract; the returned document retains
+    that contract and its original process diagnostics. A poisoned one-shot
+    batch yields only implementation failures. A persistent protocol violation
+    raises so its session can poison the worker before any sibling is retained.
+    """
+    if (type(persistent_worker) is not bool or
+            mode not in {"primary", "braided_child"}):
+        raise LocalVerificationBatchRejected(
+            "local-verification batch transport or mode is invalid")
     required = {
         "schema", "scope", "mode", "item_ids", "item_count",
         "result_count", "results", "parent_sha256",
@@ -461,10 +487,14 @@ def _validate_batch(
             "local-verification batch kernel fields changed")
     expected_ids = [reference["artifact_id"] for reference, _raw in items]
     if (
-            document["schema"] != BATCH_SCHEMA or
-            document["scope"] != BATCH_SCOPE or
+            document["schema"] != (
+                CAMPAIGN_BATCH_SCHEMA if persistent_worker else BATCH_SCHEMA) or
+            document["scope"] != (
+                CAMPAIGN_BATCH_SCOPE if persistent_worker else BATCH_SCOPE) or
             document["mode"] != mode or
             document["item_ids"] != expected_ids or
+            type(document["item_count"]) is not int or
+            type(document["result_count"]) is not int or
             document["item_count"] != len(items) or
             document["result_count"] != len(items) or
             not isinstance(document["results"], list) or
@@ -474,41 +504,53 @@ def _validate_batch(
         raise LocalVerificationBatchRejected(
             "local-verification batch accounting or authority changed")
     diagnostics = document["diagnostics"]
-    if (
-            not isinstance(diagnostics, dict) or
-            set(diagnostics) != _DIAGNOSTIC_FIELDS or
-            diagnostics["kernel_process_launch_attempt_count"] not in {0, 1} or
-            diagnostics["kernel_process_started_count"] not in {0, 1} or
-            diagnostics["kernel_process_started_count"] >
-                diagnostics["kernel_process_launch_attempt_count"] or
-            diagnostics["runtime_attestation_observation_count"] != 1 or
-            diagnostics["shared_process_local_batch"] is not True or
-            diagnostics["fresh_process_per_item"] is not False or
-            diagnostics["independent_replay_shared"] is not False or
-            not isinstance(
-                diagnostics["validated_kernel_result_completed"], bool)):
-        raise LocalVerificationBatchRejected(
-            "local-verification batch execution diagnostics changed")
-    integer_fields = _DIAGNOSTIC_FIELDS - {
-        "shared_process_local_batch", "fresh_process_per_item",
-        "independent_replay_shared", "validated_kernel_result_completed",
-    }
+    if persistent_worker:
+        if (
+                not isinstance(diagnostics, dict) or
+                set(diagnostics) != set(SCIENTIFIC_COUNTER_FIELDS) | set(
+                    _CAMPAIGN_BOOLEAN_DIAGNOSTICS) or
+                any(diagnostics[field] is not expected
+                    for field, expected in _CAMPAIGN_BOOLEAN_DIAGNOSTICS.items())):
+            raise LocalVerificationBatchRejected(
+                "persistent worker batch scope or topology changed")
+        integer_fields = SCIENTIFIC_COUNTER_FIELDS
+        completed = True
+    else:
+        integer_fields = _DIAGNOSTIC_FIELDS - {
+            "shared_process_local_batch", "fresh_process_per_item",
+            "independent_replay_shared", "validated_kernel_result_completed",
+        }
+        if (
+                not isinstance(diagnostics, dict) or
+                set(diagnostics) != _DIAGNOSTIC_FIELDS or
+                diagnostics["kernel_process_launch_attempt_count"] not in {0, 1} or
+                diagnostics["kernel_process_started_count"] not in {0, 1} or
+                diagnostics["kernel_process_started_count"] >
+                    diagnostics["kernel_process_launch_attempt_count"] or
+                diagnostics["runtime_attestation_observation_count"] != 1 or
+                diagnostics["shared_process_local_batch"] is not True or
+                diagnostics["fresh_process_per_item"] is not False or
+                diagnostics["independent_replay_shared"] is not False or
+                not isinstance(
+                    diagnostics["validated_kernel_result_completed"], bool)):
+            raise LocalVerificationBatchRejected(
+                "local-verification batch execution diagnostics changed")
+        completed = diagnostics["validated_kernel_result_completed"]
+        if completed:
+            if (
+                    diagnostics["kernel_process_launch_attempt_count"] != 1 or
+                    diagnostics["kernel_process_started_count"] != 1 or
+                    diagnostics["kernel_runtime_binding_validation_count"] != 1):
+                raise LocalVerificationBatchRejected(
+                    "completed local batch did not validate runtime exactly once")
+        elif diagnostics["kernel_runtime_binding_validation_count"] != 0:
+            raise LocalVerificationBatchRejected(
+                "failed local batch claimed an authenticated kernel runtime binding")
     if any(
-            not isinstance(diagnostics[field], int) or
-            isinstance(diagnostics[field], bool) or diagnostics[field] < 0
+            type(diagnostics[field]) is not int or diagnostics[field] < 0
             for field in integer_fields):
         raise LocalVerificationBatchRejected(
             "local-verification batch diagnostic count is invalid")
-    if diagnostics["validated_kernel_result_completed"]:
-        if (
-                diagnostics["kernel_process_launch_attempt_count"] != 1 or
-                diagnostics["kernel_process_started_count"] != 1 or
-                diagnostics["kernel_runtime_binding_validation_count"] != 1):
-            raise LocalVerificationBatchRejected(
-                "completed local batch did not validate runtime exactly once")
-    elif diagnostics["kernel_runtime_binding_validation_count"] != 0:
-        raise LocalVerificationBatchRejected(
-            "failed local batch claimed an authenticated kernel runtime binding")
     if mode == "primary":
         if (
                 document["parent_sha256"] is not None or
@@ -527,9 +569,7 @@ def _validate_batch(
             document["parent_sha256"] != _sha256(parent_raw) or
             document["parent_receipt_sha256"] !=
                 _sha256(parent_receipt_raw) or
-            diagnostics["parent_load_count"] != (
-                1 if diagnostics[
-                    "validated_kernel_result_completed"] else 0) or
+            diagnostics["parent_load_count"] != (1 if completed else 0) or
             diagnostics["exact_n_domain_count"] != 0 or
             diagnostics["based_ring_evaluation_count"] != 0 or
             diagnostics["fusion_presentation_evaluation_count"] != 0 or
@@ -539,6 +579,8 @@ def _validate_batch(
             "braided-child local batch parent/C5 accounting changed")
 
     def poisoned_protocol(detail):
+        if persistent_worker:
+            raise LocalVerificationBatchRejected(detail)
         return _failure_batch(
             mode, items, categorical_profile, detail,
             parent_raw=parent_raw,
@@ -678,7 +720,7 @@ def _common_execution_state(
     emitted = _run_kernel(
         mode, items, categorical_profile, runtime, sources, clean,
         parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-    batch = _validate_batch(
+    batch = validate_kernel_batch(
         emitted, mode, items, categorical_profile,
         parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
     runtime_reference, runtime_raw = _runtime_reference(runtime)

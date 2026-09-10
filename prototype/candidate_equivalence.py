@@ -20,7 +20,7 @@ import jsonschema
 
 import db_schema as DBS
 import discovery_campaign as CAMPAIGN
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import theory_candidate as CANDIDATE
 
 
@@ -57,7 +57,8 @@ _IMPLEMENTATION_FILES = (
     "prototype/schemas/theory_candidate_v1.schema.json",
     "prototype/discovery_campaign.py",
     "prototype/theory_boundary_registry.json",
-    "prototype/exact_runtime_attestation.py",
+    "prototype/autotqft/backends/exact_runtime.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/jl/candidate_equivalence_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",

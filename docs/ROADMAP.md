@@ -32,6 +32,16 @@ equations. Symmetry and category lanes remain scientifically coequal; the
 symmetry lane is implemented first because it currently reaches complete data
 more cheaply.
 
+Complete outputs and exhaustive search coverage are different requirements.
+Every positive output must meet its full declared category/TQFT profile;
+finding and verifying such an output need not enumerate the surrounding domain.
+Unresolved R4 or another hard instance blocks only claims that actually depend
+on its computation or coverage proof. It does not gate LLM/symmetry search,
+other qualified category constructions, scoped external checks, or P1-R.
+Keep R4 method research scheduled, but do not make its success a prerequisite
+for trial-search milestones or mistake another route's witness for generic
+enumeration closure.
+
 ## Priority order
 
 1. **P0 screening is complete; use its selected boundaries.** The
@@ -57,56 +67,183 @@ more cheaply.
    A field-level proof is not a complete category or whole-record verdict.
    Keep the first unit bounded so it cannot displace P1-A or scheduled R4 work.
 3. **P1-A: develop the complete LLM-compatible symmetry search loop.** The
-   complete Z14 parent and P2-A calibration are closed. Fixed-branch
-   linear/quadratic completion is now implemented with complete source-input
-   controls. A fresh complete source-to-N/F-verifier-identity consumer now
-   returns on faithful exact source arithmetic, with the entire output and
-   scoped canonical tuple matching the previous reference. Its matched three
-   downstream stages take 4,324.890 versus 10,274.657 parent-monotonic seconds
-   in this observation; source generation is charged separately. The old 3-GiB
-   orbit target and the
-   constructor's old 12-GiB target are not blockers under the current
-   approximately 32 GB design budget with small controlled overruns.
-   Two source checks account for 66.14% of the original measured cold
-   cost; seed-generation speed alone is insufficient. Preserve both signs,
-   embeddings, zero strata and every original residual. Compare complete
-   outputs and whole-path cost; keep original benchmark outcomes as historical
-   evidence, not compulsory smaller-memory goals. Fix unnecessary computation
-   and poor mathematical scaling without delaying integration for a toy score.
-   The next model question must be outside the closed branch and exceed a
-   strong matched deterministic floor. Complete fusion N/F does not imply R.
+   complete Z14 parent and P2-A calibration are closed. Unified exact source
+   completion now resolves the four remaining systems and qualifies all 12
+   representative bases: six exclusions and two source vectors for each of
+   six surviving bases. These are not category counts. The selected new
+   `p1-q27-c2` root 1 now closes full N/F construction, ordinary verification
+   of every associator and pentagon, scoped source identity, retention and
+   no-algebra reopen. Its costs and exact denominator belong to
+   [status](../STATUS.md). Root 2 is not queued.
+
+   The next model question must lie outside the exhausted source domain and
+   offer a measurable completion or distinct-identity benefit beyond a strong
+   matched deterministic floor. It does not require compiling every source
+   first. The selected Z13 odd-order reduction now covers all six base orbits,
+   excludes four by exact norm contradictions and reduces the two survivors
+   to three-real-coordinate targets. The certified norm-linear relation is now
+   composed reversibly; every original residual and norm polynomial is
+   preserved, including coordinate-zero strata. The reduced norm system has
+   rank four, and its degree-three consequences give no further linear cut.
+   The existing source owner now combines the cubic constraints with those
+   norms into a six-quadratic basis and a reversible square-free quartic for
+   each remaining branch. Exact annihilators and rigorous interval exclusion
+   materialize four real source vectors per surviving representative, including
+   their actual conjugates. All-orbit and old-Z14 qualification passes. The
+   selected source's integrated rational-basis field transport now passes
+   strict write/reopen and rejection controls on all four roots, plus G0/G1.
+   The actual Cuntz coefficient extension and internal-progress preflight now
+   pass. The selected full N/F construction has returned; its ordinary
+   verifier was stopped after the measured field-factorization memory spike.
+   Qualify a complete checked arithmetic replacement before restarting
+   verification against those immutable outputs. Retain
+   only after the full proof and scoped identity join; do not restart completed
+   construction. Its full phase costs, not another optional field
+   microbenchmark, select subsequent mathematical optimization. Current
+   rho-image observations point to repeated QQBar products. For selected
+   Z13 p1/q12, the third rho-t term's 2,197 occurrences have only 169
+   (b-index, root-of-unity phase) keys; this is a static reuse opportunity,
+   not a measured speedup. A phase-grouping or checked-field change first
+   needs complete rho-block equality and cost, then full construction/
+   verification evidence; an isolated sample is not a whole-path speedup or
+   permission to omit a relation.
+   Separately inspect the ordinary verifier's degree-48 and degree-96 field
+   factorization cost. The constructor's fast explicit coefficient home
+   does not make the verifier's generic field rediscovery cheap. A proposed
+   field presentation must still check irreducibility, the actual embedding,
+   every original coefficient/conjugate and all category predicates.
+   Same-field/same-polynomial factor reuse already exists. Merely supplying
+   a field descriptor leaves expensive coordinate-recovery factorizations in
+   its current reader. The full structured-basis experiment now checks all
+   229 actual values/conjugates in the existing coefficient-home contract.
+   The public native verifier now accepts that untrusted process-local home;
+   complete small positives, wrong-field/conjugate/missing-input controls and
+   observation failures are qualified. Measure the retained full Z13 N/F
+   through every ordinary matrix predicate before completing its Python
+   receipt-transport cutover. A native qualification run is not a retained
+   complete-category receipt. Preserve those negative controls at that boundary,
+   then close scoped identity/retention from the complete positive proof.
+   Do not add a second family verifier, partial-state resume or a generic
+   input-hint framework. The experiment's successful image checks do not
+   establish the cost of full category verification.
+   The first two pentagon windows now expose strongly nonuniform cost. Select
+   a complete slow block for any subsequent arithmetic-representation or
+   contraction experiment, preserving exact outputs and its whole denominator;
+   a block comparison does not replace the full ordinary verification.
+   The observed degree-96-over-192 memory spike makes this a concrete
+   algorithm/resource problem. The successful image route replaces repeated
+   high-degree rediscovery with a structured basis and one quadratic extension;
+   its current cost is predominantly coordinate recognition. Review the
+   complete consumer's field arithmetic and repeated precision attempts before
+   optional further factor-method tuning. Preserve full input accounting and
+   exact field/embedding checks at cutover;
+   no restart of the same heavy path or partial field-state resume follows
+   automatically. Use footprint/compression and host swap alongside RSS when
+   judging headroom; current liveness does not erase an excessive peak.
+   Neither algebraic quotient dimension nor a source root is a category count.
+   Keep real-root and excluded-stratum accounting explicit. Do not repeat the
+   unfinished dense full-source row-space probe or transplant Z14's
+   self-inverse-coordinate sign split. Establish what the strongest practical
+   deterministic reduction already resolves before assigning model slots.
+   The model may propose source coordinates or an exact ansatz;
+   a reduction with extra assumptions covers only that stated subdomain until
+   all excluded strata are proved. Shared information, completion work and
+   full verified distinct-identity yield/cost determine the comparison; choosing
+   among already enumerable signs is not demonstrated model value. Do not
+   activate proposal-only harness programs or create a campaign framework to
+   bypass a missing mathematical constructor. Keep proposal origin, exact
+   completion, full verification, identity
+   and novelty separate; complete fusion N/F does not imply R.
+
+   Retain the qualified single-owner observation path, local rho-product
+   reuse, exact word-span reconstruction, checked relative-field arithmetic
+   and scalar/nonzero or isometry certificates. Each preserves every original
+   equation, coordinate and material zero stratum; recognition misses and
+   failed sufficient certificates retain their general exact fallback.
+   Compare complete fixed outputs and whole-path cost under the current
+   approximately 32 GB design budget. Do not infer a whole-category speedup
+   from a microbenchmark or an unfinished predecessor, restart completed
+   construction merely to tune a kernel, or add partial algebra resume.
+   Superseded diagnostics need neither completion nor a report per version.
 4. **P1-R: contract the whole repository and its Python/native boundaries
-   alongside scientific increments.** The public v3 read path now checks the
-   recorded proposal bytes without reconstructing them. Its
-   [complete consumer controls](reports/public-retained-result-closure-2026-09-07.md)
-   pass; historical v2 keeps its original checks. This necessary storage/cost correction is not itself
-   a net physical contraction. The subsequent shared-cohort cut removes the
-   rank-two-private dependency and duplicate executor, preserving complete
-   before/after low-rank output. The subsequent proposal-adapter contraction
-   retires the duplicate owner while retaining single-presentation, finite-
-   domain, braiding and A1 consumers. Scalar/matrix execution is now merged,
-   with full consumer, complete N/F/R mutation and ordinary-gate qualification.
-   Shared native input/output now removes serialization-only solver loading
-   from cyclic source/compilation/orbit consumers. Next address complete matrix
-   proposal/identity/result assembly and remaining operational dependencies
-   by actual mathematical use. Preserve the whole proposition and retire each
-   predecessor, without wrappers. Language changes belong in these measured
-   cutovers, not a later blanket rewrite. Physical contraction cannot wait for
-   R4/Z14, and classification alone does not complete it.
+   alongside scientific increments.** Keep Python in charge of scientific-stage
+   control, exact input/accounting and evidence; retain native code for actual
+   exact mathematics. The qualified object/proposal, shared cohort and native
+   I/O, scalar identity, matrix partition/archive and quotient-producer cuts
+   are recorded in [status](../STATUS.md), not a competing chronology here.
+   Their existence does not meet the whole-repository size ceilings.
+
+   Continue from the qualified existing owners: Python backend staging,
+   complete execution/receipt binding, empty/nonempty solution domains,
+   direct normal-return archives and fresh causal-attempt consumption.
+   Preserve explicit C8 profiles, zero-rank M1 behavior and actual proof/kernel
+   joins. Frozen supplied-family manifests and archival storage have different
+   scientific roles; similar packaging does not justify merging them.
+   The complete verified-attempt record assembly and physical reader now
+   belong to the existing attempt owner; both discovery profiles and bounded
+   cohorts use it directly. Whole record/spec differentials, unchanged
+   historical results, affected native consumers and frozen G0/G1 pass.
+
+   Rank-four resume's test-only observation producer and unused execution
+   aliases are retired with whole-file differentials and retained publication
+   semantics. This bounded cut does not finish the cohort/runtime review.
+   Continue with whole frozen-cohort consumers and their runtime-observation
+   boundary, preserving captured production callables and complete outputs.
+   The duplicate runtime owner is now removed; one observation supplies two
+   correctly bound persistent-worker context records, with actual probe counts
+   and distinct live-versus-recorded Python checks. Its affected batch/cohort,
+   historical-read and ordinary gate qualification passes. The legacy
+   batch-format adapter and generic cohort phase layer are now removed;
+   complete affected-consumer controls and their ordinary gate pass. Review
+   the remaining snapshot/result assembly across one-shot, persistent
+   and parent-dependent verifier consumers as whole ownership boundaries,
+   not another helper migration, runtime wrapper or across-process cache.
+   Preserve conservative whole-ring reuse and historical artifact reading;
+   neither partial algebra reuse nor re-running the solved R4 F-family is a
+   contraction requirement. F-only and dependent-R scope remain distinct.
+   Sharing an immutable transaction does not authorize carrying it across
+   public calls or skipping the intent/terminal/batch join. No replacement
+   wrapper or cache authority.
+   Retain every raw occurrence, failure disposition and historical read.
+   A cut must remove a complete obsolete consumer or duplicate owner, not
+   start a helper-by-helper migration or new evidence framework.
+   Keep F coverage, dependent R coverage/emptiness and
+   global quotient as distinct propositions. A family quotient is not a list
+   of singleton identities, and genuine refinement or independent C7
+   mathematics is not an alias to delete.
+
+   Each cut retires its predecessor after whole-output, arbitrary-input,
+   affected-consumer and historical-read controls. Preserve canonical anchors,
+   complete occurrence accounting, actual subject profiles and proof/kernel
+   joins. Completed results do not acquire current-code locks; real historical
+   readers do not require compatibility producers. Language changes belong in
+   these measured cutovers, not a later blanket rewrite. Physical contraction
+   cannot wait for R4 or symmetry, and classification alone does not complete it.
 5. **P1-C: generic R4 is a near-term, high-priority algorithm deliverable.**
-   Exact unit propagation and same-ambient normalization now have independent
-   complete-generator and C4 witness controls. The first preparation also
-   exposed and fixed a real witness-key compilation cost. The corrected
-   same-budget comparison still times out on both full ideals. Keep the default
-   unchanged. All 44 post-localization eliminations and nonzero conditions
-   now replay, but the smaller complete system also times out and grows in
-   degree. Next test exact unit-lattice coordinate reduction, preserving
-   every generator, reverse reconstruction and scheme multiplicity.
-   Do not repeat a longer sweep or treat the abnormal earlier clock pair as
-   performance evidence. Do not wait for all symmetry development,
-   all repository contraction or a new-category discovery. The target is a
-   practical complete generic method, not only a handover. An A1 witness,
-   a faster prefix and complete enumeration are separate achievements.
+   The complete selected chart has an independently proved cubic quotient,
+   three complete verifier-positive N/F presentations and three distinct F-only
+   identities. Polynomial-unit inference and reversible sparse compression now
+   feed the existing localized-first solver; complete-input qualification is
+   recorded in [status](../STATUS.md). The ordinary original-N consumer now
+   reproduces all three complete results with fresh full verification and an
+   original-input, independently replayed slice count of three. Compatibility
+   and progress controls pass. All six missing pivot-zero charts now have
+   independently replayed emptiness proofs, closing selected-ring gauge
+   coverage. The ordinary public object/frozen-family/C8/global-F-quotient join
+   now proves three fusion-equivalence classes with complete member accounting;
+   mixed profiles, missing strata and repeated points fail the matched controls.
+   The existing trace/witness owners compose checked
+   quotient-unit/pivot reductions from the full original presentation; a count
+   on the small system alone remains insufficient. Keep using these owners,
+   not another solver or generic certificate framework.
+   Preserve all
+   equations, inverse conditions, reverse coordinates and scheme multiplicity.
+   Historical normalization meanings remain unchanged. Do not copy diagnostic
+   scripts into another solver or repeat longer basis-timeout sweeps. Generic
+   coverage across other rings, braiding and broader terminal accounting remain open. This work
+   does not wait for symmetry or repository contraction, and does not block
+   them. A verified example, a complete fixed chart and exhaustive generic
+   enumeration are separate achievements.
 6. **P1-B: close the selected Z5 identity partition.** Bind the missing exact
    pair to both complete positive parents, then close the selected ten-member
    partition. Admit independent work when its proof and resources are ready;
@@ -150,24 +287,49 @@ correctness, completeness and safe memory growth remain prerequisites.
 | 1 | Public retained-result prerequisite — qualified | One outer completion call, frozen complete proof/identity bindings, no algebra on new-result reopen, corruption/interruption and historical controls pass. New v3 storage replaces reconstruction on that read path; internal constructor repetitions remain explicit, and the shared execution cut is qualified below. This functional correction is not physical contraction. |
 | 1a | Bounded external FP validation — qualified | Six selected records, all ten reviewed contradictions and positive controls agree across independent kernels; malformed-selection, complete-field accounting and ordinary development controls pass. No full-corpus rerun or admission framework was required. Expand selected external work later without displacing orders 2–3. |
 | 2 | Fixed-branch source and complete cold consumer — qualified | Fresh source derivation, complete N/F, full verification, scoped identity join and entire scientific-output comparison return. Four stage costs total 4,570.690 parent-monotonic seconds; all fit the current approximately 32-GB budget. Preserve raw timing caveats and old benchmark failures. Further optional field reuse must not displace the scheduled R4 unit or physical cuts. |
-| 2a | Shared closed-object execution and proof join — qualified | Both Python predecessors are removed; native kernels, complete controls and historical reads remain. The receipt cannot contradict its kernel or omit braiding. Public complete matrix result assembly remains open. |
-| 2b | Shared native input/output and solver-dependency cut — qualified | One byte/value/proposal/progress owner replaces the copies without a predecessor wrapper. Complete generated files, 13 full kernel comparisons and old retained reads agree. The stale current boundary index is corrected; parser/persisted-pair and ordinary-gate controls pass. Continue complete matrix assembly and actual remaining operational dependencies. |
-| 3 | R4 exact elimination closed; next unit is degree-aware unit-lattice coordinates | All 44 post-localization substitutions, complete residuals and nonzero conditions independently replay. The full 79-variable/5,273-generator presentation still reaches 300 seconds and degree grows to 110. Residual unit binomials have rank 19 on 24 unit coordinates, all Smith factors/constants one. Reuse existing Toric machinery to construct and reverse-replay a five-coordinate unit parametrization on the entire ideal, measuring support/degree cost before a bounded complete comparison. No discarded equations, default promotion, longer sweep or generic-completion claim. |
+| 2a | Shared closed-object execution and proof join — qualified | Both Python predecessors are removed; native kernels, complete controls and historical reads remain. The receipt cannot contradict its kernel or omit braiding. The shared proof owner is also used by the public cyclic matrix consumer below. |
+| 2b | Shared native input/output and solver-dependency cut — qualified | One byte/value/proposal/progress owner replaces the copies without a predecessor wrapper. Complete generated files, 13 full kernel comparisons and old retained reads agree. The stale current boundary index is corrected; parser/persisted-pair and ordinary-gate controls pass. The cyclic matrix assembly is qualified below; continue actual remaining operational dependency cuts. |
+| 2c | Public supplied-source cyclic matrix consumer — complete controls pass | Complete N/F, shared positive proof, Python Corollary-5 source orbit and no-algebra reopen now form one public consumer. Three complete controls, four native/Python orbit differentials and all old complete Z14 bytes agree. This adds four sources/308 net lines, so physical contraction remains mandatory; do not call it completed refactoring. |
+| 2d | Z5 fresh-verifier producer retirement — complete consumer controls pass | Dedicated execution/envelope writer and native replay launcher removed. The real inventory source, every N/F coordinate, complete public endpoint and general C7/partition consumers are qualified. Historical readers and the still-needed fixed archive contract remain. Net one executable file/237 lines removed; this does not retire all pair/archive assembly or close the ten-member partition. |
+| 2e | Matrix pair/archive and planner contraction — qualified | General C7 feeds the existing partition/archive owner directly. Modern and mixed parents explicitly select existing subject profiles, with no change to the historical registry. Shared implementation/proof checks replace duplicate validation; the separate Z5 planner is removed into existing generic partition and historical inventory owners. Complete controls, actual ten-member/missing-pair and public/historical Z5 archive comparisons, and frozen G0/G1 pass. Wrong profiles and contradictory parents are rejected. This does not close the ten-member quotient or whole-repository contraction. |
+| 3 | R4 unit-coordinate baseline — superseded diagnostic | The exact 79-to-60-coordinate normalization preserved the full localized ideal, but neither 300-second basis arm completed; reduced-arm RSS reached 15.96 GiB. These historical limits are not category negatives or active restart instructions. The stronger reversible quotient method and selected-ring gauge coverage close in row 8. Further basis comparisons require a new mathematical question. |
 | 4 | Integrated scientific/architecture checkpoint | Review the resulting whole framework, complete outputs and physical contraction; update/review current repo documentation and the exact intended publication diff. This checkpoint does not wait for complete R4 enumeration. |
-| 5 | Next non-exhausted search question and scoped secondary work | Qualify its complete endpoint, freeze equal information and accounting, then compare methods. Continue Z5, selected external evidence and a reviewed realization consumer without requiring all of R4 to finish. |
+| 5 | Exact Z14 necessary screen — complete denominator | The 36 labelled branches/12 automorphism orbits have 24 representative sign strata. Exact contradictions exclude 18. The four residual systems left by this screen are resolved in the next row; screen survival itself never implied a source solution. |
+| 6 | Unified Z14 source completion — representative/root qualification complete | Certified norm consequences and a Bezout-replayed quadratic preserve all source residuals and zero strata. All 12 representatives complete: six excluded, six with two source vectors each. All 338 native checks pass in 316.86 seconds. The fixed predecessor is removed; exact polynomial evaluation avoids the observed binary-factorization cost. No new complete category or novelty follows. |
+| 7 | Selected new-source full consumer — complete | p1-q27-c2 root 1 has complete 239 N / 57,738 F, all 3,977 associator blocks and all 13,371,512 pentagons checked, a matching PROVED receipt, scoped source identity and reopened retained evidence. Completed inputs remain byte-identical; no partial resume or compiler restart. Root 2 is not queued. Future model work lies outside the closed source domain; whole-consumer retirement and claim-selected archive-profile ownership continue. |
+| 8 | R4 selected F-family coverage and ordinary quotient — complete | Three complete original-N results, independently replayed slice count and all six zero-chart proofs join the existing public object/C8/global-F-quotient interfaces: three exact fusion-equivalence classes with all member dispositions accounted for. No all-rank-four, braiding or novelty claim follows. Other unresolved rings and claim-selected R remain open; set-result archive integration is separate from this qualified public-interface composition. Z5/external work remains separate. |
+
+The [September 8 matrix qualification](reports/cyclic-matrix-public-consumer-2026-09-08.md)
+and [R4 comparison](reports/r4-unit-coordinate-comparison-2026-09-08.md) record
+these increments. Shared scientific semantics (#25/#19/#22) are repaired locally;
+#21's persistent native/control separation now passes full consumer and shared
+qualification. Keep that separated transport for future campaigns; remote
+issue reconciliation is a separate publication action.
+Do not let another optional campaign displace a real physical consumer retirement.
+
+The [direct pair-retention follow-up](reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
+qualifies the fresh pair-producer retirement alongside the source preflight
+and full R4 comparison. Broader typed archive unification must preserve its
+real general-GL consumers: a current `spec@v3` parent cannot silently replace
+an old archive's subject profile.
+Keep completed historical results readable without current-code locks,
+new compatibility producers or a second archive framework. The whole-
+repository size ceilings are still unmet; do not relabel this bounded cut
+as completion of P1-R.
 
 This is an implementation order, not a promise that an unproved R4 reduction
 will succeed. A discriminating failure ends that proposed method, remains
 recorded and selects the next R4 question; it neither closes the enumerator
 TODO nor justifies repeating an inconclusive batch sweep. No new optional
 campaign may silently displace the scheduled R4 unit.
-Further R4 mathematics does not depend on the Z14 full-cost result or a waiting
-window. Its complete-system comparison and any resulting next reduction remain
-scheduled alongside source-field/fixed-branch development and physical cuts.
+The selected R4_005 F-family now has complete ordinary coverage and quotient
+accounting. Further R4 mathematics selects another unresolved ring or a named
+braiding claim; the older degree-50 comparison and degree-82 pivot probe are
+historical method evidence, not instructions to restart this solved F problem.
 Use the [current resource policy](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
 for newly selected runs: the 8 GiB toy profile is not a stop threshold. Do not
 spend a separate iteration merely forcing the qualified source arithmetic
-below 3 GiB, and do not blindly reuse the completed R4 comparison's 8-GiB stop.
+below 3 GiB, and do not reuse older R4 experiments' toy-profile stop limits.
 
 After the first complete consumer cut, recheck global scientific/module/cost
 ownership. Before a new family, heavy launch or backend replacement, deepen
@@ -192,9 +354,11 @@ immutable safe copies, meaningful internal observation and one read-only
 watcher per admitted worker; increase concurrency only with measured headroom
 and distinct purposes. Do not create supervisors, agent swarms or duplicate
 frameworks. Publication must review the exact intended local changes, not
-blindly push all ahead commits or merge protected dirty work. PR #31 has
-merged the reviewed local/remote checkpoint while preserving both histories.
-Later full-chain work stays on a separate branch for review.
+blindly push all ahead commits or merge protected dirty work. This integration
+preserves the theory follow-up and the published PR #32 lattice history.
+Qualify their combined tree and review a PR into main; do not directly push
+main or automatically merge the PR. Later dirty full-chain/proposer work
+stays on its separately owned branch for review.
 
 ## Parallel category-to-lattice development
 
@@ -449,6 +613,29 @@ tests use that owner directly; no compatibility or campaign framework remains.
 Further cuts require a whole-consumer audit, not another chronological wrapper
 deletion or an expansion of the live framework; they do not wait for R4/Z14.
 
+The seven-source, 2,094-line fixed Z14 trial/slot/binding cluster is removed,
+including its tests and native slot driver. The sample is closed and its
+broader source domain now has a qualified exact solver; restarting the old
+mechanical plan is not a remaining search milestone. Historical inputs and
+diagnostic outputs remain readable at their producing revisions. Generic
+numerical/exactification kernels, their actual consumers and the public
+complete source-to-category path remain. Selected historical reads, native
+survivor controls, three complete public consumers and frozen-source G0/G1
+qualify this cut; exact results are recorded in status. The matrix archive
+profile connection now uses the existing owner with explicit profile selection.
+The Z5 planner cut removes its separate module and duplicated test file.
+Generic proof planning now belongs with the selected-partition owner, while
+complete historical inventory validation belongs with the historical reader.
+Actual ten-member denominator, missing-pair and archive checks qualify the
+consumer; no anchor distinctness rule is weakened. Shared matrix replay and
+scalar identity execution are also qualified. The family-partition proposer
+consolidation now preserves both profiles through complete output and
+membership/coverage controls. Subsequent cuts must follow the remaining
+whole claim-consumer and operational/native boundaries, rather than reschedule
+these completed audits. Refinement and independent C7 owners contain real
+mathematics; do not delete them by filename, age or size, or introduce a
+replacement framework.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 P1-A develops one method-neutral route:
@@ -527,15 +714,19 @@ Generic rank-four completion is a first-class node of the category coordinate:
 based ring N -> generic exact F/R completion -> common verifier/identity/evidence
 ```
 
-`R4_005` has a complete verified A1-level-7 even-subcategory witness. Generic
-completion and enumeration remain open; neither a known construction nor
-fusion-ring enumeration alone closes them. P1-C belongs to the current
+`R4_005` now has both its known complete A1-level-7 construction and three
+complete original-N solver outputs with fresh full verification and a
+replayed selected-slice count. Independent emptiness proofs for all six
+missing zero strata now close this ring's nondegenerate gauge coverage.
+Other rings and broader enumeration remain open; fusion-ring enumeration
+alone closes neither. P1-C belongs to the current
 scientific mainline, not only to later P2-B expansion or external benchmarking.
 
-Its mathematical review starts with the global review. The first executable
-method unit follows the first coupled scientific/consumer increment; it does
-not wait for the whole symmetry system or repository refactor. Progress must
-address the following separate acceptance boundaries:
+The default chart route and its selected-ring coverage/identity join in the
+ordinary terminal interfaces are qualified. The next unit selects another
+unresolved ring or complete braiding for a declared F parent, not a new timeout
+sweep of R4_005 F. It does not wait for the whole symmetry system or repository
+refactor. Keep these acceptance boundaries separate:
 
 1. **Exact generic reduction:** state the original complete problem, field,
    localization, gauge and quantifiers. Prove the proposed elimination or
@@ -551,12 +742,12 @@ address the following separate acceptance boundaries:
    equivalence quotient. State rank/multiplicity/profile bounds explicitly.
    Do not broaden a finite target manifest into an all-rank-four census.
 
-Current evidence rules out another batch-size sweep, simple graph splitting,
-an unqualified engine toggle or a longer timeout as the next strategy. Dense
-coupling, trivial ring automorphisms, gauge-chart tradeoffs, the 13-unit/26-
-nonunit distinction, and the still-large support cover must inform the next
-method. The support result covers only twelve reduced equations, not the
-whole ideal. Detailed bounds and producing revisions stay in
+The selected method uses units proved from complete inverse-backed equations,
+then exact sparse coordinate elimination. Earlier dense-graph, Smith-only and
+support-cover experiments explain why a basis toggle or longer timeout was
+insufficient; their then-known unit sets are not current mathematical limits.
+The old support result covers only twelve reduced equations, not the whole
+ideal. Detailed bounds and producing revisions stay in
 [status](../STATUS.md#rank-four-category-lane) and the
 [scientific audit](reports/scientific-implementation-and-structural-cost-audit-2026-09-06.md#r4-and-refactor-consequences).
 
@@ -574,7 +765,7 @@ The goal remains solving practical generic R4, not merely documenting its
 failure for handover; uncertainty about a method is not reason to drop this
 workstream or to block unrelated verified search and physical contraction.
 
-### P2-A — complete the frozen source-blind Z14 trial
+### P2-A — closed frozen source-blind Z14 calibration
 
 The historical 144-slot mechanical plan completed only its selected first
 four directions, all as coarse numerical misses. Its formal fixed-survivor

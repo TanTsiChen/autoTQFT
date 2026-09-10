@@ -8,6 +8,44 @@ include(joinpath(
 const FIXTURE = joinpath(
     @__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
 
+@testset "ordinary factor boundary exposes native phases without changing factors" begin
+    CF = MatrixEquivalence.CoefficientFields
+    K,_ = Nemo.cyclotomic_field(5)
+    P,t = Nemo.polynomial_ring(Nemo.QQ, "t")
+    expected = CF.observed_field_factorization(K, t^2-2)
+    prior = CF.Hecke.get_verbosity_level(:PolyFactor)
+    mktempdir() do directory
+        open(joinpath(directory, "stdout"), "w+") do output
+            open(joinpath(directory, "stderr"), "w+") do diagnostics
+                events = String[]
+                observer = (phase,kind,id,ordinal,count,state;message=nothing) ->
+                    push!(events, state)
+                actual = redirect_stdout(output) do
+                    redirect_stderr(diagnostics) do
+                        CF.observed_field_factorization(K, t^2-2; progress=observer)
+                    end
+                end
+                @test Dict(actual) == Dict(expected)
+                @test events == ["STARTED", "RETURNED"]
+                @test CF.Hecke.get_verbosity_level(:PolyFactor) == prior
+                seekstart(output)
+                @test isempty(read(output, String))
+                seekstart(diagnostics)
+                @test occursin("Trager", read(diagnostics, String))
+                broken = CF.observed_field_factorization(K, t^2-2;
+                    progress=(args...;kwargs...) -> error("observer unavailable"))
+                @test Dict(broken) == Dict(expected)
+                @test CF.Hecke.get_verbosity_level(:PolyFactor) == prior
+                empty!(events)
+                @test_throws Exception CF.observed_field_factorization(
+                    K, zero(P); progress=observer)
+                @test events == ["STARTED", "FAILED"]
+                @test CF.Hecke.get_verbosity_level(:PolyFactor) == prior
+            end
+        end
+    end
+end
+
 @testset "read-only relative coefficient-home experiment" begin
     events = NamedTuple[]
     progress = (

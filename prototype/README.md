@@ -38,6 +38,17 @@ result. A method-labelled candidate contributes only proposal provenance. The
 retained output is accepted only after complete exact `N/F/R`, qualified exact
 verification, identity computation, root-last publication, and public reopen.
 
+For a supplied complete exact cyclic near-group source,
+`autotqft.evidence.cyclic_near_group.run` and `reopen` join full matrix N/F,
+the same closed-object proof owner and Python Corollary-5 source identity.
+Its fusion-only scoped identity is not scalar SP2 or unrestricted GL. See the
+[operator commands](../docs/INSTALL_AND_OPERATE.md) and
+[consumer qualification](../docs/reports/cyclic-matrix-public-consumer-2026-09-08.md).
+This is also the fresh Z5 route. The old Z5 verification module only reads
+completed historical results and exports their positive parents; its fresh
+producer and native replay launcher are retired. General C7 and selected
+partition mathematics remain distinct from the Corollary-5 identity.
+
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian
 implementation between the frozen V4 controls and a 64-point `Z/2 x Z/4`
 held-out constructor domain. One designated `Z/2 x Z/4` development control and
@@ -77,7 +88,8 @@ The fixed odd-metaplectic materializer adds only:
 
 The shared closed-object executor also owns the general/matrix `Verify.jl`
 kernel and its coefficient-field substrate; see the architecture for that
-complete closure. Other Julia files in this directory are claim-scoped experiments,
+complete closure. The cyclic Cuntz generator and its invariant/target modules
+also serve the qualified supplied-source matrix consumer. Other Julia files in this directory are claim-scoped experiments,
 qualification/replay implementations, or historical scientific surfaces. They
 must not be imported into the live closure merely because they already exist.
 See [the Julia guide](jl/README.md).

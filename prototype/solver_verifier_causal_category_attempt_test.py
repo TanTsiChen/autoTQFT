@@ -5,6 +5,7 @@ import copy
 import os
 import pickle
 import tempfile
+from unittest.mock import patch
 
 import canonical_identity as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
@@ -101,6 +102,14 @@ def scientific_receipt_signature(verification):
     )
 
 
+def exact_kernel_bytes(execution):
+    schemas = {ADAPTER.OBJECT.KERNEL_SCHEMA, ADAPTER.CHILD.KERNEL_SCHEMA}
+    return frozenset(execution.artifact_bytes(reference["artifact_id"])
+        for row in execution.receipt["body"]["execution_trace"]
+        for reference in row["evidence_artifacts"]
+        if reference["artifact_schema"] in schemas)
+
+
 def counted_local_batch(action):
     batch = ATTEMPT.LOCAL_BATCH
     counts = {"snapshot": 0, "write": 0, "runtime": 0, "launch": 0}
@@ -138,7 +147,7 @@ def counted_local_batch(action):
     return result, counts
 
 
-def run_synthetic(base, nonce, output, *, ordinal=1):
+def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
     original = ADAPTER._run_category_driver
 
     def driver(mode, _raw, _environment, *, launch_observer=None):
@@ -149,7 +158,7 @@ def run_synthetic(base, nonce, output, *, ordinal=1):
 
     ADAPTER._run_category_driver = driver
     try:
-        n_raw = CI.canonical_bytes(rank_one_n())
+        n_raw = CI.canonical_bytes(rank_one_n() if input_spec is None else input_spec)
         n_reference = CONTRACT.artifact_reference(
             "causal-attempt-rank-one-n",
             "complete-exact-n-presentation@v1", n_raw)
@@ -161,14 +170,87 @@ def run_synthetic(base, nonce, output, *, ordinal=1):
         ADAPTER._run_category_driver = original
 
 
+def check_recorded_verifications(attempt, verifications, role, base):
+    raw, summary = ATTEMPT.summarize_verified_attempt(
+        attempt, iter(verifications), role)
+    with patch.object(ATTEMPT, "_open_completed_attempt_state",
+                      wraps=ATTEMPT._open_completed_attempt_state) as opened:
+        state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, role)
+    assert opened.call_count == 1 and reopened == raw
+    assert state["terminal_raw"] == CI.canonical_bytes(attempt.terminal)
+    assert len(summary["verification_rows"]) == len(attempt.proposal_ids)
+    reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, [], role),
+           "an omitted verified member")
+    reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, [object()], role),
+           "a non-verification record")
+    for field, value in (("role", "wrong"), ("verification_rows", []),
+                         ("proposal_ids", []),
+                         ("all_archived_proposals_locally_verified", False)):
+        changed = copy.deepcopy(summary)
+        changed[field] = value
+        reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
+               "changed recorded " + field)
+    for archive_role in ("intent", "batch", "terminal"):
+        directory = os.path.join(ATTEMPT._attempt_directory(base, attempt.attempt_id),
+                                 archive_role, "objects")
+        target = os.path.join(directory, sorted(os.listdir(directory))[0])
+        saved = os.path.join(base, "absent-record-object")
+        os.replace(target, saved)
+        try:
+            reject(lambda: ATTEMPT.reopen_recorded_verifications(summary, base, role),
+                   "record with missing " + archive_role,
+                   expected=(ATTEMPT.CausalCategoryAttemptRejected,))
+        finally:
+            os.replace(saved, target)
+    return summary
+
+
 def main():
+    # A locator may outlive any of its physical roots, even before first use.
+    # Never let a cached initial state or a private factory token bypass the
+    # three-root join.  No verifier may launch on these corrupted attempts.
+    with tempfile.TemporaryDirectory() as temporary:
+        original = run_synthetic(
+            temporary, "first-use-freshness", scalar_output())
+        operations = (
+            lambda handle: handle.reopen_intent(),
+            lambda handle: handle.reopen_proposal_batch(),
+            lambda handle: handle.qualify_many(),
+            lambda handle: handle.verify_one(handle.proposal_ids[0]),
+            lambda handle: handle.verify_many(),
+        )
+
+        def forbidden_verifier(*_args, **_kwargs):
+            raise AssertionError("invalid physical attempt reached a verifier")
+
+        with patch.object(ADAPTER.OBJECT, "execute_closed_presentation", forbidden_verifier), \
+                patch.object(ADAPTER.CHILD, "execute_braided_child_presentation", forbidden_verifier), \
+                patch.object(ATTEMPT.LOCAL_BATCH, "execute_primary_batch", forbidden_verifier), \
+                patch.object(ATTEMPT.LOCAL_BATCH, "execute_braided_child_batch", forbidden_verifier):
+            for role in ("intent", "batch", "terminal"):
+                directory = os.path.join(
+                    ATTEMPT._attempt_directory(temporary, original.attempt_id),
+                    role, "objects")
+                target = os.path.join(directory, sorted(os.listdir(directory))[0])
+                saved = os.path.join(temporary, "temporarily-absent-object")
+                for operation in operations:
+                    handle = ATTEMPT.load_completed_attempt(
+                        temporary, original.attempt_id, original.terminal_manifest_id)
+                    os.replace(target, saved)
+                    try:
+                        reject(lambda: operation(handle),
+                            "first use after " + role + " object loss",
+                            expected=(ATTEMPT.CausalCategoryAttemptRejected,))
+                    finally:
+                        os.replace(saved, target)
+
     # A complete invocation publishes intent, batch, then terminal; no
     # verifier is available during this proposal-only transaction.
     with tempfile.TemporaryDirectory() as temporary:
         order = []
         original_intent = ATTEMPT._publish_intent
         original_driver = ADAPTER._run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge
+        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch
         original_terminal = ATTEMPT._publish_terminal
         original_object = ADAPTER.OBJECT.execute_closed_presentation
         original_child = ADAPTER.CHILD.execute_braided_child_presentation
@@ -199,7 +281,7 @@ def main():
 
         ATTEMPT._publish_intent = traced_intent
         ADAPTER._run_category_driver = traced_driver
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
+        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
         ADAPTER.OBJECT.execute_closed_presentation = verifier_forbidden
@@ -216,7 +298,7 @@ def main():
         finally:
             ATTEMPT._publish_intent = original_intent
             ADAPTER._run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
+            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
             ADAPTER.OBJECT.execute_closed_presentation = original_object
@@ -274,8 +356,14 @@ def main():
                 "snapshot": 1, "write": 1, "runtime": 1, "launch": 1}
         reject(lambda: pickle.dumps(completed), "serializable capability")
 
-        reopened = ATTEMPT.load_completed_attempt(
-            temporary, completed.attempt_id, completed.terminal_manifest_id)
+        with patch.object(ATTEMPT.BATCH_ARCHIVE.REPLAY, "replay_normal_return",
+                wraps=ATTEMPT.BATCH_ARCHIVE.REPLAY.replay_normal_return) as replay, \
+                patch.object(ATTEMPT.ARCHIVE.DurableClosureArchiveSession, "load",
+                autospec=True, side_effect=ATTEMPT.ARCHIVE.DurableClosureArchiveSession.load) as load:
+            reopened = ATTEMPT.load_completed_attempt(
+                temporary, completed.attempt_id, completed.terminal_manifest_id)
+            assert replay.call_count == 1
+            assert load.call_count == 3
         assert reopened.terminal == completed.terminal
         assert reopened.proposal_ids == completed.proposal_ids
         assert reopened.reopen_proposal_batch().bundle == reopened_batch.bundle
@@ -369,7 +457,7 @@ def main():
     # A failure before the batch root leaves no selection-eligible root.
     with tempfile.TemporaryDirectory() as temporary:
         original_driver = ADAPTER._run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge
+        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch
 
         def driver(mode, _raw, _environment, *, launch_observer=None):
             assert mode == "fusion"
@@ -380,7 +468,7 @@ def main():
             raise SimulatedCrash("before batch root")
 
         ADAPTER._run_category_driver = driver
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
+        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
             batch_failure)
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
@@ -399,7 +487,7 @@ def main():
                 raise AssertionError("pre-batch-root stop became terminal")
         finally:
             ADAPTER._run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
+            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
                 original_archive)
 
     # A failure after the batch root but before terminal retains the proposal
@@ -461,6 +549,24 @@ def main():
                 ATTEMPT.ArchiveQualifiedProposalVerification)
             assert fusion_verification.verification_after_complete_archive_observed
             assert fusion_verification.receipt["body"]["outcome"] == "PROVED"
+            check_recorded_verifications(
+                real, [fusion_verification], "fusion", temporary)
+            f_reference = fusion_verification.receipt["body"]["subject"]
+            foreign_output = scalar_output()
+            for row in foreign_output["complete_presentations"]:
+                row["spec"] = CI.loads_exact_json(fusion_verification.execution.artifact_bytes(
+                    f_reference["artifact_id"]).decode("utf-8"))
+            foreign = run_synthetic(temporary, "foreign-record-owner", foreign_output,
+                                    input_spec=rank_one_n("real-runtime-n-only"))
+            assert foreign.proposal_ids == real.proposal_ids
+            reject(lambda: ATTEMPT.summarize_verified_attempt(
+                foreign, [fusion_verification], "fusion"),
+                "verification from another attempt with identical proposal bytes")
+            f_oracle = ADAPTER.OBJECT.execute_closed_presentation(
+                f_reference, fusion_verification.execution.artifact_bytes(
+                    f_reference["artifact_id"]), "fusion_category")
+            assert exact_kernel_bytes(f_oracle) == exact_kernel_bytes(
+                fusion_verification.execution)
             assert [
                 row["cost_class"]
                 for row in fusion_verification.receipt["body"]["predicate_plan"]
@@ -563,6 +669,19 @@ def main():
                 parent_verification=fusion_verification)
             braided_receipt = braided_verification.receipt
             assert braided_receipt["body"]["outcome"] == "PROVED"
+            check_recorded_verifications(
+                braided, [braided_verification], "braiding", temporary)
+            r_reference = braided_receipt["body"]["subject"]
+            r_oracle = ADAPTER.CHILD.execute_braided_child_presentation(
+                fusion_verification.execution, r_reference,
+                braided_verification.execution.artifact_bytes(
+                    r_reference["artifact_id"]))
+            assert exact_kernel_bytes(r_oracle) == exact_kernel_bytes(
+                braided_verification.execution)
+            assert scientific_receipt_signature(f_oracle) == scientific_receipt_signature(
+                fusion_verification)
+            assert scientific_receipt_signature(r_oracle) == scientific_receipt_signature(
+                braided_verification)
             assert braided_receipt["body"]["parent_receipt_ids"] == [
                 fusion_verification.receipt["receipt_id"]]
             assert [

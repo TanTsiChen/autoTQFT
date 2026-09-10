@@ -15,7 +15,7 @@ include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 import ..SpecIO: Exact
 import Nemo
 
-export fusion_identity, braided_orbit_fields, encode,
+export fusion_identity, braided_orbit_fields, braided_orbit_batch, encode,
        SCALAR_GAUGE_SIGNATURE_SCHEMA
 
 const QQBAR = Nemo.QQBarField()
@@ -1529,7 +1529,7 @@ function _signature_document(signature, label)
 end
 
 function _prepare_fusion_orbit(
-        labels, unit, Nd, F, Nrows, progress; braiding=nothing)
+        labels, unit, Nd, F, Nrows, progress; braiding=nothing, context=nothing)
     _observe(progress, "SCALAR_COORDINATE_UNIVERSE", "STARTED")
     all(value <= 1 for value in values(Nd)) ||
         error("scalar orbit refuses genuine fusion multiplicity")
@@ -1545,11 +1545,12 @@ function _prepare_fusion_orbit(
         f_coordinate_count = length(fkeys),
         r_coordinate_count = braiding === nothing ? 0 : length(rkeys))
 
-    _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
-    context = _orbit_context(labels, unit, Nrows)
-    _observe(
-        progress, "CANONICAL_ORBIT_CONTEXT", "RETURNED";
-        automorphism_order = length(context.automorphisms))
+    if context === nothing
+        _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
+        context = _orbit_context(labels, unit, Nrows)
+        _observe(progress, "CANONICAL_ORBIT_CONTEXT", "RETURNED";
+            automorphism_order = length(context.automorphisms))
+    end
     _observe(progress, "F_CHARACTER_LATTICE", "STARTED")
     f_signature = _f_orbit_signature(F, context)
     _observe(progress, "F_CHARACTER_LATTICE", "RETURNED")
@@ -1570,6 +1571,46 @@ function braided_orbit_fields(
         labels, unit, Nd, F, R, Nrows; progress = nothing)
     prepared = _prepare_fusion_orbit(
         labels, unit, Nd, F, Nrows, progress; braiding=R)
+    _braided_orbit_fields(labels, unit, Nd, F, R, Nrows, prepared, progress)
+end
+
+"""Ordered identities for complete presentations with the same exact N.
+
+The context is constructed here, once; no caller-supplied context or stored
+cache is trusted. Every occurrence still receives complete coordinate and
+invariant evaluation. An error returns no result prefix.
+"""
+function braided_orbit_batch(presentations; progress=nothing)
+    isempty(presentations) && return Dict{String,Any}[]
+    labels, unit, Nd, _F, _R = first(presentations)
+    all(p -> p[1] == labels && p[2] == unit && p[3] == Nd, presentations) ||
+        error("scalar identity batch changed its exact N domain")
+    Nrows = Any[Any[a, b, c, value] for ((a, b, c), value) in Nd if value > 0]
+    _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
+    context = _orbit_context(labels, unit, Nrows)
+    _observe(progress, "CANONICAL_ORBIT_CONTEXT", "RETURNED";
+        automorphism_order=length(context.automorphisms))
+    results = Dict{String,Any}[]
+    for (index, (_labels, _unit, _Nd, F, R)) in enumerate(presentations)
+        _observe(progress, "OCCURRENCE", "STARTED";
+            completed=index, total=length(presentations))
+        try
+            prepared = _prepare_fusion_orbit(labels, unit, Nd, F, Nrows, progress;
+                braiding=R, context=context)
+            push!(results, _braided_orbit_fields(
+                labels, unit, Nd, F, R, Nrows, prepared, progress))
+        catch
+            _observe(progress, "OCCURRENCE", "FAILED";
+                completed=index, total=length(presentations))
+            rethrow()
+        end
+        _observe(progress, "OCCURRENCE", "RETURNED";
+            completed=index, total=length(presentations))
+    end
+    results
+end
+
+function _braided_orbit_fields(labels, unit, Nd, F, R, Nrows, prepared, progress)
     fkeys, rkeys, context, f_signature =
         prepared.fkeys, prepared.rkeys, prepared.context, prepared.f_signature
     _observe(progress, "JOINT_CHARACTER_LATTICE", "STARTED")

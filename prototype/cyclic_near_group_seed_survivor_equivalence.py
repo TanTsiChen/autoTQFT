@@ -1,31 +1,21 @@
 #!/usr/bin/env python3
-"""Compare two proved Z5 survivor presentations with the existing C7 kernel.
+"""Read immutable historical Z5 survivor-pair bundles.
 
-Both inputs are complete survivor-verification roots.  This adapter reopens
-their full physical closures, exports only positive fusion parents, builds the
-existing frozen parent family, and delegates the pair proposition to the
-existing full-matrix equivalence executor.  It writes every source and pair
-artifact before publishing one root last.
-
-An interrupted pair run has no reusable partial state and must use a new
-output root.  A terminal receipt proves or disproves this one frozen pair
-only; the bundle grants no global quotient, stable category identity,
-external-comparison, novelty, admission, release, writer, or product authority.
+Fresh pairs use the general exact matrix executor and category-v2 handoff,
+without producing this legacy envelope. Reopening checks the full recorded
+source, parent, family and pair closure; it never reruns algebra or compares
+historical source bytes with today's implementation.
 """
 
 from __future__ import annotations
 
-import argparse
 import functools
 import hashlib
-import os
 from pathlib import Path
-import sys
-from typing import Any
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI, files as FILES
 import cyclic_near_group_seed_survivor_verification as SURVIVOR
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
@@ -42,7 +32,6 @@ _AUTHORITY = (
 _ID_PREFIX = "cyclic-near-group-seed-survivor-equivalence-sha256-"
 _ID_TAG = "autotqft-cyclic-near-group-seed-survivor-equivalence@v1"
 _HERE = Path(__file__).resolve().parent
-_REPO = _HERE.parent
 _SCHEMA_PATH = _HERE / "schemas" / (
     "cyclic_near_group_seed_survivor_equivalence_v1_candidate.schema.json")
 _FALSE_AUTHORITIES = (
@@ -82,27 +71,6 @@ def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value: Any) -> Any:
-    try:
-        return CI.loads_exact_json(CI.canonical_json(value))
-    except (TypeError, ValueError) as exc:
-        raise SurvivorEquivalenceRejected(
-            "survivor equivalence value is not exact JSON") from exc
-
-
-def _parse_canonical(raw: bytes, label: str) -> dict[str, Any]:
-    if not isinstance(raw, bytes):
-        _reject(label + " is not exact bytes")
-    try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (TypeError, UnicodeDecodeError, ValueError) as exc:
-        raise SurvivorEquivalenceRejected(
-            label + " is not exact JSON") from exc
-    if not isinstance(document, dict) or CI.canonical_bytes(document) != raw:
-        _reject(label + " is not canonical exact JSON")
-    return document
-
-
 @functools.lru_cache(maxsize=1)
 def _schema_validator():
     try:
@@ -128,227 +96,12 @@ def _reference_matches(reference, raw, label):
         _reject(label + " bytes differ from their artifact reference")
 
 
-def _put(references, raws, reference, raw, label):
-    _reference_matches(reference, raw, label)
-    artifact_id = reference["artifact_id"]
-    prior_reference = references.get(artifact_id)
-    prior_raw = raws.get(artifact_id)
-    if prior_reference is not None and (
-            prior_reference != reference or prior_raw != raw):
-        raise CI.IdentityCollisionError(
-            "survivor equivalence retained unequal bytes at one identity")
-    references[artifact_id] = _copy_exact(reference)
-    raws[artifact_id] = raw
-
-
-def _source(root):
-    document, raw_by_id = SURVIVOR._reopen_verification_bytes(root)
-    member = SURVIVOR._proved_parent_member(document, raw_by_id)
-    root_raw = CI.canonical_bytes(document)
-    root_reference = CONTRACT.artifact_reference(
-        document["verification_id"], SURVIVOR.SCHEMA, root_raw)
-    references = {
-        row["reference"]["artifact_id"]: _copy_exact(row["reference"])
-        for row in document["body"]["artifact_index"]
-    }
-    if set(references) != set(raw_by_id):
-        _reject("source verification artifact index changed")
-    references[root_reference["artifact_id"]] = root_reference
-    raws = dict(raw_by_id)
-    raws[root_reference["artifact_id"]] = root_raw
-    return {
-        "document": document,
-        "reference": root_reference,
-        "member": member,
-        "references": references,
-        "raws": raws,
-    }
-
-
-def _execution_closure(execution):
-    if not isinstance(execution, PAIR.PairEquivalenceExecution):
-        _reject("matrix pair executor returned an unknown capability")
-    receipt = execution.receipt
-    try:
-        CONTRACT.validate_verification_receipt(receipt)
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise SurvivorEquivalenceRejected(
-            "matrix pair executor returned an invalid receipt") from exc
-    receipt_reference = CONTRACT.document_reference(receipt)
-    references = {receipt_reference["artifact_id"]: receipt_reference}
-    raws = {}
-    for artifact_id in execution.artifact_ids:
-        raw = execution.artifact_bytes(artifact_id)
-        if not isinstance(raw, bytes):
-            _reject("matrix pair execution retained a non-byte artifact")
-        raws[artifact_id] = raw
-        try:
-            document = _parse_canonical(raw, "matrix pair artifact")
-        except SurvivorEquivalenceRejected:
-            continue
-        for nested_id, reference in SURVIVOR._artifact_references(
-                document).items():
-            prior = references.get(nested_id)
-            if prior is not None and prior != reference:
-                raise CI.IdentityCollisionError(
-                    "matrix pair closure has unequal repeated references")
-            references[nested_id] = reference
-    if not set(raws).issubset(references):
-        _reject(
-            "matrix pair execution contains an artifact with no typed "
-            "reference")
-    for artifact_id in sorted(raws):
-        _reference_matches(
-            references[artifact_id], raws[artifact_id],
-            "matrix pair artifact")
-    return receipt, references, raws
-
-
-def _one_trace_reference(receipt, predicate_id, artifact_schema):
-    rows = [
-        row for row in receipt["body"]["execution_trace"]
-        if row["predicate_id"] == predicate_id]
-    if len(rows) != 1:
-        _reject("matrix pair receipt changed its predicate trace")
-    matches = [
-        reference for reference in rows[0]["evidence_artifacts"]
-        if reference["artifact_schema"] == artifact_schema]
-    if len(matches) != 1:
-        _reject("matrix pair receipt changed a direct evidence binding")
-    return _copy_exact(matches[0])
-
-
 def _equivalence_id(body):
     return _ID_PREFIX + _sha256(CI.canonical_bytes([_ID_TAG, body]))
 
 
 def _false_authorities():
     return {field: False for field in _FALSE_AUTHORITIES}
-
-
-def _build_bundle(sources, resolved_family, execution, repository_commit):
-    if len(sources) != 2:
-        _reject("survivor equivalence requires exactly two source roots")
-    receipt, pair_references, pair_raws = _execution_closure(execution)
-    receipt_body = receipt["body"]
-    if (
-            receipt_body["verification_scope"] !=
-                "exact_presentation_pair" or
-            receipt_body["verifier_role"] !=
-                "equivalence_certificate_exact_replay" or
-            receipt_body["proposition_profile"] !=
-                "exact-fusion-category-presentation-equivalence@v2-matrix-candidate" or
-            receipt_body["verification_route_profile"] !=
-                "exact-proved-parent-matrix-full-gauge-pair@v1"):
-        _reject("matrix pair receipt left the exact C7 scope")
-
-    family_reference = _one_trace_reference(
-        receipt, "frozen_parent_binding", FAMILY.SCHEMA)
-    pair_reference = _one_trace_reference(
-        receipt, "frozen_parent_binding", PAIR.PAIR_SCHEMA)
-    kernel_reference = _one_trace_reference(
-        receipt, "exact_matrix_pair_equivalence", MATRIX.KERNEL_SCHEMA)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    family_raw = pair_raws[family_reference["artifact_id"]]
-    pair_raw = pair_raws[pair_reference["artifact_id"]]
-    kernel_raw = pair_raws[kernel_reference["artifact_id"]]
-    if CI.canonical_bytes(resolved_family.manifest_document()) != family_raw:
-        _reject("matrix pair execution changed its frozen parent family")
-    pair = PAIR.build_exact_presentation_pair(
-        resolved_family, *resolved_family.member_ids, "fusion_category")
-    if CI.canonical_bytes(pair) != pair_raw:
-        _reject("matrix pair execution changed its exact pair")
-    kernel = _parse_canonical(kernel_raw, "matrix pair kernel")
-    ordered_ids = [
-        row["subject"]["artifact_id"] for row in pair["body"]["members"]]
-    MATRIX._validate_kernel(
-        kernel, pair,
-        resolved_family.subject_bytes(ordered_ids[0]),
-        resolved_family.subject_bytes(ordered_ids[1]))
-    expected_receipt_outcome = MATRIX._receipt_outcome(kernel)
-    if receipt_body["outcome"] != expected_receipt_outcome:
-        _reject("matrix pair receipt outcome differs from its kernel")
-
-    references = {}
-    raws = {}
-    source_rows = []
-    for source in sources:
-        for artifact_id in sorted(source["raws"]):
-            _put(
-                references, raws, source["references"][artifact_id],
-                source["raws"][artifact_id], "source verification artifact")
-        body = source["document"]["body"]
-        source_rows.append({
-            "verification": _copy_exact(source["reference"]),
-            "survivor_ordinal": body["survivor_ordinal"],
-            "exact_invariant_coordinate_key":
-                body["exact_invariant_coordinate_key"],
-            "subject": _copy_exact(body["subject"]),
-            "parent_receipt": _copy_exact(body["verification_receipt"]),
-        })
-    for artifact_id in sorted(pair_raws):
-        _put(
-            references, raws, pair_references[artifact_id],
-            pair_raws[artifact_id], "matrix pair artifact")
-    for artifact_id, reference in pair_references.items():
-        if artifact_id in pair_raws:
-            continue
-        if references.get(artifact_id) != reference:
-            _reject(
-                "matrix pair parent dependency is absent from the source "
-                "verification closures")
-    source_rows.sort(key=lambda row: (
-        row["subject"]["artifact_id"], row["verification"]["artifact_id"]))
-    if len({row["subject"]["artifact_id"] for row in source_rows}) != 2:
-        _reject("survivor pair has fewer than two exact presentations")
-
-    artifact_index = [
-        {
-            "reference": references[artifact_id],
-            "file": "%s/artifact-%06d.bin" % (
-                ARTIFACT_DIRECTORY, ordinal),
-        }
-        for ordinal, artifact_id in enumerate(sorted(references), 1)
-    ]
-    body = {
-        "authority": _AUTHORITY,
-        "repository_commit": repository_commit,
-        "clean_repository_observed": True,
-        "source_verifications": source_rows,
-        "frozen_parent_family": family_reference,
-        "exact_presentation_pair": pair_reference,
-        "pair_verification_receipt": receipt_reference,
-        "receipt": _copy_exact(receipt),
-        "matrix_pair_kernel": kernel_reference,
-        "pair_receipt_outcome": receipt_body["outcome"],
-        "matrix_pair_outcome": kernel["outcome"],
-        "matrix_pair_proof_kind": kernel["proof_kind"],
-        "terminal_pair_decision": kernel["outcome"] in {
-            "EQUIVALENT", "DISTINCT"},
-        "complete_source_and_pair_artifact_closure_retained": True,
-        "artifact_index": artifact_index,
-        "interruption_recovery": {
-            "scope": "none_fresh_output_root_per_pair_execution",
-            "completed_verifications_consumed_as_immutable_pipeline_inputs":
-                True,
-            "partial_pair_state_persisted": False,
-            "partial_pair_state_used_as_resume_input": False,
-            "interrupted_root_action":
-                "retain_incomplete_and_rerun_at_fresh_root",
-            "equivalence_root_written_last": True,
-        },
-        "terminal_result_semantics": (
-            "typed_one_pair_receipt_only_no_global_quotient_or_identity_"
-            "or_novelty_inference"),
-        "authorities": _false_authorities(),
-    }
-    document = {
-        "schema": SCHEMA,
-        "equivalence_id": _equivalence_id(body),
-        "body": body,
-    }
-    _validate_document(document)
-    return document, raws
 
 
 def _validate_document(document):
@@ -443,8 +196,8 @@ def _reachable_closure(start_references, reference_by_id, raw_by_id):
         reached.add(artifact_id)
         try:
             nested = SURVIVOR._artifact_references(
-                _parse_canonical(raw, "reachable artifact"))
-        except SurvivorEquivalenceRejected:
+                CI.loads_canonical_document(raw, "reachable artifact"))
+        except ValueError:
             continue
         pending.extend(nested.values())
     return reached
@@ -457,9 +210,9 @@ def reopen_equivalence(output_root: Path | str):
     output = requested.resolve(strict=True)
     if not output.is_dir():
         _reject("equivalence root is not a real directory")
-    root_raw = SURVIVOR._read_regular(
+    root_raw = FILES.read_regular(
         output / ROOT_FILE, "equivalence root")
-    document = _parse_canonical(root_raw, "equivalence root")
+    document = CI.loads_canonical_document(root_raw, "equivalence root")
     _validate_document(document)
     rows = document["body"]["artifact_index"]
     if {path.name for path in output.iterdir()} != {
@@ -476,7 +229,7 @@ def reopen_equivalence(output_root: Path | str):
     raws = {}
     for row in rows:
         path = output.joinpath(*row["file"].split("/"))
-        raw = SURVIVOR._read_regular(path, "equivalence artifact")
+        raw = FILES.read_regular(path, "equivalence artifact")
         _reference_matches(row["reference"], raw, "equivalence artifact")
         raws[row["reference"]["artifact_id"]] = raw
     body = document["body"]
@@ -489,7 +242,7 @@ def reopen_equivalence(output_root: Path | str):
     members = []
     for row in body["source_verifications"]:
         verification_raw = raws[row["verification"]["artifact_id"]]
-        verification = _parse_canonical(
+        verification = CI.loads_canonical_document(
             verification_raw, "source verification root")
         SURVIVOR._validate_bundle_document(verification)
         if (
@@ -537,10 +290,10 @@ def reopen_equivalence(output_root: Path | str):
             body["exact_presentation_pair"]["artifact_id"]]:
         _reject("persisted exact presentation pair changed")
     receipt_raw = raws[body["pair_verification_receipt"]["artifact_id"]]
-    if _parse_canonical(receipt_raw, "persisted pair receipt") != body[
+    if CI.loads_canonical_document(receipt_raw, "persisted pair receipt") != body[
             "receipt"]:
         _reject("persisted pair receipt bytes changed")
-    kernel = _parse_canonical(
+    kernel = CI.loads_canonical_document(
         raws[body["matrix_pair_kernel"]["artifact_id"]],
         "persisted matrix pair kernel")
     ordered_ids = [
@@ -555,134 +308,3 @@ def reopen_equivalence(output_root: Path | str):
             MATRIX._receipt_outcome(kernel) != body["pair_receipt_outcome"]):
         _reject("persisted matrix pair outcome changed")
     return document
-
-
-def _persist_bundle(output_root, document, raws):
-    if output_root.is_symlink() or not output_root.is_dir():
-        _reject("equivalence output root is not a real directory")
-    if any(output_root.iterdir()):
-        _reject("equivalence output root is not fresh and empty")
-    artifacts = output_root / ARTIFACT_DIRECTORY
-    artifacts.mkdir(mode=0o700)
-    SURVIVOR._sync_directory(output_root)
-    by_id = {
-        row["reference"]["artifact_id"]: row
-        for row in document["body"]["artifact_index"]}
-    if set(by_id) != set(raws):
-        _reject("equivalence artifact bytes differ from the index")
-    for artifact_id in sorted(by_id):
-        row = by_id[artifact_id]
-        raw = raws[artifact_id]
-        _reference_matches(row["reference"], raw, "equivalence artifact")
-        path = output_root.joinpath(*row["file"].split("/"))
-        SURVIVOR._write_new(path, raw)
-    SURVIVOR._sync_directory(artifacts)
-    SURVIVOR._write_new(output_root / ROOT_FILE, CI.canonical_bytes(document))
-    SURVIVOR._sync_directory(output_root)
-    reopened = reopen_equivalence(output_root)
-    if reopened != document:
-        _reject("equivalence bundle changed after root publication")
-    return reopened
-
-
-def _execute_with_commit(
-        left_root, right_root, output_root, repository_commit,
-        *, environment=None, coefficient_home_experiment=None):
-    if (
-            not isinstance(repository_commit, str) or
-            len(repository_commit) != 40 or
-            any(character not in "0123456789abcdef"
-                for character in repository_commit)):
-        _reject("survivor equivalence repository commit is malformed")
-    sources = [_source(left_root), _source(right_root)]
-    members = [source["member"] for source in sources]
-    family = FAMILY.build_frozen_parent_family(
-        "fusion-category-validity@v1", members)
-    resolved = FAMILY.resolve_frozen_parent_family(
-        family,
-        subject_bytes_by_id={
-            member["subject_reference"]["artifact_id"]:
-                member["subject_bytes"] for member in members},
-        receipt_bytes_by_id={
-            member["receipt"]["receipt_id"]:
-                CI.canonical_bytes(member["receipt"]) for member in members},
-    )
-    output = SURVIVOR._fresh_output_root(Path(output_root))
-    try:
-        execution = MATRIX.execute_exact_matrix_presentation_pair(
-            resolved, *resolved.member_ids, "fusion_category",
-            environment=environment,
-            coefficient_home_experiment=coefficient_home_experiment)
-    except MATRIX.MatrixPairEquivalenceUnavailable as exc:
-        raise SurvivorEquivalenceUnavailable(
-            "the existing exact matrix pair executor was unavailable") \
-            from exc
-    document, raws = _build_bundle(
-        sources, resolved, execution, repository_commit)
-    return _persist_bundle(output, document, raws)
-
-
-def run_equivalence(
-        left_root, right_root, output_root, *, environment=None,
-        coefficient_home_experiment=None):
-    repository_commit = SURVIVOR._git_observation()
-    return _execute_with_commit(
-        left_root, right_root, output_root, repository_commit,
-        environment=dict(os.environ if environment is None else environment),
-        coefficient_home_experiment=coefficient_home_experiment)
-
-
-def _summary(document, *, coefficient_home_experiment=None):
-    body = document["body"]
-    summary = {
-        "schema": (
-            "cyclic-near-group-seed-survivor-equivalence-summary@v1-"
-            "candidate"),
-        "equivalence_id": document["equivalence_id"],
-        "source_verification_ids": [
-            row["verification"]["artifact_id"]
-            for row in body["source_verifications"]],
-        "subject_ids": [
-            row["subject"]["artifact_id"]
-            for row in body["source_verifications"]],
-        "pair_receipt_id": body["receipt"]["receipt_id"],
-        "pair_receipt_outcome": body["pair_receipt_outcome"],
-        "matrix_pair_outcome": body["matrix_pair_outcome"],
-        "matrix_pair_proof_kind": body["matrix_pair_proof_kind"],
-        "terminal_pair_decision": body["terminal_pair_decision"],
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "novelty_authority": False,
-    }
-    if coefficient_home_experiment is not None:
-        summary["coefficient_home_experiment"] = (
-            coefficient_home_experiment)
-    return summary
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("left_verification_root")
-    parser.add_argument("right_verification_root")
-    parser.add_argument("fresh_output_root")
-    parser.add_argument(
-        "--coefficient-home-experiment",
-        choices=(MATRIX.RELATIVE_COEFFICIENT_HOME_EXPERIMENT,),
-        default=None,
-        help=(
-            "run the registered non-default exact coefficient-home route; "
-            "the public default remains unchanged"))
-    args = parser.parse_args(argv)
-    document = run_equivalence(
-        args.left_verification_root,
-        args.right_verification_root,
-        args.fresh_output_root,
-        coefficient_home_experiment=args.coefficient_home_experiment)
-    print(CI.canonical_json(_summary(
-        document,
-        coefficient_home_experiment=args.coefficient_home_experiment)))
-    return 0 if document["body"]["terminal_pair_decision"] else 2
-
-
-if __name__ == "__main__":
-    sys.exit(main())

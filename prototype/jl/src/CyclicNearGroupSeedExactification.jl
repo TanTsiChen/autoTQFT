@@ -42,13 +42,15 @@ const Exact = Cuntz.Exact
 
 struct SeedExactificationRejected <: Exception
     message::String
+    reason::Symbol
 end
 
 function Base.showerror(io::IO, error::SeedExactificationRejected)
     print(io, "cyclic near-group seed exactification: ", error.message)
 end
 
-reject(message) = throw(SeedExactificationRejected(String(message)))
+reject(message; reason=:INVALID_INPUT) =
+    throw(SeedExactificationRejected(String(message), reason))
 
 """Numerical refinement result with no scientific authority.
 
@@ -834,7 +836,7 @@ function recognize_b_approximation(
         enclosure_radius=ldexp(one(BigFloat),
             -min(112, div(precision_bits, 3))),
         recognition_schedule=[(4, 32), (8, 64), (16, 64), (32, 64)],
-        progress=nothing)
+        progress=nothing, recognizer=Nemo.guess)
     _require_precision(precision_bits)
     enclosure_radius > 0 || reject("enclosure radius must be positive")
     parameters = _recognition_schedule(recognition_schedule, precision_bits)
@@ -857,9 +859,13 @@ function recognize_b_approximation(
             for bounds in parameters
                 degree, bits = bounds
                 recognized = try
-                    Nemo.guess(Cuntz.Q, box, degree, bits)
+                    recognizer(Cuntz.Q, box, degree, bits)
                 catch error
-                    error isa InterruptException && rethrow()
+                    # Nemo's pinned qqbar_guess binding uses this exact error
+                    # only for found=false. Any other error is operational,
+                    # not a bounded recognition miss.
+                    error isa ErrorException && error.msg ==
+                        "No suitable algebraic number found" || rethrow()
                     nothing
                 end
                 if recognized !== nothing
@@ -872,7 +878,8 @@ function recognize_b_approximation(
                     progress, phase, "FAILED", coordinate - 2,
                     unknown_coordinate_count, started_ns;
                     coordinate=coordinate - 1)
-                reject("b($(coordinate - 1)) was not algebraically recognized")
+                reject("b($(coordinate - 1)) was not algebraically recognized";
+                    reason=:RECOGNITION_MISS)
             end
             push!(exact_b, recognized)
             push!(used, selected)
@@ -908,10 +915,15 @@ function exactify_b_approximation(
         Target.complete_invariants(
             branch, recognized.b; source_branch=source_branch, progress=progress)
     catch error
-        error isa InterruptException && rethrow(error)
-        error isa ErrorException && startswith(
-            error.msg, "cyclic near-group Cuntz construction:") || rethrow(error)
-        reject("recognized coordinates failed the exact b equations")
+        error isa ErrorException && error.msg in (
+            "cyclic near-group Cuntz construction: equation 3.3 b(0) failed",
+            "cyclic near-group Cuntz construction: equation 3.3 Fourier relation failed",
+            "cyclic near-group Cuntz construction: equation 3.3 conjugation relation failed",
+            "cyclic near-group Cuntz construction: equation 3.4 autocorrelation failed",
+            "cyclic near-group Cuntz construction: equation 3.4 cubic relation failed",
+        ) || rethrow()
+        reject("recognized coordinates failed the exact b equations";
+            reason=:EXACT_SOURCE_REJECTED)
     end
     ExactBReconstruction(recognized.b, recognized.recognition_parameters,
         recognized.enclosure_radius, invariants)

@@ -54,7 +54,7 @@ def main():
         session = BRAIDED.LOCAL_CAMPAIGN.LocalVerificationCampaignSession
         original_primary = session.execute_primary_batch
         original_child = session.execute_braided_child_batch
-        original_kernel = IDENTITY.SURVIVOR._run_kernel
+        original_kernel = IDENTITY.SURVIVOR._run_kernel_batch
         original_parent_validate = BRAIDED.validate_result
         counts = {"C4": 0, "C5": 0, "SP2": 0}
         parent_validations = []
@@ -81,7 +81,7 @@ def main():
 
         session.execute_primary_batch = observed_primary
         session.execute_braided_child_batch = observed_child
-        IDENTITY.SURVIVOR._run_kernel = observed_kernel
+        IDENTITY.SURVIVOR._run_kernel_batch = observed_kernel
         BRAIDED.validate_result = observed_parent_validate
         try:
             result = IDENTITY.run(
@@ -90,7 +90,7 @@ def main():
         finally:
             session.execute_primary_batch = original_primary
             session.execute_braided_child_batch = original_child
-            IDENTITY.SURVIVOR._run_kernel = original_kernel
+            IDENTITY.SURVIVOR._run_kernel_batch = original_kernel
             BRAIDED.validate_result = original_parent_validate
 
         body = result["body"]
@@ -131,7 +131,7 @@ def main():
 
         session.execute_primary_batch = forbidden_algebra
         session.execute_braided_child_batch = forbidden_algebra
-        IDENTITY.SURVIVOR._run_kernel = forbidden_algebra
+        IDENTITY.SURVIVOR._run_kernel_batch = forbidden_algebra
         try:
             IDENTITY.validate_result(
                 result, campaign, root=root, result_root=output,
@@ -139,7 +139,7 @@ def main():
         finally:
             session.execute_primary_batch = original_primary
             session.execute_braided_child_batch = original_child
-            IDENTITY.SURVIVOR._run_kernel = original_kernel
+            IDENTITY.SURVIVOR._run_kernel_batch = original_kernel
 
         parent_drift = copy.deepcopy(result)
         parent_drift["body"]["parent_discovery_result"]["sha256"] = "0" * 64

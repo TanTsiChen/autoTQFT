@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 from pathlib import Path
 import platform as python_platform
 import subprocess
 import sys
 import tomllib
+from decimal import Decimal, InvalidOperation
 
 import jsonschema
 
@@ -17,13 +19,13 @@ from autotqft.evidence import exact_json as CI
 
 SCHEMA = "exact-runtime-attestation@v1"
 OBSERVATION_CONTEXT = "single_closed_presentation_primary_process"
-_REQUIRED_KEYS = {
+REQUIRED_KEYS = {
     "python_runtime", "julia_runtime", "oscar_environment",
     "singular_runtime", "platform", "thread_environment",
     "resource_controls",
 }
 _PROTOTYPE = Path(__file__).resolve().parents[2]
-_DEFAULT_REPO = _PROTOTYPE.parent
+REPO = _PROTOTYPE.parent
 _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" / "exact_runtime_attestation_v1.schema.json")
 _PROBE = _PROTOTYPE / "jl" / "exact_runtime_probe.jl"
@@ -80,14 +82,40 @@ def _attestation_id(body, observation_context):
         }))
 
 
-def _validate_live(document, repo, expected_context=None):
+def bind_observation(body, observation_context):
+    """Frame the same observed body for a context; do not measure or validate.
+
+    Shared-process contexts may bind one observation independently. This is
+    neither another process observation nor a reusable verification result.
+    """
+    body = CI.loads_exact_json(CI.canonical_json(body))
+    return {"schema": SCHEMA, "observation_context": observation_context,
+            "attestation_id": _attestation_id(body, observation_context), "body": body}
+
+
+def _resource_controls(operational_timeout_seconds):
+    if operational_timeout_seconds is not None and (
+            isinstance(operational_timeout_seconds, bool) or
+            not isinstance(operational_timeout_seconds, (int, float)) or
+            not math.isfinite(operational_timeout_seconds) or operational_timeout_seconds <= 0):
+        raise ValueError("operational timeout must be a finite positive number or absent")
+    return {
+        "wall_time_seconds": "DISABLED" if operational_timeout_seconds is None else
+            format(operational_timeout_seconds, ".17g"),
+        "memory_limit": "NOT_INSTALLED",
+        "semantics": "operational_only_nonterminal_on_exhaustion",
+    }
+
+
+def _validate(document, repo, expected_context, required_keys, require_current_python):
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(document)
     if (
             document["schema"] != SCHEMA or
             (expected_context is not None and
              document["observation_context"] != expected_context) or
-            set(document["body"]) != _REQUIRED_KEYS or
+            len(required_keys) != len(REQUIRED_KEYS) or set(required_keys) != REQUIRED_KEYS or
+            set(document["body"]) != REQUIRED_KEYS or
             document["attestation_id"] != _attestation_id(
                 document["body"], document["observation_context"])):
         raise ValueError("exact runtime attestation contract changed")
@@ -127,23 +155,30 @@ def _validate_live(document, repo, expected_context=None):
             singular["singular_jll_manifest_version"] !=
                 _manifest_version(manifest, "Singular_jll")):
         raise ValueError("Singular runtime differs from its manifest pin")
-    if body["resource_controls"] != {
-            "wall_time_seconds": "DISABLED",
-            "memory_limit": "NOT_INSTALLED",
-            "semantics": "operational_only_nonterminal_on_exhaustion"}:
-        raise ValueError("current exact verifier changed its resource controls")
-    if (
-            sys.implementation.name != "cpython" or
-            body["python_runtime"] != {
+    wall_time = body["resource_controls"]["wall_time_seconds"]
+    if wall_time != "DISABLED":
+        try:
+            timeout = Decimal(wall_time)
+        except InvalidOperation as exc:
+            raise ValueError("recorded operational timeout is invalid") from exc
+        if not timeout.is_finite() or timeout <= 0:
+            raise ValueError("recorded operational timeout must be positive")
+    if sys.implementation.name != "cpython":
+        raise ValueError("exact runtime requires CPython")
+    if require_current_python and body["python_runtime"] != {
                 "implementation": "CPython",
-                "version": python_platform.python_version()}):
+                "version": python_platform.python_version()}:
         raise ValueError("exact runtime differs from its producing Python")
     return document
 
 
-def observe(environment, *, repo=_DEFAULT_REPO,
-            observation_context=OBSERVATION_CONTEXT):
+def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
+            operational_timeout_seconds=None):
     """Observe the source-blind pinned runtime used by one closed verifier."""
+    schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
+    if observation_context not in schema["properties"]["observation_context"]["enum"]:
+        raise ValueError("unsupported exact-runtime observation context")
+    controls = _resource_controls(operational_timeout_seconds)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -170,7 +205,7 @@ def observe(environment, *, repo=_DEFAULT_REPO,
     except (TypeError, ValueError) as exc:
         raise ValueError("exact Julia runtime probe did not emit exact JSON") \
             from exc
-    if set(observation) != _REQUIRED_KEYS - {
+    if set(observation) != REQUIRED_KEYS - {
             "python_runtime", "resource_controls"}:
         raise ValueError("exact Julia runtime probe fields changed")
     body = {
@@ -179,21 +214,17 @@ def observe(environment, *, repo=_DEFAULT_REPO,
             "version": python_platform.python_version(),
         },
         **observation,
-        "resource_controls": {
-            "wall_time_seconds": "DISABLED",
-            "memory_limit": "NOT_INSTALLED",
-            "semantics": "operational_only_nonterminal_on_exhaustion",
-        },
+        "resource_controls": controls,
     }
-    return _validate_live({
-        "schema": SCHEMA,
-        "attestation_id": _attestation_id(body, observation_context),
-        "observation_context": observation_context,
-        "body": body,
-    }, repo, expected_context=observation_context)
+    return validate_live(bind_observation(body, observation_context),
+                         repo=repo, expected_context=observation_context)
 
 
-def validate_recorded(document, *, repo=_DEFAULT_REPO,
-                      expected_context=None):
-    """Validate a recorded attestation against its exact source checkout."""
-    return _validate_live(document, repo, expected_context=expected_context)
+def validate_recorded(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
+    """Check recorded pins and content, allowing a different host/Python patch."""
+    return _validate(document, repo, expected_context, required_keys, False)
+
+
+def validate_live(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
+    """A fresh observation must also match its producing Python process."""
+    return _validate(document, repo, expected_context, required_keys, True)

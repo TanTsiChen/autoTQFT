@@ -1,8 +1,10 @@
 # Maintainer handover
 
-autoTQFT is a scientific-development repository for discovering and exactly
-validating fusion and braided fusion categories. It is not a production
-database, and it currently makes no new-category claim.
+autoTQFT is a scientific-development repository connecting complete exact
+category search to lattice proposal and verifiable numerical assessment.
+The theory loop and the independent lattice-definition package have qualified
+bounded consumers; broader full-chain work remains separately developed.
+It is not a production database and currently makes no new-category claim.
 
 This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
@@ -30,6 +32,16 @@ small parameter can often be completed cheaply to full exact data. “Rapid”
 does not weaken the terminal requirement: a retained braided category still
 needs complete exact `N/F/R`, exact verification, and identity accounting.
 
+There are two qualified result profiles, not two verification frameworks:
+scalar braided finite-symmetry results and supplied-source cyclic matrix
+fusion results. Both use the shared closed-object owner. The latter has full
+N/F and a Corollary-5 source identity, not braiding or unrestricted GL. Use
+the [documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
+assembly scripts, and never infer a broader identity or novelty claim.
+Fresh Z5 verification uses that public cyclic result. Its former dedicated
+producer is retired; historical results and general C7/partition consumers
+remain at their existing read and proposition boundaries.
+
 ## Current code map
 
 The active Python implementation is under `prototype/autotqft/`:
@@ -42,6 +54,7 @@ The active Python implementation is under `prototype/autotqft/`:
 | identity/equivalence | `identity` |
 | retained evidence | `evidence` |
 | runtime adaptation | `backends` |
+| physical model definition | `lattice` |
 
 The active Julia exact-kernel closure is listed in
 [the Julia guide](../prototype/jl/README.md). Python owns control and evidence;

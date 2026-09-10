@@ -69,6 +69,16 @@ def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
 
 
+def loads_canonical_document(raw, label="exact document"):
+    """Require canonical exact JSON object bytes at a retained-data boundary."""
+    if not isinstance(raw, bytes):
+        raise ValueError(label + " is not bytes")
+    document = loads_exact_json(raw.decode("utf-8"))
+    if not isinstance(document, dict) or canonical_bytes(document) != raw:
+        raise ValueError(label + " is not a canonical exact JSON object")
+    return document
+
+
 def loads_exact_json(text):
     """Parse JSON with duplicate, float, non-finite, and Unicode rejection."""
     if not isinstance(text, str):

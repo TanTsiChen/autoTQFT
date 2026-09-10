@@ -328,7 +328,7 @@ function _d_number_decision(fp_dimension)
     )
 end
 
-function _primary_summary(row)
+function _primary_summary(row, target)
     _strict_shape(
         row,
         [
@@ -361,10 +361,11 @@ function _primary_summary(row)
         reject("primary obstruction result is not canonical JSON")
     _strict_shape(
         result,
-        ["outcome", "profile", "detail", "conditions"],
+        ["outcome", "profile", "detail", "conditions", "target"],
         "primary obstruction result")
     result["profile"] == "CheapObstructions@v0-draft" ||
         reject("primary obstruction profile differs")
+    result["target"] == target || reject("primary obstruction target differs")
     conditions = result["conditions"]
     conditions isa AbstractVector && length(conditions) == 2 ||
         reject("primary obstruction condition set is incomplete")
@@ -380,7 +381,8 @@ function _primary_summary(row)
         reject("primary obstruction condition order differs")
     failed = [
         String(condition["name"])
-        for condition in conditions if condition["passed"] === false
+        for condition in conditions if condition["passed"] === false &&
+            (target != "fusion" || condition["name"] != "commutative_fusion")
     ]
     failed == String.(row["failed_conditions"]) ||
         reject("primary obstruction failed-condition projection differs")
@@ -390,12 +392,12 @@ function _primary_summary(row)
     return result, conditions
 end
 
-function _classify(leaf, row, rank)
+function _classify(leaf, row, rank, target)
     labels, tensor, spec = _leaf_spec_and_tensor(leaf, rank)
     row["ring_sha256"] == _sha256(canonical_bytes(leaf)) &&
         row["spec_sha256"] == _sha256(canonical_bytes(spec)) ||
         reject("primary partition ring/spec join differs")
-    result, conditions = _primary_summary(row)
+    result, conditions = _primary_summary(row, target)
 
     commutative = all(
         get(tensor, (a, b, c), 0) == get(tensor, (b, a, c), 0)
@@ -413,7 +415,8 @@ function _classify(leaf, row, rank)
         checks = replay.checks
     end
     independent_failed = String[]
-    commutative || push!(independent_failed, "commutative_fusion")
+    (commutative || target == "fusion") ||
+        push!(independent_failed, "commutative_fusion")
     d_number === false && push!(independent_failed, "fpdim_is_d_number")
     independent_class = !isempty(independent_failed) ? EXACT_NEGATIVE :
         d_number === nothing ? UNRESOLVED : UNDECIDED
@@ -510,9 +513,11 @@ function _validate_inputs(replay, replay_raw, partition, partition_raw)
         [
             "code_snapshot", "input_replay", "source_bindings",
             "runtime_profile", "rows", "totals", "checks", "boundary",
-            "authorities",
+            "authorities", "target",
         ],
         "primary partition body")
+    body["target"] in ("fusion", "braided", "modular") ||
+        reject("primary partition target is unsupported")
     partition["partition_id"] ==
         "category-l0-obstruction-partition-sha256-" *
         _sha256(canonical_bytes(body)) ||
@@ -572,14 +577,15 @@ function _validate_inputs(replay, replay_raw, partition, partition_raw)
 end
 
 function _body(replay, replay_raw, partition, partition_raw, code_snapshot)
-    _, rows =
+    primary_body, rows =
         _validate_inputs(replay, replay_raw, partition, partition_raw)
+    target = primary_body["target"]
     rank = Int(replay["rank"])
     independent_rows = Any[]
     for (ordinal, (leaf, row)) in enumerate(zip(replay["rings"], rows))
         row["ring_ordinal"] == ordinal ||
             reject("primary partition ring ordinal differs")
-        push!(independent_rows, _classify(leaf, row, rank))
+        push!(independent_rows, _classify(leaf, row, rank, target))
     end
     exact_negative_count = count(
         row -> row["independent_partition_class"] == EXACT_NEGATIVE,
@@ -592,6 +598,7 @@ function _body(replay, replay_raw, partition, partition_raw, code_snapshot)
         independent_rows)
     return Dict{String,Any}(
         "code_snapshot" => String(code_snapshot),
+        "target" => target,
         "input_replay_sha256" => _sha256(replay_raw),
         "input_partition_sha256" => _sha256(partition_raw),
         "input_partition_id" => partition["partition_id"],

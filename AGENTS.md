@@ -294,6 +294,17 @@ expected outputs, authority, tests, and whether heavy work is allowed. Avoid
 overlapping edits and use an isolated worktree when an authorized delegated
 edit needs one.
 
+Every development subagent, including read-only reviewers and any further
+delegation, must use `gpt-6-astra` with reasoning effort `max`
+(`gpt-6-astra-max` in project shorthand). Pin both settings at launch; do not
+silently use another model, lower effort, or an unverified inherited setting.
+If that combination is unavailable, continue in the main workflow or report
+the limitation; only an explicit user decision permits an exception.
+The project Codex defaults are in [.codex/config.toml](.codex/config.toml).
+Defaults are not an enforcement lock: explicit launches and custom agent
+profiles must also comply. This rule does not authorize delegation, change
+permissions, or select models for the project's scientific proposal experiments.
+
 The main workflow reviews exact bytes, reruns focused checks, and performs
 integration. Worker status is never acceptance evidence.
 

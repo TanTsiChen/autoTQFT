@@ -82,9 +82,9 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
     assert body["solver_invoked"] is False
     assert body["writer_authority"] is False
     assert body["product_authority"] is False
-    batch = _artifact_document(execution, CAMPAIGN.CAMPAIGN_BATCH_SCHEMA)
+    batch = _artifact_document(execution, BATCH.CAMPAIGN_BATCH_SCHEMA)
     assert batch["mode"] == expected_mode
-    assert batch["scope"] == CAMPAIGN.CAMPAIGN_BATCH_SCOPE
+    assert batch["scope"] == BATCH.CAMPAIGN_BATCH_SCOPE
     assert batch["item_count"] == 1
     assert batch["result_count"] == 1
     assert batch["item_ids"] == [expected_subject["artifact_id"]]
@@ -101,9 +101,9 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
             implementation_reference["artifact_id"]).decode("utf-8"))
     implementation_body = implementation["body"]
     assert implementation_body["one_julia_process_per_worker"] is True
-    assert implementation_body["runtime_observations_per_worker"] == 2
+    assert implementation_body["runtime_observations_per_worker"] == 1
     assert implementation_body[
-        "one_runtime_observation_per_verifier_context"] is True
+        "one_runtime_observation_per_verifier_context"] is False
     assert implementation_body["multiple_separately_bound_immutable_batches"] is True
     assert implementation_body["fresh_process_per_batch"] is False
     assert implementation_body["exact_n_domain_reuse_across_batches"] is False
@@ -157,7 +157,7 @@ def _instrumented_session():
     assert counts == {
         "implementation_snapshot": 1,
         "snapshot_write": 1,
-        "runtime_observation": 2,
+        "runtime_observation": 1,
         "worker_launch": 1,
     }
     return session
@@ -175,8 +175,8 @@ def _assert_telemetry(telemetry, *, batch_count, primary_count, child_count):
         type(value) is int and value >= 0
         for value in telemetry["result_outcome_counts"].values())
     assert telemetry["implementation_snapshot_count"] == 1
-    assert telemetry["runtime_observation_count"] == 2
-    assert telemetry["runtime_attestation_process_launch_count"] == 2
+    assert telemetry["runtime_observation_count"] == 1
+    assert telemetry["runtime_attestation_process_launch_count"] == 1
     assert telemetry["runtime_attestation_file_write_count"] == 2
     assert telemetry["worker_process_launch_attempt_count"] == 1
     assert telemetry["worker_process_started_count"] == 1
@@ -239,10 +239,16 @@ def main():
     )
 
     # Two immutable batches share exactly one implementation snapshot and
-    # Julia process.  The worker binds one runtime observation for each of its
-    # primary and child contexts.  The batches do not share a C1 verdict: each
+    # Julia process. One observation has separately bound primary and child
+    # contexts. The batches do not share a C1 verdict: each
     # accounts for its own complete N and F proof.
     session = _instrumented_session()
+    runtime_rows = {mode: CI.loads_exact_json(raw.decode("utf-8"))
+                    for mode, raw in session._runtime_raws.items()}
+    assert runtime_rows["primary"]["body"] == runtime_rows["braided_child"]["body"]
+    assert runtime_rows["primary"]["observation_context"] == CAMPAIGN.LOCAL.PRIMARY_CONTEXT
+    assert runtime_rows["braided_child"]["observation_context"] == CAMPAIGN.LOCAL.CHILD_CONTEXT
+    assert runtime_rows["primary"]["attestation_id"] != runtime_rows["braided_child"]["attestation_id"]
     assert not (
         set(OBJECT.VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
         set(session._environment))
@@ -254,6 +260,30 @@ def main():
         primary_fusion[0], fusion_item[0], "primary")
     rank_one_batch = _assert_campaign_receipt(
         primary_rank_one[0], rank_one_item[0], "primary")
+    original_batch_bytes = CI.canonical_bytes(rank_one_batch)
+    validated = BATCH.validate_kernel_batch(
+        rank_one_batch, "primary", (rank_one_item,), "fusion_category",
+        persistent_worker=True)
+    assert CI.canonical_bytes(validated) == original_batch_bytes
+    assert CI.canonical_bytes(rank_one_batch) == original_batch_bytes
+    _rejects(lambda: BATCH.validate_kernel_batch(
+        rank_one_batch, "primary", (rank_one_item,), "fusion_category"),
+        BATCH.LocalVerificationBatchRejected,
+        "a persistent result selected as one-shot")
+    for field in ("item_count", "result_count"):
+        for value in (True, 1.0):
+            changed = copy.deepcopy(rank_one_batch)
+            changed[field] = value
+            _rejects(lambda: BATCH.validate_kernel_batch(
+                changed, "primary", (rank_one_item,), "fusion_category",
+                persistent_worker=True), BATCH.LocalVerificationBatchRejected,
+                "a Boolean or non-integer occurrence count")
+    changed = copy.deepcopy(rank_one_batch)
+    del changed["results"][0]["kernel"]["outcome"]
+    _rejects(lambda: BATCH.validate_kernel_batch(
+        changed, "primary", (rank_one_item,), "fusion_category",
+        persistent_worker=True), BATCH.LocalVerificationBatchRejected,
+        "a poisoned persistent result")
     for batch in (fusion_batch, rank_one_batch):
         assert batch["diagnostics"]["exact_n_domain_count"] == 1
         assert batch["diagnostics"]["based_ring_evaluation_count"] == 1
@@ -369,25 +399,25 @@ def main():
         changed_authority = copy.deepcopy(child_batch)
         changed_authority["writer_invoked"] = True
         _rejects(
-            lambda: CAMPAIGN._validate_campaign_batch(
+            lambda: BATCH.validate_kernel_batch(
                 changed_authority, "braided_child", (bad_braided_item,),
-                "fusion_category",
+                "fusion_category", persistent_worker=True,
                 parent_raw=fusion_raw,
                 parent_receipt_raw=CI.canonical_bytes(
                     primary_fusion[0].receipt)),
-            CAMPAIGN.LocalVerificationCampaignRejected,
+            BATCH.LocalVerificationBatchRejected,
             "a writer-authority escalation")
         changed_count = copy.deepcopy(child_batch)
         changed_count["diagnostics"][
             "braided_presentation_evaluation_count"] = True
         _rejects(
-            lambda: CAMPAIGN._validate_campaign_batch(
+            lambda: BATCH.validate_kernel_batch(
                 changed_count, "braided_child", (bad_braided_item,),
-                "fusion_category",
+                "fusion_category", persistent_worker=True,
                 parent_raw=fusion_raw,
                 parent_receipt_raw=CI.canonical_bytes(
                     primary_fusion[0].receipt)),
-            CAMPAIGN.LocalVerificationCampaignRejected,
+            BATCH.LocalVerificationBatchRejected,
             "a Boolean scientific count")
     except BaseException:
         session._abort()

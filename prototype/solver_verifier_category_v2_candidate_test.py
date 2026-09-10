@@ -128,7 +128,62 @@ def _z2_identity():
         canonical_f_orbit_signature="[]")
 
 
+def _exercise_partition_planner():
+    # Synthetic typed pairs test planning, not mathematical equivalence.
+    subjects = sorted((V2.unclassified_comparison_subject(
+        category_level="F", categorical_profile="fusion_category",
+        mathematical_ruleset="equivalence@v2",
+        presentation=_artifact("plan-member-%d" % i)[0],
+        local_validity_evidence=_artifact("plan-validity-%d" % i)[0])
+        for i in range(6)), key=lambda row: row["subject_key"])
+
+    def pair(i, j, disposition):
+        return V2._assemble_pair_disposition_candidate(
+            subjects[i], subjects[j], disposition=disposition,
+            decision_basis=("exact_equivalence_witness" if disposition == "EQUIVALENT"
+                            else "exact_distinctness_obstruction"),
+            assurance_profile="partition-plan-test@v1",
+            terminal_evidence=(_artifact("plan-evidence")[0],))
+
+    selected, pairs = subjects[:5], []
+    steps = ((0, 1, "DISTINCT"), (0, 2, "EQUIVALENT"),
+             (0, 3, "DISTINCT"), (1, 3, "EQUIVALENT"),
+             (0, 4, "DISTINCT"), (1, 4, "DISTINCT"))
+    for i, j, disposition in steps:
+        plan = V2.plan_selected_partition(selected, pairs)
+        assert plan["status"] == "PAIR_REQUIRED"
+        assert plan["next_pair"] == (subjects[i], subjects[j])
+        assert plan["processed_member_count"] == j
+        assert plan["partition"] is None
+        assert all(value is False for key, value in plan.items() if key.endswith("_authority"))
+        if (i, j) == (1, 4):
+            # A partially compared member contributes no tentative anchor edge.
+            assert tuple(s["subject_key"] for s in (subjects[0], subjects[4])) not in plan["required_pair_keys"]
+        pairs.append(pair(i, j, disposition))
+    plan = V2.plan_selected_partition(selected, pairs)
+    assert plan["status"] == "COMPLETE" and plan["next_pair"] is None
+    assert plan["selected_member_count"] == plan["processed_member_count"] == 5
+    assert plan["terminal_input_pair_count"] == 6
+    assert tuple(map(len, plan["classes"])) == (2, 2, 1)
+    assert plan["required_pair_dispositions"] == tuple(pairs[i] for i in (0, 1, 3, 4, 5))
+    body = plan["partition"]["canonical_identity"]["payload"]
+    assert (body["scope_member_count"], body["class_count"], body["pair_proof_count"],
+            body["indeterminate_residual_count"]) == (5, 3, 5, 0)
+    assert all(value is False for key, value in plan.items() if key.endswith("_authority"))
+    assert V2.plan_selected_partition(reversed(selected), reversed(pairs)) == plan
+    singleton = V2.plan_selected_partition(selected[:1], ())
+    assert singleton["status"] == "COMPLETE" and singleton["required_pair_keys"] == ()
+    for invalid in ((pairs[0], pairs[0]), (pair(0, 5, "DISTINCT"),),
+                    (*pairs[:2], pair(1, 2, "EQUIVALENT")),
+                    (pair(2, 3, "EQUIVALENT"), pair(3, 4, "EQUIVALENT"),
+                     pair(2, 4, "DISTINCT"))):
+        rejects(lambda: V2.plan_selected_partition(selected, invalid),
+                "duplicate/out-of-scope/direct-or-future-transitive contradiction")
+    rejects(lambda: V2.plan_selected_partition((), ()), "empty planned scope")
+
+
 def main():
+    _exercise_partition_planner()
     resolved, refs = _fixture()
     evidence_a = V2.build_candidate_evidence_manifest(
         resolved,
@@ -337,6 +392,8 @@ def main():
         rank_scope, rank_classes, (rank_distinct,))
     assert rank_partition["canonical_identity"]["payload"][
         "class_count"] == 2
+    assert V2.plan_selected_partition(
+        rank_distinct_body["subjects"], (rank_distinct,))["partition"] == rank_partition
 
     subject_c = V2.unclassified_comparison_subject(
         category_level="F",
@@ -401,6 +458,9 @@ def main():
             lambda: V2.build_partition(
                 collision_scope, collision_classes, (colliding_pair,)),
             "pair subject versus selected-scope subject")
+        raises_identity_collision(
+            lambda: V2.plan_selected_partition((anchor, subject_c), (colliding_pair,)),
+            "planner pair subject versus selected-scope subject")
     finally:
         V2._subject_key = original_subject_key
 
@@ -480,6 +540,9 @@ def main():
             scope, (class_ab, class_c),
             (equivalent, distinct, indeterminate)),
         "partition retained an indeterminate pair")
+    rejects(lambda: V2.plan_selected_partition(
+        (subject_a, subject_b, subject_c), (indeterminate,)),
+        "planner cannot turn a nonterminal miss into distinctness")
 
     pair_occurrences = V2.artifact_occurrences(matrix_miss)
     assert any(row.role == "pair_nonterminal_support"
@@ -493,7 +556,7 @@ def main():
         "solver_verifier_category_v2_candidate_test: exact source closure, "
         "F/R membership, classified and unclassified pair subjects, "
         "collision quarantine, three-valued disposition, finite scope, "
-        "spanning partition proofs, "
+        "spanning partition proofs, deterministic sparse pair planning, "
         "and no release/census/current/writer/product authority passed")
 
 

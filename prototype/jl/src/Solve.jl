@@ -1082,6 +1082,7 @@ const C4_LOCALIZED_GENERATOR_NORMALIZATIONS = (
     "none@v1",
     "m1_unit_content_scalar_dedup@v1",
     "binomial_unit_content_scalar_dedup@v1",
+    "polynomial_unit_content_scalar_dedup@v1",
 )
 
 """Build the reduced all-M1-unit localization as a polynomial ideal.
@@ -1096,8 +1097,8 @@ The versioned unit-content normalization divides each reduced generator only by 
 monomial supported on the same independently propagated M1 units, then removes scalar-equal
 rows.  These elements are invertible in the Rabinowitsch presentation, so this changes only its
 presentation, not the localized ideal.  The selected normalization is persisted in the witness
-context and independently reconstructed by replay. The opt-in binomial mode
-additionally derives quotient units from the complete Rabinowitsch ideal;
+context and independently reconstructed by replay. The opt-in binomial and
+polynomial modes derive quotient units from the complete Rabinowitsch ideal;
 these facts must never be promoted to assumptions of the preceding presolve."""
 function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
                                     mathematical_units::Set{Int};
@@ -1131,13 +1132,16 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
         push!(gens, vars[reduced_nvars + j] * pp - one(R))
     end
     anchor && push!(gens, vars[end])
-    if generator_normalization == "binomial_unit_content_scalar_dedup@v1"
+    if generator_normalization in ("binomial_unit_content_scalar_dedup@v1",
+                                   "polynomial_unit_content_scalar_dedup@v1")
         full = [Presolve.sp_from_sparse_terms(zip(
             Singular.exponent_vectors(p),
             (Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
             for p in gens]
         normalized = _toric_compact_localized_generators(
-            full, _localized_binomial_units(full))
+            full, _localized_quotient_units(full;
+                binomial_only = generator_normalization ==
+                    "binomial_unit_content_scalar_dedup@v1"))
         gens = [_singular_sparse_poly(R, p, total_nvars) for p in normalized]
     end
     (ring = R, vars = vars, gens = gens, reduced_nvars = reduced_nvars,
@@ -1146,6 +1150,73 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
 end
 
 include(joinpath(@__DIR__, "Toric.jl"))
+
+"""Reversibly reduce an already complete localized ideal for the proposer.
+
+Quotient units are inferred only after the inverse equations are present.
+Reuse the sparse presolver and the nonzero-condition transport; retain the
+original presentation separately for certification. This is not a persisted
+normalization or a source of presolve assumptions for the original system.
+"""
+function _localized_reversible_presolve(localized; progress = nothing)
+    nvars = length(localized.vars)
+    full = [Presolve.sp_from_sparse_terms(zip(
+        Singular.exponent_vectors(p),
+        (Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+        for p in localized.gens]
+    _c4_emit_progress(progress, "quotient_unit_inference_start", 0,
+        length(full), 0, nvars; input_count = length(full))
+    units = _localized_quotient_units(full; binomial_only = false)
+    _c4_emit_progress(progress, "quotient_unit_inference_returned", 0,
+        length(full), 0, nvars; proved_units = length(units))
+    red, trace, inconsistent, finished, passes =
+        Presolve.presolve_sparse_fixedpoint(
+            full, nvars; units = units,
+            solitary_linear_elimination = false,
+            max_pow = typemax(Int),
+            progress = (pass, kind, pops, eliminated) -> _c4_emit_progress(
+                progress, "quotient_sparse_presolve_$(kind)", pass,
+                pops, eliminated, nvars - eliminated),
+            pass_complete = (pass, state) -> _c4_emit_progress(
+                progress, "quotient_sparse_presolve_pass", pass,
+                state.generators, state.total_eliminations,
+                nvars - state.total_eliminations;
+                terms = state.terms,
+                denominator_cleared = state.denominator_cleared))
+    finished || error("unbounded quotient presolve stopped early")
+    isempty(trace) && return nothing
+    kept = sort!(collect(setdiff(Set(1:nvars), Set(first.(trace)))))
+    # These are proved units of THIS complete ideal, not M1 premises of an
+    # earlier chart. Transport every one through the complete trace so that
+    # denominator clearing cannot add a zero-coordinate component.
+    system = _localized_presolve_system(
+        red, trace, kept, nvars, units;
+        generator_normalization = "polynomial_unit_content_scalar_dedup@v1")
+    _c4_emit_progress(progress, "quotient_sparse_presolve_returned", passes,
+        length(system.gens), length(trace), length(system.vars);
+        original_variables = nvars, kept_variables = length(kept),
+        localization_factors = system.factor_count,
+        inconsistent = inconsistent)
+    (system = system, red = red, trace = trace, kept = kept,
+     nvars = nvars, units = units)
+end
+
+"Compose only strictly contracting rounds after the first inverse-backed reduction."
+function _localized_reversible_chain(localized; progress = nothing)
+    reductions = Any[]
+    while true
+        reduction = _localized_reversible_presolve(localized; progress = progress)
+        reduction === nothing && break
+        # Exchanging an inverse variable for another inverse is not further
+        # coordinate elimination. The original complete ideal remains the
+        # proof boundary; these are only proposed reversible presentations.
+        !isempty(reductions) &&
+            length(reduction.kept) >= localized.reduced_nvars && break
+        push!(reductions, reduction)
+        localized = reduction.system
+    end
+    reductions
+end
 
 function _c4_certificate_probe_config()
     try
@@ -3774,6 +3845,8 @@ function solve_pentagon(labels, unit, Nc)
             used_localized_system = false
             localization_factor_count = 0
             localized_generator_normalization = "none@v1"
+            localized_reduction = nothing
+            localized_reductions = Any[]
             if localized_first
                 mathematical_units = m1_unit_keys(keys)
                 localized_generator_normalization =
@@ -3785,6 +3858,13 @@ function solve_pentagon(labels, unit, Nc)
                         localized_generator_normalization)
                 localization_factor_count =
                     localized_probe.factor_count
+                localized_proof_input = localized_probe
+                localized_reductions = _localized_reversible_chain(
+                    localized_probe; progress = exact_gb_progress)
+                if !isempty(localized_reductions)
+                    localized_reduction = last(localized_reductions)
+                    localized_probe = localized_reduction.system
+                end
                 presentation_shape = try
                     _c4_singular_presentation_shape(
                         localized_probe.gens)
@@ -3875,9 +3955,10 @@ function solve_pentagon(labels, unit, Nc)
                             "generator_normalization" =>
                                 localized_generator_normalization),
                         localized_context(
-                            localized_probe;
+                            localized_proof_input;
                             core_indices =
-                                localized_exact_gb.core_indices))
+                                localized_reduction === nothing ?
+                                localized_exact_gb.core_indices : nothing))
                 end
                 dloc == 0 || return _unresolved(
                     "all-M1-unit normalized localized reduced ideal is not zero-dimensional";
@@ -3890,11 +3971,18 @@ function solve_pentagon(labels, unit, Nc)
                         "gb_strategy" => exact_gb_strategy,
                         "generator_normalization" =>
                             localized_generator_normalization))
-                localized = _localized_presolve_system(
-                    red, trace, kept, nvv, mathematical_units;
-                    ordering = :lex,
-                    generator_normalization =
-                        localized_generator_normalization)
+                localized = localized_reduction === nothing ?
+                    _localized_presolve_system(
+                        red, trace, kept, nvv, mathematical_units;
+                        ordering = :lex,
+                        generator_normalization =
+                            localized_generator_normalization) :
+                    _localized_presolve_system(
+                        localized_reduction.red, localized_reduction.trace,
+                        localized_reduction.kept, localized_reduction.nvars,
+                        localized_reduction.units; ordering = :lex,
+                        generator_normalization =
+                            "polynomial_unit_content_scalar_dedup@v1")
                 println(
                     "presolve: all-M1 normalized localization lex ",
                     "conversion start (vars=", length(localized.vars),
@@ -4080,6 +4168,17 @@ function solve_pentagon(labels, unit, Nc)
             rr === nothing && return _unresolved("reduced zero-dimensional solution extraction failed";
                 evidence = Dict("engine" => "Singular", "presolve" => true,
                                 "localized" => used_localized_system))
+            if localized_reduction !== nothing
+                for reduction in reverse(localized_reductions)
+                    reduced_count = length(rr)
+                    rr = _extend_by_trace(
+                        [Dict(reduction.kept[j] => sol[j]
+                              for j in eachindex(reduction.kept)) for sol in rr],
+                        reduction.trace, collect(1:reduction.nvars), reduction.nvars)
+                    length(rr) == reduced_count || return _unresolved(
+                        "quotient-presolve reconstruction violated a retained inverse condition")
+                end
+            end
             raw0 = [Dict{Int,Nemo.QQBarFieldElem}(kept[j] => get(sol, j, QQBAR(0))
                                                   for j in 1:length(kept)) for sol in rr]
             tables = _filter_m1_unit_tables(
@@ -4137,6 +4236,9 @@ function solve_pentagon(labels, unit, Nc)
             localized_generator_normalization == "none@v1" ||
                 (solved_evidence["generator_normalization"] =
                     localized_generator_normalization)
+            localized_reduction === nothing ||
+                (solved_evidence["quotient_presolve_eliminations"] =
+                    sum(length(reduction.trace) for reduction in localized_reductions))
             return PentagonSolved(tables,
                 solved_evidence,
                 _localized_positive_context(
@@ -4346,6 +4448,16 @@ function _localized_pentagon_completeness(
     isempty(gauge_complement) ||
         (base["gauge_complement_indices"] = gauge_complement)
 
+    # Keep the original N/trace/all-M1 context unchanged. A witness for the
+    # small quotient must independently replay every intervening reduction.
+    original_localized = localized
+    reductions = _localized_reversible_chain(localized; progress = progress)
+    if !isempty(reductions)
+        localized = last(reductions).system
+        base["quotient_reduction_rounds"] = length(reductions)
+        base["quotient_nvars"] = length(localized.vars)
+    end
+
     function witnessed(vd; distinct_points = nothing)
         witness === nothing && return (nothing, nothing, nothing)
         try
@@ -4359,14 +4471,22 @@ function _localized_pentagon_completeness(
                 claim;
                 trace = trace, kept = kept, trace_units = trace_units,
                 original_nvars = nvv, gauge_fixed = true,
-                reduced_nvars = localized.reduced_nvars,
-                localization_factor_count = localized.factor_count,
-                anchor = localized.anchor,
+                reduced_nvars = original_localized.reduced_nvars,
+                localization_factor_count = original_localized.factor_count,
+                anchor = original_localized.anchor,
                 gauge_complement =
                     isempty(gauge_complement) ? nothing : gauge_complement,
                 generator_normalization = generator_normalization,
+                quotient_reductions = reductions, basis = G,
                 progress = progress)
-            rep = Witness.replay_pentagon(witness, labels, unit, Nc)
+            rep = Witness.replay_pentagon(witness, labels, unit, Nc;
+                progress = (event, details) -> begin
+                    total = get(details, :total, 0)
+                    completed = get(details, :completed,
+                        endswith(event, "_returned") ? total : 0)
+                    _c4_emit_progress(progress, "witness_replay_" * event,
+                        1, completed, 0, max(0, total - completed); details...)
+                end)
             get(rep, "replayed", false) ||
                 return (nothing, nothing,
                         "emitted localized R4 witness did not replay")
@@ -5209,6 +5329,44 @@ end
 
 # ---- S2: the R4 STRATIFICATION certificate (slice-complete -> moduli-complete) ----
 
+"""Propose a stratum emptiness proof by reversible full-ideal elimination.
+
+The caller supplies only the globally covering M1 partial gauge, then adds
+one pivot-zero equation. A constant contradiction is sufficient; no basis
+search or additional nonzero pivot assumption is introduced. Witness replay
+rebuilds that original stratum and every inverse independently.
+"""
+function _localized_stratum_empty(path, labels, unit, Nc, keys, vars, generators,
+                                  pivot, complement; progress = nothing)
+    units = m1_unit_keys(keys)
+    red, trace, inconsistent, finished = _presolve_reduce(
+        vcat(generators, [vars[pivot]]), length(keys); units = units)
+    finished || return nothing
+    kept = sort!(collect(setdiff(Set(eachindex(keys)), Set(first.(trace)))))
+    localized = _localized_presolve_system(red, trace, kept, length(keys), units;
+        generator_normalization = "m1_unit_content_scalar_dedup@v1")
+    reductions = inconsistent ? Any[] :
+        _localized_reversible_chain(localized; progress = progress)
+    reduced = isempty(reductions) ? localized : last(reductions).system
+    constant = findfirst(p -> !iszero(p) &&
+        all(v -> all(iszero, v), Singular.exponent_vectors(p)), reduced.gens)
+    constant === nothing && return nothing
+    ref = Witness.emit_localized_rabinowitsch_empty(
+        path, reduced.ring, reduced.gens;
+        trace = trace, kept = kept, trace_units = units,
+        original_nvars = length(keys),
+        gauge_fixed = !isempty(m1_gauge_fixed_keys(keys, labels, unit, Nc)),
+        reduced_nvars = localized.reduced_nvars,
+        localization_factor_count = localized.factor_count,
+        anchor = localized.anchor, gauge_complement = complement,
+        generator_normalization = localized.generator_normalization,
+        stratum_pivot = pivot, quotient_reductions = reductions,
+        exact_core = [constant])
+    replay = Witness.replay_pentagon(path, labels, unit, Nc)
+    replay["replayed"] || error("localized stratum failed independent replay")
+    ref
+end
+
 """Certify that the transverse gauge slice {pivot F = 1} misses NO stratum.  A pivot symbol's
 vanishing is GAUGE-INVARIANT (gauge only rescales each F-symbol by a nonzero factor), so the
 slice reaches every nondegenerate gauge orbit iff for EACH pivot i the locus
@@ -5217,9 +5375,9 @@ inside a single-pivot locus, so per-pivot emptiness covers all strata (faithful 
 Python #31 semantics).  By default the test fixes an independent basis of gauge characters whose
 selected coordinates are M1-backed 1x1 blocks.  Those coordinates are nonzero on every category,
 so this partial slice still reaches every nondegenerate gauge orbit; `strata_gauge="none"` keeps
-the fully ungauged system.  Nondegeneracy enters as bubble-product saturation -- STRICTLY WEAKER
-than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1 verdict is sound a
-fortiori, and a surviving component is an honest not-certified, never a false certificate."""
+the fully ungauged system. Nondegeneracy uses all M1 inverses on the reversible route, or
+bubble-product saturation on the bounded-basis fallback. Both are weaker than full determinant
+nondegeneracy: emptiness is sound a fortiori, while a surviving component remains uncertified."""
 function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                      knife_db = (2, 3, 4), knife_s = (1, 2, 4, 8),
                                      knife_only = false, witness_smax::Int = 16,
@@ -5237,6 +5395,13 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         error("unsupported C4 stratum gauge strategy")
     strata_cover in ("auto", "per_pivot", "product_then_pivots") ||
         error("unsupported C4 stratum cover strategy")
+    progress = progress === nothing ? nothing : let observer = progress
+        (args...; details...) -> try
+            observer(args...; details...)
+        catch
+            nothing  # Observation never changes a stratum or its proof.
+        end
+    end
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return Dict{String,Any}(
         "certified" => true, "pivots" => 0, "m1_pivots" => 0,
@@ -5264,8 +5429,11 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                   all(i -> haskey(candidate_hints, i), fixed)
     effective_cover = hints_cover ? "per_pivot" :
                       strata_cover == "auto" ?
-                      (length(fixed) <= 2 ? "per_pivot" : "product_then_pivots") :
+                      (strata_gauge == "m1_basis" && witness_dir !== nothing ||
+                       length(fixed) <= 2 ? "per_pivot" : "product_then_pivots") :
                       strata_cover
+    # With independently replayable M1 localization, try reversible zero-chart
+    # elimination before a union-product basis. Explicit product policy remains.
     # On every remaining stratum the M1 basis coordinates are still nonzero.  Fixing that
     # independent partial gauge slice therefore preserves all nondegenerate gauge orbits while
     # removing avoidable torus directions from the exact-algebra problem.
@@ -5428,6 +5596,22 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                 progress === nothing || progress("stratum", "reused"; pivot = i)
             end
         end
+        if d != -1 && wpath !== nothing && strata_gauge == "m1_basis" &&
+           hint === nothing
+            progress === nothing || progress("stratum", "localized_start"; pivot = i)
+            wref = _localized_stratum_empty(
+                wpath, labels, unit, Nc, keys, vars, gens, i, complement;
+                progress = (event, iteration, selected, basis_size, remaining; details...) ->
+                    (progress === nothing ? nothing : progress(
+                        "stratum_localized", event; pivot = i, iteration = iteration,
+                        generators = selected, eliminated = basis_size,
+                        remaining = remaining, details...)))
+            if wref !== nothing
+                d = -1
+                resumed_cover = "per_pivot"
+                progress === nothing || progress("stratum", "localized_returned"; pivot = i)
+            end
+        end
         if d != -1
             for db in attempt_dbs
                 progress === nothing || progress("stratum", "attempt"; pivot = i, degBound = db)
@@ -5562,8 +5746,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                                         "witness_smax" => witness_smax,
                                                         "knife_only" => knife_only),
                      "method" => allempty ? "$(length(fixed_m1)) M1-unit pivot(s) are nonzero; every " *
-                                            "remaining {pentagon, pivot=0} locus is empty after bubble " *
-                                            "saturation: the slice reaches every nondegenerate orbit" :
+                                            "remaining {pentagon, pivot=0} locus has a replayed " *
+                                            "nondegeneracy proof: the slice reaches every nondegenerate orbit" :
                                  nmiss > 0 ? "knife-only: $(nmiss)/$(length(fixed)) pivots UNDECIDED at " *
                                              "ladder db=$(collect(knife_db)) s=$(collect(knife_s)) -- no " *
                                              "emptiness claim, no survival claim (deeper ladder or the " *

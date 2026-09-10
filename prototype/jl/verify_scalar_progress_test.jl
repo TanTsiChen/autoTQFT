@@ -120,6 +120,121 @@ end
     # The conjugation map is the selected exact complex embedding, not a
     # number field's unspecified conjugate. Observer failure cannot alter it.
     nonreal = sqrt(Verify.QQb(2)) + sqrt(Verify.QQb(-1))
+    field_x,x = Verify.Nemo.polynomial_ring(Verify.Nemo.QQ,"embedding_control")
+    embedded,_ = Verify.Nemo.number_field(x^2-2,"a";cached=false)
+    @test Verify.CoefficientFields.is_faithful_embedding(embedded,sqrt(Verify.QQb(2)))
+    @test Verify.CoefficientFields.is_faithful_embedding(embedded,-sqrt(Verify.QQb(2)))
+    @test !Verify.CoefficientFields.is_faithful_embedding(embedded,sqrt(Verify.QQb(3)))
+    reducible,_ = Verify.Nemo.number_field((x^2-2)*(x-1),"b";cached=false,check=false)
+    @test !Verify.CoefficientFields.is_faithful_embedding(reducible,sqrt(Verify.QQb(2)))
+    @test Verify.CoefficientFields.embedded_value_equals(
+        embedded,sqrt(Verify.QQb(2)),Verify.Nemo.gen(embedded)+1,sqrt(Verify.QQb(2))+1)
+    @test !Verify.CoefficientFields.embedded_value_equals(
+        embedded,sqrt(Verify.QQb(2)),Verify.Nemo.gen(embedded)+2,sqrt(Verify.QQb(2))+1)
+    CF=Verify.CoefficientFields
+    relative_polynomials,t=Verify.Nemo.polynomial_ring(embedded,"relative_control")
+    relative,beta=Verify.Nemo.number_field(t^2-3,"b";cached=false)
+    relative_embedding=(base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(3)))
+    @test CF.is_faithful_embedding(relative,relative_embedding)
+    @test !CF.is_faithful_embedding(relative,merge(relative_embedding,(base=sqrt(Verify.QQb(3)),)))
+    @test !CF.is_faithful_embedding(relative,merge(relative_embedding,(generator=sqrt(Verify.QQb(5)),)))
+    split_relative,_=Verify.Nemo.number_field(t^2-2,"split";cached=false,check=false)
+    @test !CF.is_faithful_embedding(split_relative,
+        (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2))))
+    for coordinate in (relative(Verify.Nemo.gen(embedded)),beta,
+            relative(Verify.Nemo.gen(embedded))+beta,zero(beta))
+        expected=CF.embedded_value(relative,relative_embedding,coordinate)
+        @test CF.embedded_value_equals(relative,relative_embedding,coordinate,expected)
+        @test !CF.embedded_value_equals(relative,relative_embedding,coordinate+1,expected)
+    end
+    @test CF.embedded_value(relative,relative_embedding,
+        relative(Verify.Nemo.gen(embedded))+beta)==sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3))
+    complex_relative,complex_beta=Verify.Nemo.number_field(t^2+1,"complex";cached=false)
+    complex_embedding=(base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(-1)))
+    @test CF.is_faithful_embedding(complex_relative,complex_embedding)
+    for sign in (-1,1)
+        coordinate=complex_relative(Verify.Nemo.gen(embedded))+sign*complex_beta
+        expected=sqrt(Verify.QQb(2))+sign*sqrt(Verify.QQb(-1))
+        @test CF.embedded_value_equals(complex_relative,complex_embedding,coordinate,expected)
+        @test !CF.embedded_value_equals(complex_relative,complex_embedding,coordinate+1,expected)
+    end
+    @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),
+        1+sqrt(Verify.QQb(2)))==1+Verify.Nemo.gen(embedded)
+    @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)))===nothing
+    @test CF._recognize_coordinate(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)))===nothing
+    basis=[one(embedded),Verify.Nemo.gen(embedded)]
+    basis_images=C->[C(1),C(sqrt(Verify.QQb(2)))]
+    recognize=CF._basis_recognizer(basis,basis_images)
+    @test recognize(embedded,sqrt(Verify.QQb(2)),1/sqrt(Verify.QQb(2)))==basis[2]/2
+    @test recognize(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(5)))===nothing
+    @test recognize(embedded,-sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+    @test CF._basis_recognizer([basis[1],basis[2]+1],basis_images)(
+        embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+    failure_events=Any[]
+    @test_throws ErrorException CF._basis_recognizer(basis,C->error("bad basis proposal"))(
+        embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2));
+        progress=(phase,kind,id,ordinal,count,state;message=nothing)->push!(failure_events,(phase,state)))
+    @test failure_events==[("COEFFICIENT_HOME_BASIS_RECOGNITION","STARTED"),
+        ("COEFFICIENT_HOME_BASIS_RECOGNITION","FAILED")]
+    @test CF.relative_coefficient_home(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),
+        [sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3))];basis=basis,basis_images=basis_images)===nothing
+    # Include a nonreal coefficient but omit its conjugate from the input F
+    # map. The verifier must obtain that actual conjugate itself, not infer it
+    # from isometry or from a category equation it is about to check.
+    complex_values=[Verify.QQb(0),Verify.QQb(1),sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)),
+        -sqrt(Verify.QQb(-1)),sqrt(Verify.QQb(-2)),-sqrt(Verify.QQb(-2))]
+    complex_F=Dict(:control=>Dict(i=>v for (i,v) in enumerate(complex_values[1:4])))
+    for observer in (nothing,(args...;kwargs...)->error("broken basis observer"))
+        proposed=CF.relative_coefficient_home(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)),
+            complex_values;basis=basis,basis_images=basis_images,progress=observer)
+        @test proposed!==nothing && proposed.descriptor===nothing
+        image=Verify._matrix_coefficient_image(complex_F;coefficient_home=proposed)
+        @test all(CF.embedded_value_equals(image.field,image.embedding_root,c,v)
+            for (v,c) in image.values)
+        @test image.conjugates[image.values[sqrt(Verify.QQb(-1))]]==
+            image.values[-sqrt(Verify.QQb(-1))]
+        for damage in (:missing_conjugate,:wrong_conjugate,:wrong_parent,:wrong_embedding,:not_a_field)
+            coordinates=copy(proposed.val2field)
+            field,root=proposed.field,proposed.embedding_root
+            imaginary=sqrt(Verify.QQb(-1))
+            damage==:missing_conjugate && delete!(coordinates,-imaginary)
+            damage==:wrong_conjugate && (coordinates[-imaginary]=coordinates[imaginary])
+            damage==:wrong_parent && (coordinates[imaginary]=one(embedded))
+            damage==:wrong_embedding && (root=merge(root,(generator=sqrt(Verify.QQb(3)),)))
+            damage==:not_a_field && ((field,root)=(split_relative,
+                (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2)))))
+            bad=CF.CoefficientHome(proposed.route,field,root,coordinates,nothing)
+            @test_throws ErrorException Verify._matrix_coefficient_image(complex_F;coefficient_home=bad)
+        end
+    end
+    reduced_events=Any[]
+    observe_reduced(args...;kwargs...)=push!(reduced_events,(args,kwargs))
+    # A nonintegral quadratic sector, repeated conjugate/sign variants and
+    # another independent extension exercise both recognition and fallback.
+    for input in ([sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3))/7,
+                   -sqrt(Verify.QQb(3))/7,sqrt(Verify.QQb(6))/7],
+                  [sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),sqrt(Verify.QQb(5))])
+        saved=deepcopy(input)
+        expected_degree=length(input)==4 ? 4 : 8
+        for keep_relative in (false,true),
+                observer in (observe_reduced,(args...;kwargs...)->error("broken reduced observer"))
+            home=CF.relative_coefficient_home(input;reduced=true,descriptor=false,
+                keep_relative=keep_relative,progress=observer)
+            @test Verify.Hecke.absolute_degree(home.field)==expected_degree
+            @test CF.is_faithful_embedding(home.field,home.embedding_root)
+            @test home.descriptor===nothing
+            for value in input
+                @test CF.embedded_value_equals(home.field,home.embedding_root,home.val2field[value],value)
+                @test !CF.embedded_value_equals(home.field,home.embedding_root,home.val2field[value]+1,value)
+            end
+        end
+        @test input==saved
+    end
+    @test any(event[1][1]=="COEFFICIENT_HOME_REDUCED_PROPOSAL" for event in reduced_events)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];reduced=1)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];descriptor=1)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];keep_relative=1)
+    @test_throws ErrorException CF.relative_coefficient_home([nonreal];keep_relative=true)
     exact_values = Dict(:control => Dict(1 => nonreal, 2 => conj(nonreal)))
     original_exact_values = deepcopy(exact_values)
     image_events = Any[]
@@ -161,9 +276,29 @@ end
         @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
     end
     @test scaled_values==original_scaled
-    for phase in ("MATRIX_FIELD_PRESENTATION_REDUCTION","MATRIX_REDUCED_EMBEDDING_REPLAY")
+    for phase in ("COEFFICIENT_HOME_BASE_REDUCTION","MATRIX_COEFFICIENT_FIELD_EMBEDDING")
         @test any(event.phase==phase && event.state=="STARTED" for event in reduction_events)
         @test any(event.phase==phase && event.state=="RETURNED" for event in reduction_events)
+    end
+    # Two independent quadratic extensions do not fit the proposed sector.
+    # The general construction and its nonintegral-field reduction remain
+    # executable; neither a recognition miss nor observation is a verdict.
+    fallback_values=Dict(:control=>Dict(i=>sqrt(Verify.QQb(n))/7
+        for (i,n) in enumerate((2,3,5))))
+    fallback_events=Any[]
+    for observer in (event->push!(fallback_events,event),
+                     _event->error("broken fallback observer"))
+        image=Verify._matrix_coefficient_image(fallback_values;progress=observer)
+        @test Verify.Nemo.degree(image.field)==8
+        @test Verify.Hecke.is_defining_polynomial_nice(image.field)
+        for (value,coordinate) in image.values
+            @test CF.embedded_value_equals(image.field,image.embedding_root,coordinate,value)
+        end
+        @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
+    end
+    for phase in ("MATRIX_FIELD_PRESENTATION_REDUCTION","MATRIX_REDUCED_EMBEDDING_REPLAY")
+        @test any(event.phase==phase && event.state=="STARTED" for event in fallback_events)
+        @test any(event.phase==phase && event.state=="RETURNED" for event in fallback_events)
     end
 
     token_decoder = Verify._ExactSpecValueDecoder()
@@ -555,6 +690,47 @@ end
         @test broken == ordinary
     end
 
+    # Compare the complete public verifier, including original completeness and
+    # rigidity, with QQBar. A supplied image must not select fewer equations.
+    ising,_,_=build_spec(2)
+    ising["indexing"]="multiplicity@v2"
+    ising["F"]=Dict(key*"|1|1|1|1"=>value for (key,value) in ising["F"])
+    ising["R"]=Dict(key*"|1|1"=>value for (key,value) in ising["R"])
+    _with_spec(ising) do path
+        loaded=Verify._load_matrix_spec_envelope(path)
+        ordinary=Verify.verify_fusion_category_v2(path)
+        @test ordinary[1]==:PROVED
+        base,base_gen=Verify.Nemo.number_field(x^2-3,"base";cached=false)
+        original=unique([v for block in values(loaded.data[4]) for v in values(block)])
+        inputs=unique(vcat(original,conj.(original),[Verify.QQb(0),Verify.QQb(1)]))
+        proposed=CF.relative_coefficient_home(base,sqrt(Verify.QQb(3)),sqrt(Verify.QQb(2)),inputs;
+            basis=[one(base),base_gen],basis_images=C->[C(1),C(sqrt(Verify.QQb(3)))])
+        events=Any[]
+        @test Verify.verify_fusion_category_v2(path;coefficient_home=proposed,
+            progress=e->push!(events,e))==ordinary
+        @test Verify.verify_fusion_category_v2(path;coefficient_home=proposed,
+            progress=_event->error("broken relative matrix observer"))==ordinary
+        reference_events=Any[]
+        Verify.verify_fusion_category_v2(path;progress=e->push!(reference_events,e))
+        for phase in ("MATRIX_ASSOCIATOR_INVERTIBILITY","MATRIX_PENTAGON")
+            actual=only(e for e in events if e.phase==phase && e.state=="RETURNED")
+            expected=only(e for e in reference_events if e.phase==phase && e.state=="RETURNED")
+            @test actual.completed==actual.total==expected.completed==expected.total
+        end
+        key=first(k for (k,v) in ising["F"] if abs(Verify.rebuild_algnum(v))==inverse_sqrt_two)
+        for damage in (:missing,:rigidity,:equation)
+            changed=deepcopy(ising)
+            damage==:missing && delete!(changed["F"],key)
+            damage==:rigidity && (changed["F"][key]=Dict("rat"=>[0,1]))
+            damage==:equation && (changed["F"][key]=Dict("rat"=>[1,1]))
+            _with_spec(changed) do changed_path
+                result=Verify.verify_fusion_category_v2(changed_path)
+                @test result[1] in (:INPUT_INCOMPLETE,:DISPROVED)
+                @test Verify.verify_fusion_category_v2(changed_path;coefficient_home=proposed)==result
+            end
+        end
+    end
+
     matrix_spec = deepcopy(spec)
     matrix_spec["indexing"] = "multiplicity@v2"
     matrix_spec["F"] = Dict(
@@ -611,7 +787,8 @@ end
                event.state == "RETURNED"])
         @test associator_returned.exact_isometry_attempts == 0
         @test associator_returned.exact_isometry_certificates == 0
-        @test associator_returned.determinant_evaluations ==
+        @test associator_returned.determinant_evaluations == 0
+        @test associator_returned.scalar_nonzero_checks ==
               associator_returned.total
         @test any(
             event.phase == "MATRIX_HEXAGON" &&
@@ -677,6 +854,7 @@ end
                 "block_dimension=$(associator_block_start.block_dimension)",
                 document["message"])
             for field in (
+                    "scalar_nonzero_checks",
                     "exact_isometry_attempts",
                     "exact_isometry_certificates",
                     "determinant_evaluations")

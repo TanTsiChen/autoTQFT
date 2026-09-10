@@ -155,61 +155,6 @@ def _base_body(context):
     }
 
 
-def _attempt_summary(attempt, verifications):
-    # The process-local verification wrappers were minted from the one complete
-    # fresh-open snapshot owned by ``verify_many``.  Consume their exact subject
-    # bytes here; the persisted result validator below will independently reopen
-    # the archive once after publication.
-    if tuple(row.proposal_id for row in verifications) != tuple(
-            attempt.proposal_ids):
-        raise CausalDiscoveryPositiveRejected(
-            "causal batch verifier omitted or reordered one proposal")
-    verification_rows = []
-    proposal_raw_by_id = {}
-    for verification in verifications:
-        if type(verification) is not ATTEMPT.ArchiveQualifiedProposalVerification:
-            raise CausalDiscoveryPositiveRejected(
-                "causal batch verifier returned an unqualified result")
-        qualification = verification.qualification
-        receipt = verification.receipt
-        CONTRACT.validate_verification_receipt(receipt)
-        reference = qualification["body"]["selected_proposal"]
-        if receipt["body"]["subject"] != reference:
-            raise CausalDiscoveryPositiveRejected(
-                "causal batch receipt changed its archived subject")
-        try:
-            raw = verification.execution.artifact_bytes(
-                verification.proposal_id)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalDiscoveryPositiveRejected(
-                "causal batch result lost its selected proposal bytes") from exc
-        _reference_matches(reference, raw, "causal verified proposal")
-        if reference["artifact_id"] != verification.proposal_id:
-            raise CausalDiscoveryPositiveRejected(
-                "causal batch qualification changed its proposal identity")
-        proposal_raw_by_id[verification.proposal_id] = raw
-        verification_rows.append({
-            "proposal_reference": _copy_exact(reference),
-            "selection_qualification": _copy_exact(qualification),
-            "receipt": _copy_exact(receipt),
-        })
-    terminal = attempt.terminal
-    terminal_raw = _canonical_bytes(terminal)
-    terminal_reference = ATTEMPT.terminal_reference(terminal)
-    _reference_matches(
-        terminal_reference, terminal_raw, "causal terminal root")
-    return proposal_raw_by_id, {
-        "role": "fusion",
-        "attempt_id": attempt.attempt_id,
-        "terminal_manifest_id": attempt.terminal_manifest_id,
-        "terminal_reference": terminal_reference,
-        "proposal_ids": list(attempt.proposal_ids),
-        "verification_rows": verification_rows,
-        "all_archived_proposals_locally_verified": True,
-        "batch_verifier_process_count": 1 if verification_rows else 0,
-    }
-
-
 def _finish_body(context, *, attempt=None, selected=None, reason=None,
                  nonterminal=None):
     body = _base_body(context)
@@ -304,8 +249,9 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
         raise CausalDiscoveryPositiveUnavailable(
             "causal producer or batch verifier could not start") from exc
 
-    proposal_raw_by_id, attempt_summary = _attempt_summary(
-        attempt, verifications)
+    proposal_raw_by_id, attempt_summary = ATTEMPT.summarize_verified_attempt(
+        attempt, verifications, "fusion")
+    attempt_summary["batch_verifier_process_count"] = 1 if verifications else 0
     selected = None
     for ordinal, row in enumerate(
             attempt_summary["verification_rows"], 1):
@@ -497,53 +443,11 @@ def validate_result(
     base_directory = os.path.join(
         os.path.realpath(result_root), ATTEMPT_DIRECTORY)
     try:
-        # One fully validated physical reopen defines this validation
-        # transaction.  Reconstruct proposal qualifications from that same
-        # immutable snapshot instead of rereading the identical archive two
-        # more times; a later validate_result call still starts a fresh reopen.
-        state = ATTEMPT._open_completed_attempt_state(
-            base_directory, attempt_row["attempt_id"],
-            attempt_row["terminal_manifest_id"])
-    except (OSError, TypeError, ValueError) as exc:
+        _state, archived_raw_by_id = ATTEMPT.reopen_recorded_verifications(
+            attempt_row, base_directory, "fusion")
+    except (KeyError, OSError, TypeError, ValueError) as exc:
         raise CausalDiscoveryPositiveRejected(
-            "causal discovery attempt archive did not reopen") from exc
-    terminal = ATTEMPT.loads_terminal(state["terminal_raw"])
-    proposal_ids = list(state["batch_capability"].proposal_ids)
-    if (
-            ATTEMPT.terminal_reference(terminal) !=
-                attempt_row["terminal_reference"] or
-            proposal_ids != attempt_row["proposal_ids"]):
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery attempt summary differs from its archive")
-    rows = attempt_row["verification_rows"]
-    try:
-        selection_indexes = ATTEMPT.BATCH_ARCHIVE._selection_indexes(
-            state["batch_state"])
-        reopened = tuple(
-            ATTEMPT._archived_selection_from_state(
-                state, proposal_id, selection_indexes=selection_indexes)
-            for proposal_id in proposal_ids)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery archive selection could not be reconstructed") \
-            from exc
-    qualifications = [row[0] for row in reopened]
-    references = [row[1] for row in reopened]
-    archived_raw_by_id = {
-        reference["artifact_id"]: archived_raw
-        for _qualification, reference, archived_raw in reopened}
-    if (
-            len(qualifications) != len(rows) or
-            len(references) != len(rows)):
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery batch verification accounting is incomplete")
-    for row, reference, qualification in zip(
-            rows, references, qualifications):
-        if (
-                row["proposal_reference"] != reference or
-                row["selection_qualification"] != qualification):
-            raise CausalDiscoveryPositiveRejected(
-                "causal discovery verification row changed its archive binding")
+            "causal discovery recorded attempt did not reopen") from exc
     if body["outcome"] == "UNRESOLVED":
         return document
     output = selected["output_spec"]

@@ -24,10 +24,8 @@ import solver_verifier_solution_domain as DOMAIN
 
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_F_DRIVER = os.path.join(
-    _HERE, "jl", "scientific_scalar_fusion_quotient_candidate_driver.jl")
-_R_DRIVER = os.path.join(
-    _HERE, "jl", "scientific_scalar_braiding_quotient_candidate_driver.jl")
+_DRIVER = os.path.join(
+    _HERE, "jl", "scientific_scalar_quotient_candidate_driver.jl")
 _FACTORY_TOKEN = object()
 
 _OUTPUT_FIELDS = {
@@ -72,14 +70,15 @@ def _artifact_bytes_match(reference, raw, label):
 
 def _run(kind, arguments, environment):
     scientific_environment = ADAPTER._scrubbed_environment(environment)
-    driver = _F_DRIVER if kind == "fusion" else _R_DRIVER
+    if kind not in _OUTPUT_PROFILES:
+        raise PostArchiveQuotientCandidateRejected("unknown scalar quotient profile")
     with tempfile.TemporaryDirectory(
             prefix="autotqft-postarchive-quotient-proposer-") as temporary:
         output_path = os.path.join(temporary, "output.json")
         try:
             completed = subprocess.run(
                 BACKEND.configured_julia_command(
-                    scientific_environment, driver, *arguments, output_path,
+                    scientific_environment, _DRIVER, kind, *arguments, output_path,
                     repo=ADAPTER._REPO),
                 cwd=ADAPTER._REPO, env=scientific_environment,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -122,7 +121,7 @@ def _run(kind, arguments, environment):
 def propose_scalar_fusion_quotient_candidate(
         resolved_input, coverage_execution, *, environment=None):
     """Propose, but do not prove, the quotient of one frozen covered F family."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainFamilyInput):
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise PostArchiveQuotientCandidateRejected(
             "fusion quotient proposer requires a resolved domain input")
     # This validates the exact positive C8 parent and all receipt evidence

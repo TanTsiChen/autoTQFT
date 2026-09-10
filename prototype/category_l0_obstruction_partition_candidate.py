@@ -220,8 +220,8 @@ def _runtime_profile():
     }
 
 
-def _classify_spec(spec):
-    result = OB.check(spec)
+def _classify_spec(spec, target):
+    result = OB.check(spec, target=target)
     outcome = result.get("outcome")
     if outcome not in {
             OB.OBSTRUCTED, OB.NO_CHEAP_OBSTRUCTION, OB.UNRESOLVED}:
@@ -229,8 +229,11 @@ def _classify_spec(spec):
     conditions = result.get("conditions")
     if not isinstance(conditions, list):
         _reject("obstruction result has no exact condition list")
+    required = [condition for condition in conditions
+                if target != "fusion" or
+                condition.get("name") != "commutative_fusion"]
     failed = [
-        condition.get("name") for condition in conditions
+        condition.get("name") for condition in required
         if isinstance(condition, dict) and condition.get("passed") is False
     ]
     if any(not isinstance(name, str) for name in failed):
@@ -255,13 +258,13 @@ def _classify_spec(spec):
     elif outcome == OB.NO_CHEAP_OBSTRUCTION:
         if failed or any(
                 condition.get("passed") is not True
-                for condition in conditions):
+                for condition in required):
             _reject("no-obstruction result has a non-passing condition")
         partition_class = UNDECIDED
     else:
         if failed or not any(
                 condition.get("passed") is None
-                for condition in conditions):
+                for condition in required):
             _reject("unresolved result has an inconsistent condition set")
         partition_class = UNRESOLVED
     raw = CI.canonical_bytes(result)
@@ -276,7 +279,9 @@ def _classify_spec(spec):
     }
 
 
-def _body(replay, replay_raw, code_snapshot):
+def _body(replay, replay_raw, code_snapshot, target):
+    if target not in OB.TARGETS:
+        _reject("partition requires an explicit categorification target")
     specs = _validate_replay(replay, replay_raw)
     rows = []
     for ordinal, (leaf, spec) in enumerate(zip(replay["rings"], specs), 1):
@@ -284,7 +289,7 @@ def _body(replay, replay_raw, code_snapshot):
             "ring_ordinal": ordinal,
             "ring_sha256": _sha256(CI.canonical_bytes(leaf)),
             "spec_sha256": _sha256(CI.canonical_bytes(spec)),
-            **_classify_spec(spec),
+            **_classify_spec(spec, target),
         }
         rows.append(row)
     totals = {
@@ -300,6 +305,7 @@ def _body(replay, replay_raw, code_snapshot):
     }
     return {
         "code_snapshot": code_snapshot,
+        "target": target,
         "input_replay": {
             "schema": replay["schema"],
             "sha256": _sha256(replay_raw),
@@ -348,12 +354,12 @@ def _validator():
     return jsonschema.Draft202012Validator(schema)
 
 
-def build_partition(replay, replay_raw, *, code_snapshot):
+def build_partition(replay, replay_raw, *, code_snapshot, target):
     if (
             not isinstance(code_snapshot, str) or
             not _SNAPSHOT.fullmatch(code_snapshot)):
         _reject("partition requires a full code snapshot digest")
-    body = _body(replay, replay_raw, code_snapshot)
+    body = _body(replay, replay_raw, code_snapshot, target)
     digest = _sha256(CI.canonical_bytes(body))
     document = {
         "schema": SCHEMA,
@@ -377,7 +383,7 @@ def validate_partition(document, replay, replay_raw):
     rebuilt = {
         "schema": SCHEMA,
         "partition_id": ID_PREFIX + digest,
-        "body": _body(replay, replay_raw, body["code_snapshot"]),
+        "body": _body(replay, replay_raw, body["code_snapshot"], body["target"]),
     }
     rebuilt_digest = _sha256(CI.canonical_bytes(rebuilt["body"]))
     rebuilt["partition_id"] = ID_PREFIX + rebuilt_digest
@@ -449,10 +455,11 @@ def main(argv=None):
     parser.add_argument("--replay", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--code-snapshot", required=True)
+    parser.add_argument("--target", choices=OB.TARGETS, required=True)
     args = parser.parse_args(argv)
     replay, replay_raw = _read_canonical_file(args.replay, "L0 replay")
     document = build_partition(
-        replay, replay_raw, code_snapshot=args.code_snapshot)
+        replay, replay_raw, code_snapshot=args.code_snapshot, target=args.target)
     write_partition(args.output, document)
     load_partition(args.output, args.replay)
     return 0

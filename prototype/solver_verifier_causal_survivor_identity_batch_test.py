@@ -3,12 +3,11 @@
 
 import contextlib
 import copy
-import hashlib
 import io
 import inspect
 import os
-import re
 import tempfile
+import time
 import types
 
 import canonical_identity as CI
@@ -76,46 +75,6 @@ def _kernel_envelope(occurrence_ids, n_domain_count):
         "diagnostics": IDENTITY._expected_batch_diagnostics(
             len(occurrence_ids), n_domain_count),
     }
-
-
-def _normalized_julia_batch_sha256(driver):
-    """Remove only progress statements from the pinned Julia batch body."""
-    start = driver.index("function _batch(")
-    body = driver[start:driver.index("\nfunction main()", start)]
-    for line in (
-            "    occurrence_ordinal = 0\n",
-            "    group_count = length(groups)\n",
-            "    occurrence_count = length(occurrence_ids)\n",
-            "            occurrence_ordinal += 1\n"):
-        assert body.count(line) == 1
-        body = body.replace(line, "")
-    original_loop = "    for (group_ordinal, group) in enumerate(groups)\n"
-    assert body.count(original_loop) == 1
-    body = body.replace(original_loop, "    for group in groups\n")
-    calls = (
-        (
-            r'        _emit_progress\(\n'
-            r'            "N_GROUP", "EXACT_N_GROUP", n_identity_id,\n'
-            r'            group_ordinal, group_count, "STARTED"\)\n'),
-        (
-            r'            _emit_progress\(\n'
-            r'                "OCCURRENCE", "SP2_OCCURRENCE", occurrence_id,\n'
-            r'                occurrence_ordinal, occurrence_count, '
-            r'"STARTED"\)\n'),
-        (
-            r'            _emit_progress\(\n'
-            r'                "OCCURRENCE", "SP2_OCCURRENCE", occurrence_id,\n'
-            r'                occurrence_ordinal, occurrence_count, '
-            r'"RETURNED"\)\n'),
-        (
-            r'        _emit_progress\(\n'
-            r'            "N_GROUP", "EXACT_N_GROUP", n_identity_id,\n'
-            r'            group_ordinal, group_count, "RETURNED"\)\n'),
-    )
-    for pattern in calls:
-        body, count = re.subn(pattern, "", body)
-        assert count == 1
-    return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
 def main():
@@ -372,9 +331,9 @@ def main():
         IDENTITY.subprocess.run = original_run
     assert len(worker_calls) == 1
 
-    # The post-Julia Python lattice/kernel validation is operationally
-    # visible per occurrence.  Observation failure cannot alter the kernels,
-    # diagnostics, validation order, or failure boundary.
+    # Transport checks the complete envelope but grants no kernel authority.
+    # The final result boundary owns one visible mathematical validation per
+    # occurrence; an observer failure cannot alter its bytes or order.
     successful = _kernel_envelope(["candidate-a", "candidate-b"], 1)
     successful["results"][0]["kernel"] = {"focused": 1}
     successful["results"][1]["kernel"] = {"focused": 2}
@@ -384,21 +343,30 @@ def main():
             returncode=0, stdout=CI.canonical_json(successful), stderr=None)
 
     validation_calls = []
-    original_validate_kernel = IDENTITY._validate_kernel
+    original_validate_document = IDENTITY._validate_document
     IDENTITY.subprocess.run = successful_worker
 
-    def traced_validate_kernel(kernel, _coordinates, *, progress=None):
-        validation_calls.append(copy.deepcopy(kernel))
+    def traced_validate_document(document, *, progress=None):
+        validation_calls.append(copy.deepcopy(document))
         for phase in IDENTITY._KERNEL_VALIDATION_PHASES:
             IDENTITY._observe_kernel_phase(progress, phase, "STARTED")
             IDENTITY._observe_kernel_phase(progress, phase, "RETURNED")
 
-    IDENTITY._validate_kernel = traced_validate_kernel
+    IDENTITY._validate_document = traced_validate_document
     try:
+        kernels, diagnostics = IDENTITY._run_kernel_batch(
+            [first, duplicate_identity], synthetic_environment)
+        assert validation_calls == []
+        document = IDENTITY._build_batch_document([
+            {"occurrence_id": occurrence_id, "result": {
+                "kernel": kernel,
+                "body": {"implementation": IDENTITY._implementation_binding()}}}
+            for occurrence_id, kernel in zip(
+                ("candidate-a", "candidate-b"), kernels)
+        ], diagnostics)
         visible = io.StringIO()
         with contextlib.redirect_stderr(visible):
-            visible_result = IDENTITY._run_kernel_batch(
-                [first, duplicate_identity], synthetic_environment)
+            visible_result = IDENTITY._validate_batch_document(document)
         events = [CI.loads_exact_json(line.removeprefix(
             IDENTITY._PROGRESS_PREFIX))
             for line in visible.getvalue().splitlines()]
@@ -442,23 +410,18 @@ def main():
 
         validation_calls.clear()
         with contextlib.redirect_stderr(BrokenStderr()):
-            broken_result = IDENTITY._run_kernel_batch(
-                [first, duplicate_identity], synthetic_environment)
+            broken_result = IDENTITY._validate_batch_document(document)
         assert CI.canonical_bytes(visible_result) == CI.canonical_bytes(
             broken_result)
-        assert validation_calls == [{"focused": 1}, {"focused": 2}]
+        assert validation_calls == [row["result"] for row in document["body"]["occurrence_results"]]
     finally:
         IDENTITY.subprocess.run = original_run
-        IDENTITY._validate_kernel = original_validate_kernel
+        IDENTITY._validate_document = original_validate_document
 
-    # Removing only the operational statements restores the exact base batch
-    # body.  This locks the validation order, file-read count, mathematical
-    # kernel calls, result construction, diagnostics, and canonical output.
+    # Keep structural ownership checks; runtime controls below and the native
+    # full-group controls test mathematics and reuse, not a function-body hash.
     driver = open(IDENTITY.JULIA_DRIVER, encoding="utf-8").read()
-    assert _normalized_julia_batch_sha256(driver) == (
-        "35c1fe7e6cf764f1cac66ef2271b8cddde3a7d6aa656f3b2141325892d76a15e")
-    assert driver.count('"N_GROUP", "EXACT_N_GROUP"') == 2
-    assert driver.count('"OCCURRENCE", "SP2_OCCURRENCE"') == 2
+    assert "Spine.jl" not in driver and "Solve.jl" not in driver
     assert '"scientific_authority" => false' in driver
     assert '"execution_authority" => false' in driver
     assert '"resume_authority" => false' in driver
@@ -516,6 +479,8 @@ def main():
             original_object = OBJECT.execute_closed_presentation
             original_child = CHILD.execute_braided_child_presentation
             launches = []
+            validations = []
+            original_validate_kernel = IDENTITY._validate_kernel
 
             def forbidden_algebra(*_arguments, **_keywords):
                 raise AssertionError("R-SP2 batch reran C4 or C5")
@@ -524,11 +489,19 @@ def main():
                 launches.append(tuple(arguments))
                 return original_run(arguments, **keywords)
 
+            def counted_validation(*arguments, **keywords):
+                started = time.monotonic()
+                try:
+                    return original_validate_kernel(*arguments, **keywords)
+                finally:
+                    validations.append(time.monotonic() - started)
+
             OBJECT.execute_closed_presentation = forbidden_algebra
             CHILD.execute_braided_child_presentation = forbidden_algebra
             IDENTITY.subprocess.run = observed_run
+            IDENTITY._validate_kernel = counted_validation
             try:
-                batch = IDENTITY.resolve_braided_survivor_identity_batch([
+                occurrences = [
                     {
                         "occurrence_id": "vec-z2-r-first",
                         "fusion_verification": fusion,
@@ -544,10 +517,29 @@ def main():
                         "fusion_verification": fusion,
                         "braided_verification": braided[0],
                     },
-                ], environment=dict(os.environ))
+                ]
+                batch = IDENTITY.resolve_braided_survivor_identity_batch(
+                    occurrences, environment=dict(os.environ))
+                assert len(validations) == 3
                 singleton = IDENTITY.resolve_braided_survivor_identity(
                     fusion, braided[0], environment=dict(os.environ))
+                assert len(validations) == 4
+                # A late untrusted kernel cannot escape as a successful prefix.
+                IDENTITY._validate_kernel = original_validate_kernel
+                damaged_kernels = [row.document["body"]["kernel"] for row in batch.results]
+                damaged_kernels[-1]["joint_character_lattice_rank"] += 1
+                IDENTITY._run_kernel_batch = lambda *_args: (
+                    damaged_kernels, batch.diagnostics)
+                try:
+                    failure_log = io.StringIO()
+                    with contextlib.redirect_stderr(failure_log):
+                        _must_fail(lambda: IDENTITY.resolve_braided_survivor_identity_batch(
+                            occurrences, environment=dict(os.environ)))
+                    assert '"state":"FAILED"' in failure_log.getvalue()
+                finally:
+                    IDENTITY._run_kernel_batch = original_batch_kernel
             finally:
+                IDENTITY._validate_kernel = original_validate_kernel
                 IDENTITY.subprocess.run = original_run
                 OBJECT.execute_closed_presentation = original_object
                 CHILD.execute_braided_child_presentation = original_child
@@ -555,7 +547,7 @@ def main():
             proposer.close()
 
     assert len(launches) == 2
-    assert sum("--batch" in arguments for arguments in launches) == 1
+    assert all("--batch" in arguments for arguments in launches)
     IDENTITY.validate_immediate_batch_result(batch)
     assert batch.occurrence_ids == (
         "vec-z2-r-first", "vec-z2-r-second",
@@ -581,10 +573,21 @@ def main():
     _must_fail(lambda: IDENTITY._validate_batch_document(
         _remint_batch(reordered_result)))
 
-    assert driver.count("ScalarOrbitIdentity.braided_orbit_fields(") == 1
-    assert "_braided_kernel(loaded" in driver
+    # Even the last occurrence receives the complete exact check. Re-minting
+    # envelope IDs cannot turn a forged count or spine into a valid batch.
+    for field in ("joint_character_lattice_rank", "based_ring_automorphism_order"):
+        damaged = batch.document
+        last = damaged["body"]["occurrence_results"][-1]["result"]
+        last["body"]["kernel"][field] += 1
+        last["result_id"] = IDENTITY._result_id(last["body"])
+        _must_fail(lambda: IDENTITY._validate_batch_document(_remint_batch(damaged)))
+
+    assert driver.count("ScalarIdentity.braided_orbit_batch(") == 1
     assert "_certify_scalar_fusion_loaded" not in driver
     assert "_certify_scalar_braided_loaded" not in driver
+    print(
+        "scalar_identity_fresh_validation: occurrences=4 kernel_calls=%d "
+        "validation_seconds=%.6f" % (len(validations), sum(validations)))
     print(
         "solver_verifier_causal_survivor_identity_batch_test: ordered exact "
         "R-only batch PASS; three Vec(Z2) occurrences used one N context and "

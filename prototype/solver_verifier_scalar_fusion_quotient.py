@@ -15,9 +15,10 @@ import subprocess
 import tempfile
 
 import jsonschema
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -52,6 +53,8 @@ _SCHEMA_PATH = os.path.join(
     "scientific_scalar_fusion_quotient_candidate_v1_candidate.schema.json")
 
 _COMPONENT_FILES = (
+    "prototype/autotqft/verification/environment.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/solver_verifier_scalar_fusion_quotient.py",
     "prototype/schemas/scientific_scalar_fusion_quotient_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_scalar_fusion_coverage.py",
@@ -68,7 +71,7 @@ _COMPONENT_FILES = (
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
-    "prototype/exact_runtime_attestation.py",
+    "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/jl/scientific_scalar_fusion_quotient_driver.jl",
@@ -125,6 +128,7 @@ def _candidate_id(body):
 
 def _input_reference(resolved_input):
     document = resolved_input.document
+    DOMAIN.validate_solution_domain_family_input(document)
     raw = CI.canonical_bytes(document)
     return CONTRACT.artifact_reference(
         document["input_id"], DOMAIN.SCHEMA, raw), raw
@@ -166,7 +170,7 @@ def _receipt_references(receipt):
 
 def _validate_coverage_dependency(resolved_input, coverage_execution):
     if not isinstance(
-            coverage_execution, COVERAGE.ScalarFusionCoverageExecution):
+            coverage_execution, CONTRACT.ReceiptEvidence):
         raise ScalarFusionQuotientRejected(
             "global quotient requires a scalar-F C8 execution capability")
     receipt = coverage_execution.receipt
@@ -201,6 +205,12 @@ def _validate_coverage_dependency(resolved_input, coverage_execution):
             raise ScalarFusionQuotientRejected(
                 "coverage execution omits receipt evidence") from exc
         _artifact_bytes_match(reference, raw, "coverage receipt evidence")
+    candidate_ref = resolved_input.document["body"]["coverage_certificate_candidate"]
+    candidate = COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+        resolved_input.artifact_bytes(candidate_ref["artifact_id"]))
+    COVERAGE.validate_scalar_fusion_coverage_kernel(
+        CONTRACT.recorded_kernel(receipt, coverage_execution.artifact_bytes,
+            schema=COVERAGE.KERNEL_SCHEMA), candidate["body"]["coverage_route"])
     return receipt, receipt_reference, receipt_raw
 
 
@@ -333,7 +343,7 @@ def candidate_reference(candidate):
 def build_scalar_fusion_quotient_candidate(
         resolved_input, coverage_execution, quotient_claim):
     """Freeze one no-verdict quotient proposal over an exact positive C8 parent."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainFamilyInput):
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarFusionQuotientRejected(
             "quotient candidate requires a resolved solution-domain input")
     if resolved_input.c8_replay_readiness != DOMAIN.READY:
@@ -408,26 +418,6 @@ def build_scalar_fusion_quotient_candidate(
     return validate_scalar_fusion_quotient_candidate(document)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-scalar-fusion-global-quotient-component@v1",
-        relative,
-        _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "scalar-fusion-global-quotient-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -438,7 +428,8 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(
+                relative, raw, profile="scalar-fusion-global-quotient"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -641,12 +632,6 @@ def _kernel_reference(kernel):
         KERNEL_SCHEMA, raw), raw
 
 
-def _put_artifact(store, artifact_id, raw):
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise ScalarFusionQuotientRejected(
-            "global quotient artifact identity collision has unequal bytes")
-    store[artifact_id] = raw
 
 
 def _deduplicate_references(references):
@@ -662,48 +647,13 @@ def _deduplicate_references(references):
         unique.values(), key=lambda reference: reference["artifact_id"])
 
 
-class ScalarFusionQuotientExecution:
-    """Process-local global-quotient receipt and exact evidence closure."""
-
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
-
-    def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("scalar fusion quotient executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("scalar fusion quotient executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("scalar fusion quotient executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("scalar fusion quotient executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise ScalarFusionQuotientRejected(
-                "artifact is outside this scalar fusion quotient execution") from exc
 
 
 def execute_scalar_fusion_global_quotient(
         resolved_input, coverage_execution, quotient_candidate, *,
         environment=None):
     """Replay C7 globally and consume, rather than recompute, positive C8."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainFamilyInput):
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarFusionQuotientRejected(
             "global quotient requires a resolved solution-domain input")
     if resolved_input.c8_replay_readiness != DOMAIN.READY:
@@ -764,8 +714,9 @@ def execute_scalar_fusion_global_quotient(
         for row in candidate_body["proposal_bindings"]]
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = COVERAGE._scrubbed_environment(
-        environment, implementation_snapshot)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -856,28 +807,15 @@ def execute_scalar_fusion_global_quotient(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    artifacts = {}
-    for artifact_id in resolved_input.artifact_ids:
-        _put_artifact(
-            artifacts, artifact_id,
-            resolved_input.artifact_bytes(artifact_id))
-    for artifact_id in coverage_execution.artifact_ids:
-        _put_artifact(
-            artifacts, artifact_id,
-            coverage_execution.artifact_bytes(artifact_id))
-    _put_artifact(artifacts, input_reference["artifact_id"], input_raw)
-    _put_artifact(artifacts, coverage_reference["artifact_id"], coverage_raw)
-    _put_artifact(artifacts, candidate_ref["artifact_id"], candidate_raw)
-    _put_artifact(artifacts, runtime_reference["artifact_id"], runtime_raw)
-    _put_artifact(
-        artifacts, implementation_reference["artifact_id"],
-        implementation_raw)
-    for row in implementation["body"]["components"]:
-        _put_artifact(
-            artifacts, row["artifact"]["artifact_id"],
-            implementation_snapshot[row["logical_name"]])
-    _put_artifact(artifacts, kernel_reference["artifact_id"], kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
-    _put_artifact(artifacts, receipt_reference["artifact_id"], receipt_raw)
-    return ScalarFusionQuotientExecution(receipt_raw, artifacts)
+    return CONTRACT.ReceiptEvidence(
+        receipt,
+        ((key, source.artifact_bytes(key))
+         for source in (resolved_input, coverage_execution) for key in source.artifact_ids),
+        [(input_reference["artifact_id"], input_raw),
+         (coverage_reference["artifact_id"], coverage_raw),
+         (candidate_ref["artifact_id"], candidate_raw),
+         (runtime_reference["artifact_id"], runtime_raw),
+         (implementation_reference["artifact_id"], implementation_raw),
+         (kernel_reference["artifact_id"], kernel_raw)],
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))

@@ -118,6 +118,17 @@ def _summary(sets):
     }
 
 
+def _union_ring_coverage(section):
+    """The historical summary supplies a denominator, not per-ring evidence."""
+    count = section["count"]
+    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+        raise ValueError("union ring count must be a nonnegative integer")
+    return _set(
+        "union.rings", count, 0, count, [],
+        "named deferred evidence: historical declared ring count has no "
+        "per-ring checked result binding; prose verdict is not verification")
+
+
 def audit():
     out = []
     try:
@@ -136,12 +147,10 @@ def audit():
             ["invalid registry: %s" % str(exc)[:120]],
             "invalid validity state fails every current scientific view closed"))
 
-    # 1. union RINGS (353)
+    # 1. Historical union ring denominator. No bound row-level evidence is
+    # supplied here; do not turn the prose verdict into verified coverage.
     led = json.load(open(os.path.join(FIX, "union_ledger.json")))
-    rs = led["sections"]["rings"]
-    n = rs["count"]
-    ok = int(rs["verdict"].split("/")[0])
-    out.append(_set("union.rings", n, ok, 0, [] if ok == n else ["%d unverdicted" % (n - ok)]))
+    out.append(_union_ring_coverage(led["sections"]["rings"]))
 
     # 2. T-fingerprint rows: this partitions the corroboration ledger only.
     # It is not an object-level modular-category union because T is not a

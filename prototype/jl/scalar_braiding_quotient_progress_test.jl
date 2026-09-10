@@ -5,6 +5,9 @@ using SHA
 import Nemo
 
 include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
+module Proposal
+    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
+end
 
 @testset "scalar braided quotient progress is verdict-inert" begin
     QQBAR = Nemo.QQBarField()
@@ -141,6 +144,33 @@ include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
         @test all(event.total == 1 for event in pair_events)
         replay_quotient(
             candidate_path, pair_root; progress=_progress_callback())
+        proposed = Proposal.propose("braiding",nothing,pair_root,1)
+        @test proposed["quotient_claim"] == merge(claim,Dict(
+            "certified"=>true,"equivalence"=>RULESET,
+            "gauge_action_ruleset"=>GaugeClasses.JOINT_GAUGE_RULESET))
+        @test proposed["scientific_verdict"] == "NONE"
+        @test all(proposed[k] === false for k in (
+            "exact_equivalence_authority","global_quotient_authority",
+            "category_identity_authority","writer_authority","product_authority"))
+        second_path = joinpath(pair_root,"pair-000002.json")
+        other = deepcopy(spec)
+        other["R"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in rkeys)
+        open(io->JSON.print(io,other),second_path,"w")
+        full_family = Proposal.propose("braiding",nothing,pair_root,2)
+        @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
+        candidate["body"]["pair_bindings"] = [Dict("pair_index"=>i) for i in 1:2]
+        candidate["body"]["quotient_claim"] = full_family["quotient_claim"]
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(candidate_path,pair_root)["outcome"] == "PROVED"
+        pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(candidate_path,pair_root)["outcome"] != "PROVED"
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("braiding",nothing,pair_root,1)
+        empty!(other["R"])
+        open(io->JSON.print(io,other),second_path,"w")
+        @test Proposal.propose("braiding",nothing,pair_root,2)["execution_outcome"] == "UNRESOLVED"
+        open(io->JSON.print(io,spec),second_path,"w")
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("braiding",nothing,pair_root,2)
     end
 end
 

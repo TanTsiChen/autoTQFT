@@ -110,8 +110,12 @@ prototype/autotqft/realization/lattice_program_test.py,claim-scoped
 prototype/autotqft/realization/lattice_research.py,live-core
 prototype/autotqft/realization/lattice_research_test.py,claim-scoped
 prototype/autotqft/realization/lattice_task.py,live-core
+prototype/autotqft/realization/numerical_execution.py,live-core
+prototype/autotqft/realization/numerical_execution_test.py,claim-scoped
 prototype/autotqft/realization/numerical_input.py,live-core
 prototype/autotqft/realization/numerical_input_test.py,claim-scoped
+prototype/autotqft/realization/numerical_jobs.py,live-core
+prototype/autotqft/realization/numerical_jobs_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core

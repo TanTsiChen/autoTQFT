@@ -24,8 +24,10 @@ class NumericalMock extends LlmAdapter {
       } else if (last?.status === 'frozen' && last.resource === 'analysis.json') {
         this.frozenProbe = true
         call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' })
-      } else if (last?.definition?.policy) {
-        if (last.next) call(last.next.verb, last.next.arguments)
+      } else if (last?.definition?.policy || last?.execution) {
+        // End a pending session instead of keeping the agent alive to poll.
+        // A fresh host supplied the same receipt collects the accepted job.
+        if (last.next && last.next.verb !== 'inspect') call(last.next.verb, last.next.arguments)
       } else {
         call('guide', {})
       }

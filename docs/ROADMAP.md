@@ -251,16 +251,15 @@ independent theory workstreams. Work through two completion boundaries:
   satisfy this boundary. The result may support, challenge or leave unresolved
   a candidate; favorable target agreement is not a completion requirement.
 
-The bounded A handoff and B check-feedback connection are complete for their
-qualified routes. The research-capability and construction-principle pilots
-also have retained outcomes, but do not close E. E is the active integration
-unit: decision routing and scripted execution pass, and the actual joined
-episode is under qualification. C has delivered a separately qualified local
-backend and reviewable delta; its live connection remains pending. Numerical
-execution and low-energy work C/D can advance independently;
-they gate long calculations and the second boundary, not the remaining short
-integration work. The letters below identify work packages, not new modules,
-schemas or agent roles.
+The bounded A and B handoffs and the
+[integrated E connection](reports/integrated-research-episode-2026-09-09.md)
+are complete for their qualified routes. E reopens the actual category/proposal
+inputs and two new numerical/comparison/feedback rounds; the first recorded
+continuation caused an executed blind follow-up. These small allocations do
+not satisfy the scientifically useful ED boundary. C has delivered a separately
+qualified local backend and reviewable delta; reviewing and connecting it is
+the next integration unit. C/D gate long calculations and the second boundary.
+The letters below identify work packages, not new modules, schemas or agent roles.
 
 The [parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) assigns E to the
 integration session and a bounded C implementation to a separate worktree,
@@ -270,33 +269,27 @@ with an explicit source baseline, file ownership and integration checkpoints.
 | --- | --- | --- |
 | A / P0, complete for the qualified route | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input through existing owners. Immediate duplicate feedback informs a subsequent proposal. The live strict pointed-V4 interpretation preserves complete input and conditional predictions; explicit nonresult and applicability controls preserve failure semantics. Broader programs and interpretation profiles need their own qualification. |
 | B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
-| C / P0, independent of A/B | Qualify numerical execution and live supervision | Adapt one available persistent execution backend. Exercise frozen inputs, compute-side budgets, reservations and dependencies; survive agent/connection/provider loss. Expose consistent intermediate diagnostics and supported explicit job controls. Verify safe stopping, rejection of unsupported changes, submission/control reconciliation and complete collection using small jobs before long work. |
+| C / P0, standalone backend qualified; live integration next | Connect numerical execution and live supervision | Review the baseline-relative handoff and connect the qualified local backend through the numerical owner. Preserve all model/policy/history bindings and original numerical records. Requalify actual role disposal, reconnection, reservation ownership, inspection, supported stop/cancel and complete collection at this live boundary before long work. |
 | D / P0, develop alongside C; long runs require C | Qualify low-energy ED and numerical study decisions | Reuse reviewed numerical capabilities and compare small complete spectra with low-energy results. Adapt partial-spectrum quality/coverage checks, returned states and resource estimates. Let blind numerical policy use pilots to choose sizes and expand spectral windows within the allocation; preserve competing manifolds, unresolved coverage and refusals. Reuse local and EE/ES consumers with separate observable budgets. |
-| E / P0, after A/B and the existing bounded numerical handoff | Close and reopen a complete research episode | Join the actual category run, target, proposal/checks, every numerical attempt, frozen blind analysis, separate comparison and proposer response through existing records. Retain the actual revise/continue/stop decision. Exercise requested revisions or checked continuation to a fresh numerical study; qualify that routing with bounded controls if the live decision is stop. A recorded intention alone does not execute a follow-up. |
+| E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
 | F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
 | G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
 
 The next execution order is:
 
-1. **Close E using the existing qualified routes.** Select a supported category
-   proposal/interpretation and follow an actual lattice proposal through its
-   separate checks, a bounded computed blind study, frozen comparison and
-   retained proposer decision. Reopen the joined evidence from the original
-   category run to that decision. Implement the missing continuation routing:
-   a revised physical model needs new checks; an unchanged model needs no
-   duplicate submission. A fresh numerical study receives only physical
-   inputs and permitted blind history. Exercise an actual requested follow-up;
-   if the scientific decision is stop, preserve it and qualify the routing
-   separately with a bounded control. Do not force target agreement or count
-   this small integration exercise as useful finite-size scaling.
-2. **Advance C and D as the numerical priority.** Reuse the reviewed numerical
-   modules and connect one available persistent executor, plus one low-energy
-   ED consumer qualified against small full spectra. C covers compute-side
-   ownership, resource reservations, disconnect survival and explicit controls.
-   D covers states, residuals, spectral/sector coverage, adaptive low-energy
-   windows and calibrated resource estimates. They may develop independently;
-   a long D/F launch requires C first. With one integration contributor, finish
-   E, then the minimal C execution boundary, D integration and F. Do not wait
+1. **Review and connect C's delivered local backend.** Apply its reviewed delta
+   against the supplied baseline and current numerical owner. Preserve E's
+   optional blind history, generated first-round binding and collected original
+   study records. Qualify actual numerical-role disposal and reconnection with
+   the compute-side driver still owning accepted work. Exercise inspection,
+   reservations, supported controls and failure collection with bounded jobs.
+   A standalone backend pass does not replace this consumer qualification.
+2. **Qualify D using the reviewed numerical capabilities.** Revisit hu's actual
+   ED implementation and connect one low-energy consumer qualified against
+   small complete spectra. Cover states, residuals, spectral/sector coverage,
+   adaptive windows and calibrated resource estimates. The blind numerical
+   side owns study policy and scientific stopping decisions. C and D can develop
+   independently, but a long D/F launch requires qualified C first. Do not wait
    for all scheduler backends or a full numerical rewrite.
 3. **Use C/D to complete F.** Let the blind numerical side justify and execute
    a size/geometry series. Assess manifold splitting, exterior gaps, coverage,
@@ -308,6 +301,11 @@ The next execution order is:
 4. **Keep capability growth tied to these episodes.** After E, bounded G work
    may run alongside C/D/F: select a question from retained limitations,
    retrieve relevant construction principles and qualify reuse or revision.
+   Connect prior proposer responses/research notes to later proposer contexts
+   through the existing research-continuation mechanism; E currently retains
+   those notes in their original episodes without automatic retrieval. Improve
+   eligible-feedback reference guidance using the retained request errors.
+   Neither change belongs in blind numerical history.
    Extend the target interpreter when a selected non-V4 target requires it;
    verify the physical premises instead of assuming that complete N/F supplies
    braiding or a modular TQFT. Broader proposer/tool/library development is

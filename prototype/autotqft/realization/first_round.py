@@ -271,6 +271,8 @@ def main():
     parser = argparse.ArgumentParser(description="Execute the declared first numerical round without an LLM.")
     parser.add_argument("--task", required=True, help="Prepared physical-only numerical task with first_round policy.")
     parser.add_argument("--output", required=True, help="Fresh external run directory.")
+    parser.add_argument("--compute-only", action="store_true",
+                        help="Freeze computation before the separate blind agent's interpretation.")
     args = parser.parse_args()
     root = Path(args.output).resolve()
     checkout = Path(__file__).resolve().parents[3]
@@ -283,14 +285,24 @@ def main():
         action = report["next"]
         if action is None:
             break
+        if args.compute_only and action["verb"] == "analyze":
+            break
         worker.dispatch("numerical-study." + action["verb"], action["arguments"])
         worker.checkpoint()
         if action["verb"] == "analyze":
             break
+    if args.compute_only:
+        session = worker.numerical_session
+        from autotqft.realization.numerical_program import encoded
+        record = {"role": "numerical_computation", "input_bindings": session.ledger["input_bindings"],
+                  "runs": [{k: row[k] for k in ("resource", "sha256", "byte_count")}
+                           for row in session.runs.values()], "first_round": report}
+        session.ledger["computation"] = session.store("computation.json", encoded(record))
     worker.checkpoint()
-    if not worker.numerical_session.frozen:
+    if not worker.numerical_session.frozen and not args.compute_only:
         worker.numerical_session.store("first-round-unavailable.json", (json.dumps(report, indent=2) + "\n").encode())
-    print(json.dumps({"status": "frozen" if worker.numerical_session.frozen else "not_started",
+    print(json.dumps({"status": "computation_frozen" if args.compute_only else
+                      "frozen" if worker.numerical_session.frozen else "not_started",
                       "run_count": len(worker.numerical_session.runs), "stop_reason": report["stop_reason"],
                       **{key: report["size_comparison"][key] for key in
                          ("size_coverage", "requested_spectrum_sizes", "computed_spectrum_sizes", "scaling_assessment")}}))

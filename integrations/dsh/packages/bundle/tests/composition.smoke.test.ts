@@ -8,7 +8,7 @@
  * `AUTOTQFT_DSH_BIN`, `AUTOTQFT_PYTHON`, and `AUTOTQFT_WORK`; it fails loud
  * without them because a silently skipped smoke is not a control.
  */
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -50,6 +50,113 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('disposes the numerical agent while its accepted computation survives and a fresh host collects it', async () => {
+    const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
+    const root = mkdtempSync(join(parent, 'autotqft-persistent-composition-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    const prepare = python(`
+from pathlib import Path
+import sys
+from autotqft.realization.first_round_test import two_spins
+from autotqft.realization.numerical_jobs_test import POLICY
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_execution import LocalExecution
+from autotqft.realization.numerical_jobs import prepare
+r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(two_spins()))
+prepare_task(r/'source.json',r/'task',POLICY)
+LocalExecution.create(r/'pool',threads=1,memory_bytes=512*1024**2)
+print(prepare(r/'task',r/'pool',r/'receipt.json',threads=1,memory_bytes=256*1024**2,wall_seconds=120))
+`)
+    expect(prepare.status, prepare.stderr).toBe(0)
+    const receipt = JSON.parse(readFileSync(join(root, 'receipt.json'), 'utf8'))
+    const jobRoot = join(root, 'pool/jobs', receipt.job)
+    const invoke = (name: string) => spawn(process.execPath, [LAUNCH, '--program', 'numerical-study',
+      '--numerical-task', join(root, 'task'), '--run-root', join(root, name), '--route', 'autotqft-mock',
+      '--model', 'mock', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
+    { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'receipt.json') }, stdio: ['ignore', 'pipe', 'pipe'] })
+    const waitFor = async (condition: () => boolean) => {
+      const deadline = Date.now() + 120_000
+      while (!condition()) {
+        if (Date.now() > deadline) throw new Error('Persistent composition did not reach the expected state')
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+    }
+    const launchRun = (name: string) => {
+      const child = invoke(name)
+      let output = ''
+      child.stdout.on('data', chunk => { output += chunk })
+      child.stderr.on('data', chunk => { output += chunk })
+      return { child, done: new Promise<number | null>((resolve, reject) => {
+        child.once('error', reject)
+        child.once('close', code => { writeFileSync(join(root, name + '.log'), output); resolve(code) })
+      }) }
+    }
+    let heldGroup: number | undefined
+    try {
+      const first = launchRun('submit')
+      await waitFor(() => {
+        const state = JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8'))
+        if (state.state !== 'RUNNING') return false
+        // Operator-only fault injection holds the real tiny solver during
+        // plugin disposal. No test stage or arbitrary code enters role tools.
+        heldGroup = state.stage_process_group
+        process.kill(-heldGroup!, 'SIGSTOP')
+        return true
+      })
+      expect(await first.done, readFileSync(join(root, 'submit.log'), 'utf8')).toBe(0)
+      const pending = JSON.parse(readFileSync(join(root, 'submit/autotqft-dsh-run.json'), 'utf8')).body
+      expect(pending.numerical_study.execution.job).toBe(receipt.job)
+      expect(['SUBMISSION_UNKNOWN', 'RUNNING']).toContain(pending.numerical_study.execution.state)
+      expect(JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8')).state).toBe('RUNNING')
+      expect(pending.numerical_study.analysis).toBeNull()
+      expect(pending.numerical_study.runs).toEqual([])
+      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
+      expect(existsSync(join(jobRoot, 'result.json'))).toBe(false)
+      const started = readFileSync(join(jobRoot, 'started.json'))
+      process.kill(-heldGroup!, 'SIGCONT'); heldGroup = undefined
+      await waitFor(() => existsSync(join(jobRoot, 'result.json')))
+      const result = readFileSync(join(jobRoot, 'result.json'))
+      expect(JSON.parse(result.toString()).state).toBe('SUCCEEDED')
+      const producer = readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))
+      const second = launchRun('collect')
+      expect(await second.done, readFileSync(join(root, 'collect.log'), 'utf8')).toBe(0)
+      const complete = JSON.parse(readFileSync(join(root, 'collect/autotqft-dsh-run.json'), 'utf8')).body
+      expect(complete.numerical_study.execution.job).toBe(receipt.job)
+      expect(complete.numerical_study.execution.collection.sha256).toMatch(/^[0-9a-f]{64}$/)
+      expect(complete.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed', 'computed'])
+      expect(complete.numerical_study.analysis.resource).toBe('analysis.json')
+      expect(readFileSync(join(jobRoot, 'started.json'))).toEqual(started)
+      expect(readFileSync(join(jobRoot, 'result.json'))).toEqual(result)
+      expect(readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))).toEqual(producer)
+      const reopened = python(`
+from pathlib import Path
+import json, sys
+from autotqft.realization.study_handoff import reopen_numerical
+r=Path(sys.argv[1]); study=reopen_numerical(r/'collect',json.loads((r/'task/model.json').read_bytes()))
+assert len(study['attempts']) == 2 and study['source_computation']
+`)
+      expect(reopened.status, reopened.stderr).toBe(0)
+      expect(readdirSync(join(root, 'pool/jobs'))).toEqual([receipt.job])
+    } finally {
+      if (heldGroup !== undefined) process.kill(-heldGroup, 'SIGCONT')
+      // Reconcile before cleanup; cancel only this test's owned job if needed.
+      python(`
+from pathlib import Path
+import json, sys, time, uuid
+from autotqft.realization.numerical_execution import LocalExecution
+r=Path(sys.argv[1]); c=json.loads((r/'receipt.json').read_bytes()); p=LocalExecution(c['pool'])
+v=p.reconcile(c['job'])
+if v['reservation_held']:
+    p.control(c['job'],control_id=uuid.uuid4().hex,action='cancel',expected_request=c['request'],observed_at=v['last_observation']['observed_at'])
+    for _ in range(100):
+        if not p.reconcile(c['job'])['reservation_held']: break
+        time.sleep(.1)
+`)
+      if (!process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT) cleanup(root)
+    }
+  }, SMOKE_TIMEOUT_MS)
+
   it('revises an independently checked proposal and requires a fresh check for the changed model', () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-proposal-check-smoke-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],

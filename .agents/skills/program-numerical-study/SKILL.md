@@ -20,8 +20,28 @@ Use them to justify a useful next numerical question within the current policy;
 do not choose a desired manifold size. Keep earlier failed attempts visible.
 History resource names refer to the fixed catalogue, not upstream files.
 
-When `policy.first_round` is present, read `inputs/first-round.json` and call
-`guide`. Execute its next command, inspect the returned evidence, then call
+When `describe.execution` is present, call `guide` first. Its fixed job already
+binds this physical model, policy and optional blind history. `submit` requests
+that same job; `inspect` observes it; `collect` reopens all original computation
+records before any analysis. These tools take no code, paths, target or job
+selection. The receipt and pool location stay in the trusted local environment.
+The compute driver runs the declared sizes without further agent calls. A
+session may finish pending; a fresh session with the same receipt reconnects
+without creating another computation. Observation loss or a missing submission
+acknowledgement never justifies a replacement job or a cancellation claim.
+`control` supports only `stop` at a whole-stage boundary and explicit `cancel`
+of the job's own processes. Bind the timestamp of the observation motivating
+the action. There is no solver resume, live parameter change or reboot recovery.
+The current fixed study is one stage, so `stop` cannot interrupt it between
+sizes. Inspect typed progress and allocation; neither operational success nor
+sampled memory proves convergence, numerical quality or a phase. Failed jobs
+remain nonresults. If every size was refused before execution, there is no
+initial scientific analysis to freeze. After successful collection, inspect the
+original rules, every attempt and the complete computation before analyzing.
+
+When `policy.first_round` is present and computation has been collected (or no
+persistent job is configured), read `inputs/first-round.json` and call `guide`.
+Execute its next command, inspect the returned evidence, then call
 `guide` again. This fixes the instances, within-instance spectrum/local/entropy
 order and stopping rules in code. Do not retune couplings, skip ready shapes,
 change thresholds after seeing results or freeze early. Budget deferrals and
@@ -46,12 +66,11 @@ changed models start fresh, with their prior evidence retained outside this
 session. Use only the current registered inputs and tools. No adaptive solver
 is implied by a continuation request. Preserve each frozen study separately;
 the new analysis binds earlier history and every current attempted run.
-The current explicit resource limits are execution settings, not measured host
-headroom. Do not infer available RAM from total RAM or invent CPU/memory probes
-that the registered tools do not provide. Host-aware budget adaptation remains
-a required numerical capability; use the supplied policy for this reference
-and retain missing resource information when proposing follow-up work.
-The current `run` is synchronous. A caller timeout/cancellation does not itself
+The explicit numerical policy limits are execution settings. A configured
+persistent job additionally has a shared CPU/memory reservation and fresh host
+headroom admission. This does not adapt the scientific size or solver policy.
+Do not infer available RAM from total RAM or invent unregistered probes.
+Without a persistent job, `run` is synchronous. A caller timeout/cancellation does not itself
 acknowledge that a numerical calculation has stopped; a worker-ledger checkpoint
 does not provide solver resume. Plugin disposal does terminate its worker, so
 this path is only for bounded reference work. Long calculations require a
@@ -60,10 +79,6 @@ and unavailable inference services; declared deterministic stages must not wait
 for LLM calls. Failed submission/status requests require reconciliation, never
 blind resubmission or inferred cancellation. Do not infer scheduling or restart
 capabilities that the registered numerical tools do not expose.
-The current reference exposes no live job intervention. A future numerical
-executor must allow progress inspection and supported explicit controls while
-continuing independently when the agent is absent. Such decisions use blind
-numerical evidence and preserve changed settings and stopping reasons.
 
 Without that profile, `plan` supports a separately specified manual study.
 Choose an instance and explain the numerical question before execution.

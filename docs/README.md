@@ -68,8 +68,8 @@ or execution history.
   checked proposal/study correspondence, separate target-aware interpretation
   and continuation with the original blind analysis preserved.
 - [Integrated research episode and blind continuation](reports/integrated-research-episode-2026-09-09.md):
-  actual category/proposal reuse, complete episode reopening and decision routing
-  to a fresh study, with unchanged-model blind history and explicit nonresults.
+  actual category/proposal reuse and two frozen numerical/comparison/feedback
+  rounds, with executed continuation, blind history and explicit nonresults.
 - [Physical input for numerical consumers](design/numerical-input.md): an
   executable v2 view with neutral identifiers and separated source metadata.
 - [Deterministic first numerical round](design/first-round-numerical-protocol.md):

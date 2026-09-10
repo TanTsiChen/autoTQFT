@@ -1054,6 +1054,84 @@
          "type": "null"
         }
        ]
+      },
+      "execution": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "job",
+        "request",
+        "state",
+        "collection"
+       ],
+       "description": "Operational job accounting; a completed agent session need not mean that the job has completed.",
+       "properties": {
+        "job": {
+         "type": "string",
+         "pattern": "^nexec-[0-9a-f]{32}$"
+        },
+        "request": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "PREPARED",
+          "RUNNING",
+          "SUBMISSION_UNKNOWN",
+          "EXECUTION_UNRESOLVED",
+          "SUCCEEDED",
+          "FAILED",
+          "OUTPUT_INVALID",
+          "STOPPED",
+          "CANCELLED",
+          "TIMEOUT",
+          "MEMORY_LIMIT",
+          "RESOURCE_REFUSED",
+          "INPUT_INVALID"
+         ]
+        },
+        "collection": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "sha256",
+            "byte_count"
+           ],
+           "properties": {
+            "sha256": {
+             "type": "string",
+             "pattern": "^[0-9a-f]{64}$"
+            },
+            "byte_count": {
+             "type": "integer",
+             "minimum": 0
+            }
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
       }
      }
     },

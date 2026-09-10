@@ -248,6 +248,7 @@ function main(): number {
   else delete env.AUTOTQFT_LATTICE_TASK
   if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)
   else delete env.AUTOTQFT_NUMERICAL_TASK
+  if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
   if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
   else delete env.AUTOTQFT_COMPARISON_TASK
   if (slots !== '') env.AUTOTQFT_SLOTS = slots

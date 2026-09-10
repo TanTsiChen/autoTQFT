@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Independent finite numerical planning, execution and initial analysis using a physical-only model and the existing dense reference. Results, quality and interpretation remain distinct; no target access, arbitrary code, general ED coverage or phase/admission authority.",
+ "description": "Independent numerical studies over physical-only inputs. A prepared local job owns deterministic computation independently of the agent; typed controls and complete collection precede separate blind analysis. The finite synchronous reference remains available for bounded controls. No target access, supplied code or phase/admission authority.",
  "verbs": [
   {
    "name": "guide",
@@ -15,7 +15,9 @@
    "firewall_class": "target_blind",
    "module": "autotqft.realization.numerical_program",
    "function": "guide",
-   "output_schema": {"type": "object"}
+   "output_schema": {
+    "type": "object"
+   }
   },
   {
    "name": "describe",
@@ -66,6 +68,46 @@
    "output_schema": {
     "type": "object"
    }
+  },
+  {
+   "name": "submit",
+   "role": "execute",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "submit",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "inspect",
+   "role": "knowledge",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "inspect",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "control",
+   "role": "execute",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "control",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "collect",
+   "role": "execute",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "collect",
+   "output_schema": {
+    "type": "object"
+   }
   }
  ],
  "allowed_dsh_tools": [
@@ -74,7 +116,8 @@
  ],
  "skill": ".agents/skills/program-numerical-study/SKILL.md",
  "backends": [
-  "numpy_dense_reference"
+  "numpy_dense_reference",
+  "local_tmux_execution"
  ],
  "denominator": {
   "kind": "budget"

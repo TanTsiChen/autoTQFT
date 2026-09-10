@@ -70,7 +70,8 @@ def validate_history(history, document):
              "analysis", "runs", "attempts", "request_errors"}
     seen = set()
     for ordinal, study in enumerate(history["studies"]):
-        if not isinstance(study, dict) or set(study) != kinds or not isinstance(study["files"], dict):
+        if (not isinstance(study, dict) or set(study) - {"source_computation"} != kinds or
+                not isinstance(study["files"], dict)):
             raise ValueError("Numerical history has unexpected fields.")
         digest = json.dumps(study["ledger_binding"], sort_keys=True)
         if digest in seen:
@@ -82,7 +83,7 @@ def validate_history(history, document):
                     r"(?:inputs/(?:model\.(?:json|md)|policy\.json|first-round\.json)|"
                     r"plans/p[0-9]+/(?:model|request)\.json|"
                     r"runs/p[0-9]+/(?:record|spectrum|prefixes|first-round)\.json|"
-                    r"analysis\.json|first-round\.json)", name)):
+                    r"analysis\.json|first-round\.json|computation\.json|source-computation\.json)", name)):
                 raise ValueError("Numerical history contains a resource outside the numerical catalogue.")
         used = set()
 
@@ -114,6 +115,14 @@ def validate_history(history, document):
             raise ValueError("Numerical history must retain the original frozen analysis and all attempts.")
         if analysis.get("first_round"):
             read(analysis["first_round"])
+        if study.get("source_computation"):
+            provenance = read(study["source_computation"])
+            if set(provenance) != {"ledger_binding", "completion_binding", "execution_result_binding"}:
+                raise ValueError("Unexpected numerical computation provenance.")
+            computation = read(provenance["completion_binding"])
+            if (computation["role"] != "numerical_computation" or
+                    computation["input_bindings"] != inputs or computation["runs"] != study["runs"]):
+                raise ValueError("The history changed its original computation.")
         for ref in study["plans"]:
             request = read(ref)
             read(request["model"])
@@ -174,33 +183,42 @@ def verb(properties=None, required=()):
     return decorate
 
 
+def task_inputs(task_root):
+    """Read the closed, physical-only numerical input boundary."""
+    task = Path(task_root)
+    names = {"model.json", "policy.json"}
+    if (task / "history.json").exists() or (task / "history.json").is_symlink():
+        names.add("history.json")
+    if task.is_symlink() or {p.name for p in task.iterdir()} != names:
+        raise ValueError("Numerical inputs must contain only model.json, policy.json and optional history.json.")
+    files = {}
+    for name in sorted(names):
+        path = task / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+            raise ValueError("Numerical inputs must be private regular files.")
+        files[name] = path.read_bytes()
+    document = load(task / "model.json")
+    if prepare_numerical_input(document) != document:
+        raise ValueError("Numerical input must already be the physical-only view.")
+    policy = json.loads(files["policy.json"])
+    validate_policy(policy)
+    if "history.json" in files:
+        validate_history(json.loads(files["history.json"]), document)
+    if "first_round" in policy:
+        first_round.size_plan(document, policy)
+    return files
+
+
 class Session:
     """Fresh, finite resource catalogue; outputs are append-only until freezing."""
 
-    def __init__(self, run_root, task_root):
+    def __init__(self, run_root, task_root, execution=None):
         if not run_root or not task_root:
             raise ValueError("A fresh numerical run and prepared input are required.")
-        task = Path(task_root)
-        names = {"model.json", "policy.json"}
-        if (task / "history.json").exists() or (task / "history.json").is_symlink():
-            names.add("history.json")
-        if task.is_symlink() or {p.name for p in task.iterdir()} != names:
-            raise ValueError("Numerical inputs must contain only model.json, policy.json and optional history.json.")
-        for name in names:
-            path = task / name
-            if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
-                raise ValueError("Numerical inputs must be private regular files.")
-        self.document = load(task / "model.json")
-        if prepare_numerical_input(self.document) != self.document:
-            raise ValueError("Numerical input must already be the physical-only view.")
-        self.policy = json.loads((task / "policy.json").read_bytes())
-        validate_policy(self.policy)
-        self.history = None
-        if "history.json" in names:
-            self.history = json.loads((task / "history.json").read_bytes())
-            validate_history(self.history, self.document)
-        if "first_round" in self.policy:
-            first_round.size_plan(self.document, self.policy)
+        inputs = task_inputs(task_root)
+        self.document = load(Path(task_root) / "model.json")
+        self.policy = json.loads(inputs["policy.json"])
+        self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
         self.root = Path(run_root) / "numerical"
         self.root.mkdir(exist_ok=False)
         self.resources = {}
@@ -208,8 +226,12 @@ class Session:
         self.runs = {}
         self.frozen = False
         self.ledger = {"input_bindings": {}, "plans": [], "runs": [], "analysis": None}
-        for name in sorted(names):
-            raw = (task / name).read_bytes()
+        self.execution = None
+        if execution is not None:
+            from autotqft.realization.numerical_jobs import StudyJob
+            self.execution = StudyJob(execution, inputs)
+            self.ledger["execution"] = self.execution.ledger
+        for name, raw in inputs.items():
             self.store("inputs/" + name, raw)
             self.ledger["input_bindings"][name] = binding(raw)
         if self.history:
@@ -218,8 +240,9 @@ class Session:
             for ordinal, study in enumerate(self.history["studies"], 1):
                 for name, text in study["files"].items():
                     self.resources["history/s%04d/" % ordinal + name] = text.encode()
-        self.store("inputs/model.md", render(interpret(self.document), resolved=True).encode("utf-8"))
-        if "first_round" in self.policy:
+        if self.execution is None:
+            self.store("inputs/model.md", render(interpret(self.document), resolved=True).encode("utf-8"))
+        if "first_round" in self.policy and self.execution is None:
             rules = first_round.definition(self.policy["first_round"])
             self.first_round_schedule = first_round.instance_schedule(self.document, self.policy)
             rules["instance_schedule"] = self.first_round_schedule
@@ -259,13 +282,51 @@ def describe(params, session):
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
                          "attempts": deepcopy(study["attempts"])}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
+            "execution": deepcopy(session.execution.ledger) if session.execution else None,
             "analysis_frozen": session.frozen}
 
 
 @verb()
 def guide(params, session):
     """Interpret the first-round rules and return the next allowed command, without an LLM decision."""
+    if session.execution and not session.execution.collected:
+        return session.execution.guide()
     return first_round.guide(session)
+
+
+def execution_job(session):
+    if session.execution is None:
+        raise ValueError("No persistent numerical job was prepared for this session.")
+    return session.execution
+
+
+@verb()
+def submit(params, session):
+    """Submit or reconcile the one prepared numerical job; never create a replacement."""
+    return execution_job(session).submit()
+
+
+@verb()
+def inspect(params, session):
+    """Read job progress and control outcomes; observation failure does not stop computation."""
+    return execution_job(session).inspect()
+
+
+@verb({"action": {"type": "string", "enum": ["stop", "cancel"]},
+       "observed_at": {"type": "number"}}, ("action", "observed_at"))
+def control(params, session):
+    """Request whole-stage stop or cancellation, bound to the motivating observation.
+
+    Repeating the same action and observed_at reconciles the same intervention.
+    Neither control claims convergence or solver checkpoint support.
+    """
+    return execution_job(session).control(params["action"], params["observed_at"])
+
+
+@verb()
+def collect(params, session):
+    """Reopen the complete original computation for separate blind analysis; no recomputation."""
+    return execution_job(session).collect(session)
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
@@ -292,6 +353,8 @@ def read(params, session):
 def plan(params, session):
     """Freeze a physical instance and numerical rationale before running the finite dense consumer."""
     session.mutable()
+    if session.execution:
+        raise ValueError("The submitted compute-side study owns instance planning; use guide.")
     if "first_round" in session.policy:
         action = first_round.guide(session)["next"]
         if action is None or action["verb"] != "plan":
@@ -337,6 +400,8 @@ def plan(params, session):
 def run(params, session):
     """Execute one frozen plan, retaining the full arrays, every spectral prefix and quality diagnostics."""
     session.mutable()
+    if session.execution:
+        raise ValueError("The compute-side job owns numerical execution; use guide.")
     if "first_round" in session.policy:
         action = first_round.guide(session)["next"]
         if action is None or action != {"verb": "run", "arguments": params}:
@@ -393,6 +458,8 @@ def run(params, session):
 def analyze(params, session):
     """Freeze the numerical agent's initial analysis with every attempted run, including failures."""
     session.mutable()
+    if session.execution and not session.execution.collected:
+        raise ValueError("Collect and reopen the computation before freezing an analysis.")
     if not session.runs:
         raise ValueError("At least one attempted numerical run is required.")
     round_ref = None

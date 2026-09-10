@@ -83,6 +83,7 @@ interface WorkerLedger {
     plans: unknown[]
     runs: Array<{ plan: string; status: string; resource: string; sha256: string; byte_count: number }>
     analysis: { resource: string; sha256: string; byte_count: number } | null
+    execution?: { job: string; request: { sha256: string; byte_count: number }; state: string; collection: { sha256: string; byte_count: number } | null }
   }
   target_comparison?: {
     input_binding: { sha256: string; byte_count: number }
@@ -376,6 +377,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           ledger_artifact: 'worker/ledger.json', plan_count: workerLedger.numerical_study.plans.length,
           runs: workerLedger.numerical_study.runs.map(({ plan, status, resource, sha256, byte_count }) => ({ plan, status, resource, sha256, byte_count })),
           analysis: workerLedger.numerical_study.analysis,
+          ...workerLedger.numerical_study.execution === undefined ? {} : { execution: workerLedger.numerical_study.execution },
         },
       },
       ...!comparison || workerLedger.target_comparison === undefined ? {} : {

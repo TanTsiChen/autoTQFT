@@ -310,19 +310,27 @@ candidate and submitted no duplicate model. All attempted numerical outcomes
 and original evidence remain unchanged. See the
 [comparison and feedback report](docs/reports/target-comparison-and-proposer-feedback-2026-09-08.md).
 For the comparison role, live literature retrieval, scratch-code execution and
-raw-state reanalysis remain unfinished. The complete dynamic
-category-to-lattice feedback episode is now under actual qualification through
+raw-state reanalysis remain unfinished. The bounded dynamic
+category-to-lattice feedback connection is qualified by
 the [integrated episode](docs/reports/integrated-research-episode-2026-09-09.md).
 Existing handoff/numerical owners now reopen the actual category-to-decision
 joins and route continue/revise/stop to a fresh checked numerical task. Same-model
 continuations preserve complete original blind history; changed models require
 fresh checks, and target-aware routing records remain outside numerical input.
-Python, scripted DSH continuation and G0/G1 controls pass. The actual initial
-dimension-256 blind study has frozen its analysis; separate comparison,
-feedback and decision-dependent follow-up are still running. A prior provider
-interruption after computation but before analysis freeze remains a failed
-session and was refused by the handoff. These are integration smoke studies,
-not useful scaling or phase evidence.
+Python, scripted DSH continuation and final G0/G1 controls pass. Six actual
+role sessions completed two frozen numerical/comparison/feedback rounds using
+the retained verified V4 category and independently checked honeycomb revision.
+The first `continue` caused a dimension-4096 follow-up to the dimension-256
+study; the second `continue` is retained beyond the declared allocation.
+Both episodes and the executed follow-up reopen with every original outcome,
+supporting research note and refused response request. The fixed blind rule
+allocates q=1,2 initially and q=3 on continuation, preserving competing prefixes
+without a target-dependent multiplicity choice. A prior provider interruption
+after computation but before analysis freeze remains a failed session; the
+handoff refused it, and the identical retry preserves the same numerical
+outputs. These are integration smoke studies, not useful scaling or phase
+evidence. Earlier proposer feedback notes remain in their original episode;
+automatic import into a later proposer context is a separate G connection.
 The [authoring qualification](docs/reports/lattice-proposer-dsh-qualification-2026-09-08.md)
 records the actual inputs, scripted repair sequence and evidence limits.
 

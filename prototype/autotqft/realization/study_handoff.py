@@ -99,23 +99,69 @@ def reopen_proposal(run, revision, category_root):
             "record": record, "origin": origin, "research": research}
 
 
-def reopen_numerical(run, physical):
-    """Check all frozen plans/attempts and their physical-model correspondence."""
+def reopen_numerical(run, physical, *, stage="analysis"):
+    """Reopen a frozen computation or analysis; comparison requires analysis.
+
+    A collected computation keeps its original producer ledger and all bytes.
+    A later blind analysis refers to those same attempts, not new measurements.
+    """
+    if stage not in {"analysis", "computation"}:
+        raise ValueError("Unknown numerical reopening stage.")
     root = Path(run) / "numerical"
     ledger_raw = read_file(run, "worker/ledger.json")
     worker = json.loads(ledger_raw)
     ledger = worker["numerical_study"]
-    if not ledger["analysis"]:
+    if stage == "analysis" and not ledger["analysis"]:
         raise ValueError("Initial numerical analysis must freeze before comparison.")
+    if stage == "computation" and (ledger["analysis"] is not None or not ledger.get("computation")):
+        raise ValueError("A separately frozen computation is required.")
     files, raw_arrays = {}, []
+    source = None
+    data_root = root
+    source_ref = ledger.get("source_computation")
+    if source_ref is not None:
+        if stage != "analysis" or source_ref["resource"] != "source-computation.json":
+            raise ValueError("Only an analysis may refer to a collected computation.")
+        raw = read_file(root, source_ref["resource"], source_ref)
+        files[source_ref["resource"]] = raw
+        provenance = json.loads(raw)
+        source_run = root / "computation"
+        source = reopen_numerical(source_run, physical, stage="computation")
+        files["computation.json"] = source["files"]["computation.json"]
+        result = read_file(source_run, "execution-result.json", provenance["execution_result_binding"])
+        result = json.loads(result)
+        if (set(provenance) != {"ledger_binding", "completion_binding", "execution_result_binding"} or
+                provenance["ledger_binding"] != source["ledger_binding"] or
+                provenance["completion_binding"] != source["computation"] or
+                result["state"] != "SUCCEEDED"):
+            raise ValueError("The analysis lost its collected computation provenance.")
+        # Check the complete collected study, including producer-only records.
+        for name, ref in result["outputs"].items():
+            if not name.startswith("study/"):
+                raise ValueError("Unexpected output in the fixed numerical study job.")
+            read_file(source_run, name.removeprefix("study/"), ref, check_only=True)
+        retained_names = set()
+        for path in source_run.rglob("*"):
+            if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                raise ValueError("Linked or special collected outputs are forbidden.")
+            name = path.relative_to(source_run).as_posix()
+            if path.is_file() and name != "execution-result.json":
+                retained_names.add("study/" + name)
+        if retained_names != set(result["outputs"]):
+            raise ValueError("The copied computation differs from its complete collected inventory.")
+        original = json.loads(read_file(source_run, "worker/ledger.json"))["numerical_study"]
+        if any(ledger[key] != original[key] for key in ("input_bindings", "plans", "runs")):
+            raise ValueError("The analysis changed the original computation or its attempt accounting.")
+        data_root = source_run / "numerical"
 
     def read(ref):
         name = ref["resource"]
+        owner = root if name in {"analysis.json", "first-round.json"} else data_root
         if name.endswith(".npz"):
-            read_file(root, name, ref, check_only=True)
+            read_file(owner, name, ref, check_only=True)
             raw_arrays.append(deepcopy(ref))
             return None
-        raw = read_file(root, name, ref)
+        raw = read_file(owner, name, ref)
         files[name] = raw
         return json.loads(raw)
 
@@ -136,15 +182,15 @@ def reopen_numerical(run, physical):
                 files["history/s%04d/" % ordinal + name] = text.encode()
     # Preserve the original optional presentation for readers of the analysis.
     # It is not an additional physical definition or numerical measurement.
-    readable = root / "inputs/model.md"
+    readable = data_root / "inputs/model.md"
     if readable.exists() or readable.is_symlink():
-        files["inputs/model.md"] = read_file(root, "inputs/model.md")
-    analysis = read(ledger["analysis"])
-    if first_round and not analysis.get("first_round"):
+        files["inputs/model.md"] = read_file(data_root, "inputs/model.md")
+    analysis = read(ledger["analysis"] if stage == "analysis" else ledger["computation"])
+    if stage == "analysis" and first_round and not analysis.get("first_round"):
         raise ValueError("The frozen first-round report is required by this study's policy.")
-    if analysis.get("first_round") is not None:
+    if stage == "analysis" and analysis.get("first_round") is not None:
         read(analysis["first_round"])
-    if (analysis["role"] != "numerical_initial_analysis" or
+    if (analysis["role"] != ("numerical_initial_analysis" if stage == "analysis" else "numerical_computation") or
             analysis["input_bindings"] != ledger["input_bindings"]):
         raise ValueError("Numerical analysis input bindings differ.")
     plans = {}
@@ -185,15 +231,19 @@ def reopen_numerical(run, physical):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
             raise ValueError("Computed first-round observations or their failure record are missing.")
-    if not refs or analysis["runs"] != refs:
+    if (stage == "analysis" and not refs) or analysis["runs"] != refs:
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
-    recorded_directories = {p.name for p in (root / "runs").iterdir() if p.is_dir()}
+    runs_root = data_root / "runs"
+    recorded_directories = {p.name for p in runs_root.iterdir() if p.is_dir()} if runs_root.exists() else set()
     if recorded_directories != set(attempts):
         raise ValueError("A numerical attempt directory is missing from the frozen accounting.")
     return {"files": files, "raw_arrays": raw_arrays, "ledger_binding": binding(ledger_raw),
             "input_bindings": ledger["input_bindings"], "plans": ledger["plans"], "analysis": ledger["analysis"],
             "runs": refs, "attempts": [{"plan": r["plan"], "status": r["status"]} for r in ledger["runs"]],
-            "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]]}
+            "request_errors": (source["request_errors"] if source else []) +
+                [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
+            **({"computation": ledger["computation"]} if stage == "computation" else {}),
+            **({"source_computation": source_ref} if source_ref else {})}
 
 
 COMPARISON_BRIEF = """# Compare a frozen finite numerical study with its proposed target
@@ -470,6 +520,8 @@ def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
             raise ValueError("Comparison differs from the reopened complete numerical study.")
     if "plans" in index["numerical"] and index["numerical"]["plans"] != numerical["plans"]:
         raise ValueError("Comparison changed numerical plan accounting.")
+    if index["numerical"].get("source_computation") != numerical.get("source_computation"):
+        raise ValueError("Comparison changed original computation provenance.")
     if set(index["numerical_resources"]) != set(numerical["files"]):
         raise ValueError("Comparison omitted or added numerical resources.")
     for name, raw in numerical["files"].items():

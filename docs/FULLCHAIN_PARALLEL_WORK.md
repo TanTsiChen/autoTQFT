@@ -63,6 +63,15 @@ reviewing/applying the delta and qualifying the live role connection remain
 separate work. C's reported completion does not change the synchronous live
 consumer described in this checkout's status.
 
+E's [bounded episode](reports/integrated-research-episode-2026-09-09.md) now
+reopens the retained category/proposal/check inputs and two actual frozen
+numerical/comparison/feedback rounds. The first `continue` caused the declared
+blind follow-up; the second remains research intent. C integration is next,
+before low-energy qualification D and useful size studies F. Preserve this
+episode as a consumer control, including its optional history, original failed
+session and response requests, and separate target-aware records. No source
+from C has yet been applied to this integration checkout.
+
 ## Read before implementing C
 
 Follow [AGENTS.md](../AGENTS.md)'s normal startup route, then read these owners

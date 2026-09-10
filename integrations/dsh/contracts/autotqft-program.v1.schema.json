@@ -90,7 +90,8 @@
     "enum": [
      "julia_process",
      "gap",
-     "numpy_dense_reference"
+     "numpy_dense_reference",
+     "local_tmux_execution"
     ]
    }
   },

@@ -1198,8 +1198,11 @@ Its checked-field implementation, all 78 focused controls and G0/G1 pass;
 the ten-witness process takes 26.03 seconds / 2,044,542,976 B peak RSS.
 Actual large-block corruption and missing-coordinate controls reject, with
 original bytes preserved. Progress and broken-observer invariance are checked.
-The matched QQBar comparator remains running; no whole-cohort speedup is
-claimed yet. Full source/F/proof/metric binding in the executable theorem
+The complete matched QQBar comparator also passes all ten in 1,091.80 seconds /
+1,007,058,944 B peak RSS, with zero swaps. Both qualification workers and
+watchers have ended. The field timing includes an extra broken-observer repeat;
+these single runs measure the selected witness check, not whole-category
+construction or verification. Full source/F/proof/metric binding in the executable theorem
 bridge and typed pair/partition integration remain unimplemented.
 The current matrix-pair adapter does not accept a source-theorem proof.
 Do not relabel source orbits as C7 results or restart old gauge algebra by

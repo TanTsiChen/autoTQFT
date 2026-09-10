@@ -14,7 +14,7 @@ across all 1,154 surviving prototype/scripts files.
 
 The cut removes 817 executable lines and moves 35 lines of necessary controls
 into the existing public cyclic test: three fewer files, 782 net fewer source
-lines. Inventory is 707 executable sources / 278,424 lines, comprising
+lines. At that cut, inventory was 707 executable sources / 278,424 lines, comprising
 141 live-core / 43,589 and 566 claim-scoped / 234,835. The whole-repository
 300-source / 120,000-line ceilings remain unmet.
 
@@ -146,11 +146,18 @@ block fails after complete field-image replay; deleting it returns
 metric, and the original positive parent is unchanged.
 
 The QQBar row-isometry comparator in `z5-unitary-qualification-yvy1ZL3f`
-uses the same ten complete parents. Member 2 takes 129.01 seconds there and
-2.26 seconds with the checked field, including exact input reconstruction.
-The full comparator is still running; do not quote a complete-cohort speedup
-yet. Native qualification and G0/G1 have finished, and that worker/watcher
-have ended. This is not a whole-category construction/verification speedup.
+also finishes all ten complete parents: 1,091.80 seconds, maximum RSS
+1,007,058,944 B, zero swaps. It fixes `7a33271f` plus the two-source patch
+`9708ed78dfe779c28716eeaf66228a50c9bf3ad1c5c0e9c0526b9322858bdd16`.
+Both paths check every one of the same 41 metrics and 296 associator blocks
+per parent, after exact input reconstruction. Member 2 takes 129.01 seconds
+there and 2.26 seconds with the checked field. These are single completed
+process measurements, including compilation; the 26.03-second field run
+additionally checks the complete field-image phase and repeats member 10 with
+a broken observer. It uses more peak memory but remains well within the
+approximately 32 GB task budget. No general benchmark distribution or
+whole-category construction/verification speedup is claimed. Both workers
+and their passive watchers have ended.
 
 The original [Evans--Gannon paper](https://arxiv.org/pdf/1208.1500v1) defines its
 C*-category equivalence as fusion-category equivalence (page 3), and Corollary
@@ -192,3 +199,12 @@ not a mathematical kernel or evidence artifact. It offsets the separate
 minus 20 lines and no file-count change. Whole-repository contraction remains
 far above its ceiling at 698 sources / 276,011 lines. Do not describe this
 bounded retirement as completion of P1-R.
+
+The integrated source `075aaae2` passes a fresh ordinary G0/G1 run in
+`theory-unitary-cut-gate-EycsC8sf`: 332.09 seconds, maximum RSS 3,125,084,160 B,
+zero swaps, exit zero. Its fixed source is unchanged and its worker/watcher
+have ended. Subsequent review only clarifies the row-isometry helper's
+docstring: a failed isometry test alone does not decide invertibility.
+All executable bodies still match the qualified source; no mathematical
+predicate, test or output changes with that clarification. This is an ordinary
+development gate, not a new theorem-pair, partition or release qualification.

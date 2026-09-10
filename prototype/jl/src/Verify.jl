@@ -875,7 +875,7 @@ function _matrix_coefficient_image(FM; progress=nothing,
         values=mapped,conjugates=conjugates)
 end
 
-"""Exact row-isometry certificate; failure still requires a determinant."""
+"""Exact square row-isometry; failure alone does not decide invertibility."""
 function _prove_exact_row_isometry(matrix, conjugate_value; advance=nothing)
     dimension, columns = size(matrix)
     dimension == columns || return false

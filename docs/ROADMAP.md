@@ -207,9 +207,17 @@ enumeration closure.
    result assembly and the existing receipt/evidence container; their exact
    kernels, outcome mappings and pair propositions remain distinct. Complete
    output-byte comparisons, actual historical/direct pair handoffs, archived
-   partitions and frozen G0/G1 now qualify this cut. Next select a complete
-   redundant reader/producer cluster, rather than another byte-access helper
-   migration, runtime wrapper or across-process cache. Shared storage is not pair authority.
+   partitions and frozen G0/G1 now qualify this cut. The next whole
+   unit has retired the two unused A1 external-approval producers and their tests;
+   their actual match consumers were already retired. Preserve the reviewed
+   theorem/convention premises, historical source/schema/complete-A1 bytes
+   and current source-assertion/complete-category consumers. Complete scoped,
+   A1 and rank-two cross-path controls and frozen G0/G1 qualify that cut and
+   the discovered historical-reader correction. Current attempt bindings
+   remain exact; completed records do not inherit today's filename list. Subsequent
+   work still selects whole redundant reader/producer clusters, not another
+   byte-access helper migration, runtime wrapper or across-process cache.
+   Shared storage is not pair authority.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a
    contraction requirement. F-only and dependent-R scope remain distinct.

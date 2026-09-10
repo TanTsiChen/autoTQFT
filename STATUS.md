@@ -36,19 +36,48 @@ attempt, and three actual research episodes reopen with their original scopes;
 all 84 numerical output files are unchanged and no eigensolve is repeated.
 The partial-spectrum episode also reopens in the base client without SciPy.
 Frozen G0/G1 passes in 258.57 seconds, maximum reported RSS 2,835,103,744 bytes,
-zero swaps. All 715 executable sources and Julia dependency files match the
-qualified snapshot and their selected parent bytes. Logs and retained controls
+zero swaps. All 715 then-present executable sources and Julia dependency files
+match that qualified snapshot and their selected parent bytes. Logs and retained controls
 are in `main-integration-IBPQ38KH`. Integration does not release a database,
 establish a topological phase or change a running computation's frozen source.
 
-The combined inventory is **715 executable sources / 280,428 lines**:
-139 live-core / 42,428 and 576 claim-scoped / 238,000. The added full-chain
+The current inventory is **711 executable sources / 278,853 lines**:
+139 live-core / 42,428 and 572 claim-scoped / 236,425. The added full-chain
 implementations and controls enlarge the audited scope; whole-repository
 contraction remains open. The existing 1,397-event local ledger prefix is
 preserved, and all 60 distinct remote events are replayed through its committed
 writer with only their sequence numbers reassigned. Both original histories
 remain in Git. Scientific results below keep their own qualified source and
 claim boundaries rather than inheriting a verdict from the merge.
+
+The [unused A1 external-decision producer cut](docs/reports/a1-decision-producer-retirement-2026-09-09.md)
+removes four executables / 1,648 lines with no replacement. Both old approval
+controls pass. The complete synthetic 3,848-occurrence scope and pointed
+comparison are byte-identical after removal; retained source/profile and
+independent complete-N-fibre controls pass with the old imports disabled.
+All 29 selected source, schema, historical registration and released A1 files
+are unchanged. The final scoped controls take 22.26 seconds, maximum RSS
+215,662,592 bytes, zero swaps. Complete A1 testing first exposed the old
+reader's current-file-set lock on the 32-entry historical release. Its bytes
+were unchanged by this cut. The existing owner now separates historical
+inventory validation/authentication from exact current-attempt bindings;
+the actual no-construction read and tamper/attempt controls pass. No retained
+result is rewritten. Including this correction and its regressions, the net
+cut is 1,575 executable lines. Full A1 requalification passes in 175.05 seconds:
+all four complete N/F/R presentations, independent formula/coherence replay,
+scoped identity, unchanged historical evidence and dual-origin checks. The
+rank-two cross-path consumer also passes in 119.49 seconds, retaining two F
+and four joint F/R orbits and its unique A1 match. Maximum RSS is
+1,202,831,360 and 1,377,402,880 bytes respectively, both with zero swaps.
+Frozen G0/G1 passes in 282.34 seconds, maximum RSS 3,127,590,912 bytes,
+zero swaps. All executable sources and Julia dependency files match the
+tested index-tree `c299eb1f2355057f63cf32c74ec3383b3a59d49a` over `a47bcd67`.
+The bounded worker and watcher have ended; logs and controls remain in
+`a1-decision-cut-hG1HNAx9`.
+The retired producers only regenerated approved text: no current match
+executor, theorem application or category kernel is removed. The theorem and
+convention review remains in the reference registry; it is not an executable
+match or permission to upgrade an unresolved external record.
 
 Normal-return projection/persistence and verified-attempt assembly each have
 one existing owner, without predecessor bridges. Causal reads reopen intent,
@@ -1194,9 +1223,9 @@ all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
 3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
 53 exact isometry certificates and no determinants. The full pentagon stage
 is active: its first internal report checks 2,093,524 of 8,915,426 predicates
-after 907.58 seconds; the latest reaches 2,508,304 after 7,248.66 seconds.
-That is 28.1% of equations. Earlier slow 15-minute windows add 61,548
-predicates each; the latest published interval adds 117,744 in 1,810.48 seconds.
+after 907.58 seconds; the latest reaches 2,934,680 after 12,702.44 seconds.
+That is 32.9% of equations. Earlier slow 15-minute windows add 61,548
+predicates each; the latest published interval adds 142,720 in 1,812.73 seconds.
 The frozen run retains the old double-pacing behavior: later published
 observations can be about 30 minutes apart.
 This is not an elapsed-time fraction or ETA;
@@ -1219,7 +1248,8 @@ and inert-observer controls pass in 7.11 seconds, peak RSS 953,532,416 bytes,
 zero swaps. Target preparation returns all 229 exact images in 795.70 seconds;
 the complete 33,124-predicate baseline returns in 519.0081 seconds. Base-field
 simplification is active in the native maximal-order calculation: local
-overorders progress through 3, 5, 13 and 17 to later primes including 4,603.
+overorders progress through 3, 5, 13 and 17 to later primes including 383,267
+and 521.
 A one-second
 sample of that phase enters FLINT modular Hermite normal form and large-integer
 division; this is preparation cost, not pentagon arithmetic or a whole-run

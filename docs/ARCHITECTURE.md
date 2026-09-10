@@ -598,7 +598,19 @@ are audited separately.
 The retained external-source architecture consists of source universes,
 accepted source semantics, three-database union/policy/scope, the live
 complete-N braided-commutativity obstruction, generic exact modular
-comparison, and targeted A1 bridge decisions. Unresolved source records remain
+comparison, and retained A1 theorem/convention review. The two unused A1
+approval-document producers and their tests are retired as a complete unit;
+their prior match consumers were already absent. The original schemas,
+source records, complete A1 evidence and scientific references remain. A
+recorded A1 implementation inventory is validated as historical data and its
+declared bytes are authenticated at the producing commit, not against today's
+filename list. Fresh attempt construction still binds the complete current
+list; resume/replay still requires exact current-run equality. These distinct
+checks share the existing campaign reader, without a second archive layer.
+A selected theorem match must join the actual current complete endpoint and
+all source/convention hypotheses; an old approval document is not that join.
+The [retirement review](reports/a1-decision-producer-retirement-2026-09-09.md)
+records the exact capability boundary. Unresolved source records remain
 unresolved. No repository cut may turn an archived observation into source
 truth, external-error disposition, novelty, release, or product authority.
 

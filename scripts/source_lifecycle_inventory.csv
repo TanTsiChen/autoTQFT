@@ -271,10 +271,6 @@ prototype/exact_runtime_attestation_v2_test.py,claim-scoped
 prototype/exact_runtime_attestation_v3.py,claim-scoped
 prototype/exact_runtime_attestation_v3_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
-prototype/external_a1_exact_presentation_bridge_decision.py,claim-scoped
-prototype/external_a1_exact_presentation_bridge_decision_test.py,claim-scoped
-prototype/external_a1_levels_2_4_exact_presentation_bridge_decision.py,claim-scoped
-prototype/external_a1_levels_2_4_exact_presentation_bridge_decision_test.py,claim-scoped
 prototype/external_error_dossier.py,claim-scoped
 prototype/external_error_dossier_test.py,claim-scoped
 prototype/external_multiplicity_census_preflight.py,claim-scoped

@@ -489,28 +489,18 @@ The [construction-capability audit](reports/fullchain-proposer-capability-audit-
 reviews the actual code, experiments and concurrent deliveries. The next
 execution order is:
 
-1. **P0: qualify category-conditioned knowledge reuse through G/B.** Use the
-   existing interpreted target pair as a controlled distinction in braiding
-   and twists, without imposing a construction recipe or requiring a successful
-   realization of both. Prepare fresh tasks with the category, its physical
-   interpretation, authoring references and explicitly selected prior knowledge.
-   Let the proposer choose the mechanism and explain how category data constrain
-   it. A selected matched task with and without the additional checked history
-   measures its contribution under the same declared exposure/allocation policy.
-   Preserve all attempts; a small sample does not estimate general success rates.
-   Assess formula fidelity, justified applicability, open premises, repair effort
-   and complete-path cost separately, including useful negative outcomes.
-   Qualify the checks required by these actual candidates, then connect their
-   separate execution and feedback through the existing B handoff. Definition
-   checks, independent source actions, mechanism arguments and phase hypotheses
-   remain distinct. The check producer must not inherit the author's diagnostic
-   as independent evidence. Include plausible error and inapplicable-use controls.
-   Completion is a checked candidate or scoped non-submission, fresh feedback,
-   and an inspectable assessment of what knowledge transferred. Exact and
-   interacting models share this loop; neither an exact parent nor novelty is
-   required. Preserve the unexecuted 82-resource continuation when preparing a
-   new question/exposure snapshot. `T-FULLCHAIN-CATEGORY-CONSTRUCTION` owns this
-   increment. New F data is useful feedback, not a prerequisite.
+1. **P0 completed for the declared G/B cohort.** The
+   [category-conditioned result](reports/category-conditioned-reuse-results-2026-09-10.md)
+   retains three completed initial sessions, a history condition censored by
+   two transport failures, independent source/mechanism checks and two fresh
+   checked reuse responses. A physical order-three motion rule transferred;
+   the other target received a distinct conditional shared-gauge candidate.
+   No general yield or new-phase claim follows. `T-FULLCHAIN-CATEGORY-CONSTRUCTION`
+   closes this bounded increment; the broader-input and learned-capability
+   questions below remain open. Future cohorts retain explicit source exposure,
+   construction applicability, independent error controls, operational failures
+   and cost, without requiring a favorable phase. Exact and interacting models
+   share this loop. New F data is useful feedback, not a prerequisite.
 2. **P0 in parallel: receive the next C/D delivery and continue F.** Numerical
    methods retains reliable gap assessment, adaptive state selection, solver
    choices and study policy. Review its final delivered delta against the

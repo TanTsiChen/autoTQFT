@@ -43,12 +43,18 @@ source error and its independently checked correction. The qutrit product-vacuum
 trial stays research material; the old candidate's microscopic-category premise
 remains unverified. Frozen retrieval permission, proposal read identifiers and
 feedback preservation are qualified without changing the physical contract.
-The checked revised principle and all original failures are prepared for a
-further fresh session. General categorical framework discovery remains open.
+The checked revised principle and original failures have now been used in the
+[category-conditioned cohort](docs/reports/category-conditioned-reuse-results-2026-09-10.md).
+Three initial sessions completed; one history condition retains two transport
+failures. Independent checks and two fresh responses qualify scoped reuse of
+physical charge motion and a conditional shared-gauge ququart construction.
+The initial comparison is frozen before feedback. No improved general yield,
+new phase or general categorical framework discovery is established.
 The [capability audit](docs/reports/fullchain-proposer-capability-audit-2026-09-10.md)
-finds that research transfer is executable, while useful category-conditioned
-knowledge reuse and adoption of learned construction programs still need
-qualification. Independent-check selection and production remain claim-scoped;
+finds that research transfer is executable. The new cohort qualifies one
+specific category-conditioned reuse; broader applicability and adoption of
+learned construction programs still need qualification. Independent-check
+selection and production remain claim-scoped;
 their generic handoff does not itself automate scientific review. A further
 numerical-method delivery reports new finite evidence but is not yet accepted
 into this source. Its progress does not revise the retained studies below.

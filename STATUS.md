@@ -36,7 +36,16 @@ integration supplies no new phase or release authority. Use the executable
 lifecycle inventory for current source counts.
 
 Research retrieval and checked continuation are qualified on this branch.
-The new fixed-instance F comparison/feedback loop is complete; its separately
+The [connected G/B construction increment](docs/reports/connected-construction-research-2026-09-10.md)
+now closes two actual research sessions and separate checks: an exact-ground
+qubit candidate, a fresh order-three construction transfer, an actual qutrit
+source error and its independently checked correction. The qutrit product-vacuum
+trial stays research material; the old candidate's microscopic-category premise
+remains unverified. Frozen retrieval permission, proposal read identifiers and
+feedback preservation are qualified without changing the physical contract.
+The checked revised principle and all original failures are prepared for a
+further fresh session. General categorical framework discovery remains open.
+The fixed-instance F comparison/feedback loop is complete; its separately
 allocated missing-geometry study closes with a collected 3-by-3 timeout and
 two larger memory-preflight nonresults. Useful two-dimensional gap/GSD scaling
 remains open. Numerical-method delivery

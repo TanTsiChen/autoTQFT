@@ -471,6 +471,15 @@ the interacting direction; noncommuting summands alone do not establish
 non-solvability. The current principle/source/feedback records support these
 relations without separate model classes, agents or construction quotas.
 
+State exactly what is solved: a ground space, a spectral bound, a local algebra
+or the full spectrum. One model may retain an exact ground space while its
+interacting excitation spectrum remains unsolved. A failed reduced coordinate
+can motivate a richer local state description without invalidating the broader
+construction. A mechanism trial with a product vacuum stays research material;
+it must not become a target candidate merely because its definition is valid.
+The [connected construction experiment](../reports/connected-construction-research-2026-09-10.md)
+tests these distinctions with separate checks and fresh-session transfer.
+
 Known-framework reconstruction is a capability benchmark. Distinguish supplied
 construction reproduction, a self-contained derivation, a reusable family rule
 and independently checked transfer to a new instance. A single finite anchor

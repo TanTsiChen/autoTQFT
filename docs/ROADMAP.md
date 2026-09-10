@@ -487,7 +487,39 @@ It governs handoff closure without introducing another scientific module.
 
 The next execution order is:
 
-1. **Use the accepted C/D capability to complete F.** Resource-informed preflight is now connected:
+1. **Develop G/B construction research and independent candidate checks.** The bounded
+   [multi-version retrieval and feedback connection](reports/research-retrieval-and-evidence-loop-2026-09-10.md)
+   now includes actual question selection and a response to independently
+   scoped construction checks. Cited proposer responses/model revisions carry
+   their dependencies through the existing research handoff; eligible feedback
+   identifiers and complete catalogue pagination are exposed mechanically.
+   Use retained limitations, independently checked claims and available F feedback
+   to select research questions and assess applicability across mechanisms or
+   targets. New F data is useful input, not a prerequisite for G/B development.
+   The conditional full-compensation result still lacks a supplied nontrivial,
+   volume-uniform parent and an established TQFT correspondence. Do not treat
+   another tiny matrix as resolving those premises. Research histories remain
+   outside blind numerical inputs.
+   Extend the target interpreter when a selected non-V4 target requires it;
+   verify the physical premises instead of assuming that complete N/F supplies
+   braiding or a modular TQFT. Broader proposer/tool/library development is
+   neither a prerequisite for F nor a substitute for E. Move beyond the
+   current target/mechanism concentration without fixed constructor quotas.
+   The [construction-transfer increment](reports/connected-construction-research-2026-09-10.md)
+   now completes actual derivation, separate checks and fresh transfer/feedback.
+   It retains a qubit candidate, a changed order-three local rule, a real source
+   error and its independently checked correction. The qutrit product-vacuum
+   trial is not a target realization. Exact constructions and interacting
+   low-energy candidates share research records; every transfer rechecks its
+   assumptions. Frozen retrieval permission controls new source exposure without
+   claiming independence from pretraining. Next choose a target-bearing rule or
+   a well-defined interacting candidate that resolves an actual correspondence
+   obstacle; further local trials must serve that question. Broader categorical
+   framework qualification needs suitable complete inputs and nontrivial
+   associator/domain tests beyond this strict pointed example. Reconstruction
+   of known frameworks and beyond-framework research remain capability goals,
+   not a constructor list or a required favorable output.
+2. **Receive qualified numerical capability and continue F separately.** Resource-informed preflight is now connected:
    a read-only preview derives an allocation from explicit ceilings and C's
    observed capacity/reservations, retaining every requested shape and refusal.
    The [retained-candidate preview](reports/numerical-resource-preflight-2026-09-10.md)
@@ -526,23 +558,6 @@ The next execution order is:
    its frozen analysis before comparison/feedback. A successful single 3-by-3
    result would still not supply bulk scaling. Preserve original failures,
    C attribution and F resource/geometry accounting.
-2. **Keep capability growth tied to these episodes.** The bounded
-   [multi-version retrieval and feedback connection](reports/research-retrieval-and-evidence-loop-2026-09-10.md)
-   now includes actual question selection and a response to independently
-   scoped construction checks. Cited proposer responses/model revisions carry
-   their dependencies through the existing research handoff; eligible feedback
-   identifiers and complete catalogue pagination are exposed mechanically.
-   Use the retained limitations and new F feedback to select the next research
-   question and assess applicability across further mechanisms or targets.
-   The conditional full-compensation result still lacks a supplied nontrivial,
-   volume-uniform parent and an established TQFT correspondence. Do not treat
-   another tiny matrix as resolving those premises. Research histories remain
-   outside blind numerical inputs.
-   Extend the target interpreter when a selected non-V4 target requires it;
-   verify the physical premises instead of assuming that complete N/F supplies
-   braiding or a modular TQFT. Broader proposer/tool/library development is
-   neither a prerequisite for F nor a substitute for E. Move beyond the
-   current target/mechanism concentration without fixed constructor quotas.
 3. **Add discriminating measurements and later consumers as justified.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions keep
    their individual prerequisites and cost allocations. DMRG follows a
@@ -571,10 +586,11 @@ feedback-resource identifier errors and successful-host shutdown behavior.
 The [construction-principle pilot](reports/construction-principle-loop-results-2026-09-09.md)
 now establishes bounded abstraction, separately checked feedback, revision and
 fresh-session reuse through the existing ledger. It does not close E or
-establish autonomous framework discovery. The next capability work should
-select useful research questions from actual limitations and retrieve relevant
-prior principles. Then test generalizations against distinct mechanisms and
-targets, preserving counterexamples and unsuccessful outcomes. Generated
+establish autonomous framework discovery. Multi-version retrieval, actual
+question selection and the independently checked order-three transfer are now
+connected. Use the retained criticism to select a target-bearing construction
+question. Extend across mechanisms and suitable complete categorical inputs,
+preserving counterexamples and unsuccessful outcomes. Generated
 program adoption remains a separately qualified boundary.
 Then broaden the prospective scientific sample beyond its single V4 target
 and predominantly mediator-based proposals. Use actual sources, formulas,

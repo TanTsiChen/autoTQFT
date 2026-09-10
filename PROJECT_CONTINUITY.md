@@ -324,6 +324,13 @@ must not install skills/programs, alter canonical checks or give target context
 to the numerical role. The bounded reconstruction pilot is not a claim to have
 discovered a new construction framework.
 
+When auditing model-visible evidence, distinguish original tool delivery from
+later context-pruning replacements. Reopen the original result and check each
+replacement's source-event relationship before counting reads or declaring
+missing evidence. Complete delivery does not establish model understanding or
+continued retention in the active context. Preserve both the scientific
+artifacts and the actual exposure history.
+
 Derive requirements from the scientific goal, then reconcile them with the
 existing design owners, historical decisions, code and prior audit findings
 before proposing a change. Reading a source or citing an audit is not enough:

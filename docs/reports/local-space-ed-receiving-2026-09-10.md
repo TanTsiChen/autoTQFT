@@ -76,6 +76,18 @@ used a system Python without SymPy; using the existing numerical environment
 with numerical imports still forbidden completes the check. No scientific
 source or retained result changed to address that environment failure.
 
-The receiving ordinary G0/G1 gate remains to be run on the frozen integration
-commit. Receiving this capability does not close the separate F size/geometry
-study or the next independent B check-production task.
+The receiving ordinary G0/G1 gate passes on frozen `52582ffa`: 271.86 s
+measured command time, 2,901,344,256-byte peak RSS and zero swaps. The source
+checkout remains clean, and both the compute and passive progress windows
+have ended. A quoted progress-control fixture was corrected during launch
+preflight; its original failure is retained, and the success/failure observation
+controls pass before the real gate. No scientific source changed for that fix.
+The final closure rechecks all 1,171 source files against the qualified delivery
+in both frozen and active checkouts.
+
+At concurrent-theory checkpoint `6ab3a38e`, the selected public
+`evidence.finite_symmetry` and `realization.category_input` source bytes equal
+the receiving versions. This comparison does not import theory-internal
+retirements or make an unbraided category eligible for a braided pilot.
+Receiving this capability does not close the separate F size/geometry study
+or the next independent B check-production task.

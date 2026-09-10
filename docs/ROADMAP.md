@@ -548,8 +548,9 @@ The completed
    The [local-space increment](reports/local-space-ed-receiving-2026-09-10.md)
    receives continued precision recovery and reassessment of larger returned
    subspaces, qualified on additional spin, clock and fermionic inputs.
-   Shared consumers and unchanged archive reads pass; close its receiving
-   G0/G1 before using the increment for a new physical study.
+   Shared consumers, unchanged archive reads and frozen receiving G0/G1 at
+   `52582ffa` pass. The increment is available for a separately justified
+   physical study; these controls do not supply that study's evidence.
    Numerical methods keeps gap/coverage reliability, adaptive allocation,
    solver choices and study policy. The numerical role uses observed costs to
    justify a comparable size/geometry study on the existing F candidate. F consumes frozen

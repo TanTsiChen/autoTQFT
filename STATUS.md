@@ -79,8 +79,9 @@ The [local-space increment](docs/reports/local-space-ed-receiving-2026-09-10.md)
 now receives the numerical owner's eight-file repair for precision-failed
 windows and larger supported subspaces, with six additional finite local and
 fermionic control families. All integrated source bytes match the qualified
-delivery; 140 receiving tests, nine actual archive reopens and 43 metadata-only
-reads pass. Frozen receiving G0/G1 is the remaining integration check.
+delivery; 140 receiving tests, nine actual archive reopens, 43 metadata-only
+reads and frozen G0/G1 at `52582ffa` pass. This receiving increment is complete;
+its finite controls do not close the separate physical size/geometry study.
 The fixed-instance F comparison/feedback loop is complete; its separately
 allocated missing-geometry study closes with a collected 3-by-3 timeout and
 two larger memory-preflight nonresults. Useful two-dimensional gap/GSD scaling

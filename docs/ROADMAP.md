@@ -125,11 +125,15 @@ enumeration closure.
    The fixed three-group GAP plan/observation producer is removed after its
    full before/after consumer, recorded-read controls and ordinary gate. Keep
    the actual character/fusion mathematics,
-   native constructors and direct complete-category controls. The next audit
-   concerns the category-v2 evidence/membership/pair/partition consumers and
-   their actual historical joins, not another helper rename. Its remaining
-   matrix-pair, selected Z5 partition and cyclic historical consumers are real
-   obligations; only a demonstrated duplicate producer may be cut. Neither
+   native constructors and direct complete-category controls. The category-v2
+   producer cut now removes only the old fresh evidence/membership builders
+   and their scalar SP2 wrapper; complete current consumers, preserved readers
+   and the frozen ordinary gate pass. Its remaining matrix-pair,
+   selected Z5 partition and cyclic historical consumers are real obligations.
+   Next review the old seed-survivor compilation producer/CLI/test as one
+   complete consumer against the existing strict invariant-artifact constructor,
+   including historical source/F byte joins. Do not delete that cluster before
+   its full cutover controls. Neither
    reachability nor source count alone authorizes removal.
 
    The causal braided/cohort chain is not an unused wrapper: it still consumes
@@ -177,7 +181,12 @@ enumeration closure.
    enumeration are separate achievements.
 6. **P1-B: close the selected Z5 identity partition.** Bind the missing exact
    pair to both complete positive parents, then close the selected ten-member
-   partition. Admit independent work when its proof and resources are ready;
+   partition. Exact source replay now gives three selected Corollary-5 orbits;
+   the missing 10/7 pair is source-distinct and both complete F byte bridges
+   pass. Audit the C*-category theorem scope and actual proof/parent/inventory
+   joins before adapting that result, or justify the remaining generic C7
+   work. Do not silently widen the theorem's scope or restart old algebra.
+   Admit independent work when its proof and resources are ready;
    it need not await generic R4 completion. Ten presentations are not ten
    categories, and interrupted partial algebra is not a resume unit.
 7. **Continue claim-selected coverage, comparison and realization work.**
@@ -215,10 +224,10 @@ correctness, completeness and safe memory growth remain prerequisites.
 | Order | Concrete delivery | Acceptance and overlap |
 | --- | --- | --- |
 | 1 | Selected Z13 public endpoint | After small full-consumer qualification of the coordinate transport, obtain an actual ordinary closed-object receipt for the unchanged complete N/F, then scoped source identity and retained no-algebra reopen. Preserve the native proof and construction; never reinterpret an old log as a new receipt. A newly selected heavy verifier uses a fixed copy and meaningful internal progress, not the main development worktree. |
-| 2, concurrent | Whole-consumer P1-R cut | The fixed GAP producer cut is qualified. Next audit category-v2 evidence/membership/pair/partition consumers, preserving actual matrix/Z5 and historical joins. Do not wait for Z13 or generic R4; do not delete the still-consumed causal braided/cohort chain by reachability alone. |
+| 2, concurrent | Whole-consumer P1-R cut | The fixed GAP and category-v2 evidence/membership producer cuts are qualified with real scalar/matrix/Z5 and retained-read controls. Next audit the old seed-survivor compilation producer/CLI/test against the strict complete constructor. Do not wait for Z13 or generic R4, delete needed historical readers, or remove the still-consumed causal braided/cohort chain by reachability alone. |
 | 3 | New LLM/symmetry question | Shared Z13/Z15 reduction and the first Z15 representative's four-dimensional source quotient are checked. Extend the exact quotient/root analysis to the remaining surviving representatives and qualify complete downstream construction/cost before selecting a genuinely unsaturated matched model question. A necessary screen or unmaterialized quotient is not category yield or model opportunity. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates. |
 | 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. After the selected Z5 pair, choose the next genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
-| 5 | Selected Z5 partition | Resolve the missing 10-versus-7 pair with general C7 bound to both complete positive parents, then the ten-presentation partition. This does not depend on all R4. Partial algebra is not a resume unit, and ten presentations are not ten categories. |
+| 5 | Selected Z5 partition | The 10/7 exact source-distinctness and complete F byte bridges are checked. Review the Corollary-5 domain and proof/parent/inventory integration, or qualify a genuinely needed generic C7 route, then close the ten-presentation partition. Source orbits do not silently become unrestricted GL proof. This does not depend on all R4; partial algebra is not a resume unit. |
 | 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired #25/#19/#22/#21/#26 against current remote issues at a publication boundary, not by silently closing them. |
 | Checkpoint | Architecture and intended publication review | Review complete affected outputs, physical file/line reduction, Python/native ownership and current documentation after a coherent consumer cut. Publication needs its reviewed scope; full census, database activation and physical TQFT claims remain separate. |
 

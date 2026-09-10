@@ -50,12 +50,15 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **711 executable sources / 279,547 lines**:
-141 live-core / 43,589 lines and 570 claim-scoped / 235,958 lines. The public
+The current physical inventory is **710 executable sources / 279,206 lines**:
+141 live-core / 43,589 lines and 569 claim-scoped / 235,617 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
 native implementation lines and 64 test lines, without another module.
+The subsequent category-v2 membership producer cut removes one executable
+file and 341 net source lines, preserving historical readers and current
+matrix/pair/partition consumers.
 The 300-source / 120,000-line ceilings
 remain unmet, including the independently owned full-chain additions.
 
@@ -80,6 +83,23 @@ G0/G1 passes in 263.49 seconds, maximum RSS 2,889,728,000 bytes and zero swaps.
 All 17 surviving dependencies in the old adapter's declared source set are
 unchanged. No mathematical kernel, completed dataset or numerical-session
 implementation is modified by this cut.
+
+The [category-v2 producer retirement](docs/reports/category-v2-producer-retirement-and-z5-source-bridge-2026-09-10.md)
+removes the test-only fresh evidence/membership builders and their SP2 pair
+wrapper, not scalar identity mathematics. All 56 remaining reader, pair and
+partition AST bodies are unchanged, as are 23 source-bound candidate JSON
+documents. Four pre-cut synthetic evidence manifests and six memberships
+reopen with missing-parent, role-substitution and authority controls and no
+process execution. These are structural regression records, not category proofs.
+The current scalar owner reproduces all six complete R4_005 N/F/R identity
+kernels byte-for-byte; real public/historical Z5 parents pass general C7,
+two-parent/one-class partition and recorded archive reopening. These full
+consumer controls take 145.47 seconds; broader equivalent/distinct, wrong
+family, missing proof and archive controls take 202.51 seconds, both with zero
+swaps. Frozen G0/G1 passes in 298.25 seconds, maximum RSS 2,903,179,264 bytes,
+zero swaps, on `39d32f4a` in `category-v2-producer-cut-AjubbJGF`. All 1,157
+prototype/scripts file bytes match main. This bounded producer cut is
+qualified; it does not complete whole-repository contraction.
 
 The [unused A1 external-decision producer cut](docs/reports/a1-decision-producer-retirement-2026-09-09.md)
 removes four executables / 1,648 lines with no replacement. Both old approval
@@ -1486,13 +1506,29 @@ Ten selected complete F presentations have current positive general-matrix
 verification evidence. They are presentations, not yet ten distinct
 categories.
 
-The source-level Evans--Gannon equivalence kernel and the minimal exact
-invariant-to-complete-F byte bridge remain available. The Z3 bridge control
-passed 24/24. The interrupted survivor-10-versus-7 calculation reconstructed
+All ten recorded positive parents now reopen without a process; missing or
+duplicated inventory parents fail. Exact source replay and all four cyclic
+automorphisms per source give the selected source groups `{1,10}`,
+`{2,3,6,7}` and `{4,5,8,9}`. Source 10 and source 7 are Corollary-5-distinct.
+The existing strict `relative_field` constructor rebuilds both complete F
+presentations with their original labels and exact byte equality to the
+positive parents. Whole qualification takes 79.30 seconds, maximum RSS
+2,245,099,520 bytes, zero swaps; the two full constructors take 20.22 and
+7.23 seconds in this process. Work key `z5-source-bridge-No1hThD2` retains the
+complete inputs and observations. The earlier new run through the old QQBar
+bridge was stopped after 768.23 seconds in member 7's endomorphism replay;
+it is not a completed comparator or a mathematical negative. No partial state
+was reused. This strengthens the source-to-complete-F correspondence, not
+unrestricted GL equivalence, a category-v2 partition or an all-Z5 census.
+
+The interrupted generic survivor-10-versus-7 calculation reconstructed
 both presentations and entered exact relabelling/tracked-basis work, but
 returned no terminal pair disposition. It is stopped, not an active watcher
 task. Positive-verifier-parent joins for that missing pair and the selected
-ten-member partition remain open. Separately, a fresh public member-1 result
+ten-member partition remain open. The next method decision must review the
+Corollary-5 C*-category scope and exact proof/parent/inventory joins before
+adapting it, or justify a genuinely needed generic C7 calculation; do not
+restart the old coefficient-home or gauge search by default. Separately, a fresh public member-1 result
 has all 41 N rows and 1,497 F coordinates equal to its historical positive
 parent; actual general C7 and a two-parent/one-class selected partition pass.
 This qualifies the fresh-verifier retirement, not the missing 10-versus-7 pair.

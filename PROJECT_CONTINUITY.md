@@ -180,7 +180,12 @@ Before launch, inspect earlier wall times, logs, task records, and the
 transitive backend. A renamed wrapper, smaller public function, or “focused”
 label does not reset knowledge that the same exact stage is long. Unknown
 duration is not evidence of cheapness when a route can enter opaque symbolic
-algebra.
+algebra. Match the actual branch, coefficient field and arithmetic entrypoint,
+not only rank or group order: the short Z5 member-10 constructor did not predict
+member 7's old QQBar cost. Check the currently qualified constructor before
+launching a historical bridge. A complete current output may be compared to
+the original complete artifact without rerunning a superseded expensive path;
+an unfinished old run supplies no speedup ratio or negative verdict.
 
 ### Instrument the black box itself
 

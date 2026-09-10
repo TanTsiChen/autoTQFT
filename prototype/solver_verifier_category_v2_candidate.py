@@ -1,9 +1,10 @@
-"""Layered category-v2 release-candidate records from ADR 0041.
+"""Exact pair/scope/partition records and historical membership readers.
 
-The five records in this module keep exact candidate evidence, one-presentation
-membership, pair disposition, a finite selected scope, and a partition of that
-scope as distinct propositions.  They are content-addressed through the flat
-current identity capability and grant no released, census, current-view,
+Recorded evidence and membership remain readable; their obsolete fresh
+producers and SP2 wrapper are retired. Current scalar identity uses complete
+verified objects, while matrix pairs and finite selected partitions use the
+general exact owners. These are distinct propositions, addressed through the
+current identity capability; they grant no released, census, current-view,
 writer, or product authority.
 
 A locally valid genuine-multiplicity presentation may be a pair subject without
@@ -445,68 +446,6 @@ def validate_evidence_against_resolved(document, resolved):
     return document
 
 
-def build_candidate_evidence_manifest(
-        resolved, *, presentation, candidate_membership,
-        independent_identity_replay):
-    """Bind the complete source closure and the three common semantic roles."""
-    if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
-        raise CategoryV2CandidateRejected(
-            "candidate evidence requires a resolved exact-byte closure")
-    role_values = {
-        "candidate_category_membership": candidate_membership,
-        "category_presentation": presentation,
-        "independent_category_identity_replay": independent_identity_replay,
-    }
-    for role, reference in role_values.items():
-        _validate_artifact_reference(reference, role)
-        if resolved.artifact_reference(reference["artifact_id"]) != reference:
-            raise CategoryV2CandidateRejected(
-                "candidate evidence role is outside the resolved closure")
-    source = resolved.manifest["body"]
-    roots = [
-        resolved.artifact_reference(artifact_id)
-        for artifact_id in resolved.root_ids]
-    roots.sort(key=lambda row: row["artifact_id"])
-    roles = [
-        {
-            "schema": ROLE_BINDING_SCHEMA,
-            "role": role,
-            "occurrence": role.replace("_", "-"),
-            "artifact": _copy_exact(role_values[role]),
-        }
-        for role in _EVIDENCE_ROLES]
-    body = {
-        "schema": EVIDENCE_BODY_SCHEMA,
-        "activation": "release-candidate",
-        "authority": (
-            "exact_candidate_evidence_closure_no_release_no_writer"),
-        "source_closure_manifest": CLOSURE.manifest_reference(
-            resolved.manifest),
-        "source_profile_registry": _copy_exact(source["profile_registry"]),
-        "source_roots": roots,
-        "source_artifact_index": _copy_exact(source["artifact_index"]),
-        "source_dependency_occurrences": _copy_exact(
-            source["dependency_occurrences"]),
-        "role_bindings": roles,
-        "source_artifact_count": source["artifact_count"],
-        "source_dependency_occurrence_count":
-            source["dependency_occurrence_count"],
-        "role_binding_count": len(roles),
-        "source_root_accounting_sha256": _sha256(CI.canonical_bytes(roots)),
-        "source_artifact_accounting_sha256": _sha256(
-            CI.canonical_bytes(source["artifact_index"])),
-        "source_dependency_accounting_sha256": _sha256(
-            CI.canonical_bytes(source["dependency_occurrences"])),
-        "role_binding_accounting_sha256": _sha256(
-            CI.canonical_bytes(roles)),
-        "candidate_evidence_closure_established": True,
-        "route_role_inventory_complete": False,
-        "selection_completeness_claimed": False,
-        **{field: False for field in _FALSE_AUTHORITY_FIELDS},
-    }
-    document = _document(EVIDENCE_SCHEMA, _mint(EVIDENCE_SCHEMA, body))
-    validate_evidence_against_resolved(document, resolved)
-    return document
 
 
 def loads_evidence_manifest(raw):
@@ -609,52 +548,6 @@ def validate_membership_with_dependencies(
     return document
 
 
-def _assemble_membership_candidate(
-        *, category_level, categorical_profile, mathematical_ruleset,
-        presentation, category_identity, evidence_manifest,
-        candidate_membership_evidence, independent_identity_replay,
-        fusion_parent=None):
-    validate_evidence_manifest(evidence_manifest)
-    try:
-        K2.validate_spine_identity(
-            category_identity, expected_level=category_level)
-    except ValueError as exc:
-        raise CategoryV2CandidateRejected(
-            "membership cannot consume an invalid category identity") from exc
-    parent_ref = None
-    parent_presentation = None
-    if fusion_parent is not None:
-        validate_membership(fusion_parent)
-        parent_ref = membership_reference(fusion_parent)
-        parent_presentation = _copy_exact(
-            fusion_parent["canonical_identity"]["payload"]["presentation"])
-    body = {
-        "schema": MEMBERSHIP_BODY_SCHEMA,
-        "activation": "release-candidate",
-        "authority": "candidate_membership_no_release_no_scope_no_writer",
-        "category_level": category_level,
-        "categorical_profile": categorical_profile,
-        "mathematical_ruleset": mathematical_ruleset,
-        "presentation": _copy_exact(presentation),
-        "category_identity": _copy_exact(category_identity),
-        "candidate_evidence_manifest": evidence_manifest_reference(
-            evidence_manifest),
-        "candidate_membership_evidence": _copy_exact(
-            candidate_membership_evidence),
-        "independent_identity_replay": _copy_exact(
-            independent_identity_replay),
-        "fusion_parent_membership": parent_ref,
-        "fusion_parent_presentation": parent_presentation,
-        "fresh_release_assurance": None,
-        "candidate_membership_supported": True,
-        "independent_identity_replay_consumed": True,
-        "fresh_release_assurance_established": False,
-        **{field: False for field in _FALSE_AUTHORITY_FIELDS},
-    }
-    document = _document(MEMBERSHIP_SCHEMA, _mint(MEMBERSHIP_SCHEMA, body))
-    validate_membership_with_dependencies(
-        document, evidence_manifest, fusion_parent=fusion_parent)
-    return document
 
 
 def loads_membership(raw):

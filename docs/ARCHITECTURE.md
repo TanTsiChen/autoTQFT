@@ -334,7 +334,12 @@ are removed. Shared evidence has no pair authority: the matrix handoff still
 checks the exact pair profile, full parent/family membership and recorded
 kernel before scientific use. No live owner depends on this claim-scoped code.
 Generic pair scheduling belongs to the existing category-v2 selected-partition
-owner. The historical reader alone requires complete positive-root coverage of
+owner. Its old fresh evidence/membership producers and separate scalar SP2
+wrapper are retired. Historical evidence/membership validation remains;
+ordinary scalar identity uses the complete-object identity owner, not the
+old candidate-envelope chain. Matrix pairs, selected partitions and their
+recorded proof joins keep their existing owners and scientific semantics.
+The historical reader alone requires complete positive-root coverage of
 one frozen survivor inventory before exporting its comparison subjects. The
 separate Z5 planner and its forwarding/projection helpers are removed. Planning
 preserves canonical anchors, full-graph consistency and exact terminal proof
@@ -861,6 +866,13 @@ adapter or current-source-locked proposal archive. GAP does not verify F/R;
 complete matrix identity is not inferred from A4's positive N/F/R verification.
 Historical source-bound diagnostic observations retain their producing code;
 completed candidates and verification receipts use their existing public readers.
+
+For complete cyclic source/F correspondence, use the strict invariant-artifact
+constructor with its qualified arithmetic choice, original presentation labels
+and full emitted-byte comparison. The selected Z5 10/7 control reuses its
+`relative_field` route without a new bridge API. A Corollary-5 source orbit has
+its C*-category scope; it is not an unrestricted matrix-C7 certificate or a
+selected-partition proof without the corresponding complete-parent joins.
 
 Exact Z14 source completion lives in the existing
 `CyclicNearGroupInvariantTarget.complete_z14_branch` native algebra owner.

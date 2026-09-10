@@ -114,9 +114,25 @@ separates scientific planning from deterministic dependency/resource scheduling
 and solver processes. Long numerical jobs require compute-side ownership
 independent of agent sessions, control connections and inference services;
 prefer an adapter to an existing execution backend over a second scheduler.
-The current worker remains synchronous and session-owned. A persistent job
-adapter, coordinated reservations and offline execution of declared numerical
-stages are requirements, not existing supervisor capabilities.
+`numerical_execution` owns the local tmux driver, shared CPU/memory admission,
+fixed dependent stages, observations, controls and complete output collection.
+`numerical_jobs` connects one prepared first-round job to the blind role through
+typed submit/inspect/control/collect tools. Its local receipt is separate from
+physical inputs and is not a model resource. The compute-only driver freezes
+original attempts; collection preserves its entire output and ledger before a
+fresh blind context freezes analysis. Reconnection reuses the same job. The
+older synchronous path remains available for bounded reference controls.
+The local adapter has no solver resume, live parameter edit or reboot recovery;
+its current first-round study is one whole stage. Solver/size adaptation belongs
+to numerical policy and the separately qualified low-energy consumer.
+The claim-scoped `matrix_free`, `low_energy` and `low_energy_run` owners provide
+the reviewed D action, solver and standalone returned-state archive. Their
+execution seam uses C's existing frozen stages and collected inventories.
+Sparse indexed-reference coverage and matrix-free empirical block stability
+are distinct methods. Neither the role tools nor the complete-spectrum writer
+currently consume this archive. A live consumer connection must preserve that
+distinction in numerical policy, history, observable allocation and analysis;
+it must not turn a partial frame into a complete dense result.
 The numerical agent may supervise through read-only progress views and separate
 authorized job controls; its absence leaves the accepted plan running. The
 [intervention boundary](design/numerical-input.md#live-supervision-and-interventions)

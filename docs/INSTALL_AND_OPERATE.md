@@ -959,6 +959,92 @@ DSH composition suite. They test actual numerical execution, rejected access,
 ambient-context exclusion and frozen analysis. This model-facing boundary
 assumes trusted host code and is not an OS sandbox for arbitrary programs.
 
+### Bounded low-energy numerical producer
+
+The optional D consumer uses the base environment plus
+`requirements-numerical.txt`. Install those dependencies in a separately chosen
+local numerical environment. The registered study role still uses the dense
+consumer; this CLI writes a standalone partial-spectrum archive.
+
+For a bounded control, supply a physical-only input and a separate numerical
+options file containing `initial_count`, `max_count` and `memory_bytes`, with
+optional iteration, tolerance, seed and empirical-stability settings documented
+by `low_energy.solve_matrix_free`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.low_energy_run solve \
+  --input "$NUMERICAL_INPUT" --options "$NUMERICAL_OPTIONS" \
+  --output "$LOW_ENERGY_OUTPUT"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.low_energy_run reopen \
+  --result "$LOW_ENERGY_OUTPUT" --binding "$LOW_ENERGY_BINDING" \
+  --memory-bytes "$REOPEN_MEMORY_BYTES" --output "$REOPEN_OUTPUT"
+```
+
+Use fresh output paths; `solve` creates the adjacent `.binding.json` file.
+For long work, prepare these commands as dependent stages through the persistent
+executor below, which freezes source, physical input, options and runtime.
+After collection, bind the numerical manifest to C's complete output inventory
+before numerical reopening. A producer's own digest file is not independent
+evidence. Reopening checks retained bytes, the physical basis and eigenpairs
+without solving again, preserving the original producer versions.
+Empirical block stability leaves lowest-index coverage unresolved. See the
+[qualification and integration review](reports/low-energy-ed-integration-2026-09-09.md).
+
+### Persistent numerical execution
+
+Use one explicitly configured shared local pool for this host's numerical
+jobs. Pool capacity and per-job allocations are local operating choices;
+they do not enter the lattice contract or define a production size ceiling.
+The preparer uses the existing physical-only task and its `first_round` policy:
+
+```sh
+# Create this shared pool once, using locally selected positive capacities.
+"$AUTOTQFT_PYTHON" -B -c 'import os; from autotqft.realization.numerical_execution import LocalExecution; LocalExecution.create(os.environ["AUTOTQFT_NUMERICAL_POOL"], threads=int(os.environ["AUTOTQFT_POOL_THREADS"]), memory_bytes=int(os.environ["AUTOTQFT_POOL_MEMORY_BYTES"]))'
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_jobs \
+  --task "$AUTOTQFT_WORK/numerical-task-01" \
+  --pool "$AUTOTQFT_NUMERICAL_POOL" \
+  --output "$AUTOTQFT_WORK/numerical-execution-01.json" \
+  --threads "$AUTOTQFT_JOB_THREADS" \
+  --memory-bytes "$AUTOTQFT_JOB_MEMORY_BYTES" \
+  --wall-seconds "$AUTOTQFT_JOB_WALL_SECONDS"
+
+AUTOTQFT_NUMERICAL_EXECUTION="$AUTOTQFT_WORK/numerical-execution-01.json" \
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program numerical-study \
+  --numerical-task "$AUTOTQFT_WORK/numerical-task-01" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/numerical-submit-01" \
+  --route openai-codex --model <model-id> --effort <supported-effort> --keep-home
+```
+
+Export the pool capacity variables for the one-time creation command. Keep
+all values and the receipt outside Git. The receipt contains a local pool path
+and bound job identity; tools receive neither a selectable path nor arbitrary
+stage code. Other roles do not inherit this configuration. The compute driver
+receives only its required environment, without provider credentials.
+
+`guide` selects submit, inspect or collect. A session can end while computation
+continues; launch a fresh run root with the **same task and receipt** to
+reconnect. Do not rerun preparation to recover an unknown submission. Poll
+loss preserves uncertainty and reservation ownership. Completed session status
+is not completed-job status. `inspect` exposes typed progress and control
+outcomes. `control` binds an observed timestamp and supports whole-stage stop
+or explicit cancellation; the current whole study is one stage. There is no
+solver resume, live retuning or host-reboot recovery.
+
+After successful collection, `numerical/computation/` retains the entire
+original producer study and operational result. The fresh analysis refers to
+those same attempts. It does not rerun ED or overwrite the producer analysis:
+the compute-only producer has none. The existing comparison preparer reopens
+this joined study after blind analysis freezes. Failed jobs and zero-attempt
+preflight refusals remain nonresults. The legacy unconfigured `run` stays
+synchronous and is intended for bounded reference work.
+
+The [backend report](reports/numerical-execution-backend-qualification-2026-09-09.md)
+and [live integration report](reports/numerical-execution-integration-2026-09-09.md)
+record separate qualification scopes. Low-energy ED and adaptive scientific
+study policy remain separate numerical work.
+
 ### Frozen target comparison and proposer feedback
 
 Prepare a fresh comparison task only after numerical `analysis.json` freezes.
@@ -1148,8 +1234,9 @@ admission; SSH is only a control transport. Do not tie accepted work to a
 foreground SSH process, agent heartbeat, provider credentials, streamed logs or
 session cleanup. Follow the [execution lifetime boundary](design/numerical-input.md#execution-lifetime-and-backend-choice)
 and qualify the chosen adapter with bounded disconnection/reconciliation
-checks before a long launch. No numerical batch adapter is connected yet;
-the current synchronous reference worker is not a substitute.
+checks before a long launch. The local first-round connection is described
+under [persistent numerical execution](#persistent-numerical-execution);
+cluster adapters and solver resume require separate qualification.
 
 The numerical agent may inspect intermediate diagnostics and request supported
 stops or parameter changes through the separate

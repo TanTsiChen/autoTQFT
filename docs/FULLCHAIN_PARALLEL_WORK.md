@@ -58,19 +58,34 @@ locally, then replay the relevant task notes through the integration ledger
 writer rather than merging conflicting event streams verbatim.
 Track C under `T-FULLCHAIN-C`. The separate session has delivered its C0--C3
 qualification and baseline-relative delta under work key
-`numerical-execution-c-rp0md7r3`. The integration session has read the report;
-reviewing/applying the delta and qualifying the live role connection remain
-separate work. C's reported completion does not change the synchronous live
-consumer described in this checkout's status.
+`numerical-execution-c-rp0md7r3`. The integration session has reviewed its exact
+manifest and four-file patch and connected it through `numerical_jobs`; see
+the [live integration report](reports/numerical-execution-integration-2026-09-09.md).
+Its submit/inspect/control/collect path preserves E's history and all original
+producer outputs before separate blind analysis. The actual DSH disposal and
+fresh-host collection control passes. `T-FULLCHAIN-C-INTEGRATION` records this
+separate consumer qualification; the legacy synchronous route remains usable
+for bounded controls.
 
 E's [bounded episode](reports/integrated-research-episode-2026-09-09.md) now
 reopens the retained category/proposal/check inputs and two actual frozen
 numerical/comparison/feedback rounds. The first `continue` caused the declared
-blind follow-up; the second remains research intent. C integration is next,
-before low-energy qualification D and useful size studies F. Preserve this
+blind follow-up; the second remains research intent. C integration precedes
+the next low-energy consumer qualification D and useful size studies F. Preserve this
 episode as a consumer control, including its optional history, original failed
-session and response requests, and separate target-aware records. No source
-from C has yet been applied to this integration checkout.
+session and response requests, and separate target-aware records. Both E
+episodes reopen unchanged after the C connection.
+
+D's independent checkout delivered matrix-free action, adaptive blocks and a
+standalone returned-state producer/reopener through the reviewed C executor.
+The integration session reviewed the exact delta and applied it with fixes for
+physical JSON parsing, retained producer versions and nonfinite sparse failure
+records. See the [integration review](reports/low-energy-ed-integration-2026-09-09.md).
+The bounded modules remain claim-scoped. E owns the next shared policy, reader,
+history and frozen-analysis connection; D can continue numerical convergence
+and coverage work independently. Coordinate its next baseline before importing
+another delta. C execution success and empirical block stability supply no
+additional spectral-coverage or phase authority.
 
 ## Read before implementing C
 

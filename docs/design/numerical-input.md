@@ -337,17 +337,39 @@ qualified concurrent scheduler. The disabled example Slurm profile declares
 submit/query/accounting/cancel commands; it does not establish a connected
 cluster executor in this integration.
 
-Our current `numerical_program.run` executes the dense solve synchronously in
+Without a prepared persistent job, `numerical_program.run` executes the dense solve synchronously in
 the DSH worker. The worker checkpoints its ledger after the verb returns. The
 TypeScript bridge's request timeout/cancellation abandons that call and drops
 a late reply; it does not itself cancel the numerical calculation. However,
 plugin disposal invokes worker shutdown and ultimately aborts that child. The
 existing worker is therefore not a qualified executor for unattended long
 calculations. Keep its cleanup behavior for short synchronous work; route heavy
-work to separately owned jobs. No scheduler adapter or solver-resume capability
-is added by this design text.
+work to separately owned jobs.
 
-The first increment should qualify one available persistent backend through a
+The implemented local connection uses `numerical_execution.LocalExecution`
+and the fixed consumer in `numerical_jobs`. Trusted preparation freezes the
+physical model, policy, optional blind history and required source before
+inference. A machine-local receipt selects the shared pool and one job; it is
+neither a physical-contract field nor a model-readable input. The role tools
+can submit, inspect, request stop/cancel and collect only that prepared job.
+The deterministic first-round driver writes a computation completion record
+without initial analysis. Collection checks the complete original output,
+including the producer ledger and arrays, and retains it unchanged inside a
+fresh blind analysis run. `study_handoff` checks both records and their joins.
+Only a frozen analysis can enter comparison. Operational success with no
+feasible numerical attempts cannot manufacture that analysis.
+
+The pool serializes its CPU/memory reservations and checks fresh host headroom.
+Its progress is observational, and its reservation covers only its own jobs.
+The first-round connection runs the complete declared study as one stage;
+`stop` therefore waits for that whole stage, while `cancel` terminates its
+owned process group. Solver resume, changing live parameters, reboot recovery,
+PBS/Slurm adapters and adaptive size/window decisions are not implemented by
+this connection. A new scientific plan needs a separate numerical policy and
+allocation; an uncertain status never creates one automatically. See the
+[integration report](../reports/numerical-execution-integration-2026-09-09.md).
+
+Each additional backend must qualify its persistent execution through a
 thin numerical adapter, reusing the existing plan/run and artifact boundaries.
 Use a site scheduler when available; do not require a cluster installation for
 local framework tests or introduce a general distributed workflow service.

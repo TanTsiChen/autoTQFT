@@ -361,19 +361,33 @@ current-host-to-size/bond-dimension selection in this integration.
 The [execution design](docs/design/numerical-input.md#numerical-execution-and-scheduling)
 also requires coordinated parallel work, dependency scheduling and numerical
 job lifecycle control independent of agent sessions and inference services.
-Current runs are synchronous: caller cancellation does not itself stop a solve,
-but DSH plugin disposal shuts down and aborts its worker. This path is not
-qualified for unattended long calculations. Hu's inspected acceptance driver
-has sequential loops and stops a child if its local workspace-wrapper parent
-lease is lost; both would need compute-side job ownership. No persistent
-numerical scheduler adapter or autonomous execution of adaptive stages is
-connected here. The separate C worktree has delivered a qualified local backend
-and a baseline-relative handoff; its live connection and preservation of E's
-optional blind-history binding still require integration review. See the
-[parallel handoff](docs/FULLCHAIN_PARALLEL_WORK.md). Live progress inspection and agent-requested safe stops or
-parameter changes are specified under the numerical role but are not exposed
-by this synchronous reference. The design favors an existing execution backend rather than
-an agent-owned queue or a new cluster scheduler.
+C's [reviewed local backend is connected](docs/reports/numerical-execution-integration-2026-09-09.md)
+to the blind numerical role through a separately prepared local execution
+receipt. Typed submit/inspect/control/collect tools operate on one fixed job.
+Shared CPU/memory admission and the tmux compute driver are independent of DSH
+worker disposal and inference availability. Actual DSH disposal/reconnection
+controls preserve one driver start, original attempts and complete output;
+77 affected Python tests, all 35 DSH tests and ordinary G0/G1 pass. Optional blind history and
+generated first-round bindings survive collection and downstream comparison.
+The compute-only producer freezes attempts before a fresh blind context freezes
+analysis. No process-success flag or zero-attempt refusal becomes scientific
+acceptance. The unconfigured dense `run` remains synchronous for bounded
+reference work. Supported controls are whole-stage stop and explicit cancel;
+the current whole study is one stage. There is no solver resume, live retuning,
+reboot recovery, cluster adapter or adaptive size/window execution in C.
+The D delivery is now present as a bounded, claim-scoped low-energy consumer:
+exact local-product matrix-free action, adaptive LOBPCG blocks, returned-state
+persistence and reopening. Its independently retained 18-qubit control returns
+eight states through C without assembling the global Hamiltonian. Agreement
+between starts and expanded blocks remains empirical; it does not certify
+lowest-index coverage. Integration review corrected exact JSON parsing,
+producer-version preservation and nonfinite sparse failure diagnostics.
+The [D integration report](docs/reports/low-energy-ed-integration-2026-09-09.md)
+records the qualification and limits. The live numerical role still selects
+the complete dense consumer. Its partial-spectrum planning, result/history
+and frozen-analysis connection remains the next shared integration unit;
+the standalone archive is not a complete-spectrum study record.
+See the [parallel handoff](docs/FULLCHAIN_PARALLEL_WORK.md) for ownership.
 The [observable input review](docs/design/first-round-numerical-protocol.md#observable-inputs-and-spectral-scope)
 separates physical low-energy/state requirements from that consumer's full
 spectrum checks. A dimension-4 Bell-state probe gives identical local and EE/ES

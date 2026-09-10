@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `SciPy_low_energy_algorithms@1.18.0`
+
+- **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html) and [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html).
+- **Pin:** versioned SciPy 1.18.0 manual, inspected 2026-09-09; optional runtime dependency pinned to 1.18.0.
+- **Locator:** `lobpcg` Parameters/Returns/Notes for initial blocks, `LinearOperator`/callable block products, smallest-eigenvalue selection, residual history and the `5k > n` dense fallback; `eigh` Parameters/Returns/Notes for ascending indexed subsets, repeated eigenvalues, EVR and the caller's Hermiticity obligation.
+- **Repository role:** defines the software contracts used by the low-energy consumer. The sparse route's separate indexed calculation checks missing lowest indices and multiplicities. The matrix-free route supplies local-product block actions and refuses the dense fallback; independent starts and block expansion supply empirical stability diagnostics only. The complete NumPy reference supplies independent small-control spectral qualification.
+- **Applicability:** finite unreduced complex Hermitian operators only. The consumer verifies exact action Hermiticity before conversion and checks every returned vector. Conversion, residual and roundoff estimates are numerical diagnostics, not rigorous enclosures. Dense indexed coverage has an explicit memory limit; unavailable checks remain unresolved. Small-problem EVR vectors and its EVR guard are not algorithmically independent. Agreement across matrix-free starts and block sizes leaves lowest-index/multiplicity coverage unresolved, including consistent omissions. No sector reduction, bulk gap, topological degeneracy or phase conclusion follows from this reference.
+
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).

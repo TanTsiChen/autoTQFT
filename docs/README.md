@@ -72,6 +72,10 @@ or execution history.
   rounds, with executed continuation, blind history and explicit nonresults.
 - [Physical input for numerical consumers](design/numerical-input.md): an
   executable v2 view with neutral identifiers and separated source metadata.
+- [Persistent execution backend](reports/numerical-execution-backend-qualification-2026-09-09.md)
+  and [live numerical-role integration](reports/numerical-execution-integration-2026-09-09.md):
+  reviewed C ownership, independent computation, reconnection, complete result
+  collection and separate blind analysis.
 - [Deterministic first numerical round](design/first-round-numerical-protocol.md):
   executable measurement order, finite spectral/local/entanglement observations,
   size accounting, conditional follow-ups and the frozen evidence boundary.

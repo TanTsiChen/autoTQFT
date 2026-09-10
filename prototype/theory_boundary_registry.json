@@ -2744,6 +2744,68 @@
       ]
     },
     {
+      "id": "numerical_execution_resource_allocation",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "A persistent numerical job declares CPU, sampled-memory and wall-time allocations before admission to a shared local pool.",
+      "current_scope": "The fixed first-round connection requires explicit positive local allocations. Admission refusal or runtime exhaustion retains an operational nonresult; resource capacity never fixes system size, ground-state multiplicity or target agreement.",
+      "locations": [
+        "prototype/autotqft/realization/numerical_jobs.py",
+        "prototype/autotqft/realization/numerical_execution.py"
+      ],
+      "source_tokens": [
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--threads"},
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--memory-bytes"},
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--wall-seconds"}
+      ],
+      "controls": [],
+      "miss_semantics": "RESOURCE_REFUSED, MEMORY_LIMIT and TIMEOUT grant no numerical or scientific conclusion. An unresolved job retains its reservation and is not automatically replaced.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Preserve original attempts and nonresults. A new numerical allocation requires an explicit separate plan; never admit or reject a TQFT because a job exhausted resources.",
+      "required_tests": [
+        "shared admission preserves CPU and memory reservations",
+        "resource exhaustion retains operational outcomes without fabricated numerical analysis",
+        "failed observations do not release capacity or launch replacement jobs"
+      ]
+    },
+    {
+      "id": "low_energy_execution_and_reopening_budgets",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Low-energy block solves and returned-frame reopening require explicit memory and iteration allocations; resource refusal supplies no spectral or phase verdict.",
+      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. The matrix-free archive reader checks its array workspace before loading states. Estimates are not reservations or portable peak bounds; the qualified execution backend separately measures actual resource use.",
+      "locations": [
+        "prototype/autotqft/realization/low_energy.py",
+        "prototype/autotqft/realization/low_energy_run.py",
+        "prototype/autotqft/realization/matrix_free.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/low_energy_run.py",
+          "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/low_energy.py",
+          "token": "window_growth_memory_unavailable"
+        },
+        {
+          "path": "prototype/autotqft/realization/matrix_free.py",
+          "token": "Matrix-free action workspace exceeds its planning allocation."
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Resource refusal, eigensolver nonconvergence and unavailable reopening remain explicit nonresults; a previously checked frame may be retained without promoting its coverage. Increasing a budget does not establish omitted lowest indices or multiplicities.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Allocate a supported full-state calculation and preserve actual costs, failures and spectral evidence scope. Never replace the physical Hilbert space with a hidden truncated basis or treat an execution terminal as numerical acceptance.",
+      "required_tests": [
+        "insufficient solve allocation is refused before global state allocation",
+        "growth refusal preserves the previous checked frame and the refused count",
+        "reopening memory refusal precedes loading state arrays",
+        "nonconvergence and nonfinite output remain retained failures",
+        "empirical block stability does not establish lowest-index coverage"
+      ]
+    },
+    {
       "id": "first_round_spectral_probe_selection",
       "semantic_class": "diagnostic_scope",
       "status": "active",

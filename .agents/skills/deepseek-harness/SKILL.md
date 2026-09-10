@@ -93,7 +93,11 @@ re-run the autoTQFT dsh integration checks.
   proposer design and operating commands for the current qualification scope.
 - `autotqft-numerical` serves only `numerical-study`: physical-only input,
   numeric policy, frozen plans, the existing finite dense consumer and frozen
-  initial analysis. It uses a fixed generic task and separate run accounting;
+  initial analysis. An optional prepared local execution receipt enables typed
+  submit/inspect/control/collect for one independent tmux job. Disposal still
+  closes the role worker; it does not terminate the accepted compute driver.
+  Collection preserves original computation before separate blind analysis.
+  It uses a fixed generic task and separate run accounting;
   no category/proposal context, free-form task, arbitrary files or supplied
   code enter this role. Target comparison remains downstream of frozen results.
 - `--route openai-codex` optionally mounts a read-only local Codex login source

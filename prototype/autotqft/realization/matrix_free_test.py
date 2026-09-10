@@ -1,0 +1,243 @@
+"""Independent action/spectrum controls and adversarial empirical coverage."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+from scipy import sparse
+
+from autotqft.lattice.expressions import load
+from autotqft.lattice.model import InterpretedModel
+from autotqft.lattice import interpretation_test as lattice_controls
+from autotqft.realization import dense_reference as dense, low_energy as low, matrix_free as mf
+
+
+EXAMPLES = Path(__file__).resolve().parents[3] / "harness/contracts/examples/lattice-v2"
+MEMORY = 512 * 2**20
+OPTIONS = dict(initial_count=2, max_count=12, memory_bytes=MEMORY)
+
+
+def physical(name):
+    return low.prepare_numerical_input(load(EXAMPLES / (name + ".json")))
+
+
+class MatrixFreeTest(unittest.TestCase):
+    def test_complete_action_and_block_action_match_reference(self):
+        for name in ("binary-cell", "square-fermion", "edge-qubits"):
+            with self.subTest(model=name):
+                document = physical(name)
+                original = deepcopy(document)
+                full = dense.solve(document, max_dimension=256, tolerance=1e-8)
+                with patch.object(InterpretedModel, "column", side_effect=AssertionError("global columns forbidden")), \
+                     patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("basis enumeration forbidden")):
+                    op = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=17)
+                    np.testing.assert_allclose(op @ np.eye(op.shape[0]), full.matrix, atol=1e-14)
+                    rng = np.random.default_rng(84)
+                    block = rng.normal(size=(op.shape[0], 3)) + 1j * rng.normal(size=(op.shape[0], 3))
+                    np.testing.assert_allclose(op @ block, full.matrix @ block, atol=1e-13)
+                    np.testing.assert_allclose(op @ block[:, 1], full.matrix @ block[:, 1], atol=1e-13)
+                    np.testing.assert_allclose(op.H @ block, full.matrix.conj().T @ block, atol=1e-13)
+                self.assertEqual(document, original)
+                self.assertFalse(op.statistics()["global_matrix_materialized"])
+
+    def test_complex_fermion_winding_matches_independent_source(self):
+        document = load(EXAMPLES / "square-fermion.json")
+        document["boundary"] = {"F": [{"unitary": [[1, 0], [0, {"complex": [0, 1]}]]},
+                                      {"unitary": [[1, 0], [0, 1]]}]}
+        op = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=11)
+        basis = list(op.model.full_basis())
+        index = {ket: j for j, ket in enumerate(basis)}
+        expected = np.zeros(op.shape, complex)
+        for j, ket in enumerate(basis):
+            for bra, value in lattice_controls.square_source(ket, twist=True).items():
+                expected[index[bra], j] = complex(value)
+        np.testing.assert_allclose(op @ np.eye(64), expected, atol=1e-14)
+
+    def test_mixed_dimensions_pairing_and_general_local_kernel(self):
+        document = lattice_controls.Composition().mixed_model()
+        document["format"] = "lattice-model@v2"
+        c, n, p = np.array([[0, 1], [0, 0]]), np.diag([0, 1]), np.diag([1, -1])
+        x = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]])
+        pair = (1 + 2j) * np.kron(np.kron(c.T @ p, np.eye(3)), c.T)
+        expected = pair + pair.conj().T + 3 * np.kron(np.kron(n, x), n)
+        for reversed_order in (False, True):
+            if reversed_order:
+                document["reference_order"] = {"axes": [0], "basis": ["right", "middle", "left"]}
+                permutation = np.zeros((12, 12))
+                for left in range(2):
+                    for middle in range(3):
+                        for right in range(2):
+                            permutation[right * 6 + middle * 2 + left, left * 6 + middle * 2 + right] = (-1)**(left * right)
+                expected = permutation @ expected @ permutation.T
+            op = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=5)
+            self.assertLess(op.statistics()["monomial_terms"], op.statistics()["tensor_terms"])
+            np.testing.assert_allclose(op @ np.eye(12), expected, atol=1e-14)
+
+    def test_mixed_parity_repeated_factor_and_generated_adjoint(self):
+        document = lattice_controls.Composition().mixed_model()
+        document["format"] = "lattice-model@v2"
+        document["local_spaces"]["F"]["operators"]["mixed"] = {"expression": {"sum": [{"operator": "c"}, {"operator": "n"}]}}
+        document["terms"] = [
+            {"id": "mixed", "domain": "d", "coefficient": {"complex": [2, 1]},
+             "operators": [["F", "mixed", "r"], ["F", "mixed", "l"]], "hc": True},
+            {"id": "same", "domain": "d", "coefficient": 3,
+             "operators": [["F", "c", "l"], ["F", "c_dag", "l"]]}]
+        c, n, p = np.array([[0, 1], [0, 0]]), np.diag([0, 1]), np.diag([1, -1])
+        left = np.kron(np.kron(c + n, np.eye(3)), np.eye(2))
+        right = np.kron(np.kron(p, np.eye(3)), c) + np.kron(np.eye(6), n)
+        term = (2 + 1j) * right @ left
+        expected = term + term.conj().T + 3 * np.kron(c @ c.T, np.eye(6))
+        op = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+        np.testing.assert_allclose(op @ np.eye(12), expected, atol=1e-14)
+
+    def test_hermiticity_includes_dependent_terms_and_nonhermitian_refusal(self):
+        doc = load(EXAMPLES / "binary-cell.json")
+        operators = doc["local_spaces"]["Q"]["operators"]
+        operators.update(A={"matrix": [[0, 1], [0, 0]]}, B={"matrix": [[1, 1], [0, 0]]},
+                         P={"matrix": [[1, 0], [0, 0]]})
+        doc["terms"] = [{"id": op, "domain": "cells", "coefficient": {"complex": [0, sign]},
+                         "operators": [["Q", op, "a"]]} for op, sign in (("A", 1), ("P", 1), ("B", -1))]
+        op = mf.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        self.assertEqual(op.hermiticity["method"], "normalized_local_product_gram_identity")
+        np.testing.assert_allclose(op @ np.eye(16), 0, atol=0)
+        doc["terms"] = doc["terms"][:1]
+        events = []
+        with self.assertRaises(dense.PhysicalCheckFailed):
+            mf.compile_hamiltonian(doc, memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual(events[-1]["phase"], "operator_compile_failure")
+
+    def test_zero_identity_and_open_boundary_keep_complete_action(self):
+        for name in ("binary-cell", "edge-qubits"):
+            for kind in ("zero", "identity", "open"):
+                doc = physical(name)
+                if kind == "zero":
+                    doc["terms"] = []
+                elif kind == "identity":
+                    doc["terms"] = [{**doc["terms"][0], "operators": [], "coefficient": 3}]
+                else:
+                    doc["instance"]["periodic"] = [False, False]
+                ref = dense.assemble(doc, max_dimension=256)[1]
+                op = mf.compile_hamiltonian(doc, memory_bytes=MEMORY, chunk_rows=19)
+                np.testing.assert_allclose(op @ np.eye(len(ref)), ref, atol=1e-14)
+
+    def test_matrix_free_solve_never_assembles_or_calls_dense_guard(self):
+        for name in ("binary-cell", "square-fermion", "edge-qubits"):
+            doc = physical(name)
+            reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+            with patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("no basis list")), \
+                 patch.object(InterpretedModel, "column", side_effect=AssertionError("no global assembly")), \
+                 patch.object(low, "index_coverage", side_effect=AssertionError("no dense guard")), \
+                 patch.object(sparse, "csr_array", side_effect=AssertionError("no global sparse matrix")):
+                result = low.solve_matrix_free(doc, **OPTIONS)
+            self.assertEqual(result.window["status"], "empirically_stable")
+            self.assertEqual(result.quality["coverage"], "unresolved")
+            self.assertIsNone(result.quality["ordered_energy_error_estimate"])
+            np.testing.assert_allclose(result.energies, reference.energies[:len(result.energies)], atol=1e-8)
+            for q in result.window["diagnostic_candidates"]:
+                a, b = result.states[:, :q], reference.states[:, :q]
+                np.testing.assert_allclose(a @ a.conj().T, b @ b.conj().T, atol=1e-8)
+            json.dumps(result.summary(), allow_nan=False)
+
+    def test_degeneracy_grows_window_and_observations_require_explicit_empirical_scope(self):
+        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        self.assertEqual([a["requested_count"] for a in result.attempts], [2, 2, 4, 4, 8, 8])
+        self.assertEqual(result.window["diagnostic_candidates"], [4])
+        self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
+        report = low.observe(result, max_probe_elements=10**6, allow_empirical=True)
+        self.assertEqual(report["prefix_basis"], "empirical_block_stability_only")
+        self.assertEqual(report["local"]["status"], "computed")
+        self.assertIsNone(report["entanglement"]["gamma"])
+        json.dumps(report, allow_nan=False)
+
+    def test_rotated_degenerate_frame_agrees_but_missing_partner_does_not(self):
+        e, v = np.array([0., 0., 0., 1.]), np.eye(5, dtype=complex)[:, :4]
+        changed = v.copy()
+        changed[:, :3] = v[:, :3] @ np.linalg.qr(np.random.default_rng(3).normal(size=(3, 3)))[0]
+        report = low.compare_frames(e, v, e, changed, [3], tolerance=1e-8, subspace_tolerance=1e-5)
+        self.assertTrue(report["prefixes"][0]["passed"])
+        changed[:, 2] = np.eye(5)[:, 4]
+        report = low.compare_frames(e, v, e, changed, [3], tolerance=1e-8, subspace_tolerance=1e-5)
+        self.assertTrue(report["spectrum_agrees"])
+        self.assertFalse(report["prefixes"][0]["passed"])
+
+    def test_consistently_missing_state_can_pass_stability_but_never_index_coverage(self):
+        doc = physical("edge-qubits")
+        ref = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        def missing(operator, initial, **kwargs):
+            # Every independent start misses one exact ground state, so this
+            # adversary passes empirical comparisons while giving q=3.
+            indices = [0, 1, 2, *range(4, initial.shape[1] + 1)]
+            return ref.energies[indices], ref.states[:, indices], [np.zeros(len(indices))]
+        with patch.object(low, "lobpcg", side_effect=missing):
+            result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
+        self.assertEqual(result.window["status"], "empirically_stable")
+        self.assertEqual(result.window["diagnostic_candidates"], [3])
+        self.assertEqual(result.quality["coverage"], "unresolved")
+        self.assertEqual(low.prefixes(result.summary(), ratio_limit=.1)["prefixes"], [])
+        self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
+
+    def test_nonconvergence_and_native_failure_remain_unresolved(self):
+        result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
+        self.assertEqual(result.window["reason"], "eigensolver_quality_failed")
+        self.assertTrue(result.attempts[0]["residual_history"])
+        events = []
+        with patch.object(low, "lobpcg", side_effect=np.linalg.LinAlgError("controlled failure")):
+            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS, observer=events.append)
+        self.assertEqual(result.states.shape, (256, 0))
+        self.assertIn("eigensolve_quality_failure", [e["phase"] for e in events])
+        json.dumps(result.summary(), allow_nan=False)
+
+    def test_nonfinite_native_output_is_retained_as_failed_strict_json(self):
+        def nonfinite(operator, initial, **kwargs):
+            return np.full(initial.shape[1], np.nan), initial, [np.full(initial.shape[1], np.nan)]
+        with patch.object(low, "lobpcg", side_effect=nonfinite):
+            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        self.assertEqual(result.window["status"], "unresolved")
+        self.assertEqual(result.attempts[0]["returned_energy_diagnostic"]["real"], [None, None])
+        json.dumps(result.summary(), allow_nan=False)
+
+    def test_growth_resource_failure_preserves_previous_states(self):
+        original = low.matrix_free_storage_estimate
+        def limited(model, count, **kwargs):
+            estimate = original(model, count, **kwargs)
+            if count > 2:
+                estimate["estimated_peak_bytes"] = MEMORY + 1
+            return estimate
+        with patch.object(low, "matrix_free_storage_estimate", side_effect=limited):
+            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        self.assertEqual(result.states.shape, (256, 2))
+        self.assertEqual(result.window["reason"], "window_growth_memory_unavailable")
+        self.assertEqual(result.attempts[-1]["requested_count"], 4)
+
+    def test_window_limit_single_block_and_preallocation_refusals(self):
+        result = low.solve_matrix_free(physical("edge-qubits"), **{**OPTIONS, "max_count": 4})
+        self.assertEqual(result.window["status"], "unresolved")
+        result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
+        self.assertIsNone(result.quality["stability"]["expanded_block_comparison"])
+        self.assertEqual(result.window["status"], "unresolved")
+        with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("must refuse first")):
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1})
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(physical("ordinary-boson"), **OPTIONS)
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(physical("binary-cell"), **{**OPTIONS, "initial_count": 4})
+            with self.assertRaises(ValueError):
+                low.solve_matrix_free(physical("binary-cell"), **{**OPTIONS, "max_count": 17})
+
+    def test_observer_failure_preserves_scientific_output(self):
+        def failed(event):
+            raise RuntimeError("controlled observer failure")
+        a = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        b = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS, observer=failed)
+        np.testing.assert_array_equal(a.energies, b.energies)
+        np.testing.assert_array_equal(a.states, b.states)
+        self.assertEqual(a.quality, b.quality)
+        self.assertEqual(a.window, b.window)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,8 +11,9 @@ produce scientific yield efficiently.
 
 The category-to-lattice line develops in parallel under
 [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
-Its initial scope is design review and ED evidence. It consumes suitable fixed
-theory inputs without changing the theory work order below.
+Its bounded research connection now executes; scientifically useful ED evidence
+remains a separate next boundary. It consumes suitable fixed theory inputs
+without changing the theory work order below.
 
 ## Governing scientific loop
 
@@ -126,10 +127,23 @@ enumeration closure.
    Do not add a second family verifier, partial-state resume or a generic
    input-hint framework. The experiment's successful image checks do not
    establish the cost of full category verification.
-   The first two pentagon windows now expose strongly nonuniform cost. Select
-   a complete slow block for any subsequent arithmetic-representation or
-   contraction experiment, preserving exact outputs and its whole denominator;
-   a block comparison does not replace the full ordinary verification.
+   Pentagon windows now expose strongly nonuniform cost. The selected complete
+   four-rho/output-g0 block has rejected the absolute-base simplification
+   candidate on observed arithmetic cost. Exact input transport passes, but
+   the full comparison was stopped and is not a qualification or category
+   verdict. Do not repeat or adopt this failed candidate. Select further work
+   using the actual coefficient-coordinate sizes and repeated contractions,
+   not defining-polynomial size alone. A new candidate must preserve the
+   faithful embedding, every coefficient/conjugate and complete LHS/RHS
+   accounting, including setup/transport cost. Keep the active ordinary full
+   verifier immutable; no second family verifier or partial-state reuse.
+   The selected next operation-level candidate is row-local s2-prefix reuse
+   across l, which is absent from both prefix factors. Complete support counts
+   identify repeated work without increasing the peak number of cached values;
+   they are not measured speedup or arithmetic qualification. Compare the whole
+   fixed block on the current field, including all zero predicates, and review
+   first-counterexample/progress semantics if traversal order changes. Do not
+   replace the complete-path cost question with another cache framework.
    The observed degree-96-over-192 memory spike makes this a concrete
    algorithm/resource problem. The successful image route replaces repeated
    high-degree rediscovery with a structured basis and one quadratic extension;
@@ -186,18 +200,42 @@ enumeration closure.
 
    Rank-four resume's test-only observation producer and unused execution
    aliases are retired with whole-file differentials and retained publication
-   semantics. This bounded cut does not finish the cohort/runtime review.
-   Continue with whole frozen-cohort consumers and their runtime-observation
-   boundary, preserving captured production callables and complete outputs.
+   semantics. Frozen-cohort consumers retain their captured production
+   callables, complete outputs and runtime-observation boundary.
    The duplicate runtime owner is now removed; one observation supplies two
    correctly bound persistent-worker context records, with actual probe counts
    and distinct live-versus-recorded Python checks. Its affected batch/cohort,
    historical-read and ordinary gate qualification passes. The legacy
    batch-format adapter and generic cohort phase layer are now removed;
-   complete affected-consumer controls and their ordinary gate pass. Review
-   the remaining snapshot/result assembly across one-shot, persistent
-   and parent-dependent verifier consumers as whole ownership boundaries,
-   not another helper migration, runtime wrapper or across-process cache.
+   complete affected-consumer controls and their ordinary gate pass. The
+   dependent-R result assembly now has one owner across standalone, one-shot
+   batch and persistent execution. Whole result/artifact differentials,
+   historical reads, complete consumers and frozen G0/G1 qualify the cut.
+   Snapshot profiles remain distinct because they describe different
+   execution boundaries; similar dictionaries alone are
+   not a reason to merge them. Scalar and matrix C7 now share complete pair
+   result assembly and the existing receipt/evidence container; their exact
+   kernels, outcome mappings and pair propositions remain distinct. Complete
+   output-byte comparisons, actual historical/direct pair handoffs, archived
+   partitions and frozen G0/G1 now qualify this cut. The next whole
+   unit has retired the two unused A1 external-approval producers and their tests;
+   their actual match consumers were already retired. Preserve the reviewed
+   theorem/convention premises, historical source/schema/complete-A1 bytes
+   and current source-assertion/complete-category consumers. Complete scoped,
+   A1 and rank-two cross-path controls and frozen G0/G1 qualify that cut and
+   the discovered historical-reader correction. Current attempt bindings
+   remain exact; completed records do not inherit today's filename list.
+   The qualified direct R4 A1-even control preserves complete source-blind
+   construction, exhaustive subring/map accounting, both coherence
+   implementations and exact SP2 identities through the general owners.
+   This one witness does not replace generic R4 coverage. Subsequent work
+   has removed the unused F-only discovery envelope/CLI, retaining direct
+   complete F controls and the general historical-attempt reader. Complete
+   output-byte comparison, historical positives/nonterminal, all affected
+   F/R/identity consumers and frozen G0/G1 qualify that unit. Continue with
+   whole redundant reader/producer clusters, not another
+   byte-access helper migration, runtime wrapper or across-process cache.
+   Shared storage is not pair authority.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a
    contraction requirement. F-only and dependent-R scope remain distinct.
@@ -361,8 +399,8 @@ publication branches remain historical checkpoints. The next publication
 should select the reviewed increments of the active full-chain integration
 branch, reconcile the then-current committed theory changes, and qualify the
 combined consumers. The adaptive D delivery and C compatibility controls are
-accepted on that branch; their receiving review records exact source selection. Do not publish the inherited dirty
-source trees as additional copies of already delivered work. Publication and
+accepted on that branch; their receiving review records exact source selection.
+Do not publish the inherited dirty source trees as additional copies of already delivered work. Publication and
 merge do not establish a scientific release.
 
 ## Parallel category-to-lattice development

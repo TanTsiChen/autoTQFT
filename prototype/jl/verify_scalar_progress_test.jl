@@ -680,6 +680,44 @@ end
                 1, 2, 4, 10]
         end
 
+        # Exercise both real equation producers over two simulated hours.
+        # Their 15-minute observations must not acquire a second outer backoff;
+        # untimed first-block observations still use the existing outer pacer.
+        for producer in (:completed_equation, :inside_equation)
+            mktemp() do _stderr_path, stderr_io
+                clock=Ref(UInt64(0))
+                interval=UInt64(Verify._EQUATION_PROGRESS_MIN_INTERVAL_NS)
+                callback=ScientificExactVerifierProgress._verifier_progress_callback(
+                    "category_local_verifier","PACED_EQUATION_TEST",string(producer);
+                    clock=()->clock[])
+                redirect_stderr(stderr_io) do
+                    tracker=Verify.start_progress(callback,"MATRIX_PENTAGON",()->8)
+                    for _ in 1:4
+                        Verify._observe_equation_progress_if_due!(tracker,(0,))
+                    end
+                    for ordinal in 1:8
+                        clock[]+=interval
+                        # Unsigned clock arithmetic also handles wraparound.
+                        tracker.last_report_ns=time_ns()-interval
+                        if producer==:completed_equation
+                            Verify.advance_progress!(tracker,(ordinal,))
+                        else
+                            tracker.completed=ordinal
+                            Verify._observe_equation_progress_if_due!(tracker,(ordinal,))
+                        end
+                    end
+                    Verify.finish_progress!(tracker)
+                end
+                seekstart(stderr_io)
+                documents=[JSON.parse(line[length("AUTOTQFT_PROGRESS ")+1:end])
+                    for line in eachline(stderr_io)]
+                @test [d["state"] for d in documents]==[
+                    "STARTED";fill("OBSERVED",8);"RETURNED"]
+                @test [d["unit_ordinal"] for d in documents[2:end-1]]==collect(1:8)
+                @test all(!haskey(d,"observation_paced") for d in documents)
+            end
+        end
+
         observer_calls = Ref(0)
         broken = Verify.verify_closed_scalar_object(
             path; progress = event -> begin

@@ -521,8 +521,15 @@ class LocalVerificationCampaignSession:
             "braided_child", normalized, "fusion_category",
             parent_raw=parent_raw,
             parent_receipt_raw=parent_receipt_raw)
-        return LOCAL._braided_child_executions_from_state(
-            parent_execution, normalized, state, parent_state)
+        return tuple(CHILD.BraidedChildExecution.from_validated_kernel(
+            parent_execution, parent_state, subject, row["kernel"],
+            runtime=(state["runtime_reference"], state["runtime_raw"]),
+            implementation=(state["implementation"], state["implementation_raw"],
+                            state["implementation_reference"],
+                            state["component_closure"], state["sources"]),
+            verification_route_profile=LOCAL.CHILD_ROUTE, fresh_process=False,
+            batch_evidence=(state["batch_reference"], state["batch_raw"]))
+            for subject, row in zip(normalized, state["batch"]["results"]))
 
     def close(self):
         if self._closed:

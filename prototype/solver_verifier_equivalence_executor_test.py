@@ -130,6 +130,41 @@ def _remint_pair(pair, mutation):
     }
 
 
+def exercise_evidence_assembly(execution, resolved):
+    """Complete result reconstruction does not rerun or strengthen its proof."""
+    assert isinstance(execution, CONTRACT.ReceiptEvidence)
+    receipt = execution.receipt
+    body = receipt["body"]
+    read = lambda ref: execution.artifact_bytes(ref["artifact_id"])
+    pair = EXECUTOR.loads_exact_presentation_pair(read(body["subject"]))
+    implementation_raw = read(body["implementation"])
+    implementation = CI.loads_exact_json(implementation_raw.decode())
+    kernel_ref = body["execution_trace"][1]["evidence_artifacts"][0]
+    options = dict(
+        kernel_artifact=(kernel_ref, read(kernel_ref)),
+        runtime=(body["runtime_contract"], read(body["runtime_contract"])),
+        implementation=(implementation, implementation_raw, body["implementation"],
+            body["component_closure"], {row["logical_name"]: read(row["artifact"])
+                                      for row in implementation["body"]["components"]}),
+        predicate_id=body["predicate_plan"][1]["predicate_id"],
+        proposition_profile=body["proposition_profile"],
+        verification_route_profile=body["verification_route_profile"],
+        outcome=body["outcome"])
+    rebuilt = EXECUTOR.assemble_pair_evidence(resolved, pair, **options)
+    assert rebuilt.receipt == receipt and rebuilt.artifact_ids == execution.artifact_ids
+    assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key)
+               for key in execution.artifact_ids)
+    for field in ("kernel_artifact", "runtime"):
+        damaged = dict(options)
+        damaged[field] = (options[field][0], options[field][1] + b" ")
+        rejects(lambda: EXECUTOR.assemble_pair_evidence(resolved, pair, **damaged),
+                "mismatched " + field + " bytes")
+    receipt["body"]["outcome"] = "UNRESOLVED"
+    assert rebuilt.receipt == execution.receipt
+    rejects(lambda: copy.deepcopy(rebuilt), "copyable receipt evidence")
+    rejects(lambda: rebuilt.artifact_bytes("absent-artifact"), "missing evidence")
+
+
 def main():
     fixture = os.path.join(
         HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
@@ -199,6 +234,7 @@ def main():
         execution = EXECUTOR.execute_exact_presentation_pair(
             resolved, "z3-presentation-b", "z3-presentation-a",
             "braided_fusion_category")
+        exercise_evidence_assembly(execution, resolved)
         receipt = execution.receipt
         CONTRACT.validate_verification_receipt(receipt)
         body = receipt["body"]

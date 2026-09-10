@@ -419,7 +419,7 @@ def adapt_matrix_pair_execution(
     replayer checks the pair before the existing partition/archive consumer;
     neither partial solver state nor a new persistence envelope is introduced.
     """
-    if not isinstance(execution, PAIR.PairEquivalenceExecution):
+    if not isinstance(execution, CONTRACT.ReceiptEvidence):
         _reject("matrix pair requires its exact execution artifacts")
     receipt = execution.receipt
     CONTRACT.validate_verification_receipt(receipt)

@@ -372,52 +372,6 @@ def _receipt_outcome(kernel):
     return "UNRESOLVED"
 
 
-def _add_artifact(store, reference, raw):
-    artifact_id = reference["artifact_id"]
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise PairEquivalenceRejected(
-            "artifact identity collision has unequal exact bytes")
-    store[artifact_id] = raw
-
-
-class PairEquivalenceExecution:
-    """Process-local receipt plus all exact artifacts needed to resolve it."""
-
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
-
-    def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("pair-equivalence executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("pair-equivalence executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("pair-equivalence executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("pair-equivalence executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise PairEquivalenceRejected(
-                "artifact is outside this pair execution") from exc
-
-
 def execute_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile, *, environment=None):
@@ -454,9 +408,33 @@ def execute_exact_presentation_pair(
         environment=scientific_environment,
         proved_parent_pair_raw=pair_raw)
     _validate_parent_kernel(kernel, pair)
-    kernel_reference, kernel_raw = _kernel_reference(kernel)
-    outcome = _receipt_outcome(kernel)
+    return assemble_pair_evidence(
+        resolved_family, pair,
+        kernel_artifact=_kernel_reference(kernel),
+        runtime=(runtime_reference, runtime_raw),
+        implementation=(_implementation, implementation_raw,
+                        implementation_reference, component_closure,
+                        implementation_snapshot),
+        predicate_id="exact_pair_equivalence",
+        proposition_profile=_PAIR_PROPOSITIONS[categorical_profile],
+        verification_route_profile="exact-proved-parent-character-lattice-pair@v1",
+        outcome=_receipt_outcome(kernel))
 
+
+def assemble_pair_evidence(
+        resolved_family, pair, *, kernel_artifact, runtime, implementation,
+        predicate_id, proposition_profile, verification_route_profile, outcome):
+    """Collect one complete C7 result after its caller validates the kernel.
+
+    Scalar and matrix callers retain their own exact decision, outcome mapping,
+    runtime and implementation profiles. The shared container is frozen
+    evidence, not a verifier capability or authority to use its contents.
+    """
+    pair_raw = CI.canonical_bytes(pair)
+    kernel_reference, kernel_raw = kernel_artifact
+    runtime_reference, runtime_raw = runtime
+    (implementation, implementation_raw, implementation_reference,
+     component_closure, implementation_snapshot) = implementation
     family_reference = resolved_family.manifest_reference()
     parent_references = [
         row["parent_receipt"] for row in pair["body"]["members"]]
@@ -478,10 +456,10 @@ def execute_exact_presentation_pair(
                 "exact-frozen-pair-and-positive-parent-binding@v1"),
         },
         {
-            "predicate_id": "exact_pair_equivalence",
+            "predicate_id": predicate_id,
             "cost_class": "C7_identity_equivalence",
             "depends_on": ["frozen_parent_binding"],
-            "proposition": _PAIR_PROPOSITIONS[categorical_profile],
+            "proposition": proposition_profile,
         },
     ]
     execution_trace = [
@@ -491,7 +469,7 @@ def execute_exact_presentation_pair(
             "evidence_artifacts": binding_evidence,
         },
         {
-            "predicate_id": "exact_pair_equivalence",
+            "predicate_id": predicate_id,
             "outcome": outcome,
             "evidence_artifacts": [kernel_reference],
         },
@@ -501,9 +479,8 @@ def execute_exact_presentation_pair(
     receipt = CONTRACT.build_equivalence_certificate_receipt(
         verification_scope="exact_presentation_pair",
         subject=pair_reference,
-        proposition_profile=_PAIR_PROPOSITIONS[categorical_profile],
-        verification_route_profile=(
-            "exact-proved-parent-character-lattice-pair@v1"),
+        proposition_profile=proposition_profile,
+        verification_route_profile=verification_route_profile,
         runtime_contract=runtime_reference,
         implementation=implementation_reference,
         component_closure=component_closure,
@@ -513,28 +490,29 @@ def execute_exact_presentation_pair(
         outcome=outcome,
         fresh_process=True)
 
-    artifacts = {}
-    _add_artifact(artifacts, pair_reference, pair_raw)
-    family_raw = CI.canonical_bytes(resolved_family.manifest_document())
-    _add_artifact(artifacts, family_reference, family_raw)
+    bindings = [
+        (pair_reference, pair_raw),
+        (family_reference, CI.canonical_bytes(resolved_family.manifest_document())),
+        (runtime_reference, runtime_raw),
+        (implementation_reference, implementation_raw),
+        (kernel_reference, kernel_raw),
+    ]
     for row in pair["body"]["members"]:
         subject_id = row["subject"]["artifact_id"]
-        _add_artifact(
-            artifacts, row["subject"],
-            resolved_family.subject_bytes(subject_id))
-        receipt_document = resolved_family.parent_receipt(subject_id)
-        _add_artifact(
-            artifacts, row["parent_receipt"],
-            CI.canonical_bytes(receipt_document))
-    _add_artifact(artifacts, runtime_reference, runtime_raw)
-    _add_artifact(
-        artifacts, implementation_reference, implementation_raw)
-    for row in _implementation["body"]["components"]:
-        _add_artifact(
-            artifacts, row["artifact"],
-            implementation_snapshot[row["logical_name"]])
-    _add_artifact(artifacts, kernel_reference, kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    _add_artifact(
-        artifacts, CONTRACT.document_reference(receipt), receipt_raw)
-    return PairEquivalenceExecution(receipt_raw, artifacts)
+        bindings.extend((
+            (row["subject"], resolved_family.subject_bytes(subject_id)),
+            (row["parent_receipt"],
+             CI.canonical_bytes(resolved_family.parent_receipt(subject_id))),
+        ))
+    bindings.extend(
+        (row["artifact"], implementation_snapshot[row["logical_name"]])
+        for row in implementation["body"]["components"])
+    for reference, raw in bindings:
+        CONTRACT.validate_artifact_reference(reference)
+        if CONTRACT.artifact_reference(
+                reference["artifact_id"], reference["artifact_schema"], raw,
+                media_type=reference["media_type"]) != reference:
+            raise PairEquivalenceRejected(
+                "pair evidence bytes differ from their reference")
+    return CONTRACT.ReceiptEvidence(
+        receipt, ((ref["artifact_id"], raw) for ref, raw in bindings))

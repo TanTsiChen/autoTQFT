@@ -9,6 +9,7 @@ qualification. It does not establish a useful finite-size series or a phase.
 
 The receiving baseline is `5bca4e67`. D's implementation baseline is
 `5ead051a`, which already contains the C request/job/result provenance repair.
+The receiving commit for the D/C implementation is `5b9ed51d`.
 The complete D patch includes its scientific references, contracts, tests and
 source classifications. C contributes two test overlays and its report over
 the declared D baseline; inherited implementation is applied once.
@@ -57,12 +58,19 @@ numerical evidence or retrospectively proves the original agents' isolation.
 
 ## Theory and publication boundary
 
-Committed theory `03d46162` is reviewed for the combined publication. Its
+Committed theory `03d46162` is reviewed and merged for the combined publication. Its
 changes consolidate dependent braiding receipts and complete C7 pair evidence,
 correct duplicate observation pacing, and retire unused producer wrappers
 while preserving historical readers. They do not change the numerical source
 closure or provide a new complete braided target. Concurrent uncommitted
 theory work and its running computations remain outside this handoff.
+
+All 23 changed or retired theory prototype paths match that exact parent;
+all 48 realization paths remain byte-identical to accepted D/C commit
+`5b9ed51d`. Documentation conflicts are reconciled around the current owners
+and scientific scope. The complete receiving ledger prefix is preserved;
+12 missing theory event bodies are replayed through the existing writer.
+The theory checkpoint remains its owner's record, not an F study checkpoint.
 
 Combined-source qualification and publication are recorded separately from
 the accepted D/C delivery. A successful source merge does not add braiding to

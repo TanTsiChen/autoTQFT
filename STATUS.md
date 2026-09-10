@@ -22,138 +22,148 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-The theory and full-chain publication checkpoints are included in local main
-through PRs #34 and #35 and the subsequent theory integration. They combine
-theory checkpoint `c90142ca` with the reviewed category-to-lattice research
-loop, C execution and D partial-spectrum consumer, preserving both histories
-and the published lattice contract from PR #32. These are development
-checkpoints, not a database release or a topological-phase result.
-The [publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
-records source selection, ledger reconciliation and combined-consumer checks.
-Use the executable lifecycle inventory for the current source counts.
-Theory results below are scoped to the frozen theory checkpoint; later theory
-development and its running computations remain in their original worktrees.
+Remote main `4575bb44` contains PRs #34 and #35 and the published lattice
+contract from PR #32. This branch combines their histories with the committed
+theory updates through `03d46162` and the reviewed C/D/F increments below.
+The [earlier publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
+retains the preceding qualification; the
+[receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
+records this integration. Use the executable lifecycle inventory for current
+source counts. Scientific results retain their own qualified sources and
+claim boundaries; a merge does not confer new verification, phase or release
+authority. Later uncommitted theory work and running computations remain in
+their separately owned worktrees.
 
 The active full-chain integration branch is `research/fullchain-ed-studies`.
 It includes C's provenance correction, F resource/geometry planning and frozen
 blind-study outcomes, plus the accepted adaptive D delivery and C compatibility
 controls. The [receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
 records exact delivery comparisons, 171 affected tests and unchanged numerical
-archives. These increments are local and await combined publication with the
-reviewed committed theory checkpoint `03d46162`. Concurrent uncommitted theory
-work remains separately owned. The
+archives. These increments and the reviewed committed theory checkpoint
+`03d46162` await combined publication. Concurrent uncommitted theory work
+remains separately owned. The
 [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
 sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-Normal-return projection and persistence share one archive owner, without
-the predecessor bridge. Fresh archiving replays twice, including physical
-post-publication reload. Complete F/R/A1/empty differentials preserve historical
-artifacts, roots and selections; diagnostic and missing-artifact controls
-remain strict. Native/persistent qualification is retained under
-`normal-return-cut-4QOv4U`.
+The [unused A1 external-decision producer cut](docs/reports/a1-decision-producer-retirement-2026-09-09.md)
+removes four executables / 1,648 lines with no replacement. Both old approval
+controls pass. The complete synthetic 3,848-occurrence scope and pointed
+comparison are byte-identical after removal; retained source/profile and
+independent complete-N-fibre controls pass with the old imports disabled.
+All 29 selected source, schema, historical registration and released A1 files
+are unchanged. The final scoped controls take 22.26 seconds, maximum RSS
+215,662,592 bytes, zero swaps. Complete A1 testing first exposed the old
+reader's current-file-set lock on the 32-entry historical release. Its bytes
+were unchanged by this cut. The existing owner now separates historical
+inventory validation/authentication from exact current-attempt bindings;
+the actual no-construction read and tamper/attempt controls pass. No retained
+result is rewritten. Including this correction and its regressions, the net
+cut is 1,575 executable lines. Full A1 requalification passes in 175.05 seconds:
+all four complete N/F/R presentations, independent formula/coherence replay,
+scoped identity, unchanged historical evidence and dual-origin checks. The
+rank-two cross-path consumer also passes in 119.49 seconds, retaining two F
+and four joint F/R orbits and its unique A1 match. Maximum RSS is
+1,202,831,360 and 1,377,402,880 bytes respectively, both with zero swaps.
+Frozen G0/G1 passes in 282.34 seconds, maximum RSS 3,127,590,912 bytes,
+zero swaps. All executable sources and Julia dependency files match the
+tested index-tree `c299eb1f2355057f63cf32c74ec3383b3a59d49a` over `a47bcd67`.
+The bounded worker and watcher have ended; logs and controls remain in
+`a1-decision-cut-hG1HNAx9`.
+The retired producers only regenerated approved text: no current match
+executor, theorem application or category kernel is removed. The theorem and
+convention review remains in the reference registry; it is not an executable
+match or permission to upgrade an unresolved external record.
 
-Every public causal intent/batch read, selection and verification now reopens
-intent, terminal and batch, with one reconstruction per transaction. The
-first-use cache and nested batch handle are gone; singleton verification uses
-the existing batch executor. First-use object-loss and whole historical-read
-controls pass. The completed C2 result reopens with subprocess execution
-forbidden and all 30 files unchanged. This proves recorded readability, not
-re-execution or new mathematics. The corresponding complete F/R, persistent,
-discovery, identity and empty-R qualification is in `causal-consumer-cut-vOSOQ8`.
+Normal-return projection/persistence and verified-attempt assembly each have
+one existing owner, without predecessor bridges. Causal reads reopen intent,
+terminal and batch once per transaction; the first-use cache and nested batch
+handle are gone. Fresh archiving retains physical post-publication replay.
+Historical reading checks recorded membership, receipts and provenance,
+without redoing algebra, upgrading recorded assurance or imposing today's code.
+The unused F-only discovery CLI/result-envelope owner is now removed, not
+replaced. Its direct complete F control retains the same general attempt,
+batch-verifier and recorded-selection owners; F-only and ordered dependent-R
+search keep distinct scopes. Equal proposal bytes cannot substitute another
+attempt's proof. This cuts one executable / 569 lines net. The complete
+Z2-fusion-ring comparison preserves both exact F solutions, full native kernels,
+receipts, ordered records and terminal byte-for-byte, with the old import
+disabled: 45,226 complete comparison bytes in 40.29 seconds. Both historical
+positive attempts reopen without processes; a prior intent-only nonterminal
+remains nonterminal. All 82 historical files are unchanged. The general
+attempt, braided discovery, post-freeze identity, persistent proposer and
+batched identity controls pass in 176.86, 82.40, 57.54, 64.12 and 70.79 seconds.
+Frozen G0/G1 passes in 305.98 seconds, peak RSS 3,293,462,528 bytes, zero swaps.
+All 709 executables and Julia dependency files equal tested tree
+`4d0055560c3d408f69e69d4e77c2f20e56bc416c` over `25b5ad81`.
+Its worker and watcher have ended; logs and complete comparisons remain in
+`fusion-discovery-cut-AqcmsV8u`. This is not whole-repository refactor closure.
 
-Whole verified-attempt record assembly and physical selection/receipt reading
-belong to the existing attempt owner. Both discovery and bounded cohorts bind
-it directly, without predecessor forwarding functions. F-only and ordered
-dependent-R discovery retain distinct schemas, process accounting,
-positive-parent joins and stopping semantics. Equal proposal bytes cannot
-substitute another attempt's verification. Recorded reading checks complete
-archive membership and receipt structure; it does not recreate a verification
-capability or prove stored mathematics.
-Complete old/new construction, verification and record differentials pass in
-`discovery-record-owner-HrfX0l`; the historical 34/71-file results reopen
-unchanged without algebra, retaining their existing Git-metadata check.
-Affected native, discovery, identity and cohort consumers were qualified at
-`f9b057f4`. Detailed timings and retired-source deltas belong to the task
-ledger. These are bounded owner consolidations, not whole-repository
-contraction or solver speedups; their workers and watchers have ended.
+The frozen cohort's search, topology and identity phases belong to its
+existing executor, not a generic phase/error layer. Rank-four recovery reuses
+only a complete validated ring under its existing matching boundary; fresh
+C4/C5, captured production callpoints and atomic SP2 remain. The test-only
+observation producer, unused aliases and duplicate binding inventories are
+removed. Complete cohort, conservative resume, low-rank and publication
+controls pass in `ring-resume-cut-iUf4FA` and
+`batch-validation-cut-Tp4S13`. These are control/closure qualifications, not
+new rank-four algebra or a complete ten-ring result.
 
-The rank-four whole-ring resume boundary at `b5a999f6` removes its test-only
-observation-result producer, unused implementation aliases and duplicate
-binding inventories. The actual prepare/run/publish bodies, complete-ring
-reuse, fresh C4/C5 and atomic SP2 publication are unchanged. Tests consume
-prepublication state directly and compare complete values, not an extra
-observation hash. Public-route, adapter, default-argument and constant
-substitutions remain rejected before execution.
-All 322 old/new synthetic control files agree byte-for-byte and the old tree
-is unchanged. Static comparison preserves 45 retained top-level owners and
-six execution/publication bodies. Frozen resume, rank-3/4 cohort and rank-2
-controls pass in 7.27, 27.69 and 7.06 seconds, with zero swaps and less than
-90 MB measured peak RSS per stage. This is control/closure qualification, not
-new rank-four algebra or a complete ten-ring scientific result. The final
-launcher retains the configured executable and points its project at the
-frozen checkout; earlier launch-configuration failures did not alter tests.
-Logs are in `ring-resume-cut-iUf4FA`. At that checkpoint all executable sources
-and Julia dependency files matched the frozen Python qualification. The G0/G1 run
-deferred during the Z13 resource spike now passes on the same `b5a999f6`
-source: 253.58 seconds, peak RSS 2,896,052,224 bytes, zero swaps. It is not
-a new rank-four search or a Z13 verifier qualification. Production removes
-105 lines, tests add nine, net minus 96; no new
-module, persisted schema, runtime cache or completed-data lock is introduced.
+The v1 runtime body belongs to `autotqft.backends.exact_runtime`; its flat
+duplicate is removed. One real observation supplies the persistent verifier's
+separately bound primary and dependent-R contexts. Fresh and historical
+validation retain distinct Python/host checks. The batch validator consumes
+original one-shot/persistent formats directly, with complete per-item
+accounting, strict integer occurrence counts and distinct poisoning semantics.
+The watcher accepts ordinary terminal JSON alongside strictly checked
+operational events. None of these changes adds a schema, cross-process cache,
+partial-state resume or completed-data lock.
 
-The subsequent watcher correction distinguishes a plain JSON terminal summary
-from an operational event. The actual cancelled Z13 log reopens all 3,150
-progress events without treating its failure receipt as malformed progress.
-Prefixed, partially declared, wrong-schema and authority-bearing events stay
-strictly checked. Focused parser/stream controls pass; this adds five production
-and 17 test lines, not a mathematical route or a new logging framework.
+Dependent-R receipt and full artifact assembly have one owner in
+`BraidedChildExecution`, used directly by standalone, one-shot batch and
+persistent callers. Their snapshots, runtime/route flags, parent joins and
+native kernel validation remain distinct. The duplicate batch assembler is
+removed. Complete consumers, all 57 synthetic result/artifact comparisons,
+historical C2 reading and frozen G0/G1 qualify `e2eafde8`; details remain in
+`child-result-owner-gFDYzH` and the ledger.
 
-The v1 runtime body now has one owner, `autotqft.backends.exact_runtime`.
-At `691d6bfe`, the 309-line flat duplicate is removed, all current consumers
-bind the shared owner directly, and the whole cut removes 270 executable lines
-net without a forwarding module. Fresh and recorded validation retain their
-different Python/host semantics and the same pinned-kernel checks. One actual
-runtime probe supplies the persistent verifier's separately bound primary and
-dependent-R records; it is not a shared mathematical verdict or independent
-execution. No schema, across-process cache or completed-data lock is added.
-All 56 before/after complete runtime documents are byte-identical, with 14
-matching live/recorded rejection controls. The completed C2 result reopens
-without any process launch; all 30 files remain unchanged. Runtime v1/v2/v3,
-persistent and one-shot full F/R consumers, conservative whole-ring resume,
-and rank-3/4 cohort controls pass in `structured-verifier-Zf9EiX`.
-The initial cohort test snapshot lacked existing ring data and failed before
-execution; the complete snapshot passes without changing tests or data.
-Frozen G0/G1 passes on the same `691d6bfe` sources in
-`runtime-owner-gate-aidjDn`: 258.64 seconds, peak RSS 2,791,587,840 bytes,
-zero swaps. Its worker and watcher have ended; the clean temporary gate
-worktree is removed, with its logs retained and its source recoverable from
-that commit. The active science worktree is unchanged.
-This is one whole-owner contraction, not completion of the repository refactor.
+General equation producers mark only genuinely timed observations with the
+existing already-paced hint. This removes the double backoff without changing
+untimed throttling, wire fields, predicates or arithmetic. The discriminating
+old/new controls, all 700 verifier/progress assertions and final G0/G1 qualify
+`70784ec4`; its frozen gate passes in 285.57 seconds, peak RSS 3,125,444,608
+bytes, zero swaps. This fix does not hot-patch the active science copy.
 
-The batch validator now consumes the original one-shot or persistent format
-directly, without converting persistent results into synthetic one-shot
-diagnostics. Both existing formats, full per-item F/R accounting and distinct
-poisoning behavior remain. Boolean occurrence counts are now rejected before
-equality with integer counts. `f71ca44b` removes the conversion/validation
-adapter; `7095fdbf` moves the frozen cohort's three actual phases into its
-existing executor, removing the generic forwarding layer and duplicate error
-hierarchy. All 49 cohort methods remain, with 46 method bodies unchanged.
-Together these cuts remove 134 executable lines net, with no new file, schema,
-mathematical kernel, recovery format or completed-data lock.
-In `batch-validation-cut-Tp4S13`, six transport-shaped controls give 159 matching
-complete-document or rejection comparisons, with 12 strengthened Boolean-count
-controls and 12 retained float rejections. These use recorded kernel bytes and
-synthetic envelopes, not fresh category evidence. Complete persistent and
-one-shot F/R tests pass in 59.05 and 280.19 seconds, each below 1.81 GB peak RSS.
-After the cohort cut, rank-3/4, whole-ring resume, low-rank and atomic-SP2
-controls pass in 27.06, 7.33, 6.83 and 0.29 seconds; all report zero swaps.
-The initial test launch failed during working-directory-dependent environment
-initialization, before testing; the corrected launcher passed. Frozen G0/G1
-passes on `7095fdbf` in 252.65 seconds, peak RSS 3,107,848,192 bytes, zero swaps.
-Its worker/watcher ended and the clean temporary gate worktree is removed;
-logs remain and source is recoverable from that commit. The active Z13 copy
-is unchanged.
+At `bfd84c6c`, complete scalar/matrix C7 result assembly belongs to the existing
+pair owner, using the existing `ReceiptEvidence` container. The duplicate pair
+container and matrix assembler are removed. Both exact kernels, outcome
+mappings, proposition/route profiles and snapshots remain distinct. Shared
+bytes carry no pair authority: handoff still checks the exact pair, full
+parent/family membership and actual kernel. No new file, schema, forwarding
+wrapper, live-to-flat dependency or completed-data lock is introduced.
+Production removes 93 lines; 45 regression lines leave a net 48-line cut,
+not completion of whole-repository contraction.
+Complete scalar, matrix and pair/partition/archive controls pass in 14.51,
+94.60 and 171.83 seconds. Ten complete result assemblies on observed kernels
+and 18 synthetic nonterminal assemblies agree byte-for-byte with the
+predecessor. This is assembly qualification, not independent mathematics.
+The historical C2 proof reopens without process launch and all 26 proof files
+remain unchanged. Combined controls take 282.14 seconds, peak RSS
+2,136,424,448 bytes, zero swaps, in `pair-evidence-cut-rNjl4G`.
+Actual retained equivalent and distinct pairs give identical historical/direct
+handoffs. The mixed public/historical Z5 partition reopens without algebra or
+current-source access; all 194 retained files are unchanged. The full historical
+check takes 78.47 seconds, peak RSS 1,910,276,096 bytes, zero swaps. Final frozen
+G0/G1 passes on the same commit in 261.47 seconds, peak RSS 3,095,429,120 bytes,
+zero swaps. Its worker/watcher ended and clean temporary gate worktree is
+removed; logs remain and source is recoverable from the commit.
+
+Detailed prior cut, failure, timing and differential records remain in the
+[task ledger](tasks/ledger.jsonl); the live [architecture](docs/ARCHITECTURE.md)
+owns the resulting boundaries. The full Z13 verifier remains active and
+immutable; the separate base-simplification experiment is stopped as described
+below, with its source and logs retained.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -1257,17 +1267,65 @@ all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
 3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
 53 exact isometry certificates and no determinants. The full pentagon stage
 is active: its first internal report checks 2,093,524 of 8,915,426 predicates
-after 907.58 seconds; the next reaches 2,155,072 after 1,808.68 seconds.
-That is 24.2% of equations, with only 61,548 additional predicates in the
-second approximately 15-minute window. This is not an elapsed-time fraction
-or ETA; the earlier aggregate rate is not representative of the slower blocks.
+after 907.58 seconds; the latest reaches 3,194,252 after 16,319.40 seconds.
+That is 35.8% of equations. Earlier slow 15-minute windows add 61,548
+predicates each; the latest published interval adds 129,340 in 1,816.01 seconds.
+The frozen run retains the old double-pacing behavior: later published
+observations can be about 30 minutes apart.
+This is not an elapsed-time fraction or ETA;
+the earlier aggregate rate is not representative of the slower blocks.
 One-second samples during associator and pentagon work
 locate substantial cost in native number-field multiplication and polynomial
 remainder, not field rediscovery; they are samples, not a whole-run profile or
-speedup. A next arithmetic comparison should cover a complete selected slow
-block with the same exact inputs and denominator; it must not relabel that
-benchmark as complete category verification.
-The run does not produce a Python verification receipt yet.
+speedup. Independent integer fusion-path accounting reproduces the full
+denominator: 2,058,589 predicates have other outer inputs, each of the 13
+four-rho/group-output blocks has 33,124, and the final four-rho/rho-output
+block has 6,426,225. The latest reported coordinate has entered that largest
+block; this transition supplies no time forecast or complete verdict.
+A separate comparison in `z13-relative-block-s3dQ82`, immutable `c90142ca`,
+targeted all 33,124 LHS/RHS values for output g0 before and after base-field
+simplification and coefficientwise transport of the relative extension.
+It reuses [Hecke's exact field isomorphism](https://docs.hecke.thofma.com/v0.39/manual/number_fields/fields),
+with faithful embedding and every input/conjugate rechecked, rather than
+implementing a new arithmetic engine. All 576 arbitrary small-block values
+and inert-observer controls pass in 7.11 seconds, peak RSS 953,532,416 bytes,
+zero swaps. Target preparation returns all 229 exact images in 795.70 seconds;
+the complete 33,124-pair arithmetic baseline returns in 519.0081 seconds.
+The degree-96 base simplification and all 229 coefficient/conjugate transports
+then pass their exact irreducibility, embedding and backward-image checks.
+The new defining polynomial is integral monic with maximum coefficient height
+50 decimal digits, versus the original nonintegral-monic 54 digits. However,
+the actual input coordinate height grows from 389 to 2,878 digits.
+The new arithmetic reaches only 1,669 of 33,124 pairs in 545.6729 seconds,
+already exceeding the original complete block. This rejects the candidate
+for the observed block-cost objective; it is not a universal backend result
+or a mathematical refutation. The reproducible experiment is stopped at this
+decision point. Whole process time is 11,990.06 seconds, maximum RSS
+12,758,745,088 bytes, zero swaps; it was not stopped for exceeding the memory
+budget. Worker and watcher have ended. Source, full logs and native samples
+remain; there is no unchanged restart or canonical cutover.
+The block driver collects both sides before its final comparison: that full
+comparison did not run, so neither complete LHS/RHS equality nor a new
+category verdict follows. Native preparation samples show maximal-order HNF
+and number-field arithmetic, not a whole-run profile. The full ordinary Z13
+verifier continues unchanged. A simpler field polynomial alone was not a
+useful proxy for this workload's coefficient and operation cost.
+A subsequent exact-support audit in `z13-prefix-audit-f6djK97U` identifies
+repeated s2 contractions across l: neither prefix factor depends on l, but
+the current row cache is rebuilt inside that loop. Complete support accounting
+reproduces the 33,124-predicate g0 block and 6,426,225-predicate rho block.
+Proposed cross-l row reuse reduces their prefix nonzero-product counts from
+118,976 to 57,460 and 2,374,957 to 1,203,956 respectively, without increasing
+the maximum cached values per row (182 and 2,366). These are exact structural
+operation counts, not measured arithmetic times, peak RSS, complete equality
+qualification or a whole-verifier speedup. The audit takes 0.25 seconds,
+maximum RSS 103,350,272 bytes, and performs no number-field arithmetic.
+A direct traversal of all 33,124 g0 predicates independently cross-checks
+the factored counts in 0.66 seconds, with no coefficient arithmetic or verdict.
+No native loop or active worker is changed. A bounded complete-block comparison
+must still preserve every coordinate/value, invalid-input and observer-failure
+behavior; changing traversal order also requires review of first-counterexample
+and progress semantics. The run does not produce a Python verification receipt yet.
 The first launcher failed before algebra on an incorrect local source path;
 the corrected launch reads the existing completed source/N/F. The original
 complete N/F is unchanged, no partial arithmetic is resumed, and the old
@@ -1490,7 +1548,17 @@ manifest/run/resume wrapper and level-specific replay adapter after their three
 focused controls pass. Git and the immutable external result roots retain the
 historical computation. The general A1 constructor and independent formula
 replay remain, as does the complete verified R4_005 level-7 even-subcategory
-path. No release, product, admission, identity, or census authority follows
+path. Its ring-specific proposal wrapper is retired;
+the existing focused test now calls the general constructor, full-subcategory
+enumerator, ordinary verifier, independent C6 and complete scalar identity
+owners directly. Pre/post complete controls pass in 71.27/75.94 seconds with
+zero swaps. The entire parent, target, subring/map output and N/F/R are
+byte-identical, and both SP2 identities and independent C6 remain positive.
+Frozen G0/G1 also passes in 298.83 seconds, maximum RSS 3,101,949,952 bytes,
+zero swaps. The bounded worker and watcher have ended. The
+[wrapper-retirement review](docs/reports/r4-a1-wrapper-retirement-2026-09-09.md)
+states the historical-proposal and current scientific boundaries.
+No release, product, admission, identity, or census authority follows
 from the historical levels-5-through-13 result.
 
 ### Z14 and external sources

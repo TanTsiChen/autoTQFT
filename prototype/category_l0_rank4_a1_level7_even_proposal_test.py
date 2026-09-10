@@ -1,10 +1,15 @@
-"""Complete focused A1-even proposal-to-identity control for R4_005."""
+"""Complete R4_005 A1-even control through the existing general owners."""
 
+import copy
+import hashlib
 import os
 
 import canonical_identity as CI
-import category_l0_rank4_a1_level7_even_proposal as ROUTE
+import causal_discovery_bounded_multi_n_runner_core as COHORT
+import scalar_fusion_subcategory_proposal as SUBCATEGORY
+import symmetry_a1_s1 as A1
 from autotqft.identity import complete_scalar as IDENTITY
+from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import independent_scalar_c6 as C6
 import solver_verifier_contract as CONTRACT
 
@@ -14,7 +19,7 @@ def _must_fail(action):
         action()
     except (TypeError, ValueError):
         return
-    raise AssertionError("invalid retained R4_005 proposal closure was accepted")
+    raise AssertionError("invalid complete R4_005 subcategory output was accepted")
 
 
 def main():
@@ -25,61 +30,68 @@ def main():
             "category_l0_rank4_a1_level7_even_proposal_test=UNRUN "
             "exact Julia runtime unavailable")
         return
-    result = ROUTE.propose(source_mode="source_blind_discovery")
-    batch = result["proposal_batch"]
-    request = batch.request
-    bundle = batch.bundle
-    CONTRACT.validate_solver_request(request)
-    CONTRACT.validate_solver_proposal_bundle(bundle, request)
-    assert request["body"]["solver_route_profile"] == ROUTE.ROUTE
-    assert request["body"]["query_kind"] == "complete_partial_presentation"
-    assert request["body"]["exact_coordinate_domain"] == (
-        request["body"]["input_artifacts"][0])
-    assert bundle["body"]["scientific_verdict"] == "NONE"
-    assert bundle["body"]["materialization_accounting"] == {
-        "raw_engine_candidates_seen": 1,
-        "complete_presentations_materialized": 1,
-        "distinct_complete_presentations": 1,
-        "emitted_distinct_proposals": 1,
-        "byte_duplicate_materializations": 0,
-        "all_raw_candidate_dispositions_accounted": True,
-        "all_materialized_complete_presentations_accounted": True,
+    # A fixed scientific control needs no ring-specific production wrapper.
+    # The N-only target is frozen independently of the source-blind A1 parent.
+    cohort = COHORT.BoundedCohortRunner(4).load_cohort()
+    assert cohort["ring_count"] == 10
+    targets = [row for row in cohort["rings"] if row["ring_id"] == "R4_005"]
+    assert len(targets) == 1 and targets[0]["cohort_ordinal"] == 5
+    target = targets[0]["input_spec"]
+    assert target["labels"] == ["1", "2", "3", "4"] and target["unit"] == "1"
+    assert not target["F"] and not target["R"]
+    parent = A1.generate_primary(7)["spec"]
+    assert parent["labels"] == [str(index) for index in range(8)]
+    assert parent["unit"] == "0" and parent["ring"] == "A1-level-7-fusion-ring"
+    output = SUBCATEGORY.enumerate_proposals(parent, target)
+    assert output["parent_fusion_subring_count"] == 4
+    assert output["target_rank"] == 4 and output["rank_matched_subring_count"] == 1
+    assert output["accounting"] == {
+        "every_parent_fusion_subring_enumerated": True,
+        "every_target_rank_subring_classified_by_complete_fibre": True,
+        "raw_embedding_count": 1, "complete_presentations_materialized": 1,
     }
-    assert len(batch.proposal_ids) == 1
-    reference, raw = batch.proposal(batch.proposal_ids[0])
-    spec = CI.loads_exact_json(raw.decode("utf-8"))
-    assert spec["ring"] == ROUTE.RING_ID
+    assert len(output["proposals"]) == 1
+    proposal = output["proposals"][0]
+    assert proposal["source_subset"] == ["0", "2", "4", "6"]
+    assert proposal["source_to_target"] == [
+        {"source_label": "0", "target_label": "1"},
+        {"source_label": "2", "target_label": "4"},
+        {"source_label": "4", "target_label": "3"},
+        {"source_label": "6", "target_label": "2"},
+    ]
+    spec = proposal["spec"]
+    assert spec["ring"] == "R4_005" and spec["N"] == target["N"]
     assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
         30, 335, 23)
-    output = result["subcategory_output"]
+    assert proposal["coordinate_counts"] == {"N": 30, "F": 335, "R": 23}
+    assert output["scientific_verdict"] == proposal["scientific_verdict"] == "NONE"
     assert output["parent_structure_primary_independent_equal"] is True
     assert output["subrings"][0]["complete_isomorphism_fibre"][
         "primary_independent_exact_fibre_equal"] is True
-    assert output["proposals"][0]["source_to_target"] == (
-        ROUTE.EXPECTED_SOURCE_TO_TARGET)
     assert all(value is False for value in output["authorities"].values())
 
-    references, resolver = ROUTE.proposal_artifact_state(result)
-    original_generate = ROUTE.A1.generate_primary
-    ROUTE.A1.generate_primary = lambda *_args, **_kwargs: (_ for _ in ()).throw(
-        AssertionError("durable proposal replay invoked Julia"))
+    # Reopen the generic derivation from complete supplied bytes, not by
+    # regenerating the A1 parent or keeping an obsolete proposal archive API.
+    original_generate = A1.generate_primary
+    A1.generate_primary = lambda *_args, **_kwargs: (_ for _ in ()).throw(
+        AssertionError("subcategory output replay regenerated the parent"))
     try:
-        replayed = ROUTE.replay_artifact_closure(references, resolver)
+        assert SUBCATEGORY.validate_output(output, parent, target) == output
+        forged = copy.deepcopy(output)
+        forged["proposals"][0]["spec"]["R"].pop(next(iter(spec["R"])))
+        _must_fail(lambda: SUBCATEGORY.validate_output(forged, parent, target))
+        forged = copy.deepcopy(output)
+        forged["proposals"][0]["source_to_target"][1]["target_label"] = "3"
+        _must_fail(lambda: SUBCATEGORY.validate_output(forged, parent, target))
     finally:
-        ROUTE.A1.generate_primary = original_generate
-    replayed_references, replayed_resolver = ROUTE.proposal_artifact_state(
-        replayed)
-    assert replayed_references == references
-    assert replayed_resolver == resolver
-    _must_fail(lambda: ROUTE.replay_artifact_closure(
-        references[:-1], {
-            reference["artifact_id"]: resolver[reference["artifact_id"]]
-            for reference in references[:-1]}))
-    damaged = dict(resolver)
-    damaged[references[0]["artifact_id"]] += b"\n"
-    _must_fail(lambda: ROUTE.replay_artifact_closure(references, damaged))
+        A1.generate_primary = original_generate
 
-    execution = ROUTE.verify_one(result)
+    raw = CI.canonical_bytes(spec)
+    reference = CONTRACT.artifact_reference(
+        "r4-a1-even-control-sha256-" + hashlib.sha256(raw).hexdigest(),
+        "spec@v3", raw)
+    execution = OBJECT.execute_closed_presentation(
+        reference, raw, "braided_fusion_category")
     receipt = execution.receipt
     assert receipt["body"]["outcome"] == "PROVED"
     assert receipt["body"]["verifier_role"] == "primary_exact"
@@ -130,7 +142,7 @@ def main():
     print(
         "category_l0_rank4_a1_level7_even_proposal_test=PASS "
         "R4_005=A1_7_even mapping=0:1,2:4,4:3,6:2 "
-        "N/F/R=30/335/23 byte_replay_without_julia=PASS "
+        "N/F/R=30/335/23 complete_subcategory_replay_without_julia=PASS "
         "ordinary_exact_braided_verdict=PROVED independent_c6=PROVED "
         "exact_sp2_identity=PASS")
 

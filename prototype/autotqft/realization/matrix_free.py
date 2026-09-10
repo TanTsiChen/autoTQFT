@@ -178,15 +178,23 @@ class Hamiltonian(LinearOperator):
         self.hermiticity = hermiticity
         self.calls = self.columns = self.maximum_columns = 0
         self.action_seconds = 0.0
+        # A sufficient exact test, before floating conversion. Unknown or
+        # cancelling complex products keep the complex path. This changes the
+        # scalar arithmetic, never the physical basis or its multiplicities.
+        real = all(c.is_real is True and all(x.is_real is True for _, m in key for x in m)
+                   for key, c in terms.items())
+        dtype = np.dtype(np.float64 if real else np.complex128)
         numeric, cache = [], {}
         self.conversion_error = self.norm_bound = 0.0
         for key, exact_coefficient in terms.items():
             coefficient, coefficient_error = _number(exact_coefficient)
+            if real:
+                coefficient = coefficient.real
             factors, scale, error = [], abs(coefficient), coefficient_error
             for axis, exact_matrix in key:
                 if exact_matrix not in cache:
                     pairs = [_number(x) for x in exact_matrix]
-                    matrix = np.array([x for x, _ in pairs], dtype=np.complex128).reshape(exact_matrix.shape)
+                    matrix = np.array([x.real if real else x for x, _ in pairs], dtype=dtype).reshape(exact_matrix.shape)
                     matrix.setflags(write=False)
                     cache[exact_matrix] = matrix, math.hypot(*(e for _, e in pairs))
                 matrix, local_error = cache[exact_matrix]
@@ -242,13 +250,15 @@ class Hamiltonian(LinearOperator):
                 self.pauli_groups.setdefault(flip, []).append((sign, phase))
             else:
                 self.generic_terms.append(term)
-        super().__init__(dtype=np.dtype(np.complex128), shape=(model.dimension, model.dimension))
+        super().__init__(dtype=dtype, shape=(model.dimension, model.dimension))
 
     def statistics(self):
         return {"representation": "matrix_free_local_products", "global_matrix_materialized": False,
                 "tensor_terms": len(self.terms), "monomial_terms": sum(m is not None for _, _, m in self.terms),
                 "pauli_permutation_groups": len(self.pauli_groups),
                 "action_groups": len(self.pauli_groups) + len(self.generic_terms),
+                "scalar_dtype": self.dtype.name,
+                "real_arithmetic_evidence": "exact_real_local_products" if self.dtype.kind == "f" else None,
                 "local_matrix_bytes": self.local_matrix_bytes, "chunk_rows": self.chunk_rows,
                 "action_calls": self.calls, "action_columns": self.columns,
                 "maximum_block_columns": self.maximum_columns, "action_seconds": self.action_seconds,
@@ -262,8 +272,30 @@ class Hamiltonian(LinearOperator):
     def _adjoint(self):
         return self
 
+    def diagonal(self):
+        """Full numeric diagonal for iterative scaling, without global H.
+
+        Exact Hermiticity makes the diagonal real. Its floating real part is
+        an approximate preconditioner input, never an eigenvalue lower bound.
+        """
+        result = np.zeros(self.shape[0])
+        for start in range(0, self.shape[0], self.chunk_rows):
+            end = min(self.shape[0], start+self.chunk_rows)
+            rows = np.arange(start, end, dtype=np.int64)
+            for coefficient, factors, _ in self.terms:
+                values = np.full(end-start, coefficient, dtype=self.dtype)
+                for axis, matrix in factors:
+                    local = (rows//self.strides[axis]) % self.dimensions[axis]
+                    values *= matrix[local, local]
+                result[start:end] += values.real
+        if not np.all(np.isfinite(result)):
+            raise FloatingPointError("Nonfinite preconditioning diagonal.")
+        return result
+
     def _matmat(self, vectors):
-        vectors = np.asarray(vectors, dtype=np.complex128)
+        vectors = np.asarray(vectors)
+        dtype = np.result_type(self.dtype, vectors.dtype)
+        vectors = np.asarray(vectors, dtype=dtype if dtype.kind in "fc" else np.complex128)
         if vectors.ndim != 2 or vectors.shape[0] != self.shape[0] or not np.all(np.isfinite(vectors)):
             raise ValueError("Expected finite full-product-basis vector columns.")
         columns = vectors.shape[1]
@@ -284,7 +316,7 @@ class Hamiltonian(LinearOperator):
                 for start in range(0, self.shape[0], self.chunk_rows):
                     end = min(self.shape[0], start + self.chunk_rows)
                     rows = np.arange(start, end, dtype=np.int64)
-                    values = np.zeros(end-start, dtype=np.complex128)
+                    values = np.zeros(end-start, dtype=self.dtype)
                     for sign, coefficient in strings:
                         if sign:
                             parity = np.bitwise_count(rows & sign) & 1
@@ -302,7 +334,7 @@ class Hamiltonian(LinearOperator):
                         end = min(self.shape[0], start + self.chunk_rows)
                         rows = np.arange(start, end, dtype=np.int64)
                         source = rows.copy()
-                        values = np.full(end - start, coefficient, dtype=np.complex128)
+                        values = np.full(end - start, coefficient, dtype=self.dtype)
                         for axis, local_columns, elements in monomial:
                             local_rows = (rows // self.strides[axis]) % self.dimensions[axis]
                             source += (local_columns[local_rows] - local_rows) * self.strides[axis]

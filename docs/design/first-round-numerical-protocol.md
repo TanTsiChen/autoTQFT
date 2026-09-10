@@ -262,6 +262,103 @@ index. Skipping a comparison or invoking a fallback does not shift later
 starts. This preserves reproducibility of the allocation, not a guarantee of
 convergence for every seed.
 
+Exact real local products permit real native workspaces; complex products or
+unknown exact reality keep complex arithmetic. Complex input vectors remain
+supported by either action. The public state archive retains complex columns.
+This changes arithmetic storage, not the physical tensor-product space.
+
+For an adaptive finite qubit input of dimension at least 4,096, an optional
+positive reference inverse may accelerate these same kernels. Exact rational
+Pauli coefficients and their binary centralizer define a Clifford change of
+basis. The reference must admit complete enumeration within 4,096 blocks of at
+most 256 states each. If necessary, whole groups of the smallest absolute
+coefficients are omitted from the reference, with their exact absolute sum
+accounted as a perturbation norm bound. The sum must not exceed one sixteenth
+of the smallest retained coefficient. These are logged acceleration limits;
+failure to satisfy them says nothing about the physical spectrum.
+
+Every block is diagonalized and represented in the inverse. Positive weights
+use a shift below the numerical reference minimum; this shift is not a
+physical lower spectral bound. The real path uses the real symmetric part of
+the positive Hermitian inverse. At most one quarter of the solver allocation
+is available for preparation, with persistent bases and action workspace
+included in subsequent preflights. Internal block counters expose completion
+and failure. No sector, weak physical term, state, or multiplicity is removed
+from the actual Hamiltonian. Its original residual and subspace checks remain
+mandatory. Reference eigenvalues do not supply spectral coverage evidence.
+When this acceleration is unavailable, continuation may use positive shifted
+diagonal scaling if every denominator is safely positive. Otherwise the
+ordinary unpreconditioned kernel remains available. Measured setup and action
+costs belong to the numerical result.
+
+When requested exact commuting-reference counts do not separate an interval,
+`pauli_block_counts` can independently verify threshold counts using the
+complete reference blocks already prepared for acceleration. Reference
+eigenvalues only propose intervals and reference eigenvectors only propose
+fixed-point integer coordinates `Q`. For each exact rational block `A/d`, the
+checker constructs `G = Q* Q` and `B = Q* A Q` exactly. Strict positive
+diagonal dominance of `G` proves that `Q` is invertible. At rational threshold
+`theta = p/q` for the integer block, it checks
+
+```text
+abs(q B_ii - p G_ii) > q sum(j != i, abs(B_ij))
+                         + abs(p) sum(j != i, abs(G_ij)).
+```
+
+Complex off-diagonal moduli use the conservative exact sum of absolute real
+and imaginary numerators. Strict dominance throughout removal of the
+off-diagonal part preserves inertia; Sylvester congruence then counts the
+original block's eigenvalues below `theta`. No floating orthogonality or
+residual estimate supplies this count. The complete physical count is the sum
+over **every** block. To establish physical edges `a < b` with exactly `q`
+states below them, the checker verifies the reference count `q` at both
+`a - delta` and `b + delta`, where `delta` is the exact omitted-term norm bound.
+The physical interval count, empty separating interval and positive gap bound
+then follow from the Hermitian perturbation inequality. They do not identify
+an exact ground-state degeneracy within that interval.
+
+The integer kernel splits products into 13-bit limbs. Before each binary64
+dot product, a bound on the sum of absolute products is strictly below
+`2^52`; every multiplication and partial sum is therefore an exactly
+representable integer under the qualified IEEE binary64 operations. Signed
+integer reconstruction and row sums have separate overflow guards. Quantized
+coordinates use at most 28 fractional bits, reduced for large integer block
+coefficients; the exact verifier checks whatever coordinates were proposed.
+An out-of-range product, noninvertible basis, nonstrict inequality, incomplete
+block denominator or budget failure supplies no positive interval. The
+existing archive records this distinct method and its two complete threshold
+counts; the later physical Ritz-frame join retains its separate numerical
+leakage and orthogonality limitations. Reopening validates that scope without
+recomputing or upgrading the original count.
+
+For completeness, the local dominance argument takes a largest-magnitude
+component of a hypothetical null vector: its diagonal equation contradicts
+the strict row inequality. This holds throughout scaling the off-diagonal
+entries from zero to their final values, so no Hermitian eigenvalue crosses
+zero. Congruence preserves the dimension of a maximal subspace on which the
+quadratic form is negative, since an invertible `Q` maps such subspaces
+bijectively. This also applies to complex Hermitian forms.
+
+A verified lowest interval raises the **initial** requested width to cover its
+count, the exterior allocation and the study's minimum. The existing doubling
+ladder supplies the preferred width. Its complete workspace must fit; otherwise
+the policy tries the exact count floor, then the configured diagnostic start.
+State and method ceilings remain enforced. Configured, preferred and effective
+counts are recorded separately. This avoids known insufficient starts without
+accepting reference vectors or increasing the user's resource budget.
+
+Pair convergence and counted-subspace convergence are distinct requirements.
+If the first counted band fits but its residual/separation leakage exceeds
+`subspace_tolerance`, the adaptive solver first refines the same full working
+block within its existing continuation and residual-search allocation. The
+positive exact separating-gap lower bound supplies a stricter numerical target,
+`subspace_tolerance * gap_lower / (4*sqrt(q)) - conversion_error`, when positive.
+It never relaxes the original pair tolerance. The actual physical residuals
+and count join decide success, irrespective of native termination. A failed
+refinement retains the best earlier complete pair frame as diagnostics and
+leaves the counted subspace unresolved. Identical biased results across starts
+or expanded blocks cannot override that unresolved precision requirement.
+
 Candidates have separate returned-pair, subspace, exterior and coverage
 evidence. Independent starts compare each whole q-dimensional subspace and
 its nearby exterior energies. Expanded blocks compare the same prefixes.
@@ -349,7 +446,12 @@ The complete derivation, adversarial cases and fixed-input costs belong to the
 An independently counted finite interval, joined to a checked and stable
 returned subspace, can instead close that interval without the empirical
 challenge. This stronger but restricted branch preserves the observation floor
-and required exterior levels. It cannot override a count conflict.
+and required exterior levels. Independent starts must still agree; a separate
+expanded-block comparison is unnecessary for this already counted boundary.
+The archive's `counted_interval_stop_rule` records this alternative explicitly,
+without claiming that an unperformed expansion passed. It cannot override a
+count conflict or an unresolved counted-subspace precision check. Old records
+retain their original rule and are not upgraded on read.
 Eligible empirical probes are restricted to the checked prefix or such a
 counted interval. The search never elects a unique manifold dimension; physical
 near-degeneracy and useful energy ranges still require the blind study's
@@ -460,6 +562,68 @@ boundary changes and new surface constructions require a subsequent declared
 study. There is no automatic torus/sphere or higher-genus conversion. The
 [existing gap and genus requirements](realization-protocol.md#low-energy-spectrum-geometry-and-scaling)
 still govern the scientific interpretation.
+
+### Coverage-limited finite-size gap assessment
+
+`low_energy_run assess` first reopens the original bound state archive and
+then writes a separate numerical assessment. A returned exterior Ritz level
+alone cannot justify a lower gap estimate: an unobserved excitation may lie
+between it and the retained subspace. A successful complement challenge at a
+smaller threshold likewise does not cover that entire apparent gap.
+
+The assessment retains every returned prefix. It reports splitting and
+adjacent Ritz-gap estimates separately from the coverage-limited gap
+interval. For residual columns `R`, orthogonality defect `d < 1` and returned
+energy span `s`, polar orthonormalization gives the collective correction
+radius estimate
+
+```text
+root = sqrt(1 - d)
+rho = 2 (||R||_F / root + s sqrt(1 + d) d / (root (1 + root)))
+      + coefficient_conversion_estimate
+```
+
+The construction makes the complete returned frame invariant under a
+Hermitian perturbation; it does not identify its ordered indices. Residuals
+are combined across the frame, rather than using only the two adjacent
+columns. A difference includes two such radii and a subtraction allowance.
+For an empirically supported prefix, the lower gap is limited by the smaller
+of the next returned energy and the independently checked complementary
+lower estimate. Complete counted-subspace evidence can instead justify an
+interior ordered gap or its explicitly counted exterior bound. Missing
+coverage gives a zero lower estimate; missing spectral-prefix support or an absent
+exterior level gives an unavailable gap. Conflicting evidence is rejected.
+If a counted terminal subspace has an exterior lower bound but no returned
+exterior level, the assessment retains that one-sided lower estimate and
+leaves the two-sided interval unavailable.
+The report separates `spectral_prefix_supported` from `subspace_supported`.
+Counting and checking a complete band also supports its interior ordered
+energies, but small internal gaps can amplify eigenvector rotations. Each
+smaller state subspace needs its own count/leakage or empirical stability
+evidence. An interior positive gap therefore does not automatically qualify
+those vectors for observables. Historical whole-window records without
+per-prefix evidence retain unresolved prefix support when assessed today.
+All intervals remain conditional numerical estimates, not certified floating
+arithmetic enclosures or phase evidence.
+
+The shared `first_round.screen`, compact guide and `size_comparison` carry
+these per-prefix records as `gap_assessment`. Returned adjacent Ritz gaps
+remain separately named diagnostics. A supported terminal prefix is included
+in the size series even when no exterior vector was returned and it was not
+selected as a diagnostic candidate. Its one-sided gap evidence neither elects
+a GSD nor authorizes local or entanglement probes. The numerical policy's
+existing state and observation requirements still apply. Historical study
+reports remain unchanged; this receiving view does not rewrite their analysis.
+
+`spectral_window.interval_change` compares intervals only after the consumer
+has justified matching physical definitions, units and geometry families.
+Disjoint intervals can resolve a sampled increase or decrease. Overlap means
+an unresolved change, never a plateau. Splitting and exterior gaps must be
+compared separately; no ratio trend, two-size difference, narrow strip or
+mixed-parity collection establishes a thermodynamic gap. The complete-spectrum
+ED controls include hidden nearest excitations with `1/L` gaps behind an
+apparently constant returned gap, overlapping errors, large scalar origins,
+unresolved tiny energy scales and nested multiplets.
 
 ## Scientific size requirements and the current consumer gap
 

@@ -230,14 +230,18 @@ def screen(summary, policy, *, allow_empirical=False):
     from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
     if summary.get("method") in MATRIX_FREE_METHODS:
         from autotqft.realization.low_energy import empirical_prefixes
+        from autotqft.realization.spectral_window import gap_report
         passed = quality["status"] == "passed_returned_pair_checks"
         if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
             raise ValueError("Matrix-free observations cannot claim indexed coverage.")
         rows = empirical_prefixes(summary, ratio_limit=ratio_limit) if passed else []
+        gaps = gap_report(summary)
+        by_q = {row["q"]: row for row in gaps["prefixes"]}
         stable = any(row["empirical_eligible"] for row in rows)
         for row in rows:
             row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
-                       probe_allocation=bool(allow_empirical and row["empirical_eligible"]))
+                       probe_allocation=bool(allow_empirical and row["empirical_eligible"]),
+                       gap_assessment=by_q[row["q"]])
         return {"status": "partial_spectrum" if passed else "failed_returned_pair_checks",
                 "policy": deepcopy(policy), "prefixes": rows,
                 "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
@@ -245,9 +249,10 @@ def screen(summary, policy, *, allow_empirical=False):
                                       if row.get("evidence", {}).get("subspace_status") == "empirically_stable"],
                 "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
                 "interval_count_evidence": quality.get("interval_count_evidence"),
+                "gap_assessment": {k: v for k, v in gaps.items() if k != "prefixes"},
                 "prefix_basis": "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
                 "window": summary["window"], "ground_state_degeneracy": None,
-                "scope": "returned-frame diagnostics; omitted lowest indices and multiplicities remain unresolved"}
+                "scope": "returned-frame diagnostics and separately scoped finite counts/gap estimates; no whole-window coverage or GSD selection"}
     radius = quality["ordered_energy_error_estimate"]
     if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
             any(b < a for a, b in zip(e, e[1:])) or
@@ -369,7 +374,9 @@ def size_comparison(attempts, schedule, document=None):
                 item["status"] == "computed" and item["size_role"] == "spectrum"]
     requested = [row for row in schedule if row["size_role"] == "spectrum"]
     qs = sorted({q for item in computed for q in
-                 [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", [])]})
+                 [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", []),
+                  *[row["q"] for row in item["screen"]["prefixes"]
+                    if row.get("gap_assessment", {}).get("spectral_prefix_supported", False)]]})
     return {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
             "requested_spectrum_sizes": len(requested), "computed_spectrum_sizes": len(computed),
             "size_coverage": ("not_requested" if not requested else "declared_sizes_completed"
@@ -388,7 +395,7 @@ def size_comparison(attempts, schedule, document=None):
                     for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
                                 "splitting_plus_error", "exterior_gap_minus_error",
                                 "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation",
-                                "evidence")
+                                "evidence", "gap_assessment")
                     if key in item["screen"]["prefixes"][q-1]}}
                 for item in computed if q <= len(item["screen"]["prefixes"])],
                 "missing_points": [{"shape": row["instance"]["shape"],
@@ -450,8 +457,11 @@ def guide(session):
              "covered_candidate_subspace": bool(latest and latest["candidate_q"] and
                                                    latest.get("lowest_indices_checked", True))}
     compact = [{**item, "screen": {**{k: v for k, v in item["screen"].items() if k != "prefixes"},
-                                  "prefix_evidence": [{"q": r["q"], **r["evidence"]}
-                                                      for r in item["screen"]["prefixes"] if "evidence" in r]}
+                                  "prefix_evidence": [{"q": r["q"], **r.get("evidence", {}),
+                                                       **({"gap_assessment": r["gap_assessment"]}
+                                                          if "gap_assessment" in r else {})}
+                                                      for r in item["screen"]["prefixes"]
+                                                      if "evidence" in r or "gap_assessment" in r]}
                 if item["screen"] else None} for item in attempts]
     report = {"definition": definition(policy, session.policy.get("low_energy")), "instance_schedule": scheduled, "attempts": compact,
               "size_comparison": size_comparison(attempts, scheduled, session.document), "conditional_observations": conditional_requests(facts),

@@ -45,6 +45,18 @@ def spectral_summary(energies, error=0):
                         "coverage": "complete_unreduced_finite_product_space"}}
 
 
+def counted_summary(energies, q, exterior):
+    """Retained scalar evidence for a complete band, with no empirical credit."""
+    return {"method": "adaptive_matrix_free_block", "energies": energies,
+            "window": {"status": "unresolved"},
+            "quality": {"status": "passed_returned_pair_checks", "coverage": "unresolved",
+                "ordered_energy_error_estimate": None, "residuals": [1e-9]*len(energies),
+                "orthonormality_frobenius_error": 0., "interval_count_evidence": {
+                    "frame_checks": [{"count": q, "status": "counted_subspace_numerically_checked"}],
+                    "intervals": [{"count": q, "outside_lower_bound": {"rational": exterior}}]}},
+            "costs": {"operator": {"conversion_operator_norm_error_estimate": 0.}}}
+
+
 class FirstRoundTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -97,6 +109,48 @@ class FirstRoundTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 first.screen(spectral_summary([0, 1]), {**first.DEFAULT, "multiplet_ratio_max": limit})
         self.assertEqual(first.screen(spectral_summary([0, 0, 0]), first.DEFAULT)["candidate_q"], [])
+
+    def test_counted_terminal_band_keeps_one_sided_gap_without_allocating_probes(self):
+        summary = counted_summary([0., .001, .002], 3, [1, 2])
+        original = deepcopy(summary)
+        screen = first.screen(summary, first.DEFAULT, allow_empirical=True)
+        terminal = screen["prefixes"][-1]
+        gap = terminal["gap_assessment"]
+        self.assertEqual(summary, original)
+        self.assertNotIn(3, screen["candidate_q"])
+        self.assertFalse(terminal["probe_allocation"])
+        self.assertTrue(gap["subspace_supported"])
+        self.assertEqual(gap["gap_status"], "lower_estimate_only")
+        self.assertAlmostEqual(gap["gap_lower_estimate"], .498, places=7)
+        self.assertIsNone(gap["gap_interval_estimate"])
+        self.assertIsNone(terminal["exterior_gap"])
+        self.assertIsNone(screen["ground_state_degeneracy"])
+        attempts = [{"plan": "p0001", "shape": [2, 2], "status": "computed",
+                     "size_role": "spectrum", "screen": screen}]
+        schedule = [{"instance": {"shape": [2, 2]}, "size_role": "spectrum", "availability": "ready"}]
+        series = first.size_comparison(attempts, schedule)
+        point = next(row for row in series["series"] if row["q"] == 3)["points"][0]
+        self.assertFalse(point["candidate_at_this_size"])
+        self.assertEqual(point["gap_assessment"], gap)
+        self.assertIsNone(series["bulk_gap"])
+
+    def test_counted_band_does_not_qualify_interior_vectors_or_returned_gap(self):
+        summary = counted_summary([0., 0., 1e-7, 1e-7, 1.], 4, [3, 4])
+        screen = first.screen(summary, first.DEFAULT, allow_empirical=True)
+        interior = screen["prefixes"][1]
+        self.assertTrue(interior["gap_assessment"]["spectral_prefix_supported"])
+        self.assertGreater(interior["gap_assessment"]["gap_lower_estimate"], 0)
+        self.assertFalse(interior["gap_assessment"]["subspace_supported"])
+        self.assertFalse(interior["probe_allocation"])
+        band = screen["prefixes"][3]
+        self.assertGreater(band["exterior_gap"], .99)
+        self.assertLess(band["gap_assessment"]["gap_lower_estimate"], .75)
+        self.assertEqual(band["gap_assessment"]["gap_lower_evidence"], "counted_interval_exterior")
+        summary["quality"]["interval_count_evidence"]["frame_conflict"] = True
+        rejected = first.screen(summary, first.DEFAULT, allow_empirical=True)
+        self.assertTrue(all(r["gap_assessment"]["gap_interval_estimate"] is None
+                            for r in rejected["prefixes"]))
+        self.assertFalse(any(r["probe_allocation"] for r in rejected["prefixes"]))
 
     def test_symmetry_breaking_is_visible_under_subspace_rotation(self):
         result = dense.solve(two_spins(), max_dimension=4, tolerance=1e-9)

@@ -54,6 +54,39 @@ def finish(worker):
 
 
 class PartialStudyTest(unittest.TestCase):
+    def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
+        from autotqft.realization import pauli_reference, pauli_block_counts
+        from autotqft.realization.matrix_free_test import physical, OPTIONS
+        result = low.solve_matrix_free(physical('edge-qubits'), **OPTIONS,
+            minimum_count=8, solver='adaptive', count_max_sectors=256)
+        reference = pauli_reference.prepare(result.model.document, dtype=result.matrix.dtype, memory_bytes=2**29)
+        counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
+        self.assertTrue(counts['intervals'])
+        low._record_counts(result, counts, subspace_tolerance=1e-5)
+        self.source.write_bytes(numerical.encoded(result.model.document))
+        policy = deepcopy(POLICY)
+        policy['first_round']['size_plan'] = [{'shape':[2, 2], 'role':'spectrum'}]
+        worker = self.worker('exact-block-count', policy)
+        with patch.object(low, 'solve_matrix_free', return_value=result), contextlib.redirect_stdout(io.StringIO()):
+            finish(worker)
+        session = worker.numerical_session
+        with patch.object(pauli_block_counts, 'interval_counts', side_effect=AssertionError('history cannot count')):
+            reopened = reopen_numerical(worker.run_root, session.document)
+            numerical.validate_history(blind_history(reopened, session.document), session.document)
+        first = next(iter(session.runs.values()))
+        observed = json.loads(session.resources[first['first_round']['resource']])
+        self.assertEqual(observed['spectrum']['interval_count_evidence']['method'], pauli_block_counts.METHOD)
+        assessment = observed['spectrum']['gap_assessment']
+        self.assertEqual(assessment['status'], 'assessed')
+        self.assertIsNone(assessment['selected_manifold_count'])
+        report = json.loads(session.resources['first-round.json'])
+        compact = report['attempts'][0]['screen']['prefix_evidence']
+        for row in observed['spectrum']['prefixes']:
+            self.assertEqual(compact[row['q']-1]['gap_assessment'], row['gap_assessment'])
+        self.assertTrue(all('gap_assessment' in point for series in report['size_comparison']['series']
+                            for point in series['points']))
+        self.assertIsNone(report['size_comparison']['topological_GSD'])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

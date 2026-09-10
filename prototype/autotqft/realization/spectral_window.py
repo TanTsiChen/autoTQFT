@@ -8,12 +8,161 @@ This module uses only retained numbers and comparison records, never states.
 
 import math
 import sys
+from fractions import Fraction
 
 
 METHOD = "whole_window_lookahead_and_complement"
 POLYNOMIAL_METHOD = "gaussian_chebyshev_complement"
 PROBE_DOMAIN = 0x435047
 PROBE_FAILURE_BUDGET = 1e-12
+
+
+def gap_intervals(energies, residuals, *, conversion, orthogonality,
+                  complement_lower_estimate=None, indexed_count=0, counted_exteriors=None):
+    """Conditional finite-spectrum intervals, including unobserved excitations.
+
+    The caller supplies the coverage evidence separately. A returned exterior
+    level alone supplies no positive lower gap estimate. In particular, a
+    complement challenge just above the retained prefix need not cover the
+    apparent gap to the next returned level. All bounds here use measured
+    floating residuals, not certified arithmetic enclosures.
+    """
+    values = [*energies, *residuals, conversion, orthogonality]
+    if (not energies or len(energies) != len(residuals) or
+            any(type(x) not in (float, int) or not math.isfinite(x) for x in values) or
+            any(b < a for a, b in zip(energies, energies[1:])) or
+            min([conversion, *residuals]) < 0 or not 0 <= orthogonality < 1 or
+            type(indexed_count) is not int or not 0 <= indexed_count <= len(energies) or
+            (complement_lower_estimate is not None and not math.isfinite(complement_lower_estimate))):
+        raise ValueError("Invalid finite-spectrum uncertainty evidence.")
+    counted_exteriors = counted_exteriors or {}
+    if any(type(q) is not int or not 1 <= q <= len(energies) or not math.isfinite(x)
+           for q, x in counted_exteriors.items()):
+        raise ValueError("Invalid counted exterior estimate.")
+    # scientific-ref:Li_Hermitian_perturbation@LAWN84_1996
+    # Polar-orthonormalize V in the bound, without loading its vectors. For
+    # G=V*V and d >= ||G-I||, ||G^-1/2|| <= 1/sqrt(1-d). The commutator with
+    # diag(E), after subtracting an arbitrary scalar origin, uses the energy
+    # span. A Hermitian correction of norm <= 2||HQ-Q diag(E)|| makes the
+    # orthonormal Q an exact invariant frame. Its eigenvalues still need an
+    # independent index/coverage join; this construction cannot count states.
+    root = math.sqrt(1-orthogonality)
+    polar = orthogonality/(root*(1+root))
+    radius = 2*(math.hypot(*residuals)/root +
+                (energies[-1]-energies[0])*math.sqrt(1+orthogonality)*polar) + conversion
+    if not math.isfinite(radius):
+        raise ValueError("Nonfinite collective residual radius.")
+    rows = []
+    for q in range(1, len(energies)+1):
+        inside = energies[q-1]
+        splitting = inside-energies[0]
+        outside = energies[q] if q < len(energies) else None
+        rounding = 16*sys.float_info.epsilon*max(abs(energies[0]), abs(inside), abs(outside or 0.))
+        margin = 2*radius+rounding
+        raw_gap = outside-inside if outside is not None else None
+        observed = [max(0., raw_gap-margin), raw_gap+margin] if raw_gap is not None else None
+        lower, source = 0., "no_exterior_coverage"
+        if q < indexed_count and observed is not None:
+            lower, source = observed[0], "inside_counted_subspace"
+        elif q in counted_exteriors:
+            lower = max(0., counted_exteriors[q]-inside-radius-rounding)
+            source = "counted_interval_exterior"
+        if complement_lower_estimate is not None and outside is not None:
+            challenged = max(0., min(outside, complement_lower_estimate)-inside-margin)
+            if challenged > lower:
+                lower, source = challenged, ("complement_covers_returned_exterior" if
+                    complement_lower_estimate >= outside else "complement_limits_gap")
+        if observed is not None:
+            # A conflict is evidence of incompatible inputs, never a negative
+            # width interval or a silently clipped positive result.
+            if lower > observed[1]:
+                raise ValueError("Exterior evidence conflicts with the returned spectrum.")
+        rows.append({"q": q, "returned_splitting": splitting, "returned_exterior_gap": raw_gap,
+            "splitting_interval_estimate": [0., 0.] if q == 1 else
+                [max(0., splitting-margin), splitting+margin],
+            "returned_gap_interval_estimate": observed,
+            "gap_interval_estimate": [lower, observed[1]] if observed is not None else None,
+            "gap_lower_estimate": lower,
+            "gap_lower_evidence": source, "collective_residual_radius_estimate": radius,
+            "subtraction_roundoff_allowance": rounding,
+            "exterior_level_returned": outside is not None})
+    return rows
+
+
+def gap_report(summary):
+    """Assess an already validated D summary without rerunning numerical work.
+
+    Public archive readers own byte and frame validation. Old evidence retains
+    its original scope; reading it here cannot acquire a complementary bound.
+    """
+    quality = summary["quality"]
+    report = {"status": "unavailable", "prefixes": [], "selected_manifold_count": None,
+        "bulk_gap": None, "floating_point_certified": False,
+        "meaning": "finite-size estimates conditional on retained subspace and coverage evidence; no thermodynamic extrapolation"}
+    if quality["status"] != "passed_returned_pair_checks":
+        return report
+    assessment = summary["window"].get("search_assessment", {})
+    complement = assessment.get("complement_search")
+    lower = None
+    if (complement and complement.get("method") == POLYNOMIAL_METHOD and
+            complement["status"] == "checked_no_missing_state_observed"):
+        lower = max(r["lower_estimate"]-r["uncertainty_margin"] for r in complement["history"])
+    counts = quality.get("interval_count_evidence", {})
+    checked = {r["count"] for r in counts.get("frame_checks", [])
+               if r["status"] == "counted_subspace_numerically_checked"}
+    counted_exteriors = {r["count"]: float(Fraction(*r["outside_lower_bound"]["rational"]))
+                         for r in counts.get("intervals", []) if r["count"] in checked}
+    conversion = summary["costs"]["operator"]["conversion_operator_norm_error_estimate"]
+    rows = gap_intervals(summary["energies"], quality["residuals"], conversion=conversion,
+        orthogonality=quality["orthonormality_frobenius_error"],
+        complement_lower_estimate=lower, indexed_count=max(checked, default=0),
+        counted_exteriors=counted_exteriors)
+    empirical = {r["q"] for r in quality.get("stability", {}).get("observed_prefixes", [])
+                 if r.get("evidence", {}).get("empirical_candidate", False)}
+    for row in rows:
+        supported = not counts.get("frame_conflict", False) and (
+            row["q"] <= max(checked, default=0) or row["q"] in empirical)
+        row["spectral_prefix_supported"] = supported
+        # A complete counted band also identifies its interior ordered
+        # energies. It does not give every smaller eigenvector subspace the
+        # band's leakage accuracy: small internal gaps can amplify rotations.
+        row["subspace_supported"] = bool(not counts.get("frame_conflict", False) and
+                                         (row["q"] in checked or row["q"] in empirical))
+        row["subspace_evidence"] = ("unresolved" if not row["subspace_supported"] else
+            "counted_subspace_numerically_checked" if row["q"] in checked else "empirical_stability")
+        row["conditional_gap_interval_estimate"] = row["gap_interval_estimate"]
+        row["conditional_gap_lower_estimate"] = row["gap_lower_estimate"]
+        if not supported:
+            row["gap_interval_estimate"] = None
+            row["gap_lower_estimate"] = None
+        interval = row["gap_interval_estimate"]
+        row["gap_status"] = ("subspace_unresolved" if not supported else
+            "lower_estimate_only" if not row["exterior_level_returned"] and row["gap_lower_estimate"] > 0 else
+            "missing_exterior_level" if not row["exterior_level_returned"] else
+            "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved")
+    report.update(status="assessed", prefixes=rows, complement_lower_estimate=lower,
+                  window_search_status=assessment.get("status", "unavailable"))
+    return report
+
+
+def interval_change(before, after):
+    """Compare two uncertainty intervals at already justified comparable sizes.
+
+    This labels only the sampled difference. An overlapping interval does not
+    establish a plateau; a falling gap does not establish a gapless limit.
+    """
+    if before is None or after is None:
+        return {"status": "unavailable", "difference_interval": None}
+    for row in (before, after):
+        if (len(row) != 2 or any(type(v) not in (float, int) or not math.isfinite(v) for v in row)
+                or row[0] > row[1]):
+            raise ValueError("Expected finite ordered uncertainty intervals.")
+    difference = [after[0]-before[1], after[1]-before[0]]
+    if not all(math.isfinite(x) for x in difference):
+        raise ValueError("Nonfinite interval difference.")
+    return {"status": "resolved_decrease" if difference[1] < 0 else
+                      "resolved_increase" if difference[0] > 0 else "unresolved_change",
+            "difference_interval": difference}
 
 
 def polynomial_evidence(parameters, observations, termination):
@@ -186,6 +335,14 @@ def assess(energies, quality, *, conversion, minimum_count, independent_starts,
     if quality.get("interval_count_evidence", {}).get("frame_conflict", False):
         result["reason"] = "independent_interval_count_conflict"
         return result
+    if quality.get("stability", {}).get("counted_interval_stop_rule") == "count_and_independent_start":
+        goal = next((r for r in quality.get("interval_count_evidence", {}).get("frame_checks", [])
+                     if r["count"]+exterior_levels <= len(energies)), None)
+        if goal is not None and goal["status"] != "counted_subspace_numerically_checked":
+            # Repeatedly finding the same biased frame cannot override its
+            # declared counted-subspace accuracy requirement.
+            result["reason"] = "counted_subspace_precision_unresolved"
+            return result
     original_count = expanded.get("reference_count", 0) if expanded else 0
     result["reference_count"] = original_count or None
     if align_clusters and len(energies) >= minimum_count:

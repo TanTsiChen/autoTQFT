@@ -29,11 +29,16 @@ def validate_interval_counts(summary):
     counts = summary["quality"].get("interval_count_evidence")
     if counts is None:
         return {}
-    if (counts.get("method") != "commuting_pauli_reference_and_exact_norm_bound" or
+    block_method = counts.get("method") == "clifford_blocks_exact_integer_congruence_and_norm_bound"
+    if (counts.get("method") not in {"commuting_pauli_reference_and_exact_norm_bound",
+                                    "clifford_blocks_exact_integer_congruence_and_norm_bound"} or
             counts.get("status") not in {"unavailable", "counted_reference"} or
-            counts.get("eigensolver_data_consumed") is not False or
+            counts.get("eigensolver_data_consumed") is not block_method or
             type(counts.get("frame_conflict")) is not bool):
         raise ValueError("Unexpected interval-count evidence scope.")
+    if block_method and (counts.get("physical_eigensolver_data_consumed") is not False or
+                         counts.get("verification") != "exact_integer_congruence_diagonal_dominance"):
+        raise ValueError("Unexpected exact block-count verification scope.")
     intervals = counts["intervals"]
     if counts["status"] == "unavailable":
         if counts["counted_sectors"] != 0 or intervals or counts["frame_checks"]:
@@ -61,6 +66,10 @@ def validate_interval_counts(summary):
                 row["status"] != "exact_interval_count" or not inside < cut < outside or
                 rational(row["gap_lower_bound"]) != outside - inside):
             raise ValueError("Invalid counted interval or ordering.")
+        if block_method and (row.get("reference_threshold_counts") != [q, q] or
+                             type(row.get("minimum_dominance_numerator")) is not int or
+                             row["minimum_dominance_numerator"] <= 0):
+            raise ValueError("Exact block count lost a threshold or strict dominance.")
         previous, by_q[q] = q, row
     checks = counts["frame_checks"]
     passed = summary["quality"]["status"] == "passed_returned_pair_checks"
@@ -148,6 +157,15 @@ def validate_prefix_evidence(summary):
             if evidence.get("prefix_residual_separation_passed") is not separated:
                 raise ValueError("Prefix separation ignored its internal residual uncertainty.")
             expected &= separated
+        if stability.get("counted_interval_stop_rule") == "count_and_independent_start":
+            expected |= bool(not count_conflict and row["diagnostic_candidate"] and
+                count_statuses.get(q) == "counted_subspace_numerically_checked" and
+                evidence.get("independent_start_status") == "passed" and
+                evidence.get("exterior_start_status") == "passed" and
+                evidence["exterior_levels_observed"] == required and
+                evidence.get("prefix_residual_separation_passed", False))
+            if q in count_statuses and count_statuses[q] != "counted_subspace_numerically_checked":
+                expected = False
         assessment = window.get("search_assessment")
         if assessment is not None:
             if evidence.get("window_search_status") != assessment["status"]:
@@ -303,11 +321,12 @@ def main():
     solve.add_argument("--input", type=Path, required=True)
     solve.add_argument("--options", type=Path, required=True)
     solve.add_argument("--output", type=Path, required=True)
-    read = commands.add_parser("reopen")
-    read.add_argument("--result", type=Path, required=True)
-    read.add_argument("--binding", type=Path, required=True)
-    read.add_argument("--memory-bytes", type=int, required=True)
-    read.add_argument("--output", type=Path, required=True)
+    for verb in ("reopen", "assess"):
+        read = commands.add_parser(verb)
+        read.add_argument("--result", type=Path, required=True)
+        read.add_argument("--binding", type=Path, required=True)
+        read.add_argument("--memory-bytes", type=int, required=True)
+        read.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
     observer = lambda event: print(json.dumps(event, sort_keys=True, allow_nan=False), flush=True)
     if arguments.command == "solve":
@@ -323,8 +342,13 @@ def main():
                   "window": result.window, "peak_rss_bytes": peak if sys.platform == "darwin" else peak * 1024})
     else:
         binding = json.loads(arguments.binding.read_bytes())
-        _, checked = reopen(arguments.result, expected_manifest_sha256=binding["sha256"],
-                            memory_bytes=arguments.memory_bytes, observer=observer)
+        result, checked = reopen(arguments.result, expected_manifest_sha256=binding["sha256"],
+                                 memory_bytes=arguments.memory_bytes, observer=observer)
+        if arguments.command == "assess":
+            from autotqft.realization import spectral_window
+            checked = {"reopened": checked, "spectrum": spectral_window.gap_report(result.summary()),
+                       "instance": result.model.document["instance"],
+                       "units": result.model.document["units"]}
         with arguments.output.open("xb") as stream:
             stream.write(_encoded(checked))
         observer({"phase": "result_reopened", **checked})

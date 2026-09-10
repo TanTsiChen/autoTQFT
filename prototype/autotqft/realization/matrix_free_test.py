@@ -41,6 +41,27 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_exact_real_products_preserve_complex_vectors_and_odd_y_stays_complex(self):
+        document = load(EXAMPLES / "binary-cell.json")
+        document["local_spaces"]["Q"]["operators"]["Y"] = {
+            "matrix": [[0, {"complex": [0, -1]}], [{"complex": [0, 1]}, 0]]}
+        document["terms"].append({"id": "yy", "domain": "cells", "coefficient": 1,
+            "operators": [["Q", "Y", "a"], ["Q", "Y", "b"]]})
+        rng = np.random.default_rng(81)
+        real = rng.normal(size=(16, 3))
+        complex_block = real + 1j*rng.normal(size=real.shape)
+        for odd_y in (False, True):
+            if odd_y:
+                document["terms"].append({"id": "y", "domain": "cells",
+                    "coefficient": {"rational": [1, 10**14]}, "operators": [["Q", "Y", "a"]]})
+            operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=3)
+            reference = dense.solve(document, max_dimension=16, tolerance=1e-8)
+            self.assertEqual(operator.dtype, np.dtype(np.complex128 if odd_y else np.float64))
+            self.assertEqual((operator @ real).dtype, operator.dtype)
+            for block in (real, complex_block):
+                np.testing.assert_allclose(operator @ block, reference.matrix @ block, atol=1e-13)
+            self.assertEqual((operator @ complex_block).dtype, np.dtype(np.complex128))
+
     def test_complete_action_and_block_action_match_reference(self):
         for name in ("binary-cell", "square-fermion", "edge-qubits"):
             with self.subTest(model=name):
@@ -51,6 +72,7 @@ class MatrixFreeTest(unittest.TestCase):
                      patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("basis enumeration forbidden")):
                     op = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=17)
                     np.testing.assert_allclose(op @ np.eye(op.shape[0]), full.matrix, atol=1e-14)
+                    np.testing.assert_allclose(op.diagonal(), np.diag(full.matrix).real, atol=1e-14)
                     rng = np.random.default_rng(84)
                     block = rng.normal(size=(op.shape[0], 3)) + 1j * rng.normal(size=(op.shape[0], 3))
                     np.testing.assert_allclose(op @ block, full.matrix @ block, atol=1e-13)
@@ -71,6 +93,7 @@ class MatrixFreeTest(unittest.TestCase):
             for bra, value in lattice_controls.square_source(ket, twist=True).items():
                 expected[index[bra], j] = complex(value)
         np.testing.assert_allclose(op @ np.eye(64), expected, atol=1e-14)
+        np.testing.assert_allclose(op.diagonal(), np.diag(expected).real, atol=1e-14)
 
     def test_mixed_dimensions_pairing_and_general_local_kernel(self):
         document = lattice_controls.Composition().mixed_model()
@@ -159,7 +182,10 @@ class MatrixFreeTest(unittest.TestCase):
 
     def test_degeneracy_grows_window_and_observations_require_explicit_empirical_scope(self):
         result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
-        self.assertEqual([a["requested_count"] for a in result.attempts], [2, 2, 4, 4, 8, 8])
+        requests = [a["requested_count"] for a in result.attempts]
+        self.assertEqual(requests[:6], [2, 2, 4, 4, 8, 8])
+        self.assertEqual(requests, sorted(requests))
+        self.assertLessEqual(max(requests), OPTIONS["max_count"])
         self.assertEqual(result.window["diagnostic_candidates"], [4])
         self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
         report = low.observe(result, max_probe_elements=10**6, allow_empirical=True)

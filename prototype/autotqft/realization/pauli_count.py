@@ -42,7 +42,8 @@ def _commutes(a, b):
     return ((a[0] & b[1]).bit_count() + (a[1] & b[0]).bit_count()) % 2 == 0
 
 
-def _paulis(products):
+def rational_pauli_terms(products):
+    """Complete exact Hermitian Pauli sum; bit i labels tensor factor i."""
     matrices = ((0, 0, sp.eye(2)), (1, 0, sp.Matrix([[0, 1], [1, 0]])),
                 (0, 1, sp.diag(1, -1)), (1, 1, sp.Matrix([[0, -sp.I], [sp.I, 0]])))
     terms = Counter()
@@ -89,7 +90,7 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
             raise ValueError("Requested count exceeds the complete physical dimension.")
         if any(model.spaces[s].dimension != 2 for s in model.assignment):
             raise ReferenceUnavailable("Pauli count bound requires a complete qubit product space.")
-        terms = _paulis(products)
+        terms = rational_pauli_terms(products)
         reference, remainder = {}, {}
         for key, coefficient in sorted(terms.items(), key=lambda item: (-abs(item[1]), item[0])):
             destination = reference if all(_commutes(key, other) for other in reference) else remainder

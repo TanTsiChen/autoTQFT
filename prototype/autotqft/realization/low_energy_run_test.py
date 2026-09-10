@@ -22,6 +22,70 @@ from autotqft.lattice.expressions import DefinitionError, load
 
 
 class LowEnergyRunTest(unittest.TestCase):
+    def test_counted_terminal_subspace_retains_a_lower_gap_without_inventing_an_upper(self):
+        from autotqft.realization import spectral_window
+        options = {**OPTIONS, 'initial_count':4, 'max_count':4, 'minimum_count':4,
+                   'solver':'adaptive', 'count_max_sectors':256}
+        result = low.solve_matrix_free(physical('edge-qubits'), **options)
+        row = spectral_window.gap_report(result.summary())['prefixes'][-1]
+        self.assertEqual(row['q'], 4)
+        self.assertEqual(row['gap_status'], 'lower_estimate_only')
+        self.assertGreater(row['gap_lower_estimate'], 0)
+        self.assertIsNone(row['gap_interval_estimate'])
+
+    def test_exact_block_count_reopens_with_its_distinct_verification_scope(self):
+        from copy import deepcopy
+        from autotqft.realization import pauli_reference, pauli_block_counts
+
+        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
+                                      minimum_count=8, solver="adaptive", count_max_sectors=256)
+        reference = pauli_reference.prepare(result.model.document, dtype=result.matrix.dtype, memory_bytes=2**29)
+        counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
+        self.assertTrue(counts['intervals'])
+        low._record_counts(result, counts, subspace_tolerance=1e-5)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'counted'
+            binding = run.save(result, root)
+            with patch.object(pauli_block_counts, 'interval_counts', side_effect=AssertionError('no new proof on read')):
+                reopened, _ = run.reopen(root, expected_manifest_sha256=binding['sha256'], memory_bytes=2**29)
+            self.assertEqual(reopened.quality['interval_count_evidence']['method'], pauli_block_counts.METHOD)
+        summary = result.summary()
+        for field, value in [('physical_eigensolver_data_consumed', True), ('eigensolver_data_consumed', False)]:
+            forged = deepcopy(summary)
+            forged['quality']['interval_count_evidence'][field] = value
+            with self.assertRaises(ValueError):
+                run.validate_interval_counts(forged)
+        forged = deepcopy(summary)
+        forged['quality']['interval_count_evidence']['intervals'][0]['minimum_dominance_numerator'] = 0
+        with self.assertRaises(ValueError):
+            run.validate_interval_counts(forged)
+
+    def test_gap_assessment_reopens_original_evidence_without_solving_or_upgrading_it(self):
+        from autotqft.realization import pauli_count, spectral_guard
+
+        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
+                                      minimum_count=8, solver="adaptive", count_max_sectors=256)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "result"
+            binding = run.save(result, archive)
+            (root / "binding.json").write_text(json.dumps(binding))
+            before = {p.name: p.read_bytes() for p in archive.iterdir()}
+            argv = ["low_energy_run", "assess", "--result", str(archive),
+                    "--binding", str(root / "binding.json"), "--memory-bytes", str(2**29),
+                    "--output", str(root / "assessment.json")]
+            with patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()), \
+                 patch.object(low, "lobpcg", side_effect=AssertionError("no eigensolve")), \
+                 patch.object(pauli_count, "interval_counts", side_effect=AssertionError("no new count")), \
+                 patch.object(spectral_guard, "probe", side_effect=AssertionError("no new random evidence")):
+                run.main()
+            assessment = json.loads((root / "assessment.json").read_bytes())
+            self.assertEqual(assessment["reopened"]["manifest_sha256"], binding["sha256"])
+            gap = assessment["spectrum"]["prefixes"][3]
+            self.assertEqual(gap["gap_status"], "positive_lower_estimate")
+            self.assertIsNone(assessment["spectrum"]["bulk_gap"])
+            self.assertEqual(before, {p.name: p.read_bytes() for p in archive.iterdir()})
+
     def test_boundary_evidence_reopens_without_repeating_comparisons(self):
         result, _ = checked_boundary_result()
         with tempfile.TemporaryDirectory() as temporary:

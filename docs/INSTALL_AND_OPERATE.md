@@ -1052,6 +1052,9 @@ by `low_energy.solve_matrix_free`:
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.low_energy_run reopen \
   --result "$LOW_ENERGY_OUTPUT" --binding "$LOW_ENERGY_BINDING" \
   --memory-bytes "$REOPEN_MEMORY_BYTES" --output "$REOPEN_OUTPUT"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.low_energy_run assess \
+  --result "$LOW_ENERGY_OUTPUT" --binding "$LOW_ENERGY_BINDING" \
+  --memory-bytes "$REOPEN_MEMORY_BYTES" --output "$GAP_ASSESSMENT_OUTPUT"
 ```
 
 Use fresh output paths; `solve` creates the adjacent `.binding.json` file.
@@ -1061,6 +1064,12 @@ After collection, bind the numerical manifest to C's complete output inventory
 before numerical reopening. A producer's own digest file is not independent
 evidence. Reopening checks retained bytes, the physical basis and eigenpairs
 without solving again, preserving the original producer versions.
+`assess` additionally writes a separate coverage-limited gap assessment after
+that same reopening. It does not add missing coverage to old evidence or fit
+a thermodynamic gap. The reusable complete-spectrum adversarial ED cohort is
+`python -B -m unittest autotqft.realization.ed_qualification_test` in the
+configured numerical environment; it runs the actual iterative solver against
+known finite spectra and checks useful recovery as well as false acceptance.
 Empirical block stability leaves lowest-index coverage unresolved. See the
 [qualification and integration review](reports/low-energy-ed-integration-2026-09-09.md).
 

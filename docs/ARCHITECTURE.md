@@ -150,13 +150,22 @@ The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. `block_ritz`
 owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
-Both use the physical tensor compiler; neither owns scheduling or target data.
-`spectral_window` owns scalar exploration and prefix-eligibility decisions;
+`pauli_reference` supplies an optional complete Clifford-block inverse for
+preconditioning; `pauli_block_counts` independently verifies exact threshold
+counts in every reference block, using integer congruence and a perturbation
+norm bound. Reference eigenvectors only propose verifier coordinates and
+iterative acceleration. These owners use the physical tensor compiler and
+never own scheduling or target data.
+`spectral_window` owns scalar exploration, prefix eligibility and conditional
+gap estimates, separating spectral-prefix support from state-subspace accuracy;
 `spectral_guard` performs the independent full-complement polynomial probe.
 Resolved cuts remain competing interpretations. The recorded probe is empirical,
 with no certified floating-point miss probability or general index coverage.
 Archive readers replay its scalar decisions without rerunning that kernel;
 historical results retain their original producing policy.
+The shared first-round guide and size series preserve the per-prefix gap
+assessment, including one-sided terminal bounds and unresolved interior
+subspaces. They do not convert counted bands into GSD or probe authorization.
 The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from

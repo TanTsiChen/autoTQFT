@@ -56,13 +56,17 @@ def progress_event(event):
               "window_stability", "window_expand", "solver_fallback", "block_ritz_iteration",
               "count_start", "count_characters", "count_return", "matrix_free_action_return", "solver_continuation",
               "solver_expand_after_failure", "complement_search_start", "complement_search_return",
-              "complement_polynomial_check"}
+              "complement_polynomial_check", "reference_preconditioner_start",
+              "reference_preconditioner_blocks", "reference_preconditioner_return",
+              "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
+              "window_count_allocation"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
     for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
-                 "degree", "max_degree", "completed_degree", "deflated_count", "probe_count"):
+                 "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
+                 "physical_dimension", "block_dimension", "blocks", "setup_seconds", "counted_count"):
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
@@ -328,7 +332,7 @@ class Session:
             rules["instance_schedule"] = self.first_round_schedule
             sources = ["first_round.py", "first_round_observables.py"]
             if "low_energy" in self.policy:
-                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py", "spectral_window.py", "spectral_guard.py"]
+                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py", "pauli_reference.py", "pauli_block_counts.py", "spectral_window.py", "spectral_guard.py"]
             rules["implementation"] = {name: binding((Path(__file__).parent / name).read_bytes()) for name in sources}
             ref = self.store("inputs/first-round.json", encoded(rules))
             self.ledger["input_bindings"]["first-round.json"] = {k: ref[k] for k in ("sha256", "byte_count")}

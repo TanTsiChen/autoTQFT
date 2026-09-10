@@ -22,6 +22,55 @@ def tiny_document():
 
 
 class AdaptiveLowEnergyTest(unittest.TestCase):
+    def test_exact_lowest_count_skips_known_underfilled_starts_within_the_user_ceiling(self):
+        for maximum, expected in ((12, 8), (3, 3)):
+            result = low.solve_matrix_free(tiny_document(), initial_count=2, max_count=maximum,
+                memory_bytes=MEMORY, solver="adaptive", count_max_sectors=256)
+            self.assertEqual(result.attempts[0]['requested_count'], expected)
+            self.assertTrue(all(a['requested_count'] <= maximum for a in result.attempts))
+            self.assertEqual(result.window['initial_allocation']['configured_count'], 2)
+            self.assertEqual(result.window['initial_allocation']['effective_count'], expected)
+            if maximum == 3:
+                self.assertFalse(result.window['diagnostic_candidates'])
+                self.assertEqual(result.window['status'], 'unresolved')
+
+    def test_counted_subspace_refines_pairs_before_spending_a_larger_window(self):
+        doc = tiny_document()
+        exact = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        calls = []
+        def native(operator, initial, **kwargs):
+            width = initial.shape[1]
+            vectors = exact.states[:, :width].copy()
+            energies = exact.energies[:width].copy()
+            if not calls:
+                theta = 1e-6
+                vectors[:, 0] = np.cos(theta)*vectors[:, 0] + np.sin(theta)*exact.states[:, width]
+                energies[0] = (np.cos(theta)**2*energies[0] +
+                               np.sin(theta)**2*exact.energies[width])
+            calls.append({'initial':initial.copy(), 'tol':kwargs['tol']})
+            return energies, vectors, [np.zeros(width)]
+        with patch.object(low, 'lobpcg', side_effect=native), \
+             patch.object(block_ritz, 'solve', side_effect=AssertionError('continuation is enough')):
+            result = low.solve_matrix_free(doc, initial_count=2, max_count=12,
+                memory_bytes=MEMORY, solver='adaptive', count_max_sectors=256,
+                tolerance=1e-5, subspace_tolerance=1e-8, max_iterations=10)
+        self.assertEqual([a['seed'] for a in result.attempts], [0, 0, 1])
+        self.assertEqual(result.attempts[0]['status'], 'passed_returned_pair_checks')
+        self.assertEqual(result.attempts[0]['counted_subspace_precision']['status'], 'unresolved')
+        self.assertLess(calls[1]['tol'], calls[0]['tol'])
+        self.assertEqual([a['requested_count'] for a in result.attempts], [8, 8, 8])
+        self.assertEqual(result.window['reason'], 'independent_finite_interval_count')
+        evidence = result.quality['stability']['observed_prefixes'][3]['evidence']
+        self.assertEqual(evidence['expanded_block_status'], 'unavailable')
+        self.assertTrue(evidence['empirical_candidate'])
+        self.assertLess(np.linalg.norm(result.states[:, :4] - exact.states[:, :4] @
+                                       (exact.states[:, :4].conj().T @ result.states[:, :4])), 1e-10)
+        run.validate_prefix_evidence(result.summary())
+        forged = deepcopy(result.summary())
+        forged['quality']['stability'].pop('counted_interval_stop_rule')
+        with self.assertRaises(ValueError):
+            run.validate_prefix_evidence(forged)
+
     def test_requested_window_above_dimension_remains_invalid(self):
         document = load(EXAMPLES / "square-fermion.json")
         for initial_count in (40, 65):
@@ -30,6 +79,33 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
                  self.assertRaisesRegex(ValueError, "Requested window exceeds the complete finite dimension"):
                 low.solve_matrix_free(document, initial_count=initial_count, max_count=65,
                                       memory_bytes=MEMORY, solver="adaptive")
+
+    def test_repeated_stability_does_not_resolve_an_inaccurate_counted_subspace(self):
+        doc = tiny_document()
+        exact = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        def biased(width):
+            vectors = exact.states[:, :width].copy()
+            energies = exact.energies[:width].copy()
+            theta = 1e-6
+            vectors[:, 0] = np.cos(theta)*vectors[:, 0] + np.sin(theta)*exact.states[:, 100]
+            energies[0] = np.cos(theta)**2*energies[0] + np.sin(theta)**2*exact.energies[100]
+            return energies, vectors
+        def native(operator, initial, **kwargs):
+            return *biased(initial.shape[1]), [np.zeros(initial.shape[1])]
+        def fallback(operator, initial, **kwargs):
+            return *biased(initial.shape[1]), [{'residuals':[0.]*initial.shape[1]}]
+        with patch.object(low, 'lobpcg', side_effect=native), \
+             patch.object(block_ritz, 'solve', side_effect=fallback):
+            result = low.solve_matrix_free(doc, initial_count=2, max_count=12,
+                memory_bytes=MEMORY, solver='adaptive', count_max_sectors=256,
+                tolerance=1e-5, subspace_tolerance=1e-8, max_iterations=10)
+        self.assertEqual(result.quality['status'], 'passed_returned_pair_checks')
+        check = result.quality['interval_count_evidence']['frame_checks'][0]
+        self.assertEqual(check['status'], 'unresolved')
+        self.assertGreater(check['leakage_frobenius_estimate'], 1e-8)
+        self.assertNotIn(4, result.window['diagnostic_candidates'])
+        self.assertEqual(result.window['status'], 'unresolved')
+        run.validate_prefix_evidence(result.summary())
 
     def test_continuation_reuses_whole_working_block_without_independent_start_credit(self):
         doc = load(EXAMPLES / "edge-qubits.json")
@@ -187,6 +263,34 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         np.testing.assert_array_equal(replay[0], e)
         np.testing.assert_array_equal(replay[1], v)
 
+    def test_real_block_search_matches_complete_spectrum_and_complex_search(self):
+        rng = np.random.default_rng(402)
+        u = np.linalg.qr(rng.normal(size=(80, 80)))[0]
+        exact = np.r_[[-9.]*5, [-1.]*4, np.linspace(0, 9, 71)]
+        matrix = (u*exact) @ u.T
+        initial = rng.normal(size=(80, 10))
+        options = dict(wanted=9, basis_limit=60, max_iterations=150, tolerance=1e-10)
+        for dtype in (np.float64, np.complex128):
+            e, v, _ = block_ritz.solve(matrix, initial.astype(dtype), **options)
+            low.validate_pairs(matrix, e[:9], v[:, :9], tolerance=1e-8)
+            self.assertEqual(v.dtype, np.dtype(dtype))
+            np.testing.assert_allclose(e[:9], exact[:9], atol=1e-10)
+            self.assertLess(np.linalg.norm(v[:, :5]-u[:, :5] @ (u[:, :5].T @ v[:, :5])), 1e-8)
+
+    def test_preconditioning_changes_search_cost_without_changing_the_eigenproblem(self):
+        exact = np.r_[[-3.]*4, [-2.99]*4, np.linspace(0, 20, 120)]
+        matrix = np.diag(exact)
+        initial = np.random.default_rng(379).normal(size=(128, 8))
+        options = dict(wanted=4, basis_limit=32, max_iterations=200, tolerance=1e-10)
+        lengths = []
+        for scaling in (None, np.diag(.1/(exact+3.1))):
+            e, v, history = block_ritz.solve(matrix, initial, **options, preconditioner=scaling)
+            low.validate_pairs(matrix, e[:4], v[:, :4], tolerance=1e-8)
+            np.testing.assert_allclose(e[:4], exact[:4], atol=1e-10)
+            self.assertLess(np.linalg.norm(v[4:, :4]), 1e-8)
+            lengths.append(len(history))
+        self.assertLess(lengths[1], lengths[0])
+
 
 class AdversarialWindowTest(unittest.TestCase):
     """Known full spectra challenge the policy, independently of lattice parsing.
@@ -202,6 +306,8 @@ class AdversarialWindowTest(unittest.TestCase):
             {"status": "exact", "method": "controlled_Hermitian_test_matrix"},
             memory_bytes=MEMORY, chunk_rows=256, observer=None)
         operator._matmat = lambda vectors: matrix @ vectors
+        operator.dtype = matrix.dtype
+        operator.diagonal = lambda: np.diag(matrix).real
         operator.norm_bound = float(np.linalg.norm(matrix, np.inf))
         with patch.object(low, "compile_hamiltonian", return_value=operator):
             return low.solve_matrix_free(document, initial_count=initial, minimum_count=minimum,

@@ -1154,6 +1154,13 @@ survivors, `p1-q12-c1` and `p2-q24-c3`, each return four distinct complete
 13-coordinate b vectors with actual conjugates. These are source solutions,
 not eight categories, complete N/F, braiding, identity or novelty.
 
+One selected source has also closed the [ordinary public endpoint](docs/reports/z13-public-endpoint-2026-09-10.md):
+complete 209 N / 44,033 F, all 3,264 associators and 8,915,426 pentagons,
+an actual `PROVED` receipt, scoped source identity and retained no-algebra
+reopening. Its 31 retained files and original construction bytes are unchanged.
+The worker and watcher have ended; no restart is queued. This is fusion-only,
+not braiding, unrestricted GL identity, family coverage or novelty.
+
 The checked cyclotomic/real-quadratic embedding, full Fourier/conjugation
 elimination and invertible character transform preserve all 209 original
 residuals. The norm-linear constraint reduces four real coordinates to three
@@ -1309,10 +1316,10 @@ its worker and sole watcher have exited. Its unchanged frozen source and
 internal stages remain in `verification.log`. At launch all 21 verifier
 components matched the qualified owner. The complete N implies
 3,264 nonempty associator blocks and 8,915,426 matrix-pentagon entries,
-independently counted by exact fusion-path convolution; these are future
-verification workloads, not checked F equations. Verification, scoped
-identity and retention remain open; construction alone is not an accepted
-category, braiding or novelty claim. Nothing resumes
+independently counted by exact fusion-path convolution; these were its
+verification workloads, not checks performed by that constructor. The later
+public endpoint closes verification and scoped identity/retention; construction
+alone carries none of those claims. Nothing resumes
 partial algebra, reconstructs the completed input or locks old data to new code.
 During rho-image construction, a one-second native sample contained 748 of
 829 main-thread samples in `qqbar_binary_op`, predominantly polynomial
@@ -1477,9 +1484,9 @@ retained. This is a single, non-isolated contraction measurement, not a
 whole-verifier or universal speedup. The original full verifier ended during
 the candidate run. Whole comparison time is 1,747.93 seconds, maximum RSS
 8,882,126,848 bytes, zero swaps. Both workers and their watchers have ended; no new search
-job is started. The actual Z13 public receipt and scoped identity/retention
-remain open; the newly implemented public arithmetic transport is a separate
-qualified input boundary, not retrospective receipt issuance for this proof.
+job is started by that comparison. Public arithmetic transport is a separate
+qualified input boundary; the later complete public endpoint issues its own
+actual receipt, not a retrospective receipt for this earlier proof.
 
 The shared Python closed-object API/CLI now transports optional exact
 coefficient-home coordinates through the existing native driver and evidence
@@ -1502,16 +1509,15 @@ patch `feacef436561c5354270368180c8bfa9e301f208f0d6197524bd301252932c9f`.
 Logs and retained controls are in `coefficient-coordinate-qualification-Qs1kYp`.
 An initial launcher working-directory/environment error preceded the successful
 qualification; its failure log is retained separately. That worker and watcher
-have ended. The subsequently selected Z13 public endpoint is now running on
-fixed `ecfa03ca`, work key `z13-public-endpoint-f3gwdOss`, using unchanged complete
-construction bytes. The complete two-field/229-value arithmetic input is
-exported in an 870.05-second process, maximum RSS 3,875,209,216 bytes, zero swaps;
-its bytes are mathematical coordinates, not saved verifier state. Public
-decoding, field/input replay and associator checks have returned, and the
-8,915,426-predicate pentagon stage has started. The public receipt, scoped
-identity and retained no-algebra reopen are still pending normal return.
-The separately selected R4 braiding follow-up does not restart F enumeration;
-no remote write is started.
+have ended. The subsequent Z13 public endpoint on fixed `ecfa03ca` now returns
+`PROVED` in 23,990.14 seconds, maximum RSS 13,082,001,408 bytes, zero swaps.
+All 8,915,426 pentagons are checked, following complete field/input and
+associator replay. Scoped identity and retention take 0.71 seconds. Both the
+frozen and current main readers reopen all 31 retained files with process
+execution forbidden and bytes unchanged. The [endpoint report](docs/reports/z13-public-endpoint-2026-09-10.md)
+records inputs, actual receipt and precise source-identity scope. This closes
+the selected fusion-only endpoint, not braiding, general GL identity or novelty.
+Its worker and watcher have ended; no remote write is started.
 
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,

@@ -73,14 +73,12 @@ enumeration closure.
    [current scientific state](../STATUS.md) retains exact denominators, costs
    and limitations; source roots and orbit counts are not category counts.
 
-   Selected Z13 now has complete 209 N / 44,033 F and a positive native proof
-   checking all 3,264 associators and 8,915,426 pentagons. Its next boundary is
-   the ordinary public receipt and scoped identity/retention, not another
-   source construction. The small public coefficient-coordinate transport is
-   qualified and ordinary public verification is running. After its complete
-   return, use the existing closed-object and cyclic evidence owners. Preserve
-   the actual historical proof: an old native log is not a
-   newly issued receipt. No second verifier, family wrapper or partial-state
+   Selected Z13 now has complete 209 N / 44,033 F, complete ordinary public
+   verification of all 3,264 associators and 8,915,426 pentagons, its actual
+   receipt, scoped source identity and retained no-algebra reopening. This
+   selected endpoint is closed; do not restart its construction or verification.
+   Preserve the earlier native proof separately: a repeated canonical check
+   is not independent evidence. No second verifier, family wrapper or partial
    resume. Complete fusion data still supplies no braiding or physical TQFT.
 
    The supplied field and coordinates remain untrusted mathematical input.
@@ -238,7 +236,7 @@ correctness, completeness and safe memory growth remain prerequisites.
 
 | Order | Concrete delivery | Acceptance and overlap |
 | --- | --- | --- |
-| 1 | Selected Z13 public endpoint | Coordinate transport is qualified; ordinary verification of the unchanged complete N/F is running. After complete return, obtain its actual closed-object receipt, scoped source identity and retained no-algebra reopen. Preserve the native proof and construction; never reinterpret an old log as a new receipt. A newly selected heavy verifier uses a fixed copy and meaningful internal progress, not the main development worktree. |
+| 1, closed selected unit | Selected Z13 public endpoint | Complete ordinary verification, actual receipt, scoped source identity and retained no-algebra reopen have returned. Preserve the complete N/F and earlier native proof; no restart is queued. Continue the next genuinely open symmetry/constructor obligation. |
 | 2, concurrent | Whole-consumer P1-R cut | Fixed GAP, category-v2 and cyclic compiler/inventory/evaluation/plan-proposal producer cuts are qualified. All ten complete Z5 source/F joins and the entire 48-slot history, including failures and duplicate occurrences, remain checked. Continue the wider claim-scoped whole-consumer contraction, separating obsolete operational producers from exact methods and completed readers. Do not wait for Z13 or generic R4, delete needed readers or remove the still-consumed causal braided/cohort chain by reachability alone. |
 | 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its first-source 64-by-2 basis now passes a complete matched coefficient-consumer comparison. Integrate that mathematics in the existing source owner and qualify complete-constructor cost before the next heavy endpoint and a genuinely unsaturated matched model question. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
 | 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. After the selected Z5 pair, choose the next genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |

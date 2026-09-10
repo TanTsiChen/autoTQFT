@@ -59,6 +59,7 @@ def progress_event(event):
               "complement_polynomial_check", "reference_preconditioner_start",
               "reference_preconditioner_blocks", "reference_preconditioner_return",
               "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
+              "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
               "window_count_allocation"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
@@ -66,7 +67,7 @@ def progress_event(event):
     for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
-                 "physical_dimension", "block_dimension", "blocks", "setup_seconds", "counted_count"):
+                 "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count"):
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
@@ -87,6 +88,10 @@ def validate_policy(policy):
         raise ValueError("Quality tolerance must be finite.")
     if "first_round" in policy and not math.isfinite(policy["first_round"]["multiplet_ratio_max"]):
         raise ValueError("First-round allocation ratio must be finite.")
+    if "finite_size" in policy.get("first_round", {}):
+        from autotqft.realization.finite_size import assess
+        # Validate all declared assumptions before any solver or output exists.
+        assess({"series": []}, **policy["first_round"]["finite_size"])
     if "low_energy" in policy:
         options = {**first_round.LOW_ENERGY_DEFAULTS, **policy["low_energy"]}
         if ("first_round" not in policy or options["initial_count"] > options["max_count"] or
@@ -330,9 +335,11 @@ class Session:
             rules = first_round.definition(self.policy["first_round"], self.policy.get("low_energy"))
             self.first_round_schedule = first_round.instance_schedule(self.document, self.policy)
             rules["instance_schedule"] = self.first_round_schedule
-            sources = ["first_round.py", "first_round_observables.py"]
+            sources = ["first_round.py", "first_round_observables.py", "numerical_precision.py"]
+            if "finite_size" in self.policy["first_round"]:
+                sources.append("finite_size.py")
             if "low_energy" in self.policy:
-                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py", "pauli_reference.py", "pauli_block_counts.py", "spectral_window.py", "spectral_guard.py"]
+                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py", "pauli_reference.py", "pauli_block_counts.py", "majorana_reference.py", "spectral_window.py", "spectral_guard.py"]
             rules["implementation"] = {name: binding((Path(__file__).parent / name).read_bytes()) for name in sources}
             ref = self.store("inputs/first-round.json", encoded(rules))
             self.ledger["input_bindings"]["first-round.json"] = {k: ref[k] for k in ("sha256", "byte_count")}

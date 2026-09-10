@@ -17,6 +17,7 @@ from scipy.sparse.linalg import LinearOperator
 from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.matrix_free import exact_local_products, RUNTIME_ALLOWANCE_BYTES
 from autotqft.realization.pauli_count import rational_pauli_terms
+from autotqft.realization.numerical_precision import double_array, require_double_dtype
 
 
 def _symplectic(a, b, n):
@@ -120,7 +121,7 @@ def diagonalizing_circuit(generators, n):
 
 def transform(vectors, n, circuit, *, inverse=False):
     """Apply the full unitary basis change; no measurement or sector selection."""
-    result = np.array(vectors, dtype=np.complex128, copy=True)
+    result = np.array(double_array(vectors, "Clifford input"), dtype=np.complex128, copy=True)
     if result.ndim != 2 or result.shape[0] != 1 << n:
         raise ValueError("Clifford action needs full physical vector columns.")
     rows = np.arange(1 << n, dtype=np.int64)
@@ -226,6 +227,7 @@ class ReferenceInverse(LinearOperator):
     """Positive all-block scaling, not a replacement physical Hamiltonian."""
 
     def __init__(self, plan, *, dtype, memory_bytes, observer=None):
+        require_double_dtype(dtype, "Reference preconditioner")
         self.plan = plan
         self.n = plan['physical_dimension'].bit_length()-1
         self.observer = observer
@@ -242,7 +244,10 @@ class ReferenceInverse(LinearOperator):
                    physical_dimension=plan['physical_dimension'])
         for sector in range(sectors):
             matrix = block_matrix(plan, sector)
-            energies[sector], self.vectors[sector] = linalg.eigh(matrix, check_finite=True, driver='evd')
+            values, vectors = linalg.eigh(matrix, check_finite=True, driver='evd')
+            require_double_dtype(values.dtype, "Reference eigenvalues", real=True)
+            require_double_dtype(vectors.dtype, "Reference eigenvectors")
+            energies[sector], self.vectors[sector] = values, vectors
             defect = np.linalg.norm(self.vectors[sector].conj().T @ self.vectors[sector]-np.eye(size), 'fro')
             if not np.all(np.isfinite(energies[sector])) or not defect < 1e-8:
                 raise ValueError("Reference preconditioner lost a complete orthonormal block.")
@@ -280,6 +285,7 @@ class ReferenceInverse(LinearOperator):
 
     def _matmat(self, v):
         started = time.monotonic()
+        v = double_array(v, "Reference preconditioner input")
         complex_input = np.iscomplexobj(v)
         if self.dtype.kind == 'f' and complex_input:
             combined = np.concatenate((v.real, v.imag), axis=1)

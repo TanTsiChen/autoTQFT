@@ -243,7 +243,7 @@ def run_case(case, *, observer=None):
     document, matrix = case["document"], case["matrix"]
     before, action = time.monotonic(), None
     operator = matrix_free.compile_hamiltonian(document, memory_bytes=case["options"]["memory_bytes"])
-    if case["family"] in PAULI_FAMILIES+LOCAL_FAMILIES:
+    if case["family"] in PAULI_FAMILIES+LOCAL_FAMILIES or case.get("physical_document") is True:
         action_error = float(np.max(np.abs(operator @ np.eye(case["dimension"])-matrix)))
         if action_error > case["oracle_resolution"]:
             raise ValueError(f"Independent full local action disagrees: {action_error}")

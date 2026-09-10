@@ -21,6 +21,15 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def test_majorana_progress_preserves_counts_without_native_context(self):
+        for phase in ("majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure"):
+            result = numerical.progress_event({"phase": phase, "total": 32, "completed": 16,
+                "single_particle_dimension": 8, "elapsed_seconds": .25, "detail": "PRIVATE_NATIVE_CONTEXT"})
+            self.assertEqual(result["phase"], phase)
+            self.assertEqual((result["completed"], result["total"]), (16, 32))
+            self.assertEqual(result["single_particle_dimension"], 8)
+            self.assertNotIn("detail", result)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

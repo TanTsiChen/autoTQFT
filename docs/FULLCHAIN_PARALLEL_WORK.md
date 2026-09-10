@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-reductions` for ongoing cost work; `research/numerical-scaling` retains the preceding delivery | Reliable low-energy gap assessment and adaptive state/subspace selection, supported by qualified solvers, spectral coverage checks, mathematical reductions and numerical performance. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-vectors`, from accepted `4b979acd` plus the finite-size and reference-count increments | Enforce double precision and real/complex Hermitian arithmetic, audit standard eigensolvers before further custom development, and retain reliable adaptive subspaces, gap and coverage evidence. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -82,6 +82,16 @@ through the existing writer without duplicating already represented events.
 A source handoff, integrated qualification and publication are distinct states.
 
 ## Current handoff boundaries
+
+The [combined numerical receiving review](reports/numerical-methods-receiving-2026-09-10.md)
+records the exact finite-size, Majorana reference-count and double-arithmetic
+increments received from the independent numerical session. Shared consumer,
+source-closure, scheduled-assessment and historical-read checks pass; the
+ordinary frozen gate is pending. The physical contract and default solver
+policy are unchanged. Subsequent numerical development belongs to the
+standard-block-policy and physical-vector-cost tasks, with separate receiving
+review before shared cutover. Existing source patches and original producer
+qualifications remain retained as evidence.
 
 C's [execution-provenance correction](reports/numerical-execution-provenance-2026-09-09.md)
 is already connected to the F branch. Preserve original request/job/result

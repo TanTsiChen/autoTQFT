@@ -108,9 +108,15 @@ prototype/autotqft/realization/construction_research_test.py,claim-scoped
 prototype/autotqft/realization/cyclic_double_example.py,claim-scoped
 prototype/autotqft/realization/cyclic_double_example_test.py,claim-scoped
 prototype/autotqft/realization/dense_reference.py,live-core
+prototype/autotqft/realization/ed_bond_qualification.py,claim-scoped
 prototype/autotqft/realization/ed_local_controls.py,claim-scoped
 prototype/autotqft/realization/ed_qualification.py,claim-scoped
 prototype/autotqft/realization/ed_qualification_test.py,claim-scoped
+prototype/autotqft/realization/ed_size_controls.py,claim-scoped
+prototype/autotqft/realization/ed_size_controls_test.py,claim-scoped
+prototype/autotqft/realization/ed_size_qualification.py,claim-scoped
+prototype/autotqft/realization/finite_size.py,live-core
+prototype/autotqft/realization/finite_size_test.py,claim-scoped
 prototype/autotqft/realization/first_round.py,live-core
 prototype/autotqft/realization/first_round_observables.py,live-core
 prototype/autotqft/realization/first_round_test.py,claim-scoped
@@ -124,6 +130,8 @@ prototype/autotqft/realization/low_energy.py,live-core
 prototype/autotqft/realization/low_energy_run.py,live-core
 prototype/autotqft/realization/low_energy_run_test.py,claim-scoped
 prototype/autotqft/realization/low_energy_test.py,claim-scoped
+prototype/autotqft/realization/majorana_reference.py,live-core
+prototype/autotqft/realization/majorana_reference_test.py,claim-scoped
 prototype/autotqft/realization/matrix_free.py,live-core
 prototype/autotqft/realization/matrix_free_test.py,claim-scoped
 prototype/autotqft/realization/numerical_execution.py,live-core
@@ -132,6 +140,8 @@ prototype/autotqft/realization/numerical_input.py,live-core
 prototype/autotqft/realization/numerical_input_test.py,claim-scoped
 prototype/autotqft/realization/numerical_jobs.py,live-core
 prototype/autotqft/realization/numerical_jobs_test.py,claim-scoped
+prototype/autotqft/realization/numerical_precision.py,live-core
+prototype/autotqft/realization/numerical_precision_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
 prototype/autotqft/realization/partial_study_test.py,claim-scoped

@@ -1049,6 +1049,14 @@ assumes trusted host code and is not an OS sandbox for arbitrary programs.
 
 ### Bounded low-energy numerical producer
 
+All numerical floating work follows the
+[mandatory double-precision contract](design/first-round-numerical-protocol.md#mandatory-numerical-arithmetic).
+Real symmetric physical Hamiltonians use `float64`; complex Hermitian ones use
+`complex128`. There is no reduced-precision memory fallback or mixed-precision
+solver option. New real state archives retain real double arrays; historical
+complex double archives remain readable. A rejected dtype must be corrected
+at its producer, not hidden by widening an already rounded array.
+
 The optional D consumer uses the base environment plus
 `requirements-numerical.txt`. Install those dependencies in a separately chosen
 local numerical environment. The registered study role and the standalone CLI
@@ -1134,6 +1142,46 @@ holdout seeds after they have informed a fix:
   --output "$ED_LOCAL_CONTROLS" --families spin_one qutrit_clock \
   --sites 4 5 --seed-start "$ED_UNUSED_SEED" --seed-count 4
 ```
+
+For matched physical size sequences, write an explicit plan at
+`$ED_SIZE_PLAN`, using previously unused seeds, for example:
+
+```json
+{"families":["fermion_critical","fermion_massive","fermion_edge","ising_ferromagnet","ising_antiferromagnet","ising_tunneling"],"seeds":[1000,1001,1002,1003],"sites":[6,7,8,9,10],"faults":["none","omit_lowest","biased_boundary"]}
+```
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_size_qualification \
+  --plan "$ED_SIZE_PLAN" --output "$ED_SIZE_OUTPUT"
+```
+
+The complete Cartesian denominator and `scaling.json` are retained. The same
+comparison command above accepts these campaigns. Prepare exploration,
+same-case comparison and a disjoint validation plan as dependent C stages for
+long work. Changing a seed after inspecting it does not restore holdout status.
+For the complete cubic-bond controls, run:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_bond_qualification \
+  --plan "$ED_BOND_PLAN" --output "$ED_BOND_OUTPUT"
+```
+
+The JSON plan declares `graphs`
+from `tetrahedron`, `bipartite_six`, `triangular_prism`, `cube`, `mobius_eight`,
+previously unused `seeds`, and `faults` from `none`, `omit_lowest`,
+`biased_boundary`. Use the same C execution boundary for long work.
+Each utility requirement records the independent oracle's
+subspace precision; an energy-resolved splitting alone does not require an
+individually resolved vector. Original failed requirements remain retained.
+For an already reopened compatible size comparison, call
+`finite_size.assess(comparison, coordinates=coordinates, models=models)` using
+the [declared model/range boundary](design/first-round-numerical-protocol.md#conditional-extrapolation-across-comparable-sizes).
+It returns a separate conditional assessment; it does not publish a physical
+scaling conclusion or modify the reopened study. For a new study, the optional
+`policy.first_round.finite_size` declaration selects the same method in the
+compute-owned guide. Declare its spectrum shapes and assumptions before
+preparing the task; the frozen report retains both raw series and conditional
+assessment.
 
 Each campaign writes `plan.json`, every case record and `report.json`;
 counterexamples additionally retain full oracle arrays and physical input.

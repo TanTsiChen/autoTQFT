@@ -33,6 +33,48 @@ research. It must not be described as execution of this first-round protocol.
 An LLM can read the first-round results and write a separate interpretation;
 the worker prevents it from changing this round's instances or order.
 
+## Mandatory numerical arithmetic
+
+All approximate physical numerical data and computations use IEEE double
+precision. Real values use `float64`; complex values use `complex128`, whose
+real and imaginary components each use binary64. This includes coefficients
+after their symbolic conversion, Hamiltonian actions, initial/search/state
+vectors, preconditioners, eigensolves, residuals, orthogonality and subspace
+checks, gaps, observables, numerical scaling calculations and saved arrays.
+Single, half, reduced-mantissa accelerator and mixed-precision kernels are
+prohibited. Solver tolerances specify convergence and scientific error
+requirements; they never select a narrower floating format. Exact symbolic
+definitions, integer/rational proof arithmetic, counts, indices and masks
+retain their exact types.
+
+The numerical array boundaries in
+[`numerical_precision.py`](../../prototype/autotqft/realization/numerical_precision.py)
+refuse other floating formats before a conversion can hide them. Native solver
+and preconditioner outputs are checked before further computation or storage.
+An already rounded single-precision result cannot be repaired by upcasting.
+A future backend must qualify its actual kernel arithmetic as well as its
+input/output types; a double output buffer alone is insufficient evidence.
+
+The dtype follows the represented Hamiltonian. Complete exact real symmetric
+actions use `float64` matrices, starts and eigensolves. Complex Hermitian
+actions use `complex128`. In particular, products of locally complex operators
+can define a real Hamiltonian; local operator spelling does not select the
+solver dtype. Non-Hermitian inputs are refused by these Hermitian consumers.
+A complex observable or a separately specified complex diagnostic can act on
+real eigenvectors without changing the original eigensolver arithmetic.
+
+New real matrix-free results remain real in the archive. The same array reader
+also accepts historical `complex128` states; completed archives remain
+unchanged. Storage planning may conservatively budget complex double arrays,
+but that proxy must not force real computation into complex arithmetic.
+
+Use standard eigensolver libraries where applicable. SciPy `eigsh` provides
+ARPACK through a `LinearOperator`; matrix-free action is not a reason to
+implement Lanczos. The existing custom block residual Rayleigh--Ritz fallback
+has separate semantics from Lanczos. Retaining or expanding it requires
+same-input comparisons with applicable standard implementations, including
+exact/near degeneracy, complete subspace coverage, convergence and cost.
+
 ## Observable inputs and spectral scope
 
 The initial ground-state measurement routes do not inherently require the full
@@ -297,6 +339,16 @@ When this acceleration is unavailable, continuation may use positive shifted
 diagonal scaling if every denominator is safely positive. Otherwise the
 ordinary unpreconditioned kernel remains available. Measured setup and action
 costs belong to the numerical result.
+
+For connected simple cubic Pauli bond graphs, requested physical counting
+first tries the [complete Majorana reference](majorana-reference-counts.md).
+Every gauge character and its required physical occupation parity is included;
+the small floating eigensolver only proposes exact integer coordinates.
+Certified reference order statistics through the declared prefix, expanded
+by the norm of all remaining physical terms, supply finite interval counts.
+This does not require stored full reference eigenbases or supply physical
+eigenvectors. An unsupported graph or inconclusive bound falls back to the
+existing methods.
 
 When requested exact commuting-reference counts do not separate an interval,
 `pauli_block_counts` can independently verify threshold counts using the
@@ -686,6 +738,102 @@ ED controls include hidden nearest excitations with `1/L` gaps behind an
 apparently constant returned gap, overlapping errors, large scalar origins,
 unresolved tiny energy scales and nested multiplets.
 
+### Conditional extrapolation across comparable sizes
+
+`finite_size.assess` consumes the existing per-prefix `gap_assessment` records
+from a reopened size comparison. The caller declares one physically comparable
+family, a positive length for every requested shape, and the scaling assumptions.
+Same spatial dimension is checked; fixed couplings, boundary conditions, parity,
+aspect ratio and the relevant correlation-length regime require scientific
+justification outside the fitter. Missing spectra and unsupported or one-sided
+gaps remain visible. The shared dense adapter uses the complete eigensystem's
+ordered-energy error estimate, including coefficient conversion, plus a
+subtraction-roundoff allowance. It supplies finite gap intervals for every
+prefix with an exterior level. It does not qualify a prefix's state leakage:
+`spectral_prefix_supported` and `subspace_supported` retain different meanings.
+Historical reports without gap records keep that missing evidence; an archive
+read never adapts or refits them in place.
+
+A numerical task may select this method through the optional
+`policy.first_round.finite_size` object. The existing policy validator checks
+its assumptions before creating the task. Coordinates must name explicitly
+planned `spectrum` shapes; smoke observations cannot enter the fit. Each model
+declares `id`, `powers`, `remainder_amplitude` and `remainder_power`; optional
+`drop_smallest`, `minimum_points` and `max_vertices` use the method's documented
+defaults. Exact rational scalars use `{"rational": [numerator, denominator]}`.
+There is no target category, target count or automatically chosen scaling law.
+
+For example, a separately justified constant-gap hypothesis can be supplied as:
+
+```json
+{
+  "coordinates": [
+    {"shape": [2, 1], "length": 2},
+    {"shape": [3, 1], "length": 3},
+    {"shape": [4, 1], "length": 4},
+    {"shape": [5, 1], "length": 5},
+    {"shape": [6, 1], "length": 6}
+  ],
+  "models": [{
+    "id": "declared_constant", "powers": [],
+    "remainder_amplitude": 0, "remainder_power": 1
+  }]
+}
+```
+
+This is a bounded product-spin integration example, not a proposed
+two-dimensional scaling family or a default size recommendation. General
+physical hypotheses require their own geometry and remainder justification.
+After the declared computation stops, the shared guide invokes the same
+deterministic assessor and freezes `size_comparison.finite_size_assessment`
+with the raw series. Every requested model/range and all supported prefix
+dimensions remain recorded, including missing sizes and allocation refusals.
+Without this optional policy, the guide retains raw series and does not fit.
+Both the study's source binding and C's compute-side source closure include
+the assessor. Its execution needs no model-provider connection.
+
+For every retained constant prefix dimension `q`, the method checks the declared
+models and ranges against
+
+```text
+gap_q(L) = a0 + sum_p a_p / L**p + r(L)
+a0 >= 0,  |r(L)| <= B / L**s
+```
+
+The implementation accepts at most two distinct positive inverse powers, with
+an explicitly bounded faster-decaying remainder. It requires at least four
+observations by default and more observations than fitted coefficients. Each
+two-sided spectral interval gives two linear inequalities. Exact rational
+elimination checks every potential vertex of the coefficient polytope and bounds
+`a0`; it does not turn floating spectral estimates into certified enclosures.
+The local full-rank argument uses `x=1/L`: for two positive powers `p<q`,
+the derivative of a nonconstant `a0+a_p*x^p+a_q*x^q` has at most one positive
+zero, so the combination has at most two distinct positive zeros. The cases
+with fewer coefficients are immediate. Thus distinct positive lengths give
+full column rank; finite observation intervals bound the coefficients.
+A linear extremum on this bounded polytope can be restricted to an active face
+until a vertex remains, including when some intervals reduce affine dimension.
+Every vertex has a spanning set of active normals, which the complete
+constraint-combination enumeration checks.
+
+The default range checks use all declared sizes and then exclude the smallest.
+Every requested model/range, incompatible fit and missing point remains in the
+output. A shared explicit vertex allocation refuses a complete enumeration
+before exceeding its budget; it never accepts a sampled subset. A positive
+conditional assessment requires every requested fit to be compatible and every
+requested range to be complete. Its envelope includes all compatible fits;
+failed requested fits still force the aggregate to remain unresolved. Allowing
+zero is a compatibility result, not a proof of gaplessness.
+
+The assumptions apply beyond the measured sizes; finite data cannot establish
+them. A finite plateau can have either a positive or a closing unobserved tail.
+Accordingly `bulk_gap` and `selected_q` remain null even when every conditional
+check is positive. The method neither chooses a physical GSD nor automatically
+tracks a manifold whose dimension changes with size. Exponential/logarithmic
+corrections, critical exponents and crossovers need separately justified models.
+The shared study/guide remains owned by full-chain; this numerical method
+produces a separate assessment and never rewrites a completed study.
+
 ### Generated qualification and numerical-agent improvement
 
 The claim-scoped `ed_qualification` driver supplies a repeatable development
@@ -754,6 +902,16 @@ code-promotion service. Finite campaign success establishes no universal or
 implementation-wide missed-state probability. The retained F 3×3 Hamiltonian
 is one physical convergence/coverage/cost regression; it is neither the whole
 qualification denominator nor a comparable finite-size scaling series.
+
+The matched-size `ed_size_qualification` campaign holds couplings and physical
+boundary conventions fixed across 6--10 sites. Its six spin/fermion families
+include a closing band, a massive band, edge modes, exact degeneracy,
+size-dependent frustration and tunneling splittings. It checks ordinary ED and
+explicit omitted-lowest/biased-frame controls against complete independent
+occupation-action spectra. Uniform open fermion chains additionally have a
+separate analytic full-Fock gap law, qualifying the declared model/remainder and
+range checks. All candidate dimensions remain retained; an oracle test band
+never enters the ordinary solver's allocation or subspace choice.
 
 ### Local algebra and representation choice
 

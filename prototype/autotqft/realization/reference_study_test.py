@@ -160,7 +160,9 @@ print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': module
         factor = result.model.geometry.factors[-1]
         projected, deviation = dense.local_projection(result, factor, "n", q=2)
         unitary = np.array([[1, 1j], [1j, 1]]) / np.sqrt(2)
-        states = result.states.copy()
+        # This control deliberately chooses a complex basis of a real
+        # degenerate eigenspace; allocate that representation before rotation.
+        states = result.states.astype(np.complex128)
         states[:, :2] = states[:, :2] @ unitary
         changed, changed_deviation = dense.local_projection(replace(result, states=states), factor, "n", q=2)
         np.testing.assert_allclose(changed, unitary.conj().T @ projected @ unitary, atol=1e-14)

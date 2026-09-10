@@ -12,6 +12,7 @@ import numpy as np
 from scipy import linalg
 
 from autotqft.realization import spectral_window
+from autotqft.realization.numerical_precision import double_array, double_action
 
 # Extreme Ritz residuals alone do not qualify an extreme spectral index.
 # scientific-ref:vanDorsselaer_Hochstenbach_vanderVorst_extreme_bounds@SIMAX_2000
@@ -28,7 +29,7 @@ def probe(operator, vectors, *, boundary_energy, boundary_residual, conversion,
             except Exception:
                 pass
 
-    q = np.asarray(vectors)
+    q = double_array(vectors, "Complementary-probe state columns")
     if q.ndim != 2 or q.shape[0] != operator.shape[0] or not np.all(np.isfinite(q)):
         raise ValueError("Invalid retained frame for the complementary probe.")
     orthogonality = float(np.linalg.norm(q.conj().T @ q-np.eye(q.shape[1]), "fro"))
@@ -40,7 +41,7 @@ def probe(operator, vectors, *, boundary_energy, boundary_residual, conversion,
     termination = "degree_allocation" if workspace_available else "workspace_unavailable"
     if workspace_available and orthogonality <= tolerance:
         try:
-            hq = operator @ q
+            hq = double_action(operator, q)
             hqq = q.conj().T @ hq
             retained = linalg.eigvalsh((hqq+hqq.conj().T)/2, check_finite=True)
             coupling = float(np.linalg.norm(hq-q @ hqq, "fro"))
@@ -70,7 +71,7 @@ def probe(operator, vectors, *, boundary_energy, boundary_residual, conversion,
 
     def transformed(v):
         represented = q @ (q.conj().T @ v)
-        action = project(operator @ (v-represented)) + upper*represented
+        action = project(double_action(operator, v-represented)) + upper*represented
         return (2*action-(upper+anchor)*v)/(upper-anchor)
 
     rng = np.random.default_rng(np.random.SeedSequence(seed))

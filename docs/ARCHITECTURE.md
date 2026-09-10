@@ -160,12 +160,27 @@ The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. `block_ritz`
 owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
+`numerical_precision` enforces real/complex double array and native boundaries,
+including rejection before implicit widening can hide another floating format.
+Dense and explicit sparse ED select real double for exact real symmetric
+Hamiltonians; matrix-free real states also remain real through the numerical
+archive. Historical complex double archives stay readable. The
+[Hermitian solver audit](reports/ed-hermitian-solver-audit-2026-09-10.md) precedes
+further custom-kernel expansion or larger physical-state work.
 `pauli_reference` supplies an optional complete Clifford-block inverse for
 preconditioning; `pauli_block_counts` independently verifies exact threshold
 counts in every reference block, using integer congruence and a perturbation
 norm bound. Reference eigenvectors only propose verifier coordinates and
 iterative acceleration. These owners use the physical tensor compiler and
 never own scheduling or target data.
+`majorana_reference` recognizes complete cubic Pauli bond graphs and counts
+every gauge character with its required physical parity. Verified
+single-particle intervals and complete parity order statistics provide finite
+physical count bounds without stored many-body reference eigenbases. Its
+[local proof](design/majorana-reference-counts.md) owns the domain and
+denominator; `ed_bond_qualification` supplies independent full spin oracles
+and retained adaptive-solver controls. Counts and physical-state computation
+remain separate.
 `spectral_window` owns scalar exploration, prefix eligibility and conditional
 gap estimates, separating spectral-prefix support from state-subspace accuracy;
 `spectral_guard` performs the independent full-complement polynomial probe.
@@ -176,6 +191,17 @@ historical results retain their original producing policy.
 Per-prefix state precision uses coverage-limited separation and normalized
 residual leakage, independently of spectral-prefix support. The metadata
 reader reconstructs those decisions without importing an iterative kernel.
+`finite_size` owns conditional interval extrapolation of reopened per-prefix
+size series, with explicitly declared geometric coordinates, inverse-power
+models, remainder bounds and range checks. It retains missing coverage and all
+candidate dimensions, and makes no unconditional bulk-gap or GSD selection.
+The shared `first_round` owner adapts complete dense gap estimates, accepts an
+optional numerical-side declaration of those assumptions and freezes the
+conditional assessment with the raw series. Completed studies are only read;
+new code never retroactively fits or upgrades their original observations.
+The claim-scoped `ed_size_controls` and `ed_size_qualification` generate matched
+physical families and qualify this method with full occupation-action and
+analytic spectra, independent of the ordinary solver's choices.
 The claim-scoped `ed_qualification` driver generates complete-spectrum and
 finite local controls, retains counterexamples and compares policy revisions.
 Its `ed_local_controls` fixtures supply spin-1, clock, mixed-dimension and

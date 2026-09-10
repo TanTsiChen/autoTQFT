@@ -17,6 +17,7 @@ import sympy as sp
 
 from autotqft.lattice.model import interpret
 from autotqft.realization.dense_reference import PhysicalCheckFailed, ReferenceUnavailable
+from autotqft.realization.numerical_precision import double_array
 
 
 RUNTIME_ALLOWANCE_BYTES = 128 * 2**20
@@ -293,7 +294,7 @@ class Hamiltonian(LinearOperator):
         return result
 
     def _matmat(self, vectors):
-        vectors = np.asarray(vectors)
+        vectors = double_array(vectors, "Matrix-free action input")
         dtype = np.result_type(self.dtype, vectors.dtype)
         vectors = np.asarray(vectors, dtype=dtype if dtype.kind in "fc" else np.complex128)
         if vectors.ndim != 2 or vectors.shape[0] != self.shape[0] or not np.all(np.isfinite(vectors)):

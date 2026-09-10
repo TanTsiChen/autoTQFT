@@ -543,46 +543,34 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **P0 next: receive the finite-size delivery, then continue F.**
-   `T-FULLCHAIN-FINITE-SIZE-RECEIVING` reviews the numerical owner's completed
-   conditional interval assessment and 720-control matched-size delivery.
-   Accept only its exact owned delta after shared-consumer and retained-evidence
-   checks. Preserve every candidate dimension, model/range assumption and
-   nonresult; fitter availability is not a larger F feasibility result.
-   Next review the separately qualified Majorana reference-count increment
-   through `T-FULLCHAIN-MAJORANA-RECEIVING`, after its finite-size prerequisite.
-   Further physical-workspace reductions remain separately developed; a small
-   reference-count cost does not make the full physical solve feasible. The
-   [reliability receiving change](reports/adaptive-ed-reliability-receiving-2026-09-10.md)
-   builds on `4b1e4d44` with separate spectral support and state precision,
-   normalized counted spans and bounded recovery. Its 151 selected tests,
-   seven actual archive reopens, 41 metadata-only reads and receiving frozen
-   G0/G1 at `57663add` pass. It preserves C provenance, blind history and
-   the original source of every numerical result. The shared guide now carries
-   gap uncertainty, counted terminal bands and unresolved subspace evidence.
-   The [local-space increment](reports/local-space-ed-receiving-2026-09-10.md)
-   receives continued precision recovery and reassessment of larger returned
-   subspaces, qualified on additional spin, clock and fermionic inputs.
-   Shared consumers, unchanged archive reads and frozen receiving G0/G1 at
-   `52582ffa` pass. The increment is available for a separately justified
-   physical study; these controls do not supply that study's evidence.
-   Numerical methods keeps gap/coverage reliability, adaptive allocation,
-   solver choices and study policy. The numerical role uses observed costs to
-   justify a comparable size/geometry study on the existing F candidate. F consumes frozen
-   blind splitting/gap/coverage and applicable local, correlation and EE/ES
-   analysis before target-aware comparison and proposer feedback. Retain
-   competing manifold dimensions and physical explanations. The
+5. **P0 receiving qualification complete; close the ordinary gate.**
+   The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
+   integrates the numerical owner's conditional interval method, complete cubic
+   reference counts and double arithmetic. Shared dense adaptation, optional
+   deterministic study invocation, sanitized progress and immutable evidence
+   readers pass receiving checks. Close `T-FULLCHAIN-FINITE-SIZE-RECEIVING`,
+   `T-FULLCHAIN-MAJORANA-RECEIVING` and
+   `T-FULLCHAIN-NUMERICAL-ARITHMETIC-RECEIVING` after the frozen ordinary gate.
+   The [standard-library audit](reports/ed-hermitian-solver-audit-2026-09-10.md)
+   retains residual-passing coverage failures; its raw library comparisons do
+   not replace the adaptive solver policy. Numerical methods next qualifies
+   standard Hermitian block methods, complete subspaces and whole-policy cost,
+   then the remaining full physical-vector cost. Keep those implementations
+   separately owned and receive qualified deltas at a stable boundary.
+   When the complete path is feasible, the blind numerical role justifies and
+   freezes a comparable physical size/geometry study. F consumes its frozen
+   splitting, gaps, coverage and applicable diagnostics before target-aware
+   comparison and lattice proposer feedback. Preserve competing dimensions,
+   failed fits, physical alternatives and all original nonresults. The
    [original F study](reports/finite-size-geometry-study-2026-09-10.md) and
    [later failures and feedback](reports/research-retrieval-and-evidence-loop-2026-09-10.md)
-   keep their producing sources and outcomes. One successful 3-by-3 result does
-   not supply bulk scaling. `T-FULLCHAIN-F-2D-EVIDENCE` remains open; receiving
-   capability and obtaining useful physical evidence have separate completion
-   boundaries. This queue does not wait for a new lattice proposal. Receive
-   completed numerical reliability corrections before relying on affected
-   subspace-accuracy evidence; solver development remains independently owned.
+   keep their producing sources and outcomes. Neither a successful 3-by-3
+   solve nor inexpensive reference counts close `T-FULLCHAIN-F-2D-EVIDENCE`.
+   Extend the method cohort for crossovers, changing manifold dimensions and
+   further scaling laws only as those numerical policies are qualified.
 6. **P1: qualify broader category-to-candidate use of accumulated research.**
    `T-FULLCHAIN-CANDIDATE-COHORT` prepares a prospective cohort from available
-   complete verified categories, letting the proposer select experience and
+   complete verified categories, letting the lattice proposer select experience and
    methods without a prescribed transfer formula. Review actual candidates or
    justified non-submissions, source fidelity, mechanisms, failures and cost.
    Keep exact and interacting routes connected. Concrete inputs and denominators

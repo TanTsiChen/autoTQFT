@@ -37,12 +37,35 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
         "allow_empirical_observables": {"type": "boolean"}}}
+FINITE_SIZE_SCALAR = {"oneOf": [{"type": "number"}, {
+    "type": "object", "additionalProperties": False, "required": ["rational"],
+    "properties": {"rational": {"type": "array", "minItems": 2, "maxItems": 2,
+        "prefixItems": [{"type": "integer"}, {"type": "integer", "minimum": 1}]}}}]}
+FINITE_SIZE_SCHEMA = {"type": "object", "additionalProperties": False,
+    "required": ["coordinates", "models"], "properties": {
+        "coordinates": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": False, "required": ["shape", "length"],
+            "properties": {"shape": {"type": "array", "minItems": 1,
+                "items": {"type": "integer", "minimum": 1}}, "length": FINITE_SIZE_SCALAR}}},
+        "models": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": False,
+            "required": ["id", "powers", "remainder_amplitude", "remainder_power"],
+            "properties": {"id": {"type": "string", "minLength": 1},
+                "powers": {"type": "array", "maxItems": 2, "uniqueItems": True,
+                    "items": {"type": "integer", "minimum": 1}},
+                "remainder_amplitude": FINITE_SIZE_SCALAR,
+                "remainder_power": {"type": "integer", "minimum": 1}}}},
+        "drop_smallest": {"type": "array", "minItems": 1,
+            "items": {"type": "integer", "minimum": 0}},
+        "minimum_points": {"type": "integer", "minimum": 2},
+        "max_vertices": {"type": "integer", "minimum": 0}}}
 SCHEMA = {"type": "object", "additionalProperties": False,
           "required": list(DEFAULT),
           "properties": {"version": {"const": 1, "type": "integer"},
                          "multiplet_ratio_max": {"type": "number", "exclusiveMinimum": 0,
                                                  "exclusiveMaximum": 1},
                          "max_probe_elements": {"type": "integer", "minimum": 1},
+                         "finite_size": FINITE_SIZE_SCHEMA,
                          "size_plan": {"type": "array", "minItems": 1, "items": {
                              "type": "object", "additionalProperties": False, "required": ["shape", "role"],
                              "properties": {"shape": {"type": "array", "minItems": 1,
@@ -67,8 +90,11 @@ def definition(policy, low_energy=None):
             "size_rule": "preflight every declared shape and retain refusals; execute ready shapes in order within budget; stop growth after a failed/unavailable execution; never substitute a narrower geometry",
             "stability": "parameter/perturbation scans are a subsequent round; first-round couplings are fixed",
             "probe_budget": "preflight declared dense-work/output element estimates separately for local and entanglement diagnostics; defer a whole diagnostic above max_probe_elements, without pruning its q values or operators",
-            "inference": "no gap extrapolation, exact GSD, TEE, edge CFT, modular matrix or phase is inferred from an ordinary spectrum/entropy",
+            "inference": "no unconditional bulk gap, exact GSD, TEE, edge CFT, modular matrix or phase is inferred from an ordinary spectrum/entropy",
             "target_data_consumed": []}
+    if "finite_size" in policy:
+        result["order"].insert(result["order"].index("size_comparison")+1, "conditional_gap_assessment")
+        result["finite_size_rule"] = "apply only the declared coordinates/models/ranges to retained spectrum-role gaps; preserve every q, failed fit and missing size; assumptions and geometry remain caller-declared"
     if low_energy is not None:
         result["low_energy"] = {**LOW_ENERGY_DEFAULTS, **deepcopy(low_energy)}
         result["per_instance"][:2] = [
@@ -189,6 +215,11 @@ def size_plan(document, numeric_policy):
             spectrum_seen = True
         elif spectrum_seen:
             raise ValueError("Smoke checks must precede spectrum sizes.")
+    if "finite_size" in numeric_policy["first_round"]:
+        spectra = {tuple(row["shape"]) for row in plan if row["role"] == "spectrum"}
+        coordinates = numeric_policy["first_round"]["finite_size"]["coordinates"]
+        if any(tuple(row["shape"]) not in spectra for row in coordinates):
+            raise ValueError("Finite-size coordinates must refer to explicitly planned spectrum shapes.")
     return plan
 
 
@@ -270,6 +301,24 @@ def screen(summary, policy, *, allow_empirical=False):
                    reason=("allocated_resolved_single_state" if row["q"] == 1 else "allocated_by_declared_ratio") if eligible else
                    "missing_exterior_level" if gap is None else
                    "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
+        # Reuse the complete-spectrum radius, including coefficient conversion.
+        # Coverage of ordered energies does not qualify a prefix's state leakage.
+        q = row["q"]
+        rounding = 16*math.ulp(max(abs(e[0]), abs(e[q-1]), abs(e[q]) if q < len(e) else 0.))
+        interval = ([max(0., gap-rounding), row["exterior_gap"]+2*radius+rounding]
+                    if gap is not None else None)
+        row["gap_assessment"] = {
+            "q": q, "spectral_prefix_supported": True, "subspace_supported": False,
+            "subspace_evidence": "per_prefix_leakage_not_assessed_by_complete_spectrum_adapter",
+            "gap_interval_estimate": interval,
+            "gap_lower_estimate": interval[0] if interval is not None else None,
+            "gap_lower_evidence": "complete_finite_spectrum" if interval is not None else "missing_exterior_level",
+            "exterior_level_returned": interval is not None,
+            "gap_status": "missing_exterior_level" if interval is None else
+                          "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved",
+            "ordered_energy_error_estimate": radius, "subtraction_roundoff_allowance": rounding,
+            "floating_point_certified": False,
+            "scope": "complete finite spectrum with floating error estimates; no prefix-state precision or bulk inference"}
     return {"status": "computed", "policy": deepcopy(policy), "prefixes": rows,
             "coverage": quality["coverage"], "states_qualified": True, "lowest_indices_checked": True,
             "prefix_basis": "complete_finite_spectrum",
@@ -368,7 +417,7 @@ def geometry_comparison(document, schedule, computed_shapes):
             "scope": "oriented geometric grouping only; fixed-width growth is not an all-direction bulk limit; parity is recorded, not a proof of compatibility"}
 
 
-def size_comparison(attempts, schedule, document=None):
+def size_comparison(attempts, schedule, document=None, *, finite_size=None):
     """Keep smoke data out of scientific series; completing sizes is not scaling."""
     computed = [item for item in attempts if item.get("screen") is not None and
                 item["status"] == "computed" and item["size_role"] == "spectrum"]
@@ -377,7 +426,7 @@ def size_comparison(attempts, schedule, document=None):
                  [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", []),
                   *[row["q"] for row in item["screen"]["prefixes"]
                     if row.get("gap_assessment", {}).get("spectral_prefix_supported", False)]]})
-    return {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
+    result = {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
             "requested_spectrum_sizes": len(requested), "computed_spectrum_sizes": len(computed),
             "size_coverage": ("not_requested" if not requested else "declared_sizes_completed"
                               if len(computed) == len(requested) else "incomplete"),
@@ -410,6 +459,11 @@ def size_comparison(attempts, schedule, document=None):
                             "parity and aspect ratio can change under cell growth",
                             "no controlled thermodynamic extrapolation or perturbation scan",
                             "failed and unaffordable sizes remain nonresults"]}
+    if finite_size is not None:
+        from autotqft.realization.finite_size import assess
+        result["finite_size_assessment"] = assess(result, **finite_size)
+        result["scaling_assessment"] = "conditional_on_declared_models_and_geometry"
+    return result
 
 
 def guide(session):
@@ -464,7 +518,9 @@ def guide(session):
                                                       if "evidence" in r or "gap_assessment" in r]}
                 if item["screen"] else None} for item in attempts]
     report = {"definition": definition(policy, session.policy.get("low_energy")), "instance_schedule": scheduled, "attempts": compact,
-              "size_comparison": size_comparison(attempts, scheduled, session.document), "conditional_observations": conditional_requests(facts),
+              "size_comparison": size_comparison(attempts, scheduled, session.document,
+                  finite_size=policy.get("finite_size") if next_action is None else None),
+              "conditional_observations": conditional_requests(facts),
               "conditional_observations_plan": attempts[-1]["plan"] if attempts else None,
               "stop_reason": reason, "next": next_action,
               "scope": "deterministic measurement order and follow-up guide; no scientific admission"}

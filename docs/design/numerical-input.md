@@ -82,6 +82,13 @@ target. Its catalogue is never a numerical-session input.
 
 ## Local resource planning
 
+The [mandatory double-precision contract](first-round-numerical-protocol.md#mandatory-numerical-arithmetic)
+applies to every physical numerical method and adapter. Hardware availability
+and resource limits never authorize lower precision or mixed-precision kernels.
+Real symmetric Hamiltonians use real double eigensolves; complex Hermitian
+Hamiltonians use complex double eigensolves. Numerical precision is a numerical
+method invariant, not an optional field in the physical lattice contract.
+
 The numerical side owns resource-dependent study choices. The execution runtime
 supplies timestamped, sanitized observations; a numerical policy interprets
 them alongside user allocations and scientific requirements. The lattice
@@ -468,7 +475,7 @@ following the offsets preserves access to the complete resource.
 
 `dense_reference` is the existing finite-space consumer, now callable through
 this live role. Its mathematical scope is unchanged: complete unreduced finite
-tensor products, exact finite-H Hermiticity, complex128 conversion, NumPy `eigh`
+tensor products, exact finite-H Hermiticity, real/complex double conversion, NumPy `eigh`
 and full-eigenbasis quality checks. All prefix splittings and exterior gaps are
 reported without selecting a target rank. Error margins are floating-point
 diagnostics, not rigorous interval certificates. The first-round consumer adds

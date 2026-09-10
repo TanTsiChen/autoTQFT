@@ -9,6 +9,7 @@ from itertools import combinations
 import math
 
 import numpy as np
+from autotqft.realization.numerical_precision import double_array
 
 
 def subsystem_columns(model, states, region):
@@ -26,7 +27,7 @@ def subsystem_columns(model, states, region):
             any(type(i) is not int or i < 0 or i >= len(dimensions) for i in region) or
             tuple(sorted(set(region))) != region):
         raise ValueError("Use a nonempty proper region in physical factor order.")
-    states = np.asarray(states, dtype=complex)
+    states = double_array(states, "Subsystem state columns")
     if (states.ndim != 2 or states.shape[0] != math.prod(dimensions) or
             not np.all(np.isfinite(states))):
         raise ValueError("Expected finite pure-state columns in the physical product basis.")
@@ -70,6 +71,7 @@ def onsite_basis(space):
 
 
 def matrix_record(matrix):
+    matrix = double_array(matrix, "Measured operator matrix")
     return {"real": matrix.real.tolist(), "imaginary": matrix.imag.tolist()}
 
 
@@ -100,6 +102,7 @@ def local_diagnostics(result, candidates):
     inside a degenerate subspace. Odd-odd fermionic correlators and larger-support
     local indistinguishability are outside this initial probe family.
     """
+    double_array(result.states, "Local-observable state columns")
     model = result.model
     bases = [onsite_basis(model.spaces[s]) for s in model.assignment]
     factors = model.geometry.factors

@@ -21,6 +21,7 @@ from autotqft.realization import first_round as first
 from autotqft.realization import first_round_observables as obs
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.study_handoff import reopen_numerical
+from autotqft.realization import finite_size
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -109,6 +110,105 @@ class FirstRoundTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 first.screen(spectral_summary([0, 1]), {**first.DEFAULT, "multiplet_ratio_max": limit})
         self.assertEqual(first.screen(spectral_summary([0, 0, 0]), first.DEFAULT)["candidate_q"], [])
+
+    def test_complete_gap_intervals_preserve_error_scope_without_state_precision_credit(self):
+        summary = spectral_summary([0., .001, 1., 2.], error=1e-4)
+        before = deepcopy(summary)
+        screened = first.screen(summary, first.DEFAULT)
+        gaps = [row["gap_assessment"] for row in screened["prefixes"]]
+        self.assertEqual(summary, before)
+        self.assertEqual([g["q"] for g in gaps], [1, 2, 3, 4])
+        self.assertTrue(all(g["spectral_prefix_supported"] for g in gaps))
+        self.assertTrue(all(not g["subspace_supported"] and not g["floating_point_certified"] for g in gaps))
+        self.assertAlmostEqual(gaps[1]["gap_interval_estimate"][0], .9988)
+        self.assertAlmostEqual(gaps[1]["gap_interval_estimate"][1], .9992)
+        self.assertIsNone(gaps[-1]["gap_interval_estimate"])
+        unresolved = first.screen(spectral_summary([0., 1e-9, 1.], error=1e-8), first.DEFAULT)
+        self.assertEqual(unresolved["prefixes"][0]["gap_assessment"]["gap_lower_estimate"], 0.)
+        shifted = first.screen(spectral_summary([2.**40, 2.**40+1.]), first.DEFAULT)
+        self.assertGreater(shifted["prefixes"][0]["gap_assessment"]["subtraction_roundoff_allowance"], 0.)
+
+    def test_dense_and_partial_gaps_share_a_declared_conditional_series(self):
+        attempts, schedule = [], []
+        for length in range(4, 10):
+            energies = [0., 1.+1/length, 3.]
+            summary = (spectral_summary(energies, error=1e-9) if length % 2 == 0 else
+                       counted_summary(energies, 2, [2, 1]))
+            attempts.append({"plan": str(length), "shape": [length], "status": "computed",
+                "size_role": "spectrum", "screen": first.screen(summary, first.DEFAULT)})
+            schedule.append({"instance": {"shape": [length]}, "size_role": "spectrum", "availability": "ready"})
+        before = deepcopy(attempts)
+        assumptions = {"coordinates": [{"shape": [l], "length": l} for l in range(4, 10)],
+            "models": [{"id": "declared", "powers": [1], "remainder_amplitude": 0, "remainder_power": 2}]}
+        result = first.size_comparison(attempts, schedule, finite_size=assumptions)
+        self.assertEqual(attempts, before)
+        q1 = next(s for s in result["finite_size_assessment"]["series"] if s["q"] == 1)
+        self.assertEqual(q1["status"], "positive_within_declared_checks")
+        self.assertTrue(all(p["status"] == "usable_finite_estimate" for p in q1["points"]))
+        self.assertIsNone(result["bulk_gap"])
+        self.assertIsNone(result["finite_size_assessment"]["selected_q"])
+        cut = first.size_comparison(attempts, schedule, finite_size={**assumptions, "max_vertices": 0})
+        self.assertTrue(all(s["status"] == "unresolved_model_range_or_coverage"
+                            for s in cut["finite_size_assessment"]["series"]))
+        self.assertTrue(any(f["status"] == "resource_limit" for s in cut["finite_size_assessment"]["series"] for f in s["fits"]))
+
+    def test_declared_finite_size_study_freezes_and_reopens_without_solving(self):
+        # An independent product-spin gap is an integration control, not a
+        # topological candidate or a scientific thermodynamic-size recommendation.
+        document = two_spins()
+        document["lattice"]["basis"] = document["lattice"]["basis"][:1]
+        document["assignment"] = {"A": "Q"}
+        document["domains"]["cells"]["members"] = ["a"]
+        del document["domains"]["cells"]["patterns"][0]["members"]["b"]
+        document["terms"] = [{"id": "field", "domain": "cells", "coefficient": -1,
+                              "operators": [["Q", "Z", "a"]]}]
+        shapes = [[l, 1] for l in range(2, 7)]
+        assumptions = {"coordinates": [{"shape": s, "length": s[0]} for s in shapes],
+            "models": [{"id": "constant", "powers": [], "remainder_amplitude": 0, "remainder_power": 1}]}
+        policy = {**POLICY, "max_dimension": 64, "max_cells": 6, "max_runs": 5,
+            "first_round": {**first.DEFAULT, "finite_size": assumptions,
+                "size_plan": [{"shape": s, "role": "spectrum"} for s in shapes]}}
+        worker = self.worker(document, policy)
+        report = self.drive(worker)
+        result = report["size_comparison"]["finite_size_assessment"]
+        q1 = next(s for s in result["series"] if s["q"] == 1)
+        self.assertEqual(q1["status"], "positive_within_declared_checks")
+        for point in q1["points"]:
+            self.assertLessEqual(point["interval"][0], 2.)
+            self.assertGreaterEqual(point["interval"][1], 2.)
+        self.assertIsNone(result["bulk_gap"])
+        self.assertIsNone(result["selected_q"])
+        session = worker.numerical_session
+        rules = json.loads(session.resources["inputs/first-round.json"])
+        self.assertIn("finite_size.py", rules["implementation"])
+        self.assertLess(rules["order"].index("size_comparison"), rules["order"].index("conditional_gap_assessment"))
+        before = {p.relative_to(self.root/"run"): p.read_bytes() for p in (self.root/"run").rglob("*") if p.is_file()}
+        with patch.object(dense, "solve", side_effect=AssertionError("No archive re-solve")), \
+             patch.object(finite_size, "assess", side_effect=AssertionError("No archive re-fit")):
+            reopened = reopen_numerical(self.root/"run", session.document)
+        self.assertEqual(json.loads(reopened["files"]["first-round.json"]), report)
+        self.assertEqual(before, {p.relative_to(self.root/"run"): p.read_bytes() for p in (self.root/"run").rglob("*") if p.is_file()})
+
+    def test_scaling_assumptions_are_validated_before_task_output_or_computation(self):
+        valid = {"coordinates": [{"shape": [1, 1], "length": 1}],
+            "models": [{"id": "declared", "powers": [], "remainder_amplitude": 0, "remainder_power": 1}]}
+        changes = [{"drop_smallest": [1]}, {"minimum_points": 1}, {"max_vertices": -1},
+            {"coordinates": [{"shape": [1, 1], "length": 0}]},
+            {"models": [{"id": "declared", "powers": [1], "remainder_amplitude": 1, "remainder_power": 1}]},
+            {"coordinates": [{"shape": [2, 2], "length": 1}]}]
+        source = self.root/"source.json"
+        source.write_bytes(numerical.encoded(two_spins()))
+        for i, changeset in enumerate(changes):
+            policy = {**POLICY, "first_round": {**first.DEFAULT, "finite_size": {**valid, **changeset},
+                "size_plan": [{"shape": [1, 1], "role": "spectrum"}]}}
+            target = self.root/f"refused-{i}"
+            with self.assertRaises((ValueError, numerical.jsonschema.ValidationError)):
+                numerical.prepare_task(source, target, policy)
+            self.assertFalse(target.exists())
+        policy["first_round"]["finite_size"] = valid
+        policy["first_round"]["size_plan"][0]["role"] = "smoke"
+        with self.assertRaisesRegex(ValueError, "spectrum shapes"):
+            numerical.prepare_task(source, self.root/"smoke", policy)
 
     def test_counted_terminal_band_keeps_one_sided_gap_without_allocating_probes(self):
         summary = counted_summary([0., .001, .002], 3, [1, 2])

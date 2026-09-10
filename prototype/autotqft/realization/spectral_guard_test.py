@@ -90,6 +90,7 @@ class SpectralGuardTest(unittest.TestCase):
     def test_refused_workspace_and_failed_operator_never_supply_positive_evidence(self):
         class BrokenOperator:
             shape = (96, 96)
+            dtype = np.dtype(np.float64)
             norm_bound = 4.
             def __matmul__(self, vectors):
                 raise ValueError("Unavailable operator action")
@@ -105,6 +106,7 @@ class SpectralGuardTest(unittest.TestCase):
     def test_overflowing_filter_arithmetic_retains_a_serializable_nonresult(self):
         class VeryLargeIdentity:
             shape = (16, 16)
+            dtype = np.dtype(np.float64)
             norm_bound = 1.5e308
             def __matmul__(self, vectors):
                 return 1.5e308*vectors

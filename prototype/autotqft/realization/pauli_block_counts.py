@@ -12,6 +12,7 @@ import numpy as np
 
 from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.pauli_reference import integer_block
+from autotqft.realization.numerical_precision import require_double_dtype
 
 
 METHOD = "clifford_blocks_exact_integer_congruence_and_norm_bound"
@@ -58,6 +59,7 @@ def integer_product(a, b):
 
 def congruence_rows(real, imag, coordinates):
     """Exact sufficient inertia data for one complete rational block."""
+    require_double_dtype(coordinates.dtype, "Congruence coordinate proposal")
     n = real.shape[0]
     if (real.shape != (n, n) or imag.shape != real.shape or coordinates.shape != real.shape or
             real.dtype != np.int64 or imag.dtype != np.int64 or

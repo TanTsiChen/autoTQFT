@@ -615,14 +615,14 @@ def _drive(root, job_id):
 
 
 def first_round_sources(checkout):
-    """The actual first-round dependency closure; no category data, proposer or credentials."""
+    """The first-round closure excludes category data, lattice proposal and credentials."""
     root = Path(checkout)
     paths = ["prototype/autotqft/dshworker.py", "prototype/autotqft/search/programs/__init__.py",
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "dense_reference", "first_round", "first_round_observables",
-               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "pauli_count", "pauli_reference", "pauli_block_counts", "spectral_window", "spectral_guard")]
+              ("numerical_program", "numerical_input", "numerical_precision", "dense_reference", "first_round", "first_round_observables", "finite_size",
+               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
               {"hu_worker_conformance.py", "target_handoff_example.py"}]

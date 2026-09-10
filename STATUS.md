@@ -82,9 +82,14 @@ action checks support its four-dimensional kernel and sufficient gap bound on
 the declared family. A fresh response addresses all eight findings and reopens
 through the public handoff. This qualifies one research choice and mathematical
 result, not general yield, installed capability or microscopic TQFT identification.
-The numerical owner's finite-size and first Majorana reference-count deliveries
-await separate receiving review; further physical-workspace reductions remain
-independently owned.
+The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
+now integrates conditional finite-size assessment, complete cubic reference
+counts and double arithmetic. The shared guide adapts complete dense gap
+records and executes explicitly declared fits; 278 affected tests, twelve
+actual archive reopens, 46 metadata reads and an independent scheduled
+assessment pass. Original evidence is unchanged. The final ordinary frozen
+gate remains pending. Standard block-solver qualification and physical-vector
+cost remain numerical-session work; useful larger F evidence is still open.
 The [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)

@@ -28,6 +28,22 @@ at work-unit, interface-change and integration checkpoints.
 ### Correctness and scope
 
 - Scientific correctness dominates performance and convenience.
+- All approximate physical numerical work uses double precision: IEEE binary64
+  (`float64`) for real values and two binary64 components (`complex128`) for
+  complex values. This covers Hamiltonians, state/search/work arrays,
+  preconditioners, eigensolvers, residuals, gaps, observables and saved arrays.
+  Single, half, reduced-mantissa and mixed-precision kernels are prohibited;
+  widening their output does not make it acceptable. Exact symbolic,
+  integer/rational proof arithmetic and integer indices remain exact.
+- Use real arithmetic for a Hamiltonian proved real symmetric. Use complex
+  double arithmetic when its represented Hermitian action is complex. Archive
+  conventions must not force real diagonalization into complex arithmetic.
+  Non-Hermitian inputs require a separately qualified method and are refused
+  by the current Hermitian ED consumers.
+- Prefer qualified standard numerical libraries. A custom eigensolver needs a
+  concrete demonstrated gap and retained same-input accuracy, complete-subspace
+  coverage and cost comparisons against applicable standard implementations.
+  Matrix-free action alone is not justification for a custom solver.
 - State the exact subject, proposition, quantifier, denominator, assumptions,
   conventions, output, and nonclaims.
 - A hidden cap, sample, top-k, or clipped equation set is not an optimization.

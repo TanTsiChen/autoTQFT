@@ -30,10 +30,12 @@ def validate_interval_counts(summary):
     if counts is None:
         return {}
     block_method = counts.get("method") == "clifford_blocks_exact_integer_congruence_and_norm_bound"
+    majorana_method = counts.get("method") == "cubic_pauli_majorana_complete_parity_and_exact_intervals"
     if (counts.get("method") not in {"commuting_pauli_reference_and_exact_norm_bound",
-                                    "clifford_blocks_exact_integer_congruence_and_norm_bound"} or
+                                    "clifford_blocks_exact_integer_congruence_and_norm_bound",
+                                    "cubic_pauli_majorana_complete_parity_and_exact_intervals"} or
             counts.get("status") not in {"unavailable", "counted_reference"} or
-            counts.get("eigensolver_data_consumed") is not block_method or
+            counts.get("eigensolver_data_consumed") is not (block_method or majorana_method) or
             type(counts.get("frame_conflict")) is not bool):
         raise ValueError("Unexpected interval-count evidence scope.")
     if block_method and (counts.get("physical_eigensolver_data_consumed") is not False or
@@ -50,6 +52,23 @@ def validate_interval_counts(summary):
           not 1 <= counts["counted_sectors"] <= counts["max_sectors"] or
           counts["total_sectors"] * counts["sector_multiplicity"] != counts["dimension"]):
         raise ValueError("The count lost its complete physical denominator.")
+    if majorana_method:
+        if (counts.get("physical_eigensolver_data_consumed") is not False or
+                counts.get("verification") != "integer_congruence_cluster_bounds_and_complete_parity_order_statistics"):
+            raise ValueError("Unexpected exact Majorana-count verification scope.")
+        if counts['status'] == 'counted_reference':
+            n = counts.get('single_particle_dimension')
+            if (type(n) is not int or n < 4 or n % 2 or 2**n != summary['dimension'] or
+                    counts.get('reference_rank') != n//2+1 or
+                    counts.get('parity_projection') != 'global_bond_relation_and_exact_pfaffian' or
+                    counts.get('counted_physical_states') != summary['dimension'] or
+                    type(counts.get('requested_count')) is not int or
+                    not 1 <= counts['requested_count'] <= summary['dimension'] or
+                    counts.get('order_statistics') != min(counts['requested_count']+1, summary['dimension']) or
+                    type(counts.get('zero_mode_sectors')) is not int or
+                    not 0 <= counts['zero_mode_sectors'] <= counts['counted_sectors'] or
+                    counts.get('rounding_bits') != 40):
+                raise ValueError("The Majorana count lost parity or complete order-statistic accounting.")
 
     def rational(encoded):
         pair = encoded["rational"]
@@ -70,6 +89,8 @@ def validate_interval_counts(summary):
                              type(row.get("minimum_dominance_numerator")) is not int or
                              row["minimum_dominance_numerator"] <= 0):
             raise ValueError("Exact block count lost a threshold or strict dominance.")
+        if majorana_method and q > counts['requested_count']:
+            raise ValueError("The Majorana count exceeded its declared prefix scope.")
         previous, by_q[q] = q, row
     checks = counts["frame_checks"]
     passed = summary["quality"]["status"] == "passed_returned_pair_checks"
@@ -267,8 +288,11 @@ def save(result, directory):
     """Publish a fresh archive through this producer; never overwrite a run."""
     import numpy as np
     from autotqft.realization import matrix_free
+    from autotqft.realization.numerical_precision import require_double_dtype
     if not isinstance(result.matrix, matrix_free.Hamiltonian):
         raise ValueError("This producer is scoped to the matrix-free consumer.")
+    require_double_dtype(result.energies.dtype, "Archived eigenvalues", real=True)
+    require_double_dtype(result.states.dtype, "Archived eigenvectors")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "physical.json").write_bytes(_encoded(prepare_numerical_input(result.model.document)))
@@ -318,7 +342,7 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
         if set(archive.files) != {"energies", "states"}:
             raise ValueError("Unexpected numerical array inventory.")
         energies, states = archive["energies"], archive["states"]
-    if (energies.dtype != np.float64 or states.dtype != np.complex128
+    if (energies.dtype != np.float64 or states.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
             or energies.ndim != 1 or states.shape != (operator.shape[0], len(energies))
             or summary["dimension"] != operator.shape[0] or summary["returned_count"] != len(energies)
             or summary["energies"] != energies.tolist()

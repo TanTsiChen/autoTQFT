@@ -28,6 +28,7 @@ from autotqft.lattice.model import interpret
 from autotqft.realization import dense_reference, first_round_observables, spectral_window
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.matrix_free import Hamiltonian, compile_hamiltonian
+from autotqft.realization.numerical_precision import double_array, require_double_dtype, PrecisionError
 
 
 # Pinned small-control process baselines exceeded 64 MiB before array work.
@@ -93,7 +94,7 @@ def storage_estimate(model, count, *, nnz=None, max_iterations=200):
 
 
 def assemble(document, *, count, memory_bytes, max_iterations=200, observer=None):
-    """Assemble every exact action entry before a sparse complex128 conversion."""
+    """Assemble every exact action entry before real/complex double conversion."""
     _integer(memory_bytes, "memory_bytes")
     model = interpret(document)
     estimate = storage_estimate(model, count, max_iterations=max_iterations)
@@ -119,6 +120,7 @@ def assemble(document, *, count, memory_bytes, max_iterations=200, observer=None
     # Cache by exact value: homogeneous couplings need not be converted D times.
     converted = {}
     rows, columns, values, error_squares = [], [], [], []
+    real = all(value.is_real is True for value in exact.values())
     for (i, j), value in exact.items():
         if value not in converted:
             number = complex(value.evalf(18))
@@ -130,8 +132,8 @@ def assemble(document, *, count, memory_bytes, max_iterations=200, observer=None
                 raise dense_reference.ReferenceUnavailable("Nonfinite coefficient conversion diagnostic.")
             converted[value] = number, error
         number, error = converted[value]
-        rows.append(i); columns.append(j); values.append(number); error_squares.append(error)
-    matrix = sparse.csr_array((np.asarray(values, dtype=np.complex128), (rows, columns)),
+        rows.append(i); columns.append(j); values.append(number.real if real else number); error_squares.append(error)
+    matrix = sparse.csr_array((np.asarray(values, dtype=np.float64 if real else np.complex128), (rows, columns)),
                               shape=(model.dimension, model.dimension))
     conversion = math.hypot(*error_squares)
     _observe(observer, "assembly_return", entries=matrix.nnz, dimension=model.dimension,
@@ -152,8 +154,12 @@ def validate_pairs(matrix, energies, states, *, tolerance):
     """Check the entire returned frame; no conclusion about omitted eigenpairs."""
     _positive(tolerance, "tolerance")
     operator = isinstance(matrix, Hamiltonian)
-    h = matrix if operator else sparse.csr_array(matrix, dtype=np.complex128)
-    e, v = np.asarray(energies), np.asarray(states, dtype=np.complex128)
+    if operator or sparse.issparse(matrix):
+        require_double_dtype(matrix.dtype, "Hamiltonian")
+        h = matrix if operator else sparse.csr_array(matrix)
+    else:
+        h = sparse.csr_array(double_array(matrix, "Hamiltonian"))
+    e, v = double_array(energies, "Eigenvalues", real=True), double_array(states, "Eigenvectors")
     dimension = h.shape[0]
     if (h.shape != (dimension, dimension) or dimension < 1 or
             e.ndim != 1 or not 1 <= len(e) <= dimension or np.iscomplexobj(e) or
@@ -191,6 +197,8 @@ def index_coverage(matrix, energies, quality, *, conversion_error, memory_bytes,
     Dense workspace limits applicability; unavailable checking stays unresolved.
     """
     _integer(memory_bytes, "coverage memory_bytes", 0)
+    require_double_dtype(matrix.dtype, "Index-guard Hamiltonian")
+    energies = double_array(energies, "Index-guard eigenvalues", real=True)
     _positive(quality["tolerance"], "quality tolerance")
     if not math.isfinite(conversion_error) or conversion_error < 0:
         raise ValueError("Conversion diagnostic must be finite and nonnegative.")
@@ -210,6 +218,7 @@ def index_coverage(matrix, energies, quality, *, conversion_error, memory_bytes,
     try:
         reference = linalg.eigh(matrix.toarray(), eigvals_only=True,
                                subset_by_index=[0, last], driver="evr", check_finite=True)
+        require_double_dtype(reference.dtype, "Index-guard eigenvalues", real=True)
     except linalg.LinAlgError as exc:
         _observe(observer, "index_guard_failure", dimension=dimension, requested=count)
         return {**result, "reason": "index_guard_solver_failed", "detail": str(exc),
@@ -451,12 +460,16 @@ def solve(document, *, initial_count, max_count, memory_bytes, coverage_memory_b
                     history = []
                 else:
                     rng = np.random.default_rng(seed + len(attempts))
-                    initial = rng.standard_normal((model.dimension, count)) + 1j * rng.standard_normal((model.dimension, count))
+                    initial = rng.standard_normal((model.dimension, count), dtype=np.float64)
+                    if matrix.dtype.kind == "c":
+                        initial = initial + 1j * rng.standard_normal(initial.shape, dtype=np.float64)
                     initial, _ = np.linalg.qr(initial, mode="reduced")
                     energies, states, history = lobpcg(
                         matrix, initial, largest=False, tol=tolerance / 20,
                         maxiter=max_iterations, verbosityLevel=int(verbose), retResidualNormsHistory=True)
-            except linalg.LinAlgError as exc:
+                require_double_dtype(energies.dtype, "Native eigenvalues", real=True)
+                require_double_dtype(states.dtype, "Native eigenvectors")
+            except (linalg.LinAlgError, PrecisionError) as exc:
                 native_failure = str(exc)
                 energies, states = np.empty(0), np.empty((model.dimension, 0), dtype=complex)
                 history = []
@@ -646,15 +659,16 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
         warnings.simplefilter("always")
         try:
             if initial_state is None:
+                require_double_dtype(operator.dtype, "Eigensolver Hamiltonian")
                 rng = np.random.default_rng(seed)
-                initial = rng.standard_normal((operator.shape[0], working_count))
+                initial = rng.standard_normal((operator.shape[0], working_count), dtype=np.float64)
                 if operator.dtype.kind == "c":
                     initial = initial + 1j * rng.standard_normal(initial.shape)
                 initial, _ = np.linalg.qr(initial, mode="reduced")
             else:
                 # In-memory continuation of the entire previous native block.
                 # It supplies no accepted states or independent-start evidence.
-                initial = initial_state
+                initial = double_array(initial_state, "Continuation working block")
                 if initial.shape != (operator.shape[0], working_count) or not np.all(np.isfinite(initial)):
                     raise dense_reference.NumericalQualityFailed("Invalid continuation working block.")
                 attempt["initial_state_scope"] = "previous_full_working_block; no independent-start credit"
@@ -690,6 +704,8 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 history = [row["residuals"] for row in records]
                 attempt["subspace_history"] = records
             energies, states = np.asarray(energies), np.asarray(states)
+            require_double_dtype(energies.dtype, "Native eigenvalues", real=True)
+            require_double_dtype(states.dtype, "Native eigenvectors")
             attempt["returned_count"] = len(energies) if energies.ndim == 1 else 0
             attempt["returned_working_count"] = attempt["returned_count"]
             if (energies.shape != (working_count,) or states.shape != (operator.shape[0], working_count)
@@ -709,9 +725,8 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 # This prefix is prescribed before the solve. Never remove a
                 # failed requested column or fill its place from auxiliary ones.
                 energies, states = energies[:count].copy(), states[:, :count].copy()
-            # Keep the existing public complex state archive. Only the native
-            # workspace uses real arithmetic when exact compilation allows it.
-            states = np.asarray(states, dtype=np.complex128)
+            # Preserve the qualified real/complex double result. Archive
+            # compatibility must not force a real eigensolve into complex work.
             if reference is not None and len(reference.energies):
                 # Prefixes belong to an already accepted frame, fixed before
                 # this solve. A failed larger block can compare those prefixes
@@ -786,6 +801,10 @@ def observed_prefixes(energies, quality, conversion, ratio_limit, *, residual_sc
 def compare_frames(energies, states, other_energies, other_states, candidates, *,
                    tolerance, subspace_tolerance, exterior_levels=2, explore_enlargement=False):
     """Empirical energy/subspace agreement; does not establish omitted indices."""
+    energies = double_array(energies, "Reference energies", real=True)
+    other_energies = double_array(other_energies, "Compared energies", real=True)
+    states = double_array(states, "Reference states")
+    other_states = double_array(other_states, "Compared states")
     count = min(len(energies), len(other_energies))
     differences = np.abs(energies[:count] - other_energies[:count])
     allowance = tolerance * (1 + np.maximum(np.abs(energies[:count]), np.abs(other_energies[:count])))
@@ -1102,9 +1121,15 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         reference_record.update(seconds=time.monotonic()-reference_started, memory_bytes=reference_budget)
     counts = None
     if count_max_sectors:
+        from autotqft.realization import majorana_reference
         from autotqft.realization.pauli_count import interval_counts
-        counts = interval_counts(document, memory_bytes=memory_bytes, max_sectors=count_max_sectors,
-                                 requested_count=max_count, observer=observer)
+        counts = majorana_reference.interval_counts(document, memory_bytes=memory_bytes,
+            max_sectors=count_max_sectors, requested_count=max_count, observer=observer)
+        if not counts['intervals']:
+            majorana_attempt = counts
+            counts = interval_counts(document, memory_bytes=memory_bytes, max_sectors=count_max_sectors,
+                                     requested_count=max_count, observer=observer)
+            counts['majorana_reference_attempt'] = majorana_attempt
         if reference_preconditioner is not None and not counts['intervals']:
             from autotqft.realization import pauli_block_counts
             block_counts = pauli_block_counts.interval_counts(reference_preconditioner,

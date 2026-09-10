@@ -77,6 +77,10 @@ numerical quality and phase evidence have separate authorities.
    incomplete mechanism calculation is not a physical negative. A stop is a
    research decision, not refutation. You cannot edit feedback, verdict rules
    or submitted versions.
+   `describe.response_guidance` supplies eligible current identifiers and the
+   exact required `feedback_resources` for `previous`. Use those identifiers;
+   historical paths, display titles and invented analysis IDs are not resources.
+   Construction checks are feedback to `principle`, not to a model's `respond`.
 
 When the research task calls for a reusable construction principle, use
 `principle` to retain a Markdown derivation plus claim identifiers, explicit
@@ -89,7 +93,18 @@ would have to be checked. Do not force all research into this representation;
 ordinary notes, candidate models and scoped unsuccessful outcomes remain useful.
 
 `describe.construction_principles` lists available exact versions and current
-read identifiers for their dependencies. Use an immutable resource as each
+read identifiers for their dependencies. When history is supplied, use `recall`
+to inspect the available principles and search for a relevant limitation or
+mechanism. An empty query lists all versions with pagination. Search requires
+every whitespace-separated term, case-insensitively, across that version's
+claims, reason, notes or required checks; it is lexical retrieval, not a truth
+or novelty ranking. Failed and withdrawn versions remain searchable. Read the
+selected records, dependencies and checks before deciding applicability. Choose
+the next research question from the actual limitations or evidence and explain
+that choice in a frozen note. You may reuse, revise, combine referenced ideas,
+or conclude that none applies; importing a catalogue does not prescribe a
+constructor. Follow `next_offset` to inspect the complete matching set.
+Use an immutable resource as each
 source; freeze drafts before citing them. An initial principle uses `propose`.
 Later `revise`, `retain`, `withdraw` or `reuse` decisions name a predecessor and
 give a reason. Respond to every required construction check in `feedback` with

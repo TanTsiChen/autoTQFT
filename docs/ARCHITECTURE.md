@@ -84,13 +84,15 @@ the existing confined worker and research writer; their retained queries bind
 the kernel source. The [pilot interface](design/examples/operator-algebra-research-guide.md)
 defines residuals, graded embeddings and computational limits. This does not
 make an exact relation or a conserved quantity a proposal-admission condition.
-`construction_research` reopens a selected construction-principle research
-prefix and prepares exact-version feedback or reuse inputs for a fresh proposer
-session. The `principle` verb uses the existing research writer for claims,
+`construction_research` reopens selected construction-principle research
+prefixes and appends exact-version feedback or reuse inputs for a fresh proposer
+session. `recall` searches this frozen catalogue and current-session principles
+with transparent lexical matching and complete pagination, including failures
+and withdrawals. The `principle` verb uses the existing research writer for claims,
 assumptions, derivations, sources and reasoned successor decisions. Research
 imports install no code and carry no phase/admission authority. The physical
 lattice contract and numerical input remain unchanged. The current handoff
-supports explicit research history and original PDF references, not global knowledge search or autonomous
+supports multiple explicit histories and original PDF references, not global knowledge search or autonomous
 program adoption; see the [construction research boundary](design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,

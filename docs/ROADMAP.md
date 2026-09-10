@@ -396,12 +396,11 @@ blindly push all ahead commits or merge protected dirty work. This integration
 preserves the theory follow-up and the published PR #32 lattice history.
 PRs #34 and #35 are already included in local main. Their theory and full-chain
 publication branches remain historical checkpoints.
-[PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36) presents the reviewed
-full-chain increments and committed theory `03d46162` against `main`.
-Combined consumers pass on merge `2b748e8e`, and the native G0/G1 gate passes
-on published source `2b353295`. Review and merge remain open. The adaptive D
-delivery and C compatibility controls are accepted on the integration branch;
-their receiving review records exact source selection.
+[PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36) is merged as
+`c082fc8f`, including the final working-block refusal correction qualified on
+`b3782e8d`. The adaptive D delivery and C compatibility controls are accepted;
+their receiving review records exact source selection. Further full-chain
+work starts on `research/fullchain-evidence-loop` from that merged baseline.
 Do not publish the inherited dirty source trees as additional copies of already delivered work. Publication and
 merge do not establish a scientific release.
 
@@ -422,7 +421,7 @@ this development. Each accepted candidate still needs complete verification
 for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
-The active integration branch is `research/fullchain-ed-studies`; the
+The active integration branch is `research/fullchain-evidence-loop`; the
 [working agreement](FULLCHAIN_PARALLEL_WORK.md) assigns its independent D and
 C review tasks. Start new shared-consumer work from a selected reviewed commit
 there. Earlier publication and proposer/C/D source copies retain their evidence

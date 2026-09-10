@@ -94,9 +94,13 @@ class StudyHandoffTest(unittest.TestCase):
         author = Worker(self.root / "feedback", "lattice-proposal", lattice_task=self.root / "feedback-input")
         description = author.dispatch("lattice-proposal.describe", {})
         self.assertEqual(description["predecessor"]["revision"], "previous")
-        response = author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "continue",
+        guidance = description["response_guidance"]
+        self.assertEqual(set(guidance["previous"]["feedback_resources"]),
+                         {"inputs/blind-analysis.json", "inputs/comparison.json"})
+        self.assertTrue(set(guidance["previous"]["feedback_resources"]) <= set(guidance["available_feedback_resources"]))
+        response = author.dispatch("lattice-proposal.respond", {**guidance["previous"], "decision": "continue",
                     "reason": "Retain both the numerical nonresult and the distinct comparison.",
-                    "feedback_resources": ["inputs/blind-analysis.json", "inputs/comparison.json"]})
+                    })
         self.assertEqual(response["subject"]["model_binding"], description["predecessor"]["model_binding"])
         self.assertEqual(author.ledger["lattice_proposal"]["revisions"], [])
         self.assertEqual(self.snapshot(), before)

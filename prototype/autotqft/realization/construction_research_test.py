@@ -154,6 +154,72 @@ class ConstructionResearchTest(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 Worker(self.root / (mutation + "-run"), "lattice-proposal", output)
 
+    def test_multiple_selections_keep_checks_search_and_reuse_separate(self):
+        first = self.record(self.worker, title="Isolated mediator elimination",
+                            claims=[{"id": "c1", "statement": "Eliminate a mediator",
+                                     "assumptions": ["Large separation"], "scope": "Isolated cluster"}])
+        first_task = self.handoff(first, [self.check(first)])
+        original = {p.name: p.read_bytes() for p in first_task.iterdir()}
+        second = self.record(self.worker, title="Closed strings",
+                             claims=[{"id": "c2", "statement": "Disjoint support",
+                                      "assumptions": [], "scope": "Finite operators only"}])
+        combined = self.root / "combined"
+        prepare_construction_task(combined, base_task=first_task, research_run=self.root / "first",
+                                  principle=second["resource"], checks=[self.check(second)])
+        worker = Worker(self.root / "combined-run", "lattice-proposal", combined)
+        for name, raw in original.items():
+            if name != "inputs.json":
+                self.assertEqual((combined / name).read_bytes(), raw)
+        catalogue = worker.dispatch("lattice-proposal.recall", {"count": 1})
+        self.assertEqual((catalogue["total_principles"], catalogue["total_matches"], catalogue["next_offset"]), (2, 2, 1))
+        tail = worker.dispatch("lattice-proposal.recall", {"offset": 1, "count": 1})
+        self.assertIsNone(tail["next_offset"])
+        self.assertEqual(tail["matches"][0]["title"], "Closed strings")
+        found = worker.dispatch("lattice-proposal.recall", {"query": "MEDIATOR counterexample"})
+        self.assertEqual(found["total_matches"], 1)
+        parent = found["matches"][0]
+        check = parent["required_feedback"][0]
+        self.assertIn(check, [r["resource"] for r in parent["matched_resources"]])
+        self.assertEqual(json.loads(worker.lattice_session.resources[check])["checks"][0]["status"], "failed")
+        with self.assertRaisesRegex(WorkerRefused, "every required"):
+            self.record(worker, predecessor=parent["resource"], decision="reuse")
+        reused = self.record(worker, predecessor=parent["resource"], decision="reuse",
+                             sources=[tail["matches"][0]["resource"]], feedback=[
+                                 {"resource": check, "response": "The counterexample restricts applicability."}])
+        self.assertEqual(reused["predecessor"]["sha256"], parent["sha256"])
+        self.assertEqual(reused["sources"][0]["sha256"], tail["matches"][0]["sha256"])
+        self.assertEqual(worker.lattice_session.ledger["revisions"], [])
+        self.assertEqual({p.name: p.read_bytes() for p in first_task.iterdir()}, original)
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch("numerical-study.describe", {})
+
+    def test_appending_cannot_duplicate_a_checked_version_or_hide_corruption(self):
+        first = self.record(self.worker)
+        task = self.handoff(first, [self.check(first)])
+        output = self.root / "duplicate-append"
+        with self.assertRaisesRegex(ValueError, "once with all required"):
+            prepare_construction_task(output, base_task=task, research_run=self.root / "first",
+                                      principle=first["resource"])
+        self.assertFalse(output.exists())
+        (task / "construction-check-0001.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "bytes changed"):
+            prepare_construction_task(output, base_task=task, research_run=self.root / "first",
+                                      principle=first["resource"])
+
+    def test_recall_keeps_withdrawals_and_does_not_search_unrelated_context(self):
+        initial = self.record(self.worker, title="A questioned construction")
+        withdrawal = self.record(self.worker, predecessor=initial["resource"], decision="withdraw",
+                                 reason="Counterexample invalidates the unrestricted claim.")
+        result = self.worker.dispatch("lattice-proposal.recall", {"query": "INVALIDATES"})
+        self.assertEqual([p["resource"] for p in result["matches"]], [withdrawal["resource"]])
+        self.assertEqual(result["matches"][0]["decision"], "withdraw")
+        # This term occurs only in the input category, not in retained claims or notes.
+        empty = self.worker.dispatch("lattice-proposal.recall", {"query": "verified category"})
+        self.assertEqual(empty["total_matches"], 0)
+        for params in ({"offset": 3}, {"count": 21}, {"count": 0}):
+            with self.subTest(params=params), self.assertRaises(WorkerRefused):
+                self.worker.dispatch("lattice-proposal.recall", params)
+
     def test_original_pdf_and_extracted_text_survive_research_reuse(self):
         raw = b"%PDF-1.7\n\xff\x00 transport fixture, not a parsed or fetched paper"
         material = self.worker.lattice_session.record_research("literature_fetch",

@@ -165,11 +165,19 @@ def describe(params, session):
         "drafts": sorted(session.drafts),
         "predecessor": deepcopy(session.predecessor),
         "construction_principles": deepcopy(session.principles),
+        "response_guidance": {
+            "available_feedback_resources": [key for key in session.resources
+                if kinds.get(key) in {"blind_feedback", "target_aware_analysis", "proposal_check"}
+                or (key.startswith("revisions/") and key.endswith("/record.json"))],
+            "previous": {"revision": "previous", "feedback_resources":
+                         deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
+            "usage": "Use these exact current resource identifiers in respond. Checks must match the selected revision; construction checks belong to principle, not respond."},
         "feedback": deepcopy(session.ledger),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "record proposer responses", "search and fetch public arXiv sources",
                          "retain, revise, withdraw and reuse construction principles",
+                         "recall all matching retained principles with their scoped feedback",
                          "run confined Python proposal diagnostics"],
         "diagnostic_execution": lattice_research.execution_capability(),
         "limits": ["No arbitrary filesystem or network access; retrieval is arXiv-only",
@@ -177,6 +185,28 @@ def describe(params, session):
                    "Scratch calculations are not independent checks or blind numerical evidence",
                    "Definition checks do not establish source fidelity or Hermiticity"],
     }
+
+
+@verb({"query": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},
+       "count": {"type": "integer", "minimum": 1, "maximum": 20}})
+def recall(params, session):
+    """Search retained construction research; an empty query lists every version.
+
+    All case-insensitive whitespace terms must occur across that version's
+    claims, reason, notes or required checks. Catalogue order, no relevance or
+    truth ranking. Read returned records and checks before selecting a research
+    question, citing a source or recording reuse. Pagination never omits a tail.
+    """
+    matches = construction_research.recall(session.principles, session.resources, params.get("query", ""))
+    offset = params.get("offset", 0)
+    if offset > len(matches):
+        raise ValueError("Offset exceeds matching principle count.")
+    end = min(len(matches), offset + params.get("count", 5))
+    return {"query": params.get("query", ""), "total_principles": len(session.principles),
+            "total_matches": len(matches), "offset": offset,
+            "next_offset": end if end < len(matches) else None,
+            "matches": matches[offset:end],
+            "scope": "Lexical retrieval, not scientific validation, applicability or completeness of available literature."}
 
 
 @verb({"title": TEXT, "note": TEXT,
@@ -466,7 +496,7 @@ def respond(params, session):
         if (key not in session.resources or
                 (kinds.get(key) not in {"blind_feedback", "target_aware_analysis", "proposal_check"} and
                  not (key.startswith("revisions/") and key.endswith("/record.json")))):
-            raise ValueError("Response must reference available frozen feedback records.")
+            raise ValueError("Response must reference available frozen feedback records; use describe.response_guidance for current identifiers.")
         if kinds.get(key) == "proposal_check":
             read_proposal_check(session.resources[key], subject)
         references.append({"resource": key, **binding(session.resources[key])})

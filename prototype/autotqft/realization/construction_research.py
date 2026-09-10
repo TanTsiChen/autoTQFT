@@ -84,10 +84,41 @@ def read_history(manifest, resources):
     return history
 
 
+def recall(principles, resources, query):
+    """Return every lexical match, in catalogue order, without a truth ranking.
+
+    Each whitespace-separated term must occur somewhere in the principle's
+    claims/reason, its own notes, or its current required checks. Search does
+    not silently broaden into ancestors, source papers or target context.
+    Failed and withdrawn versions remain searchable on the same terms.
+    """
+    terms = list(dict.fromkeys(query.casefold().split()))
+    matches = []
+    for item in principles:
+        record = json.loads(resources[item["resource"]])
+        documents = {item["resource"]: json_text({k: record[k] for k in
+                     ("title", "claims", "reason", "decision")})}
+        for ref in record["files"]:
+            key = resolve(ref, resources)
+            documents[key] = resources[key].decode("utf-8")
+        for key in item["required_feedback"]:
+            documents[key] = resources[key].decode("utf-8")
+        found = {key: [term for term in terms if term in body.casefold()]
+                 for key, body in documents.items()}
+        if all(any(term in hits for hits in found.values()) for term in terms):
+            matches.append({k: item[k] for k in
+                            ("resource", "sha256", "byte_count", "title", "decision", "required_feedback")} |
+                           {"matched_resources": [{"resource": key, "terms": hits}
+                                                   for key, hits in found.items() if hits]})
+    return matches
+
+
 def prepare_construction_task(output, *, base_task, research_run, principle, checks=()):
     """Import a selected research prefix into a fresh task, possibly for a new target.
 
     Keep the full frozen input context and all research up to this principle.
+    The base may already contain independently selected histories. Append one
+    selection with all its current checks, retaining those earlier selections.
     Identical bytes are copied once. Transcript, local settings and later work
     are excluded. Original PDF references stay binary alongside extracted text;
     other unsupported binary history is refused rather than silently discarded.
@@ -101,8 +132,7 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
     if not re.fullmatch(r"research/[0-9]+/record.json", principle):
         raise ValueError("Select a principle recorded by this session.")
     manifest, inputs, _ = read_task(base_task)
-    if any(e["kind"] in {"construction_history", "construction_check"} for e in manifest["files"]):
-        raise ValueError("Use a fresh base task; import selected history explicitly.")
+    previous = read_history(manifest, {"inputs/" + name: raw for name, raw in inputs.items()})
     root = Path(research_run) / "lattice"
     old_manifest, old_inputs, raw_manifest = read_task(root / "inputs")
     ledger_raw = read_file(research_run, "worker/ledger.json")
@@ -137,7 +167,8 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
         files[dest] = ("reference", raw)
         refs[name] = {"resource": "inputs/" + dest, **binding(raw)}
     feedback = []
-    for i, path in enumerate(checks, 1):
+    check_offset = sum(e["kind"] == "construction_check" for e in manifest["files"])
+    for i, path in enumerate(checks, check_offset + 1):
         path = Path(path)
         raw = read_file(path.parent, path.name)
         read_scoped_check(raw, {"principle_binding": binding(materials[principle])})
@@ -149,9 +180,14 @@ def prepare_construction_task(output, *, base_task, research_run, principle, che
     index = {"principle": refs[principle], "required_feedback": feedback,
              "files": list({ref["resource"]: ref for ref in refs.values()}.values()),
              "origin": {"ledger_binding": binding(ledger_raw), "input_binding": binding(raw_manifest)}}
-    if "construction-history.json" in files:
+    name = "construction-history-%04d.json" % (len(previous) + 1) if previous else "construction-history.json"
+    if name in files:
         raise ValueError("Construction history name collides with the base task.")
-    files["construction-history.json"] = ("construction_history", json_text(index).encode())
+    files[name] = ("construction_history", json_text(index).encode())
+    # Validate the complete catalogue before writing a new task. In particular,
+    # a second selection cannot expose a checkless duplicate of a checked version.
+    read_history({"files": [{"name": name, "kind": kind} for name, (kind, _) in files.items()]},
+                 {"inputs/" + name: raw for name, (_, raw) in files.items()})
     return freeze_task(output, role="lattice_proposer", files=files)
 
 

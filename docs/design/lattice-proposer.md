@@ -479,6 +479,9 @@ flowchart LR
 imports a selected principle into a separately prepared task. The original
 input context and research prefix are reopened from their existing ledger;
 identical resource bytes are copied once. The new task can have a different target.
+The base task may already contain other selections. Repeated preparation
+appends exact versions and all their supplied checks without overwriting those
+selections; duplicate versions are refused, including checkless duplicates.
 `describe` exposes current read identifiers for historical dependencies without
 rewriting old records. Reuse needs a new applicability argument. It cannot
 inherit the predecessor's check as evidence for changed claims or a new model.
@@ -495,8 +498,16 @@ the proposer. No generic scientific acceptance score is introduced.
 The current handoff explicitly imports selected research. Original PDF
 references retain their exact bytes alongside the extracted text; text-reading
 tools direct the agent to that extraction. Other unsupported binary material
-is refused instead of being dropped. This is not an automatically searched
-global library.
+is refused instead of being dropped. `recall` searches the prepared catalogue
+and current-session principles. It returns every matching version with explicit
+pagination, in catalogue order, retaining failed and withdrawn versions.
+All whitespace-separated query terms must occur, case-insensitively, across
+that version's claims/reason, its own notes or its required checks. The result
+identifies matching resources; it does not rank truth, infer applicability or
+search ancestors and source papers implicitly. An empty query lists all versions.
+The proposer reads these records, chooses a question from actual limitations
+and records the rationale in an ordinary frozen research note. A new library,
+embedding service or global filesystem search is not needed for this boundary.
 Research records are retained outputs; DSH transcripts are execution history;
 skills describe how to use capabilities; programs supply executable operations.
 None substitutes for the others. Importing a principle installs no skill or
@@ -510,9 +521,9 @@ and its [results](../reports/construction-principle-loop-results-2026-09-09.md)
 exercise reconstruction, scoped feedback and new local-operator reuse. Broader
 evaluation must test distinct construction mechanisms and targets, failed
 generalizations and held-out applicability, including non-exactly-solvable
-candidates. Selecting useful research questions, retrieving relevant retained
-principles, qualifying genuinely new scientific tools and proposing new
-frameworks remain further capability work, not conclusions of one pilot.
+candidates. The retrieval mechanism enables question selection and reuse; their
+scientific usefulness needs actual qualification. New scientific tools and
+construction frameworks remain further capability work, not conclusions of one pilot.
 
 Prepare the destination category/brief through the existing task builder, then
 import the selected principle and any separately produced checks:
@@ -528,6 +539,11 @@ The example record number is selected from that run's research ledger, not a
 fixed role or semantic identifier. Omit `--check` for explicit hypothesis reuse
 without new independent feedback. The usual DSH `--lattice-task` entry consumes
 the prepared task; no new host or session-resume mechanism is introduced.
+To add a different selected version, use that output as `--base-task`, supply
+the next run/principle and all its checks, and write another fresh output.
+Every selected version stays available; no implicit latest-version filter or
+success-only retrieval is applied. Required check responses still bind the
+exact predecessor chosen for `principle`.
 
 ## DSH: reuse the host, extend the research capability
 

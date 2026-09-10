@@ -34,18 +34,16 @@ claim boundaries; a merge does not confer new verification, phase or release
 authority. Later uncommitted theory work and running computations remain in
 their separately owned worktrees.
 
-The active full-chain integration branch is `research/fullchain-ed-studies`.
-It includes C's provenance correction, F resource/geometry planning and frozen
-blind-study outcomes, plus the accepted adaptive D delivery and C compatibility
-controls. The [receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
-records exact delivery comparisons and unchanged numerical archives. The
-combined source passes all 281 affected Python tests, TypeScript build and
-36 DSH tests on frozen merge `2b748e8e`; its source inventory is unchanged.
-These increments and committed theory `03d46162` are published for review in
-[PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36), targeting `main`.
-The native G0/G1 gate passes on published source `2b353295`; all bound source
-entries remain unchanged. PR review and merge remain open. Concurrent
-uncommitted theory work stays separately owned. The
+The active full-chain branch is `research/fullchain-evidence-loop`, based on
+merged `main` commit `c082fc8f`. PR #36 includes C's provenance correction,
+F resource/geometry planning and frozen blind outcomes, plus the accepted
+adaptive D delivery and C compatibility controls. The
+[receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
+records exact delivery comparisons and unchanged numerical archives. Combined
+consumers pass on merge `2b748e8e`; the final oversized-working-block correction
+passes 85 affected tests and native G0/G1 on `b3782e8d`. The merge preserves that
+qualified tree. Further F evidence and research retrieval are in progress on
+the new branch. Concurrent theory work stays separately owned. The
 [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
 sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the

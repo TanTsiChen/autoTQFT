@@ -20,7 +20,7 @@ new-category discovery do not block this work.
 | Session | Current development branch | Ownership |
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
-| Full-chain | `research/fullchain-ed-studies` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
+| Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
 | Numerical methods | `research/low-energy-manifolds` for the current D task | Solvers, convergence, spectral coverage, mathematical reductions of numerical problems and numerical performance. Maintain C execution/resource/lifetime capabilities here after the temporary C task closes. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
@@ -91,7 +91,7 @@ delivery; its branch head alone does not contain that uncommitted correction.
 
 The [adaptive D delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md)
 and [C compatibility review](reports/c-adaptive-execution-compatibility-2026-09-10.md)
-are accepted on the integration branch. C contributes two test overlays and a
+are accepted in merged PR #36 (`c082fc8f`). C contributes two test overlays and a
 report over the exact D baseline; the inherited D implementation is transferred
 once. The [receiving review](reports/adaptive-study-integration-2026-09-10.md)
 records source comparisons, affected consumers and unchanged historical reads.

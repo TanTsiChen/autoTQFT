@@ -208,3 +208,89 @@ docstring: a failed isometry test alone does not decide invertibility.
 All executable bodies still match the qualified source; no mathematical
 predicate, test or output changes with that clarification. This is an ordinary
 development gate, not a new theorem-pair, partition or release qualification.
+
+## Complete source/parent/metric boundary
+
+The next implementation fixes `2cfd0c3a` plus source patch
+`89b063205126800c5b15d20b59a8bd5d2c6f9a5686d0742e43846a1b75534548`
+in work key `z5-source-parent-Zfjb1upJ`. The existing cyclic evidence CLI gains
+`check-source-parent`. Its Python verification owner resolves the complete
+positive parent evidence before invoking the narrow native check. That check
+reuses the strict source equations, complete Cuntz construction and existing
+metric verifier; it compares the entire canonical N/F document, including
+explicit zeros and original parent labels, before checking all supplied
+identity-Gram metrics. Original completed inputs are read-only.
+
+The result binds exact source, parent and positive receipt references, full
+N/F counts, metric and associator denominators. Its booleans cannot be
+substituted for a fresh check, and the general parent verifier is not repeated.
+Failure rejects this correspondence or supplied witness, never category
+existence. This is not a category-pair receipt, unrestricted GL solve,
+partition, novelty or release. It uses the already qualified mathematical
+owners; repeating their execution is not implementation independence.
+
+The complete trivial/primary/conjugate public tests pass in 319.08 seconds,
+maximum RSS 2,329,395,200 B, zero swaps. They preserve construction, complete
+verification, independent source-orbit comparison and no-process retention.
+Additional controls reject substituted receipt/artifact bytes, malformed native
+result counts and scope, wrong source/parent pairs, changed N/F and a missing
+explicit zero. A newly encoded false source still fails its source equations.
+Operational failure supplies no verdict; broken observers preserve results.
+All selected source, complete-byte and metric progress phases return their
+whole denominators. The general parent verifier is poisoned in the replay
+controls to detect accidental duplicate execution.
+
+All ten actual historical Z5 parents then pass the public check, each with
+41 N / 1,497 F / no R, 41 positive metrics and 296 associator blocks. The
+wrong source-7/parent-10 control reaches the complete-byte comparison and
+fails there as intended. Every historical input and source byte remains
+unchanged. The whole ten-parent check plus that adverse control takes
+447.91 seconds, maximum RSS 2,463,318,016 B, zero swaps. This deliberately
+exercises a fresh native process per public invocation; it is not a matched
+comparison with the earlier single-process ten-parent construction or metric
+runs. The diagnostic result keeps `category_pair_decided=false` and
+`category_partition_closed=false`. All four source automorphisms still yield
+the same selected groups; the typed theorem/partition consumer remains next.
+
+The same fixed source then passes its ordinary G0/G1 gate in 310.31 seconds /
+3,103,440,896 B maximum RSS, zero swaps, exit zero. Its compute worker and
+watcher have ended. Fixed sources, complete outputs and logs remain retained;
+only the two finished tasks' empty terminal sessions were closed.
+
+## Standalone relative-field experiment retirement
+
+The obsolete standalone relative-coefficient-home experiment driver and its
+exclusive test are removed, not wrapped. Review found no other executable
+consumer, schema or retained scientific artifact requiring this diagnostic
+producer. Actual historical data remain untouched and prior source remains
+in Git. General coefficient mathematics, descriptor reconstruction and the
+non-default relative-field C7 driver are unchanged.
+
+The ten unique native factor-progress/failure controls move verbatim into the
+existing matrix parent-receipt test. Its added complete F-only and F/R
+coefficient controls use the actual pair value selector, rebuild the field
+from its descriptor and check every exact embedding, including rational
+values. The Python matrix test now invokes this real consumer instead of the
+retired experiment. No new default gate or experiment framework is introduced.
+
+Work key `relative-experiment-cut-emV2Y3Lz` retains clean `2cfd0c3a` and its
+integrated nine-source candidate patch
+`398e2d27dcd81c7168c2aca32da4f6a7997a5a6941319136a4940d6db782218d`.
+The baseline experiment passes 42 controls in 25.97 seconds / 1,793,884,160 B
+RSS; the original parent-receipt test passes 31 in 69.41 seconds /
+2,119,565,312 B. The candidate passes 151 matrix-equivalence controls and
+93 parent/field controls in 109.76 seconds / 2,192,228,352 B, zero swaps.
+These are different test workloads, not a claimed before/after speedup.
+
+The integrated candidate passes ordinary G0/G1 in 301.51 seconds /
+3,111,927,808 B maximum RSS, zero swaps, exit zero. All 698 executable sources
+and the lifecycle inventory match the fixed candidate; its compute worker and
+passive watcher have ended. No current-source lock is added to old results.
+
+The retirement removes 284 lines in two files, adds 64 necessary controls and
+contracts the Python test by 20 lines: net minus 240 executable lines. The
+separate source/parent boundary and controls add 241 lines in two new live
+owners and existing files. Combined inventory is therefore 698 sources /
+276,012 lines: 143 live-core / 44,034 and 555 claim-scoped / 231,978. A one-line
+net increase and unchanged file count do not satisfy the whole-repository
+300-source / 120,000-line contraction target.

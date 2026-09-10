@@ -103,8 +103,14 @@ enumeration closure.
    for the first source's 64-by-2 tower. The proved quotient and basis are now
    integrated and qualified in the existing source owner, sharing mathematics
    with Z13 without conflating its source subalgebra with Z15's full rational
-   quotient. Next run one complete N/F constructor cost experiment, including
-   preparation and transport, before deciding on full pentagon verification.
+   quotient. The selected complete N/F constructor has now returned all
+   271 N / 74,387 F / no R. Next qualify transport of its actual complete F
+   coefficient set into the checked field before deciding on the separate
+   19,541,250-predicate pentagon verifier. Construction is not a positive
+   category result, and the other selected sources remain proposals.
+   The Z13 basis-projection overload assumes an absolute base; it is not a
+   drop-in for Z15's relative tower. Qualify that boundary on small exact
+   controls and every actual F value/conjugate before the large verifier.
    Neither smaller field coordinates nor coefficient-stage speedup alone proves
    a full-category improvement; do not add another family solver or wrapper.
 
@@ -201,11 +207,13 @@ enumeration closure.
    partition. Exact source replay now gives three selected Corollary-5 orbits;
    the missing 10/7 pair is source-distinct and both complete F byte bridges
    pass. The [theorem-domain review](reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
-   identifies the required unitary, complex-linear category boundary. Reuse
-   the existing complete positive-Gram witness checker to qualify the actual
-   parents, then bind complete source/F, proof and inventory inputs before
-   typed pair/partition integration. Review its matrix-loop observation and
-   cost before larger inputs. This does not yet replace a C7 result; justify
+   identifies the required unitary, complex-linear category boundary. The
+   complete source/Cuntz/F/positive-proof/metric premise check now passes all
+   ten actual parents. Next qualify typed theorem-pair evidence and its
+   selected-partition consumer. Within one partition execution, check each
+   parent's full premises once and reuse those resolved dependencies across
+   pairs; do not repeat Cuntz compilation per edge or introduce saved partial
+   state. This does not yet replace a C7 result; justify
    any remaining generic solve rather than silently widening the theorem
    or restarting old algebra.
    Admit independent work when its proof and resources are ready;
@@ -247,9 +255,9 @@ correctness, completeness and safe memory growth remain prerequisites.
 | --- | --- | --- |
 | 1, closed selected unit | Selected Z13 public endpoint | Complete ordinary verification, actual receipt, scoped source identity and retained no-algebra reopen have returned. Preserve the complete N/F and earlier native proof; no restart is queued. Continue the next genuinely open symmetry/constructor obligation. |
 | 2, concurrent | Whole-consumer P1-R cut | Fixed GAP, category-v2 and cyclic compiler/inventory/evaluation/plan-proposal producer cuts are qualified. All ten complete Z5 source/F joins and the entire 48-slot history, including failures and duplicate occurrences, remain checked. Continue the wider claim-scoped whole-consumer contraction, separating obsolete operational producers from exact methods and completed readers. Do not wait for Z13 or generic R4, delete needed readers or remove the still-consumed causal braided/cohort chain by reachability alone. |
-| 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its first-source 64-by-2 basis now passes a complete matched coefficient-consumer comparison. Integrate that mathematics in the existing source owner and qualify complete-constructor cost before the next heavy endpoint and a genuinely unsaturated matched model question. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
+| 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its checked 64-by-2 basis is integrated, and complete construction of the first source has returned all 271 N / 74,387 F / no R. Qualify transport of the actual complete F coefficients before the separate full verifier and a genuinely unsaturated matched model question. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
 | 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. After the selected Z5 pair, choose the next genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
-| 5 | Selected Z5 partition | The 10/7 exact source-distinctness and complete F byte bridges are checked. Review the Corollary-5 domain and proof/parent/inventory integration, or qualify a genuinely needed generic C7 route, then close the ten-presentation partition. Source orbits do not silently become unrestricted GL proof. This does not depend on all R4; partial algebra is not a resume unit. |
+| 5 | Selected Z5 partition | The exact source criterion and executable source/Cuntz/F/positive-proof/metric join pass all ten parents. Integrate explicitly labelled Corollary-5 pair evidence with the existing selected-partition consumer, preserving whole membership, within-class and between-class proofs. Do not restart generic C7 without a remaining mathematical need. Source orbits alone are not unrestricted GL proof. This does not depend on all R4; partial algebra is not a resume unit. |
 | 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired #25/#19/#22/#21/#26 against current remote issues at a publication boundary, not by silently closing them. |
 | Checkpoint | Architecture and intended publication review | Review complete affected outputs, physical file/line reduction, Python/native ownership and current documentation after a coherent consumer cut. Publication needs its reviewed scope; full census, database activation and physical TQFT claims remain separate. |
 
@@ -735,10 +743,10 @@ retention supply category yield for the next proposal allocation.
 
 This runs in parallel with P1-A where resources allow:
 
-1. rerun the minimal exact source-invariant-to-complete-F byte bridge from a
-   clean frozen snapshot for the selected endpoints;
-2. join source-level Evans--Gannon decisions only to the matching positive
-   general-matrix verification receipts;
+1. consume the now-qualified complete source/Cuntz/F/positive-proof/metric
+   boundary for the exact selected parents, preserving its full denominators;
+2. implement explicitly theorem-labelled Evans--Gannon pair evidence in the
+   common identity/evidence flow, not as a forged matrix-gauge C7 result;
 3. never promote the provisional dirty-worktree pair artifacts;
 4. request one exact missing pair at a time until the selected ten-member
    partition is justified; and

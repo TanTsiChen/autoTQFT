@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current committed inventory is **698 executable sources / 276,011 lines**:
-141 live-core / 43,885 lines and 557 claim-scoped / 232,126 lines.
+The current source inventory is **698 executable sources / 276,012 lines**:
+143 live-core / 44,034 lines and 555 claim-scoped / 231,978 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -69,6 +69,15 @@ them with wrappers:
 | Fixed A1 level-one cross-path producer | 0 | 333 |
 | Fixed A1 levels-one-to-four family producer | 0 | 242 |
 | Fixed numerical Z14 survivor producer/summary | 0 | 145 |
+| Standalone relative-coefficient-home experiment | 2 | 240 |
+
+The latest [relative-field cut](docs/reports/cyclic-compiler-retirement-2026-09-10.md#standalone-relative-field-experiment-retirement)
+retains the general field mathematics and actual non-default C7 path. Its
+necessary full coefficient reconstruction and factor-progress controls now
+belong to the existing parent-receipt test; 151 matrix and 93 parent/field
+controls pass. The separate source/parent verification boundary adds two
+necessary live files and 241 lines including tests. Combined size is therefore
+one line larger with no file-count change, not a whole-repository contraction.
 
 The [compiler comparison](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
 reproduces all ten complete Z5 N/F presentations byte-for-byte.
@@ -1171,42 +1180,31 @@ Ten selected complete F presentations have current positive general-matrix
 verification evidence. They are presentations, not yet ten distinct
 categories.
 
-All ten recorded positive parents now reopen without a process; missing or
+All ten recorded positive parents reopen without a process; missing or
 duplicated inventory parents fail. Exact source replay and all four cyclic
-automorphisms per source give the selected source groups `{1,10}`,
-`{2,3,6,7}` and `{4,5,8,9}`. Source 10 and source 7 are Corollary-5-distinct.
-The existing strict `relative_field` constructor rebuilds both complete F
-presentations with their original labels and exact byte equality to the
-positive parents. Whole qualification takes 79.30 seconds, maximum RSS
-2,245,099,520 bytes, zero swaps; the two full constructors take 20.22 and
-7.23 seconds in this process. Work key `z5-source-bridge-No1hThD2` retains the
-complete inputs and observations. The earlier new run through the old QQBar
-bridge was stopped after 768.23 seconds in member 7's endomorphism replay;
-it is not a completed comparator or a mathematical negative. No partial state
-was reused. This strengthens the source-to-complete-F correspondence, not
-unrestricted GL equivalence, a category-v2 partition or an all-Z5 census.
+automorphisms give the selected source groups `{1,10}`, `{2,3,6,7}` and
+`{4,5,8,9}`. Source 10 and source 7 are Corollary-5-distinct.
 
-The interrupted generic survivor-10-versus-7 calculation reconstructed
-both presentations and entered exact relabelling/tracked-basis work, but
-returned no terminal pair disposition. It is stopped, not an active watcher
-task. Positive-verifier-parent joins for that missing pair and the selected
-ten-member partition remain open. The [theorem-domain review](docs/reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
-identifies a possible complex-linear tensor-equivalence route for actual
-unitary parents. All ten actual positive parents now pass the existing
-positive-Gram checker: 41 metrics and all 296 associator blocks each.
-Its checked-field implementation, all 78 focused controls and G0/G1 pass;
-the ten-witness process takes 26.03 seconds / 2,044,542,976 B peak RSS.
-Actual large-block corruption and missing-coordinate controls reject, with
-original bytes preserved. Progress and broken-observer invariance are checked.
-The complete matched QQBar comparator also passes all ten in 1,091.80 seconds /
-1,007,058,944 B peak RSS, with zero swaps. Both qualification workers and
-watchers have ended. The field timing includes an extra broken-observer repeat;
-these single runs measure the selected witness check, not whole-category
-construction or verification. Full source/F/proof/metric binding in the executable theorem
-bridge and typed pair/partition integration remain unimplemented.
-The current matrix-pair adapter does not accept a source-theorem proof.
-Do not relabel source orbits as C7 results or restart old gauge algebra by
-default. Separately, a fresh public member-1 result
+The new [source/parent check](docs/reports/cyclic-compiler-retirement-2026-09-10.md#complete-sourceparentmetric-boundary)
+binds each complete source, actual positive parent proof, full Cuntz F
+construction and supplied unitary metric in one executable path. All ten
+actual parents pass: complete 41 N / 1,497 F / no R bytes, 41 positive Gram
+blocks and 296 associator blocks each. It resolves recorded dependencies,
+rechecks the full source equations, requires byte equality with the whole
+parent and checks the actual metric isometries without repeating pentagons.
+Its public trivial/primary/conjugate, mutation, incomplete-input and
+broken-observer controls pass. The integrated source also passes G0/G1.
+The report records exact run costs and the earlier matched QQBar/field metric
+comparison; those stage measurements are not whole-category speedups.
+
+This completes the executable premise check, not typed theorem-pair evidence
+or the selected ten-member category partition. Those consumers remain open.
+The [theorem-domain review](docs/reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
+states the complex-linear tensor-equivalence domain. The current matrix-pair
+adapter does not accept a source-theorem proof; source orbits must not be
+relabelled as executed C7 results. The old 10-versus-7 generic algebra is
+stopped without a terminal result and is not queued for restart. Separately,
+a fresh public member-1 result
 has all 41 N rows and 1,497 F coordinates equal to its historical positive
 parent; actual general C7 and a two-parent/one-class selected partition pass.
 This qualifies the fresh-verifier retirement, not the missing 10-versus-7 pair.

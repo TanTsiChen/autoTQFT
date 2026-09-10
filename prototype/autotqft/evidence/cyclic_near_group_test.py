@@ -17,6 +17,7 @@ from unittest.mock import patch
 from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.evidence import cyclic_near_group as EVIDENCE, exact_json as CI, files as FILES
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
+from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 
 
 REFERENCE_PROGRAM = r'''
@@ -80,6 +81,64 @@ println("COMPLETE_CYCLIC_INPUT_CONTROLS_PASS")
 '''
 
 
+SOURCE_PARENT_PROGRAM = r'''
+using Test
+include(joinpath(ARGS[1], "prototype/jl/cyclic_near_group_source_parent_check.jl"))
+source, parent, other_source = ARGS[2:4]
+before = (read(source), read(parent), read(other_source))
+@eval Verify verify_fusion_category_v2(path; progress=nothing,
+    coefficient_home=nothing) = error("general parent verification must not repeat")
+events = Any[]
+result = check_cyclic_source_parent(source, parent; progress=e -> push!(events,e))
+@test result == check_cyclic_source_parent(source, parent;
+    progress=_ -> error("observer failed"))
+for phase in ("CUNTZ_INVARIANT_REPLAY", "CUNTZ_SOURCE_PARENT_BYTES",
+              "UNITARY_METRIC_POSITIVITY", "UNITARY_ASSOCIATOR_ISOMETRY")
+    selected = filter(e -> e.phase == phase, events)
+    @test first(selected).state == "STARTED"
+    @test last(selected).state == "RETURNED"
+    @test last(selected).completed == last(selected).total > 0
+end
+@test result["N_count"] == result["metric_blocks_checked"] == 19
+@test result["F_count"] == 263
+@test result["R_count"] == 0
+@test !result["parent_verification_repeated"] && !result["category_pair_decided"]
+@test_throws ErrorException check_cyclic_source_parent(other_source, parent)
+document = Verify.SpecIO.parse_exact_json(String(copy(before[2])))
+mktempdir() do root
+    zero_key = first(k for (k,v) in document["F"] if v == Dict("rat"=>Any[0,1]))
+    for mode in ("missing-zero", "wrong-F", "wrong-N")
+        changed = deepcopy(document)
+        if mode == "missing-zero"
+            delete!(changed["F"], zero_key)
+        elseif mode == "wrong-F"
+            changed["F"][zero_key] = Dict("rat"=>Any[1,1])
+        else
+            changed["N"][1][4] += 1
+        end
+        path = joinpath(root, mode * ".json")
+        open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(changed)); end
+        failed = Any[]
+        @test_throws ErrorException check_cyclic_source_parent(source,path;
+            progress=e -> push!(failed,e))
+        @test last(failed).phase == "CUNTZ_SOURCE_PARENT_BYTES"
+        @test last(failed).state == "FAILED"
+    end
+    A = CyclicNearGroupInvariantArtifact
+    original = A.load_exact_invariant_artifact(source).invariants
+    b = copy(original.b); b[2] += one(b[2])
+    bad_source = A.encode_exact_invariant_artifact(merge(original,(b=b,));
+        pairing_parameter=1, ansatz_key="bad-source-control",
+        producer_kind="deterministic_constructor", producer_ruleset="source-parent-control@v1")
+    path = joinpath(root,"bad-source.json")
+    open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(bad_source)); end
+    @test_throws A.InvariantArtifactRejected check_cyclic_source_parent(path,parent)
+end
+@test before == (read(source), read(parent), read(other_source))
+println("COMPLETE_SOURCE_PARENT_NATIVE_CONTROLS_PASS")
+'''
+
+
 def must_fail(callback):
     try:
         callback()
@@ -131,10 +190,43 @@ def main():
                               for p in retained.rglob("*") if p.is_file()}
         assert before == {p.relative_to(root / name): p.read_bytes()
                           for p in (root / name).rglob("*") if p.is_file()}
+        execution = EVIDENCE.CLOSED.reopen_closed_execution(root / name / "verification")
+        source_raw = (root / name / "source.json").read_bytes()
+        with patch.object(EVIDENCE.CLOSED, "execute_closed_presentation",
+                          side_effect=AssertionError("repeated parent algebra")):
+            qualified = SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env)
+        assert qualified["subject"] == result["subject"]
+        assert qualified["source"] == result["source"]
+        assert qualified["positive_parent_receipt"]["artifact_id"] == result["verification_receipt_id"]
+        assert qualified["check"]["complete_constructed_bytes_equal"] is True
+        assert qualified["check"]["compatible_unitarity"] is True
+        assert qualified["check"]["category_pair_decided"] is False
+        with patch.object(SOURCE_PARENT.subprocess, "run", side_effect=AssertionError("bad dependency launched")):
+            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution.receipt, environment=env))
+            store = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
+            store[result["subject"]["artifact_id"]] += b" "
+            broken = EVIDENCE.CLOSED.ClosedObjectExecution(CI.canonical_bytes(execution.receipt), store)
+            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, broken, environment=env))
+        with patch.object(SOURCE_PARENT.subprocess, "run",
+                return_value=subprocess.CompletedProcess([], 1, b"")):
+            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
+        wrong = dict(qualified["check"])
+        for key, value in (("F_count", 1), ("subject_sha256", "0" * 64),
+                           ("compatible_unitarity", 1), ("category_pair_decided", True)):
+            changed = {**wrong, key: value}
+            with patch.object(SOURCE_PARENT.subprocess, "run", return_value=
+                    subprocess.CompletedProcess([], 0, CI.canonical_bytes(changed))):
+                must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
+        assert before == {p.relative_to(root / name): p.read_bytes()
+                          for p in (root / name).rglob("*") if p.is_file()}
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
     subprocess.run(JuliaProcessRuntime.from_environment(env).command(
         "-e", COMPLETENESS_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
         root / "primary" / "spec.json"), env=env, check=True)
+    subprocess.run(JuliaProcessRuntime.from_environment(env).command(
+        "-e", SOURCE_PARENT_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
+        root / "primary" / "source.json", root / "primary" / "spec.json",
+        root / "conjugate" / "source.json"), env=env, check=True)
     with tempfile.TemporaryDirectory(prefix="cyclic-retention-controls-") as temporary:
         temp = Path(temporary)
         for name in ("source.json", "spec.json", "generation.json", "IDENTITY.json"):

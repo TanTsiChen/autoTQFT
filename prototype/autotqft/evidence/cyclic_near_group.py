@@ -14,6 +14,7 @@ from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 
 
 _ENTRIES = {"source.json", "spec.json", "generation.json", "verification", "IDENTITY.json"}
@@ -122,11 +123,17 @@ def main():
     retain_parser.add_argument("verification")
     retain_parser.add_argument("output")
     commands.add_parser("reopen").add_argument("output")
+    check_parser = commands.add_parser("check-source-parent")
+    check_parser.add_argument("source")
+    check_parser.add_argument("verification")
     args = parser.parse_args()
     if args.command == "run":
         result = run(args.source, args.output, coefficient_arithmetic=args.arithmetic)
     elif args.command == "retain":
         result = retain_completed(args.construction, args.verification, args.output)
+    elif args.command == "check-source-parent":
+        result = SOURCE_PARENT.replay_source_parent(FILES.read_regular(Path(args.source)),
+            CLOSED.reopen_closed_execution(args.verification))
     else:
         result = reopen(args.output)
     print(CI.canonical_json(result))

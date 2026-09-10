@@ -407,6 +407,23 @@ qualified alternative), performs full construction/verification, and writes
 `RECEIPT.json` with all its artifacts. It writes fresh evidence without changing
 those inputs or rerunning construction/verification; incomplete or mismatched
 components are rejected. Retain and reopen do not launch Julia.
+
+To check the fresh mathematical source/Cuntz/F/metric correspondence against
+an already positive complete proof root, use:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  check-source-parent EXACT-INVARIANTS.json COMPLETE-PROOF-ROOT
+```
+
+This read-only check launches Julia, reconstructs every source/F coordinate,
+requires complete byte equality with the resolved parent, and checks all
+identity-Gram metrics and associator isometries. It reuses the parent proof
+without repeating pentagons. Progress is on stderr; stdout is a bound check
+report, not a category-pair proof or a saved state that can skip future checks.
+Wrong source/parent correspondence or a failed supplied metric does not refute
+category existence. Historical completed data and proofs are not reminted.
+
 This fusion-only cyclic source identity is not
 braiding, unrestricted GL, novelty or a product result. Known-heavy inputs
 still require the frozen-copy/tmux/process-group policy above; no hidden

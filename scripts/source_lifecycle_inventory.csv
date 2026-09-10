@@ -185,6 +185,7 @@ prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
+prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/finite_symmetry.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
@@ -355,6 +356,7 @@ prototype/jl/cyclic_near_group_seed_evaluation_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_experiment_artifact_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_proposal_test.jl,claim-scoped
+prototype/jl/cyclic_near_group_source_parent_check.jl,live-core
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/enum_rings.jl,claim-scoped
@@ -387,8 +389,6 @@ prototype/jl/matrix_fusion_scheme_artifact_test.jl,claim-scoped
 prototype/jl/matrix_fusion_scheme_artifact_writer.jl,claim-scoped
 prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped
-prototype/jl/matrix_relative_coefficient_home_experiment.jl,claim-scoped
-prototype/jl/matrix_relative_coefficient_home_experiment_test.jl,claim-scoped
 prototype/jl/odd_metaplectic_so5_generate.jl,live-core
 prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped

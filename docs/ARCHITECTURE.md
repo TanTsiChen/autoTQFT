@@ -774,6 +774,23 @@ complete Z5 source/F correspondences and recorded positive proof joins are
 qualified. Source completion is not ordinary category verification, and neither
 alone establishes generic matrix equivalence or a selected category partition.
 
+`verification.cyclic_near_group.replay_source_parent` checks the additional
+source/parent/metric premises against one resolved positive fusion receipt.
+Python resolves every recorded dependency and checks the native result's exact
+inputs and complete denominators. The small native entrypoint reuses the
+strict source/Cuntz constructor, compares all emitted N/F bytes with that
+parent, and checks the complete identity-Gram witness through the existing
+metric verifier. It neither repeats general parent verification nor accepts a
+saved generation Boolean in place of this mathematics. Its report is not a
+serialized category-pair proof. The common matrix C7 adapter remains separate;
+typed theorem-pair and selected-partition integration are still required.
+
+The standalone relative-coefficient-home experiment driver and exclusive test
+are retired. General field construction, descriptor reconstruction and the
+actual non-default C7 path remain with their existing owners. Their necessary
+factor-progress and complete F/F-R coefficient controls now run in the existing
+matrix parent-receipt test, without a replacement experiment wrapper.
+
 The claim-scoped scalar/A1 proposal boundary has one owner,
 `solver_verifier_proposal_adapters.py`: single-presentation F, per-F R,
 finite-domain F/R and A1 construction retain the same request/bundle and exact

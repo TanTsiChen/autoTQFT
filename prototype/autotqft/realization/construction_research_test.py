@@ -363,6 +363,10 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact subject"):
             prepare_construction_task(output, base_task=self.task, research_run=self.root / "first", checks=[path])
         self.assertFalse(output.exists())
+        path.write_text("[]")
+        with self.assertRaisesRegex(ValueError, "exact subject"):
+            prepare_construction_task(output, base_task=self.task, research_run=self.root / "first", checks=[path])
+        self.assertFalse(output.exists())
         later = self.record(self.worker, title="A later independent idea")
         (self.root / "first/lattice" / later["files"][0]["resource"]).write_text("Changed later evidence.")
         with self.assertRaisesRegex(ValueError, "Changed research artifact"):

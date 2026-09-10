@@ -268,7 +268,8 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     for path in checks:
         path = Path(path)
         raw = read_file(path.parent, path.name)
-        subject = json.loads(raw).get("subject")
+        report = json.loads(raw)
+        subject = report.get("subject") if isinstance(report, dict) else None
         digest = next((key for key, expected in subjects.items() if subject == expected), None)
         if digest is None:
             raise ValueError("Construction check must bind an exact subject in the supplied selection.")

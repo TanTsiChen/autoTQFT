@@ -534,13 +534,25 @@ The completed
    separate scientific work. Keep definition, source fidelity, mechanism,
    effective-model premises and phase correspondence distinct; neither a
    second context nor report transport supplies scientific qualification.
-4. **P1: reduce manual research preparation, then expand the cohort.** Let the
-   proposer select applicable experience and qualified tools, a research
-   question and an evidence-dependent next action. Qualify these decisions in
-   fresh sessions before broadening category/mechanism coverage. Keep exact
-   and non-exact candidates in the same loop, and record repair cost, failures,
-   reuse and unresolved hypotheses as well as useful candidates.
-5. **P0 in parallel: continue F through the received numerical capability.** The
+4. **P1, bounded increment complete: research choice from supplied experience.**
+   The [actual episode](reports/research-autonomy-results-2026-09-10.md) closes
+   `T-FULLCHAIN-RESEARCH-AUTONOMY`. Whole-run import exposes 13 versions with
+   their failures and checks. A fresh proposer chooses the all-size vacuum
+   obligation, declines an inapplicable finite operation, develops a reviewed
+   word/orbit argument and correctly absorbs all eight feedback findings.
+   The unchanged honeycomb family has a reviewed kernel/gap theorem; its
+   microscopic TQFT correspondence and broader research yield remain open.
+   This does not install a generated program or qualify autonomous archive search.
+5. **P0 next: receive the finite-size delivery, then continue F.**
+   `T-FULLCHAIN-FINITE-SIZE-RECEIVING` reviews the numerical owner's completed
+   conditional interval assessment and 720-control matched-size delivery.
+   Accept only its exact owned delta after shared-consumer and retained-evidence
+   checks. Preserve every candidate dimension, model/range assumption and
+   nonresult; fitter availability is not a larger F feasibility result.
+   Next review the separately qualified Majorana reference-count increment
+   through `T-FULLCHAIN-MAJORANA-RECEIVING`, after its finite-size prerequisite.
+   Further physical-workspace reductions remain separately developed; a small
+   reference-count cost does not make the full physical solve feasible. The
    [reliability receiving change](reports/adaptive-ed-reliability-receiving-2026-09-10.md)
    builds on `4b1e4d44` with separate spectral support and state precision,
    normalized counted spans and bounded recovery. Its 151 selected tests,
@@ -568,7 +580,16 @@ The completed
    boundaries. This queue does not wait for a new lattice proposal. Receive
    completed numerical reliability corrections before relying on affected
    subspace-accuracy evidence; solver development remains independently owned.
-6. **P2: add discriminating measurements and later consumers as justified.** TEE,
+6. **P1: qualify broader category-to-candidate use of accumulated research.**
+   `T-FULLCHAIN-CANDIDATE-COHORT` prepares a prospective cohort from available
+   complete verified categories, letting the proposer select experience and
+   methods without a prescribed transfer formula. Review actual candidates or
+   justified non-submissions, source fidelity, mechanisms, failures and cost.
+   Keep exact and interacting routes connected. Concrete inputs and denominators
+   are selected at that increment; no new-category discovery or completed larger
+   F solver is a prerequisite. A successful question on one old candidate does
+   not establish this broader production capability.
+7. **P2: add discriminating measurements and later consumers as justified.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions keep
    their individual prerequisites and cost allocations. DMRG follows a
    concrete larger-system question. The initial evidence index retains all

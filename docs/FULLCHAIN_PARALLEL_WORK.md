@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-methods`, from merged `c082fc8f` | Reliable low-energy gap assessment and adaptive state/subspace selection, supported by qualified solvers, spectral coverage checks, mathematical reductions and numerical performance. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-reductions` for ongoing cost work; `research/numerical-scaling` retains the preceding delivery | Reliable low-energy gap assessment and adaptive state/subspace selection, supported by qualified solvers, spectral coverage checks, mathematical reductions and numerical performance. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -102,11 +102,21 @@ proposition; their qualification does not complete F.
 The next [adaptive-window delivery](reports/adaptive-window-qualification-2026-09-10.md)
 is accepted at full-chain commit `1c55b4bd`, after exact source comparison,
 207 combined controls, unchanged historical/current F readers and frozen G0/G1.
-Use that receiving commit for subsequent numerical-method work. Its original
+Use the latest accepted receiving source for subsequent numerical-method work.
+The original
 `research/numerical-methods` source is retained as delivery evidence; do not
 mistake its older branch head or dirty delta for the shared accepted baseline.
 The [receiving report](reports/research-retrieval-and-evidence-loop-2026-09-10.md#numerical-methods-receiving-review)
 separates this capability from F jobs produced on earlier frozen sources.
+
+The local-space repair is received at `52582ffa` and its qualification closes
+at `d84298ae`. The numerical owner's subsequent finite-size delivery and first
+Majorana reference-count reduction have completed producer qualification, but
+their shared receiving review is still queued. Review their exact supplied
+patches in prerequisite order; do not treat their accumulated dirty worktrees
+as one accepted delta. Further physical-workspace cost reduction remains with
+the numerical owner. Neither reference counting nor conditional extrapolation
+alone supplies a feasible larger F study or a microscopic phase result.
 
 F retains its qualified resource preflight, working-column accounting,
 geometry/size requests, original failures and frozen blind analyses. Further
@@ -123,7 +133,7 @@ The following earlier branches no longer select new full-chain development:
 | --- | --- |
 | `integration/category-realization-loop`, `research/proposer-algebra-ablation` | Earlier full-chain/E/G delivery sources. Their inherited dirty files require comparison with the accepted publication snapshots, not a new wholesale merge. |
 | `research/numerical-execution`, `research/low-energy-ed` | Original C and D delivery sources, superseded for development by the current owners above. |
-| `research/low-energy-manifolds` | The adaptive D source accepted in PR #36; new method development uses `research/numerical-methods`. |
+| `research/low-energy-manifolds`, `research/numerical-methods` | Completed earlier D deliveries; new method work uses the current numerical branches above. |
 | `fix/numerical-execution-provenance`, `review/c-df-execution` | Completed C correction and compatibility-review sources accepted by the active integration branch. |
 | `integration/fullchain-checkpoint-20260909`, `integration/theory-publication-20260909`, `integration/lattice-contract-main`, `integration/category-lattice-ed` | Historical publication/review checkpoints already included in local main. |
 

@@ -72,8 +72,20 @@ A fresh proposer retained the unchanged method, addressed all 13 check
 findings and preserved the physical nonresults. Its exact response and a
 separate receiving check reopen through the public handoff. This qualifies
 one finite checker and feedback episode; generated checks still require
-separate scientific review, and the generic handoff grants no such authority. The
-[ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
+separate scientific review, and the generic handoff grants no such authority.
+The [research-choice increment](docs/reports/research-autonomy-results-2026-09-10.md)
+now exposes all recorded principles from supplied runs while preserving failures
+and exact-version checks. An actual proposer selects an all-size question from
+13 versions, rejects an inapplicable finite tool and derives a global word/orbit
+argument for the unchanged honeycomb candidate. Independent analytic and direct
+action checks support its four-dimensional kernel and sufficient gap bound on
+the declared family. A fresh response addresses all eight findings and reopens
+through the public handoff. This qualifies one research choice and mathematical
+result, not general yield, installed capability or microscopic TQFT identification.
+The numerical owner's finite-size and first Majorana reference-count deliveries
+await separate receiving review; further physical-workspace reductions remain
+independently owned.
+The [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)
 now integrates separate spectral support and state precision, normalized

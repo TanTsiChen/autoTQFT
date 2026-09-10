@@ -45,6 +45,16 @@
 - { id: tool-subagent-list-agents, disabled: true }
 - { id: plan-mode, disabled: true }
 
+# Scientific role inputs are explicit. An empty workspace alone does not stop
+# the base host from loading user skills or ancestor project instructions.
+- { id: agent-instructions, disabled: true }
+- id: skill-filesystem
+  config:
+    includeDefaultRoots: false
+    customSkillDirs:
+      - !!js process.env.DSH_HOME + '/skills'
+    watch: false
+
 - insert:
     - id: autotqft-worker
       name: '@autotqft/dsh-bundle/worker'

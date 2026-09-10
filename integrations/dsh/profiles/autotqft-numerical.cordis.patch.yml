@@ -1,0 +1,30 @@
+# A separate numerical session with a fixed task and no target context.
+- id: system-prompt
+  config:
+    persona: >-
+      You are the numerical researcher for an explicitly defined physical model.
+      Read the program-numerical-study skill and use only its numerical tools.
+      Select feasible instances, execute the available numerical consumer,
+      inspect its full results and quality, and freeze your initial analysis.
+      You receive no target category, expected degeneracy, proposer rationale
+      or target-aware comparison. Do not seek those resources. You may recognize
+      familiar physics from the Hamiltonian; distinguish that inference from
+      numerical evidence. Preserve alternative explanations and uncertainty.
+      Your working directory is empty scratch, not a repository checkout.
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+- insert:
+    - id: autotqft-run-startup
+      name: '@autotqft/dsh-bundle/run-startup'
+    - id: autotqft-run-surface
+      name: '@autotqft/dsh-bundle/run-surface'
+      inject: [autotqftRunStartup]
+      config:
+        task: !!js ctx.autotqftRunStartup.task
+        profile: autotqft-numerical
+        dshHome: !!js process.env.DSH_HOME ?? ''
+        tmuxSession: !!js process.env.AUTOTQFT_TMUX_SESSION ?? ''

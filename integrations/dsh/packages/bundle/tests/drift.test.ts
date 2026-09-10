@@ -1,8 +1,12 @@
 /** Profile drift: the accounted surface refuses to call a run `completed` when the installed bundle or the tool roster differs from what the checkout and the program manifests declare. */
 import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { profileDrift } from '../src/run-surface.js'
 import { PROGRAM } from './fake-worker.js'
+import { disposableHome } from '../src/launch.js'
 
 const patch = Buffer.from('- id: system-prompt\n')
 const digest = `sha256:${createHash('sha256').update(patch).digest('hex')}`
@@ -26,5 +30,24 @@ describe('profile drift', () => {
   })
   it('treats an undigested install as drift', () => {
     expect(profileDrift({ installedBundleDigest: null, checkoutBundlePatch: patch, allowed: declared, programs: [PROGRAM] })).toContain('unavailable')
+  })
+  it('limits disposable-home cleanup to a strict real descendant of the run', () => {
+    const parent = mkdtempSync(join(tmpdir(), 'autotqft-home-boundary-'))
+    const root = join(parent, 'run')
+    const home = join(root, 'dsh-home')
+    const sibling = join(parent, 'run-unrelated')
+    mkdirSync(home, { recursive: true })
+    mkdirSync(sibling)
+    symlinkSync(sibling, join(root, 'escape'))
+    try {
+      expect(disposableHome(root, home)).toBe(true)
+      expect(disposableHome(root, root)).toBe(false)
+      expect(disposableHome(root, sibling)).toBe(false)
+      expect(disposableHome(root, parent)).toBe(false)
+      expect(disposableHome(root, join(root, 'escape'))).toBe(false)
+      expect(disposableHome(root, join(root, 'missing'))).toBe(false)
+    } finally {
+      rmSync(parent, { recursive: true, force: true })
+    }
   })
 })

@@ -2,14 +2,19 @@
 
 autoTQFT is a scientific-development repository connecting complete exact
 category search to lattice proposal and verifiable numerical assessment.
-The theory loop and the independent lattice-definition package have qualified
-bounded consumers; broader full-chain work remains separately developed.
+The theory loop, lattice definition and integrated proposal/numerical/feedback
+connection have qualified bounded consumers. Broader numerical coverage and
+scientifically useful size/geometry studies remain separate work.
 It is not a production database and currently makes no new-category claim.
 
 This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
+
+For the integration session and the separate numerical-execution session, use
+the [full-chain parallel work handoff](FULLCHAIN_PARALLEL_WORK.md). It specifies
+the inherited source baseline, bounded ownership, first deliveries and checks.
 
 ## The scientific center
 
@@ -55,6 +60,7 @@ The active Python implementation is under `prototype/autotqft/`:
 | retained evidence | `evidence` |
 | runtime adaptation | `backends` |
 | physical model definition | `lattice` |
+| proposal, numerical study and frozen comparison | `realization` |
 
 The active Julia exact-kernel closure is listed in
 [the Julia guide](../prototype/jl/README.md). Python owns control and evidence;

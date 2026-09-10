@@ -1,0 +1,312 @@
+"""Compile the finite lattice action to local tensor products, without global H.
+
+Graded placements are expanded into even/odd local matrices and parity strings.
+Ordered products are multiplied locally, including repeated factors and winding.
+Exact tensor identities check Hermiticity before numeric conversion. No product
+basis list, global sparse entries, symmetry sector, or occupation cutoff is used.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+from scipy.sparse.linalg import LinearOperator
+import sympy as sp
+
+from autotqft.lattice.model import interpret
+from autotqft.realization.dense_reference import PhysicalCheckFailed, ReferenceUnavailable
+
+
+RUNTIME_ALLOWANCE_BYTES = 128 * 2**20
+
+
+def _emit(observer, phase, **values):
+    if observer is not None:
+        try:
+            observer({"phase": phase, **values})
+        except Exception:
+            pass
+
+
+def _canonical(factors):
+    coefficient, parts = sp.Integer(1), []
+    for axis, matrix in sorted(factors.items()):
+        matrix = matrix.applyfunc(sp.simplify)
+        pivot = next((x for x in matrix if x != 0), None)
+        if pivot is None:
+            return sp.Integer(0), ()
+        coefficient *= pivot
+        matrix = sp.ImmutableMatrix(matrix / pivot).applyfunc(sp.simplify)
+        if matrix != sp.eye(matrix.rows):
+            parts.append((axis, matrix))
+    return sp.simplify(coefficient), tuple(parts)
+
+
+def _add(destination, coefficient, factors):
+    scale, key = _canonical(factors)
+    value = sp.simplify(destination.get(key, 0) + coefficient * scale)
+    if value == 0:
+        destination.pop(key, None)
+    else:
+        destination[key] = value
+
+
+def _compile(model, memory_bytes, observer):
+    terms = {}
+    placement_cache = {}
+    parities = [sp.ImmutableMatrix(sp.diag(*model.spaces[s].parities)) for s in model.assignment]
+    started = time.monotonic()
+    _emit(observer, "operator_compile_start", total=len(model.terms), dimension=model.dimension)
+    for number, term in enumerate(model.terms, 1):
+        current = {(): term.coefficient} if term.coefficient != 0 else {}
+        for operand in term.operators:
+            if not current:
+                break
+            if operand not in placement_cache:
+                local = model.spaces[operand.space]
+                columns = [local.action(operand.operator, q, operand.winding, operand.adjoint)
+                           for q in range(local.dimension)]
+                matrix = sp.ImmutableMatrix(local.dimension, local.dimension,
+                                            lambda i, j: columns[j].get(i, 0))
+                parts = []
+                for odd in (False, True):
+                    part = sp.ImmutableMatrix(local.dimension, local.dimension,
+                        lambda i, j: matrix[i, j] if (local.parities[i] != local.parities[j]) == odd else 0)
+                    if part.is_zero_matrix is True:
+                        continue
+                    factors = {operand.factor: part}
+                    if odd:
+                        factors.update({j: parities[j] for j in range(operand.factor)
+                                        if parities[j] != sp.eye(parities[j].rows)})
+                    parts.append(factors)
+                placement_cache[operand] = parts
+            following = {}
+            # Original operator order is left-to-right multiplication; the
+            # rightmost placement therefore acts first, as in model.column.
+            for key, coefficient in current.items():
+                for factors in placement_cache[operand]:
+                    product = dict(key)
+                    for axis, local in factors.items():
+                        product[axis] = product[axis] * local if axis in product else local
+                    _add(following, coefficient, product)
+            current = following
+            _compile_budget(terms, current, memory_bytes)
+        for key, coefficient in current.items():
+            _add(terms, coefficient, dict(key))
+        _compile_budget(terms, placement_cache, memory_bytes)
+        _emit(observer, "operator_compile_terms", completed=number, total=len(model.terms),
+              tensor_terms=len(terms), elapsed_seconds=time.monotonic() - started)
+    return terms
+
+
+def _compile_budget(terms, working, memory_bytes):
+    # Object-size proxy, checked during parity expansion rather than truncating
+    # the expansion. Native array/vector estimates are checked separately.
+    elements = sum(sum(m.rows * m.cols for _, m in key) for key in terms)
+    proxy = 2048 * (1 + elements + len(terms) + len(working))
+    if proxy + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+        raise ReferenceUnavailable("Exact local-product compilation exceeds its memory planning allocation.")
+
+
+def _hermiticity(terms, dimensions, memory_bytes, observer):
+    difference = dict(terms)
+    for key, coefficient in terms.items():
+        _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key})
+    if not difference:
+        return {"status": "exact", "method": "canonical_local_product_adjoint_cancellation"}
+    # Linear dependencies between product strings can defeat direct matching.
+    # Tr(D†D)/dimension checks their sum without constructing the full operator.
+    # Local overlaps are cached; no R-by-R Gram matrix is allocated.
+    rows, overlaps = list(difference.items()), {}
+    total = len(rows) * (len(rows) + 1) // 2
+    _emit(observer, "hermiticity_gram_start", total=total)
+    value, completed = sp.Integer(0), 0
+    for i, (left, a) in enumerate(rows):
+        lm = dict(left)
+        for j in range(i + 1):
+            right, b = rows[j]
+            rm, inner = dict(right), sp.Integer(1)
+            for axis in sorted(set(lm) | set(rm)):
+                x = lm.get(axis, sp.ImmutableMatrix(sp.eye(dimensions[axis])))
+                y = rm.get(axis, sp.ImmutableMatrix(sp.eye(dimensions[axis])))
+                key = x, y
+                if key not in overlaps:
+                    overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)
+                    if 1024 * len(overlaps) + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+                        raise ReferenceUnavailable("Exact Hermiticity overlap cache exceeds its planning allocation.")
+                inner *= overlaps[key]
+                if inner == 0:
+                    break
+            entry = sp.conjugate(a) * b * inner
+            value += entry if i == j else entry + sp.conjugate(entry)
+            completed += 1
+        _emit(observer, "hermiticity_gram_pairs", completed=completed, total=total)
+    value = sp.simplify(value)
+    if value.is_zero is False:
+        raise PhysicalCheckFailed("The exact finite Hamiltonian is not Hermitian (local-product Gram identity).")
+    if value.is_zero is not True:
+        raise ReferenceUnavailable("Exact local-product Hermiticity is unresolved.")
+    _emit(observer, "hermiticity_gram_return", completed=completed, total=total)
+    return {"status": "exact", "method": "normalized_local_product_gram_identity"}
+
+
+def _number(value):
+    number = complex(value.evalf(18))
+    if not np.isfinite(number) or (number == 0 and value != 0):
+        raise ReferenceUnavailable("complex128 overflow or nonzero-to-zero underflow.")
+    represented = sp.Rational(number.real) + sp.I * sp.Rational(number.imag)
+    error = float(abs(sp.N(value - represented, 30)))
+    if not math.isfinite(error):
+        raise ReferenceUnavailable("Nonfinite local coefficient conversion diagnostic.")
+    return number, error
+
+
+class Hamiltonian(LinearOperator):
+    """Full finite product-space action; only local matrices and chunk indices.
+
+    Numeric terms are explicitly symmetrized after the exact H=H† check. This
+    changes only conversion roundoff, with a retained norm-error estimate.
+    """
+
+    def __init__(self, model, terms, hermiticity, *, memory_bytes, chunk_rows, observer):
+        self.model, self.memory_bytes, self.observer = model, memory_bytes, observer
+        self.dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
+        self.strides = tuple(math.prod(self.dimensions[i+1:]) for i in range(len(self.dimensions)))
+        self.chunk_rows = min(chunk_rows, model.dimension)
+        self.hermiticity = hermiticity
+        self.calls = self.columns = self.maximum_columns = 0
+        self.action_seconds = 0.0
+        numeric, cache = [], {}
+        self.conversion_error = self.norm_bound = 0.0
+        for key, exact_coefficient in terms.items():
+            coefficient, coefficient_error = _number(exact_coefficient)
+            factors, scale, error = [], abs(coefficient), coefficient_error
+            for axis, exact_matrix in key:
+                if exact_matrix not in cache:
+                    pairs = [_number(x) for x in exact_matrix]
+                    matrix = np.array([x for x, _ in pairs], dtype=np.complex128).reshape(exact_matrix.shape)
+                    matrix.setflags(write=False)
+                    cache[exact_matrix] = matrix, math.hypot(*(e for _, e in pairs))
+                matrix, local_error = cache[exact_matrix]
+                local_norm = float(np.linalg.norm(matrix, "fro"))
+                error = error * (local_norm + local_error) + scale * local_error
+                scale *= local_norm
+                factors.append((axis, matrix))
+            self.conversion_error += error
+            self.norm_bound += scale + error
+            if coefficient.imag == 0 and all(np.array_equal(m, m.conj().T) for _, m in factors):
+                numeric.append((coefficient, tuple(factors)))
+            else:
+                numeric.append((coefficient / 2, tuple(factors)))
+                numeric.append((coefficient.conjugate() / 2, tuple((axis, m.conj().T) for axis, m in factors)))
+        if not all(math.isfinite(x) for x in (self.conversion_error, self.norm_bound)):
+            raise ReferenceUnavailable("Nonfinite compiled operator norm or conversion estimate.")
+        self.terms = []
+        self.local_matrix_bytes = 0
+        for coefficient, factors in numeric:
+            self.local_matrix_bytes += sum(m.nbytes for _, m in factors)
+            monomial = []
+            for axis, matrix in factors:
+                if np.any(np.count_nonzero(matrix, axis=1) > 1):
+                    monomial = None
+                    break
+                columns = np.argmax(matrix != 0, axis=1)
+                monomial.append((axis, columns, matrix[np.arange(matrix.shape[0]), columns]))
+            self.terms.append((coefficient, factors, monomial))
+        super().__init__(dtype=np.dtype(np.complex128), shape=(model.dimension, model.dimension))
+
+    def statistics(self):
+        return {"representation": "matrix_free_local_products", "global_matrix_materialized": False,
+                "tensor_terms": len(self.terms), "monomial_terms": sum(m is not None for _, _, m in self.terms),
+                "local_matrix_bytes": self.local_matrix_bytes, "chunk_rows": self.chunk_rows,
+                "action_calls": self.calls, "action_columns": self.columns,
+                "maximum_block_columns": self.maximum_columns, "action_seconds": self.action_seconds,
+                "hermiticity": self.hermiticity,
+                "operator_norm_upper_estimate": self.norm_bound,
+                "conversion_operator_norm_error_estimate": self.conversion_error}
+
+    def _matvec(self, vector):
+        return self._matmat(np.asarray(vector).reshape(self.shape[0], 1))[:, 0]
+
+    def _adjoint(self):
+        return self
+
+    def _matmat(self, vectors):
+        vectors = np.asarray(vectors, dtype=np.complex128)
+        if vectors.ndim != 2 or vectors.shape[0] != self.shape[0] or not np.all(np.isfinite(vectors)):
+            raise ValueError("Expected finite full-product-basis vector columns.")
+        columns = vectors.shape[1]
+        if columns == 0:
+            return np.zeros_like(vectors)
+        if (RUNTIME_ALLOWANCE_BYTES + self.local_matrix_bytes + 16 * self.shape[0] * 6 * columns
+                + 128 * self.chunk_rows > self.memory_bytes):
+            raise ReferenceUnavailable("Matrix-free action workspace exceeds its planning allocation.")
+        started = time.monotonic()
+        self.calls += 1
+        self.columns += columns
+        self.maximum_columns = max(self.maximum_columns, columns)
+        _emit(self.observer, "matrix_free_action_start", call=self.calls, columns=columns, total=len(self.terms))
+        result = np.zeros_like(vectors)
+        try:
+            for number, (coefficient, factors, monomial) in enumerate(self.terms, 1):
+                if monomial is not None:
+                    for start in range(0, self.shape[0], self.chunk_rows):
+                        end = min(self.shape[0], start + self.chunk_rows)
+                        rows = np.arange(start, end, dtype=np.int64)
+                        source = rows.copy()
+                        values = np.full(end - start, coefficient, dtype=np.complex128)
+                        for axis, local_columns, elements in monomial:
+                            local_rows = (rows // self.strides[axis]) % self.dimensions[axis]
+                            source += (local_columns[local_rows] - local_rows) * self.strides[axis]
+                            values *= elements[local_rows]
+                        result[start:end] += values[:, None] * vectors[source]
+                else:
+                    current = vectors
+                    for axis, matrix in factors:
+                        view = current.reshape(-1, matrix.shape[0], self.strides[axis], columns)
+                        following = np.zeros_like(view)
+                        for row, column in zip(*np.nonzero(matrix)):
+                            following[:, row] += matrix[row, column] * view[:, column]
+                        current = following.reshape(vectors.shape)
+                    result += coefficient * current
+                if number == len(self.terms) or number % max(1, len(self.terms) // 4) == 0:
+                    _emit(self.observer, "matrix_free_action_terms", call=self.calls,
+                          completed=number, total=len(self.terms))
+            if not np.all(np.isfinite(result)):
+                raise FloatingPointError("Nonfinite matrix-free action.")
+        except Exception as exc:
+            _emit(self.observer, "matrix_free_action_failure", call=self.calls, reason=str(exc))
+            raise
+        finally:
+            self.action_seconds += time.monotonic() - started
+        _emit(self.observer, "matrix_free_action_return", call=self.calls, columns=columns,
+              elapsed_seconds=time.monotonic() - started)
+        return result
+
+
+def compile_hamiltonian(document, *, memory_bytes, chunk_rows=65536, observer=None):
+    """Compile the declared finite operator, with exact graded semantics."""
+    if type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES:
+        raise ReferenceUnavailable("Matrix-free compilation needs runtime and local workspace allocation.")
+    if type(chunk_rows) is not int or chunk_rows < 1:
+        raise ValueError("chunk_rows must be a positive integer; it chunks every row without sampling.")
+    started = time.monotonic()
+    try:
+        model = interpret(document)
+        if model.dimension is None:
+            raise ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
+        if model.dimension > np.iinfo(np.intp).max:
+            raise ReferenceUnavailable("Full physical dimension exceeds addressable vector indexing.")
+        terms = _compile(model, memory_bytes, observer)
+        dimensions = [model.spaces[s].dimension for s in model.assignment]
+        hermiticity = _hermiticity(terms, dimensions, memory_bytes, observer)
+        result = Hamiltonian(model, terms, hermiticity, memory_bytes=memory_bytes,
+                             chunk_rows=chunk_rows, observer=observer)
+    except Exception as exc:
+        _emit(observer, "operator_compile_failure", reason=str(exc))
+        raise
+    _emit(observer, "operator_compile_return", dimension=model.dimension,
+          elapsed_seconds=time.monotonic() - started, **result.statistics())
+    return result

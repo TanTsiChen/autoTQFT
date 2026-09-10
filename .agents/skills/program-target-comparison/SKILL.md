@@ -1,0 +1,42 @@
+---
+name: program-target-comparison
+description: Compare frozen finite numerical evidence with a supplied category/TQFT target, preserving assumptions, alternatives and the original blind analysis.
+---
+
+# Target-aware comparison
+
+Use `describe` and `read` to inspect the prepared catalogue and `handoff.json`.
+Follow pagination. Read the complete target input, its separate physical
+interpretation when supplied, original model/source, original blind analysis,
+all attempted-run outcomes and relevant numerical evidence. The handoff maps
+original references to accessible resources. Paths inside data are not file
+permissions. Additional reviews and comparator records retain their own scope.
+
+You are target aware. Keep numerical facts and blind interpretations unchanged;
+your output is a separate interpretation of the same data, not independent
+confirmation. A valid braided presentation alone does not qualify every
+physical TQFT assumption. State unitary/ribbon, geometry, boundary, sector and
+scale conditions when needed, and identify unmet or unverified prerequisites.
+
+Use `assess` once to freeze scoped comparisons. Each row states a claim,
+assumptions, relation, reasoning and limitations, with actual target and
+evidence references. Relations describe the stated comparison only:
+compatible, tension, unresolved, not_measured or inapplicable. They do not
+certify a phase. Do not turn a short finite-size spectrum into a thermodynamic
+gap or topological ground-state degeneracy. Distinguish a candidate manifold's
+internal splitting from its exterior gap and preserve competing prefixes.
+
+Entropy, modular, response or other predictions are not measurements. Equal
+total quantum dimension or ground-space count need not distinguish categories.
+Geometry and protocol determine whether a modular measurement is available;
+absence of S/T or TEE does not itself refute a target. Do not invent alternative
+TQFT identifications from a mismatch. Separate observed support/tension, missing
+evidence, applicability limits and possible alternative explanations.
+
+The current role reads frozen text results; it has no numerical execution,
+raw-state estimator, filesystem or code tool. Raw arrays remain bound in the
+upstream archive. Any target-informed reanalysis needs a separately qualified
+capability and new record. Feedback can describe unresolved scientific needs,
+but cannot prescribe outcomes or change an active blind study. Candidate
+revision/continuation/stopping belongs to the lattice proposer; scientific
+admission remains a separate evidence-assessment workstream.

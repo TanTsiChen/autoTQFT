@@ -9,6 +9,22 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `SciPy_low_energy_algorithms@1.18.0`
+
+- **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html) and [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html).
+- **Pin:** versioned SciPy 1.18.0 manual, inspected 2026-09-09; optional runtime dependency pinned to 1.18.0.
+- **Locator:** `lobpcg` Parameters/Returns/Notes for initial blocks, `LinearOperator`/callable block products, smallest-eigenvalue selection, residual history and the `5k > n` dense fallback; `eigh` Parameters/Returns/Notes for ascending indexed subsets, repeated eigenvalues, EVR and the caller's Hermiticity obligation.
+- **Repository role:** defines the software contracts used by the low-energy consumer. The sparse route's separate indexed calculation checks missing lowest indices and multiplicities. The matrix-free route supplies local-product block actions and refuses the dense fallback; independent starts and block expansion supply empirical stability diagnostics only. The complete NumPy reference supplies independent small-control spectral qualification.
+- **Applicability:** finite unreduced complex Hermitian operators only. The consumer verifies exact action Hermiticity before conversion and checks every returned vector. Conversion, residual and roundoff estimates are numerical diagnostics, not rigorous enclosures. Dense indexed coverage has an explicit memory limit; unavailable checks remain unresolved. Small-problem EVR vectors and its EVR guard are not algorithmically independent. Agreement across matrix-free starts and block sizes leaves lowest-index/multiplicity coverage unresolved, including consistent omissions. No sector reduction, bulk gap, topological degeneracy or phase conclusion follows from this reference.
+
+### `Li_Hermitian_perturbation@LAWN84_1996`
+
+- **Source:** Ren-Cang Li, [*Relative Perturbation Theory: (I) Eigenvalue and Singular Value Variations*](https://www.netlib.org/lapack/lawnspdf/lawn84.pdf), LAPACK Working Note 84.
+- **Pin:** January 1996 revision, inspected 2026-09-09; original note July 1994. The qualification evidence retains the consulted PDF bytes and digest.
+- **Locator:** Theorem 4.3 and equation (4.3), printed page 21, especially the spectral-norm specialization for ordered eigenvalues of two Hermitian matrices.
+- **Repository role:** supports the independent finite square-edge perturbation control. Exact physical term matching, stabilizer relations/ranks and a rational perturbation-norm upper bound establish a model-specific count below a fixed separating threshold when the bound separates the two bands. The solver receives no reference count.
+- **Applicability:** the unperturbed model, complete finite Hilbert space, Hermiticity and norm bound must be checked. A nonseparating bound is inconclusive. Numerical returned-subspace residual estimates are separate from the exact count; neither supplies general ordered-index coverage, a bulk gap or a phase conclusion.
+
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).
@@ -296,6 +312,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Section 1, Eqs. (1)–(2), the two stabilizer-product relations, and the noncontractible-loop discussion.
 - **Repository role:** supplies construction context for the toric-code calibration candidate and its stabilizer/loop conventions.
 - **Applicability:** the review separately checks the specified finite cellulation and numerical transcription. A reference-model reproduction does not establish automated proposal performance or identify a general candidate phase.
+
+### `Kitaev_cyclic_double_construction@arxiv_quant_ph_9707021v1`
+
+- **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1).
+- **Pin:** arXiv:quant-ph/9707021v1; DOI 10.1016/S0003-4916(02)00018-0.
+- **Locator:** Section 4, Eqs. (9)--(14), for the group basis, oriented local action, gauge average, zero-flux projector and Hamiltonian; Sections 5.1 and 6 for charge/flux sectors and braiding.
+- **Repository role:** supplies the known cyclic-double construction behind the proposed order-two/order-three sample. For abelian cyclic input, the chosen categorical gauge has `F=1` and `R(a,b)=chi_charge_b(flux_a)`; the supplied coordinate witness is checked against every stored N/F/R value.
+- **Applicability:** finite cyclic input with trivial associator, a conventional edge tensor product and the stated orientation. Reversing the vertex group generator permutes its full average; the discrete Fourier sum is checked against the zero-flux indicator independently. The sample uses `-sum(P)-sum(Q)`, differing from Eq. (13) by the explicit constant `-(number_of_vertices+number_of_faces)`. The reference theorem, finite transcription checks and future numerical measurements are distinct. No general center-decomposition or gauge-equivalence algorithm is supplied.
 
 ### `Bravyi_Hastings_Michalakis_local_TQO@arxiv_1001_0344v1`
 

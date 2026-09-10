@@ -1,7 +1,7 @@
 /**
  * Launcher for autoTQFT sessions on dsh. It prepares a fresh Harness home
- * with the selected profile (bundle installed, startup-only patches, relay
- * routes from environment variable names only), a fresh run root, and an
+ * with the selected profile (bundle installed, startup-only patches, a locally
+ * selected model route), a fresh run root, and an
  * empty scratch workspace, then execs `dsh`.
  *
  * Modes:
@@ -14,22 +14,30 @@
  * Usage: node lib/launch.js [--mode run|web] --program <name> --run-root <dir>
  *        [--route r] [--model m] [--effort e] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--s1-task] [--dsh-patch f.yml]
+ *        [--lattice-task prepared-root] (for --program lattice-proposal only)
+ *        [--numerical-task prepared-root] (for --program numerical-study only)
+ *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
- * `--slots n` is the run's proposal budget (default 4 in run mode, the S1
+ * `--slots n` is a category run's proposal budget (default 4 in run mode, the S1
  * calibration count); `--s1-task` sends the frozen S1 request bytes owned by
  * `autotqft.search.finite_symmetry_task` as the task (the byte-equality
  * control, FR-7); `--dsh-patch` adds one dsh `--patch` overlay (a keyless
  * scripted model for smokes, or a deliberate drift probe).
+ * Lattice authoring uses its own profile and prepared resources, without
+ * category slots/validation budgets or a numerical planning capability.
+ * Numerical study uses physical-only inputs and a fixed task in a separate
+ * profile; category and proposer context is outside its resource catalogue.
  * Environment (names only, from .autotqft/env.local): AUTOTQFT_PYTHON,
- * AUTOTQFT_WORK, AUTOTQFT_DSH_BIN (optional), relay route variables named below.
+ * AUTOTQFT_WORK, AUTOTQFT_DSH_BIN (optional), relay route variables named below,
+ * AUTOTQFT_CODEX_HOME / CODEX_HOME (optional for the native Codex route).
  * @module @autotqft/dsh-bundle/launch
  */
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 interface Args {
@@ -50,6 +58,9 @@ interface Args {
   allocation: string
   s1Task: boolean
   dshPatch: string
+  latticeTask: string
+  numericalTask: string
+  comparisonTask: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
@@ -60,7 +71,7 @@ function parse(argv: string[]): Args {
     mode: 'run', program: 'finite-symmetry', runRoot: '', route: process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
     model: process.env.AUTOTQFT_DSH_MODEL ?? '', effort: process.env.AUTOTQFT_DSH_EFFORT ?? '', port: '3080',
     retainedRoots: process.env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '',
+    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -82,6 +93,9 @@ function parse(argv: string[]): Args {
     else if (a === '--allocation') out.allocation = next()
     else if (a === '--s1-task') out.s1Task = true
     else if (a === '--dsh-patch') out.dshPatch = next()
+    else if (a === '--lattice-task') out.latticeTask = next()
+    else if (a === '--numerical-task') out.numericalTask = next()
+    else if (a === '--comparison-task') out.comparisonTask = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -92,13 +106,18 @@ function parse(argv: string[]): Args {
 const REASONING_EFFORTS = { low: 'low', medium: 'medium', high: 'high' }
 
 /**
- * Relay routes from environment variable names only. A hand-declared route
+ * Native Codex or relay routes selected locally. A hand-declared relay route
  * with an explicitly empty `models` list makes dsh refuse the whole
  * `llm-pi-ai` section without a diagnostic, so a route is emitted only when
  * it has at least one model: the selected model always joins its route, and
  * `AUTOTQFT_ANTHROPIC_MODEL` / `AUTOTQFT_CODEX_MODEL` seed the others.
  */
-function routes(selectedRoute: string, selectedModel: string): Record<string, { models: Array<Record<string, unknown>> } & Record<string, unknown>> {
+export function routes(selectedRoute: string, selectedModel: string, effort = ''): Record<string, { models: Array<Record<string, unknown>> } & Record<string, unknown>> {
+  // Keep the installed provider's official endpoint, protocol and OAuth. Model
+  // selection remains local; no relay settings or credential values are copied.
+  if (selectedRoute === 'openai-codex') return {
+    'openai-codex': { models: [{ id: selectedModel, ...effort === '' ? {} : { reasoningEfforts: { [effort]: effort } } }] },
+  }
   const providers: Record<string, { models: Array<Record<string, unknown>> } & Record<string, unknown>> = {}
   const anthropicBase = process.env.ANTHROPIC_BASE_URL
   const anthropicModel = process.env.AUTOTQFT_ANTHROPIC_MODEL ?? ''
@@ -139,15 +158,18 @@ function installProfile(dsh: string, profile: string, packages: string[], env: N
   return profileDir
 }
 
-function copySkills(checkout: string, dshHome: string): void {
+function copySkills(checkout: string, dshHome: string, program: string): void {
   // Program skills live in the repository's .agents/skills; the scratch
-  // workspace cannot see them, so copy the program-* skills into the home's
-  // user skill root (rank 400). Never link the repository itself.
+  // workspace cannot see them. Copy only the selected role; category free
+  // exploration retains its category skills and never gains lattice context.
   const skillsSource = resolve(checkout, '.agents', 'skills')
   const skillsTarget = join(dshHome, 'skills')
   mkdirSync(skillsTarget, { recursive: true })
   for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
-    if (entry.isDirectory() && entry.name.startsWith('program-')) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
+    const selected = program === 'free-exploration'
+      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison'].includes(entry.name)
+      : entry.name === `program-${program}`
+    if (entry.isDirectory() && selected) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
   }
 }
 
@@ -162,6 +184,24 @@ function frozenS1Task(python: string, checkout: string): string {
 
 function main(): number {
   const args = parse(process.argv.slice(2))
+  const lattice = args.program === 'lattice-proposal'
+  const numerical = args.program === 'numerical-study'
+  const comparison = args.program === 'target-comparison'
+  const separateRole = lattice || numerical || comparison
+  if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('lattice-proposal needs --mode run and --lattice-task; category slots, allocation and S1 do not apply'); return 2
+  }
+  if (!lattice && args.latticeTask !== '') { console.error('--lattice-task is only for lattice-proposal'); return 2 }
+  if (numerical && (args.mode !== 'run' || args.numericalTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('numerical-study needs --mode run and --numerical-task; free-form task text and category controls are not accepted'); return 2
+  }
+  if (!numerical && args.numericalTask !== '') { console.error('--numerical-task is only for numerical-study'); return 2 }
+  if (comparison && (args.mode !== 'run' || args.comparisonTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
+  }
+  if (!comparison && args.comparisonTask !== '') { console.error('--comparison-task is only for target-comparison'); return 2 }
+  if (numerical) args.task = 'Read the program-numerical-study skill and numerical resources. When the policy selects first_round, use guide and follow its enforced command order. Otherwise independently plan a feasible finite study under the declared policy. Execute, inspect all results and quality, then freeze your initial analysis and limitations.'
+  if (comparison) args.task = 'Read the program-target-comparison skill and prepared resources. Compare the frozen numerical evidence with the target under explicit assumptions, preserve alternatives and limitations, and freeze a separate assessment.'
   if (args.mode === 'run' && args.s1Task && args.task.trim() !== '') { console.error('autotqft-run: --s1-task replaces the task text; pass one or the other'); return 2 }
   if (args.mode === 'run' && args.task.trim() === '' && !args.s1Task) { console.error('autotqft-run: a task is required (or --s1-task)'); return 2 }
   if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }
@@ -190,28 +230,36 @@ function main(): number {
       return 1
     }
   }
-  const slots = args.slots !== '' ? args.slots : args.mode === 'run' ? '4' : ''
+  const slots = separateRole ? '' : args.slots !== '' ? args.slots : args.mode === 'run' ? '4' : ''
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : join(runRoot, 'dsh-home')
+  if (separateRole && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
-  const profile = args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const profile = comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
   const env: NodeJS.ProcessEnv = {
     ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', AUTOTQFT_CHECKOUT: checkout, AUTOTQFT_RUN_ROOT: runRoot,
     AUTOTQFT_PROGRAM: args.program, AUTOTQFT_DSH_ROUTE: args.route, AUTOTQFT_DSH_MODEL: args.model, AUTOTQFT_DSH_EFFORT: args.effort,
     AUTOTQFT_DSH_PROFILE: profile, AUTOTQFT_WORKSPACE: workspace, AUTOTQFT_TMUX_SESSION: tmuxSessionName(),
     AUTOTQFT_POLICY_MODE: args.mode === 'web' ? 'ask' : 'deny',
   }
+  if (lattice) env.AUTOTQFT_LATTICE_TASK = resolve(args.latticeTask)
+  else delete env.AUTOTQFT_LATTICE_TASK
+  if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)
+  else delete env.AUTOTQFT_NUMERICAL_TASK
+  if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
+  if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
+  else delete env.AUTOTQFT_COMPARISON_TASK
   if (slots !== '') env.AUTOTQFT_SLOTS = slots
   else delete env.AUTOTQFT_SLOTS
   if (args.allocation !== '') env.AUTOTQFT_ALLOCATION = resolve(args.allocation)
   else delete env.AUTOTQFT_ALLOCATION
-  if (args.retainedRoots !== '') env.AUTOTQFT_RETAINED_ROOTS = args.retainedRoots
+  if (!separateRole && args.retainedRoots !== '') env.AUTOTQFT_RETAINED_ROOTS = args.retainedRoots
   else delete env.AUTOTQFT_RETAINED_ROOTS
   // A declared identity wall budget (seconds) is an operational stop typed as
   // `unresolved` by the worker; unset means no limit.
-  if (args.identityBudget !== '') env.AUTOTQFT_IDENTITY_WALL_SECONDS = args.identityBudget
+  if (!separateRole && args.identityBudget !== '') env.AUTOTQFT_IDENTITY_WALL_SECONDS = args.identityBudget
   else delete env.AUTOTQFT_IDENTITY_WALL_SECONDS
 
   try {
@@ -221,14 +269,14 @@ function main(): number {
     console.error(error instanceof Error ? error.message : String(error))
     return 1
   }
-  copySkills(checkout, dshHome)
+  copySkills(checkout, dshHome, args.program)
   if (args.mode === 'web') {
     // The agent preset the browser sessions compose from: tools are the
     // process-wide autotqft_* registrations plus skills and todo; no shell,
     // filesystem, web, or delegation rows exist in it.
     cpSync(resolve(integration, 'profiles', 'agent-presets', 'autotqft'), join(dshHome, '.agent-presets', 'autotqft'), { recursive: true })
   }
-  const providers = routes(args.route, args.model)
+  const providers = routes(args.route, args.model, args.effort)
   if (!(args.route in providers)) {
     // A --patch overlay may register the route's adapter itself (a keyless scripted model); otherwise the route must come from the environment.
     if (dshPatch === '') { console.error(`autotqft-run: route ${args.route} has no base URL in the environment`); return 2 }
@@ -242,12 +290,15 @@ function main(): number {
   writeFileSync(join(dshHome, 'settings.yaml'), toYaml(settings))
   writeFileSync(join(runRoot, 'launch.json'), JSON.stringify({
     mode: args.mode, profile, program: args.program, route: args.route, model: args.model, reasoning_effort: args.effort === '' ? null : args.effort,
-    dsh_home: dshHome, workspace, retained_roots: args.retainedRoots === '' ? null : args.retainedRoots.split(':'),
-    port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
+    dsh_home: dshHome, workspace, retained_roots: separateRole || args.retainedRoots === '' ? null : args.retainedRoots.split(':'),
+    port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: separateRole || args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), s1_task: args.s1Task, task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
   }, null, 1) + '\n')
-  const overlay = dshPatch === '' ? [] : ['--patch', dshPatch]
+  const overlay = [
+    ...args.route === 'openai-codex' ? ['--patch', resolve(integration, 'profiles', 'codex-home-auth.cordis.patch.yml')] : [],
+    ...dshPatch === '' ? [] : ['--patch', dshPatch],
+  ]
   const dshArgs = args.mode === 'web'
     ? ['--profile', profile, ...overlay, '--no-open', '--port', args.port]
     : ['--profile', profile, ...overlay, args.task]
@@ -255,10 +306,19 @@ function main(): number {
   const status = run.status ?? 1
   // The per-run Harness home is scaffolding: once the accounted manifest
   // exists it is deleted so the retained run root holds evidence only.
-  if (args.mode === 'run' && !args.keepHome && existsSync(join(runRoot, 'autotqft-dsh-run.json')) && dshHome.startsWith(runRoot)) {
+  if (args.mode === 'run' && !args.keepHome && existsSync(join(runRoot, 'autotqft-dsh-run.json')) && disposableHome(runRoot, dshHome)) {
     rmSync(dshHome, { recursive: true, force: true })
   }
   return status
+}
+
+/** A completed run may remove only its strict descendant home, never a sibling, symlink escape or the run itself. */
+export function disposableHome(runRoot: string, dshHome: string): boolean {
+  try {
+    return realpathSync(dshHome).startsWith(realpathSync(runRoot) + sep)
+  } catch {
+    return false
+  }
 }
 
 /** The enclosing tmux session's name (not the raw `$TMUX` socket path), or '' outside tmux. */
@@ -283,4 +343,4 @@ function toYaml(value: unknown, indent = 0): string {
   return `${JSON.stringify(value)}\n`
 }
 
-process.exitCode = main()
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main()

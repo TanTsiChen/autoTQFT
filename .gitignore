@@ -6,6 +6,7 @@
 *~
 
 # Secrets and local environment
+auth.json
 .env
 .env.*
 !.env.example

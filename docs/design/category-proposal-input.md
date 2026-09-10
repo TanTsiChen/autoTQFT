@@ -1,0 +1,178 @@
+# Category input for realization proposals
+
+This increment makes complete retained category data available to a human or
+model proposer without depending on the two selected records in the
+[pointed target walkthrough](examples/pointed-target-study.md). It implements
+the first handoff in the [realization design](realization-protocol.md), using
+the existing theory evidence owner. The output layout is a development view,
+not a newly registered scientific contract or an admission record.
+
+## Supported input and public boundary
+
+`autotqft.realization.category_input.export_category_input(retained_root)`
+calls `autotqft.evidence.finite_symmetry.reopen` and then
+`inspect_retained_result`. It accepts the complete scalar braided results
+supported by that reader, including its v2 and v3 storage formats. No category
+name, selected target, proposal method or two-record allowlist is used by the
+exporter. The reader's existing domain restrictions still apply.
+
+The call checks recorded complete-presentation, proof and identity joins. It
+does not execute a new independent verifier. Missing or changed evidence
+causes the read to fail; it never produces a negative category verdict or a
+partial successful export. The original retained root is read-only; the CLI
+rejects output inside it, including through a directory symlink.
+
+The exported JSON contains:
+
+| Field | Content and purpose |
+| --- | --- |
+| `retained_result_reference` | Existing path-free binding to the original terminal bytes. |
+| `retained_result` | Full original result document, including the scoped braided identity, constructor route, proof references and recorded artifact inventory. |
+| `source_candidate` | Full original candidate, preserving method labels and declared origin. |
+| `source_parameter` | Full exact construction parameter; no reduction to a family name. |
+| `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
+| `presentation_summary` | Rank, ordered labels, unit and stored coordinate counts for quick inspection. Counts include stored coordinates, not omitted strict-unit entries. |
+| `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
+| `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
+
+The JSON view embeds the three category input documents losslessly. The
+Markdown view includes a concise summary and the same complete JSON, so its
+readable claims can be checked against the actual input. Original references
+bind original bytes, not Markdown or newly pretty-printed JSON. Keep the
+retained root to resolve the proof, identity and construction artifacts: the
+export is not a standalone evidence archive. Larger data may later need an
+indexed, reference-based view when an actual consumer demonstrates that need.
+
+## Category evidence is not yet a physical target
+
+Coherent N/F/R and a scoped braided identity are useful proposal input. They
+do not alone select a unitary ribbon interpretation, a bosonic or spin TQFT,
+an absolute chiral response, or a microscopic realization. The generic export
+does not derive S/T, dimensions, entropy constants or ground-space counts.
+Its unassessed status is not a claim that the required structures do not
+exist or that no realization is possible.
+
+The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
+consumer now supplies the bounded `strict-pointed-v4-positive-ribbon@v1`
+interpretation through `interpret_retained_category`. It reopens retained data
+and checks fusion, strict F=1, sign bicharacter, positive ribbon structure,
+transparent objects and exact modular consistency. It reads the actual fusion
+and braiding, without category-name, record-ID or matrix-code dispatch. The
+historical pointed walkthrough retains its original artifacts and scope.
+
+The separate interpretation preserves the supplied label order and derives
+dimensions, fusion and duals, normalized S, twists and topological T, the Gauss
+sum, central charge modulo eight, closed-surface ground-space predictions,
+the conditional entropy constant and Lagrangian subgroups in this profile.
+Absolute central charge remains unset. The T matrix omits an absolute framing
+phase. Surface counts do not assert exact finite-lattice degeneracy, and the
+entropy constant retains state, region and scale requirements. None of these
+data chooses a microscopic Hamiltonian or a numerical state-count allocation.
+
+Other supplied gauges/profiles return `unsupported`; failure of a checked
+modularity premise returns `inapplicable`. Neither changes retained category
+validity or proves that no realization exists. The selected category program
+already restricts its eight matrix points to nondegenerate braiding; transparent
+presentations are mathematical boundary controls, not outputs of that stratum.
+Broader interpretation needs a concrete profile and qualification. Target
+predictions, study settings and assessments remain outside `lattice-model@v2`
+and outside blind numerical input.
+
+Complete matrix presentations, F-only categories and external-native records
+need their own compatible public read boundaries. Do not coerce them into
+finite-symmetry parameters to make this exporter accept them. In particular,
+external field validation alone must not become complete N/F/R qualification,
+and an imported record must retain its external provenance. These interfaces
+can be added independently of high-rank category production; no new discovery
+or full external-database census is required for development targets.
+
+## Category-program output to a proposal task
+
+[`category_handoff.inspect_category_run`](../../prototype/autotqft/realization/category_handoff.py)
+reads the existing category worker ledger and reopens every recorded positive
+through the public exporter. It checks proposal bytes, candidate ID, validation
+ordinal, retained result and qualified identity against each other. The view
+preserves malformed proposal slots, all recorded validation outcomes and tool
+errors without tracebacks. A supplied DSH manifest adds policy-denied requests.
+The worker ledger remains an operational snapshot, not category validity or a
+guarantee that a still-running producer has finished.
+
+The category `validate` tool also returns `identity_comparison` immediately:
+`first_observed`, `duplicate` or `not_computed`, with earlier matching validation
+ordinals and the explicit same-run/domain scope. The proposer can act on this
+feedback before its session ends. Identity equality is read from existing
+qualified identities; there is no new equivalence algorithm or novelty claim.
+
+`prepare_category_run_task` requires an explicit validation ordinal, then uses
+the existing lattice-task writer and the selected interpretation profile:
+
+| Result | Consequence |
+| --- | --- |
+| `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
+| `category_not_ready` | The selected validation is unresolved, unsupported or rejected; preserve that outcome and create no task. |
+| `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
+| Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |
+
+A duplicate category can still supply a valid known target. No first-positive
+or favorable-category selection is implicit. Outputs must be outside the
+source run; handoff and input preparation launch no verifier process, LLM or
+eigensolver. The same `lattice_task` API also accepts an explicit
+`interpretation_profile` for direct retained-root use; a supplied interpretation
+file and automatic profile cannot be selected together. See the
+[operating commands](../INSTALL_AND_OPERATE.md#category-program-handoff).
+
+## Proposal and assembly consumer
+
+The [LLM-driven proposer design draft](lattice-proposer.md) describes research,
+model generation, checks and feedback on top of this handoff, including the
+reviewed DSH capability gaps. It does not change this export or freeze a
+proposal schema.
+
+`autotqft.realization.proposal.prepare_proposal` implements a small reviewable
+view of the existing `HamiltonianProposal` and `HamiltonianAssemblySpec`
+responsibilities. It takes a lattice-model file, a source formula/definition
+file, a declared method and assembly notes. An optional retained category is
+read through the public exporter; an optional construction relation remains
+explicitly unverified. The result binds both input files, preserves the source
+text, renders the interpreted model, and records the finite instance and the
+remaining checks. Retain the bound physical file alongside this view; source
+prose and notes never add Hamiltonian semantics. A model can be prepared and
+computed without a target.
+
+Successful interpretation means that the structured model has mechanical
+meaning. It does not prove fidelity to an arbitrary source formula, Hermiticity,
+an imposed symmetry, an effective-model approximation, or a realization claim.
+Those require separate checks. The view does not implement automatic formula
+translation and does not introduce new physical-model fields or a registered
+proposal schema.
+
+This view contains target data and proposal context. It belongs to the proposer
+and target-aware comparison roles, never the numerical agent. The
+[agent boundary](realization-protocol.md#agent-roles-and-information-boundaries)
+uses the [physical input exporter](numerical-input.md) for the model definition,
+with separate access controls for metadata and indirect references.
+Numerical planning and initial analysis use
+that physical view and a numerical policy, without access to this export.
+
+The [executed reference study](../reports/full-chain-reference-study-2026-09-08.md)
+is a bounded second consumer: it reuses the existing positive pointed
+interpretation, chooses a construction by its actual complete N/F/R output,
+instantiates the existing edge-qubit definition and compares all columns with
+an independent coordinate/Pauli formula. Failure to match the construction
+does not imply nonrealizability. Reference, perturbation and product-control
+roles are preserved; their finite numerical outcomes cannot extend the
+reference construction's theorem to a parameter region.
+
+The blind numerical agent binds the physical candidate to a capable consumer
+and a cost-staged study: physical-definition checks first, low-lying spectrum and ground-space
+splitting/isolation across feasible sizes and geometries next, followed by
+selected discriminating measurements. S/T applicability, entropy region/state
+requirements and alternative TQFT hypotheses retain their existing owners in
+the [consumer requirements](lattice-contract-consumer-requirements.md).
+Failure, unavailable capability and inconclusive evidence remain distinct
+from a physical refutation. Complete spectra and scoped feedback now execute
+in that reference study; general model proposal, normalization, numerical
+adaptation and effective-model analysis remain incremental work.
+
+Commands and focused validation are in
+[Install and operate](../INSTALL_AND_OPERATE.md#category-input-for-realization-proposals).

@@ -71,11 +71,40 @@ re-run the autoTQFT dsh integration checks.
   denials, a validation budget, an always-denied canary), and
   **accounting**. There is no MCP server and no hooks bridge.
 - Procedural knowledge reaches the model as **skills**: one
-  `.agents/skills/program-<name>/SKILL.md` per program, copied into each
-  run's `$DSH_HOME/skills` (rank 400) because the workspace is empty scratch.
-- Two profiles: `autotqft-run` (accounted one-shot surface that writes
+  `.agents/skills/program-<name>/SKILL.md` per program. The launcher copies only
+  the selected program skill into `$DSH_HOME/skills`, or the category
+  skills for category free exploration, because the workspace is empty scratch.
+  The bundle disables default skill discovery and automatic AGENTS/CLAUDE
+  loading; the explicit copied directory is the only filesystem skill root.
+- Category profiles: `autotqft-run` (accounted one-shot surface that writes
   `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
   with the `autotqft` agent preset and approval-gated validation).
+- `autotqft-lattice` serves only `lattice-proposal`: prepared-input retrieval,
+  draft authoring, definition checks, frozen versions and proposer responses.
+  Its worker also serves public arXiv search/fetch and confined Python proposal
+  calculations through `lattice_research`. General base tools stay disabled.
+  The first calculation backend is macOS Seatbelt with denied private reads,
+  network and child processes; this is separate from the pinned DSH sandbox's
+  write-only confinement. Other platforms return unavailable. These diagnostics
+  do not become independent checks or blind numerical evidence.
+  Category slot/allocation controls are inapplicable; lattice outcomes occupy
+  their own run-manifest field. This tool boundary does not establish an OS
+  sandbox or target-blind numerical execution. See the repository's lattice
+  proposer design and operating commands for the current qualification scope.
+- `autotqft-numerical` serves only `numerical-study`: physical-only input,
+  numeric policy, frozen plans, complete dense pilots, optional matrix-free
+  partial frames and frozen initial analysis. Unresolved index coverage stays
+  explicit through history and comparison. An optional prepared local execution receipt enables typed
+  submit/inspect/control/collect for one independent tmux job. Disposal still
+  closes the role worker; it does not terminate the accepted compute driver.
+  Collection preserves original computation before separate blind analysis.
+  It uses a fixed generic task and separate run accounting;
+  no category/proposal context, free-form task, arbitrary files or supplied
+  code enter this role. Target comparison remains downstream of frozen results.
+- `--route openai-codex` optionally mounts a read-only local Codex login source
+  for the existing pi-ai provider. Home selection stays in the local environment;
+  this imports no Codex agent context and copies no auth into DSH. Model/effort
+  and any backup-account order are local choices. See the operating guide.
 - Scientific authority never moves: dsh proposes and requests, autoTQFT's
   completion/verification/identity/evidence owners decide.
 

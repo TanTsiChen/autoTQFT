@@ -93,12 +93,27 @@ export interface BudgetState {
 export const CANARY_TOOL = 'autotqft_policy_canary'
 
 /** Firewall classes ordered from most to least restricted; a verb may not exceed its program. */
-const FIREWALL_RANK: Record<string, number> = { none: 0, source_blind: 1, literature_informed: 2, external_rows: 3 }
+const FIREWALL_RANK: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
 
 /** Register restriction, guard, pre-execute policy, and budget checkpointing. */
 export async function apply(ctx: Context, config: Config): Promise<void> {
   const worker = ctx.autotqftWorker
   await worker.ready
+  const lattice = worker.programs.some(p => p.coordinate === 'lattice')
+  const numerical = worker.programs.some(p => p.coordinate === 'numerical')
+  const comparison = worker.programs.some(p => p.coordinate === 'comparison')
+  if (lattice && (worker.programs.length !== 1 || worker.config.program !== 'lattice-proposal')) {
+    throw new Error('lattice proposal must run as its own role, never in a program union')
+  }
+  if (numerical && (worker.programs.length !== 1 || worker.config.program !== 'numerical-study')) {
+    throw new Error('numerical study must run as its own role, never in a program union')
+  }
+  if (comparison && (worker.programs.length !== 1 || worker.config.program !== 'target-comparison')) {
+    throw new Error('target comparison must run as its own role, never in a program union')
+  }
+  if ((lattice || numerical || comparison) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
+    throw new Error('category proposal slots, validation budgets and allocations do not apply to lattice authoring, numerical study or target comparison')
+  }
   const allowed = new Set<string>([LIST_PROGRAMS_TOOL])
   const validateTools = new Set<string>()
   const proposeTools = new Set<string>()
@@ -110,13 +125,15 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const tool = toolName(program.name, verb.name)
       // A verb whose firewall class exceeds its program's class is never visible
       // and always denied (PRD section 9); `none` is below every program class.
-      if (FIREWALL_RANK[verb.firewall_class] > FIREWALL_RANK[program.firewall_class]) {
+      if (FIREWALL_RANK[verb.firewall_class] > FIREWALL_RANK[program.firewall_class] ||
+          (numerical && !['none', 'target_blind'].includes(verb.firewall_class)) ||
+          (comparison && !['none', 'target_aware'].includes(verb.firewall_class))) {
         overClass.set(tool, `verb ${verb.name} has firewall class ${verb.firewall_class} above program class ${program.firewall_class}`)
         continue
       }
       allowed.add(tool)
       if (verb.role === 'validate') validateTools.add(tool)
-      if (verb.role === 'propose') {
+      if (verb.role === 'propose' && !lattice && !numerical && !comparison) {
         proposeTools.add(tool)
         const max = (verb.parameters.properties as Record<string, { maximum?: number }> | undefined)?.slots?.maximum
         if (typeof max === 'number') verbMax = Math.max(verbMax, max)

@@ -38,8 +38,148 @@ The live Python code is under `prototype/autotqft/`:
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
 | `identity` | based-ring spine, gauge lattice, complete scalar SP2 and scoped cyclic source orbits | compute or validate identity at the declared scope for the same complete proof |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
-| `backends` | exact-runtime observation only | observe the configured exact runtime without owning science |
+| `backends` | runtime adapters and scoped exact kernels | observe the configured exact runtime; evaluate explicitly supplied finite operator questions without assigning category or phase evidence |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
+| `realization` | category input, lattice proposal, physical handoff, numerical study and frozen comparison | Public readers; separate proposal, numerical and comparison roles; `study_handoff` joins; complete and partial numerical consumers with independent execution |
+
+The small `realization.category_input` consumer calls the public evidence
+reader and inspector. It preserves complete data, construction parameters,
+origin and claim scope without changing the theory owners or the physical
+model language. Its [development input](design/category-proposal-input.md)
+does not infer a physical TQFT, implement a solver or create a new admission
+boundary. `realization.tqft_interpretation` separately checks the selected strict
+pointed-V4 positive-ribbon profile and derives conditional physical data.
+`category_handoff` connects actual category-program validations to a prepared
+lattice task through public readers and existing writers, preserving all
+recorded outcomes. Category validation exposes immediate same-run identity
+feedback; the handoff owns no verifier or identity algorithm. Complete matrix,
+F-only and external-native readers remain future consumer work.
+`proposal.prepare_proposal` binds the supplied formula, physical
+model and assembly declarations without inferring source fidelity or a phase.
+`numerical_input.prepare_numerical_input` transports the existing v2 definition
+to neutral identifiers and excludes source metadata. It implements the physical
+input boundary only; numerical algorithms and agent access controls remain
+separate. Its dependency is the public lattice interpreter, with no theory or
+numerical-reference imports.
+`lattice_task` prepares read-only research inputs through the public exporter.
+`lattice_program` owns scoped draft authoring, definition checks, frozen
+proposal versions and proposer decisions through the existing DSH worker.
+It calls public lattice/proposal consumers and
+imports no numerical reference or private theory implementation. Its DSH
+manifest lives under `integrations/dsh/programs/lattice-proposal`; the worker
+serves it alone, outside the category registry's free-exploration union.
+`lattice_research` supplies its public arXiv retrieval and short confined
+Python diagnostics. Original sources, copied inputs, generated code, outputs
+and nonresults remain research material; they have no independent-check or
+numerical-evidence authority. The first execution backend is macOS Seatbelt,
+with read/write grants, denied network/children and clean environment. Missing
+backends return unavailable. This capability does not change the physical
+contract or grant research tools to the numerical role.
+`backends.operator_algebra` supplies finite tensor-operator equalities and real
+linear coefficient solving. Its public `evaluate` boundary takes explicit local
+matrices, ordered factors, relations and an optional coefficient span, with a
+caller-supplied exact scalar parser. It has no category, lattice-family or
+phase-decision dependency. The two optional verbs in `lattice_program` reuse
+the existing confined worker and research writer; their retained queries bind
+the kernel source. The [pilot interface](design/examples/operator-algebra-research-guide.md)
+defines residuals, graded embeddings and computational limits. This does not
+make an exact relation or a conserved quantity a proposal-admission condition.
+`construction_research` reopens a selected construction-principle research
+prefix and prepares exact-version feedback or reuse inputs for a fresh proposer
+session. The `principle` verb uses the existing research writer for claims,
+assumptions, derivations, sources and reasoned successor decisions. Research
+imports install no code and carry no phase/admission authority. The physical
+lattice contract and numerical input remain unchanged. The current handoff
+supports explicit research history and original PDF references, not global knowledge search or autonomous
+program adoption; see the [construction research boundary](design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
+`numerical_program` separately owns numeric-policy input, frozen instance plans,
+execution through `dense_reference` or the qualified `low_energy` consumer,
+and immutable initial analysis. It exposes
+only physical inputs and its own results. The fresh DSH `numerical-study` role
+has no other-role, arbitrary-file or supplied-code tool. The declared tool
+boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
+numerical results, lattice revisions and category verification distinct.
+`first_round` owns the deterministic initial study policy, size preflight,
+spectral probe allocation, conditional measurement prerequisites and the
+separation of implementation smoke sizes from explicitly requested spectrum
+sizes. Unfulfilled scientific sizes survive budget filtering; smoke data do
+not enter its automatic spectrum series. The module also owns the
+standalone driver through that same worker. `first_round_observables` owns
+finite reference onsite projections, pair correlations and ordinary EE/ES,
+including physical region ordering and fermionic grading. These modules read
+no target, add no physical-contract fields and supply no phase verdict. Their
+implementation and limits are specified in the
+[first-round protocol](design/first-round-numerical-protocol.md).
+The [numerical execution design](design/numerical-input.md#numerical-execution-and-scheduling)
+separates scientific planning from deterministic dependency/resource scheduling
+and solver processes. Long numerical jobs require compute-side ownership
+independent of agent sessions, control connections and inference services;
+prefer an adapter to an existing execution backend over a second scheduler.
+`numerical_execution` owns the local tmux driver, shared CPU/memory admission,
+fixed dependent stages, observations, controls and complete output collection.
+`numerical_jobs` connects one prepared first-round job to the blind role through
+typed submit/inspect/control/collect tools. Its local receipt is separate from
+physical inputs and is not a model resource. The compute-only driver freezes
+original attempts; collection preserves its entire output and ledger before a
+fresh blind context freezes analysis. Reconnection reuses the same job. The
+older synchronous path remains available for bounded reference controls.
+The local adapter has no solver resume, live parameter edit or reboot recovery;
+its current first-round study is one whole stage. Solver/size adaptation belongs
+to numerical policy and the separately qualified low-energy consumer.
+The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
+reviewed D action, solver and original returned-state archive. The optional
+numerical `low_energy` policy chooses dense pilots and partial frames. Bound
+compatible complete summaries can inform the initial window, including from
+blind history; the solver owns subsequent expansion. C freezes this same study
+and retains typed solver progress. `numerical_program.read_result` checks the
+original archive bindings and physical/coverage correspondence for both the
+study handoff and history without loading arrays or repeating pair checks.
+Sparse indexed-reference coverage and matrix-free empirical block stability
+remain distinct methods. The live role uses the latter and preserves unresolved
+lowest-index coverage. Existing local and EE/ES probes require explicit policy
+permission to use an empirically stable partial subspace. The conditional
+measurement guide uses the latest attempted frame, without inheriting a
+complete pilot's coverage. No new numerical result format or scheduler is added.
+The numerical agent may supervise through read-only progress views and separate
+authorized job controls; its absence leaves the accepted plan running. The
+[intervention boundary](design/numerical-input.md#live-supervision-and-interventions)
+keeps control changes, method quality and frozen evidence distinct.
+`study_handoff` reopens one original proposal and every attempted run in a
+frozen numerical study, checks physical-model correspondence and prepares a
+separate target-aware catalogue. It does not run numerical or category kernels.
+`comparison_program` reads that catalogue and freezes scoped comparisons; it
+has no numerical execution or upstream-write capability. A continuation task
+gives `lattice_program` the original blind analysis, separate assessment and
+bound predecessor. It can record a research decision without resubmitting an
+unchanged model. These joins establish correspondence and integrity, not phase
+identification, upstream access isolation or scientific admission.
+`study_handoff` also reopens complete category-to-decision episodes and prepares
+continue/revise/stop transitions. It supplies only original blind numerical
+history to `numerical_program` for an unchanged physical model. The numerical
+owner validates that optional catalogue, exposes bound historical views and
+freezes the new study separately. Routing receipts retain target-aware lineage
+outside the numerical context. The execution backend and solver methods keep
+their separate numerical owners.
+The same `study_handoff` owner prepares pre-numerical check feedback from a
+retained proposal and independently supplied scoped reports. `lattice_task`
+validates their structure and exact subject; `lattice_program` binds responses
+and revisions, including optional reuse of unchanged source bytes. Old checks
+cannot qualify a changed candidate. The claim-scoped honeycomb checker is a
+separate producer, never a dependency of these live owners.
+The optional `integrations/dsh/packages/bundle/src/codex-home-auth.ts` supplies
+a read-only local login to DSH's existing Codex model transport. It belongs to
+host authentication, contributes no agent tools and imports no Codex context.
+Account selection and model settings remain local operating choices.
+The claim-scoped `reference_study` connects those live consumers to the existing
+pointed interpretation, the lattice column action, `dense_reference` using
+NumPy's complete eigensolver, and hu's pinned spectrum diagnostics. This
+qualifies one concrete handoff; it is not a production numerical owner or a
+general proposal framework. Live modules do not import either reference tool.
+The claim-scoped `cyclic_double_example` generates explicit order-two/order-three
+models and checks a supplied complete N/F/R coordinate/gauge witness. Its
+separate integer-group action qualifies the finite transcription. It is a
+[construction review sample](design/examples/cyclic-double-proposal-review.md),
+not an added live backend, registry or physical-contract extension.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
@@ -930,8 +1070,12 @@ Resume is deliberately local. It may reuse only a whole independently closed
 unit under identical scientific inputs, code/runtime binding, and validation
 rules. Partial symbolic-solver state and interrupted compiler state are not
 resume inputs. A completed database is outside attempt-resume policy.
-`tmux` supplies process durability; the repository does not maintain a second
-generic durable-supervisor framework.
+For local work outside a batch scheduler, `tmux` supplies process durability;
+the repository does not maintain a second generic durable-supervisor framework.
+Batch numerical work follows the
+[execution lifetime boundary](design/numerical-input.md#execution-lifetime-and-backend-choice):
+the compute-side scheduler owns the driver and solvers. Agent/tool lifetime
+and a monitoring connection never own or renew that job's right to continue.
 
 Structured-ansatz category work closes and reopens one complete candidate
 outcome at a time. No generic batch-persistence owner is retained; a selected
@@ -970,12 +1114,12 @@ the main development worktree.
 
 ## 10. Realization, product, and knowledge boundaries
 
-Realization integration is a separate design and development line consuming
-completed theory results through reviewed public boundaries. Its current
-model-definition owner is the lattice package above; further target/proposal
-and numerical consumers remain separately developed. Target interpretation,
-Hamiltonian representation, ED interfaces, and package layout are confirmed
-incrementally against concrete cases under
+Realization consumes completed theory results through reviewed public
+boundaries. The live owners above separate physical interpretation, model
+definition, proposal, numerical planning/execution and frozen comparison.
+Each interpretation and numerical method retains its qualified domain;
+the independent examples and qualification controls remain claim-scoped.
+Further capabilities are confirmed incrementally against concrete cases under
 [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
 Private theory helpers and mutable files in another worktree are outside that
 consumer boundary. A suitable fixed category can support a study while theory

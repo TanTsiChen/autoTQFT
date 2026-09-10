@@ -468,8 +468,11 @@ records these concrete results and scientific limits. The subsequent
 [size-role correction](docs/reports/numerical-size-role-correction-2026-09-08.md)
 adds an explicit numerical-side `size_plan`, separates smoke from spectrum
 sizes and retains requested/computed coverage. Default small controls no longer
-enter automatic scientific size series. Even a completed spectrum size set
-reports `scaling_assessment: not_performed`. Its retained control executes only
+enter automatic scientific size series. The current size report additionally
+separates oriented uniform-growth and fixed-transverse-extent families, retains
+parity, physical axis spans and missing prefix observations, and preserves each
+method's error scope. Even a completed spectrum size set
+reports `scaling_assessment: not_performed`. The original retained control executes only
 the 2-by-2 instance and records three unfulfilled larger spectrum sizes.
 All 65 focused Python cases, the TypeScript build and all 33 DSH cases pass.
 That size-role qualification used dense full diagonalization; the optional D

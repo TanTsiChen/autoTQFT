@@ -222,6 +222,24 @@ recomputing the same full spectrum to use it as a pilot.
 
 ## Fixed order and branches
 
+The size-comparison report retains oriented, uniformly scaled cell-shape
+families separately from series with fixed transverse extents. It records
+boundary conditions, shape parity, the requested and actually computed sizes,
+and lengths of the declared cell-domain axes in the physical length unit.
+Periodic-axis spans are generating-cycle lengths, not the shortest winding
+cycle; open-axis spans are not finite-site diameters. Grouping does not assume
+an axis-exchange or translation symmetry of the Hamiltonian, certify
+commensurability, or establish statistical equivalence for disorder.
+
+For every prefix selected at any measured size, the raw series also retains
+that prefix at other measured sizes even when it fails the allocation rule.
+Missing requested sizes and returned windows too short to reach it stay
+explicit. Complete-spectrum error estimates and partial-frame residual margins
+keep their separate meanings. This is geometric and finite-spectral assessment;
+correlation-length separation, controlled extrapolation and a bulk-gap result
+remain unperformed. In particular, fixed-width growth cannot alone supply an
+all-direction thermodynamic limit.
+
 | Order | Execute or decide | Failure or insufficient input |
 | --- | --- | --- |
 | 1 | Resolve the numerical policy's explicit `size_plan`, including each shape's `smoke` or `spectrum` role. Without one, the original shape and all-axis +1/+2 sequence are smoke checks only. Preserve boundaries, parameters, fields and microscopic definitions. Preflight cells, finite Hilbert space and dimension for every shape. | Record every requested size before matrix assembly. Execute ready shapes in order; no smaller control substitutes for an unfulfilled spectrum size. |

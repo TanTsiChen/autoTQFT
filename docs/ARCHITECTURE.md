@@ -103,7 +103,10 @@ numerical results, lattice revisions and category verification distinct.
 spectral probe allocation, conditional measurement prerequisites and the
 separation of implementation smoke sizes from explicitly requested spectrum
 sizes. Unfulfilled scientific sizes survive budget filtering; smoke data do
-not enter its automatic spectrum series. The module also owns the
+not enter its automatic spectrum series. Size comparison retains oriented
+uniform-growth and fixed-transverse-extent families, parity, missing prefix
+observations and method-specific error scope. Geometric grouping supplies no
+Hamiltonian symmetry or scaling-adequacy claim. The module also owns the
 standalone driver through that same worker. `first_round_observables` owns
 finite reference onsite projections, pair correlations and ordinary EE/ES,
 including physical region ordering and fermionic grading. These modules read

@@ -99,8 +99,9 @@ C2 result. For R4_005, the ordinary original-N solver returns three complete
 verifier-positive N/F presentations through reversible quotient-unit reduction;
 independent replay also closes the six omitted gauge charts. The ordinary
 public coverage/quotient join proves three fusion-equivalence classes for
-this selected ring. Broader rank-four coverage, braiding and
-whole-repository contraction remain open.
+this selected ring. Its six complete N/F/R follow-ups now also have per-parent
+R coverage and a six-class joint quotient. Broader rank-four coverage,
+physical refinements and whole-repository contraction remain open.
 
 The [source-completion follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
 resolves the remaining four representative Z14 source systems and contracts

@@ -722,9 +722,11 @@ function _relative_coefficient_image(invariants, progress; base_home=nothing)
         CoefficientFields.relative_coefficient_home(sources; progress=native_progress) : base_home
     coordinates = _checked_field_coordinates(home, sources, progress)
     base = home.field
-    polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    polynomial_ring, t = Nemo.polynomial_ring(base, "t")
+    # The checked base already contains delta. Only its selected square root
+    # is needed, not the other conjugate dimension's roots.
     factorization = CoefficientFields.observed_field_factorization(
-        base, Nemo.minpoly(polynomial_ring, sqrt_delta); progress=native_progress,
+        base, t^2 - coordinates[invariants.delta]; progress=native_progress,
         unit_id="cuntz-sqrt-delta")
     embedding = (value, precision) -> Nemo.AcbField(precision; cached=false)(
         CoefficientFields.embedded_value(base, home.embedding_root, value))
@@ -733,6 +735,10 @@ function _relative_coefficient_image(invariants, progress; base_home=nothing)
         unit_id="cuntz-sqrt-delta")
     field, generator = Cuntz._run_counted_progress_stage(
             progress, "CUNTZ_SQRT_DELTA_EXTENSION", 1) do advance
+        if Nemo.degree(factor) == 1
+            advance(("RELATIVE_DEGREE", 1))
+            return (base, Nemo.divexact(-Nemo.coeff(factor, 0), Nemo.coeff(factor, 1)))
+        end
         extension = Nemo.number_field(factor, "sqrt_delta"; cached=false, check=false)
         advance(("RELATIVE_DEGREE", Nemo.degree(first(extension))))
         extension
@@ -743,6 +749,8 @@ function _relative_coefficient_image(invariants, progress; base_home=nothing)
     coordinates[sqrt_delta] = generator
     image_equals = function(value, expected)
         parent(value) === field || error("coefficient image is in another field")
+        field === base && return CoefficientFields.embedded_value_equals(
+            base, home.embedding_root, value, expected)
         # Source and many derived coordinates lie in the base field. Check
         # their exact image directly instead of constructing a high-degree
         # QQBar value merely to compare it with an already known one.

@@ -54,9 +54,55 @@ the source equations. Ordinary G0/G1 passes in 251.00 seconds, maximum RSS
 The initial failed degree-64 span proposal takes 154.88 seconds, maximum RSS
 3,817,324,544 B and zero swaps; it is not a completed-path baseline. Work keys
 `cyclic-supplied-field-yXvsbjYH` and `z15-source-component-nTluzEoG` retain
-the unchanged native candidate, initial failed span proposal and corrected
-experiment. The complete root proposals remain in `z15-real-roots-XIOgkrZG`
-and `z15-remaining-roots-G64227Qs`.
+the initial failed span proposal, corrected experiment and logs. The native
+source is recoverable from `85091e5c`; its redundant worktree was removed
+after byte comparison and process checks. Complete root proposals remain in
+`z15-real-roots-XIOgkrZG` and `z15-remaining-roots-G64227Qs`.
+
+## Dimension relation and source-field reuse
+
+The complete first-source coefficient preflight returns in 639.62 seconds,
+maximum RSS 6,669,533,184 B, zero swaps. It rebuilds and rechecks the quotient,
+actual field, all source images and 271 equations, then prepares the Cuntz
+coefficient image. The selected square root of delta already lies in the
+degree-128 source field: the old relative factor has degree one, not two.
+Work key `z15-cuntz-preflight-ruO7EVU3` retains the complete result.
+
+Candidate `9f5de220` plus two-file patch
+`5e0b5ad3912a9ea742527b24b7dc770090d96e17fe19f02eced81c1cb416f3f8`
+uses the already checked dimension to factor `t^2 - delta` over the source
+field. Its roots are exactly the required square-root choices. Certified
+actual-embedding selection still applies. If the selected factor is linear,
+reuse the existing field instead of creating a degree-one extension; genuine
+extensions retain their existing route. This changes neither the input nor
+the equations and introduces no module, schema or saved accepted state.
+
+In `cuntz-dimension-qualified-vcz52nZI`, all 875 native controls pass in
+461.60 seconds / 4,345,774,080 B RSS. All ten complete Z5 source-to-N/F byte
+joins pass in 80.03 seconds / 2,466,021,376 B RSS. The same actual Z15 source
+and untrusted coordinates are independently reloaded on both sides of the
+matched experiment. All 271 source equations, 49 Cuntz source inputs and
+276 returned paired occurrences (61 unique exact values) agree. The complete
+normalized image is byte-identical: 70,242,421 B, SHA-256
+`60c492ac55c767ba3ddf8d0b23236b87e723f3aaa2b0fe8573e45af6363c41cf`.
+Each side passes 1,050 checks.
+
+The matched coefficient stage takes 231.25 versus 150.85 seconds; the whole
+input-to-normalized-image process takes 516.97 versus 428.12 seconds, with
+maximum RSS 7,231,258,624 versus 6,819,594,240 B. This is one non-isolated
+complete-stage observation, not a full-category speedup. Ordinary G0/G1
+passes in 251.49 seconds / 2,911,911,936 B RSS. All runs have zero swaps;
+all 1,151 prototype/scripts files match the fixed candidate. An initial
+progress-test assertion incorrectly required a coordinate on a counted
+one-step return event; the corrected test checks its actual completed/total
+contract, field identity and exact inverse identity. No mathematical check
+was removed. Both qualification attempts and their watchers have ended.
+
+The source arithmetic proposal remains expensive in bit complexity:
+54,166,215 B, with 6,145 rational strings and maximum length 10,081 characters.
+The full returned image is larger still. Degree alone is not a sufficient
+cost measure; compare alternative exact bases on full coordinate replay and
+complete consumer cost before launching the full Z15 constructor.
 
 ## Next boundary
 

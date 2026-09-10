@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **704 executable sources / 277,662 lines**:
-141 live-core / 43,607 lines and 563 claim-scoped / 234,055 lines. The public
+The current physical inventory is **704 executable sources / 277,692 lines**:
+141 live-core / 43,615 lines and 563 claim-scoped / 234,077 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
@@ -1222,9 +1222,19 @@ full-span replay and produced no strict source; the corrected generator
 The [source-field report](docs/reports/z15-source-field-qualification-2026-09-10.md)
 records the exact boundary. Ordinary G0/G1 passes in 251.00 seconds, maximum
 RSS 2,895,167,488 B and zero swaps. The fixed worker and watcher have ended.
+The first-source coefficient preflight now proves that its square root of
+delta is already in the degree-128 source field. The existing owner factors
+the checked dimension relation and reuses that field when the factor is
+linear. All 875 native controls, ten complete Z5 N/F byte joins and ordinary
+G0/G1 pass. On identical Z15 inputs, complete normalized coefficient images
+are byte-equal; the coefficient stage takes 231.25 versus 150.85 seconds and
+the whole comparison takes 516.97 versus 428.12 seconds, with zero swaps.
+These are source/coefficient-stage measurements, not full-category speedups.
+The report retains full denominators, negative controls, RSS and source binding.
 No model or complete Z15 category has run. The other three representatives
-remain exact proposals. Next review coefficient extension and complete
-constructor cost: the fusion-path denominator is 271 N / 74,387 F / no R,
+remain exact proposals. The 54 MB source coordinates expose large coefficient
+heights; compare equivalent exact representations and complete-constructor
+cost before a full launch. The fusion-path denominator is 271 N / 74,387 F / no R,
 with 19,541,250 ordinary scalar pentagon predicates, not an ETA.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;

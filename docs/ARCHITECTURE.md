@@ -916,6 +916,10 @@ that checked arithmetic through its existing coefficient-image boundary; it
 does not skip Cuntz relations or general category verification. No new Python
 wire contract, artifact schema, saved accepted state or family-specific owner
 is introduced. Ordinary source inputs retain their existing default route.
+For the Cuntz square root, the checked base already contains delta: factor
+its quadratic relation there and select the actual embedded factor. A linear
+factor reuses the base itself; only a genuine extension creates another field.
+All source and derived coefficient images remain checked.
 
 Primitive-field embeddings are checked by exact minimal-polynomial
 proportionality and equal degree. The ordinary matrix verifier independently

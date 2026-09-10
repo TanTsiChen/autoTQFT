@@ -99,6 +99,11 @@ enumeration closure.
    Existing exact support, word-span and isometry reductions retain their
    checked hypotheses, every zero stratum and general fallback.
 
+   Z15 source arithmetic now reuses its checked dimension relation and avoids
+   a trivial extension. Before complete N/F construction, address the measured
+   coefficient-height cost with a whole-input exact representation comparison;
+   a smaller field degree or file alone is not a complete-path improvement.
+
    The next model question must be outside the domains already covered by
    cheap deterministic floors, with a genuine completion or distinct-identity
    opportunity. Audit the mathematical constructor and actual source/ring
@@ -130,10 +135,12 @@ enumeration closure.
    and their scalar SP2 wrapper; complete current consumers, preserved readers
    and the frozen ordinary gate pass. Its remaining matrix-pair,
    selected Z5 partition and cyclic historical consumers are real obligations.
-   Next review the old seed-survivor compilation producer/CLI/test as one
-   complete consumer against the existing strict invariant-artifact constructor,
-   including historical source/F byte joins. Do not delete that cluster before
-   its full cutover controls. Neither
+   The old seed-survivor compiler and inventory clusters are now removed
+   after all ten complete source/F byte joins and the entire 48-slot historical
+   read. Next separate the obsolete fixed Z5 seed startup/resume/dispatch
+   producer from its historical reader and common exact methods. Retain
+   arbitrary/invalid-input controls and all historical failures and duplicates;
+   do not extend that cut to current whole-ring recovery. Neither
    reachability nor source count alone authorizes removal.
 
    The causal braided/cohort chain is not an unused wrapper: it still consumes

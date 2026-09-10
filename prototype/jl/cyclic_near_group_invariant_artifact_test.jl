@@ -319,7 +319,9 @@ end
             " explicit_allocated_bytes=", reference_block.bytes,
             " derived_allocated_bytes=", derived_block.bytes)
         field = parent(image.zero)
-        embedded(value) = sum(sqrt(inv.delta)^power * CF.embedded_value(
+        embedded(value) = field === home.field ?
+            CF.embedded_value(home.field, home.embedding_root, value) :
+            sum(sqrt(inv.delta)^power * CF.embedded_value(
             home.field, home.embedding_root, Nemo.coeff(value, power))
             for power in 0:(Nemo.degree(field) - 1); init=Cuntz.Q(0))
         for g in 0:(inv.order - 1)
@@ -688,6 +690,26 @@ end
             @test construct_category_from_exact_invariant_artifact(selected;
                 coefficient_arithmetic=:relative_field,
                 proposed_coefficient_home=supplied.coefficient_home).category == ordinary
+            if name == "n1"
+                inv = supplied.invariants
+                CF = Artifact.CoefficientFields
+                home = CF.relative_coefficient_home(
+                    [inv.delta, inv.b[1], sqrt(inv.delta)]; descriptor=false)
+                contained_events = Any[]
+                image = Artifact._relative_coefficient_image(
+                    inv, e -> push!(contained_events,e); base_home=home)
+                @test parent(image.zero) === home.field
+                @test image.inverse_sqrt_delta.image * home.val2field[sqrt(inv.delta)] == 1
+                @test any(e -> e.phase == "CUNTZ_SQRT_DELTA_EXTENSION" &&
+                    e.state == "RETURNED" && e.completed == e.total == 1,
+                    contained_events)
+                @test any(e -> e.phase == "COEFFICIENT_HOME_FIELD_FACTORIZATION" &&
+                    e.state == "STARTED" && occursin("minimal_polynomial_degree=2",
+                        string(e.coordinate)), contained_events)
+                @test construct_category_from_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=home).category == ordinary
+            end
             @test read(selected) == before
             n = mapped.invariants.order
             for (phase, total) in (

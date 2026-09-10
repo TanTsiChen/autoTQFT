@@ -1011,8 +1011,8 @@ to the `numerical_program` task-preparation command together with
 `--first-round`. This separate JSON object requires `dense_pilot_max_dimension`,
 `initial_count`, `max_count` and `memory_bytes`. Optional fields are
 `max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
-`subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding` and
-`allow_empirical_observables`.
+`subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
+`subspace_max_basis`, `count_max_sectors` and `allow_empirical_observables`.
 The schema and actual defaults are owned by `first_round.LOW_ENERGY_SCHEMA`
 and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
 The root `max_dimension`, `max_cells`, `max_runs` and first-round size plan still
@@ -1025,8 +1025,15 @@ blind history, can increase the initial count. Pilot failures and unaffordable
 windows remain nonresults. `inspect.solver_progress` reports only typed
 compilation/solve/window counters. The computation retains D's original
 requested and working counts separately. Optional `block_padding` is a
-nonnegative integer (default zero); auxiliary working vectors are charged to
-the solver allocation and do not count as accepted states or exterior levels.
+nonnegative integer (default zero). The shared policy defaults to
+`solver="adaptive"`, whose working width is the larger of requested-plus-padding
+and twice the requested count. `solver="lobpcg"` retains the requested-plus-padding
+rule. Auxiliary working vectors are charged to the solver allocation and do
+not count as accepted states or exterior levels. `subspace_max_basis` bounds
+the adaptive residual-search workspace; `count_max_sectors` bounds the optional
+finite Pauli counting path, with zero disabling it. See the
+[adaptive solver contract](design/first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence)
+for domains, defaults and nonresults.
 The computation retains the original
 `low-energy/{physical.json,summary.json,states.npz,manifest.json}`; the shared
 reader checks bound metadata without loading states or rerunning ED. Explicit

@@ -38,10 +38,12 @@ The active full-chain integration branch is `research/fullchain-ed-studies`.
 It includes C's provenance correction, F resource/geometry planning and frozen
 blind-study outcomes, plus the accepted adaptive D delivery and C compatibility
 controls. The [receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
-records exact delivery comparisons, 171 affected tests and unchanged numerical
-archives. These increments and the reviewed committed theory checkpoint
-`03d46162` await combined publication. Concurrent uncommitted theory work
-remains separately owned. The
+records exact delivery comparisons and unchanged numerical archives. The
+combined source passes all 281 affected Python tests, TypeScript build and
+36 DSH tests on frozen merge `2b748e8e`; its source inventory is unchanged.
+These increments and the reviewed committed theory checkpoint `03d46162`
+await publication through the native G0/G1 gate. Concurrent uncommitted
+theory work remains separately owned. The
 [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
 sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the

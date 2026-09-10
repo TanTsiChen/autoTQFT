@@ -72,9 +72,25 @@ and scientific scope. The complete receiving ledger prefix is preserved;
 12 missing theory event bodies are replayed through the existing writer.
 The theory checkpoint remains its owner's record, not an F study checkpoint.
 
-Combined-source qualification and publication are recorded separately from
-the accepted D/C delivery. A successful source merge does not add braiding to
-complete N/F data, supply physical interpretation, or establish a new category.
+Combined-source qualification passes on frozen merge commit `2b748e8e`:
+
+- All 281 affected Python tests pass in 153.349 seconds, maximum reported RSS
+  1,084,719,104 bytes and zero swaps. The tests exercise complete category
+  handoffs, proposal/check/research consumers and the integrated numerical
+  study, execution and history boundaries.
+- TypeScript build and all 36 DSH tests pass; the DSH test duration is 22.01
+  seconds. The scripted composition controls exercise actual role disposal,
+  collection and frozen comparison without a live LLM experiment.
+- All 7,570 bound repository entries remain unchanged. The source manifest is
+  `75ed429f3ca6ae877478ca298378d285a0d120767175aaa58cb0769e4c2be568`.
+  Dependency installations and local configuration are outside that manifest
+  and publication. The operating guide's optional fields are checked against
+  the actual low-energy schema before publication.
+
+The native pre-push hook separately checks the final outbound commit through
+ordinary G0/G1. Neither consumer qualification nor a successful source merge
+adds braiding to complete N/F data, supplies physical interpretation, or
+establishes a new category.
 
 ## Remaining scientific work and ownership
 

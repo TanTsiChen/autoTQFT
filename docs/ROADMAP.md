@@ -396,10 +396,11 @@ blindly push all ahead commits or merge protected dirty work. This integration
 preserves the theory follow-up and the published PR #32 lattice history.
 PRs #34 and #35 are already included in local main. Their theory and full-chain
 publication branches remain historical checkpoints. The next publication
-should select the reviewed increments of the active full-chain integration
-branch, reconcile the then-current committed theory changes, and qualify the
-combined consumers. The adaptive D delivery and C compatibility controls are
-accepted on that branch; their receiving review records exact source selection.
+selects the reviewed full-chain increments and committed theory `03d46162`
+on `research/fullchain-ed-studies`. The combined consumers are qualified on
+merge `2b748e8e`; final publication uses the native G0/G1 gate. The adaptive D
+delivery and C compatibility controls are accepted on that branch; their
+receiving review records exact source selection.
 Do not publish the inherited dirty source trees as additional copies of already delivered work. Publication and
 merge do not establish a scientific release.
 

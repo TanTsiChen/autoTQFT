@@ -746,13 +746,21 @@ Selection documents retain every origin; a subset gains no family coverage.
 Historical receipts keep their recorded execution routes and source bytes.
 
 The same attempt owner assembles and physically reopens whole recorded
-verification selections for both discovery profiles and bounded cohorts.
+F and dependent-R verification selections for bounded consumers and cohorts.
 Fresh assembly consumes the just-computed immutable verification wrappers and
 checks their exact attempt/terminal binding; it is not a new physical read.
 Later record consumption reopens the complete three-root join once and checks
 every selection and receipt subject. Neither operation mints a proof from a
-stored receipt. F-only process accounting and dependent-R parent/order/stop
-rules stay in their scientific consumers, with unchanged result schemas.
+stored receipt. Direct F completion uses `supervise_scalar_fusion`, followed by
+the handle's `verify_many` and the existing complete-record assembly/reopen
+functions. The unused F-only discovery CLI and outer result-envelope owner
+are retired without a replacement module. Its complete scientific control and
+shared test fixtures remain. Historical experimental outer envelopes retain
+their schemas and exact producing revision, not a current compatibility API;
+their underlying completed attempts and members still reopen through the
+general owner. No completed data is rewritten or subjected to new code locks.
+Dependent-R discovery retains its positive-parent, complete opened-batch,
+parent/child order and first-positive stopping rules and original result schema.
 
 Rank-four attempt recovery retains only complete reopened ring units and
 freshly reexecutes verification before identity/publication. Its production

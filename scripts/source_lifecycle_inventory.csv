@@ -227,7 +227,6 @@ prototype/causal_discovery_braided_identity.py,claim-scoped
 prototype/causal_discovery_braided_identity_test.py,claim-scoped
 prototype/causal_discovery_braided_positive.py,claim-scoped
 prototype/causal_discovery_braided_positive_test.py,claim-scoped
-prototype/causal_discovery_positive.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/causal_discovery_scalar_fusion_structural_profile.py,claim-scoped
 prototype/causal_discovery_scalar_fusion_structural_profile_test.py,claim-scoped

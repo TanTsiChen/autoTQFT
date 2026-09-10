@@ -137,6 +137,13 @@ enumeration closure.
    faithful embedding, every coefficient/conjugate and complete LHS/RHS
    accounting, including setup/transport cost. Keep the active ordinary full
    verifier immutable; no second family verifier or partial-state reuse.
+   The selected next operation-level candidate is row-local s2-prefix reuse
+   across l, which is absent from both prefix factors. Complete support counts
+   identify repeated work without increasing the peak number of cached values;
+   they are not measured speedup or arithmetic qualification. Compare the whole
+   fixed block on the current field, including all zero predicates, and review
+   first-counterexample/progress semantics if traversal order changes. Do not
+   replace the complete-path cost question with another cache framework.
    The observed degree-96-over-192 memory spike makes this a concrete
    algorithm/resource problem. The successful image route replaces repeated
    high-degree rediscovery with a structured basis and one quadratic extension;
@@ -222,7 +229,11 @@ enumeration closure.
    construction, exhaustive subring/map accounting, both coherence
    implementations and exact SP2 identities through the general owners.
    This one witness does not replace generic R4 coverage. Subsequent work
-   still selects whole redundant reader/producer clusters, not another
+   has removed the unused F-only discovery envelope/CLI, retaining direct
+   complete F controls and the general historical-attempt reader. Complete
+   output-byte comparison, historical positives/nonterminal, all affected
+   F/R/identity consumers and frozen G0/G1 qualify that unit. Continue with
+   whole redundant reader/producer clusters, not another
    byte-access helper migration, runtime wrapper or across-process cache.
    Shared storage is not pair authority.
    Preserve conservative whole-ring reuse and historical artifact reading;

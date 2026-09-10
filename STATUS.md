@@ -41,8 +41,8 @@ match that qualified snapshot and their selected parent bytes. Logs and retained
 are in `main-integration-IBPQ38KH`. Integration does not release a database,
 establish a topological phase or change a running computation's frozen source.
 
-The current inventory is **710 executable sources / 278,459 lines**:
-139 live-core / 42,428 and 571 claim-scoped / 236,031. The added full-chain
+The current inventory is **709 executable sources / 277,890 lines**:
+139 live-core / 42,428 and 570 claim-scoped / 235,462. The added full-chain
 implementations and controls enlarge the audited scope; whole-repository
 contraction remains open. The existing 1,397-event local ledger prefix is
 preserved, and all 60 distinct remote events are replayed through its committed
@@ -85,11 +85,23 @@ terminal and batch once per transaction; the first-use cache and nested batch
 handle are gone. Fresh archiving retains physical post-publication replay.
 Historical reading checks recorded membership, receipts and provenance,
 without redoing algebra, upgrading recorded assurance or imposing today's code.
-F-only and ordered dependent-R attempts keep separate scope and stopping
-semantics; equal proposal bytes cannot substitute another attempt's proof.
-Complete F/R/A1/empty, discovery, identity and historical controls are retained
-under `normal-return-cut-4QOv4U`, `causal-consumer-cut-vOSOQ8` and
-`discovery-record-owner-HrfX0l`.
+The unused F-only discovery CLI/result-envelope owner is now removed, not
+replaced. Its direct complete F control retains the same general attempt,
+batch-verifier and recorded-selection owners; F-only and ordered dependent-R
+search keep distinct scopes. Equal proposal bytes cannot substitute another
+attempt's proof. This cuts one executable / 569 lines net. The complete
+Z2-fusion-ring comparison preserves both exact F solutions, full native kernels,
+receipts, ordered records and terminal byte-for-byte, with the old import
+disabled: 45,226 complete comparison bytes in 40.29 seconds. Both historical
+positive attempts reopen without processes; a prior intent-only nonterminal
+remains nonterminal. All 82 historical files are unchanged. The general
+attempt, braided discovery, post-freeze identity, persistent proposer and
+batched identity controls pass in 176.86, 82.40, 57.54, 64.12 and 70.79 seconds.
+Frozen G0/G1 passes in 305.98 seconds, peak RSS 3,293,462,528 bytes, zero swaps.
+All 709 executables and Julia dependency files equal tested tree
+`4d0055560c3d408f69e69d4e77c2f20e56bc416c` over `25b5ad81`.
+Its worker and watcher have ended; logs and complete comparisons remain in
+`fusion-discovery-cut-AqcmsV8u`. This is not whole-repository refactor closure.
 
 The frozen cohort's search, topology and identity phases belong to its
 existing executor, not a generic phase/error layer. Rank-four recovery reuses
@@ -1225,9 +1237,9 @@ all 229 actual coefficient/conjugate images pass in 11.86 seconds, and all
 3,264 associator blocks pass in 81.04 seconds: 3,211 scalar nonzero checks,
 53 exact isometry certificates and no determinants. The full pentagon stage
 is active: its first internal report checks 2,093,524 of 8,915,426 predicates
-after 907.58 seconds; the latest reaches 3,064,912 after 14,503.40 seconds.
-That is 34.4% of equations. Earlier slow 15-minute windows add 61,548
-predicates each; the latest published interval adds 130,232 in 1,800.96 seconds.
+after 907.58 seconds; the latest reaches 3,194,252 after 16,319.40 seconds.
+That is 35.8% of equations. Earlier slow 15-minute windows add 61,548
+predicates each; the latest published interval adds 129,340 in 1,816.01 seconds.
 The frozen run retains the old double-pacing behavior: later published
 observations can be about 30 minutes apart.
 This is not an elapsed-time fraction or ETA;
@@ -1268,7 +1280,22 @@ category verdict follows. Native preparation samples show maximal-order HNF
 and number-field arithmetic, not a whole-run profile. The full ordinary Z13
 verifier continues unchanged. A simpler field polynomial alone was not a
 useful proxy for this workload's coefficient and operation cost.
-The run does not produce a Python verification receipt yet.
+A subsequent exact-support audit in `z13-prefix-audit-f6djK97U` identifies
+repeated s2 contractions across l: neither prefix factor depends on l, but
+the current row cache is rebuilt inside that loop. Complete support accounting
+reproduces the 33,124-predicate g0 block and 6,426,225-predicate rho block.
+Proposed cross-l row reuse reduces their prefix nonzero-product counts from
+118,976 to 57,460 and 2,374,957 to 1,203,956 respectively, without increasing
+the maximum cached values per row (182 and 2,366). These are exact structural
+operation counts, not measured arithmetic times, peak RSS, complete equality
+qualification or a whole-verifier speedup. The audit takes 0.25 seconds,
+maximum RSS 103,350,272 bytes, and performs no number-field arithmetic.
+A direct traversal of all 33,124 g0 predicates independently cross-checks
+the factored counts in 0.66 seconds, with no coefficient arithmetic or verdict.
+No native loop or active worker is changed. A bounded complete-block comparison
+must still preserve every coordinate/value, invalid-input and observer-failure
+behavior; changing traversal order also requires review of first-counterexample
+and progress semantics. The run does not produce a Python verification receipt yet.
 The first launcher failed before algebra on an incorrect local source path;
 the corrected launch reads the existing completed source/N/F. The original
 complete N/F is unchanged, no partial arithmetic is resumed, and the old

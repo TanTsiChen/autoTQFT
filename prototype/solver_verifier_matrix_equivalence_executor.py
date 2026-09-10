@@ -501,85 +501,14 @@ def execute_exact_matrix_presentation_pair(
     _validate_kernel(
         kernel, pair, candidate_raw, reference_raw,
         coefficient_home_experiment=coefficient_home_experiment)
-    kernel_reference, kernel_raw = _kernel_reference(kernel)
-    outcome = _receipt_outcome(kernel)
-
-    family_reference = resolved_family.manifest_reference()
-    parent_references = [
-        row["parent_receipt"] for row in pair["body"]["members"]]
-    pair_reference = CONTRACT.artifact_reference(
-        pair["pair_id"], PAIR_CONTRACT.PAIR_SCHEMA, pair_raw)
-    binding_evidence = sorted(
-        [pair_reference, family_reference, *parent_references],
-        key=lambda item: item["artifact_id"])
-    predicate_plan = [
-        {
-            "predicate_id": "frozen_parent_binding",
-            "cost_class": "C0_contract_bytes",
-            "depends_on": [],
-            "proposition": (
-                "exact-frozen-pair-and-positive-parent-binding@v1"),
-        },
-        {
-            "predicate_id": "exact_matrix_pair_equivalence",
-            "cost_class": "C7_identity_equivalence",
-            "depends_on": ["frozen_parent_binding"],
-            "proposition": _PAIR_PROPOSITIONS[categorical_profile],
-        },
-    ]
-    execution_trace = [
-        {
-            "predicate_id": "frozen_parent_binding",
-            "outcome": "PROVED",
-            "evidence_artifacts": binding_evidence,
-        },
-        {
-            "predicate_id": "exact_matrix_pair_equivalence",
-            "outcome": outcome,
-            "evidence_artifacts": [kernel_reference],
-        },
-    ]
-    parent_receipt_ids = sorted(
-        row["parent_receipt_id"] for row in pair["body"]["members"])
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
-        verification_scope="exact_presentation_pair",
-        subject=pair_reference,
+    return PAIR_CONTRACT.assemble_pair_evidence(
+        resolved_family, pair,
+        kernel_artifact=_kernel_reference(kernel),
+        runtime=(runtime_reference, runtime_raw),
+        implementation=(implementation, implementation_raw,
+                        implementation_reference, component_closure,
+                        implementation_snapshot),
+        predicate_id="exact_matrix_pair_equivalence",
         proposition_profile=_PAIR_PROPOSITIONS[categorical_profile],
-        verification_route_profile=(
-            "exact-proved-parent-matrix-full-gauge-pair@v1"),
-        runtime_contract=runtime_reference,
-        implementation=implementation_reference,
-        component_closure=component_closure,
-        parent_receipt_ids=parent_receipt_ids,
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=outcome,
-        fresh_process=True)
-
-    artifacts = {}
-    PAIR_CONTRACT._add_artifact(artifacts, pair_reference, pair_raw)
-    family_raw = CI.canonical_bytes(resolved_family.manifest_document())
-    PAIR_CONTRACT._add_artifact(
-        artifacts, family_reference, family_raw)
-    for row in pair["body"]["members"]:
-        subject_id = row["subject"]["artifact_id"]
-        PAIR_CONTRACT._add_artifact(
-            artifacts, row["subject"],
-            resolved_family.subject_bytes(subject_id))
-        parent = resolved_family.parent_receipt(subject_id)
-        PAIR_CONTRACT._add_artifact(
-            artifacts, row["parent_receipt"], CI.canonical_bytes(parent))
-    PAIR_CONTRACT._add_artifact(
-        artifacts, runtime_reference, runtime_raw)
-    PAIR_CONTRACT._add_artifact(
-        artifacts, implementation_reference, implementation_raw)
-    for row in implementation["body"]["components"]:
-        PAIR_CONTRACT._add_artifact(
-            artifacts, row["artifact"],
-            implementation_snapshot[row["logical_name"]])
-    PAIR_CONTRACT._add_artifact(
-        artifacts, kernel_reference, kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    PAIR_CONTRACT._add_artifact(
-        artifacts, CONTRACT.document_reference(receipt), receipt_raw)
-    return PAIR_CONTRACT.PairEquivalenceExecution(receipt_raw, artifacts)
+        verification_route_profile="exact-proved-parent-matrix-full-gauge-pair@v1",
+        outcome=_receipt_outcome(kernel))

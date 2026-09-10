@@ -115,8 +115,13 @@ def _exercise_pair_family_join(result):
     raws = dict(result["raws"])
     for ref, raw in ((family_ref, family_raw), (pair_ref, pair_raw), (kernel_ref, kernel_raw)):
         raws[ref["artifact_id"]] = raw
-    forged = PAIR.PairEquivalenceExecution(CI.canonical_bytes(receipt), raws)
+    forged = CONTRACT.ReceiptEvidence(receipt, raws.items())
     options = dict(julia_bin="unused", julia_project="unused")
+    parent = CONTRACT.loads_exact_document(raws[member["parent_receipt"]["artifact_id"]])
+    unrelated = CONTRACT.ReceiptEvidence(parent, raws.items())
+    with patch.object(HANDOFF, "_adapt_terminal_materials",
+                      side_effect=AssertionError("non-pair reached exact replay")):
+        _must_fail(lambda: HANDOFF.adapt_matrix_pair_execution(unrelated, raws, **options))
     with patch.object(HANDOFF, "_adapt_terminal_materials", return_value="joined"):
         assert HANDOFF.adapt_matrix_pair_execution(
             result["execution"], result["raws"], **options) == "joined"

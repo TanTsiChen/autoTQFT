@@ -955,20 +955,22 @@ them. Select a still-open scientific input domain before a new solver trial,
 using the existing exact-artifact and complete-category boundaries rather
 than another campaign, checkpoint type or verifier path.
 
-The same invariant-target owner now holds Z13's exact real affine/norm
-reduction and the full polynomial residual target. It shares mathematical
+The same invariant-target owner holds the shared `reduce_odd_cyclic_branch`
+for the qualified Z13/Z15 exact real affine/norm targets. It shares mathematical
 linear elimination and certified norm consequences with Z14, while retaining
-Z14's explicit even-order sign strata. Z13 uses a checked real quadratic
-extension over its cyclotomic phase field and no nonzero self-inverse
+Z14's explicit even-order sign strata. The odd targets use a checked real quadratic
+extension over their cyclotomic phase field and no nonzero self-inverse
 coordinate. Every original residual and actual conjugate is transported;
 certified norm-linear constraints are composed into a real affine substitution,
 with the unchanged free coordinates as its inverse on the complete constraint
-locus. All returned b, conjugate, norm and original-residual polynomials use
+locus; zero additional constraints retain the identity substitution and every
+free coordinate. All returned b, conjugate, norm and original-residual polynomials use
 the reduced coordinates; no variable is divided out or assumed nonzero. The
 process-local `norm_reduction` records this substitution and its original
 constraints, or the checked norm contradiction, not a persisted solver state.
 The reduction target itself is not a b solution or persisted search state.
-`complete_z13_branch` reuses `SparsePoly.jl` for both source-ideal containments
+`complete_z13_branch` explicitly rejects other orders; it reuses
+`SparsePoly.jl` for both source-ideal containments
 on the declared real-coordinate locus, the six-quadratic Groebner criterion
 and a reversible quartic presentation.
 That existing exact-arithmetic layer is now an explicit live dependency;

@@ -29,7 +29,7 @@ export CyclicNearGroupBranch,
        branch_automorphism_multiplier,
        cyclic_branch_automorphism_orbits,
        enumerate_cyclic_near_group_branches,
-       reduce_z13_branch,
+       reduce_odd_cyclic_branch,
        complete_z13_branch,
        z13_source_field_coordinates,
        screen_z14_branch,
@@ -407,49 +407,52 @@ function _constant_one_in_rows(M)
     solved
 end
 
-function _z13_exact_base(branch)
-    (branch.order,branch.multiplicity) == (13,13) || reject("reduction requires Z13+13")
-    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(13,13,
+function _odd_cyclic_exact_base(branch)
+    n = branch.order
+    n in (13,15) && branch.multiplicity==n ||
+        reject("odd source reduction is qualified only for Z13+13 and Z15+15")
+    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(n,n,
         branch.delta,branch.pairing,branch.a,branch.c)
-    conductor = isone(branch.c^52) ? 52 : 156
+    conductor = isone(branch.c^(4n)) ? 4n : 12n
     B,z = cyclotomic_field(conductor)
     zq = root_of_unity(Q,conductor)
     P,_ = polynomial_ring(Nemo.QQ,"s")
     minpoly(P,zq)==change_base_ring(Nemo.QQ,minpoly(z);parent=P) ||
-        reject("Z13 cyclotomic embedding is not injective")
+        reject("odd cyclic embedding is not injective")
     bar_base(v) = sum((coeff(v,j)*z^mod(-j,conductor)
         for j in 0:degree(B)-1);init=zero(B))
     image_base(v) = Nemo.evaluate(parent(defining_polynomial(B))(v),zq)
     T,t = polynomial_ring(B,"d")
-    f = t^2-13t-13
-    is_irreducible(f) && branch.delta^2-13*branch.delta-13==0 ||
-        reject("Z13 real quadratic extension is not faithful")
+    f = t^2-n*t-n
+    is_irreducible(f) && branch.delta^2-n*branch.delta-n==0 ||
+        reject("odd cyclic real quadratic extension is not faithful")
     K,delta = number_field(f,"delta";cached=false,check=false)
     bar(v) = K(bar_base(coeff(v,0)))+K(bar_base(coeff(v,1)))*delta
     image(v) = image_base(coeff(v,0))+image_base(coeff(v,1))*branch.delta
     phases = [zq^j for j in 0:conductor-1]
     phase(v) = begin
         index = findfirst(==(v),phases)
-        index === nothing && reject("base phase is outside the Z13 coefficient field")
+        index === nothing && reject("base phase is outside the odd cyclic coefficient field")
         K(z^(index-1))
     end
     im = K(z^div(conductor,4))
-    sqrt_order = K(sum((z^(div(conductor,13)*j*j) for j in 0:12);init=zero(B)))
-    image(im)==root_of_unity(Q,4) && image(sqrt_order)==sqrt(Q(13)) &&
-        bar(delta)==delta && sqrt_order^2==13 || reject("Z13 real embedding changed")
+    sqrt_order = K(sum((z^(div(conductor,n)*j*j) for j in 0:n-1);init=zero(B)))
+    mod(n,4)==3 && (sqrt_order /= im)
+    image(im)==root_of_unity(Q,4) && image(sqrt_order)==sqrt(Q(n)) &&
+        bar(delta)==delta && sqrt_order^2==n || reject("odd cyclic real embedding changed")
     pairing,a,c = phase.(branch.pairing),phase.(branch.a),phase(branch.c)
     for value in unique([vec(pairing);a;c])
-        image(bar(value))==conj(image(value)) || reject("Z13 coefficient conjugation changed")
+        image(bar(value))==conj(image(value)) || reject("odd cyclic coefficient conjugation changed")
     end
     K,im,delta,sqrt_order,pairing,a,c,bar,image
 end
 
-"""Derive the complete odd-order Z13 source target over real free coordinates.
+"""Derive the full Z13/Z15 source target over real free coordinates.
 
 Exact Fourier/conjugation elimination is bijective, with no variable division
-or nonzero-coordinate assumption. The complete original 209 residuals remain.
+or nonzero-coordinate assumption. All `1+3n+n^2` original residuals remain.
 The invertible character transform proves equivalence of all autocorrelations
-to the twelve norm equations (b(0) is fixed). Certified degree-at-most-three
+to the `n-1` norm equations (b(0) is fixed). Certified degree-at-most-three
 norm consequences are necessary only; an unresolved target is not a source
 solution, nonexistence claim or category verdict.
 
@@ -460,19 +463,20 @@ All returned b, conjugate, norm and residual polynomials use only those new
 coordinates. The affine map is bijective on the certified constraint locus;
 no coordinate is assumed nonzero.
 """
-function reduce_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
+function reduce_odd_cyclic_branch(branch::CyclicNearGroupBranch; progress=nothing)
     Cuntz = CyclicNearGroupCuntzCategory
-    Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z13_SOURCE_REDUCTION",6) do advance
+    n = branch.order
+    Cuntz._run_counted_progress_stage(progress,"CYCLIC_ODD_SOURCE_REDUCTION",6) do advance
         advance(("EXACT_BASE_EMBEDDING",);observe_only=true)
-        K,im,delta,sqrt_order,pairing,a,c,bar,image = _z13_exact_base(branch)
+        K,im,delta,sqrt_order,pairing,a,c,bar,image = _odd_cyclic_exact_base(branch)
         advance(("EXACT_BASE_EMBEDDING_RETURNED",))
-        advance(("REAL_LINEAR_SYSTEM",54,26);observe_only=true)
-        linear = _cyclic_linear_norms(13,K,im,delta,sqrt_order,pairing,a,c,bar)
-        linear === nothing && reject("Z13 affine system is inconsistent; no source target emitted")
+        advance(("REAL_LINEAR_SYSTEM",4n+2,2n);observe_only=true)
+        linear = _cyclic_linear_norms(n,K,im,delta,sqrt_order,pairing,a,c,bar)
+        linear === nothing && reject("odd cyclic affine system is inconsistent; no source target emitted")
         affine,norms = linear
         d = ncols(affine)-1
-        d>0 || reject("Z13 constant target requires explicit completion")
-        advance(("REAL_LINEAR_SYSTEM_RETURNED",26,d))
+        d>0 || reject("odd cyclic constant target requires explicit completion")
+        advance(("REAL_LINEAR_SYSTEM_RETURNED",2n,d))
         advance(("NORM_LINEAR_CONSEQUENCES",d);observe_only=true)
         consequences = _norm_linear_consequences(norms,d)
         advance(("NORM_LINEAR_CONSEQUENCES_RETURNED",consequences===nothing ? -1 : nrows(consequences)))
@@ -480,10 +484,10 @@ function reduce_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
         if consequences !== nothing
             advance(("NORM_AFFINE_SUBSTITUTION",d,nrows(consequences));observe_only=true)
             r,rows = rref(consequences)
-            pivots = [findfirst(!iszero,[rows[i,j] for j in 1:d+1]) for i in 1:r]
+            pivots = Int[findfirst(!iszero,[rows[i,j] for j in 1:d+1]) for i in 1:r]
             d+1 in pivots && reject("unreplayed norm linear contradiction")
             free = setdiff(1:d,pivots)
-            isempty(free) && reject("Z13 constant norm target requires explicit completion")
+            isempty(free) && reject("odd cyclic constant norm target requires explicit completion")
             substitution = zero_matrix(K,d,length(free)+1)
             for (j,coordinate) in enumerate(free)
                 substitution[coordinate,j+1] = one(K)
@@ -502,43 +506,43 @@ function reduce_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
                 consequences[:,1:d]*substitution==
                     hcat(-consequences[:,d+1:d+1],zero_matrix(K,nrows(consequences),length(free))) ||
                 reject("norm affine substitution or reverse projection failed")
-            affine = hcat(affine[:,1:1],zero_matrix(K,26,length(free))) +
+            affine = hcat(affine[:,1:1],zero_matrix(K,2n,length(free))) +
                 affine[:,2:d+1]*substitution
             reduction = (constraints=consequences,substitution=substitution,free=free)
             d = length(free)
-            norms = _real_affine_norms(affine,13)
+            norms = _real_affine_norms(affine,n)
         end
-        advance(("NORM_AFFINE_SUBSTITUTION_RETURNED",26,d))
+        advance(("NORM_AFFINE_SUBSTITUTION_RETURNED",2n,d))
         P,u = polynomial_ring(K,["u$j" for j in 1:d])
         coordinates = [affine[j,1]+sum((affine[j,k+1]*u[k] for k in 1:d);init=zero(P))
-            for j in 1:26]
-        b = [coordinates[x]+im*coordinates[x+13] for x in 1:13]
-        conjugates = [coordinates[x]-im*coordinates[x+13] for x in 1:13]
+            for j in 1:2n]
+        b = [coordinates[x]+im*coordinates[x+n] for x in 1:n]
+        conjugates = [coordinates[x]-im*coordinates[x+n] for x in 1:n]
         residuals = []
         Cuntz.visit_cyclic_near_group_b_residuals(
-                13,delta,pairing,a,b,c,sqrt_order,bar.(pairing),conjugates;
+                n,delta,pairing,a,b,c,sqrt_order,bar.(pairing),conjugates;
                 progress=progress) do row
             push!(residuals,row)
         end
-        length(residuals)==209 && all(iszero(row.residual) for row in residuals
+        length(residuals)==b_equation_denominator(n) && all(iszero(row.residual) for row in residuals
             if row.equation in ("B_ZERO","FOURIER","CONJUGATION")) ||
             reject("original linear residual reconstruction failed")
-        advance(("COMPLETE_RESIDUALS_RETURNED",209))
-        advance(("AUTOCORRELATION_NORM_REPLAY",13);observe_only=true)
+        advance(("COMPLETE_RESIDUALS_RETURNED",b_equation_denominator(n)))
+        advance(("AUTOCORRELATION_NORM_REPLAY",n);observe_only=true)
         characters = matrix(K,pairing)
-        characters*transpose(matrix(K,bar.(pairing)))==13identity_matrix(K,13) ||
+        characters*transpose(matrix(K,bar.(pairing)))==n*identity_matrix(K,n) ||
             reject("character transform is not invertible")
         autocorrelations = [row.residual for row in residuals if row.equation=="AUTOCORRELATION"]
         powers = [[u[i]*u[j] for i in 1:d for j in i:d];u;[one(P)]]
-        for x in 1:13
+        for x in 1:n
             norm = x==1 ? b[x]*conjugates[x]-inv(delta)^2 :
                 sum((norms[x-1,j]*powers[j] for j in eachindex(powers));init=zero(P))
-            norm==b[x]*conjugates[x]-(x==1 ? inv(delta)^2 : inv(K(13))) ||
+            norm==b[x]*conjugates[x]-(x==1 ? inv(delta)^2 : inv(K(n))) ||
                 reject("norm coefficient reconstruction failed")
-            sum((bar(pairing[x,y])*autocorrelations[y] for y in 1:13);init=zero(P))==13norm ||
+            sum((bar(pairing[x,y])*autocorrelations[y] for y in 1:n);init=zero(P))==n*norm ||
                 reject("original autocorrelation/norm equivalence failed")
         end
-        advance(("AUTOCORRELATION_NORM_REPLAY_RETURNED",13))
+        advance(("AUTOCORRELATION_NORM_REPLAY_RETURNED",n))
         (field=K, image=image, affine=affine, b=b, conjugates=conjugates,
             base=(delta=delta,pairing=pairing,a=a,c=c,sqrt_order=sqrt_order,imaginary_unit=im,bar=bar),
             residuals=residuals, norms=norms, norm_reduction=reduction)
@@ -847,7 +851,8 @@ rigorous exclusion. Unexpected algebra or failed replay throws, never returns
 an empty source set. Checked norm contradictions are genuine exclusions.
 """
 function complete_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
-    target = reduce_z13_branch(branch;progress=progress)
+    (branch.order,branch.multiplicity)==(13,13) || reject("completion requires Z13+13")
+    target = reduce_odd_cyclic_branch(branch;progress=progress)
     parameterization = _z13_source_parameterization(target;progress=progress)
     parameterization === nothing && return Vector{Exact}[]
     f,coordinates = parameterization
@@ -884,7 +889,7 @@ function z13_source_field_coordinates(invariants; progress=nothing)
     length(invariants.b)==13 || return nothing
     Cuntz = CyclicNearGroupCuntzCategory
     Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z13_SOURCE_FIELD",5) do advance
-        target = reduce_z13_branch(branch;progress=progress)
+        target = reduce_odd_cyclic_branch(branch;progress=progress)
         f,free = _z13_source_parameterization(target;progress=progress)
         K,P,base = target.field,parent(f),target.base
         B = base_ring(parent(defining_polynomial(K)))

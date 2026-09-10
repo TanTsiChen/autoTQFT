@@ -168,7 +168,10 @@ enumeration closure.
    equations, inverse conditions, reverse coordinates and scheme multiplicity.
    Historical normalization meanings remain unchanged. Do not copy diagnostic
    scripts into another solver or repeat longer basis-timeout sweeps. Generic
-   coverage across other rings, braiding and broader terminal accounting remain open. This work
+   coverage across other rings remains open. The selected R4_005 braiding
+   follow-up now has complete per-parent coverage, a six-class joint quotient
+   and terminal-domain accounting. Do not reschedule that closed obligation.
+   This work
    does not wait for symmetry or repository contraction, and does not block
    them. A verified example, a complete fixed chart and exhaustive generic
    enumeration are separate achievements.
@@ -213,14 +216,14 @@ correctness, completeness and safe memory growth remain prerequisites.
 | --- | --- | --- |
 | 1 | Selected Z13 public endpoint | After small full-consumer qualification of the coordinate transport, obtain an actual ordinary closed-object receipt for the unchanged complete N/F, then scoped source identity and retained no-algebra reopen. Preserve the native proof and construction; never reinterpret an old log as a new receipt. A newly selected heavy verifier uses a fixed copy and meaningful internal progress, not the main development worktree. |
 | 2, concurrent | Whole-consumer P1-R cut | The fixed GAP producer cut is qualified. Next audit category-v2 evidence/membership/pair/partition consumers, preserving actual matrix/Z5 and historical joins. Do not wait for Z13 or generic R4; do not delete the still-consumed causal braided/cohort chain by reachability alone. |
-| 3 | New LLM/symmetry question | Select an unsaturated domain and qualify its deterministic constructor/floor before a bounded matched model experiment. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates. The closed V4/Z14 parameter choices are not evidence of new model value. Question design can proceed during the independently selected verifier. |
-| 4 | Next category/R4 mathematical unit | R4_005's selected full F-family and three-class quotient are closed. Select another unresolved ring or a named complete braiding obligation; preserve original equations, inverse conditions, zero charts, reconstruction and independent coverage evidence. No restart of the solved ring or unchanged timeout sweep. |
+| 3 | New LLM/symmetry question | Shared Z13/Z15 reduction and the first Z15 representative's four-dimensional source quotient are checked. Extend the exact quotient/root analysis to the remaining surviving representatives and qualify complete downstream construction/cost before selecting a genuinely unsaturated matched model question. A necessary screen or unmaterialized quotient is not category yield or model opportunity. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates. |
+| 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. After the selected Z5 pair, choose the next genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
 | 5 | Selected Z5 partition | Resolve the missing 10-versus-7 pair with general C7 bound to both complete positive parents, then the ten-presentation partition. This does not depend on all R4. Partial algebra is not a resume unit, and ten presentations are not ten categories. |
 | 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired #25/#19/#22/#21/#26 against current remote issues at a publication boundary, not by silently closing them. |
 | Checkpoint | Architecture and intended publication review | Review complete affected outputs, physical file/line reduction, Python/native ownership and current documentation after a coherent consumer cut. Publication needs its reviewed scope; full census, database activation and physical TQFT claims remain separate. |
 
 The public retained-result/closed-object/cyclic readers, bounded external FP
-checks, selected complete Z14 endpoints and R4_005 F-quotient are existing
+checks, selected complete Z14 endpoints and R4_005 F/R-family quotients are existing
 qualified prerequisites, not tasks to rerun from zero. [Status](../STATUS.md)
 and its linked reports preserve their evidence. Routine G0/G1 is not complete
 category, archive-union or release qualification.
@@ -731,9 +734,11 @@ alone closes neither. P1-C belongs to the current
 scientific mainline, not only to later P2-B expansion or external benchmarking.
 
 The default chart route and its selected-ring coverage/identity join in the
-ordinary terminal interfaces are qualified. The next unit selects another
-unresolved ring or complete braiding for a declared F parent, not a new timeout
-sweep of R4_005 F. It does not wait for the whole symmetry system or repository
+ordinary terminal interfaces are qualified. The selected three-parent
+braiding follow-up is also closed through full R-family coverage, joint
+equivalence and terminal accounting. The next R4 unit selects another
+unresolved ring with a stated complete-input and coverage obligation, not a
+new timeout sweep or repeat of R4_005 F/R. It does not wait for the whole symmetry system or repository
 refactor. Keep these acceptance boundaries separate:
 
 1. **Exact generic reduction:** state the original complete problem, field,

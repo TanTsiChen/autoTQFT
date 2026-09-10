@@ -50,11 +50,13 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **711 executable sources / 279,478 lines**:
-141 live-core / 43,584 lines and 570 claim-scoped / 235,894 lines. The public
+The current physical inventory is **711 executable sources / 279,547 lines**:
+141 live-core / 43,589 lines and 570 claim-scoped / 235,958 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
-net lines, with no replacement producer. The 300-source / 120,000-line ceilings
+net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
+native implementation lines and 64 test lines, without another module.
+The 300-source / 120,000-line ceilings
 remain unmet, including the independently owned full-chain additions.
 
 The GAP character/full-N mathematics and existing native constructors are
@@ -1138,9 +1140,25 @@ roots requiring increased precision, no-real-root and repeated-root cases,
 and broken observers. Both complete representative image sets pass in
 359.14 seconds, peak RSS 2,421,932,032 bytes and zero swaps, in
 `z13-images-xYmkxk.images.log`, work key `explicit-field-review-h5zRT3`.
-The final all-orbit/source-image/old-Z14 suite passes all 514 checks in
-804.95 seconds, peak RSS 3,266,543,616 bytes and zero swaps, from
-`z13-complete-4HfdUC`. Its worker and watcher have ended.
+The current all-orbit/source-image/Z15/old-Z14 suite passes all 706 checks in
+887.00 seconds, peak RSS 4,340,465,664 bytes and zero swaps, from fixed
+`65ddf969` plus the shared odd-target patch, work key `odd-source-floor-hOUnAyQt`.
+The new zero-constraint case preserves all free coordinates and the identity
+substitution; the old Z13 complete solver remains explicitly Z13-only.
+
+Z15's 24 labelled bases form 12 automorphism orbits. Complete real
+Fourier/conjugation and norm accounting excludes eight representatives by
+checked contradictions; four retain five real coordinates and all 271
+original residuals, including all 225 cubics. This is a necessary source
+screen, not four sources or categories. Its 192 new controls pass in 38.6
+seconds. On `p1-q14-c1` only, the full cubic/conjugate audit additionally
+derives two real linear relations. A separate 117.74-second exact experiment
+checks a bijective three-coordinate substitution, both ideal containments
+and six quadratics' Groebner criterion, yielding a four-dimensional quotient.
+All 626 original/conjugate/norm-multiple inputs are accounted for. Peak RSS
+is 2,659,680,256 bytes with zero swaps. Real roots, complete source vectors,
+other surviving branches and downstream categories are not proved by this
+experiment; no model is invoked. Both finite cubic diagnostics have ended.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10
@@ -1171,14 +1189,17 @@ coordinate proposal supplies a scientific negative or speedup ratio.
 Main integrates the smaller direct rational-basis calculation in the existing
 target/artifact owners, without the experiment's intermediate complex quartic.
 The complete root-1 source-byte comparison passes in 48.14 seconds, with all 51,625
-bytes unchanged; cold writer/reopen take 28.38/14.82 seconds. The full artifact
-suite passes 842 controls in 433.93 seconds, peak RSS 4,058,316,800 bytes and
-zero swaps. It includes all four selected source roots and the exact rejection
-controls. Final G0/G1 passes in 245.62 seconds, peak RSS 2,890,661,888 bytes and
-zero swaps, in `z13-field-integrated-L45C1X`. All 657 executable sources and
-both Julia dependency files match that qualification; the later documentation
-and development-subagent defaults are separately checked. The worker and its
-watcher have ended.
+bytes unchanged; cold writer/reopen take 28.38/14.82 seconds. The current full
+artifact suite passes 842 controls in 476.51 seconds, peak RSS 4,045,471,744
+bytes and zero swaps. It includes all four selected source roots and exact
+rejection controls. G0/G1 passes in 290.68 seconds, peak RSS 3,113,598,976
+bytes and zero swaps, in `odd-source-floor-hOUnAyQt`. All 711 executable
+sources and both Julia dependency files match the tested copy. Its base is
+`65ddf969`, with the two-file patch
+`363d66cab31d0edbc27821158d685e24162d1df7beae117c953832c02b94c906`.
+The initial Z15 zero-constraint index-type failure and both successful
+qualification logs remain separate. The qualification worker and watcher
+have ended; running public verification uses its unchanged earlier snapshot.
 Other source bases retain their original path. The actual selected Cuntz
 coefficient preflight now returns in 58.73 seconds, peak RSS 2,899,296,256
 bytes and zero swaps, in `z13-cuntz-preflight-YkEc1q`. Source reopen and
@@ -1402,7 +1423,8 @@ its bytes are mathematical coordinates, not saved verifier state. Public
 decoding, field/input replay and associator checks have returned, and the
 8,915,426-predicate pentagon stage has started. The public receipt, scoped
 identity and retained no-algebra reopen are still pending normal return.
-No new R4 search or remote write is started.
+The separately selected R4 braiding follow-up does not restart F enumeration;
+no remote write is started.
 
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,
@@ -1483,8 +1505,8 @@ The selected `R4_005` original-N path now returns three complete, verified
 N/F presentations, an independently replayed slice count of three,
 **coverage of all nondegenerate F gauge orbits for this selected ring, and
 three exact fusion-equivalence classes through the ordinary public quotient**.
-This is not enumeration of all rank-four rings, a new braided result or
-novelty. The separate
+Those F receipts do not by themselves prove braiding or novelty; the selected
+braiding closure is recorded below. No all-rank-four census is claimed. The separate
 [known positive N/F/R witness](docs/reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md)
 has 30/335/23 coordinates and independent C6/SP2 evidence; it does not replace
 the generic algorithm obligation.
@@ -1537,7 +1559,17 @@ then-current executable sources and dependency files matched that frozen copy.
 The qualification worker and its watcher have ended.
 A superseded intermediate G0/G1 was deliberately ended after the full R4
 result; only the subsequent completed gate is cited as passing.
-No R4 search campaign is running. Earlier batch, split, rebasis and timeout
+The [selected R4 braiding follow-up](docs/reports/r4-005-complete-braiding-family-2026-09-10.md)
+now closes all three parents' R families: each has two complete, verified
+30-N/335-F/23-R children and an independent coverage proof. The joint quotient
+has six classes, matching six SP2 identities. The full existing-consumer run
+takes 405.94 seconds, peak RSS 2,023,686,144 bytes, zero swaps, on fixed
+`65ddf969` under `r4-braiding-family-K6KTgupe`. No F solver is restarted.
+No-process reopening joins the exact old F coverage/quotient to the same
+three parents; omitted and duplicated parent domains are rejected. Terminal
+accounting returns PROVED and all prior bytes remain unchanged. The worker
+and watcher have ended. This is not an all-rank-four or physical-TQFT result.
+Earlier batch, split, rebasis and timeout
 experiments remain stopped; completed outputs are preserved and partial CAS
 states are not resume inputs.
 
@@ -1716,7 +1748,8 @@ ledger rather than a second current timeline.
 
 - No current result establishes a new category.
 - No all-rank-four census, general matrix-equivalence quotient, or external
-  novelty claim is complete; the selected R4_005 F-family quotient is closed.
+  novelty claim is complete; the selected R4_005 F/R-family quotients and
+  terminal-domain accounting are closed.
 - Development-local S1 and held-out S2 are terminal bounded calibrations, but
   neither establishes model advantage, a permanent LLM allocation, or a
   release-API transport qualification.

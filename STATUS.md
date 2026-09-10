@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current committed inventory is **698 executable sources / 276,017 lines**:
-141 live-core / 43,821 lines and 557 claim-scoped / 232,196 lines.
+The current committed inventory is **698 executable sources / 276,031 lines**:
+141 live-core / 43,822 lines and 557 claim-scoped / 232,209 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions

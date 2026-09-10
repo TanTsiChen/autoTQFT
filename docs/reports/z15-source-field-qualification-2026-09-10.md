@@ -245,3 +245,13 @@ host-headroom review. Real source-equation and quotient-row progress is visible.
 Only complete returned artifacts may become downstream inputs; partial algebra
 is not resumed. This is a running cost experiment, not completed N/F or a
 positive category result. Full pentagon verification is not scheduled by it.
+
+The live log exposed a reader-only unit mismatch: one compiler ID returns an
+entire 271-equation loop, but the display called that `returned_units=1/271`.
+The reader now labels the distinct returned-ID count without an equation
+denominator; native ordinals, messages, parsing and finite trends are unchanged.
+Both progress-reader and Singular-analysis controls pass. Every parsed event
+and all other rendered content agree across an actual 283-event log prefix;
+original log bytes are unchanged. Only the passive watcher is replaced, not
+the fixed computation or its source. The constructor has reached rho coefficient
+propagation; this intermediate movement is not complete N/F.

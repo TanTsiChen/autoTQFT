@@ -26,6 +26,16 @@ fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
+### Name proposal roles explicitly
+
+Use the full names **category proposer** and **lattice proposer** whenever
+referring to either role, including conversation, research instructions,
+documentation, comments and handoffs. Do not shorten either name to
+"proposer", even within a discussion focused on one role. When both are meant,
+name both explicitly. This keeps their scientific responsibilities clear
+across sessions and prevents context drift. Preserve exact existing interface
+identifiers and immutable historical artifacts when citing them.
+
 ### Track concurrent theory development
 
 During full-chain development, follow the active category/TQFT worktree at

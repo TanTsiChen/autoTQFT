@@ -1,7 +1,7 @@
 # Category input for realization proposals
 
 This increment makes complete retained category data available to a human or
-model proposer without depending on the two selected records in the
+LLM lattice proposer without depending on the two selected records in the
 [pointed target walkthrough](examples/pointed-target-study.md). It implements
 the first handoff in the [realization design](realization-protocol.md), using
 the existing theory evidence owner. The output layout is a development view,
@@ -42,6 +42,158 @@ bind original bytes, not Markdown or newly pretty-printed JSON. Keep the
 retained root to resolve the proof, identity and construction artifacts: the
 export is not a standalone evidence archive. Larger data may later need an
 indexed, reference-based view when an actual consumer demonstrates that need.
+
+## Proposed construction-information handoff
+
+This section is an interface proposal for review, not implemented output or a
+new category acceptance profile. Extend the existing public readers,
+`export_category_input`, and `prepare_lattice_task`. The category proposer and
+the lattice proposer remain separate roles. Theory owns mathematical data and
+its scoped checks; full-chain integration assembles the lattice proposer task.
+
+### Information requested from theory
+
+| Information | Required delivery when available | Consumer purpose |
+| --- | --- | --- |
+| Exact object and proof scope | The complete original presentation, its reference and verifier profile/outcome; distinguish fusion N/F from braided N/F/R. Preserve the original identity domain. | Establish which mathematical object is actually available. The full-chain task separately assigns its role as a target or construction input. |
+| Basis and arithmetic conventions | Fusion-space dimensions and ordered bases, F/R input/output ordering, unit/dual conventions, exact coefficient embedding and conjugation, and any supplied basis/gauge maps. | Assemble expressions without guessing label order, treating a nonorthonormal basis as orthonormal, or changing algebraic roots. Reuse existing presentation metadata and exact-value encodings. |
+| Construction data | Original parameters, group definitions and their mathematical roles, label maps, applicable cocycles/bicharacters/representations/gradings, and recorded source/ruleset/construction artifacts. | Expose usable algebraic structure rather than only a family name. Do not require a structure the producing route did not construct. |
+| Physical-structure witnesses | Available positive fusion-space metrics, compatible F/R isometry checks, supplied duality/pivotal/ribbon structure and exact mappings to this presentation. | Supply premises to the separately owned physical interpretation. A positive pentagon result does not automatically check a metric or a chosen ribbon structure. |
+| Construction relations | Existing exact data and scoped checks for a center, extension, stacking, gauging, condensation, or equivalence relation, including its actual input and output objects. | Let the lattice proposer investigate a construction with explicit premises. A source-to-N/F materialization record is not a target-to-lattice realization theorem. |
+
+The immediate requirement is to export existing information faithfully and
+report availability. It does not require finding a metric, center, cocycle,
+condensable algebra or equivalence for every category. Absence means no such
+data was supplied; a failed supplied witness does not prove that another
+witness cannot exist. Speculative construction ideas remain research notes
+with their sources, separate from checked mathematical relations.
+
+For a matrix presentation, a metric witness must expose the actual matrices or
+an exact, mechanically defined recipe for every fusion space. For example,
+identity matrices with dimensions fixed by every nonzero N entry are a
+checkable recipe. A standalone `compatible_unitarity: true` is insufficient.
+Bind the witness and its original check to the exact presentation, including
+its basis. Reusing a scoped result requires its recorded premises; exporting
+it must not launch a fresh source replay or silently upgrade its authority.
+
+### Minimal output arrangement
+
+Keep the existing `category.json`, separate `interpretation.json` and ordinary
+task resource mechanism. Add an optional `construction-context.json` reference
+resource when a selected route can supply it. Its proposed small index has:
+
+- `subject`: the existing reference to the exact complete presentation;
+- `structures`: typed mathematical data with source and check references; and
+- `relations`: references to existing construction/equivalence claims or
+  scoped derivations, preserving their own subjects and outcomes.
+
+Use the existing `scientific-artifact-reference@v1` fields and artifact
+readers; do not invent a second digest, receipt or scientific-authority system.
+Larger data remains in referenced resources. The prepared task must include
+the referenced bytes it advertises as readable, with exact dependency links
+and the existing pagination. A checksum or successful read proves neither a
+construction identity nor a physical interpretation. A readable summary is
+generated from the same data and displays the role, map and check scope.
+Checks bind the exact structure/witness data and presentation separately from
+the index that lists their reports, avoiding circular evidence references.
+
+References to constructor rules and current presentation data must remain
+separate: a constructor may define a different gauge or label order. Supply
+the intervening map when one is known. Keep multiple construction lineages
+with their own mappings and evidence, rather than selecting one by family
+name or scientific outcome. Additional structures discovered after category
+lane search or external import use the same handoff.
+
+The following is a proposed structure entry for the existing V4 quadratic
+example. Reference values are abbreviated; this is not a valid emitted
+artifact or a claim that a new check has been registered.
+
+```json
+{
+  "kind": "finite_abelian_group",
+  "role": "fusion_labels",
+  "data": {
+    "cyclic_orders": [2, 2],
+    "label_coordinates": {
+      "0": [0, 0],
+      "e1": [1, 0],
+      "e2": [0, 1],
+      "e12": [1, 1]
+    }
+  },
+  "sources": ["<original-parameter-reference>", "<construction-reference>"],
+  "checks": []
+}
+```
+
+For this first proposed kind/role, `cyclic_orders` defines componentwise
+addition modulo the positive integer orders. The coordinate map must be a
+bijection from all presentation labels onto that finite group, send the unit
+to zero, and satisfy every complete fusion coefficient:
+
+```text
+N[a,b,c] = 1 if coordinate(c) = coordinate(a) + coordinate(b), else 0.
+```
+
+The exact original p/q parameters and complete F/R remain in their existing
+artifacts. The group entry alone does not certify a particular associator or
+braiding. Empty `checks` supplies no qualification. A different role, such as
+a subgroup of invertible objects or a grading, needs its own precise map and
+predicate; it cannot inherit the all-label condition above. Unknown kinds
+remain uninterpreted references until their consumer is implemented.
+
+### Public reading and scientific boundaries
+
+Theory should expose two bounded read operations through the existing owner:
+inspect a retained result and its available construction/structure references,
+then read a referenced artifact from that recorded result or an explicitly
+supplied, subject-bound supplement. Reuse the public inspector and the
+recorded-execution artifact access already present where possible. These
+operations must not run a constructor, verifier, source replay or LLM, and
+must not require downstream code to import private theory algorithms.
+
+Missing advertised bytes are a handoff error. Optional material not supplied
+does not invalidate the category. New supplementary results may be retained
+separately with exact subject references; do not add files to an immutable
+historical result whose reader binds its original inventory. Generated
+research programs remain under the existing execution/adoption boundary.
+
+The complete scalar braided route is the first delivery. A subsequent matrix
+or fusion-only delivery uses its own qualified public reader and preserves
+its actual proof scope; it must not fabricate finite-symmetry parameters or
+braiding to fit the current exporter. In particular, a unitary fusion category
+A may inform a string-net construction whose bulk excitations form Z(A).
+It does not thereby supply the target braided category or an equivalence to
+it; those are additional output and correspondence obligations. See
+[Hu, Geer and Wu](https://arxiv.org/abs/1502.03433).
+
+`tqft_interpretation` continues to own applicable conditional predictions,
+including dimensions, modular data, genus counts and entropy constants. The
+theory delivery supplies its mathematical premises instead of a duplicate
+prediction engine. Available physical-structure checks and derived predictions
+have distinct scopes. No construction supplement imposes a microscopic symmetry,
+an exactly soluble parent, a lattice geometry or a numerical allocation.
+Fusion-space metrics do not themselves specify physical onsite Hilbert spaces;
+that microscopic choice belongs to the lattice proposer.
+Construction data and target predictions remain outside the physical lattice
+contract and the blind numerical task, including its indirect references.
+
+### First delivery and acceptance checks
+
+First expose the already retained scalar construction artifacts and qualify
+the V4 group-to-label entry above. Next expose any existing exact matrix basis
+and metric witnesses through their actual theory owner; consume a completed
+fusion-only input as a construction input only when its task and checks are
+defined. Additional relation kinds follow an actual scientific use, not an
+up-front universal registry.
+
+Receiving checks must cover original-byte preservation, complete readable
+dependencies, label/gauge changes, a deliberately wrong group map, absent
+optional material, missing advertised artifacts, wrong-subject checks,
+fusion-only versus braided scope, and denial of access from numerical roles.
+An export/reopen control forbids native computation. Mathematical qualification
+checks the specific relation being added; it does not repeat complete category
+verification merely to transport already retained evidence.
 
 ## Category evidence is not yet a physical target
 
@@ -114,8 +266,8 @@ guarantee that a still-running producer has finished.
 
 The category `validate` tool also returns `identity_comparison` immediately:
 `first_observed`, `duplicate` or `not_computed`, with earlier matching validation
-ordinals and the explicit same-run/domain scope. The proposer can act on this
-feedback before its session ends. Identity equality is read from existing
+ordinals and the explicit same-run/domain scope. The category proposer can act
+on this feedback before its session ends. Identity equality is read from existing
 qualified identities; there is no new equivalence algorithm or novelty claim.
 
 `prepare_category_run_task` requires an explicit validation ordinal, then uses
@@ -138,8 +290,8 @@ file and automatic profile cannot be selected together. See the
 
 ## Proposal and assembly consumer
 
-The [LLM-driven proposer design draft](lattice-proposer.md) describes research,
-model generation, checks and feedback on top of this handoff, including the
+The [LLM-driven lattice proposer design draft](lattice-proposer.md) describes
+research, model generation, checks and feedback on top of this handoff, including the
 reviewed DSH capability gaps. It does not change this export or freeze a
 proposal schema.
 
@@ -161,8 +313,8 @@ Those require separate checks. The view does not implement automatic formula
 translation and does not introduce new physical-model fields or a registered
 proposal schema.
 
-This view contains target data and proposal context. It belongs to the proposer
-and target-aware comparison roles, never the numerical agent. The
+This view contains target data and proposal context. It belongs to the lattice
+proposer and target-aware comparison roles, never the numerical agent. The
 [agent boundary](realization-protocol.md#agent-roles-and-information-boundaries)
 uses the [physical input exporter](numerical-input.md) for the model definition,
 with separate access controls for metadata and indirect references.

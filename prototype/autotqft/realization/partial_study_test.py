@@ -115,6 +115,36 @@ class PartialStudyTest(unittest.TestCase):
         self.assertEqual(plan["pilot_allocation"]["status"], "planned")
         self.assertTrue(plan["pilot_inputs"][0]["summary"]["resource"].startswith("history/s0001/"))
 
+    def test_optional_padding_preserves_observed_counts_and_blind_history(self):
+        policy = deepcopy(POLICY)
+        policy["low_energy"]["block_padding"] = 2
+        worker = self.worker("padded", policy)
+        with contextlib.redirect_stdout(io.StringIO()):
+            finish(worker)
+        session = worker.numerical_session
+        request = session.plans["p0002"][1]
+        self.assertEqual(request["solver_options"]["block_padding"], 2)
+        result = session.runs["p0002"]
+        self.assertEqual(result["status"], "computed")
+        summary = json.loads(session.resources[result["summary"]["resource"]])
+        self.assertEqual(summary["returned_count"], len(summary["energies"]))
+        self.assertEqual(summary["quality"]["coverage"], "unresolved")
+        for attempt in summary["attempts"]:
+            self.assertEqual(attempt["working_count"], attempt["requested_count"] + 2)
+            self.assertEqual(attempt["returned_count"], attempt["requested_count"])
+        with patch.object(np, "load", side_effect=AssertionError("metadata-only history")), \
+             patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+            reopened = reopen_numerical(worker.run_root, session.document)
+            numerical.validate_history(blind_history(reopened, session.document), session.document)
+        self.assertNotIn(b"RESTRICTED_TARGET_CANARY", b"\n".join(session.resources.values()))
+
+    def test_padding_policy_rejects_noninteger_and_negative_allocations(self):
+        for value in (-1, True, 1.5, 2.0):
+            policy = deepcopy(POLICY)
+            policy["low_energy"]["block_padding"] = value
+            with self.subTest(value=value), self.assertRaises((ValueError, numerical.jsonschema.ValidationError)):
+                self.worker("invalid-padding", policy)
+
     def test_partial_metadata_cannot_drop_its_archive_or_upgrade_coverage(self):
         worker = self.worker("boundaries")
         with contextlib.redirect_stdout(io.StringIO()):
@@ -235,7 +265,9 @@ class PartialExecutionTest(unittest.TestCase):
 
     def test_partial_study_collects_before_blind_analysis_and_preserves_history(self):
         self.source.write_bytes(numerical.encoded(noncommuting_model()))
-        task, receipt, job = self.prepare("partial", policy=POLICY, memory=512 * 2**20)
+        policy = deepcopy(POLICY)
+        policy["low_energy"]["block_padding"] = 2
+        task, receipt, job = self.prepare("partial", policy=policy, memory=512 * 2**20)
         initial = self.worker("initial", task, receipt)
         initial.dispatch("numerical-study.submit", {})
         self.done(job)
@@ -247,7 +279,9 @@ class PartialExecutionTest(unittest.TestCase):
         session = fresh.numerical_session
         self.assertIn("low_energy_archive", session.runs["p0002"])
         numerical.validate_history(blind_history(reopened, session.document), session.document)
-        self.assertTrue(fresh.dispatch("numerical-study.inspect", {})["solver_progress"])
+        progress = fresh.dispatch("numerical-study.inspect", {})["solver_progress"]
+        self.assertTrue(any(e.get("working_count", 0) == e.get("requested", -2) + 2
+                            for e in progress if e["phase"] == "eigensolve_start"))
 
 
 if __name__ == "__main__":

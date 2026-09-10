@@ -165,6 +165,14 @@ The effective initial count is at least the configured initial allocation.
 The optional `minimum_count` fixes how far the study requests observation
 before stopping at a stable smaller prefix; it is raised to the effective
 initial count when the pilot already asks for more. Both settings are retained.
+The optional `block_padding` (default zero) adds auxiliary working vectors to
+each requested block. All working columns enter the memory and method limits;
+only the prescribed returned prefix can supply accepted states. Auxiliary
+energies and residuals remain diagnostics, including when they fail convergence.
+They do not supply exterior levels or multiplicity/index evidence. The
+[excited-window qualification](../reports/low-energy-excited-window-qualification-2026-09-09.md)
+supports this optional allocation on its stated controls, not a universal
+padding value or a change to quality tolerances.
 No compatible pilot uses that allocation directly; an unresolved or oversized
 pilot window produces an explicit nonresult. The qualified D solver owns
 independent starts and block expansion within the existing allocation, and an

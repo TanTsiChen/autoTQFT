@@ -56,7 +56,7 @@ def progress_event(event):
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
-    for name in ("requested", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total"):
+    for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total"):
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
@@ -78,6 +78,7 @@ def validate_policy(policy):
     if "low_energy" in policy:
         options = {**first_round.LOW_ENERGY_DEFAULTS, **policy["low_energy"]}
         if ("first_round" not in policy or options["initial_count"] > options["max_count"] or
+                type(options["block_padding"]) is not int or
                 not options["initial_count"] <= options.get("minimum_count", options["initial_count"]) <= options["max_count"] or
                 not math.isfinite(options["subspace_tolerance"])):
             raise ValueError("Low-energy execution requires first-round ordering and finite, consistent allocations.")

@@ -523,6 +523,13 @@ separates physical low-energy/state requirements from that consumer's full
 spectrum checks. A dimension-4 Bell-state probe gives identical local and EE/ES
 outputs with only its ground vector and no H supplied to those routines;
 it does not qualify a sparse solver or partial-spectrum screening.
+The subsequent D excited-window increment adds optional auxiliary working
+columns through the shared numerical policy. Requested states, working vectors
+and unresolved index coverage remain separate in progress, archives and blind
+history. The integration reopens all 19 retained D archives and the actual
+partial-study episode without solving; its small persistent control exercises
+the option before separate blind analysis. See the
+[excited-window integration](docs/reports/excited-window-integration-2026-09-10.md).
 Further convergence/coverage qualification and scientifically useful gap/GSD
 size studies remain the immediate numerical gaps;
 controlled scaling, TEE, S/T, chiral extraction and DMRG adaptation remain

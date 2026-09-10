@@ -455,9 +455,12 @@ The next execution order is:
    manifolds and exterior states within granted resources. D's qualified
    [perturbation increment](reports/low-energy-perturbation-qualification-2026-09-09.md)
    now grows failed blocks and honors a minimum observation window, retaining
-   original failures and all competing prefixes. Several requested larger
-   excitation windows remain unresolved; qualify the next solver or study
-   change on those exact inputs. Stable returned
+   original failures and all competing prefixes. The subsequent
+   [excited-window integration](reports/excited-window-integration-2026-09-10.md)
+   connects optional auxiliary working columns; six of its seven D controls
+   have empirically stable windows, while the tiny-field window and generic
+   index coverage remain unresolved. Use these measured controls to select
+   further solver or study changes. Stable returned
    frames remain empirical while lowest-index coverage is unresolved. The
    numerical side owns these choices. Preserve retained E/C episodes and
    selected noncommuting controls before a useful F size series; no additional

@@ -308,5 +308,85 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(a.window, b.window)
 
 
+    def test_padded_working_blocks_match_complete_real_and_complex_references(self):
+        for name in ("edge-qubits", "square-fermion"):
+            doc = physical(name)
+            reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+            result = low.solve_matrix_free(doc, **OPTIONS, block_padding=2)
+            self.assertEqual(result.window["status"], "empirically_stable")
+            self.assertEqual(result.quality["coverage"], "unresolved")
+            np.testing.assert_allclose(result.energies, reference.energies[:len(result.energies)], atol=1e-8)
+            for q in result.window["diagnostic_candidates"]:
+                a, b = result.states[:, :q], reference.states[:, :q]
+                np.testing.assert_allclose(a @ a.conj().T, b @ b.conj().T, atol=1e-8)
+            self.assertTrue(all(a["working_count"] == a["requested_count"] + 2 for a in result.attempts))
+
+
+    def test_auxiliary_columns_are_not_accepted_states_or_exterior_evidence(self):
+        doc = physical("edge-qubits")
+        reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        def bad_auxiliary(operator, initial, **kwargs):
+            k = initial.shape[1]
+            states = reference.states[:, :k].copy()
+            states[:, -1] = (states[:, -1] + reference.states[:, -1]) / np.sqrt(2)
+            return reference.energies[:k], states, [np.ones(k)]
+        with patch.object(low, "lobpcg", side_effect=bad_auxiliary):
+            result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
+        self.assertEqual(result.states.shape, (256, 4))
+        self.assertEqual(result.quality["status"], "passed_returned_pair_checks")
+        self.assertGreater(result.attempts[0]["working_residuals"][-1], 1)
+        self.assertEqual(result.attempts[0]["returned_working_count"], 8)
+        self.assertEqual(result.window["status"], "unresolved")
+        self.assertEqual(result.window["diagnostic_candidates"], [])
+        self.assertEqual(low.observe(result, max_probe_elements=10**6, allow_empirical=True)["status"],
+                         "no_qualified_probe_prefix")
+        json.dumps(result.summary(), allow_nan=False)
+
+
+    def test_padding_never_replaces_a_failed_requested_column_or_hides_malformed_output(self):
+        doc = physical("edge-qubits")
+        reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        for kind in ("requested_column", "nonfinite_auxiliary", "short_working_block"):
+            def broken(operator, initial, **kwargs):
+                k = initial.shape[1]
+                energies, states = reference.energies[:k].copy(), reference.states[:, :k].copy()
+                if kind == "requested_column":
+                    states[:, 0] = (states[:, 0] + reference.states[:, -1]) / np.sqrt(2)
+                elif kind == "nonfinite_auxiliary":
+                    energies[-1] = np.nan
+                else:
+                    energies, states = energies[:-1], states[:, :-1]
+                return energies, states, [np.ones(k)]
+            with self.subTest(kind=kind), patch.object(low, "lobpcg", side_effect=broken):
+                result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
+            self.assertEqual(result.states.shape, (256, 0))
+            self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
+            json.dumps(result.summary(), allow_nan=False)
+
+
+    def test_padding_is_charged_before_allocation_and_dense_fallback(self):
+        doc = physical("edge-qubits")
+        model = low.interpret(doc)
+        plain = low.matrix_free_storage_estimate(model, 4)
+        padded = low.matrix_free_storage_estimate(model, 4, working_count=12)
+        self.assertEqual(plain["returned_state_bytes"], padded["returned_state_bytes"])
+        self.assertGreater(padded["estimated_peak_bytes"], plain["estimated_peak_bytes"])
+        with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("must refuse before compile")):
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4,
+                    "memory_bytes": plain["estimated_peak_bytes"]}, block_padding=8)
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(physical("binary-cell"), **OPTIONS, block_padding=2)
+            for padding in (True, -1, 1.5):
+                with self.assertRaises(ValueError):
+                    low.solve_matrix_free(doc, **OPTIONS, block_padding=padding)
+        limited = low.solve_matrix_free(physical("binary-cell"),
+            **{**OPTIONS, "max_count": 3}, minimum_count=3, block_padding=1)
+        self.assertEqual(limited.window["method_max_count"], 2)
+        self.assertEqual(limited.window["reason"], "matrix_free_method_window_limit")
+        self.assertEqual(limited.window["status"], "unresolved")
+
+
+
 if __name__ == "__main__":
     unittest.main()

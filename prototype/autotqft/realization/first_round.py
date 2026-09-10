@@ -18,13 +18,15 @@ from autotqft.realization.dense_reference import spectral_prefixes
 DEFAULT = {"version": 1, "multiplet_ratio_max": 0.1, "max_probe_elements": 1_000_000}
 LOW_ENERGY_DEFAULTS = {"max_iterations": 200, "seed": 0, "exterior_levels": 2,
                        "independent_starts": 2, "subspace_tolerance": 1e-5,
-                       "chunk_rows": 65536, "allow_empirical_observables": False}
+                       "chunk_rows": 65536, "block_padding": 0,
+                       "allow_empirical_observables": False}
 LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
     "required": ["dense_pilot_max_dimension", "initial_count", "max_count", "memory_bytes"],
     "properties": {**{name: {"type": "integer", "minimum": 1} for name in
         ("dense_pilot_max_dimension", "initial_count", "max_count", "memory_bytes",
          "max_iterations", "exterior_levels", "chunk_rows", "minimum_count")},
         "seed": {"type": "integer", "minimum": 0},
+        "block_padding": {"type": "integer", "minimum": 0},
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
         "allow_empirical_observables": {"type": "boolean"}}}

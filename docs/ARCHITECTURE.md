@@ -130,7 +130,9 @@ The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 reviewed D action, solver and original returned-state archive. The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from
-blind history; the solver owns subsequent expansion. C freezes this same study
+blind history; the solver owns subsequent expansion. Optional auxiliary
+working columns are allocated independently of accepted returned states and
+are included in memory/method checks. C freezes this same study
 and retains typed solver progress. `numerical_program.read_result` checks the
 original archive bindings and physical/coverage correspondence for both the
 study handoff and history without loading arrays or repeating pair checks.

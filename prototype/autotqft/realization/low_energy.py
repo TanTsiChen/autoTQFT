@@ -548,13 +548,15 @@ def solve(document, *, initial_count, max_count, memory_bytes, coverage_memory_b
 
 
 def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=65536,
-                                 local_matrix_bytes=0, max_iterations=200):
+                                 local_matrix_bytes=0, max_iterations=200, working_count=None):
     """Block-solver, comparison and action workspace; no global-matrix storage.
 
     Includes the previous block and a second independent start. This is a
     planning proxy plus runtime allowance, not a measured peak or reservation.
     """
     _integer(count, "count")
+    working_count = count if working_count is None else working_count
+    _integer(working_count, "working_count")
     _integer(previous_count, "previous_count", 0)
     _integer(chunk_rows, "chunk_rows")
     _integer(max_iterations, "max_iterations")
@@ -563,14 +565,18 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
         raise dense_reference.ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
     if count > n:
         raise ValueError("Requested window exceeds the complete finite dimension.")
+    if not count <= working_count <= n:
+        raise ValueError("Working block must contain the requested window within the finite dimension.")
     vector = 16 * n
     # The 18-qubit control exceeded the 26*k proxy by about 7.5%, including
     # native copies/allocator retention. Keep a measured planning margin;
     # C still samples actual process-group RSS against the execution budget.
-    live_columns = 32 * count + previous_count + 4
-    chunks = min(chunk_rows, n) * (48 * count + 128)
-    solver = vector * live_columns + 128 * (3 * count)**2 + 16 * count * (max_iterations + 4)
+    live_columns = 32 * working_count + previous_count + 4
+    chunks = min(chunk_rows, n) * (48 * working_count + 128)
+    solver = (vector * live_columns + 128 * (3 * working_count)**2
+              + 16 * working_count * (max_iterations + 4))
     return {"dimension": n, "vector_bytes": vector, "returned_state_bytes": vector * count,
+            "requested_count": count, "working_count": working_count,
             "live_vector_columns_estimate": live_columns, "solver_bytes": solver,
             "chunk_workspace_bytes": chunks, "local_matrix_bytes": local_matrix_bytes,
             "global_matrix_bytes": 0, "runtime_allowance_bytes": RUNTIME_ALLOWANCE_BYTES,
@@ -589,31 +595,46 @@ def _history_diagnostic(history):
              "imaginary": _finite_diagnostic(np.asarray(row).imag.tolist())} for row in history]
 
 
-def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, observer):
+def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, observer, working_count=None):
     # scientific-ref:SciPy_low_energy_algorithms@1.18.0
     # Guard 5*k <= n before invoking SciPy: this route never uses its fallback.
-    if 5 * count > operator.shape[0]:
-        raise dense_reference.ReferenceUnavailable("Matrix-free LOBPCG requires 5 * count <= dimension.")
+    working_count = count if working_count is None else working_count
+    if 5 * working_count > operator.shape[0]:
+        raise dense_reference.ReferenceUnavailable("Matrix-free LOBPCG requires 5 * working_count <= dimension.")
     started = time.monotonic()
     _observe(observer, "eigensolve_start", dimension=operator.shape[0], requested=count, seed=seed,
-             representation="matrix_free")
-    attempt = {"requested_count": count, "seed": seed, "max_iterations": max_iterations,
+             working_count=working_count, representation="matrix_free")
+    attempt = {"requested_count": count, "working_count": working_count,
+               "seed": seed, "max_iterations": max_iterations,
                "method": "scipy.sparse.linalg.lobpcg_matrix_free_block"}
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         try:
             rng = np.random.default_rng(seed)
-            initial = rng.standard_normal((operator.shape[0], count)) + 1j * rng.standard_normal((operator.shape[0], count))
+            initial = (rng.standard_normal((operator.shape[0], working_count))
+                       + 1j * rng.standard_normal((operator.shape[0], working_count)))
             initial, _ = np.linalg.qr(initial, mode="reduced")
             energies, states, history = lobpcg(operator, initial, largest=False,
                 tol=tolerance / 20, maxiter=max_iterations, retResidualNormsHistory=True)
-            attempt["returned_count"] = len(energies)
+            energies, states = np.asarray(energies), np.asarray(states)
+            attempt["returned_count"] = len(energies) if energies.ndim == 1 else 0
+            attempt["returned_working_count"] = attempt["returned_count"]
+            if (energies.shape != (working_count,) or states.shape != (operator.shape[0], working_count)
+                    or np.iscomplexobj(energies) or not np.all(np.isfinite(energies))
+                    or not np.all(np.isfinite(states))):
+                raise dense_reference.NumericalQualityFailed("Eigensolver returned an invalid working block.")
             order = np.argsort(energies, kind="stable")
             energies, states = energies[order], states[:, order]
+            if working_count > count:
+                residuals = np.linalg.norm(operator @ states - states * energies, axis=0)
+                attempt.update(working_energies=energies.tolist(),
+                               working_residuals=_finite_diagnostic(residuals.tolist()),
+                               auxiliary_scope="iterative workspace only; not accepted states or index coverage")
+                # This prefix is prescribed before the solve. Never remove a
+                # failed requested column or fill its place from auxiliary ones.
+                energies, states = energies[:count].copy(), states[:, :count].copy()
             quality = validate_pairs(operator, energies, states, tolerance=tolerance)
-            if len(energies) != count:
-                raise dense_reference.NumericalQualityFailed("Eigensolver returned fewer columns than requested.")
-            attempt.update(status="passed_returned_pair_checks", energies=energies.tolist(),
+            attempt.update(status="passed_returned_pair_checks", returned_count=count, energies=energies.tolist(),
                            residuals=quality["residuals"],
                            residual_history=_history_diagnostic(history))
         except (linalg.LinAlgError, FloatingPointError, ValueError) as exc:
@@ -683,7 +704,7 @@ def compare_frames(energies, states, other_energies, other_states, candidates, *
 def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, tolerance=1e-8,
                       max_iterations=200, seed=0, exterior_levels=2, ratio_limit=0.1,
                       independent_starts=2, subspace_tolerance=1e-5, chunk_rows=65536,
-                      minimum_count=None, observer=None):
+                      minimum_count=None, block_padding=0, observer=None):
     """Adaptive matrix-free ED with declared empirical start/block comparisons.
 
     Every round uses independent full random blocks. Diagnostic candidates need
@@ -694,12 +715,17 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     their states are never accepted. ``minimum_count`` optionally requires a
     larger observed window before stopping at a stable smaller candidate. It
     is a study request, not an inferred multiplicity or a coverage certificate.
+    ``block_padding`` adds declared auxiliary working columns at every round.
+    Only the prescribed first ``count`` ordered columns are returned and all
+    must pass quality checks. Auxiliary diagnostics never count as accepted
+    states, exterior evidence or an independent spectral guard.
     """
     for name, value in (("initial_count", initial_count), ("max_count", max_count),
                         ("memory_bytes", memory_bytes), ("max_iterations", max_iterations),
                         ("exterior_levels", exterior_levels), ("chunk_rows", chunk_rows)):
         _integer(value, name)
     _integer(independent_starts, "independent_starts", 2)
+    _integer(block_padding, "block_padding", 0)
     _integer(seed, "seed", 0)
     for name, value in (("tolerance", tolerance), ("ratio_limit", ratio_limit),
                         ("subspace_tolerance", subspace_tolerance)):
@@ -713,10 +739,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     document = prepare_numerical_input(document)
     model = interpret(document)
     estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
-                                            max_iterations=max_iterations)
+                                            max_iterations=max_iterations,
+                                            working_count=initial_count + block_padding)
     if max_count > model.dimension:
         raise ValueError("Requested window exceeds the complete finite dimension.")
-    if 5 * initial_count > model.dimension:
+    if 5 * (initial_count + block_padding) > model.dimension:
         raise dense_reference.ReferenceUnavailable("Requested initial block requires SciPy's dense fallback.")
     if estimate["estimated_peak_bytes"] > memory_bytes:
         raise dense_reference.ReferenceUnavailable("Matrix-free block estimate exceeds the numerical allocation.")
@@ -724,7 +751,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
     compilation_seconds = time.monotonic() - started
     count, attempts, previous = initial_count, [], None
-    limit = min(max_count, model.dimension // 5)
+    limit = min(max_count, model.dimension // 5 - block_padding)
 
     def finish(result, status, reason):
         result.window.update(status=status, reason=reason)
@@ -742,23 +769,26 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     while True:
         estimate = matrix_free_storage_estimate(model, count,
             previous_count=len(previous.energies) if previous is not None else 0,
-            chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes, max_iterations=max_iterations)
+            chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes, max_iterations=max_iterations,
+            working_count=count + block_padding)
         if estimate["estimated_peak_bytes"] > memory_bytes:
             if previous is None:
                 raise dense_reference.ReferenceUnavailable("Compiled matrix-free block exceeds the numerical allocation.")
-            attempts.append({"requested_count": count, "status": "resource_refused", "estimate": estimate})
+            attempts.append({"requested_count": count, "working_count": count + block_padding,
+                             "status": "resource_refused", "estimate": estimate})
             previous.window["next_count"] = count
             return finish(previous, "unresolved", "window_growth_memory_unavailable")
         energies, states, quality, attempt = _matrix_free_frame(operator, count,
-            seed=seed + len(attempts), tolerance=tolerance, max_iterations=max_iterations, observer=observer)
+            seed=seed + len(attempts), tolerance=tolerance, max_iterations=max_iterations, observer=observer,
+            working_count=count + block_padding)
         attempt["estimate"] = estimate
         attempts.append(attempt)
         result = LowEnergyResult(model, operator, energies, states, quality,
             {"method": "scipy.sparse.linalg.lobpcg_matrix_free_block", "estimate": estimate,
              "compilation_seconds": compilation_seconds, "memory_budget_bytes": memory_bytes}, attempts,
             {"status": "unresolved", "requested_count": count, "max_count": max_count,
-             "minimum_count": minimum_count,
-             "method_max_count": model.dimension // 5, "exterior_levels": exterior_levels,
+             "minimum_count": minimum_count, "block_padding": block_padding,
+             "method_max_count": model.dimension // 5 - block_padding, "exterior_levels": exterior_levels,
              "full_physical_dimension": model.dimension, "allocated_candidates": [],
              "diagnostic_candidates": [], "selection": "observed spectral prefixes; no target q"})
         if quality["status"] != "passed_returned_pair_checks":
@@ -773,7 +803,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         comparisons = []
         for restart in range(1, independent_starts):
             other_e, other_v, other_quality, other_attempt = _matrix_free_frame(operator, count,
-                seed=seed + len(attempts), tolerance=tolerance, max_iterations=max_iterations, observer=observer)
+                seed=seed + len(attempts), tolerance=tolerance, max_iterations=max_iterations, observer=observer,
+                working_count=count + block_padding)
             attempts.append(other_attempt)
             if other_quality["status"] != "passed_returned_pair_checks":
                 break

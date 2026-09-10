@@ -1,0 +1,300 @@
+"""Executable, target-blind first-round policy and its finite reference driver.
+
+The guide fixes computation order and resource routing, not scientific phase
+admission. Its optional observations use the existing numerical consumer.
+The CLI exercises exactly the same plan/run/guide boundary without an LLM.
+"""
+
+from copy import deepcopy
+import argparse
+import json
+import math
+from pathlib import Path
+
+from autotqft.lattice.model import interpret
+from autotqft.realization.dense_reference import spectral_prefixes
+
+
+DEFAULT = {"version": 1, "multiplet_ratio_max": 0.1, "max_probe_elements": 1_000_000}
+SCHEMA = {"type": "object", "additionalProperties": False,
+          "required": list(DEFAULT),
+          "properties": {"version": {"const": 1, "type": "integer"},
+                         "multiplet_ratio_max": {"type": "number", "exclusiveMinimum": 0,
+                                                 "exclusiveMaximum": 1},
+                         "max_probe_elements": {"type": "integer", "minimum": 1},
+                         "size_plan": {"type": "array", "minItems": 1, "items": {
+                             "type": "object", "additionalProperties": False, "required": ["shape", "role"],
+                             "properties": {"shape": {"type": "array", "minItems": 1,
+                                                      "items": {"type": "integer", "minimum": 1}},
+                                            "role": {"enum": ["smoke", "spectrum"], "type": "string"}}}}}}
+ORDER = ["finite_problem_and_resources", "eigensystem_and_quality", "spectral_manifolds",
+         "local_diagnostics", "ordinary_EE_and_ES", "size_comparison",
+         "TEE_applicability", "modular_applicability", "chiral_applicability", "freeze"]
+
+
+def definition(policy):
+    """The actual declared rules, also serialized with each new study."""
+    return {"policy": deepcopy(policy), "order": list(ORDER),
+            "instance_sequence": "explicit size_plan with smoke/spectrum roles; without one, supplied shape and +1/+2 on each axis are smoke checks only; retain boundaries and all couplings",
+            "size_plan_source": "explicit_numerical_policy" if "size_plan" in policy else "reference_smoke_default",
+            "spectral_rule": "retain every prefix; allocate probes to every prefix with a positive error-adjusted exterior gap and splitting/gap <= multiplet_ratio_max; include q=1 when resolved",
+            "ratio_role": "resource allocation heuristic from the earlier reference study; neither a degeneracy tolerance nor a phase threshold",
+            "per_instance": ["exact Hermiticity and complete eigensystem quality",
+                             "all spectral prefixes, including competing bands and missing exterior",
+                             "all parity-even onsite basis projections and their pair correlations",
+                             "ordinary EE/ES on half-cell slabs for all eigenvectors in the allocated prefixes"],
+            "size_rule": "preflight every declared shape and retain refusals; execute ready shapes in order within budget; stop growth after a failed/unavailable execution; never substitute a narrower geometry",
+            "stability": "parameter/perturbation scans are a subsequent round; first-round couplings are fixed",
+            "probe_budget": "preflight declared dense-work/output element estimates separately for local and entanglement diagnostics; defer a whole diagnostic above max_probe_elements, without pruning its q values or operators",
+            "inference": "no gap extrapolation, exact GSD, TEE, edge CFT, modular matrix or phase is inferred from an ordinary spectrum/entropy",
+            "target_data_consumed": []}
+
+
+def size_plan(document, numeric_policy):
+    """Separate implementation controls from requested scientific sizes.
+
+    A spectrum role is a requested use, not a certificate of scaling adequacy.
+    Budget filtering must never replace the requested sequence with smoke data.
+    """
+    plan = deepcopy(numeric_policy["first_round"].get("size_plan", [
+        {"shape": [n + offset for n in document["instance"]["shape"]], "role": "smoke"}
+        for offset in range(3)]))
+    shapes = [tuple(row["shape"]) for row in plan]
+    if any(len(shape) != len(document["instance"]["shape"]) for shape in shapes):
+        raise ValueError("Every planned shape must have the model's spatial dimension.")
+    if len(set(shapes)) != len(shapes):
+        raise ValueError("A size plan must not count the same shape twice.")
+    spectrum_seen = False
+    for row in plan:
+        if row["role"] == "spectrum":
+            spectrum_seen = True
+        elif spectrum_seen:
+            raise ValueError("Smoke checks must precede spectrum sizes.")
+    return plan
+
+
+def instance_schedule(document, numeric_policy):
+    """Resolve every requested size before allocation; retain roles and refusals."""
+    records = []
+    for offset, requested in enumerate(size_plan(document, numeric_policy)):
+        instance = deepcopy(document["instance"])
+        instance["shape"] = requested["shape"]
+        dimension = None
+        if math.prod(instance["shape"]) > numeric_policy["max_cells"]:
+            status = "cell_budget_exceeded_before_expansion"
+        else:
+            try:
+                model = interpret({**document, "instance": instance})
+                dimension = model.dimension
+                status = ("infinite_local_space_requires_projection" if dimension is None else
+                          "dimension_budget_exceeded" if dimension > numeric_policy["max_dimension"] else "ready")
+            except (ValueError, KeyError):
+                status = "model_not_defined_on_this_shape"
+        records.append({"sequence_index": offset, "size_role": requested["role"],
+                        "instance": instance, "dimension": dimension,
+                        "availability": status})
+    return records
+
+
+def screen(summary, policy):
+    """Deterministic allocation, with every prefix and its reason retained."""
+    ratio_limit = policy["multiplet_ratio_max"]
+    if type(ratio_limit) not in (int, float) or not math.isfinite(ratio_limit) or not 0 < ratio_limit < 1:
+        raise ValueError("A finite allocation ratio strictly between zero and one is required.")
+    e = summary["energies"]
+    quality = summary["quality"]
+    radius = quality["ordered_energy_error_estimate"]
+    if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
+            any(b < a for a, b in zip(e, e[1:])) or
+            type(radius) not in (int, float) or not math.isfinite(radius) or radius < 0 or
+            quality["status"] != "passed_finite_matrix_checks" or
+            quality["coverage"] != "complete_unreduced_finite_product_space" or
+            len(e) != summary["dimension"]):
+        raise ValueError("First-round screening requires qualified complete-spectrum diagnostics.")
+    rows = spectral_prefixes(summary)["prefixes"]
+    for row in rows:
+        gap = row["exterior_gap_minus_error"]
+        ratio = row["splitting_plus_error"]/gap if gap is not None and gap > 0 else None
+        eligible = ratio is not None and (row["q"] == 1 or ratio <= ratio_limit)
+        row.update(probe_allocation=eligible, splitting_gap_ratio_with_error=ratio,
+                   reason=("allocated_resolved_single_state" if row["q"] == 1 else "allocated_by_declared_ratio") if eligible else
+                   "missing_exterior_level" if gap is None else
+                   "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
+    return {"status": "computed", "policy": deepcopy(policy), "prefixes": rows,
+            "candidate_q": [row["q"] for row in rows if row["probe_allocation"]],
+            "ground_cluster_at_diagnostic_resolution": sum(value-e[0] <= 2*radius for value in e),
+            "ground_state_degeneracy": None,
+            "scope": "finite spectral candidates; floating-point error estimates, no topological or thermodynamic decision"}
+
+
+def conditional_requests(facts):
+    """Interpret qualified numerical-method facts for later consumers.
+
+These predicates establish readiness to attempt a measurement, never the
+validity of an estimate. Host/consumer qualification supplies the facts; an
+LLM assertion does not qualify a method. Unknown facts remain missing.
+"""
+    requirements = {
+        "TEE": ("two_spatial_dimensions", "qualified_states", "qualified_TEE_estimator",
+                "physical_region_or_width_sequence", "state_sector_and_boundary_convention",
+                "correlation_length_and_scale_checks"),
+        "S": ("two_spatial_dimensions", "qualified_states", "covered_candidate_subspace",
+              "qualified_S_method", "oriented_cycles", "qualified_MES_or_microscopic_action",
+              "phase_and_label_conventions"),
+        "T_or_modular_word": ("two_spatial_dimensions", "qualified_states", "covered_candidate_subspace",
+                              "qualified_T_method", "microscopic_action_or_isolated_path",
+                              "endpoint_homology_identification", "phase_framing_and_nonuniversal_correction"),
+        "chiral_response": ("two_spatial_dimensions", "qualified_chiral_method",
+                            "physical_response_or_partial_translation", "state_geometry_and_scale_checks",
+                            "phase_or_response_normalization_and_lift_scope"),
+        "derived_c_mod_8": ("measured_modular_data", "qualified_unitary_modular_interpretation",
+                            "dimension_twist_and_orientation_conventions"),
+    }
+    names = {name for values in requirements.values() for name in values}
+    if set(facts)-names or any(type(value) is not bool for value in facts.values()):
+        raise ValueError("Use only declared Boolean numerical-method facts.")
+    return [{"quantity": quantity, "status": "ready_to_attempt" if not missing else "deferred",
+             "missing": missing,
+             "result_kind": "derived_from_modular_observations" if quantity == "derived_c_mod_8" else "measurement_required"}
+            for quantity, needed in requirements.items()
+            for missing in [[name for name in needed if not facts.get(name, False)]]]
+
+
+def size_comparison(attempts, schedule):
+    """Keep smoke data out of scientific series; completing sizes is not scaling."""
+    computed = [item for item in attempts if item.get("screen") is not None and item["size_role"] == "spectrum"]
+    requested = [row for row in schedule if row["size_role"] == "spectrum"]
+    qs = sorted({q for item in computed for q in item["screen"]["candidate_q"]})
+    return {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
+            "requested_spectrum_sizes": len(requested), "computed_spectrum_sizes": len(computed),
+            "size_coverage": ("not_requested" if not requested else "declared_sizes_completed"
+                              if len(computed) == len(requested) else "incomplete"),
+            "excluded_smoke_plans": [item["plan"] for item in attempts if item["size_role"] == "smoke"],
+            "scaling_assessment": "not_performed",
+            "series": [{"q": q, "points": [
+                {"plan": item["plan"], "shape": item["shape"],
+                 **{key: item["screen"]["prefixes"][q-1][key]
+                    for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error", "probe_allocation")}}
+                for item in computed if q <= len(item["screen"]["prefixes"])]} for q in qs],
+            "bulk_gap": None, "topological_GSD": None,
+            "limitations": ["a spectrum role or completed size count does not establish scaling adequacy",
+                            "physical cycle lengths, correlation-length separation and shape/commensurability families need assessment",
+                            "parity and aspect ratio can change under cell growth",
+                            "no controlled thermodynamic extrapolation or perturbation scan",
+                            "failed and unaffordable sizes remain nonresults"]}
+
+
+def guide(session):
+    """Return the next allowed command and the ordered accumulated observations."""
+    policy = session.policy.get("first_round")
+    if policy is None:
+        raise ValueError("This task did not select the deterministic first-round policy.")
+    attempts = []
+    roles = {tuple(row["instance"]["shape"]): row["size_role"] for row in session.first_round_schedule}
+    for key, result in session.runs.items():
+        item = {"plan": key, "shape": session.plans[key][1]["instance"]["shape"], "status": result["status"]}
+        item["size_role"] = roles[tuple(item["shape"])]
+        item["screen"] = (json.loads(session.resources[result["first_round"]["resource"]])["spectrum"]
+                          if result.get("first_round") else None)
+        if result.get("first_round"):
+            item["observations"] = result["first_round"]
+        attempts.append(item)
+    pending = [key for key in session.plans if key not in session.runs]
+    next_action, reason = None, None
+    scheduled = deepcopy(session.first_round_schedule)
+    attempted_shapes = [item["shape"] for item in attempts]
+    for row in scheduled:
+        row["execution"] = "attempted" if row["instance"]["shape"] in attempted_shapes else "not_attempted"
+    remaining = [row for row in scheduled if row["execution"] == "not_attempted" and row["availability"] == "ready"]
+    if session.frozen:
+        reason = "analysis_already_frozen"
+    elif pending:
+        next_action = {"verb": "run", "arguments": {"plan": pending[0]}}
+    elif attempts and attempts[-1]["status"] != "computed":
+        reason = "last_attempt_unavailable_or_failed; repair the consumer or resource policy in a subsequent study"
+    elif len(session.runs) >= session.policy["max_runs"]:
+        reason = "declared_run_budget_exhausted"
+    elif not remaining:
+        reason = "declared_shape_sequence_accounted; inspect each preflight refusal"
+    else:
+        next_action = {"verb": "plan", "arguments": {
+            "shape": remaining[0]["instance"]["shape"],
+            "reason": "Deterministic first-round %s instance %d: declared shape, fixed couplings/boundaries." %
+                      (remaining[0]["size_role"], remaining[0]["sequence_index"]+1)}}
+    qualified = any(item["screen"] is not None for item in attempts)
+    facts = {"two_spatial_dimensions": len(session.document["instance"]["shape"]) == 2, "qualified_states": qualified,
+             "covered_candidate_subspace": any(item["screen"] and item["screen"]["candidate_q"] for item in attempts)}
+    compact = [{**item, "screen": {k: v for k, v in item["screen"].items() if k != "prefixes"}
+                if item["screen"] else None} for item in attempts]
+    report = {"definition": definition(policy), "instance_schedule": scheduled, "attempts": compact,
+              "size_comparison": size_comparison(attempts, scheduled), "conditional_observations": conditional_requests(facts),
+              "stop_reason": reason, "next": next_action,
+              "scope": "deterministic measurement order and follow-up guide; no scientific admission"}
+    if next_action is None and not session.frozen and attempts:
+        report["next"] = {"verb": "analyze", "arguments": {
+            "observations": "The bound first-round report contains every requested size, its role, attempted outcome and computed observations. Smoke checks are excluded from the scientific size series; unfulfilled spectrum sizes remain explicit.",
+            "limitations": "Finite reference measurements only. No bulk gap extrapolation, topological GSD, TEE, S/T, absolute chiral response or phase identification.",
+            "next_questions": "Use the recorded missing prerequisites to qualify subsequent size, stability and discriminating measurements."}}
+    return report
+
+
+def observe(result, policy):
+    """Execute the declared within-instance order after eigensystem quality passes."""
+    from autotqft.realization.first_round_observables import local_diagnostics, ordinary_entanglement, probe_elements
+    spectrum = screen(result.summary(), policy)
+    qs = spectrum["candidate_q"]
+    result_document = {"spectrum": spectrum, "steps": ["eigensystem_quality_passed", "spectral_manifolds"]}
+    if not qs:
+        result_document.update(local={"status": "deferred_no_isolated_prefix"},
+                               entanglement={"status": "deferred_no_isolated_prefix"})
+        return result_document
+    estimates = probe_elements(result.model, qs)
+    result_document["probe_allocation"] = {"estimated_elements": estimates, "limit": policy["max_probe_elements"],
+                                          "scope": "dense-work/output proxy, not a peak-byte or time guarantee"}
+    # A failed estimator must not discard the already qualified spectrum.
+    for name, estimator, step in (("local", local_diagnostics, "local_diagnostics"),
+                                  ("entanglement", ordinary_entanglement, "ordinary_EE_and_ES")):
+        if estimates[name] > policy["max_probe_elements"]:
+            result_document[name] = {"status": "deferred_probe_budget"}
+            result_document["steps"].append(step + "_deferred_probe_budget")
+            continue
+        try:
+            result_document[name] = estimator(result, qs)
+            result_document["steps"].append(step)
+        except Exception:
+            result_document[name] = {"status": "implementation_failure", "reason": "Finite reference estimator failed."}
+            result_document["steps"].append(step + "_failed")
+    return result_document
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Execute the declared first numerical round without an LLM.")
+    parser.add_argument("--task", required=True, help="Prepared physical-only numerical task with first_round policy.")
+    parser.add_argument("--output", required=True, help="Fresh external run directory.")
+    args = parser.parse_args()
+    root = Path(args.output).resolve()
+    checkout = Path(__file__).resolve().parents[3]
+    if root.exists() or root == checkout or checkout in root.parents:
+        raise ValueError("Use a fresh output directory outside the checkout.")
+    from autotqft.dshworker import Worker
+    worker = Worker(root, "numerical-study", numerical_task=args.task)
+    while True:
+        report = worker.dispatch("numerical-study.guide", {})
+        action = report["next"]
+        if action is None:
+            break
+        worker.dispatch("numerical-study." + action["verb"], action["arguments"])
+        worker.checkpoint()
+        if action["verb"] == "analyze":
+            break
+    worker.checkpoint()
+    if not worker.numerical_session.frozen:
+        worker.numerical_session.store("first-round-unavailable.json", (json.dumps(report, indent=2) + "\n").encode())
+    print(json.dumps({"status": "frozen" if worker.numerical_session.frozen else "not_started",
+                      "run_count": len(worker.numerical_session.runs), "stop_reason": report["stop_reason"],
+                      **{key: report["size_comparison"][key] for key in
+                         ("size_coverage", "requested_spectrum_sizes", "computed_spectrum_sizes", "scaling_assessment")}}))
+
+
+if __name__ == "__main__":
+    main()

@@ -52,12 +52,31 @@ does not derive S/T, dimensions, entropy constants or ground-space counts.
 Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
-The existing pointed example supplies additional checked positive ribbon
-structure before deriving its discriminators and conditional entropy
-prediction. That bounded interpretation remains available; broadening it
-requires a concrete mathematical profile and tests, not merely accepting more
-family names. Target predictions, study settings, observables and assessment
-remain outside `lattice-model@v2`.
+The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
+consumer now supplies the bounded `strict-pointed-v4-positive-ribbon@v1`
+interpretation through `interpret_retained_category`. It reopens retained data
+and checks fusion, strict F=1, sign bicharacter, positive ribbon structure,
+transparent objects and exact modular consistency. It reads the actual fusion
+and braiding, without category-name, record-ID or matrix-code dispatch. The
+historical pointed walkthrough retains its original artifacts and scope.
+
+The separate interpretation preserves the supplied label order and derives
+dimensions, fusion and duals, normalized S, twists and topological T, the Gauss
+sum, central charge modulo eight, closed-surface ground-space predictions,
+the conditional entropy constant and Lagrangian subgroups in this profile.
+Absolute central charge remains unset. The T matrix omits an absolute framing
+phase. Surface counts do not assert exact finite-lattice degeneracy, and the
+entropy constant retains state, region and scale requirements. None of these
+data chooses a microscopic Hamiltonian or a numerical state-count allocation.
+
+Other supplied gauges/profiles return `unsupported`; failure of a checked
+modularity premise returns `inapplicable`. Neither changes retained category
+validity or proves that no realization exists. The selected category program
+already restricts its eight matrix points to nondegenerate braiding; transparent
+presentations are mathematical boundary controls, not outputs of that stratum.
+Broader interpretation needs a concrete profile and qualification. Target
+predictions, study settings and assessments remain outside `lattice-model@v2`
+and outside blind numerical input.
 
 Complete matrix presentations, F-only categories and external-native records
 need their own compatible public read boundaries. Do not coerce them into
@@ -67,7 +86,47 @@ and an imported record must retain its external provenance. These interfaces
 can be added independently of high-rank category production; no new discovery
 or full external-database census is required for development targets.
 
+## Category-program output to a proposal task
+
+[`category_handoff.inspect_category_run`](../../prototype/autotqft/realization/category_handoff.py)
+reads the existing category worker ledger and reopens every recorded positive
+through the public exporter. It checks proposal bytes, candidate ID, validation
+ordinal, retained result and qualified identity against each other. The view
+preserves malformed proposal slots, all recorded validation outcomes and tool
+errors without tracebacks. A supplied DSH manifest adds policy-denied requests.
+The worker ledger remains an operational snapshot, not category validity or a
+guarantee that a still-running producer has finished.
+
+The category `validate` tool also returns `identity_comparison` immediately:
+`first_observed`, `duplicate` or `not_computed`, with earlier matching validation
+ordinals and the explicit same-run/domain scope. The proposer can act on this
+feedback before its session ends. Identity equality is read from existing
+qualified identities; there is no new equivalence algorithm or novelty claim.
+
+`prepare_category_run_task` requires an explicit validation ordinal, then uses
+the existing lattice-task writer and the selected interpretation profile:
+
+| Result | Consequence |
+| --- | --- |
+| `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
+| `category_not_ready` | The selected validation is unresolved, unsupported or rejected; preserve that outcome and create no task. |
+| `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
+| Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |
+
+A duplicate category can still supply a valid known target. No first-positive
+or favorable-category selection is implicit. Outputs must be outside the
+source run; handoff and input preparation launch no verifier process, LLM or
+eigensolver. The same `lattice_task` API also accepts an explicit
+`interpretation_profile` for direct retained-root use; a supplied interpretation
+file and automatic profile cannot be selected together. See the
+[operating commands](../INSTALL_AND_OPERATE.md#category-program-handoff).
+
 ## Proposal and assembly consumer
+
+The [LLM-driven proposer design draft](lattice-proposer.md) describes research,
+model generation, checks and feedback on top of this handoff, including the
+reviewed DSH capability gaps. It does not change this export or freeze a
+proposal schema.
 
 `autotqft.realization.proposal.prepare_proposal` implements a small reviewable
 view of the existing `HamiltonianProposal` and `HamiltonianAssemblySpec`
@@ -87,6 +146,14 @@ Those require separate checks. The view does not implement automatic formula
 translation and does not introduce new physical-model fields or a registered
 proposal schema.
 
+This view contains target data and proposal context. It belongs to the proposer
+and target-aware comparison roles, never the numerical agent. The
+[agent boundary](realization-protocol.md#agent-roles-and-information-boundaries)
+uses the [physical input exporter](numerical-input.md) for the model definition,
+with separate access controls for metadata and indirect references.
+Numerical planning and initial analysis use
+that physical view and a numerical policy, without access to this export.
+
 The [executed reference study](../reports/full-chain-reference-study-2026-09-08.md)
 is a bounded second consumer: it reuses the existing positive pointed
 interpretation, chooses a construction by its actual complete N/F/R output,
@@ -96,8 +163,8 @@ does not imply nonrealizability. Reference, perturbation and product-control
 roles are preserved; their finite numerical outcomes cannot extend the
 reference construction's theorem to a parameter region.
 
-Then bind the candidate to an existing numerical consumer and a cost-staged
-study: physical-definition checks first, low-lying spectrum and ground-space
+The blind numerical agent binds the physical candidate to a capable consumer
+and a cost-staged study: physical-definition checks first, low-lying spectrum and ground-space
 splitting/isolation across feasible sizes and geometries next, followed by
 selected discriminating measurements. S/T applicability, entropy region/state
 requirements and alternative TQFT hypotheses retain their existing owners in

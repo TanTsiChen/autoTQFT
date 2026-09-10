@@ -1,0 +1,459 @@
+# Physical input for numerical consumers
+
+`autotqft.realization.numerical_input.prepare_numerical_input(document)`
+prepares one consumer view of an existing `lattice-model@v2` definition. It
+serves the [agent information boundary](realization-protocol.md#agent-roles-and-information-boundaries)
+without adding fields to the physical contract or implementing a numerical
+method. Its implementation depends only on the public lattice interpreter.
+
+## Input and output
+
+The trusted handoff side supplies the original physical model. The function
+validates it, returns a separate v2 document and validates that document.
+Only this return value and views generated from it may enter the numerical
+session. A `prepare_proposal` envelope contains target context and must never
+be passed through as numerical input.
+
+The transformation removes the optional model `id` and `source_map`. It
+replaces user-defined identifiers and all their references with neutral,
+scoped names, preserving declaration order:
+
+| Definition | Transported binding |
+| --- | --- |
+| Lattice basis factors and local spaces | `b0`, `b1`, ... and `h0`, `h1`, ... |
+| Local operators and occupation components | `o0`, ... and `c0`, ... within each local space |
+| Finite local basis labels | Integer labels in the original ordered basis |
+| Parameters, domains and fields | `p0`, ..., `d0`, ... and `f0`, ... |
+| Domain member slots, entries and record values | `s0`, ..., `r0`, ... and `v0`, ... within each domain |
+| Term IDs and occupation-state binders | `t0`, ... and the locally bound `q0` |
+
+These names have no model-specific interpretation. Matrices, occupation
+actions, coordinates, explicit reference order, parity, boundary maps,
+ordered operator products, adjoints, parameters, fields, conditions and
+retained/omitted coupling occurrences retain their mechanical meaning.
+Pattern, occurrence and factor field keys are transported according to their
+declared key type. No translation symmetry, short-range restriction, boson
+cutoff, eigensolver, observable or expected degeneracy is introduced.
+
+Reference-unit labels become `E0` and `a0` aliases for the original energy
+and length units. Coefficients and distances are not rescaled. The source
+record is necessary to recover the original unit labels for comparisons or
+experimental interpretation. Exact JSON decimals are written as rational
+expressions, avoiding conversion through binary floating point.
+
+## Responsibilities and limits
+
+The caller retains the original model, source binding and target correspondence
+outside numerical access. The aliases are reproducible from that retained
+model's declaration order; they are not persistent identities across different
+candidate versions. The router must bind each numerical request and returned
+observation to its actual model version. This function supplies no new lineage
+or feedback schema.
+
+Validation happens on the trusted side: an invalid source can produce an error
+containing its original names. Do not send those errors or the original input
+path into the numerical context. The CLI refuses to overwrite an existing
+output. See [operating commands](../INSTALL_AND_OPERATE.md#physical-input-for-numerical-consumers).
+
+This transformation is not a filesystem sandbox. The separate numerical
+session below supplies restricted tools, skills and catalogue access.
+A Hamiltonian can reveal
+familiar physics, and arbitrary physical data can encode information; neutral
+names cannot establish adversarial secrecy or erase an agent's prior knowledge.
+The checked information-flow property is that replacing only source metadata
+and consistently relabelling a fixed definition leaves the exported input
+unchanged. Equivalent Hamiltonians with different decompositions need not
+produce identical documents.
+
+The definition tests check physical-definition preservation, including independent
+coordinate/bit-action formulas, mixed fermion/qudit reference ordering, boson
+components and winding, field keys, exact decimals and failed bindings. They
+perform no diagonalization or phase inference. Separate numerical-consumer
+integration tests in `reference_study_test.py` feed this view to the existing
+reference solver in a fresh process. They check payload/import separation,
+finite spectrum and numerical quality, and verify that Hermiticity/projection
+requirements remain consumer checks. This is not an OS sandbox or a qualified
+blind-agent deployment. Contributors may implement and test several stages;
+the module responsibilities and runtime information boundaries remain separate.
+The separate role connects those physical inputs to a registered consumer.
+The downstream [frozen comparison and continuation](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
+reopens the original proposal and all numerical attempts before joining the
+target. Its catalogue is never a numerical-session input.
+
+## Local resource planning
+
+The numerical side owns resource-dependent study choices. The execution runtime
+supplies timestamped, sanitized observations; a numerical policy interprets
+them alongside user allocations and scientific requirements. The lattice
+proposer supplies the physical model and permitted continuation intent, not
+hardware settings, eigenpair counts or DMRG bond-dimension schedules. Hardware
+facts and local settings do not enter the physical lattice contract.
+
+The intended control loop is:
+
+1. **Observe the actual execution environment.** Distinguish total RAM from
+   currently usable memory, include active workers and pending reservations,
+   and respect process/container/scheduler limits where present. Observe usable
+   CPU capacity, scratch space and authorized accelerator memory when relevant.
+   Export only allowed numeric/capability facts, their units and observation
+   time; raw process arguments, environment dumps, paths and host identity need
+   not enter the blind session. Avoid counting the same occupied memory twice.
+   For batch work, use the granted execution-node allocation and observations
+   made inside it, not the agent or login host's idle resources. A request for
+   more memory is not a larger granted allocation.
+2. **Derive a working budget.** Combine current headroom with configured resource
+   allocations, runtime overhead, concurrency and time limits. Distinguish
+   explicit hard limits from soft planning targets. The approximately 32 GB
+   development scenario is not a portable production default. A host-capacity
+   snapshot is neither a reservation nor permission to consume all idle memory.
+3. **Estimate and calibrate.** Use the actual representation and backend to
+   estimate construction, solve and observation peaks. Measure an affordable
+   complete path to calibrate time and memory; record discrepancies. Reuse the
+   same small full-spectrum pilot for spectral planning when suitable. Missing
+   or stale resource information is not an invented capacity estimate.
+4. **Select and update numerical work.** The numerical policy chooses useful
+   shapes and solver settings within the available budget, with explicit
+   expansion/stopping rules. Refresh observations before expensive growth;
+   coordinate simultaneous jobs so they cannot all claim the same headroom.
+   At supported iteration/sweep checkpoints, record pressure and yield, defer
+   growth or resume later as appropriate. Preserve completed work and original
+   requests; a smaller run does not fulfill an unavailable larger one.
+5. **Assess achieved quality separately.** Resource feasibility is not numerical
+   convergence, spectral completeness or scientific adequacy. Retain actual
+   settings, measured costs, convergence and missing coverage with every result.
+   Do not loosen physical acceptance criteria to make a run fit the machine.
+
+For ED, estimate basis/action construction, sparse entries or matrix-free
+caches, live Krylov/returned vectors and subsequent state/observable storage.
+The [first-round protocol](first-round-numerical-protocol.md#memory-and-low-energy-state-coverage)
+owns the explicit-H and low-energy-window requirements.
+
+For a later DMRG consumer, estimate local dimensions, actual MPS/MPO structure,
+verified block sparsity, environments, local solves and measurements. Begin
+with an affordable bond-dimension schedule and increase it using measured cost
+and convergence information. Site/width growth changes the physical finite
+problem; bond-dimension growth changes the approximation at a fixed problem.
+Check bond-dimension convergence separately from finite-size trends, retaining
+discarded weight, energy/observable changes and residual or variance checks
+where available. A resource-limited bond dimension remains an accuracy limit.
+[TeNPy's engine](https://tenpy.readthedocs.io/en/v1.1.1/reference/tenpy.algorithms.dmrg.TwoSiteDMRGEngine.html#tenpy.algorithms.dmrg.TwoSiteDMRGEngine.estimate_RAM)
+already exposes approximate RAM estimation, bond-dimension schedules and resume
+support. Its estimator is an input to this loop, not automatic host admission.
+
+### Current implementation boundary
+
+At the 2026-09-08 source review, these mechanisms are available in separate
+places, but the adaptive loop above is not connected to the current worker:
+
+- Our `numerical_program` takes explicit dimension/cell/run/probe limits and
+  records reference execution timings. It does not probe current host headroom
+  or automatically derive size/eigenpair/bond-dimension choices from it.
+- Hu's fork at `24acc8ccd0fd9921d3e36d7e6fe5e3f1fb6f513d` has a callable
+  [resource probe](https://github.com/liangdonghu/autoTQFT/blob/24acc8ccd0fd9921d3e36d7e6fe5e3f1fb6f513d/lattice_numerics/tools/probe_resources.jl#L329)
+  and [feasibility estimator](https://github.com/liangdonghu/autoTQFT/blob/24acc8ccd0fd9921d3e36d7e6fe5e3f1fb6f513d/lattice_numerics/harness/src/campaign/Feasibility.jl#L347).
+  The probe's capacity hints use `Sys.total_memory()` and `Sys.CPU_THREADS`,
+  alongside software checks; they do not measure current available RAM/load.
+  The estimator accepts an available-memory budget and supports vector/state
+  storage floors, explicit estimates, safety factors and measured calibration.
+  Connecting these requires a truthful available-budget input, not relabelling
+  total memory as currently available memory.
+- Xiao's `xiao_update` branch at `956ebb0e8d8de92c768cc77672266b8925722469` accepts an explicit
+  [Dmax and builds a ramp](https://github.com/TanTsiChen/autoTQFT/blob/956ebb0e8d8de92c768cc77672266b8925722469/lattice_numerics/dmrg/DMRG_toric_code/dmrg_toric_code.jl#L32).
+  It also reports peak RSS, but does not select Dmax from current host headroom.
+  Its Dmax-to-thread rule is an example-specific policy, not a general contract.
+
+Reuse these existing mechanisms and package estimators before adding another
+resource framework. The next ED increment needs the runtime observations,
+derived budget and measured-cost connection alongside its low-energy adapter.
+The same ownership supports DMRG later; this review implements neither an
+adaptive DMRG runner nor new accepted fields in the current numerical input.
+
+## Numerical execution and scheduling
+
+The numerical agent plans and revises scientific work from physical inputs and
+blind evidence. A deterministic execution layer manages dependencies, resource
+reservations, processes and artifact collection under that numerical policy.
+ED/DMRG implementations perform the calculations and report method-specific
+quality. Ordinary numerical workers do not each require an LLM, and this
+execution responsibility does not introduce a scientific main agent or grant
+the lattice proposer scheduling authority.
+
+### Execution lifetime and backend choice
+
+An admitted long calculation must run independently of the agent and its
+control connection. Agent exit, plugin disposal, SSH loss, an LLM/API outage or
+exhausted inference credits must neither stop it nor prevent its declared
+numerical stages from progressing. This requirement belongs to numerical
+execution; it adds nothing to the physical lattice contract.
+
+The execution unit is a bounded numerical study or independently runnable part
+of one, not a long-lived tool call. The agent prepares a plan and uses short
+submission, inspection, collection and job-control requests.
+A persistent compute-side backend owns the job;
+an ordinary numerical driver runs its declared stages within that allocation.
+SSH is an optional control transport. PBS/Slurm are suitable backends, not
+mandatory scientific interfaces.
+
+| Environment | Preferred execution arrangement | Boundary |
+| --- | --- | --- |
+| A machine or cluster with a batch scheduler | A thin adapter to its existing noninteractive batch submission, accounting and cancellation mechanisms | Reuse site resource allocation and job ownership; do not build a competing global scheduler. |
+| A standalone workstation | An independently persistent local execution mechanism | It must survive caller/session loss and provide durable job identity and outputs before it qualifies for automated long work. Existing local `tmux` operation is useful for bounded qualification; it is not an implemented numerical queue. |
+| Short implementation checks | The existing synchronous reference worker | Its session-dependent lifetime does not qualify it for long unattended calculations. |
+
+For example, ordinary PBS submission returns a job ID without waiting for the
+calculation, and Slurm's batch submission likewise separates admission from
+execution. Slurm transfers the script, not all its referenced files. See the
+[PBS user guide, section 6.10](https://2021.help.altair.com/2021.1/PBSProfessional/PBSUserGuide2021.1.pdf)
+and [Slurm batch documentation](https://slurm.schedmd.com/sbatch.html).
+Before admission, stage and check the complete frozen numerical code, physical
+inputs, numerical plan and required environment/data on compute-side storage. Runtime
+must not need an LLM, provider credentials, package downloads, agent heartbeats,
+an agent-mounted filesystem or a live stdout consumer. Monitoring/notification
+failure or backpressure must not block the computation. Keep logs, supported
+checkpoints and results on compute-side storage for later collection. Export
+only the required execution environment, not the agent's ambient credentials.
+
+Within the accepted plan, deterministic pilot analysis, eigenpair/size growth,
+later DMRG sweep schedules and eligible dependent work run on the compute side.
+Their choices remain within granted resources and declared stopping rules.
+For the first backend, prefer one bounded allocation with an ordinary driver;
+split independent sizes into batch jobs when resource or throughput evidence
+justifies it. Fixed dependencies can use scheduler facilities. A new scientific
+decision or allocation outside the plan may await an agent or operator, while
+already admitted work finishes and retains its results. LLM interpretation can
+wait; it is not a prerequisite for finishing deterministic numerical stages.
+
+This independence concerns the agent/control network and inference services.
+Execution-node, storage, cluster-fabric or scheduler failures remain compute
+infrastructure failures with explicit outcomes and backend-supported recovery.
+No batch adapter can promise immunity to every infrastructure interruption.
+
+### Live supervision and interventions
+
+Numerical execution must expose progress inspection and supported job controls
+to the target-blind numerical agent. It can assess running work and request an
+intervention. Supervision is optional for continued execution, not an omitted
+capability. With no connection or response, the accepted plan continues
+under its existing budget and stopping rules; it never waits for the agent
+to renew permission. Receiving a valid intervention changes the plan explicitly.
+
+Expose bounded logs and consistent progress/diagnostic snapshots with the job,
+attempt, active settings, observation time and iteration/stage identified.
+Numerical implementations own the actual metrics: for example Ritz residuals
+and spectral-window progress for ED, or sweep energies, truncation diagnostics
+and achieved bond dimensions for DMRG. A progress percentage, process exit or
+an agent's reading of an energy trend alone is not qualified convergence.
+Monitoring stays read-only and cannot block the solver. Job-control requests
+use a separate path and remain within the numerical role's authorized scope.
+
+| Agent decision | Execution behavior |
+| --- | --- |
+| Continue | Leave the existing plan running. No periodic approval or heartbeat is needed. |
+| Stop after sufficient computation, defer or abandon the attempt | Request a supported safe stopping point and preserve the available state/diagnostics. Record the actual stopping reason separately from convergence and physical interpretation. An explicit scheduler cancellation may stop a job without a valid checkpoint; do not claim otherwise. |
+| Change solver parameters | Apply a versioned change at a safe boundary only if the backend supports it. Otherwise prepare a distinct attempt, with a qualified saved state as initialization when compatible. Preserve the original settings, costs and outcomes; changing settings does not silently resume the identical experiment. |
+
+Bind each intervention to the intended job/attempt and configuration, the
+observations that motivated it and the proposed action. The compute side checks
+capability, authorization, current configuration and allocation before acting.
+Retain requested, accepted/rejected and actually applied outcomes, including
+the safe point and effective settings. Lost acknowledgements require
+reconciliation before repeating a control request. Agent/session failure never
+becomes an implicit stop request or an incomplete update to running work.
+
+The agent must not edit live solver files or memory, mutate frozen results,
+silently relax convergence criteria, or use target-aware feedback to steer an
+ongoing blind study. Backend-supported exact resume and a new attempt warmed
+from earlier states have different bindings. Live changes, restarts and
+adaptive selection remain visible in the eventual study and size analysis.
+These are numerical execution requirements, not new lattice-contract fields
+or currently available numerical-program tools.
+
+### Parallelism and lifecycle
+
+Task parallelism and parallelism inside a solver share one resource allocation.
+Coordinate process counts with BLAS/OpenMP/backend threads, memory and relevant
+accelerator limits; several jobs cannot each assume the whole machine. A queue
+must reserve capacity before simultaneous launches and release it only after
+the owned process tree has actually stopped. Headroom observations alone do
+not prevent competing launches. Calibrate throughput as well as per-job cost;
+more threads or processes need not improve a memory-bandwidth-limited solve.
+
+| Work | Parallelism and dependencies |
+| --- | --- |
+| Qualified ED sectors, independent instances or restarts | May run concurrently within the joint budget. Sectors require verified symmetries; retain all requested sectors and merge their qualified results. |
+| Pilot-driven growth | A pilot and its analysis precede the decision it informs. Independently admitted later sizes may then run concurrently; do not launch dependent expansion before its evidence exists. |
+| DMRG searches | Independent starts can run concurrently. Successive sweeps, warm-start stages and an excited-state solve that penalizes previously found states retain their actual dependencies. |
+| Observable extraction | Independent consumers may read the same immutable qualified states, with their combined memory/I/O costs accounted. A numerical summary waits for required outcomes, including explicit unavailable/failed ones. |
+
+The minimum execution obligations are:
+
+- Bind each job to a frozen physical instance, implementation/environment,
+  numerical settings, seed when used, prerequisite artifacts, resource request
+  and distinct attempt/output location. Reuse the existing plan/run identities
+  and canonical artifact writers. Record why a job is ready, queued or deferred.
+- Persist a submission request identity before dispatch and bind the scheduler
+  job identity on admission. Lost acknowledgement means submission is unknown;
+  reconcile compute-side receipts and scheduler records before any retry. An
+  empty queue query alone does not prove a job was never accepted or completed.
+  If absence cannot be established, leave the request unresolved instead of
+  risking duplicate expensive work. Collection is repeatable without rerunning.
+- A failed poll makes the observation unavailable; retain the last observed
+  state and its timestamp. Caller timeout, agent exit and plugin cleanup never
+  request job cancellation or release its reservation. Cancellation is an
+  explicit authorized job action; confirm termination before releasing owned
+  capacity. Compute-side policy may stop work for its declared numerical or
+  resource conditions without an agent. Preserve failed attempts and reasons.
+  Resume only at an actually supported boundary; a worker ledger is not a saved
+  Krylov space or an MPS checkpoint.
+- Observe progress and cost without changing science in the watcher. Job
+  control belongs to the execution layer under the policy. Recovery first
+  reconciles live processes, reservations and durable artifacts; it does not
+  assume an interrupted caller's work is finished or safe to launch again.
+- Keep process completion, artifact validation, numerical quality and physical
+  interpretation distinct. Completion order must not select favorable evidence.
+  Collection preserves all required outcomes before a study freezes; a queue
+  success flag cannot establish a gap, GSD or TQFT attribution.
+
+Long jobs retain the existing
+[frozen-source, progress and resume rules](../ARCHITECTURE.md#7-long-computation-progress-and-resume).
+Job views and logs preserve the numerical role's input isolation; starting a
+process does not grant the blind agent unrestricted access to the repository,
+host configuration or other roles' artifacts.
+
+### Existing mechanisms and first implementation scope
+
+Hu's reviewed `24acc8cc` source has a
+[run lifecycle](https://github.com/liangdonghu/autoTQFT/blob/24acc8ccd0fd9921d3e36d7e6fe5e3f1fb6f513d/lattice_numerics/library/common/execution/run_lifecycle.md),
+monitoring and transactional-output specifications, plus a callable
+[acceptance driver](https://github.com/liangdonghu/autoTQFT/blob/24acc8ccd0fd9921d3e36d7e6fe5e3f1fb6f513d/lattice_numerics/tools/run_model_acceptance.jl).
+The driver launches a child, requires a live local workspace-wrapper parent,
+waits for exit and validates outputs; its smoke/target loops are sequential.
+It kills a running child if that parent's lease is lost. This is a local
+parent/lock check, not a network heartbeat. If reused, the wrapper and driver
+must both live inside the scheduler-owned job, not under an ephemeral agent
+client. Its workspace lease is not a shared CPU/memory reservation. Reuse the
+suitable execution and artifact boundaries rather than treating the whole driver as an already
+qualified concurrent scheduler. The disabled example Slurm profile declares
+submit/query/accounting/cancel commands; it does not establish a connected
+cluster executor in this integration.
+
+Our current `numerical_program.run` executes the dense solve synchronously in
+the DSH worker. The worker checkpoints its ledger after the verb returns. The
+TypeScript bridge's request timeout/cancellation abandons that call and drops
+a late reply; it does not itself cancel the numerical calculation. However,
+plugin disposal invokes worker shutdown and ultimately aborts that child. The
+existing worker is therefore not a qualified executor for unattended long
+calculations. Keep its cleanup behavior for short synchronous work; route heavy
+work to separately owned jobs. No scheduler adapter or solver-resume capability
+is added by this design text.
+
+The first increment should qualify one available persistent backend through a
+thin numerical adapter, reusing the existing plan/run and artifact boundaries.
+Use a site scheduler when available; do not require a cluster installation for
+local framework tests or introduce a general distributed workflow service.
+Durable compute-side ownership is required from the first long-job backend,
+not an upgrade to an agent-owned queue later.
+
+Qualify with small deterministic jobs: terminate the submitting client after
+acceptance, dispose its session, lose a submission acknowledgement, fail polls
+and make an LLM provider unavailable. Accepted work must still advance through
+its declared dependent stages and write complete results; reconnect and collect
+the same retained job without duplicate execution. Separately check shared
+allocation limits, consistent intermediate observations, supported safe-stop
+requests, rejected unsupported parameter changes, control acknowledgement loss,
+explicit cancellation, attempt preservation and restart only where supported.
+Use isolated fault injection, not changes to the user's
+network or accounts. Mock lifecycle tests do not qualify a real scheduler;
+exercise the selected backend before any long numerical launch.
+
+## Separate numerical session
+
+[`numerical_program`](../../prototype/autotqft/realization/numerical_program.py)
+prepares a fresh directory containing the normalized physical `model.json`
+and a numeric `policy.json`: maximum cells, full dimension and run count, plus
+the requested numerical quality tolerance. New initial studies select the
+[deterministic first-round policy](first-round-numerical-protocol.md), which
+adds a version, spectral probe-allocation ratio and probe resource bound.
+Scientific size studies additionally supply an explicit `size_plan` with
+`smoke`/`spectrum` roles. Without it, the default size sequence consists only
+of implementation controls. Missing scientific sizes cannot be replaced by
+those controls, and completed size counts do not certify scaling adequacy.
+These are selected operational
+budgets, not lattice constraints, production defaults or acceptance thresholds
+for a phase. Original source/model correspondence stays with the trusted caller.
+The input loader refuses extra files, links, source metadata and non-normalized
+model identifiers. There is no free-text target or study brief in this input.
+
+An unchanged-model continuation may additionally contain `history.json`.
+The trusted `study_handoff` preparer reopens every original numerical artifact
+before constructing this closed catalogue. It preserves each frozen initial
+analysis, all plans and attempts including failures, numerical text results,
+raw-array references and their bindings. Earlier history forms a checked prefix;
+it is not nested repeatedly or replaced by a new summary. The numerical loader
+checks model correspondence, allowed resource names, bindings and complete
+attempt accounting. It exposes the original text through `history/s...` resource
+views. No target data, proposal source/notes, independent proposal-check report,
+target-aware assessment or proposer decision enters this input.
+
+The new numerical policy is supplied by the numerical side under its allocation.
+Proposer `continue` requests further investigation without selecting instances,
+methods, thresholds or expected multiplicities. A changed physical model starts
+a fresh blind study; the earlier model's evidence remains in the research episode
+and is not silently attributed to the successor. A note-only revision with the
+same physical view may retain blind history after its own source/model checks.
+History access does not supply a new eigensolve, raw-state estimator, independent
+confirmation or proof of upstream blinding. The source sessions need their own
+qualified access isolation. Each new analysis binds its history input and every
+current attempted run; freezing remains local to that study.
+
+DSH serves `numerical-study` alone in a fresh home/session, with its own skill
+and a fixed generic task. The scientific bundle disables automatic discovery
+of user/project skills and ancestor AGENTS/CLAUDE instructions. Only the
+selected skill copied into that fresh home is available. Its verbs are:
+
+| Verb | Responsibility |
+| --- | --- |
+| `describe` | List the physical inputs, operational policy and actual consumer capability |
+| `read` | Read only a text catalogue entry, with pagination; never follow file paths, URIs or references |
+| `guide` | Interpret the selected first-round policy and return the next permitted command, size accounting and conditional measurement prerequisites |
+| `plan` | Freeze the instance and numerical rationale; first-round mode enforces its prescribed shape and fixed parameters/boundaries |
+| `run` | Execute one frozen plan with the existing dense reference, retaining arrays, full spectrum, quality, costs and every ordered prefix; first-round mode also runs the declared local/entropy diagnostics |
+| `analyze` | Freeze observations, limitations and next questions, binding every attempted run including failures and the first-round report when selected |
+
+Plans cannot change local operators or interaction definitions. New microscopic
+proposals return to the proposal side. Further numerical plans or execution
+after analysis freezes require a fresh session. A completed host turn without
+a computed result or frozen analysis does not complete a numerical study.
+Text reads return at most 8,000 characters per page, even for a larger request,
+with the actual `next_offset` and total length. This prevents the pinned host
+from replacing a large read with an inaccessible filesystem-spill preview;
+following the offsets preserves access to the complete resource.
+
+`dense_reference` is the existing finite-space consumer, now callable through
+this live role. Its mathematical scope is unchanged: complete unreduced finite
+tensor products, exact finite-H Hermiticity, complex128 conversion, NumPy `eigh`
+and full-eigenbasis quality checks. All prefix splittings and exterior gaps are
+reported without selecting a target rank. Error margins are floating-point
+diagnostics, not rigorous interval certificates. The first-round consumer adds
+parity-even onsite projections, pair correlations and ordinary EE/ES. Its
+standalone driver executes the same worker without a model provider.
+Infinite-space projection, sparse solvers, code authoring, controlled scaling,
+TEE, modular and chiral measurements need separately qualified numerical
+capabilities. This role does not implement general ED by
+relabeling the reference consumer.
+
+The actual CLI composition control checks fresh skills/context, denial of
+other-role and filesystem tools, catalogue traversal and indirect-reference
+refusals, real numerical execution, and immutable initial analysis. Target and
+source canaries placed outside the catalogue do not enter the exported session.
+An intentionally unsafe test overlay restores the native ambient loaders and
+does expose the synthetic canary, checking that the detector is effective.
+This qualifies the declared model-facing tool boundary with trusted host code;
+it does not isolate a malicious host plugin or arbitrary user-written program
+at the OS level. Such execution would require additional isolation before being
+enabled. Model recognition from physical data remains possible.
+
+Requests and observations use catalogue resource IDs relative to `numerical/`
+inside the run root. The host records `numerical_study` separately from category
+validation and lattice proposal. Initial analysis has no scientific admission
+authority. See [operating instructions](../INSTALL_AND_OPERATE.md#independent-numerical-session).

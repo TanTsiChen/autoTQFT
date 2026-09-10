@@ -484,6 +484,28 @@ This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
 behavior. Exporting an already retained v3 result starts no native process.
 
+## Physical input for numerical consumers
+
+Prepare the v2 consumer view on the trusted proposal/handoff side:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_input \
+  harness/contracts/examples/lattice-v2/square-fermion.json \
+  --output "$AUTOTQFT_WORK/numerical-model.json"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_input \
+  harness/contracts/examples/lattice-v2/square-fermion.json --render \
+  --output "$AUTOTQFT_WORK/numerical-model.md"
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.numerical_input_test
+```
+
+Output files must be fresh and their parent must exist. The JSON remains
+`lattice-model@v2`; the Markdown renders the transferred definition, including
+resolved supports. Retain the source privately for identifier/unit correspondence.
+Only the generated view belongs in numerical input. This command neither runs
+numerics nor creates an isolated agent session. The focused tests check model
+semantics and information transfer without an eigensolver. See the
+[input boundary](design/numerical-input.md) for scope and limitations.
+
 ## Known-category realization reference study
 
 This bounded control reuses the normal category writer, the existing pointed
@@ -629,6 +651,420 @@ root without `autotqft-dsh-run.json` is a failed attempt. Nothing produced on
 this surface carries scientific, execution, resume, writer, or product
 authority.
 
+### Category-program handoff
+
+Inspect a category program's actual run before explicitly selecting one of its
+retained validation ordinals. `AUTOTQFT_CATEGORY_RUN` names that run and
+`AUTOTQFT_RESEARCH_BRIEF` names an English proposal brief. Set
+`AUTOTQFT_VALIDATION_ORDINAL` to the selected entry reported by inspection.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_handoff inspect \
+  "$AUTOTQFT_CATEGORY_RUN"
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_handoff prepare \
+  "$AUTOTQFT_CATEGORY_RUN" --validation "$AUTOTQFT_VALIDATION_ORDINAL" \
+  --profile strict-pointed-v4-positive-ribbon@v1 \
+  --brief "$AUTOTQFT_RESEARCH_BRIEF" \
+  --output "$AUTOTQFT_WORK/lattice-task-01"
+```
+
+Success produces a normal lattice-proposer task with complete category data,
+a separately checked interpretation and the original category-run feedback.
+Use it with the lattice session below. Exit 3 returns a structured non-ready
+category or unavailable interpretation and creates no task; exit 2 reports an
+invalid or inconsistent input. A same-run duplicate remains a usable known
+target. This command does not launch category verification, a model or numerics.
+The [input design](design/category-proposal-input.md#category-program-output-to-a-proposal-task)
+specifies the source joins and the interpretation's limited mathematical scope.
+
+### Local Codex login for model tests
+
+The optional `openai-codex` route reuses a file-based ChatGPT login through
+DSH's native pi-ai Codex transport. It requires no API key. Select your own
+home and an available model in the local shell:
+
+```sh
+export AUTOTQFT_CODEX_HOME="/path/to/your/codex-home"
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program finite-symmetry --route openai-codex \
+  --model <model-id> --effort <supported-effort> --slots 1 \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/local-login-01" \
+  'Read the program skill and describe the available proposal interface.'
+```
+
+Run inside a named tmux session, or add `--no-tmux-check` for a bounded local
+probe. The same route works with the lattice session below. Home resolution is
+`AUTOTQFT_CODEX_HOME`, then the existing `CODEX_HOME`, then `~/.codex`. The file
+must contain a current ChatGPT login with JWT access-token expiry and account
+claims. OS keyring-only logins are not imported by this adapter. See the
+[official Codex authentication documentation](https://learn.chatgpt.com/docs/auth#credential-storage).
+
+The host reopens `auth.json` for each request and supplies only the access
+grant to the native provider. It does not persist credentials, expose auth files
+through agent tools, import Codex instructions/history/configuration, or fall
+back to an API key. The official provider endpoint is retained; ambient relay
+URLs are not applied. Expired or soon-expiring tokens fail with a redacted
+diagnostic. Refresh the selected login with Codex outside the run and retry;
+this adapter never rotates refresh tokens or writes the source file.
+
+Account paths, model choices and any backup-account order are machine-local
+settings, not project defaults. Keep them outside version control (for example
+in the ignored `.autotqft/env.local`). Never copy auth into a checkout, task
+input, run home or report. An operator may retry a quota-exhausted attempt with
+another explicitly selected local home and a fresh run root; there is no hidden
+account rotation. Preserve the failed attempt as an operational failure.
+As with other routes, custom `--dsh-patch` files execute trusted host code and
+must be reviewed before use with real credentials.
+
+## Lattice proposer session
+
+Use an existing supported retained category to prepare a fresh research input
+directory. This calls the public category exporter and snapshots the full data,
+brief, optional interpretation, and the existing lattice specification/schema
+and authoring worksheet. It does not start category search or a numerical study.
+
+```sh
+export PYTHONPATH=prototype
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.lattice_task \
+  --category-root "$AUTOTQFT_RETAINED_CATEGORY" \
+  --brief docs/design/examples/first-open-lattice-proposal-task.md \
+  --interpretation "$AUTOTQFT_TARGET_INTERPRETATION" \
+  --output "$AUTOTQFT_WORK/lattice-task-01"
+```
+
+`--interpretation` is optional; its declarations retain their original evidence
+status. Add selected UTF-8 text resources with repeated `--reference NAME=FILE`,
+`--blind-feedback NAME=FILE`, or `--target-aware-analysis NAME=FILE`. Names are
+flat `.json`, `.md` or `.txt` identifiers. Supply original frozen numerical
+feedback and its separate target-aware assessment when available. The preparer
+checks and binds bytes; it does not qualify those analyses or claim target-blind
+execution. New input snapshots use new roots; do not modify completed inputs.
+
+With the pinned DSH CLI, pnpm 11.7 on `PATH`, the built integration, and a
+configured model route, launch from a named session or use `--no-tmux-check`
+for a bounded local probe:
+
+```sh
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program lattice-proposal --lattice-task "$AUTOTQFT_WORK/lattice-task-01" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/lattice-01" \
+  --route relay-openai --model <model-id> --effort high --keep-home \
+  'Read the prepared research task, author an explicit candidate, check and freeze it, and record your response to available feedback.'
+```
+
+The launcher selects `autotqft-lattice`, with a fresh home/session, only the
+lattice skill and its nine worker tools. Do not pass category `--slots`,
+`--allocation` or `--s1-task`. The worker snapshots task resources under
+`lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under
+`lattice/revisions`. The catalogue reader also exposes submitted versions and
+proposer responses. `search` retrieves public arXiv metadata with explicit
+pagination; `fetch` retains article HTML/PDF and available extracted text.
+The API request syntax follows the [arXiv manual](https://info.arxiv.org/help/api/user-manual.html).
+These tools use no API key, cookies or inherited proxy credentials. The initial
+provider is arXiv-only; it does not establish complete literature coverage.
+
+`calculate` executes a `.txt` Python draft with explicitly copied input
+resources and declared output files. The first backend requires macOS
+`sandbox-exec`; other hosts return unavailable, never unconfined execution.
+The selected interpreter and installed packages are trusted, read-only runtime
+inputs. Use a dedicated local environment when adding optional packages; do not
+modify another worktree's running numerical/theory environment. Optional
+`pypdf` enables confined PDF text extraction. NumPy/SymPy serve proposal
+diagnostics when installed. Each process has a clean environment and no network,
+child-process, other-session or login-file access. It can write only declared
+files under `RESEARCH_OUTPUT`; ordinary relative inputs are read-only.
+CPU/wall time (at most 60 seconds), per-file output limits and a sampled 2 GiB
+RSS threshold bound short diagnostics; transient RSS overshoot is possible.
+These are diagnostic budgets, not production numerical budgets or scientific
+coverage limits. The retained result reports its limits and nonresults.
+
+Original source bytes, code, inputs and results are under `lattice/research`.
+`write(name=..., text=..., freeze=true)` also retains a draft there without
+requiring a proposal or calculation. Use it for an outcome before submission,
+including a scoped stop; freeze referenced trial definitions separately.
+Read result resources using the ordinary paginated `read` tool. Research
+records are bound into subsequent proposal records and checked on reopen;
+they have no independent-check or numerical-evidence authority. A numerical consumer
+receives only the [physical-only export](#physical-input-for-numerical-consumers) of a
+submitted model, never this target-aware run root or its proposal/feedback log.
+
+`autotqft-dsh-run.json` records definition-invalid and definition-valid proposals
+and response counts separately from category validation. All original bytes,
+notes and feedback bindings remain in the run. Session completion is not a
+scientific verdict. Inspect the formula/model fidelity and unresolved physical
+claims before making any realization claim; a successful definition check does
+not establish them.
+
+Focused controls:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.lattice_program_test autotqft.realization.lattice_research_test autotqft.dshworker_test
+cd integrations/dsh
+corepack pnpm build
+corepack pnpm exec vitest run
+```
+
+The composition test uses the actual pinned DSH and worker with a scripted
+model; it exercises a bad submission, correction, feedback and denied access.
+It is not an actual LLM or numerical result. `AUTOTQFT_LATTICE_SMOKE_INPUT` may
+select a prepared real-category task containing the named square-fermion
+control and feedback fixtures required by the smoke. With the default fixture,
+the category value is transport-only, never a synthetic verifier receipt.
+
+### Independent proposal-check feedback
+
+Produce independent checks outside the proposer, with explicit claims, finite
+scope and nonresults. For the previously reviewed honeycomb source only, the
+existing checker accepts a revised mechanical model:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.honeycomb_proposal_check \
+  --review-candidate \
+  --model "$AUTOTQFT_PROPOSAL_RUN/lattice/revisions/r0001/model.json" \
+  --source "$AUTOTQFT_PROPOSAL_RUN/lattice/revisions/r0001/source.md" \
+  --output "$AUTOTQFT_WORK/proposal-check-01.json"
+```
+
+This fixed-source check uses twelve finite shape/boundary instances at its
+reviewed coupling point. A different formula returns `unsupported`; it needs
+its own independent review. A successful result supplies finite source-action,
+Hermiticity and selected local mechanism evidence, not a full effective model
+or phase identification. It performs no eigensolve.
+
+Join the supplied report to its actual proposal and publicly reopened category:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.study_handoff check-feedback \
+  --proposal-run "$AUTOTQFT_PROPOSAL_RUN" --revision r0001 \
+  --category-root "$AUTOTQFT_RETAINED_CATEGORY" \
+  --check "$AUTOTQFT_WORK/proposal-check-01.json" \
+  --output "$AUTOTQFT_WORK/proposal-check-task-01"
+
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program lattice-proposal \
+  --lattice-task "$AUTOTQFT_WORK/proposal-check-task-01" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/proposal-check-feedback-01" \
+  --route openai-codex --model <model-id> --effort <supported-effort> \
+  'Read previous and every required independent check; record a reasoned decision and a justified revision if needed. Preserve all limits and nonresults.'
+```
+
+Repeat `--check` for multiple current reports. Preparation checks their structure
+and exact subject; the operator is responsible for selecting qualified producers
+and sufficient scope. The proposer cites every required report in its response
+to `previous`. It may use the described `source_resource` with
+`predecessor = previous` when keeping the formula unchanged. A revision needs
+a new independent check and a new feedback task; old reports remain history.
+These checks remain separate from numerical comparison and DB admission. See
+the [check-feedback design](design/lattice-proposer.md#independent-proposal-checks-and-revision).
+Focused controls add `autotqft.realization.proposal_check_feedback_test` to the
+Python tests above; the DSH composition suite exercises a four-state sign-error
+repair and independent recheck with a scripted model.
+
+### Independent numerical session
+
+Prepare inputs on the trusted handoff side. Select the operational cell,
+dimension and run budgets and the numerical quality tolerance for this study;
+the placeholders below are not project defaults or production restrictions.
+`AUTOTQFT_PHYSICAL_MODEL` names the submitted v2 model file, not its proposal
+envelope. Its original binding and target correspondence remain outside the
+numerical input directory.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_program \
+  --model "$AUTOTQFT_PHYSICAL_MODEL" \
+  --output "$AUTOTQFT_WORK/numerical-task-01" \
+  --max-dimension <dimension-budget> --max-cells <cell-budget> \
+  --max-runs <run-budget> --quality-tolerance <numerical-tolerance> \
+  --first-round --size-plan "$AUTOTQFT_SIZE_PLAN"
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.first_round \
+  --task "$AUTOTQFT_WORK/numerical-task-01" \
+  --output "$AUTOTQFT_WORK/numerical-first-round-01"
+```
+
+This executes the [first-round protocol](design/first-round-numerical-protocol.md)
+without an LLM, DSH CLI or credentials, through the same Python worker used by
+the numerical role. All directories must be fresh. The default version-1
+allocation ratio is 0.1; `--multiplet-ratio-max` changes it before execution.
+`--max-probe-elements` changes the separate dense-work/output allocation proxy
+from its initial 1,000,000 elements. Neither quantity is a phase criterion or
+production prescription. `AUTOTQFT_SIZE_PLAN` names a numerical-side JSON array
+of entries such as `{"shape": [3, 4], "role": "spectrum"}`. Choose these entries
+for the physical model and scientific question; a shape in this syntax example
+is not a general recommendation. `role` is `smoke` or `spectrum`, shapes must
+be unique and dimension-compatible, and smoke entries precede spectrum entries.
+The task preparer copies this structured plan into `policy.json`; it does not
+expose the source file or add a target-aware brief to numerical access.
+
+For implementation checks only, omit `--size-plan`: the supplied shape and
+all-axis +1/+2 sequence then have role `smoke`. They never count toward the
+scientific spectrum series. A scientific request retains every explicit
+spectrum size even when the current dense consumer cannot execute it. A frozen
+report is not a completed scaling analysis; inspect its requested/computed
+size counts, `size_coverage` and `scaling_assessment`.
+
+Ready sizes execute in fixed order with unchanged
+couplings and boundaries. Every preflight refusal remains recorded.
+
+To additionally exercise an agent reading and interpreting the same deterministic
+protocol through DSH, use a separate fresh run root:
+
+```sh
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program numerical-study \
+  --numerical-task "$AUTOTQFT_WORK/numerical-task-01" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/numerical-01" \
+  --route openai-codex --model <model-id> --effort <supported-effort> --keep-home
+```
+
+The [local authentication interface](#local-codex-login-for-model-tests) or
+another configured model route can supply inference. Keep account settings
+and authentication outside Git. The pinned DSH and pnpm executables must be
+on the launch environment's `PATH`, including inside tmux.
+
+An initial input root contains exactly `model.json` and `policy.json`. A checked
+continuation may additionally contain the preparer's `history.json`, with only
+original frozen blind numerical records. Do not add a target, source formula,
+mechanism note, proposer response or study brief. The launcher supplies
+a fixed generic numerical task; free-form task text, category slots and
+allocation are refused. It creates a fresh home/session and copies only the
+numerical skill. The bundle also disables ambient user/project skill roots
+and automatic AGENTS/CLAUDE loading.
+
+With `first_round` selected, `guide` returns the only next permitted command;
+the worker rejects a changed shape, retuning, premature freezing or execution
+after freezing. The agent may describe the computed results but cannot change
+that schedule. Omitting `--first-round` retains the older manual-study mode;
+it does not qualify as execution of the initial protocol.
+
+Under `numerical/`, each plan retains its exact instance;
+each executed plan retains its status, available raw arrays, complete spectrum,
+quality and prefix diagnostics. First-round runs also retain local and ordinary
+entanglement observations, or explicit failures/deferrals. `inputs/first-round.json`
+binds the rules and implementation files; the final `first-round.json` records
+all size decisions and missing measurement prerequisites. `analysis.json` binds
+this report and every attempted run and freezes initial observations/limitations.
+If no execution is feasible, the standalone driver emits `not_started` and
+`first-round-unavailable.json`; it does not create a completed analysis.
+Catalogue resource IDs are relative
+to this directory, not arbitrary filesystem paths. The host manifest records
+numerical outcomes separately from category validation or lattice proposals.
+The current registered consumer is the bounded dense reference; unavailable
+capabilities and failed quality checks remain explicit nonresults.
+
+Focused controls include `autotqft.realization.first_round_test`,
+`autotqft.realization.numerical_program_test` and the
+DSH composition suite. They test actual numerical execution, rejected access,
+ambient-context exclusion and frozen analysis. This model-facing boundary
+assumes trusted host code and is not an OS sandbox for arbitrary programs.
+
+### Frozen target comparison and proposer feedback
+
+Prepare a fresh comparison task only after numerical `analysis.json` freezes.
+The inputs below identify the original lattice run/revision, retained category
+and complete numerical run. The preparer reopens their bindings, checks the
+physical model and all attempted instances, and preserves failures. It does
+not execute ED or rerun category algebra. Optional repeated `--review FILE`
+arguments add selected UTF-8 review records without promoting their claims.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.study_handoff compare \
+  --proposal-run "$AUTOTQFT_PROPOSAL_RUN" --revision <revision-id> \
+  --category-root "$AUTOTQFT_RETAINED_CATEGORY" \
+  --numerical-run "$AUTOTQFT_NUMERICAL_RUN" \
+  --output "$AUTOTQFT_WORK/comparison-task-01"
+
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program target-comparison \
+  --comparison-task "$AUTOTQFT_WORK/comparison-task-01" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/comparison-01" \
+  --route openai-codex --model <model-id> --effort <supported-effort> --keep-home
+```
+
+This fresh `autotqft-comparison` session exposes only catalogue reads and one
+assessment write. The fixed task accepts no positional prompt or category
+controls. Inspect `comparison/assessment.json`, the worker ledger and host
+manifest: host completion alone does not mean an assessment froze. The role
+sees full target data and frozen text evidence; available binary arrays stay
+bound upstream and are not executable/readable through an estimator tool.
+Scoped compatibility or tension is not phase admission or a numerical rerun.
+
+After assessment, prepare a distinct continuation for the proposer:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.study_handoff feedback \
+  --comparison-run "$AUTOTQFT_WORK/dsh-runs/comparison-01" \
+  --output "$AUTOTQFT_WORK/lattice-feedback-task-01"
+
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program lattice-proposal \
+  --lattice-task "$AUTOTQFT_WORK/lattice-feedback-task-01" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/lattice-feedback-01" \
+  --route openai-codex --model <model-id> --effort <supported-effort> --keep-home \
+  'Read the prepared continuation and record a reasoned response to previous using both frozen analyses.'
+```
+
+`previous` identifies the original retained candidate, not a new submission in
+this session. The proposer receives the complete original blind analysis and
+separate comparison; `respond` requires both references. It may retain the model
+with no new revision, or submit a justified successor. This does not overwrite
+earlier decisions, observations or comparisons and does not start a new blind
+study. Follow-up microscopic proposals go through the physical input boundary
+again. Focused tests are `autotqft.realization.study_handoff_test` and the DSH
+composition suite. See the [handoff design](design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
+for authority and access limits.
+
+### Research-episode inspection and numerical continuation
+
+Reopen the complete original category-to-feedback joins before routing a new
+study. Select an actual category validation ordinal and supply the independently
+produced checks that the comparison received. Keep all source runs immutable.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.study_handoff inspect-episode \
+  --category-run "$AUTOTQFT_CATEGORY_RUN" --validation 1 \
+  --proposal-run "$AUTOTQFT_PROPOSAL_RUN" --revision r0001 \
+  --check "$AUTOTQFT_PROPOSAL_CHECK" \
+  --numerical-run "$AUTOTQFT_NUMERICAL_RUN" \
+  --comparison-run "$AUTOTQFT_COMPARISON_RUN" \
+  --feedback-run "$AUTOTQFT_FEEDBACK_RUN"
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.study_handoff followup \
+  --category-run "$AUTOTQFT_CATEGORY_RUN" --validation 1 \
+  --proposal-run "$AUTOTQFT_PROPOSAL_RUN" --revision r0001 \
+  --check "$AUTOTQFT_PROPOSAL_CHECK" \
+  --numerical-run "$AUTOTQFT_NUMERICAL_RUN" \
+  --comparison-run "$AUTOTQFT_COMPARISON_RUN" \
+  --feedback-run "$AUTOTQFT_FEEDBACK_RUN" \
+  --policy "$AUTOTQFT_NEXT_NUMERICAL_POLICY" \
+  --output "$AUTOTQFT_WORK/numerical-task-next" \
+  > "$AUTOTQFT_WORK/followup-preparation.json"
+```
+
+The policy file is supplied by the numerical side under its allocation, not
+derived from the proposer or comparison text. For `revise`, additionally supply
+`--successor-revision` and `--successor-check` for the actual newly submitted
+revision. Missing revisions and explicit stop decisions create no numerical
+task. Check `task_created` and `status` before launching. Preserve the returned
+routing record outside the numerical input directory; it contains target-aware
+provenance. Use fresh filenames and run roots for each transition.
+
+For a prepared continuation, launch the ordinary isolated `numerical-study`
+role with `--numerical-task` pointing at the new directory. After its analysis
+freezes, check actual execution separately:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.study_handoff followup-complete \
+  --preparation "$AUTOTQFT_WORK/followup-preparation.json" \
+  --numerical-run "$AUTOTQFT_NEXT_NUMERICAL_RUN"
+```
+
+Prepare the next comparison and feedback with the same existing commands and
+the selected model and new numerical run. A changed model uses its successor
+run/revision and fresh checks. A frozen operational failure remains a nonresult;
+none of these commands grades phase evidence or admits a DB record.
+
 ## Heavy computations
 
 A route is known-long when prior runs reached long wall time, it enters an
@@ -701,9 +1137,26 @@ changing memory policy does not authorize unlimited retries or old-job restarts.
 
 ### Visible process durability
 
-Run the computation itself in a descriptively named `tmux` session. Use one
-session per task and name its windows or panes `compute` and `progress`.
-Running only the controlling client in `tmux` is insufficient.
+For local work outside a batch scheduler, run the computation itself in a
+descriptively named `tmux` session. Use one session per task and name its windows
+or panes `compute` and `progress`. Running only the controlling client in `tmux`
+is insufficient.
+
+For batch numerical work, the compute-side scheduler owns the complete driver
+and solver process tree. Stage frozen inputs and dependencies there before
+admission; SSH is only a control transport. Do not tie accepted work to a
+foreground SSH process, agent heartbeat, provider credentials, streamed logs or
+session cleanup. Follow the [execution lifetime boundary](design/numerical-input.md#execution-lifetime-and-backend-choice)
+and qualify the chosen adapter with bounded disconnection/reconciliation
+checks before a long launch. No numerical batch adapter is connected yet;
+the current synchronous reference worker is not a substitute.
+
+The numerical agent may inspect intermediate diagnostics and request supported
+stops or parameter changes through the separate
+[live supervision boundary](design/numerical-input.md#live-supervision-and-interventions).
+Keep the watcher read-only; the executor applies and records authorized controls.
+Loss of the monitoring connection leaves the current plan and stopping rules
+in effect.
 
 The repository intentionally has no generic durable-supervisor service.
 `tmux` supplies process lifetime and visibility; scientific recovery remains a

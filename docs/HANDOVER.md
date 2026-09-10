@@ -9,6 +9,10 @@ This handover is deliberately short. Current facts live in
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
 
+For the integration session and the separate numerical-execution session, use
+the [full-chain parallel work handoff](FULLCHAIN_PARALLEL_WORK.md). It specifies
+the inherited source baseline, bounded ownership, first deliveries and checks.
+
 ## The scientific center
 
 The live loop is:

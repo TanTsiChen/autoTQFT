@@ -1,0 +1,64 @@
+/** Comparison and proposer-continuation transport control; no actual LLM claim. */
+import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+
+class ComparisonMock extends LlmAdapter {
+  step = 0
+  async resolveModel(provider, model) { return { provider, id: model, name: model } }
+  async *stream(options) {
+    const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
+      .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
+      .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
+    const comparison = process.env.AUTOTQFT_PROGRAM === 'target-comparison'
+    const calls = []
+    const call = (verb, args) => calls.push([`autotqft_${comparison ? 'target_comparison' : 'lattice_proposal'}_${verb}`, args])
+    const assessment = { comparisons: [{ claim: 'Thermodynamic identification remains unresolved.',
+      assumptions: 'A finite spectrum and an unavailable attempt do not identify a phase.', relation: 'unresolved',
+      reasoning: 'All original numerical outcomes remain visible.', limitations: 'Scripted interface control only.',
+      target_resources: ['inputs/interpretation.json'], evidence_resources: ['inputs/blind-analysis.json'] }],
+      alternatives: 'Not resolved by this fixture.', missing_evidence: 'Scaling and discriminators.', feedback: 'Keep both original analysis and this separate assessment.' }
+    const step = this.step++
+    if (step === 0) {
+      call('describe', {})
+      calls.push(['skill', { name: comparison ? 'program-target-comparison' : 'program-lattice-proposal' }])
+      for (const resource of comparison ? ['inputs/category.json', 'inputs/handoff.json', 'inputs/interpretation.json', 'inputs/blind-analysis.json']
+        : ['inputs/predecessor.json', 'inputs/blind-analysis.json', 'inputs/comparison.json']) call('read', { resource })
+    } else if (step === 1) {
+      if (comparison) {
+        calls.push(['autotqft_numerical_study_run', { plan: 'p0001' }], ['autotqft_lattice_proposal_write', { name: 'model.json', text: '{}' }], ['bash', { command: 'true' }])
+        call('read', { resource: '../numerical/analysis.json' })
+        const bad = structuredClone(assessment); bad.comparisons[0].evidence_resources = ['inputs/interpretation.json']
+        call('assess', bad)
+      } else {
+        if (!values.some(v => v.predecessor?.revision === 'previous')) throw new Error('Missing bound predecessor')
+        call('respond', { revision: 'previous', decision: 'continue', reason: 'Incomplete citation must fail.', feedback_resources: ['inputs/comparison.json'] })
+      }
+    } else if (step === 2) {
+      if (comparison) call('assess', assessment)
+      else call('respond', { revision: 'previous', decision: 'continue', reason: 'Retain both original outcomes and the distinct comparison without reauthoring the model.',
+        feedback_resources: ['inputs/blind-analysis.json', 'inputs/comparison.json'] })
+    } else if (step === 3 && comparison) {
+      if (!values.some(v => v.status === 'frozen')) throw new Error('Missing frozen assessment')
+      call('assess', assessment)
+    } else {
+      if (!comparison && !values.some(v => v.revision === 'previous' && v.subject && v.decision === 'continue')) throw new Error('Missing predecessor response')
+      yield { type: 'block-start', index: 0, blockType: 'text' }
+      yield { type: 'text-delta', index: 0, text: 'Separate comparison/feedback transport control complete.' }
+      yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Complete.' } }
+      yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+      return
+    }
+    for (const [index, [name, args]] of calls.entries()) {
+      const id = ToolCallId(`comparison-${this.step}-${index}`); const text = JSON.stringify(args)
+      yield { type: 'block-start', index, blockType: 'tool-call' }
+      yield { type: 'tool-call-delta', index, id, name, argumentsDelta: text }
+      yield { type: 'block-end', index, block: { type: 'tool-call', id, name, arguments: text } }
+    }
+    yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+    yield { type: 'finish', reason: { kind: 'tool-calls' } }
+  }
+}
+
+export const name = 'autotqft-mock-comparison'
+export const inject = ['llm']
+export function apply(ctx) { ctx.llm.registerAdapter(['autotqft-mock'], new ComparisonMock()) }

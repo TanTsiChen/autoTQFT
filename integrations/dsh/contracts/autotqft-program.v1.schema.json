@@ -40,13 +40,18 @@
   "coordinate": {
    "enum": [
     "category",
-    "symmetry"
+    "symmetry",
+    "lattice",
+    "numerical",
+    "comparison"
    ]
   },
   "firewall_class": {
    "enum": [
     "source_blind",
-    "literature_informed"
+    "literature_informed",
+    "target_blind",
+    "target_aware"
    ]
   },
   "authority": {
@@ -84,7 +89,8 @@
    "items": {
     "enum": [
      "julia_process",
-     "gap"
+     "gap",
+     "numpy_dense_reference"
     ]
    }
   },
@@ -124,7 +130,10 @@
     "scalar-N/F",
     "scalar-N/F/R",
     "matrix-N/F",
-    "matrix-N/F/R"
+    "matrix-N/F/R",
+    "lattice-model@v2",
+    "finite-numerical-study",
+    "target-comparison"
    ]
   },
   "theorem_dependencies": {
@@ -168,7 +177,13 @@
        "materialize",
        "validate",
        "knowledge",
-       "propose_program"
+       "propose_program",
+       "author",
+       "check",
+       "plan",
+       "execute",
+       "analyze",
+       "assess"
       ]
      },
      "firewall_class": {
@@ -176,7 +191,9 @@
        "source_blind",
        "literature_informed",
        "external_rows",
-       "none"
+       "none",
+       "target_blind",
+       "target_aware"
       ]
      },
      "module": {
@@ -221,28 +238,42 @@
    }
   },
   {
-   "properties": {
-    "verbs": {
-     "anyOf": [
-      {
-       "contains": {
-        "properties": {
-         "role": {
-          "const": "propose"
-         }
-        }
-       }
-      },
-      {
-       "contains": {
-        "properties": {
-         "role": {
-          "const": "propose_program"
-         }
-        }
-       }
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "numerical",
+        "comparison"
+       ]
       }
-     ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "anyOf": [
+       {
+        "contains": {
+         "properties": {
+          "role": {
+           "const": "propose"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "role": {
+           "const": "propose_program"
+          }
+         }
+        }
+       }
+      ]
+     }
     }
    }
   },
@@ -266,6 +297,225 @@
         "cordis_define",
         "cordis_run"
        ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "lattice"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "output_profile": {
+      "const": "lattice-model@v2"
+     },
+     "constructor_state": {
+      "const": "proposal_only"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "author",
+          "check",
+          "propose"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "lattice-model@v2"
+      }
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "author",
+           "check"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "firewall_class": {
+      "const": "target_blind"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "coordinate": {
+      "const": "numerical"
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "firewall_class": {
+         "enum": [
+          "target_blind",
+          "none"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "numerical"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "target_blind"
+     },
+     "output_profile": {
+      "const": "finite-numerical-study"
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "plan",
+          "execute",
+          "analyze"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "finite-numerical-study"
+      }
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "plan",
+           "execute",
+           "analyze"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "comparison"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "target_aware"
+     },
+     "output_profile": {
+      "const": "target-comparison"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "assess"
+         ]
+        },
+        "firewall_class": {
+         "enum": [
+          "target_aware",
+          "none"
+         ]
+        }
+       }
+      },
+      "contains": {
+       "properties": {
+        "role": {
+         "const": "assess"
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "firewall_class": {
+      "not": {
+       "const": "target_aware"
+      }
+     },
+     "output_profile": {
+      "not": {
+       "const": "target-comparison"
+      }
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "const": "assess"
+         }
+        }
+       }
       }
      }
     }

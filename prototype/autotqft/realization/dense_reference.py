@@ -158,6 +158,23 @@ def solve(document, *, max_dimension, tolerance):
                         "quality_seconds": time.monotonic()-solved, "max_dimension": max_dimension})
 
 
+def spectral_prefixes(summary):
+    """Describe every ordered low-energy prefix, without a target rank or screen.
+
+    The error radius is the existing floating-point diagnostic, not certified
+    interval arithmetic. A finite isolation gap does not prove a bulk gap or
+    select a topological manifold. The final prefix lacks an exterior level.
+    """
+    energies = summary["energies"]
+    radius = summary["quality"]["ordered_energy_error_estimate"]
+    return {"scope": "complete finite spectrum; diagnostic error margins, not rigorous bounds or a phase classifier",
+            "prefixes": [{"q": q, "splitting": energies[q-1] - energies[0],
+                          "splitting_plus_error": 0 if q == 1 else energies[q-1] - energies[0] + 2*radius,
+                          "exterior_gap": energies[q] - energies[q-1] if q < len(energies) else None,
+                          "exterior_gap_minus_error": energies[q] - energies[q-1] - 2*radius if q < len(energies) else None,
+                          "exterior_covered": q < len(energies)} for q in range(1, len(energies)+1)]}
+
+
 def local_projection(result, factor, operator, *, q):
     """Project a declared onsite action into a measured prefix, including JW signs."""
     if type(q) is not int or not 1 <= q <= result.model.dimension:

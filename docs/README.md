@@ -13,6 +13,7 @@ It is not a second status page.
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |
 | What should a new maintainer know first? | [Handover](HANDOVER.md) |
+| How do the current full-chain sessions divide and hand off work? | [Parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) |
 | Which durable working lessons should survive a handover? | [Project continuity](../PROJECT_CONTINUITY.md) |
 
 If two current-facing pages disagree, the owner in this table wins. Fix the
@@ -46,6 +47,34 @@ or execution history.
 - [Category input for realization proposals](design/category-proposal-input.md):
   reusable public-reader export of full N/F/R, parameters, origin and scoped
   evidence, with matching JSON/Markdown views and a separate physical interpretation.
+- [Category-program handoff qualification](reports/category-program-proposal-handoff-2026-09-08.md):
+  actual category-agent feedback, retained-source joins and a qualified pointed
+  interpretation delivered to a separate lattice-proposer input.
+- [LLM-driven lattice proposer](design/lattice-proposer.md): research inputs,
+  model proposal, optional mechanisms, independent checks and feedback, with
+  initial DSH authoring/feedback tools and capability gaps for incremental review.
+- [Local Codex authentication and authoring pilot](reports/local-codex-auth-lattice-pilot-2026-09-08.md):
+  reusable local-login interface, actual model submission and bounded evidence.
+- [Honeycomb source review and independent numerical role](reports/honeycomb-proposal-and-numerical-role-2026-09-08.md):
+  complete small-instance formula/action checks, scoped perturbative identities,
+  actual numerical planning and frozen initial analysis, with access controls.
+- [Independent proposal checks and revision](reports/proposal-check-feedback-and-revision-2026-09-09.md):
+  scoped check feedback, an actual LLM transcription repair, fresh independent
+  rechecking and preserved failures, without a phase or generality claim.
+- [Open lattice research and a checked scoped stop](reports/open-lattice-research-and-scoped-stop-2026-09-09.md):
+  actual literature retrieval, confined proposal calculations, a failed
+  microscopic modification and independent source/spectral checks.
+- [Frozen target comparison and proposer feedback](reports/target-comparison-and-proposer-feedback-2026-09-08.md):
+  checked proposal/study correspondence, separate target-aware interpretation
+  and continuation with the original blind analysis preserved.
+- [Integrated research episode and blind continuation](reports/integrated-research-episode-2026-09-09.md):
+  actual category/proposal reuse, complete episode reopening and decision routing
+  to a fresh study, with unchanged-model blind history and explicit nonresults.
+- [Physical input for numerical consumers](design/numerical-input.md): an
+  executable v2 view with neutral identifiers and separated source metadata.
+- [Deterministic first numerical round](design/first-round-numerical-protocol.md):
+  executable measurement order, finite spectral/local/entanglement observations,
+  size accounting, conditional follow-ups and the frozen evidence boundary.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

@@ -1,0 +1,55 @@
+{
+ "schema": "autotqft-program@v1",
+ "name": "target-comparison",
+ "version": "0.1.0",
+ "coordinate": "comparison",
+ "firewall_class": "target_aware",
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "heavy": false,
+ "lifecycle": "live-core",
+ "description": "Scoped target-aware comparison of frozen numerical evidence with explicit assumptions, alternatives and missingness. No execution, upstream writes or scientific admission authority.",
+ "verbs": [
+  {
+   "name": "describe",
+   "role": "describe",
+   "firewall_class": "target_aware",
+   "module": "autotqft.realization.comparison_program",
+   "function": "describe",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "read",
+   "role": "knowledge",
+   "firewall_class": "target_aware",
+   "module": "autotqft.realization.comparison_program",
+   "function": "read",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "assess",
+   "role": "assess",
+   "firewall_class": "target_aware",
+   "module": "autotqft.realization.comparison_program",
+   "function": "assess",
+   "output_schema": {
+    "type": "object"
+   }
+  }
+ ],
+ "allowed_dsh_tools": [
+  "skill",
+  "todo_write"
+ ],
+ "skill": ".agents/skills/program-target-comparison/SKILL.md",
+ "backends": [],
+ "denominator": {
+  "kind": "budget"
+ },
+ "output_profile": "target-comparison",
+ "theorem_dependencies": [],
+ "constructor_state": "exists"
+}

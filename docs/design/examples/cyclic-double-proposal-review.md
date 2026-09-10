@@ -1,31 +1,41 @@
-# A second category-to-Hamiltonian construction for review
+# Cyclic-double calibration for the category-to-lattice chain
 
-This is a concrete proposal for the next implementation increment. The
-recommended case is the untwisted cyclic quantum double of order three, with
-order two as a normalization control. The executable
+This maintained example defines the untwisted cyclic quantum double of order
+three, with order two as a normalization control. Together with the
+[toric-code reference study](../../reports/full-chain-reference-study-2026-09-08.md),
+it serves as a calibration case for the complete category-to-lattice-to-evidence
+chain. The executable
 [sample](../../../prototype/autotqft/realization/cyclic_double_example.py)
 generates physical definitions for review; it is claim-scoped and is not a
-live category-conditioned proposer. The construction choice and promotion
-of its interface remain subject to joint scientific review.
+live general category-conditioned proposer. Its role as a calibration case
+does not qualify unexecuted numerical stages or establish a new microscopic
+realization. Concrete interfaces and numerical extensions retain their own
+incremental review.
 
 The existing [construction-backend responsibilities](../../THEORY_AND_REALIZATION_CONTRACTS.md#8-lattice-construction-backend-contract)
 and [proposal/assembly handoff](../category-proposal-input.md#proposal-and-assembly-consumer)
 remain the design owners. No new contract, global proposal strategy, or ED
-implementation is proposed here. General interacting lattice models remain
-the mainline; this controlled constructor would supply one reference and a
-possible deformation anchor.
+implementation is proposed here. The
+[route design](../realization-protocol.md#construction-capabilities-and-complementary-outputs)
+keeps general interacting lattice proposals as the mainline; this controlled
+constructor supplies a reference and a possible deformation anchor. The
+[roadmap](../../ROADMAP.md#parallel-category-to-lattice-development) owns
+implementation priority.
 
-## Why this case
+## Calibration coverage and the proposal mainline
 
-| Case | Existing category support | What it tests | Recommendation |
+| Case | Existing category support | What it tests | Role |
 | --- | --- | --- | --- |
-| Untwisted Z3 quantum double | Public `pointed_quadratic_z3_z3.CONSTRUCTOR`, parameter `p00-q1`; complete N/F/R can enter the existing verifier and retained reader | Three-state local space; oriented inverse operators that Z2 cannot distinguish; full group averages; roots and exact normalization | First model-generation increment |
-| Double semion | Public `pointed_quadratic.V4`, parameter `p13-q0`, has twists 1, i, -i, 1 and nontrivial F | Nontrivial associator input, cocycle/string-net construction and a separate input-to-center relation | Follow-up for associator-sensitive generation; requires a reviewed microscopic construction and conventions |
-| General direct or mechanism-guided proposal | Existing method-neutral proposal/assembly responsibilities; a general proposer is not implemented | Models beyond the selected exact-construction domain and conditional effective-model arguments | Retain as an independent method; select a concrete scientific proposal to qualify it |
+| Untwisted Z3 quantum double | Public `pointed_quadratic_z3_z3.CONSTRUCTOR`, parameter `p00-q1`; complete N/F/R can enter the existing verifier and retained reader | Three-state local space; oriented inverse operators that Z2 cannot distinguish; full group averages; roots and exact normalization | Selected calibration case alongside toric code |
+| Double semion | Public `pointed_quadratic.V4`, parameter `p13-q0`, has twists 1, i, -i, 1 and nontrivial F | Nontrivial associator input, cocycle/string-net construction and a separate input-to-center relation | Optional additional coverage when an associator-sensitive consumer needs it; requires a reviewed microscopic construction and conventions |
+| General direct or mechanism-guided proposal | Existing method-neutral proposal/assembly responsibilities; a general proposer is not implemented | Models beyond the selected exact-construction domain and conditional effective-model arguments | Scientific mainline; qualify a concrete proposal through the existing model and evidence boundaries |
 
-The comparison favors Z3 for the first increment because the relevant complete
-category and group-algebra mathematics already have repository owners. It does
-not establish that exact-construction methods are better proposal strategies.
+Z3 adds calibration coverage using complete category and group-algebra
+mathematics that already have repository owners. Moving from order two to
+order three stays within a known construction family; it does not demonstrate
+open model proposal or a new realization family. Further exact constructors
+are selected for a missing validation need, not as a prerequisite for general
+proposal development.
 The double-semion label above describes the displayed quadratic data, not a
 newly verified lattice model. A string-net construction consumes fusion data
 and produces its center; that relation must be supplied separately.
@@ -174,14 +184,15 @@ stand in for a complete 6561-column qualification.
 The [executed review qualification](../../reports/cyclic-double-proposal-review-2026-09-08.md)
 records the actual complete category, model files, all-column comparisons and
 nonmatching retained-category control. Execution qualifies these bounded
-mechanisms; it does not settle the pending construction choice.
+mechanisms; current numerical coverage and open work remain in
+[status](../../../STATUS.md) and the roadmap.
 
-## Numerical follow-up and the review decision
+## Numerical calibration and reuse
 
-First confirm the exact proposal and conversion. Then bind the physical file
-to an existing capable numerical consumer, preserving basis, coverage and
-residual checks. Under the stated ribbon interpretation the theory predicts
-torus dimension nine, total quantum dimension three and conditional
+To extend this calibration through numerical feedback, bind the checked
+physical file to an existing capable numerical consumer, preserving basis,
+coverage and residual checks. Under the stated ribbon interpretation the
+theory predicts torus dimension nine, total quantum dimension three and conditional
 TEE constant ln(3). These predictions stay outside the physical contract;
 numerical selection must retain competing low-energy interpretations.
 
@@ -191,11 +202,10 @@ local probes and anyon-sensitive measurements follow the actual missing
 evidence and cost. S/T and TEE require their existing applicability checks.
 A single exact-model control is not an automated phase-discovery result.
 
-The substantive review choice is whether **Z3 generation before an
-associator-sensitive double-semion construction** is the next increment.
-If selected, promote only the demonstrated reusable mechanism: a declared
-construction input/output relation, actual model generation, proposal/assembly
-bindings and independent conformance. Retain future direct, LLM-assisted,
-noncommuting and mechanism-guided routes within the existing method-neutral
-design. Do not build a universal constructor registry or autonomous formula
-translator on the strength of these two finite-order samples.
+Reuse the demonstrated category input/output relation, proposal/assembly
+bindings and independent conformance where a concrete consumer needs them.
+The general proposer must also admit candidates without a quantum-double
+construction witness, including noncommuting Hamiltonians. Direct,
+LLM-assisted and mechanism-guided proposals retain the existing method-neutral
+checks; these two samples do not establish one preferred proposal algorithm
+or justify a universal constructor registry or formula translator.

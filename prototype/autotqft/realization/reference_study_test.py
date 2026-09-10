@@ -3,7 +3,10 @@
 from copy import deepcopy
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,6 +17,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, proposal, reference_study as study
+from autotqft.realization.numerical_input import prepare_numerical_input
 
 
 EXAMPLES = study.ROOT / "harness/contracts/examples/lattice-v2"
@@ -39,6 +43,52 @@ class ProposalTest(unittest.TestCase):
 
 
 class DenseReferenceTest(unittest.TestCase):
+    def test_transferred_input_in_a_fresh_numerical_process(self):
+        source = load(EXAMPLES / "edge-qubits.json")
+        original = deepcopy(source)
+        physical_input = prepare_numerical_input(source)
+        # Integration qualification: the numerical process gets the physical
+        # view only. Calibration expectations are checked after it terminates.
+        # This tests payload/import separation, not an OS filesystem sandbox.
+        worker = """import json, sys
+from autotqft.realization.dense_reference import solve
+result = solve(json.load(sys.stdin), max_dimension=256, tolerance=1e-9)
+modules = [name for name in sys.modules if name.startswith('autotqft.')]
+print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': modules}))
+"""
+        environment = {"PATH": os.defpath, "PYTHONPATH": str(study.ROOT / "prototype"),
+                       "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
+        with tempfile.TemporaryDirectory() as directory:
+            completed = subprocess.run([sys.executable, "-B", "-c", worker], cwd=directory,
+                                       env=environment, input=json.dumps(physical_input),
+                                       capture_output=True, text=True, check=False)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        output = json.loads(completed.stdout)
+        self.assertFalse(any(name.startswith(("autotqft.evidence", "autotqft.search",
+                            "autotqft.realization.category_input", "autotqft.realization.proposal",
+                            "autotqft.realization.reference_study")) for name in output["loaded_modules"]))
+        result = output["numerical_result"]
+        self.assertEqual(source, original)
+        self.assertEqual(result["dimension"], 256)
+        self.assertEqual(result["quality"]["status"], "passed_finite_matrix_checks")
+        np.testing.assert_allclose(result["energies"][:4], -8, atol=1e-10, rtol=0)
+        self.assertAlmostEqual(result["energies"][4] - result["energies"][3], 4)
+        for text in (source["id"], "source_map", "toric-code", "category_input"):
+            self.assertNotIn(text, completed.stdout)
+
+    def test_numerical_applicability_checks_remain_with_the_consumer(self):
+        source = load(EXAMPLES / "binary-cell.json")
+        source["local_spaces"]["Q"]["operators"]["n"]["matrix"] = [[0, 1], [0, 0]]
+        view = prepare_numerical_input(source)
+        with patch.object(np.linalg, "eigh", side_effect=AssertionError("unvalidated H")):
+            with self.assertRaises(dense.PhysicalCheckFailed):
+                dense.solve(view, max_dimension=16, tolerance=1e-10)
+            # An unbounded physical space remains a valid model. The selected
+            # finite consumer is responsible for reporting its projection need.
+            view = prepare_numerical_input(load(EXAMPLES / "ordinary-boson.json"))
+            with self.assertRaises(dense.ReferenceUnavailable):
+                dense.solve(view, max_dimension=256, tolerance=1e-10)
+
     def test_complete_diagonal_spectrum_including_multiplicities(self):
         result = dense.solve(load(EXAMPLES / "binary-cell.json"), max_dimension=16, tolerance=1e-10)
         single_cell = [0, 2, 5, 10]

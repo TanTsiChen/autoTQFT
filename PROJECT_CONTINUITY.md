@@ -26,6 +26,25 @@ fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
+### Track concurrent theory development
+
+During full-chain development, follow the active category/TQFT worktree at
+the start of each work unit, before changing an upstream/downstream boundary,
+and before integration qualification. Locate it through `git worktree list`
+and branch metadata; directory names and old files beside a bare repository
+are not reliable evidence of the active checkout.
+
+Read its current status, roadmap, recent commits, working diff and relevant
+ledger/checkpoint updates. Distinguish committed changes, reviewed local work
+and still-running calculations. Record implications for proposal capabilities,
+complete N/F versus N/F/R, physical interpretation, identity and retained-result
+readers. Use public interfaces and compatible completed evidence; newly
+available theory capabilities should inform consumer priorities. A targeted
+read-compatibility check does not qualify every new domain or a combined tree.
+Preserve the other worktree and its running snapshots. Integrate scoped,
+reviewed changes with affected-consumer checks instead of implicitly merging
+its ongoing refactor or copying its private algorithms.
+
 ### Complete objects, not attractive fragments
 
 A family label, based ring, ansatz, partial associator, numerical fit, or model
@@ -38,6 +57,17 @@ means choosing families with cheap deterministic completion and early exact
 rejection, not lowering the terminal standard.
 
 ### Keep coordinates and methods orthogonal
+
+Structured category proposal, necessary completion and exact verification do
+not depend on a finite-rank/ring census. For the LLM-compatible symmetry path,
+algorithm research should address the actual candidate's completion and
+verification costs. R4 motivates a computational research capability but has
+different solving, coverage and classification obligations. Keep these task
+types distinct while sharing qualified mathematical modules.
+The current full-chain design does not include designing the complete rank/ring
+enumeration system. Its theoretical or computational difficulty is not a
+project-wide blocker. Require complete validation of each accepted candidate,
+without requiring exhaustive search before category-to-lattice development.
 
 Category and symmetry are scientific search coordinates. LLM, deterministic,
 GAP-backed, literature-informed, and human proposal are methods within those
@@ -214,6 +244,37 @@ reopening that decision. Treat illustrative examples as coverage cases unless
 a design is explicitly selected; an example does not establish a preferred
 workflow or representation.
 
+Repository development coordination differs from the scientific agent runtime.
+The latter uses separate category-proposal, lattice-proposal, blind numerical
+and target-aware analysis roles. Numerical planning and initial analysis must
+not receive target data or inherit target-aware context, files, skills or
+retrieval access. Deterministic contracts and dispatch connect these roles;
+no scientific main agent is required. A human-operation assistant may provide
+oversight without forwarding its full context. Freeze blind outputs before
+target-aware comparison/reanalysis, and keep record retention and stronger
+scientific admission separate from any proposer's approval. Allocation of
+candidate priorities is distinct from ownership of numerical methods/analysis.
+One contributor may implement and test several stages. Preserve their module
+responsibilities and runtime access boundaries; numerical integration checks
+are legitimate without moving computation into the lattice contract or proposer.
+Qualify data transformation, numerical conformance and agent isolation separately.
+
+A cross-session proposer continuation must bind the original candidate and give
+the proposer both the unchanged initial numerical analysis and the separate
+target-aware interpretation. Do not require a duplicate Hamiltonian submission
+merely to record a new research decision. Preserve all attempted numerical
+outcomes and distinguish missing observations from failed physical hypotheses.
+
+Construction-principle evolution is scientific research, not only prompt or
+runtime optimization. Reuse the existing research records and fixed task
+snapshots for sources, derivations, explicit assumptions, counterexamples and
+versioned decisions. A principle may be retained as a hypothesis before it is
+proved. Bind independent checks to the exact version; new-instance reuse needs
+an applicability argument and does not inherit a phase verdict. Research import
+must not install skills/programs, alter canonical checks or give target context
+to the numerical role. The bounded reconstruction pilot is not a claim to have
+discovered a new construction framework.
+
 Derive requirements from the scientific goal, then reconcile them with the
 existing design owners, historical decisions, code and prior audit findings
 before proposing a change. Reading a source or citing an audit is not enough:
@@ -222,6 +283,10 @@ or counterexample, the smallest justified amendment, and its consumers.
 Preserve useful definitions and route connections instead of replacing them
 with a new high-level framework. Bring substantive semantic choices to joint
 review while they are still proposals; a written draft does not settle them.
+
+For the current full-chain work, defer support for additional operating systems
+and CPU architectures. Use the existing local environment and pursue scientific
+generality; hardware portability is not a current task or acceptance gate.
 
 For lattice contracts, conventional geometry and local tensor factors do not
 imply periodicity, translation invariance, uniform couplings or finite range
@@ -242,6 +307,15 @@ and solving costs. Use a matrix dimension around 16,384 as a flexible upper
 reference for tests, allowing modest variation as needed. Smaller tests are
 appropriate when sufficient. This guidance applies only to tests and imposes
 no bound on production calculations or the lattice contract.
+
+Keep implementation smoke sizes separate from scientific spectrum size sets.
+A frozen small-instance study proves neither adequate two-dimensional size
+coverage nor gap/GSD scaling. Plan scientific sizes from physical lengths,
+shape/commensurability and relevant scales, then use qualified low-energy
+solver costs to assess feasibility. Preserve unfulfilled scientific requests
+when a consumer or resource is missing; do not substitute smoke results or a
+new universal site-count threshold. The dense reference's full-spectrum scope
+must not become a production ED requirement.
 
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an
@@ -389,6 +463,11 @@ them. Name the directories to delete explicitly; never `rm -rf` a glob prefix
 that a sibling evidence directory also matches.
 
 ## Keep collaboration controllable
+
+All development subagents follow the mandatory model/effort selection in
+[AGENTS.md](AGENTS.md#delegation). Include that rule in new-session and
+cross-worktree handoffs; a document change does not reconfigure an already
+running session.
 
 Core development stays with one context-bearing main agent. Multiple agents
 do not share continuous memory; their errors and design drift can accumulate

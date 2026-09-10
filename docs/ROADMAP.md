@@ -198,195 +198,278 @@ Later full-chain work stays on a separate branch for review.
 
 ## Parallel category-to-lattice development
 
-Use main's PR #32 checkpoint `d6ddd5a2`, including the published lattice
-release `9fc7f8b0`, as the shared contract baseline for proposal and numerical
-consumers. Continue the category-to-realization chain on
-`integration/category-realization-loop` in its own worktree. Keep the original
-released lattice branch stable for maintainer handoff.
-The scientific
-requirements are confirmed; concrete designs remain subject to incremental
-review in [the realization design](design/realization-protocol.md). The initial
-human-readable, primarily AI-consumed lattice contract is delivered. Numerical
-and contract maintainers can refine it against their consumers; this line now
-connects category inputs, physical proposals and staged assessment. Numerical
-maintainers continue ED implementation. DMRG execution is deferred and theory
-development continues independently through public evidence boundaries.
+The current deliverable is an executable research loop: LLM-guided
+symmetry/structured category proposal, necessary completion and strict
+verification, lattice proposal, staged numerical assessment and feedback.
+The scientific objective is finite-size evidence supporting the intended
+low-energy TQFT, another legitimate TQFT or a different physical explanation,
+with counterevidence and unresolved outcomes preserved. Known verified
+categories suffice; neither a novel category nor a favorable phase is required
+to qualify the implementation.
 
-Design the complete category proposal -> lattice proposal -> staged ED
-assessment -> feedback chain using suitable verified targets. A previously
-unknown category is not required. A small verified development target
-collection may use explicit external inputs or known complete constructions;
-it does not depend on high-rank production or external-database closure.
-Preserve useful available theory data, construction lineage, and graded
-realization seeds for lattice proposal through public immutable references.
-Numerical verification must be staged by computational cost; exact stage
-contents and thresholds remain to be confirmed.
+Complete rank/ring enumeration, including its agent/system design, is outside
+this increment. Its theoretical or computational difficulty does not block
+this development. Each accepted candidate still needs complete verification
+for its asserted profile. Physical TQFT interpretation remains distinct from
+category validity, and numerical inference remains distinct from either.
 
-The eventual database must also output conditional experimental predictions
-and connect numerical and experimental evidence to their precise subjects.
-Use the [distinct experimental paths](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
-for real materials and quantum simulators, and distinguish Hamiltonian studies,
-state preparation, and dynamics/operations within a device. Material modeling
-through DFT and strong-correlation methods is outside the current version's
-design scope; experimental implementation is not a prerequisite for the
-initial category-to-ED chain.
+The integration baseline is `integration/category-realization-loop`; current
+proposer-capability work is isolated on `research/proposer-algebra-ablation`.
+Continue from the qualified work in the isolated development checkout, using
+the merged lattice release and public theory readers. Preserve the other
+worktrees and completed evidence. Reconcile reviewed theory/numerical changes
+at the selected consumer boundary, without importing an ongoing refactor
+wholesale. Contributors may implement or test several modules; computation,
+verification and runtime information access retain their respective owners.
 
-Coupled-wire constructions, continuum many-body models such as FQHE candidates,
-and topological action presentations remain complementary scientific routes
-under the [scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization).
-Preserve their own claims and connections to lattice studies. Their executable
-support follows a concrete study and does not block the lattice contract work.
+Reuse the [lattice v2 release](design/lattice-model-v2-release.md),
+[category input exporter](design/category-proposal-input.md),
+[proposal binding](../prototype/autotqft/realization/proposal.py) and
+[physical-only numerical input](design/numerical-input.md). The initial
+[DSH authoring connection](design/lattice-proposer.md#executable-authoring-connection)
+now provides prepared inputs, draft writing, definition checks, frozen proposals
+and feedback decisions, with separate numerical and comparison sessions. Bounded
+actual-model pilots do not establish general research yield or qualify future
+arbitrary-code execution; see the implemented scope in status.
+The [reference study](reports/full-chain-reference-study-2026-09-08.md) and
+[cyclic-double sample](design/examples/cyclic-double-proposal-review.md)
+provide bounded controls. Detailed implemented coverage belongs in
+[status](../STATUS.md), not a second list of unfinished interpreter tasks.
 
-Use the [completed scoped fork review](reports/lattice-ed-fork-execution-review-2026-09-04.md)
-of `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
-`f76c64bd20ecd3c07d985f71fd58b497d2cf600e` as the implementation baseline.
-Review its existing geometry/local-space definitions, Hamiltonian Markdown
-standard, template, authoring prompt, examples, and numerical consumers
-together. Preserve the distinction between documented capability and qualified
-execution. Record implementation defects as obligations for the numerical
-workstream before the affected results can supply scientific evidence.
+The following priorities apply to this integration line and do not reschedule
+independent theory workstreams. Work through two completion boundaries:
 
-Use the [scientific capability and handoff map](design/realization-protocol.md#3-logical-responsibilities-and-connections),
-reconciled against the
-[early-design preservation audit](reports/early-realization-design-preservation-audit-2026-09-04.md).
-It retains construction routes, complementary outputs, the four mechanism
-connections and validity studies, search experiments, and control purposes.
-The initial contract profile exercises a bounded part of this scope; later
-branch support follows concrete studies. Preserve cost-staged validation while
-keeping historical universal gates, unsafe extraction rules, compulsory DMRG,
-and fixed proposal quotas superseded.
+- **Integrated research episode:** one supported category proposal route reaches
+  a complete verified record, a qualified physical target, an actual LLM lattice
+  proposal, independent checks, a computed blind study, frozen comparison and
+  inspectable feedback. Small existing consumers can qualify these connections;
+  inconclusive finite-size evidence remains inconclusive.
+- **Scientifically useful ED study:** a justified size/geometry series uses a
+  qualified low-energy consumer and independent execution, with explicit
+  spectral coverage, manifold splitting, exterior gaps, uncertainty and an
+  actual assessment of scaling adequacy. A completed small handoff does not
+  satisfy this boundary. The result may support, challenge or leave unresolved
+  a candidate; favorable target agreement is not a completion requirement.
 
-Use the [scientific correctness audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
-and the [consumer requirements](design/lattice-contract-consumer-requirements.md)
-as the basis for narrowing the contract. The inventory maps physical and
-conditional observation inputs, quality, cost, and missing-information behavior
-to their owners and the fork's gaps. The
-[input probes](reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
-supply two reopened category inputs with an exact S-compatible ambiguity and
-show why structural contract validation is insufficient.
+The bounded A handoff and B check-feedback connection are complete for their
+qualified routes. The research-capability and construction-principle pilots
+also have retained outcomes, but do not close E. E is the active integration
+unit: decision routing and scripted execution pass, and the actual joined
+episode is under qualification. C has delivered a separately qualified local
+backend and reviewable delta; its live connection remains pending. Numerical
+execution and low-energy work C/D can advance independently;
+they gate long calculations and the second boundary, not the remaining short
+integration work. The letters below identify work packages, not new modules,
+schemas or agent roles.
 
-The [v2 contract](design/lattice-model-contract-draft.md) now has
-independent geometry, local-action and coupling functions plus a unified
-interpreter and generated views. The initial supported format covers general
-finite products, explicit/translated supports, nonuniform coefficients,
-fermion grading and ordinary-boson actions. Its
-[consumer comparison](reports/lattice-interpreter-consumer-review-2026-09-07.md)
-uses hu, xiao, TeNPy and QuSpin source to keep the model core small. Stability,
-Hermiticity, symmetry use and phase assessment remain proposal/numerical
-checks; they are not mandatory proof records in the model language.
+The [parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) assigns E to the
+integration session and a bounded C implementation to a separate worktree,
+with an explicit source baseline, file ownership and integration checkpoints.
 
-The [first executable release](design/lattice-model-v2-release.md) supplies
-the v2 grammar, common validation/interpretation entry, five successor examples,
-readable views and bounded authoring acceptance. Candidate inputs remain
-readable under their own marker; historical v1 is not reinterpreted. The
-following work concerns consumer integration and scientific studies, not a
-missing common interpreter or a prerequisite to define the first contract.
+| Priority / dependency | Work | Reviewable completion boundary |
+| --- | --- | --- |
+| A / P0, complete for the qualified route | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input through existing owners. Immediate duplicate feedback informs a subsequent proposal. The live strict pointed-V4 interpretation preserves complete input and conditional predictions; explicit nonresult and applicability controls preserve failure semantics. Broader programs and interpretation profiles need their own qualification. |
+| B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
+| C / P0, independent of A/B | Qualify numerical execution and live supervision | Adapt one available persistent execution backend. Exercise frozen inputs, compute-side budgets, reservations and dependencies; survive agent/connection/provider loss. Expose consistent intermediate diagnostics and supported explicit job controls. Verify safe stopping, rejection of unsupported changes, submission/control reconciliation and complete collection using small jobs before long work. |
+| D / P0, develop alongside C; long runs require C | Qualify low-energy ED and numerical study decisions | Reuse reviewed numerical capabilities and compare small complete spectra with low-energy results. Adapt partial-spectrum quality/coverage checks, returned states and resource estimates. Let blind numerical policy use pilots to choose sizes and expand spectral windows within the allocation; preserve competing manifolds, unresolved coverage and refusals. Reuse local and EE/ES consumers with separate observable budgets. |
+| E / P0, after A/B and the existing bounded numerical handoff | Close and reopen a complete research episode | Join the actual category run, target, proposal/checks, every numerical attempt, frozen blind analysis, separate comparison and proposer response through existing records. Retain the actual revise/continue/stop decision. Exercise requested revisions or checked continuation to a fresh numerical study; qualify that routing with bounded controls if the live decision is stop. A recorded intention alone does not execute a follow-up. |
+| F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
+| G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
 
-Continue incrementally from the concrete inputs and the
-[authoring worksheet](design/lattice-model-authoring-template.md):
+The next execution order is:
 
-1. Review the [concrete hu worker mapping](reports/lattice-ed-input-conformance-2026-09-07.md)
-   with the numerical maintainer. Its binary-cell input, explicit basis map,
-   scalar conversion and complete small-matrix comparisons already execute.
-   A worker supporting offdiagonal and intercell terms is the next extension when
-   available; the uniform diagonal test does not qualify a general ED adapter.
-   Keep that review independent of the next target/request design steps. Do
-   not replace the numerical implementation or adopt package-specific operator
-   strings as unexplained physical definitions. Extend the candidate only when
-   an actual proposal or consumer exposes a missing capability.
-2. Use the reusable [category input export](design/category-proposal-input.md)
-   alongside the qualified interpretation in the
-   [concrete proposal-facing target example](design/examples/pointed-target-study.md)
-   with `realization.proposal.prepare_proposal`. The export preserves full exact data
-   and provenance without two fixed record IDs or private theory helpers.
-   Keep reusable category export separate from physical interpretation:
-   the selected study must additionally bind its physical interpretation,
-   useful construction coordinates and actual construction input/output relation.
-   Confirm the initial anyon/ribbon scope and its missing absolute chiral and
-   invertible information before broadening the claim. Preserve verified
-   external-origin inputs without waiting for high-rank category production;
-   the current paired native example does not replace that route.
-   The [executed reference study](reports/full-chain-reference-study-2026-09-08.md)
-   now qualifies one construction choice and proposal/assembly handoff.
-   Review the [second concrete construction sample](design/examples/cyclic-double-proposal-review.md):
-   order-three cyclic-double generation exercises local dimension, oriented
-   inverses, group averages and complex category conventions, with complete
-   finite action checks. Confirm its priority relative to an
-   associator-sensitive double-semion construction before promoting a live
-   proposer. Preserve the complete-input/witness relation and the distinction
-   between nonmatching input, unavailable capability and physical counterevidence.
-   Do not promote the pointed rule into a universal proposer or enlarge the
-   model contract.
-3. Use the [completed source/method audit](reports/numerical-observable-capability-audit-2026-09-07.md)
-   and [capability map](design/lattice-contract-consumer-requirements.md#ed-dmrg-and-dynamics-capability-map)
-   to review the [physical evidence design](design/realization-protocol.md#physical-predictions-and-measurement-routes)
-   across the whole chain. Start equilibrium phase claims with spectrum,
-   candidate ground-space dimension, splitting/isolation gap, and size/geometry
-   dependence, preserving the early design and hu's existing campaign work.
-   Map broader static and dynamical measurements to target data, microscopic
-   operators/preparations, method prerequisites, and competing explanations.
-   Select computations by the unanswered scientific question and cost; an
-   entropy example must not determine the whole observation program. ED is
-   first for execution; DMRG capabilities inform design and remain later work.
-4. In parallel, review experiment-facing outputs using the same conditional
-   physical predictions, with separate implementation and evidence paths. For a
-   quantum-simulator case, identify the actual Hamiltonian, state, or operation
-   studied, controls and readout, and which claim the experiment could test.
-   Preserve the future real-material connection without designing its
-   DFT/strong-correlation workflow. Confirm concrete measurement entries
-   incrementally; no closed experiment taxonomy or universal measurement
-   schema is needed for this version. This review does not gate the selected
-   category-to-ED handoff.
-5. Bind a selected numerical study to a capable existing consumer. The
-   [worked state/region handoff](design/lattice-contract-consumer-requirements.md#worked-pure-state-and-region-handoff)
-   and [staged request](design/examples/pointed-target-study-request.json)
-   provide one bounded interface case: pure-state columns, physical basis,
-   literal region, total entropy convention, and passing synthetic controls.
-   The new complete dense reference supplies actual states, full-space quality,
-   all-prefix splitting/isolation analysis through hu's existing module, and
-   one-site Pauli projections. Its control scope is one size and geometry.
-   Numerical maintainers still own production solver/state export; extend
-   the comparison to a capable hu worker when available. If the entropy study is selected,
-   establish ordinary region entropy before a TEE estimator and adequate
-   region/size sequence. Modular follow-up independently needs applicable
-   geometry/path and state-space evidence; xiao's four-state MES specialization
-   is not a general ground-space requirement. Use the
-   [observation bindings](design/lattice-contract-consumer-requirements.md#binding-an-observation-to-a-physical-model).
-   The new spectral control executes independently of the older frozen entropy
-   request, whose numerical stages remain unrun. Size and geometry follow-up
-   must preserve coverage, basis mappings and the declared computational scope.
-   Region, cycle, state-action and path inputs belong to the selected request;
-   predictions remain outside the model contract.
-6. Extend the executed finite spectral feedback while preserving intended-target support,
-   alternative-TQFT support, physical counterevidence, and insufficient-data
-   outcomes. Expected topology cannot choose states or erase competing
-   explanations. The current controls preserve a unique finite ground state
-   alongside an isolated four-state low-energy cluster, and leave two targets
-   with the same torus count undiscriminated. Select the next measurement by
-   that missing evidence, not by the desired label. Keep full-chain execution and scientific qualification
-   distinct from completion of the initial contract design.
+1. **Close E using the existing qualified routes.** Select a supported category
+   proposal/interpretation and follow an actual lattice proposal through its
+   separate checks, a bounded computed blind study, frozen comparison and
+   retained proposer decision. Reopen the joined evidence from the original
+   category run to that decision. Implement the missing continuation routing:
+   a revised physical model needs new checks; an unchanged model needs no
+   duplicate submission. A fresh numerical study receives only physical
+   inputs and permitted blind history. Exercise an actual requested follow-up;
+   if the scientific decision is stop, preserve it and qualify the routing
+   separately with a bounded control. Do not force target agreement or count
+   this small integration exercise as useful finite-size scaling.
+2. **Advance C and D as the numerical priority.** Reuse the reviewed numerical
+   modules and connect one available persistent executor, plus one low-energy
+   ED consumer qualified against small full spectra. C covers compute-side
+   ownership, resource reservations, disconnect survival and explicit controls.
+   D covers states, residuals, spectral/sector coverage, adaptive low-energy
+   windows and calibrated resource estimates. They may develop independently;
+   a long D/F launch requires C first. With one integration contributor, finish
+   E, then the minimal C execution boundary, D integration and F. Do not wait
+   for all scheduler backends or a full numerical rewrite.
+3. **Use C/D to complete F.** Let the blind numerical side justify and execute
+   a size/geometry series. Assess manifold splitting, exterior gaps, coverage,
+   uncertainty and scaling adequacy, together with applicable local,
+   correlation and ordinary EE/ES evidence. Retain competing manifold sizes
+   and physical explanations. Freeze those results before target comparison;
+   inconclusive evidence and evidence favoring another interpretation remain
+   valid research outcomes.
+4. **Keep capability growth tied to these episodes.** After E, bounded G work
+   may run alongside C/D/F: select a question from retained limitations,
+   retrieve relevant construction principles and qualify reuse or revision.
+   Extend the target interpreter when a selected non-V4 target requires it;
+   verify the physical premises instead of assuming that complete N/F supplies
+   braiding or a modular TQFT. Broader proposer/tool/library development is
+   neither a prerequisite for F nor a substitute for E. Move beyond the
+   current target/mechanism concentration without fixed constructor quotas.
+5. **Add discriminating measurements and later consumers as justified.** TEE,
+   modular/chiral extraction, dynamics and platform-specific predictions keep
+   their individual prerequisites and cost allocations. DMRG follows a
+   concrete larger-system question. The initial evidence index retains all
+   attempts; stronger scientific admission and experimental integration are
+   separate work, not conditions for recording an unresolved result.
 
-Structured physical authority, the model/instance/backend order split and the
-v2 grammar are specified. Automatic formula conversion and further numerical
-adapters remain incremental work. Preserve source-bound historical
-examples; review an actual generated view and independent action evidence
-before changing conventions. Neither a new ED solver nor a DMRG study is a
-prerequisite for this contract work.
+A retained candidate can exercise C/D/F without waiting for a new category run.
+C/D development does not require a scheduler on every developer machine, but
+an actual long launch requires a qualified persistent backend. This ordering
+does not reschedule the independent theory, enumeration or repository work.
 
-Subsequent studies can strengthen realization evidence, explore parameter
-regions, compare mechanism-guided and direct proposals, simplify interactions,
-or obtain an independent second realization. Select DMRG when larger systems
-and its capabilities answer a concrete unresolved question. Select wire,
-continuum/FQHE, action, solvability, or platform work for their own bounded
-scientific outputs and demonstrated connections; these remain active scope
-without becoming prerequisites for this contract deliverable. Their concrete
-priority, including any platform flagship, remains to be confirmed.
+Current full-chain development uses the existing local execution environment.
+Support for additional operating systems or CPU architectures is outside the
+current work scope and is not a completion requirement. Generality work targets
+scientific inputs, models, mechanisms and checks. Numerical resource control
+and independent job lifetime remain requirements within the chosen environment.
 
-This sequence does not require global category classification, a public writer,
-or DMRG. It does require the actual target's exact prerequisites and the
-numerical evidence appropriate to each claimed conclusion. Review later
-choices when their concrete inputs and evidence exist rather than freezing
-the full framework now.
+For open-proposer capability, the completed authoring and sign-repair controls
+motivated the now-connected literature retrieval and proposal calculation tools.
+The initial scoped stop and the subsequent
+[algebra-tool pilot](reports/proposer-algebra-ablation-results-2026-09-09.md)
+support retaining failed mechanisms and optional exact research tools without
+an exact-solution gate. Keep that boundary while improving the repeated
+feedback-resource identifier errors and successful-host shutdown behavior.
+The [construction-principle pilot](reports/construction-principle-loop-results-2026-09-09.md)
+now establishes bounded abstraction, separately checked feedback, revision and
+fresh-session reuse through the existing ledger. It does not close E or
+establish autonomous framework discovery. The next capability work should
+select useful research questions from actual limitations and retrieve relevant
+prior principles. Then test generalizations against distinct mechanisms and
+targets, preserving counterexamples and unsuccessful outcomes. Generated
+program adoption remains a separately qualified boundary.
+Then broaden the prospective scientific sample beyond its single V4 target
+and predominantly mediator-based proposals. Use actual sources, formulas,
+diagnostics and separate checks; report tool nonuse, failures and duplicate
+constructions. Do not infer a diversity benefit from the small first sample or
+require fixed model-family quotas. The
+[concrete research brief](design/examples/first-open-lattice-proposal-task.md#ready-to-use-research-instruction)
+remains a starting point, not a universal selection rule. Qualify generality
+incrementally across microscopic degrees of freedom, geometries and mechanisms.
+Independent numerical preflight/evidence remains a separate follow-up; these
+research calculations do not establish ED feasibility or a phase.
+A successful sign-repair control is neither that generality test nor a new
+lattice-realization result. Do not replace the open proposer with a catalogue
+of fixed constructors or grow the physical contract to carry these checks.
+
+The completed A route and existing complete verified records provide a small development catalogue.
+External records may join through compatible public import/verification readers,
+with their original provenance and full required data. Field-only validation
+cannot substitute for a complete category, and a universal external importer
+is not a prerequisite. Generic category export still does not choose a physical
+TQFT: the selected interpretation must check its extra premises and derive only
+its supported predictions. Preserve useful construction data for proposal;
+target predictions never enter blind numerical planning or live supervision.
+
+For E, reuse the existing handoff/preparer and immutable artifact writers, adding
+only missing routing and joins. A continuation carries the physical candidate
+and allowed blind evidence to a fresh numerical study; raw proposer rationale
+and target-aware feedback are excluded. New settings, model revisions and
+follow-up selection remain inspectable. Retention begins with the first attempt
+and includes failures and unresolved results. A small reopenable research index
+serves the initial DB need without imposing scientific admission or product
+release. Neither a proposer nor an execution-success flag decides a TQFT claim.
+
+Use the [first-round protocol](design/first-round-numerical-protocol.md) for
+measurement order and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
+for resource adaptation, supervision and job control. Numerical algorithms,
+convergence checks, study design and initial analysis remain numerical-owned.
+An online numerical agent can request an intervention; offline, the accepted
+plan continues to its declared stopping conditions. Target-aware comparison
+still waits for frozen blind results. DMRG examples inform these interfaces
+without bringing DMRG implementation ahead of ED.
+
+DSH remains the replaceable agent host and role/tool isolation surface. It does
+not own mathematical validity, physical semantics, durable numerical job
+lifetime or scientific admission. Reuse the existing sessions and local-auth
+boundary; provider/account configuration stays local. No required main agent,
+new workflow platform or token-budget optimization gates these work packages.
+Profile category completion/verification when a measured candidate path needs
+it; rank/ring enumeration and new-category discovery remain independent.
+
+At the integrated episode, review the actual target interpretation, proposed
+formula and mechanical model, checks and frozen feedback together. At the
+scientific ED study, review size/geometry coverage and the evidence limitations.
+These are concrete scientific review points; routine implementation and checks
+within the accepted scope continue without a confirmation for each tool call.
+
+The [first open task draft](design/examples/first-open-lattice-proposal-task.md)
+is a concrete starting brief, not a fixed microscopic ansatz. Review the
+actual formula, local Hilbert spaces/operators, coupling definitions,
+source-to-model fidelity and optional mechanism assumptions. A qualified
+category or familiar family name does not construct a Hamiltonian by itself.
+Permit direct and mechanism-guided proposals, deformations and candidates
+without a quantum-double witness. Preserve the
+[construction/method connections](design/realization-protocol.md#3-logical-responsibilities-and-connections),
+the [early-design audit](reports/early-realization-design-preservation-audit-2026-09-04.md)
+and the [authoring worksheet](design/lattice-model-authoring-template.md).
+Expand the physical contract only when an actual term cannot be expressed.
+
+Toric code and Z3 quantum double calibrate different stages of the chain;
+they are not the desired proposal output family. Reuse their existing exact
+action, construction and feedback controls at the affected interfaces.
+Additional constructor families and completion of every Z3 numerical
+measurement do not gate the open proposer. A source-action check is not a
+spectrum or phase result.
+
+For numerical integration, start from the actual
+[hu worker mapping](reports/lattice-ed-input-conformance-2026-09-07.md), the
+[consumer review](reports/lattice-interpreter-consumer-review-2026-09-07.md)
+and the reference consumer's declared scope. Review a newer implementation
+before claiming its additional capabilities. Definition/Hamiltonian
+conformance, applicability, solver quality and physical interpretation remain
+separate checks. A working diagonal example does not qualify general ED.
+
+Numerical study design uses the existing
+[capability audit](reports/numerical-observable-capability-audit-2026-09-07.md)
+and [consumer requirements](design/lattice-contract-consumer-requirements.md).
+For equilibrium low-energy evidence, begin with spectrum, candidate manifold
+dimension, splitting/isolation and feasible size/geometry dependence. The
+numerical side selects coverage and analysis without the target. Add
+discriminating static/dynamical observables according to applicability, cost
+and unresolved evidence. TEE retains its state/region/scale requirements;
+S/T needs the appropriate geometry/path and state-space information. The
+[worked state/region handoff](design/lattice-contract-consumer-requirements.md#worked-pure-state-and-region-handoff)
+and [frozen request](design/examples/pointed-target-study-request.json)
+retain their original scopes; a new run does not silently complete them.
+Target predictions and observation requests remain outside the model contract.
+
+The first milestone retains inspectable model versions, requests, raw results,
+diagnostics, interpretations and both proposers' responses under their actual
+statuses. It does not impose a universal numerical evidence score or automatic
+scientific DB admission. Adequacy of finite-size evidence, competing
+explanations, cross-observable consistency and stronger scientific claims need
+a separate assessment workstream informed by actual studies. Its unresolved
+policy does not prevent recording a result honestly.
+
+Deferred extensions preserve their scientific scope: DMRG when larger systems
+answer a selected question; broader target/input profiles when a proposal needs
+them; and coupled-wire, continuum/FQHE, action, solvability or platform work for
+their own justified outputs. The
+[experimental connections](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+remain part of the eventual DB. Keep real materials and quantum simulators
+distinct, including Hamiltonian, preparation and operation claims. Extend the
+research records with conditional prediction-to-measurement routes, applicable
+platforms, assumptions and discrimination limits when the first consumer needs
+them. A planned or theoretically accessible observable is not a numerical or
+experimental measurement. Actual dynamics and experimental integration can
+follow without delaying the first ED episode. DFT with
+strong-correlation methods remains outside this version.
+
+A missing required target premise, invalid physical definition, failed access
+boundary or inadequate numerical consumer blocks the affected claim/run.
+Return its scoped failure or unknown and continue independent development or
+other suitable candidates. Unfinished enumeration, global classification,
+new-category discovery, public writer/product activation and a complete
+experimental workflow are not global prerequisites.
 
 ## Theory development checkpoints
 

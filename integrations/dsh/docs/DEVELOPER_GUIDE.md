@@ -24,17 +24,27 @@ integrations/dsh/
     src/run-surface.ts            the accounted one-shot surface and the run manifest
     src/web-workspace.ts          pre-registers the scratch workspace on the browser surface
     src/launch.ts                 the launcher (profile install, settings, run root, exec dsh)
+    src/codex-home-auth.ts        optional read-only local Codex credential source; no model tools
     tests/                        vitest: policy/tools, drift, version pin, fake worker
   profiles/
     autotqft-run.cordis.patch.yml    profile patch for accounted runs
     autotqft-web.cordis.patch.yml    profile patch for the browser surface
+    autotqft-lattice.cordis.patch.yml  fresh lattice proposer role
+    codex-home-auth.cordis.patch.yml  optional native Codex auth overlay
     agent-presets/autotqft/          the browser session's agent preset (persona, skills, todo)
   contracts/                      autotqft-program@v1, autotqft-dsh-run@v1 (+ examples)
+  programs/lattice-proposal/       lattice manifest, outside the category union
+  programs/numerical-study/        separate numerical manifest and capability
+  programs/target-comparison/      separate frozen-evidence comparison manifest
   e2e/dsh_e2e.py                  interactive end-to-end driver
   docs/                           PRD, decisions, guides
 prototype/autotqft/
   dshworker.py                    the worker (live-core)
   search/programs/                program registry, manifests, verbs, validate, retained inventory
+  realization/lattice_task.py     public-reader research input snapshots
+  realization/lattice_program.py scoped draft/check/submit/feedback tools
+  realization/comparison_program.py frozen target-aware interpretation tools
+  realization/study_handoff.py   proposal/study joins and continuation inputs
 scripts/dsh_yield_report.py       yield report over run manifests (G0 test entry)
 scripts/dsh_bundle_vitest.sh      G2 selector: tsc + vitest
 .agents/skills/program-*/         one skill per program (copied into each run's $DSH_HOME/skills)
@@ -55,6 +65,7 @@ fresh `$DSH_HOME` under the run root and installs the profile with
 |---|---|---|
 | `autotqft-run` | `@deepseek-ai/dsh-base`, `@autotqft/dsh-bundle` | `agent-default-model` from env; `autotqft-run-startup`; `autotqft-run-surface` |
 | `autotqft-web` | `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `@autotqft/dsh-bundle` | `agent-default-model`; `agent-presets.default: autotqft`; policy `mode: ask`; `autotqft-web-workspace` |
+| `autotqft-lattice` | `@deepseek-ai/dsh-base`, `@autotqft/dsh-bundle` | lattice persona, selected model, existing run startup/surface; no category slot budget |
 
 The bundle patch replaces the base persona, disables every base row that
 could reach the shell, filesystem, web, subagents, workflows, goals, or the
@@ -79,8 +90,9 @@ The `autotqft` preset (`profiles/agent-presets/autotqft/agent.cordis.yml`)
 mounts the persona, `skill-filesystem`, `tool-skill`, and `tool-todo`; the
 `autotqft_*` tools are registered process-wide by the bundle and restricted
 per agent by the policy. The launcher copies the preset into
-`$DSH_HOME/.agent-presets/autotqft/` and the program skills into
-`$DSH_HOME/skills/`.
+`$DSH_HOME/.agent-presets/autotqft/` and only the selected program skill into
+`$DSH_HOME/skills/`. Category free exploration receives category program skills;
+the lattice role is excluded from that union.
 
 Settings written by the launcher (`$DSH_HOME/settings.yaml`): the servable
 relay routes under `llm-pi-ai.providers` (route `relay-anthropic`, protocol
@@ -101,6 +113,8 @@ The trailing marker is ignored by Python; it lets an operator find the
 process tree by run root. Environment: `PYTHONPATH=<checkout>/prototype`,
 `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `PYTHONDONTWRITEBYTECODE=1`, and
 when set `AUTOTQFT_IDENTITY_WALL_SECONDS` and `AUTOTQFT_RETAINED_ROOTS`.
+For `lattice-proposal`, `AUTOTQFT_LATTICE_TASK` names the prepared resource
+snapshot; the launcher removes category retained-root/identity settings.
 
 Transport: newline-delimited JSON-RPC 2.0. The worker serves on a private
 duplicate of its original stdout and redirects ordinary stdout onto stderr,
@@ -135,7 +149,7 @@ and falls back to that file.
 
 ## 4. Programs
 
-A program is a directory under `prototype/autotqft/search/programs/`
+A category program is a directory under `prototype/autotqft/search/programs/`
 holding `program.json` (`autotqft-program@v1`) and a verbs module. The
 registry reads every manifest at worker start, checks the schema literal
 and the authority literal, and binds each verb to its module function. A
@@ -145,10 +159,10 @@ description.
 
 | manifest field | meaning |
 |---|---|
-| `coordinate` | `category` or `symmetry` |
-| `firewall_class` | `source_blind` or `literature_informed`; a verb's class may not exceed it (`none` < `source_blind` < `literature_informed` < `external_rows`) |
-| `constructor_state` | `exists` (propose/materialize/validate are real) or `proposal_only` (propose returns `unsupported`) |
-| `verbs[]` | `name`, `role` (`describe`, `knowledge`, `propose`, `materialize`, `validate`, `propose_program`), `firewall_class`, `module`, `function`, `output_schema` |
+| `coordinate` | `category`, `symmetry`, `lattice`, `numerical` or `comparison`; realization roles run separately |
+| `firewall_class` | `source_blind` or `literature_informed` for category/proposal methods; `target_blind` for numerics and `target_aware` for comparison. Numerical/comparison verbs accept only their own class or `none`, not another role's equally ranked class |
+| `constructor_state` | `exists` for a supplied constructor/consumer; `proposal_only` for unsupported category programs or lattice authoring without a fixed constructor |
+| `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses plan/execute/analyze, comparison uses assess, and category verification remains separate |
 | `allowed_dsh_tools` | dsh tools the program may see (`skill`, `todo_write`); shell, file, web, delegation, and workflow tools are forbidden by the schema |
 | `skill` | `.agents/skills/program-<name>/SKILL.md` |
 | `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; a heavy program refuses to run outside a frozen snapshot |
@@ -159,7 +173,58 @@ The tools plugin projects each verb's parameter schema onto the dsh value
 DSL (keys `type`, `description`, `title`, `enum`, `const`, `items`,
 `properties`, `additionalProperties`, `default`, `examples`; range and
 length constraints stay worker-side). Verb outputs are ids, run-root
-relative paths, typed outcomes, and identity status only.
+relative paths, typed outcomes, and identity status for category programs.
+The lattice role also returns prepared text, readable physical definitions and
+scoped authoring diagnostics.
+
+`lattice-proposal` reuses `Program` with the manifest under
+`integrations/dsh/programs/lattice-proposal`, binding verbs in the realization
+owner. It is served alone, not added to the category registry. Its decorator
+checks full RPC arguments as well as the tool projection; no arbitrary path
+argument reaches a filesystem reader. `lattice_task.prepare_lattice_task`
+reopens category evidence through the public exporter; session initialization
+copies bound task bytes. Draft writes and immutable submissions use distinct
+namespaces. Inputs and revisions cannot be overwritten through agent tools.
+
+`numerical-study` is another separately selected program, never a member of
+category free exploration. `AUTOTQFT_NUMERICAL_TASK` supplies only the prepared
+physical model and numeric policy. Its `plan`, `execute` and `analyze` verb
+roles bind the existing dense reference and frozen initial analysis. The
+`target_blind` class is distinct from answer-blind category search; only its
+own class and `none` are permitted. Its manifest output is
+`finite-numerical-study`, with separate `numerical_study` run accounting and
+zero category slots/validation requests. A completed host session is not a
+completed study, a phase verdict or scientific admission.
+
+`target-comparison` is also served alone. `AUTOTQFT_COMPARISON_TASK` supplies
+the catalogue prepared by `study_handoff`, reusing the existing research-input
+format with a distinct expected role. The `target_aware` class and `assess`
+verb role cannot enter a category or numerical union. The run's separate
+`target_comparison` record binds its input manifest and frozen assessment,
+with zero category slots or verifier calls. It exposes `describe`, `read` and
+`assess`, never a solver or arbitrary-file tool. Tests cover denied cross-role
+calls, bad citations and a second assessment, preservation of failed numerical
+attempts, and an unchanged original analysis returned to a fresh proposer.
+
+The continuation preparer adds one bound `predecessor` resource to the existing
+lattice input catalogue. The worker resolves it as `previous`, outside the new
+revision list. A response or successor binds its original model/source and
+origin; required feedback includes both the original blind analysis and separate
+assessment. It does not fabricate a new proposal when the model is unchanged.
+
+The bundle disables automatic AGENTS/CLAUDE instruction loading and default
+skill discovery. The filesystem skill provider sees only the fresh DSH home's
+explicitly copied role skills. User, project and bundled skill roots are not
+ambient inputs. Custom host overlays remain trusted configuration: enabling
+new loaders, tools or supplied-code execution requires fresh qualification.
+
+The existing run schema has a separate `lattice_proposal` field for input
+binding, revision summaries and response count, with the detailed worker
+ledger referenced. Lattice sessions must have empty category `candidates` and
+`validation_requests`, zero category slots and no category allocation. The
+program cannot interpret a definition-valid proposal as a verified category
+or phase. The [lattice design](../../../docs/design/lattice-proposer.md#executable-authoring-connection)
+states remaining research and role-isolation qualification.
 
 Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus

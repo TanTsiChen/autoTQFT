@@ -970,16 +970,18 @@ introduced; old completed receipts retain their historical read boundary.
 The closed Z14 mechanical trial no longer has a dedicated target-binding,
 plan, slot/resume or native process-driver layer. Its fixed inputs and
 diagnostic outputs retain their historical producing revisions; they are not
-live search or completed-category readers. The shared target, seed proposal,
-numerical/exactification and seed-evaluation kernels remain for their actual
-consumers. Complete supplied sources use `autotqft.completion.cyclic_near_group`
+live search or completed-category readers. The shared target, seed proposal
+and numerical/exactification kernels remain for their actual consumers.
+The fixed Z5 evaluation module now only reads recorded runs and checks every
+embedded exact source; its startup/resume/dispatch producer and CLI are removed.
+Complete supplied sources use `autotqft.completion.cyclic_near_group`
 and `autotqft.evidence.cyclic_near_group`, not a family-specific slot pipeline.
 The retired fixed Z5 survivor-inventory producer has no replacement adapter.
 Complete 48-slot historical runs remain readable through the seed-evaluation
 owner, preserving failed and duplicate occurrences and replaying every exact
 source. Python's completed-category readers retain their original proof and
 selection-denominator joins. These are distinct historical and mathematical
-obligations, not reasons to retain an obsolete inventory-emission pipeline.
+obligations, not reasons to retain obsolete inventory or slot-execution pipelines.
 
 The claim-scoped cyclic near-group kernel now contains two additional solver
 routes inside its existing exactification owner, not a second framework.

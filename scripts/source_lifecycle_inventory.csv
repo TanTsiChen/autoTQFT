@@ -354,7 +354,6 @@ prototype/jl/cyclic_near_group_invariant_target_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_calibration_generate.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_calibration_generate_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_calibration_replay.jl,claim-scoped
-prototype/jl/cyclic_near_group_seed_evaluation.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_evaluation_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_experiment_artifact_test.jl,claim-scoped

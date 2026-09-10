@@ -1,16 +1,10 @@
-"""Content-bound Z5 seed evaluation with narrow interruption recovery.
+"""Read completed historical Z5 seed evaluations and check every exact source.
 
-This module owns only the frozen proposal-to-exact-invariant stage.  A local
-checkpoint is written after one complete seed slot returns.  No partial Newton
-state is serialized, and complete F presentations, verified categories,
-published artifacts, or database rows are never accepted as resume inputs.
-Every reuse is rebound to the exact target, plan, proposal, clean repository
-revision, and Julia runtime.  Binding drift rejects resume and requires a fresh
-work root.
-
-An exact invariant reconstruction is still compiler input, not a category.
-Complete F construction and the general matrix pentagon verifier remain later
-mandatory stages of the frozen common route.
+This owner no longer starts or resumes the closed fixed calibration. Recorded
+code identity binds its historical run, never today's engine. All slots,
+including numerical misses and duplicate exact occurrences, remain required.
+An exact source is not a complete category; later construction and verification
+retain their own owners. No historical numerical miss proves nonexistence.
 
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """
@@ -20,32 +14,18 @@ using SHA
 
 using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupInvariantTarget: branch_key, b_equation_denominator
-using ..CyclicNearGroupSeedExactification
 using ..CyclicNearGroupSeedExperimentArtifact
-using ..CyclicNearGroupSeedProposal
 using ..Verify
 
 export RUN_SCHEMA,
        CHECKPOINT_SCHEMA,
        SeedEvaluationRejected,
-       build_repository_code_identity,
-       build_seed_evaluation_run,
-       seed_evaluation_false_authorities,
        validate_seed_evaluation_run,
-       evaluate_seed_slot_checkpoint,
-       evaluate_validated_seed_slot_checkpoint,
        validate_seed_slot_checkpoint,
-       validate_validated_seed_slot_body,
-       exact_invariant_coordinate_key,
-       guard_external_work_root,
-       reopen_completed_seed_evaluation,
-       start_seed_evaluation,
-       resume_seed_evaluation
+       reopen_completed_seed_evaluation
 
 const InvariantArtifact = CyclicNearGroupInvariantArtifact
-const Exactification = CyclicNearGroupSeedExactification
 const Experiment = CyclicNearGroupSeedExperimentArtifact
-const SeedProposal = CyclicNearGroupSeedProposal
 
 const RUN_SCHEMA = "cyclic-near-group-seed-evaluation-run@v1-candidate"
 const RUN_ID_PREFIX = "cyclic-near-group-seed-evaluation-run-sha256-"
@@ -70,8 +50,6 @@ const _SLOTS_DIRECTORY = "slots"
 const _CODE_IDENTITY_PROFILE =
     "clean-julia-source-closure-runtime@v2"
 const _SOURCE_IDENTITY_SCOPE = "prototype/jl/src/*.jl"
-const _SOURCE_IDENTITY_DOMAIN = Vector{UInt8}(codeunits(
-    "autoTQFT\0cyclic-near-group-seed-evaluation-source-closure@v2\0"))
 const _NUMERICAL_STATUSES = Set([
     "CONVERGED", "STALLED", "ITERATION_LIMIT", "EVALUATION_LIMIT"])
 const _TERMINAL_STATES = Set([
@@ -111,8 +89,6 @@ const _CODE_FIELDS = Set([
     "architecture", "project_sha256", "manifest_sha256",
     "clean_repository_required",
 ])
-const _SLOT_DESCRIPTOR_FIELDS = Set([
-    "global_ordinal", "branch_key", "slot_ordinal", "seed_key"])
 const _RUN_RECOVERY_FIELDS = Set([
     "scope", "partial_numerical_state_reused",
     "complete_f_or_verified_category_used_as_resume_input",
@@ -192,9 +168,6 @@ end
 _false_authorities() =
     Dict{String,Any}(field => false for field in _FALSE_AUTHORITIES)
 
-"""Return the shared all-false authority envelope for a seed-slot kernel."""
-seed_evaluation_false_authorities() = _false_authorities()
-
 function _sha256_text(value, label)
     selected = _plain_string(value, label; maximum=64)
     occursin(r"^[0-9a-f]{64}$", selected) ||
@@ -218,79 +191,6 @@ function _validate_code_identity(value)
     value["clean_repository_required"] === true ||
         reject("seed evaluation requires a clean repository")
     Dict{String,Any}(String(key) => entry for (key, entry) in value)
-end
-
-function _git_read(root, arguments...)
-    command = Cmd(vcat(["git", "-C", root], collect(String, arguments)))
-    try
-        readchomp(command)
-    catch error
-        reject("Git code identity is unavailable: " * sprint(showerror, error))
-    end
-end
-
-function _source_closure_identity(root, project)
-    source_root = joinpath(project, "src")
-    isdir(source_root) && !islink(source_root) ||
-        reject("Julia source root must be a real directory")
-    paths = sort!(filter(
-        path -> isfile(path) && !islink(path) && endswith(path, ".jl"),
-        readdir(source_root; join=true)))
-    isempty(paths) && reject("Julia source closure is empty")
-    rows = Any[]
-    for path in paths
-        raw = read(path)
-        push!(rows, Dict{String,Any}(
-            "relative_path" => relpath(path, root),
-            "byte_count" => length(raw),
-            "sha256" => bytes2hex(SHA.sha256(raw)),
-        ))
-    end
-    (
-        file_count=length(rows),
-        sha256=bytes2hex(SHA.sha256(vcat(
-            _SOURCE_IDENTITY_DOMAIN, _canonical_bytes(rows)))),
-    )
-end
-
-"""Bind clean numerical/exact engine sources without binding docs or logs."""
-function build_repository_code_identity(repository_root, project_directory)
-    root = try
-        realpath(abspath(String(repository_root)))
-    catch error
-        reject("repository root is unavailable: " * sprint(showerror, error))
-    end
-    project = try
-        realpath(abspath(String(project_directory)))
-    catch error
-        reject("Julia project is unavailable: " * sprint(showerror, error))
-    end
-    isdir(root) && isdir(project) ||
-        reject("repository and Julia project must be real directories")
-    relative_project = relpath(project, root)
-    relative_project != ".." && !startswith(relative_project, ".." * Base.Filesystem.path_separator) ||
-        reject("Julia project is outside the repository")
-    status = _git_read(
-        root, "status", "--porcelain=v1", "--untracked-files=all")
-    isempty(status) || reject("repository must be clean before evaluation")
-    project_path = joinpath(project, "Project.toml")
-    manifest_path = joinpath(project, "Manifest.toml")
-    isfile(project_path) && isfile(manifest_path) ||
-        reject("Julia Project and Manifest must both be present")
-    source = _source_closure_identity(root, project)
-    identity = Dict{String,Any}(
-        "profile" => _CODE_IDENTITY_PROFILE,
-        "source_scope" => _SOURCE_IDENTITY_SCOPE,
-        "source_file_count" => source.file_count,
-        "source_closure_sha256" => source.sha256,
-        "julia_version" => string(VERSION),
-        "operating_system" => string(Sys.KERNEL),
-        "architecture" => string(Sys.ARCH),
-        "project_sha256" => bytes2hex(SHA.sha256(read(project_path))),
-        "manifest_sha256" => bytes2hex(SHA.sha256(read(manifest_path))),
-        "clean_repository_required" => true,
-    )
-    _validate_code_identity(identity)
 end
 
 function _validated_inputs(plan, target, proposal)
@@ -369,17 +269,6 @@ function _run_body(validated, code_identity)
     )
 end
 
-"""Build the complete local slot denominator and exact reuse binding."""
-function build_seed_evaluation_run(plan, target, proposal; code_identity)
-    validated = _validated_inputs(plan, target, proposal)
-    body = _run_body(validated, code_identity)
-    Dict{String,Any}(
-        "schema" => RUN_SCHEMA,
-        "run_id" => _content_id(RUN_ID_PREFIX, _RUN_DOMAIN, body),
-        "body" => body,
-    )
-end
-
 function _validate_seed_evaluation_run(document, validated, code_identity)
     _fields(document, _RUN_TOP_FIELDS, "seed evaluation run")
     document["schema"] == RUN_SCHEMA || reject("run schema changed")
@@ -400,34 +289,11 @@ function _validate_seed_evaluation_run(document, validated, code_identity)
     document
 end
 
-"""Re-derive a run from the current frozen inputs and runtime binding."""
+"""Re-derive a recorded run from its original inputs and supplied identity."""
 function validate_seed_evaluation_run(
         document, plan, target, proposal; code_identity)
     validated = _validated_inputs(plan, target, proposal)
     _validate_seed_evaluation_run(document, validated, code_identity)
-end
-
-function _diagnostic_decimal(value)
-    value isa Real || reject("refinement diagnostic must be real")
-    isnan(value) && reject("refinement diagnostic cannot be NaN")
-    isinf(value) ? (signbit(value) ? "-Inf" : "Inf") : string(value)
-end
-
-function _refinement_document(result)
-    Dict{String,Any}(
-        "status" => String(result.status),
-        "precision_bits" => result.precision_bits,
-        "iterations" => result.iterations,
-        "residual_evaluations" => result.residual_evaluations,
-        "jacobian_builds" => result.jacobian_builds,
-        "accepted_steps" => result.accepted_steps,
-        "residual_norm_decimal" => _diagnostic_decimal(result.residual_norm),
-        "maximum_residual_decimal" =>
-            _diagnostic_decimal(result.maximum_residual),
-        "last_step_norm_decimal" =>
-            _diagnostic_decimal(result.last_step_norm),
-        "diagnostics_have_scientific_or_negative_authority" => false,
-    )
 end
 
 function _validate_refinement(
@@ -480,219 +346,6 @@ function _coordinate_key(artifact)
     _content_id(
         COORDINATE_KEY_PREFIX, _COORDINATE_DOMAIN,
         _coordinate_body(artifact))
-end
-
-"""Return the exact-input equality key; this is never a category identity."""
-function exact_invariant_coordinate_key(artifact)
-    validated = InvariantArtifact.validate_exact_invariant_artifact(artifact)
-    _coordinate_key(validated.document)
-end
-
-function _empty_exactification(status)
-    Dict{String,Any}(
-        "status" => status,
-        "recognition_parameters" => Any[],
-        "exact_residual_count" => 0,
-        "all_exact_residuals_literal_zero" => false,
-        "exact_invariant_coordinate_key" => nothing,
-        "coordinate_key_is_category_identity" => false,
-        "exact_invariant_artifact" => nothing,
-        "rejection_has_negative_meaning" => false,
-    )
-end
-
-function _successful_exactification(reconstruction, artifact, branch)
-    residuals = b_equation_denominator(branch.order)
-    Dict{String,Any}(
-        "status" => "EXACT_INVARIANT_RECONSTRUCTED",
-        "recognition_parameters" => Any[
-            [degree, bits]
-            for (degree, bits) in reconstruction.recognition_parameters],
-        "exact_residual_count" => residuals,
-        "all_exact_residuals_literal_zero" => true,
-        "exact_invariant_coordinate_key" => _coordinate_key(artifact),
-        "coordinate_key_is_category_identity" => false,
-        "exact_invariant_artifact" => artifact,
-        "rejection_has_negative_meaning" => false,
-    )
-end
-
-function _slot_checkpoint_document(
-        run, validated, row, coarse, fine, exactification, terminal_state)
-    terminal_state in _TERMINAL_STATES || reject("slot terminal state changed")
-    coarse_document = _refinement_document(coarse)
-    fine_document = fine === nothing ? nothing : _refinement_document(fine)
-    total_evaluations = coarse.residual_evaluations +
-        (fine === nothing ? 0 : fine.residual_evaluations)
-    body = Dict{String,Any}(
-        "authority" => _CHECKPOINT_AUTHORITY,
-        "run_id" => run["run_id"],
-        "target_artifact_id" => validated.target["artifact_id"],
-        "plan_id" => validated.plan["plan_id"],
-        "proposal_id" => validated.proposal["proposal_id"],
-        "arm" => validated.proposal["body"]["arm"],
-        "global_ordinal" => row.global_ordinal,
-        "branch_key" => row.branch_key,
-        "slot_ordinal" => row.slot_ordinal,
-        "seed_key" => row.seed_key,
-        "terminal_state" => terminal_state,
-        "coarse_refinement" => coarse_document,
-        "fine_refinement" => fine_document,
-        "exactification" => exactification,
-        "total_residual_evaluations" => total_evaluations,
-        "partial_numerical_state_persisted" => false,
-        "complete_f_or_verified_category_used_as_resume_input" => false,
-        "published_or_database_artifact_used_as_resume_input" => false,
-        "authorities" => _false_authorities(),
-    )
-    Dict{String,Any}(
-        "schema" => CHECKPOINT_SCHEMA,
-        "checkpoint_id" => _content_id(
-            CHECKPOINT_ID_PREFIX, _CHECKPOINT_DOMAIN, body),
-        "body" => body,
-    )
-end
-
-function _enriched_coordinate(row, event)
-    value = hasproperty(event, :coordinate) ? event.coordinate : nothing
-    if value === nothing
-        (row.branch_key, row.slot_ordinal)
-    elseif value isa Tuple
-        (row.branch_key, row.slot_ordinal, value...)
-    elseif value isa AbstractArray
-        (row.branch_key, row.slot_ordinal, value...)
-    else
-        (row.branch_key, row.slot_ordinal, value)
-    end
-end
-
-function _throttled_slot_progress(progress, row; minimum_interval_seconds=300)
-    progress === nothing && return nothing
-    last_observation_ns = Ref(time_ns())
-    minimum_interval_ns = minimum_interval_seconds * 1_000_000_000
-    event -> begin
-        now = time_ns()
-        state = String(event.state)
-        immediate = state in ("STARTED", "RETURNED", "FAILED")
-        due = now - last_observation_ns[] >= minimum_interval_ns
-        if immediate || due
-            enriched = merge(
-                event, (coordinate=_enriched_coordinate(row, event),))
-            try
-                progress(enriched)
-            catch
-                nothing
-            end
-            last_observation_ns[] = now
-        end
-        nothing
-    end
-end
-
-function _evaluate_seed_slot_checkpoint(
-        run, validated, global_ordinal; progress=nothing,
-        ansatz_key_builder=_ansatz_key,
-        exactifier=Exactification.exactify_b_approximation)
-    rows = _slot_rows(validated)
-    ordinal = _machine_positive(global_ordinal, "global slot ordinal")
-    ordinal <= length(rows) || reject("global slot ordinal is outside the plan")
-    row = rows[ordinal]
-    route = validated.plan["body"]["common_route"]
-    route["numerical_solver_ruleset"] ==
-        "deterministic-central-finite-difference-damped-least-squares@v1" ||
-        reject("numerical solver ruleset changed")
-    initial_damping = try
-        BigFloat(route["initial_damping_decimal"])
-    catch error
-        reject("initial damping is malformed: " * sprint(showerror, error))
-    end
-    slot_progress = _throttled_slot_progress(progress, row)
-    seed = SeedProposal.materialize_b_seed(
-        row.branch, row.direction;
-        precision_bits=route["coarse_precision_bits"])
-    coarse = Exactification.refine_b_seed(
-        row.branch, seed;
-        precision_bits=route["coarse_precision_bits"],
-        target_bits=route["coarse_target_bits"],
-        maximum_iterations=route["coarse_maximum_iterations"],
-        maximum_residual_evaluations=
-            route["coarse_maximum_residual_evaluations"],
-        initial_damping=initial_damping,
-        progress=slot_progress)
-    if coarse.status != :CONVERGED
-        return _slot_checkpoint_document(
-            run, validated, row, coarse, nothing,
-            _empty_exactification("NOT_RUN"),
-            "COARSE_NUMERICAL_MISS")
-    end
-
-    fine = Exactification.refine_b_seed(
-        row.branch, coarse.approximation;
-        precision_bits=route["fine_precision_bits"],
-        target_bits=route["fine_target_bits"],
-        maximum_iterations=route["fine_maximum_iterations"],
-        maximum_residual_evaluations=
-            route["fine_maximum_residual_evaluations"],
-        initial_damping=initial_damping,
-        progress=slot_progress)
-    if fine.status != :CONVERGED
-        return _slot_checkpoint_document(
-            run, validated, row, coarse, fine,
-            _empty_exactification("NOT_RUN"),
-            "FINE_NUMERICAL_MISS")
-    end
-
-    schedule = Tuple{Int,Int}[
-        (entry[1], entry[2]) for entry in route["recognition_schedule"]]
-    reconstruction = try
-        exactifier(
-            row.branch, fine.approximation;
-            precision_bits=route["fine_precision_bits"],
-            enclosure_radius=ldexp(
-                one(BigFloat),
-                route["recognition_enclosure_radius_power_of_two"]),
-            recognition_schedule=schedule,
-            source_branch=row.branch_key,
-            progress=slot_progress)
-    catch error
-        error isa Exactification.SeedExactificationRejected &&
-            error.reason in (:RECOGNITION_MISS, :EXACT_SOURCE_REJECTED) ||
-            rethrow()
-        return _slot_checkpoint_document(
-            run, validated, row, coarse, fine,
-            _empty_exactification(String(error.reason)),
-            "EXACTIFICATION_REJECTED")
-    end
-    producer = validated.proposal["body"]["producer"]
-    artifact = InvariantArtifact.build_exact_invariant_artifact(
-        reconstruction.invariants;
-        pairing_parameter=row.branch.pairing_parameter,
-        ansatz_key=ansatz_key_builder(run, row),
-        producer_kind=producer["producer_kind"],
-        producer_ruleset=producer["producer_ruleset"])
-    _slot_checkpoint_document(
-        run, validated, row, coarse, fine,
-        _successful_exactification(reconstruction, artifact, row.branch),
-        "EXACT_INVARIANT_RECONSTRUCTED")
-end
-
-"""Evaluate one complete slot; unexpected failures leave no checkpoint."""
-function evaluate_seed_slot_checkpoint(
-        run, plan, target, proposal, global_ordinal;
-        code_identity, progress=nothing)
-    validated = _validated_inputs(plan, target, proposal)
-    _validate_seed_evaluation_run(run, validated, code_identity)
-    _evaluate_seed_slot_checkpoint(
-        run, validated, global_ordinal; progress=progress)
-end
-
-"""Evaluate one slot after the caller has independently validated its inputs."""
-function evaluate_validated_seed_slot_checkpoint(
-        run, validated, global_ordinal; progress=nothing,
-        ansatz_key_builder=_ansatz_key)
-    _evaluate_seed_slot_checkpoint(
-        run, validated, global_ordinal;
-        progress=progress, ansatz_key_builder=ansatz_key_builder)
 end
 
 function _validate_exactification(
@@ -846,21 +499,7 @@ function _validate_seed_slot_checkpoint(
     (document=document, row=row)
 end
 
-"""Validate one checkpoint body under independently validated exact inputs."""
-function validate_validated_seed_slot_body(
-        body, run, validated; ansatz_key_builder=_ansatz_key)
-    body isa AbstractDict || reject("seed slot checkpoint body must be an object")
-    checkpoint = Dict{String,Any}(
-        "schema" => CHECKPOINT_SCHEMA,
-        "checkpoint_id" => _content_id(
-            CHECKPOINT_ID_PREFIX, _CHECKPOINT_DOMAIN, body),
-        "body" => body)
-    _validate_seed_slot_checkpoint(
-        checkpoint, run, validated;
-        ansatz_key_builder=ansatz_key_builder)
-end
-
-"""Deeply reopen one local completed slot before it can be skipped."""
+"""Recheck one recorded slot without evaluating or recovering a missing slot."""
 function validate_seed_slot_checkpoint(
         document, run, plan, target, proposal; code_identity)
     validated = _validated_inputs(plan, target, proposal)
@@ -881,40 +520,6 @@ function _load_canonical(path)
         reject("local checkpoint is not canonical exact JSON: " *
             sprint(showerror, error))
     end
-end
-
-function _atomic_write_checkpoint(path, document)
-    selected = abspath(String(path))
-    parent = dirname(selected)
-    isdir(parent) && !islink(parent) ||
-        reject("checkpoint parent must be a real directory")
-    ispath(selected) && reject("checkpoint final path already exists")
-    raw = _canonical_bytes(document)
-    temporary = selected * ".partial-$(getpid())-$(time_ns())"
-    handle = try
-        Base.Filesystem.open(
-            temporary,
-            Base.JL_O_WRONLY | Base.JL_O_CREAT | Base.JL_O_EXCL |
-                Base.JL_O_CLOEXEC | Base.JL_O_NOFOLLOW,
-            0o600)
-    catch error
-        reject("checkpoint staging file could not be created: " *
-            sprint(showerror, error))
-    end
-    renamed = false
-    try
-        isfile(handle) || reject("checkpoint staging output is not regular")
-        write(handle, raw)
-        flush(handle)
-        close(handle)
-        mv(temporary, selected; force=false)
-        renamed = true
-    finally
-        isopen(handle) && close(handle)
-        renamed || rm(temporary; force=true)
-    end
-    read(selected) == raw || reject("checkpoint changed after atomic rename")
-    raw
 end
 
 function _path_contains(parent, child)
@@ -985,13 +590,6 @@ function _emit_progress(
     nothing
 end
 
-function _emit_campaign_progress(progress, state, completed, total, started_ns;
-        coordinate=nothing)
-    _emit_progress(
-        progress, "CYCLIC_NEAR_GROUP_SEED_SLOT_CAMPAIGN", state,
-        completed, total, started_ns; coordinate=coordinate)
-end
-
 function _validate_slot_directory(slots_path, expected_names)
     names = try
         readdir(slots_path)
@@ -1011,158 +609,6 @@ function _validate_slot_directory(slots_path, expected_names)
         end
     end
     nothing
-end
-
-function _summary(run, checkpoints, reused, newly_evaluated, denominator)
-    states = Dict{String,Int}(state => 0 for state in _TERMINAL_STATES)
-    coordinate_keys = Set{String}()
-    total_evaluations = 0
-    for checkpoint in checkpoints
-        body = checkpoint["body"]
-        states[body["terminal_state"]] += 1
-        total_evaluations += body["total_residual_evaluations"]
-        key = body["exactification"]["exact_invariant_coordinate_key"]
-        key === nothing || push!(coordinate_keys, key)
-    end
-    completed = length(checkpoints)
-    Dict{String,Any}(
-        "schema" => "cyclic-near-group-seed-evaluation-summary@v1-candidate",
-        "run_id" => run["run_id"],
-        "proposal_id" => run["body"]["proposal_id"],
-        "arm" => run["body"]["arm"],
-        "slot_denominator" => denominator,
-        "completed_slot_count" => completed,
-        "pending_slot_count" => denominator - completed,
-        "reused_completed_slot_count" => reused,
-        "newly_evaluated_slot_count" => newly_evaluated,
-        "terminal_state_counts" => states,
-        "total_residual_evaluations" => total_evaluations,
-        "exact_invariant_occurrence_count" =>
-            states["EXACT_INVARIANT_RECONSTRUCTED"],
-        "distinct_exact_invariant_coordinate_key_count" =>
-            length(coordinate_keys),
-        "coordinate_keys_are_category_identities" => false,
-        "complete_seed_to_exact_slot_denominator" => completed == denominator,
-        "complete_f_compilation_executed" => false,
-        "general_matrix_pentagon_verification_executed" => false,
-        "partial_numerical_state_reused" => false,
-        "published_or_database_artifact_used_as_resume_input" => false,
-        "unsuccessful_slot_has_negative_meaning" => false,
-        "scientific_authority" => false,
-        "category_validity_authority" => false,
-        "category_identity_authority" => false,
-        "negative_authority" => false,
-        "equivalence_authority" => false,
-        "external_comparison_authority" => false,
-        "novelty_authority" => false,
-        "proposal_method_advantage_authority" => false,
-        "permanent_proposer_share_authority" => false,
-        "release_authority" => false,
-        "writer_authority" => false,
-        "product_authority" => false,
-    )
-end
-
-function _continue_evaluation(
-        output, run, plan, target, proposal;
-        code_identity, maximum_new_slots, progress)
-    maximum_new = _machine_nonnegative(
-        maximum_new_slots, "maximum new operational slots")
-    validated = _validated_inputs(plan, target, proposal)
-    _validate_seed_evaluation_run(run, validated, code_identity)
-    rows = _slot_rows(validated)
-    slots_path = joinpath(output, _SLOTS_DIRECTORY)
-    isdir(slots_path) && !islink(slots_path) ||
-        reject("slot directory is unavailable")
-    expected_names = Set(_checkpoint_name(row) for row in rows)
-    _validate_slot_directory(slots_path, expected_names)
-    checkpoints = Dict{String,Any}[]
-    missing = NamedTuple[]
-    reused = 0
-    for row in rows
-        path = joinpath(slots_path, _checkpoint_name(row))
-        if isfile(path)
-            checkpoint = _load_canonical(path)
-            validated_checkpoint = _validate_seed_slot_checkpoint(
-                checkpoint, run, validated)
-            validated_checkpoint.row.global_ordinal == row.global_ordinal ||
-                reject("checkpoint filename and slot ordinal disagree")
-            push!(checkpoints, validated_checkpoint.document)
-            reused += 1
-        else
-            push!(missing, row)
-        end
-    end
-    started_ns = time_ns()
-    _emit_campaign_progress(
-        progress, "STARTED", reused, length(rows), started_ns)
-    newly_evaluated = 0
-    for row in missing
-        newly_evaluated >= maximum_new && break
-        checkpoint = _evaluate_seed_slot_checkpoint(
-            run, validated, row.global_ordinal; progress=progress)
-        _validate_seed_slot_checkpoint(checkpoint, run, validated)
-        path = joinpath(slots_path, _checkpoint_name(row))
-        _atomic_write_checkpoint(path, checkpoint)
-        reopened = _load_canonical(path)
-        _validate_seed_slot_checkpoint(reopened, run, validated)
-        push!(checkpoints, reopened)
-        newly_evaluated += 1
-        _emit_campaign_progress(
-            progress, "OBSERVED", reused + newly_evaluated, length(rows),
-            started_ns; coordinate=(row.branch_key, row.slot_ordinal))
-    end
-    sort!(checkpoints; by=document -> document["body"]["global_ordinal"])
-    _emit_campaign_progress(
-        progress, "RETURNED", length(checkpoints), length(rows), started_ns)
-    _summary(run, checkpoints, reused, newly_evaluated, length(rows))
-end
-
-"""Create a fresh external work root and evaluate a bounded slot prefix."""
-function start_seed_evaluation(
-        output, plan, target, proposal;
-        repository_root, code_identity,
-        maximum_new_slots=typemax(Int), progress=nothing)
-    selected = guard_external_work_root(
-        repository_root, output; must_exist=false)
-    run = build_seed_evaluation_run(
-        plan, target, proposal; code_identity=code_identity)
-    try
-        mkdir(selected)
-        mkdir(joinpath(selected, _SLOTS_DIRECTORY))
-    catch error
-        reject("fresh seed evaluation root could not be created: " *
-            sprint(showerror, error))
-    end
-    InvariantArtifact._write_canonical_document(
-        joinpath(selected, _RUN_FILE), run)
-    summary = _continue_evaluation(
-        selected, run, plan, target, proposal;
-        code_identity=code_identity,
-        maximum_new_slots=maximum_new_slots,
-        progress=progress)
-    (run=run, summary=summary)
-end
-
-"""Reuse only deeply revalidated complete slots in one identical local run."""
-function resume_seed_evaluation(
-        output, plan, target, proposal;
-        repository_root, code_identity,
-        maximum_new_slots=typemax(Int), progress=nothing)
-    selected = guard_external_work_root(
-        repository_root, output; must_exist=true)
-    names = Set(readdir(selected))
-    names == Set([_RUN_FILE, _SLOTS_DIRECTORY]) ||
-        reject("resume root topology changed")
-    run = _load_canonical(joinpath(selected, _RUN_FILE))
-    validate_seed_evaluation_run(
-        run, plan, target, proposal; code_identity=code_identity)
-    summary = _continue_evaluation(
-        selected, run, plan, target, proposal;
-        code_identity=code_identity,
-        maximum_new_slots=maximum_new_slots,
-        progress=progress)
-    (run=run, summary=summary)
 end
 
 """Reopen a complete run for downstream consumption under the current checker.

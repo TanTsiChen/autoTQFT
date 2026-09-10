@@ -137,10 +137,11 @@ enumeration closure.
    selected Z5 partition and cyclic historical consumers are real obligations.
    The old seed-survivor compiler and inventory clusters are now removed
    after all ten complete source/F byte joins and the entire 48-slot historical
-   read. Next separate the obsolete fixed Z5 seed startup/resume/dispatch
-   producer from its historical reader and common exact methods. Retain
-   arbitrary/invalid-input controls and all historical failures and duplicates;
-   do not extend that cut to current whole-ring recovery. Neither
+   read. The fixed Z5 seed startup/resume/dispatch producer is also removed;
+   its historical reader and common exact methods remain. Continue whole-consumer
+   cuts of obsolete proposal/calibration producers and the wider claim-scoped
+   corpus, retaining arbitrary-input controls, historical failures and duplicates.
+   Current whole-ring recovery is not part of these fixed-trial cuts. Neither
    reachability nor source count alone authorizes removal.
 
    The causal braided/cohort chain is not an unused wrapper: it still consumes

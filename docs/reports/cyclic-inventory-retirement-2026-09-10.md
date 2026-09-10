@@ -1,4 +1,4 @@
-# Cyclic survivor-inventory producer retirement
+# Cyclic inventory and fixed-evaluation producer retirement
 
 ## Boundary
 
@@ -57,10 +57,58 @@ Work key `cyclic-inventory-cut-ZZ4Jqgsa` retains the fixed candidate and
 complete comparison logs; the baseline is recoverable from `85091e5c`.
 The worker and watcher have ended.
 
+## Fixed-evaluation producer follow-up
+
+Baseline `c7380c7e`; tracked four-file patch
+`ec95230102530289be9050f2e4dc39092a99dd57756c0a8e3e6f95b90d108432`.
+The closed fixed Z5 calibration no longer has a startup, resume, slot-execution
+or repository-identity producer, nor its dedicated CLI. Remove 22 producer
+functions while retaining all 27 reader function bodies byte-for-byte.
+The mathematical source, target, Cuntz, numerical/exactification, proposal and
+experiment-input owners are unchanged. Current whole-ring recovery is not
+part of this cut. There is no replacement pipeline or Python wrapper.
+
+The retained test now reads two actual historical records and their original
+run, emitted through the existing canonical document writer. The 16,126-byte
+fixture has SHA-256
+`c14816de4c50ef939d8822d62287c013f90543d23b5e4e22a0e789433aaf6532`;
+its historical runtime/source identity never binds today's code. The test
+constructs the full synthetic 48-slot reader denominator, including duplicate
+exact occurrences and numerical misses. Missing, wrong-slot, off-plan,
+authority-forged and mathematically false source records reject, including
+rebound content IDs. Failed observation is inert and original bytes survive.
+Retired numerical execution tests are not represented as remaining reader tests.
+
+All 55 AST comparisons pass, independently backed by exact byte comparison of
+every retained function body. The first local AST comparator mistakenly retained
+line numbers inside regex macros; its corrected comparison removes only line
+metadata. No reader function changed to satisfy it.
+
+| Qualification | Wall time | Maximum RSS |
+| --- | ---: | ---: |
+| Original evaluation controls, 63 checks | 29.77 s | 1,925,857,280 B |
+| Original complete 48-slot reader, 254 checks | 145.40 s | 1,728,708,608 B |
+| Retained reader, 28 controls | 21.37 s | 1,758,003,200 B |
+| Post-cut complete 48-slot reader, 254 checks | 140.33 s | 1,725,759,488 B |
+| Ten complete historical positive parents, no subprocess | 1.28 s | 42,565,632 B |
+| Historical reader adverse controls | 22.23 s | 1,864,024,064 B |
+| Ordinary G0/G1 | 269.99 s | 2,888,548,352 B |
+
+All listed runs pass with zero swaps. The complete original 48-slot comparison
+again preserves all 25 misses, 23 exact occurrences, ten coordinate groups,
+39,834 residual evaluations and every original source/checkpoint/inventory byte.
+Numerical misses remain nonresults. This is a physical contraction, not a
+claimed runtime improvement. Work key `cyclic-seed-reader-rtFFUSmA` retains
+the original failure, corrected audit, frozen candidate and full comparisons.
+All 1,151 current prototype/scripts files, including the canonically regenerated
+fixture, match that candidate. The worker and passive watcher have ended.
+
 ## Remaining scope
 
-Inventory is 704 executables / 277,662 lines: 141 live-core / 43,607 and
-563 claim-scoped / 234,055. Whole-repository 300-source / 120,000-line
-ceilings remain unmet. Audit remaining operational seed producers separately
-from their exact methods and completed readers. No generic C7, selected Z5
-partition, all-R4 census, new model advantage or release is claimed here.
+This follow-up removes one executable and 791 net source lines; its one new
+data fixture replaces dependence on a retired producer inside tests. Inventory
+is 703 executables / 276,901 lines: 141 live-core / 43,615 and 562 claim-scoped /
+233,286. Whole-repository 300-source / 120,000-line ceilings remain unmet.
+Continue whole-consumer contraction of obsolete operational producers,
+separately from their exact methods and completed readers. No generic C7,
+selected Z5 partition, all-R4 census, new model advantage or release is claimed.

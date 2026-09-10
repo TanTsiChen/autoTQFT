@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **704 executable sources / 277,692 lines**:
-141 live-core / 43,615 lines and 563 claim-scoped / 234,077 lines. The public
+The current physical inventory is **703 executable sources / 276,901 lines**:
+141 live-core / 43,615 lines and 562 claim-scoped / 233,286 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
@@ -74,6 +74,14 @@ slots, 25 numerical misses, 23 exact occurrences, 10 coordinate groups and ten
 complete positive parents retain their original bytes. Native 63-control
 and historical-reader checks pass; ordinary G0/G1 passes in 258.83 seconds,
 maximum RSS 3,106,390,016 B and zero swaps. The worker and watcher have ended.
+The subsequent fixed Z5 evaluation cut removes its 22 production functions
+and dedicated CLI, retaining all 27 reader function bodies unchanged. Its
+28 current reader controls, complete before/after 48-slot comparisons and all
+ten historical positive category reads pass with original bytes unchanged.
+The same report records this further one-executable / 791-line contraction;
+numerical/exact methods and current whole-ring recovery remain unchanged.
+Ordinary G0/G1 passes in 269.99 seconds, maximum RSS 2,888,548,352 B and zero
+swaps. All 1,151 prototype/scripts files match the frozen candidate.
 The 300-source / 120,000-line ceilings
 remain unmet, including the independently owned full-chain additions.
 

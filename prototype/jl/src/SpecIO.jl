@@ -471,12 +471,13 @@ end
     if tracker.completed >= tracker.next_check
         try
             now = time_ns()
-            if (now - tracker.last_report_ns >=
-                    _EQUATION_PROGRESS_MIN_INTERVAL_NS ||
-                    tracker.completed == tracker.total)
+            timed = now - tracker.last_report_ns >=
+                _EQUATION_PROGRESS_MIN_INTERVAL_NS
+            if timed || tracker.completed == tracker.total
                 _emit_equation_progress(
                     tracker, "OBSERVED";
                     coordinate = coordinate, orientation = orientation,
+                    observation_paced = timed,
                     details...)
             end
         catch

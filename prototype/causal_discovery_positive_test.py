@@ -1,13 +1,23 @@
-"""Focused real and adversarial checks for causal discovery positive v1."""
+"""Complete source-blind F-attempt control and shared campaign fixtures.
+
+The general attempt owner supplies completion, batch verification and physical
+reopening directly. The retired F-only discovery envelope is not a current API.
+Braided discovery retains its distinct positive-parent and stopping semantics.
+"""
 
 import copy
+import hashlib
 import json
 import os
 import subprocess
 import tempfile
+from unittest.mock import patch
 
-import causal_discovery_positive as POSITIVE
+import canonical_identity as CI
+import discovery_candidate_context as DISCOVERY_CONTEXT
 import discovery_campaign as CAMPAIGN
+import solver_verifier_causal_category_attempt as ATTEMPT
+import solver_verifier_contract as CONTRACT
 import theory_candidate as CANDIDATE
 
 
@@ -69,183 +79,105 @@ def _campaign(root, stem, payload, *, profile="fusion_category",
     return path
 
 
-def _remint(document):
-    changed = copy.deepcopy(document)
-    changed["result_id"] = POSITIVE._result_id(changed["body"])
-    return changed
-
-
 def _must_fail(action):
     try:
         action()
-    except (POSITIVE.CausalDiscoveryPositiveRejected, ValueError):
+    except ATTEMPT.CausalCategoryAttemptRejected:
         return
-    raise AssertionError("off-contract causal discovery result was accepted")
+    raise AssertionError("off-contract complete F attempt was accepted")
 
 
 def main():
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
-        print(
-            "causal_discovery_positive_test: runtime unavailable; "
-            "no scientific verdict")
+        print("causal_discovery_positive_test: runtime unavailable; no scientific verdict")
         return
     with tempfile.TemporaryDirectory(
             prefix="autotqft-causal-discovery-positive-") as root:
         campaign_path = _campaign(root, "vec-z2", _vec_z2())
-        output = os.path.join(root, "output")
+        context = DISCOVERY_CONTEXT.load(campaign_path, root=root, repo=REPO)
         hostile = dict(os.environ)
         forbidden = CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT
         for name in forbidden:
             hostile[name] = os.path.join(root, "external-answer-key", name)
-
-        original_supervise = POSITIVE.ATTEMPT.supervise_scalar_fusion
-        original_verify_one = (
-            POSITIVE.ATTEMPT.CompletedCausalCategoryAttempt.verify_one)
-        original_batch = POSITIVE.ATTEMPT.LOCAL_BATCH.execute_primary_batch
-        original_open_state = POSITIVE.ATTEMPT._open_completed_attempt_state
-        observations = []
-        complete_archive_reopens = []
-
-        def observed_supervise(*arguments, **keywords):
-            assert not (forbidden & set(keywords["environment"]))
-            observations.append("supervise")
-            return original_supervise(*arguments, **keywords)
+        environment = CAMPAIGN.source_blind_environment(
+            context["campaign"], hostile, root=root, repo=REPO)
+        assert not (forbidden & set(environment))
+        raw = context["payload_raw"]
+        assert CI.loads_exact_json(raw.decode("utf-8")) == _vec_z2()
+        digest = hashlib.sha256(raw).hexdigest()
+        reference = CONTRACT.artifact_reference(
+            "causal-discovery-input-sha256-" + digest,
+            "complete-exact-n-presentation@v1", raw)
+        base = os.path.join(root, "output", "causal_attempts")
 
         def forbidden_verify_one(*_arguments, **_keywords):
-            raise AssertionError("agent causal route used per-proposal verifier")
+            raise AssertionError("complete F control used a per-proposal verifier")
 
-        def observed_batch(*arguments, **keywords):
-            observations.append(("batch", len(arguments[0])))
-            return original_batch(*arguments, **keywords)
-
-        def observed_open_state(*arguments, **keywords):
-            complete_archive_reopens.append(arguments[1:])
-            return original_open_state(*arguments, **keywords)
-
-        POSITIVE.ATTEMPT.supervise_scalar_fusion = observed_supervise
-        POSITIVE.ATTEMPT.CompletedCausalCategoryAttempt.verify_one = (
-            forbidden_verify_one)
-        POSITIVE.ATTEMPT.LOCAL_BATCH.execute_primary_batch = observed_batch
-        POSITIVE.ATTEMPT._open_completed_attempt_state = observed_open_state
-        try:
-            result = POSITIVE.run(
-                campaign_path, root=root, output_dir=output, repo=REPO,
-                environment=hostile)
-        finally:
-            POSITIVE.ATTEMPT.supervise_scalar_fusion = original_supervise
-            POSITIVE.ATTEMPT.CompletedCausalCategoryAttempt.verify_one = (
-                original_verify_one)
-            POSITIVE.ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_batch
-            POSITIVE.ATTEMPT._open_completed_attempt_state = original_open_state
-        assert observations[0] == "supervise"
-        assert observations[1:] == [("batch", len(
-            result["body"]["attempt"]["proposal_ids"]))]
-        # Terminal publication, public verification and persisted-result
-        # validation are three distinct physical transactions.
-        assert len(complete_archive_reopens) == 3, complete_archive_reopens
-        assert result["body"]["outcome"] == "VERIFIED_POSITIVE"
-        attempt = result["body"]["attempt"]
-        assert attempt["proposal_ids"]
-        assert len(attempt["verification_rows"]) == len(
-            attempt["proposal_ids"])
-        assert attempt["batch_verifier_process_count"] == 1
+        with patch.object(ATTEMPT.CompletedCausalCategoryAttempt, "verify_one",
+                          forbidden_verify_one), \
+                patch.object(ATTEMPT.LOCAL_BATCH, "execute_primary_batch",
+                             wraps=ATTEMPT.LOCAL_BATCH.execute_primary_batch) as batch, \
+                patch.object(ATTEMPT, "_open_completed_attempt_state",
+                             wraps=ATTEMPT._open_completed_attempt_state) as opened:
+            attempt = ATTEMPT.supervise_scalar_fusion(
+                reference, raw, base_directory=base,
+                attempt_nonce="agent-causal-fusion-" + digest[:24],
+                invocation_ordinal=1, environment=environment,
+                source_mode="source_blind_discovery")
+            verifications = tuple(attempt.verify_many(environment=environment))
+            raw_by_id, summary = ATTEMPT.summarize_verified_attempt(
+                attempt, verifications, "fusion")
+        assert opened.call_count == 2  # Publication and fresh verification.
+        assert batch.call_count == 1
+        assert len(batch.call_args.args[0]) == len(verifications) == 2
+        assert len(summary["verification_rows"]) == len(attempt.proposal_ids) == 2
+        assert all(row.receipt["body"]["outcome"] == "PROVED"
+                   for row in verifications)
         assert all(
             row["receipt"]["body"]["verification_route_profile"] ==
                 "shared-process-local-batch-exact-scalar-closed-object@v1"
-            for row in attempt["verification_rows"])
-        assert all(
-            row["receipt"]["body"]["solver_invoked"] is False
-            for row in attempt["verification_rows"])
-        assert result["body"][
-            "independent_replay_carried_by_this_result"] is False
-        assert all(result["body"][field] is False
-                   for field in POSITIVE._FALSE_AUTHORITIES)
-        archive_reopens = []
+            and row["receipt"]["body"]["solver_invoked"] is False
+            for row in summary["verification_rows"])
+        assert all(getattr(attempt, field) is False for field in (
+            "scientific_authority", "causal_invocation_provenance_authority",
+            "release_authority", "writer_authority", "product_authority"))
+        specs = [CI.loads_exact_json(raw_by_id[key].decode("utf-8"))
+                 for key in attempt.proposal_ids]
+        assert all(spec["N"] == _vec_z2()["N"] and not spec["R"]
+                   and len(spec["F"]) == 1 for spec in specs)
+        assert {tuple(spec["F"]["x|x|x|x|1|1"]["rat"])
+                for spec in specs} == {(1, 1), (-1, 1)}
 
-        def forbidden_immediate_reopen(*_arguments, **_keywords):
-            raise AssertionError(
-                "immediate result checking reopened the completed archive")
+        def forbidden_read_work(*_arguments, **_keywords):
+            raise AssertionError("recorded F read ran algebra or accessed current source")
 
-        POSITIVE.ATTEMPT._open_completed_attempt_state = (
-            forbidden_immediate_reopen)
-        try:
-            POSITIVE.validate_immediate_run_output(
-                result, campaign_path, root=root,
-                result_root=output, repo=REPO)
-        finally:
-            POSITIVE.ATTEMPT._open_completed_attempt_state = original_open_state
-
-        def observed_persisted_reopen(*arguments, **keywords):
-            archive_reopens.append(arguments[1:])
-            return original_open_state(*arguments, **keywords)
-
-        POSITIVE.ATTEMPT._open_completed_attempt_state = (
-            observed_persisted_reopen)
-        try:
-            POSITIVE.validate_result(
-                result, campaign_path, root=root,
-                result_root=output, repo=REPO)
-        finally:
-            POSITIVE.ATTEMPT._open_completed_attempt_state = original_open_state
-        assert len(archive_reopens) == 1
-
-        swapped = copy.deepcopy(result)
-        swapped["body"]["attempt"]["verification_rows"] = list(reversed(
-            swapped["body"]["attempt"]["verification_rows"]))
-        _must_fail(lambda: POSITIVE.validate_result(
-            _remint(swapped), campaign_path, root=root,
-            result_root=output, repo=REPO))
-
-        omitted = copy.deepcopy(result)
-        omitted["body"]["attempt"]["verification_rows"].pop()
-        _must_fail(lambda: POSITIVE.validate_result(
-            _remint(omitted), campaign_path, root=root,
-            result_root=output, repo=REPO))
-
-        escalated = copy.deepcopy(result)
-        escalated["body"]["novelty_authority"] = True
-        _must_fail(lambda: POSITIVE.validate_result(
-            _remint(escalated), campaign_path, root=root,
-            result_root=output, repo=REPO))
-
-        selected = copy.deepcopy(result)
-        selected["body"]["selected"]["verification_ordinal"] = len(
-            selected["body"]["attempt"]["verification_rows"])
-        _must_fail(lambda: POSITIVE.validate_result(
-            _remint(selected), campaign_path, root=root,
-            result_root=output, repo=REPO))
-
-        spec_path = os.path.join(output, POSITIVE.OUTPUT_SPEC_FILE)
-        raw = open(spec_path, "rb").read()
-        with open(spec_path, "wb") as handle:
-            handle.write(raw + b"\n")
-        try:
-            _must_fail(lambda: POSITIVE.validate_result(
-                result, campaign_path, root=root,
-                result_root=output, repo=REPO))
-        finally:
-            with open(spec_path, "wb") as handle:
-                handle.write(raw)
-
-        unsupported_path = _campaign(
-            root, "claimed", _vec_z2(), kind="claimed_exact_presentation")
-        unsupported_output = os.path.join(root, "unsupported")
-        unsupported = POSITIVE.run(
-            unsupported_path, root=root, output_dir=unsupported_output,
-            repo=REPO, environment=hostile)
-        assert unsupported["body"]["outcome"] == "UNRESOLVED"
-        assert unsupported["body"]["attempt"] is None
-        assert not os.path.exists(os.path.join(
-            unsupported_output, POSITIVE.ATTEMPT_DIRECTORY))
+        with patch.object(subprocess, "Popen", forbidden_read_work), \
+                patch.object(ATTEMPT, "_producer_components", forbidden_read_work), \
+                patch.object(ATTEMPT, "_open_completed_attempt_state",
+                             wraps=ATTEMPT._open_completed_attempt_state) as opened:
+            state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, "fusion")
+        assert opened.call_count == 1 and reopened == raw_by_id
+        assert state["terminal"] == attempt.terminal
+        for field, value in (
+                ("verification_rows", list(reversed(summary["verification_rows"]))),
+                ("verification_rows", summary["verification_rows"][:-1]),
+                ("proposal_ids", list(reversed(summary["proposal_ids"]))),
+                ("all_archived_proposals_locally_verified", False),
+                ("role", "braiding")):
+            changed = copy.deepcopy(summary)
+            changed[field] = value
+            _must_fail(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, "fusion"))
+        _must_fail(lambda: ATTEMPT.summarize_verified_attempt(
+            attempt, reversed(verifications), "fusion"))
+        _must_fail(lambda: ATTEMPT.summarize_verified_attempt(
+            attempt, verifications[:-1], "fusion"))
 
     print(
-        "causal_discovery_positive_test: source-blind complete-batch archive "
-        "and one-process local verification with exactly three complete "
-        "archive reopens plus action-local/no-reopen "
-        "checking PASS; independent replay, "
-        "identity, novelty, admission, release, writer, and product authority "
-        "remain false")
+        "causal_discovery_positive_test: direct source-blind completion of both "
+        "Vec(Z2) F presentations, full one-process verification, ordered complete "
+        "recording and no-algebra physical reopening PASS; no braiding, census, "
+        "independence, identity or novelty claim")
 
 
 if __name__ == "__main__":

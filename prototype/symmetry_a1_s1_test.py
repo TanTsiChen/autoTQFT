@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 
@@ -63,7 +64,63 @@ def _identity_binding(path, identity, storage):
     }
 
 
+def _exercise_historical_run():
+    """Recorded implementation bytes are not current-attempt resume pins."""
+    repo = os.path.dirname(HERE)
+    root = os.path.join(repo, CAMPAIGN.RELEASE_ROOT_RELATIVE)
+    with patch.object(A1, "validate_artifact", side_effect=AssertionError(
+            "recorded reading must not reconstruct a category")):
+        run, artifacts, replay = CAMPAIGN.load_evidence(
+            root, fresh_validate_members=False)
+    assert [row["level"] for row in run["parameter_points"]] == [1, 2, 3, 4]
+    assert len(artifacts) == 4 and replay["run"] == run
+    CAMPAIGN._validate_historical_implementation(repo, run)
+    recorded = {row["file"] for row in run["implementation"]["files"]}
+    rejects(lambda: CAMPAIGN._validate_run(
+        run, expected_implementation_files=(*recorded, "future/control.py")),
+        "historical inventory reused as a current attempt")
+    with patch.object(CAMPAIGN, "_IMPLEMENTATION_FILES", (
+            "future/unrelated-control.py",)):
+        assert CAMPAIGN.load_evidence(
+            root, fresh_validate_members=False)[0] == run
+        CAMPAIGN._validate_historical_implementation(repo, run)
+
+    def remint(rows):
+        changed = copy.deepcopy(run)
+        changed["implementation"] = {
+            "files": rows,
+            "file_set_sha256": hashlib.sha256(
+                CI.canonical_bytes(rows)).hexdigest(),
+        }
+        return changed
+
+    rows = run["implementation"]["files"]
+    for invalid in ([], rows[::-1], rows + [rows[-1]], rows[1:]):
+        rejects(lambda: CAMPAIGN._validate_run(remint(invalid)),
+                "empty, reordered, duplicated or manifest-less inventory")
+    rejects(lambda: CAMPAIGN._validate_run(
+        remint(rows[:-1]), expected_implementation_files=recorded),
+        "omitted dependency in a freshly bound attempt")
+    for path in ("/absolute", "../escape", "a//b", "a/./b", "a\\b", "a\0b"):
+        changed = copy.deepcopy(rows)
+        changed[0]["file"] = path
+        rejects(lambda: CAMPAIGN._validate_run(remint(changed)),
+                "nonportable recorded source path")
+    changed = copy.deepcopy(rows)
+    changed[-1]["sha256"] = "0" * 64
+    rejects(lambda: CAMPAIGN._validate_historical_implementation(
+        repo, remint(changed)), "changed historically committed source bytes")
+    changed = copy.deepcopy(run)
+    changed["code_snapshot"] = "0" * 40
+    rejects(lambda: CAMPAIGN._validate_historical_implementation(repo, changed),
+            "unavailable producing commit")
+    changed = copy.deepcopy(run)
+    changed["implementation"]["file_set_sha256"] = "0" * 64
+    rejects(lambda: CAMPAIGN._validate_run(changed), "stale inventory digest")
+
+
 def main():
+    _exercise_historical_run()
     schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     manifest = A1.load_manifest(MANIFEST_PATH)
@@ -263,7 +320,9 @@ def main():
     # and family replay were genuinely reconstructed and checked immediately
     # above.
     implementation_rows = [
-        {"file": relative, "sha256": "0" * 64}
+        {"file": relative, "sha256": (
+            hashlib.sha256(CI.canonical_bytes(manifest)).hexdigest()
+            if relative == CAMPAIGN.MANIFEST_RELATIVE else "0" * 64)}
         for relative in sorted(CAMPAIGN._IMPLEMENTATION_FILES)]
     run_document = {
         "schema": CAMPAIGN.RUN_SCHEMA,

@@ -164,10 +164,14 @@ places, but the adaptive loop above is not connected to the current worker:
 
 The subsequent C connection supplies host-headroom admission, job reservations
 and measured resource observations. The optional D policy adds solver-specific
-estimates and window growth within a granted allocation. A measured-cost loop
-that chooses scientific sizes from current host resources is still pending;
-neither connection makes that choice automatically. Reuse these mechanisms and
-package estimators before adding another resource framework. The same ownership
+estimates and window growth within a granted allocation. The resource preview now combines explicit local ceilings with C's numeric
+headroom/reservation view, then preflights every requested size through the
+existing first-round owner. The original size list and every refusal remain;
+a fresh proposed policy can be prepared and submitted through C. See the
+[resource preflight](first-round-numerical-protocol.md#resource-informed-size-preflight).
+Whole-path cost calibration, autonomous scientific shape selection and
+scaling-adequacy assessment remain pending. Reuse these mechanisms and package
+estimators before adding another resource framework. The same ownership
 supports DMRG later; no adaptive DMRG runner is connected.
 
 ## Numerical execution and scheduling
@@ -358,6 +362,15 @@ The deterministic first-round driver writes a computation completion record
 without initial analysis. Collection checks the complete original output,
 including the producer ledger and arrays, and retains it unchanged inside a
 fresh blind analysis run. `study_handoff` checks both records and their joins.
+The analysis execution record must agree with the original result's request,
+collection binding and terminal state. New collections also retain the original
+C request bytes as a private operational file and bind them in
+`source-computation.json`; reopening checks the job identity through that
+request. Only its binding enters blind history, not the request's source or
+runtime catalogue. Historical collections without the request copy retain
+their existing checks and readable bytes; they do not acquire independent
+job-ID verification. A fresh collection of an old completed job can retain its
+original request without recomputing or rewriting the old study.
 Only a frozen analysis can enter comparison. Operational success with no
 feasible numerical attempts cannot manufacture that analysis.
 
@@ -470,8 +483,11 @@ the role never relabels a partial frame as a complete spectrum. See the
 [pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
 Infinite-space projection, code authoring, controlled scaling,
 TEE, modular and chiral measurements need separately qualified numerical
-capabilities. The registered iterative route does not yet establish lowest-index
-or full multiplicity coverage, even when its block-stability checks pass.
+capabilities. The iterative route retains per-prefix subspace, exterior and
+interval-count evidence. Its adaptive fallback and count budgets are owned by
+the [D solver contract](first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence).
+Applicable exact interval counts plus numerical subspace checks do not imply
+coverage of every returned index or an exact ground-state degeneracy.
 
 The actual CLI composition control checks fresh skills/context, denial of
 other-role and filesystem tools, catalogue traversal and indirect-reference

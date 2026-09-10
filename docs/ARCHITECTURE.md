@@ -103,7 +103,10 @@ numerical results, lattice revisions and category verification distinct.
 spectral probe allocation, conditional measurement prerequisites and the
 separation of implementation smoke sizes from explicitly requested spectrum
 sizes. Unfulfilled scientific sizes survive budget filtering; smoke data do
-not enter its automatic spectrum series. The module also owns the
+not enter its automatic spectrum series. Size comparison retains oriented
+uniform-growth and fixed-transverse-extent families, parity, missing prefix
+observations and method-specific error scope. Geometric grouping supplies no
+Hamiltonian symmetry or scaling-adequacy claim. The module also owns the
 standalone driver through that same worker. `first_round_observables` owns
 finite reference onsite projections, pair correlations and ordinary EE/ES,
 including physical region ordering and fermionic grading. These modules read
@@ -122,15 +125,32 @@ typed submit/inspect/control/collect tools. Its local receipt is separate from
 physical inputs and is not a model resource. The compute-only driver freezes
 original attempts; collection preserves its entire output and ledger before a
 fresh blind context freezes analysis. Reconnection reuses the same job. The
-older synchronous path remains available for bounded reference controls.
+analysis reader checks the collected execution record against the original C
+result. New collections retain C's original request privately to bind job
+identity; only its digest enters the blind catalogue/history. Historical
+collections without the request remain readable at their recorded assurance.
+The older synchronous path remains available for bounded reference controls.
 The local adapter has no solver resume, live parameter edit or reboot recovery;
 its current first-round study is one whole stage. Solver/size adaptation belongs
 to numerical policy and the separately qualified low-energy consumer.
+`numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
+and the local executor's numeric capacity/reservation observation. It performs
+no submission or task mutation. `first_round.method_request` and
+`instance_schedule` retain method-specific resource estimates and unavailable
+sizes; the numerical-policy memory ceiling also covers dense preflight.
+`dense_reference` and `low_energy` own their representation-specific estimates.
+This connection does not choose scientific shape families or forecast runtime.
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
-reviewed D action, solver and original returned-state archive. The optional
+D action, adaptive solver and original returned-state archive. `block_ritz`
+owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
+commuting-reference interval counts with separate numerical subspace joins.
+Both use the physical tensor compiler; neither owns scheduling or target data.
+The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from
-blind history; the solver owns subsequent expansion. C freezes this same study
+blind history; the solver owns subsequent expansion. Optional auxiliary
+working columns are allocated independently of accepted returned states and
+are included in memory/method checks. C freezes this same study
 and retains typed solver progress. `numerical_program.read_result` checks the
 original archive bindings and physical/coverage correspondence for both the
 study handoff and history without loading arrays or repeating pair checks.
@@ -196,6 +216,18 @@ a one-shot envelope. Complete item/parent bindings and C1/C4/C5 accounting are
 shared; one-shot protocol poisoning yields only implementation failures, while
 a persistent protocol violation poisons its worker before any batch result is
 sealed. This changes no native format or mathematical predicate.
+The general equation producers use the existing internal already-paced hint
+only after their own timed interval elapses. The serializer does not apply a
+second backoff to those events; untimed observations retain adaptive pacing.
+The hint has no serialized field, mathematical or recovery authority.
+Dependent-R receipt and artifact assembly belongs to the existing
+`BraidedChildExecution.from_validated_kernel` owner. Standalone, one-shot batch
+and persistent consumers pass their already checked kernels directly to it;
+the duplicate batch assembler is removed, without a forwarding function.
+Each consumer retains its own implementation snapshot, runtime context,
+process/route flags and kernel validation. Shared assembly preserves complete
+parent bytes, checks every referenced payload and rejects evidence collisions;
+it supplies neither a fusion replay nor independent mathematical evidence.
 
 The lattice package owns geometry/support expansion, local operator action,
 graded assembly, and a derived readable view under the
@@ -281,6 +313,13 @@ are never inferred from payload shape or silently added to the old registry.
 Recorded implementation validation and complete receipt/component/kernel
 resolution belong to the shared closed-object owner, replacing the duplicate
 archive implementation validator. They read recorded bytes, not today's code.
+Scalar and matrix C7 share complete result assembly in the existing pair
+executor and use the contract owner's `ReceiptEvidence` byte container. Their
+native decisions, outcome mappings, proposition/route profiles and source
+snapshots remain separate. The duplicate pair container and matrix assembler
+are removed. Shared evidence has no pair authority: the matrix handoff still
+checks the exact pair profile, full parent/family membership and recorded
+kernel before scientific use. No live owner depends on this claim-scoped code.
 Generic pair scheduling belongs to the existing category-v2 selected-partition
 owner. The historical reader alone requires complete positive-root coverage of
 one frozen survivor inventory before exporting its comparison subjects. The
@@ -439,8 +478,13 @@ archive reopening and atomic occurrence-preserving SP2 share one executor
 with the original low-rank and two-manifest controls. Search, topology and
 identity-batch bodies are methods of that executor, without a second generic
 phase layer or error hierarchy. The captured production routes and separate
-nonproduction test seams remain checked. The rank-four A1 proposal and conservative
-whole-ring recovery consume this same owner. There are no rank-specific
+nonproduction test seams remain checked. Conservative whole-ring recovery and
+the direct rank-four A1 scientific control consume this same N-only cohort
+owner. The A1 control composes the general constructor, full-subcategory
+enumerator, closed-object verifier, independent C6 and complete scalar
+identity directly; no ring-specific production wrapper or proposal-archive
+reconstructor remains. Its historical experimental closures retain their
+producing revision, not a current replay API. There are no rank-specific
 runner/manifest wrappers, new scheduler, or new resume format. Completed-result
 reads validate recorded provenance, canonical unique source paths, full archives,
 the result/freeze implementation join and Python identity evidence. They do not
@@ -579,7 +623,19 @@ are audited separately.
 The retained external-source architecture consists of source universes,
 accepted source semantics, three-database union/policy/scope, the live
 complete-N braided-commutativity obstruction, generic exact modular
-comparison, and targeted A1 bridge decisions. Unresolved source records remain
+comparison, and retained A1 theorem/convention review. The two unused A1
+approval-document producers and their tests are retired as a complete unit;
+their prior match consumers were already absent. The original schemas,
+source records, complete A1 evidence and scientific references remain. A
+recorded A1 implementation inventory is validated as historical data and its
+declared bytes are authenticated at the producing commit, not against today's
+filename list. Fresh attempt construction still binds the complete current
+list; resume/replay still requires exact current-run equality. These distinct
+checks share the existing campaign reader, without a second archive layer.
+A selected theorem match must join the actual current complete endpoint and
+all source/convention hypotheses; an old approval document is not that join.
+The [retirement review](reports/a1-decision-producer-retirement-2026-09-09.md)
+records the exact capability boundary. Unresolved source records remain
 unresolved. No repository cut may turn an archived observation into source
 truth, external-error disposition, novelty, release, or product authority.
 
@@ -710,13 +766,21 @@ Selection documents retain every origin; a subset gains no family coverage.
 Historical receipts keep their recorded execution routes and source bytes.
 
 The same attempt owner assembles and physically reopens whole recorded
-verification selections for both discovery profiles and bounded cohorts.
+F and dependent-R verification selections for bounded consumers and cohorts.
 Fresh assembly consumes the just-computed immutable verification wrappers and
 checks their exact attempt/terminal binding; it is not a new physical read.
 Later record consumption reopens the complete three-root join once and checks
 every selection and receipt subject. Neither operation mints a proof from a
-stored receipt. F-only process accounting and dependent-R parent/order/stop
-rules stay in their scientific consumers, with unchanged result schemas.
+stored receipt. Direct F completion uses `supervise_scalar_fusion`, followed by
+the handle's `verify_many` and the existing complete-record assembly/reopen
+functions. The unused F-only discovery CLI and outer result-envelope owner
+are retired without a replacement module. Its complete scientific control and
+shared test fixtures remain. Historical experimental outer envelopes retain
+their schemas and exact producing revision, not a current compatibility API;
+their underlying completed attempts and members still reopen through the
+general owner. No completed data is rewritten or subjected to new code locks.
+Dependent-R discovery retains its positive-parent, complete opened-batch,
+parent/child order and first-positive stopping rules and original result schema.
 
 Rank-four attempt recovery retains only complete reopened ring units and
 freshly reexecutes verification before identity/publication. Its production

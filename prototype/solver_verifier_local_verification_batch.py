@@ -807,115 +807,6 @@ def execute_primary_batch(
         normalized, categorical_profile, state)
 
 
-def _braided_child_executions_from_state(
-        parent_execution, normalized, state, parent_state):
-    """Mint dependent receipts from one already validated child-batch state."""
-    (
-        parent_receipt, parent_receipt_reference, parent_receipt_raw,
-        parent_reference, parent_raw,
-    ) = parent_state
-    executions = []
-    for (reference, raw), row in zip(
-            normalized, state["batch"]["results"]):
-        kernel = row["kernel"]
-        kernel_reference, kernel_raw = CHILD._kernel_reference(kernel)
-        predicate_plan = [
-            {
-                "predicate_id": "parent_receipt_contract",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-positive-fusion-parent-receipt-and-child-bytes@v1"),
-            },
-            {
-                "predicate_id": "parent_nf_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": ["parent_receipt_contract"],
-                "proposition": "exact-child-to-parent-nf-coordinate-binding@v1",
-            },
-            {
-                "predicate_id": "braided_coherence",
-                "cost_class": "C5_child_profile",
-                "depends_on": ["parent_nf_binding"],
-                "proposition": (
-                    "exact-braided-fusion-category-child-validity@v1"),
-            },
-        ]
-        contract_evidence = _evidence_with_batch(
-            [
-                reference, parent_reference, parent_receipt_reference,
-                kernel_reference,
-            ], state["batch_reference"])
-        execution_trace = [{
-            "predicate_id": "parent_receipt_contract",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": contract_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "parent_nf_binding",
-                "outcome": kernel["parent_binding"]["outcome"],
-                "evidence_artifacts": _evidence_with_batch(
-                    [kernel_reference], state["batch_reference"]),
-            })
-        if (
-                kernel["parent_binding"] is not None and
-                kernel["parent_binding"]["outcome"] == "PROVED"):
-            execution_trace.append({
-                "predicate_id": "braided_coherence",
-                "outcome": kernel["braided"]["outcome"],
-                "evidence_artifacts": _evidence_with_batch(
-                    [kernel_reference], state["batch_reference"]),
-            })
-        receipt = CONTRACT.build_dependent_object_receipt(
-            subject=reference,
-            proposition_profile=CHILD.PROPOSITION_PROFILE,
-            verification_route_profile=CHILD_ROUTE,
-            runtime_contract=state["runtime_reference"],
-            implementation=state["implementation_reference"],
-            component_closure=state["component_closure"],
-            parent_receipt_ids=[parent_receipt["receipt_id"]],
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=False)
-        artifacts = {}
-        for artifact_id in parent_execution.artifact_ids:
-            raw_parent_artifact = parent_execution.artifact_bytes(artifact_id)
-            if artifact_id == parent_reference["artifact_id"]:
-                parent_artifact_reference = parent_reference
-            elif artifact_id == parent_receipt_reference["artifact_id"]:
-                parent_artifact_reference = parent_receipt_reference
-            else:
-                # The exact reference is recoverable from the validated parent
-                # receipt/component closure and is already checked by
-                # _validate_parent_execution.  Preserve bytes under the same
-                # collision-safe address without reminting a role.
-                artifacts[artifact_id] = raw_parent_artifact
-                continue
-            _put_artifact(
-                artifacts, parent_artifact_reference, raw_parent_artifact)
-        _put_artifact(artifacts, reference, raw)
-        _put_artifact(
-            artifacts, state["runtime_reference"], state["runtime_raw"])
-        _put_artifact(
-            artifacts, state["implementation_reference"],
-            state["implementation_raw"])
-        for component in state["implementation"]["body"]["components"]:
-            _put_artifact(
-                artifacts, component["artifact"],
-                state["sources"][component["logical_name"]])
-        _put_artifact(artifacts, kernel_reference, kernel_raw)
-        _put_artifact(
-            artifacts, state["batch_reference"], state["batch_raw"])
-        receipt_raw = CI.canonical_bytes(receipt)
-        _put_artifact(
-            artifacts, CONTRACT.document_reference(receipt), receipt_raw)
-        executions.append(CHILD.BraidedChildExecution(
-            receipt_raw, artifacts))
-    return tuple(executions)
-
-
 def execute_braided_child_batch(
         parent_execution, items, *, environment=None):
     """Verify all R children in one process after one exact parent reopen."""
@@ -926,5 +817,12 @@ def execute_braided_child_batch(
     state = _common_execution_state(
         "braided_child", normalized, "fusion_category", environment,
         parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
-    return _braided_child_executions_from_state(
-        parent_execution, normalized, state, parent_state)
+    return tuple(CHILD.BraidedChildExecution.from_validated_kernel(
+        parent_execution, parent_state, subject, row["kernel"],
+        runtime=(state["runtime_reference"], state["runtime_raw"]),
+        implementation=(state["implementation"], state["implementation_raw"],
+                        state["implementation_reference"],
+                        state["component_closure"], state["sources"]),
+        verification_route_profile=CHILD_ROUTE, fresh_process=False,
+        batch_evidence=(state["batch_reference"], state["batch_raw"]))
+        for subject, row in zip(normalized, state["batch"]["results"]))

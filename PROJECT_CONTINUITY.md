@@ -45,6 +45,26 @@ Preserve the other worktree and its running snapshots. Integrate scoped,
 reviewed changes with affected-consumer checks instead of implicitly merging
 its ongoing refactor or copying its private algorithms.
 
+### Keep development branches and run snapshots distinct
+
+Use one active integration branch and a separate branch only for an independently
+owned task. Start from a named reviewed commit. Copying an integration tree's
+uncommitted changes into several branches makes their Git deltas ambiguous:
+inherited code, delivered work and new changes become indistinguishable without
+external baselines. Prefer a reviewed commit for shared dependencies; if a
+pending dependency must be tested, identify it separately from the task's own
+delta. A dependency checkpoint is not scientific acceptance.
+
+Close each handoff by recording the receiving commit and affected-consumer
+checks. Continue subsequent development from that accepted baseline. Retain
+the original source when necessary, but remove its obsolete active-owner role
+from current instructions. Frozen calculation/review checkouts have their own
+lifetime: inspect active consumers and cross-checkout runtime links before
+physical cleanup. Clean Git state or merged ancestry alone is insufficient.
+Keep machine-specific worktree paths and dependency maps in ignored local
+records. The [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns the
+current full-chain development owners.
+
 ### Complete objects, not attractive fragments
 
 A family label, based ring, ansatz, partial associator, numerical fit, or model

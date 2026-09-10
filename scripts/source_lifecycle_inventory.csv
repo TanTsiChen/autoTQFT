@@ -95,6 +95,8 @@ prototype/autotqft/lattice/render.py,live-core
 prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
+prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped
+prototype/autotqft/realization/block_ritz.py,live-core
 prototype/autotqft/realization/category_handoff.py,live-core
 prototype/autotqft/realization/category_handoff_test.py,claim-scoped
 prototype/autotqft/realization/category_input.py,live-core
@@ -129,6 +131,8 @@ prototype/autotqft/realization/numerical_jobs_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
 prototype/autotqft/realization/partial_study_test.py,claim-scoped
+prototype/autotqft/realization/pauli_count.py,live-core
+prototype/autotqft/realization/pauli_count_test.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core
 prototype/autotqft/realization/proposal_check_feedback_test.py,claim-scoped
 prototype/autotqft/realization/reference_study.py,claim-scoped
@@ -212,7 +216,6 @@ prototype/category_l0_canon_test.py,claim-scoped
 prototype/category_l0_obstruction_independent_assurance_candidate_test.py,claim-scoped
 prototype/category_l0_obstruction_partition_candidate.py,claim-scoped
 prototype/category_l0_obstruction_partition_candidate_test.py,claim-scoped
-prototype/category_l0_rank4_a1_level7_even_proposal.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
 prototype/category_l0_release.py,claim-scoped
 prototype/category_l0_release_test.py,claim-scoped
@@ -228,7 +231,6 @@ prototype/causal_discovery_braided_identity.py,claim-scoped
 prototype/causal_discovery_braided_identity_test.py,claim-scoped
 prototype/causal_discovery_braided_positive.py,claim-scoped
 prototype/causal_discovery_braided_positive_test.py,claim-scoped
-prototype/causal_discovery_positive.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/causal_discovery_scalar_fusion_structural_profile.py,claim-scoped
 prototype/causal_discovery_scalar_fusion_structural_profile_test.py,claim-scoped
@@ -271,10 +273,6 @@ prototype/exact_runtime_attestation_v2_test.py,claim-scoped
 prototype/exact_runtime_attestation_v3.py,claim-scoped
 prototype/exact_runtime_attestation_v3_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
-prototype/external_a1_exact_presentation_bridge_decision.py,claim-scoped
-prototype/external_a1_exact_presentation_bridge_decision_test.py,claim-scoped
-prototype/external_a1_levels_2_4_exact_presentation_bridge_decision.py,claim-scoped
-prototype/external_a1_levels_2_4_exact_presentation_bridge_decision_test.py,claim-scoped
 prototype/external_error_dossier.py,claim-scoped
 prototype/external_error_dossier_test.py,claim-scoped
 prototype/external_multiplicity_census_preflight.py,claim-scoped

@@ -214,7 +214,7 @@ def _write_or_compare(path, document):
     return _sha256(raw)
 
 
-def _validate_run(run):
+def _validate_run(run, *, expected_implementation_files=None):
     required = {
         "schema", "code_snapshot", "family_manifest",
         "construction_ruleset", "parameter_points", "member_artifacts",
@@ -267,18 +267,31 @@ def _validate_run(run):
             not isinstance(implementation.get("files"), list)):
         raise ValueError("invalid A1 S1 campaign implementation binding")
     rows = implementation["files"]
-    expected_files = sorted(_IMPLEMENTATION_FILES)
     if (
-            len(rows) != len(expected_files) or
+            not rows or
             any(
                 not isinstance(row, dict) or
                 set(row) != {"file", "sha256"} or
-                row.get("file") != relative or
+                not isinstance(row.get("file"), str) or
+                "\\" in row["file"] or "\0" in row["file"] or
+                any(part in ("", ".", "..")
+                    for part in row["file"].split("/")) or
                 not _is_sha256(row.get("sha256"))
-                for row, relative in zip(rows, expected_files)) or
+                for row in rows) or
             implementation["file_set_sha256"] !=
                 _sha256(CI.canonical_bytes(rows))):
         raise ValueError("A1 S1 campaign implementation file set differs")
+    files = [row["file"] for row in rows]
+    if (files != sorted(set(files)) or
+            {row["file"]: row["sha256"] for row in rows}.get(
+                manifest["file"]) != manifest["sha256"] or
+            (expected_implementation_files is not None and
+             files != sorted(expected_implementation_files))):
+        raise ValueError("A1 S1 campaign implementation file set differs")
+    # A completed record declares its historical byte inventory, not today's
+    # dependency set. Reading it is not a fresh proof of dependency closure.
+    # New attempts still bind every current file; exact run equality controls
+    # resume/replay, and historical authentication checks the recorded commit.
     CI.canonical_bytes(run)
     return run
 
@@ -320,7 +333,8 @@ def _run_document(repo, snapshot, manifest, manifest_raw):
             "operational_memory_is_scientific_boundary": False,
         },
     }
-    return _validate_run(document)
+    return _validate_run(
+        document, expected_implementation_files=_IMPLEMENTATION_FILES)
 
 
 def _identity_path(level, name):

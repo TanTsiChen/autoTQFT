@@ -9,6 +9,7 @@ import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_matrix_equivalence_executor as EXECUTOR
+from solver_verifier_equivalence_executor_test import exercise_evidence_assembly
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -202,6 +203,7 @@ def main():
         "a4-matrix-presentation-b",
         "a4-matrix-presentation-a",
         "fusion_category")
+    exercise_evidence_assembly(execution, resolved)
     receipt = execution.receipt
     CONTRACT.validate_verification_receipt(receipt)
     body = receipt["body"]
@@ -243,6 +245,7 @@ def main():
         "a4-matrix-presentation-a",
         "a4-matrix-presentation-b",
         "fusion_category")
+    exercise_evidence_assembly(distinct_execution, distinct_resolved)
     distinct_receipt = distinct_execution.receipt
     CONTRACT.validate_verification_receipt(distinct_receipt)
     distinct_body = distinct_receipt["body"]
@@ -272,6 +275,7 @@ def main():
         "fusion_category",
         coefficient_home_experiment=(
             EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
+    exercise_evidence_assembly(relative_execution, distinct_resolved)
     relative_receipt = relative_execution.receipt
     CONTRACT.validate_verification_receipt(relative_receipt)
     relative_body = relative_receipt["body"]

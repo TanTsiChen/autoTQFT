@@ -12,6 +12,7 @@ import argparse
 from copy import deepcopy
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -25,13 +26,50 @@ STAGES = [{"id": "study", "argv": ["python", "-B", "-m", "autotqft.realization.f
            "required_outputs": ["study/worker/ledger.json", "study/numerical/computation.json"]}]
 
 
+def preview(task, pool, *, threads, memory_bytes, wall_seconds):
+    """Propose a resource-bounded policy for a fresh task, without submission.
+
+    Explicit caller limits and numeric compute-host observations supply the
+    budget. Keep the original requested sizes and all preflight refusals.
+    Time is an execution ceiling; no uncalibrated runtime forecast is inferred.
+    """
+    from autotqft.realization import first_round
+    from autotqft.realization.numerical_program import task_inputs, binding, validate_policy
+    if (any(type(v) is not int or v <= 0 for v in (threads, memory_bytes)) or
+            type(wall_seconds) not in (int, float) or not math.isfinite(wall_seconds) or wall_seconds <= 0):
+        raise ValueError("Explicit positive local allocation ceilings are required.")
+    inputs = task_inputs(task)
+    policy = json.loads(inputs["policy.json"])
+    if "first_round" not in policy:
+        raise ValueError("Resource planning requires the existing first-round policy.")
+    resources = LocalExecution(pool).resources()
+    memory = min(memory_bytes, resources["available"]["memory_bytes"], policy.get("memory_bytes", memory_bytes))
+    allocation = {"threads": min(threads, resources["available"]["threads"]),
+                  "memory_bytes": memory, "wall_seconds": wall_seconds}
+    report = {"input_bindings": {name: binding(raw) for name, raw in inputs.items()},
+              "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
+              "resources": resources, "allocation": allocation,
+              "scope": "numerical preflight only; no reservation, eigensolve, runtime forecast or scaling-adequacy claim"}
+    if not memory or not allocation["threads"]:
+        return {**report, "status": "resources_unavailable", "policy": None,
+                "requested_sizes": first_round.size_plan(json.loads(inputs["model.json"]), policy)}
+    policy["memory_bytes"] = memory
+    if "low_energy" in policy:
+        policy["low_energy"]["memory_bytes"] = min(policy["low_energy"]["memory_bytes"], memory)
+    validate_policy(policy)
+    schedule = first_round.instance_schedule(json.loads(inputs["model.json"]), policy)
+    return {**report, "status": "planned" if any(row["availability"] == "ready" for row in schedule)
+            else "no_ready_instances", "policy": policy, "instance_schedule": schedule}
+
+
 def prepare(task, pool, output, *, threads, memory_bytes, wall_seconds):
     """Freeze one allocation before inference; the returned local receipt permits reconnection."""
     from autotqft.realization.numerical_program import task_inputs, encoded
     inputs = task_inputs(task)
     if "first_round" not in json.loads(inputs["policy.json"]):
         raise ValueError("Persistent execution requires the declared first-round study policy.")
-    if json.loads(inputs["policy.json"]).get("low_energy", {}).get("memory_bytes", 0) > memory_bytes:
+    policy = json.loads(inputs["policy.json"])
+    if max(policy.get("memory_bytes", 0), policy.get("low_energy", {}).get("memory_bytes", 0)) > memory_bytes:
         raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     output = Path(output)
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
@@ -60,9 +98,13 @@ class StudyJob:
         if (prepared["request"] != config["request"] or prepared["inputs"] != inputs or
                 prepared["specification"]["stages"] != STAGES):
             raise ValueError("The numerical job differs from this physical task or fixed consumer.")
-        if json.loads(inputs["policy.json"]).get("low_energy", {}).get("memory_bytes", 0) > prepared["specification"]["memory_bytes"]:
+        policy = json.loads(inputs["policy.json"])
+        if max(policy.get("memory_bytes", 0), policy.get("low_energy", {}).get("memory_bytes", 0)) > prepared["specification"]["memory_bytes"]:
             raise ValueError("The numerical solver allocation exceeds the granted job memory.")
         self.job = prepared["job"]
+        # C writes canonical JSON. Collection verifies these bytes against the
+        # original request binding before retaining them outside the catalogue.
+        self.request_bytes = (json.dumps(prepared["specification"], sort_keys=True, allow_nan=False) + "\n").encode()
         self.ledger = {"job": self.job, "request": prepared["request"],
                        "state": "PREPARED", "collection": None}
         self.collected = False
@@ -138,6 +180,10 @@ class StudyJob:
         result_raw = (json.dumps(result, sort_keys=True, allow_nan=False) + "\n").encode()
         if binding(result_raw) != collected["result_binding"]:
             raise ValueError("The collected operational result changed its original bytes.")
+        request_raw = self.request_bytes
+        if (binding(request_raw) != result["request"] or result["request"] != self.ledger["request"] or
+                collected["job"] != self.job or json.loads(request_raw)["job"] != self.job):
+            raise ValueError("The collected result belongs to a different numerical job.")
         self.ledger["state"] = result["state"]
         if result["state"] != "SUCCEEDED":
             self.ledger["collection"] = binding(result_raw)
@@ -162,6 +208,8 @@ class StudyJob:
             shutil.copytree(source, temporary / "study")
             with (temporary / "study/execution-result.json").open("xb") as stream:
                 stream.write(result_raw)
+            with (temporary / "study/execution-request.json").open("xb") as stream:
+                stream.write(request_raw)
             (temporary / "study").rename(session.root / "computation")
         finally:
             shutil.rmtree(temporary)
@@ -177,7 +225,8 @@ class StudyJob:
         session.first_round_schedule = rules["instance_schedule"]
         provenance = {"ledger_binding": reopened["ledger_binding"],
                       "completion_binding": reopened["computation"],
-                      "execution_result_binding": binding(result_raw)}
+                      "execution_result_binding": binding(result_raw),
+                      "execution_request_binding": binding(request_raw)}
         session.ledger["source_computation"] = session.store("source-computation.json", encoded(provenance))
         self.ledger["collection"] = binding(result_raw)
         self.collected = True
@@ -190,12 +239,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", required=True)
     parser.add_argument("--pool", required=True)
-    parser.add_argument("--output", required=True, help="Fresh machine-local reconnection receipt, outside the task.")
+    parser.add_argument("--output", help="Fresh machine-local reconnection receipt, outside the task.")
+    parser.add_argument("--preview", action="store_true", help="Print a resource-informed policy and all size preflights without preparing or submitting a job.")
     parser.add_argument("--threads", required=True, type=int)
     parser.add_argument("--memory-bytes", required=True, type=int)
     parser.add_argument("--wall-seconds", required=True, type=float)
     args = parser.parse_args()
-    print(json.dumps(prepare(**vars(args))))
+    if args.preview:
+        if args.output:
+            parser.error("--preview writes JSON to stdout; omit --output")
+        print(json.dumps(preview(args.task, args.pool, threads=args.threads,
+                                memory_bytes=args.memory_bytes, wall_seconds=args.wall_seconds)))
+    else:
+        if not args.output:
+            parser.error("--output is required for job preparation")
+        values = vars(args)
+        values.pop("preview")
+        print(json.dumps(prepare(**values)))
 
 
 if __name__ == "__main__":

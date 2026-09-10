@@ -22,8 +22,24 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Ren-Cang Li, [*Relative Perturbation Theory: (I) Eigenvalue and Singular Value Variations*](https://www.netlib.org/lapack/lawnspdf/lawn84.pdf), LAPACK Working Note 84.
 - **Pin:** January 1996 revision, inspected 2026-09-09; original note July 1994. The qualification evidence retains the consulted PDF bytes and digest.
 - **Locator:** Theorem 4.3 and equation (4.3), printed page 21, especially the spectral-norm specialization for ordered eigenvalues of two Hermitian matrices.
-- **Repository role:** supports the independent finite square-edge perturbation control. Exact physical term matching, stabilizer relations/ranks and a rational perturbation-norm upper bound establish a model-specific count below a fixed separating threshold when the bound separates the two bands. The solver receives no reference count.
+- **Repository role:** supports the independent finite square-edge qualification control and the live commuting-Pauli interval counter. Complete reference eigenvalue multiplicities and an exact rational perturbation-norm bound fix a physical count below a separating threshold. Live adaptive allocation may use that physical count; the earlier qualification control kept it external to the solver.
 - **Applicability:** the unperturbed model, complete finite Hilbert space, Hermiticity and norm bound must be checked. A nonseparating bound is inconclusive. Numerical returned-subspace residual estimates are separate from the exact count; neither supplies general ordered-index coverage, a bulk gap or a phase conclusion.
+
+### `Gottesman_stabilizer@quant-ph_9705052v1`
+
+- **Source:** Daniel Gottesman, [*Stabilizer Codes and Quantum Error Correction*](https://arxiv.org/abs/quant-ph/9705052).
+- **Pin:** arXiv:quant-ph/9705052v1; inspected PDF retained with the D qualification inputs.
+- **Locator:** Section 3.2, printed page 18: dimension of the simultaneous eigenspace of an Abelian Pauli stabilizer; Section 3.4 for the binary description.
+- **Repository role:** complete character enumeration for independent commuting Hermitian Pauli generators. Every character has multiplicity `2^(n-r)`; exact dependent-product signs remain part of the Hamiltonian.
+- **Applicability:** full finite qubit tensor products, exact rational coefficients, and a complete enumeration within the declared sector/workspace budget. Unsupported local factors and incomplete enumeration supply no count. A reference multiplicity alone is not a perturbed ground-state degeneracy.
+
+### `SLEPc_block_Rayleigh_Ritz@3.25.1`
+
+- **Source:** SLEPc developers, [Eigenvalue Problem Solver manual](https://slepc.upv.es/release/documentation/manual/eps.html); [STR-10, *Davidson Type Subspace Expansions for the Linear Eigenvalue Problem*](https://slepc.upv.es/release/_downloads/33b50dff48e2dd15691576f9b9d823d9/str10.pdf).
+- **Pin:** manual version 3.25.1 and inspected STR-10, retained with the D qualification inputs on 2026-09-09.
+- **Locator:** manual “Projection Methods,” equation (4), and “Selecting the Eigensolver”; STR-10 Sections 1 and 4 for residual expansion, bounded search spaces and thick restart.
+- **Repository role:** mathematical ingredients of the small NumPy/SciPy block residual search, with identity preconditioning and soft retention of the working Ritz block. This is not an SLEPc backend or a reproduction of its complete solver.
+- **Applicability:** complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 `zgemm` supplies conjugate BLAS products without tall-basis conjugation copies.
 
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 
@@ -102,7 +118,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Sergio Ciamprone, Marco Valerio Giannone, and Claudia Pinzari, [*Weak quasi-Hopf algebras, C*-tensor categories and conformal field theory, and the Kazhdan-Lusztig-Finkelberg theorem*](https://arxiv.org/abs/2101.10016v15).
 - **Pin:** arXiv:2101.10016v15, revised 8 June 2026; inspected [version-15 PDF](https://arxiv.org/pdf/2101.10016v15), SHA-256 `9745a0fae2453be2afc907742db7499b80aa06fa1286af47bb5608b8d1553e37`.
 - **Locator:** Theorem 2.11(c), specialized to type `A1` and physical levels `k=1,2,3,4`; with `l=k+2`, these use `(l,q)=(3,exp(+pi*i/3)),(4,exp(+pi*i/4)),(5,exp(+pi*i/5)),(6,exp(+pi*i/6))`.
-- **Repository role:** direct theorem authority for the braided equivalences connecting the unextended affine source subjects `Rep_HL(V_sl2,k)`, for `k=1,2,3,4`, to the corresponding quantum-group fusion categories after each repository exact convention and presentation hypothesis is joined.
+- **Repository role:** retained scientific-review basis for the braided equivalences connecting the unextended affine source subjects `Rep_HL(V_sl2,k)`, for `k=1,2,3,4`, to the corresponding quantum-group fusion categories after each repository exact convention and presentation hypothesis is joined. The unused approval-document producers are retired; this reference alone is not an executable external match.
 - **Applicability:** the theorem is used only for the eight exact `A1_k`/`kmA1_k` source occurrences at `k=1,2,3,4` and their validated positive-chiral `N/F/R` handoff endpoints. Although the cited theorem is ribbon braided, the repository grants only braided-category equivalence because these bridge endpoints do not bind the additional ribbon data. It does not authenticate a database occurrence, classify any other Kac or Gannon--Höhn record, join a discovery candidate, or grant UMTC, novelty, admission, release, census, or source-completeness authority.
 
 ### `Schellekens_Kac_manual@version_7`
@@ -110,7 +126,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Bert Schellekens, [*Kac Manual*](https://www.nikhef.nl/~t58/KacMan.pdf), linked from the [official Kac program page](https://www.nikhef.nl/~t58/kac.html).
 - **Pin:** manual for Kac program version 7.0; inspected PDF SHA-256 `c0d67370aa53d4a71ffe580b86930a4038c7a35f322466575df4768ead29061f`.
 - **Locator:** Getting started and Sections 1, 1.3, and 2.1: `Algebra Type [rank r] [level k]` creates the untwisted affine algebra, while `Current` is the separate simple-current extension operation.
-- **Repository role:** source-coordinate semantics for interpreting the exact Kac commands `Algebra A 1 k`, for `k=1,2,3,4`, as the corresponding unextended affine `A1` subjects used by the explicitly versioned braided theorem bridges.
+- **Repository role:** retained source-coordinate semantics for interpreting the exact Kac commands `Algebra A 1 k`, for `k=1,2,3,4`, as the corresponding unextended affine `A1` subjects in the reviewed braided theorem route. The old approval envelopes are not current comparison consumers.
 - **Applicability:** this manual distinguishes each approved base-algebra command from a later `Current` extension. The Kac locator does not encode global form or chirality. The manual does not prove a braided, ribbon, or UMTC equivalence; authenticate a generated record; extend the interpretation beyond the four exact bridge coordinates or to other Kac roles; or grant matching, novelty, admission, release, census, or source-completeness authority.
 
 ### `EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1`

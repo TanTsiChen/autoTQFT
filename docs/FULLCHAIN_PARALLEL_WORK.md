@@ -1,12 +1,12 @@
-# Full-chain parallel work handoff
+# Full-chain working agreement
 
-This is the working agreement for the integration session and one independent
-numerical-execution session. It defines ownership and reviewable handoffs;
-[status](../STATUS.md), [roadmap](ROADMAP.md#parallel-category-to-lattice-development),
-[architecture](ARCHITECTURE.md) and the
-[numerical execution design](design/numerical-input.md#numerical-execution-and-scheduling)
-remain the owners of implementation facts, priority and contracts. Checkpoints
-below make progress inspectable; they do not require routine human approval.
+This is the current coordination entrypoint for full-chain development. It
+assigns development ownership and explains how to deliver and close a change.
+[Status](../STATUS.md) owns implemented facts; the
+[roadmap](ROADMAP.md#parallel-category-to-lattice-development) owns priority;
+[architecture](ARCHITECTURE.md) and the scientific designs own module boundaries.
+The earlier C implementation instructions remain in this file's Git history
+and its [qualification report](reports/numerical-execution-backend-qualification-2026-09-09.md).
 
 ## Objective and allocation
 
@@ -14,245 +14,149 @@ The scientific objective is to propose a lattice Hamiltonian whose low-energy
 theory realizes a rigorously verified category's qualified TQFT interpretation,
 then obtain finite-size evidence that supports, challenges or leaves that
 interpretation unresolved, including evidence for another admissible theory.
-Known verified categories suffice for this increment. Complete rank/ring
-enumeration and new-category discovery do not block it.
+Known verified categories suffice. Complete rank/ring enumeration and
+new-category discovery do not block this work.
 
-| Work package | Development owner | Immediate responsibility | Handoff |
-| --- | --- | --- | --- |
-| E: integrated research episode | Current integration session, `research/proposer-algebra-ablation` | Close the actual category-to-proposal-to-blind-study-to-comparison-to-feedback route, including execution of a requested follow-up or a separate routing control when the actual decision is stop. | Reopenable evidence and the narrow numerical consumer connection. Small integration controls are not useful finite-size scaling. |
-| C: independent numerical execution | New session, `research/numerical-execution`, in its own worktree | Qualify one persistent backend and a bounded compute-side driver, with resource ownership, inspection, explicit controls and disconnect-safe collection. | A small executable adapter, actual backend controls, and a proposed connection to the existing numerical consumer. |
-| D, then F: low-energy ED and useful size studies | Coordinate with hu; integrate through the numerical owners | Review and reuse actual ED capabilities before implementing missing low-energy quality/coverage, study decisions and justified size series. | D can use short qualification jobs while C develops; long D/F runs require qualified C. Do not create a competing ED framework in C. |
-| G: research capability and self-evolution | Integration session after E; bounded independent questions when justified | Select questions from retained limitations, retrieve construction principles and test their revision/reuse. | Separately checked mechanisms and counterexamples; this work does not replace E or numerical qualification. |
+| Session | Current development branch | Ownership |
+| --- | --- | --- |
+| Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
+| Full-chain | `research/fullchain-ed-studies` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
+| Numerical methods | `research/low-energy-manifolds` for the current D task | Solvers, convergence, spectral coverage, mathematical reductions of numerical problems and numerical performance. Maintain C execution/resource/lifetime capabilities here after the temporary C task closes. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
 
-Concurrent category/TQFT development remains a separate workstream. Follow the
-[tracking rule](../PROJECT_CONTINUITY.md#track-concurrent-theory-development)
-at work-unit start, interface changes and integration. Read its current public
-interfaces and evidence; do not import its dirty refactor or reschedule its
-computations. Complete N/F does not supply missing braiding or automatically
+These are development assignments. The full-chain session frames research
+questions and connects F workflows; isolated numerical roles select concrete
+sizes and methods, schedule work, and perform initial analysis from allowed
+physical inputs and blind history. Target-aware comparison follows that frozen
+analysis. A context-bearing development session cannot substitute for a blind
+scientific role. No central runtime agent is required by this arrangement.
+Research questions and target-aware development context are not extra
+free-text numerical inputs. Qualified deterministic policies may make their
+declared adaptive choices without an LLM at each step.
+
+`review/c-df-execution` is the temporary C compatibility handoff for the current
+D increment. It separates inherited D code from its own controls and findings.
+After receiving acceptance, retain its evidence and close its independent
+development role. Further execution-method work belongs to the numerical
+methods session; the full-chain session retains shared-consumer integration.
+An additional branch/session is used only for an independently assigned task.
+
+Concurrent category/TQFT development stays separately owned. Locate its active
+checkout through Git metadata and follow the
+[tracking rule](../PROJECT_CONTINUITY.md#track-concurrent-theory-development).
+Use public interfaces and complete compatible evidence; preserve its working
+source and computations. Complete N/F does not supply missing braiding or
 establish a modular physical TQFT.
 
-## Baseline and worktree discipline
+The branch names above identify responsibilities, not interchangeable source
+versions. Read each owner's task and exact source baseline before making a
+change. A review checkout containing copied D code is not evidence that D has
+been committed or accepted into the shared branch.
 
-The reviewed publication checkpoint is
-`integration/fullchain-checkpoint-20260909`, combining theory `c90142ca` with
-the E/C/D deliveries below. New sessions should use that shared checkpoint.
-Existing development worktrees remain intact: compare their later work with
-the source manifests below before transferring a delta. The original C and D
-trees include inherited development and are not independent publication units.
+## Starting and closing work
 
-The prepared C worktree starts at Git commit
-`dc2f13e35ae19b98032b5b710fbae3b2b04922a4`, **with the integration worktree's
-current uncommitted source copied on top**. That commit alone does not identify
-the working implementation. The local handoff directory supplied at session
-startup contains a read-only source snapshot, its file manifest and startup
-instructions. The snapshot identifies the actual inherited baseline, including
-the delegation policy. It is a development reference, not scientific evidence.
+Follow the [development-source discipline](../PROJECT_CONTINUITY.md#keep-development-branches-and-run-snapshots-distinct).
+Start new shared-consumer work from a selected reviewed commit of the active
+integration branch. New theory work follows its own owner. Do not start another
+full-chain task by copying an old checkout's entire dirty tree.
 
-Verify the manifest and worktree before editing. Use that snapshot to review
-C's delta: ordinary `git diff HEAD` also includes inherited development.
-Do not commit, merge, publish, delete or rewrite the inherited changes as part
-of C. Do not change the other development worktrees. Local credentials,
-provider settings, dependency installations and caches are not copied; load
-the existing local environment separately, following
-[installation and operation](INSTALL_AND_OPERATE.md). Never print credentials
-or copy them into source, snapshots, reports or job environments.
+Each handoff supplies the information needed to review the actual change:
 
-At integration, review only the changes relative to this baseline and apply
-them to the then-current integration code. Refresh the agreed baseline when
-necessary; do not silently follow moving files in another checkout. Separate
-worktree ledgers can assign the same sequence numbers: use the ledger writer
-locally, then replay the relevant task notes through the integration ledger
-writer rather than merging conflicting event streams verbatim.
-Track C under `T-FULLCHAIN-C`. The separate session has delivered its C0--C3
-qualification and baseline-relative delta under work key
-`numerical-execution-c-rp0md7r3`. The integration session has reviewed its exact
-manifest and four-file patch and connected it through `numerical_jobs`; see
-the [live integration report](reports/numerical-execution-integration-2026-09-09.md).
-Its submit/inspect/control/collect path preserves E's history and all original
-producer outputs before separate blind analysis. The actual DSH disposal and
-fresh-host collection control passes. `T-FULLCHAIN-C-INTEGRATION` records this
-separate consumer qualification; the legacy synchronous route remains usable
-for bounded controls.
+- the exact base commit and any inherited dependency patch or source manifest;
+- the task's own changed files and proposed shared-consumer edits;
+- focused checks, retained failure cases, limitations and evidence locations;
+- any live worker or runtime dependency that still needs the source path; and
+- the receiving branch and task events that need replay through the ledger writer.
 
-E's [bounded episode](reports/integrated-research-episode-2026-09-09.md) now
-reopens the retained category/proposal/check inputs and two actual frozen
-numerical/comparison/feedback rounds. The first `continue` caused the declared
-blind follow-up; the second remains research intent. C integration precedes
-the next low-energy consumer qualification D and useful size studies F. Preserve this
-episode as a consumer control, including its optional history, original failed
-session and response requests, and separate target-aware records. Both E
-episodes reopen unchanged after the C connection.
+Prefer focused commits on the declared baseline. For the existing uncommitted
+handoffs, compare against their supplied baseline and preserve the original
+source while integrating only the owned delta. `git diff HEAD` includes copied
+inherited work and must not be mistaken for that delta. Shared-file conflicts
+are resolved on the integration branch, retaining already reviewed behavior.
 
-D's independent checkout delivered matrix-free action, adaptive blocks and a
-standalone returned-state producer/reopener through the reviewed C executor.
-The integration session reviewed the exact delta and applied it with fixes for
-physical JSON parsing, retained producer versions and nonfinite sparse failure
-records. See the [integration review](reports/low-energy-ed-integration-2026-09-09.md).
-E now connects the reviewed modules through the optional numerical policy,
-shared result/history reader, C execution and frozen blind analysis. These
-three production owners are live-core; their numerical controls remain
-claim-scoped. The connection preserves the original D archive and unresolved
-coverage. D can continue numerical convergence and coverage work independently.
-The subsequently qualified perturbation increment is now reviewed and applied
-from source manifest `ed1b9764f0d778eb81f29ff2e5c24f5cf9ad1a553b6c2a4d829aa0c9b6425a88`:
-failed blocks can grow, optional minimum windows remain numerical requests,
-and the storage estimate includes its measured margin. Preserve E's public
-summary-pilot reader and `observed_prefixes` interface at the next D baseline.
-C execution
-success and empirical block stability supply no additional spectral-coverage
-or phase authority.
+The receiving session reviews the delivered bytes and checks affected consumers.
+Record the accepting commit and qualification in the existing task/report.
+Then close that development delivery: subsequent work uses the accepted
+baseline, rather than continuing to accumulate changes in its old source copy.
+Do not merge independent ledger files verbatim; replay relevant event bodies
+through the existing writer without duplicating already represented events.
+A source handoff, integrated qualification and publication are distinct states.
 
-## Read before implementing C
+## Current handoff boundaries
 
-Follow [AGENTS.md](../AGENTS.md)'s normal startup route, then read these owners
-in order. Inspect the actual code as well as the design.
+C's [execution-provenance correction](reports/numerical-execution-provenance-2026-09-09.md)
+is already connected to the F branch. Preserve original request/job/result
+attribution, historical-read limits and the private raw-request boundary when
+reviewing D. The old `fix/numerical-execution-provenance` source is a completed
+delivery; its branch head alone does not contain that uncommitted correction.
 
-1. [Execution lifetime, supervision and first implementation scope](design/numerical-input.md#numerical-execution-and-scheduling).
-   This already defines the responsibility split and required failure controls.
-2. [First numerical round](design/first-round-numerical-protocol.md).
-   Learn what the numerical policy and solvers own; C does not choose physical
-   sizes, convergence criteria, expected degeneracy or target agreement.
-3. [Physical-only input](../prototype/autotqft/realization/numerical_input.py),
-   [numerical program](../prototype/autotqft/realization/numerical_program.py),
-   [dense reference](../prototype/autotqft/realization/dense_reference.py),
-   [first-round consumer](../prototype/autotqft/realization/first_round.py) and
-   [study handoff](../prototype/autotqft/realization/study_handoff.py).
-   Trace `plan -> run -> analyze -> reopen_numerical`. The unconfigured `run`
-   performs a synchronous dense or selected partial solve. The handoff reopens
-   records; E now owns decision routing and the continuation connection.
-4. [DSH worker lifetime](../integrations/dsh/packages/bundle/src/worker.ts).
-   Inspect request timeout and plugin disposal separately. Keep cleanup for
-   short synchronous workers; an accepted persistent job must outlive them.
-5. Hu's frozen numerical source at `56a6453184ce`, available in the shared Git
-   object store. Inspect `lattice_numerics/tools/run_model_acceptance.jl`,
-   `lattice_numerics/tools/run_in_fresh_workspace.jl`, and
-   `lattice_numerics/library/common/execution/`. For example:
+The [adaptive D delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md)
+and [C compatibility review](reports/c-adaptive-execution-compatibility-2026-09-10.md)
+are accepted on the integration branch. C contributes two test overlays and a
+report over the exact D baseline; the inherited D implementation is transferred
+once. The [receiving review](reports/adaptive-study-integration-2026-09-10.md)
+records source comparisons, affected consumers and unchanged historical reads.
+These bounded deliveries are closed. Further C/D work starts from the accepted
+shared baseline in the numerical-methods session, with a separately selected
+proposition; their qualification does not complete F.
 
-   ```sh
-   git show 56a6453184ce:lattice_numerics/tools/run_model_acceptance.jl
-   ```
+F retains its qualified resource preflight, working-column accounting,
+geometry/size requests, original failures and frozen blind analyses. Further
+D integration must preserve these consumers. The
+[finite-size study report](reports/finite-size-geometry-study-2026-09-10.md)
+records the current scientific limitations. A successful C job or a converged
+returned frame does not establish complete spectral coverage or a phase.
 
-   Review existing resource probes and lifecycle/output specifications before
-   adding alternatives. The acceptance driver's live parent lease is not a
-   shared resource reservation. If reused, both workspace wrapper and driver
-   must run inside the persistent allocation. Distinguish callable code from
-   registry entries marked `specification_only`. A later source revision needs
-   a scoped review, not an automatic merge.
+## Retained source copies and computational dependencies
 
-## C implementation boundary
+The following earlier branches no longer select new full-chain development:
 
-Start with the smallest adapter that can own a bounded numerical job in the
-available environment. During preparation, local `tmux` was available and
-`qsub`/`sbatch` were absent from PATH; recheck before selecting the backend.
-A persistent local route is sufficient for this increment. There is no need
-to install a cluster, support multiple operating systems, or build a general
-distributed workflow service.
-
-| Boundary | Owner and allowed change |
+| Retained branches | Role |
 | --- | --- |
-| New execution adapter, compute-side driver and focused controls | C may add a small `numerical_execution` owner under `prototype/autotqft/realization/`, with its tests. File splitting follows actual need, not a new framework hierarchy. |
-| Existing numerical entrypoints, study handoff, role tools and DSH worker lifecycle | E coordinates these shared consumers. C proposes the minimum call-site change with runnable evidence; do not independently rewrite these entrypoints. |
-| Lattice contract, category code, physical interpretation, proposer and comparison | Read-only for C. No target or solver fields are added to the lattice contract. |
-| Source/test inventories, task notes and C qualification report | C maintains the entries required for its own change through the existing tools. Integrate append-only ledger events through their writer. |
-| Top-level status, roadmap, architecture and shared design changes | E consolidates agreed facts at integration. C records proposed amendments in its handoff instead of silently changing project-wide boundaries. |
+| `integration/category-realization-loop`, `research/proposer-algebra-ablation` | Earlier full-chain/E/G delivery sources. Their inherited dirty files require comparison with the accepted publication snapshots, not a new wholesale merge. |
+| `research/numerical-execution`, `research/low-energy-ed` | Original C and D delivery sources, superseded for development by the current owners above. |
+| `fix/numerical-execution-provenance`, `review/c-df-execution` | Completed C correction and compatibility-review sources accepted by the active integration branch. |
+| `integration/fullchain-checkpoint-20260909`, `integration/theory-publication-20260909`, `integration/lattice-contract-main`, `integration/category-lattice-ed` | Historical publication/review checkpoints already included in local main. |
 
-The adapter consumes frozen physical inputs, numerical requests and granted
-resources through the existing boundaries. It returns durable job identity,
-bounded status/progress, explicit control outcomes and collected artifacts.
-Keep the existing scientific records and writers; add only operational data
-that actual admission, reconciliation or collection needs. A process exit is
-not artifact validity, numerical quality or a phase conclusion.
+Retiring a development role does not make its directory disposable. An old
+checkout can host a Python environment or DSH dependencies used by newer
+runs. Inspect those references and active processes before moving or removing
+it. Keep local dependency locations and the physical worktree inventory in
+ignored local coordination records; they are not portable repository settings.
+No directory removal is part of this working agreement.
 
-The E continuation increment extends `numerical_program.prepare_task` with an
-optional keyword-only `history` argument and a checked `history.json` input.
-The original model/policy call and `plan/run/analyze` interfaces remain usable.
-At C integration, preserve all supplied input bindings, including optional blind
-history and the generated first-round binding; do not hard-code a two-file task
-or omit history during staging/collection. The C source snapshot predates this
-increment, so review the current numerical input owner at that checkpoint.
+Detached worktrees under persistent work storage are calculation, validation
+or review snapshots. They are not additional development owners. Preserve
+sources needed by running tasks, retained evidence, archive readers or runtime
+links. Commit ancestry, a clean working tree and an ended terminal session do
+not by themselves establish that a snapshot is removable. Long work follows
+the existing [safe-copy rule](INSTALL_AND_OPERATE.md#safe-copy-rule).
 
-The compute-side driver owns the accepted stages, prerequisites, reservations
-and stopping rules. It must complete those stages without agent heartbeats,
-provider access, a live stdout reader, downloads or control-network access.
-An out-of-plan scientific decision or additional allocation may wait for the
-agent; admitted work must continue without it. C enforces the allocation;
-the numerical policy and D own solver choices and adaptive scientific rules.
+## Scientific and execution boundaries
 
-C uses explicit submit, inspect, collect and supported stop/cancel operations.
-Unknown submission or control acknowledgement requires reconciliation before
-retry. Failed observation is not job failure. Unsupported parameter changes
-are rejected and require a distinct attempt. Do not promise solver checkpoint
-resume, live changes or host-reboot survival unless actually implemented and
-qualified. A local backend's reservation covers jobs it admits, not unrelated
-theory jobs; measure host headroom and account for those separately.
+The [numerical input design](design/numerical-input.md) and
+[first-round protocol](design/first-round-numerical-protocol.md) remain the
+contracts. C owns accepted-job lifetime, resource admission, inspection,
+controls and collection. D and the numerical policy own solver choices,
+convergence and coverage. Numerical agents choose and assess studies under
+those contracts. Lattice proposal does not acquire those responsibilities.
+Reuse the reviewed implementation, including hu's qualified source where
+applicable, before adding another mechanism.
 
-## C checkpoints and acceptance
+Development sessions may know the scientific target. The numerical planning
+and initial-analysis roles must run in fresh isolated contexts with only
+physical inputs and permitted blind history. Target-aware comparison follows
+frozen blind evidence. Proposer feedback cannot rewrite that evidence or
+control database admission. Neither DSH nor an integrator acquires scientific
+acceptance authority from its operational role.
 
-| Checkpoint | Concrete output |
-| --- | --- |
-| C0: trace and choose | Inspect the listed code and available backend. Record one request-to-driver-to-artifact trace, input/output seam, permitted files, resource/lifetime assumptions and smallest operational example. State any shared consumer change before making it; continue independent adapter work. |
-| C1: run and reopen | Submit a small actual job, observe its intermediate state, let declared dependent stages run and reopen its durable results. Exercise the existing tiny numerical consumer through the same route; retain its normal artifact/quality checks. No new eigensolver or meaningful phase claim is required. |
-| C2: failure qualification | Run the bounded controls below against the actual backend, with focused automated tests where meaningful. Record unsupported capabilities explicitly. Mock tests alone do not qualify persistence. |
-| C3: integration handoff | Provide the delta relative to the supplied baseline, exact commands and environment requirements without local secrets, retained control outputs, consumer call-site proposal, limitations and remaining work. E reviews the bytes and reruns the affected controls before connecting C to the live numerical role. |
+The compute-side scheduler owns admitted work independently of agents,
+provider access and network connections. No observer may silently resubmit,
+retune or cancel it. Use the existing execution controls and preserve failed,
+unknown, refused and unresolved outcomes. Tests use reasonable bounded sizes;
+scientific studies have separately justified allocations.
 
-The failure controls must demonstrate:
-
-- Accepted work and declared dependent stages finish after the disposable
-  submitting client/session exits and simulated provider access is unavailable.
-  Reconnection and repeated collection return the same job without rerunning it.
-- Lost submit/control acknowledgements and failed polls reconcile safely;
-  unavailable observations retain their timestamps and do not free capacity.
-- Concurrent admission respects the joint allocation, including solver threads.
-  Reservations are released only after the owned processes have stopped.
-- Intermediate diagnostics remain readable without a live log consumer.
-  Safe stop and explicit cancellation retain their actual outcomes; unsupported
-  parameter changes fail explicitly. Stop is not convergence.
-- Failed attempts, incomplete artifacts and resource refusals remain visible
-  and cannot be collected as successful numerical or scientific outcomes.
-
-Use tiny deterministic controls and the smallest useful numerical fixture.
-The approximately 16,384 Hilbert-dimension reference is a soft **test-only**
-upper guide, not a target size or a production limit; C normally needs much
-less. No long/heavy numerical launch is part of this handoff. Inject failures
-only into owned disposable clients/jobs; do not change host networking,
-accounts, other sessions or running theory computations.
-
-## Context, scientific isolation and delegation
-
-Both development sessions need the scientific context. Neither session may
-serve as the target-blind scientific numerical agent: numerical planning and
-initial analysis run in fresh isolated contexts with only the allowed physical
-input and blind history. Operational logs, paths and metadata must not leak
-the target or proposer narrative into that role. Freeze initial evidence before
-target-aware comparison; proposer feedback cannot rewrite it. The DSH host does
-not acquire verification, physical-interpretation or admission authority.
-
-Report changes at the checkpoints with the exact source/baseline, implemented
-behavior, checks, limitations and next consumer. The receiving session reads
-those files and verifies the outputs instead of relying on a conversational
-summary. Ask only when an unresolved choice changes scientific scope, shared
-ownership or already agreed authority; do not stop at each routine step.
-
-All development subagents, including readers, reviewers, validators and nested
-delegation, must use **`gpt-6-astra` with `reasoning_effort: "max"`**. Set both
-explicitly when supported. An inheritance-only fork requires confirmed matching
-parent settings; otherwise use an explicitly configurable fork with adequate
-task context or continue locally. No silent model/effort fallback is allowed.
-This rule does not itself authorize subagents; follow the bounded delegation
-scope in [AGENTS.md](../AGENTS.md#delegation). No subagent is needed by default
-for this task. Existing sessions do not automatically reload these instructions.
-
-## Starter instruction for the new session
-
-> Work on C only in this numerical-execution worktree. Read AGENTS.md and
-> docs/FULLCHAIN_PARALLEL_WORK.md, then verify the local source baseline named
-> in the supplied START_HERE.md. Inspect the existing numerical/DSH code and
-> hu's frozen implementation before designing changes. Complete C0 through C3
-> autonomously within the stated boundaries: one persistent backend, one
-> bounded driver, small actual execution and failure controls, and a reviewable
-> integration handoff. Preserve inherited dirty work; use the supplied baseline
-> to identify your delta. Coordinate shared entrypoint changes with the E
-> session. Keep target-blind runtime contexts isolated. Do not start heavy
-> numerical work, replace the ED framework, merge or publish. Write repository
-> content in English. Any authorized development subagent must explicitly use
-> gpt-6-astra with max reasoning; never silently fall back.
+All repository text is English. Local credentials and provider configuration
+stay outside Git and delivered source. Any authorized development subagent
+must use `gpt-6-astra` with `reasoning_effort: "max"`; follow
+[AGENTS.md](../AGENTS.md#delegation) for whether delegation is appropriate.
+This agreement neither requires subagents nor creates another agent hierarchy.

@@ -313,8 +313,61 @@ class FirstRoundTest(unittest.TestCase):
         self.assertEqual(comparison["scaling_assessment"], "not_performed")
         self.assertIsNone(comparison["topological_GSD"])
         self.assertIsNone(comparison["bulk_gap"])
+        geometry = comparison["geometry"]
+        self.assertEqual(geometry["periodic_axes"], document["instance"]["periodic"])
+        self.assertEqual(len(geometry["uniform_growth_families"]), 2)
+        self.assertEqual(geometry["fixed_transverse_extent_families"][0]["varying_axis"], 0)
+        self.assertEqual(geometry["correlation_length_separation"], "not_assessed")
         reopened = reopen_numerical(self.root / "run", prepare_numerical_input(document))
         self.assertEqual(json.loads(reopened["files"]["plans/p0001/request.json"])["size_role"], "spectrum")
+
+    def test_geometry_preserves_orientation_parity_and_unfulfilled_sizes(self):
+        document = two_spins()
+        document["lattice"]["vectors"] = [[3, 0], [1, 2]]
+        shapes = [(2, 2), (2, 3), (4, 6), (3, 2), (2, 4), (3, 3), (4, 4)]
+        computed = {(2, 3), (3, 2), (2, 4), (3, 3)}
+        schedule = [{"instance": {"shape": list(s)},
+                     "size_role": "smoke" if i == 0 else "spectrum",
+                     "availability": "ready" if s in computed else "dimension_budget_exceeded"}
+                    for i, s in enumerate(shapes)]
+        geometry = first.geometry_comparison(document, schedule, computed | {(2, 2)})
+        families = {tuple(f["cell_shape_ratio"]): f for f in geometry["uniform_growth_families"]}
+        self.assertEqual(families[(2, 3)]["requested_shapes"], [[2, 3], [4, 6]])
+        self.assertEqual(families[(2, 3)]["computed_shapes"], [[2, 3]])
+        self.assertEqual(families[(3, 2)]["computed_shapes"], [[3, 2]])
+        self.assertEqual(families[(1, 1)]["computed_scales"], [3])
+        self.assertEqual(families[(1, 1)]["computed_parities"], [[1, 1]])
+        spans = geometry["points"][0]["cell_domain_axis_spans"]
+        np.testing.assert_allclose(spans, [6, 3 * math.sqrt(5)])
+        self.assertTrue(any(s["computed_shapes"] == [[2, 3], [2, 4]] and s["varying_axis"] == 1
+                            for s in geometry["fixed_transverse_extent_families"]))
+        self.assertEqual(geometry["hamiltonian_symmetry_assessment"], "not_performed")
+        self.assertEqual(geometry["commensurability_assessment"], "not_performed")
+
+    def test_series_retains_broad_prefixes_missing_windows_and_error_scope(self):
+        a = first.screen(spectral_summary([0, .001, 1, 2], error=1e-6), first.DEFAULT)
+        b = first.screen(spectral_summary([0, .8, 1, 2], error=1e-6), first.DEFAULT)
+        partial = {"candidate_q": [1], "coverage": "unresolved", "prefix_basis": "returned_eigenpairs_only",
+                   "prefixes": [{"q": 1, "splitting": 0, "exterior_gap": None,
+                                 "residual_conversion_margin": 1e-8, "probe_allocation": False}]}
+        attempts = [{"plan": "p000%d" % i, "shape": [i, i], "status": "computed",
+                     "size_role": "spectrum", "screen": screen}
+                    for i, screen in enumerate((a, b, partial), 1)]
+        schedule = [{"instance": {"shape": [i, i]}, "size_role": "spectrum",
+                     "availability": "ready" if i < 4 else "memory_unavailable"} for i in range(1, 5)]
+        result = first.size_comparison(attempts, schedule, two_spins())
+        q2 = next(row for row in result["series"] if row["q"] == 2)
+        self.assertEqual([p["candidate_at_this_size"] for p in q2["points"]], [True, False])
+        self.assertAlmostEqual(q2["points"][0]["splitting_plus_error"], .001002)
+        self.assertAlmostEqual(q2["points"][0]["exterior_gap_minus_error"], .998998)
+        self.assertEqual([p["reason"] for p in q2["missing_points"]],
+                         ["returned_window_does_not_reach_prefix", "spectrum_not_computed"])
+        q1_last = next(row for row in result["series"] if row["q"] == 1)["points"][-1]
+        self.assertEqual(q1_last["coverage"], "unresolved")
+        self.assertNotIn("exterior_gap_minus_error", q1_last)
+        self.assertEqual(result["geometry"]["uniform_growth_families"][0]["computed_parities"], [[1, 1], [0, 0]])
+        self.assertIsNone(result["bulk_gap"])
+        self.assertEqual(result["scaling_assessment"], "not_performed")
 
     def test_run_limit_keeps_ready_scientific_sizes_unfulfilled(self):
         plan = [{"shape": [1, 1], "role": "smoke"}, {"shape": [2, 1], "role": "spectrum"}]

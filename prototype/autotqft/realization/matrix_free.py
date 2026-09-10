@@ -286,20 +286,25 @@ class Hamiltonian(LinearOperator):
         return result
 
 
-def compile_hamiltonian(document, *, memory_bytes, chunk_rows=65536, observer=None):
-    """Compile the declared finite operator, with exact graded semantics."""
+def exact_local_products(document, *, memory_bytes, observer=None):
+    """Expose the complete exact tensor-product sum to claim-scoped analyses."""
     if type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES:
         raise ReferenceUnavailable("Matrix-free compilation needs runtime and local workspace allocation.")
+    model = interpret(document)
+    if model.dimension is None:
+        raise ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
+    if model.dimension > np.iinfo(np.intp).max:
+        raise ReferenceUnavailable("Full physical dimension exceeds addressable vector indexing.")
+    return model, _compile(model, memory_bytes, observer)
+
+
+def compile_hamiltonian(document, *, memory_bytes, chunk_rows=65536, observer=None):
+    """Compile the declared finite operator, with exact graded semantics."""
     if type(chunk_rows) is not int or chunk_rows < 1:
         raise ValueError("chunk_rows must be a positive integer; it chunks every row without sampling.")
     started = time.monotonic()
     try:
-        model = interpret(document)
-        if model.dimension is None:
-            raise ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
-        if model.dimension > np.iinfo(np.intp).max:
-            raise ReferenceUnavailable("Full physical dimension exceeds addressable vector indexing.")
-        terms = _compile(model, memory_bytes, observer)
+        model, terms = exact_local_products(document, memory_bytes=memory_bytes, observer=observer)
         dimensions = [model.spaces[s].dimension for s in model.assignment]
         hermiticity = _hermiticity(terms, dimensions, memory_bytes, observer)
         result = Hamiltonian(model, terms, hermiticity, memory_bytes=memory_bytes,

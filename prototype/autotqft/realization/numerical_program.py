@@ -35,6 +35,7 @@ POLICY = {"type": "object", "additionalProperties": False,
           "required": ["max_dimension", "max_cells", "max_runs", "quality_tolerance"],
           "properties": {"max_dimension": POSITIVE_INT, "max_cells": POSITIVE_INT,
                          "max_runs": POSITIVE_INT,
+                         "memory_bytes": POSITIVE_INT,
                          "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
                          "first_round": first_round.SCHEMA,
                          "low_energy": first_round.LOW_ENERGY_SCHEMA}}
@@ -52,11 +53,13 @@ def progress_event(event):
     """Expose finite solver counters, excluding native exception text and paths."""
     phases = {"operator_compile_start", "operator_compile_return", "operator_compile_failure",
               "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure",
-              "window_stability", "window_expand"}
+              "window_stability", "window_expand", "solver_fallback", "block_ritz_iteration",
+              "count_start", "count_characters", "count_return", "matrix_free_action_return", "solver_continuation"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
-    for name in ("requested", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total"):
+    for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
+                 "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count"):
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
@@ -71,6 +74,8 @@ def numerical_progress(plan, event):
 
 def validate_policy(policy):
     jsonschema.Draft202012Validator(POLICY).validate(policy)
+    if "memory_bytes" in policy and (type(policy["memory_bytes"]) is not int or "first_round" not in policy):
+        raise ValueError("Memory preflight requires a first-round policy and an integer allocation.")
     if not math.isfinite(policy["quality_tolerance"]):
         raise ValueError("Quality tolerance must be finite.")
     if "first_round" in policy and not math.isfinite(policy["first_round"]["multiplet_ratio_max"]):
@@ -78,9 +83,12 @@ def validate_policy(policy):
     if "low_energy" in policy:
         options = {**first_round.LOW_ENERGY_DEFAULTS, **policy["low_energy"]}
         if ("first_round" not in policy or options["initial_count"] > options["max_count"] or
+                type(options["block_padding"]) is not int or
                 not options["initial_count"] <= options.get("minimum_count", options["initial_count"]) <= options["max_count"] or
                 not math.isfinite(options["subspace_tolerance"])):
             raise ValueError("Low-energy execution requires first-round ordering and finite, consistent allocations.")
+        if "memory_bytes" in policy and options["memory_bytes"] > policy["memory_bytes"]:
+            raise ValueError("The solver memory allocation exceeds the study allocation.")
 
 
 def read_result(record, read, physical):
@@ -94,8 +102,9 @@ def read_result(record, read, physical):
               if record.get(field) is not None}
     summary = values.get("summary")
     archive_ref = record.get("low_energy_archive")
+    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
     if archive_ref is None:
-        if summary and summary.get("method") == "scipy.sparse.linalg.lobpcg_matrix_free_block":
+        if summary and summary.get("method") in MATRIX_FREE_METHODS:
             raise ValueError("A partial numerical frame lost its original archive.")
         return values
     from autotqft.realization.low_energy_run import validate_metadata
@@ -183,7 +192,7 @@ def validate_history(history, document):
             read(analysis["first_round"])
         if study.get("source_computation"):
             provenance = read(study["source_computation"])
-            if set(provenance) != {"ledger_binding", "completion_binding", "execution_result_binding"}:
+            if set(provenance) - {"execution_request_binding"} != {"ledger_binding", "completion_binding", "execution_result_binding"}:
                 raise ValueError("Unexpected numerical computation provenance.")
             computation = read(provenance["completion_binding"])
             if (computation["role"] != "numerical_computation" or
@@ -316,7 +325,7 @@ class Session:
             rules["instance_schedule"] = self.first_round_schedule
             sources = ["first_round.py", "first_round_observables.py"]
             if "low_energy" in self.policy:
-                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py"]
+                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py"]
             rules["implementation"] = {name: binding((Path(__file__).parent / name).read_bytes()) for name in sources}
             ref = self.store("inputs/first-round.json", encoded(rules))
             self.ledger["input_bindings"]["first-round.json"] = {k: ref[k] for k in ("sha256", "byte_count")}
@@ -457,9 +466,10 @@ def plan(params, session):
               "dimension": dimension, "method": "complete_dense_reference",
               "availability": availability, "reason": params["reason"],
               "policy_binding": session.ledger["input_bindings"]["policy.json"]}
-    if "low_energy" in session.policy and availability == "ready":
+    if ("low_energy" in session.policy or "memory_bytes" in session.policy) and availability == "ready":
         pilots = []
-        if dimension > session.policy["low_energy"]["dense_pilot_max_dimension"]:
+        if ("low_energy" in session.policy and
+                (dimension > session.policy["low_energy"]["dense_pilot_max_dimension"] or "memory_bytes" in session.policy)):
             for previous, result in session.runs.items():
                 if result["status"] != "computed" or result.get("low_energy_archive"):
                     continue
@@ -602,6 +612,7 @@ def main():
     for name in ("max-dimension", "max-cells", "max-runs"):
         parser.add_argument("--" + name, type=int, required=True)
     parser.add_argument("--quality-tolerance", type=float, required=True)
+    parser.add_argument("--memory-bytes", type=int, help="Optional first-round study memory ceiling, including dense-pilot preflight.")
     parser.add_argument("--first-round", action="store_true", help="Select the deterministic initial measurement order.")
     parser.add_argument("--size-plan", help="Numerical-policy JSON array of explicit shape/role entries; roles are smoke or spectrum.")
     parser.add_argument("--low-energy-options", help="Numerical-policy JSON selecting dense pilots and matrix-free partial spectra; requires --first-round.")
@@ -615,6 +626,8 @@ def main():
     if args.low_energy_options and not args.first_round:
         parser.error("--low-energy-options requires --first-round")
     policy = {name: getattr(args, name) for name in POLICY["required"]}
+    if args.memory_bytes is not None:
+        policy["memory_bytes"] = args.memory_bytes
     if args.first_round:
         policy["first_round"] = {**first_round.DEFAULT, "multiplet_ratio_max": args.multiplet_ratio_max,
                                  "max_probe_elements": args.max_probe_elements}

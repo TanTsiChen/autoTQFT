@@ -197,6 +197,14 @@ Path('answer').write_text('provider-independent')
                             if (v := self.pool.reconcile(job)) else None)
             self.assertEqual(view['last_observation']['state'], 'EXECUTION_UNRESOLVED')
             self.assertTrue(view['reservation_held'])
+            reservation = (self.pool._job(job) / 'reservation.json').read_bytes()
+            with patch.object(execution, 'host_headroom', return_value={
+                    'threads': 2, 'available_memory_bytes': 1024 * MIB, 'observed_at': 1.0}):
+                resources = self.pool.resources()
+            self.assertEqual(resources['reserved'], {'threads': 1, 'memory_bytes': 256 * MIB})
+            self.assertEqual(resources['available'], {'threads': 1, 'memory_bytes': 768 * MIB})
+            self.assertEqual((self.pool._job(job) / 'reservation.json').read_bytes(), reservation)
+            self.assertFalse((self.pool._job(job) / 'released.json').exists())
             with self.assertRaises(ValueError):
                 self.pool.collect(job)
             self.assertTrue(self.pool.submit(job)['reservation_held'])

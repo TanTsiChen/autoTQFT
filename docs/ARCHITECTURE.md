@@ -116,7 +116,10 @@ numerical results, lattice revisions and category verification distinct.
 spectral probe allocation, conditional measurement prerequisites and the
 separation of implementation smoke sizes from explicitly requested spectrum
 sizes. Unfulfilled scientific sizes survive budget filtering; smoke data do
-not enter its automatic spectrum series. The module also owns the
+not enter its automatic spectrum series. Size comparison retains oriented
+uniform-growth and fixed-transverse-extent families, parity, missing prefix
+observations and method-specific error scope. Geometric grouping supplies no
+Hamiltonian symmetry or scaling-adequacy claim. The module also owns the
 standalone driver through that same worker. `first_round_observables` owns
 finite reference onsite projections, pair correlations and ordinary EE/ES,
 including physical region ordering and fermionic grading. These modules read
@@ -135,15 +138,32 @@ typed submit/inspect/control/collect tools. Its local receipt is separate from
 physical inputs and is not a model resource. The compute-only driver freezes
 original attempts; collection preserves its entire output and ledger before a
 fresh blind context freezes analysis. Reconnection reuses the same job. The
-older synchronous path remains available for bounded reference controls.
+analysis reader checks the collected execution record against the original C
+result. New collections retain C's original request privately to bind job
+identity; only its digest enters the blind catalogue/history. Historical
+collections without the request remain readable at their recorded assurance.
+The older synchronous path remains available for bounded reference controls.
 The local adapter has no solver resume, live parameter edit or reboot recovery;
 its current first-round study is one whole stage. Solver/size adaptation belongs
 to numerical policy and the separately qualified low-energy consumer.
+`numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
+and the local executor's numeric capacity/reservation observation. It performs
+no submission or task mutation. `first_round.method_request` and
+`instance_schedule` retain method-specific resource estimates and unavailable
+sizes; the numerical-policy memory ceiling also covers dense preflight.
+`dense_reference` and `low_energy` own their representation-specific estimates.
+This connection does not choose scientific shape families or forecast runtime.
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
-reviewed D action, solver and original returned-state archive. The optional
+D action, adaptive solver and original returned-state archive. `block_ritz`
+owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
+commuting-reference interval counts with separate numerical subspace joins.
+Both use the physical tensor compiler; neither owns scheduling or target data.
+The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from
-blind history; the solver owns subsequent expansion. C freezes this same study
+blind history; the solver owns subsequent expansion. Optional auxiliary
+working columns are allocated independently of accepted returned states and
+are included in memory/method checks. C freezes this same study
 and retains typed solver progress. `numerical_program.read_result` checks the
 original archive bindings and physical/coverage correspondence for both the
 study handoff and history without loading arrays or repeating pair checks.

@@ -1,6 +1,6 @@
 # Project status
 
-Last theory-state and structural-inventory review: 2026-09-10.
+Last state and structural-inventory review: 2026-09-10.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,33 +22,33 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-Remote main `4575bb44` includes the theory checkpoint through `c90142ca`
-in PR #34 and the reviewed category-to-lattice research loop, C execution
-and D partial-spectrum consumer in PR #35. Local integration preserves both
-published histories, the lattice contract from PR #32 and the five subsequent
-theory commits through `9efcc080`, including dependent-R/C7 owner consolidation
-and equation-progress pacing. No unpublished work from another checkout is
-imported. The [publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
-records the earlier combined qualification. This newer local combination
-passes all 240 affected Python tests in 152.59 seconds, TypeScript build and
-all 36 DSH tests. Twelve original low-energy archives, including a failed
-attempt, and three actual research episodes reopen with their original scopes;
-all 84 numerical output files are unchanged and no eigensolve is repeated.
-The partial-spectrum episode also reopens in the base client without SciPy.
-Frozen G0/G1 passes in 258.57 seconds, maximum reported RSS 2,835,103,744 bytes,
-zero swaps. All 715 then-present executable sources and Julia dependency files
-match that qualified snapshot and their selected parent bytes. Logs and retained controls
-are in `main-integration-IBPQ38KH`. Integration does not release a database,
-establish a topological phase or change a running computation's frozen source.
+Remote main `c082fc8f` merges PR #36, including the adaptive C/D/F work,
+theory through `03d46162`, and the reviewed oversized-working-block refusal
+fix `b3782e8d`. Local main combines that history with the theory session-boundary
+commit `dd1fe168` and qualified matrix-prefix optimization `c490d9e2`.
+The [earlier publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
+retains the preceding qualification; the
+[receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
+records this integration. Use the executable lifecycle inventory for current
+source counts. Scientific results retain their own qualified sources and
+claim boundaries; a merge does not confer new verification, phase or release
+authority. Uncommitted theory development is not retroactively part of the
+published qualification. Whole-repository contraction remains open; the
+full-chain additions must also meet its maintainability review. The original
+1,463-event local ledger prefix is preserved, and all 33 missing remote event
+bodies are replayed through its committed writer. Both original histories
+remain in Git.
 
-The current inventory is **709 executable sources / 277,940 lines**:
-139 live-core / 42,429 and 570 claim-scoped / 235,511. The added full-chain
-implementations and controls enlarge the audited scope; whole-repository
-contraction remains open. The existing 1,397-event local ledger prefix is
-preserved, and all 60 distinct remote events are replayed through its committed
-writer with only their sequence numbers reassigned. Both original histories
-remain in Git. Scientific results below keep their own qualified source and
-claim boundaries rather than inheriting a verdict from the merge.
+The accepted full-chain source passed 281 affected Python tests, TypeScript
+build and 36 DSH tests on frozen merge `2b748e8e`, followed by native G0/G1 on
+`2b353295`. The PR review independently passed 171 affected tests and confirmed
+the method-refusal defect subsequently fixed in `b3782e8d`; these checks are
+not a fresh qualification of all current theory changes. PR #36 is merged,
+and new shared work starts from the synchronized main baseline. The
+[working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns three development
+sessions: theory, full-chain integration and numerical methods. The temporary
+C compatibility delivery is closed; C capability maintenance joins D in the
+numerical-methods session, with shared consumers integrated by full-chain.
 
 The [unused A1 external-decision producer cut](docs/reports/a1-decision-producer-retirement-2026-09-09.md)
 removes four executables / 1,648 lines with no replacement. Both old approval
@@ -496,14 +496,28 @@ records these concrete results and scientific limits. The subsequent
 [size-role correction](docs/reports/numerical-size-role-correction-2026-09-08.md)
 adds an explicit numerical-side `size_plan`, separates smoke from spectrum
 sizes and retains requested/computed coverage. Default small controls no longer
-enter automatic scientific size series. Even a completed spectrum size set
-reports `scaling_assessment: not_performed`. Its retained control executes only
+enter automatic scientific size series. The current size report additionally
+separates oriented uniform-growth and fixed-transverse-extent families, retains
+parity, physical axis spans and missing prefix observations, and preserves each
+method's error scope. Even a completed spectrum size set
+reports `scaling_assessment: not_performed`. The original retained control executes only
 the 2-by-2 instance and records three unfulfilled larger spectrum sizes.
 All 65 focused Python cases, the TypeScript build and all 33 DSH cases pass.
 That size-role qualification used dense full diagonalization; the optional D
-connection below adds partial frames. Budgets remain explicit caller settings;
-[local resource planning](docs/design/numerical-input.md#local-resource-planning)
-does not yet derive scientific sizes automatically. C supplies current host
+connection below adds partial frames. Budgets remain bounded by explicit caller settings. The
+[resource preflight](docs/design/first-round-numerical-protocol.md#resource-informed-size-preflight)
+now derives a proposed allocation from C's current numeric capacity and
+reservation view and checks every requested size before solving. It retains
+unavailable shapes and can select the explicitly enabled partial method when
+a dense pilot would exceed memory. The original task is unchanged, and C
+rechecks admission. Whole-path calibration and autonomous scientific shape
+selection remain open. The [first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
+retains a complete pilot, a failed larger partial attempt and all uncomputed
+sizes. A separate fixed-instance iteration comparison obtains eight checked
+eigenpairs, while failed larger windows leave stability/coverage unresolved
+and local/entanglement probes deferred. Both actual blind analyses are frozen;
+the original records and four-study blind history reopen without solving.
+Useful two-dimensional size coverage remains open. C supplies current host
 admission and measured job costs. The inspected hu probe supplies
 total-capacity hints, while its estimator needs an available-memory budget;
 the inspected xiao example takes a supplied Dmax. None establishes automatic
@@ -519,29 +533,44 @@ worker disposal and inference availability. Actual DSH disposal/reconnection
 controls preserve one driver start, original attempts and complete output;
 77 affected Python tests, all 35 DSH tests and ordinary G0/G1 pass. Optional blind history and
 generated first-round bindings survive collection and downstream comparison.
+The [execution provenance correction](docs/reports/numerical-execution-provenance-2026-09-09.md)
+is connected on the ED study branch. Collection retains C's bound original
+request outside the blind catalogue; reopening checks job/request/result/state
+agreement. Historical collections keep their original assurance. All 98
+combined numerical controls pass, and the actual F study reopens and recollects
+without submission or solving, with 91 original files unchanged. Combined
+ordinary G0/G1 passes from frozen `5ead051a` in 285.92 seconds.
 The compute-only producer freezes attempts before a fresh blind context freezes
 analysis. No process-success flag or zero-attempt refusal becomes scientific
 acceptance. The unconfigured dense `run` remains synchronous for bounded
 reference work. Supported controls are whole-stage stop and explicit cancel;
 the current whole study is one stage. There is no solver resume, live retuning,
 reboot recovery, cluster adapter or adaptive size/window execution in C.
-The D delivery is now present as a bounded low-energy consumer:
-exact local-product matrix-free action, adaptive LOBPCG blocks, returned-state
-persistence and reopening. Its independently retained 18-qubit control returns
-eight states through C without assembling the global Hamiltonian. Agreement
-between starts and expanded blocks remains empirical; it does not certify
-lowest-index coverage. Integration review corrected exact JSON parsing,
-producer-version preservation and nonfinite sparse failure diagnostics.
-The [D integration report](docs/reports/low-energy-ed-integration-2026-09-09.md)
-records the solver qualification and limits. The live numerical role now has
-an optional mixed complete-pilot/partial-spectrum policy. Bound complete
-summaries, including blind history, inform the initial window; D owns its
-expansion. C executes the same fixed study independently of the agent and
-exposes typed solver progress. The result/history reader retains D's original
-archive and coverage limits without loading arrays or repeating the solve.
-Partial local and ordinary EE/ES probes require explicit empirical-subspace
-permission. The latest frame's conditional prerequisites cannot borrow a
-smaller pilot's full coverage. The standalone archive remains a partial frame.
+The initial D numerical foundation is qualified and integrated: exact
+local-product matrix-free action, adaptive working widths, bounded native
+continuation and residual-search fallback, per-prefix evidence, and independent
+finite Pauli interval counts. All seven original physical controls return
+eight checked states, including the tiny-field window. The
+[adaptive D report](docs/reports/adaptive-low-energy-manifolds-2026-09-10.md)
+retains measured comparisons, unfavorable experiments and domain limits.
+
+The optional mixed complete-pilot/partial-spectrum policy selects the adaptive
+solver. Complete pilots, minimum windows and applicable physical counts inform
+observation; each prefix retains returned-pair, subspace, exterior and count
+evidence. Exact finite counts, floating subspace estimates and empirical
+stability remain distinct. Generic lowest-index coverage remains unresolved.
+Partial local and ordinary EE/ES probes require explicit permission; a larger
+frame cannot borrow a smaller pilot's coverage. C executes the fixed study
+independently of the agent and retains original request/job/result attribution.
+
+The receiving integration passes 171 numerical and interface tests. All 29
+selected D archives reopen without solving or new counts. Four completed D/F
+study archives preserve all 156 files with SciPy, array loading, submission and
+runtime qualification disabled; the F continuation's four-study blind history
+also validates unchanged. The
+[C compatibility report](docs/reports/c-adaptive-execution-compatibility-2026-09-10.md)
+records adaptive working-width preflight, fresh admission and source-closure
+controls. Its two test overlays preserve the qualified D production bytes.
 The [shared-study report](docs/reports/partial-spectrum-study-integration-2026-09-09.md)
 records the reviewed perturbation increment, frozen consumer checks and actual
 retained-proposal calibration.
@@ -551,8 +580,17 @@ separates physical low-energy/state requirements from that consumer's full
 spectrum checks. A dimension-4 Bell-state probe gives identical local and EE/ES
 outputs with only its ground vector and no H supplied to those routines;
 it does not qualify a sparse solver or partial-spectrum screening.
-Further convergence/coverage qualification and scientifically useful gap/GSD
-size studies remain the immediate numerical gaps;
+The subsequent D excited-window increment adds optional auxiliary working
+columns through the shared numerical policy. Requested states, working vectors
+and unresolved index coverage remain separate in progress, archives and blind
+history. The integration reopens all 19 retained D archives and the actual
+partial-study episode without solving; its small persistent control exercises
+the option before separate blind analysis. See the
+[excited-window integration](docs/reports/excited-window-integration-2026-09-10.md).
+The bounded D method delivery and C compatibility review are complete;
+convergence on F's distinct retained input and a scientifically useful gap/GSD
+size series remain open. Method controls do not resolve that candidate's
+original failures or establish a phase. Further
 controlled scaling, TEE, S/T, chiral extraction and DMRG adaptation remain
 subsequent capabilities.
 
@@ -976,11 +1014,6 @@ completed bytes without restarting the compiler or relabelling their source.
 The earlier source timing excludes these later constant, phase and equality
 changes; it is not a complete-path comparison. The C2 endpoint is reported
 above. Other worktrees are outside this process statement.
-The reviewed full-chain delivery is now included through published PR #35.
-Any additional uncommitted realization, full-chain or proposer work remains
-separately owned and unchanged. Review those deltas before further incorporation
-or local cleanup. Integration does not authorize product activation,
-credential changes or inclusion of a protected dirty worktree.
 
 ## Scientific state by lane
 

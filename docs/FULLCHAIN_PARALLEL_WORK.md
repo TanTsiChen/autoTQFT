@@ -25,8 +25,8 @@ this work.
 | Numerical methods | General solvers, convergence, spectral coverage, mathematical complexity reduction and numerical performance; C execution backends, resource management, task lifetime and qualified recovery capabilities. | Implementations, applicability conditions and validation, including proposed public-contract changes. Full-chain coordinates shared-consumer acceptance; category meaning requires theory co-review. |
 
 E/F/G coordination belongs to full-chain; C/D capability maintenance belongs
-to numerical methods. Close the temporary independent C compatibility review
-after its handoff is accepted. It does not become a fourth permanent session,
+to numerical methods. The temporary independent C compatibility review is
+closed after its accepted handoff. It does not become a fourth permanent session,
 and its closure does not retire execution capability. Full-chain integrates
 the connection of C/D to research workflows, shared consumers and historical
 readers. A separate task or checkout is used only for a bounded independent need.
@@ -112,6 +112,32 @@ ledger files verbatim or duplicating events. Sender and receiver synchronize
 their own task status at handoff closure. Subsequent work uses the accepted
 baseline, not an accumulating old delivery copy. Publication remains a
 separately authorized action.
+
+## Accepted full-chain handoffs
+
+PR #36 is merged in remote main `c082fc8f`. Its C/D/F work was delivered on
+`research/fullchain-ed-studies`; new shared work uses synchronized main, not an
+old delivery copy's dirty state. Numerical methods continues C/D capability
+development under a separately selected proposition; theory continues its own
+scientific and refactoring work. The three-session allocation remains in force.
+
+C's [provenance correction](reports/numerical-execution-provenance-2026-09-09.md),
+the [adaptive D delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md)
+and [C compatibility review](reports/c-adaptive-execution-compatibility-2026-09-10.md)
+are accepted. The [receiving review](reports/adaptive-study-integration-2026-09-10.md)
+records exact source comparisons, affected consumers and unchanged historical
+reads. Preserve original request/job/result attribution, private raw-request
+boundaries and blind-history limitations. F's resource and geometry planning,
+working-column accounting, original failures and frozen analyses remain under
+the [finite-size study report](reports/finite-size-geometry-study-2026-09-10.md).
+These accepted deliveries do not complete F's convergence, useful scaling,
+spectral coverage or phase claims.
+
+Earlier E/G, C/D, provenance-correction, compatibility-review and integration
+checkouts are retained delivery or dependency sources, not additional active
+development owners. Locate their exact baselines through Git and local records;
+neither a branch name nor copied source establishes acceptance. No directory
+removal follows from this handoff closure.
 
 ## Numerical execution and recovery
 

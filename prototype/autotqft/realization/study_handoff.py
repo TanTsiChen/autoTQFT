@@ -130,11 +130,28 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         files["computation.json"] = source["files"]["computation.json"]
         result = read_file(source_run, "execution-result.json", provenance["execution_result_binding"])
         result = json.loads(result)
-        if (set(provenance) != {"ledger_binding", "completion_binding", "execution_result_binding"} or
+        if (set(provenance) - {"execution_request_binding"} !=
+                {"ledger_binding", "completion_binding", "execution_result_binding"} or
                 provenance["ledger_binding"] != source["ledger_binding"] or
                 provenance["completion_binding"] != source["computation"] or
                 result["state"] != "SUCCEEDED"):
             raise ValueError("The analysis lost its collected computation provenance.")
+        execution = ledger.get("execution")
+        if (not isinstance(execution, dict) or set(execution) != {"job", "request", "state", "collection"} or
+                not isinstance(execution["job"], str) or not re.fullmatch(r"nexec-[0-9a-f]{32}", execution["job"]) or
+                execution["request"] != result["request"] or execution["state"] != result["state"] or
+                execution["collection"] != provenance["execution_result_binding"]):
+            raise ValueError("The analysis execution record differs from its collected result.")
+        operational_files = {"execution-result.json"}
+        # Older collections did not retain the request. Check their existing
+        # bindings without inventing a separately verified historical job ID.
+        if "execution_request_binding" in provenance:
+            if provenance["execution_request_binding"] != result["request"]:
+                raise ValueError("The collected request differs from its original result binding.")
+            request = json.loads(read_file(source_run, "execution-request.json", result["request"]))
+            if request["job"] != execution["job"]:
+                raise ValueError("The analysis refers to a different numerical job.")
+            operational_files.add("execution-request.json")
         # Check the complete collected study, including producer-only records.
         for name, ref in result["outputs"].items():
             if not name.startswith("study/"):
@@ -145,7 +162,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
                 raise ValueError("Linked or special collected outputs are forbidden.")
             name = path.relative_to(source_run).as_posix()
-            if path.is_file() and name != "execution-result.json":
+            if path.is_file() and name not in operational_files:
                 retained_names.add("study/" + name)
         if retained_names != set(result["outputs"]):
             raise ValueError("The copied computation differs from its complete collected inventory.")

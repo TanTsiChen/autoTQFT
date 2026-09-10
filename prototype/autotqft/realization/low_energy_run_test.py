@@ -17,11 +17,23 @@ import uuid
 import numpy as np
 
 from autotqft.realization import low_energy as low, low_energy_run as run
-from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS
+from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS, checked_boundary_result
 from autotqft.lattice.expressions import DefinitionError, load
 
 
 class LowEnergyRunTest(unittest.TestCase):
+    def test_boundary_evidence_reopens_without_repeating_comparisons(self):
+        result, _ = checked_boundary_result()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "boundary"
+            binding = run.save(result, root)
+            original = {p.name: p.read_bytes() for p in root.iterdir()}
+            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")), \
+                 patch.object(low, "compare_frames", side_effect=AssertionError("bound comparisons remain historical")):
+                reopened, _ = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+            self.assertEqual(reopened.summary(), result.summary())
+            self.assertEqual(original, {p.name: p.read_bytes() for p in root.iterdir()})
+
     def test_current_execution_collects_success_and_numerical_failure(self):
         from autotqft.realization import numerical_execution as execution
 
@@ -196,6 +208,22 @@ class LowEnergyRunTest(unittest.TestCase):
             with patch.object(np, "load", side_effect=AssertionError("must refuse first")):
                 with self.assertRaises(low.dense_reference.ReferenceUnavailable):
                     run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=1)
+
+
+    def test_padded_archive_reopens_only_accepted_columns_and_preserves_working_diagnostics(self):
+        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS, block_padding=4)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "result"
+            binding = run.save(result, root)
+            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+                reopened, checked = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+            self.assertEqual(reopened.summary(), result.summary())
+            self.assertEqual(reopened.states.shape[1], result.window["requested_count"])
+            self.assertEqual(checked["spectral_coverage"], "unresolved")
+            self.assertEqual(reopened.window["block_padding"], 4)
+            self.assertTrue(all(a["returned_working_count"] == a["requested_count"] + 4
+                                for a in reopened.attempts))
+
 
 
 if __name__ == "__main__":

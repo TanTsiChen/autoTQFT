@@ -1011,7 +1011,8 @@ to the `numerical_program` task-preparation command together with
 `--first-round`. This separate JSON object requires `dense_pilot_max_dimension`,
 `initial_count`, `max_count` and `memory_bytes`. Optional fields are
 `max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
-`subspace_tolerance`, `chunk_rows`, `minimum_count` and `allow_empirical_observables`.
+`subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
+`subspace_max_basis`, `count_max_sectors` and `allow_empirical_observables`.
 The schema and actual defaults are owned by `first_round.LOW_ENERGY_SCHEMA`
 and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
 The root `max_dimension`, `max_cells`, `max_runs` and first-round size plan still
@@ -1023,6 +1024,17 @@ instances request a partial frame. Compatible complete summaries, including
 blind history, can increase the initial count. Pilot failures and unaffordable
 windows remain nonresults. `inspect.solver_progress` reports only typed
 compilation/solve/window counters. The computation retains D's original
+requested and working counts separately. Optional `block_padding` is a
+nonnegative integer (default zero). The shared policy defaults to
+`solver="adaptive"`, whose working width is the larger of requested-plus-padding
+and twice the requested count. `solver="lobpcg"` retains the requested-plus-padding
+rule. Auxiliary working vectors are charged to the solver allocation and do
+not count as accepted states or exterior levels. `subspace_max_basis` bounds
+the adaptive residual-search workspace; `count_max_sectors` bounds the optional
+finite Pauli counting path, with zero disabling it. See the
+[adaptive solver contract](design/first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence)
+for domains, defaults and nonresults.
+The computation retains the original
 `low-energy/{physical.json,summary.json,states.npz,manifest.json}`; the shared
 reader checks bound metadata without loading states or rerunning ED. Explicit
 `allow_empirical_observables` is required for local/ordinary-entropy probes on
@@ -1051,6 +1063,38 @@ evidence. Reopening checks retained bytes, the physical basis and eigenpairs
 without solving again, preserving the original producer versions.
 Empirical block stability leaves lowest-index coverage unresolved. See the
 [qualification and integration review](reports/low-energy-ed-integration-2026-09-09.md).
+
+### Preview a numerical allocation
+
+Use the existing numerical runtime on the compute host and an existing local C
+pool. The requested task supplies the physical model and numerical shape/menu
+policy; caller limits remain explicit local choices. A preview does not create
+or submit a job:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_jobs \
+  --preview --task "$REQUESTED_NUMERICAL_TASK" --pool "$NUMERICAL_POOL" \
+  --threads "$NUMERICAL_THREADS" --memory-bytes "$NUMERICAL_MEMORY_BYTES" \
+  --wall-seconds "$NUMERICAL_WALL_SECONDS" > "$NUMERICAL_PREVIEW"
+```
+
+Inspect `status`, `allocation`, `policy` and `instance_schedule`. A planned
+status means at least one initial calculation fits the estimates; it does not
+mean every requested size fits or that the series is scientifically sufficient.
+An unavailable observation raises an operational error instead of inventing
+capacity. Outstanding C reservations remain conservatively charged.
+
+For a `planned` preview, prepare a **fresh** task using the existing Python
+`numerical_program.prepare_task(model, output, preview["policy"])` API, preserving
+any original blind history. Use the original physical-only model. Pass
+`preview["allocation"]` as the allocation keywords to `numerical_jobs.prepare`.
+The original request and preview stay available for inspection; neither is an
+admission token. C performs a fresh resource check on submission.
+
+The task-preparation CLI also accepts optional `--memory-bytes` with
+`--first-round` for an explicitly supplied study memory ceiling. The existing
+solver memory must fit it. This adds no physical lattice-contract field,
+portable machine configuration, runtime prediction or automatic scaling fit.
 
 ### Persistent numerical execution
 

@@ -12,9 +12,11 @@ This handover is deliberately short. Current facts live in
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
 
-For the integration session and the separate numerical-execution session, use
-the [full-chain parallel work handoff](FULLCHAIN_PARALLEL_WORK.md). It specifies
-the inherited source baseline, bounded ownership, first deliveries and checks.
+Theory, full-chain integration and numerical methods are the three development
+sessions in the [working agreement](FULLCHAIN_PARALLEL_WORK.md). Numerical
+methods maintains C execution and D algorithms; full-chain integration owns
+shared consumers and F research coordination. These development assignments
+do not replace isolated scientific numerical planning and initial analysis.
 
 ## The scientific center
 

@@ -205,6 +205,27 @@ class LocalExecution:
             raise ValueError("Unknown execution job.")
         return job
 
+    def resources(self):
+        """Read numeric capacity for planning; do not admit work or release reservations.
+
+        Match the existing conservative admission rule: all outstanding
+        reservations remain charged, including jobs with unavailable status.
+        This observation is not a reservation or a future capacity guarantee.
+        """
+        with _lock(self.root / "admission.lock"):
+            reservations = [_read(p / "reservation.json") for p in (self.root / "jobs").iterdir()
+                            if (p / "reservation.json").exists() and not (p / "released.json").exists()]
+            headroom = host_headroom()
+            reserved = {key: sum(row[key] for row in reservations) for key in ("threads", "memory_bytes")}
+            capacity = {key: self.config[key] for key in reserved}
+            available = {
+                "threads": max(0, min(capacity["threads"], headroom["threads"]) - reserved["threads"]),
+                "memory_bytes": max(0, min(capacity["memory_bytes"], headroom["available_memory_bytes"])
+                                    - reserved["memory_bytes"])}
+            return {"pool_capacity": capacity, "reserved": reserved, "host_observation": headroom,
+                    "available": available,
+                    "scope": "conservative C admission estimate with full outstanding reservations charged; read-only, not an allocation"}
+
     def prepare(self, *, source_root, source_paths, inputs, stages, threads,
                 memory_bytes, wall_seconds, request_id=None):
         """Freeze reviewed code/input bytes before admission; no shell or model code intake.
@@ -598,7 +619,7 @@ def first_round_sources(checkout):
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
               ("numerical_program", "numerical_input", "dense_reference", "first_round", "first_round_observables",
-               "low_energy", "matrix_free", "low_energy_run")]
+               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "pauli_count")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
               {"hu_worker_conformance.py", "target_handoff_example.py"}]

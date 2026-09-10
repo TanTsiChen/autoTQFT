@@ -352,9 +352,11 @@ enter automatic scientific size series. Even a completed spectrum size set
 reports `scaling_assessment: not_performed`. Its retained control executes only
 the 2-by-2 instance and records three unfulfilled larger spectrum sizes.
 All 65 focused Python cases, the TypeScript build and all 33 DSH cases pass.
-The currently connected consumer still uses dense full diagonalization.
-Its budgets are explicit caller settings; [local resource planning](docs/design/numerical-input.md#local-resource-planning)
-is designed but not connected to this worker. The inspected hu probe supplies
+That size-role qualification used dense full diagonalization; the optional D
+connection below adds partial frames. Budgets remain explicit caller settings;
+[local resource planning](docs/design/numerical-input.md#local-resource-planning)
+does not yet derive scientific sizes automatically. C supplies current host
+admission and measured job costs. The inspected hu probe supplies
 total-capacity hints, while its estimator needs an available-memory budget;
 the inspected xiao example takes a supplied Dmax. None establishes automatic
 current-host-to-size/bond-dimension selection in this integration.
@@ -375,7 +377,7 @@ acceptance. The unconfigured dense `run` remains synchronous for bounded
 reference work. Supported controls are whole-stage stop and explicit cancel;
 the current whole study is one stage. There is no solver resume, live retuning,
 reboot recovery, cluster adapter or adaptive size/window execution in C.
-The D delivery is now present as a bounded, claim-scoped low-energy consumer:
+The D delivery is now present as a bounded low-energy consumer:
 exact local-product matrix-free action, adaptive LOBPCG blocks, returned-state
 persistence and reopening. Its independently retained 18-qubit control returns
 eight states through C without assembling the global Hamiltonian. Agreement
@@ -383,18 +385,26 @@ between starts and expanded blocks remains empirical; it does not certify
 lowest-index coverage. Integration review corrected exact JSON parsing,
 producer-version preservation and nonfinite sparse failure diagnostics.
 The [D integration report](docs/reports/low-energy-ed-integration-2026-09-09.md)
-records the qualification and limits. The live numerical role still selects
-the complete dense consumer. Its partial-spectrum planning, result/history
-and frozen-analysis connection remains the next shared integration unit;
-the standalone archive is not a complete-spectrum study record.
+records the solver qualification and limits. The live numerical role now has
+an optional mixed complete-pilot/partial-spectrum policy. Bound complete
+summaries, including blind history, inform the initial window; D owns its
+expansion. C executes the same fixed study independently of the agent and
+exposes typed solver progress. The result/history reader retains D's original
+archive and coverage limits without loading arrays or repeating the solve.
+Partial local and ordinary EE/ES probes require explicit empirical-subspace
+permission. The latest frame's conditional prerequisites cannot borrow a
+smaller pilot's full coverage. The standalone archive remains a partial frame.
+The [shared-study report](docs/reports/partial-spectrum-study-integration-2026-09-09.md)
+records the reviewed perturbation increment, frozen consumer checks and actual
+retained-proposal calibration.
 See the [parallel handoff](docs/FULLCHAIN_PARALLEL_WORK.md) for ownership.
 The [observable input review](docs/design/first-round-numerical-protocol.md#observable-inputs-and-spectral-scope)
 separates physical low-energy/state requirements from that consumer's full
 spectrum checks. A dimension-4 Bell-state probe gives identical local and EE/ES
 outputs with only its ground vector and no H supplied to those routines;
 it does not qualify a sparse solver or partial-spectrum screening.
-Qualifying a low-energy ED consumer, method-specific resource estimates and
-scientifically useful gap/GSD size studies is the immediate numerical gap;
+Further convergence/coverage qualification and scientifically useful gap/GSD
+size studies remain the immediate numerical gaps;
 controlled scaling, TEE, S/T, chiral extraction and DMRG adaptation remain
 subsequent capabilities.
 

@@ -91,7 +91,8 @@
      "julia_process",
      "gap",
      "numpy_dense_reference",
-     "local_tmux_execution"
+     "local_tmux_execution",
+     "scipy_matrix_free_low_energy"
     ]
    }
   },

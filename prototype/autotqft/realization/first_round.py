@@ -16,6 +16,18 @@ from autotqft.realization.dense_reference import spectral_prefixes
 
 
 DEFAULT = {"version": 1, "multiplet_ratio_max": 0.1, "max_probe_elements": 1_000_000}
+LOW_ENERGY_DEFAULTS = {"max_iterations": 200, "seed": 0, "exterior_levels": 2,
+                       "independent_starts": 2, "subspace_tolerance": 1e-5,
+                       "chunk_rows": 65536, "allow_empirical_observables": False}
+LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
+    "required": ["dense_pilot_max_dimension", "initial_count", "max_count", "memory_bytes"],
+    "properties": {**{name: {"type": "integer", "minimum": 1} for name in
+        ("dense_pilot_max_dimension", "initial_count", "max_count", "memory_bytes",
+         "max_iterations", "exterior_levels", "chunk_rows", "minimum_count")},
+        "seed": {"type": "integer", "minimum": 0},
+        "independent_starts": {"type": "integer", "minimum": 2},
+        "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "allow_empirical_observables": {"type": "boolean"}}}
 SCHEMA = {"type": "object", "additionalProperties": False,
           "required": list(DEFAULT),
           "properties": {"version": {"const": 1, "type": "integer"},
@@ -32,9 +44,9 @@ ORDER = ["finite_problem_and_resources", "eigensystem_and_quality", "spectral_ma
          "TEE_applicability", "modular_applicability", "chiral_applicability", "freeze"]
 
 
-def definition(policy):
+def definition(policy, low_energy=None):
     """The actual declared rules, also serialized with each new study."""
-    return {"policy": deepcopy(policy), "order": list(ORDER),
+    result = {"policy": deepcopy(policy), "order": list(ORDER),
             "instance_sequence": "explicit size_plan with smoke/spectrum roles; without one, supplied shape and +1/+2 on each axis are smoke checks only; retain boundaries and all couplings",
             "size_plan_source": "explicit_numerical_policy" if "size_plan" in policy else "reference_smoke_default",
             "spectral_rule": "retain every prefix; allocate probes to every prefix with a positive error-adjusted exterior gap and splitting/gap <= multiplet_ratio_max; include q=1 when resolved",
@@ -48,6 +60,71 @@ def definition(policy):
             "probe_budget": "preflight declared dense-work/output element estimates separately for local and entanglement diagnostics; defer a whole diagnostic above max_probe_elements, without pruning its q values or operators",
             "inference": "no gap extrapolation, exact GSD, TEE, edge CFT, modular matrix or phase is inferred from an ordinary spectrum/entropy",
             "target_data_consumed": []}
+    if low_energy is not None:
+        result["low_energy"] = {**LOW_ENERGY_DEFAULTS, **deepcopy(low_energy)}
+        result["per_instance"][:2] = [
+            "complete dense pilot within its declared dimension; otherwise matrix-free returned-pair checks",
+            "all returned prefixes; independent-start and expanded-block stability leaves lowest-index coverage unresolved"]
+        result["pilot_rule"] = "compatible earlier complete pilots can increase the declared initial count, including exterior levels; no compatible pilot uses the explicit initial allocation; an unaffordable pilot window is retained as unavailable"
+        result["spectral_rule"] = "retain complete-pilot prefixes and every returned partial prefix with method and coverage; empirical probe allocation requires the explicit policy and stable returned subspaces"
+    return result
+
+
+def method_request(document, numeric_policy, pilots=()):
+    """Select one method and initial allocation before solving this instance."""
+    dimension = interpret(document).dimension
+    configured = numeric_policy.get("low_energy")
+    if configured is None or (dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
+        return {"method": "complete_dense_reference"}
+    options = {**LOW_ENERGY_DEFAULTS, **configured}
+    for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
+        options.pop(name)
+    options.update(tolerance=numeric_policy["quality_tolerance"],
+                   ratio_limit=numeric_policy["first_round"]["multiplet_ratio_max"])
+    if dimension is None:
+        return {"method": "matrix_free_low_energy", "solver_options": options,
+                "availability": "infinite_local_space_requires_projection"}
+    # The numerical policy, never a target multiplicity, supplies this cap.
+    options["max_count"] = min(options["max_count"], dimension)
+    parity = [n % 2 for n in document["instance"]["shape"]]
+    family = deepcopy(document)
+    del family["instance"]["shape"]
+    compatible = []
+    for pilot in pilots:
+        source = deepcopy(pilot["physical"])
+        shape = source["instance"].pop("shape")
+        if source == family and [n % 2 for n in shape] == parity:
+            compatible.append(pilot)
+    planning = {"status": "explicit_initial_allocation", "reason": "no_compatible_complete_pilot",
+                "initial_count": options["initial_count"], "target_data_consumed": []}
+    if compatible:
+        try:
+            from autotqft.realization import low_energy
+        except ImportError:
+            return {"method": "matrix_free_low_energy", "solver_options": options,
+                    "availability": "optional_low_energy_runtime_unavailable",
+                    "pilot_inputs": [pilot["references"] for pilot in compatible]}
+        planning = low_energy.pilot_plan_from_summaries(compatible, document, max_count=options["max_count"],
+            exterior_levels=options["exterior_levels"], ratio_limit=options["ratio_limit"])
+        if planning["status"] == "planned":
+            options["initial_count"] = max(options["initial_count"], planning["initial_count"])
+    if "minimum_count" in options:
+        # A pilot can request a larger first block than the declared horizon.
+        # That already meets the smaller horizon; retain both choices.
+        options["minimum_count"] = max(options["minimum_count"], options["initial_count"])
+    result = {"method": "matrix_free_low_energy", "solver_options": options,
+              "configured_max_count": configured["max_count"], "pilot_allocation": planning,
+              "pilot_inputs": [pilot["references"] for pilot in compatible],
+              "incompatible_pilots": len(pilots) - len(compatible)}
+    if "minimum_count" in configured:
+        result["configured_minimum_count"] = configured["minimum_count"]
+    if planning["status"] == "unresolved":
+        result["availability"] = planning["reason"]
+    elif options["initial_count"] > options["max_count"]:
+        result["availability"] = "initial_window_exceeds_allocation"
+    elif options.get("minimum_count", options["initial_count"]) > options["max_count"]:
+        result["availability"] = "minimum_window_exceeds_allocation"
+    return result
 
 
 def size_plan(document, numeric_policy):
@@ -96,13 +173,33 @@ def instance_schedule(document, numeric_policy):
     return records
 
 
-def screen(summary, policy):
+def screen(summary, policy, *, allow_empirical=False):
     """Deterministic allocation, with every prefix and its reason retained."""
     ratio_limit = policy["multiplet_ratio_max"]
     if type(ratio_limit) not in (int, float) or not math.isfinite(ratio_limit) or not 0 < ratio_limit < 1:
         raise ValueError("A finite allocation ratio strictly between zero and one is required.")
     e = summary["energies"]
     quality = summary["quality"]
+    if summary.get("method") == "scipy.sparse.linalg.lobpcg_matrix_free_block":
+        from autotqft.realization.low_energy import observed_prefixes
+        passed = quality["status"] == "passed_returned_pair_checks"
+        if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
+            raise ValueError("Matrix-free observations cannot claim indexed coverage.")
+        stable = (passed and summary["window"]["status"] == "empirically_stable" and
+                  quality.get("stability", {}).get("status") == "passed")
+        conversion = summary["costs"]["operator"]["conversion_operator_norm_error_estimate"]
+        rows = observed_prefixes(e, quality, conversion, ratio_limit) if passed else []
+        for row in rows:
+            row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
+                       probe_allocation=bool(allow_empirical and stable and row["diagnostic_candidate"] and
+                                             row["q"] in summary["window"]["diagnostic_candidates"]))
+        return {"status": "partial_spectrum" if passed else "failed_returned_pair_checks",
+                "policy": deepcopy(policy), "prefixes": rows,
+                "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
+                "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
+                "prefix_basis": "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
+                "window": summary["window"], "ground_state_degeneracy": None,
+                "scope": "returned-frame diagnostics; omitted lowest indices and multiplicities remain unresolved"}
     radius = quality["ordered_energy_error_estimate"]
     if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
             any(b < a for a, b in zip(e, e[1:])) or
@@ -121,6 +218,8 @@ def screen(summary, policy):
                    "missing_exterior_level" if gap is None else
                    "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
     return {"status": "computed", "policy": deepcopy(policy), "prefixes": rows,
+            "coverage": quality["coverage"], "states_qualified": True, "lowest_indices_checked": True,
+            "prefix_basis": "complete_finite_spectrum",
             "candidate_q": [row["q"] for row in rows if row["probe_allocation"]],
             "ground_cluster_at_diagnostic_resolution": sum(value-e[0] <= 2*radius for value in e),
             "ground_state_degeneracy": None,
@@ -162,7 +261,8 @@ LLM assertion does not qualify a method. Unknown facts remain missing.
 
 def size_comparison(attempts, schedule):
     """Keep smoke data out of scientific series; completing sizes is not scaling."""
-    computed = [item for item in attempts if item.get("screen") is not None and item["size_role"] == "spectrum"]
+    computed = [item for item in attempts if item.get("screen") is not None and
+                item["status"] == "computed" and item["size_role"] == "spectrum"]
     requested = [row for row in schedule if row["size_role"] == "spectrum"]
     qs = sorted({q for item in computed for q in item["screen"]["candidate_q"]})
     return {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
@@ -173,8 +273,13 @@ def size_comparison(attempts, schedule):
             "scaling_assessment": "not_performed",
             "series": [{"q": q, "points": [
                 {"plan": item["plan"], "shape": item["shape"],
+                 "coverage": item["screen"].get("coverage", "complete_unreduced_finite_product_space"),
+                 "prefix_basis": item["screen"].get("prefix_basis", "complete_finite_spectrum"),
+                 "window_status": item["screen"].get("window", {}).get("status"),
                  **{key: item["screen"]["prefixes"][q-1][key]
-                    for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error", "probe_allocation")}}
+                    for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
+                                "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation")
+                    if key in item["screen"]["prefixes"][q-1]}}
                 for item in computed if q <= len(item["screen"]["prefixes"])]} for q in qs],
             "bulk_gap": None, "topological_GSD": None,
             "limitations": ["a spectrum role or completed size count does not establish scaling adequacy",
@@ -212,6 +317,8 @@ def guide(session):
         next_action = {"verb": "run", "arguments": {"plan": pending[0]}}
     elif attempts and attempts[-1]["status"] != "computed":
         reason = "last_attempt_unavailable_or_failed; repair the consumer or resource policy in a subsequent study"
+    elif attempts and attempts[-1].get("screen") and attempts[-1]["screen"].get("window", {}).get("status") == "unresolved":
+        reason = "partial_window_unresolved; retain the returned frame and qualify a subsequent allocation"
     elif len(session.runs) >= session.policy["max_runs"]:
         reason = "declared_run_budget_exhausted"
     elif not remaining:
@@ -221,13 +328,16 @@ def guide(session):
             "shape": remaining[0]["instance"]["shape"],
             "reason": "Deterministic first-round %s instance %d: declared shape, fixed couplings/boundaries." %
                       (remaining[0]["size_role"], remaining[0]["sequence_index"]+1)}}
-    qualified = any(item["screen"] is not None for item in attempts)
+    latest = attempts[-1]["screen"] if attempts else None
+    qualified = bool(latest and latest.get("states_qualified", True))
     facts = {"two_spatial_dimensions": len(session.document["instance"]["shape"]) == 2, "qualified_states": qualified,
-             "covered_candidate_subspace": any(item["screen"] and item["screen"]["candidate_q"] for item in attempts)}
+             "covered_candidate_subspace": bool(latest and latest["candidate_q"] and
+                                                   latest.get("lowest_indices_checked", True))}
     compact = [{**item, "screen": {k: v for k, v in item["screen"].items() if k != "prefixes"}
                 if item["screen"] else None} for item in attempts]
-    report = {"definition": definition(policy), "instance_schedule": scheduled, "attempts": compact,
+    report = {"definition": definition(policy, session.policy.get("low_energy")), "instance_schedule": scheduled, "attempts": compact,
               "size_comparison": size_comparison(attempts, scheduled), "conditional_observations": conditional_requests(facts),
+              "conditional_observations_plan": attempts[-1]["plan"] if attempts else None,
               "stop_reason": reason, "next": next_action,
               "scope": "deterministic measurement order and follow-up guide; no scientific admission"}
     if next_action is None and not session.frozen and attempts:
@@ -238,15 +348,18 @@ def guide(session):
     return report
 
 
-def observe(result, policy):
+def observe(result, policy, *, allow_empirical=False):
     """Execute the declared within-instance order after eigensystem quality passes."""
     from autotqft.realization.first_round_observables import local_diagnostics, ordinary_entanglement, probe_elements
-    spectrum = screen(result.summary(), policy)
-    qs = spectrum["candidate_q"]
-    result_document = {"spectrum": spectrum, "steps": ["eigensystem_quality_passed", "spectral_manifolds"]}
+    spectrum = screen(result.summary(), policy, allow_empirical=allow_empirical)
+    qs = [row["q"] for row in spectrum["prefixes"] if row["probe_allocation"]]
+    quality_step = ("eigensystem_quality_passed" if spectrum["lowest_indices_checked"] else
+                    "returned_pair_quality_passed" if spectrum["states_qualified"] else "returned_pair_quality_failed")
+    result_document = {"spectrum": spectrum, "steps": [quality_step, "spectral_manifolds"]}
     if not qs:
-        result_document.update(local={"status": "deferred_no_isolated_prefix"},
-                               entanglement={"status": "deferred_no_isolated_prefix"})
+        reason = ("deferred_no_isolated_prefix" if spectrum["lowest_indices_checked"] else
+                  "deferred_no_authorized_empirical_prefix")
+        result_document.update(local={"status": reason}, entanglement={"status": reason})
         return result_document
     estimates = probe_elements(result.model, qs)
     result_document["probe_allocation"] = {"estimated_elements": estimates, "limit": policy["max_probe_elements"],

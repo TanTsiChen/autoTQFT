@@ -50,7 +50,7 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
-  it('disposes the numerical agent while its accepted computation survives and a fresh host collects it', async () => {
+  it.each([false, true])('disposes the numerical agent while computation survives and a fresh host collects it (partial: %s)', async (partial) => {
     const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
     const root = mkdtempSync(join(parent, 'autotqft-persistent-composition-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
@@ -58,15 +58,14 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     const prepare = python(`
 from pathlib import Path
 import sys
-from autotqft.realization.first_round_test import two_spins
-from autotqft.realization.numerical_jobs_test import POLICY
+${partial ? 'from autotqft.realization.partial_study_test import noncommuting_model as make_model, POLICY' : 'from autotqft.realization.first_round_test import two_spins as make_model\nfrom autotqft.realization.numerical_jobs_test import POLICY'}
 from autotqft.realization.numerical_program import prepare_task, encoded
 from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization.numerical_jobs import prepare
-r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(two_spins()))
+r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(make_model()))
 prepare_task(r/'source.json',r/'task',POLICY)
 LocalExecution.create(r/'pool',threads=1,memory_bytes=512*1024**2)
-print(prepare(r/'task',r/'pool',r/'receipt.json',threads=1,memory_bytes=256*1024**2,wall_seconds=120))
+print(prepare(r/'task',r/'pool',r/'receipt.json',threads=1,memory_bytes=${partial ? 512 : 256}*1024**2,wall_seconds=120))
 `)
     expect(prepare.status, prepare.stderr).toBe(0)
     const receipt = JSON.parse(readFileSync(join(root, 'receipt.json'), 'utf8'))
@@ -135,6 +134,14 @@ import json, sys
 from autotqft.realization.study_handoff import reopen_numerical
 r=Path(sys.argv[1]); study=reopen_numerical(r/'collect',json.loads((r/'task/model.json').read_bytes()))
 assert len(study['attempts']) == 2 and study['source_computation']
+${partial ? `from autotqft.realization.numerical_jobs_test import blind_history
+from autotqft.realization.numerical_program import validate_history
+physical=json.loads((r/'task/model.json').read_bytes())
+validate_history(blind_history(study,physical),physical)
+summary=json.loads(study['files']['runs/p0002/low-energy/summary.json'])
+assert summary['returned_count'] < summary['dimension']
+assert summary['quality']['coverage'] == 'unresolved'
+assert json.loads(study['files']['runs/p0002/first-round.json'])['spectrum']['lowest_indices_checked'] is False` : ''}
 `)
       expect(reopened.status, reopened.stderr).toBe(0)
       expect(readdirSync(join(root, 'pool/jobs'))).toEqual([receipt.job])

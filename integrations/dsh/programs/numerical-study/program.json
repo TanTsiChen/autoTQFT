@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Independent numerical studies over physical-only inputs. A prepared local job owns deterministic computation independently of the agent; typed controls and complete collection precede separate blind analysis. The finite synchronous reference remains available for bounded controls. No target access, supplied code or phase/admission authority.",
+ "description": "Independent numerical studies over physical-only inputs. Numeric policy selects complete dense pilots or matrix-free partial frames, retaining unresolved coverage. A prepared local job owns deterministic computation independently of the agent; typed controls and original collection precede separate blind analysis. Synchronous execution remains available for bounded controls. No target access, supplied code or phase/admission authority.",
  "verbs": [
   {
    "name": "guide",
@@ -117,7 +117,8 @@
  "skill": ".agents/skills/program-numerical-study/SKILL.md",
  "backends": [
   "numpy_dense_reference",
-  "local_tmux_execution"
+  "local_tmux_execution",
+  "scipy_matrix_free_low_energy"
  ],
  "denominator": {
   "kind": "budget"

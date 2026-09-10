@@ -189,7 +189,9 @@ namespaces. Inputs and revisions cannot be overwritten through agent tools.
 `numerical-study` is another separately selected program, never a member of
 category free exploration. `AUTOTQFT_NUMERICAL_TASK` supplies only the prepared
 physical model and numeric policy. Its `plan`, `execute` and `analyze` verb
-roles bind the existing dense reference and frozen initial analysis. The
+roles bind complete dense pilots or selected matrix-free partial frames and
+frozen initial analysis. The shared result/history reader preserves the original
+partial archive and unresolved coverage without rerunning numerical checks. The
 `target_blind` class is distinct from answer-blind category search; only its
 own class and `none` are permitted. Its manifest output is
 `finite-numerical-study`, with separate `numerical_study` run accounting and

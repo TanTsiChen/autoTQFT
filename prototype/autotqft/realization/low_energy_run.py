@@ -9,21 +9,42 @@ does not rerun empirical start/block comparisons or establish missing indices.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import resource
 import sys
 import zipfile
 
-import numpy as np
-
 from autotqft.lattice.expressions import load
-from autotqft.realization import low_energy as low
-from autotqft.realization import matrix_free
-from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_input import prepare_numerical_input
 
 
 FILES = ("physical.json", "summary.json", "states.npz")
+
+
+def validate_metadata(physical, summary, manifest):
+    """Check the archive's declared scope without loading states or a solver.
+
+    Callers separately check file bindings. This does not reexecute pair or
+    empirical stability checks; those remain the bound producer's evidence.
+    """
+    if (manifest["format"] != "matrix-free-low-energy-run@v1" or
+            set(manifest["files"]) != set(FILES) or prepare_numerical_input(physical) != physical):
+        raise ValueError("Unexpected low-energy archive definition or inventory.")
+    quality, energies = summary["quality"], summary["energies"]
+    if (type(summary["dimension"]) is not int or summary["dimension"] < 1 or
+            type(summary["returned_count"]) is not int or
+            not 0 <= summary["returned_count"] <= summary["dimension"] or
+            not isinstance(energies, list) or len(energies) != summary["returned_count"] or
+            any(type(x) not in (int, float) or not math.isfinite(x) for x in energies) or
+            any(b < a for a, b in zip(energies, energies[1:])) or
+            quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None or
+            summary["method"] != "scipy.sparse.linalg.lobpcg_matrix_free_block"):
+        raise ValueError("Low-energy archive changed its returned-frame scope.")
+    if ((quality["status"] == "passed_returned_pair_checks" and not energies) or
+            (quality["status"] == "failed_returned_pair_checks" and energies) or
+            quality["status"] not in {"passed_returned_pair_checks", "failed_returned_pair_checks"}):
+        raise ValueError("Unsupported low-energy frame disposition.")
 
 
 def _encoded(value):
@@ -42,6 +63,8 @@ def _binding(path):
 
 def save(result, directory):
     """Publish a fresh archive through this producer; never overwrite a run."""
+    import numpy as np
+    from autotqft.realization import matrix_free
     if not isinstance(result.matrix, matrix_free.Hamiltonian):
         raise ValueError("This producer is scoped to the matrix-free consumer.")
     directory = Path(directory)
@@ -63,6 +86,10 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
     The caller binds the manifest through retained execution evidence. A
     producer-local digest alone is not independent authenticity or science.
     """
+    import numpy as np
+    from autotqft.realization import low_energy as low, matrix_free
+    from autotqft.realization.dense_reference import ReferenceUnavailable
+
     directory = Path(directory)
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("Expected a regular numerical archive directory.")
@@ -79,6 +106,7 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
     if prepare_numerical_input(physical) != physical:
         raise ValueError("Archive input is not the normalized physical-only document.")
     summary = json.loads((directory / "summary.json").read_bytes())
+    validate_metadata(physical, summary, manifest)
     with zipfile.ZipFile(directory / "states.npz") as archive:
         unpacked = sum(entry.file_size for entry in archive.infolist())
     if type(memory_bytes) is not int or unpacked * 6 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
@@ -130,6 +158,7 @@ def main():
     arguments = parser.parse_args()
     observer = lambda event: print(json.dumps(event, sort_keys=True, allow_nan=False), flush=True)
     if arguments.command == "solve":
+        from autotqft.realization import low_energy as low
         document = load(arguments.input)
         options = json.loads(arguments.options.read_bytes())
         result = low.solve_matrix_free(document, observer=observer, **options)

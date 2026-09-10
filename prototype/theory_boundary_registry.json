@@ -2773,7 +2773,7 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Low-energy block solves and returned-frame reopening require explicit memory and iteration allocations; resource refusal supplies no spectral or phase verdict.",
-      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. The matrix-free archive reader checks its array workspace before loading states. Estimates are not reservations or portable peak bounds; the qualified execution backend separately measures actual resource use.",
+      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. Failed block solves can grow within the same explicit count and memory allocation; failed states remain rejected. An optional minimum_count requests a larger observed window before stopping at a stable smaller candidate, without certifying unseen indices or imposing a physical cutoff. The matrix-free archive reader checks its array workspace before loading states. Estimates are not reservations or portable peak bounds; the qualified execution backend separately measures actual resource use.",
       "locations": [
         "prototype/autotqft/realization/low_energy.py",
         "prototype/autotqft/realization/low_energy_run.py",
@@ -2789,6 +2789,10 @@
           "token": "window_growth_memory_unavailable"
         },
         {
+          "path": "prototype/autotqft/realization/low_energy.py",
+          "token": "minimum_study_window_not_reached"
+        },
+        {
           "path": "prototype/autotqft/realization/matrix_free.py",
           "token": "Matrix-free action workspace exceeds its planning allocation."
         }
@@ -2802,7 +2806,9 @@
         "growth refusal preserves the previous checked frame and the refused count",
         "reopening memory refusal precedes loading state arrays",
         "nonconvergence and nonfinite output remain retained failures",
-        "empirical block stability does not establish lowest-index coverage"
+        "empirical block stability does not establish lowest-index coverage",
+        "failed small blocks expand without admitting failed states",
+        "a requested minimum window prevents premature stopping at a smaller candidate"
       ]
     },
     {

@@ -282,6 +282,24 @@ def pilot_plan(pilots, document, *, max_count, exterior_levels=2, ratio_limit=0.
     same normalized physical definitions/couplings/boundaries and shape parity.
     It makes no commensurability theorem or finite-size extrapolation claim.
     """
+    records = []
+    for pilot in pilots:
+        if pilot.quality["coverage"] != "complete_unreduced_finite_product_space":
+            raise ValueError("This planner requires complete dense pilot coverage.")
+        dense_reference.validate_eigensystem(pilot.matrix, pilot.energies, pilot.states,
+                                             tolerance=pilot.quality["tolerance"])
+        records.append({"physical": prepare_numerical_input(pilot.model.document), "summary": pilot.summary()})
+    return pilot_plan_from_summaries(records, document, max_count=max_count,
+                                    exterior_levels=exterior_levels, ratio_limit=ratio_limit)
+
+
+def pilot_plan_from_summaries(pilots, document, *, max_count, exterior_levels=2, ratio_limit=0.1):
+    """Use bound complete producer summaries for an allocation, not new validation.
+
+    The numerical study/history reader owns their original file bindings.
+    Reusing this heuristic does not rerun old matrices or qualify their states.
+    """
+    from autotqft.realization.first_round import screen
     _integer(max_count, "max_count")
     _integer(exterior_levels, "exterior_levels")
     _positive(ratio_limit, "ratio_limit")
@@ -299,17 +317,19 @@ def pilot_plan(pilots, document, *, max_count, exterior_levels=2, ratio_limit=0.
 
     records, candidates = [], set()
     for pilot in pilots:
-        source = prepare_numerical_input(pilot.model.document)
+        source = prepare_numerical_input(pilot["physical"])
+        summary = pilot["summary"]
         if family(source) != family(target):
             raise ValueError("Pilot and planned instance differ beyond shape; counts are not transferred.")
         shape, next_shape = source["instance"]["shape"], target["instance"]["shape"]
         if [n % 2 for n in shape] != [n % 2 for n in next_shape]:
             raise ValueError("Shape parity changes require a compatible pilot before count transfer.")
-        if pilot.quality["coverage"] != "complete_unreduced_finite_product_space":
+        if summary["quality"]["coverage"] != "complete_unreduced_finite_product_space":
             raise ValueError("This planner requires complete dense pilot coverage.")
-        dense_reference.validate_eigensystem(pilot.matrix, pilot.energies, pilot.states,
-                                             tolerance=pilot.quality["tolerance"])
-        rows = dense_reference.spectral_prefixes(pilot.summary())["prefixes"]
+        if summary["dimension"] != interpret(source).dimension:
+            raise ValueError("Pilot dimensions differ from its physical input.")
+        screen(summary, {"multiplet_ratio_max": ratio_limit})
+        rows = dense_reference.spectral_prefixes(summary)["prefixes"]
         selected = [row["q"] for row in rows if row["exterior_gap_minus_error"] is not None
                     and row["exterior_gap_minus_error"] > 0
                     and (row["q"] == 1 or row["splitting_plus_error"] /
@@ -317,7 +337,7 @@ def pilot_plan(pilots, document, *, max_count, exterior_levels=2, ratio_limit=0.
         candidates.update(selected)
         encoded = json.dumps(source, sort_keys=True, separators=(",", ":")).encode()
         records.append({"physical_input_sha256": hashlib.sha256(encoded).hexdigest(),
-                        "shape": shape, "dimension": pilot.model.dimension,
+                        "shape": shape, "dimension": summary["dimension"],
                         "candidate_q": selected, "prefixes": rows})
     desired = max(candidates) + exterior_levels if candidates else None
     ready = desired is not None and desired <= max_count
@@ -616,7 +636,8 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
     return energies, states, quality, attempt
 
 
-def _observed_prefixes(energies, quality, conversion, ratio_limit):
+def observed_prefixes(energies, quality, conversion, ratio_limit):
+    """Describe every returned prefix; margins do not identify missing indices."""
     # These margins describe the returned frame only: residuals do not bound
     # errors against the true ordered spectrum, including its multiplicities.
     radius = max(quality["residuals"], default=0) + conversion
@@ -661,13 +682,18 @@ def compare_frames(energies, states, other_energies, other_states, candidates, *
 
 def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, tolerance=1e-8,
                       max_iterations=200, seed=0, exterior_levels=2, ratio_limit=0.1,
-                      independent_starts=2, subspace_tolerance=1e-5, chunk_rows=65536, observer=None):
+                      independent_starts=2, subspace_tolerance=1e-5, chunk_rows=65536,
+                      minimum_count=None, observer=None):
     """Adaptive matrix-free ED with declared empirical start/block comparisons.
 
     Every round uses independent full random blocks. Diagnostic candidates need
     agreement across starts, an expanded block, and the requested exterior
     levels. Coverage of the true lowest indices remains unresolved. No global
     Hamiltonian, dense guard, hidden sector, or target multiplicity is used.
+    Failed solves may expand the block within the same explicit allocation;
+    their states are never accepted. ``minimum_count`` optionally requires a
+    larger observed window before stopping at a stable smaller candidate. It
+    is a study request, not an inferred multiplicity or a coverage certificate.
     """
     for name, value in (("initial_count", initial_count), ("max_count", max_count),
                         ("memory_bytes", memory_bytes), ("max_iterations", max_iterations),
@@ -680,6 +706,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         _positive(value, name)
     if initial_count > max_count or ratio_limit >= 1:
         raise ValueError("Invalid window or allocation ratio.")
+    minimum_count = initial_count if minimum_count is None else minimum_count
+    _integer(minimum_count, "minimum_count")
+    if not initial_count <= minimum_count <= max_count:
+        raise ValueError("Minimum study window must lie within the requested count allocation.")
     document = prepare_numerical_input(document)
     model = interpret(document)
     estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
@@ -694,11 +724,20 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
     compilation_seconds = time.monotonic() - started
     count, attempts, previous = initial_count, [], None
+    limit = min(max_count, model.dimension // 5)
 
     def finish(result, status, reason):
         result.window.update(status=status, reason=reason)
         result.costs.update(total_seconds=time.monotonic() - started, operator=operator.statistics())
         return result
+
+    def grow(result, reason, candidates=()):
+        desired = max([count + 1] + [q + exterior_levels for q in candidates])
+        next_count = min(limit, max(desired, 2 * count))
+        result.window.update(next_count=next_count, reason=reason)
+        attempts[-1]["next_count"] = next_count
+        _observe(observer, "window_expand", previous=count, requested=next_count, reason=reason)
+        return next_count
 
     while True:
         estimate = matrix_free_storage_estimate(model, count,
@@ -718,12 +757,18 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             {"method": "scipy.sparse.linalg.lobpcg_matrix_free_block", "estimate": estimate,
              "compilation_seconds": compilation_seconds, "memory_budget_bytes": memory_bytes}, attempts,
             {"status": "unresolved", "requested_count": count, "max_count": max_count,
+             "minimum_count": minimum_count,
              "method_max_count": model.dimension // 5, "exterior_levels": exterior_levels,
              "full_physical_dimension": model.dimension, "allocated_candidates": [],
              "diagnostic_candidates": [], "selection": "observed spectral prefixes; no target q"})
         if quality["status"] != "passed_returned_pair_checks":
-            return finish(previous if previous is not None else result, "unresolved", "eigensolver_quality_failed")
-        rows = _observed_prefixes(energies, quality, operator.conversion_error, ratio_limit)
+            retained = (previous if previous is not None and
+                        previous.quality["status"] == "passed_returned_pair_checks" else result)
+            if count == limit:
+                return finish(retained, "unresolved", "eigensolver_quality_failed")
+            previous, count = retained, grow(retained, "eigensolver_quality_failed")
+            continue
+        rows = observed_prefixes(energies, quality, operator.conversion_error, ratio_limit)
         candidates = [r["q"] for r in rows if r["diagnostic_candidate"]]
         comparisons = []
         for restart in range(1, independent_starts):
@@ -731,14 +776,19 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                 seed=seed + len(attempts), tolerance=tolerance, max_iterations=max_iterations, observer=observer)
             attempts.append(other_attempt)
             if other_quality["status"] != "passed_returned_pair_checks":
-                return finish(previous if previous is not None else result, "unresolved", "independent_start_quality_failed")
+                break
             comparison = compare_frames(energies, states, other_e, other_v, candidates,
                                        tolerance=tolerance, subspace_tolerance=subspace_tolerance)
             comparison["seed"] = other_attempt["seed"]
             comparisons.append(comparison)
             del other_e, other_v
+        if other_quality["status"] != "passed_returned_pair_checks":
+            if count == limit:
+                return finish(result, "unresolved", "independent_start_quality_failed")
+            previous, count = result, grow(result, "independent_start_quality_failed")
+            continue
         expanded = None
-        if previous is not None:
+        if previous is not None and len(previous.energies):
             expanded = compare_frames(energies, states, previous.energies, previous.states, candidates,
                                       tolerance=tolerance, subspace_tolerance=subspace_tolerance)
             expanded["previous_count"] = len(previous.energies)
@@ -757,14 +807,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         result.window["diagnostic_candidates"] = sorted(stable) if passed else []
         _observe(observer, "window_stability", requested=count, candidates=candidates,
                  stable_candidates=sorted(stable), passed=passed)
-        if passed:
+        if passed and count >= minimum_count:
             return finish(result, "empirically_stable", "starts_expansion_subspaces_and_exterior_agree")
-        limit = min(max_count, model.dimension // 5)
         if count == limit:
             reason = "matrix_free_method_window_limit" if limit < max_count else "window_allocation_exhausted"
             return finish(result, "unresolved", reason)
-        desired = max([count + 1] + [q + exterior_levels for q in candidates])
-        next_count = min(limit, max(desired, 2 * count))
-        result.window["next_count"] = next_count
-        _observe(observer, "window_expand", previous=count, requested=next_count)
-        previous, count = result, next_count
+        reason = "minimum_study_window_not_reached" if passed else "window_stability_unresolved"
+        previous, count = result, grow(result, reason, candidates)

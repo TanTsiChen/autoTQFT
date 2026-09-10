@@ -258,8 +258,8 @@ inputs and two new numerical/comparison/feedback rounds; the first recorded
 continuation caused an executed blind follow-up. These small allocations do
 not satisfy the scientifically useful ED boundary. C's local backend is connected
 to the existing first-round role. D's reviewed low-energy modules and standalone
-producer/reopener are qualified through C; connecting their partial-spectrum
-semantics to the shared study role is the next integration unit. C/D gate long
+producer/reopener are qualified through C; the optional mixed study policy now
+connects partial-spectrum semantics to the shared role and blind history. C/D gate long
 calculations and the second boundary.
 The letters below identify work packages, not new modules, schemas or agent roles.
 
@@ -272,24 +272,27 @@ with an explicit source baseline, file ownership and integration checkpoints.
 | A / P0, complete for the qualified route | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input through existing owners. Immediate duplicate feedback informs a subsequent proposal. The live strict pointed-V4 interpretation preserves complete input and conditional predictions; explicit nonresult and applicability controls preserve failure semantics. Broader programs and interpretation profiles need their own qualification. |
 | B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
 | C / P0, connected for the fixed first-round route | Connect numerical execution and live supervision | The reviewed local backend now serves typed submit/inspect/control/collect. Actual role disposal/reconnection, original producer preservation, shared reservations, supported controls, failure semantics and history/consumer joins are qualified. The current whole study is one stage; there is no solver resume, live retuning or reboot recovery. |
-| D / P0, bounded producer qualified through C; shared study connection next | Qualify low-energy ED and numerical study decisions | The reviewed sparse/reference and matrix-free modules retain returned states, adaptive windows and failures. Independent-start/expanded-block stability remains empirical. Connect the numerical policy, partial-result/history reader and frozen analysis without a target-dependent count; calibrate further convergence and coverage controls. Reuse local and EE/ES probes with their own applicability and resource limits. |
+| D / P0, bounded producer and shared study connection implemented | Qualify low-energy ED and numerical study decisions | The reviewed matrix-free consumer retains returned states, adaptive windows and failures through C. The optional numerical policy connects complete pilots, partial archives, blind history and frozen analysis without a target-dependent count. Independent-start/expanded-block stability remains empirical. Qualify further convergence and coverage controls; local and EE/ES probes retain explicit empirical scope and their separate resource limits. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
 | F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
 | G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
 
 The next execution order is:
 
-1. **Connect the qualified D producer to the shared numerical study.** The
-   [reviewed D delivery](reports/low-energy-ed-integration-2026-09-09.md) now
-   covers matrix-free action, adaptive returned frames and a C collection seam.
-   Extend the numerical policy and existing reader/history/analysis owners to
-   carry partial-spectrum method and coverage explicitly. Small complete
-   pilots inform allocations; new sizes reassess competing manifolds, exterior
-   states and convergence within the granted resources. Empirical evidence
-   can inform research while missing lowest-index coverage stays unresolved.
-   The numerical side owns these choices. Then qualify the connection against
-   retained E/C episodes and selected noncommuting controls before a useful
-   F size series. No additional scheduler or generic ED framework is required.
+1. **Improve unresolved excited windows against the connected study.**
+   The shared numerical policy, result/history reader and blind analysis now
+   preserve the [reviewed D delivery](reports/low-energy-ed-integration-2026-09-09.md).
+   Small complete pilots inform allocations; new sizes reassess competing
+   manifolds and exterior states within granted resources. D's qualified
+   [perturbation increment](reports/low-energy-perturbation-qualification-2026-09-09.md)
+   now grows failed blocks and honors a minimum observation window, retaining
+   original failures and all competing prefixes. Several requested larger
+   excitation windows remain unresolved; qualify the next solver or study
+   change on those exact inputs. Stable returned
+   frames remain empirical while lowest-index coverage is unresolved. The
+   numerical side owns these choices. Preserve retained E/C episodes and
+   selected noncommuting controls before a useful F size series; no additional
+   scheduler or generic ED framework is required.
 2. **Use C/D to complete F.** Let the blind numerical side justify and execute
    a size/geometry series. Assess manifold splitting, exterior gaps, coverage,
    uncertainty and scaling adequacy, together with applicable local,

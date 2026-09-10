@@ -92,8 +92,9 @@ re-run the autoTQFT dsh integration checks.
   sandbox or target-blind numerical execution. See the repository's lattice
   proposer design and operating commands for the current qualification scope.
 - `autotqft-numerical` serves only `numerical-study`: physical-only input,
-  numeric policy, frozen plans, the existing finite dense consumer and frozen
-  initial analysis. An optional prepared local execution receipt enables typed
+  numeric policy, frozen plans, complete dense pilots, optional matrix-free
+  partial frames and frozen initial analysis. Unresolved index coverage stays
+  explicit through history and comparison. An optional prepared local execution receipt enables typed
   submit/inspect/control/collect for one independent tmux job. Disposal still
   closes the role worker; it does not terminate the accepted compute driver.
   Collection preserves original computation before separate blind analysis.

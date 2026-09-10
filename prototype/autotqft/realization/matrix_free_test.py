@@ -190,6 +190,75 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertIn("eigensolve_quality_failure", [e["phase"] for e in events])
         json.dumps(result.summary(), allow_nan=False)
 
+    def test_failed_small_block_expands_without_accepting_failed_states(self):
+        original = low.lobpcg
+        calls = []
+        def fail_small(operator, initial, **kwargs):
+            calls.append(initial.shape[1])
+            if initial.shape[1] == 2:
+                raise np.linalg.LinAlgError("small block cannot resolve this cluster")
+            return original(operator, initial, **kwargs)
+        with patch.object(low, "lobpcg", side_effect=fail_small):
+            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        self.assertEqual(calls, [2, 4, 4, 8, 8])
+        self.assertEqual(result.window["status"], "empirically_stable")
+        self.assertEqual(result.attempts[0]["status"], "failed_returned_pair_checks")
+        self.assertEqual(result.attempts[0]["next_count"], 4)
+        self.assertEqual(result.quality["coverage"], "unresolved")
+        self.assertEqual(result.window["diagnostic_candidates"], [4])
+
+    def test_independent_failure_keeps_the_current_checked_frame(self):
+        original, calls = low.lobpcg, []
+        def second_fails(operator, initial, **kwargs):
+            calls.append(initial.shape[1])
+            if len(calls) == 2:
+                raise np.linalg.LinAlgError("independent-start control")
+            return original(operator, initial, **kwargs)
+        with patch.object(low, "lobpcg", side_effect=second_fails):
+            result = low.solve_matrix_free(physical("edge-qubits"),
+                **{**OPTIONS, "initial_count": 4, "max_count": 4})
+        self.assertEqual(result.states.shape, (256, 4))
+        self.assertEqual(result.quality["status"], "passed_returned_pair_checks")
+        self.assertEqual(result.window["reason"], "independent_start_quality_failed")
+        self.assertEqual(result.window["diagnostic_candidates"], [])
+
+    def test_failed_attempt_survives_refused_growth(self):
+        original = low.matrix_free_storage_estimate
+        def refuse_growth(model, count, **kwargs):
+            estimate = original(model, count, **kwargs)
+            if count > 2:
+                estimate["estimated_peak_bytes"] = MEMORY + 1
+            return estimate
+        with patch.object(low, "lobpcg", side_effect=np.linalg.LinAlgError("bounded failure")), \
+             patch.object(low, "matrix_free_storage_estimate", side_effect=refuse_growth):
+            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        self.assertEqual(result.states.shape, (256, 0))
+        self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
+        self.assertEqual(result.window["reason"], "window_growth_memory_unavailable")
+        self.assertEqual([row["status"] for row in result.attempts],
+                         ["failed_returned_pair_checks", "resource_refused"])
+        json.dumps(result.summary(), allow_nan=False)
+
+    def test_requested_minimum_window_exposes_competing_perturbed_manifold(self):
+        doc = load(EXAMPLES / "edge-qubits.json")
+        doc["instance"]["parameters"].update(hx={"rational": [1,5]}, hz={"rational": [13,100]})
+        reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        def complete_prefix(operator, initial, **kwargs):
+            k = initial.shape[1]
+            return reference.energies[:k], reference.states[:, :k], [np.zeros(k)]
+        with patch.object(low, "lobpcg", side_effect=complete_prefix):
+            early = low.solve_matrix_free(doc, **OPTIONS)
+            surveyed = low.solve_matrix_free(doc, **OPTIONS, minimum_count=8)
+        self.assertEqual(early.window["diagnostic_candidates"], [1])
+        self.assertEqual(len(early.energies), 4)
+        self.assertIn(1, surveyed.window["diagnostic_candidates"])
+        self.assertIn(4, surveyed.window["diagnostic_candidates"])
+        self.assertEqual(surveyed.window["minimum_count"], 8)
+        self.assertEqual(surveyed.quality["coverage"], "unresolved")
+        for minimum in (True, 1, 13):
+            with self.assertRaises(ValueError):
+                low.solve_matrix_free(doc, **OPTIONS, minimum_count=minimum)
+
     def test_nonfinite_native_output_is_retained_as_failed_strict_json(self):
         def nonfinite(operator, initial, **kwargs):
             return np.full(initial.shape[1], np.nan), initial, [np.full(initial.shape[1], np.nan)]

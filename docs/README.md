@@ -76,6 +76,9 @@ or execution history.
   and [live numerical-role integration](reports/numerical-execution-integration-2026-09-09.md):
   reviewed C ownership, independent computation, reconnection, complete result
   collection and separate blind analysis.
+- [Partial-spectrum study integration](reports/partial-spectrum-study-integration-2026-09-09.md):
+  complete-pilot planning, reviewed D window growth, original partial archives,
+  blind history, persistent computation and qualified consumer controls.
 - [Deterministic first numerical round](design/first-round-numerical-protocol.md):
   executable measurement order, finite spectral/local/entanglement observations,
   size accounting, conditional follow-ups and the frozen evidence boundary.

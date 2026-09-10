@@ -162,11 +162,13 @@ places, but the adaptive loop above is not connected to the current worker:
   It also reports peak RSS, but does not select Dmax from current host headroom.
   Its Dmax-to-thread rule is an example-specific policy, not a general contract.
 
-Reuse these existing mechanisms and package estimators before adding another
-resource framework. The next ED increment needs the runtime observations,
-derived budget and measured-cost connection alongside its low-energy adapter.
-The same ownership supports DMRG later; this review implements neither an
-adaptive DMRG runner nor new accepted fields in the current numerical input.
+The subsequent C connection supplies host-headroom admission, job reservations
+and measured resource observations. The optional D policy adds solver-specific
+estimates and window growth within a granted allocation. A measured-cost loop
+that chooses scientific sizes from current host resources is still pending;
+neither connection makes that choice automatically. Reuse these mechanisms and
+package estimators before adding another resource framework. The same ownership
+supports DMRG later; no adaptive DMRG runner is connected.
 
 ## Numerical execution and scheduling
 
@@ -459,10 +461,17 @@ reported without selecting a target rank. Error margins are floating-point
 diagnostics, not rigorous interval certificates. The first-round consumer adds
 parity-even onsite projections, pair correlations and ordinary EE/ES. Its
 standalone driver executes the same worker without a model provider.
-Infinite-space projection, sparse solvers, code authoring, controlled scaling,
+With the optional numerical `low_energy` policy, the same role also uses the
+qualified matrix-free D consumer after complete dense pilots. Numerical policy
+owns pilot compatibility, initial/max windows, solver allocations and any
+explicit permission for empirical-subspace probes. The original D archive and
+all failed attempts survive collection, frozen analysis and blind history;
+the role never relabels a partial frame as a complete spectrum. See the
+[pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
+Infinite-space projection, code authoring, controlled scaling,
 TEE, modular and chiral measurements need separately qualified numerical
-capabilities. This role does not implement general ED by
-relabeling the reference consumer.
+capabilities. The registered iterative route does not yet establish lowest-index
+or full multiplicity coverage, even when its block-stability checks pass.
 
 The actual CLI composition control checks fresh skills/context, denial of
 other-role and filesystem tools, catalogue traversal and indirect-reference

@@ -81,11 +81,19 @@ standalone returned-state producer/reopener through the reviewed C executor.
 The integration session reviewed the exact delta and applied it with fixes for
 physical JSON parsing, retained producer versions and nonfinite sparse failure
 records. See the [integration review](reports/low-energy-ed-integration-2026-09-09.md).
-The bounded modules remain claim-scoped. E owns the next shared policy, reader,
-history and frozen-analysis connection; D can continue numerical convergence
-and coverage work independently. Coordinate its next baseline before importing
-another delta. C execution success and empirical block stability supply no
-additional spectral-coverage or phase authority.
+E now connects the reviewed modules through the optional numerical policy,
+shared result/history reader, C execution and frozen blind analysis. These
+three production owners are live-core; their numerical controls remain
+claim-scoped. The connection preserves the original D archive and unresolved
+coverage. D can continue numerical convergence and coverage work independently.
+The subsequently qualified perturbation increment is now reviewed and applied
+from source manifest `ed1b9764f0d778eb81f29ff2e5c24f5cf9ad1a553b6c2a4d829aa0c9b6425a88`:
+failed blocks can grow, optional minimum windows remain numerical requests,
+and the storage estimate includes its measured margin. Preserve E's public
+summary-pilot reader and `observed_prefixes` interface at the next D baseline.
+C execution
+success and empirical block stability supply no additional spectral-coverage
+or phase authority.
 
 ## Read before implementing C
 
@@ -102,8 +110,8 @@ in order. Inspect the actual code as well as the design.
    [dense reference](../prototype/autotqft/realization/dense_reference.py),
    [first-round consumer](../prototype/autotqft/realization/first_round.py) and
    [study handoff](../prototype/autotqft/realization/study_handoff.py).
-   Trace `plan -> run -> analyze -> reopen_numerical`. The current `run`
-   performs a synchronous complete dense solve. The inherited handoff reopens
+   Trace `plan -> run -> analyze -> reopen_numerical`. The unconfigured `run`
+   performs a synchronous dense or selected partial solve. The handoff reopens
    records; E now owns decision routing and the continuation connection.
 4. [DSH worker lifetime](../integrations/dsh/packages/bundle/src/worker.ts).
    Inspect request timeout and plugin disposal separately. Keep cleanup for

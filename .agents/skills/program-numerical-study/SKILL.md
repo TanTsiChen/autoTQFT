@@ -1,6 +1,6 @@
 ---
 name: program-numerical-study
-description: Plan, execute and analyze a bounded physical-model study using the numerical role's registered finite reference consumer.
+description: Plan, execute and analyze a physical-model study through the numerical role's registered complete-spectrum and partial-spectrum consumers.
 ---
 
 # Numerical study
@@ -55,16 +55,29 @@ size or scaling. Preserve the difference between frozen execution records,
 finite-size-series data and a qualified gap/GSD scaling assessment.
 Small full spectra also inform follow-up eigenpair/window planning: retain
 competing low-energy clusters and exterior levels as pilot evidence. Their
-candidate counts do not fix the multiplicity at later sizes. The current guide
-does not implement adaptive low-energy requests; record this follow-up need
-without changing its declared execution plan.
+candidate counts do not fix the multiplicity at later sizes. With the optional
+`low_energy` policy, complete dense pilots are used within the declared pilot
+dimension; other feasible instances use the qualified matrix-free consumer.
+The guide transfers candidate counts plus exterior padding only between the
+same physical definitions/couplings/boundaries and shape parity. This is an
+allocation heuristic, not a commensurability theorem. It retains every pilot
+prefix and uses bound summaries, including compatible blind history, without
+recomputing completed arrays. With no compatible pilot, the explicit initial
+count applies. An unresolved or unaffordable pilot request remains visible.
+The deterministic solver can expand its window within the frozen maximum;
+an unresolved window stops further size growth. Inspect all failed starts and
+expansions, even when earlier returned states passed their pair checks.
+An optional `minimum_count` asks the solver to observe a larger window before
+stopping at a stable smaller candidate. A pilot can raise the initial count
+above that horizon; both the configured and effective settings remain visible.
+Failed blocks may grow within the same allocation without accepting their states.
 Pilot choices, solver/window selection, size growth and initial scaling analysis
 belong to this numerical role. A proposer request for more evidence does not
 set those choices or admit target-aware rationale. The continuation preparer
 can supply complete original blind history for an unchanged physical model;
 changed models start fresh, with their prior evidence retained outside this
 session. Use only the current registered inputs and tools. No adaptive solver
-is implied by a continuation request. Preserve each frozen study separately;
+is implied by a continuation request alone. Preserve each frozen study separately;
 the new analysis binds earlier history and every current attempted run.
 The explicit numerical policy limits are execution settings. A configured
 persistent job additionally has a shared CPU/memory reservation and fresh host
@@ -88,14 +101,21 @@ Repeating cells does not assert translation symmetry
 of H. Never assume a conserved charge or impose a sector without a qualified
 implementation. The current consumer uses the complete finite product space.
 
-The initial capability is the existing dense reference. It checks exact
+The default capability is the existing dense reference. It checks exact
 Hermiticity, converts scalars, solves the complete finite matrix and checks
-eigenvector coverage, residuals and orthonormality. It has no sparse solver,
-infinite-space projection, arbitrary code execution or phase classifier.
+eigenvector coverage, residuals and orthonormality. The optional low-energy
+route compiles local-product Hamiltonian action and retains returned states,
+residuals, orthonormality, independent-start and expanded-block diagnostics.
+Its original `low-energy/` archive has no global Hamiltonian matrix. Complete
+pilots retain the established dense format. A returned Ritz frame has
+`coverage: unresolved` and no indexed ordered-energy error estimate. Empirical
+stability cannot rule out missing lowest states or multiplicities. Per-frame
+conditional prerequisites must not borrow coverage from a smaller full pilot.
+There is no infinite-space projection, arbitrary code execution or phase classifier.
 Unsupported inputs and exhausted budgets are operational nonresults.
 
 Use `run` on a frozen plan. Inspect `spectrum.json`, quality, costs and all
-relevant entries in `prefixes.json`, which describes every prefix without
+relevant entries in `prefixes.json`, which describes every returned prefix without
 selecting a desired multiplicity. Preserve raw results and unsuccessful runs.
 Distinguish a finite candidate manifold's internal splitting from its exterior
 isolation. A finite gap, a level count or a familiar formula does not establish
@@ -105,7 +125,10 @@ explicitly when the available study cannot support
 scaling, boundary interpretation, local indistinguishability or classification.
 First-round ordinary EE/ES are measured eigenvector properties on explicit
 physical regions, with graded fermionic regrouping. They are not TEE or an
-identified edge CFT. Full onsite projected matrices test only the specified
+identified edge CFT. For a partial frame, these probes require explicit
+`allow_empirical_observables` and a stable empirical subspace, and retain that
+scope. Otherwise they are deferred; the spectrum remains inspectable.
+Full onsite projected matrices test only the specified
 operator support; q=1 scalar projection is vacuous. No modular or chiral
 measurement is implemented by this reference. Do not invent missing results.
 

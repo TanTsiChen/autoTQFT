@@ -194,6 +194,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             analysis["input_bindings"] != ledger["input_bindings"]):
         raise ValueError("Numerical analysis input bindings differ.")
     plans = {}
+    planned_models = {}
     for ref in ledger["plans"]:
         request = read(ref)
         key = request["plan"]
@@ -211,6 +212,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if request["policy_binding"] != ledger["input_bindings"]["policy.json"]:
             raise ValueError("A numerical plan changed its policy binding.")
         plans[key] = request
+        planned_models[key] = model
     refs, attempts = [], []
     for entry in ledger["runs"]:
         ref = {k: entry[k] for k in ("resource", "sha256", "byte_count")}
@@ -224,9 +226,8 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         refs.append(ref)
         if record["status"] not in {"computed", "unavailable", "physical_check_failed", "quality_failed", "implementation_failure"}:
             raise ValueError("Unknown numerical outcome.")
-        for field in ("arrays", "summary", "prefixes", "first_round"):
-            if record.get(field) is not None:
-                read(record[field])
+        from autotqft.realization.numerical_program import read_result
+        read_result(record, read, planned_models[key])
         if record["status"] == "computed" and not all(record.get(k) for k in ("arrays", "summary", "prefixes")):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
@@ -250,7 +251,9 @@ COMPARISON_BRIEF = """# Compare a frozen finite numerical study with its propose
 
 Read the complete category and its separately supplied physical interpretation,
 the physical definition, original frozen numerical analysis, all attempted-run
-outcomes, and relevant full numerical results. The handoff index maps original
+outcomes, and relevant original numerical results. Preserve each method's
+complete or partial coverage and unresolved windows; empirical stability does
+not establish omitted lowest indices or multiplicities. The handoff index maps original
 resource references to this catalogue; references never grant filesystem access.
 
 Assess precisely scoped predictions with their assumptions and discrimination

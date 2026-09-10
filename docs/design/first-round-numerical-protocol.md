@@ -20,11 +20,12 @@ Category/TQFT interpretation and its conditional predictions remain available
 only to the separate comparison after numerical results freeze. Neither the
 target rank nor expected degeneracy enters allocation or analysis.
 
-The registered execution capability is the existing complete finite dense
-reference. This increment adds measurements and deterministic routing around
-that solver; it does not replace hu's ED work or qualify a DMRG adapter. A later
-consumer must report its actual state/sector coverage, truncation and numerical
-errors before any corresponding screening rule is enabled. A selected DMRG
+The default execution capability is the existing complete finite dense
+reference. The optional `low_energy` policy connects the reviewed matrix-free
+consumer through the same numerical role, with separate returned-frame and
+coverage semantics described below. Further consumers must report their actual
+state/sector coverage, truncation and numerical errors before corresponding
+screening rules are enabled. This does not qualify a DMRG adapter. A selected DMRG
 state or a partial ED spectrum is not a complete spectrum by assertion.
 
 The optional older/manual study mode remains available for separately specified
@@ -90,7 +91,7 @@ stored ground vectors alone. Such routes are separate capabilities in the
 
 ### Consequence for the low-energy consumer
 
-The next consumer should retain low energies and usable vectors, basis/sector
+The low-energy consumer must retain low energies and usable vectors, basis/sector
 maps, the physical Hamiltonian action, numerical quality, and the actual
 low-energy-window coverage. A q-column frame represents the projector without
 allocating a D-by-D P. Requested and converged counts, omitted/unresolved
@@ -101,13 +102,13 @@ general result framework.
 
 Current `local_diagnostics` and `ordinary_entanglement` read selected columns
 and their physical model; neither reads H or the unused excited vectors.
-The present `screen` and `validate_eigensystem`, however, require complete
-coverage and use full-basis reconstruction to derive their ordered-energy
-error diagnostic. A partial Ritz residual cannot inherit that diagnostic or
-establish global ordering/multiplicity by itself. Qualify the low-energy
-coverage and error semantics together with the solver, then enable that path.
-Merely substituting a sparse eigensolver call would leave the current full
-eigensystem checks and all-spectrum assumptions inconsistent.
+The dense `validate_eigensystem` retains complete coverage and full-basis
+reconstruction for its ordered-energy error diagnostic. The first-round
+`screen` now separately handles the qualified matrix-free returned frame:
+residual/conversion margins and empirical block stability leave lowest-index
+and multiplicity coverage unresolved. They never inherit the dense indexed
+error estimate. Ordinary probes on such a frame require explicit numerical
+policy permission and stable empirical subspaces; their scope remains partial.
 
 ### Small full spectra as pilot studies
 
@@ -126,7 +127,7 @@ information. These data help choose an initial low-energy window and calibrate
 the iterative solver against a complete reference. Implementation qualification
 and scientific planning are both useful roles for the same calculation.
 
-The next low-energy consumer should implement this target-blind sequence:
+The target-blind pilot/low-energy sequence is:
 
 1. Obtain full spectra on affordable representative instances with fixed
    couplings and compatible physical geometries. Inspect more than one size
@@ -154,9 +155,26 @@ the allocation; they do not fix the thermodynamic ground-manifold dimension.
 No universal fixed state count or padding is adopted here. Its explicit
 expansion rule and resource limits must be qualified with the low-energy solver.
 
-This is a requirement for that next consumer. The current dense-only guide
-still follows its declared size plan and does not implement adaptive eigenpair
-requests. A `smoke` record can inform follow-up numerical planning while
+The optional `low_energy` policy connects this sequence to the existing guide,
+retained studies and C execution. It requires an explicit dense-pilot dimension,
+initial and maximum state counts, and solver memory allocation. Full summaries
+with identical physical definitions apart from shape, and matching shape
+parity, supply every candidate prefix plus the declared exterior padding.
+Parity is a conservative compatibility heuristic, not a geometry theorem.
+The effective initial count is at least the configured initial allocation.
+The optional `minimum_count` fixes how far the study requests observation
+before stopping at a stable smaller prefix; it is raised to the effective
+initial count when the pilot already asks for more. Both settings are retained.
+No compatible pilot uses that allocation directly; an unresolved or oversized
+pilot window produces an explicit nonresult. The qualified D solver owns
+independent starts and block expansion within the existing allocation, and an
+unsuccessful small block may grow without accepting its failed states. An
+unresolved final window stops further size growth. This first connection does
+not supply dynamic size selection, a scaling fit or a coverage certificate.
+
+The same planner can reuse bound complete summaries from earlier blind studies
+without reopening old eigenvectors or repeating their solves. A `smoke` record
+can inform follow-up numerical planning while
 remaining excluded from automatic scaling series. Such exclusion prevents
 silent fit inclusion; it does not discard its spectral information or require
 recomputing the same full spectrum to use it as a pilot.
@@ -224,8 +242,10 @@ and uses physical-cycle/shape information and consumer costs in
 The present size-role amendment follows that distinction. The inspected
 [`registry`](https://github.com/liangdonghu/autoTQFT/blob/7c6329ed45817c318da4cd6b2d04760374198028/lattice_numerics/library/ed/implementations/registry.toml)
 marks feasibility experimental and the general matrix-free action,
-sectorwise Lanczos and multi-size campaign as specification-only. It does not
-establish that an executable large-size consumer has been connected here.
+sectorwise Lanczos and multi-size campaign as specification-only. That pinned
+registry is a historical capability review. The later D consumer is now
+connected here, with its own qualification and explicit coverage limitations;
+the pinned registry itself supplies no qualification for that implementation.
 
 The dense reference's complete-basis requirement is its own qualification
 scope. Scientific gap studies need a qualified low-energy solver, appropriate

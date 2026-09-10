@@ -900,7 +900,7 @@ expose the source file or add a target-aware brief to numerical access.
 For implementation checks only, omit `--size-plan`: the supplied shape and
 all-axis +1/+2 sequence then have role `smoke`. They never count toward the
 scientific spectrum series. A scientific request retains every explicit
-spectrum size even when the current dense consumer cannot execute it. A frozen
+spectrum size even when the selected consumer cannot execute it. A frozen
 report is not a completed scaling analysis; inspect its requested/computed
 size counts, `size_coverage` and `scaling_assessment`.
 
@@ -950,8 +950,9 @@ If no execution is feasible, the standalone driver emits `not_started` and
 Catalogue resource IDs are relative
 to this directory, not arbitrary filesystem paths. The host manifest records
 numerical outcomes separately from category validation or lattice proposals.
-The current registered consumer is the bounded dense reference; unavailable
-capabilities and failed quality checks remain explicit nonresults.
+The default registered consumer is the bounded dense reference. The optional
+low-energy policy below selects matrix-free partial frames after dense pilots;
+unavailable capabilities and failed quality checks remain explicit nonresults.
 
 Focused controls include `autotqft.realization.first_round_test`,
 `autotqft.realization.numerical_program_test` and the
@@ -963,8 +964,30 @@ assumes trusted host code and is not an OS sandbox for arbitrary programs.
 
 The optional D consumer uses the base environment plus
 `requirements-numerical.txt`. Install those dependencies in a separately chosen
-local numerical environment. The registered study role still uses the dense
-consumer; this CLI writes a standalone partial-spectrum archive.
+local numerical environment. The registered study role and the standalone CLI
+reuse the same partial-spectrum producer; the original archive format is retained.
+
+For a mixed first-round study, add `--low-energy-options "$LOW_ENERGY_POLICY"`
+to the `numerical_program` task-preparation command together with
+`--first-round`. This separate JSON object requires `dense_pilot_max_dimension`,
+`initial_count`, `max_count` and `memory_bytes`. Optional fields are
+`max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
+`subspace_tolerance`, `chunk_rows`, `minimum_count` and `allow_empirical_observables`.
+The schema and actual defaults are owned by `first_round.LOW_ENERGY_SCHEMA`
+and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
+The root `max_dimension`, `max_cells`, `max_runs` and first-round size plan still
+apply. Solver memory must fit the C job grant. No value enters the lattice
+contract or defines a production size ceiling.
+
+Within the pilot dimension the study computes complete spectra; other feasible
+instances request a partial frame. Compatible complete summaries, including
+blind history, can increase the initial count. Pilot failures and unaffordable
+windows remain nonresults. `inspect.solver_progress` reports only typed
+compilation/solve/window counters. The computation retains D's original
+`low-energy/{physical.json,summary.json,states.npz,manifest.json}`; the shared
+reader checks bound metadata without loading states or rerunning ED. Explicit
+`allow_empirical_observables` is required for local/ordinary-entropy probes on
+a stable partial frame. Missing lowest-index coverage remains unresolved.
 
 For a bounded control, supply a physical-only input and a separate numerical
 options file containing `initial_count`, `max_count` and `memory_bytes`, with

@@ -110,11 +110,11 @@ prototype/autotqft/realization/lattice_program_test.py,claim-scoped
 prototype/autotqft/realization/lattice_research.py,live-core
 prototype/autotqft/realization/lattice_research_test.py,claim-scoped
 prototype/autotqft/realization/lattice_task.py,live-core
-prototype/autotqft/realization/low_energy.py,claim-scoped
-prototype/autotqft/realization/low_energy_run.py,claim-scoped
+prototype/autotqft/realization/low_energy.py,live-core
+prototype/autotqft/realization/low_energy_run.py,live-core
 prototype/autotqft/realization/low_energy_run_test.py,claim-scoped
 prototype/autotqft/realization/low_energy_test.py,claim-scoped
-prototype/autotqft/realization/matrix_free.py,claim-scoped
+prototype/autotqft/realization/matrix_free.py,live-core
 prototype/autotqft/realization/matrix_free_test.py,claim-scoped
 prototype/autotqft/realization/numerical_execution.py,live-core
 prototype/autotqft/realization/numerical_execution_test.py,claim-scoped
@@ -124,6 +124,7 @@ prototype/autotqft/realization/numerical_jobs.py,live-core
 prototype/autotqft/realization/numerical_jobs_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
+prototype/autotqft/realization/partial_study_test.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core
 prototype/autotqft/realization/proposal_check_feedback_test.py,claim-scoped
 prototype/autotqft/realization/reference_study.py,claim-scoped

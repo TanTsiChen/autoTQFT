@@ -31,6 +31,8 @@ def prepare(task, pool, output, *, threads, memory_bytes, wall_seconds):
     inputs = task_inputs(task)
     if "first_round" not in json.loads(inputs["policy.json"]):
         raise ValueError("Persistent execution requires the declared first-round study policy.")
+    if json.loads(inputs["policy.json"]).get("low_energy", {}).get("memory_bytes", 0) > memory_bytes:
+        raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     output = Path(output)
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
         raise ValueError("Use a fresh local execution receipt outside the physical task.")
@@ -58,12 +60,15 @@ class StudyJob:
         if (prepared["request"] != config["request"] or prepared["inputs"] != inputs or
                 prepared["specification"]["stages"] != STAGES):
             raise ValueError("The numerical job differs from this physical task or fixed consumer.")
+        if json.loads(inputs["policy.json"]).get("low_energy", {}).get("memory_bytes", 0) > prepared["specification"]["memory_bytes"]:
+            raise ValueError("The numerical solver allocation exceeds the granted job memory.")
         self.job = prepared["job"]
         self.ledger = {"job": self.job, "request": prepared["request"],
                        "state": "PREPARED", "collection": None}
         self.collected = False
 
     def inspect(self):
+        from autotqft.realization.numerical_program import progress_event
         view = self.pool.reconcile(self.job)
         self.ledger["state"] = view["last_observation"]["state"]
         fields = {"state", "stage", "completed_stages", "total_stages", "observed_at",
@@ -76,13 +81,25 @@ class StudyJob:
         # lines. Native raw logs remain available to operators through C, but
         # paths/tracebacks from those logs are not a model resource.
         progress = [line for line in view["log_tail"].splitlines()
-                    if re.fullmatch(r"numerical p[0-9]+: (?:starting finite reference|"
+                    if re.fullmatch(r"numerical p[0-9]+: (?:starting finite reference|starting matrix-free low-energy|"
                                     r"first-round spectral/local/entanglement diagnostics|computed|"
                                     r"unavailable|physical_check_failed|quality_failed|implementation_failure)", line)]
+        solver_progress = []
+        for line in view["log_tail"].splitlines():
+            if not line.startswith("numerical-progress "):
+                continue
+            try:
+                event = json.loads(line.removeprefix("numerical-progress "))
+                clean = progress_event(event)
+                if clean is not None and isinstance(event.get("plan"), str) and re.fullmatch(r"p[0-9]+", event["plan"]):
+                    solver_progress.append({"plan": event["plan"], **clean})
+            except (ValueError, TypeError):
+                continue
         return {"job": self.job, "request": deepcopy(self.ledger["request"]),
                 "last_observation": {k: v for k, v in view["last_observation"].items() if k in fields},
                 **{k: view[k] for k in ("observation", "backend", "allocation", "capabilities", "reservation_held")},
-                "controls": controls, "progress": progress, "computation_collected": self.collected,
+                "controls": controls, "progress": progress, "solver_progress": solver_progress,
+                "computation_collected": self.collected,
                 "scope": "Operational observation, not convergence, numerical quality or a phase verdict."}
 
     def guide(self):

@@ -83,9 +83,10 @@ Importing research grants no program-installation or scientific-admission author
   numerical results retain separate scientific checks.
 - **`autotqft-numerical`** (accounted numerical study): selected by `--program
   numerical-study --numerical-task <prepared-root>`. A fresh session receives
-  only the physical model and numeric policy. Its fixed generic task and five
-  tools support independent planning, the existing finite dense consumer and
-  frozen initial analysis. The run manifest has separate numerical outcomes;
+  only the physical model, numeric policy and any bound blind history. Its
+  tools support deterministic planning, complete dense pilots, optional
+  matrix-free partial frames, persistent execution and frozen initial analysis.
+  Partial frames retain unresolved spectral coverage. The run manifest has separate numerical outcomes;
   category budgets and free-form task text are refused. See the
   [numerical role](../../docs/design/numerical-input.md#separate-numerical-session)
   for qualified access boundaries and consumer limits.

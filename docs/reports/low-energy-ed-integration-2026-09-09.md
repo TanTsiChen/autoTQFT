@@ -75,8 +75,29 @@ original summaries, unresolved coverage and the default probe refusal are
 checked on both outcomes. An operationally successful failure-recording stage
 does not become a successful eigensolve.
 
-Frozen-source affected regressions, reopening of the original D/E evidence and
-ordinary G0/G1 remain to be recorded at this qualification checkpoint.
+The final frozen source manifest is
+`f986e10ee7acac5b5dad8c0e625defe8ddc4d76012cc23e7f7f8b2365c3e54db`.
+All 123 affected numerical, archive, role, execution-adapter and handoff tests
+pass in 17.18 seconds. The current-C four-stage control uses dimension 64,
+one native thread and a 512 MiB allocation. The live C/shared consumer source
+is byte-identical to its preceding qualified version; this increment adds the
+D modules and their bounded execution qualification.
+
+All five original D archives reopen under the integration code, with exact
+physical-input correspondence, unchanged original summaries and unchanged
+artifact bytes. The 18-qubit case revalidates its eight retained states without
+another eigensolve, in about 0.28 seconds. The original nonconvergence remains
+a failed attempt. Both complete E research episodes also reopen with their
+original `continue` decisions. This combined completed-evidence check takes
+1.85 seconds and peaks at 280,363,008 bytes; it grants no new spectral coverage.
+
+Ordinary G0/G1 passes in 265.55 seconds, with 2,951,315,456-byte peak RSS and zero
+swaps. It includes source lifecycle, boundary-registry, references and privacy
+checks. Qualification ran sequentially from the immutable source in a dedicated
+tmux computation window with a passive progress watcher. Subsequent edits only
+record completion in this report and the task ledger; numerical source remains
+identical to the qualified snapshot. No additional large eigensolve, model
+inference, commit or publication was performed for this integration review.
 
 ## Next shared consumer boundary
 

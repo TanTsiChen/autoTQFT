@@ -93,7 +93,8 @@ lattice contract and numerical input remain unchanged. The current handoff
 supports explicit research history and original PDF references, not global knowledge search or autonomous
 program adoption; see the [construction research boundary](design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
-execution through `dense_reference` and immutable initial analysis. It exposes
+execution through `dense_reference` or the qualified `low_energy` consumer,
+and immutable initial analysis. It exposes
 only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
@@ -125,14 +126,20 @@ older synchronous path remains available for bounded reference controls.
 The local adapter has no solver resume, live parameter edit or reboot recovery;
 its current first-round study is one whole stage. Solver/size adaptation belongs
 to numerical policy and the separately qualified low-energy consumer.
-The claim-scoped `matrix_free`, `low_energy` and `low_energy_run` owners provide
-the reviewed D action, solver and standalone returned-state archive. Their
-execution seam uses C's existing frozen stages and collected inventories.
+The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
+reviewed D action, solver and original returned-state archive. The optional
+numerical `low_energy` policy chooses dense pilots and partial frames. Bound
+compatible complete summaries can inform the initial window, including from
+blind history; the solver owns subsequent expansion. C freezes this same study
+and retains typed solver progress. `numerical_program.read_result` checks the
+original archive bindings and physical/coverage correspondence for both the
+study handoff and history without loading arrays or repeating pair checks.
 Sparse indexed-reference coverage and matrix-free empirical block stability
-are distinct methods. Neither the role tools nor the complete-spectrum writer
-currently consume this archive. A live consumer connection must preserve that
-distinction in numerical policy, history, observable allocation and analysis;
-it must not turn a partial frame into a complete dense result.
+remain distinct methods. The live role uses the latter and preserves unresolved
+lowest-index coverage. Existing local and EE/ES probes require explicit policy
+permission to use an empirically stable partial subspace. The conditional
+measurement guide uses the latest attempted frame, without inheriting a
+complete pilot's coverage. No new numerical result format or scheduler is added.
 The numerical agent may supervise through read-only progress views and separate
 authorized job controls; its absence leaves the accepted plan running. The
 [intervention boundary](design/numerical-input.md#live-supervision-and-interventions)

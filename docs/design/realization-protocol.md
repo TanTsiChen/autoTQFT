@@ -210,6 +210,15 @@ them before creating a new lattice contract, registry, or authority envelope.
 
 ### Agent roles and information boundaries
 
+The [three development sessions](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+are distinct from the scientific runtime below. Developers may know the target.
+Full-chain development frames research questions, organizes F studies and
+receives results; concrete sizes, method selection, solve scheduling and initial
+analysis belong to isolated numerical roles using only allowed physical inputs, numerical
+policy/resources and blind history. Numerical methods maintains general C/D
+capabilities; full-chain development integrates shared-consumer changes.
+Only frozen blind results enter subsequent target-aware comparison and feedback.
+
 The scientific runtime uses multiple agents with separate contexts and
 role-specific tools. Deterministic code validates handoffs, schedules eligible
 work and checks contract compliance. There is no required scientific main
@@ -429,17 +438,26 @@ do not inherit a physical symmetry from a shared name.
 
 ## 4. Development boundary with theory
 
-Develop the full-chain integration on `integration/category-realization-loop`
-in its own worktree, incorporating the published lattice contract without
-changing concurrent theory or numerical worktrees. Consume completed immutable
+Develop full-chain integration from the qualified shared main baseline in a
+separate worktree when ownership isolation requires it, without changing
+concurrent theory or numerical worktrees. Consume completed immutable
 theory results through a reviewed public
 reading and validation boundary. Bind the actual category bytes, required
 profile claims, conventions, identity evidence, and producing revision.
+Preserve the distinction between complete N/F and complete N/F/R, the verifier's
+domain/proposition and the applicable identity/equivalence scope. Missing
+braiding or other physical premises remain missing; neither completeness type
+alone authorizes an unrestricted physical TQFT interpretation.
 Choose a compatible reader explicitly; a content hash binds bytes but does
 not establish their mathematical meaning.
 
 Keep target interpretation and lattice-facing transformations on the consumer
-side. Do not depend on private theory helpers, a mutable internal object
+side. Numerical methods may propose and implement justified public-interface
+or physical-representation improvements with applicability and validation.
+Full-chain coordinates acceptance; changes affecting category meaning require
+theory co-review under the [contract-evolution boundary](../FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
+An ownership boundary is not a permanent contract freeze. Do not depend on
+private theory helpers, a mutable internal object
 layout, or another worktree's live source and output files. Reuse the theory
 verifier and identity contracts instead of duplicating their logic.
 

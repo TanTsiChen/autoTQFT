@@ -172,6 +172,17 @@ supports DMRG later; no adaptive DMRG runner is connected.
 
 ## Numerical execution and scheduling
 
+The numerical-methods development session maintains general solver capabilities
+and C execution backends, resources, task lifetime and qualified recovery.
+Full-chain integrates their research-workflow and historical-reader consumers.
+Numerical methods may deliver justified interface or physical-representation
+improvements through the [contract-evolution boundary](../FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
+Recovery ownership promises only the implemented and qualified failure model,
+not new partial-solver resume or reboot survival. This
+[development ownership](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+does not grant either target-aware session authority to perform a candidate's
+blind planning or initial analysis with its development context.
+
 The numerical agent plans and revises scientific work from physical inputs and
 blind evidence. A deterministic execution layer manages dependencies, resource
 reservations, processes and artifact collection under that numerical policy.

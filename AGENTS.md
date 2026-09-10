@@ -311,9 +311,16 @@ credits are limited or the required model is unavailable. A different setting
 requires an explicit user instruction. Carry this rule into every development
 handoff; existing sessions and other worktrees do not automatically reload it.
 
-Core repository development belongs to the active context-bearing main
-workflow. Do not create subagents to fill capacity, split one coupled edit, or
-compensate for a long computation.
+Core development belongs to three long-lived context-bearing sessions: theory,
+full-chain integration and numerical methods, under the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Keep each coupled change with its owner and review shared-consumer handoffs;
+development context is not permitted input to a blind scientific role.
+Public contracts may evolve through the agreed proposal and acceptance boundary;
+category-semantic changes need theory co-review. Record method delivery,
+consumer integration with its accepting commit, and publication separately.
+Do not create subagents to fill capacity, split one coupled edit, or compensate
+for a long computation.
 
 Delegation is appropriate only for a bounded independent task: separate
 read-only external reproductions, an exact-byte audit, or a small isolated

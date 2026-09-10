@@ -387,7 +387,10 @@ Small repeated formula generation is part of a whole-consumer contraction,
 not a standalone urgent optimization. The mandatory R4 unit and physical
 repository cuts remain scheduled alongside P1-A.
 
-Keep core development in one context-bearing main flow. Heavy work uses
+Keep coupled development in its context-bearing owner session, following the
+[three-session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Theory, full-chain integration and numerical methods can advance independently;
+shared-consumer changes have one reviewed integration owner. Heavy work uses
 immutable safe copies, meaningful internal observation and one read-only
 watcher per admitted worker; increase concurrency only with measured headroom
 and distinct purposes. Do not create supervisors, agent swarms or duplicate
@@ -423,7 +426,7 @@ category validity, and numerical inference remains distinct from either.
 The reviewed integration checkpoint is
 `integration/fullchain-checkpoint-20260909`. Its source worktrees, including
 `research/proposer-algebra-ablation`, retain their original development state.
-Start new work from the shared reviewed checkpoint; reconcile any later delta
+Start new work from the qualified shared main baseline; reconcile any later delta
 in an existing worktree against its declared baseline. Preserve the other
 worktrees and completed evidence. Reconcile reviewed theory/numerical changes
 at the selected consumer boundary, without importing an ongoing refactor
@@ -471,9 +474,16 @@ connects partial-spectrum semantics to the shared role and blind history. C/D ga
 calculations and the second boundary.
 The letters below identify work packages, not new modules, schemas or agent roles.
 
-The [parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) assigns E to the
-integration session and a bounded C implementation to a separate worktree,
-with an explicit source baseline, file ownership and integration checkpoints.
+The [parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) assigns E/F/G coordination
+to full-chain integration and C/D maintenance to numerical methods, alongside
+the independent theory session. Concrete F sizes, solve scheduling and initial
+analysis belong to isolated numerical roles, not the target-aware development
+session. The temporary C review closes after its accepted handoff; its execution
+capability remains maintained. Shared consumers have one integration owner.
+Apply the [handoff completion criteria](FULLCHAIN_PARALLEL_WORK.md#starting-and-closing-work):
+method delivery, receiver-qualified integration at a recorded accepting commit,
+and actual publication are separate task states. Proposed public-contract
+improvements follow reviewed acceptance, not a permanent interface freeze.
 
 | Priority / dependency | Work | Reviewable completion boundary |
 | --- | --- | --- |

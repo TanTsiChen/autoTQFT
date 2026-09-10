@@ -518,9 +518,17 @@ All development subagents follow the mandatory model/effort selection in
 cross-worktree handoffs; a document change does not reconfigure an already
 running session.
 
-Core development stays with one context-bearing main agent. Multiple agents
-do not share continuous memory; their errors and design drift can accumulate
-before human correction.
+Core development uses the three long-lived, context-bearing sessions in the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation):
+theory, full-chain integration and numerical methods. Each owns a coherent
+workstream; sessions do not share continuous memory, so shared interfaces need
+explicit handoffs and one integration owner. C execution, resources, task
+lifetime and qualified recovery belong to numerical methods, not a fourth
+permanent session. Public interfaces may evolve through reviewed proposals;
+category-semantic changes require theory co-review. The receiver checks affected
+consumers and records its accepting commit; method, integration and publication
+completion remain separate in existing task records. Development knowledge
+of the target never supplies context to runtime blind numerical roles.
 
 Delegate only a bounded independent task with frozen inputs and outputs, such
 as read-only reproduction of separate external databases, an exact-byte audit,
@@ -531,9 +539,10 @@ claim-scoped checks before integration.
 The development-subagent model requirement and project defaults are owned by
 [the delegation rules](AGENTS.md#delegation); they do not change this boundary.
 
-Parallelism should normally come from independent frozen computations while
-the main agent continues repository development, not from splitting one
-coupled refactor among agents.
+Parallelism comes from these independent development workstreams and frozen
+computations, not from splitting one coupled refactor among subagents. Keep
+main as the integration/development worktree and use separate development
+worktrees where ownership isolation requires them; heavy runs use frozen copies.
 
 ## Keep documentation coherent
 

@@ -6,8 +6,9 @@ does not give a model scientific authority.
 
 ## Decision
 
-Core development and scientific adjudication remain in one context-bearing
-main workflow. An LLM is one replaceable proposal method. Development invokes
+Coupled theory development and scientific review remain in the context-bearing
+theory session under the [three-session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+An LLM is one replaceable proposal method. Development invokes
 local Codex directly under a zero-tool-use event contract; release later uses
 the separate tool-free API transport. Neither is a persistent subagent or
 autonomous repository actor.

@@ -42,6 +42,19 @@ The live Python code is under `prototype/autotqft/`:
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
 | `realization` | category input, lattice proposal, physical handoff, numerical study and frozen comparison | Public readers; separate proposal, numerical and comparison roles; `study_handoff` joins; complete and partial numerical consumers with independent execution |
 
+Development ownership follows the [three-session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation),
+not the number of runtime scientific agents. Numerical methods maintains C/D
+algorithms, execution backends, resources, task lifetime and qualified recovery;
+full-chain development integrates workflow and historical-reader consumers
+and organizes F research. Candidate-specific size and method selection, solve
+scheduling and initial analysis remain with isolated numerical roles and their qualified
+deterministic policies. Theory handoffs preserve complete N/F versus N/F/R,
+verification and identity scope; physical interpretation is a separate consumer.
+Public interfaces and physical representations may evolve through
+[implemented, validated proposals](FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
+Full-chain coordinates acceptance; changes to category meaning need theory
+co-review, not a transfer of the interpretation implementation into theory.
+
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
@@ -1058,8 +1071,9 @@ for a large custom C/C++ critical path.
 ## 7. Long computation, progress, and resume
 
 Known long tests run in frozen safe copies, normally inside visible `tmux`
-sessions. Core development stays in the main worktree. One watcher observes
-one worker; a watcher does not supervise or alter science.
+sessions. Main remains the primary development/integration worktree; independent
+development sessions use separate worktrees where required for ownership
+isolation. One watcher observes one worker; it does not supervise or alter science.
 
 Observability belongs inside the long phase:
 

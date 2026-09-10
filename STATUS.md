@@ -22,16 +22,29 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-This publication combines theory checkpoint `c90142ca` with the reviewed
-category-to-lattice research loop, C execution and D partial-spectrum consumer.
-It preserves both Git histories and the published lattice contract from
-PR #32. The separate theory and full-chain branches are development review
-checkpoints; they do not release a database or establish a topological phase.
+The theory and full-chain publication checkpoints are included in local main
+through PRs #34 and #35 and the subsequent theory integration. They combine
+theory checkpoint `c90142ca` with the reviewed category-to-lattice research
+loop, C execution and D partial-spectrum consumer, preserving both histories
+and the published lattice contract from PR #32. These are development
+checkpoints, not a database release or a topological-phase result.
 The [publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
 records source selection, ledger reconciliation and combined-consumer checks.
 Use the executable lifecycle inventory for the current source counts.
 Theory results below are scoped to the frozen theory checkpoint; later theory
 development and its running computations remain in their original worktrees.
+
+The active full-chain integration branch is `research/fullchain-ed-studies`.
+Its reviewed increments through `6cc133e7` include C's provenance correction,
+F resource/geometry planning and the recorded blind-study outcomes. They are
+local and not yet published. The separate D manifold-method delivery and
+`review/c-df-execution` compatibility review remain pending integration;
+their dirty source is not included merely because a review checkout contains
+it. The coordination audit compares full-chain `6cc133e7` with local theory
+main `03d46162`; nine theory commits are absent from that full-chain checkpoint.
+They require review before combined publication. The
+[working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) replaces the
+obsolete C-startup and proposer-tree routing with current development owners.
 
 Normal-return projection and persistence share one archive owner, without
 the predecessor bridge. Fresh archiving replays twice, including physical
@@ -976,11 +989,6 @@ completed bytes without restarting the compiler or relabelling their source.
 The earlier source timing excludes these later constant, phase and equality
 changes; it is not a complete-path comparison. The C2 endpoint is reported
 above. Other worktrees are outside this process statement.
-Published lattice-contract commits are included in this integration.
-Later uncommitted realization, full-chain and proposer work remains separately
-owned and is not changed here. Review those boundaries before further
-incorporation or local cleanup. Integration does not authorize product
-activation, credential changes or inclusion of a protected dirty worktree.
 
 ## Scientific state by lane
 

@@ -356,13 +356,14 @@ and distinct purposes. Do not create supervisors, agent swarms or duplicate
 frameworks. Publication must review the exact intended local changes, not
 blindly push all ahead commits or merge protected dirty work. This integration
 preserves the theory follow-up and the published PR #32 lattice history.
-The current publication selects `c90142ca` on
-`integration/theory-publication-20260909` and the reviewed realization work on
-`integration/fullchain-checkpoint-20260909`. Review them as separate PRs, with
-the full-chain PR initially based on the theory publication branch. Merge the
-theory PR first, then retarget the full-chain PR to main and check its final
-diff. Publication and merge do not establish a scientific release. Later
-development remains separate from these frozen checkpoints.
+PRs #34 and #35 are already included in local main. Their theory and full-chain
+publication branches remain historical checkpoints. The next publication
+should select the reviewed increments of the active full-chain integration
+branch, reconcile the then-current committed theory changes, and qualify the
+combined consumers. Pending D methods and C compatibility checks must have
+explicit dispositions in that selection. Do not publish the inherited dirty
+source trees as additional copies of already delivered work. Publication and
+merge do not establish a scientific release.
 
 ## Parallel category-to-lattice development
 
@@ -381,15 +382,14 @@ this development. Each accepted candidate still needs complete verification
 for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
-The reviewed integration checkpoint is
-`integration/fullchain-checkpoint-20260909`. Its source worktrees, including
-`research/proposer-algebra-ablation`, retain their original development state.
-Start new work from the shared reviewed checkpoint; reconcile any later delta
-in an existing worktree against its declared baseline. Preserve the other
-worktrees and completed evidence. Reconcile reviewed theory/numerical changes
-at the selected consumer boundary, without importing an ongoing refactor
-wholesale. Contributors may implement or test several modules; computation,
-verification and runtime information access retain their respective owners.
+The active integration branch is `research/fullchain-ed-studies`; the
+[working agreement](FULLCHAIN_PARALLEL_WORK.md) assigns its independent D and
+C review tasks. Start new shared-consumer work from a selected reviewed commit
+there. Earlier publication and proposer/C/D source copies retain their evidence
+and local dependencies but no longer select new integration work. Reconcile
+later deltas against their declared baselines and preserve other worktrees and
+completed evidence. Contributors may implement or test several modules;
+computation, verification and runtime information access retain their owners.
 
 Reuse the [lattice v2 release](design/lattice-model-v2-release.md),
 [category input exporter](design/category-proposal-input.md),
@@ -432,9 +432,9 @@ connects partial-spectrum semantics to the shared role and blind history. C/D ga
 calculations and the second boundary.
 The letters below identify work packages, not new modules, schemas or agent roles.
 
-The [parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) assigns E to the
-integration session and a bounded C implementation to a separate worktree,
-with an explicit source baseline, file ownership and integration checkpoints.
+The [working agreement](FULLCHAIN_PARALLEL_WORK.md) assigns current development
+owners and distinguishes pending D/C review work from completed source copies.
+It governs handoff closure without introducing another scientific module.
 
 | Priority / dependency | Work | Reviewable completion boundary |
 | --- | --- | --- |
@@ -448,7 +448,14 @@ with an explicit source baseline, file ownership and integration checkpoints.
 
 The next execution order is:
 
-1. **Improve unresolved excited windows against the connected study.**
+1. **Review the pending D methods and C compatibility on the integration branch.**
+   D owns its algorithm/coverage delivery; C reviews that declared source with
+   F resource planning and execution. Separate C's own changes from inherited
+   D files, transfer each delta once, and retain the integrated C provenance
+   and F resource/geometry behavior. Record the accepting commit and close the
+   old delivery roles before selecting follow-up work. Use the controls below
+   to assess unresolved windows without launching a duplicate study during
+   handoff review.
    The shared numerical policy, result/history reader and blind analysis now
    preserve the [reviewed D delivery](reports/low-energy-ed-integration-2026-09-09.md).
    Small complete pilots inform allocations; new sizes reassess competing

@@ -11,9 +11,9 @@ This handover is deliberately short. Current facts live in
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
 
-For the integration session and the separate numerical-execution session, use
-the [full-chain parallel work handoff](FULLCHAIN_PARALLEL_WORK.md). It specifies
-the inherited source baseline, bounded ownership, first deliveries and checks.
+For full-chain integration, D methods and C compatibility review, use the
+[full-chain working agreement](FULLCHAIN_PARALLEL_WORK.md). It identifies the
+active owners, completed delivery sources and the rules for closing a handoff.
 
 ## The scientific center
 

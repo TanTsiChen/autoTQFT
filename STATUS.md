@@ -483,7 +483,14 @@ reservation view and checks every requested size before solving. It retains
 unavailable shapes and can select the explicitly enabled partial method when
 a dense pilot would exceed memory. The original task is unchanged, and C
 rechecks admission. Whole-path calibration and autonomous scientific shape
-selection remain open. C supplies current host admission and measured job costs. The inspected hu probe supplies
+selection remain open. The [first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
+retains a complete pilot, a failed larger partial attempt and all uncomputed
+sizes. A separate fixed-instance iteration comparison obtains eight checked
+eigenpairs, while failed larger windows leave stability/coverage unresolved
+and local/entanglement probes deferred. Both actual blind analyses are frozen;
+the original records and four-study blind history reopen without solving.
+Useful two-dimensional size coverage remains open. C supplies current host
+admission and measured job costs. The inspected hu probe supplies
 total-capacity hints, while its estimator needs an available-memory budget;
 the inspected xiao example takes a supplied Dmax. None establishes automatic
 current-host-to-size/bond-dimension selection in this integration.
@@ -503,7 +510,8 @@ is connected on the ED study branch. Collection retains C's bound original
 request outside the blind catalogue; reopening checks job/request/result/state
 agreement. Historical collections keep their original assurance. All 98
 combined numerical controls pass, and the actual F study reopens and recollects
-without submission or solving, with 91 original files unchanged.
+without submission or solving, with 91 original files unchanged. Combined
+ordinary G0/G1 passes from frozen `5ead051a` in 285.92 seconds.
 The compute-only producer freezes attempts before a fresh blind context freezes
 analysis. No process-success flag or zero-attempt refusal becomes scientific
 acceptance. The unconfigured dense `run` remains synchronous for bounded

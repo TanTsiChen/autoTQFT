@@ -110,7 +110,18 @@ submission and installed-runtime qualification are forbidden during the
 control; raw request reads are refused by the blind tool catalogue. This is
 recollection qualification, not another measurement or blind interpretation.
 
+The ordinary combined-source G0/G1 passes from immutable `5ead051a` in 285.92
+seconds, with maximum reported RSS 3,109,437,440 bytes and zero swaps. All
+7,567 bound tracked-file bytes and modes remain unchanged and the snapshot is
+clean after the run. This separately qualifies the combined ED/C source;
+subsequent prose records these results without changing executable code.
 The integration evidence is under work key `fullchain-size-study-fknmfj2r`,
-subdirectory `C-provenance-integration`. Its ordinary combined-source gate is
-the remaining integration check; the isolated C gate above does not stand in
-for that check.
+subdirectory `C-provenance-integration`.
+
+The subsequent actual F iteration comparison also uses the corrected C
+collector and freezes a separate blind analysis. Its original job request is
+retained privately, all failed expansions survive beside eight checked returned
+states, and the result reopens without SciPy or array loading. All four original
+studies validate as a closed blind history. The numerical coverage limitations
+remain unchanged by successful attribution; see the
+[finite-size report](finite-size-geometry-study-2026-09-10.md).

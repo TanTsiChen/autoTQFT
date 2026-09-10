@@ -2,9 +2,12 @@
 
 Speaks newline-delimited JSON-RPC 2.0 on stdio.  Dispatches program verbs to
 ``autotqft.search.programs`` and validation to the public evidence bridge.
-Returns record ids, run-root paths, typed outcomes, and identity status only;
-exact bytes stay in the run root.  Every result carries the untrusted
-authority literal and no verb can write scientific state.
+Separate lattice-proposal and numerical-study sessions bind their respective
+realization-owned tools; neither is served in the category exploration union.
+Category verbs return record ids, run-root paths, typed outcomes and identity
+status. The realization roles return only their scoped resources and results.
+Every result carries the untrusted authority literal; no verb can write
+scientific validity or admission state.
 
 Process hygiene: an exact backend child that shares this process's standard
 descriptors can flip them to non-blocking mode; the request reader therefore
@@ -53,14 +56,32 @@ def _git(*args):
 
 
 class Worker:
-    def __init__(self, run_root, program):
+    def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
+                 numerical_execution=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
-        self.registry = PROGRAMS.registry()
+        # Realization roles are never included in the category exploration union.
+        if program in {"lattice-proposal", "numerical-study", "target-comparison"}:
+            entry = PROGRAMS.Program(_REPO / "integrations/dsh/programs" / program)
+            self.registry = {program: entry}
+        else:
+            self.registry = PROGRAMS.registry()
         self.ledger = {"program": program, "candidates": [], "validations": [],
                        "program_proposals": [], "errors": []}
         if self.run_root is not None:
             self.run_root.mkdir(parents=True, exist_ok=True)
+        if program == "lattice-proposal":
+            from autotqft.realization.lattice_program import Session
+            self.lattice_session = Session(self.run_root, lattice_task)
+            self.ledger["lattice_proposal"] = self.lattice_session.ledger
+        if program == "numerical-study":
+            from autotqft.realization.numerical_program import Session
+            self.numerical_session = Session(self.run_root, numerical_task, execution=numerical_execution)
+            self.ledger["numerical_study"] = self.numerical_session.ledger
+        if program == "target-comparison":
+            from autotqft.realization.comparison_program import Session
+            self.comparison_session = Session(self.run_root, comparison_task)
+            self.ledger["target_comparison"] = self.comparison_session.ledger
 
     def _served(self):
         if self.program == FREE_EXPLORATION:
@@ -200,7 +221,11 @@ def _frames(stdin):
 
 def serve(stdin=sys.stdin, stdout=sys.stdout):
     worker = Worker(os.environ.get("AUTOTQFT_RUN_ROOT", ""),
-                    os.environ.get("AUTOTQFT_PROGRAM", "finite-symmetry"))
+                    os.environ.get("AUTOTQFT_PROGRAM", "finite-symmetry"),
+                    os.environ.get("AUTOTQFT_LATTICE_TASK"),
+                    os.environ.get("AUTOTQFT_NUMERICAL_TASK"),
+                    os.environ.get("AUTOTQFT_COMPARISON_TASK"),
+                    os.environ.get("AUTOTQFT_NUMERICAL_EXECUTION"))
     for line in _frames(stdin):
         line = line.strip()
         if not line:

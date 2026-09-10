@@ -20,14 +20,14 @@ export const PROGRAM: WorkerProgram = {
   ],
 }
 
-export function fakeWorker(runRoot: string): { calls: Array<[string, Record<string, unknown>]>; service: Record<string, unknown> } {
+export function fakeWorker(runRoot: string, program: WorkerProgram = PROGRAM): { calls: Array<[string, Record<string, unknown>]>; service: Record<string, unknown> } {
   const calls: Array<[string, Record<string, unknown>]> = []
-  const hello: WorkerHello = { module: 'autotqft.dshworker', module_sha256: 'b'.repeat(64), python_version: '3.12.3', checkout_commit: 'c'.repeat(40), dirty_tree: false, programs: [PROGRAM] }
+  const hello: WorkerHello = { module: 'autotqft.dshworker', module_sha256: 'b'.repeat(64), python_version: '3.12.3', checkout_commit: 'c'.repeat(40), dirty_tree: false, programs: [program] }
   const service = {
-    config: { python: 'python', checkout: '/checkout', runRoot, program: 'finite-symmetry', requestTimeoutMs: 1000 },
+    config: { python: 'python', checkout: '/checkout', runRoot, program: program.name, requestTimeoutMs: 1000 },
     ready: Promise.resolve(hello),
     hello,
-    programs: [PROGRAM],
+    programs: [program],
     workerExitState: 'disposed',
     async call(method: string, params: Record<string, unknown>): Promise<unknown> {
       calls.push([method, params])

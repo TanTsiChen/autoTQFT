@@ -17,10 +17,11 @@ fit, or running computation is a released mathematical claim.
 The scientific objective spans category search, model proposal, numerical
 characterization, and evidence assessment. A suitable verified target can
 support a realization study while category development continues. Concrete
-realization designs are confirmed incrementally. The released human- and
-AI-readable lattice contract supplies the shared physical-model definition
-for proposal and numerical development. Known categories can exercise the full design;
-new-category discovery is a separate scientific result. Coupled-wire,
+realization designs are confirmed incrementally. The integration work connects
+verified category inputs, model proposal and staged numerical evidence through
+the released human- and AI-readable lattice contract. Known categories can
+exercise the full design; new-category discovery is a separate scientific
+result. Coupled-wire,
 continuum model, and action outputs remain within the broader
 [scientific scope](docs/SCIENCE_OVERVIEW.md#from-category-to-realization).
 See the [realization design](docs/design/realization-protocol.md).
@@ -29,6 +30,9 @@ The [first executable lattice contract](docs/design/lattice-model-v2-release.md)
 provides `lattice-model@v2`, mechanical validation, independent and unified
 interpretation, reviewed examples and the numerical handoff. It defines the
 physical operator; category predictions and study protocols remain separate.
+The [category input exporter](docs/design/category-proposal-input.md) supplies
+complete retained data and provenance for proposal development through public
+theory readers, with physical TQFT interpretation explicitly separate.
 
 The current theory loop is:
 

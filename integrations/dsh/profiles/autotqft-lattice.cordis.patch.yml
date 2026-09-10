@@ -1,0 +1,33 @@
+# A fresh lattice proposer session over the same worker/tools/policy bundle.
+# Physical evidence and numerical planning are not category-verifier outcomes.
+- id: system-prompt
+  config:
+    persona: >-
+      You are the lattice proposer in autoTQFT. Read the program-lattice-proposal
+      skill and the prepared research inputs through autotqft_lattice_proposal_*
+      tools. Propose and revise explicit microscopic Hamiltonians for the supplied
+      category/TQFT target. Preserve complete category data, assumptions and
+      uncertainty. Interpretability of a physical definition does not establish
+      fidelity to its formula, Hermiticity, a gap or a phase. Numerical study
+      design and initial analysis belong to a separate target-blind role;
+      target-aware comparison follows frozen numerical outputs. Analyze the
+      returned feedback and record your research decision, without editing that
+      evidence or assigning scientific admission. Use only the selected role's
+      tools. Your working directory is empty scratch, not a repository checkout.
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+- insert:
+    - id: autotqft-run-startup
+      name: '@autotqft/dsh-bundle/run-startup'
+    - id: autotqft-run-surface
+      name: '@autotqft/dsh-bundle/run-surface'
+      inject: [autotqftRunStartup]
+      config:
+        task: !!js ctx.autotqftRunStartup.task
+        profile: autotqft-lattice
+        dshHome: !!js process.env.DSH_HOME ?? ''
+        tmuxSession: !!js process.env.AUTOTQFT_TMUX_SESSION ?? ''

@@ -24,11 +24,14 @@ def _write(path, value):
 
 
 def main():
+    registry, _raw = GATE.load_registry()
+    active_ids = {entry["id"] for entry in registry["entries"] if entry["status"] != "retired"}
     blind = GATE.build_disposition("blind_product_generation")
     GATE.validate_disposition(blind)
-    assert blind["registry"]["entry_count"] == 60
-    assert blind["registry"]["nonretired_entry_count"] == 53
-    assert len(blind["entries"]) == 53
+    assert blind["registry"]["entry_count"] == len(registry["entries"])
+    assert blind["registry"]["nonretired_entry_count"] == len(active_ids)
+    assert len(blind["entries"]) == len(active_ids)
+    assert {row["id"] for row in blind["entries"]} == active_ids
     assert len(blind["blockers"]) == 15
     assert "ghy_residual_adjudication_boundary" in blind["blockers"]
     assert "nocat_content_replay_and_remint_boundary" in blind["blockers"]
@@ -75,7 +78,6 @@ def main():
     for mutated in mutations:
         _must_fail(lambda mutated=mutated: GATE.validate_disposition(mutated))
 
-    registry, _raw = GATE.load_registry()
     with tempfile.TemporaryDirectory(
             prefix="autotqft-boundary-gate-") as root:
         registry_path = os.path.join(root, "registry.json")

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as tools from '../src/tools.js'
 import * as policy from '../src/policy.js'
 import { CANARY_TOOL, proposalMethod, readAllocation } from '../src/policy.js'
-import { fakeWorker } from './fake-worker.js'
+import { fakeWorker, PROGRAM } from './fake-worker.js'
 
 function allocationFile(runRoot: string, program: string, deterministic: number, model: number): string {
   const path = join(runRoot, 'allocation.json')
@@ -128,5 +128,32 @@ describe('autotqft policy and tools', () => {
     const result = await execute('autotqft_finite_symmetry_propose', { slots: 'four' })
     expect(result.isError).toBe(true)
     expect(calls.filter(c => c[0] === 'finite-symmetry.propose')).toHaveLength(0)
+  })
+
+  it('allows iterative lattice definition checks without category slot or verifier budgets', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-lattice-policy-'))
+    const ctx = new Context()
+    const { service, calls } = fakeWorker(root, {
+      ...PROGRAM, name: 'lattice-proposal', coordinate: 'lattice', firewall_class: 'literature_informed',
+      constructor_state: 'proposal_only', verbs: [
+        { ...PROGRAM.verbs[0]!, name: 'propose', role: 'propose' },
+        { ...PROGRAM.verbs[0]!, name: 'check', role: 'check' },
+      ],
+    })
+    ctx.provide('autotqftWorker', service)
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime, {})
+    await ctx.plugin(tools)
+    await policy.apply(ctx, { mode: 'deny', slots: null, maxValidationRequests: null, allocation: '' })
+    for (let i = 0; i < 7; i++) {
+      for (const verb of ['propose', 'check']) {
+        const result = await ctx.tools.execute({ callId: brandString<ToolCallId>(`lattice-${String(i)}-${verb}`), name: `autotqft_lattice_proposal_${verb}`, arguments: {}, signal: new AbortController().signal })
+        expect(result.isError).not.toBe(true)
+      }
+    }
+    expect(calls).toHaveLength(14)
+    expect(ctx.autotqftPolicy.budget).toMatchObject({ proposal_slots_used: 0, validation_requests: 0 })
+    await expect(policy.apply(ctx, { mode: 'deny', slots: 4, maxValidationRequests: null, allocation: '' })).rejects.toThrow('do not apply to lattice authoring')
+    rmSync(root, { recursive: true, force: true })
   })
 })

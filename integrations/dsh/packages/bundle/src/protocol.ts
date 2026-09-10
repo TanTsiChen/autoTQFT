@@ -9,10 +9,10 @@
 export const AUTHORITY = 'untrusted_proposal_only_no_verdict_no_writer'
 
 /** Verb roles from `autotqft-program@v1`. */
-export type VerbRole = 'describe' | 'propose' | 'materialize' | 'validate' | 'knowledge' | 'propose_program'
+export type VerbRole = 'describe' | 'propose' | 'materialize' | 'validate' | 'knowledge' | 'propose_program' | 'author' | 'check' | 'plan' | 'execute' | 'analyze' | 'assess'
 
 /** Firewall classes from `autotqft-program@v1`. */
-export type FirewallClass = 'source_blind' | 'literature_informed' | 'external_rows' | 'none'
+export type FirewallClass = 'source_blind' | 'target_blind' | 'target_aware' | 'literature_informed' | 'external_rows' | 'none'
 
 /** One verb as the worker advertises it (a projection of the program manifest). */
 export interface WorkerVerb {
@@ -29,8 +29,8 @@ export interface WorkerVerb {
 export interface WorkerProgram {
   readonly name: string
   readonly version: string
-  readonly coordinate: 'category' | 'symmetry'
-  readonly firewall_class: 'source_blind' | 'literature_informed'
+  readonly coordinate: 'category' | 'symmetry' | 'lattice' | 'numerical' | 'comparison'
+  readonly firewall_class: 'source_blind' | 'target_blind' | 'target_aware' | 'literature_informed'
   readonly constructor_state: 'exists' | 'proposal_only'
   readonly heavy: boolean
   readonly manifest_sha256: string

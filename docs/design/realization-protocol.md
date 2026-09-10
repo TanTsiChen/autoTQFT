@@ -20,16 +20,17 @@ characterization, scoped evidence assessment, and subsequent research.
 Realization work can consume one suitable verified target while category
 development continues. The initial numerical scope is ED; DMRG follows later.
 
-The current deliverable of this integration line is the lattice contract
-connecting model proposal to automated numerical study. Use the existing ED
-framework, examples, and planned observations to determine what that contract
-must express. The integration line owns contract and interface design;
-numerical maintainers continue ED implementation. Framework design supplies the
-consumer requirements, rather than creating an ED implementation workstream
-here. Toric code is a minimal example for tracing the contract and its use.
+The first physical lattice contract is delivered. The current integration
+deliverable is an executable agent workflow connecting category input,
+lattice proposal, independently planned numerical work and feedback through
+existing contracts. Use the actual ED framework, examples and planned
+observations to refine consumer interfaces. Contributors may implement and
+test several stages while preserving each module's responsibility and runtime
+information boundary. Toric code and Z3 quantum double calibrate the chain.
 
-The immediate priority is a complete design from category proposal through
-lattice proposal, staged ED assessment, and feedback. It does not require a
+The immediate priority is to connect the LLM-guided symmetry proposal,
+necessary completion and strict verification path to an actual lattice
+proposer, staged ED assessment and both proposal feedback loops. It does not require a
 new or previously unknown category. Known categories produced internally or
 supplied through an explicitly external verified input path are valid inputs
 when they satisfy the target's required profiles. Category proposals should
@@ -144,19 +145,22 @@ implementation or material-model evidence; their data retain a separate origin.
 ```mermaid
 flowchart TD
     C["Category and symmetry proposal"] --> V["Exact completion, verification, identity"]
+    V -. retained stage feedback .-> C
     V --> T["Typed target and prediction data"]
     T --> P["Construction and model proposal"]
     P --> H["Explicit model and finite instances"]
-    H --> N["Conformance, numerical solution, extraction"]
-    N --> O["Numerical observations and achieved quality"]
+    H --> N["Target-blind numerical planning and execution"]
+    J["Numerical policy and mechanical checks"] --> N
+    N --> O["Target-blind extraction and initial analysis"]
     H -. implementation and calibration .-> Q["Quantum-simulator study"]
     T -. conditional predictions .-> Q
     Q --> X["Experimental data and achieved quality"]
     M["Real-material study: future extension"] -. effective-model evidence .-> H
     T -. conditional predictions .-> M
     M --> X
-    T --> A["Analysis and realization assessment"]
-    O --> A
+    T --> A["Target comparison and realization assessment"]
+    O -- frozen observations and quality --> A
+    O -. read-only numerical feedback .-> P
     X --> A
     T --> B["Complementary model and presentation studies"]
     B -. explicit bridge .-> H
@@ -164,18 +168,18 @@ flowchart TD
     V --> K
     A --> K
     K -. research questions .-> C
-    K -. next candidates and tests .-> P
+    K -. proposal feedback .-> P
     E["Mechanisms and controlled limits"] -.-> P
-    E -. predictions for study planning .-> N
+    E -. predictions for comparison .-> A
     O -. validity tests .-> E
     E --> K
 ```
 
 These are logical responsibilities, not settled packages or one executable per
 box. All stages retain the artifacts needed to check their claims; the diagram
-shows selected connections rather than every storage operation. The mechanism
-arrow supplies planning information, never replacement observations. Section 8
-specifies its four connections and the complementary routes.
+shows selected connections rather than every storage operation. Mechanism and
+target predictions stay outside numerical planning and initial analysis.
+Section 8 specifies mechanism connections and the complementary routes.
 The experimental branches describe scientific dependencies, not implemented
 services. The material branch is a future connection only. A simulator study
 states its actual task; the diagram does not turn every prepared state or
@@ -190,9 +194,9 @@ operation into evidence for a Hamiltonian phase.
 | Construction and proposal | Target, constraints, optional seeds/mechanisms, and search history become a candidate model or construction result | Declare applicability, actual output-to-target relation, assumptions, guarantees, and remaining obligations |
 | Model and finite instance | `HamiltonianAssemblySpec` and `HamiltonianSpec` plus parameters, size, geometry, boundaries, and sectors become a `HamiltonianInstantiationSpec` | Establish an explicit physical problem independently of solver encoding and expected phase |
 | Compilation and conformance | The finite problem becomes a basis/operator implementation and a checked `CompiledHamiltonian` | Conformance checks address agreement with the model; solver residuals alone do not check this |
-| Campaign and numerical execution | Requested observations, applicability, resources, and run choices become `RawNumericalRun` artifacts and achieved-quality assessments | Record coverage, convergence, failures, and actual execution; planning estimates are not measured quality |
-| Extraction and comparison | Raw data become `ObservableEstimate` records; prediction data enter downstream through `ObservableComparisonSpec` | Keep definition, normalization, uncertainty, gauge/label freedoms, competitors, and applicability explicit |
-| Analysis and assessment | Estimates and dependent data enter an `AnalysisFamily` and `EvidenceAssessment` | Preserve alternative analyses, shared-data dependence, missing evidence, and scope of each conclusion |
+| Campaign and numerical execution | The initial deterministic policy selects instances and measurement order from physical inputs and resources; subsequent target-blind numerical studies use declared policies and prior blind observations | Mechanically check plan applicability, budgets and quality; record actual execution and failures without reading the target or proposer rationale |
+| Extraction and initial analysis | A context isolated from target-aware agents turns raw data into `ObservableEstimate` records and scoped physical summaries | Preserve candidate low-energy manifolds, uncertainties, alternatives and missingness; freeze the analysis before target comparison |
+| Target comparison and assessment | Frozen observations and quality join target predictions downstream through `ObservableComparisonSpec`, `AnalysisFamily` and `EvidenceAssessment` | Check conventions, discrimination and dependencies; the comparison agent cannot rewrite the numerical evidence or steer its ongoing analysis |
 | Experimental connections: scientific requirements | Targets and models supply conditional predictions; simulator studies or future material studies supply their own correspondence, protocol, measurements, and scoped assessments | Apply the distinct paths in Knowledge governance, Section 16; numerical run/estimate contracts do not already define experimental artifacts |
 | Research history and feedback | Artifacts and claims become retained relations, coverage views, and next questions | Preserve dependencies and selection denominators; reruns or new policies produce scoped successors |
 
@@ -203,6 +207,196 @@ The semantic owners are
 These names do not imply that every draft format already has a qualified
 schema or writer. Several responsibilities may live in one small module. Reuse
 them before creating a new lattice contract, registry, or authority envelope.
+
+### Agent roles and information boundaries
+
+The scientific runtime uses multiple agents with separate contexts and
+role-specific tools. Deterministic code validates handoffs, schedules eligible
+work and checks contract compliance. There is no required scientific main
+agent carrying every stage's context. An optional human-facing assistant can
+help the operator inspect progress and review designs; its cross-stage context
+must not be injected into a blind scientific session.
+
+Long numerical execution has a separate
+[compute-side lifetime boundary](numerical-input.md#execution-lifetime-and-backend-choice).
+An agent submits and later observes work; its connection or inference service
+does not keep accepted calculations or their declared numerical stages alive.
+
+| Role | Permitted scientific input | Output and excluded authority |
+| --- | --- | --- |
+| Category proposal | Its declared theory inputs, search context and retained completion/verification/identity feedback within that method's information policy | Analyze results and revise, continue or stop a proposal/search direction; exact completion, verification and identity keep their program owners |
+| Lattice proposal | Verified target, construction information, literature, constraints, frozen model/numerical checks and distinct target-aware analysis | Analyze feedback and revise, continue or stop a physical candidate or mechanism; candidate priorities/resource allocation remain an open ownership choice and do not confer numerical planning/analysis authority |
+| Model checking and handoff | Physical definition and physical source needed for conformance | Mechanically checked numerical input; retain target/source lineage separately and exclude it from numerical access |
+| Numerical planning/execution | Physical model, applicable numerical policy, resources and prior blind numerical results | A contract-conforming study and raw results/quality; no target, predicted topological data or proposer/comparison context |
+| Blind numerical analysis | Physical model, raw results, quality and fixed analysis policy | Frozen observables, candidate manifolds/gaps, competing physical explanations and limitations; no target comparison |
+| Target-aware analysis and comparison | Target data and frozen blind results, including available raw data with quality and conventions | Separate comparison or target-informed reanalysis and proposal feedback; no write access to blind outputs or live control of their planning |
+
+These are responsibility and access boundaries, not a demand to place an LLM
+in every deterministic operation. Numerical execution can be ordinary code.
+An initial design can use four agent roles: category proposal, lattice proposal,
+blind numerical work, and target-aware analysis. Numerical planning, program
+management and initial analysis can belong to one blind agent; specialist
+separation is optional. Category-chain dispatch needs another agent only where
+qualified deterministic dispatch cannot handle a meaningful research decision.
+Neither an extra agent nor a main agent is required for ordinary scheduling.
+
+The current full-chain design starts from LLM-guided symmetry/structured
+proposals, necessary completion and exact candidate verification. Complete
+rank/ring enumeration is a separate project workstream, outside this design's
+deliverables. Its agent organization, general solver and coverage machinery
+are not implementation prerequisites here. This preserves the separation in
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+without undertaking an enumeration-system design in the realization line.
+
+Completeness of a candidate's required data and verification is mandatory;
+exhaustiveness over the search space is a different claim. Complete missing
+entries for the requested profile, verify the supplied entries as well, and
+perform the applicable identity/equivalence checks. Unresolved completion or
+verification remains an explicit nonresult and returns to proposal feedback;
+it does not block development using other suitable verified inputs.
+
+An algorithm-research capability may address bottlenecks in this actual
+candidate-to-result path: necessary completion, exact verification,
+arithmetic/representation, justified reuse and diagnostic quality. Method
+changes carry an applicable domain, correctness evidence and measured costs;
+qualified verification and evidence owners retain their authority. R4 informs
+the need for method research without supplying a required workflow or a gate
+for this chain. Whether a dedicated agent or a separate computational-agent
+task provides this capability remains an implementation choice.
+
+Both proposers close their own adaptive research loop. The category proposer
+examines completion failures, scoped exact counterexamples, verified results,
+identity matches and operational nonresults, then adjusts its inputs, ansatz
+or search direction. An unresolved completion or resource limit is not category
+nonexistence; a duplicate identity is not an invalid category. The lattice
+proposer examines definition/conformance results, achieved numerical quality,
+frozen blind observations and separately labelled target-aware analyses, then
+revises the Hamiltonian, parameters or mechanism, continues the candidate or
+stops investing in it. That decision is a research action, not a new validation
+verdict or scientific DB-admission decision.
+
+Feedback must identify the candidate/version, originating stage, actual outcome,
+evidence and diagnostics, and their scope and limitations. Keep the verifier or
+numerical facts, the target-aware interpretation and the proposer's own response
+distinguishable. Reuse existing result/evidence and proposal-history records;
+no new feedback schema is required for this design. Retain the reason for a
+revision or stop and its evidence links, including unsuccessful attempts.
+
+Information flow is asymmetric: frozen numerical outputs may return read-only
+to the target-aware proposer, including access to the original blind analysis
+rather than only a comparison agent's summary. The proposer's interpretation
+must not flow back as context to the blind numerical agent. A successor
+Hamiltonian or accepted physical request goes through the same checked handoff;
+the numerical side still owns method selection, computation and initial
+analysis. Proposers may analyze feedback fully without editing the verdicts,
+observations or rules that produced it.
+
+Candidate selection and allocation are distinct from numerical method and
+analysis selection. A proposer may suggest which physical candidate or parameter
+point to examine, or request further size evidence after reading frozen feedback.
+The numerical side owns pilot spectra, full versus iterative diagonalization,
+eigenpair/window expansion, size and geometry selection, resource estimates,
+convergence/coverage checks and finite-size analysis under its declared policy.
+It can advance within an authorized campaign without a proposer round trip.
+Candidate priorities or resource grants do not confer control of those decisions.
+
+A request to continue is a research intent, not an executable numerical plan.
+The checked handoff may convey the unchanged physical candidate, a reference to
+the original blind report and the need for further numerical resolution. The
+numerical side independently accepts, reformulates or defers it under its own
+policy and available resources. Preserve its decision and reason. The proposer's
+free-text rationale and target-aware comparison stay outside the blind context;
+build any admitted continuation view from allowed physical/blind records rather
+than forwarding that rationale. A request cannot prescribe the expected phase,
+manifold dimension, reference topological matrices, favorable fit/acceptance
+rules, or a state count chosen to match the target.
+
+After a result freezes, continuation creates a separately bound study rather
+than reopening its analysis. Retain all numerical outcomes and the origin of
+the continuation request in the appropriate provenance view. Target-informed
+selection of a follow-up does not become independent confirmatory evidence just
+because its new computation is blind. The numerical side retains competing
+interpretations and inadequate or unavailable results. A changed Hamiltonian
+is a new physical version, not another size point of an unchanged-model fit.
+
+This ownership is normative. The present proposer `respond` records a research
+decision and cannot launch jobs; the numerical input loader admits only its
+registered physical model and numerical policy. A future continuation transport
+must qualify the checked input view before enabling those requests.
+
+A numerical agent that writes or modifies a program cannot qualify it by its
+own assessment. Reuse independently checked compiler/actions, numerical controls
+and quality tests; proposed solver or estimator changes remain unqualified until
+the required checks pass. This is an assurance boundary, not a requirement for
+another voting LLM.
+
+Reuse `HamiltonianInstantiationSpec`, `NumericalCampaignSpec`,
+`ReproducibilityPolicy` and the existing observation/quality contracts. The
+numerical policy should make admissible methods, instance selection, sector
+checks, spectral coverage, quality criteria, observable applicability, adaptive
+branches and stopping conditions mechanically checkable. An agent chooses
+within that policy or returns an explicit unsupported/unresolved outcome; it
+does not invent favorable criteria after seeing data. Policy changes and
+subsequent numerical runs retain separate provenance.
+
+Blinding is an access property, not a prompt instruction. Numerical sessions
+must not inherit a target-aware transcript, shared memory, skills, workspace,
+search index, environment paths or unrestricted artifact reader. Use fresh
+role-scoped sessions and authorized artifact views. A task router can retain
+opaque correspondence IDs without exposing their target mapping to those
+sessions. Do not compose target and numerical tools into one union allowlist.
+
+The handoff must inspect labels, paths and free metadata as well as explicit
+target fields. In the current v2 edge-qubit example, `source_map` points to a
+filename containing `toric-code`; excluding a separate category JSON alone
+would therefore fail. Keep provenance in a separate restricted view, omit
+nonphysical metadata and transport revealing identifiers consistently where
+necessary. Check that this preserves the full physical action, parameters,
+boundary and basis conventions. The human/proposer contract remains unchanged;
+this is a consumer-view boundary, not a new physical-model language.
+
+The [physical input exporter](numerical-input.md) implements that v2 data
+transformation. Numerical-consumer integration checks can call it and then
+invoke the existing numerical implementation, while keeping applicability,
+computation and quality checks in the numerical module. A developer may work
+across these modules; that does not combine their authority or their runtime
+information access. Data transformation, numerical conformance and agent-access
+isolation have separate qualification results.
+
+Qualification should test access to target files and indirect references, shared
+skills/logs, and forbidden tool calls. Holding the physical model and numerical
+policy fixed while changing only the private intended target must leave the
+numerical input unchanged. Freeze blind outputs before the comparison stage;
+record and reject attempts to modify them or feed target-conditioned instructions
+back into an active numerical task. The separate
+[numerical session](numerical-input.md#separate-numerical-session) and
+[frozen comparison handoff](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
+implement a bounded tool/catalogue boundary. Qualification belongs to each
+actual deployment; it does not retrospectively make earlier reference studies
+blind or provide an OS sandbox for future supplied-code execution.
+
+Target-aware reanalysis may use the frozen raw data as well as the blind summary,
+but it creates a separate analysis with the target exposure recorded. It does
+not replace the blind fit, erase alternatives or turn reused data into fresh
+confirmation. Requests for more evidence do not modify an active blind run;
+any subsequent study has a new input and selection history, and still satisfies
+the numerical access boundary.
+
+Research-record retention and scientific admission are different operations.
+Record proposals, numerical attempts, failures and unresolved results under
+their actual status through the existing writers. The proposer cannot suppress
+an inconvenient attempt or decide that a candidate realizes a target. Numerical
+quality and blind results, target-aware comparison and exact prerequisites
+provide material for later scientific assessment. Mechanical checks can establish
+artifact integrity, completeness, calculation provenance and specified numerical
+diagnostics; they do not establish that finite-size evidence is scientifically
+sufficient for a TQFT claim. That assessment, including evidence strength,
+convergence/scaling adequacy, competitors and cross-observable consistency, is a
+separate research and optimization workstream after the numerical path is in
+place. Do not freeze a universal score, binary admission threshold or an
+automatic scientific verdict in this integration increment. Preserve reasoned
+analyses with their scope and uncertainty in the meantime. Stronger scientific
+admission/publication policy remains open; it is not the proposer's decision.
 
 ### Independent entries and many-to-many relations
 
@@ -316,11 +510,14 @@ not authorization to couple to private theory code or change its exact verifier.
 
 ## 5. Independence from desired outcomes
 
-Target conditioning is appropriate for proposal, experimental design, and
-comparison. Acceptance must instead follow declared evidence requirements.
-Blind extraction where feasible, and record any target information actually
-used. Blinding alone does not prove independence: a familiar Hamiltonian can
-reveal its expected phase.
+Target conditioning belongs to proposal and downstream comparison. Numerical
+study planning, extraction and initial analysis must have no access to the
+intended category, its predictions or target-aware proposal context, under the
+agent boundary above. Acceptance follows declared evidence requirements.
+A familiar Hamiltonian can still suggest its phase from its physical terms;
+access isolation cannot erase pretrained knowledge. Fixed numerical rules and
+preserved alternatives are therefore required even when all supplied target
+information is excluded.
 
 Before confirmatory use, fix the hypothesis set, analysis choices, quality
 conditions, comparison rules, and stopping criteria. Preserve amendments and
@@ -328,10 +525,12 @@ exploratory analyses. Data used to tune a proposal or analysis do not become
 independent confirmation merely because the final configuration is frozen.
 Use the existing [selection-provenance requirements](../THEORY_AND_REALIZATION_CONTRACTS.md#10-search-selection-provenance).
 
-A mechanism's predicted scale may guide sizes or diagnostics. It must not
-silently fix the measured gap, force a favorable scaling ansatz, or justify
-discarding a disagreement. Record which choices used that prediction and test
-the adequacy of the resulting measurements and analyses on their own terms.
+Numerical sizes, diagnostics and adaptive follow-up follow the physical model,
+the numerical policy and prior blind results. Target-aware mechanism predictions
+are retained for later comparison, not passed as planning instructions. They
+must not fix a measured gap, select a favorable scaling ansatz or justify
+discarding a disagreement. The comparison stage cannot send target-conditioned
+instructions back into an active blind numerical study.
 
 In particular:
 
@@ -347,7 +546,8 @@ In particular:
   attempts with the denominator and selection policy used for any comparison.
 
 Protocol families may depend on model class, geometry, and observable
-applicability. Neither a universal theory-free observable battery nor an
+applicability. Blinding excludes the intended target, not general mathematical
+and numerical knowledge. Neither a universal observable battery nor an
 exhaustive catalogue is required. The tested alternatives must be scientifically
 motivated and visible; a narrowly chosen comparison set cannot establish
 broader identification.
@@ -423,6 +623,13 @@ For ordered energies and a candidate manifold of dimension q, distinguish
 \delta_q(L)=E_q(L)-E_1(L),\qquad
 \Delta_q(L)=E_{q+1}(L)-E_q(L).
 \]
+
+The [deterministic first-round protocol](first-round-numerical-protocol.md)
+implements this starting sequence through the existing numerical worker:
+finite-problem preflight, eigensystem quality, all spectral prefixes, local
+projections/correlations, ordinary EE/ES, comparable size records and explicit
+TEE/modular/chiral prerequisites. Its allocation ratio is not a phase or GSD
+criterion. The physical contract and target-aware predictions remain separate.
 
 Establish which levels and sectors are actually covered, with numerical
 uncertainties. Infer candidate manifolds from those data before comparing q
@@ -824,6 +1031,17 @@ and backend contracts.
 | Parton, gauge-theory, strong-coupling, and perturbative-gadget approaches | Physical candidates and conditional derivations that can accompany them | Expose projection, fluctuations, approximations, error/control windows, and unverified steps; failure of one derivation does not by itself exclude the candidate phase |
 | Topological actions, Chern-Simons/BF, and K-matrix presentations | Independently useful typed TQFT presentations and conditional mechanism outputs | Check the presentation-to-target relation within its domain, including conventions and additional structures; writing an IR action supplies no microscopic realization evidence |
 
+Toric code and the untwisted Z3 quantum double serve as calibration cases for
+the complete category-to-model-to-evidence chain. Their purpose is to expose
+conversion, convention, numerical and feedback errors against controlled
+references; actual coverage must name the stages exercised. They are not the
+primary model-proposal outputs. The mainline seeks microscopic realization
+candidates and evidence for their low-energy theories, including candidates
+outside known exact construction families. Expanding a reference family or
+passing its regression tests does not establish model novelty or general
+proposal capability. Controlled constructions remain optional proposal anchors;
+an unavailable construction witness is not a rejection rule for other routes.
+
 The controlled string-net example is grounded in
 [Levin and Wen, Section IV.2](https://arxiv.org/abs/cond-mat/0404617v2);
 the center-valued excitation description is stated in
@@ -876,7 +1094,7 @@ observable class, assumptions, and whether it preceded the measurements.
 | Connection | Information passed | Scientific use |
 |---|---|---|
 | Anchor | A controlled limit or reference model, with its own checks | Start a proposal or deformation study; verify the anchor and test continuation |
-| Prediction and falsifier | Expected observables, applicability scales, uncertainties, and possible failure signatures | Choose informative sizes, parameters, measurements, and resource estimates; keep predictions separate from observations |
+| Prediction and falsifier | Expected observables, applicability scales, uncertainties, and possible failure signatures | Retain target-aware predictions for comparison with frozen blind observations; general numerical method/policy development is separate from steering a candidate's blind study |
 | Comparison and diagnosis | Measured observations and their numerical quality returned to each mechanism | Test predictions, locate failing assumptions or steps, and build validity maps by parameter window and observable class |
 | Presentation and correspondence | A typed relation to a target or effective description, with dependencies | Retain exact, conditional, or conjectural explanation without replacing the microscopic realization assessment |
 
@@ -900,6 +1118,12 @@ human. Their origin has no acceptance authority. Family instantiation,
 mutation, hybridization, new-family proposals, anchor-and-deform search, and
 few-body simplification are configurable proposal strategies. Cost-staged ED
 verification is required independently of which proposal strategy is chosen.
+The current proposal direction is LLM-intensive research, with scientific
+capability prioritized over token economy. The
+[proposer design draft](lattice-proposer.md) connects that direction to the
+existing category input, physical model, evidence and DSH host. It preserves
+method-independent checks; research tools and numerical budgets have separate
+roles, and the old category-pilot allocation is not a lattice-search policy.
 Family playbooks should summarize retained evidence, failed attempts, and
 applicability, rather than becoming uncheckable success stories.
 

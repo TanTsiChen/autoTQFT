@@ -19,9 +19,9 @@ depends on a small named set of `autotqft` packages.
 | dsh facts and pinned version | [`.agents/skills/deepseek-harness`](../../.agents/skills/deepseek-harness/SKILL.md) |
 | contracts | [contracts/](contracts/): `autotqft-program@v1`, `autotqft-dsh-run@v1` |
 | bundle | `packages/bundle` (`@autotqft/dsh-bundle`: worker, tools, policy, accounting, run-startup, run-surface, web-workspace, launch) |
-| profiles | `profiles/autotqft-run.cordis.patch.yml`, `profiles/autotqft-web.cordis.patch.yml`, agent preset `profiles/agent-presets/autotqft` |
-| Python worker | `prototype/autotqft/dshworker.py`, programs under `prototype/autotqft/search/programs/` |
-| program skills | `.agents/skills/program-*` (copied into each run's `$DSH_HOME/skills`) |
+| profiles | `profiles/autotqft-run.cordis.patch.yml`, `profiles/autotqft-web.cordis.patch.yml`, `profiles/autotqft-lattice.cordis.patch.yml`, agent preset `profiles/agent-presets/autotqft` |
+| Python worker | `prototype/autotqft/dshworker.py`; category programs under `prototype/autotqft/search/programs/`, separate lattice/numerical/comparison tools under `prototype/autotqft/realization/` |
+| program skills | `.agents/skills/program-*` (only the selected role is copied into each run's `$DSH_HOME/skills`) |
 | interactive end-to-end test | [e2e/dsh_e2e.py](e2e/dsh_e2e.py) |
 | yield report | `scripts/dsh_yield_report.py` |
 
@@ -36,14 +36,28 @@ depends on a small named set of `autotqft` packages.
 | `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `materialize`, `validate` |
 | `stacking` | 6 | Deligne product of two retained rational roots | `describe`, `list_retained`, `propose`, `materialize`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
-| `free-exploration` | union | every constructor-backed program under one budget | `describe`, `propose_program` (quarantine) |
+| `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
+| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `principle`, `search`, `fetch`, `calculate` |
 
-Every verb's canonical output is ids, run-root paths, typed outcomes, and
+Category verbs' canonical output is ids, run-root paths, typed outcomes, and
 identity status; candidate bytes and exact presentations stay in the run
-root. A proposal-only program's `propose` is the typed nonresult
+root. An unsupported category program's `propose` is the typed nonresult
 `unsupported`; it is not a statement about any object. `validate` routes one
 candidate through the public evidence owner, whose retained root is the only
 positive terminal; the model never decides validity.
+
+`lattice-proposal` uses the same worker/tools/policy/accounting integration in
+its own fresh session. It reads prepared complete category and research inputs,
+authors drafts, checks/renders physical definitions, freezes versions and records
+feedback decisions. It serves no category-verifier or numerical-study tool.
+Its manifest is `programs/lattice-proposal/program.json`; the physical contract
+is unchanged. See the [design](../../docs/design/lattice-proposer.md#executable-authoring-connection)
+and [operating commands](../../docs/INSTALL_AND_OPERATE.md#lattice-proposer-session).
+The `principle` verb retains construction hypotheses and reasoned revisions in
+the existing research ledger. A fresh session can receive selected history,
+exact-version checks and a new application brief through the
+[construction research handoff](../../docs/design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
+Importing research grants no program-installation or scientific-admission authority.
 
 ## Surfaces
 
@@ -56,9 +70,36 @@ positive terminal; the model never decides validity.
   pre-registered, and `validate` behind the UI's approval panel. Nothing is
   accounted and no manifest is written; the evidence owner still retains
   roots under the run root.
+- **`autotqft-lattice`** (accounted authoring): selected by `--program
+  lattice-proposal --lattice-task <prepared-root>` in run mode. The run manifest
+  records proposal versions and responses separately from category candidates.
+  Category slots, allocation and validation budgets do not apply. The current
+  tool set offers prepared-text retrieval, draft authoring, public arXiv
+  search/fetch and confined proposal calculations. The first execution backend
+  is macOS Seatbelt; other platforms return unavailable. Research records and
+  their nonresults remain distinct from independent evidence. An
+  [actual-model pilot](../../docs/reports/local-codex-auth-lattice-pilot-2026-09-08.md)
+  exercised one submission and feedback correction. Formula conformance and
+  numerical results retain separate scientific checks.
+- **`autotqft-numerical`** (accounted numerical study): selected by `--program
+  numerical-study --numerical-task <prepared-root>`. A fresh session receives
+  only the physical model, numeric policy and any bound blind history. Its
+  tools support deterministic planning, complete dense pilots, optional
+  matrix-free partial frames, persistent execution and frozen initial analysis.
+  Partial frames retain unresolved spectral coverage. The run manifest has separate numerical outcomes;
+  category budgets and free-form task text are refused. See the
+  [numerical role](../../docs/design/numerical-input.md#separate-numerical-session)
+  for qualified access boundaries and consumer limits.
+- **`autotqft-comparison`** (accounted target-aware interpretation): selected by
+  `--program target-comparison --comparison-task <prepared-root>`. It reads
+  bound target/proposal and frozen numerical text, then freezes one separate
+  assessment. There is no numerical execution or upstream-write tool. The
+  [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
+  checks original model/study correspondence and gives a fresh proposer both
+  the unchanged blind analysis and comparison. Phase admission is separate.
 
-Both surfaces use one Python worker per process over stdio JSON-RPC, an
-empty scratch workspace, relay routes from environment variable names only,
+These surfaces use one Python worker per process over stdio JSON-RPC, an
+empty scratch workspace, model routes selected through local settings,
 and `DSH_TELEMETRY_DISABLED=1`.
 
 ## Operate
@@ -94,8 +135,9 @@ digest), `--slots` sets the run's proposal budget (default 4), and
 by `scripts/dsh_allocation_controller.py`.
 
 The launcher creates a fresh `DSH_HOME` under the run root, installs the
-bundle into the profile with startup-only patches, copies the `program-*`
-skills into `$DSH_HOME/skills`, writes the relay routes into `settings.yaml`
+bundle into the profile with startup-only patches, copies the selected program
+skill into `$DSH_HOME/skills` (category skills for category free exploration),
+writes model routing into `settings.yaml`
 (only routes with at least one model; `relay-openai` speaks the Responses
 protocol and advertises `low`/`medium`/`high` reasoning efforts), creates an
 empty workspace, and execs `dsh`. The run root receives `candidates/`,
@@ -120,13 +162,21 @@ It prints the tokenized `dsh web:` URL; open it, start a session in the
 retained roots (for `stacking` and `list_retained`); the current run's
 `validations/` is always included.
 
-Options shared by both modes: `--route relay-anthropic|relay-openai`,
-`--model`, `--effort low|medium|high`, `--identity-budget <seconds>` (a
+Options shared by both modes: `--route relay-anthropic|relay-openai|openai-codex`,
+`--model`, `--effort <supported-effort>`, `--identity-budget <seconds>` (a
 declared wall budget for the exact identity subprocess; exhaustion is the
 typed nonresult `unresolved` at stage `identity`, never a verdict),
 `--dsh-patch <file>` (one dsh `--patch` overlay; the composition smoke
 mounts its keyless model this way), `--dsh-home`, `--no-tmux-check` (run
 mode probes only; never for evidence runs).
+
+For local tests, `--route openai-codex` reads the operator's existing ChatGPT
+login through the optional read-only credential plugin and uses DSH's native
+Codex transport. `AUTOTQFT_CODEX_HOME` selects the home; otherwise the existing
+`CODEX_HOME` or `~/.codex` applies. It copies no auth file into DSH, imports no
+Codex context/settings and uses no API-key fallback. Token renewal remains with
+Codex. Account selection, model/effort and fallback order stay local; see the
+[operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 
 Known limit: a rank-16 stacking validation (the Deligne product of the V4
 root with itself) takes about thirteen minutes, most of it in the identity

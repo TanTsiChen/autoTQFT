@@ -806,6 +806,16 @@ sampling, sector completeness, and metastability diagnostics as applicable.
 These implementation and numerical contracts are versioned scientific inputs,
 not free-form run metadata.
 
+The [agent boundaries](design/realization-protocol.md#agent-roles-and-information-boundaries)
+assign numerical planning and initial analysis to target-blind contexts.
+Their inputs contain the physical problem and numerical/analysis policy, not
+the intended category, its predicted observables, proposer rationale or a
+reference resolving to that context. Lattice proposal emits the model; a
+numerical agent constructs the campaign under the declared policy. Freeze raw
+results, achieved quality and initial analysis before a separate comparison
+agent joins target data. A deterministic router checks handoffs and preserves
+the restricted correspondence; no cross-stage scientific main agent is needed.
+
 Exploratory calculations may inform their design, with the resulting data
 exposure and selection history retained. A concrete ED profile must establish
 its own numerical-quality and inference requirements; an unrelated DMRG or

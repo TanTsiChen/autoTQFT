@@ -110,6 +110,39 @@ and multiplicity coverage unresolved. They never inherit the dense indexed
 error estimate. Ordinary probes on such a frame require explicit numerical
 policy permission and stable empirical subspaces; their scope remains partial.
 
+### Resource-informed size preflight
+
+The optional numerical-policy `memory_bytes` ceiling applies to the declared
+first-round study. A low-energy solver suballocation must fit within it.
+`numerical_jobs.preview` combines explicit caller ceilings with the local C
+pool's read-only numeric resource view and proposes a policy for a fresh task.
+It leaves the original task and requested shape/role list intact. The preview
+is not a reservation; submission checks current resources again.
+
+C's view follows its existing conservative admission arithmetic: outstanding
+reservations remain charged in full, including unknown jobs. This can
+underestimate available capacity; it does not claim exact accounting of which
+reserved pages are already resident. No raw environment, process arguments,
+host identity or target information enters the preview.
+
+Every requested shape retains its finite dimension, proposed method, planning
+estimate and refusal reason. Dense preflight includes exact-column assembly,
+full eigenvectors and validation workspace. If an otherwise preferred dense
+pilot exceeds memory and a low-energy route was explicitly enabled, the plan
+can request that route instead, retaining the reason. Matrix-free preflight
+charges all initial working columns, including auxiliary padding, and enforces
+the native method boundary before compilation. Actual pilot summaries can
+subsequently increase the initial window; that request is preflighted again.
+Compiled local storage, later window growth and observable costs have their
+own runtime checks. Estimates are proxies, not proven memory bounds.
+
+The requested size list is not pruned or replaced with smaller geometry. The
+guide skips unavailable instances and preserves them as unfulfilled requests.
+The wall allocation remains a ceiling, with runtime prediction unresolved
+until suitable whole-path calibration exists. This first connection does not
+select a scientifically optimal shape family, qualify scaling adequacy,
+implement a fit, or automatically change solver parameters while a job runs.
+
 ### Small full spectra as pilot studies
 
 The numerical side owns this entire pilot-to-larger-size loop, including its

@@ -145,6 +145,54 @@ class PartialStudyTest(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises((ValueError, numerical.jsonschema.ValidationError)):
                 self.worker("invalid-padding", policy)
 
+    def test_memory_preflight_retains_unaffordable_shapes_without_solving(self):
+        policy = deepcopy(POLICY)
+        policy.update(memory_bytes=129 * 2**20, max_dimension=65536, max_cells=8)
+        policy["low_energy"]["memory_bytes"] = policy["memory_bytes"]
+        policy["first_round"]["size_plan"] = [
+            {"shape": [2, 1], "role": "smoke"},
+            {"shape": [6, 1], "role": "spectrum"},
+            {"shape": [8, 1], "role": "spectrum"}]
+        with patch.object(dense, "solve", side_effect=AssertionError("preflight cannot solve")), \
+             patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
+            worker = self.worker("memory-preview", policy)
+            report = worker.dispatch("numerical-study.guide", {})
+        rows = report["instance_schedule"]
+        self.assertEqual([row["instance"]["shape"] for row in rows], [[2, 1], [6, 1], [8, 1]])
+        self.assertEqual(rows[0]["availability"], "ready")
+        self.assertTrue(all(row["availability"] == "initial_block_memory_estimate_exceeds_allocation"
+                            for row in rows[1:]))
+        self.assertEqual(report["size_comparison"]["requested_spectrum_sizes"], 2)
+        self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 0)
+        self.assertEqual(report["next"]["arguments"]["shape"], [2, 1])
+
+    def test_memory_limited_dense_preference_can_use_the_declared_partial_method(self):
+        policy = deepcopy(POLICY)
+        policy["memory_bytes"] = 132 * 2**20
+        policy["low_energy"].update(memory_bytes=policy["memory_bytes"],
+                                      dense_pilot_max_dimension=256, block_padding=2)
+        policy["first_round"]["size_plan"] = [{"shape": [4, 1], "role": "spectrum"}]
+        worker = self.worker("dense-budget", policy)
+        action = worker.dispatch("numerical-study.guide", {})["next"]
+        request = worker.dispatch("numerical-study.plan", action["arguments"])
+        self.assertEqual(request["method"], "matrix_free_low_energy")
+        self.assertEqual(request["method_selection_reason"], "dense_pilot_memory_unavailable")
+        self.assertGreater(request["dense_resource_estimate"]["estimated_peak_bytes"], policy["memory_bytes"])
+        self.assertLess(request["resource_estimate"]["estimated_peak_bytes"], policy["memory_bytes"])
+        with patch.object(dense, "solve", side_effect=AssertionError("must not allocate dense H")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            finish(worker)
+        self.assertEqual(worker.numerical_session.runs["p0001"]["status"], "computed")
+        policy.pop("low_energy")
+        schedule = first.instance_schedule(worker.numerical_session.document, policy)
+        self.assertEqual(schedule[0]["availability"], "dense_memory_estimate_exceeds_allocation")
+
+    def test_study_memory_ceiling_must_cover_the_solver_allocation(self):
+        policy = deepcopy(POLICY)
+        policy["memory_bytes"] = 256 * 2**20
+        with self.assertRaisesRegex(ValueError, "solver memory allocation exceeds"):
+            self.worker("oversized-solver", policy)
+
     def test_partial_metadata_cannot_drop_its_archive_or_upgrade_coverage(self):
         worker = self.worker("boundaries")
         with contextlib.redirect_stdout(io.StringIO()):

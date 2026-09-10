@@ -74,10 +74,22 @@ def definition(policy, low_energy=None):
 
 def method_request(document, numeric_policy, pilots=()):
     """Select one method and initial allocation before solving this instance."""
-    dimension = interpret(document).dimension
+    model = interpret(document)
+    dimension = model.dimension
     configured = numeric_policy.get("low_energy")
+    memory = numeric_policy.get("memory_bytes")
+    dense_estimate = None
     if configured is None or (dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
-        return {"method": "complete_dense_reference"}
+        dense_request = {"method": "complete_dense_reference"}
+        if memory is None or dimension is None:
+            return dense_request
+        from autotqft.realization.dense_reference import storage_estimate
+        dense_estimate = storage_estimate(model)
+        dense_request["resource_estimate"] = dense_estimate
+        if dense_estimate["estimated_peak_bytes"] <= memory:
+            return dense_request
+        if configured is None:
+            return {**dense_request, "availability": "dense_memory_estimate_exceeds_allocation"}
     options = {**LOW_ENERGY_DEFAULTS, **configured}
     for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
         options.pop(name)
@@ -118,6 +130,9 @@ def method_request(document, numeric_policy, pilots=()):
               "configured_max_count": configured["max_count"], "pilot_allocation": planning,
               "pilot_inputs": [pilot["references"] for pilot in compatible],
               "incompatible_pilots": len(pilots) - len(compatible)}
+    if dense_estimate is not None:
+        result.update(method_selection_reason="dense_pilot_memory_unavailable",
+                      dense_resource_estimate=dense_estimate)
     if "minimum_count" in configured:
         result["configured_minimum_count"] = configured["minimum_count"]
     if planning["status"] == "unresolved":
@@ -126,6 +141,23 @@ def method_request(document, numeric_policy, pilots=()):
         result["availability"] = "initial_window_exceeds_allocation"
     elif options.get("minimum_count", options["initial_count"]) > options["max_count"]:
         result["availability"] = "minimum_window_exceeds_allocation"
+    if memory is not None and "availability" not in result:
+        try:
+            from autotqft.realization.low_energy import matrix_free_storage_estimate
+        except ImportError:
+            result["availability"] = "optional_low_energy_runtime_unavailable"
+            return result
+        working = options["initial_count"] + options["block_padding"]
+        if 5 * working > dimension:
+            result["availability"] = "initial_working_block_requires_dense_fallback"
+            return result
+        estimate = matrix_free_storage_estimate(model, options["initial_count"],
+            working_count=working, chunk_rows=options["chunk_rows"],
+            max_iterations=options["max_iterations"])
+        result.update(resource_estimate=estimate,
+                      resource_scope="initial block only; compiled local storage, window growth and observables are checked separately")
+        if estimate["estimated_peak_bytes"] > options["memory_bytes"]:
+            result["availability"] = "initial_block_memory_estimate_exceeds_allocation"
     return result
 
 
@@ -169,9 +201,14 @@ def instance_schedule(document, numeric_policy):
                           "dimension_budget_exceeded" if dimension > numeric_policy["max_dimension"] else "ready")
             except (ValueError, KeyError):
                 status = "model_not_defined_on_this_shape"
+        preflight = {}
+        if status == "ready" and "memory_bytes" in numeric_policy:
+            preflight = method_request({**document, "instance": instance}, numeric_policy)
+            status = preflight.get("availability", status)
         records.append({"sequence_index": offset, "size_role": requested["role"],
                         "instance": instance, "dimension": dimension,
-                        "availability": status})
+                        "availability": status,
+                        **({"resource_preflight": preflight} if preflight else {})})
     return records
 
 

@@ -164,10 +164,14 @@ places, but the adaptive loop above is not connected to the current worker:
 
 The subsequent C connection supplies host-headroom admission, job reservations
 and measured resource observations. The optional D policy adds solver-specific
-estimates and window growth within a granted allocation. A measured-cost loop
-that chooses scientific sizes from current host resources is still pending;
-neither connection makes that choice automatically. Reuse these mechanisms and
-package estimators before adding another resource framework. The same ownership
+estimates and window growth within a granted allocation. The resource preview now combines explicit local ceilings with C's numeric
+headroom/reservation view, then preflights every requested size through the
+existing first-round owner. The original size list and every refusal remain;
+a fresh proposed policy can be prepared and submitted through C. See the
+[resource preflight](first-round-numerical-protocol.md#resource-informed-size-preflight).
+Whole-path cost calibration, autonomous scientific shape selection and
+scaling-adequacy assessment remain pending. Reuse these mechanisms and package
+estimators before adding another resource framework. The same ownership
 supports DMRG later; no adaptive DMRG runner is connected.
 
 ## Numerical execution and scheduling

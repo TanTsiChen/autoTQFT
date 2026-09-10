@@ -34,6 +34,29 @@ def _positive(value, name):
         raise ValueError(name + " must be finite and positive")
 
 
+def storage_estimate(model):
+    """Plan exact-column assembly and full-spectrum work without allocating H.
+
+    Python/exact-object sizes and native workspaces are approximations. Runtime
+    measurements and the compute allocation remain separate controls.
+    """
+    n = model.dimension
+    if n is None:
+        raise ReferenceUnavailable("Infinite local spaces need an explicit numerical projection.")
+    branching = sum(math.prod(model.spaces[o.space].dimension for o in t.operators)
+                    for t in model.terms)
+    entries = n * min(n, branching)
+    matrix = 16 * n * n
+    assembly = n * (240 + 40 * len(model.assignment)) + 384 * entries + matrix
+    # H, all eigenvectors, native workspace and full-eigensystem validation.
+    solver = 12 * matrix + 8 * n
+    return {"dimension": n, "entry_upper_estimate": entries,
+            "matrix_bytes": matrix, "returned_state_bytes": matrix,
+            "assembly_bytes": assembly, "solver_bytes": solver,
+            "estimated_peak_bytes": max(assembly, solver) + 128 * 2**20,
+            "meaning": "assembly/array planning proxy plus runtime allowance; excludes later observables; not a measured peak or reservation"}
+
+
 def assemble(document, *, max_dimension):
     """Interpret complete H, check exact Hermiticity, then convert to complex128."""
     if type(max_dimension) is not int or max_dimension < 1:

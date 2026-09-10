@@ -465,8 +465,12 @@ The next execution order is:
    numerical side owns these choices. Preserve retained E/C episodes and
    selected noncommuting controls before a useful F size series; no additional
    scheduler or generic ED framework is required.
-2. **Use C/D to complete F.** Let the blind numerical side justify and execute
-   a size/geometry series. Assess manifold splitting, exterior gaps, coverage,
+2. **Use C/D to complete F.** Resource-informed preflight is now connected:
+   a read-only preview derives an allocation from explicit ceilings and C's
+   observed capacity/reservations, retaining every requested shape and refusal.
+   The [retained-candidate preview](reports/numerical-resource-preflight-2026-09-10.md)
+   exposes a real larger-size memory boundary, not a completed size study.
+   Let the blind numerical side justify and execute a size/geometry series. Assess manifold splitting, exterior gaps, coverage,
    uncertainty and scaling adequacy, together with applicable local,
    correlation and ordinary EE/ES evidence. Retain competing manifold sizes
    and physical explanations. Freeze those results before target comparison;

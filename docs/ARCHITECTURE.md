@@ -126,6 +126,13 @@ older synchronous path remains available for bounded reference controls.
 The local adapter has no solver resume, live parameter edit or reboot recovery;
 its current first-round study is one whole stage. Solver/size adaptation belongs
 to numerical policy and the separately qualified low-energy consumer.
+`numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
+and the local executor's numeric capacity/reservation observation. It performs
+no submission or task mutation. `first_round.method_request` and
+`instance_schedule` retain method-specific resource estimates and unavailable
+sizes; the numerical-policy memory ceiling also covers dense preflight.
+`dense_reference` and `low_energy` own their representation-specific estimates.
+This connection does not choose scientific shape families or forecast runtime.
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 reviewed D action, solver and original returned-state archive. The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound

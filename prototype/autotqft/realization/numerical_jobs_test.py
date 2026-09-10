@@ -118,6 +118,46 @@ class JobsTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "computation/worker/ledger.json"})
 
+    def test_resource_preview_prepares_a_fresh_policy_and_preserves_requests(self):
+        task = self.root / "requested-task"
+        numerical.prepare_task(self.source, task, POLICY)
+        original = numerical.task_inputs(task)
+        host = {"threads": 1, "available_memory_bytes": 256 * MIB, "observed_at": 1.0}
+        with patch.object(execution, "host_headroom", return_value=host):
+            report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * MIB, wall_seconds=20)
+        self.assertEqual(report["allocation"], {"threads": 1, "memory_bytes": 256 * MIB, "wall_seconds": 20})
+        self.assertEqual(report["policy"]["first_round"]["size_plan"], POLICY["first_round"]["size_plan"])
+        self.assertEqual(numerical.task_inputs(task), original)
+        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
+        planned = self.root / "planned-task"
+        numerical.prepare_task(self.source, planned, report["policy"])
+        receipt = self.root / "planned-receipt.json"
+        request = jobs.prepare(planned, self.pool.root, receipt, **report["allocation"])
+        self.job_ids.append(request["job"])
+        worker = self.worker("planned-run", planned, receipt)
+        worker.dispatch("numerical-study.submit", {})
+        self.done(request["job"])
+        worker.dispatch("numerical-study.collect", {})
+        result = self.finish(worker)
+        self.assertEqual(len(result["attempts"]), 2)
+        self.assertEqual(worker.numerical_session.policy["memory_bytes"], 256 * MIB)
+        self.assertNotIn("RESTRICTED_TARGET_CANARY", json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "exceeds the granted"):
+            jobs.prepare(planned, self.pool.root, self.root / "too-small.json", threads=1,
+                         memory_bytes=128 * MIB, wall_seconds=20)
+
+    def test_unavailable_resource_observation_cannot_invent_capacity(self):
+        task = self.root / "requested-task"
+        numerical.prepare_task(self.source, task, POLICY)
+        with patch.object(execution, "host_headroom", return_value={
+                "threads": 2, "available_memory_bytes": 0, "observed_at": 1.0}):
+            report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
+        self.assertEqual(report["status"], "resources_unavailable")
+        self.assertIsNone(report["policy"])
+        self.assertEqual(report["requested_sizes"], POLICY["first_round"]["size_plan"])
+        with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
+            jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
+
     def test_history_survives_computation_and_a_subsequent_history_transfer(self):
         task, receipt, job = self.prepare()
         worker = self.worker("first", task, receipt)

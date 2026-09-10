@@ -1057,6 +1057,38 @@ without solving again, preserving the original producer versions.
 Empirical block stability leaves lowest-index coverage unresolved. See the
 [qualification and integration review](reports/low-energy-ed-integration-2026-09-09.md).
 
+### Preview a numerical allocation
+
+Use the existing numerical runtime on the compute host and an existing local C
+pool. The requested task supplies the physical model and numerical shape/menu
+policy; caller limits remain explicit local choices. A preview does not create
+or submit a job:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_jobs \
+  --preview --task "$REQUESTED_NUMERICAL_TASK" --pool "$NUMERICAL_POOL" \
+  --threads "$NUMERICAL_THREADS" --memory-bytes "$NUMERICAL_MEMORY_BYTES" \
+  --wall-seconds "$NUMERICAL_WALL_SECONDS" > "$NUMERICAL_PREVIEW"
+```
+
+Inspect `status`, `allocation`, `policy` and `instance_schedule`. A planned
+status means at least one initial calculation fits the estimates; it does not
+mean every requested size fits or that the series is scientifically sufficient.
+An unavailable observation raises an operational error instead of inventing
+capacity. Outstanding C reservations remain conservatively charged.
+
+For a `planned` preview, prepare a **fresh** task using the existing Python
+`numerical_program.prepare_task(model, output, preview["policy"])` API, preserving
+any original blind history. Use the original physical-only model. Pass
+`preview["allocation"]` as the allocation keywords to `numerical_jobs.prepare`.
+The original request and preview stay available for inspection; neither is an
+admission token. C performs a fresh resource check on submission.
+
+The task-preparation CLI also accepts optional `--memory-bytes` with
+`--first-round` for an explicitly supplied study memory ceiling. The existing
+solver memory must fit it. This adds no physical lattice-contract field,
+portable machine configuration, runtime prediction or automatic scaling fit.
+
 ### Persistent numerical execution
 
 Use one explicitly configured shared local pool for this host's numerical

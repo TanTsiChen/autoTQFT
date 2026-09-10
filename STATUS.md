@@ -473,10 +473,14 @@ reports `scaling_assessment: not_performed`. Its retained control executes only
 the 2-by-2 instance and records three unfulfilled larger spectrum sizes.
 All 65 focused Python cases, the TypeScript build and all 33 DSH cases pass.
 That size-role qualification used dense full diagonalization; the optional D
-connection below adds partial frames. Budgets remain explicit caller settings;
-[local resource planning](docs/design/numerical-input.md#local-resource-planning)
-does not yet derive scientific sizes automatically. C supplies current host
-admission and measured job costs. The inspected hu probe supplies
+connection below adds partial frames. Budgets remain bounded by explicit caller settings. The
+[resource preflight](docs/design/first-round-numerical-protocol.md#resource-informed-size-preflight)
+now derives a proposed allocation from C's current numeric capacity and
+reservation view and checks every requested size before solving. It retains
+unavailable shapes and can select the explicitly enabled partial method when
+a dense pilot would exceed memory. The original task is unchanged, and C
+rechecks admission. Whole-path calibration and autonomous scientific shape
+selection remain open. C supplies current host admission and measured job costs. The inspected hu probe supplies
 total-capacity hints, while its estimator needs an available-memory budget;
 the inspected xiao example takes a supplied Dmax. None establishes automatic
 current-host-to-size/bond-dimension selection in this integration.

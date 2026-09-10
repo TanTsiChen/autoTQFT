@@ -314,6 +314,24 @@ those complete bytes. Use a fresh external root; retain stderr outside it:
 
 These commands use the shared scalar/matrix execution owner. A complete heavy
 workload remains a claim-selected run, not an ordinary development-gate command.
+For a matrix input with an already proposed complete exact coefficient home,
+the same `verify` command accepts `--coefficient-coordinates COORDINATES.json`.
+The native `CoefficientFields.coefficient_home_coordinates(home;
+encode_scalar=Verify.Exact.serialize_qqbar)` exports those arithmetic data;
+use an ordinary JSON writer. The Python API accepts their frozen bytes as
+`coefficient_home_raw`. The coordinate document contains only `fields` and
+`values`: base-first monic polynomials and exact roots, then exact scalar/value
+coordinate pairs in complete recursive power bases. Rational coordinates are
+canonical `p/q` strings. It contains no executable code, saved solver state or
+validity assertion.
+
+This optional route avoids rediscovering a supplied field and its coordinates;
+it does not skip field/embedding, coefficient/conjugate or category checks.
+The existing receipt stores and binds the original coordinate bytes. Bad
+arithmetic proposals remain operational nonresults. Reopen uses those retained
+bytes without algebra or today's source, as before. Exporting coordinates or
+reading an old native log does not produce a new closed-object receipt.
+
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
 launcher must account for the whole process group, not leave an orphan after

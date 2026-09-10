@@ -181,6 +181,12 @@ end
     # Include a nonreal coefficient but omit its conjugate from the input F
     # map. The verifier must obtain that actual conjugate itself, not infer it
     # from isometry or from a category equation it is about to check.
+    for simple_home in (CF.coefficient_home([Verify.QQb(0),Verify.QQb(2)/3]),
+                        CF.primitive_coefficient_home([sqrt(Verify.QQb(2))]))
+        encoded=CF.coefficient_home_coordinates(simple_home;encode_scalar=Verify.Exact.serialize_qqbar)
+        decoded=CF.coefficient_home_from_coordinates(encoded;decode_scalar=Verify.SpecIO.rebuild_exact)
+        @test CF.coefficient_home_coordinates(decoded;encode_scalar=Verify.Exact.serialize_qqbar)==encoded
+    end
     complex_values=[Verify.QQb(0),Verify.QQb(1),sqrt(Verify.QQb(2)),sqrt(Verify.QQb(-1)),
         -sqrt(Verify.QQb(-1)),sqrt(Verify.QQb(-2)),-sqrt(Verify.QQb(-2))]
     complex_F=Dict(:control=>Dict(i=>v for (i,v) in enumerate(complex_values[1:4])))
@@ -189,6 +195,36 @@ end
             complex_values;basis=basis,basis_images=basis_images,progress=observer)
         @test proposed!==nothing && proposed.descriptor===nothing
         image=Verify._matrix_coefficient_image(complex_F;coefficient_home=proposed)
+        encoded=CF.coefficient_home_coordinates(proposed;encode_scalar=Verify.Exact.serialize_qqbar)
+        decoded=CF.coefficient_home_from_coordinates(
+            Verify.SpecIO.parse_exact_json(JSON.json(encoded));
+            decode_scalar=Verify.SpecIO.rebuild_exact,progress=observer)
+        @test CF.coefficient_home_coordinates(decoded;encode_scalar=Verify.Exact.serialize_qqbar)==encoded
+        transported=Verify._matrix_coefficient_image(complex_F;coefficient_home=decoded)
+        @test Set(keys(transported.values))==Set(keys(image.values))
+        @test all(CF.embedded_value_equals(transported.field,transported.embedding_root,
+            coordinate,value) for (value,coordinate) in transported.values)
+        for damage in (:extra_field,:duplicate_value,:short_coordinate,:noncanonical_rational,
+                       :reducible_field,:wrong_root)
+            changed=deepcopy(encoded)
+            damage==:extra_field && (changed["accepted"]=Any[])
+            damage==:duplicate_value && push!(changed["values"],deepcopy(first(changed["values"])))
+            damage==:short_coordinate && pop!(changed["values"][1][2])
+            damage==:noncanonical_rational && (changed["fields"][1]["polynomial"][1]="2/2")
+            damage==:reducible_field && (changed["fields"][1]["polynomial"]=["-1/1","0/1","1/1"])
+            damage==:wrong_root && (changed["fields"][1]["root"]=Dict("rat"=>[7,1]))
+            @test_throws ErrorException CF.coefficient_home_from_coordinates(
+                changed;decode_scalar=Verify.SpecIO.rebuild_exact)
+        end
+        for damage in (:missing,:wrong_coordinate)
+            changed=deepcopy(encoded)
+            i=only(findall(row->Verify.SpecIO.rebuild_exact(row[1])==sqrt(Verify.QQb(-1)),changed["values"]))
+            damage==:missing && deleteat!(changed["values"],i)
+            damage==:wrong_coordinate && (changed["values"][i][2]=deepcopy(
+                only(row[2] for row in changed["values"] if iszero(Verify.SpecIO.rebuild_exact(row[1])))))
+            untrusted=CF.coefficient_home_from_coordinates(changed;decode_scalar=Verify.SpecIO.rebuild_exact)
+            @test_throws ErrorException Verify._matrix_coefficient_image(complex_F;coefficient_home=untrusted)
+        end
         @test all(CF.embedded_value_equals(image.field,image.embedding_root,c,v)
             for (v,c) in image.values)
         @test image.conjugates[image.values[sqrt(Verify.QQb(-1))]]==
@@ -743,6 +779,9 @@ end
         inputs=unique(vcat(original,conj.(original),[Verify.QQb(0),Verify.QQb(1)]))
         proposed=CF.relative_coefficient_home(base,sqrt(Verify.QQb(3)),sqrt(Verify.QQb(2)),inputs;
             basis=[one(base),base_gen],basis_images=C->[C(1),C(sqrt(Verify.QQb(3)))])
+        proposed=CF.coefficient_home_from_coordinates(
+            CF.coefficient_home_coordinates(proposed;encode_scalar=Verify.Exact.serialize_qqbar);
+            decode_scalar=Verify.SpecIO.rebuild_exact)
         events=Any[]
         @test Verify.verify_fusion_category_v2(path;coefficient_home=proposed,
             progress=e->push!(events,e))==ordinary

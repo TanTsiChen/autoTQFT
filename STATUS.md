@@ -50,6 +50,13 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
+The current physical inventory is **713 executable sources / 280,238 lines**:
+141 live-core / 43,584 lines and 572 claim-scoped / 236,654 lines. The public
+coefficient-coordinate increment adds 281 net executable lines, including
+104 control lines, and no executable file. This needed functionality and the
+merged numerical additions are not P1-R contraction; the 300-source / 120,000-line
+ceilings remain unmet. The next whole-consumer cut is selected in the roadmap.
+
 The [unused A1 external-decision producer cut](docs/reports/a1-decision-producer-retirement-2026-09-09.md)
 removes four executables / 1,648 lines with no replacement. Both old approval
 controls pass. The complete synthetic 3,848-occurrence scope and pointed
@@ -1340,7 +1347,33 @@ retained. This is a single, non-isolated contraction measurement, not a
 whole-verifier or universal speedup. The original full verifier ended during
 the candidate run. Whole comparison time is 1,747.93 seconds, maximum RSS
 8,882,126,848 bytes, zero swaps. Both workers and their watchers have ended; no new search
-job is started. Public Python receipt transport and identity/retention remain open.
+job is started. The actual Z13 public receipt and scoped identity/retention
+remain open; the newly implemented public arithmetic transport is a separate
+qualified input boundary, not retrospective receipt issuance for this proof.
+
+The shared Python closed-object API/CLI now transports optional exact
+coefficient-home coordinates through the existing native driver and evidence
+closure. One field owner and exact-scalar codec remain. The reconstructed
+field/embedding and every actual F coefficient/conjugate are checked before
+all ordinary matrix predicates. The frozen small controls pass all 724 native
+assertions (33.5-second suite; 37.77-second whole process). Public complete A4
+matrix verification, exact kernel equality with the original route, bad-input
+nonresults and retained/no-algebra reopening pass in 147.19 seconds. A missing
+R table remains INPUT_INCOMPLETE after its complete positive fusion stage.
+Existing scalar and genuine-matrix CLI/retention controls pass in 130.15 seconds.
+The complete cyclic source/N/F/identity/retention consumer, independent orbit
+differential and adverse controls pass in 192.57 seconds. Frozen G0/G1 passes
+in 293.39 seconds, maximum RSS 3,151,101,952 bytes, zero swaps. All 713
+executable sources plus Julia Project/Manifest match the tested source.
+These are qualified small consumers, not a newly rerun Z13 proof or identity.
+No new receipt schema, family verifier, partial resume or completed-data lock
+is introduced. The source snapshot is `e277192d` plus the five-file coordinate
+patch `feacef436561c5354270368180c8bfa9e301f208f0d6197524bd301252932c9f`.
+Logs and retained controls are in `coefficient-coordinate-qualification-Qs1kYp`.
+An initial launcher working-directory/environment error preceded the successful
+qualification; its failure log is retained separately. The worker and watcher
+have ended. No new Z13/R4 computation or remote write follows from these tests.
+
 The earlier preflight enabled Hecke verbosity only in its launcher. The
 shared factor boundary now enables native phase/timing output on stderr,
 restores the caller's level on return or failure, and emits a failure event.

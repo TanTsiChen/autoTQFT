@@ -22,6 +22,7 @@ from autotqft.backends import exact_runtime as RUNTIME
 
 
 KERNEL_SCHEMA = "scientific-closed-object-kernel@v1-candidate"
+COEFFICIENT_COORDINATES_SCHEMA = "coefficient-home-coordinates@v1"
 KERNEL_SCOPE = (
     "one_frozen_closed_presentation_only_no_solver_no_set_claim")
 IMPLEMENTATION_SCHEMA = (
@@ -239,7 +240,8 @@ def implementation_failure(profile, detail):
 
 def _run_kernel(
         subject_raw, categorical_profile, runtime_attestation, *,
-        implementation_snapshot, environment, scalar_only=False):
+        implementation_snapshot, environment, scalar_only=False,
+        coefficient_home_raw=None):
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -265,6 +267,12 @@ def _run_kernel(
         driver = os.path.join(
             snapshot_root, "scalar_closed_driver.jl" if scalar_only else
             "scientific_closed_object_driver.jl")
+        arithmetic_args = []
+        if coefficient_home_raw is not None:
+            coordinate_path = os.path.join(temporary, "coefficient-coordinates.json")
+            with open(coordinate_path, "xb") as handle:
+                handle.write(coefficient_home_raw)
+            arithmetic_args.append(coordinate_path)
         try:
             completed = subprocess.run(
                 [
@@ -277,6 +285,7 @@ def _run_kernel(
                     categorical_profile,
                     runtime_path,
                     output_path,
+                    *arithmetic_args,
                 ],
                 cwd=_REPO,
                 env=environment,
@@ -409,8 +418,12 @@ def _route(indexing, *, scalar_only=False):
     }[indexing]
 
 
-def plan_and_trace(kernel, kernel_reference):
+def plan_and_trace(kernel, kernel_reference, coefficient_reference=None):
     """Account for every required stage and the first non-proof, without solving."""
+    input_evidence = [kernel_reference]
+    if coefficient_reference is not None:
+        input_evidence.append(coefficient_reference)
+        input_evidence.sort(key=lambda ref: ref["artifact_id"])
     plan = [{
         "predicate_id": "contract",
         "cost_class": "C0_contract_bytes",
@@ -421,7 +434,7 @@ def plan_and_trace(kernel, kernel_reference):
         return plan, [{
             "predicate_id": "contract",
             "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": [kernel_reference],
+            "evidence_artifacts": input_evidence,
         }]
     plan.append({
         "predicate_id": "fusion_coherence",
@@ -439,7 +452,7 @@ def plan_and_trace(kernel, kernel_reference):
     trace = [{
         "predicate_id": "contract",
         "outcome": "PROVED",
-        "evidence_artifacts": [kernel_reference],
+        "evidence_artifacts": input_evidence,
     }, {
         "predicate_id": "fusion_coherence",
         "outcome": kernel["fusion"]["outcome"],
@@ -465,7 +478,17 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
     if expected_raw != kernel_raw:
         raise ClosedObjectRejected("retained kernel is not canonical exact JSON")
     body = receipt["body"]
-    plan, trace = plan_and_trace(kernel, reference)
+    coordinate_refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"]
+                       if ref["artifact_schema"] == COEFFICIENT_COORDINATES_SCHEMA]
+    if len(coordinate_refs) > 1 or (coordinate_refs and (
+            scalar_only or kernel["indexing"] not in {"multiplicity@v2", "UNKNOWN"})):
+        raise ClosedObjectRejected("coefficient proposal changed its matrix-only input scope")
+    coefficient_reference = coordinate_refs[0] if coordinate_refs else None
+    if coefficient_reference is not None and (
+            coefficient_reference["artifact_id"] != "coefficient-home-sha256-" + coefficient_reference["sha256"] or
+            coefficient_reference["media_type"] != "application/json"):
+        raise ClosedObjectRejected("coefficient proposal reference changed")
+    plan, trace = plan_and_trace(kernel, reference, coefficient_reference)
     expected = RECEIPT.build_primary(
         subject=body["subject"], proposition_profile=PROPOSITION_PROFILES[categorical_profile],
         verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only),
@@ -526,14 +549,32 @@ class ClosedObjectExecution:
 
 def execute_closed_presentation(
         subject_reference, subject_raw, categorical_profile, *,
-        environment=None, scalar_only=False):
-    """Check exactly one complete presentation and mint one scoped receipt."""
+        environment=None, scalar_only=False, coefficient_home_raw=None):
+    """Check one complete presentation, optionally with untrusted field coordinates.
+
+    Coordinates change only matrix arithmetic, not the subject or predicate
+    denominator. Their original bytes are retained as input evidence. They are
+    neither saved verifier state nor permission to reuse a prior verdict.
+    """
     if categorical_profile not in PROPOSITION_PROFILES:
         raise ClosedObjectRejected("unsupported closed-object profile")
     if type(scalar_only) is not bool or (scalar_only and categorical_profile != "braided_fusion_category"):
         raise ClosedObjectRejected("scalar-only execution requires the braided profile")
     if not isinstance(subject_raw, bytes):
         raise ClosedObjectRejected("closed-object subject bytes are not frozen")
+    coefficient_reference = None
+    if coefficient_home_raw is not None:
+        if scalar_only or not isinstance(coefficient_home_raw, bytes):
+            raise ClosedObjectRejected("coefficient coordinates require a matrix subject and frozen bytes")
+        try:
+            document = CI.loads_exact_json(subject_raw.decode("utf-8"))
+        except (UnicodeError, ValueError) as exc:
+            raise ClosedObjectRejected("coefficient coordinates require an exact matrix subject") from exc
+        if not isinstance(document, dict) or document.get("indexing") != "multiplicity@v2":
+            raise ClosedObjectRejected("coefficient coordinates require a matrix subject and frozen bytes")
+        coefficient_reference = REFERENCE.build(
+            "coefficient-home-sha256-" + _sha256(coefficient_home_raw),
+            COEFFICIENT_COORDINATES_SCHEMA, coefficient_home_raw)
     try:
         REFERENCE.validate(subject_reference)
         expected_subject = REFERENCE.build(
@@ -563,11 +604,12 @@ def execute_closed_presentation(
     kernel = _run_kernel(
         subject_raw, categorical_profile, runtime,
         implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment, scalar_only=scalar_only)
+        environment=scientific_environment, scalar_only=scalar_only,
+        **({"coefficient_home_raw": coefficient_home_raw} if coefficient_reference else {}))
     validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
     kernel_ref, kernel_raw = kernel_reference(kernel)
     runtime_reference, runtime_raw = _runtime_reference(runtime)
-    plan, trace = plan_and_trace(kernel, kernel_ref)
+    plan, trace = plan_and_trace(kernel, kernel_ref, coefficient_reference)
     receipt = RECEIPT.build_primary(
         subject=subject_reference,
         proposition_profile=PROPOSITION_PROFILES[categorical_profile],
@@ -581,6 +623,8 @@ def execute_closed_presentation(
 
     artifacts = {}
     _add_artifact(artifacts, subject_reference, subject_raw)
+    if coefficient_reference is not None:
+        _add_artifact(artifacts, coefficient_reference, coefficient_home_raw)
     _add_artifact(artifacts, runtime_reference, runtime_raw)
     _add_artifact(
         artifacts, implementation_reference, implementation_raw)
@@ -719,6 +763,8 @@ def main(argv=None):
     verify.add_argument("spec")
     verify.add_argument("output")
     verify.add_argument("--profile", choices=tuple(PROPOSITION_PROFILES), default="fusion_category")
+    verify.add_argument("--coefficient-coordinates", type=Path,
+                        help="Optional untrusted exact field/coordinate data for matrix arithmetic; no saved verifier state.")
     reopen = commands.add_parser("reopen")
     reopen.add_argument("output")
     args = parser.parse_args(argv)
@@ -731,8 +777,13 @@ def main(argv=None):
         raw = source.read_bytes()
         reference = REFERENCE.build(
             "closed-presentation-sha256-" + _sha256(raw), "spec@v3", raw)
+        coordinates = None
+        if args.coefficient_coordinates is not None:
+            if args.coefficient_coordinates.is_symlink() or not args.coefficient_coordinates.is_file():
+                raise ClosedObjectRejected("coefficient coordinates must be a regular file")
+            coordinates = args.coefficient_coordinates.read_bytes()
         execution = persist_closed_execution(execute_closed_presentation(
-            reference, raw, args.profile), args.output)
+            reference, raw, args.profile, coefficient_home_raw=coordinates), args.output)
     else:
         execution = reopen_closed_execution(args.output)
     receipt = execution.receipt

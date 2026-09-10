@@ -894,8 +894,8 @@ that base, with its base embedding and selected generator in the existing
 coefficient-home object. It separately checks base injectivity, extension
 irreducibility/root, and every original image and conjugate. Homogeneous
 coordinates use a base-field image predicate; mixed coordinates retain exact
-evaluation. No equation is inferred from sector membership. This option has
-no persisted descriptor and does not change other consumers' defaults.
+evaluation. No equation is inferred from sector membership. This option does
+not change other consumers' defaults or reuse saved verification state.
 When absolute coordinates are needed, only the smaller generator fields are
 simplified: splitting the second generator polynomial into even/odd powers
 gives an exact affine change before the existing absolutization path.
@@ -908,10 +908,22 @@ and rigidity, the faithful field embedding, every F value and actual conjugate,
 and the same complete matrix equations. The shared coefficient owner can
 recognize in a supplied short basis using numerical LLL followed by exact
 image equality. It reuses the existing quadratic-coordinate implementation;
-misses prove nothing. This native argument adds no persisted hint format,
-family-specific verifier or partial-state resume. The ordinary Python receipt
-transport does not yet accept this proposal; full-consumer qualification
-precedes that cutover.
+misses prove nothing.
+
+The same coefficient owner exports and reloads a whole arithmetic proposal as
+exact polynomial-tower coordinates: fields in base-first order, monic defining
+polynomials, exact selected roots and complete recursive power-basis arrays
+for the supplied values. It reuses the existing exact-scalar codec; there is
+no second field implementation. The shared Python closed-object API/CLI accepts
+these optional frozen bytes only for matrix inputs and binds them in the
+existing contract-stage evidence closure as `coefficient-home-coordinates@v1`.
+Field replay proves irreducibility and the embedding before constructing each
+successor. The ordinary verifier then rechecks every actual input/conjugate
+and every original category predicate. Missing or incorrect arithmetic data
+is an execution nonresult, not a category refutation. Original input bytes,
+complete predicate accounting and scalar behavior remain unchanged. No new
+receipt schema, family verifier, hint framework or partial-state resume is
+introduced; old completed receipts retain their historical read boundary.
 
 The closed Z14 mechanical trial no longer has a dedicated target-binding,
 plan, slot/resume or native process-driver layer. Its fixed inputs and

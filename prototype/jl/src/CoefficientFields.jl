@@ -10,6 +10,7 @@ import Nemo, Hecke
 const QQBAR = Nemo.QQBarField()
 export CoefficientHome, coefficient_home, coefficient_home_from_descriptor,
        cyclotomic_home, primitive_coefficient_home, relative_coefficient_home,
+       coefficient_home_coordinates, coefficient_home_from_coordinates,
        embedded_value, embedded_value_equals, is_faithful_embedding,
        certified_embedded_factor, observed_field_factorization
 
@@ -324,6 +325,109 @@ function _parse_qq_text(value)
     _qq_text(q) == value ||
         error("number-field coefficient is not canonical")
     q
+end
+
+function _coordinate_document(K, value)
+    parent(value) === K || error("coefficient coordinate has another field parent")
+    K === Nemo.QQ && return _qq_text(value)
+    base = Nemo.base_ring(parent(Nemo.defining_polynomial(K)))
+    [_coordinate_document(base, Nemo.coeff(value, j)) for j in 0:Nemo.degree(K)-1]
+end
+
+function _coordinate_from_document(K, value)
+    K === Nemo.QQ && return _parse_qq_text(value)
+    value isa AbstractVector && length(value) == Nemo.degree(K) ||
+        error("coefficient coordinate has the wrong complete power-basis length")
+    ring = parent(Nemo.defining_polynomial(K))
+    base = Nemo.base_ring(ring)
+    K(ring([_coordinate_from_document(base, c) for c in value]))
+end
+
+"""Project a whole arithmetic proposal to exact, code-free coordinates.
+
+Fields are listed base-first, with monic polynomials and selected exact roots.
+Coordinates use the complete power basis recursively over the previous field.
+The caller supplies the existing exact-scalar codec; no filesystem, saved
+solver state, category assertion or independent verification is introduced.
+"""
+function coefficient_home_coordinates(home::CoefficientHome; encode_scalar)
+    fields = Any[]
+    function append_field(K, embedding)
+        base = Nemo.base_ring(parent(Nemo.defining_polynomial(K)))
+        root = if embedding isa NamedTuple{(:base,:generator)}
+            append_field(base, embedding.base)
+            embedding.generator
+        else
+            base === Nemo.QQ || error("relative coefficient field lost its base embedding")
+            embedding
+        end
+        polynomial = _monic_coefficient_field_polynomial(Nemo.defining_polynomial(K))
+        push!(fields, Dict("root" => encode_scalar(root),
+            "polynomial" => [_coordinate_document(base, Nemo.coeff(polynomial, j))
+                             for j in 0:Nemo.degree(polynomial)]))
+    end
+    home.field === nothing || append_field(home.field, home.embedding_root)
+    K = home.field === nothing ? Nemo.QQ : home.field
+    inputs = sort!(collect(keys(home.val2field)); lt=Nemo.is_less_root_order)
+    Dict("fields" => fields, "values" => [
+        [encode_scalar(value), _coordinate_document(K, home.val2field[value])]
+        for value in inputs])
+end
+
+"""Reconstruct an untrusted arithmetic proposal, without field rediscovery.
+
+This checks each field and embedding before constructing its successor. The
+ordinary verifier must still check every actual input and conjugate against
+these coordinates, then every original category predicate. Missing or wrong
+coordinates are not a negative category result.
+"""
+function coefficient_home_from_coordinates(document; decode_scalar, progress=nothing)
+    document isa AbstractDict && Set(keys(document)) == Set(["fields", "values"]) ||
+        error("coefficient coordinate document has unknown or missing fields")
+    document["fields"] isa AbstractVector && document["values"] isa AbstractVector ||
+        error("coefficient fields and values must be arrays")
+    K, embedding = Nemo.QQ, nothing
+    for (ordinal, row) in enumerate(document["fields"])
+        row isa AbstractDict && Set(keys(row)) == Set(["root", "polynomial"]) ||
+            error("coefficient field has unknown or missing fields")
+        coefficients = row["polynomial"]
+        coefficients isa AbstractVector && length(coefficients) >= 2 ||
+            error("coefficient field needs a positive-degree polynomial")
+        phase = "COEFFICIENT_HOME_COORDINATE_FIELD_REPLAY"
+        _coefficient_home_progress(progress, phase, "FIELD", "coordinate-field",
+            ordinal, length(document["fields"]), "STARTED")
+        ring, _ = Nemo.polynomial_ring(K, "t")
+        polynomial = ring([_coordinate_from_document(K, c) for c in coefficients])
+        Nemo.degree(polynomial) == length(coefficients)-1 &&
+            Nemo.leading_coefficient(polynomial) == 1 ||
+            error("coefficient polynomial is not monic and complete")
+        root = decode_scalar(row["root"])
+        root isa Nemo.QQBarFieldElem || error("coefficient root is not exact algebraic data")
+        next_embedding = K === Nemo.QQ ? root : (base=embedding, generator=root)
+        next_field, _ = Nemo.number_field(polynomial, "a"; cached=false, check=false)
+        # This existing checker proves irreducibility too: minimal-polynomial
+        # equality over QQ, or irreducibility over the checked preceding field.
+        is_faithful_embedding(next_field, next_embedding) ||
+            error("coefficient field embedding is not faithful")
+        K, embedding = next_field, next_embedding
+        _coefficient_home_progress(progress, phase, "FIELD", "coordinate-field",
+            ordinal, length(document["fields"]), "RETURNED")
+    end
+    coordinates = Dict{Nemo.QQBarFieldElem,Any}()
+    for (ordinal, row) in enumerate(document["values"])
+        phase = "COEFFICIENT_HOME_COORDINATE_DECODE"
+        _coefficient_home_progress(progress, phase, "FIELD_VALUE", "coordinate-value",
+            ordinal, length(document["values"]), "STARTED")
+        row isa AbstractVector && length(row) == 2 || error("malformed coefficient coordinate pair")
+        value = decode_scalar(row[1])
+        value isa Nemo.QQBarFieldElem || error("coefficient input is not exact algebraic data")
+        haskey(coordinates, value) && error("coefficient input occurs more than once")
+        coordinates[value] = _coordinate_from_document(K, row[2])
+        _coefficient_home_progress(progress, phase, "FIELD_VALUE", "coordinate-value",
+            ordinal, length(document["values"]), "RETURNED")
+    end
+    CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
+        K === Nemo.QQ ? nothing : K, embedding, coordinates, nothing)
 end
 
 function _descriptor_int(value, label::String)

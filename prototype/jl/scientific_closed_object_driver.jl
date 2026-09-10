@@ -69,7 +69,7 @@ function _result(
         "writer_invoked" => false)
 end
 
-function verify_closed_object(path, profile; progress = nothing)
+function verify_closed_object(path, profile; progress = nothing, coefficient_home = nothing)
     profile in ("fusion_category", "braided_fusion_category") ||
         return _result(
             "INPUT_INVALID", profile, "UNKNOWN",
@@ -82,6 +82,8 @@ function verify_closed_object(path, profile; progress = nothing)
         throw(Verify.SpecificationInputError(
             "closed-object receipt production requires spec@v3"))
     indexing = get(document, "indexing", nothing)
+    coefficient_home === nothing || indexing == "multiplicity@v2" ||
+        error("coefficient coordinates are supported only for the matrix arithmetic route")
     loaded = if indexing == "scalar@v1"
         Verify._load_spec_v3_scalar_envelope(
             path; document = document, progress = progress)
@@ -99,7 +101,7 @@ function verify_closed_object(path, profile; progress = nothing)
         Verify._verify_fusion_category_loaded(
             loaded; progress = progress) :
         Verify._verify_fusion_category_v2_loaded(
-            loaded; progress = progress)
+            loaded; progress = progress, coefficient_home = coefficient_home)
     fusion = _stage(fusion_verdict)
     fusion_verdict[1] == :PROVED ||
         return _result(
@@ -125,16 +127,36 @@ function verify_closed_object(path, profile; progress = nothing)
 end
 
 function main()
-    length(ARGS) == 4 || error(
+    length(ARGS) in (4, 5) || error(
         "usage: scientific_closed_object_driver.jl " *
-        "SUBJECT PROFILE RUNTIME_ATTESTATION OUTPUT")
-    subject_path, profile, runtime_path, output_path = ARGS
+        "SUBJECT PROFILE RUNTIME_ATTESTATION OUTPUT [COEFFICIENT_COORDINATES]")
+    subject_path, profile, runtime_path, output_path = ARGS[1:4]
     progress = ScientificExactVerifierProgress.verifier_progress_callback(
         "category_closed_object", "PRIMARY_CLOSED_OBJECT", "subject")
     result = try
         _validate_runtime_request(runtime_path)
+        home = if length(ARGS) == 5
+            # A failed arithmetic proposal is an execution nonresult, never a
+            # claim that the independently supplied category is invalid.
+            try
+                started = time_ns()
+                native_progress = (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
+                    phase=phase, state=state, total=count,
+                    completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
+                    coordinate=(kind,id,message), orientation="coefficient-coordinates",
+                    elapsed_nanoseconds=Int(time_ns()-started)))
+                Verify.CoefficientFields.coefficient_home_from_coordinates(
+                    Verify.SpecIO.load_spec_document(ARGS[5]);
+                    decode_scalar=Verify.SpecIO.rebuild_exact, progress=native_progress)
+            catch error
+                error isa InterruptException || error isa OutOfMemoryError ? rethrow() :
+                    Base.error("the untrusted coefficient coordinate proposal could not be loaded")
+            end
+        else
+            nothing
+        end
         verify_closed_object(
-            subject_path, profile; progress = progress)
+            subject_path, profile; progress = progress, coefficient_home = home)
     catch error
         if error isa Verify.SpecificationInputError ||
            error isa Verify.Exact.ExactInputError

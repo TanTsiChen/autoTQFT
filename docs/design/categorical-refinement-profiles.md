@@ -296,6 +296,15 @@ full real-algebraic feasibility proposition, unless a checked theorem supplies a
 obstruction. Failure of numerical optimization, a bounded gauge search, or absence from an
 external database remains `UNRESOLVED`.
 
+The supplied-metric checker exposes complete metric/associator/braiding phase
+counts through its optional observer. For a checked identity Gram it reuses
+the exact row-isometry kernel; large blocks use the canonical verifier's
+faithfully replayed coefficient field, including every F value and conjugate.
+Other Gram witnesses retain the full tensor-metric equation above. Observation
+failure is verdict-inert. The [actual ten-parent Z5 qualification](../reports/cyclic-compiler-retirement-2026-09-10.md#complete-z5-metric-qualification)
+does not by itself supply a category-pair theorem receipt, a child identity or
+refinement completeness.
+
 ## Joint equivalence, storage, and completeness
 
 - Every child key includes the parent equivalence orbit and the refinement orbit.

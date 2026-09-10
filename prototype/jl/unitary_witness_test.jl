@@ -38,6 +38,41 @@ const Q = Verify.QQBAR
     @test base[3]["compatible_unitarity"] === true
     @test base[3]["braiding_isometry_checked"] === true
     @test base[3]["negative_scope"] == "candidate_witness_only"
+    events = Any[]
+    observed = verify_compatible_unitary_witness(
+        labels, "1", Nd, F, G; Rtab=R, progress=event -> push!(events, event))
+    broken = verify_compatible_unitary_witness(
+        labels, "1", Nd, F, G; Rtab=R, progress=_ -> error("observer failed"))
+    result_bytes(result) = Verify.SpecIO.canonical_json(
+        [String(result[1]), result[2], result[3]])
+    @test result_bytes(observed) == result_bytes(base) == result_bytes(broken)
+    for (phase, total) in (("UNITARY_METRIC_POSITIVITY", 9),
+                           ("UNITARY_ASSOCIATOR_ISOMETRY", 27),
+                           ("UNITARY_BRAIDING_ISOMETRY", 9))
+        selected = filter(event -> event.phase == phase, events)
+        @test first(selected).state == "STARTED"
+        @test first(selected).completed == 0
+        @test last(selected).state == "RETURNED"
+        @test last(selected).completed == last(selected).total == total
+        @test all(event -> !event.scientific_authority && !event.resume_authority, selected)
+    end
+    @test any(event -> event.orientation == "exact-row-isometry", events)
+
+    # Complete inputs with a bad zero entry must fail the fast path. Missing
+    # entries are not implicit zeros, and failed observation cannot admit them.
+    bad_F = copy(F)
+    bad_F[first(sort!(collect(keys(F))))] = Q(0)
+    empty!(events)
+    rejected = verify_compatible_unitary_witness(
+        labels, "1", Nd, bad_F, G; progress=event -> push!(events, event))
+    @test rejected[1] == :DISPROVED
+    @test occursin("F_isometry", rejected[2])
+    @test last(events).state == "FAILED"
+    @test last(events).phase == "UNITARY_ASSOCIATOR_ISOMETRY"
+    delete!(bad_F, first(sort!(collect(keys(F)))))
+    missing_F = verify_compatible_unitary_witness(
+        labels, "1", Nd, bad_F, G; progress=_ -> error("observer failed"))
+    @test missing_F[1] == :INPUT_INCOMPLETE
     canonical_theta = Dict(
         a => zeta3^(exponent[a]^2) for a in labels)
     unitary_child = verify_unitary_ribbon_child(
@@ -314,21 +349,48 @@ end
 
     incompatible_R = deepcopy(RM)
     incompatible_R[("3", "3", "3")][(1, 1)] = Q(1)
+    events = Any[]
     bad_R = verify_compatible_unitary_witness_v2(
-        labels, unit, Nd, FM, GM; RM = incompatible_R)
+        labels, unit, Nd, FM, GM; RM = incompatible_R,
+        progress=event -> push!(events, event))
     @test bad_R[1] == :DISPROVED
     @test occursin("R_isometry", bad_R[2])
+    @test last(events).state == "FAILED"
+    @test last(events).phase == "UNITARY_BRAIDING_ISOMETRY"
 
     incomplete = deepcopy(GM)
     delete!(incomplete, ("3", "3", "3"))
+    empty!(events)
     @test verify_compatible_unitary_witness_v2(
-        labels, unit, Nd, FM, incomplete)[1] ==
+        labels, unit, Nd, FM, incomplete;
+        progress=event -> push!(events, event))[1] ==
           :INPUT_INCOMPLETE
+    @test last(events).state == "FAILED"
+    @test last(events).phase == "UNITARY_METRIC_POSITIVITY"
+    @test last(events).completed + 1 == last(events).total
 
     scalar_G = Dict(key => Q(1) for key in keys(Nd))
     @test verify_compatible_unitary_witness(
         labels, unit, Nd, Dict(), scalar_G)[1] ==
           :UNSUPPORTED
+end
+
+@testset "complete Cuntz identity metric" begin
+    include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+    category = CyclicNearGroupCuntzCategory.construct_z3_plus_3_category()
+    G = Dict(key => identity_matrix(Q, n) for (key, n) in category.fusion)
+    events = Any[]
+    observed = verify_compatible_unitary_witness_v2(
+        category.labels, category.unit, category.fusion, category.F, G;
+        progress=event -> push!(events, event))
+    @test observed[1] == :PROVED
+    @test any(event -> event.phase == "UNITARY_METRIC_POSITIVITY" &&
+        event.state == "RETURNED" && event.completed == event.total > 0, events)
+    @test last(events).phase == "UNITARY_ASSOCIATOR_ISOMETRY"
+    @test last(events).completed == last(events).total == observed[3]["associator_blocks_checked"]
+    @test verify_compatible_unitary_witness_v2(
+        category.labels, category.unit, category.fusion, category.F, G;
+        progress=_ -> error("observer failed")) == observed
 end
 
 println("COMPATIBLE-UNITARY WITNESS TESTS PASS")

@@ -97,13 +97,67 @@ checks must all remain. Missing parents, wrong F/source joins and an unrelated
 positive category must reject. No new pair receipt or partition is produced
 by this review.
 
-The repository already has the public matrix-metric checker
+The next increment reuses the public matrix-metric checker
 `Verify.verify_compatible_unitary_witness_v2`. It checks a complete positive
 Gram block for every fusion channel and exact associator isometry, and
 requires a separately verified parent before interpreting a pass as parent
-unitarizability. Reuse it to qualify the actual Z5 presentations (identity
-Gram matrices are the natural proposal in the Cuntz gauge); do not add a
-second unitarity checker. Its current matrix-isometry loop has no progress
-callback and uses QQBar arithmetic. Review complete-block cost and observation
-before extending that route to the known-heavy Z13/Z15 presentations. A failed
-metric remains rejection of that witness, not non-unitarizability.
+unitarizability. The actual ten Z5 presentations now all pass the identity-Gram
+witness. The category-pair/theorem and selected-partition evidence connections
+remain separate implementation obligations; no old C7 outcome is reminted.
+
+## Complete Z5 metric qualification
+
+The existing checker now accepts a verdict-inert progress callback through its
+scalar and matrix entry points. It reports all positive fusion-space metrics,
+associator blocks and optional braiding blocks, with internal row-pair
+movement on identity-metric isometries. Only after every supplied Gram is
+checked to be identity does it use the existing exact row-isometry kernel:
+for a square complex matrix, `F F-dagger = I` is equivalent to
+`F-dagger F = I`. General Gram witnesses retain the original full tensor-metric
+equations and non-unitary gauge semantics.
+
+Large identity-metric blocks use the canonical verifier's existing dimension
+threshold and coefficient-image checker. Irreducibility, embeddings, every
+original F value and conjugate remain checked before field arithmetic decides
+any row inner product. Every block and coordinate is retained; zeros are not
+omitted inputs. This is one in-process arithmetic representation, not a second
+metric checker, saved solver state or new receipt schema.
+
+Work key `z5-unitary-field-2sq1M7ua` fixes `a752aaaa` plus the two-source patch
+`b3fb89a034176a21421225f91447a3a683302fde8ed1797f8fcc59792bae4cf6`.
+All ten existing positive-parent receipts and complete 41 N / 1,497 F / no R
+bytes reopen first without a subprocess. Each actual parent then passes all
+41 positive Gram blocks and 296 associator blocks; every field-image phase
+returns its complete denominator. Original parent bytes are unchanged.
+
+| Selected complete check | Seconds | Peak RSS bytes |
+| --- | ---: | ---: |
+| All 78 native metric controls | 22.12 | 1,672,855,552 |
+| All ten actual witnesses, including a broken-observer repeat | 26.03 | 2,044,542,976 |
+| Actual member-2 field-path mutation and missing-coordinate controls | 19.80 | 1,655,980,032 |
+| Ordinary G0/G1 | 277.99 | 3,034,120,192 |
+
+All pass with zero swaps. Controls include non-diagonal non-unitary Rep(A4)
+gauges, child-specific Rep(Z2) ribbon separation, a complete Cuntz witness,
+missing/indefinite/non-Hermitian metrics, F/R isometry mutations and failing
+observers. A changed nonzero coordinate in member 2's actual 30-dimensional
+block fails after complete field-image replay; deleting it returns
+`INPUT_INCOMPLETE`. Neither result refutes existence of another compatible
+metric, and the original positive parent is unchanged.
+
+The QQBar row-isometry comparator in `z5-unitary-qualification-yvy1ZL3f`
+uses the same ten complete parents. Member 2 takes 129.01 seconds there and
+2.26 seconds with the checked field, including exact input reconstruction.
+The full comparator is still running; do not quote a complete-cohort speedup
+yet. Native qualification and G0/G1 have finished, and that worker/watcher
+have ended. This is not a whole-category construction/verification speedup.
+
+The original [Evans--Gannon paper](https://arxiv.org/pdf/1208.1500v1) defines its
+C*-category equivalence as fusion-category equivalence (page 3), and Corollary
+5 gives the finite source criterion (pages 28--29).
+[Reutter's theorem](https://arxiv.org/pdf/1906.09710v2) does not supply missing unitary existence.
+The remaining software join must bind actual source equations, complete Cuntz
+F bytes, positive parent proof and this metric witness before consuming the
+source criterion as a complex-linear tensor-equivalence proof. It must reject
+wrong-source/parent substitutions and account for every selected member. A
+theorem proof must be labelled as such, not as an executed matrix-gauge solve.

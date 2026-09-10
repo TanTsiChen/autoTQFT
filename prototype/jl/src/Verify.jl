@@ -3036,7 +3036,7 @@ function _metric_positive_definite(M)
 end
 
 function _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = nothing)
+        labels, unit, Nd, FM, GM; RM = nothing, progress = nothing)
     br = verify_based_ring(labels, unit, Nd)
     br[1] == :PROVED || return br
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
@@ -3048,6 +3048,8 @@ function _verify_compatible_unitary_witness_blocks(
         (a, b, c) for a in labels for b in labels for c in labels
         if Nv(a, b, c) > 0)
     actual_channels = Set{Tuple{String,String,String}}()
+    metric_progress = start_progress(
+        progress, "UNITARY_METRIC_POSITIVITY", () -> length(expected_channels))
     for (key, block) in GM
         (key isa Tuple && length(key) == 3 &&
          all(x -> x isa String, key)) ||
@@ -3072,29 +3074,44 @@ function _verify_compatible_unitary_witness_blocks(
             for row in 1:n for col in 1:n) ||
             return (:INPUT_INVALID,
                     "unitarity/exactness: every Gram entry must be an exact QQBar element")
-        block == _metric_dagger(block) ||
+        _observe_equation_progress_if_due!(metric_progress, key;
+            orientation="positive-gram", block_dimension=n)
+        if block != _metric_dagger(block)
+            fail_progress!(metric_progress, key; orientation="hermitian")
             return (:DISPROVED,
                     "unitarity/metric_hermitian: proposed G[$a,$b,$c] is not Hermitian")
-        _metric_positive_definite(block) ||
+        end
+        if !_metric_positive_definite(block)
+            fail_progress!(metric_progress, key; orientation="positive-definite")
             return (:DISPROVED,
                     "unitarity/metric_positivity: proposed G[$a,$b,$c] is not positive definite")
+        end
+        advance_progress!(metric_progress, key; block_dimension=n)
     end
     missing_channels = setdiff(expected_channels, actual_channels)
-    isempty(missing_channels) ||
+    if !isempty(missing_channels)
+        fail_progress!(metric_progress, first(sort!(collect(missing_channels)));
+            orientation="missing-gram")
         return (:INPUT_INCOMPLETE,
                 "unitarity/metric_complete: missing Gram block " *
                 join(first(sort!(collect(missing_channels))), "|"))
+    end
 
     # The unit-slot bases are fixed by the spec contract, so their metric is
     # fixed as well.  This is a harmless normalization of a positive witness,
     # not a restriction on unitarizability.
     for a in labels
         for key in ((unit, a, a), (a, unit, a))
-            GM[key] == identity_matrix(QQBAR, 1) ||
+            if GM[key] != identity_matrix(QQBAR, 1)
+                fail_progress!(metric_progress, key; orientation="unit-normalization")
                 return (:DISPROVED,
                         "unitarity/unit_normalization: G[$(join(key, ','))] is not the canonical identity")
+            end
         end
     end
+    finish_progress!(metric_progress)
+    identity_metric = all(block == identity_matrix(QQBAR, nrows(block))
+        for block in values(GM))
 
     FM isa AbstractDict ||
         return (:INPUT_INVALID,
@@ -3161,6 +3178,9 @@ function _verify_compatible_unitary_witness_blocks(
     end
 
     associator_blocks = 0
+    coefficient_image = nothing
+    associator_progress = start_progress(progress, "UNITARY_ASSOCIATOR_ISOMETRY",
+        () -> _matrix_associator_invertibility_block_count(labels, Nv))
     for a in labels, b in labels, c in labels, d in labels
         left = [
             (e, al, be)
@@ -3173,46 +3193,79 @@ function _verify_compatible_unitary_witness_blocks(
             for ga in 1:Nv(b, c, f)
             for de in 1:Nv(a, f, d)]
         isempty(left) && continue
-        length(left) == length(right) ||
+        coordinate = (a, b, c, d)
+        _observe_equation_progress_if_due!(associator_progress, coordinate;
+            orientation="matrix-block-start", block_dimension=length(left))
+        if length(left) != length(right)
+            fail_progress!(associator_progress, coordinate; orientation="dimension")
             return (:DISPROVED,
                     "unitarity/F_dimension: associator block ($a|$b|$c|$d) is not square")
+        end
 
-        values = QQBarFieldElem[]
-        sizehint!(values, length(left) * length(right))
-        for (e, al, be) in left, (f, ga, de) in right
+        entries = Matrix{QQBarFieldElem}(undef, length(left), length(right))
+        for (i, (e, al, be)) in enumerate(left), (j, (f, ga, de)) in enumerate(right)
             value = fentry(
                 a, b, c, d, e, f, al, be, ga, de)
-            value === nothing &&
+            if value === nothing
+                fail_progress!(associator_progress, coordinate; orientation="missing-F")
                 return (:INPUT_INCOMPLETE,
                         "unitarity/F_complete: missing F entry " *
                         "($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
-            push!(values, value)
+            end
+            entries[i, j] = value
         end
-        Fblock = matrix(
-            QQBAR, length(left), length(right), values)
-        Hleft = zero_matrix(QQBAR, length(left), length(left))
-        for i in eachindex(left), j in eachindex(left)
-            ei, ali, bei = left[i]
-            ej, alj, bej = left[j]
-            ei == ej || continue
-            Hleft[i, j] =
-                GM[(a, b, ei)][ali, alj] *
-                GM[(ei, c, d)][bei, bej]
+        isometry = if identity_metric
+            # For a square complex matrix, F F† = I iff F† F = I. Reuse
+            # the complete exact row-pair kernel, including zero entries;
+            # this is not an assumption about an arbitrary vertex gauge.
+            advance = (row, other, completed, total) ->
+                _observe_equation_progress_if_due!(associator_progress,
+                    (coordinate..., "ROW_PAIR", row, other, completed, total);
+                    orientation="exact-row-isometry", block_dimension=length(left))
+            if length(left) >= _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION ||
+                    coefficient_image !== nothing
+                # Reuse the canonical verifier's checked image and its cost
+                # threshold. Every original F value and conjugate is replayed;
+                # this process-local field is not a saved witness or verdict.
+                coefficient_image === nothing && (coefficient_image =
+                    _matrix_coefficient_image(FM; progress=progress))
+                image = coefficient_image
+                _prove_exact_row_isometry(map(value -> image.values[value], entries),
+                    value -> image.conjugates[value]; advance=advance)
+            else
+                _prove_exact_row_isometry(entries, conj; advance=advance)
+            end
+        else
+            Fblock = matrix(QQBAR, entries)
+            Hleft = zero_matrix(QQBAR, length(left), length(left))
+            for i in eachindex(left), j in eachindex(left)
+                ei, ali, bei = left[i]
+                ej, alj, bej = left[j]
+                ei == ej || continue
+                Hleft[i, j] =
+                    GM[(a, b, ei)][ali, alj] *
+                    GM[(ei, c, d)][bei, bej]
+            end
+            Hright = zero_matrix(QQBAR, length(right), length(right))
+            for i in eachindex(right), j in eachindex(right)
+                fi, gai, dei = right[i]
+                fj, gaj, dej = right[j]
+                fi == fj || continue
+                Hright[i, j] =
+                    GM[(b, c, fi)][gai, gaj] *
+                    GM[(a, fi, d)][dei, dej]
+            end
+            _metric_dagger(Fblock) * Hleft * Fblock == Hright
         end
-        Hright = zero_matrix(QQBAR, length(right), length(right))
-        for i in eachindex(right), j in eachindex(right)
-            fi, gai, dei = right[i]
-            fj, gaj, dej = right[j]
-            fi == fj || continue
-            Hright[i, j] =
-                GM[(b, c, fi)][gai, gaj] *
-                GM[(a, fi, d)][dei, dej]
-        end
-        _metric_dagger(Fblock) * Hleft * Fblock == Hright ||
+        if !isometry
+            fail_progress!(associator_progress, coordinate; orientation="F-isometry")
             return (:DISPROVED,
                     "unitarity/F_isometry: proposed metric is not compatible with associator ($a|$b|$c|$d)")
+        end
         associator_blocks += 1
+        advance_progress!(associator_progress, coordinate; block_dimension=length(left))
     end
+    finish_progress!(associator_progress)
 
     braiding_blocks = 0
     if RM !== nothing
@@ -3278,18 +3331,28 @@ function _verify_compatible_unitary_witness_blocks(
                 for row in 1:nsource, col in 1:ntarget])
         end
 
+        braiding_progress = start_progress(progress, "UNITARY_BRAIDING_ISOMETRY",
+            () -> length(expected_channels))
         for a in labels, b in labels, c in labels
             Nv(a, b, c) == 0 && continue
+            coordinate = (a, b, c)
+            _observe_equation_progress_if_due!(braiding_progress, coordinate;
+                orientation="R-isometry", block_dimension=Nv(a, b, c))
             Rblock = rblock(a, b, c)
-            Rblock === nothing &&
+            if Rblock === nothing
+                fail_progress!(braiding_progress, coordinate; orientation="missing-R")
                 return (:INPUT_INCOMPLETE,
                         "unitarity/R_complete: missing R block or entry for ($a|$b|$c)")
-            _metric_dagger(Rblock) * GM[(a, b, c)] * Rblock ==
-                GM[(b, a, c)] ||
+            end
+            if _metric_dagger(Rblock) * GM[(a, b, c)] * Rblock != GM[(b, a, c)]
+                fail_progress!(braiding_progress, coordinate; orientation="R-isometry")
                 return (:DISPROVED,
                         "unitarity/R_isometry: proposed metric is not compatible with braiding ($a|$b|$c)")
+            end
             braiding_blocks += 1
+            advance_progress!(braiding_progress, coordinate; block_dimension=Nv(a, b, c))
         end
+        finish_progress!(braiding_progress)
     end
 
     (
@@ -3318,14 +3381,14 @@ metric; it does not prove that no other compatible metric exists and says
 nothing by itself about a refinement child.
 """
 function verify_compatible_unitary_witness_v2(
-        labels, unit, Nd, FM, GM; RM = nothing)
+        labels, unit, Nd, FM, GM; RM = nothing, progress = nothing)
     _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = RM)
+        labels, unit, Nd, FM, GM; RM = RM, progress = progress)
 end
 
 """Multiplicity-free wrapper for `verify_compatible_unitary_witness_v2`."""
 function verify_compatible_unitary_witness(
-        labels, unit, Nd, Ftab, Gtab; Rtab = nothing)
+        labels, unit, Nd, Ftab, Gtab; Rtab = nothing, progress = nothing)
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED,
                 "scalar compatible-unitary checker does not support fusion multiplicity N>1")
@@ -3383,7 +3446,7 @@ function verify_compatible_unitary_witness(
         blocks
     end
     _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = RM)
+        labels, unit, Nd, FM, GM; RM = RM, progress = progress)
 end
 
 function _classify_unitary_ribbon_child(

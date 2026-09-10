@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current committed inventory is **698 executable sources / 276,031 lines**:
-141 live-core / 43,822 lines and 557 claim-scoped / 232,209 lines.
+The current committed inventory is **698 executable sources / 276,156 lines**:
+141 live-core / 43,885 lines and 557 claim-scoped / 232,271 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -1191,9 +1191,15 @@ returned no terminal pair disposition. It is stopped, not an active watcher
 task. Positive-verifier-parent joins for that missing pair and the selected
 ten-member partition remain open. The [theorem-domain review](docs/reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
 identifies a possible complex-linear tensor-equivalence route for actual
-unitary parents. The existing complete positive-Gram witness checker can
-qualify that premise; no second checker is needed. Its use, complete source/F
-and proof/parent joins, and typed pair/partition integration remain unimplemented.
+unitary parents. All ten actual positive parents now pass the existing
+positive-Gram checker: 41 metrics and all 296 associator blocks each.
+Its checked-field implementation, all 78 focused controls and G0/G1 pass;
+the ten-witness process takes 26.03 seconds / 2,044,542,976 B peak RSS.
+Actual large-block corruption and missing-coordinate controls reject, with
+original bytes preserved. Progress and broken-observer invariance are checked.
+The matched QQBar comparator remains running; no whole-cohort speedup is
+claimed yet. Full source/F/proof/metric binding in the executable theorem
+bridge and typed pair/partition integration remain unimplemented.
 The current matrix-pair adapter does not accept a source-theorem proof.
 Do not relabel source orbits as C7 results or restart old gauge algebra by
 default. Separately, a fresh public member-1 result

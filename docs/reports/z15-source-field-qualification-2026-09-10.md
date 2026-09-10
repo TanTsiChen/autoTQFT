@@ -234,3 +234,14 @@ exact arithmetic, not repository contraction. Complete Z15 N/F has not yet
 been constructed or verified; one complete constructor cost experiment is
 the next boundary, without automatically scheduling the 19,541,250-predicate
 general verifier.
+
+The complete-constructor experiment now runs from clean `82c61418` in
+`z15-complete-nf-NhHmigGl`, using the unchanged first strict source and public
+`autotqft.completion.cyclic_near_group.complete` with relative-field arithmetic.
+It targets `construction/source.json`, complete `spec.json` and `generation.json`.
+Computation runs in its own tmux session, with one passive observer of
+`construction.log`, under the approximately 32 GB task budget and aggregate
+host-headroom review. Real source-equation and quotient-row progress is visible.
+Only complete returned artifacts may become downstream inputs; partial algebra
+is not resumed. This is a running cost experiment, not completed N/F or a
+positive category result. Full pentagon verification is not scheduled by it.

@@ -834,11 +834,14 @@ workloads, not a whole-category speedup. The failed b-only 64-dimensional
 proposal remains a failed span check, not a scientific negative or a timing
 baseline; detailed old attempts remain in the report and ledger.
 
-Complete Z15 N/F and a new model trial have not run. The other three source
-representatives remain proposals. Next measure one complete constructor through
-all 271 N / 74,387 F / no R, including preparation and transport. Its
-19,541,250 ordinary pentagon predicates are a separate later verification
-decision, not an automatic follow-up, percentage or ETA.
+One complete Z15 N/F constructor is now running from fixed `82c61418` in
+`z15-complete-nf-NhHmigGl`, using the unchanged first strict source and the
+ordinary public completion owner. Its target is all 271 N / 74,387 F / no R,
+including preparation and transport. Internal source/reduction progress is
+visible through one passive watcher; no completed spec or verification result
+is claimed yet. The other three representatives remain proposals and no new
+model trial has run. The 19,541,250 ordinary pentagon predicates are a separate
+later verification decision, not an automatic follow-up, percentage or ETA.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

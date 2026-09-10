@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current physical inventory is **703 executable sources / 276,901 lines**:
-141 live-core / 43,615 lines and 562 claim-scoped / 233,286 lines. The public
+The current physical inventory is **703 executable sources / 276,927 lines**:
+141 live-core / 43,613 lines and 562 claim-scoped / 233,314 lines. The public
 coefficient-coordinate increment was needed functionality, not contraction.
 The subsequent fixed GAP consumer cut removes two executable files and 760
 net lines, with no replacement producer. Shared Z13/Z15 reduction adds five
@@ -1239,6 +1239,11 @@ are byte-equal; the coefficient stage takes 231.25 versus 150.85 seconds and
 the whole comparison takes 516.97 versus 428.12 seconds, with zero swaps.
 These are source/coefficient-stage measurements, not full-category speedups.
 The report retains full denominators, negative controls, RSS and source binding.
+The source entry point now shares the existing absolute/relative faithful
+embedding checker; all 879 native controls and ordinary G0/G1 pass. A complete
+first-source comparison of a 64-by-2 tower against the degree-128 power basis
+is running. Both represent all 128 rational dimensions if qualification passes;
+neither a smaller degree nor a smaller file alone establishes a speedup.
 No model or complete Z15 category has run. The other three representatives
 remain exact proposals. The 54 MB source coordinates expose large coefficient
 heights; compare equivalent exact representations and complete-constructor

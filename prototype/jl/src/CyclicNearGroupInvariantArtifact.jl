@@ -638,10 +638,8 @@ function _checked_field_coordinates(home, sources, progress;
     Cuntz = CyclicNearGroupCuntzCategory
     home.field === nothing && error("cyclic dimension requires a nonrational field")
     base = home.field
-    defining = Nemo.defining_polynomial(base)
-    iszero(Nemo.evaluate(defining, home.embedding_root)) &&
-        Nemo.degree(Nemo.minpoly(parent(defining), home.embedding_root)) ==
-            Nemo.degree(base) || error("coefficient embedding is not injective")
+    CoefficientFields.is_faithful_embedding(base, home.embedding_root) ||
+        error("coefficient embedding is not injective")
     polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
     coordinates = Dict{Cuntz.Exact,Any}()
     Cuntz._run_counted_progress_stage(progress, phase, length(sources)) do advance

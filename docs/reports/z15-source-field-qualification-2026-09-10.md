@@ -104,6 +104,39 @@ The full returned image is larger still. Degree alone is not a sufficient
 cost measure; compare alternative exact bases on full coordinate replay and
 complete consumer cost before launching the full Z15 constructor.
 
+## Shared embedding checker and alternative source basis
+
+On baseline `367e86f8`, the existing source consumer now reuses
+`CoefficientFields.is_faithful_embedding` instead of its duplicate absolute-field
+check. Over QQ, equality up to a nonzero rational scalar with the root's full
+minimal polynomial proves exactly the old defining-relation/full-degree
+condition. For a relative field, the same shared checker proves the base
+embedding, irreducibility over that base and the selected exact root relation.
+All actual source/conjugate images and original equations are still mandatory.
+No new field codec, accepted-state cache or validation bypass is introduced.
+
+The two-file patch
+`8420b7ede0138918efdcd47fe9f36c649dc60cc420408b668f1bd87698a34b45`
+removes two implementation lines and adds 28 test lines. All 879 native
+controls pass in 485.99 seconds / 4,176,494,592 B maximum RSS, zero swaps.
+The new control serializes and freshly reloads a genuine quadratic extension
+over the trivial-group source field, reconstructs the complete category and
+compares it with ordinary arithmetic. A wrong extension root and a changed
+source coordinate both reject. Work key `z15-source-basis-yStc4KuK` retains
+the fixed source and qualification logs. Ordinary G0/G1 passes in 261.18
+seconds / 2,886,205,440 B maximum RSS, zero swaps. Its fixed prototype/scripts
+tree matches the main candidate exactly; the qualification worker has ended.
+
+An exact first-source diagnostic finds degree 64 for
+`u = sqrt(15) * b[2] * c`, and degree 128 for `b[2] * c`. A proposed basis
+therefore retains both `1,u,...,u^63` and `sqrt(15)*(1,u,...,u^63)`; it does
+not discard half the source field. Qualification must still prove the full
+128-dimensional quotient span, every coordinate, all original source
+equations and the complete coefficient consumer. The diagnostic alone is
+neither a performance result nor category construction.
+The complete representation comparison is running from that fixed source;
+no arithmetic or category result is inferred while it remains unfinished.
+
 ## Next boundary
 
 Strict source acceptance is not complete N/F, braiding, identity, novelty,

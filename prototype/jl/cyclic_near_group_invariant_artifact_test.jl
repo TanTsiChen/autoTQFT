@@ -709,6 +709,34 @@ end
                 @test construct_category_from_exact_invariant_artifact(selected;
                     coefficient_arithmetic=:relative_field,
                     proposed_coefficient_home=home).category == ordinary
+                # A genuine tower uses the same shared embedding checker and
+                # still reconstructs the whole category, not only source data.
+                _, tower_variable = Nemo.polynomial_ring(home.field, "i")
+                tower, _ = Nemo.number_field(tower_variable^2 + 1, "i"; cached=false)
+                root = (base=home.embedding_root, generator=sqrt(Cuntz.Q(-1)))
+                tower_home = CF.CoefficientHome("untrusted-tower", tower, root,
+                    Dict(value => tower(coordinate) for
+                        (value, coordinate) in home.val2field), nothing)
+                wire = CF.coefficient_home_coordinates(tower_home;
+                    encode_scalar=Verify.Exact.serialize_qqbar)
+                reopened = CF.coefficient_home_from_coordinates(wire;
+                    decode_scalar=Verify.SpecIO.rebuild_exact)
+                @test CF.is_faithful_embedding(reopened.field, reopened.embedding_root)
+                @test construct_category_from_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=reopened).category == ordinary
+                wrong_root = CF.CoefficientHome("untrusted-tower", tower,
+                    (base=root.base, generator=Cuntz.Q(1)), tower_home.val2field, nothing)
+                @test_throws ErrorException load_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=wrong_root)
+                wrong_coordinates = copy(tower_home.val2field)
+                wrong_coordinates[inv.delta] += one(tower)
+                wrong_home = CF.CoefficientHome("untrusted-tower", tower, root,
+                    wrong_coordinates, nothing)
+                @test_throws ErrorException load_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=wrong_home)
             end
             @test read(selected) == before
             n = mapped.invariants.order

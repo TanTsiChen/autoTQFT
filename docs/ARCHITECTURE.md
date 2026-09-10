@@ -1057,9 +1057,10 @@ The private grouped evaluator can carry exact coefficients in a supplied
 image while sharing one Cuntz word-reduction owner with ordinary QQBar.
 The existing exact-invariant artifact consumer now offers opt-in relative-field
 arithmetic to the same Cuntz constructor and complete source-orbit checker.
-Base premises are checked first. The field embedding must satisfy its defining
-polynomial with the full minimal-polynomial degree, and every source coordinate
-and actual conjugate must replay exactly in QQBar. Both arithmetic routes then
+Base premises are checked first. The shared `CoefficientFields.is_faithful_embedding`
+proves the full minimal polynomial over QQ, or recursively proves an exact
+relative extension over its checked base. Every source coordinate and actual
+conjugate must replay exactly in QQBar. Both arithmetic routes then
 use one algebra-only loop for all `1 + 3n + n^2` source equations. The
 conjugation equation being tested never supplies its own conjugate inputs.
 The compiler reuses this same process-local coefficient home after validation;

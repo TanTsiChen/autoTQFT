@@ -17,25 +17,49 @@ from autotqft.evidence.finite_symmetry import (
     inspect_retained_result,
     reopen,
 )
+from autotqft.verification.scalar_spec import (
+    CompleteScalarSpecRejected,
+    check_finite_abelian_fusion_labels,
+)
 
 
 def export_category_input(retained_root):
     """Reopen one immutable result and preserve its data, origin and claim scope.
 
     Reopening validates recorded proof and identity joins; this function does
-    not rerun category algebra or infer additional physical structures. The
+    not rerun the category verifier or infer physical structures. Historical
+    v2 still performs its original constructor replay. The optional group
+    enrichment checks only N against explicitly supplied group coordinates. The
     original retained root remains necessary to reopen the complete evidence.
     No method, family name or selected target determines acceptance here.
     """
     summary = reopen(retained_root)
     inspected = inspect_retained_result(retained_root, summary)
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
+    subject = inspected["complete_presentation_reference"]
+    structures = []
+    if len(spec["labels"]) == 4:
+        # A presentation-order coordinate choice, not a constructor-generator
+        # map or canonical identity. Qualify it against actual N, not names.
+        nonunit = [a for a in spec["labels"] if a != spec["unit"]]
+        data = {"cyclic_orders": [2, 2], "label_coordinates": {
+            spec["unit"]: [0, 0], **dict(zip(nonunit, ([1, 0], [0, 1], [1, 1])))}}
+        try:
+            check = check_finite_abelian_fusion_labels(inspected["complete_spec_raw"], subject, data)
+        except CompleteScalarSpecRejected:
+            pass  # Unsupported enrichment, not a negative category result.
+        else:
+            structures.append({"kind": "finite_abelian_group", "role": "fusion_labels",
+                               "data": data, "sources": [subject], "checks": [check]})
     return {
         "status": "development_category_input_not_a_tqft_target",
         "read_boundary": {
             "reopen": "autotqft.evidence.finite_symmetry.reopen",
             "inspect": "autotqft.evidence.finite_symmetry.inspect_retained_result",
             "scope": "Validated retained proof/identity joins; no new category verification or physical interpretation.",
+            "construction": ("historical_constructor_replay" if
+                             inspected["construction_artifacts"]["availability"] == "not_retained_in_v2"
+                             else "recorded_bytes_only"),
         },
         "retained_result_reference": inspected["result_reference"],
         "retained_result": inspected["result"],
@@ -44,9 +68,15 @@ def export_category_input(retained_root):
         "source_parameter": loads_exact_json(
             inspected["source_parameter_raw"].decode("utf-8")),
         "complete_presentation": spec,
+        "construction_context": {
+            "subject": subject, "structures": structures, "relations": [],
+            "recorded_construction": inspected["construction_artifacts"],
+            "scope": "V4 all-label group maps only; other structures and relations are not assessed. Recorded references resolve in the retained root, not automatically in a prepared task.",
+        },
         "presentation_summary": {
             "schema": spec["schema"],
             "indexing": spec["indexing"],
+            "completeness": "complete_N_F_R",
             "rank": len(spec["labels"]),
             "labels": spec["labels"],
             "unit": spec["unit"],
@@ -84,6 +114,18 @@ def render_category_input(document):
     # JSON strings quote source-controlled text in the review view.
     quote = lambda value: json.dumps(value, ensure_ascii=False)
     raw = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False)
+    context_lines = []
+    context = document.get("construction_context")
+    if context is not None:
+        context_lines = ["## Construction context", "",
+                         "Recorded construction: " + quote(context["recorded_construction"]["availability"]) + "."]
+        for structure in context["structures"]:
+            context_lines.extend([
+                "Group role: " + quote(structure["role"]) + ".",
+                "Cyclic orders and label map: " + quote(structure["data"]) + ".",
+                "Check scope: " + quote(structure["checks"][0]["scope"]) + ".",
+            ])
+        context_lines.extend(["Scope: " + quote(context["scope"]), ""])
     return "\n".join([
         "# Category input for realization proposals", "",
         "Status: development input; physical TQFT interpretation is not assessed.", "",
@@ -99,6 +141,7 @@ def render_category_input(document):
         "origin and recorded evidence references. Keep the original retained root",
         "for proof reopening; this view is not a portable evidence archive.", "",
         "No S/T, entropy constant, low-energy phase or novelty claim is inferred.", "",
+        *context_lines,
         "## Complete input", "", "```json", raw, "```", "",
     ])
 

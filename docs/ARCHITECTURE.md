@@ -58,7 +58,12 @@ co-review, not a transfer of the interpretation implementation into theory.
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
-model language. Its [development input](design/category-proposal-input.md)
+model language. `evidence.finite_symmetry` also owns the bounded v3 construction
+catalogue and original-byte member reader; it never reconstructs missing
+construction artifacts. `verification.scalar_spec` owns the exact all-label
+abelian-group/N predicate, and the exporter selects the bounded V4 coordinate
+view. This separates recorded reads, new group enrichment and physical claims
+without a second evidence framework. Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks the selected strict
 pointed-V4 positive-ribbon profile and derives conditional physical data.

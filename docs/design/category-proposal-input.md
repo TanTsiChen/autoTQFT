@@ -17,10 +17,12 @@ name, selected target, proposal method or two-record allowlist is used by the
 exporter. The reader's existing domain restrictions still apply.
 
 The call checks recorded complete-presentation, proof and identity joins. It
-does not execute a new independent verifier. Missing or changed evidence
+does not execute a fresh category verifier. Missing or changed evidence
 causes the read to fail; it never produces a negative category verdict or a
 partial successful export. The original retained root is read-only; the CLI
 rejects output inside it, including through a directory symlink.
+For v3 it reads recorded construction bytes; historical v2 retains its original
+constructor replay. `read_boundary.construction` makes this difference explicit.
 
 The exported JSON contains:
 
@@ -31,8 +33,9 @@ The exported JSON contains:
 | `source_candidate` | Full original candidate, preserving method labels and declared origin. |
 | `source_parameter` | Full exact construction parameter; no reduction to a family name. |
 | `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
-| `presentation_summary` | Rank, ordered labels, unit and stored coordinate counts for quick inspection. Counts include stored coordinates, not omitted strict-unit entries. |
+| `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
+| `construction_context` | A small subject-bound index: checked V4 fusion-label coordinates when applicable, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
 The JSON view embeds the three category input documents losslessly. The
@@ -42,6 +45,60 @@ bind original bytes, not Markdown or newly pretty-printed JSON. Keep the
 retained root to resolve the proof, identity and construction artifacts: the
 export is not a standalone evidence archive. Larger data may later need an
 indexed, reference-based view when an actual consumer demonstrates that need.
+
+## Construction information through existing owners
+
+`finite_symmetry.inspect_retained_result` now includes `construction_artifacts`:
+v3 references to the recorded stratum, ruleset, proposal origin and construction,
+plus the ruleset's implementation-component references as `provenance_only`.
+The latter are not advertised as archived executable files. Historical v2
+returns `not_retained_in_v2` with no reconstructed artifact catalogue.
+
+`finite_symmetry.read_retained_artifact(retained_root, reference)` reads an
+original v3 member by its existing scientific-artifact reference. It supports
+the terminal record, its named artifacts and recorded proposal sidecars; caller
+references never supply filesystem paths. Membership, exact bytes and schema
+are checked without a constructor or native process. Reopen/inspect still owns
+qualification of the complete result: the byte reader alone proves no category
+or construction theorem. Unretained references fail without a current-source
+fallback. This is not a recursive archive of every reference nested in a proof
+or ruleset, and completed evidence is never changed.
+
+The exporter adds one small `construction_context` index to the development
+view. Its `subject` is the existing complete-presentation reference;
+`recorded_construction` is the inspector's catalogue. `relations` remains empty:
+source materialization is not a center, equivalence or lattice-realization
+proof. A `structures` entry currently has kind `finite_abelian_group`, role
+`fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
+
+For rank-four V4 fusion, the exporter chooses coordinates from presentation
+order and calls `verification.scalar_spec.check_finite_abelian_fusion_labels`.
+The checker requires a unit-preserving bijection to the componentwise modular
+group and exactly its complete N, including omitted zeros. Sparse accounting
+examines every product without allocating a dense rank-cubed tensor. The inline
+development check records its predicate, actual presentation reference, exact
+group/map data, outcome and product count; it is not a newly registered receipt.
+Consumers may rerun this cheap predicate but must not treat an arbitrary
+supplied `passed` field as qualified evidence.
+
+The coordinates are not a canonical identity or an asserted match to the
+constructor's generators. Original parameters and complete F/R stay intact;
+the same fusion group may have a nontrivial associator. A group-map failure
+leaves this enrichment absent, not the category invalid. An empty structure
+list means this bounded exporter supplied no applicable entry, not that the
+category has no useful structure. TY's noninvertible object is not forced into
+an all-label group, and no tensor-auto-equivalence or microscopic action follows.
+
+The receiving full-chain owner can stage selected original bytes using the
+existing `prepare_lattice_task(..., resources=...)` and paginated reads. This
+manual path is tested; automatic dependency staging and a separately named
+`construction-context.json` resource remain receiving integration work. Use
+one index, not duplicate category data or a universal structure registry.
+References readable in the retained root are not automatically available to a
+prepared task. No construction information belongs in the physical-only or
+blind numerical input, including through indirect references. Matrix N/F,
+metric recipes, additional group roles and construction relations retain their
+own future qualification and public-reader scopes.
 
 ## Category evidence is not yet a physical target
 

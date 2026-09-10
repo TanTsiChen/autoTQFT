@@ -481,6 +481,17 @@ TQFT: the selected interpretation must check its extra premises and derive only
 its supported predictions. Preserve useful construction data for proposal;
 target predictions never enter blind numerical planning or live supervision.
 
+The [first theory construction-context delivery](reports/category-construction-handoff-delivery-2026-09-10.md)
+implements retained v3 construction reads and checks the V4 group-to-label map
+against complete N. Next have full-chain integrate automatic resource staging,
+retain its nontrivial-associator interpretation and blind-boundary controls,
+and record receiving acceptance. The explicit resource path is tested, not a
+substitute for the receiving session's integration checkpoint.
+Additional group roles, matrix basis/metric witnesses and fusion-only inputs
+follow their actual consumers and proof scopes. Do not make universal structure
+extraction a prerequisite, rerun old category algebra on export, or displace
+the remaining Z5, Z15 and mandatory whole-consumer P1-R work with a new framework.
+
 For E, reuse the existing handoff/preparer and immutable artifact writers, adding
 only missing routing and joins. A continuation carries the physical candidate
 and allowed blind evidence to a fresh numerical study; raw proposer rationale

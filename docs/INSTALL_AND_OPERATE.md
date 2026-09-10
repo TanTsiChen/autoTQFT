@@ -568,7 +568,31 @@ writer/verifier, so it requires the configured native exact runtime:
 
 This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
-behavior. Exporting an already retained v3 result starts no native process.
+behavior. It also checks the V4 group map, historical v2 storage, original
+construction reads and explicit task-resource transport. Exporting an already
+retained v3 result starts no native process or constructor; v2 keeps its
+historical constructor replay and reports unretained construction artifacts.
+
+For v3, `export_category_input(root)["construction_context"]` supplies the small
+index. Pass a reference from its `recorded_construction.references` to
+`autotqft.evidence.finite_symmetry.read_retained_artifact(root, reference)` to
+obtain the original bytes. The existing lattice-task `resources` argument
+accepts `(flat_name, "reference", raw_bytes)`; full-chain owns automatic staging.
+Never promise task access to unstaged files or use provenance-only code
+references as current-source fallbacks. The index alone is not an archive.
+
+The N-only controls require no native runtime:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v \
+  autotqft.realization.category_input_test.FusionGroupMapTest
+```
+
+For a frozen test copy, load machine-local environment configuration from its
+own checkout before changing directories if it derives paths from the current
+directory. Then select the frozen source/project and run the pinned runtime
+probe before complete-category tests. Do not change dependency pins to repair
+a launch-path error.
 
 ## Physical input for numerical consumers
 

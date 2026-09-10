@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **698 executable sources / 276,012 lines**:
-143 live-core / 44,034 lines and 555 claim-scoped / 231,978 lines.
+The current source inventory is **698 executable sources / 276,444 lines**:
+143 live-core / 44,228 lines and 555 claim-scoped / 232,216 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -265,10 +265,19 @@ boundary. Historical v2 and current v3 records also export without changing
 their original bytes or starting a native process. Complete matrix, F-only
 and external-native input adapters remain open. The open proposer below has
 bounded qualification; general proposal quality is still a research question.
-All 10 focused export tests
-pass, including protection against output inside the evidence root. The
+The [first construction-context delivery](docs/reports/category-construction-handoff-delivery-2026-09-10.md)
+adds original-byte v3 member reading and checked V4 group-to-label output,
+preserving complete F/R and explicitly separating fusion groups from physical
+symmetry. Historical v2 keeps its original replay and reports unavailable
+construction materials. All 21 export controls and 21 selected shared-consumer
+controls pass, including explicit original-resource transport and role denial.
+G0/G1 passes, and 21 unchanged full-chain baseline export/interpretation tests
+pass in an isolated receiving preview; both validation workers have ended.
+Automatic resource staging and recorded full-chain acceptance remain open;
+no full-chain worktree was changed. This adds 194 live and 238 test lines in
+existing files, not a new framework or completion of P1-R contraction. The
 [integration record](docs/reports/full-chain-integration-2026-09-08.md) states
-the checked scope alongside the ordinary G0/G1 gate.
+the earlier exporter integration scope alongside its ordinary G0/G1 gate.
 
 The [P0/A handoff](docs/reports/category-program-proposal-handoff-2026-09-08.md)
 now connects an actual finite-symmetry category-agent run to a prepared lattice

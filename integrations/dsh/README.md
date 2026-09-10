@@ -37,7 +37,7 @@ depends on a small named set of `autotqft` packages.
 | `stacking` | 6 | Deligne product of two retained rational roots | `describe`, `list_retained`, `propose`, `materialize`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
-| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `principle`, `search`, `fetch`, `calculate` |
+| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_check` / `algebra_solve` |
 
 Category verbs' canonical output is ids, run-root paths, typed outcomes, and
 identity status; candidate bytes and exact presentations stay in the run

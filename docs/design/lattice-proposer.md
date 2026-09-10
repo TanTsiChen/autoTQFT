@@ -6,9 +6,11 @@ The `lattice-proposal` program reads prepared inputs, authors physical models,
 checks definitions, freezes versions and records proposer feedback decisions.
 Independent proposal checks can now feed a fresh continuation and revision;
 changed candidates require fresh independent checks.
-Research capability, actual LLM behavior, numerical role isolation and the
-complete scientific episode still require incremental qualification. This
-increment adds no solver, physical contract or scientific acceptance rule.
+Bounded actual research and integrated episodes qualify their declared input,
+tool and role-isolation paths. Broader research yield, new domains and new
+capabilities require incremental qualification; the current
+[status](../../STATUS.md) records their evidence. This design preserves the
+separate solver, physical-contract and scientific-assessment responsibilities.
 
 The objective is to propose microscopic Hamiltonians for a qualified
 category/TQFT target and obtain scoped evidence for the intended low-energy
@@ -459,6 +461,19 @@ basis, testing generalizations, and eventually developing other frameworks.
 Changing prompts or improving runtime alone does not fulfill that ambition.
 Known quantum-double and Levin-Wen constructions are useful subjects and
 calibrations, not the allowed output vocabulary or a mandatory solution route.
+
+At proposal time, complete category input and its qualified physical
+interpretation should be usable together with accumulated experience and
+construction capabilities to produce a candidate or a scoped non-submission.
+At research time, the same proposer can investigate limitations, learn from
+independent feedback and develop better methods. Mature methods can become
+executable tools with explicit domains and independently qualified behavior;
+exploratory ideas remain useful as research records. Candidate production and
+growth of reusable construction capability are both scientific outputs.
+Assess applicability, checked candidate quality, failures and complete-path
+cost separately. More retained records, favorable target agreement or higher
+model confidence do not establish improvement. Runtime installation retains
+its separate qualification boundary below.
 
 Two connected research directions serve this objective. Exact-solvable models
 can expose construction rules, operator algebras and controlled anchors.

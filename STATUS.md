@@ -45,6 +45,13 @@ remains unverified. Frozen retrieval permission, proposal read identifiers and
 feedback preservation are qualified without changing the physical contract.
 The checked revised principle and all original failures are prepared for a
 further fresh session. General categorical framework discovery remains open.
+The [capability audit](docs/reports/fullchain-proposer-capability-audit-2026-09-10.md)
+finds that research transfer is executable, while useful category-conditioned
+knowledge reuse and adoption of learned construction programs still need
+qualification. Independent-check selection and production remain claim-scoped;
+their generic handoff does not itself automate scientific review. A further
+numerical-method delivery reports new finite evidence but is not yet accepted
+into this source. Its progress does not revise the retained studies below.
 The fixed-instance F comparison/feedback loop is complete; its separately
 allocated missing-geometry study closes with a collected 3-by-3 timeout and
 two larger memory-preflight nonresults. Useful two-dimensional gap/GSD scaling
@@ -489,8 +496,9 @@ without a target-dependent multiplicity choice. A prior provider interruption
 after computation but before analysis freeze remains a failed session; the
 handoff refused it, and the identical retry preserves the same numerical
 outputs. These are integration smoke studies, not useful scaling or phase
-evidence. Earlier proposer feedback notes remain in their original episode;
-automatic import into a later proposer context is a separate G connection.
+evidence. Original feedback notes remain in their producing episode; the
+construction-research handoff can now import explicitly cited responses and
+their dependencies into later proposer contexts.
 The [authoring qualification](docs/reports/lattice-proposer-dsh-qualification-2026-09-08.md)
 records the actual inputs, scripted repair sequence and evidence limits.
 

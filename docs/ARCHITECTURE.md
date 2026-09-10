@@ -153,6 +153,13 @@ are never inferred from payload shape or silently added to the old registry.
 Recorded implementation validation and complete receipt/component/kernel
 resolution belong to the shared closed-object owner, replacing the duplicate
 archive implementation validator. They read recorded bytes, not today's code.
+Scalar and matrix C7 share complete result assembly in the existing pair
+executor and use the contract owner's `ReceiptEvidence` byte container. Their
+native decisions, outcome mappings, proposition/route profiles and source
+snapshots remain separate. The duplicate pair container and matrix assembler
+are removed. Shared evidence has no pair authority: the matrix handoff still
+checks the exact pair profile, full parent/family membership and recorded
+kernel before scientific use. No live owner depends on this claim-scoped code.
 Generic pair scheduling belongs to the existing category-v2 selected-partition
 owner. The historical reader alone requires complete positive-root coverage of
 one frozen survivor inventory before exporting its comparison subjects. The

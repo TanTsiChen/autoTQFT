@@ -30,8 +30,8 @@ normal-return controls and G0/G1 (257.99 seconds) pass in
 `theory-integration-uOMGGf`. Protected uncommitted full-chain/proposer work
 remains outside this integration. This is local qualification, not a push,
 release or automatic PR merge.
-The current inventory is **667 executable sources / 267,010 lines**:
-116 live-core / 35,550 and 551 claim-scoped / 231,460. The thirteen added
+The current inventory is **667 executable sources / 266,962 lines**:
+116 live-core / 35,550 and 551 claim-scoped / 231,412. The thirteen added
 lattice sources account for this integration's increase, not a reversal of
 the retained theory cuts. The [previous integration review](docs/reports/remote-main-integration-review-2026-09-07.md)
 records PR 31's distinct qualification boundary.
@@ -68,40 +68,48 @@ The watcher accepts ordinary terminal JSON alongside strictly checked
 operational events. None of these changes adds a schema, cross-process cache,
 partial-state resume or completed-data lock.
 
-Dependent-R receipt and full artifact assembly now have one owner in
+Dependent-R receipt and full artifact assembly have one owner in
 `BraidedChildExecution`, used directly by standalone, one-shot batch and
 persistent callers. Their snapshots, runtime/route flags, parent joins and
 native kernel validation remain distinct. The duplicate batch assembler is
-removed, including its forwarding call sites. Production contracts by 53
-lines; 38 focused test lines make this a net 15-line cut, not completion of
-whole-repository contraction. No mathematical kernel or historical schema
-changes. All 57 old/new complete receipt/artifact comparisons pass on synthetic
-kernel states; the retained C2 parent reopens without process launch or changed
-files. Complete standalone, persistent, one-shot F/R, rank-3/4 and whole-ring
-resume controls pass in 75.96, 66.20, 316.02, 28.53 and 7.67 seconds,
-respectively, with zero swaps and peak RSS below 1.88 GB. The final explicit
-reference validation also passes the complete standalone consumer in 80.43
-seconds and all 57 assembly differentials. Qualification is retained in
-`child-result-owner-gFDYzH`; the cut is committed as `e2eafde8`.
+removed. Complete consumers, all 57 synthetic result/artifact comparisons,
+historical C2 reading and frozen G0/G1 qualify `e2eafde8`; details remain in
+`child-result-owner-gFDYzH` and the ledger.
 
-Frozen ordinary G0/G1 passes on `e2eafde8` in 283.16 seconds, peak RSS
-3,108,896,768 bytes, zero swaps. Actual monitoring then exposed double pacing
-in the general equation producers: their 15-minute events lacked the existing
-already-paced hint, so outer backoff discarded observations 5 and 7 in a
-two-hour fake-clock control. `70784ec4` marks only genuinely timed observations;
-untimed first-block throttling and the serialized schema remain. The new tests
-fail in both old producers, then all 700 verifier/progress assertions pass in
-39.22 seconds, peak RSS 2,012,282,880 bytes, zero swaps. Predicates, arithmetic
-and completion counts are unchanged. This fix adds one production line and
-38 regression lines; together with the assembly cut, the increment is a net
-increase of 24 executable lines. Final frozen G0/G1 on `70784ec4` passes in
-285.57 seconds, peak RSS 3,125,444,608 bytes, zero swaps. The qualification
-worker and watcher have ended; its clean temporary gate worktree is removed,
-with logs retained and source recoverable from the commit.
+General equation producers mark only genuinely timed observations with the
+existing already-paced hint. This removes the double backoff without changing
+untimed throttling, wire fields, predicates or arithmetic. The discriminating
+old/new controls, all 700 verifier/progress assertions and final G0/G1 qualify
+`70784ec4`; its frozen gate passes in 285.57 seconds, peak RSS 3,125,444,608
+bytes, zero swaps. This fix does not hot-patch the active science copy.
+
+At `bfd84c6c`, complete scalar/matrix C7 result assembly belongs to the existing
+pair owner, using the existing `ReceiptEvidence` container. The duplicate pair
+container and matrix assembler are removed. Both exact kernels, outcome
+mappings, proposition/route profiles and snapshots remain distinct. Shared
+bytes carry no pair authority: handoff still checks the exact pair, full
+parent/family membership and actual kernel. No new file, schema, forwarding
+wrapper, live-to-flat dependency or completed-data lock is introduced.
+Production removes 93 lines; 45 regression lines leave a net 48-line cut,
+not completion of whole-repository contraction.
+Complete scalar, matrix and pair/partition/archive controls pass in 14.51,
+94.60 and 171.83 seconds. Ten complete result assemblies on observed kernels
+and 18 synthetic nonterminal assemblies agree byte-for-byte with the
+predecessor. This is assembly qualification, not independent mathematics.
+The historical C2 proof reopens without process launch and all 26 proof files
+remain unchanged. Combined controls take 282.14 seconds, peak RSS
+2,136,424,448 bytes, zero swaps, in `pair-evidence-cut-rNjl4G`.
+Actual retained equivalent and distinct pairs give identical historical/direct
+handoffs. The mixed public/historical Z5 partition reopens without algebra or
+current-source access; all 194 retained files are unchanged. The full historical
+check takes 78.47 seconds, peak RSS 1,910,276,096 bytes, zero swaps. Final frozen
+G0/G1 passes on the same commit in 261.47 seconds, peak RSS 3,095,429,120 bytes,
+zero swaps. Its worker/watcher ended and clean temporary gate worktree is
+removed; logs remain and source is recoverable from the commit.
+
 Detailed prior cut, failure, timing and differential records remain in the
-[task ledger](tasks/ledger.jsonl);
-the live [architecture](docs/ARCHITECTURE.md) owns the resulting boundaries.
-The active science worktrees remain unchanged.
+[task ledger](tasks/ledger.jsonl); the live [architecture](docs/ARCHITECTURE.md)
+owns the resulting boundaries. The two active science worktrees remain unchanged.
 
 The category-to-lattice integration line has delivered the initial physical
 contract and its interpretation, using existing ED/DMRG work as consumers.
@@ -911,9 +919,12 @@ implementing a new arithmetic engine. All 576 arbitrary small-block values
 and inert-observer controls pass in 7.11 seconds, peak RSS 953,532,416 bytes,
 zero swaps. Target preparation returns all 229 exact images in 795.70 seconds;
 the complete 33,124-predicate baseline returns in 519.0081 seconds. Base-field
-simplification is active in the native maximal-order calculation. The original
-degree-96 presentation's defining polynomial is not integral monic; its
-coefficients have up to 54 decimal digits and input coordinates up to 389
+simplification is active in the native maximal-order calculation: local
+overorders progress through 3 and 5 to repeated extensions at 13. A one-second
+sample of that phase enters FLINT modular Hermite normal form and large-integer
+division; this is preparation cost, not pentagon arithmetic or a whole-run
+profile. The original degree-96 presentation's defining polynomial is not
+integral monic; its coefficients have up to 54 decimal digits and input coordinates up to 389
 digits. Complete before/after cost and any speedup remain unproved. This
 benchmark does not replace category verification.
 The run does not produce a Python verification receipt yet.

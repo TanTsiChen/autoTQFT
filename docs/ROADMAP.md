@@ -202,9 +202,13 @@ enumeration closure.
    historical reads, complete consumers and frozen G0/G1 qualify the cut.
    Snapshot profiles remain distinct because they describe different
    execution boundaries; similar dictionaries alone are
-   not a reason to merge them. Review the remaining shared receipt/evidence
-   containers and actual historical readers as a whole-consumer boundary,
-   not another helper migration, runtime wrapper or across-process cache.
+   not a reason to merge them. Scalar and matrix C7 now share complete pair
+   result assembly and the existing receipt/evidence container; their exact
+   kernels, outcome mappings and pair propositions remain distinct. Complete
+   output-byte comparisons, actual historical/direct pair handoffs, archived
+   partitions and frozen G0/G1 now qualify this cut. Next select a complete
+   redundant reader/producer cluster, rather than another byte-access helper
+   migration, runtime wrapper or across-process cache. Shared storage is not pair authority.
    Preserve conservative whole-ring reuse and historical artifact reading;
    neither partial algebra reuse nor re-running the solved R4 F-family is a
    contraction requirement. F-only and dependent-R scope remain distinct.

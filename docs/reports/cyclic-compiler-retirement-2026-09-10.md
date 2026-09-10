@@ -69,3 +69,41 @@ source/F correspondence and complex-linear tensor-equivalence domain are
 explicitly joined. The current cut neither implements that new theorem bridge
 nor changes any old C7 outcome. Its hypothesis and consumer qualification
 remain next, without rerunning the superseded unbounded algebra by default.
+
+The subsequent code/domain review makes that next step concrete. The strict
+source owner reconstructs the positive dimension and checks the complete
+source equations. The constructor checks unital star-endomorphism relations,
+all inclusion-family inner products and every emitted path coordinate. Those
+are useful Cuntz-domain premises; a generic positive pentagon receipt alone
+does not assert a compatible positive star structure. The theorem bridge must
+bind these premises to the actual complete F bytes, not merely a family label
+or old generation Boolean.
+
+For the retained source-10/source-7 inputs in `z5-source-bridge-No1hThD2`,
+`c_10 = -1`, while `c_7` is the first canonical root of `x^2+x+1`. Their exact
+inequality is already enough to separate the Corollary-5 source tuples;
+there is no need to solve a continuous gauge system to rediscover that source
+fact. The existing full-source and source/F byte checks remain necessary to
+apply it to the two actual categories. This is not a new external-table match.
+
+The receiving boundary is also explicit: the matrix-pair adapter currently
+accepts matrix-gauge or all-map exclusion proofs, not a Cuntz theorem proof.
+Do not relabel this reasoning as an executed C7 solve. Qualify the existing
+cyclic identity owner's complex-linear tensor-equivalence domain, bind each
+actual positive parent and complete source/F construction, then supply typed
+pair evidence to the existing selected-partition planner. Its ten-member
+denominator, within-class spanning proofs and between-anchor distinctness
+checks must all remain. Missing parents, wrong F/source joins and an unrelated
+positive category must reject. No new pair receipt or partition is produced
+by this review.
+
+The repository already has the public matrix-metric checker
+`Verify.verify_compatible_unitary_witness_v2`. It checks a complete positive
+Gram block for every fusion channel and exact associator isometry, and
+requires a separately verified parent before interpreting a pass as parent
+unitarizability. Reuse it to qualify the actual Z5 presentations (identity
+Gram matrices are the natural proposal in the Cuntz gauge); do not add a
+second unitarity checker. Its current matrix-isometry loop has no progress
+callback and uses QQBar arithmetic. Review complete-block cost and observation
+before extending that route to the known-heavy Z13/Z15 presentations. A failed
+metric remains rejection of that witness, not non-unitarizability.

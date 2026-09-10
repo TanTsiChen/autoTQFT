@@ -199,9 +199,14 @@ enumeration closure.
    pair to both complete positive parents, then close the selected ten-member
    partition. Exact source replay now gives three selected Corollary-5 orbits;
    the missing 10/7 pair is source-distinct and both complete F byte bridges
-   pass. Audit the C*-category theorem scope and actual proof/parent/inventory
-   joins before adapting that result, or justify the remaining generic C7
-   work. Do not silently widen the theorem's scope or restart old algebra.
+   pass. The [theorem-domain review](reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
+   identifies the required unitary, complex-linear category boundary. Reuse
+   the existing complete positive-Gram witness checker to qualify the actual
+   parents, then bind complete source/F, proof and inventory inputs before
+   typed pair/partition integration. Review its matrix-loop observation and
+   cost before larger inputs. This does not yet replace a C7 result; justify
+   any remaining generic solve rather than silently widening the theorem
+   or restarting old algebra.
    Admit independent work when its proof and resources are ready;
    it need not await generic R4 completion. Ten presentations are not ten
    categories, and interrupted partial algebra is not a resume unit.

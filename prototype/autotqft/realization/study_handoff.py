@@ -295,7 +295,8 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
     files = {"category.json": ("category", proposal["inputs"]["category.json"]),
              "brief.md": ("brief", COMPARISON_BRIEF.encode())}
     for e in proposal["manifest"]["files"]:
-        if e["kind"] in {"physical_interpretation", "reference", "research_policy"} and e["name"] not in REFERENCES:
+        if (e["kind"] == "research_policy" or
+                e["kind"] in {"physical_interpretation", "reference"} and e["name"] not in REFERENCES):
             files[e["name"]] = (e["kind"], proposal["inputs"][e["name"]])
     for name, raw in proposal["files"].items():
         files["proposal-" + name] = ("reference", raw)
@@ -312,6 +313,9 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
     files["handoff.json"] = ("reference", json_text(index).encode())
     for i, path in enumerate(reviews):
         files["review-%04d.json" % (i + 1)] = ("reference", Path(path).read_bytes())
+    for e in proposal["manifest"]["files"]:
+        if e["kind"] == "research_policy" and files.get(e["name"]) != (e["kind"], proposal["inputs"][e["name"]]):
+            raise ValueError("A comparison resource would overwrite the research policy.")
     return freeze_task(output, role="target_comparison", files=files)
 
 
@@ -398,13 +402,17 @@ def prepare_feedback_task(output, *, comparison_run):
     files["comparison.json"] = ("target_aware_analysis", assessment)
     repo = Path(__file__).resolve().parents[3]
     for name, path in REFERENCES.items():
-        files[name] = ("reference", (repo / path).read_bytes())
+        if name not in files or files[name][0] != "research_policy":
+            files[name] = ("reference", (repo / path).read_bytes())
     index = json.loads(inputs["handoff.json"])
     parent = {"origin": index["proposal"], "category_binding": index["category_binding"],
               "files": {name: {"name": "proposal-" + name, **binding(inputs["proposal-" + name])}
                         for name in ("model.json", "source.md", "record.json", "proposal.json")},
               "required_feedback": [index["numerical_resources"][index["numerical"]["analysis"]["resource"]]["name"], "comparison.json"]}
     files["predecessor.json"] = ("predecessor", json_text(parent).encode())
+    for e in manifest["files"]:
+        if e["kind"] == "research_policy" and files.get(e["name"]) != (e["kind"], inputs[e["name"]]):
+            raise ValueError("A feedback resource would overwrite the research policy.")
     return freeze_task(output, role="lattice_proposer", files=files)
 
 

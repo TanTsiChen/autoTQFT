@@ -223,7 +223,7 @@ def recall(params, session):
             "scope": "Lexical retrieval, not scientific validation, applicability or completeness of available literature."}
 
 
-@verb({"title": TEXT, "note": TEXT,
+@verb({"title": TEXT, "note": {**TEXT, "description": "Name of an existing Markdown draft, e.g. derivation.md; not note text or a resource path."},
        "claims": {"type": "array", "minItems": 1, "items": {
            "type": "object", "properties": {"id": TEXT, "statement": TEXT,
                "assumptions": {"type": "array", "items": TEXT}, "scope": TEXT},
@@ -455,7 +455,11 @@ def check(params, session):
        "predecessor": TEXT, "change_reason": TEXT},
       ("model", "source", "assembly_notes"))
 def propose(params, session):
-    """Freeze formula/model/notes as a proposal version, retaining invalid definitions and their feedback."""
+    """Freeze formula/model/notes and return their exact read identifiers.
+
+    read_resources are tool identifiers; artifact is an archive-relative path.
+    Invalid definitions and their feedback remain retained.
+    """
     model_bytes = session._draft(params["model"])
     source_ref = session.predecessor and session.predecessor["source_resource"]
     source_bytes = (session.resources[source_ref] if params.get("predecessor") == "previous"
@@ -498,7 +502,9 @@ def propose(params, session):
         record["research"] = deepcopy(session.ledger["research"])
     session._store(prefix + "record.json", json_text(record).encode("utf-8"))
     session.ledger["revisions"].append(deepcopy(record))
-    return record
+    names = [prefix + name for name in ("record.json", "model.json", "source.md", "model.md", "proposal.json")]
+    return {**record, "read_resources": [construction_research.reference(name, session.resources)
+            for name in names if name in session.resources]}
 
 
 @verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "stop"]},

@@ -70,7 +70,8 @@ numerical quality and phase evidence have separate authorities.
    revision names its predecessor and explains its changes. When retaining the
    previous source formula unchanged, use its described `source_resource` as
    `source` with `predecessor = previous`; this preserves the exact source bytes.
-   Read its record;
+   Use the returned `read_resources` identifiers to read its record and files;
+   `artifact` is an archive path, not a `read` identifier.
    model validity does not establish Hermiticity, a gap or a TQFT realization.
 6. Use `respond` to bind a reasoned revise/continue/stop decision to frozen
    definition feedback, independent proposal checks, original numerical feedback

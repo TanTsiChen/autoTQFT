@@ -23,14 +23,14 @@ ROOT = Path(__file__).resolve().parents[3]
 CATEGORY = {"fixture": "category transport only; public-reader join mocked"}
 
 
-def setup_fixture(root, *, literature_access=None):
+def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
     """Create real proposal and numerical records using their existing writers."""
     root = Path(root)
     files = {"category.json": ("category", json_text(CATEGORY).encode()),
              "brief.md": ("brief", b"A scoped interface control."),
              "interpretation.json": ("physical_interpretation", b'{"fixture":"conditional target data"}')}
     if literature_access is not None:
-        files["access.json"] = ("research_policy", json_text({"literature_access": literature_access}).encode())
+        files[policy_name] = ("research_policy", json_text({"literature_access": literature_access}).encode())
     freeze_task(root / "proposal-input", role="lattice_proposer", files=files)
     author = Worker(root / "proposal", "lattice-proposal", lattice_task=root / "proposal-input")
     model = (ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
@@ -83,7 +83,8 @@ class StudyHandoffTest(unittest.TestCase):
 
     def test_comparison_feedback_keeps_research_policy_outside_numerical_inputs(self):
         root = self.root / "closed"
-        setup_fixture(root, literature_access="disabled")
+        # The active kind determines permission even when its name was once a reference.
+        setup_fixture(root, literature_access="disabled", policy_name="authoring.md")
         handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
             revision="r0001", category_root=self.root / "category", numerical_run=root / "numerical")
         comparison = Worker(root / "comparison", "target-comparison", comparison_task=root / "comparison-input")
@@ -96,6 +97,14 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertNotIn(b'literature_access', path.read_bytes())
         self.assertEqual((root / "numerical/numerical/inputs/model.json").read_bytes(),
                          (self.root / "numerical/numerical/inputs/model.json").read_bytes())
+
+    def test_policy_collision_is_refused_before_comparison_inputs_are_written(self):
+        root = self.root / "collision"
+        setup_fixture(root, literature_access="disabled", policy_name="handoff.json")
+        with self.assertRaisesRegex(ValueError, "overwrite the research policy"):
+            handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
+                revision="r0001", category_root=self.root / "category", numerical_run=root / "numerical")
+        self.assertFalse((root / "comparison-input").exists())
 
     def test_complete_join_comparison_and_old_candidate_response_preserve_upstream(self):
         before = self.snapshot()

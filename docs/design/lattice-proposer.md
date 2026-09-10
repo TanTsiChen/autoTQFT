@@ -280,6 +280,13 @@ the relevant proposal/check or model/study correspondence;
 resource labels and byte bindings alone neither qualify the numerical method
 nor establish target blindness.
 
+`propose` returns bound `read_resources` for the files it actually retained;
+its historical `artifact` field remains an archive-relative path. This lookup
+metadata does not change the stored proposal record. `principle.note` names an
+existing Markdown draft, rather than containing the note text. Feedback keeps
+the active research policy by kind and refuses a generated-resource collision
+before writing a task; adding standard authoring references cannot replace it.
+
 `check` reuses the authoritative v2 interpreter and renderer. `propose` reuses
 `prepare_proposal`; source fidelity, physical constraints, mechanisms and phase
 assessment remain explicit separate checks. A mechanically valid, incorrectly

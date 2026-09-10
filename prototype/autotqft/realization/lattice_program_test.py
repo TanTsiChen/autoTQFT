@@ -147,6 +147,15 @@ class LatticeProgramTest(unittest.TestCase):
                          predecessor=bad["revision"], change_reason="Repair the definition format.")
         self.assertEqual(good["status"], "definition_valid_proposal")
         self.assertEqual(good["phase_assessment"], "not_assessed")
+        for result, expected in [(bad, 3), (good, 5)]:
+            self.assertEqual(len(result["read_resources"]), expected)
+            for ref in result["read_resources"]:
+                read = self.call("read", resource=ref["resource"])
+                self.assertEqual({k: read[k] for k in ("sha256", "byte_count")},
+                                 {k: ref[k] for k in ("sha256", "byte_count")})
+            stored = json.loads(self.call("read", resource=result["read_resources"][0]["resource"])["text"])
+            self.assertEqual(stored, {key: value for key, value in result.items()
+                                     if key not in {"read_resources", "authority"}})
         original = self.call("read", resource="revisions/r0001/model.json")["text"]
         self.assertEqual(json.loads(original)["format"], "not-lattice-v2")
         self.write("model.json", "{}")

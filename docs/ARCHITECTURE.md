@@ -1016,6 +1016,9 @@ The Cuntz constructor has one rho coefficient formula over ordinary QQBar or
 checked paired arithmetic. Complete source parameters are matched once;
 source and derived images are still checked exactly. Coordinate checks use
 the shared exact image-equality predicate, including relative towers.
+The invariant-artifact bridge supplies the selected base or extension embedding
+to that predicate; it has no separate QQBar reconstruction/equality loop for
+genuine extension coordinates.
 The T-image formula combines its low-degree phases before touching each
 fixed radical or b coefficient. A per-construction product table reuses only
 an equal (factor index, exact phase) pair; paired arithmetic also checks the

@@ -52,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **691 executable sources / 272,284 lines**:
-143 live-core / 44,788 lines and 548 claim-scoped / 227,496 lines.
+The current source inventory is **691 executable sources / 272,274 lines**:
+143 live-core / 44,778 lines and 548 claim-scoped / 227,496 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -910,15 +910,27 @@ One representative's frozen complete constructor targets **341 N / 118,101 F /
 no R**, with one passive watcher. It is in derived rho-image propagation.
 The repeated phase/b products are the selected measured hotspot; the new
 bounded comparison retains all rho images, literal T terms, conjugates and
-derived image checks. All 34 images return in 1,356.97 seconds, but exact
-derived replay over 391 values remains slow and the final literal comparison
-is not yet complete. Complete cyclic/noncyclic differential controls and
-the ordinary gate pass. This does not hot-patch the running constructor or
-supply a whole-path speedup or category verdict. See the
+derived image checks. The first optimized run returns all 34 images in
+1,356.97 seconds, then is stopped after 317 of 391 expensive derived checks
+after a shared equality alternative passes focused controls. Its logs remain;
+it is not a completed operator comparison. A fresh fixed-copy run combines both
+changes and retains the entire comparison. Complete cyclic/noncyclic
+differentials qualify the product change; no running constructor is hot-patched
+and no whole-path speedup or category verdict follows. See the
 [current qualification](docs/reports/rho-phase-products-and-z2z8-source-qualification-2026-09-11.md),
 [source input](docs/reports/source-coordinate-input-and-a1-reader-contraction-2026-09-11.md),
 [norm reuse](docs/reports/cyclic-norm-rowspace-reuse-2026-09-11.md) and
 [admission audit](docs/reports/source-question-admission-audit-2026-09-11.md).
+
+A [bridge contraction](docs/reports/shared-extension-image-replay-2026-09-11.md)
+now uses the existing shared exact-image predicate for genuine extension
+coordinates too, removing ten live-core lines. One actual T coefficient checks
+in 0.59 seconds versus 190.56 seconds through the former reconstruction;
+false values still reject. Complete construction preserves all four actual
+Z2 x Z8 output files; the whole public-consumer and ordinary-gate checks pass.
+Current-main retained V4, Z4 x Z4 and Z15 reads preserve every original file
+without processes. The qualification worker and watcher have ended. The
+separate whole-rho comparison is still running; no whole-Z17 speedup follows.
 
 #### Retained performance decisions
 

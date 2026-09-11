@@ -802,24 +802,14 @@ function _relative_coefficient_image(invariants, progress; base_home=nothing)
         coordinates[value] = field(coordinates[value])
     end
     coordinates[sqrt_delta] = generator
+    embedding_root = field === base ? home.embedding_root :
+        (base=home.embedding_root, generator=sqrt_delta)
     image_equals = function(value, expected)
         parent(value) === field || error("coefficient image is in another field")
-        field === base && return CoefficientFields.embedded_value_equals(
-            base, home.embedding_root, value, expected)
-        # Source and many derived coordinates lie in the base field. Check
-        # their exact image directly instead of constructing a high-degree
-        # QQBar value merely to compare it with an already known one.
-        if all(power -> iszero(Nemo.coeff(value, power)), 1:(Nemo.degree(field) - 1))
-            return CoefficientFields.embedded_value_equals(
-                base, home.embedding_root, Nemo.coeff(value, 0), expected)
-        end
-        # Genuine extension coordinates retain full exact evaluation.
-        result = Cuntz.Q(0)
-        for power in (Nemo.degree(field) - 1):-1:0
-            result = result * sqrt_delta + CoefficientFields.embedded_value(
-                base, home.embedding_root, Nemo.coeff(value, power))
-        end
-        result == expected
+        # The shared predicate proves the exact embedded image, including
+        # genuine extension coordinates, without constructing that QQBar
+        # value again merely to compare it with an existing exact value.
+        CoefficientFields.embedded_value_equals(field, embedding_root, value, expected)
     end
     Cuntz._rho_coefficient_image(invariants, coordinates, image_equals; progress=progress)
 end

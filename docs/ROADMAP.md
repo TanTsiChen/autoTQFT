@@ -248,10 +248,12 @@ correctness, completeness and safe memory growth remain prerequisites.
 The immediate broader-input delivery is the selected Z2 x Z8 complete endpoint,
 including the two exact-arithmetic correctness repairs, general verification
 and retained public reads. In parallel, close the bounded actual Z17 rho
-comparison before deciding its next performance experiment. Its measured
-derived-coefficient replay cost is separate from T-image product reuse; neither
-stage may skip exact checks. Do not restart a full constructor merely to test
-another local arithmetic change. The running original remains frozen.
+comparison; the bridge's reuse of shared exact image equality is qualified on
+complete outputs and affected consumers. Its derived-coefficient replay cost is separate
+from T-image product reuse; neither stage may skip exact checks. A successful
+single-coefficient comparison is not whole-operator qualification. Do not
+restart a full constructor merely to test another local arithmetic change.
+The running original remains frozen.
 
 Positive source acceptance checks every original predicate and need not wait
 for exhaustive source-ideal coverage. Conversely, proposed reduction failures

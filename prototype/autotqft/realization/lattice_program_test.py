@@ -183,15 +183,22 @@ class LatticeProgramTest(unittest.TestCase):
     def test_generated_model_can_be_checked_and_submitted_without_retyping(self):
         raw = EXAMPLE.read_bytes()
         self.write("seed.json", raw.decode())
-        self.write("generate.txt", "import os\nfrom pathlib import Path\n"
+        code = self.write("generate.txt", "import os\nfrom pathlib import Path\n"
                    "out = Path(os.environ['RESEARCH_OUTPUT'])\n"
                    "(out / 'model.json').write_bytes(Path('seed.json').read_bytes())\n"
                    "(out / 'source.md').write_text('Transport fixture; source fidelity unresolved.\\n')\n"
                    "(out / 'invalid.json').write_text('{}\\n')\n")
-        calculation = self.call("calculate", code="generate.txt",
+        calculation = self.call("calculate", code=code["resource"],
             inputs=[{"name": "seed.json", "resource": "drafts/seed.json"}],
             outputs=["model.json", "source.md", "invalid.json"])
         self.assertEqual(calculation["status"], "completed")
+        self.assertEqual(calculation["code_binding"], {k: code[k] for k in ("sha256", "byte_count")})
+        before = len(self.worker.lattice_session.ledger["research"])
+        for key in ("../generate.txt", "drafts/../generate.txt", "drafts/drafts/generate.txt",
+                    "/generate.txt", "inputs/category.json"):
+            with self.subTest(code=key), self.assertRaises(WorkerRefused):
+                self.call("calculate", code=key)
+        self.assertEqual(len(self.worker.lattice_session.ledger["research"]), before)
         prefix = calculation["resource"].rsplit("/", 1)[0] + "/"
         model_ref, source_ref = prefix + "output-model.json", prefix + "output-source.md"
         self.write("seed.json", "{}")

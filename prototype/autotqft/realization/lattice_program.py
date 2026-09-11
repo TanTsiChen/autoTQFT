@@ -370,7 +370,7 @@ def fetch(params, session):
     return session.record_research("literature_fetch", result, files)
 
 
-@verb({"code": {**TEXT, "description": "Name of a .txt draft containing Python diagnostic code."},
+@verb({"code": {**TEXT, "description": "Python draft name or the drafts/NAME resource returned by write."},
        "inputs": {"type": "array", "maxItems": 16,
                   "items": {"type": "object", "properties": {"name": TEXT, "resource": TEXT},
                             "required": ["name", "resource"], "additionalProperties": False},
@@ -380,7 +380,7 @@ def fetch(params, session):
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
     """Run confined Python with NumPy/SymPy when installed. No network, child processes or host files; retain diagnostic outputs and nonresults."""
-    code = session._draft(params["code"])
+    code = session._draft(params["code"].removeprefix("drafts/"))
     supplied = {}
     refs = []
     for item in params.get("inputs", []):

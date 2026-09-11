@@ -176,7 +176,7 @@ def write(params, session):
     return {"resource": "drafts/" + name, **binding(raw)}
 
 
-@verb({"code": TEXT, "inputs": {"type": "array", "maxItems": 16, "items": {
+@verb({"code": {**TEXT, "description": "Python draft name or the drafts/NAME resource returned by write."}, "inputs": {"type": "array", "maxItems": 16, "items": {
     "type": "object", "properties": {"name": TEXT, "resource": TEXT},
     "required": ["name", "resource"], "additionalProperties": False}},
     "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT},
@@ -184,7 +184,7 @@ def write(params, session):
 def calculate(params, session):
     """Execute a Python draft with explicit copied inputs; retain outputs, failures and costs."""
     session.mutable()
-    code = session.drafts[artifact_name(params["code"])]
+    code = session.drafts[artifact_name(params["code"].removeprefix("drafts/"))]
     inputs, refs = {}, []
     for item in params.get("inputs", []):
         name = artifact_name(item["name"])

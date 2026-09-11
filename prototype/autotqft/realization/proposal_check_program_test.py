@@ -102,9 +102,10 @@ class CheckRoleTest(unittest.TestCase):
         if not lattice_research.execution_capability()['available']:
             self.skipTest('Qualified confined backend unavailable')
         self.draft('input.json', '{"n":7}')
-        self.draft('check.txt', 'import json\nprint(json.load(open("case.json"))["n"]**2)')
-        out = self.call('calculate', code='check.txt', inputs=[{'name': 'case.json', 'resource': 'drafts/input.json'}])
+        code = self.draft('check.txt', 'import json\nprint(json.load(open("case.json"))["n"]**2)')
+        out = self.call('calculate', code=code['resource'], inputs=[{'name': 'case.json', 'resource': 'drafts/input.json'}])
         self.assertEqual(out['status'], 'completed')
+        self.assertEqual(out['code_binding'], {k: code[k] for k in ('sha256', 'byte_count')})
         ref = next(r for r in out['files'] if r['resource'].endswith('/stdout.txt'))
         self.assertEqual(self.call('read', resource=ref['resource'])['text'].strip(), '49')
         self.assertEqual(out['input_bindings'][0]['sha256'], binding(b'{"n":7}')['sha256'])
@@ -114,6 +115,10 @@ class CheckRoleTest(unittest.TestCase):
         self.assertNotEqual(denied['status'], 'completed')
         self.assertNotIn(b'outside-canary', b''.join(self.worker.check_session.resources[r['resource']] for r in denied['files']))
         before = len(self.worker.check_session.ledger['calculations'])
+        for key in ('../check.txt', 'drafts/../check.txt', 'drafts/drafts/check.txt',
+                    '/check.txt', 'inputs/method.txt'):
+            with self.subTest(code=key), self.assertRaises(WorkerRefused):
+                self.call('calculate', code=key)
         with self.assertRaises(WorkerRefused):
             self.call('calculate', code='check.txt', inputs=[{'name': 'same.txt', 'resource': 'inputs/method.txt'},
                                                            {'name': 'SAME.txt', 'resource': 'inputs/method.txt'}])

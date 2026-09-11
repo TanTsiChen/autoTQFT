@@ -101,9 +101,8 @@
       "semantic_class": "scientific_window",
       "status": "active",
       "summary": "The first explicit category-coordinate based-ring manifest selects every categorical rank 1--7 at fusion_multiplicity_window_max=1. It claims all based rings only inside those coordinates after every rank campaign passes durable cover and fresh replay; it claims neither all categorifications nor any unlisted rank or larger multiplicity. The endpoint values are not capability or permanent scientific boundaries.",
-      "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 was generated and freshly replayed from clean snapshot 703d0b8608b08839d2ce7e5361ae7e9d735d7d1f, with 1/2/4/10/16/39/43 accepted rings and a 115-ring REPLAYED_FINITE_WINDOW_EXHAUSTION release. The release-only single writer has promoted all seven rings@v2 files and published the exact category-l0-canon@v1 set manifest last. Product intake and the strict braided campaign now require the fully validated release-bound canon and have no historical rings@v1 fallback",
+      "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 was generated and freshly replayed from clean snapshot 703d0b8608b08839d2ce7e5361ae7e9d735d7d1f, with 1/2/4/10/16/39/43 accepted rings and a 115-ring REPLAYED_FINITE_WINDOW_EXHAUSTION release. The release-only single writer has promoted all seven rings@v2 files and published the exact category-l0-canon@v1 set manifest last. Maintained canon readers require the fully validated release-bound canon with no historical rings@v1 fallback. The fixed product-intake and sixteen-ring launch producers are retired; neither their removal nor this based-ring release activates a product or establishes category coverage.",
       "locations": [
-        "prototype/production_specs.py",
         "prototype/jl/enum_rings.jl",
         "prototype/jl/src/L0Exhaustion.jl",
         "prototype/jl/l0_exhaustion_campaign.jl",
@@ -119,14 +118,6 @@
         "PROJECT_CONTINUITY.md"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/production_specs.py",
-          "token": "--categorical-rank-window-max"
-        },
-        {
-          "path": "prototype/production_specs.py",
-          "token": "range(1, categorical_rank_window_max + 1)"
-        },
         {
           "path": "prototype/jl/enum_rings.jl",
           "token": "lo, hi = parse.(Int, split(get(ARGS, 1, \"1-4\"), \"-\"))"

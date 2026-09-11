@@ -106,3 +106,61 @@ question. Exact source acceptance, complete N/F construction and the
 independent category verifier remain required before any positive category
 terminal. Do not restart closed Z13/Z15 or solved R4_005 work to populate
 another experiment.
+
+## Selected Z17 full-source quotient audit
+
+The follow-up starts from `fa6966e0`, with only the experimental odd-target
+guard extended in the fixed copies. The selected branch is p1-q16-c1. All
+341 original residuals, their coefficient conjugates and all 16 norms with
+their five coordinate multiples give 778 inputs; exact zero removal and
+nonzero constant normalization give a 363-by-56 coefficient matrix. No source
+equation or coordinate-zero stratum is dropped.
+
+The first dense RREF call is substantially more expensive than target
+generation. A one-second read-only stack sample observes active FLINT
+number-field multiplication, integer-polynomial reduction and gcd work;
+it is not a full runtime profile or proof of a hang. The actual dependency
+dispatch uses AbstractAlgebra's dense LU-based RREF. The public Hecke sparse
+RREF provides a separate row-ordering/elimination experiment using the same
+field and matrix, not a new repository solver. Eighteen small controls over
+QQ, a nonrational cyclotomic field and the actual Z17 relative field agree
+exactly with dense RREF and preserve their input matrices.
+
+The dense first RREF eventually returns in 1,153.629 seconds with rank 54,
+19 degree-at-most-two rows and four linear rows. That elapsed-time diagnostic
+is stopped during the subsequent original-row certificate stage: 1,311.85
+seconds total, peak RSS 4,700,176,384 B, zero swaps. Its logs remain; neither
+the complete quotient nor a source/category solution returned. The sparse
+first RREF takes 32.333 seconds with the same rank/degree counts; its original-
+row certificate is still running. The full exact reduced matrices have not
+been separately compared, so this is not a qualified whole-path speedup.
+
+A second fixed sparse probe separates positive source proposal from exhaustive
+source coverage. It proposes a real affine five-to-one-coordinate reduction
+and one quadratic, then replays all 778 inputs and checks exact real roots.
+It does not wait for the other probe's forward-containment certificate: a
+positive source must satisfy every original predicate, but need not classify
+every possible source solution first. Without that certificate, a failed or
+rootless proposed system cannot prove nonexistence of the original branch.
+The positive-source probe completes all 13 controls in a 213.82-second process,
+peak RSS 2,364,211,200 B, zero swaps. All 778 remainders vanish, and the exact
+discriminant is positive: the proposed quadratic has two distinct real roots.
+This proves positive source solutions through the fully replayed real affine
+map, not source-ideal equality or a branch census. Its worker and watcher have
+ended. It has not yet materialized canonical source inputs or complete F.
+
+Work key `theory-source-and-cut-mua1x9mJ` retains the fixed sources and logs.
+The certificate probe remains active. A follow-up reuses the finished proposal
+probe's unchanged fixed source to materialize both complete exact inputs and
+exercise the existing strict artifact writer/reopen boundary with proposed
+field coordinates. Its small nested-field preflight passes; its full result
+is pending. Each actual worker has one passive watcher. Complete F construction,
+public category verification and scoped identity remain later obligations.
+No new main-domain support, model allocation or category result is implied.
+
+The literature check is scoped: [Evans--Gannon, Proposition 6 and Table 2](https://arxiv.org/pdf/1208.1500v1)
+give the explicit cyclic classification through n=13, not Z17. [Izumi's
+classification framework](https://arxiv.org/abs/1512.04288) reduces the
+irrational-dimension case to explicit polynomial equations; that statement
+does not solve every such system. This is not an exhaustive literature/DB
+novelty audit, and absence from those tables is not novelty evidence.

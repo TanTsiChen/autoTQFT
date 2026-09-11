@@ -272,8 +272,16 @@ correctness, completeness and safe memory growth remain prerequisites.
 
 The [Z17 preflight](reports/cyclic-norm-rowspace-reuse-2026-09-11.md) is a candidate
 for the next scientific audit, not a qualified new constructor or a scheduled
-LLM trial. Assess a complete source quotient/completion question on a surviving
-orbit while retaining all 341 original equations. Specify allowed proposal
+LLM trial. Assess a complete source proposal/completion question on a surviving
+orbit while retaining all 341 original equations. Positive exact source
+acceptance need not wait for exhaustive source-ideal coverage: validate every
+original predicate on the proposed source, and keep coverage certificates
+separate. Failure of an uncertified proposed reduction cannot exclude the
+whole original branch. The selected one-variable quadratic has two exact real
+roots and passes all-original-input replay; strict source artifact acceptance
+and the separate original-row certificate remain under test. This is not a
+complete category or a reason to allocate model trials over known roots.
+Specify allowed proposal
 coordinates, the deterministic baseline and the full category verification
 path before allocating model calls. If that baseline closes the selected
 question, do not recast another run over it as an unsaturated model experiment.

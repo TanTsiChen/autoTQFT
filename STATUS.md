@@ -52,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **693 executable sources / 272,986 lines**:
-143 live-core / 44,519 lines and 550 claim-scoped / 228,467 lines.
+The current source inventory is **691 executable sources / 272,369 lines**:
+143 live-core / 44,519 lines and 548 claim-scoped / 227,850 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -107,84 +107,38 @@ them with wrappers:
 | Retired producer cluster | Executables removed | Net source lines removed |
 | --- | ---: | ---: |
 | Fixed GAP plan/observation | 2 | 760 |
-| Old category-v2 evidence/membership | 1 | 341 |
-| Cyclic survivor compiler | 3 | 782 |
-| Cyclic inventory, fixed evaluation and fixed proposal/calibration | 9 | 2,256 |
-| Fixed A1 level-one cross-path producer | 0 | 333 |
-| Fixed A1 levels-one-to-four family producer | 0 | 242 |
+| [Old category-v2 evidence/membership](docs/reports/category-v2-producer-retirement-and-z5-source-bridge-2026-09-10.md) | 1 | 341 |
+| [Cyclic survivor compiler](docs/reports/cyclic-compiler-retirement-2026-09-10.md) | 3 | 782 |
+| [Cyclic inventory, fixed evaluation and fixed proposal/calibration](docs/reports/cyclic-inventory-retirement-2026-09-10.md) | 9 | 2,256 |
+| [Fixed A1 level-one cross-path producer](docs/reports/a1-crosspath-producer-retirement-2026-09-10.md) | 0 | 333 |
+| [Fixed A1 levels-one-to-four family producer](docs/reports/a1-crosspath-producer-retirement-2026-09-10.md) | 0 | 242 |
 | Fixed numerical Z14 survivor producer/summary | 0 | 145 |
-| Standalone relative-coefficient-home experiment | 2 | 240 |
-| Obsolete five-mode C4 offline profiler | 1 | 1,271 |
-| Unused scalar-cost and timing diagnostics | 3 | 451 |
-| Inactive native/debug KB transaction and its exclusive test/glue | 1 | 2,416 |
-| Obsolete fixed sixteen-ring braided launcher and report producer | 0 | 386 |
+| [Standalone relative-coefficient-home experiment](docs/reports/cyclic-compiler-retirement-2026-09-10.md#standalone-relative-field-experiment-retirement) | 2 | 240 |
+| [Obsolete five-mode C4 offline profiler](docs/reports/z15-coefficient-transport-and-c4-retirement-2026-09-10.md#whole-consumer-c4-cut) | 1 | 1,271 |
+| [Unused scalar-cost and timing diagnostics](docs/reports/unused-theory-diagnostics-retirement-2026-09-10.md) | 3 | 451 |
+| [Inactive native/debug KB transaction and its exclusive test/glue](docs/reports/inactive-native-kb-writer-retirement-2026-09-11.md) | 1 | 2,416 |
+| [Obsolete fixed sixteen-ring braided launcher and report producer](docs/reports/fixed-braided-campaign-retirement-2026-09-11.md) | 0 | 386 |
+| Inactive fixed product-intake generator/validator and exclusive test | 2 | 617 |
 
-The [fixed braided cut](docs/reports/fixed-braided-campaign-retirement-2026-09-11.md)
-preserves all 18 reader/replay function bodies and the actual complete A1,
-rank-one and causal-origin consumers. All 680 files in three historical
-partial attempts remain unchanged; no complete sixteen-ring result is inferred.
-The old replay environment now scrubs the overlooked exact-prefix probe.
-Stale launcher registry references are removed without conflating a complete
-supplied category witness with enumerative coverage. Final frozen G0/G1 passes
-in 281.25 seconds, peak RSS 2,894,446,592 B, zero swaps. The separate norm
-kernel/control improvement adds 33 required source lines; this increment's
-net executable-source cut is 353 lines, not a claim to meet the P1-R ceilings.
+The [inactive product-intake cut](docs/reports/inactive-product-intake-retirement-2026-09-11.md)
+removes a whole unused startup contract without a replacement wrapper. All 115
+complete N-only input byte strings, 120 historical files and actual canon
+readers remain unchanged. Discovery, boundary, native canon and complete
+rank-one F/R solve/independent replay pass before and after. Product activation
+remains blocked; based-ring coverage is not category coverage. Final frozen
+G0/G1 passes in 282.69 seconds, peak RSS 2,896,232,448 B, zero swaps. Both
+qualification workers and their passive watchers have ended.
 
-The [native KB cut](docs/reports/inactive-native-kb-writer-retirement-2026-09-11.md)
-preserves public no-write behavior, actual historical readers and the complete
-Ising scientific consumer. All four exact F outputs and all six pairwise
-identity decisions agree; the current public path includes independent C6.
-All 5,543 own-canon derived files remain byte-identical, including complete
-negative-assertion separation. Focused controls and frozen G0/G1 pass. The
-Ising consumer takes 94.964 s versus 114.985 s before the cut; this bounded
-observation is not a general search speedup. Its worker and watcher have ended.
-
-The [unused diagnostic cut](docs/reports/unused-theory-diagnostics-retirement-2026-09-10.md)
-removes only producers without maintained consumers and the exclusive scalar
-profiler test. Original rank-four/rank-five diagnostic controls pass; all 694
-remaining executable sources match the fixed candidate, and all 80 tracked
-ring/fixture files are unchanged. Actual category mathematics, retained-result
-readers and long-stage progress remain. Frozen G0/G1 passes in 266.07 seconds,
-peak RSS 2,890,792,960 B, zero swaps; worker and watcher have ended. No wrapper
-replaces the removed code.
-
-The [C4 profiler cut](docs/reports/z15-coefficient-transport-and-c4-retirement-2026-09-10.md#whole-consumer-c4-cut)
-preserves all actual proof readers and mathematical kernels. Five historical
-slice/strata proofs replay identically before and after; raw profiles remain
-non-witnesses. All original inputs, current C4 controls and ordinary G0/G1
-pass. No new launcher replaces the retired producer. With the required tower
-arithmetic and tests, this increment contracts by one source / 1,129 lines net.
-
-The [relative-field cut](docs/reports/cyclic-compiler-retirement-2026-09-10.md#standalone-relative-field-experiment-retirement)
-retains the general field mathematics and actual non-default C7 path. Its
-necessary full coefficient reconstruction and factor-progress controls now
-belong to the existing parent-receipt test; 151 matrix and 93 parent/field
-controls pass. The separate source/parent verification boundary adds two
-necessary live files and 241 lines including tests. Combined size is therefore
-one line larger with no file-count change, not a whole-repository contraction.
-
-The [compiler comparison](docs/reports/cyclic-compiler-retirement-2026-09-10.md)
-reproduces all ten complete Z5 N/F presentations byte-for-byte.
-The [historical-reader comparison](docs/reports/cyclic-inventory-retirement-2026-09-10.md)
-retains all 48 original slots, 25 misses, 23 exact occurrences, ten source
-groups and ten complete positive parents, with original bytes unchanged.
-The latest plan/proposal cut retains all 15 validation/reader function bodies,
-the current 27-function evaluation reader, common mathematics and whole-ring
-recovery. Focused controls and ordinary G0/G1 pass; the fixed test worker and
-watcher have ended. Detailed costs and failure controls stay in the report.
-
-The [A1 cross-path cut](docs/reports/a1-crosspath-producer-retirement-2026-09-10.md)
-removes ten fixed production helpers and retains all 25 reader/comparison
-function bodies. Both old and freshly produced complete N-only-ring results
-retain two F classes, four F/R classes and one A1 match; the full comparison
-bytes agree. Recorded reads forbid fresh category algebra, tampered source
-bytes reject, and all evidence bytes remain unchanged. The affected origin
-consumer and ordinary G0/G1 pass. The separate levels-one-to-four producer cut
-also passes all complete artifact/family comparisons, retained-reader,
-cross-path, origin and G0/G1 controls. Its 17 reader/replay bodies and the
-level-five no-cap control remain. Both A1 cuts are qualified, with their
-workers/watchers ended. Z15 native qualification is also complete, as reported
-in the scientific section below; its necessary arithmetic is not a code cut.
+The linked comparisons retain complete current consumers, independent checks
+and unchanged historical bytes, including all 48 cyclic slots, ten complete
+Z5 parents, actual A1 families, C4 slice/strata proofs, non-default C7 field
+replay and 5,543 own-canon derived records. Misses, raw occurrences, duplicates,
+negative assertions and incomplete sixteen-ring attempts retain their original
+scope; none becomes a category, coverage theorem or current product admission.
+Their qualification workers/watchers have ended. The table measures retired
+producer clusters; increments that also add necessary mathematics have different
+net changes, recorded in the reports. The current whole-source inventory above
+is authoritative for the remaining P1-R size gap, not a sum of this table.
 
 The fixed GAP cut retains complete `Rep(S3)`, `Rep(D11-order22)` and
 `Rep(A4)` N/F/R controls, all 434 independent full-N coordinates including
@@ -997,10 +951,26 @@ agree exactly. The selected experimental Z17 norm stage takes 170.572 versus
 67.964 seconds. Complete residual transport and observer-failure controls pass.
 The full supported Z13/Z14/Z15 regression passes all 815 checks in 1,345.92
 seconds, peak RSS 10,504,716,288 B and zero swaps.
-All six Z17 source-orbit reductions return, with two necessary norm exclusions
-and four unresolved five-real-coordinate targets. This is neither a b solution
-nor a category, and the experimental order extension is not in main.
-No new model allocation, F construction or completed-data migration follows.
+The initial six-orbit Z17 screen found two necessary norm exclusions and
+four nonlinear five-real-coordinate targets. The selected follow-up below
+advances one target; the experimental odd-target extension is not in main.
+Neither stage allocates model trials or changes completed data.
+
+The selected Z17 p1-q16-c1 follow-up retains all 341 original residuals,
+conjugates and necessary norms in 778 inputs. A public sparse exact RREF
+proposes four linear constraints and a one-variable quadratic. All 778 inputs
+have zero remainders and its exact discriminant is positive: two distinct
+real source roots, not a branch census. The positive-source probe passes all
+13 controls in 213.82 seconds, peak RSS 2,364,211,200 B, zero swaps, then ends
+with its watcher closed. The strict source artifact and separate original-row
+certificate probes are active in fixed copies; neither has a category terminal.
+The
+redundant dense diagnostic returned its first RREF before being stopped in
+the certificate stage; matching rank counts and faster sparse stage timing
+are not a qualified complete-path speedup. Positive source acceptance need
+not wait for exhaustive coverage, but still requires every original predicate,
+then complete F and the independent category verifier. No extension of main's
+odd-target solver or model allocation follows from the proposed reduced system.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

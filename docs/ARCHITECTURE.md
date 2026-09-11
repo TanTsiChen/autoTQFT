@@ -170,6 +170,8 @@ history. Historical collections retain their original assurance and bytes.
 `study_handoff.reopen_numerical(stage="research")` reopens an unfinished study
 checkpoint. The trusted launcher restores those original bytes into a fresh
 numerical context; C still holds only job identities and operational state.
+Inherited request errors remain available separately from the new worker's
+errors, so repeated continuation preserves history without recounting failures.
 The existing DSH run surface follows C's due times and requests output review
 from the same numerical agent. It does not select experiments or submit,
 acknowledge, collect or cancel jobs itself. Accepted computation survives
@@ -240,8 +242,8 @@ size series, with explicitly declared geometric coordinates, inverse-power
 models, remainder bounds and range checks. It retains missing coverage and all
 candidate dimensions, and makes no unconditional bulk-gap or GSD selection.
 `spectral_window` adapts complete dense gap estimates. The numerical role
-explicitly requests and freezes an assessment with its raw series; the optional
-batch recipe requests that same operation when its policy declares a model. Completed studies are only read;
+explicitly requests and freezes an assessment with its raw series and declared
+scaling assumptions. Completed studies are only read;
 new code never retroactively fits or upgrades their original observations.
 The claim-scoped `ed_size_controls` and `ed_size_qualification` generate matched
 physical families and qualify this method with full occupation-action and

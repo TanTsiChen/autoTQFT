@@ -224,6 +224,45 @@ class NumericalProgramTest(unittest.TestCase):
             Worker(self.root / "frozen", "numerical-study", numerical_task=self.root / "input",
                    numerical_context=self.worker.run_root)
 
+    def test_continuation_preserves_request_errors_without_counting_them_as_new(self):
+        import hashlib
+        import os
+        from autotqft.dshworker import serve
+        from autotqft.realization.study_handoff import reopen_numerical
+
+        def turn(name, calls, context=None):
+            directory = self.root / name
+            env = {"AUTOTQFT_RUN_ROOT": str(directory), "AUTOTQFT_PROGRAM": "numerical-study",
+                   "AUTOTQFT_NUMERICAL_TASK": str(self.root / "input")}
+            if context is not None:
+                env["AUTOTQFT_NUMERICAL_CONTEXT"] = str(context)
+            frames = [json.dumps({"id": i, "method": "numerical-study." + verb, "params": params})
+                      for i, (verb, params) in enumerate(calls)]
+            with patch.dict(os.environ, env, clear=True):
+                serve(io.StringIO("\n".join(frames) + "\n"), io.StringIO())
+            return directory
+
+        original = turn("errors-original", [("read", {"resource": "unprovided"}),
+            ("plan", {"shape": [1, 1], "reason": "Retain one finite experiment."})])
+        before = {p.relative_to(original): hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in original.rglob("*") if p.is_file()}
+        physical = self.worker.numerical_session.document
+        initial = reopen_numerical(original, physical, stage="research")["request_errors"]
+        self.assertEqual(len(initial), 1)
+        continued = turn("errors-continued", [("run", {"plan": "unknown"})], original)
+        inherited = reopen_numerical(continued, physical, stage="research")["request_errors"]
+        self.assertEqual(len(inherited), 2)
+        self.assertEqual(inherited[:1], initial)
+        current_errors = json.loads((continued / "worker/ledger.json").read_bytes())["errors"]
+        self.assertEqual(len(current_errors), 1)
+        final = turn("errors-final", [("run", {"plan": "p0001"}),
+            ("analyze", {"observations": "Original finite experiment completed.",
+                         "limitations": "No bulk conclusion.", "next_questions": "Other sizes."})], continued)
+        self.assertEqual(reopen_numerical(final, physical)["request_errors"], inherited)
+        self.assertEqual(json.loads((final / "worker/ledger.json").read_bytes())["errors"], [])
+        self.assertEqual(before, {p.relative_to(original): hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in original.rglob("*") if p.is_file()})
+
     def test_large_read_remains_complete_through_explicit_pages(self):
         content = "\x01" * (numerical.PAGE_CHARACTERS + 10)
         self.worker.numerical_session.store("long.txt", content.encode())

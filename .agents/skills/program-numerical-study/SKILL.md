@@ -65,7 +65,10 @@ No tool accepts paths, supplied code, arbitrary stages or another task's jobs.
 A session can end pending. The trusted launcher can restore its checkpoint
 with `--numerical-context` into a fresh run root under the same task. This
 preserves unsubmitted plans, completed attempts, measurements and size analyses;
-read their original resources before selecting further work. A connection
+read their original resources before selecting further work. Restoration
+also exposes inherited request errors through `describe.prior_request_errors`;
+they are historical failures, not additional errors in the current worker.
+The C connection
 alone restores submitted job identities, not the complete research context.
 An unfinished C job also requires the same trusted connection. Inspect
 or repeat `submit` for that same plan to reconcile; never create a replacement

@@ -362,6 +362,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             "input_bindings": ledger["input_bindings"], "plans": ledger["plans"], "analysis": ledger["analysis"],
             "runs": refs, "attempts": [{"plan": r["plan"], "status": r["status"]} for r in ledger["runs"]],
             "request_errors": (source["request_errors"] if source else []) +
+                deepcopy(ledger.get("prior_request_errors", [])) +
                 [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             **({"computation": ledger["computation"]} if stage == "computation" else {}),
             **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "jobs") if key in ledger},

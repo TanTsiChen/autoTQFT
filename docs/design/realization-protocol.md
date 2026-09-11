@@ -217,7 +217,9 @@ experiment, and the evidence/initial analysis supplied to target comparison.
 Freezing those records does not require choosing the entire research strategy
 before the numerical agent has examined the Hamiltonian or earlier results.
 The [workflow audit](../reports/numerical-workflow-necessity-audit-2026-09-11.md)
-distinguishes these requirements from the current fixed-study adapter.
+distinguishes these requirements from the former fixed-study adapter, whose
+[retirement](../reports/numerical-batch-retirement-2026-09-11.md) preserves the
+independent experiment, measurement and size-analysis tools.
 
 ### Agent roles and information boundaries
 

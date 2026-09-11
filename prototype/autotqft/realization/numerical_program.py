@@ -549,6 +549,10 @@ class Session:
         if restored is not None:
             self.resources.update(restored["files"])
             self.ledger = deepcopy(prior)
+            if restored["request_errors"]:
+                # Keep inherited request failures separate from this worker's
+                # new errors. Repeated continuation must not recount them.
+                self.ledger["prior_request_errors"] = deepcopy(restored["request_errors"])
             for ref in prior["plans"]:
                 request = json.loads(self.resources[ref["resource"]])
                 document = json.loads(self.resources[request["model"]["resource"]])
@@ -609,6 +613,7 @@ def describe(params, session):
                          "attempts": deepcopy(study["attempts"])}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "jobs": deepcopy(session.ledger.get("jobs", {})),
+            "prior_request_errors": deepcopy(session.ledger.get("prior_request_errors", [])),
             "persistent_experiments": session.executor is not None,
             "analysis_frozen": session.frozen}
 

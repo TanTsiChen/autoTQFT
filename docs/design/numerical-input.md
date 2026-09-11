@@ -176,10 +176,10 @@ places, but the adaptive loop above is not connected to the current worker:
 The subsequent C connection supplies host-headroom admission, job reservations
 and measured resource observations. The optional D policy adds solver-specific
 estimates and window growth within a granted allocation. The resource preview now combines explicit local ceilings with C's numeric
-headroom/reservation view, then preflights the supplied instance or every
-explicit batch size through the existing numerical owners. The original size
-list and every refusal remain;
-a fresh proposed policy can be prepared and submitted through C. See the
+headroom/reservation view, then preflights the supplied instance through the
+existing numerical owners. The numerical agent chooses and preflights later
+instances with individual plans, retaining every requested size and refusal.
+Selected experiments can then be submitted through C. See the
 [resource preflight](first-round-numerical-protocol.md#resource-informed-size-preflight).
 Whole-path cost calibration, autonomous scientific shape selection and
 scaling-adequacy assessment remain pending. Reuse these mechanisms and package

@@ -801,7 +801,7 @@ observation; each prefix retains returned-pair, subspace, exterior and count
 evidence. Exact finite counts, floating subspace estimates and empirical
 stability remain distinct. Generic lowest-index coverage remains unresolved.
 Partial local and ordinary EE/ES probes require explicit permission; a larger
-frame cannot borrow a smaller pilot's coverage. C executes the fixed study
+frame cannot borrow a smaller pilot's coverage. C executes each selected experiment
 independently of the agent and retains original request/job/result attribution.
 
 The receiving integration passes 171 numerical and interface tests. All 29

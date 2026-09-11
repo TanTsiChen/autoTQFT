@@ -157,14 +157,21 @@ computation. A returned-draft identifier repair passes focused Python, DSH and
 ordinary G0/G1 checks. Incoming category-view compatibility and duplicate
 spectral payload remain scoped follow-ups. No bulk phase, full TQFT
 correspondence or general construction yield is established by this calibration.
-The bounded feedback-loop increment now adds candidate summaries on the existing
-four numerical-assessment axes, explicit pause/abandon/complete stop kinds and
-automatic isolated study/comparison/feedback continuation from a reopened
-episode. Focused Python controls and an actual DSH composition with scripted
-responses exercise continuation, frozen outputs and retained blind/research
-history. Each new CLI numerical task gets its own existing-C connection.
-Actual model-driven qualification of this driver is still pending; independent
-successor checks, scientific adequacy and DB admission remain separate boundaries.
+The [bounded feedback-loop increment](docs/reports/lattice-feedback-loop-results-2026-09-11.md)
+adds candidate summaries on the existing four numerical-assessment axes,
+explicit pause/abandon/complete stop kinds and automatic isolated continuation
+from a reopened episode. An actual unchanged-candidate round completes on
+`d5bf06da`: the blind numerical role retains one accepted dense experiment and
+one quality-failed partial attempt, the independent comparison records mixed,
+non-discriminating and insufficient evidence, and the lattice proposer pauses
+without revising or abandoning the candidate. The driver exits normally with
+one completed additional round. Public reopening passes; all 230 delivered read
+pages match original resources and 45 numerical files remain unchanged.
+Repair `1a11912f` bounds the observed post-terminal host delay and permits
+explicit whole completed-study
+reception; 72 Python controls, all 48 DSH tests and ordinary G0/G1 pass.
+Initial episode selection, independent successor checks, useful physical
+evidence, scientific adequacy and DB admission remain separate boundaries.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

@@ -706,9 +706,11 @@ Real dense/partial C controls preserve computation through provider failure,
 restore the original research and review terminal output. Seven 4/8-thread
 complete-path memory controls pass through dimension 262,144; they cover
 selected upper estimates and analytic product controls, not new interacting
-two-dimensional evidence. Final receiving-source gates are pending. The
-inspected full-chain `24430a65` still awaits this numerical delivery; its later
-changes since `06dd03cb` do not change executable source.
+two-dimensional evidence. The joined receiving source `ecc9eeb2` passes 306
+Python tests, 48 DSH tests, ordinary G0/G1 and seven original archive reads
+with all 824 files unchanged. Local branch
+`integration/numerical-chain-closure-20260911` is ready for the full-chain
+owner; its independently active worktree remains at `24430a65`.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

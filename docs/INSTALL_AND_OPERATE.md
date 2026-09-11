@@ -1347,8 +1347,43 @@ native paths/tracebacks. `control(action="review")` binds the observation,
 records output/log references and interpretation in `review_notes`, and sets
 the next review interval. The numerical agent performs this assessment;
 C's independent process sampling does not replace it. Review reminders remain
-due if no agent responds, while scientific work continues. There is no automatic
-LLM wake-up service in this adapter; arrange the reviewing session explicitly.
+due if no agent responds, while scientific work continues. Register automatic
+reviews separately, using a qualified immutable launcher checkout with the
+selected provider credentials already configured locally:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_jobs review \
+  --root "$AUTOTQFT_WORK/numerical-reviews-01" \
+  --receipt "$AUTOTQFT_NUMERICAL_EXECUTION" \
+  --launcher "$AUTOTQFT_REPO_ROOT/integrations/dsh/packages/bundle/lib/launch.js" \
+  --route openai-codex --model <model-id> --effort <supported-effort>
+```
+
+Node, pnpm and the pinned DSH executable must be available to this trusted
+launcher. Reconnect the service with `review --root` alone. It owns fresh
+review sessions, fixed log snapshots and cursors; `inspect.review_agent` shows
+its state. Inference failure retries only the review. The compute driver does
+not wait for it. A review cannot mutate scientific work. Ordinary numerical
+development remains usable without this optional execution integration.
+
+Temporary resource pressure queues the same prepared job without reducing its
+thread or memory allocation. The persistent pool service handles admission;
+the submitting agent can exit. Trusted preparation accepts repeated `--after`
+job identities for dependencies in the same pool. Independent studies may
+execute concurrently; each study retains its own scientific pilot/size order.
+Failed prerequisites are nonresults. `LocalExecution.close_queue()` retires
+an idle queue service after no waiting jobs remain.
+The first-round worker publishes private-memory observations when C supplies
+`AUTOTQFT_EXECUTION_OBSERVATIONS`. This permits memory credit on systems that
+deny cross-process USS access. A separately reviewed Python stage can wrap its
+existing main call in `numerical_execution.observe_worker_memory()`; the context
+does nothing outside C. Missing or stale observations remain visible and grant
+no private-memory credit. A frozen pool service and running workers retain
+their original source; use a fresh pool for a qualified scheduler revision.
+Preflight distinguishes numerical feasibility from immediate admission. A
+feasible busy-host request retains its policy and reports
+`admission=waiting_for_resources`. If every pool thread is occupied, omitting
+`--threads` prepares a full parallel pool grant for later dispatch.
 `control` also supports whole-stage stop or explicit cancellation; the current
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.

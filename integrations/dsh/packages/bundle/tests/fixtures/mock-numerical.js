@@ -20,7 +20,11 @@ class NumericalMock extends LlmAdapter {
     }
     if (firstRound && this.step > 0) {
       const last = values.at(-1)
-      if (this.frozenProbe) {
+      if (last?.review_only) {
+        if (last.next) call(last.next.verb, { ...last.next.arguments,
+          ...last.next.verb === 'control' ? { review_after_seconds: 30,
+            review_notes: 'Scripted interface control read every bounded log page. This checks review delivery and accounting, not autonomous numerical judgment.' } : {} })
+      } else if (this.frozenProbe) {
         // The deliberately late plan has already been refused.
       } else if (last?.status === 'frozen' && last.resource === 'analysis.json') {
         this.frozenProbe = true

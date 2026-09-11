@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
@@ -53,6 +53,75 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  beforeAll(() => {
+    required('AUTOTQFT_PYTHON')
+    required('AUTOTQFT_WORK')
+    if (!existsSync(required('AUTOTQFT_DSH_BIN'))) throw new Error('composition smoke needs an installed AUTOTQFT_DSH_BIN')
+  })
+  it('automatically reviews startup and terminal numerical logs independently of computation', async () => {
+    const root = mkdtempSync(join(process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir(), 'autotqft-review-composition-'))
+    const child = spawn(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+import json, os, signal, sys, time
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_jobs import prepare, ReviewMonitor
+from autotqft.realization.numerical_jobs_test import POLICY, wait_for
+from autotqft.realization.first_round_test import two_spins
+from autotqft.realization.numerical_execution import LocalExecution, TERMINAL
+r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(two_spins()))
+prepare_task(r/'source.json',r/'task',POLICY)
+pool=LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+request=prepare(r/'task',pool.root,r/'receipt.json',threads=2,memory_bytes=256*1024**2,wall_seconds=.01,review_after_seconds=30)
+job=request['job']; pool.submit(job)
+def started():
+    state=pool.inspect(job,log_bytes=0)['last_observation']
+    return state.get('stage_process_group') if state['state']=='RUNNING' else None
+group=wait_for(started)
+os.killpg(group,signal.SIGSTOP)
+try:
+    monitor=ReviewMonitor.create(r/'receipt.json',r/'monitor',launcher=sys.argv[2],route='autotqft-mock',model='mock',effort='',patch=sys.argv[3])
+    monitor.start()
+    def state(): return json.loads((monitor.root/'state.json').read_bytes())
+    wait_for(lambda: state()['completed_reviews']>=1, seconds=60)
+    assert pool.inspect(job)['last_observation']['state']=='RUNNING'
+finally:
+    os.killpg(group,signal.SIGCONT)
+wait_for(lambda: state()['finished'], seconds=90)
+for path in (monitor.root/'attempts').glob('*/result.json'):
+    outcome=json.loads(path.read_bytes())
+    assert outcome['returncode']==0 or outcome.get('cleanup_after_terminal'), path
+for path in (monitor.root/'attempts').glob('*/run/autotqft-dsh-run.json'):
+    manifest=json.loads(path.read_bytes())['body']
+    assert manifest['terminal']['state']=='completed', manifest['terminal']
+    assert manifest['numerical_study']['execution']['review']['completed']
+view=pool.reconcile(job)
+reviews=[c for c in view['controls'] if c['request']['action']=='review']
+assert len(reviews)>=2 and all(c['result']['outcome']=='applied' for c in reviews)
+assert view['last_observation']['state']=='SUCCEEDED'
+assert all('review_evidence' in c['request'] for c in reviews)
+assert list((pool.root/'jobs'/job/'observations').glob('*.json'))
+pool.close_queue()
+print(json.dumps({'reviews':len(reviews),'computation':view['last_observation']['state'],'job_count':len(list((pool.root/'jobs').iterdir()))}))
+`, root, LAUNCH, join(FIXTURES, 'mock-numerical.patch.yml')], {
+      env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    let stdout = '', stderr = ''
+    child.stdout.on('data', chunk => { stdout += chunk })
+    child.stderr.on('data', chunk => { stderr += chunk })
+    const status = await new Promise<number | null>((resolve, reject) => {
+      child.once('error', reject)
+      child.once('close', resolve)
+    })
+    try {
+      expect(status, stdout + stderr).toBe(0)
+      const report = JSON.parse(stdout.trim().split('\n').at(-1)!)
+      expect(report.job_count).toBe(1)
+      expect(report.reviews).toBeGreaterThanOrEqual(2)
+    } finally {
+      if (!process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT) cleanup(root)
+    }
+  }, SMOKE_TIMEOUT_MS)
+
   it.each([false, true])('disposes the numerical agent while computation survives and a fresh host collects it (partial: %s)', async (partial) => {
     const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
     const root = mkdtempSync(join(parent, 'autotqft-persistent-composition-'))

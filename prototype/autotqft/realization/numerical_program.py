@@ -60,7 +60,7 @@ def progress_event(event):
               "reference_preconditioner_blocks", "reference_preconditioner_return",
               "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
               "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
-              "window_count_allocation", "native_solver_progress"}
+              "window_count_allocation", "native_solver_progress", "matrix_free_action_rows"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
@@ -69,14 +69,16 @@ def progress_event(event):
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
-                 "matvecs", "max_matvecs", "initial_state_count")
+                 "matvecs", "max_matvecs", "initial_state_count", "action_threads")
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
         elif name in event:
             invalid.append(name)
-    for name in ("candidate_residual_norm", "absolute_residual_target"):
+    diagnostics = ("candidate_residual_norm", "absolute_residual_target", "maximum_relative_residual",
+                   "orthonormality_frobenius_error")
+    for name in diagnostics:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
@@ -93,16 +95,18 @@ def progress_event(event):
             result[name] = values
         elif name in event:
             invalid.append(name)
-    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz"}),
-                          ("representation", {"matrix_free"}),
-                          ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks"})):
+    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh"}),
+                          ("representation", {"matrix_free", "dense"}),
+                          ("dtype", {"float64", "complex128"}),
+                          ("coverage", {"complete_unreduced_finite_product_space"}),
+                          ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks", "passed_finite_matrix_checks"})):
         if isinstance(event.get(name), str) and event[name] in allowed:
             result[name] = event[name]
     if type(event.get("passed")) is bool:
         result["passed"] = event["passed"]
     # Producer and blind-reader projections compose without hiding an earlier
     # invalid number, or relaying arbitrary native error text as a field name.
-    numeric_fields = (*counters, "candidate_residual_norm", "absolute_residual_target", "candidate_energy",
+    numeric_fields = (*counters, *diagnostics, "candidate_energy",
                       "relative_residuals", "candidates", "stable_candidates")
     if isinstance(event.get("invalid_numeric_fields"), list):
         invalid.extend(name for name in event["invalid_numeric_fields"] if isinstance(name, str) and name in numeric_fields)
@@ -114,7 +118,10 @@ def progress_event(event):
 def numerical_progress(plan, event):
     record = progress_event(event)
     if record is not None:
-        print("numerical-progress " + json.dumps({"plan": plan, **record}, allow_nan=False), flush=True)
+        try:
+            print("numerical-progress " + json.dumps({"plan": plan, **record}, allow_nan=False), flush=True)
+        except OSError:
+            pass
 
 
 def validate_policy(policy):
@@ -394,6 +401,8 @@ class Session:
         return {"resource": key, **binding(raw)}
 
     def mutable(self):
+        if self.execution is not None and self.execution.review is not None:
+            raise ValueError("This session is a scheduled numerical review; scientific mutation is unavailable.")
         if self.frozen:
             raise ValueError("Analysis is frozen; further studies require a fresh session.")
 
@@ -413,6 +422,7 @@ def describe(params, session):
                          "attempts": deepcopy(study["attempts"])}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "execution": deepcopy(session.execution.ledger) if session.execution else None,
+            "review_only": bool(session.execution and session.execution.review is not None),
             "analysis_frozen": session.frozen}
 
 
@@ -613,8 +623,15 @@ def run(params, session):
                 record.update(status="computed" if summary["quality"]["status"] == "passed_returned_pair_checks" else "quality_failed",
                               prefixes=session.store(prefix + "prefixes.json", encoded(spectral)))
             else:
+                numerical_progress(key, {"phase": "eigensolve_start", "kernel": "numpy_eigh",
+                    "representation": "dense", "dimension": request['dimension'], "requested": request['dimension']})
                 result = dense_reference.solve(document, max_dimension=session.policy["max_dimension"],
                                                tolerance=session.policy["quality_tolerance"])
+                numerical_progress(key, {"phase": "eigensolve_return", "kernel": "numpy_eigh",
+                    "representation": "dense", "returned_count": len(result.energies), "dtype": result.states.dtype.name,
+                    "status": result.quality['status'], "coverage": result.quality['coverage'],
+                    "maximum_relative_residual": max(result.quality['relative_residuals'], default=0.),
+                    "orthonormality_frobenius_error": result.quality['orthonormality_frobenius_error']})
                 stream = io.BytesIO()
                 np.savez(stream, hamiltonian=result.matrix, energies=result.energies, states=result.states)
                 record["arrays"] = session.store(prefix + "arrays.npz", stream.getvalue())

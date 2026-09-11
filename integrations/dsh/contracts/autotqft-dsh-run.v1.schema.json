@@ -1094,6 +1094,7 @@
          "type": "string",
          "enum": [
           "PREPARED",
+          "QUEUED",
           "RUNNING",
           "SUBMISSION_UNKNOWN",
           "EXECUTION_UNRESOLVED",
@@ -1105,8 +1106,32 @@
           "TIMEOUT",
           "MEMORY_LIMIT",
           "RESOURCE_REFUSED",
-          "INPUT_INVALID"
+          "INPUT_INVALID",
+          "DEPENDENCY_UNAVAILABLE"
          ]
+        },
+        "review": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["id", "read_pages", "completed"],
+         "properties": {
+          "id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+          "completed": {"type": "boolean"},
+          "read_pages": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stage", "offset", "next_offset", "sha256"],
+            "properties": {
+             "stage": {"type": "integer", "minimum": 0},
+             "offset": {"type": "integer", "minimum": 0},
+             "next_offset": {"type": "integer", "minimum": 0},
+             "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+           }
+          }
+         }
         },
         "collection": {
          "anyOf": [

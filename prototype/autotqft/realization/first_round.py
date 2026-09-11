@@ -9,6 +9,7 @@ from copy import deepcopy
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 
 import sympy as sp
@@ -628,4 +629,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("AUTOTQFT_EXECUTION_OBSERVATIONS") is not None:
+        from autotqft.realization.numerical_execution import observe_worker_memory
+        with observe_worker_memory():
+            main()
+    else:
+        main()

@@ -562,9 +562,11 @@ The completed
    the energy-dependent alternative fails broader recovery checks and remains
    experimental. The [local C review](reports/local-numerical-parallelism-2026-09-10.md)
    qualifies parallel allocations and retained spectra, and repairs termination
-   based on estimates, startup/periodic review and numerical log access. Connect
-   due reviews to an authorized numerical-agent dispatcher; process polling is
-   not a numerical assessment. Compare fine-subspace precision, whole-window stopping and complete cost
+   based on estimates, startup/periodic review and numerical log access. The [local review
+   and queue increment](reports/local-numerical-review-queue-2026-09-11.md) now
+   qualifies that dispatcher, complete-log acknowledgement, private resident
+   memory accounting and dependent/independent study scheduling. Process
+   polling remains distinct from numerical assessment. Compare fine-subspace precision, whole-window stopping and complete cost
    jointly across larger sizes and parallel configurations, including independent
    task throughput, before a general default cutover or custom-fallback
    retirement. Keep those implementations separately owned and receive qualified

@@ -143,8 +143,11 @@ review actual logs and outputs; C samples processes independently and does not
 terminate work for estimate overruns or overdue review. Small native
 kernels can remain serial despite a large total Hilbert-space dimension;
 observed resource use, complete cost and scientific coverage are assessed
-separately. A ready-task queue and parallel scheduling inside a first-round
-study remain open; no single-core performance prerequisite is introduced.
+separately. The [review and queue increment](docs/reports/local-numerical-review-queue-2026-09-11.md)
+qualifies automatic numerical-agent review, private resident-memory accounting,
+durable prerequisites and concurrency between independent studies. Scheduling
+sizes concurrently inside one first-round study remains open; no single-core
+performance prerequisite is introduced.
 The selected policy passes all 418 parallel-runtime controls, including 104 new
 seeded cases and all 958 previously supported spans. Eight retained parallel
 physical comparisons preserve the original supported subspaces without a rerun.
@@ -665,9 +668,18 @@ The [local C and native-solver receiving increment](docs/reports/numerical-local
 adds explicit resource grants, observed use, planning-only memory/time estimates,
 startup and periodic review records, complete numerical-log pagination, and the
 optional requested-count PRIMME interface. Its receiving controls are qualified;
-the default solver is unchanged. Automatic numerical-agent review dispatch,
-resident-memory accounting and study-level parallel scheduling remain open.
-The broader C redesign is still in progress.
+the default solver is unchanged. The subsequent [local review and queue
+qualification](docs/reports/local-numerical-review-queue-2026-09-11.md) connects
+automatic numerical-agent dispatch, private resident-memory accounting and
+independent-study scheduling. Its 75 Python controls, three actual DSH
+composition controls, two real-agent reviews and frozen G0/G1 pass. A fresh
+104-case campaign also completes alongside a larger ED job through the shared
+pool. Intra-study size parallelism and remote dispatch remain open.
+The real macOS cross-process USS restriction is handled by an optional
+compute-side observation with live identity and freshness checks; standalone
+numerical execution remains independent of C.
+Temporary resource pressure preserves a feasible preflight and queues the next
+default parallel grant instead of inventing a zero-thread request.
 The earlier qualification covers its declared source and fixed-job controls:
 typed submit/inspect/control/collect through a prepared local execution receipt,
 shared admission and a tmux driver surviving DSH disposal and inference loss.

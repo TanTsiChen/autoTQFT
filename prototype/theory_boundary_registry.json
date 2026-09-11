@@ -2747,8 +2747,8 @@
       "id": "numerical_execution_resource_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Numerical study preflight and persistent jobs use explicit resource ceilings; compute observations and execution limits supply no scientific verdict.",
-      "current_scope": "The first-round study can preflight each requested size against a memory ceiling, using read-only pool observations and representation-specific estimates. Every requested size and refusal is retained. Persistent execution separately requires explicit positive local allocations and rechecks admission. Initial resource readiness establishes neither adequate finite-size coverage, ground-state multiplicity nor target agreement.",
+      "summary": "Numerical preflight, local reservations, dependency admission and review cadence supply no scientific verdict; cost overruns never stop a running calculation.",
+      "current_scope": "Preflight retains every requested size and uses representation-specific memory estimates. The local pool queues transient pressure under unchanged positive allocations; declared dependencies require successful completed jobs. Startup/periodic review and inference-only retry are separate from deterministic computation. Wall time is an optional estimate, not a termination threshold. Resource readiness and reviewed logs establish neither finite-size adequacy, ground-state multiplicity nor target agreement.",
       "locations": [
         "prototype/autotqft/realization/numerical_jobs.py",
         "prototype/autotqft/realization/numerical_execution.py",
@@ -2759,10 +2759,12 @@
         {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--threads"},
         {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--memory-bytes"},
         {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--wall-seconds"},
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--review-after-seconds"},
+        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--retry-seconds"},
         {"path": "prototype/autotqft/realization/numerical_program.py", "token": "--memory-bytes"}
       ],
       "controls": [],
-      "miss_semantics": "Preflight unavailability, RESOURCE_REFUSED, MEMORY_LIMIT and TIMEOUT grant no numerical or scientific conclusion. An unresolved job retains its reservation and is not automatically replaced.",
+      "miss_semantics": "Preflight unavailability, QUEUED, RESOURCE_REFUSED, DEPENDENCY_UNAVAILABLE and historical MEMORY_LIMIT/TIMEOUT records grant no numerical conclusion. Unresolved jobs retain reservations and are never automatically replaced. Missing review or exceeded cost estimates cannot terminate science.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Preserve original attempts and nonresults. A new numerical allocation requires an explicit separate plan; never admit or reject a TQFT because a job exhausted resources.",
       "required_tests": [
@@ -2770,7 +2772,10 @@
         "resource exhaustion retains operational outcomes without fabricated numerical analysis",
         "failed observations do not release capacity or launch replacement jobs",
         "size preflight preserves every original request and refusal without matrix allocation",
-        "solver suballocations fit the study ceiling and actual execution grant"
+        "solver suballocations fit the study ceiling and actual execution grant",
+        "temporary pressure queues the same request and explicit dependencies preserve completion order",
+        "scheduled review reads every pending log page and cannot mutate scientific work",
+        "inference failure and exceeded cost estimates leave the computation running"
       ]
     },
     {

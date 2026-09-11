@@ -210,7 +210,7 @@ mandatory scientific interfaces.
 | Environment | Preferred execution arrangement | Boundary |
 | --- | --- | --- |
 | A machine or cluster with a batch scheduler | A thin adapter to its existing noninteractive batch submission, accounting and cancellation mechanisms | Reuse site resource allocation and job ownership; do not build a competing global scheduler. |
-| A standalone workstation | An independently persistent local execution mechanism | It must survive caller/session loss and provide durable job identity and outputs before it qualifies for automated long work. Existing local `tmux` operation is useful for bounded qualification; it is not an implemented numerical queue. |
+| A standalone workstation | The qualified local tmux execution pool | Frozen jobs, independent ready-queue admission, declared dependencies and optional numerical review survive the submitting session. Host reboot remains outside this backend's recovery boundary. |
 | Short implementation checks | The existing synchronous reference worker | Its session-dependent lifetime does not qualify it for long unattended calculations. |
 
 For example, ordinary PBS submission returns a job ID without waiting for the
@@ -315,8 +315,14 @@ thread allocation. Omitting a job thread ceiling
 selects the currently available pool budget; an explicit ceiling supports
 dividing it between independent jobs. Preparation records that choice, and
 submission checks fresh headroom again. A preview is not a reservation. A
-changed hardware/memory allocation can refuse a frozen request; this adapter does not yet
-queue it or silently change its allocation and retry.
+temporarily unavailable allocation queues the same frozen request. The separate
+pool service admits ready jobs without an agent, preserving each explicit grant.
+Requests exceeding the configured pool remain an explicit planning refusal.
+Optional dependencies bind previously prepared jobs and require successful
+terminals plus released ownership. Failed prerequisites leave a distinct
+dependency nonresult. FIFO among ready jobs avoids starving large requests;
+an unresolved dependency does not hide independent ready work. Submission
+ambiguity never returns a dispatched request to the ready queue.
 
 The estimated idle CPU budget is a planning suggestion. Explicit allocations
 are admitted against usable logical CPU capacity and the shared-pool ceiling,
@@ -337,13 +343,19 @@ views expose numeric measurements and status, without
 process identifiers, arguments or host identity. Numerical quality still comes
 from the existing archive readers and scientific assessors.
 
-The pool's conservative memory rule still charges outstanding reservations in
-full against fresh available memory. This can count already occupied memory
-twice. Replacing it with a credit for raw RSS would be unsafe because shared
-and reclaimable pages are not additional private capacity. Any relaxation must
-qualify the platform's actual memory accounting; missing telemetry grants no
-credit. Independent jobs must fit their aggregate reservations even if their
-observed working sets are temporarily small.
+The pool charges full reservations, enlarged by observed peak overruns, against
+its configured capacity. Against host available RAM it subtracts only future
+growth: the charge minus currently observed owned unique resident memory
+(`psutil` USS). Raw shared RSS and historical peaks grant no credit. Missing
+private-memory telemetry grants no credit for that process. Independent jobs
+still fit their aggregate reservations even when their working sets are small.
+When the OS denies cross-process USS, the first-round compute entrypoint can
+publish its own observations through `numerical_execution.observe_worker_memory`.
+This context is enabled only by C's execution environment. The controller
+checks the live process identity, group and freshness, and deducts RSS released
+since the sample. Observer failure affects admission information only. Other
+reviewed Python stages may opt into the same context; no wrapper changes their
+Python arguments or import paths.
 A measured peak above the estimate increases the charge for additional work,
 without rewriting the frozen allocation or stopping the running calculation.
 
@@ -390,10 +402,19 @@ observations and the reason to continue in `review_notes`, and schedules the
 next review. It does not alter numerical settings. Confirmed failure or an
 explicitly justified intervention uses the separate stop/cancel actions.
 Full-chain agents consume numerical review outcomes for scientific planning;
-they need not duplicate the solver-log review. The local API exposes durable
-review obligations but does not itself launch an LLM or implement an always-on
-agent dispatcher. A workflow must arrange the reviewing session; process
-sampling alone must never be reported as an agent's numerical assessment.
+they need not duplicate the solver-log review. Trusted preparation can register
+`numerical_jobs.ReviewMonitor`, a separate persistent per-job service using the
+existing DSH numerical role. It launches a fresh review at startup, when due,
+and after a terminal. Each review reads bounded new log pages with retained
+byte cursors and hashes; acknowledging before reading all pages is refused.
+Review notes interpret observed diagnostics and schedule the next interval.
+The review context cannot submit, cancel, collect or change science. Provider
+failure retries the review only; a terminal review host is retired after its
+accounted turn and numerical worker disposal. Registration, completed reviews,
+failures and observation state remain inspectable. Process sampling alone is
+not an agent assessment, and unavailable inference cannot guarantee a review
+at its requested cadence. Neither overdue review nor unavailable inference
+interrupts deterministic computation.
 
 | Work | Parallelism and dependencies |
 | --- | --- |

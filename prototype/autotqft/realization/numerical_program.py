@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 from copy import deepcopy
 import hashlib
-import io
 import json
 import math
 from pathlib import Path
@@ -542,6 +541,23 @@ class Session:
         self.resources[key] = bytes(raw)
         return {"resource": key, **binding(raw)}
 
+    def store_arrays(self, key, **arrays):
+        """Stream original arrays to disk; the text catalogue retains no NPZ bytes."""
+        from autotqft.realization.numerical_precision import require_double_dtype
+        for name, array in arrays.items():
+            require_double_dtype(array.dtype, "Archived " + name, real=name == "energies")
+        path = self.root / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if any(p.is_symlink() for p in (self.root, path.parent, path)):
+            raise ValueError("Numerical artifact path is not private.")
+        with path.open("xb") as stream:
+            np.savez(stream, **arrays)
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        return {"resource": key, "sha256": digest.hexdigest(), "byte_count": path.stat().st_size}
+
     def mutable(self):
         if self.frozen:
             raise ValueError("Analysis is frozen; further studies require a fresh session.")
@@ -551,7 +567,8 @@ class Session:
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
     return {"role": "numerical", "policy": deepcopy(session.policy),
-            "resources": [{"resource": key, **binding(raw)} for key, raw in session.resources.items()],
+            "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
+                          [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_and_matrix_free_low_energy", "local_spaces": "finite",
                            "basis": "full unreduced product basis", "symmetry_reduction": False,
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
@@ -798,11 +815,10 @@ def run(params, session):
                     "status": result.quality['status'], "coverage": result.quality['coverage'],
                     "maximum_relative_residual": max(result.quality['relative_residuals'], default=0.),
                     "orthonormality_frobenius_error": result.quality['orthonormality_frobenius_error']})
-                stream = io.BytesIO()
-                np.savez(stream, hamiltonian=result.matrix, energies=result.energies, states=result.states)
-                record["arrays"] = session.store(prefix + "arrays.npz", stream.getvalue())
+                record["arrays"] = session.store_arrays(prefix + "arrays.npz", hamiltonian=result.matrix,
+                                                       energies=result.energies, states=result.states)
                 summary = result.summary()
-                spectral = dense_reference.spectral_prefixes(summary)
+                spectral = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
                 record.update(status="computed", summary=session.store(prefix + "spectrum.json", encoded(summary)),
                               prefixes=session.store(prefix + "prefixes.json", encoded(spectral)))
             record.update(dimension=summary["dimension"], quality=summary["quality"]["status"], costs=summary["costs"])
@@ -835,26 +851,43 @@ def retained_path(session, plan):
 
 
 def retained_frame(session, plan, memory_bytes):
-    """Reopen bound double-precision states without another eigensolve."""
+    """Load bound qualified states; explicit physical revalidation is separate."""
     from autotqft.realization.study_handoff import read_file
-    from autotqft.realization.numerical_precision import double_array
+    from autotqft.realization.numerical_precision import require_double_dtype
     record = session.runs[plan]
     root = retained_path(session, plan)
     ref = record["arrays"]
-    read_file(root, ref["resource"], ref, check_only=True)
     path = root / ref["resource"]
     if record.get("low_energy_archive"):
-        from autotqft.realization.low_energy_run import reopen
-        result, _ = reopen(path.parent, expected_manifest_sha256=record["low_energy_archive"]["sha256"],
-                           memory_bytes=memory_bytes)
+        from autotqft.realization.low_energy_run import load_frame
+        manifest = json.loads(read_file(root, record["low_energy_archive"]["resource"], record["low_energy_archive"]))
+        prefix = record["low_energy_archive"]["resource"].removesuffix("manifest.json")
+        if any(record[field] != {"resource": prefix + name, **manifest["files"][name]}
+               for field, name in (("arrays", "states.npz"), ("summary", "summary.json"))):
+            raise ValueError("The frame differs from its bound producer archive.")
+        result, _ = load_frame(path.parent, expected_manifest_sha256=record["low_energy_archive"]["sha256"],
+                               memory_bytes=memory_bytes)
+        if result.model.document != session.plans[plan][0]:
+            raise ValueError("The frame belongs to a different physical plan.")
         return result
-    summary = json.loads(session.resources[record["summary"]["resource"]])
+    read_file(root, ref["resource"], ref, check_only=True)
+    summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
     with np.load(path, allow_pickle=False) as archive:
-        energies = double_array(archive["energies"], "Retained energies", real=True)
-        states = double_array(archive["states"], "Retained states")
+        if set(archive.files) != {"hamiltonian", "energies", "states"}:
+            raise ValueError("Unexpected dense array inventory.")
+        energies, states = archive["energies"], archive["states"]
+        require_double_dtype(energies.dtype, "Retained energies", real=True)
+        require_double_dtype(states.dtype, "Retained states")
     model = interpret(session.plans[plan][0])
-    if (energies.tolist() != summary["energies"] or states.shape != (model.dimension, len(energies)) or
-            not np.all(np.isfinite(states)) or summary["quality"]["status"] != "passed_finite_matrix_checks"):
+    basis = {"kind": "model_reference_product_basis", "last_factor_varies_fastest": True,
+             "factors": model.geometry.factors,
+             "local_dimensions": [model.spaces[s].dimension for s in model.assignment]}
+    if (energies.ndim != 1 or len(energies) != model.dimension or summary["dimension"] != model.dimension or
+            energies.tolist() != summary["energies"] or states.shape != (model.dimension, len(energies)) or
+            not np.all(np.isfinite(energies)) or not np.all(np.isfinite(states)) or
+            summary["basis"] != json.loads(encoded(basis)) or
+            summary["quality"]["status"] != "passed_finite_matrix_checks" or
+            summary["quality"]["coverage"] != "complete_unreduced_finite_product_space"):
         raise ValueError("Retained state shape, energy or quality differs from its source.")
     return SimpleNamespace(model=model, energies=energies, states=states, quality=summary["quality"])
 
@@ -872,6 +905,7 @@ FACTORS = {"type": "array", "uniqueItems": True, "items": {"type": "integer", "m
 def measure(params, session):
     """Measure declared physical supports on retained prefixes, preserving their uncertainty."""
     from autotqft.realization import observables as obs
+    from autotqft.realization.study_handoff import read_file
     session.mutable()
     key = params["plan"]
     if key not in session.runs or session.runs[key]["status"] != "computed":
@@ -881,7 +915,13 @@ def measure(params, session):
             kind == "entanglement" and any(k in params for k in ("pairs", "factor_indices"))):
         raise ValueError("Use the support selection appropriate to this observable.")
     record = session.runs[key]
-    summary = json.loads(session.resources[record["summary"]["resource"]])
+    root = retained_path(session, key)
+    summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
+    spectral = json.loads(read_file(root, record["prefixes"]["resource"], record["prefixes"]))
+    # Older complete-spectrum producers retained the bare prefix table. New
+    # producers retain the full view once, including the declared heuristic.
+    if "states_qualified" not in spectral:
+        spectral = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
     qs = sorted(params["qs"])
     if max(qs) > len(summary["energies"]):
         raise ValueError("A requested prefix extends beyond the retained frame.")
@@ -899,7 +939,7 @@ def measure(params, session):
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
               "resource_estimate": {"estimated_peak_bytes": peak, "allocated_bytes": budget,
                                     "scope": "conservative double-array/work proxy; not an RSS guarantee"},
-              "spectral_evidence": spectral_window.screen(summary, {"multiplet_ratio_max": 0.1}),
+              "spectral_evidence": spectral,
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
     if peak > budget:
         output.update(status="unavailable", reason="observation_memory_estimate_exceeds_allocation")

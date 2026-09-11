@@ -601,9 +601,10 @@ The completed
    arrays and downstream history remain bound. No new research manager or
    workflow engine is introduced. The
    [responsibility review](reports/numerical-chain-necessity-review-2026-09-11.md)
-   identifies binary archive retention in the text catalogue and repeated
-   physical revalidation during ordinary measurements. Remove that unnecessary
-   work while preserving original arrays and their checks. Then qualify reasonable memory upper bounds for
+   identified binary archive retention in the text catalogue and repeated
+   physical revalidation during ordinary measurements. The
+   [result-consumption fix](reports/numerical-result-consumption-2026-09-11.md)
+   removes both while preserving original arrays and their checks. Qualify reasonable memory upper bounds for
    the existing ED representations and workspaces, checking both omitted
    allocations and excessive conservatism instead of exact-RSS prediction.
    Keep that estimator work in the numerical backend and C's interface small.

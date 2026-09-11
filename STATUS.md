@@ -678,12 +678,15 @@ that the grant covers the plan's memory estimate. These interface changes do
 not redesign the qualified eigensolvers or their spectral coverage criteria.
 
 The [responsibility review](docs/reports/numerical-chain-necessity-review-2026-09-11.md)
-confirms actual scientific-kernel and job-tool use, but reproduces unnecessary
-dense-archive retention in the text catalogue and repeated partial-frame
-revalidation for separate measurements. C reconnection restores submitted jobs;
+confirms actual scientific-kernel and job-tool use. The
+[result-consumption fix](docs/reports/numerical-result-consumption-2026-09-11.md)
+removes dense-archive retention in the text catalogue and repeated partial-frame
+revalidation for separate measurements; 78 focused tests and the original
+analytic reproduction probes pass. Explicit physical revalidation remains.
+C reconnection restores submitted jobs;
 unfinished plans, observations and size analyses need numerical-context
-recovery before unattended review can be complete. These consumption and
-continuity gaps remain open, as does qualification of reasonable memory upper
+recovery before unattended review can be complete. The continuity gap remains
+open, as does qualification of reasonable memory upper
 estimates. The inspected full-chain `ea637c94` still awaits this numerical
 delivery; its later changes since `06dd03cb` do not change executable source.
 

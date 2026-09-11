@@ -62,8 +62,8 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(p["dimension"], 4)
         result = self.call("run", plan=p["plan"])
         self.assertEqual(result["status"], "computed")
-        raw = self.worker.numerical_session.resources[result["arrays"]["resource"]]
-        arrays = np.load(io.BytesIO(raw), allow_pickle=False)
+        arrays = np.load(self.worker.numerical_session.root / result["arrays"]["resource"], allow_pickle=False)
+        self.addCleanup(arrays.close)
         reference = deepcopy(self.document)
         reference["instance"]["shape"] = [1, 1]
         expected = dense.solve(reference, max_dimension=4, tolerance=1e-9)
@@ -104,13 +104,21 @@ class NumericalProgramTest(unittest.TestCase):
             observed_failure = self.call("run", plan=repeated["plan"])
         self.assertEqual(original["status"], "computed")
         self.assertEqual(observed_failure["status"], "computed")
-        resources = self.worker.numerical_session.resources
-        with np.load(io.BytesIO(resources[original["arrays"]["resource"]]), allow_pickle=False) as expected, \
-                np.load(io.BytesIO(resources[observed_failure["arrays"]["resource"]]), allow_pickle=False) as actual:
+        session = self.worker.numerical_session
+        for result in (original, observed_failure):
+            self.assertNotIn(result["arrays"]["resource"], session.resources)
+            self.assertIn(result["arrays"], self.call("describe")["resources"])
+            with self.assertRaisesRegex(WorkerRefused, "non-text"):
+                self.call("read", resource=result["arrays"]["resource"])
+        with np.load(session.root / original["arrays"]["resource"], allow_pickle=False) as expected, \
+                np.load(session.root / observed_failure["arrays"]["resource"], allow_pickle=False) as actual:
             self.assertEqual(actual.files, expected.files)
             for name in actual.files:
                 self.assertEqual(actual[name].dtype, expected[name].dtype)
                 np.testing.assert_array_equal(actual[name], expected[name])
+        # Inspection must not reload or rehash state archives of prior runs.
+        with patch.object(Path, "open", side_effect=AssertionError("No archive reads on describe")):
+            self.call("describe")
 
     def test_inputs_are_an_exact_catalogue_without_aliases_or_metadata(self):
         root = self.root / "input"
@@ -234,6 +242,7 @@ class DirectExperimentTest(unittest.TestCase):
         archive = session.root / result["arrays"]["resource"]
         before = hashlib.sha256(archive.read_bytes()).hexdigest()
         with patch.object(dense, "solve", side_effect=AssertionError("No repeated ED")), \
+             patch.object(numerical.spectral_window, "screen", side_effect=AssertionError("Reuse the bound spectral view")), \
              patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No repeated ED")):
             local = self.call("measure", plan=result["plan"], kind="local", qs=[1, 2, 3],
                               factor_indices=[0], pairs=[[0, 2]], memory_bytes=2**30,
@@ -265,7 +274,7 @@ class DirectExperimentTest(unittest.TestCase):
         from autotqft.realization.ed_size_controls import open_chain_spectrum
         import contextlib
         import io
-        from autotqft.realization import low_energy
+        from autotqft.realization import low_energy, matrix_free
         plan = self.call("plan", shape=[3], reason="Retain a failed attempt.")
         stderr = io.StringIO()
         with patch.object(dense, "solve", side_effect=RuntimeError("private numerical cause")), contextlib.redirect_stderr(stderr):
@@ -283,10 +292,19 @@ class DirectExperimentTest(unittest.TestCase):
         expected = open_chain_spectrum("fermion_massive", 6)[:len(summary["energies"])]
         np.testing.assert_allclose(summary["energies"], expected, atol=1e-8, rtol=0)
         self.assertEqual(summary["quality"]["coverage"], "unresolved")
-        with patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("Reopening must not solve")):
+        with patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("Loading must not solve")), \
+             patch.object(matrix_free, "compile_hamiltonian", side_effect=AssertionError("Loading must not compile H")), \
+             patch.object(low_energy, "validate_pairs", side_effect=AssertionError("Reuse producer pair checks")), \
+             patch.object(numerical.spectral_window, "screen", side_effect=AssertionError("Reuse producer spectral evidence")):
             observed = self.call("measure", plan=plan["plan"], kind="local", qs=[1], factor_indices=[0], pairs=[],
                                  memory_bytes=2**30, reason="Measure the returned frame with explicit uncertainty.")
+            entropy = self.call("measure", plan=plan["plan"], kind="entanglement", qs=[1], regions=[[0]],
+                                memory_bytes=2**30, reason="A second independent observation reuses the same evidence.")
         self.assertEqual(observed["status"], "computed")
+        self.assertEqual(entropy["status"], "computed")
+        session = self.worker.numerical_session
+        self.assertEqual(json.loads(session.resources[observed["resource"]])["spectral_evidence"],
+                         json.loads(session.resources[result["prefixes"]["resource"]]))
         self.assertIsNone(json.loads(self.worker.numerical_session.resources[observed["resource"]])["spectral_evidence"]["ground_state_degeneracy"])
 
     def test_fitting_is_explicit_and_inspection_never_repeats_it(self):

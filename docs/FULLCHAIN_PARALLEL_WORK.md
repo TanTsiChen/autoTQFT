@@ -83,7 +83,7 @@ A source handoff, integrated qualification and publication are distinct states.
 
 ## Current handoff boundaries
 
-The numerical owner delivers the bounded [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md): an explicit optional PRIMME boundary, partial-return handling, native work units and qualified precision controls. Full-chain receives the small shared option/source-binding delta through its existing entrypoint. Rejected experimental policies stay outside the receiving code. The default solver and a general backend cutover remain separate decisions because complete cost still regresses on one original physical input.
+The numerical owner delivers the bounded [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md): an explicit optional PRIMME boundary, partial-return handling, native work units and qualified precision controls. Full-chain receives the small shared option/source-binding delta through its existing entrypoint. The [expanded numerical qualification](reports/parallel-matrix-free-policy-2026-09-11.md) rejects a universal PRIMME cutover because it loses previously verified useful subspaces. The existing default and bounded fallback remain; future policy changes must compare every required subspace and complete cost.
 
 The same owner maintains the [local C parallelism increment](reports/local-numerical-parallelism-2026-09-10.md).
 Numerical methods supplies actual solver context and workloads; full-chain

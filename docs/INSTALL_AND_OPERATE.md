@@ -1139,6 +1139,13 @@ counting remains enabled according to `count_max_sectors`. A reference needed
 by the separate block counter can still be constructed without being applied
 as a preconditioner. Compare complete solve, verification and preconditioner
 costs before selecting a configuration for a physical workload.
+The [matched parallel qualification](reports/parallel-matrix-free-policy-2026-09-11.md)
+does not qualify an automatic PRIMME replacement: its larger aggregate yield
+still loses some verified LOBPCG prefixes. Compare every required subspace,
+including prior useful recoveries, and full costs for the selected physical
+input. Keep failed and unresolved attempts. Matrix-free row actions consume
+the declared thread grant and report actual worker use; small work blocks may
+use fewer workers without changing the solver allocation or numerical precision.
 The computation retains the original
 `low-energy/{physical.json,summary.json,states.npz,manifest.json}`; the shared
 reader checks bound metadata without loading states or rerunning ED. Explicit
@@ -1231,6 +1238,28 @@ scaling conclusion or modify the reopened study. For a new study, the optional
 compute-owned guide. Declare its spectrum shapes and assumptions before
 preparing the task; the frozen report retains both raw series and conditional
 assessment.
+
+For the translated open-chain qualification inputs, use
+`ed_size_controls.translated_chain(family, sites)` with
+`fermion_critical`, `fermion_massive`, `ising_open_ordered` or
+`ising_open_critical`. Prepare the resulting physical document through
+`numerical_program.prepare_task` and declare the spectrum sizes in the
+ordinary first-round policy. `open_chain_spectrum` supplies a separate complete
+reference after computation; `open_chain_scaling` supplies analytically
+justified q=1 model/range checks, or no inverse-power model for the ordered
+Ising doublet. See the [qualification and assumptions](reports/numerical-open-chain-scaling-controls-2026-09-11.md).
+
+For a proposed exact band reduction, the public numerical API is
+`pauli_count.isolated_reference_block(physical, memory_bytes=workspace,
+max_sectors=complete_character_allocation, reference_coefficient_floor=exact_floor)`.
+Use an integer or `Fraction` floor. Only `status=isolated_invariant_block`
+supplies a proved restriction: inspect the original physical dimensions,
+complete count, commutation checks, fixed character, Clifford circuit and
+band-exterior bound. Preserve the bound original input and all returned
+evidence. Coordinate vectors and onsite probes are not original physical
+states or observables until transported. This optional algebra API does not
+silently change the ordinary ED input/archive or select an asymptotic ground
+manifold. See the [original ququart experiment](reports/numerical-invariant-ququart-band-2026-09-11.md).
 
 Each campaign writes `plan.json`, every case record and `report.json`;
 counterexamples additionally retain full oracle arrays and physical input.

@@ -409,6 +409,24 @@ agent dispatcher. The numerical agent or its existing harness decides when to
 inspect, record a review or revisit a deferred request; process
 sampling alone must never be reported as an agent's numerical assessment.
 
+C retains structured job state, not an LLM conversation: frozen request and
+stage identities, resource allocation and observations, output/log references,
+review notes and the next review time. Numerical estimators supply the expected
+memory use; C compares that request with the shared pool and current host
+observations. Solver interpretation and scientific history belong to the
+numerical agent and its retained study records.
+
+Currently `next_review_at` is exposed when a caller inspects the job. There is
+no qualified connection that wakes an exited numerical-agent session when that
+time arrives. Automatic resource sampling is implemented; unattended periodic
+scientific review is not yet closed. The minimal follow-up is a timer in the
+existing agent harness that invokes the existing numerical role for a due job.
+It needs the job/receipt, due time and role entrypoint, not another scientific
+context or scheduler. Inference failure must leave the review overdue and the
+computation running; repeated permanent provider failures must not cause a
+fixed rapid retry loop. Qualify startup, later and terminal review through
+that connection before claiming unattended numerical supervision.
+
 | Work | Parallelism and dependencies |
 | --- | --- |
 | Qualified ED sectors, independent instances or restarts | May run concurrently within the joint budget. Sectors require verified symmetries; retain all requested sectors and merge their qualified results. |

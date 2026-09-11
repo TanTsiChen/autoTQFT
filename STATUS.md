@@ -141,18 +141,20 @@ counts and double arithmetic. The shared guide adapts complete dense gap
 records and executes explicitly declared fits; 278 affected tests, twelve
 actual archive reopens, 46 metadata reads and an independent scheduled
 assessment pass. Original evidence is unchanged. The ordinary frozen G0/G1 gate
-passes on `fda7d1fe`; this bounded receiving increment is complete. Standard block-solver qualification and physical-vector
-cost remain numerical-session work; useful larger F evidence is still open.
+passes on `fda7d1fe`; this bounded receiving increment is complete. Subsequent
+standard-block, physical-vector and larger-band evidence is recorded below;
+useful two-dimensional F scaling remains open.
 The numerical owner's [native requested-count increment](docs/reports/native-hermitian-requested-count-2026-09-10.md)
 adds an explicit optional PRIMME boundary, separate native work accounting,
 checked partial returns and bounded subspace-precision refinement. Its selected
-policy passes 314 complete controls and preserves all 293 verified baseline
-subspaces. An energy-dependent alternative loses four prior subspaces in three
-of 418 controls and is excluded from the receiving code. Complete preconditioned
-cost improves on the original 2-by-4 input but regresses on 3-by-3; the default
-solver is unchanged. A general backend cutover and custom-fallback retirement
-remain open. Larger sizes, multicore execution and task throughput are part of
-the required accuracy/complete-cost comparison before selecting a default.
+policy passed its original 314 controls. The [larger parallel qualification](docs/reports/parallel-matrix-free-policy-2026-09-11.md)
+preserves all 1,747 LOBPCG and 1,774 PRIMME supported prefixes within their
+respective 522-case row-action comparisons, and adds 104 fresh PRIMME cases.
+The cross-backend comparison nevertheless loses 120 baseline prefixes in
+26 cases, including two ordinary controls. A universal PRIMME cutover is
+therefore rejected; the default and its bounded fallback remain. The earlier
+energy-dependent alternative also remains excluded. Optional native methods
+retain separate useful-subspace and complete-cost scopes.
 The [minimal C receiving review](docs/reports/minimal-numerical-execution-review-2026-09-11.md)
 selects resource-accounting and observation corrections from numerical delivery
 `e52ae34c` through the existing execution tools. C retains private-memory
@@ -165,17 +167,36 @@ inference, and estimate overruns or overdue review never terminate it.
 The 102 focused execution/consumer tests, both actual DSH disposal/reconnection
 controls and ordinary frozen G0/G1 pass; four existing numerical collections
 reopen with all original files unchanged. The implementation is `26ebf682`.
-C receiving is complete for this scope. Existing numerical jobs and services
-remain untouched.
+C receiving is complete for this scope. Completed historical queue/review
+services retain their sources and failed attempts; they are outside live C.
+Automatic resource sampling continues, but no current harness connection
+guarantees that an exited numerical agent wakes for its next due review.
+That remaining numerical-review connection is separate from minimal C
+qualification; a due reminder is not a completed scientific review.
 Observed resource use, complete cost and scientific coverage stay separate.
 Numerical delivery `4f6a4cfd` (parallel actions, exact invariant-band reduction
 and chain controls) has also arrived through concurrent cherry-pick `cea285bf`.
 Separate combined qualification on `ae104718` passes 160 affected tests, both
 DSH reconnection controls, historical reads and G0/G1. Its larger physical-band
 evidence still awaits the original-evidence review for scientific feedback.
-Earlier numerical qualification passed all 418 parallel-runtime controls, including 104 new
-seeded cases and all 958 previously supported spans. Eight retained parallel
-physical comparisons preserve the original supported subspaces without a rerun.
+The row-contiguous parallel action reduces the unchanged million-dimensional
+LOBPCG study from 2,555.30 to 798.03 seconds, retaining all 32 energies and its
+supported q=32 subspace. Eight earlier physical comparisons also reopen with
+all original files and supported subspaces preserved. Actual mixed-size
+admission demonstrates the private-memory accounting correction.
+The [open-chain qualification](docs/reports/numerical-open-chain-scaling-controls-2026-09-11.md)
+adds twenty actual fixed-coupling size studies, independent complete spectra
+and direct state-action checks. Both declared fit ranges distinguish the
+massive and critical q=1 controls; the ordered Ising doublet remains visible.
+The [exact ququart band reduction](docs/reports/numerical-invariant-ququart-band-2026-09-11.md)
+isolates a complete 65,536-dimensional invariant band inside the original
+1,073,741,824-dimensional 5-by-3 input. Its complex Hermitian ED agrees with
+all returned indices of a separately qualified complete parity/BdG band
+spectrum. This is finite-input evidence with an explicit isometry, not a
+replacement physical archive or a TQFT/scaling conclusion. All six larger
+parallel trials have completed and reopened through minimal C. The 3-by-3
+preconditioned LOBPCG path is fastest among the tested policies; four/eight
+thread comparisons do not support a universal thread-count rule.
 The [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)
@@ -684,18 +705,14 @@ total-capacity hints, while its estimator needs an available-memory budget;
 the inspected xiao example takes a supplied Dmax. None establishes automatic
 current-host-to-size/bond-dimension selection in this integration.
 The [execution design](docs/design/numerical-input.md#numerical-execution-and-scheduling)
-also requires coordinated parallel work, dependency scheduling and numerical
-job lifecycle control independent of agent sessions and inference services.
-C's [reviewed local backend remains connected](docs/reports/numerical-execution-integration-2026-09-09.md)
-to the blind numerical role, but the numerical session reports substantial
-resource-budgeting and scheduling design problems and is redesigning C.
-The [local C and native-solver receiving increment](docs/reports/numerical-local-control-receiving-2026-09-11.md)
-adds explicit resource grants, observed use, planning-only memory/time estimates,
-startup and periodic review records, complete numerical-log pagination, and the
-optional requested-count PRIMME interface. Its receiving controls are qualified;
-the default solver is unchanged. Automatic numerical-agent review dispatch,
-resident-memory accounting and study-level parallel scheduling remain open.
-The broader C redesign is still in progress.
+keeps numerical job ownership independent of agent sessions and inference.
+The [qualified minimal C implementation](docs/reports/minimal-numerical-execution-review-2026-09-11.md)
+connects explicit parallel grants, private resident-memory accounting,
+planning-only estimates, startup/periodic review reminders, log pagination and
+collection to the blind numerical role. Agents or their existing harnesses
+own numerical review; scientific drivers or existing batch backends own
+cross-job dependencies. Deferred local requests require explicit later
+submission. C receiving is complete for this scope.
 The earlier qualification covers its declared source and fixed-job controls:
 typed submit/inspect/control/collect through a prepared local execution receipt,
 shared admission and a tmux driver surviving DSH disposal and inference loss.

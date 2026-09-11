@@ -479,7 +479,7 @@ It governs handoff closure without introducing another scientific module.
 | --- | --- | --- |
 | A / P0, complete for the qualified routes | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input. Immediate duplicate feedback informs a subsequent proposal. The strict and opt-in fourth-root pointed-V4 interpretations preserve complete input and conditional predictions; the [changed-associator episode](reports/construction-applicability-results-2026-09-10.md) qualifies the latter through actual research and checks. Broader domains still need their own qualification. |
 | B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
-| C / P0, redesign and staged qualification | Receive numerical-owned resource management and execution repairs | Review each delivered allocation/scheduling change and qualify its affected blind shared consumers. Check the actual public interface, admitted resources, compute-owned lifetime, controls, collection and failure semantics. Earlier fixed-route and [provenance controls](reports/numerical-execution-provenance-2026-09-09.md) retain their source-specific scope; they do not qualify the redesign or general scheduling reliability. |
+| C / P0, minimal local job tool qualified | Preserve usable allocation, observation and durable execution | The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md) qualifies explicit CPU/memory admission, private resident-memory credit, deferred requests, independent job lifetime, controls and unchanged collection through the shared consumers. Agents/harnesses own reviews and drivers or existing batch backends own cross-job dependencies. Future behavior needs qualification for its actual workload; a generic scheduler or inference service is not a pending milestone. |
 | D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [reliability receiving review](reports/adaptive-ed-reliability-receiving-2026-09-10.md) integrates separate spectral support and state precision, normalized counted spans, bounded recovery and generated counterexample qualification. Its predecessors retain their original outcomes. Applicable exact counts and generic empirical coverage remain distinct; universal coverage and broader operator domains stay open. Numerical methods owns the continuing qualification cycle. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
 | F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
@@ -558,18 +558,22 @@ The completed
    fresh required subspaces but exposes complete-path regressions and an
    auxiliary-block return mismatch. The [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md)
    qualifies an explicit optional boundary with partial returns and bounded
-   precision work. Its selected policy preserves all verified baseline spans;
+   precision work. Its original selected cohort preserved verified baseline spans;
    the energy-dependent alternative fails broader recovery checks and remains
    experimental. The [local C review](reports/local-numerical-parallelism-2026-09-10.md)
    qualifies parallel allocations and retained spectra, and repairs termination
    based on estimates, startup/periodic review and numerical log access.
    Numerical agents or their existing harnesses use those tools for review;
-   process polling is not a numerical assessment. Compare fine-subspace precision, whole-window stopping and complete cost
-   jointly across larger sizes and parallel configurations, including independent
-   task throughput, before a general default cutover or custom-fallback
-   retirement. Keep those implementations separately owned and receive qualified
-   deltas at a stable boundary; neither small-case speed nor one physical model
-   can justify that cutover. CPU load informs planning; transient idleness is
+   process polling is not a numerical assessment. The [larger matched comparison](reports/parallel-matrix-free-policy-2026-09-11.md)
+   now completes the selected million-dimensional, 3-by-3 and concurrent trials.
+   Within-backend row-action changes retain all verified subspaces. A universal
+   PRIMME cutover loses 120 baseline prefixes in the expanded cross-backend
+   cohort and is rejected. Keep the qualified default and bounded fallback;
+   use the explicit optional standard method with its measured accuracy/cost
+   scope. Future policy changes must preserve every verified useful subspace,
+   not just minimum controls or aggregate pass counts. Preconditioner action
+   remains the measured 3-by-3 cost target; reducing Hamiltonian action alone
+   does not settle that complete cost. CPU load informs planning; transient idleness is
    not a hard execution prerequisite. Keep double precision and all scientific
    coverage obligations when changing allocation or execution layout.
    The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md)
@@ -588,9 +592,21 @@ The completed
    A generic scheduler or agent dispatcher is not a C milestone
    or a prerequisite for that work. For the next automatic F study, freeze its
    numerical policy and allocation and use the qualified fixed-study tools.
+   Complete the small existing-harness connection from C's due review time to
+   a numerical-role invocation before claiming unattended periodic review.
+   Retain startup and terminal checks, numerical log inspection and provider
+   failures; automatic process sampling alone does not meet this obligation.
    Additional execution behavior needs qualification only when the selected
    workload requires it. Numerical-method development and bounded standalone
    checks can continue independently of C.
+   The [physical open-chain controls](reports/numerical-open-chain-scaling-controls-2026-09-11.md)
+   qualify dense/adaptive size comparisons and declared q=1 remainder bounds.
+   The [original ququart experiment](reports/numerical-invariant-ququart-band-2026-09-11.md)
+   now has an exact isolated invariant band, actual reduced ED and an independent
+   complete physical-band spectrum. Preserve its isometry and projection
+   assumptions when receiving finite spectral evidence; coordinate-local
+   diagnostics cannot become original-space observables. These controls do not
+   close the separate two-dimensional scaling and physical correspondence work.
    Category inputs, lattice proposer research, independent candidate checks and
    feedback can also proceed. Keep ongoing jobs and their frozen sources intact.
    When the complete path is feasible and qualified, the blind numerical role justifies and

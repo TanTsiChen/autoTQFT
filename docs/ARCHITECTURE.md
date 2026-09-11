@@ -173,9 +173,17 @@ sizes; the numerical-policy memory ceiling also covers dense preflight.
 `dense_reference` and `low_energy` own their representation-specific estimates.
 This connection does not choose scientific shape families or forecast runtime.
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
-D action, adaptive solver and original returned-state archive. `block_ritz`
-owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
+D action, adaptive solver and original returned-state archive. Monomial action
+uses row-contiguous blocks and disjoint row workers within the numerical thread
+grant; event pacing and worker counts remain observations, not spectral evidence.
+`block_ritz` owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
+Its optional exact binary-local coordinate recognizer and isolated invariant
+block API require complete local identities, reference counting, commutation
+and exterior separation. The resulting Clifford coordinates need explicit
+operator transport before original-space observables; they do not replace
+the ordinary physical archive contract. The [ququart qualification](reports/numerical-invariant-ququart-band-2026-09-11.md)
+retains that boundary and an independent full physical-band spectrum.
 `numerical_precision` enforces real/complex double array and native boundaries,
 including rejection before implicit widening can hide another floating format.
 Dense and explicit sparse ED select real double for exact real symmetric
@@ -225,6 +233,10 @@ new code never retroactively fits or upgrades their original observations.
 The claim-scoped `ed_size_controls` and `ed_size_qualification` generate matched
 physical families and qualify this method with full occupation-action and
 analytic spectra, independent of the ordinary solver's choices.
+The [translated open-chain controls](reports/numerical-open-chain-scaling-controls-2026-09-11.md)
+also exercise actual dense-to-matrix-free size studies against complete
+free-mode spectra and independent state actions, with declared asymptotic
+remainders. These qualification utilities remain outside the live solver.
 The claim-scoped `ed_qualification` driver generates complete-spectrum and
 finite local controls, retains counterexamples and compares policy revisions.
 Its `ed_local_controls` fixtures supply spin-1, clock, mixed-dimension and

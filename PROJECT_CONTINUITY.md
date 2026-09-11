@@ -341,6 +341,14 @@ missing evidence. Complete delivery does not establish model understanding or
 continued retention in the active context. Preserve both the scientific
 artifacts and the actual exposure history.
 
+DSH run isolation also includes package resolution. An inherited `NODE_PATH`
+can select another worktree's bundle before the profile-local installation;
+checking the copied profile bytes alone does not establish what executed.
+The launcher removes this ambient path. Qualify effective model settings and
+actual tool delivery through a real boot. Generic spill previews are disabled
+because they can corrupt structured JSON and refer to files an isolated role
+cannot read; role-owned pagination and later context compaction remain separate.
+
 Derive requirements from the scientific goal, then reconcile them with the
 existing design owners, historical decisions, code and prior audit findings
 before proposing a change. Reading a source or citing an audit is not enough:

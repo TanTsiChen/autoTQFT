@@ -585,9 +585,15 @@ The completed
    scope checks, and retains the method with a reviewed non-submission. The
    actual feedback also improves an inadequately specified reviewer control.
    The full history and checks reopen; physical correspondence remains open.
-   Next, test transfer of checked experience under a different applicable
-   construction premise, assessing concrete candidate production as well as
-   local derivations. A prior phase proof is not a candidate eligibility rule.
+   The [three-fermion follow-up](reports/three-fermion-lattice-research-results-2026-09-10.md)
+   closes `T-FULLCHAIN-THREE-FERMION-TRANSFER`: the lattice proposer submits the
+   archived square-ququart candidate, receives exact presentation/convention
+   and scope checks, and continues it with unresolved physical correspondence.
+   All 23 principle versions reopen. An equivalent target was already in the
+   archive, so this is applicability/rebinding, not new construction capability
+   or unseen-target generalization. Next seek progress on a concrete unresolved
+   physical mechanism or candidate production under a mathematically different
+   categorical premise. A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without
    installing a method merely because one local diagnostic succeeds.

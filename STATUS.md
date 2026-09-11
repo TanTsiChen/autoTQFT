@@ -100,6 +100,23 @@ reopen and 561 initial scientific files stay unchanged. This completes the
 bounded construction-input consumer test, not a new candidate or general-yield
 claim. The separate pagination-description repair passes actual DSH projection
 checks and G0/G1 on `c70b452d`.
+The [three-fermion follow-up](docs/reports/three-fermion-lattice-research-results-2026-09-10.md)
+now closes one candidate submission, independent exact presentation/convention
+checks and a fresh reviewed continuation. It reuses the historical square-ququart
+Hamiltonian byte for byte; an equivalent target was already in the archive.
+This establishes scoped applicability and feedback handling, not unseen-target
+generalization or new construction capability. Physical TQFT correspondence
+remains unresolved. All 23 principle versions reopen with their checks, and
+the 645 initial plus 1,279 feedback scientific files remain unchanged.
+
+Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
+the launcher, including the browser E2E driver. CLI and local environment
+overrides remain available, with no automatic weaker fallback. The same
+increment fixes generic spill previews that corrupted numerical-guide JSON
+and inherited module paths that selected another worktree's bundle. Forty-seven
+selected tests and four E2E option-selection controls pass; final code
+`d22465c2` passes G0/G1. Credentials and provider configuration remain local.
+
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference
 counts and double arithmetic. The shared guide adapts complete dense gap

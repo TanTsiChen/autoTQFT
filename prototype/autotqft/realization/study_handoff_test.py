@@ -513,6 +513,10 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertIsNone(result["candidate_summary"])
             self.assertIsNone(result["last_completed_round"])
             self.assertFalse((self.root / name / "round-0000.json").exists())
+            request = json.loads((self.root / name / "initial-request.json").read_bytes())
+            self.assertEqual(request["sources"]["checks"], [str(p.resolve()) for p in selected["checks"]])
+            self.assertEqual(request["policy"], policy)
+            self.assertEqual(request["sources"]["proposal_run"], str(sources["proposal_run"].resolve()))
         with self.assertRaisesRegex(ValueError, "without mixing"):
             research_loop.run_loop(self.root / "mixed-initial", sources=self.sources,
                 policy=policy, max_rounds=0, initial=True, launch=lambda *args: 0)

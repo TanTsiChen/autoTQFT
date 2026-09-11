@@ -1614,7 +1614,10 @@ checks and independently supplied numerical policy. The driver reopens the
 category/candidate/check joins, creates the first physical-only input with no
 history, and runs numerical study, comparison and lattice proposer feedback.
 Its first stage is `step-0000`; `round-0000.json` appears only when all three
-outputs reopen. `--max-rounds 0` allows this explicitly requested first study
+outputs reopen. `initial-request.json` retains the requested source selectors,
+policy and optional completed-study path even if preparation or the first
+role fails. It is an operational request, not qualified evidence.
+`--max-rounds 0` allows this explicitly requested first study
 and no additional studies. The result records whether that first study
 completed; an interrupted initial stage has no candidate summary. This mode
 does not search for/select a category or candidate, author independent checks,

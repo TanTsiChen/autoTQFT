@@ -60,6 +60,14 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         with (root / name).open("x", encoding="utf-8") as stream:
             stream.write(json_text(record))
 
+    if initial:
+        store("initial-request.json", {
+            "sources": {key: [str(p) for p in value] if key == "checks" else str(value)
+                        if isinstance(value, Path) else value for key, value in current.items()},
+            "policy": deepcopy(policy), "additional_round_limit": max_rounds,
+            "completed_numerical_run": str(completed_numerical_run) if completed_numerical_run else None,
+            "scope": "Requested inputs only; no completed study or scientific qualification."})
+
     def freeze_round(ordinal):
         record = {"sources": {key: [str(p) for p in value] if key == "checks" else str(value)
                               if isinstance(value, Path) else value for key, value in current.items()},

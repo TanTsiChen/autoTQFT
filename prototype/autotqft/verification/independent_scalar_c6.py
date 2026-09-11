@@ -231,7 +231,7 @@ def validate_fusion_spec(document):
 
 def matrix_transport(spec, *, include_r):
     try:
-        if spec.get("R"):
+        if include_r or spec.get("R"):
             validate_braided_spec(spec)
         else:
             validate_fusion_spec(spec)
@@ -326,15 +326,23 @@ def _transport_reference(level, document):
 
 
 def build_input(source_id, fusion, braided):
+    if not isinstance(source_id, str) or not source_id:
+        raise IndependentScalarC6Rejected("independent C6 source identity is absent")
     f_documents = {}
+    f_sources = {}
     f_references = {}
     f_raw = {}
     fusion_rows = []
     for row in fusion:
         presentation_id = row["presentation"]["artifact_id"]
+        reference_matches(row["presentation"], CI.canonical_bytes(row["spec"]),
+                          "independent C6 F source")
+        if presentation_id in f_documents:
+            raise IndependentScalarC6Rejected("independent C6 repeats an F presentation")
         document = matrix_transport(row["spec"], include_r=False)
         reference, raw = _transport_reference("F", document)
         f_documents[presentation_id] = document
+        f_sources[presentation_id] = copy_exact(row["presentation"])
         f_references[presentation_id] = reference
         f_raw[presentation_id] = raw
         fusion_rows.append({
@@ -342,12 +350,23 @@ def build_input(source_id, fusion, braided):
             "transport": document,
         })
 
+    if not fusion_rows:
+        raise IndependentScalarC6Rejected("independent C6 requires a nonempty F batch")
+
     r_references = {}
     r_raw = {}
     braided_rows = []
     for row in braided:
         presentation_id = row["presentation"]["artifact_id"]
         parent_id = row["parent_fusion_presentation"]["artifact_id"]
+        reference_matches(row["presentation"], CI.canonical_bytes(row["spec"]),
+                          "independent C6 R source")
+        if presentation_id in r_references:
+            raise IndependentScalarC6Rejected("independent C6 repeats an R presentation")
+        if (parent_id not in f_sources or
+                CI.canonical_bytes(row["parent_fusion_presentation"]) !=
+                CI.canonical_bytes(f_sources[parent_id])):
+            raise IndependentScalarC6Rejected("independent C6 R source changed its F binding")
         document = matrix_transport(row["spec"], include_r=True)
         projection = copy_exact(document)
         projection["ring"] = f_documents[parent_id]["ring"]
@@ -417,6 +436,11 @@ def validate_kernel(document, input_document):
                 for field in KERNEL_FALSE_FIELDS)):
         raise IndependentScalarC6Rejected(
             "independent C6 kernel crossed its boundary")
+    for field in ("fusion_execution_count", "braided_presentation_count",
+                  "braided_attempt_count", "braided_kernel_execution_count"):
+        if type(document[field]) is not int or document[field] < 0:
+            raise IndependentScalarC6Rejected(
+                "independent C6 execution counts must be nonnegative exact integers")
     fusion_input = input_document["fusion_presentations"]
     braided_input = input_document["braided_presentations"]
     fusion = document["fusion_results"]
@@ -483,6 +507,23 @@ def validate_kernel(document, input_document):
 
 
 def run_kernel(input_state, runtime, environment):
+    # Execute and validate one immutable input, not two independently mutable
+    # views that happen to use the same presentation names.
+    try:
+        input_raw = input_state["raw"]
+        input_document = CI.loads_canonical_document(input_raw, "independent C6 input")
+        if CI.canonical_bytes(input_state["document"]) != input_raw:
+            raise IndependentScalarC6Rejected("independent C6 input document differs from its bytes")
+        reference_matches(input_state["reference"], input_raw, "independent C6 input")
+        body = {key: input_document[key] for key in (
+            "source_id", "fusion_presentations", "braided_presentations")}
+        if (input_state["reference"]["artifact_schema"] != INPUT_SCHEMA or
+                input_state["reference"]["artifact_id"] !=
+                _content_id(INPUT_PREFIX, INPUT_TAG, body)):
+            raise IndependentScalarC6Rejected("independent C6 input reference changed its identity")
+    except (KeyError, TypeError, ValueError, UnicodeError) as exc:
+        raise IndependentScalarC6Rejected(
+            "independent C6 input state does not bind the bytes to be verified") from exc
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -495,7 +536,7 @@ def run_kernel(input_state, runtime, environment):
             input_path = root / "input.json"
             runtime_path = root / "runtime.json"
             output_path = root / "kernel-output.json"
-            input_path.write_bytes(input_state["raw"])
+            input_path.write_bytes(input_raw)
             runtime_path.write_bytes(CI.canonical_bytes(runtime))
             completed = subprocess.run(
                 [
@@ -518,7 +559,7 @@ def run_kernel(input_state, runtime, environment):
     except (UnicodeDecodeError, ValueError) as exc:
         raise IndependentScalarC6Rejected(
             "independent C6 kernel emitted non-exact JSON") from exc
-    validate_kernel(document, input_state["document"])
+    validate_kernel(document, input_document)
     return document, CI.canonical_bytes(document)
 
 

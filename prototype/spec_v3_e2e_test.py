@@ -17,6 +17,7 @@ import db_schema
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
+from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import independent_scalar_c6 as C6
 
@@ -52,7 +53,57 @@ def _emitted_files(directory):
         if name.startswith("solved_") and name.endswith(".json"))
 
 
+def _c6_reject(call):
+    try:
+        call()
+    except C6.IndependentScalarC6Rejected:
+        return
+    raise AssertionError("independent C6 accepted inconsistent scientific input/accounting")
+
+
+def check_independent_bindings():
+    """Cheap public-boundary controls; no mock grants a scientific verdict."""
+    spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
+    reference = REFERENCE.build("complete-v4-control", "spec@v3", CI.canonical_bytes(spec))
+    fusion = [{"presentation": reference, "spec": spec}]
+    braided = [{"presentation": reference, "parent_fusion_presentation": reference,
+                "spec": spec}]
+    state = C6.build_input("input-boundary-control", fusion, braided)
+    with mock.patch("subprocess.Popen", side_effect=AssertionError(
+            "inconsistent C6 input reached the native process")) as process:
+        stale = dict(reference, sha256="0" * 64)
+        _c6_reject(lambda: C6.build_input(
+            "control", [dict(fusion[0], presentation=stale)], []))
+        _c6_reject(lambda: C6.build_input(
+            "control", fusion, [dict(braided[0], presentation=stale)]))
+        _c6_reject(lambda: C6.build_input(
+            "control", fusion, [dict(braided[0], parent_fusion_presentation=stale)]))
+        _c6_reject(lambda: C6.build_input("control", fusion + fusion, braided))
+        _c6_reject(lambda: C6.build_input("control", fusion, braided + braided))
+        _c6_reject(lambda: C6.build_input("control", [], []))
+        _c6_reject(lambda: C6.build_input("", fusion, []))
+        _c6_reject(lambda: C6.matrix_transport(dict(spec, R={}), include_r=True))
+
+        # A result for unchanged raw bytes must not be validated against a
+        # different mathematical document, even with identical row names.
+        changed = C6.copy_exact(state["document"])
+        table = changed["fusion_presentations"][0]["transport"]["F"]
+        table[next(iter(table))] = {"rat": [2, 1]}
+        for malformed in (
+                dict(state, document=changed),
+                dict(state, raw=state["raw"] + b"\n"),
+                dict(state, raw=bytearray(state["raw"])),
+                dict(state, reference=dict(state["reference"], sha256="0" * 64)),
+                dict(state, reference=dict(state["reference"], byte_count=True)),
+                dict(state, reference=dict(state["reference"], artifact_id="other-input")),
+                dict(state, reference=dict(state["reference"], artifact_schema="other@v1"))):
+            _c6_reject(lambda: C6.run_kernel(malformed, {}, {}))
+        process.assert_not_called()
+    print("independent C6 exact input/binding/completeness controls PASS", flush=True)
+
+
 def main():
+    check_independent_bindings()
     # Neither the complete solve nor identity may consult an external source
     # or an existing KB. Source-blind execution is not a novelty claim.
     with mock.patch.dict(
@@ -121,6 +172,13 @@ def main():
             assert kernel["braided_kernel_execution_count"] == 0
             assert all(row["fusion"]["outcome"] == "PROVED"
                        for row in kernel["fusion_results"])
+            for field in ("fusion_execution_count", "braided_presentation_count",
+                          "braided_attempt_count", "braided_kernel_execution_count"):
+                for value in (float(kernel[field]), bool(kernel[field]), -1):
+                    changed = dict(kernel, **{field: value})
+                    _c6_reject(lambda: C6.validate_kernel(
+                        changed, independent_input["document"]))
+            assert raw == CI.canonical_bytes(kernel)
 
     print(
         "spec_v3_e2e_test: two complete byte-identical Ising emissions, "

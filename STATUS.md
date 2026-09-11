@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **693 executable sources / 273,101 lines**:
-143 live-core / 44,426 lines and 550 claim-scoped / 228,675 lines.
+The current committed source inventory is **693 executable sources / 273,200 lines**:
+143 live-core / 44,467 lines and 550 claim-scoped / 228,733 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -67,6 +67,18 @@ N/F inspection now exposes exact data, basis/completeness and an N-checked
 invertible-object group. Native whole-consumer controls and G0/G1 pass; broader
 matrix/NF lattice receiving remains open. The increment adds required read and
 adverse-test code, not physical repository contraction or M3 release closure.
+
+The [independent-input and S2 qualification](docs/reports/independent-scalar-input-and-s2-qualification-2026-09-11.md)
+repairs a native-confirmed raw/document input misassociation in C6 without
+changing its exact mathematical kernels. Correct and incorrect F inputs keep
+their original verdict bytes; mixed input views now refuse before execution.
+Ising, the complete R4_005 A1 consumer and frozen G0/G1 pass. All eight existing
+S2 slots retain their complete 64-N/343-F/49-R data and six braided identities;
+four exact F transports and six exact F/R transports pass independent C6.
+Six fresh primary executions now retain complete actual source/runtime evidence
+through the existing closed-object writer. Original compact results and missing
+historical attachments are not reminted. Normalized receiving and the final
+M3 review remain open; neither model advantage nor publication is claimed.
 
 The recent whole-consumer cuts remove obsolete producers without replacing
 them with wrappers:

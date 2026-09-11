@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-native-block`, using the numerical owner's `4f8a02a4` baseline | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own C resource-budgeting/scheduling redesign and staged repairs. Deliver proposed shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-local-control`; full-chain received baseline `c8188345` | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own C resource-budgeting/scheduling redesign and staged repairs. Deliver proposed shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete

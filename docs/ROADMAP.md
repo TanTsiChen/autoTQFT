@@ -575,7 +575,10 @@ The completed
    C resource management and scheduling are also being redesigned by the
    numerical owner. Receive its staged changes through the existing shared
    consumers; review allocation, execution, collection and blind analysis
-   together where affected. The next long automatic F study needs an execution
+   together where affected. Its committed `e52ae34c` independent-job queue and
+   log-review increment is the next receiving target; the full-chain baseline
+   remains `c8188345` until source review and affected-consumer qualification.
+   The next long automatic F study needs an execution
    path qualified for its actual resource and lifetime requirements; old
    fixed-job controls alone do not supply that qualification. Numerical-method
    development and bounded standalone checks can continue independently of C.
@@ -620,11 +623,14 @@ The completed
    family's all-size projection rule; independent checks and fresh feedback
    retain extent-sensitive vacuum survival and an explicit spectral transfer
    premise. All 25 principle versions reopen. Physical flux selection, GSD,
-   gap and TQFT correspondence remain open. Next qualify a mathematically
-   different complete categorical input and its physical interpretation, then
-   freeze a prospective construction task using the full reviewed experience.
-   Let the lattice proposer assess method applicability and choose a route;
-   further work on this model should answer a distinct unresolved proposition.
+   gap and TQFT correspondence remain open. The [non-pointed episode](reports/nonpointed-lattice-research-results-2026-09-11.md)
+   closes `T-FULLCHAIN-NONPOINTED-CONSTRUCTION`: the separately qualified fixed
+   `so(5)_2` input leads to checked condensation, local modules and an even-K
+   effective parent. Fresh feedback retains the nine scoped claims; all 27
+   versions reopen. No microscopic candidate is submitted. If this route is
+   pursued, next address an explicit physical parent with onsite inversion or
+   the target-specific crossed data needed for a concrete gauging construction.
+   Further categorical calculations should serve that physical question.
    A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without

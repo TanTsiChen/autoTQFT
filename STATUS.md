@@ -118,6 +118,14 @@ eligible. All 25 principle versions reopen with the original failures and
 checks. The Hamiltonian is unchanged; its flux selection, physical gap and
 TQFT correspondence remain unresolved. This is a bounded construction-method
 result, without a new framework, generated-tool adoption or general-yield claim.
+The [non-pointed construction episode](docs/reports/nonpointed-lattice-research-results-2026-09-11.md)
+now qualifies the complete fixed `so(5)_2` input and its positive-ribbon
+interpretation. Actual lattice research derives `A=1+epsilon`, its Z5 local
+modules and a compatible even `K=-A4` effective parent. Independent exact,
+rephasing and wrong-metric controls support those scoped results; fresh feedback
+retains all nine claims. The public continuation reopens 27 principle versions
+with their original checks and failures. No microscopic Hamiltonian is
+submitted; physical completion and general research yield remain open.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

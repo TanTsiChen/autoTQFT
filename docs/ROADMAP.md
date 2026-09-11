@@ -119,13 +119,12 @@ enumeration closure.
    degree-64 subfield of the retained degree-128 tower. The exact degree-64
    transport and complete-row comparison are now closed: all 325 images and
    all 11,715 selected predicates agree, but this absolute presentation does
-   not improve contraction cost. Keep the original tower for the first full
-   public verifier, now launched on fixed inputs. Monitor all 4,786 associators
-   and 19,541,250 pentagons, then consume only a complete positive receipt for
-   scoped identity/retention. Do not restart the finished construction or
-   comparison. A proper search span never relaxes exact image checks; a smaller
-   field degree does not prove faster arithmetic. Further reductions need
-   complete-consumer evidence and must not hot-patch the running source or
+   not improve contraction cost. The original tower completed the full public
+   verifier: all 4,786 associators and 19,541,250 pentagons, with a positive
+   receipt and scoped identity/retention. Do not restart this completed
+   construction, comparison or verification. A proper search span never relaxes
+   exact image checks; a smaller field degree does not prove faster arithmetic.
+   Further reductions need complete-consumer evidence and must not
    become another family solver, wrapper or prerequisite for other discovery.
 
    The next model question must be outside the domains already covered by
@@ -141,11 +140,16 @@ enumeration closure.
    The [current admission audit](reports/source-question-admission-audit-2026-09-11.md)
    keeps 1A open: the tested Z17 coordinates reduce mechanically, the selected
    Z19 diagnostic supplies no category verdict, and noncyclic `Z4 x Z4`
-   source-root proposals lack a qualified complete public constructor.
-   Decide the next complete-output proposition before allocating another
-   model trial. A noncyclic extension must replace cyclic group/generator
-   assumptions in the shared kernel with proofs and complete differential
-   controls; merely passing source equations cannot open that path.
+   source-root proposals needed a qualified complete public constructor.
+   The selected [capability-first increment](reports/finite-abelian-cuntz-completion-2026-09-11.md)
+   now preserves complete cyclic outputs and closes V4 and one selected larger
+   noncyclic N/F presentation through full verification, scoped identity and
+   retention. Complete consumer and G0/G1 qualification also pass. Do not
+   restart those completed endpoints; return to matched-question admission.
+   Keep explicit group/generator proofs and full differential controls,
+   not a second compiler. Only after that evidence
+   should a genuinely useful matched model question be admitted. Passing
+   source equations or this capability increment alone is not an LLM trial.
 4. **P1-R: contract the whole repository and its Python/native boundaries
    alongside scientific increments.** The live stage extraction is complete,
    but the 300-source / 120,000-line whole-repository ceilings remain unmet.

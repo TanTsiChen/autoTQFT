@@ -1,4 +1,4 @@
-"""Complete a supplied exact cyclic n'=n source through the Cuntz kernel.
+"""Complete a supplied exact finite abelian n'=n source through one Cuntz kernel.
 
 The native constructor checks every source equation and emits every N/F
 coordinate. This boundary supplies no category verdict or source-orbit identity.
@@ -17,6 +17,8 @@ from autotqft.verification.environment import scrub_source_blind
 PROTOTYPE = Path(__file__).resolve().parents[2]
 SOURCE_SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
 GENERATION_SCHEMA = "cyclic-near-group-cuntz-generation@v2-candidate"
+ABELIAN_SOURCE_SCHEMA = "abelian-near-group-exact-invariants@v1-candidate"
+ABELIAN_GENERATION_SCHEMA = "abelian-near-group-cuntz-generation@v1-candidate"
 
 
 def validate_generation(source_raw, spec_raw, generation):
@@ -24,8 +26,9 @@ def validate_generation(source_raw, spec_raw, generation):
     source = CI.loads_exact_json(source_raw.decode("utf-8"))
     spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
     if (CI.canonical_bytes(source) != source_raw or
-            source["schema"] != SOURCE_SCHEMA or
-            generation["schema"] != GENERATION_SCHEMA or
+            source["schema"] not in {SOURCE_SCHEMA, ABELIAN_SOURCE_SCHEMA} or
+            generation["schema"] != (ABELIAN_GENERATION_SCHEMA
+                if source["schema"] == ABELIAN_SOURCE_SCHEMA else GENERATION_SCHEMA) or
             generation["source_kind"] != "exact_invariant_artifact" or
             generation["coefficient_arithmetic"] not in {"qqbar", "relative_field"} or
             generation["categorical_profile"] != "fusion_category" or

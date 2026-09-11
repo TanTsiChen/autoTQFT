@@ -1,4 +1,4 @@
-"""Exact fusion-only F construction for cyclic `Z_n+n` near-group systems.
+"""Exact fusion-only F construction for finite abelian `G+|G|` systems.
 
 The low-dimensional Cuntz invariants are not F-symbols.  This module first
 checks their exact source equations, reconstructs the Cuntz endomorphism, and
@@ -6,7 +6,11 @@ then computes the complete associator from orthonormal fusion-path
 intertwiners in the strict endomorphism category.  The result remains a
 proposal until the independent general matrix verifier proves every pentagon.
 
-The public generic compiler accepts only the exact `n'=n` invariant profile.
+The historical cyclic entrypoints retain their default group law. Explicit
+`group_orders` gives cyclic factors with the first coordinate varying fastest;
+all source equations and the same complete compiler use that group law.
+This is a forward construction, not classification of all categories over G.
+The compiler accepts only the exact `n'=n` invariant profile.
 The `Z3+3` constructor is a calibrated convenience wrapper, not a separate
 implementation.
 
@@ -898,17 +902,67 @@ function _require_exact(value, label)
     value
 end
 
+"""Finite product coordinates, not an untrusted caller-supplied group table.
+
+The mixed-radix index is a bijection from the Cartesian product of the cyclic
+factors. Componentwise addition supplies the group laws; the radix strides
+are a generating set because every coordinate is an integer multiple of its
+own stride. No cyclic single-generator assumption is made for a product.
+"""
+struct _FiniteAbelianGroup
+    addition::Matrix{Int}
+    inverses::Vector{Int}
+    generators::Vector{Int}
+end
+
+function _group(n, orders)
+    orders === nothing && return n
+    orders isa Union{Tuple,AbstractVector} &&
+        all(q -> q isa Int && !(q isa Bool) && q >= 2, orders) ||
+        reject("group orders must be cyclic factors at least two")
+    prod(BigInt(q) for q in orders; init=BigInt(1)) == n ||
+        reject("group factors do not have the declared order")
+    strides = Int[]
+    stride = 1
+    for q in orders
+        push!(strides, stride)
+        stride *= q
+    end
+    coordinates = [[div(x, s) % q for (s, q) in zip(strides, orders)]
+                   for x in 0:(n - 1)]
+    addition = [sum(s * mod(a + b, q)
+        for (s, q, a, b) in zip(strides, orders, coordinates[x + 1], coordinates[y + 1]);
+        init=0) for x in 0:(n - 1), y in 0:(n - 1)]
+    inverses = [sum(s * mod(-a, q)
+        for (s, q, a) in zip(strides, orders, coordinates[x + 1]); init=0)
+        for x in 0:(n - 1)]
+    _FiniteAbelianGroup(addition, inverses, strides)
+end
+
+_group_orders(invariants) = hasproperty(invariants, :group_orders) ?
+    invariants.group_orders : nothing
+_group(invariants) = _group(invariants.order, _group_orders(invariants))
+_context_group(context) = hasproperty(context, :group) ? context.group : _group(context.invariants)
+_group_add(n::Int, x, y) = mod(x + y, n)
+_group_add(group::_FiniteAbelianGroup, x, y) = group.addition[x + 1, y + 1]
+_group_neg(n::Int, x) = mod(-x, n)
+_group_neg(group::_FiniteAbelianGroup, x) = group.inverses[x + 1]
+_group_sub(group, x, y) = _group_add(group, x, _group_neg(group, y))
+_group_generators(n::Int) = n == 1 ? Int[] : [1]
+_group_generators(group::_FiniteAbelianGroup) = group.generators
+
 """Check the exact pairing, dimension, quadratic, and Gauss-sum equations.
 
 This is the source-blind branch boundary before the still-unknown `b` vector.
 It proves no solution of the remaining equations and no category statement.
 """
 function validate_cyclic_near_group_base(
-        n, multiplicity, delta, pairing, a, c)
+        n, multiplicity, delta, pairing, a, c; group_orders=nothing)
     n isa Int && !(n isa Bool) && n >= 1 ||
         reject("cyclic group order must be a positive Int")
     multiplicity == n ||
         reject("only the exact n'=n near-group profile is supported")
+    group = _group(n, group_orders)
     size(pairing) == (n, n) || reject("pairing shape changed")
     length(a) == n || reject("quadratic invariant vector shape changed")
     _require_exact(delta, "delta")
@@ -927,7 +981,7 @@ function validate_cyclic_near_group_base(
             reject("pairing is not symmetric")
         pairing[x + 1, y + 1] * conj(pairing[x + 1, y + 1]) == Q(1) ||
             reject("pairing is not unit modulus")
-        pairing[x + 1, mod(y + z, n) + 1] ==
+        pairing[x + 1, _group_add(group, y, z) + 1] ==
             pairing[x + 1, y + 1] * pairing[x + 1, z + 1] ||
             reject("pairing character law failed")
     end
@@ -936,9 +990,9 @@ function validate_cyclic_near_group_base(
 
     a[1] == Q(1) || reject("equation 3.2 unit failed")
     for x in 0:(n - 1), y in 0:(n - 1)
-        a[x + 1] == a[mod(-x, n) + 1] ||
+        a[x + 1] == a[_group_neg(group, x) + 1] ||
             reject("equation 3.2 inversion failed")
-        a[mod(x + y, n) + 1] * pairing[x + 1, y + 1] ==
+        a[_group_add(group, x, y) + 1] * pairing[x + 1, y + 1] ==
             a[x + 1] * a[y + 1] ||
             reject("equation 3.2 product failed")
     end
@@ -949,16 +1003,16 @@ end
 
 function _visit_cyclic_near_group_b_equations(
         visit, n, multiplicity, delta, pairing, a, b, c;
-        progress=nothing)
+        progress=nothing, group_orders=nothing)
     validate_cyclic_near_group_base(
-        n, multiplicity, delta, pairing, a, c)
+        n, multiplicity, delta, pairing, a, c; group_orders=group_orders)
     length(b) == n || reject("b invariant vector shape changed")
     for value in b
         _require_exact(value, "b entry")
     end
     visit_cyclic_near_group_b_residuals(
         visit, n, delta, pairing, a, b, c, sqrt(Q(n)),
-        conj.(pairing), conj.(b); progress=progress)
+        conj.(pairing), conj.(b); progress=progress, group_orders=group_orders)
 end
 
 """Visit the complete common equations in one exact coefficient algebra.
@@ -970,7 +1024,8 @@ conjugation equation under test must not supply its own conjugate inputs.
 """
 function visit_cyclic_near_group_b_residuals(
         visit, n, delta, pairing, a, b, c, sqrt_order,
-        conjugate_pairing, conjugate_b; progress=nothing)
+        conjugate_pairing, conjugate_b; progress=nothing, group_orders=nothing)
+    group = _group(n, group_orders)
     total = 1 + 3 * n + n^2
     phase = "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS"
     _run_counted_progress_stage(progress, phase, total) do advance
@@ -1005,20 +1060,20 @@ function visit_cyclic_near_group_b_residuals(
                     sqrt_order * c * conjugate_b[x + 1]))
             record((
                 equation = "CONJUGATION", x = x, y = -1,
-                residual = a[x + 1] * b[mod(-x, n) + 1] -
+                residual = a[x + 1] * b[_group_neg(group, x) + 1] -
                     conjugate_b[x + 1]))
             record((
                 equation = "AUTOCORRELATION", x = x, y = -1,
                 residual = _sum_exact((
-                    b[mod(t + x, n) + 1] * conjugate_b[t + 1]
+                    b[_group_add(group, t, x) + 1] * conjugate_b[t + 1]
                     for t in 0:(n - 1)), zero_value) -
                     (x == 0 ? one_value : zero_value) + inverse_delta))
             for y in 0:(n - 1)
                 record((
                     equation = "CUBIC", x = x, y = y,
                     residual = _sum_exact((
-                        b[mod(t + x, n) + 1] *
-                        b[mod(t + y, n) + 1] * conjugate_b[t + 1]
+                        b[_group_add(group, t, x) + 1] *
+                        b[_group_add(group, t, y) + 1] * conjugate_b[t + 1]
                         for t in 0:(n - 1)), zero_value) -
                         conjugate_pairing[x + 1, y + 1] *
                         b[x + 1] * b[y + 1] +
@@ -1038,14 +1093,14 @@ solver methods share exactly the same target while the full validator remains
 the only consumer that accepts a zero-residual solution.
 """
 function cyclic_near_group_b_equation_residuals(
-        n, multiplicity, delta, pairing, a, b, c; progress=nothing)
+        n, multiplicity, delta, pairing, a, b, c; progress=nothing, group_orders=nothing)
     residuals = NamedTuple{
         (:equation, :x, :y, :residual),
         Tuple{String,Int,Int,Exact}}[]
     _visit_cyclic_near_group_b_equations(
         row -> push!(residuals, row),
         n, multiplicity, delta, pairing, a, b, c;
-        progress=progress)
+        progress=progress, group_orders=group_orders)
     residuals
 end
 
@@ -1053,9 +1108,9 @@ cyclic_near_group_b_equation_residuals(invariants; progress=nothing) =
     cyclic_near_group_b_equation_residuals(
         invariants.order, invariants.multiplicity, invariants.delta,
         invariants.pairing, invariants.a, invariants.b, invariants.c;
-        progress=progress)
+        progress=progress, group_orders=_group_orders(invariants))
 
-"""Check the exact Evans--Gannon `n'=n` cyclic near-group invariants.
+"""Check the exact Evans--Gannon `n'=n` finite abelian source invariants.
 
 This proves only that the supplied low-dimensional invariant tuple satisfies
 the compiler's exact source equations.  It does not prove the emitted F data;
@@ -1081,7 +1136,7 @@ function validate_cyclic_near_group_invariants(invariants; progress=nothing)
     )
     _visit_cyclic_near_group_b_equations(
             n, invariants.multiplicity, delta, pairing, a, b, c;
-            progress=progress) do equation
+            progress=progress, group_orders=_group_orders(invariants)) do equation
         iszero(equation.residual) ||
             reject(equation_errors[equation.equation])
     end
@@ -1143,7 +1198,7 @@ function _token_t(n, index)
     n + index + 1
 end
 
-function _unitary(invariants, s_generators, t_generators, g)
+function _unitary(invariants, s_generators, t_generators, g; group=_group(invariants))
     n = invariants.order
     terms = _CuntzElement[]
     for h in 0:(n - 1)
@@ -1154,7 +1209,7 @@ function _unitary(invariants, s_generators, t_generators, g)
     for z in 0:(n - 1)
         push!(terms, _multiply(
             t_generators[z + 1],
-            _star(t_generators[mod(g + z, n) + 1])))
+            _star(t_generators[_group_add(group, g, z) + 1])))
     end
     _sum_elements(terms)
 end
@@ -1198,6 +1253,7 @@ This local arithmetic state is never persisted or accepted as a partial context.
 """
 function _rho_coefficient_image(invariants, coordinates, image_equals; progress=nothing)
     n = invariants.order
+    group = _group(invariants)
     delta = invariants.delta
     sqrt_delta, sqrt_n = sqrt(delta), sqrt(Q(n))
     field = parent(coordinates[delta])
@@ -1253,7 +1309,7 @@ function _rho_coefficient_image(invariants, coordinates, image_equals; progress=
     pairing = map(value -> sources[value], invariants.pairing)
     c = sources[invariants.c]
     b = [begin
-        reflected = invariants.b[mod(-x, n) + 1]
+        reflected = invariants.b[_group_neg(group, x) + 1]
         conj(invariants.b[x + 1]) == invariants.a[x + 1] * reflected ||
             reject("coefficient image b conjugation changed")
         pair(invariants.b[x + 1], a[x + 1].image * coordinates[reflected])
@@ -1344,7 +1400,7 @@ end
 
 function _rho_generator_images(
         invariants, s_generators, t_generators, unitary_adjoints;
-        coefficient_image=nothing, s_prefixes=nothing)
+        coefficient_image=nothing, s_prefixes=nothing, group=_group(invariants))
     n = invariants.order
     delta = invariants.delta
     sqrt_delta = sqrt(delta)
@@ -1394,9 +1450,10 @@ function _rho_generator_images(
             end
         end
         for x in 0:(n - 1)
-            y = mod(-(g + x), n)
+            gx = _group_add(group, g, x)
+            y = _group_neg(group, gx)
             coefficient = parameters.inverse_sqrt_delta *
-                parameters.invariants.a[mod(g + x, n) + 1]
+                parameters.invariants.a[gx + 1]
             push!(summands, _scale(
                 source(coefficient),
                 _multiply(t_generators[x + 1], t_generators[y + 1])))
@@ -1454,10 +1511,10 @@ function _rho_generator_images(
             end
         end
         for w in 0:(n - 1), x in 0:(n - 1)
-            y = mod(w + x, n)
+            y = _group_add(group, w, x)
             coefficient =
                 parameters.invariants.a[x + 1] *
-                parameters.invariants.b[mod(z - x, n) + 1] *
+                parameters.invariants.b[_group_sub(group, z, x) + 1] *
                 parameters.invariants.pairing[z + 1, y + 1]
             push!(summands, _rank_one(
                 (_token_t(n, w), _token_t(n, x)),
@@ -1497,6 +1554,7 @@ end
 function _alpha_terms(context, g, element::_CuntzElement;
         coefficient_image=identity, zero_value=Q(0), advance=nothing, coordinate=())
     n = context.invariants.order
+    group = _context_group(context)
     terms = Dict{_Monomial,typeof(zero_value)}()
     total = length(element.terms)
     for (completed, ((left, right), value)) in enumerate(element.terms)
@@ -1508,7 +1566,7 @@ function _alpha_terms(context, g, element::_CuntzElement;
         mapped_right = Int[]
         for token in left
             if token <= n
-                push!(mapped_left, _token_s(n, mod(token - 1 + g, n)))
+                push!(mapped_left, _token_s(n, _group_add(group, token - 1, g)))
             else
                 z = token - n - 1
                 phase *= coefficient_image(context.invariants.pairing[z + 1, g + 1])
@@ -1517,7 +1575,7 @@ function _alpha_terms(context, g, element::_CuntzElement;
         end
         for token in right
             if token <= n
-                push!(mapped_right, _token_s(n, mod(token - 1 + g, n)))
+                push!(mapped_right, _token_s(n, _group_add(group, token - 1, g)))
             else
                 z = token - n - 1
                 phase *= coefficient_image(conj(context.invariants.pairing[z + 1, g + 1]))
@@ -1778,11 +1836,12 @@ end
 function _build_context(
         invariants, advance, progress; coefficient_image=nothing)
     n = invariants.order
+    group = _group(invariants)
     alphabet_size = 2 * n
     s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
     t_generators = [_generator(_token_t(n, z)) for z in 0:(n - 1)]
     unitaries = [_unitary(
-        invariants, s_generators, t_generators, g)
+        invariants, s_generators, t_generators, g; group=group)
         for g in 0:(n - 1)]
     # Adjoint construction conjugates every exact coefficient.  These
     # elements are not mutated during one construction context, so compute
@@ -1809,7 +1868,7 @@ function _build_context(
     for g in 0:(n - 1), h in 0:(n - 1)
         _assert_equal(
             _multiply(unitaries[g + 1], unitaries[h + 1]),
-            unitaries[mod(g + h, n) + 1], alphabet_size,
+            unitaries[_group_add(group, g, h) + 1], alphabet_size,
             "U representation product failed")
         advance(("U_PRODUCT", g, h))
     end
@@ -1825,9 +1884,10 @@ function _build_context(
     rho_s_prefixes = _CuntzElement[]
     rho_images = _rho_generator_images(
         invariants, s_generators, t_generators, unitary_adjoints;
-        coefficient_image=coefficient_image, s_prefixes=rho_s_prefixes)
+        coefficient_image=coefficient_image, s_prefixes=rho_s_prefixes, group=group)
     context = (
         invariants = invariants,
+        group = group,
         alphabet_size = alphabet_size,
         s_generators = s_generators,
         t_generators = t_generators,
@@ -1855,7 +1915,7 @@ function _inclusion_basis(context, left, right, target)
     elseif right == 0
         return target == left ? [_one_element()] : _CuntzElement[]
     elseif left < n && right < n
-        return target == mod(left + right, n) ?
+        return target == _group_add(_context_group(context), left, right) ?
             [_one_element()] : _CuntzElement[]
     elseif left < n && right == rho
         return target == rho ? [_one_element()] : _CuntzElement[]
@@ -1880,20 +1940,21 @@ function _rho_unitary_image(context, g)
     invariants = context.invariants
     n = invariants.order
     0 <= g < n || reject("rho unitary index changed")
+    group = _context_group(context)
     s, t, u = context.s_generators, context.t_generators, context.unitaries
-    pieces = [_multiply(s[mod(h - g, n) + 1], _star(s[h + 1]))
+    pieces = [_multiply(s[_group_sub(group, h, g) + 1], _star(s[h + 1]))
               for h in 0:(n - 1)]
     for w in 0:(n - 1)
         phase = invariants.a[g + 1] * conj(invariants.pairing[g + 1, w + 1])
         push!(pieces, _scale(phase, _multiply(
-            _multiply(t[mod(w + g, n) + 1], u[g + 1]), _star(t[w + 1]))))
+            _multiply(t[_group_add(group, w, g) + 1], u[g + 1]), _star(t[w + 1]))))
     end
     _sum_elements(pieces)
 end
 
-function _check_rho_unitary_generator(context, expected, image, advance)
+function _check_rho_unitary_generator(context, expected, image, advance; g=1)
     n = context.invariants.order
-    n > 1 || reject("nontrivial cyclic generator required")
+    0 < g < n || reject("nontrivial group generator required")
     # All source and rho coefficients already have exactly replayed images.
     # Extend that same map by products/signs, rejecting inconsistent collisions;
     # neither new algebraic roots nor an approximate embedding are introduced.
@@ -1908,7 +1969,7 @@ function _check_rho_unitary_generator(context, expected, image, advance)
         remember(conj(value), image.path_lookup(conj(value)))
     end
     pairs = Tuple{_CuntzElement,_CuntzElement}[]
-    for (ordinal, ((left, right), weight)) in enumerate(context.unitaries[2].terms)
+    for (ordinal, ((left, right), weight)) in enumerate(context.unitaries[g + 1].terms)
         length(left) == length(right) == 1 ||
             reject("unitary matrix-unit support changed")
         source = context.rho_images[only(left)]
@@ -1921,10 +1982,10 @@ function _check_rho_unitary_generator(context, expected, image, advance)
             observe_only=true, periodic_only=true)
     end
     for w in 0:(n - 1)
-        weight = context.invariants.a[2] * conj(context.invariants.pairing[2, w + 1])
-        weight_image = image.invariants.a[2].image *
-            image.invariants.pairing[2, w + 1].conjugate_image
-        for value in values(context.unitaries[2].terms)
+        weight = context.invariants.a[g + 1] * conj(context.invariants.pairing[g + 1, w + 1])
+        weight_image = image.invariants.a[g + 1].image *
+            image.invariants.pairing[g + 1, w + 1].conjugate_image
+        for value in values(context.unitaries[g + 1].terms)
             remember(weight * value, weight_image * image.path_lookup(value))
         end
     end
@@ -1941,32 +2002,41 @@ function _check_rho_unitary_generator(context, expected, image, advance)
     nothing
 end
 
-"""Check a cyclic generating relation before replacing expanded rho(U_g).
+"""Check every generating relation before replacing expanded rho(U_g).
 
 The complete context has established the U group law and that rho is a unital
 *-homomorphism. The explicit W_g above acts on every Cuntz generator as
 W_g S_h = S_(h-g) and W_g T_w = p(g,w) T_(w+g) U_g, where
 p(g,w) = a(g) conjugate(pairing(g,w)). Complete range and the checked phase
-recurrences give W_1 W_h = W_(h+1). Thus W_0 = 1 and the full operator identity
-W_1 = rho(U_1) imply every W_g = rho(U_g), with no sampled F equations.
+recurrences give W_s W_h = W_(h+s) for each coordinate generator s and every h.
+Thus W_0 = 1 and the full identities W_s = rho(U_s) imply W_g = rho(U_g)
+for all g by generation, including wrapped coordinates and group relations.
+The cyclic default uses s=1; a product requires all its radix generators.
+No F equation is sampled or omitted.
 """
 function _checked_rho_unitary_images(context, image, progress)
     n = context.invariants.order
     n > 1 || reject("nontrivial cyclic generator required")
-    _run_counted_progress_stage(progress, "CUNTZ_RHO_UNITARY_REPLAY", n^2 + 2) do advance
+    group = _context_group(context)
+    generators = _group_generators(group)
+    total = 1 + length(generators) * (1 + n^2)
+    _run_counted_progress_stage(progress, "CUNTZ_RHO_UNITARY_REPLAY", total) do advance
         images = [_rho_unitary_image(context, g) for g in 0:(n - 1)]
         _assert_equal(images[1], _one_element(), context.alphabet_size,
             "rho unitary identity element changed")
         advance(("RHO_UNITARY_IDENTITY", 0))
-        _check_rho_unitary_generator(context, images[2], image, advance)
-        advance(("RHO_UNITARY_GENERATOR", 1))
         invariants = context.invariants
-        phase(g, w) = invariants.a[mod(g, n) + 1] *
-            conj(invariants.pairing[mod(g, n) + 1, mod(w, n) + 1])
-        for h in 0:(n - 1), w in 0:(n - 1)
-            phase(h + 1, w) == phase(h, w) * phase(1, w + h) ||
-                reject("rho unitary cyclic phase recurrence failed")
-            advance(("RHO_UNITARY_PHASE_RECURRENCE", h, w))
+        phase(g, w) = invariants.a[g + 1] * conj(invariants.pairing[g + 1, w + 1])
+        for s in generators
+            advance(("RHO_UNITARY_GENERATOR", s); observe_only=true)
+            _check_rho_unitary_generator(context, images[s + 1], image, advance; g=s)
+            advance(("RHO_UNITARY_GENERATOR", s))
+            for h in 0:(n - 1), w in 0:(n - 1)
+                phase(_group_add(group, h, s), w) ==
+                    phase(h, w) * phase(s, _group_add(group, w, h)) ||
+                    reject("rho unitary group phase recurrence failed")
+                advance(("RHO_UNITARY_PHASE_RECURRENCE", s, h, w))
+            end
         end
         images
     end
@@ -2039,7 +2109,7 @@ function _path_coordinates(
     coefficients
 end
 
-"""Compile complete fusion N/F from exact cyclic `Z_n+n` invariants."""
+"""Compile complete fusion N/F, with explicit group factors or cyclic default."""
 function construct_cyclic_near_group_category(
         invariants;
         ring=nothing,
@@ -2082,9 +2152,11 @@ function _construct_validated_cyclic_near_group_category(
     rho = n
     labels = [object == rho ? "rho" : "g$object" for object in objects]
     unit = "g0"
-    ring_name = ring === nothing ? "Z$(n)+$(n)-near-group-ring" : String(ring)
+    group_name = _group_orders(invariants) === nothing ? "Z$(n)" :
+        (isempty(invariants.group_orders) ? "Z1" : join(("Z$q" for q in invariants.group_orders), "x"))
+    ring_name = ring === nothing ? "$(group_name)+$(n)-near-group-ring" : String(ring)
     category_name = category === nothing ?
-        "Z$(n)+$(n)-Cuntz-exact-gauge" : String(category)
+        "$(group_name)+$(n)-Cuntz-exact-gauge" : String(category)
     isempty(ring_name) && reject("ring label must be nonempty")
     isempty(category_name) && reject("category label must be nonempty")
     bases = Dict{NTuple{3,Int},Vector{_CuntzElement}}()

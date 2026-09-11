@@ -52,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **691 executable sources / 271,657 lines**:
-143 live-core / 44,553 lines and 548 claim-scoped / 227,104 lines.
+The current source inventory is **691 executable sources / 272,137 lines**:
+143 live-core / 44,756 lines and 548 claim-scoped / 227,381 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -1016,11 +1016,30 @@ For noncyclic near-group `Z4 x Z4 + 16`, the finite 128-base/8-orbit audit
 checks all 24 phase representatives. Two derived four-dimensional quotients
 each yield four exact real-root proposals after full residual replay. These
 are not eight complete categories, an identity partition or novelty evidence.
-All related diagnostic workers ended. The current cyclic Cuntz compiler
-cannot consume those noncyclic inputs without a qualified group-law and
-multiple-generator extension. No new public constructor, model trial or
-native solver optimization is adopted; the proposed next route requires
-selection rather than relabelling this audit as completed 1A.
+All related diagnostic workers ended. The shared
+[finite-abelian complete N/F extension](docs/reports/finite-abelian-cuntz-completion-2026-09-11.md)
+preserves all three complete cyclic source/N/F byte controls. It replaces
+cyclic group/generator assumptions inside the existing mathematical owner,
+without a second compiler or reinterpretation of cyclic artifact identifiers.
+The V4 control passes complete 29-N/698-F construction, exact matrix
+verification, scoped identity and no-algebra retained reads. All eight selected
+Z4 x Z4 roots now have strict exact source artifacts with all 305 equations
+checked; they form two supplied source-orbit groups, not eight categories.
+One representative completes 305 N / 94,370 F / no R in 145.14 seconds, peak
+RSS 3,278,422,016 B. All 28 actual F values and conjugates pass full degree-8
+arithmetic and persisted-coordinate replay. Its public verifier proves all
+5,697 associators and 27,914,240 pentagon entries. Complete verification,
+scoped identity and retention take 226.91 seconds, peak RSS 2,739,896,320 B.
+Both frozen and current-main reads preserve all 31 retained files without
+algebra. This selected rank-17 N/F endpoint is closed; do not restart it.
+The whole public cyclic/noncyclic consumer passes in 558.51 seconds and
+frozen G0/G1 in 297.23 seconds. Final read-copy isolation preserves complete
+serialized results and original V4, Z4 x Z4 and Z15 files. All workers/watchers
+for these completed obligations have ended. A subsequent one-pairing,
+three-phase Z3 x Z6 preflight finds constant rows in its proposed systems,
+not a retained nonexistence certificate or an admitted model question. This is the
+approved capability-first work for 1A, not a model trial or satisfaction of
+the original matched-question admission.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

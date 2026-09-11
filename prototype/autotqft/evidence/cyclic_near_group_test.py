@@ -8,7 +8,7 @@ in this test. The old Julia orbit algorithm supplies the comparison values.
 import argparse
 import copy
 import hashlib
-from itertools import product
+from itertools import permutations, product
 import os
 from pathlib import Path
 import shutil
@@ -21,6 +21,7 @@ from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import cyclic_near_group as EVIDENCE, exact_json as CI, files as FILES
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
+from autotqft.identity import cyclic_near_group as SOURCE_ORBIT
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 
 
@@ -109,6 +110,67 @@ class CyclicFusionStructureTest(unittest.TestCase):
             self.check(wrong, data, subject=check["subject"])
         check["data"]["label_coordinates"]["object-1"] = [0]
         self.assertEqual(self.check(spec, data)["data"], data)
+
+
+class AbelianSourceOrbitTest(unittest.TestCase):
+    """Finite mathematics controls, not synthetic category-validity claims."""
+
+    def test_complete_automorphisms_against_independent_label_and_matrix_enumeration(self):
+        actual = set(SOURCE_ORBIT._abelian_permutations([2, 2]))
+        expected = {p for p in permutations(range(4)) if p[0] == 0 and
+                    all(p[x ^ y] == (p[x] ^ p[y]) for x, y in product(range(4), repeat=2))}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(actual), 6)
+        actual = set(SOURCE_ORBIT._abelian_permutations([4, 4]))
+        expected = {tuple((a*x+b*y) % 4 + 4*((c*x+d*y) % 4) for y in range(4) for x in range(4))
+                    for a, b, c, d in product(range(4), repeat=4) if (a*d-b*c) % 2}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(actual), 96)
+        self.assertEqual(len(list(SOURCE_ORBIT._abelian_permutations([2, 4]))), 8)
+        self.assertEqual(list(SOURCE_ORBIT._abelian_permutations([])), [(0,)])
+
+    def test_whole_source_orbit_pulls_pairing_a_and_b_together(self):
+        body = dict(order=4, multiplicity=4, group_orders=[2, 2],
+            family="finite_abelian_near_group_n_equals_order",
+            equation_profile="evans_gannon_finite_abelian_n_equals_order@v1",
+            pairing=[[dict(rat=[4*i+j, 1]) for j in range(4)] for i in range(4)],
+            a=[dict(rat=[i, 1]) for i in range(4)], b=[dict(rat=[i+4, 1]) for i in range(4)],
+            c=dict(rat=[1, 1]))
+        def source(b):
+            return dict(schema=COMPLETION.ABELIAN_SOURCE_SCHEMA, body=b,
+                artifact_id="abelian-near-group-exact-invariants-sha256-" + hashlib.sha256(
+                    b"autoTQFT\0abelian-near-group-exact-invariants@v1\0" + CI.canonical_bytes(b)).hexdigest())
+        reference = canonical_source_orbit(source(body))
+        self.assertEqual(reference["orbit_size"], 6)
+        for p in SOURCE_ORBIT._abelian_permutations([2, 2]):
+            pulled = dict(body, a=[body["a"][i] for i in p], b=[body["b"][i] for i in p],
+                          pairing=[[body["pairing"][i][j] for j in p] for i in p])
+            self.assertEqual(canonical_source_orbit(source(pulled)), reference)
+        for change in (dict(group_orders=[4, 4]), dict(group_orders=[True, 4]),
+                       dict(group_orders=[4]), dict(group_orders=[2, 3], order=6),
+                       dict(group_orders=[4, 2], order=8),
+                       dict(pairing=[[0]]), dict(multiplicity=True)):
+            with self.assertRaises(ValueError):
+                canonical_source_orbit(source(dict(body, **change)))
+        changed = dict(body, c=dict(rat=[-1, 1]))
+        self.assertNotEqual(canonical_source_orbit(source(changed)), reference)
+
+    def test_complete_noncyclic_N_and_wrong_cyclic_relabel(self):
+        labels = ["x0", "x1", "x2", "x3", "r"]
+        rows = [[labels[a], labels[b], labels[a ^ b], 1] for a, b in product(range(4), repeat=2)]
+        for a in labels[:4]:
+            rows.extend([[a, "r", "r", 1], ["r", a, "r", 1], ["r", "r", a, 1]])
+        rows.append(["r", "r", "r", 4])
+        raw = CI.canonical_bytes(dict(schema="spec@v3", labels=labels, unit="x0", N=rows))
+        subject = EVIDENCE.REFERENCE.build("V4-N-only-control", "spec@v3", raw)
+        data = dict(cyclic_orders=[2, 2], label_coordinates={a: [i % 2, i // 2]
+                    for i, a in enumerate(labels[:4])})
+        check = SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject, data, "r")
+        self.assertEqual((check["checked_products"], check["checked_nonzero_rows"]), (25, 29))
+        self.assertEqual(check["predicate"], "complete_N_equals_abelian_near_group_n_equals_order")
+        with self.assertRaises(ValueError):
+            SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject,
+                dict(cyclic_orders=[4], label_coordinates={a: [i] for i, a in enumerate(labels[:4])}), "r")
 
 
 REFERENCE_PROGRAM = r'''
@@ -269,6 +331,69 @@ def must_fail(callback):
     except (ValueError, OSError, RuntimeError):
         return
     raise AssertionError("expected rejection")
+
+
+def qualify_noncyclic_control(root, environment):
+    """One actual complete public V4+4 consumer, including retained reads."""
+    root = Path(root)
+    root.mkdir(exist_ok=False)
+    program = r'''
+repo, output = ARGS
+include(joinpath(repo,"prototype/jl/src/Verify.jl"))
+include(joinpath(repo,"prototype/jl/src/CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(repo,"prototype/jl/src/CyclicNearGroupInvariantTarget.jl"))
+include(joinpath(repo,"prototype/jl/src/CyclicNearGroupInvariantArtifact.jl"))
+C, A = CyclicNearGroupCuntzCategory, CyclicNearGroupInvariantArtifact
+Q=C.Q; i=sqrt(Q(-1)); r=sqrt(Q(2)); coords=vec(collect(Iterators.product(0:1,0:1)))
+invs=(order=4,multiplicity=4,group_orders=(2,2),delta=2+2r,
+    pairing=[Q(-1)^sum(x.*y) for x in coords,y in coords],
+    a=[i^(-x[1]^2-x[2]^2+2x[2]) for x in coords],
+    b=[-inv(2+2r),(-1-i)/(2r),(-1+i)/(2r),Q(1)/2],c=Q(1),source_branch="V4-public-control")
+firewall=Dict(field=>false for field in A._FIREWALL_FIELDS)
+firewall["exact_literature_solution_values_available_to_proposer"]=true
+document=A.build_exact_invariant_artifact(invs;ansatz_key="V4-control",
+    producer_kind="deterministic_constructor",producer_ruleset="complete-public-control",
+    source_firewall=firewall)
+A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
+'''
+    subprocess.run(JuliaProcessRuntime.from_environment(environment).command(
+        "-e", program, COMPLETION.PROTOTYPE.parent, root), env=environment, check=True)
+    # Resolve the existing exact-number contract locally, never over the network.
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+    schemas = COMPLETION.PROTOTYPE / "schemas"
+    schema = CI.loads_exact_json((schemas / "abelian_near_group_exact_invariants_v1_candidate.schema.json").read_text())
+    cyclic_schema = CI.loads_exact_json((schemas / "cyclic_near_group_exact_invariants_v1_candidate.schema.json").read_text())
+    registry = Registry().with_resource(cyclic_schema["$id"], Resource.from_contents(cyclic_schema))
+    Draft202012Validator.check_schema(schema)
+    Draft202012Validator(schema, registry=registry).validate(
+        CI.loads_canonical_document((root / "source.json").read_bytes()))
+    result = EVIDENCE.run(root / "source.json", root / "result", environment=environment)
+    read = EVIDENCE.inspect_retained_result(root / "result")
+    assert read["completeness"] == "complete_N_F"
+    assert read["presentation_summary"]["stored_coordinate_counts"] == dict(N=29, F=698, R=0)
+    assert result["source_orbit"]["automorphism_denominator"] == 6
+    assert result["construction"]["artifact_schema"] == COMPLETION.ABELIAN_GENERATION_SCHEMA
+    assert read["construction_context"]["structures"][0]["data"]["cyclic_orders"] == [2, 2]
+    generation = CI.loads_canonical_document(read["generation_raw"])
+    for mutation in (dict(schema=COMPLETION.GENERATION_SCHEMA), dict(complete_F_coordinate_emission=False),
+                     dict(F_coordinate_count=1), dict(exact_invariant_artifact_id="wrong-source")):
+        must_fail(lambda: COMPLETION.validate_generation(read["source_raw"], read["complete_spec_raw"],
+                                                        dict(generation, **mutation)))
+    original = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    with patch.object(subprocess, "run", side_effect=AssertionError("recorded read launched algebra")):
+        assert EVIDENCE.reopen(root / "result") == result
+        assert EVIDENCE.inspect_retained_result(root / "result") == read
+        retained = EVIDENCE.retain_completed(root / "result", root / "result" / "verification",
+                                            root / "retained")
+        assert retained == result
+    assert all((root / path).read_bytes() == raw for path, raw in original.items())
+    isolated = EVIDENCE.inspect_retained_result(root / "result")
+    isolated["construction_context"]["structures"][0]["data"]["cyclic_orders"][0] = 99
+    assert isolated["identity"] == result
+    print("COMPLETE_NONCYCLIC_PUBLIC_CONSUMER_PASS", read["presentation_summary"]["stored_coordinate_counts"],
+          flush=True)
+    return result
 
 
 def main():
@@ -472,6 +597,7 @@ def main():
         link = temp / "source-link"
         link.symlink_to(root / "primary.source.json")
         must_fail(lambda: FILES.read_regular(link))
+    qualify_noncyclic_control(root / "noncyclic", env)
     print("cyclic_near_group_test: full N/F, independent orbit differential, root-last and no-algebra retain/reopen PASS")
 
 

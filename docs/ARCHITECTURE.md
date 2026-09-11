@@ -302,12 +302,12 @@ complete-category reproduction; neither is a new model observation. Retained
 references use the actual record's version. This is not a blanket invalidation rule for
 completed databases. Scalar and matrix identity profiles are not interchangeable.
 
-The complete cyclic matrix entrypoint is
+The complete supplied near-group matrix entrypoint is
 `autotqft.evidence.cyclic_near_group.run` (and `retain_completed`/`reopen`/
 `inspect_retained_result`). Its completion owner
 runs the existing full source/Cuntz constructor, its verification is the shared
 closed-object owner, and its Python identity owner enumerates the finite
-Corollary-5 source orbit. The existing method-labelled source, complete spec,
+source-automorphism orbit. The existing method-labelled source, complete spec,
 generation receipt and full verification directory precede `IDENTITY.json`.
 `retain_completed` instead consumes complete generation/spec/source bytes and
 a matching positive closed proof, copies their validated bytes into a fresh
@@ -321,13 +321,28 @@ are explicit, not a second scalar SP2 or general GL implementation.
 The inspector returns original source/spec/generation bytes, the positive
 receipt and explicit complete N/F metadata and basis conventions. A cheap
 `verification.cyclic_near_group.check_cyclic_fusion_structure` checks every N
-coefficient against supplied cyclic coordinates before labeling the group as
+coefficient against supplied finite-abelian coordinates before labeling the group as
 `invertible_objects`; it does not put the noninvertible object in that group.
 This is a theory read interface, not automatic matrix input acceptance by the
 scalar lattice-proposal consumer. No metric, grading, tensor action or physical
 symmetry is inferred.
 
-The constructor driver and its three cyclic Cuntz/invariant/target modules are
+The explicit noncyclic input supplies canonical invariant factors and the
+complete exact bicharacter in `abelian-near-group-exact-invariants@v1-candidate`.
+It is disjoint from the unchanged cyclic input contract, not a reinterpretation
+of completed cyclic data. The same source validator, coefficient transport,
+Cuntz word algebra, F compiler and public retained-result owner serve both.
+Group coordinates vary fastest in the first factor. The rho-unitary reduction
+checks every coordinate generator, all its phase recurrences and the identity
+element; it does not assume a noncyclic group has one generator. Python enumerates
+automorphisms by complete generator images and bijectivity, without factorial
+label search. Source-orbit identity is still conditional on the complete
+source/construction/positive-proof join, not unrestricted GL identity or census.
+An explicit source can honestly declare literature exposure without affecting
+its equations; such a source is not a blind proposal observation. Cyclic source
+firewall declarations and all historical schemas retain their meaning.
+
+The constructor driver and its three historically named cyclic Cuntz/invariant/target modules are
 now explicitly owned native dependencies. Their source/complete-output controls
 qualify this consumer, not every other function or family. The old Julia orbit
 function remains the selected differential reference; ordinary cyclic identity

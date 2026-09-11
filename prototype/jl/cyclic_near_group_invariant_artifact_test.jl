@@ -85,6 +85,66 @@ function n1_invariants()
     )
 end
 
+function v4_invariants()
+    Q = Cuntz.Q
+    i, r = sqrt(Q(-1)), sqrt(Q(2))
+    coordinates = vec(collect(Iterators.product(0:1, 0:1)))
+    (order=4, multiplicity=4, group_orders=(2, 2), delta=2+2r,
+     pairing=[Q(-1)^sum(x .* y) for x in coordinates, y in coordinates],
+     a=[i^(-x[1]^2-x[2]^2+2x[2]) for x in coordinates],
+     b=[-inv(2+2r), (-1-i)/(2r), (-1+i)/(2r), Q(1)/2], c=Q(1),
+     source_branch="V4-complete-exact-control")
+end
+
+@testset "finite abelian group law and complete source equations" begin
+    for orders in ((), (2,), (3,), (2, 2), (2, 4), (4, 4))
+        n = prod(orders; init=1)
+        group = Cuntz._group(n, orders)
+        add(x, y) = Cuntz._group_add(group, x, y)
+        @test all(add(x, 0) == x == add(0, x) for x in 0:n-1)
+        @test all(add(x, Cuntz._group_neg(group, x)) == 0 for x in 0:n-1)
+        @test all(add(x, y) == add(y, x) for x in 0:n-1, y in 0:n-1)
+        @test all(add(add(x, y), z) == add(x, add(y, z)) for x in 0:n-1, y in 0:n-1, z in 0:n-1)
+        reached = Set([0])
+        while true
+            next = union(reached, Set(add(g, s) for g in reached for s in Cuntz._group_generators(group)))
+            next == reached && break
+            reached = next
+        end
+        @test reached == Set(0:n-1)
+        if length(orders) <= 1
+            @test all(add(x, y) == mod(x+y, n) for x in 0:n-1, y in 0:n-1)
+        end
+    end
+    for orders in ((2,), (true, 4), (0, 2), (-2, -2), (1, 4), "2x2")
+        @test_throws ErrorException Cuntz._group(4, orders)
+    end
+    invs = v4_invariants()
+    @test Cuntz.validate_cyclic_near_group_invariants(invs) === nothing
+    for (n, orders) in ((4, [4]), (6, [2, 3]), (8, [4, 2]), (4, [true, 4]), (1, []))
+        @test_throws Artifact.InvariantArtifactRejected Artifact._canonical_group_orders(orders, n)
+    end
+    @test Artifact._canonical_group_orders([2, 4], 8) == (2, 4)
+    @test_throws ErrorException Cuntz.validate_cyclic_near_group_invariants(
+        merge(invs, (group_orders=(4,),)))
+    # XOR is an independent indexing control for every V4 residual, including
+    # nonzero residuals. Comparing zero solutions alone would hide a bad index.
+    for b in (invs.b, invs.b .+ Cuntz.Q(1), zero.(invs.b))
+        actual = Cuntz.cyclic_near_group_b_equation_residuals(merge(invs, (b=b,)))
+        Q, d, a, chi, c = Cuntz.Q, invs.delta, invs.a, invs.pairing, invs.c
+        expected = [b[1]+inv(d)]
+        for x in 0:3
+            append!(expected, [sum(conj(chi[x+1,y+1])*b[y+1] for y in 0:3)-2c*conj(b[x+1]),
+                a[x+1]*b[x+1]-conj(b[x+1]),
+                sum(b[xor(t,x)+1]*conj(b[t+1]) for t in 0:3)-Q(x==0)+inv(d)])
+            append!(expected, [sum(b[xor(t,x)+1]*b[xor(t,y)+1]*conj(b[t+1]) for t in 0:3) -
+                conj(chi[x+1,y+1])*b[x+1]*b[y+1]+c/(2d) for y in 0:3])
+        end
+        @test length(actual) == length(expected) == 29
+        @test [row.residual for row in actual] == expected
+    end
+end
+
 @testset "source constants use identities only when exact" begin
     Q = Cuntz.Q
     phi = (Q(1)+sqrt(Q(5)))/2
@@ -978,6 +1038,97 @@ end
                 coefficient_arithmetic=:relative_field,progress=observe)
             @test !ispath(failed_path) && read(path)==raw
         end
+    end
+end
+
+@testset "complete V4 source, Cuntz and matrix verifier" begin
+    invs = v4_invariants()
+    firewall = Dict(field => false for field in Artifact._FIREWALL_FIELDS)
+    firewall["exact_literature_solution_values_available_to_proposer"] = true
+    document = build_exact_invariant_artifact(invs;
+        ansatz_key="V4-known-exact-control", producer_kind="deterministic_constructor",
+        producer_ruleset="finite-abelian-completion-control", source_firewall=firewall)
+    @test document["schema"] == Artifact.ABELIAN_SCHEMA
+    @test !haskey(document["body"], "pairing_parameter")
+    @test Dict(pairs(validate_exact_invariant_artifact(document).invariants)) == Dict(pairs(invs))
+    @test_throws Artifact.InvariantArtifactRejected encode_exact_invariant_artifact(
+        invs; pairing_parameter=1, ansatz_key="wrong-domain", producer_kind="main_agent",
+        producer_ruleset="control")
+    for mutation in (:cyclic_schema, :wrong_group, :missing_pairing, :wrong_pairing,
+            :wrong_b, :authority, :origin_consumed, :noncanonical)
+        bad = deepcopy(document)
+        body = bad["body"]
+        if mutation == :cyclic_schema
+            bad["schema"] = Artifact.SCHEMA
+        elseif mutation == :wrong_group
+            body["group_orders"] = [4]
+        elseif mutation == :missing_pairing
+            pop!(body["pairing"])
+        elseif mutation == :wrong_pairing
+            body["pairing"][2][3] = Dict("rat" => [-1, 1])
+        elseif mutation == :wrong_b
+            body["b"][2] = Dict("rat" => [0, 1])
+        elseif mutation == :authority
+            body["authorities"]["category_validity_authority"] = true
+        elseif mutation == :origin_consumed
+            body["source_firewall"]["proposal_origin_consumed_by_compiler"] = true
+        else
+            body["a"][1] = Dict("rat" => [2, 2])
+        end
+        rebind!(bad)
+        for arithmetic in (:qqbar, :relative_field)
+            @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(bad;
+                coefficient_arithmetic=arithmetic)
+        end
+    end
+    # Compare all full operator identities, not just the generating subfamily.
+    home = Artifact._source_field_parameters(invs, nothing).home
+    image = Artifact._relative_coefficient_image(invs, nothing; base_home=home)
+    context = Cuntz._build_context(invs, (_coordinate; kwargs...) -> nothing, nothing;
+        coefficient_image=image)
+    events = Any[]
+    images = Cuntz._checked_rho_unitary_images(context, image, e -> push!(events, e))
+    @test last(events).completed == last(events).total == 35
+    @test all(any(e -> e.coordinate == ("RHO_UNITARY_GENERATOR", g), events) for g in (1, 2))
+    for g in 0:3
+        @test Cuntz._assert_equal(images[g+1],
+            Cuntz._apply_images(context.unitaries[g+1], context.rho_images),
+            context.alphabet_size, "complete noncyclic rho unitary differs")
+    end
+    wrong_second = Cuntz._add(images[3], Cuntz._rank_one((1,), (1,)))
+    @test_throws ErrorException Cuntz._check_rho_unitary_generator(
+        context, wrong_second, image, (_coordinate; kwargs...) -> nothing; g=2)
+    mktempdir() do directory
+        source = joinpath(directory, "source.json")
+        write_exact_invariant_artifact(source, document)
+        original_source = read(source)
+        baseline = construct_category_from_exact_invariant_artifact(source).category
+        observed = Any[]
+        mapped = construct_category_from_exact_invariant_artifact(source;
+            coefficient_arithmetic=:relative_field, progress=e -> begin
+                push!(observed, e)
+                if e.state in ("STARTED", "RETURNED", "FAILED")
+                    println("V4_COMPLETE_STAGE ", e.phase, " ", e.state, " ", e.completed, "/", e.total)
+                    flush(stdout)
+                end
+            end).category
+        @test mapped == baseline
+        @test isempty(mapped.R) && mapped.ring == "Z2xZ2+4-near-group-ring"
+        @test length(mapped.fusion) == 29
+        @test construct_category_from_exact_invariant_artifact(source;
+            coefficient_arithmetic=:relative_field,
+            progress=_ -> error("observer unavailable")).category == mapped
+        spec = joinpath(directory, "complete.json")
+        Verify.SpecIO.emit_matrix_spec(mapped.labels, mapped.unit, mapped.fusion,
+            mapped.F, spec; rblocks=mapped.R, ring=mapped.ring, cat=mapped.category)
+        verdict = Verify.verify_fusion_category_v2(spec)
+        @test verdict[1] == :PROVED
+        println("V4_COMPLETE_VERIFIER ", verdict)
+        @test read(source) == original_source
+        @test any(e -> e.phase == "CUNTZ_RHO_UNITARY_REPLAY" && e.state == "RETURNED" &&
+            e.completed == e.total == 35, observed)
+        @test any(e -> e.phase == "CUNTZ_F_COMPILER" && e.state == "RETURNED" &&
+            e.completed == e.total == 320, observed)
     end
 end
 

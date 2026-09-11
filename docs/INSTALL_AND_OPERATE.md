@@ -430,18 +430,19 @@ checks the recorded complete closure without new algebra or comparison with
 today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;
 an interrupted root is not resumable. Neither command computes category
 identity or novelty. Exact source-orbit identity still needs its complete
-parent-F and positive verification join. The public cyclic entrypoint supplies
-that join for one existing exact-invariant artifact:
+parent-F and positive verification join. The historically named cyclic entrypoint
+supplies that join for either existing cyclic or explicit noncyclic finite-abelian
+exact-invariant input. Both use the same complete constructor:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  run EXACT-INVARIANTS.json FRESH-CYCLIC-RESULT
+  run EXACT-INVARIANTS.json FRESH-NEAR-GROUP-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
   retain COMPLETE-CONSTRUCTION-ROOT COMPLETE-PROOF-ROOT FRESH-RETAINED-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  reopen FRESH-CYCLIC-RESULT
+  reopen FRESH-NEAR-GROUP-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  inspect FRESH-CYCLIC-RESULT
+  inspect FRESH-NEAR-GROUP-RESULT
 ```
 
 It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
@@ -454,7 +455,7 @@ those inputs or rerunning construction/verification; incomplete or mismatched
 components are rejected. Retain, reopen and inspect do not launch Julia.
 `inspect` emits the complete exact N/F presentation, original source and
 generation, positive receipt, scoped source orbit, coordinate conventions and
-an N-checked cyclic invertible-object group when the label map applies. R is
+an N-checked finite-abelian invertible-object group when the label map applies. R is
 absent, not disproved; no unitary, pivotal/ribbon or physical interpretation is
 supplied. Preserve the original retained root: this JSON is not a portable
 proof archive. Large F tables make its stdout correspondingly large. The
@@ -462,8 +463,9 @@ Python `inspect_retained_result` interface additionally returns the original
 raw bytes for exact downstream reference binding. Matrix/NF receiving by the
 lattice proposer is a separate full-chain integration, not the scalar export.
 
-To check the fresh mathematical source/Cuntz/F/metric correspondence against
-an already positive complete proof root, use:
+The separate source/Cuntz/F/metric theorem checker still supports only its
+qualified cyclic profile; the new noncyclic input does not broaden it. To check
+that correspondence against an already positive complete proof root, use:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \

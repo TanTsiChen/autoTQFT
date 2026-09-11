@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-"""Generate one exact complete fusion-only cyclic near-group presentation.
+"""Generate one exact complete fusion-only finite abelian near-group presentation.
 
 The source is either a named `Z3+3` calibration control or one strict persisted
 exact-invariant artifact. The artifact path crosses its full source-equation
@@ -55,6 +55,8 @@ source_kind = named_control ? "named_calibration_control" :
     "exact_invariant_artifact"
 source_artifact_id = nothing
 source_artifact_raw = nothing
+source_schema = nothing
+group_name = nothing
 category = if named_control
     conjugate_system = source_argument == "Z3+3-conjugate"
     invariants = z3_plus_3_invariants(
@@ -88,6 +90,11 @@ else
         source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic,
         proposed_coefficient_home=proposed_home)
     source_artifact_id = constructed.document["artifact_id"]
+    source_schema = constructed.document["schema"]
+    if source_schema == ABELIAN_SCHEMA
+        orders = constructed.document["body"]["group_orders"]
+        group_name = isempty(orders) ? "Z1" : join(("Z$q" for q in orders), "x")
+    end
     source_artifact_raw = Vector{UInt8}(
         codeunits(Verify.SpecIO.canonical_json(constructed.document)))
     constructed.category
@@ -113,9 +120,11 @@ mv(partial, output; force=false)
 raw = read(output)
 order = length(category.labels) - 1
 system_name = named_control ? source_argument :
-    "Z$(order)+$(order)-exact-artifact"
+    "$(group_name === nothing ? "Z$order" : group_name)+$(order)-exact-artifact"
 document = Dict{String,Any}(
-    "schema" => "cyclic-near-group-cuntz-generation@v2-candidate",
+    "schema" => source_schema == ABELIAN_SCHEMA ?
+        "abelian-near-group-cuntz-generation@v1-candidate" :
+        "cyclic-near-group-cuntz-generation@v2-candidate",
     "system" => system_name,
     "source_kind" => source_kind,
     "coefficient_arithmetic" => String(coefficient_arithmetic),

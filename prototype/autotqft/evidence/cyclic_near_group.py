@@ -1,4 +1,4 @@
-"""Complete supplied cyclic source -> N/F -> verification -> scoped identity.
+"""Complete finite abelian source -> N/F -> verification -> scoped source orbit.
 
 The public owner retains the source, generation receipt and closed-object
 proof. IDENTITY.json is written last, not an attempt checkpoint.
@@ -8,6 +8,7 @@ construction or algebra. It does not authenticate the archive or mint a DB.
 
 import argparse
 import hashlib
+from itertools import product
 from pathlib import Path
 
 from autotqft.completion import cyclic_near_group as COMPLETION
@@ -31,8 +32,9 @@ def _identity(source_raw, spec_raw, generation, execution):
             receipt["body"]["outcome"] != "PROVED"):
         raise ValueError("complete cyclic presentation has no matching positive fusion proof")
     return dict(source=REFERENCE.build(source["artifact_id"], source["schema"], source_raw),
-        construction=REFERENCE.build("cyclic-generation-sha256-" + hashlib.sha256(
-            CI.canonical_bytes(generation)).hexdigest(), COMPLETION.GENERATION_SCHEMA,
+        construction=REFERENCE.build(("abelian-generation-sha256-"
+            if source["schema"] == COMPLETION.ABELIAN_SOURCE_SCHEMA else "cyclic-generation-sha256-") + hashlib.sha256(
+            CI.canonical_bytes(generation)).hexdigest(), generation["schema"],
             CI.canonical_bytes(generation)),
         subject=subject, verification_receipt_id=receipt["receipt_id"],
         source_orbit=canonical_source_orbit(source))
@@ -41,7 +43,7 @@ def _identity(source_raw, spec_raw, generation, execution):
 def inspect_retained_result(output_root):
     """Read complete N/F and its original source/proof joins without algebra.
 
-    This is the cyclic fusion-only read boundary, not a scalar braided result
+    This is the finite-abelian fusion-only read boundary, not a scalar braided result
     adapter. The identity is the recorded finite source orbit, not a general
     GL classification. No R, unitary metric, pivotal/ribbon or physical
     interpretation is supplied. Original references bind original raw bytes;
@@ -61,8 +63,11 @@ def inspect_retained_result(output_root):
     if FILES.read_regular(root / "IDENTITY.json") != CI.canonical_bytes(identity):
         raise ValueError("recorded cyclic identity differs from the complete source/proof join")
     spec = CI.loads_canonical_document(spec_raw)
-    n = identity["source_orbit"]["canonical_tuple"]["order"]
-    data = dict(cyclic_orders=[n], label_coordinates={"g%d" % i: [i] for i in range(n)})
+    normal = identity["source_orbit"]["canonical_tuple"]
+    n = normal["order"]
+    orders = list(normal.get("group_orders", [n]))
+    coordinates = [list(reversed(x)) for x in product(*(range(q) for q in reversed(orders)))]
+    data = dict(cyclic_orders=orders, label_coordinates={"g%d" % i: x for i, x in enumerate(coordinates)})
     structures = []
     try:
         # This is a proposed constructor-label map, qualified against all N.
@@ -97,7 +102,9 @@ def inspect_retained_result(output_root):
         construction_context=dict(subject=identity["subject"], structures=structures, relations=[],
             recorded_construction=dict(availability="retained", references={
                 "source": identity["source"], "generation": identity["construction"]}),
-            scope="Checked cyclic invertible-object coordinates only when the supplied label map applies. "
+            scope=("Checked cyclic invertible-object coordinates only when the supplied label map applies. "
+                   if len(orders) == 1 else
+                   "Checked finite abelian invertible-object coordinates only when the supplied label map applies. ") +
                   "Source coordinates, a grading, a tensor action and microscopic symmetry are distinct. "
                   "No construction relation or physical interpretation is asserted."))
 

@@ -74,6 +74,12 @@ quality measure, not a token-saving reason to discard F/R or construction data.
 Do not wait for every optional theory property before exploratory proposal.
 Missing a premise required by one claimed construction remains explicit.
 
+Availability does not imply heuristic relevance. The lattice proposer chooses
+which optional construction resources to inspect and use; it need not invent a
+physical interpretation for each field or use every supplied lineage. Unknown
+uses remain discoverable. Assess usefulness from concrete construction work and
+checked transfer, not resource-read counts or a required relevance score.
+
 ## The LLM research loop
 
 The lattice proposer is one role in the
@@ -187,6 +193,12 @@ request; target discriminators stay on the target-aware side.
 Record changes to a predecessor and what feedback motivated them. Several
 mechanisms or targets may relate to the same Hamiltonian; a model family may
 contain different phases at different parameters.
+
+A prior proof of the target phase is not required to submit a reasoned candidate
+for independent checks and numerical investigation. Unresolved correspondence
+belongs in the candidate's assumptions and proposed interpretation. The lattice
+proposer may also decline a route for a concrete reason; a scoped non-submission
+does not refute the Hamiltonian or become a universal eligibility rule.
 
 | Question | Check and authority boundary |
 | --- | --- |

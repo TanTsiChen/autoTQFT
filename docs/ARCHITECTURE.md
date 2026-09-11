@@ -286,7 +286,8 @@ keeps control changes, method quality and frozen evidence distinct.
 `study_handoff` reopens one original proposal and every attempted run in a
 frozen numerical study, checks physical-model correspondence and prepares a
 separate target-aware catalogue. It does not run numerical or category kernels.
-`comparison_program` reads that catalogue and freezes scoped comparisons; it
+`comparison_program` reads that catalogue and freezes scoped comparisons plus
+a candidate summary using the existing four numerical-assessment axes; it
 has no numerical execution or upstream-write capability. A continuation task
 gives `lattice_program` the original blind analysis, separate assessment and
 bound predecessor. It can record a research decision without resubmitting an
@@ -299,6 +300,15 @@ owner validates that optional catalogue, exposes bound historical views and
 freezes the new study separately. Routing receipts retain target-aware lineage
 outside the numerical context. The execution backend and solver methods keep
 their separate numerical owners.
+`research_loop` is a bounded driver over these public handoffs and the shared
+DSH launcher. It reopens each actual result before launching the next isolated
+role and imports prior lattice research through `construction_research`.
+It records each completed candidate summary, research decision and pending
+stage. An explicit round allocation, stop, required revision/check or incomplete
+stage ends the invocation without an automatic retry or phase judgment. New
+stops distinguish pause, candidate abandonment and episode completion. Numerical
+policy and durable jobs remain separately owned; the driver is not a scheduler
+or a scientific DB admission mechanism.
 The same `study_handoff` owner prepares pre-numerical check feedback from a
 retained proposal and independently supplied scoped reports. `lattice_task`
 validates their structure and exact subject; `lattice_program` binds responses

@@ -18,7 +18,14 @@ confirmation. A valid braided presentation alone does not qualify every
 physical TQFT assumption. State unitary/ribbon, geometry, boundary, sector and
 scale conditions when needed, and identify unmet or unverified prerequisites.
 
-Use `assess` once to freeze scoped comparisons. Each row states a claim,
+Use `assess` once to freeze a candidate `summary` and scoped comparisons.
+The summary names its hypothesis and physical/finite-size scope, uses the
+existing direction, discrimination, robustness and data-adequacy axes, and
+explains evidence strength, reasoning and limitations. Assess all rows together,
+including missing observations and competing explanations. These axes describe
+your interpretation; the tool checks structure and bindings, not scientific
+sufficiency. Do not invent an acceptance score or calibrated confidence.
+Each row states a claim,
 assumptions, relation, reasoning and limitations, with actual target and
 evidence references. Relations describe the stated comparison only:
 compatible, tension, unresolved, not_measured or inapplicable. They do not

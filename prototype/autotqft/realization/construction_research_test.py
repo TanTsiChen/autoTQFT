@@ -176,6 +176,7 @@ class ConstructionResearchTest(unittest.TestCase):
         w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
                                                "assembly_notes": ["Invalid transport control."]})
         response = w.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "stop",
+            "stop_kind": "complete_episode",
             "reason": "Stop the fixture, without a physical refutation.",
             "feedback_resources": ["revisions/r0001/record.json"]})
         selected = self.record(w, sources=[response["resource"]])

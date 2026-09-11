@@ -192,7 +192,7 @@ def describe(params, session):
                 or (key.startswith("revisions/") and key.endswith("/record.json"))],
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
-            "usage": "Use these exact current resource identifiers in respond. Checks must match the selected revision; construction checks belong to principle, not respond."},
+            "usage": "Use these exact current resource identifiers in respond. Checks must match the selected revision; construction checks belong to principle, not respond. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause in reason."},
         "feedback": deepcopy(session.ledger),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
@@ -522,11 +522,13 @@ def propose(params, session):
 
 
 @verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "stop"]},
+       "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"],
+                     "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
        "reason": TEXT, "feedback_resources": {"type": "array", "minItems": 1,
                                               "uniqueItems": True, "items": TEXT}},
       ("revision", "decision", "reason", "feedback_resources"))
 def respond(params, session):
-    """Record a reasoned proposer decision referring to frozen feedback; never overwrite its evidence."""
+    """Record a lattice proposer decision with frozen feedback; classify every stop without judging phase validity."""
     subject = session._revision(params["revision"])
     if params["revision"] == "previous" and not set(session.predecessor["required_feedback"]) <= set(params["feedback_resources"]):
         if session.predecessor["feedback_stage"] == "numerical_comparison":
@@ -542,8 +544,11 @@ def respond(params, session):
         if kinds.get(key) == "proposal_check":
             read_proposal_check(session.resources[key], subject)
         references.append({"resource": key, **binding(session.resources[key])})
+    if (params["decision"] == "stop") != ("stop_kind" in params):
+        raise ValueError("Specify stop_kind exactly when decision is stop; explain the cause in reason.")
     record = {"revision": params["revision"], "decision": params["decision"],
               "reason": params["reason"], "feedback": references,
+              **({"stop_kind": params["stop_kind"]} if "stop_kind" in params else {}),
               "subject": {"model_binding": subject["model_binding"], "source_binding": subject["source_binding"],
                           **({"origin": subject["origin"]} if "origin" in subject else {})},
               "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}

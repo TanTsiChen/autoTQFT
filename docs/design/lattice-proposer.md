@@ -96,6 +96,59 @@ feedback responsibility for completion, exact verification and identity results.
 There is no required scientific main agent spanning these contexts; deterministic
 code routes checked artifacts between roles.
 
+### Per-round evidence and continuation
+
+The independent comparison freezes a candidate `summary` alongside every scoped
+comparison. It names the hypothesis, physical and finite-size scope, the existing
+direction/discrimination/robustness/data-adequacy axes, evidence strength with
+its basis, reasoning and limitations. These are the
+[existing numerical assessment axes](../CORE_MODEL.md#22-outcome-schemes), not
+a new acceptance grade. Alternatives and missing evidence remain explicit.
+The writer validates structure and citations; scientific adequacy still needs
+claim-specific review. No pass count, agreement vote or model confidence is
+converted into a phase verdict or DB admission. Older frozen assessments lacking
+a summary remain readable, with `summary_status=not_recorded`; no new conclusion
+is synthesized for them.
+
+The lattice proposer's `respond` records `continue`, `revise` or `stop` with
+the exact subject and frozen feedback. A new `stop` additionally names
+`stop_kind`: `pause`, `abandon_candidate` or `complete_episode`, with the actual
+cause in `reason`. Budget exhaustion, unavailable capabilities or no currently
+informative next step can justify a pause. Abandonment records research intent;
+completion records the end of an episode. Neither edits the independent evidence
+assessment. Historical stops without this distinction remain unclassified.
+
+The bounded [research-loop driver](../../prototype/autotqft/realization/research_loop.py)
+starts from a complete reopened episode and an explicit additional-round
+allocation. It calls existing task preparers, launches each role in a fresh
+context and reopens the actual frozen output before advancing. It carries
+earlier lattice research through the existing construction-history importer;
+same-model numerical history contains only prior blind studies. The operator
+supplies numerical policy independently of target-aware feedback. The driver
+does not choose sizes, methods, fits or measured outcomes.
+
+| Condition | Action |
+| --- | --- |
+| `continue` with allocation remaining | Launch the next blind numerical study, independent comparison and lattice proposer feedback. |
+| `revise` without a selected, independently checked successor | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
+| Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh blind numerical history. |
+| Failed definition or source conformance | Return the existing repair requirement; an optional mechanism failure alone does not veto a numerical study. |
+| `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
+| Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
+| Interrupted/failed launch or incomplete artifact | Return `stage_incomplete` with the pending stage and last completed round; do not retry or cancel numerical jobs. |
+
+Each completed round records the exact source locations, candidate summary and
+research response. Stage requests and outputs remain inspectable after an
+interruption. A successful process exit without frozen scientific artifacts
+does not advance the loop. Continuation after an incomplete stage requires
+inspection through the existing public readers and a fresh explicit launch;
+this driver does not restart unfinished computations. Numerical job lifetime
+remains with C's compute-side backend. A new scientific target, a new candidate
+selection, checker qualification and scientific DB admission remain separate
+boundaries; this is not an unrestricted autonomous research controller.
+
+### Construction research choices
+
 The proposer is a tool-using research process, not a fixed template selector.
 It can retrieve sources, compare mechanisms, perform symbolic calculations and
 small experiments, write Hamiltonians, inspect feedback and revise its approach.

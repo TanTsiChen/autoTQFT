@@ -172,6 +172,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.prepare(checks=[self.root / "check.json", self.root / "nonresult.json"])
         author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
         args = {"revision": "previous", "decision": "stop", "reason": "Retain failure and the separate nonresult.",
+                "stop_kind": "pause",
                 "feedback_resources": ["inputs/check-0001.json"]}
         with self.assertRaisesRegex(WorkerRefused, "every required"):
             author.dispatch("lattice-proposal.respond", args)

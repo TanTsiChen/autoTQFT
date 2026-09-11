@@ -554,6 +554,12 @@ The completed
    checks, four blind dense experiments, comparison and a reasoned stop all
    reopen through the public handoff. It preserves the unchanged candidate
    without a phase verdict. The research draft-resource repair is qualified.
+   The next selected increment, `T-FULLCHAIN-FEEDBACK-LOOP`, adds candidate
+   evidence summaries using the existing four assessment axes, classified
+   lattice proposer stops and a bounded driver for actual blind-study/comparison/
+   feedback continuation. Qualify completed rounds, prior research retention,
+   revision/check exits, budget pauses and failed/incomplete stages. A completed
+   controlled E2E is not unrestricted autonomous research or scientific admission.
    Before larger evidence deliveries, simplify repeated spectral payload via
    existing bound results and references (`T-FULLCHAIN-NUMERICAL-EVIDENCE-VIEW`),
    preserving complete competing evidence and old archives. C remains unchanged.

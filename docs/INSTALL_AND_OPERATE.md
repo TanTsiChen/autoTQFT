@@ -1574,6 +1574,50 @@ the selected model and new numerical run. A changed model uses its successor
 run/revision and fresh checks. A frozen operational failure remains a nonresult;
 none of these commands grades phase evidence or admits a DB record.
 
+For bounded automatic continuation, use the existing source selectors with the
+small research-loop driver. Run it in a named `tmux` session from a frozen source
+when the selected work is long. The shared DSH launcher reads the same local
+model/auth configuration as an individual role launch. Supply an existing shared
+numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
+with the policy's required `memory_bytes` and per-call thread allocation. It
+never reuses an earlier task's execution receipt or research context. The
+numerical policy remains numerical-side input.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
+  --category-run "$AUTOTQFT_CATEGORY_RUN" --validation 1 \
+  --proposal-run "$AUTOTQFT_PROPOSAL_RUN" --revision r0001 \
+  --check "$AUTOTQFT_PROPOSAL_CHECK" \
+  --numerical-run "$AUTOTQFT_NUMERICAL_RUN" \
+  --comparison-run "$AUTOTQFT_COMPARISON_RUN" \
+  --feedback-run "$AUTOTQFT_FEEDBACK_RUN" \
+  --policy "$AUTOTQFT_NEXT_NUMERICAL_POLICY" \
+  --pool "$AUTOTQFT_NUMERICAL_POOL" --threads "$AUTOTQFT_JOB_THREADS" \
+  --review-after-seconds "$AUTOTQFT_JOB_REVIEW_SECONDS" \
+  --max-rounds 2 --output "$AUTOTQFT_WORK/research-loop-01"
+```
+
+Here `2` is an explicitly chosen example allocation of additional rounds, not
+a default or convergence threshold. Every role gets a fresh task/run directory;
+the driver checks its frozen artifacts before advancing. `round-0000.json`
+records the incoming completed episode, subsequent `round-*.json` files record
+completed continuations, and `result.json` records the exit and last completed
+candidate summary. `step-*/` retains requests, role logs and partial results.
+The summary's four assessment axes and explanatory evidence strength come from
+the independent comparison. A lattice proposer stop kind is a research action.
+Older missing summaries/stop kinds remain explicitly unrecorded.
+
+The driver does not retry, choose a successor, produce or qualify independent
+checks, or cancel numerical jobs. A selected revision can enter through
+`--successor-revision` and `--successor-check` after the existing independent
+review. On `stage_incomplete`, inspect the recorded pending stage and any
+durable jobs before further action. Complete/reopen that stage through the
+existing role interfaces; do not relaunch a whole loop to replace uncollected
+work. A new bounded invocation can use the source selectors from a completed
+`round-*.json`, after explicit allocation and review of any later partial stage.
+Always use a fresh output root. See the
+[loop boundaries](design/lattice-proposer.md#per-round-evidence-and-continuation).
+
 ## Heavy computations
 
 A route is known-long when prior runs reached long wall time, it enters an

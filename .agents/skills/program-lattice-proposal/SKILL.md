@@ -22,6 +22,11 @@ numerical quality and phase evidence have separate authorities.
    its exact subject, scope, counterexamples and nonresults before deciding.
    For `numerical_comparison`, read both the original blind analysis and separate
    comparison. Use `respond` on `previous` without reauthoring an unchanged model.
+   Read its candidate summary with the scoped comparisons. Your research decision
+   does not overwrite that independent interpretation. For `stop`, supply
+   `stop_kind`: `pause`, `abandon_candidate` or `complete_episode`, and explain
+   the cause in `reason`. Budget/capability limits can justify a pause without
+   rejecting a model. Completion of an episode does not certify its TQFT.
    If a revision is justified, name `previous` as predecessor and explain the change.
 2. Read the authoring worksheet, normative model contract and grammar in the
    input catalogue. Choose microscopic degrees of freedom and mechanisms from

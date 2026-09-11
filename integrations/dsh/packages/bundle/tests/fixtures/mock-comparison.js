@@ -11,7 +11,13 @@ class ComparisonMock extends LlmAdapter {
     const comparison = process.env.AUTOTQFT_PROGRAM === 'target-comparison'
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_${comparison ? 'target_comparison' : 'lattice_proposal'}_${verb}`, args])
-    const assessment = { comparisons: [{ claim: 'Thermodynamic identification remains unresolved.',
+    const assessment = { summary: { hypothesis: 'The candidate realizes the proposed TQFT.',
+      scope: 'One tiny finite instance; scripted interface control only.',
+      assessment: { direction: 'NO_DIRECTIONAL_EVIDENCE', discrimination: 'NO_VALID_COMPARISON',
+        robustness: 'NOT_ASSESSED', data_adequacy: 'INSUFFICIENT_DATA' },
+      evidence_strength: 'Insufficient: tiny spectrum and one unavailable attempt.',
+      reasoning: 'No thermodynamic or discrimination evidence.', limitations: 'No scientific classification.' },
+      comparisons: [{ claim: 'Thermodynamic identification remains unresolved.',
       assumptions: 'A finite spectrum and an unavailable attempt do not identify a phase.', relation: 'unresolved',
       reasoning: 'All original numerical outcomes remain visible.', limitations: 'Scripted interface control only.',
       target_resources: ['inputs/interpretation.json'], evidence_resources: ['inputs/blind-analysis.json'] }],

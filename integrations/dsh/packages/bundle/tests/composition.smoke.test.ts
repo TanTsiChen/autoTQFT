@@ -465,6 +465,41 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(completed.status, completed.stderr).toBe(0)
       expect(JSON.parse(completed.stdout).status).toBe('followup_study_frozen')
       expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
+      const loop = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+from unittest.mock import patch
+import subprocess, sys
+from autotqft.realization.study_handoff_test import CATEGORY
+from autotqft.realization.research_loop import run_loop
+from autotqft.realization.lattice_task import json_text
+r, launcher, fixtures = map(Path, sys.argv[1:])
+def launch(program, task, run):
+    flag={'numerical-study':'--numerical-task','target-comparison':'--comparison-task','lattice-proposal':'--lattice-task'}[program]
+    overlay='mock-numerical.patch.yml' if program=='numerical-study' else 'mock-comparison.patch.yml'
+    command=['node',str(launcher),'--program',program,flag,str(task),'--run-root',str(run),
+        '--route','autotqft-mock','--model','mock','--effort','','--dsh-patch',str(fixtures/overlay),
+        '--keep-home','--no-tmux-check']
+    if program=='lattice-proposal': command.append('Read and respond to previous.')
+    with (run.parent/(program+'.log')).open('wb') as log:
+        return subprocess.run(command,stdout=log,stderr=subprocess.STDOUT).returncode
+category={'validations':[{'outcome':'verifier_positive_identity_terminal','retained_root':'validations/0001'}]}
+with patch('autotqft.realization.study_handoff.export_category_input',return_value=CATEGORY), patch('autotqft.realization.category_handoff.inspect_category_run',return_value=category):
+    result=run_loop(r/'loop', sources=dict(category_run=r/'category',validation=1,
+        proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',
+        comparison_run=r/'comparison',feedback_run=r/'feedback',checks=[r/'check.json']),
+        policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
+        max_rounds=1,launch=launch)
+print(json_text(result))
+`, root, LAUNCH, FIXTURES], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
+      expect(loop.status, loop.stderr).toBe(0)
+      const loopResult = JSON.parse(loop.stdout)
+      expect(loopResult.status, loop.stdout).toBe('round_limit_reached')
+      expect(loopResult.additional_rounds_completed).toBe(1)
+      expect(loopResult.candidate_summary.summary.assessment.data_adequacy).toBe('INSUFFICIENT_DATA')
+      const loopBlind = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
+      expect(loopBlind).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
+      expect(loopBlind).not.toContain('INSUFFICIENT_DATA')
+      expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 

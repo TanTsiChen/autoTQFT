@@ -157,6 +157,14 @@ computation. A returned-draft identifier repair passes focused Python, DSH and
 ordinary G0/G1 checks. Incoming category-view compatibility and duplicate
 spectral payload remain scoped follow-ups. No bulk phase, full TQFT
 correspondence or general construction yield is established by this calibration.
+The bounded feedback-loop increment now adds candidate summaries on the existing
+four numerical-assessment axes, explicit pause/abandon/complete stop kinds and
+automatic isolated study/comparison/feedback continuation from a reopened
+episode. Focused Python controls and an actual DSH composition with scripted
+responses exercise continuation, frozen outputs and retained blind/research
+history. Each new CLI numerical task gets its own existing-C connection.
+Actual model-driven qualification of this driver is still pending; independent
+successor checks, scientific adequacy and DB admission remain separate boundaries.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

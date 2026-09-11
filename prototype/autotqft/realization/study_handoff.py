@@ -13,6 +13,8 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
+import jsonschema
+
 from autotqft.lattice.expressions import load
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import (
@@ -384,6 +386,13 @@ missing measurements. A finite-size mismatch is not automatically thermodynamic
 refutation; compatible data need not distinguish categories. Record conditions
 for claims of alternative TQFTs. Do not invent measurements or an acceptance
 score. Your comparison neither edits numerical data nor admits a phase to a DB.
+Freeze a candidate summary naming the hypothesis and its physical/finite-size
+scope, the existing direction/discrimination/robustness/data-adequacy assessment
+axes, evidence strength with its basis, reasoning and limitations. Account for
+all comparisons, including tensions and nonresults.
+Do not turn compatible observations or counts of passed checks into identification
+or a confidence probability. A later round may revise this interpretation while
+the original assessment stays frozen.
 This role has no execution or raw-state estimator; arrays remain bound in the
 upstream numerical archive for a separately qualified reanalysis capability.
 """
@@ -431,6 +440,8 @@ The prior research inputs remain available as references. Distinguish source
 conformance, physical constraints, mechanism subclaims and unperformed checks.
 Use respond on previous to record a reasoned revise, continue or stop decision,
 citing every required check. A revision names previous and explains its changes.
+For stop, supply stop_kind: pause, abandon_candidate or complete_episode.
+Explain the actual cause in reason; none of these research actions is a phase verdict.
 For an unchanged source formula, propose may use previous's source_resource
 directly; its original bytes are then retained without copying text into a draft.
 Changed model or source bytes require new independent checks. A reported pass
@@ -489,6 +500,11 @@ This is a continuation of the bound previous proposal, not a new authoring task
 by default. Read the predecessor, original blind analysis, numerical outcomes
 and the separate comparison. Retain their distinctions and uncertainties.
 Use respond on revision previous to record a reasoned continue, revise or stop.
+For stop, supply stop_kind: pause, abandon_candidate or complete_episode, and
+explain the cause in reason. Exhausted allocation or unavailable next evidence
+can justify a pause without abandoning the candidate. Completing an episode
+does not certify the phase. Read the independent candidate summary together
+with its supporting comparisons; do not replace it with your research decision.
 A revision may change the physical model or mechanism when justified; if you
 submit one, name previous as predecessor and explain the change. No forced
 revision is required. Do not select numerical methods or rewrite prior results.
@@ -531,6 +547,9 @@ def reopen_comparison(run):
         raise ValueError("A frozen comparison with its original input is required.")
     raw = read_file(root, ledger["assessment"]["resource"], ledger["assessment"])
     assessment, index = json.loads(raw), json.loads(inputs["handoff.json"])
+    from autotqft.realization.comparison_program import SUMMARY
+    if "summary" in assessment and not jsonschema.Draft202012Validator(SUMMARY).is_valid(assessment["summary"]):
+        raise ValueError("Invalid candidate evidence summary.")
     if (assessment["role"] != "target_aware_comparison" or
             assessment["input_binding"] != binding(raw_manifest) or
             assessment["proposal"] != index["proposal"] or
@@ -592,6 +611,9 @@ def reopen_feedback(run, comparison):
             read_file(root, ref["resource"], ref)
         if record["decision"] not in {"continue", "revise", "stop"}:
             raise ValueError("Unknown proposer research decision.")
+        if "stop_kind" in record and (record["decision"] != "stop" or record["stop_kind"] not in {
+                "pause", "abandon_candidate", "complete_episode"}):
+            raise ValueError("Invalid lattice proposer stop kind.")
         responses.append({"resource": key, **binding(raw), **record})
     if not responses or responses[-1]["revision"] != "previous":
         raise ValueError("The latest feedback response must address the selected previous proposal.")
@@ -671,12 +693,26 @@ def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
     if not supplied_reviews <= compared_reviews:
         raise ValueError("The comparison omitted a supplied independent proposal check.")
     feedback = reopen_feedback(feedback_run, comparison)
+    assessment = comparison["assessment"]
+    from autotqft.realization.comparison_program import RELATIONS
+    summary = {"proposal": proposal["origin"], "category_binding": index["category_binding"],
+               "model_binding": proposal["record"]["model_binding"],
+               "source_binding": proposal["record"]["source_binding"],
+               "assessment_binding": binding(comparison["assessment_raw"]),
+               "original_analysis": assessment["original_analysis"],
+               "summary_status": "recorded" if "summary" in assessment else "not_recorded",
+               "summary": deepcopy(assessment.get("summary")),
+               "comparison_counts": {relation: sum(row["relation"] == relation for row in assessment["comparisons"])
+                                     for relation in RELATIONS},
+               **{key: assessment[key] for key in ("alternatives", "missing_evidence", "feedback")},
+               "authority": "Independent target-aware interpretation; no automatic confidence, phase or DB admission verdict."}
     record = {"selected_validation": validation, "category": category,
               "proposal": proposal["origin"], "checks": reviews,
               "numerical": {k: v for k, v in numerical.items() if k != "files"},
               "comparison": {"input_binding": comparison["input_binding"],
                              "ledger_binding": comparison["ledger_binding"],
                              "assessment_binding": binding(comparison["assessment_raw"])},
+              "candidate_summary": summary,
               "feedback": feedback, "decision": feedback["responses"][-1]["decision"],
               "scope": "Reopened category/proposal/check/study/comparison/decision joins; no phase, novelty, scaling or upstream access-isolation verdict."}
     return record, proposal, numerical, category_root

@@ -136,6 +136,9 @@ document now passes directly into the existing authoring tools without
 retranscription; affected tests and G0/G1 pass on `06dd03cb`. All 29 principle
 versions reopen with their original checks and failures. No physical target
 submission, new general framework or numerical study is claimed.
+The [physical-parent follow-up](docs/reports/physical-parent-research-protocol-2026-09-11.md)
+now prepares the next research question from this checked continuation,
+connecting explicit physical couplings to a parent/action or alternative route.
 Further numerical integration awaits the numerical session's architecture
 review; lattice proposer research and independent construction checks proceed
 through the existing interfaces.

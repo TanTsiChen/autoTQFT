@@ -666,7 +666,8 @@ The completed
    this lift and reopens all 29 principle versions. The trial's parent phase,
    other microscopic inversion implementations and target correspondence
    remain unresolved; no physical target submission is made.
-   Next select a viable physical representation/action and explicit parent,
+   The [physical-parent follow-up](reports/physical-parent-research-protocol-2026-09-11.md)
+   now selects a viable physical representation/action and explicit parent,
    or another microscopic route, using this scoped experience. An enlarged
    local space is an option, not a prescribed solution. Target-specific
    crossed data should serve a concrete gauging construction; additional

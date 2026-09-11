@@ -181,9 +181,23 @@ automatic-loop summary remain unchanged. Initial/subsequent-round and strict
 source/type/reference controls pass. Implementation `450f293c` passes 83 Python
 tests, all 48 DSH tests and G0/G1. Follow-up `949a73f4` retains requested inputs
 before an initial interruption and passes affected Python/DSH controls and
-G0/G1. The three scoped tasks are closed; independent check/feedback routing
-for newly authored or revised candidates is next. Candidate selection and generated-checker qualification stay
-explicit; the increment supplies no new physical-phase or research-yield claim.
+G0/G1. The three scoped tasks are closed. The subsequent
+[automatic candidate-routing increment](docs/reports/automatic-candidate-routing-2026-09-11.md)
+connects category-conditioned lattice candidate generation, explicit selection,
+separate check production, lattice feedback and selected revisions to the
+existing numerical research loop. Source and definition defects block numerical
+advancement; optional mechanism failure alone does not exclude a candidate.
+Original checker inputs, programs, calculations and failures remain readable
+through feedback. Python, DSH, historical reopening and ordinary G0/G1 controls
+pass through `d4874ab9`. An actual known-model calibration on `30fcde71`
+reaches blind numerical unavailability and target comparison, then pauses the
+unchanged candidate after an explicitly retried final feedback transport
+failure. Public receiving preserves 410 original files and the failed attempt.
+No ED spectrum was computed in this provider episode; the direction of its
+target-aware support is conditional on an unqualified finite algebraic report,
+with insufficient data and no robustness assessment. Candidate selection and
+generated-checker qualification remain explicit. The routing task is closed;
+actual changed-candidate continuation and broader construction yield remain open.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

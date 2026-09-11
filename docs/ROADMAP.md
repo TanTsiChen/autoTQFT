@@ -569,9 +569,18 @@ The completed
    compatibility (`T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`). All three are closed
    with frozen Python, DSH and G0/G1 qualification; original evidence and
    separate C ownership remain.
-   Next connect initial lattice authoring and selected changed candidates to
-   their independent check/feedback boundary through existing task interfaces
-   (`T-FULLCHAIN-LATTICE-CHECK-ROUTING`).
+   The [automatic candidate-routing increment](reports/automatic-candidate-routing-2026-09-11.md)
+   implements initial lattice candidate generation and explicit selection,
+   independent-context checks, original check-evidence access and selected
+   revisions through existing task interfaces
+   (`T-FULLCHAIN-LATTICE-CHECK-ROUTING`, now closed). Its mechanical controls and
+   historical reopening pass. The actual calibration reaches a blind numerical
+   nonresult and frozen comparison, then pauses the unchanged candidate after
+   explicit recovery of the final feedback transport interruption. The original
+   failed attempt remains. Next use the joined route for a prospectively fixed
+   construction question (`T-FULLCHAIN-AUTOMATIC-CONSTRUCTION-RESEARCH`), including
+   fresh checks of actual selected revisions when submitted. Keep unsuccessful
+   and unselected outcomes in the research denominator.
    Do not automatically promote a generated checker or select favorable results.
    Numerical-method development stays independently owned; useful interacting
    size/geometry evidence is still open. Lattice construction research in item 6
@@ -677,12 +686,12 @@ The completed
    is qualified: existing original mathematical resources and scoped group maps
    now reach new lattice tasks, while old views and the blind numerical boundary
    remain intact. Additional matrix/metric/relation delivery stays with theory.
-   **Before the next theory-interface reception**, close
-   `T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`: the E2E reproduces a refusal of
-   the actual old proposal when only additive construction context changes in
-   the incoming export. Preserve original task bytes and validate the stable
-   category/evidence subject; do not remint archives or relax category validity.
-   Current frozen inputs remain usable for G/B research.
+   The [category-view compatibility repair](reports/automatic-research-joins-2026-09-11.md)
+   closes `T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`: additive construction
+   context no longer invalidates an original proposal with the same verified
+   category/evidence subject. Future theory-interface reception must preserve
+   original task bytes and category validity. Current frozen inputs remain
+   usable for G/B research.
    `T-FULLCHAIN-CANDIDATE-COHORT` closes the
    [prospective two-cell study](reports/lattice-candidate-cohort-results-2026-09-10.md)
    with two actual candidates, separate source/mechanism checks and two checked

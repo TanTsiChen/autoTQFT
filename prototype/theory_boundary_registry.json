@@ -2792,6 +2792,36 @@
       ]
     },
     {
+      "id": "lattice_feedback_round_allocation",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "An explicitly allocated number of additional feedback rounds bounds agent execution without grading candidate evidence.",
+      "current_scope": "The existing checked episode is retained as round zero. Each additional round must reopen its actual blind study, independent comparison and lattice proposer response. Exhaustion preserves the latest evidence and research intent; a new allocation starts a separate invocation after review of any partial stage. Per-round numerical connections use the existing C pool and per-call thread allocation.",
+      "locations": [
+        "prototype/autotqft/realization/research_loop.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--max-rounds"
+        },
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--threads"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "round_limit_reached and stage_incomplete are operational outcomes, never phase acceptance, refutation, confidence or convergence.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep scientific admission separate. Extend a research allocation explicitly when useful and inspect unfinished computations before continuation; never release a scientific claim on the basis of exhausted or completed agent rounds.",
+      "required_tests": [
+        "zero additional rounds launch no role and preserve the incoming assessment",
+        "a continued decision survives round exhaustion without a scientific verdict",
+        "failed launches and successful exits without frozen artifacts do not advance the loop",
+        "every numerical task receives a fresh input-bound C connection without changing the parent environment"
+      ]
+    },
+    {
       "id": "generated_ed_qualification_controls",
       "semantic_class": "diagnostic_scope",
       "status": "active",

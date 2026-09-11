@@ -22,6 +22,21 @@ from autotqft.lattice.expressions import DefinitionError, load
 
 
 class LowEnergyRunTest(unittest.TestCase):
+    def test_standalone_solver_cannot_exceed_its_execution_memory_allocation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root/'input.json').write_text(json.dumps(physical('square-fermion')))
+            (root/'options.json').write_text(json.dumps({**OPTIONS, 'memory_bytes': 2**30}))
+            argv = ['low_energy_run', 'solve', '--input', str(root/'input.json'),
+                    '--options', str(root/'options.json'), '--output', str(root/'result')]
+            with patch.object(sys, 'argv', argv), \
+                 patch.dict(os.environ, {'AUTOTQFT_EXECUTION_MEMORY_BYTES': str(2**29)}), \
+                 patch.object(low, 'solve_matrix_free') as solve:
+                with self.assertRaisesRegex(ValueError, 'must fit the execution allocation'):
+                    run.main()
+                solve.assert_not_called()
+            self.assertFalse((root/'result').exists())
+
     def test_counted_terminal_subspace_retains_a_lower_gap_without_inventing_an_upper(self):
         from autotqft.realization import spectral_window
         options = {**OPTIONS, 'initial_count':4, 'max_count':4, 'minimum_count':4,

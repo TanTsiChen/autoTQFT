@@ -21,6 +21,17 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def test_progress_keeps_numerical_residuals_and_subspace_counts_without_private_context(self):
+        event = {'phase': 'block_ritz_iteration', 'iteration': 2,
+                 'relative_residuals': [1e-3, 1e-8], 'candidates': [2, 5], 'stable_candidates': [2],
+                 'passed': False, 'detail': 'PRIVATE_NATIVE_CONTEXT'}
+        self.assertEqual(numerical.progress_event(event), {k: v for k, v in event.items() if k != 'detail'})
+        invalid = numerical.progress_event({'phase': 'native_solver_progress',
+            'candidate_energy': float('nan'), 'candidate_residual_norm': -1., 'kernel': 'PRIVATE_NATIVE_CONTEXT'})
+        self.assertNotIn('candidate_energy', invalid)
+        self.assertEqual(invalid['invalid_numeric_fields'], ['candidate_energy', 'candidate_residual_norm'])
+        self.assertEqual(numerical.progress_event(invalid), invalid)
+
     def test_majorana_progress_preserves_counts_without_native_context(self):
         for phase in ("majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure"):
             result = numerical.progress_event({"phase": phase, "total": 32, "completed": 16,

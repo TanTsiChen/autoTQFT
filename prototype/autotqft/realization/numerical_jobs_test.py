@@ -118,14 +118,25 @@ class JobsTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "computation/worker/ledger.json"})
 
+    def test_default_preview_uses_available_parallel_budget_without_reserving(self):
+        task = self.root / 'automatic-task'
+        numerical.prepare_task(self.source, task, POLICY)
+        original = numerical.task_inputs(task)
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 8, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}):
+            report = jobs.preview(task, self.pool.root, memory_bytes=512*MIB, wall_seconds=20)
+        self.assertEqual(report['allocation']['threads'], 2)
+        self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
+        self.assertEqual(numerical.task_inputs(task), original)
+
     def test_resource_preview_prepares_a_fresh_policy_and_preserves_requests(self):
         task = self.root / "requested-task"
         numerical.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
-        host = {"threads": 1, "available_memory_bytes": 256 * MIB, "observed_at": 1.0}
+        host = {"threads": 1, "usable_logical_threads": 4, "available_memory_bytes": 1024 * MIB, "observed_at": 1.0}
         with patch.object(execution, "host_headroom", return_value=host):
             report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * MIB, wall_seconds=20)
-        self.assertEqual(report["allocation"], {"threads": 1, "memory_bytes": 256 * MIB, "wall_seconds": 20})
+        self.assertEqual(report["allocation"], {"threads": 2, "memory_bytes": 512 * MIB, "wall_seconds": 20})
         self.assertEqual(report["policy"]["first_round"]["size_plan"], POLICY["first_round"]["size_plan"])
         self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
@@ -140,7 +151,7 @@ class JobsTest(unittest.TestCase):
         worker.dispatch("numerical-study.collect", {})
         result = self.finish(worker)
         self.assertEqual(len(result["attempts"]), 2)
-        self.assertEqual(worker.numerical_session.policy["memory_bytes"], 256 * MIB)
+        self.assertEqual(worker.numerical_session.policy["memory_bytes"], 512 * MIB)
         self.assertNotIn("RESTRICTED_TARGET_CANARY", json.dumps(report))
         with self.assertRaisesRegex(ValueError, "exceeds the granted"):
             jobs.prepare(planned, self.pool.root, self.root / "too-small.json", threads=1,
@@ -158,12 +169,80 @@ class JobsTest(unittest.TestCase):
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
             jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
 
+    def test_preview_cannot_silently_reduce_an_explicit_allocation(self):
+        task = self.root / 'requested-task'
+        numerical.prepare_task(self.source, task, POLICY)
+        original = numerical.task_inputs(task)
+        for host in ({'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.},
+                     {'threads': 4, 'available_memory_bytes': 256*MIB, 'observed_at': 1.}):
+            with self.subTest(host=host), patch.object(execution, 'host_headroom', return_value=host):
+                report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512*MIB)
+                self.assertEqual(report['status'], 'resources_unavailable')
+                self.assertEqual(report['allocation'], {'threads': 2, 'memory_bytes': 512*MIB, 'wall_seconds': None})
+                self.assertIsNone(report['policy'])
+                self.assertEqual(report['requested_sizes'], POLICY['first_round']['size_plan'])
+        self.assertEqual(numerical.task_inputs(task), original)
+
+    def test_blind_role_can_record_a_review_without_changing_the_numerical_task(self):
+        task, receipt, job = self.prepare()
+        original = numerical.task_inputs(task)
+        worker = self.worker('review-run', task, receipt)
+        worker.dispatch('numerical-study.submit', {})
+        view = worker.dispatch('numerical-study.inspect', {})
+        params = {'action': 'review', 'observed_at': view['last_observation']['observed_at'],
+                  'review_after_seconds': 60.,
+                  'review_notes': 'Inspected startup observation; no failure reported. Keep the finite control running.'}
+        answer = worker.dispatch('numerical-study.control', params)
+        self.assertEqual(answer['result']['outcome'], 'applied')
+        self.assertEqual(worker.dispatch('numerical-study.control', params), answer)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        worker.dispatch('numerical-study.collect', {})
+        self.finish(worker)
+        self.assertEqual(numerical.task_inputs(task), original)
+
+    def test_live_numerical_logs_preserve_all_pages_and_quantitative_progress(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('log-review', task, receipt)
+        root = self.pool.root/'jobs'/job
+        log = root/'logs/0000.log'
+        events = [{'plan': 'p0001', 'phase': 'native_solver_progress', 'kernel': 'primme',
+                   'matvecs': i, 'candidate_energy': -2., 'candidate_residual_norm': 1./(i+1),
+                   'absolute_residual_target': 1e-9} for i in range(1000)]
+        raw = b''.join(('numerical-progress '+json.dumps(event)+'\n').encode() for event in events)
+        raw += b'numerical p0001: implementation_failure\nRESTRICTED_NATIVE_PATH_CANARY\n'
+        partial = b'numerical-progress {"plan":"p0001","phase":"eigensolve_return","returned_count":8,"status":"passed_returned_pair_checks"}'
+        log.write_bytes(raw+partial)
+        actual, messages, offset, ignored = [], [], 0, 0
+        while True:
+            page = worker.dispatch('numerical-study.progress', {'stage': 0, 'offset': offset})
+            self.assertNotIn('RESTRICTED_NATIVE_PATH_CANARY', json.dumps(page))
+            actual.extend(page['events'])
+            messages.extend(page['messages'])
+            ignored += page['unparsed_line_count']
+            offset = page['next_offset']
+            if page['awaiting_line']:
+                break
+        self.assertEqual(actual, events)
+        self.assertEqual(ignored, 1)
+        self.assertEqual(messages, ['numerical p0001: implementation_failure'])
+        self.assertEqual(offset, len(raw))
+        with log.open('ab') as stream:
+            stream.write(b'\n')
+        final = worker.dispatch('numerical-study.progress', {'stage': 0, 'offset': offset})
+        self.assertEqual(final['events'][0]['returned_count'], 8)
+        self.assertEqual(final['events'][0]['status'], 'passed_returned_pair_checks')
+        self.assertTrue(final['at_eof'])
+        self.assertEqual(worker.dispatch('numerical-study.progress', {'offset': final['next_offset']})['events'], [])
+        for params in ({'offset': 1}, {'stage': 1}, {'offset': final['next_offset']+1}):
+            with self.assertRaises(WorkerRefused):
+                worker.dispatch('numerical-study.progress', params)
+
     def test_preview_does_not_admit_or_retry_a_job_after_headroom_changes(self):
         task = self.root / "requested-task"
         numerical.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
         with patch.object(execution, "host_headroom", return_value={
-                "threads": 2, "available_memory_bytes": 256 * MIB, "observed_at": 1.0}):
+                "threads": 2, "available_memory_bytes": 1024 * MIB, "observed_at": 1.0}):
             report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
         self.assertEqual(report["status"], "planned")
         planned, receipt, job = self.prepare("planned", policy=report["policy"],
@@ -235,17 +314,18 @@ class JobsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.worker("wrong-stage", task, receipt)
 
-    def test_runtime_memory_failure_is_not_a_fabricated_numerical_run(self):
+    def test_runtime_memory_estimate_overrun_preserves_real_numerical_results(self):
         task, receipt, job = self.prepare(memory=1)
         worker = self.worker("run", task, receipt)
         worker.dispatch("numerical-study.submit", {})
-        self.assertEqual(self.done(job)["last_observation"]["state"], "MEMORY_LIMIT")
+        self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
+        observed = worker.dispatch("numerical-study.inspect", {})
+        self.assertTrue(observed['last_observation']['budget_exceeded']['memory_bytes'])
+        self.assertEqual(observed['budget_policy'], 'planning_only')
         result = worker.dispatch("numerical-study.collect", {})
-        self.assertFalse(result["computation_collected"])
-        self.assertEqual(worker.numerical_session.runs, {})
-        self.assertIsNone(worker.dispatch("numerical-study.guide", {})["next"])
-        with self.assertRaises(WorkerRefused):
-            worker.dispatch("numerical-study.analyze", {"observations": "none", "limitations": "no computation", "next_questions": "new allocation"})
+        self.assertTrue(result["computation_collected"])
+        self.assertEqual(len(worker.numerical_session.runs), 2)
+        self.finish(worker)
 
     def test_all_preflight_refusals_remain_unavailable_with_no_analysis(self):
         task, receipt, job = self.prepare(policy={**POLICY, "max_dimension": 1})

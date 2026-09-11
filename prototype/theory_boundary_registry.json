@@ -2879,6 +2879,7 @@
         "prototype/autotqft/realization/low_energy_run.py",
         "prototype/autotqft/realization/matrix_free.py",
         "prototype/autotqft/realization/block_ritz.py",
+        "prototype/autotqft/realization/primme_solver.py",
         "prototype/autotqft/realization/pauli_count.py"
       ],
       "source_tokens": [

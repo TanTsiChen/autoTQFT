@@ -29,9 +29,30 @@ The compute driver runs the declared sizes without further agent calls. A
 session may finish pending; a fresh session with the same receipt reconnects
 without creating another computation. Observation loss or a missing submission
 acknowledgement never justifies a replacement job or a cancellation claim.
-`control` supports only `stop` at a whole-stage boundary and explicit `cancel`
-of the job's own processes. Bind the timestamp of the observation motivating
-the action. There is no solver resume, live parameter change or reboot recovery.
+After submission, review initialization promptly: inspect driver/stage launch,
+allocation and numerical output. Process liveness alone does not confirm a
+successful numerical startup. Call `progress` for every new page of each stage's
+log, starting at offset zero and continuing at `next_offset`; retain that cursor
+for the next review. The bounded `inspect` tail is only a recent preview.
+Inspect residuals, method/stage movement, counts, expansions and actual resource
+use. Candidate residual samples may describe different Ritz candidates, and
+are not independent convergence or coverage checks. Unparsed native log lines
+are counted and remain available to the operator; missing diagnostics cannot
+be treated as convergence, stagnation or successful initialization.
+
+`control` supports `review`, `stop` at a whole-stage boundary, and explicit
+`cancel` of the job's own processes. A review requires `review_notes` naming
+the inspected output/log pages, observations, limitations and the reason to
+continue. Bind the motivating observation's timestamp and select the next
+`review_after_seconds`, or retain the prepared review cadence. Initialization
+usually warrants closer checks than steady progress. Periodic review is a
+numerical responsibility; do not clear reminders without reading outputs.
+The configured default is 300 seconds, independent of estimated completion.
+Arrange a reviewing session before leaving a long job pending; the executor
+does not launch an LLM. Basic C sampling is not a numerical agent assessment.
+Neither overdue review nor exceeding a memory/time estimate justifies killing
+the job. `wall_seconds` is an optional cost estimate and can be unknown.
+There is no solver resume, live parameter change or reboot recovery.
 The current fixed study is one stage, so `stop` cannot interrupt it between
 sizes. Inspect typed progress and allocation; neither operational success nor
 sampled memory proves convergence, numerical quality or a phase. Failed jobs

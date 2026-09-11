@@ -60,17 +60,54 @@ def progress_event(event):
               "reference_preconditioner_blocks", "reference_preconditioner_return",
               "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
               "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
-              "window_count_allocation"}
+              "window_count_allocation", "native_solver_progress"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
-    for name in ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
+    invalid = []
+    counters = ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
-                 "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count"):
+                 "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
+                 "matvecs", "max_matvecs", "initial_state_count")
+    for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
+        elif name in event:
+            invalid.append(name)
+    for name in ("candidate_residual_norm", "absolute_residual_target"):
+        value = event.get(name)
+        if type(value) in (int, float) and math.isfinite(value) and value >= 0:
+            result[name] = value
+        elif name in event:
+            invalid.append(name)
+    value = event.get("candidate_energy")
+    if type(value) in (int, float) and math.isfinite(value):
+        result["candidate_energy"] = value
+    elif "candidate_energy" in event:
+        invalid.append("candidate_energy")
+    for name in ("relative_residuals", "candidates", "stable_candidates"):
+        values = event.get(name)
+        if isinstance(values, list) and all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values):
+            result[name] = values
+        elif name in event:
+            invalid.append(name)
+    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz"}),
+                          ("representation", {"matrix_free"}),
+                          ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks"})):
+        if isinstance(event.get(name), str) and event[name] in allowed:
+            result[name] = event[name]
+    if type(event.get("passed")) is bool:
+        result["passed"] = event["passed"]
+    # Producer and blind-reader projections compose without hiding an earlier
+    # invalid number, or relaying arbitrary native error text as a field name.
+    numeric_fields = (*counters, "candidate_residual_norm", "absolute_residual_target", "candidate_energy",
+                      "relative_residuals", "candidates", "stable_candidates")
+    if isinstance(event.get("invalid_numeric_fields"), list):
+        invalid.extend(name for name in event["invalid_numeric_fields"] if isinstance(name, str) and name in numeric_fields)
+    if invalid:
+        result["invalid_numeric_fields"] = sorted(set(invalid))
     return result
 
 
@@ -339,7 +376,7 @@ class Session:
             if "finite_size" in self.policy["first_round"]:
                 sources.append("finite_size.py")
             if "low_energy" in self.policy:
-                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "pauli_count.py", "pauli_reference.py", "pauli_block_counts.py", "majorana_reference.py", "spectral_window.py", "spectral_guard.py"]
+                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "primme_solver.py", "pauli_count.py", "pauli_reference.py", "pauli_block_counts.py", "majorana_reference.py", "spectral_window.py", "spectral_guard.py"]
             rules["implementation"] = {name: binding((Path(__file__).parent / name).read_bytes()) for name in sources}
             ref = self.store("inputs/first-round.json", encoded(rules))
             self.ledger["input_bindings"]["first-round.json"] = {k: ref[k] for k in ("sha256", "byte_count")}
@@ -405,15 +442,37 @@ def inspect(params, session):
     return execution_job(session).inspect()
 
 
-@verb({"action": {"type": "string", "enum": ["stop", "cancel"]},
-       "observed_at": {"type": "number"}}, ("action", "observed_at"))
+@verb({"stage": {"type": "integer", "minimum": 0},
+       "offset": {"type": "integer", "minimum": 0}})
+def progress(params, session):
+    """Read numerical log events with byte pagination; resume at next_offset.
+
+    Inspect all new pages, including initialization and earlier stages, when
+    reviewing a job. Native candidate residual samples are not full-frame
+    convergence or coverage checks. An unparsed line is explicitly counted;
+    raw operator logs remain retained, without exposing host paths to this role.
+    """
+    return execution_job(session).progress(stage=params.get("stage", 0), offset=params.get("offset", 0))
+
+
+@verb({"action": {"type": "string", "enum": ["stop", "cancel", "review"]},
+       "observed_at": {"type": "number"},
+       "review_notes": TEXT,
+       "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}}, ("action", "observed_at"))
 def control(params, session):
-    """Request whole-stage stop or cancellation, bound to the motivating observation.
+    """Record a review or request an explicit stop/cancel, bound to the observation.
 
     Repeating the same action and observed_at reconciles the same intervention.
-    Neither control claims convergence or solver checkpoint support.
+    A review records output/log references, observations and the reason to
+    continue in review_notes. It may choose the next interval (otherwise the prepared cadence) and
+    never changes computation. Confirm producer initialization after submission;
+    process launch alone does not establish successful numerical initialization.
+    Exceeding memory/time estimates does not itself justify stop/cancel. Assess
+    actual numerical progress and configuration; elapsed time is not convergence.
+    No control claims convergence or solver checkpoint support.
     """
-    return execution_job(session).control(params["action"], params["observed_at"])
+    return execution_job(session).control(params["action"], params["observed_at"],
+                                          params.get("review_after_seconds"), params.get("review_notes"))
 
 
 @verb()

@@ -83,6 +83,34 @@ A source handoff, integrated qualification and publication are distinct states.
 
 ## Current handoff boundaries
 
+The numerical owner delivers the bounded [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md): an explicit optional PRIMME boundary, partial-return handling, native work units and qualified precision controls. Full-chain receives the small shared option/source-binding delta through its existing entrypoint. Rejected experimental policies stay outside the receiving code. The default solver and a general backend cutover remain separate decisions because complete cost still regresses on one original physical input.
+
+The same owner maintains the [local C parallelism increment](reports/local-numerical-parallelism-2026-09-10.md).
+The current C design review and repairs stay with numerical methods, using
+actual solver context and workloads. Full-chain remains focused on the lattice
+model proposer and scientific workflows, and receives the reviewed interface
+changes. Numerical agents review solver output/logs; full-chain consumes their
+outcomes. C process sampling and due reminders are not scientific review.
+Shared receiving includes trusted thread-grant propagation, diagnostic CPU-time
+accounting and removal of forced single-thread overrides. Actual small-kernel
+and concurrent ED measurements qualify those changes. The full-chain owner
+retains study-entry and dependency scheduling ownership; no second physical
+contract or alternate full-chain writer is introduced.
+
+Numerical methods owns scientific tests and the producer's public-interface
+contract: real option invocation, bound outputs, reopening, and explicit
+unresolved/failure semantics. Selected real ED controls exercise its C adapter
+for allocation, concurrency, monitoring and collection. C is not a default
+dependency of method development or ordinary numerical tests. Full-chain owns
+receiving tests from planning through execution/collection, analysis, size
+comparison and feedback, including structured result delivery and input
+isolation. Reuse representative inputs and immutable outputs across these
+tests; do not duplicate the full workflow or all expensive solver experiments.
+An experimental method can be developed independently, then reach the existing
+public consumer as an explicit option with scoped evidence. Interface changes
+need producer-side contract tests and receiving-side workflow tests before
+claiming integrated capability; neither side alone establishes both claims.
+
 The [combined numerical receiving review](reports/numerical-methods-receiving-2026-09-10.md)
 records the exact finite-size, Majorana reference-count and double-arithmetic
 increments received from the independent numerical session. Shared consumer,

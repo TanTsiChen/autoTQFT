@@ -372,6 +372,22 @@ class GeneratedQualificationTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 qualification.campaign(output, families=["closing_gap"], seeds=[0], qubits=[6])
 
+    def test_comparison_rejects_partial_loss_beyond_the_initial_required_counts(self):
+        with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
+            before, after = Path(root)/"before", Path(root)/"after"
+            for path, accepted, errors in [(before, [2, 3, 4], [{"kind": "inaccurate_accepted_subspace", "q": 2}]),
+                                          (after, [3], [])]:
+                record = {"status": "failed" if errors else "passed", "errors": errors,
+                          "accepted_counts": accepted, "required_counts": [],
+                          "solve_costs": {"total_seconds": 1.}}
+                with patch.object(qualification, "run_case", return_value=(record, {})):
+                    qualification.campaign(path, families=["closing_gap"], seeds=[0], qubits=[6])
+            result = qualification.compare_campaigns(before, after)
+            self.assertEqual(result["status"], "regression_observed")
+            self.assertFalse(result["eligible_for_disjoint_validation"])
+            self.assertEqual(result["regressions"], [{"id": "closing_gap-q6-s0",
+                "reason": "previously_correct_subspaces_lost", "counts": [4]}])
+
     def test_comparison_cannot_call_changed_accuracy_or_all_unresolved_a_repair(self):
         with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
             before, after = Path(root)/"before", Path(root)/"after"

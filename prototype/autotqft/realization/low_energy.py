@@ -577,11 +577,14 @@ def matrix_free_working_count(requested, *, block_padding=0, solver="lobpcg"):
 
 def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=65536,
                                  local_matrix_bytes=0, max_iterations=200, working_count=None,
-                                 basis_limit=None, reference_bytes=0):
+                                 basis_limit=None, reference_bytes=0, dtype=np.complex128):
     """Block-solver, comparison and action workspace; no global-matrix storage.
 
     Includes the previous block and a second independent start. This is a
     planning proxy plus runtime allowance, not a measured peak or reservation.
+    Before action compilation the default reserves complex double vectors.
+    Afterwards use the compiler-proved action dtype. Reference transforms and
+    chunk/index temporaries keep their separate conservative allowances.
     """
     _integer(count, "count")
     working_count = count if working_count is None else working_count
@@ -597,7 +600,8 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
         raise ValueError("Requested window exceeds the complete finite dimension.")
     if not count <= working_count <= n:
         raise ValueError("Working block must contain the requested window within the finite dimension.")
-    vector = 16 * n
+    require_double_dtype(dtype, "Matrix-free storage estimate")
+    vector = np.dtype(dtype).itemsize * n
     # Difficult 18-qubit starts keep more native columns active than the
     # earlier controls: 32*k underestimated a 2.49 GiB measured peak. Keep
     # 40*k for LOBPCG; the separate fixed-buffer residual kernel needs two
@@ -612,7 +616,8 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
     solver = (vector * live_columns + 128 * max(3 * working_count, basis_limit or 0)**2
               + 16 * working_count * (max_iterations + 4))
     reference_workspace = 16*n*(4*working_count+2) if reference_bytes else 0
-    return {"dimension": n, "vector_bytes": vector, "returned_state_bytes": vector * count,
+    return {"dimension": n, "vector_dtype": np.dtype(dtype).name,
+            "vector_bytes": vector, "returned_state_bytes": vector * count,
             "requested_count": count, "working_count": working_count,
             "basis_limit": basis_limit,
             "live_vector_columns_estimate": live_columns, "solver_bytes": solver,
@@ -639,7 +644,7 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                        reference=None, subspace_tolerance=1e-5, exterior_levels=2,
                        kernel="lobpcg", basis_limit=None, initial_state=None, working_state=None,
                        explore_enlargement=False, preconditioner_shift=None, reference_preconditioner=None,
-                       absolute_residual_target=None):
+                       absolute_residual_target=None, native_max_matvecs=None, use_preconditioner=True):
     # scientific-ref:SciPy_low_energy_algorithms@1.18.0
     # Guard 5*k <= n before invoking SciPy: this route never uses its fallback.
     working_count = count if working_count is None else working_count
@@ -650,7 +655,8 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
              working_count=working_count, representation="matrix_free", kernel=kernel)
     attempt = {"requested_count": count, "working_count": working_count,
                "seed": seed, "max_iterations": max_iterations,
-               "method": "scipy.sparse.linalg.lobpcg_matrix_free_block" if kernel == "lobpcg" else "block_residual_rayleigh_ritz",
+               "method": {"lobpcg": "scipy.sparse.linalg.lobpcg_matrix_free_block",
+                          "primme": "primme.eigsh_requested_count", "block_ritz": "block_residual_rayleigh_ritz"}[kernel],
                "basis_limit": basis_limit}
     if absolute_residual_target is not None:
         _positive(absolute_residual_target, "absolute_residual_target")
@@ -661,7 +667,7 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
             if initial_state is None:
                 require_double_dtype(operator.dtype, "Eigensolver Hamiltonian")
                 rng = np.random.default_rng(seed)
-                initial = rng.standard_normal((operator.shape[0], working_count), dtype=np.float64)
+                initial = rng.standard_normal((operator.shape[0], count if kernel == "primme" else working_count), dtype=np.float64)
                 if operator.dtype.kind == "c":
                     initial = initial + 1j * rng.standard_normal(initial.shape)
                 initial, _ = np.linalg.qr(initial, mode="reduced")
@@ -669,13 +675,17 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 # In-memory continuation of the entire previous native block.
                 # It supplies no accepted states or independent-start evidence.
                 initial = double_array(initial_state, "Continuation working block")
-                if initial.shape != (operator.shape[0], working_count) or not np.all(np.isfinite(initial)):
+                valid_shape = (initial.ndim == 2 and initial.shape[0] == operator.shape[0]
+                               and 1 <= initial.shape[1] <= count) if kernel == "primme" else (
+                                   initial.shape == (operator.shape[0], working_count))
+                if not valid_shape or not np.all(np.isfinite(initial)):
                     raise dense_reference.NumericalQualityFailed("Invalid continuation working block.")
-                attempt["initial_state_scope"] = "previous_full_working_block; no independent-start credit"
-            preconditioner = reference_preconditioner
+                attempt["initial_state_scope"] = "previous_native_candidates; no independent-start credit"
+                attempt["initial_state_count"] = initial.shape[1]
+            preconditioner = reference_preconditioner if use_preconditioner else None
             if preconditioner is not None:
                 attempt["preconditioner"] = preconditioner.statistics()
-            elif preconditioner_shift is not None:
+            elif use_preconditioner and preconditioner_shift is not None:
                 diagonal = operator.diagonal()
                 denominators = diagonal-preconditioner_shift
                 smallest = float(np.min(denominators))
@@ -694,6 +704,16 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 energies, states, history = lobpcg(operator, initial, largest=False,
                     tol=min(tolerance / 20, absolute_residual_target or tolerance / 20),
                     maxiter=max_iterations, retResidualNormsHistory=True, M=preconditioner)
+            elif kernel == "primme":
+                from autotqft.realization import primme_solver
+                energies, states, native = primme_solver.solve(operator, initial, count,
+                    absolute_tolerance=min(tolerance/20, absolute_residual_target or tolerance/20),
+                    max_matvecs=native_max_matvecs, basis_limit=basis_limit,
+                    preconditioner=preconditioner, observer=observer)
+                history = [native["rnorms"]]
+                attempt["native"] = native
+                # Iteration budgets of different libraries have different units.
+                attempt.pop("max_iterations")
             else:
                 from autotqft.realization import block_ritz
                 energies, states, records = block_ritz.solve(operator, initial, wanted=count,
@@ -705,19 +725,21 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 attempt["subspace_history"] = records
             energies, states = np.asarray(energies), np.asarray(states)
             require_double_dtype(energies.dtype, "Native eigenvalues", real=True)
-            require_double_dtype(states.dtype, "Native eigenvectors")
+            require_double_dtype(states.dtype, "Native eigenvectors", real=operator.dtype.kind == "f")
             attempt["returned_count"] = len(energies) if energies.ndim == 1 else 0
             attempt["returned_working_count"] = attempt["returned_count"]
-            if (energies.shape != (working_count,) or states.shape != (operator.shape[0], working_count)
+            valid_count = (energies.ndim == 1 and 0 <= len(energies) <= count) if kernel == "primme" else (
+                energies.shape == (working_count,))
+            if (not valid_count or states.shape != (operator.shape[0], len(energies))
                     or np.iscomplexobj(energies) or not np.all(np.isfinite(energies))
                     or not np.all(np.isfinite(states))):
                 raise dense_reference.NumericalQualityFailed("Eigensolver returned an invalid working block.")
             order = np.argsort(energies, kind="stable")
             energies, states = energies[order], states[:, order]
-            if working_state is not None:
+            if working_state is not None and len(energies):
                 working_state["states"] = states
                 working_state["energies"] = energies
-            if working_count > count:
+            if kernel != "primme" and working_count > count:
                 residuals = np.linalg.norm(operator @ states - states * energies, axis=0)
                 attempt.update(working_energies=energies.tolist(),
                                working_residuals=_finite_diagnostic(residuals.tolist()),
@@ -752,7 +774,7 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                                   scope="retained-prefix comparison only; no new accepted states")
                 attempt["retained_prefix_comparison"] = comparison
             quality = validate_pairs(operator, energies, states, tolerance=tolerance)
-            attempt.update(status="passed_returned_pair_checks", returned_count=count, energies=energies.tolist(),
+            attempt.update(status="passed_returned_pair_checks", returned_count=len(energies), energies=energies.tolist(),
                            residuals=quality["residuals"],
                            residual_history=_history_diagnostic(history))
         except (linalg.LinAlgError, FloatingPointError, ValueError) as exc:
@@ -764,7 +786,7 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                 attempt["returned_energy_diagnostic"] = _history_diagnostic([energies])[0]
             if "history" in locals():
                 attempt["residual_history"] = _history_diagnostic(history)
-            energies, states = np.empty(0), np.empty((operator.shape[0], 0), dtype=complex)
+            energies, states = np.empty(0, dtype=np.float64), np.empty((operator.shape[0], 0), dtype=operator.dtype)
             quality = {"status": "failed_returned_pair_checks", "coverage": "unresolved",
                        "ordered_energy_error_estimate": None, "tolerance": tolerance,
                        "returned_count": 0, "reason": str(exc)}
@@ -1022,7 +1044,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                       max_iterations=200, seed=0, exterior_levels=2, ratio_limit=0.1,
                       independent_starts=2, subspace_tolerance=1e-5, chunk_rows=65536,
                       minimum_count=None, block_padding=0, count_max_sectors=0,
-                      solver="lobpcg", subspace_max_basis=128, observer=None):
+                      solver="lobpcg", subspace_max_basis=128, native_solver="lobpcg",
+                      native_max_matvecs=None, preconditioner="auto", observer=None):
     """Adaptive matrix-free ED with declared empirical start/block comparisons.
 
     Every round uses independent full random blocks. Diagnostic candidates need
@@ -1053,6 +1076,16 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     manifold or certify a floating-point missing-state probability. A nonzero
     ``count_max_sectors`` enables exact commuting-Pauli interval counts and
     separate numerical subspace joins; zero disables that exact counter.
+
+    ``native_solver="primme"`` is an optional adaptive-policy implementation:
+    it requests exactly ``count`` eigenpairs, with an internal basis bounded
+    by ``subspace_max_basis``. Its per-start Hamiltonian-column allocation is
+    ``native_max_matvecs`` or, by default, ``2*max_iterations*working_count``.
+    At most one continuation can spend the remaining allocation; native block
+    iterations can cross this stopping limit and their actual cost is retained.
+    There is no custom-kernel fallback. Checked partial returns retain their actual
+    count and cannot complete the requested window. ``preconditioner="none"``
+    disables iterative preconditioning without disabling independent counts.
     """
     for name, value in (("initial_count", initial_count), ("max_count", max_count),
                         ("memory_bytes", memory_bytes), ("max_iterations", max_iterations),
@@ -1064,6 +1097,14 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     _integer(subspace_max_basis, "subspace_max_basis", 2)
     if solver not in {"lobpcg", "adaptive"}:
         raise ValueError("Unknown matrix-free block solver policy.")
+    if native_solver not in {"lobpcg", "primme"} or preconditioner not in {"auto", "none"}:
+        raise ValueError("Unknown native eigensolver or preconditioner policy.")
+    if native_solver == "primme" and solver != "adaptive":
+        raise ValueError("The requested-count PRIMME option requires the adaptive policy.")
+    if native_max_matvecs is not None:
+        _integer(native_max_matvecs, "native_max_matvecs")
+        if native_solver != "primme":
+            raise ValueError("native_max_matvecs is a PRIMME allocation, not a LOBPCG iteration limit.")
     _integer(seed, "seed", 0)
     for name, value in (("tolerance", tolerance), ("ratio_limit", ratio_limit),
                         ("subspace_tolerance", subspace_tolerance)):
@@ -1084,8 +1125,17 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     if model.dimension is not None:
         if max_count > model.dimension:
             raise ValueError("Requested window exceeds the complete finite dimension.")
-        if 5 * working_size(initial_count) > model.dimension:
+        if native_solver == "lobpcg" and 5 * working_size(initial_count) > model.dimension:
             raise dense_reference.ReferenceUnavailable("Requested initial block requires SciPy's dense fallback.")
+        if native_solver == "primme":
+            from autotqft.realization import primme_solver
+            if working_size(initial_count) > model.dimension:
+                raise dense_reference.ReferenceUnavailable("Requested PRIMME working allocation exceeds the finite dimension.")
+            try:
+                primme_solver.runtime()
+                primme_solver.basis_size(model.dimension, initial_count, working_size(initial_count), subspace_max_basis)
+            except ValueError as exc:
+                raise dense_reference.ReferenceUnavailable(str(exc)) from exc
     estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
                                             max_iterations=max_iterations,
                                             working_count=working_size(initial_count))
@@ -1094,11 +1144,27 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     started = time.monotonic()
     operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
     compilation_seconds = time.monotonic() - started
+    estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
+        max_iterations=max_iterations, working_count=working_size(initial_count),
+        local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
+    counts = None
+    if count_max_sectors:
+        from autotqft.realization import majorana_reference
+        from autotqft.realization.pauli_count import interval_counts
+        counts = majorana_reference.interval_counts(document, memory_bytes=memory_bytes,
+            max_sectors=count_max_sectors, requested_count=max_count, observer=observer)
+        if not counts['intervals']:
+            majorana_attempt = counts
+            counts = interval_counts(document, memory_bytes=memory_bytes, max_sectors=count_max_sectors,
+                                     requested_count=max_count, observer=observer)
+            counts['majorana_reference_attempt'] = majorana_attempt
     reference_preconditioner, reference_bytes = None, 0
     reference_record = {"status": "not_requested", "minimum_dimension": 4096,
                         "max_block_dimension": 256, "max_sectors": 4096,
+                        "iterative_application": preconditioner,
                         "budget_fraction": "1/4", "maximum_remainder_over_smallest_reference_term": "1/16"}
-    if solver == "adaptive" and model.dimension >= reference_record["minimum_dimension"]:
+    if (solver == "adaptive" and model.dimension >= reference_record["minimum_dimension"]
+            and (preconditioner == "auto" or (counts is not None and not counts['intervals']))):
         from autotqft.realization import pauli_reference
         reference_started = time.monotonic()
         reference_budget = min(memory_bytes//4, memory_bytes-estimate["estimated_peak_bytes"]-
@@ -1119,23 +1185,12 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             _observe(observer, "reference_preconditioner_failure", dimension=model.dimension,
                      status="numerical_failure")
         reference_record.update(seconds=time.monotonic()-reference_started, memory_bytes=reference_budget)
-    counts = None
-    if count_max_sectors:
-        from autotqft.realization import majorana_reference
-        from autotqft.realization.pauli_count import interval_counts
-        counts = majorana_reference.interval_counts(document, memory_bytes=memory_bytes,
-            max_sectors=count_max_sectors, requested_count=max_count, observer=observer)
-        if not counts['intervals']:
-            majorana_attempt = counts
-            counts = interval_counts(document, memory_bytes=memory_bytes, max_sectors=count_max_sectors,
-                                     requested_count=max_count, observer=observer)
-            counts['majorana_reference_attempt'] = majorana_attempt
-        if reference_preconditioner is not None and not counts['intervals']:
-            from autotqft.realization import pauli_block_counts
-            block_counts = pauli_block_counts.interval_counts(reference_preconditioner,
-                requested_count=max_count, max_sectors=count_max_sectors, observer=observer)
-            block_counts['commuting_reference_attempt'] = counts
-            counts = block_counts
+    if counts is not None and reference_preconditioner is not None and not counts['intervals']:
+        from autotqft.realization import pauli_block_counts
+        block_counts = pauli_block_counts.interval_counts(reference_preconditioner,
+            requested_count=max_count, max_sectors=count_max_sectors, observer=observer)
+        block_counts['commuting_reference_attempt'] = counts
+        counts = block_counts
     observation_floor = minimum_count
     if solver == "adaptive" and counts is not None and counts["intervals"]:
         observation_floor = max(observation_floor, counts["intervals"][0]["count"] + exterior_levels)
@@ -1145,6 +1200,9 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     method_limit = model.dimension // 5 - block_padding
     if solver == "adaptive":
         method_limit = min(method_limit, model.dimension // 10)
+    if native_solver == "primme":
+        method_limit = min(model.dimension - 3, subspace_max_basis - 2,
+                           model.dimension // 2, model.dimension - block_padding)
     limit = min(max_count, method_limit)
     initial_allocation = {"configured_count": initial_count, "effective_count": initial_count,
                           "reason": "configured_initial_window"}
@@ -1171,7 +1229,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             candidate_estimate = matrix_free_storage_estimate(model, candidate,
                 chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
                 max_iterations=max_iterations, working_count=working_size(candidate),
-                reference_bytes=reference_bytes)
+                reference_bytes=reference_bytes, dtype=operator.dtype)
             if candidate_estimate["estimated_peak_bytes"] <= memory_bytes:
                 count = candidate
                 break
@@ -1186,7 +1244,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         args = dict(seed=frame_seed, tolerance=tolerance, max_iterations=max_iterations, observer=observer,
                     working_count=working_size(count), reference=reference,
                     subspace_tolerance=subspace_tolerance, exterior_levels=exterior_levels,
-                    explore_enlargement=solver == "adaptive", reference_preconditioner=reference_preconditioner)
+                    explore_enlargement=solver == "adaptive", reference_preconditioner=reference_preconditioner,
+                    use_preconditioner=preconditioner == "auto")
         working = {}
         counted_goal = next((row for row in counts["intervals"]
                              if row["count"] + exterior_levels <= count), None) if counts else None
@@ -1212,13 +1271,107 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                     target = subspace_tolerance*gap/(4*np.sqrt(counted_goal["count"])) - operator.conversion_error
                     if target > 0:
                         args["absolute_residual_target"] = float(target)
-            if best is None or score < best[0]:
-                best = score, candidate
-            return not precision_needed
+            if native_solver == "primme":
+                # Native locking at a fixed pair tolerance can leave a narrow
+                # internal subspace inaccurate even when its containing band
+                # is complete. Returned gaps may nominate tighter work; they
+                # confer no index/coverage evidence. Reuse the public scalar
+                # uncertainty calculation with its default indexed_count=0.
+                uncertainty = spectral_window.gap_intervals(candidate[0].tolist(), candidate[2]["residuals"],
+                    conversion=operator.conversion_error,
+                    orthogonality=candidate[2]["orthonormality_frobenius_error"])
+                defect = candidate[2]["orthonormality_frobenius_error"]
+                factor = 1/math.sqrt(1-defect)
+                residuals = np.asarray(candidate[2]["residuals"], dtype=np.float64)
+                # An automatic tightening below machine epsilon times the
+                # action norm is not a reliable general-purpose allocation.
+                # This is a work heuristic, not an impossibility theorem or
+                # an acceptance tolerance. Such fine subspaces stay unresolved
+                # unless their actually returned vectors already qualify.
+                action_scale = float(np.finfo(np.float64).eps * operator.norm_bound)
+                checked_extent = 0
+                if counts:
+                    precision_checks, _ = counted_frame_checks(candidate[0], candidate[2],
+                        operator.conversion_error, counts["intervals"], subspace_tolerance=subspace_tolerance)
+                    checked_extent = max((row["count"] for row in precision_checks
+                        if row["status"] == "counted_subspace_numerically_checked"), default=0)
+                hints, below_action_scale, deferred = [], [], []
+                for row in uncertainty[:max(0, len(candidate[0])-exterior_levels)]:
+                    q = row["q"]
+                    separation = row["returned_gap_interval_estimate"][0]
+                    bound = float(np.linalg.norm(residuals[:q] + operator.conversion_error*math.sqrt(1+defect))*factor)
+                    target = subspace_tolerance*separation/(4*math.sqrt(q)) - operator.conversion_error
+                    if separation > 0 and bound > subspace_tolerance*separation and target > 0:
+                        record = {"q": q, "returned_frame_gap_floor": separation,
+                                  "absolute_residual_target": target}
+                        if checked_extent and q > checked_extent:
+                            # Broader states and gaps remain observable, but
+                            # their spectral coverage is the next obligation.
+                            # Do not exhaust precision work on an unindexed
+                            # extension of an already checked counted band.
+                            deferred.append(record)
+                        else:
+                            (hints if target >= action_scale else below_action_scale).append(record)
+                if hints:
+                    args["absolute_residual_target"] = min(args.get("absolute_residual_target", tolerance/20),
+                                                           *(row["absolute_residual_target"] for row in hints))
+                    precision_needed = True
+                candidate[-1]["returned_gap_precision"] = {
+                    "scope": "work nomination from the returned frame only; no coverage or accepted subspace",
+                    "automatic_target_floor": action_scale,
+                    "checked_counted_extent": checked_extent,
+                    "deferred_beyond_counted_coverage": deferred,
+                    "declined_below_action_scale": below_action_scale,
+                    "refinement_candidates": hints}
+            rank = (-len(candidate[0]), score)
+            if best is None or rank < best[0]:
+                best = rank, candidate
+            return len(candidate[0]) == count and not precision_needed
 
         def retain(candidate):
             complete(candidate)
             return best[1] if best is not None else candidate
+
+        if native_solver == "primme":
+            from autotqft.realization import primme_solver
+            budget = native_max_matvecs or 2*max_iterations*working_size(count)
+            basis = primme_solver.basis_size(model.dimension, count, working_size(count), subspace_max_basis)
+            native_args = {**args, "kernel": "primme", "basis_limit": basis}
+            first = _matrix_free_frame(operator, count, **native_args,
+                native_max_matvecs=budget, working_state=working)
+            first[-1].update(estimate=estimate, native_stopping_limit_per_start=budget)
+            attempts.append(first[-1])
+            if complete(first):
+                return first
+            if len(first[0]) == count and "absolute_residual_target" not in args:
+                first[-1]["refinement"] = "coefficient_resolution_unavailable"
+                return first
+            native = first[-1].get("native")
+            remaining = budget - native["numMatvecs"] if native is not None else 0
+            # Refining an already complete candidate is exploratory work.
+            # Allocate at most the initial solve's measured H-column cost;
+            # do not spend a large unused solve allocation chasing a tiny
+            # observed gap. Completing partial output or the independently
+            # counted band can still use the whole remaining allocation.
+            counted_precision = first[-1].get("counted_subspace_precision", {})
+            if (remaining > 0 and len(first[0]) == count
+                    and counted_precision.get("status") != "unresolved"):
+                remaining = min(remaining, native["numMatvecs"])
+                first[-1]["precision_refinement_work_limit"] = remaining
+            if remaining > 0 and "states" in working:
+                _observe(observer, "solver_continuation", requested=count, kernel="primme",
+                         max_matvecs=remaining, initial_state_count=working["states"].shape[1])
+                retry = _matrix_free_frame(operator, count,
+                    **{**native_args, **({"absolute_residual_target": args["absolute_residual_target"]}
+                                        if "absolute_residual_target" in args else {})},
+                    native_max_matvecs=remaining, initial_state=working["states"])
+                retry[-1].update(estimate=estimate, follows_attempt=len(attempts)-1,
+                                 native_stopping_limit_per_start=budget)
+                attempts.append(retry[-1])
+                if complete(retry):
+                    return retry
+                return retain(retry)
+            return retain(first)
 
         native_allocation = min(40, max_iterations) if solver == "adaptive" else max_iterations
         first = _matrix_free_frame(operator, count, **{**args, "max_iterations": native_allocation},
@@ -1264,7 +1417,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                 previous_count=len(reference.energies) if reference is not None else 0,
                 chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
                 max_iterations=2*max_iterations, working_count=working_size(count), basis_limit=middle,
-                reference_bytes=reference_bytes)
+                reference_bytes=reference_bytes, dtype=operator.dtype)
             if candidate["estimated_peak_bytes"] <= memory_bytes:
                 selected, fallback_estimate, lower = middle, candidate, middle+1
             else:
@@ -1363,6 +1516,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                 result.quality["stability"]["status"] = ("passed" if result.window["diagnostic_candidates"] and
                     all(not r["diagnostic_candidate"] or r["evidence"]["empirical_candidate"] for r in rows)
                     else "unresolved")
+        if native_solver == "primme":
+            full_count = len(result.energies) == result.window["requested_count"]
+            result.window["native_request_completion"] = "full_count" if full_count else "partial_count"
+            if not full_count:
+                status, reason = "unresolved", "native_requested_count_incomplete"
         result.window.update(status=status, reason=reason)
         result.costs.update(total_seconds=time.monotonic() - started, operator=operator.statistics(),
                             reference_preconditioner={**reference_record,
@@ -1390,6 +1548,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         probe_estimate = matrix_free_storage_estimate(model, 8,
             previous_count=3*len(result.energies), chunk_rows=chunk_rows,
             local_matrix_bytes=operator.local_matrix_bytes, max_iterations=2*max_iterations,
+            # The declared Gaussian complement probe is complex even for a
+            # real physical eigensolve. Retain its complex workspace budget.
             working_count=8, reference_bytes=reference_bytes)
         probe_seed = [seed, spectral_window.PROBE_DOMAIN,
                       round_index + (max_count+1 if assessment.get("at_allocation_limit") else 0)]
@@ -1423,7 +1583,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         estimate = matrix_free_storage_estimate(model, count,
             previous_count=len(previous.energies) if previous is not None else 0,
             chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes, max_iterations=max_iterations,
-            working_count=working_size(count), reference_bytes=reference_bytes)
+            working_count=working_size(count), reference_bytes=reference_bytes, dtype=operator.dtype)
         if estimate["estimated_peak_bytes"] > memory_bytes:
             if previous is None:
                 raise dense_reference.ReferenceUnavailable("Compiled matrix-free block exceeds the numerical allocation.")
@@ -1438,6 +1598,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         result = LowEnergyResult(model, operator, energies, states, quality,
             {"method": "scipy.sparse.linalg.lobpcg_matrix_free_block" if solver == "lobpcg" else "adaptive_matrix_free_block",
              "estimate": attempt["estimate"], "solver": solver,
+             "native_solver": native_solver, "preconditioner_policy": preconditioner,
              "compilation_seconds": compilation_seconds, "memory_budget_bytes": memory_bytes}, attempts,
             {"status": "unresolved", "requested_count": count, "max_count": max_count,
              "minimum_count": minimum_count, "block_padding": block_padding,
@@ -1460,7 +1621,20 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
              "full_physical_dimension": model.dimension, "allocated_candidates": [],
              "diagnostic_candidates": [], "selection": ("all numerically resolved boundaries; no selected manifold count"
                  if solver == "adaptive" else "observed spectral prefixes; no target q")})
-        if quality["status"] != "passed_returned_pair_checks":
+        if native_solver == "primme":
+            # These native allocations have no LOBPCG/custom iteration meaning.
+            for name in ("native_initial_iteration_allocation", "native_continuation_iteration_allocation_max",
+                         "iteration_allocation_per_start_max"):
+                result.window.pop(name)
+            result.window.update(native_solver="primme", kernels_per_start_max=1,
+                native_calls_per_start_max=2, native_max_matvecs=native_max_matvecs,
+                native_matvec_allocation_rule="explicit per-start limit or 2 * max_iterations * working_count",
+                native_basis_rule="min(3 * working_count, subspace_max_basis, dimension - 1)",
+                native_precision_refinement_rule="checked counted extent when available; exploratory continuation at most initial H-column cost within remaining allocation",
+                native_return_rule="all native converged candidates; actual returned count; no auxiliary eigenpairs")
+        shorter_partial = (native_solver == "primme" and previous is not None
+                           and len(energies) < len(previous.energies))
+        if quality["status"] != "passed_returned_pair_checks" or shorter_partial:
             retained = (previous if previous is not None and
                         previous.quality["status"] == "passed_returned_pair_checks" else result)
             if solver == "lobpcg" and retained is previous and attempt.get("retained_prefix_comparison"):
@@ -1468,9 +1642,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                 _record_stability(retained, prior_checks, attempt["retained_prefix_comparison"],
                     independent_starts=independent_starts, exterior_levels=exterior_levels, ratio_limit=ratio_limit,
                     candidate_rule="all_resolved_boundaries" if solver == "adaptive" else "splitting_gap_ratio")
+            failure = "native_partial_shorter_than_retained_window" if shorter_partial else "eigensolver_quality_failed"
             if count == limit:
-                return finish(retained, "unresolved", "eigensolver_quality_failed")
-            previous, count = retained, grow(retained, "eigensolver_quality_failed")
+                return finish(retained, "unresolved", failure)
+            previous, count = retained, grow(retained, failure)
             continue
         comparisons = []
         other_quality = {"status": "not_requested"}

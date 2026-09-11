@@ -57,7 +57,7 @@ modules = [name for name in sys.modules if name.startswith('autotqft.')]
 print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': modules}))
 """
         environment = {"PATH": os.defpath, "PYTHONPATH": str(study.ROOT / "prototype"),
-                       "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
+                       "OPENBLAS_NUM_THREADS": "4", "OMP_NUM_THREADS": "4", "VECLIB_MAXIMUM_THREADS": "4"}
         with tempfile.TemporaryDirectory() as directory:
             completed = subprocess.run([sys.executable, "-B", "-c", worker], cwd=directory,
                                        env=environment, input=json.dumps(physical_input),

@@ -175,10 +175,18 @@ def fetch_arxiv(identifier, representation="html"):
 
 
 def execution_capability():
+    raw = os.environ.get('AUTOTQFT_EXECUTION_THREADS')
+    if raw is not None and not re.fullmatch(r'[1-9][0-9]*', raw):
+        raise ValueError('Execution thread allocation must be a positive integer.')
+    threads = int(raw) if raw is not None else os.cpu_count()
+    if threads is None:
+        raise ValueError('Execution CPU capacity is unavailable.')
     return {"backend": "macos-seatbelt", "available": sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file(),
             "network": "denied", "child_processes": "denied", "environment": "explicit_clean_allowlist",
             "max_seconds": 60, "max_output_bytes_per_file": MAX_OUTPUT_BYTES,
             "polled_resident_bytes": 2 * 1024**3,
+            "threads": threads,
+            "thread_allocation_source": "execution_grant" if raw is not None else "logical_cpu_capacity_hint",
             "memory_limit_scope": "RSS sampled every 0.1 seconds; transient overshoot is possible",
             "authority": "proposal_diagnostic_only_not_independent_verification_or_blind_numerics"}
 
@@ -230,12 +238,15 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
         # interpreter's own installed packages are trusted runtime inputs and
         # remain read-only. Use its venv entrypoint, not a hand-built import path.
         runner = "import runpy; runpy.run_path(" + repr(str(source / "code.txt")) + ",run_name='__main__')"
+        from autotqft.realization.numerical_execution import THREAD_ENV
         env = {"PATH": "/usr/bin:/bin", "TMPDIR": str(destination),
-               "RESEARCH_OUTPUT": str(destination), "OPENBLAS_NUM_THREADS": "1",
-               "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
+               "RESEARCH_OUTPUT": str(destination),
+               **{key: str(capability['threads']) for key in THREAD_ENV}}
 
         def limits():
-            for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)),
+            # RLIMIT_CPU counts aggregate CPU time across threads, while the
+            # request's seconds and polling deadline are elapsed wall time.
+            for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)*capability['threads']),
                                 (resource.RLIMIT_FSIZE, MAX_OUTPUT_BYTES),
                                 (resource.RLIMIT_NOFILE, 64), (resource.RLIMIT_CORE, 0)):
                 resource.setrlimit(kind, (value, value))

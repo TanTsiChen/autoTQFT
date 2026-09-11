@@ -151,6 +151,8 @@ prototype/autotqft/realization/pauli_count.py,live-core
 prototype/autotqft/realization/pauli_count_test.py,claim-scoped
 prototype/autotqft/realization/pauli_reference.py,live-core
 prototype/autotqft/realization/pauli_reference_test.py,claim-scoped
+prototype/autotqft/realization/primme_solver.py,live-core
+prototype/autotqft/realization/primme_solver_test.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core
 prototype/autotqft/realization/proposal_check_feedback_test.py,claim-scoped
 prototype/autotqft/realization/proposal_check_program.py,live-core

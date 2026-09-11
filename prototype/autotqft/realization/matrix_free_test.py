@@ -500,6 +500,28 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(limited.window["reason"], "matrix_free_method_window_limit")
         self.assertEqual(limited.window["status"], "unresolved")
 
+    def test_storage_uses_proved_double_action_type_and_keeps_reference_workspace(self):
+        model = dense.interpret(physical('edge-qubits'))
+        real = low.matrix_free_storage_estimate(model, 4, working_count=8,
+                                                reference_bytes=1234, dtype=np.float64)
+        complex_ = low.matrix_free_storage_estimate(model, 4, working_count=8,
+                                                    reference_bytes=1234, dtype=np.complex128)
+        self.assertEqual(real['returned_state_bytes'], model.dimension*4*8)
+        self.assertEqual(complex_['returned_state_bytes'], 2*real['returned_state_bytes'])
+        self.assertEqual(real['reference_action_workspace_bytes'], complex_['reference_action_workspace_bytes'])
+        self.assertEqual(real['chunk_workspace_bytes'], complex_['chunk_workspace_bytes'])
+        for dtype in (np.float32, np.complex64, np.int64):
+            with self.assertRaises(low.PrecisionError):
+                low.matrix_free_storage_estimate(model, 4, dtype=dtype)
+
+    def test_compiled_solver_estimate_follows_actual_arithmetic(self):
+        for name in ('edge-qubits', 'square-fermion'):
+            with self.subTest(model=name):
+                result = low.solve_matrix_free(physical(name), **OPTIONS)
+                self.assertEqual(result.costs['estimate']['vector_dtype'], result.matrix.dtype.name)
+                self.assertEqual(result.costs['estimate']['vector_bytes'],
+                                 result.model.dimension*result.matrix.dtype.itemsize)
+
 
 
 if __name__ == "__main__":

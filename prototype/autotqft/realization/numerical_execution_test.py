@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import uuid
@@ -55,14 +56,15 @@ class ExecutionTest(unittest.TestCase):
                            capture_output=True, timeout=5)
 
     def prepare(self, code="from pathlib import Path\nPath('answer').write_text('ok')\n", *,
-                stages=None, threads=1, memory=256 * MIB, wall=15):
+                stages=None, threads=1, memory=256 * MIB, wall=15, review=None):
         name = uuid.uuid4().hex + ".py"
         (self.source / name).write_text(code)
         if stages is None:
             stages = [{"id": "calculate", "argv": ["python", "../source/" + name],
                        "required_outputs": ["answer"]}]
         request = self.pool.prepare(source_root=self.source, source_paths=[name], inputs={}, stages=stages,
-                                    threads=threads, memory_bytes=memory, wall_seconds=wall)
+                                    threads=threads, memory_bytes=memory, wall_seconds=wall,
+                                    review_after_seconds=review)
         self.jobs.append(request["job"])
         return request["job"]
 
@@ -254,6 +256,153 @@ Path('answer').write_text('provider-independent')
             self.assertEqual(self.pool.submit(second)["last_observation"]["state"], "RESOURCE_REFUSED")
         self.assertFalse((self.pool._job(second) / "dispatch.json").exists())
 
+    def test_thread_request_is_rechecked_and_reaches_the_compute_process(self):
+        code = """import json,os
+from pathlib import Path
+keys = ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS',
+        'VECLIB_MAXIMUM_THREADS','NUMEXPR_NUM_THREADS','BLIS_NUM_THREADS')
+Path('answer').write_text(json.dumps({key:os.environ[key] for key in keys}))
+"""
+        job = self.prepare(code, threads=2)
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+            self.assertEqual(self.pool.resources()['available']['threads'], 1)
+            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'RESOURCE_REFUSED')
+        self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+        # Restored capacity needs a new request; the refused request is immutable.
+        later = self.prepare(code, threads=2)
+        self.pool.submit(later)
+        self.assertEqual(self.done(later)['last_observation']['state'], 'SUCCEEDED')
+        values = json.loads((self.work(later)/'answer').read_text())
+        self.assertEqual(values, dict.fromkeys(execution.THREAD_ENV, '2'))
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'RESOURCE_REFUSED')
+
+    def test_mixed_job_thread_allocations_share_one_pool(self):
+        self.pool = execution.LocalExecution.create(self.root/'mixed-pool', threads=3,
+                                                   memory_bytes=1024*MIB)
+        code = """import os,time
+from pathlib import Path
+Path('entered').touch()
+while not Path('release').exists():
+    time.sleep(.05)
+Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
+"""
+        jobs = [self.prepare(code, threads=threads) for threads in (1, 2)]
+        for job in jobs:
+            self.pool.submit(job)
+        for job in jobs:
+            wait_for(lambda: (self.work(job)/'entered').exists())
+        resources = self.pool.resources()
+        self.assertEqual(resources['reserved']['threads'], 3)
+        self.assertEqual(resources['available']['threads'], 0)
+        overflow = self.prepare(threads=1)
+        self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'RESOURCE_REFUSED')
+        for job in jobs:
+            (self.work(job)/'release').touch()
+        for job, threads in zip(jobs, (1, 2)):
+            self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+            self.assertEqual((self.work(job)/'answer').read_text(), str(threads))
+        self.assertEqual(self.pool.resources()['reserved']['threads'], 0)
+
+    def test_failed_cpu_observation_cannot_admit_or_invent_resources(self):
+        job = self.prepare()
+        with patch.object(execution, 'host_headroom', side_effect=OSError('unavailable observation')):
+            with self.assertRaises(OSError):
+                self.pool.resources()
+            with self.assertRaises(OSError):
+                self.pool.submit(job)
+        self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+        self.assertFalse((self.pool._job(job)/'reservation.json').exists())
+        self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
+
+    def test_default_thread_allocation_uses_the_current_pool_budget(self):
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 8, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+            job = self.prepare(threads=None)
+        request = self.pool.prepared(job)['specification']
+        self.assertEqual(request['threads'], 2)
+        self.assertEqual(request['thread_selection']['policy'], 'available_pool_budget')
+        self.assertFalse((self.pool._job(job)/'reservation.json').exists())
+        # A preview did not acquire the advertised resources.
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'RESOURCE_REFUSED')
+
+    def test_cpu_measurements_cannot_rewrite_explicit_allocations(self):
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 8, 'sampled_owned_cpu_cores': 2.2,
+                'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+            report = self.pool.resources()
+            self.assertEqual(report['charged_threads'], 0)
+            self.assertEqual(report['available']['threads'], 2)
+            job = self.prepare(threads=2)
+            self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.pool.prepared(job)['specification']['threads'], 2)
+
+    def test_transient_cpu_load_is_not_a_hardware_or_single_thread_gate(self):
+        job = self.prepare(threads=2)
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 1, 'usable_logical_threads': 4,
+                'sampled_external_cpu_cores': 2.5, 'available_memory_bytes': 1024*MIB,
+                'observed_at': time.time()}):
+            resource = self.pool.resources()
+            self.assertEqual(resource['available']['threads'], 2)
+            self.assertEqual(resource['admissible_threads'], 2)
+            self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertTrue(execution._read(self.pool._job(job)/'dispatch.json')['cpu_contention_observed'])
+
+    def test_cpu_observation_discounts_owned_work_without_exposing_processes(self):
+        import psutil
+        with patch.object(execution, '_cpu_sample', side_effect=[{(42, 1.): (0., 2)}, {(42, 1.): (2., 2)}]), \
+             patch.object(execution.time, 'monotonic', side_effect=[0., 1.]), \
+             patch.object(psutil, 'cpu_percent', return_value=[100., 100., 50., 0.]), \
+             patch.object(psutil, 'Process', return_value=SimpleNamespace(cpu_affinity=lambda: [0, 1, 2, 3])), \
+             patch.object(psutil, 'virtual_memory', return_value=SimpleNamespace(total=2048*MIB, available=1024*MIB)):
+            report = execution.host_headroom(owned_groups={17})
+        self.assertEqual(report['sampled_external_cpu_cores'], .5)
+        self.assertEqual(report['threads'], 3)
+        self.assertEqual(report['usable_logical_threads'], 4)
+        self.assertNotIn('pid', json.dumps(report))
+        self.assertNotIn('groups', report)
+
+    def test_cpu_observer_failure_preserves_completed_numerical_output(self):
+        job = self.prepare("import numpy as np\nfrom pathlib import Path\n"
+                           "a=np.diag(np.arange(8,dtype=np.float64))\n"
+                           "Path('answer').write_bytes(np.linalg.eigvalsh(a).tobytes())", threads=2)
+        root = self.pool._job(job)
+        execution._write(root/'dispatch.json', {'request': execution._binding(root/'request.json')})
+        with patch.object(execution, '_cpu_sample', side_effect=OSError('Synthetic CPU observer failure')):
+            execution._drive(self.pool.root, job)
+        result = execution._read(root/'result.json')
+        self.assertEqual(result['state'], 'SUCCEEDED')
+        self.assertGreater(result['stages'][0]['incomplete_cpu_samples'], 0)
+        import numpy as np
+        self.assertEqual((root/'work/answer').read_bytes(), np.arange(8,dtype=np.float64).tobytes())
+
+    def test_actual_numerical_job_reports_cpu_and_thread_observations(self):
+        job = self.prepare("""import time
+import numpy as np
+from pathlib import Path
+a=np.ones((1024,1024), dtype=np.float64)
+b=np.eye(1024, dtype=np.float64)
+started=time.monotonic()
+while time.monotonic()-started < 1.5:
+    c=a@b
+assert c.dtype == np.float64 and np.array_equal(c,a)
+Path('answer').write_text('double matrix multiplication checked')
+""", threads=2, memory=512*MIB)
+        self.pool.submit(job)
+        view = wait_for(lambda: (v if v['last_observation'].get('sampled_stage_cpu_seconds', 0.) > .05 else None)
+                        if (v := self.pool.inspect(job, log_bytes=0)) else None)
+        self.assertEqual(view['last_observation']['allocated_threads'], 2)
+        self.assertGreater(view['last_observation']['sampled_stage_process_threads'], 0)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        record = self.pool.collect(job)['result']
+        self.assertGreater(record['sampled_cpu_seconds'], 0.)
+        self.assertGreater(record['stages'][0]['sampled_peak_cpu_cores'], 0.)
+
     def test_safe_stop_and_lost_control_acknowledgement(self):
         stages = [{"id": "first", "argv": ["python", "-c", "from pathlib import Path; import time; Path('entered').touch(); time.sleep(1); Path('answer').touch()"],
                    "required_outputs": ["answer"]},
@@ -318,17 +467,123 @@ while True: time.sleep(.1)
         self.pool.submit(job)
         self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
 
-    def test_operational_timeout_and_memory_stop(self):
-        for code, memory, wall, outcome in [
-            ("import time;time.sleep(30)", 256 * MIB, .5, "TIMEOUT"),
-            ("import time; payload=bytearray(80*1024**2);time.sleep(30)", 48 * MIB, 10, "MEMORY_LIMIT")]:
-            with self.subTest(outcome=outcome):
-                job = self.prepare(code, memory=memory, wall=wall)
-                self.pool.submit(job)
-                self.assertEqual(self.done(job)["last_observation"]["state"], outcome)
-                result = self.pool.collect(job)["result"]
-                self.assertTrue(result["processes_stopped"])
-                self.assertNotEqual(result["state"], "SUCCEEDED")
+    def test_memory_and_time_estimates_cannot_interrupt_science_or_later_stages(self):
+        solve = """import numpy as np,time
+from pathlib import Path
+a=np.diag(np.arange(8,dtype=np.float64))
+e,v=np.linalg.eigh(a)
+assert e.dtype == v.dtype == np.float64
+assert np.array_equal(a@v,v*e)
+time.sleep(.5)
+Path('answer').write_bytes(e.tobytes())
+"""
+        check = """import numpy as np
+from pathlib import Path
+assert Path('answer').read_bytes()==np.arange(8,dtype=np.float64).tobytes()
+Path('checked').touch()
+"""
+        stages = [{"id": "solve", "argv": ["python", "-c", solve], "required_outputs": ["answer"]},
+                  {"id": "check", "argv": ["python", "-c", check], "required_outputs": ["checked"]}]
+        job = self.prepare(stages=stages, threads=2, memory=16*MIB, wall=.1)
+        request = self.pool.prepared(job)['request']
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        result = self.pool.collect(job)['result']
+        self.assertEqual([r['id'] for r in result['stages']], ['solve', 'check'])
+        self.assertEqual(result['budget_exceeded'], {'memory_bytes': True, 'wall_seconds': True})
+        self.assertEqual(result['request'], request)
+        self.assertTrue(result['processes_stopped'])
+        self.assertEqual(self.pool.inspect(job)['budget_policy'], 'planning_only')
+
+    def test_review_reminder_does_not_require_an_agent_to_keep_computing(self):
+        job = self.prepare("""from pathlib import Path
+import time
+Path('entered').touch()
+while not Path('release').exists(): time.sleep(.02)
+Path('answer').write_text('completed without heartbeat')
+""", threads=2, wall=None, review=.1)
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        view = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] else None)
+        self.assertEqual(view['last_observation']['state'], 'RUNNING')
+        self.assertIsNone(view['allocation']['wall_seconds'])
+        self.assertEqual(view['review']['kind'], 'startup')
+        self.assertTrue(view['startup']['driver_started'])
+        self.assertTrue(view['startup']['stage_started'])
+        request = view['request']
+        kwargs = {'control_id': uuid.uuid4().hex, 'action': 'review', 'expected_request': request,
+                  'observed_at': view['last_observation']['observed_at'], 'review_after_seconds': .15,
+                  'review_notes': 'Startup entered marker exists; the controlled job awaits release. Continue and check again.'}
+        first = self.pool.control(job, **kwargs)
+        self.assertEqual(self.pool.control(job, **kwargs), first)
+        reviewed = self.pool.inspect(job)
+        self.assertFalse(reviewed['review']['due'])
+        self.assertEqual(reviewed['review']['next_review_at'], first['result']['next_review_at'])
+        self.assertTrue(reviewed['reservation_held'])
+        periodic = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] else None)
+        self.assertEqual(periodic['review']['kind'], 'periodic')
+        self.assertEqual(periodic['last_observation']['state'], 'RUNNING')
+        self.assertGreater(periodic['last_observation']['observed_at'], view['last_observation']['observed_at'])
+        with self.assertRaises(ValueError):
+            self.pool.control(job, **{**kwargs, 'control_id': uuid.uuid4().hex, 'review_notes': ' '})
+        with self.assertRaises(ValueError):
+            self.pool.control(job, **{**kwargs, 'review_after_seconds': 120.})
+        (self.work(job)/'release').touch()
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.pool.prepared(job)['request'], request)
+        self.assertFalse(self.pool.inspect(job)['review']['due'])
+        self.assertIsNone(self.pool.inspect(job)['review']['next_review_at'])
+
+    def test_memory_estimation_error_is_charged_for_new_jobs_without_killing_the_current_one(self):
+        self.pool = execution.LocalExecution.create(self.root/'estimate-pool', threads=4, memory_bytes=256*MIB)
+        job = self.prepare("""import numpy as np,time
+from pathlib import Path
+a=np.ones(8*1024**2,dtype=np.float64)
+Path('entered').touch()
+while not Path('release').exists(): time.sleep(.02)
+assert a.sum() == 8*1024**2
+Path('answer').touch()
+""", threads=2, memory=16*MIB)
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        wait_for(lambda: self.pool.inspect(job)['last_observation'].get('sampled_peak_rss_bytes', 0) > 64*MIB)
+        request = self.pool.prepared(job)['request']
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 4, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+            resources = self.pool.resources()
+            self.assertEqual(resources['reserved']['memory_bytes'], 16*MIB)
+            self.assertGreater(resources['charged_memory_bytes'], 64*MIB)
+            second = self.prepare(memory=200*MIB, threads=2)
+            self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'RESOURCE_REFUSED')
+        self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'RUNNING')
+        self.assertEqual(self.pool.prepared(job)['request'], request)
+        (self.work(job)/'release').touch()
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.pool.resources()['charged_memory_bytes'], 0)
+
+    def test_memory_telemetry_and_observation_write_failures_preserve_numerical_bytes(self):
+        import numpy as np
+        job = self.prepare("import numpy as np\nfrom pathlib import Path\n"
+                           "a=np.diag(np.arange(8,dtype=np.float64))\n"
+                           "Path('answer').write_bytes(np.linalg.eigvalsh(a).tobytes())", threads=2)
+        root = self.pool._job(job)
+        execution._write(root/'dispatch.json', {'request': execution._binding(root/'request.json')})
+        original = execution._write
+        def fail_observation(path, value, **kwargs):
+            if path.name == 'state.json' and value['state'] == 'RUNNING':
+                raise OSError('Synthetic observation write failure')
+            return original(path, value, **kwargs)
+        with patch.object(execution, '_processes', side_effect=OSError('Synthetic process telemetry failure')), \
+             patch.object(execution, '_write', side_effect=fail_observation):
+            execution._drive(self.pool.root, job)
+        result = execution._read(root/'result.json')
+        self.assertEqual(result['state'], 'SUCCEEDED')
+        self.assertIsNone(result['processes_stopped'])
+        self.assertIsNone(result['sampled_peak_rss_bytes'])
+        self.assertIsNone(result['budget_exceeded']['memory_bytes'])
+        self.assertGreater(result['stages'][0]['incomplete_memory_samples'], 0)
+        self.assertGreater(result['observation_write_failures'], 0)
+        self.assertEqual((root/'work/answer').read_bytes(), np.arange(8,dtype=np.float64).tobytes())
 
     def test_failure_and_missing_outputs_remain_failures(self):
         for code, outcome in [("raise RuntimeError('controlled failure')", "FAILED"), ("pass", "OUTPUT_INVALID")]:
@@ -372,7 +627,7 @@ Path('answer').touch()
                 with self.assertRaises(ValueError):
                     self.pool.collect(completed)
 
-    def test_unsafe_paths_and_unbounded_requests_are_rejected(self):
+    def test_unsafe_paths_and_invalid_estimates_are_rejected(self):
         with self.assertRaises(ValueError):
             self.prepare(stages=[{"id": "bad", "argv": ["python", "-c", "pass"], "required_outputs": ["../escape"]}])
         with self.assertRaises(ValueError):

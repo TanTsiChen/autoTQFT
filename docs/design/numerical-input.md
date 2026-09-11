@@ -283,6 +283,12 @@ or currently available numerical-program tools.
 
 ### Parallelism and lifecycle
 
+Numerical method development and ordinary tests do not depend on C by default.
+Selected real ED integration tests exercise C's allocation, contention,
+concurrency, monitoring and collection behavior. Those controls supplement
+scientific correctness and performance tests; they do not make an execution
+framework a prerequisite for every solver experiment or small unit test.
+
 Task parallelism and parallelism inside a solver share one resource allocation.
 Coordinate process counts with BLAS/OpenMP/backend threads, memory and relevant
 accelerator limits; several jobs cannot each assume the whole machine. A queue
@@ -290,6 +296,104 @@ must reserve capacity before simultaneous launches and release it only after
 the owned process tree has actually stopped. Headroom observations alone do
 not prevent competing launches. Calibrate throughput as well as per-job cost;
 more threads or processes need not improve a memory-bandwidth-limited solve.
+
+For the local adapter, distinguish three quantities: the configured shared-pool
+ceiling, a job's frozen thread allocation, and its observed CPU consumption.
+The allocation is propagated before importing native numerical libraries. It
+does not promise that a BLAS call uses every allocated thread, or enforce a
+CPU quota on an arbitrary process. Small blocks and narrow vector operations
+can stay serial even when the full Hilbert space is large. Choose task versus
+kernel parallelism from complete-path measurements for the actual backend,
+shapes, real/complex arithmetic and workload. Do not install a universal
+dimension threshold, a machine-specific core split or a single-thread gate.
+
+The current local implementation observes usable logical CPU capacity, sampled
+competing CPU load and available RAM through the pinned numerical runtime.
+Existing reservations remain charged while their jobs are running or unknown;
+owned CPU use is discounted from competing load. CPU samples never rewrite a
+thread allocation. Omitting a job thread ceiling
+selects the currently available pool budget; an explicit ceiling supports
+dividing it between independent jobs. Preparation records that choice, and
+submission checks fresh headroom again. A preview is not a reservation. A
+changed hardware/memory allocation can refuse a frozen request; this adapter does not yet
+queue it or silently change its allocation and retry.
+
+The estimated idle CPU budget is a planning suggestion. Explicit allocations
+are admitted against usable logical CPU capacity and the shared-pool ceiling,
+with current contention recorded. A short busy sample cannot by itself veto a
+job that fits those allocations. Both `resources().admissible_threads` and
+`available.threads` use capacity minus explicit outstanding reservations.
+This avoids turning a noisy utilization measurement into a single-core or
+quiet-machine prerequisite.
+
+Compute-side observations retain wall time, sampled RSS/peak RSS, process CPU
+time, average active CPU cores per sample, process thread count and the
+allocation. Thread count includes inactive native workers and is not active
+CPU use. Sampled CPU totals can miss short-lived processes or their final
+interval. Failed CPU/RSS telemetry and failed live-observation publication do
+not abort the scientific calculation. Missing samples are not zero use;
+process ownership must still be confirmed before capacity is released. Blind
+views expose numeric measurements and status, without
+process identifiers, arguments or host identity. Numerical quality still comes
+from the existing archive readers and scientific assessors.
+
+The pool's conservative memory rule still charges outstanding reservations in
+full against fresh available memory. This can count already occupied memory
+twice. Replacing it with a credit for raw RSS would be unsafe because shared
+and reclaimable pages are not additional private capacity. Any relaxation must
+qualify the platform's actual memory accounting; missing telemetry grants no
+credit. Independent jobs must fit their aggregate reservations even if their
+observed working sets are temporarily small.
+A measured peak above the estimate increases the charge for additional work,
+without rewriting the frozen allocation or stopping the running calculation.
+
+### Cost estimates and numerical review
+
+Memory estimates and CPU allocations come from the numerical workload before
+submission. ED estimates account for the chosen representation, search and
+returned vectors, workspace, preconditioners and simultaneous tasks. DMRG
+estimates must bind the local dimensions, maximum bond dimension, update method,
+MPO/MPS environments and workspace. Adaptive choices can stay within declared
+maxima; unexpected use calls for checking the estimate or backend configuration.
+These estimates do not define numerical acceptance or process kill thresholds.
+
+`wall_seconds` is an optional elapsed-time estimate. Unknown cost may remain
+unknown. Comparable measured runs, with their dimensions, method, precision,
+hardware/runtime and parallel settings, provide evidence for later estimates;
+the current adapter does not invent an ETA or implement a learned cost model.
+Exceeding estimated memory or time records `budget_exceeded` and continues all
+declared stages. There is no replacement implicit hard limit. Historical frozen
+drivers and completed records retain their original behavior and bindings.
+
+The independent C driver continues periodic process/resource sampling. A
+submission immediately requests a startup review: confirm driver and stage
+launch, then inspect numerical initialization output and actual parameters.
+Process launch alone is not successful numerical initialization. Routine review
+has a configurable 300-second default cadence, independent of estimated finish
+time. This is an attention interval, not a convergence parameter. `inspect`
+retains a due startup/periodic review until an explicit review is recorded; a
+missing agent does not cancel work, release capacity or permit duplicate launch.
+
+Numerical review belongs to the numerical agent, which has the solver context.
+Read new `progress` pages from each stage, including early pages beyond the
+bounded inspect tail. Assess residuals, requested/returned counts, expansions,
+stage movement and resources, preserving missing or ambiguous observations.
+PRIMME candidate residual samples can refer to different Ritz candidates;
+they are not a full-frame residual trajectory or a coverage certificate. Other
+backends expose only their available counters and returned checks. DMRG review
+will need sweeps, energy changes, discarded weights, bond dimensions and method
+convergence diagnostics when that backend is implemented. Do not fabricate
+unavailable solver diagnostics or infer a hang from elapsed time alone.
+
+`control(action="review")` records inspected output/log references,
+observations and the reason to continue in `review_notes`, and schedules the
+next review. It does not alter numerical settings. Confirmed failure or an
+explicitly justified intervention uses the separate stop/cancel actions.
+Full-chain agents consume numerical review outcomes for scientific planning;
+they need not duplicate the solver-log review. The local API exposes durable
+review obligations but does not itself launch an LLM or implement an always-on
+agent dispatcher. A workflow must arrange the reviewing session; process
+sampling alone must never be reported as an agent's numerical assessment.
 
 | Work | Parallelism and dependencies |
 | --- | --- |
@@ -314,8 +418,9 @@ The minimum execution obligations are:
   state and its timestamp. Caller timeout, agent exit and plugin cleanup never
   request job cancellation or release its reservation. Cancellation is an
   explicit authorized job action; confirm termination before releasing owned
-  capacity. Compute-side policy may stop work for its declared numerical or
-  resource conditions without an agent. Preserve failed attempts and reasons.
+  capacity. The numerical method may return at its declared convergence or
+  iteration boundary without an agent. C never turns a memory/time estimate or
+  an overdue review into a stopping rule. Preserve failed attempts and reasons.
   Resume only at an actually supported boundary; a worker ledger is not a saved
   Krylov space or an MPS checkpoint.
 - Observe progress and cost without changing science in the watcher. Job
@@ -389,7 +494,8 @@ owned process group. Solver resume, changing live parameters, reboot recovery,
 PBS/Slurm adapters and adaptive size/window decisions are not implemented by
 this connection. A new scientific plan needs a separate numerical policy and
 allocation; an uncertain status never creates one automatically. See the
-[integration report](../reports/numerical-execution-integration-2026-09-09.md).
+[integration report](../reports/numerical-execution-integration-2026-09-09.md)
+and the [local parallelism qualification](../reports/local-numerical-parallelism-2026-09-10.md).
 
 Each additional backend must qualify its persistent execution through a
 thin numerical adapter, reusing the existing plan/run and artifact boundaries.

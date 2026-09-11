@@ -1,6 +1,7 @@
 """Complete pilots, partial frames, blind history and persistent role controls."""
 
 from copy import deepcopy
+from importlib.util import find_spec
 import contextlib
 import io
 import json
@@ -54,6 +55,54 @@ def finish(worker):
 
 
 class PartialStudyTest(unittest.TestCase):
+    @unittest.skipUnless(find_spec("primme"), "Optional requirements-primme.txt is not installed")
+    def test_requested_count_native_option_survives_public_study_and_blind_history(self):
+        from autotqft.realization import block_ritz, primme_solver
+        policy = deepcopy(POLICY)
+        policy["low_energy"].update(native_solver="primme", preconditioner="none")
+        worker = self.worker("primme", policy)
+        with patch.object(low, "lobpcg", side_effect=AssertionError("No implicit native substitution")), \
+             patch.object(block_ritz, "solve", side_effect=AssertionError("No custom fallback")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            finish(worker)
+        session = worker.numerical_session
+        plan = session.plans["p0002"][1]
+        self.assertEqual(plan["solver_options"]["native_solver"], "primme")
+        self.assertEqual(plan["solver_options"]["preconditioner"], "none")
+        record = session.runs["p0002"]
+        self.assertEqual(record["status"], "computed")
+        summary = json.loads(session.resources[record["summary"]["resource"]])
+        self.assertEqual(summary["window"]["native_request_completion"], "full_count")
+        self.assertTrue(all(a["native"]["requested_count"] == a["requested_count"] for a in summary["attempts"]))
+        rules = json.loads(session.resources["inputs/first-round.json"])
+        self.assertIn("primme_solver.py", rules["implementation"])
+        with patch.object(primme_solver, "solve", side_effect=AssertionError("History cannot solve")):
+            reopened = reopen_numerical(worker.run_root, session.document)
+            numerical.validate_history(blind_history(reopened, session.document), session.document)
+
+    def test_native_preflight_uses_selected_method_and_declared_basis(self):
+        from autotqft.realization import primme_solver
+        document = noncommuting_model()
+        document["instance"]["shape"] = [1, 3]
+        policy = deepcopy(POLICY)
+        policy["memory_bytes"] = 512*2**20
+        policy["low_energy"].update(initial_count=8, max_count=8, native_solver="primme")
+        with patch.object(primme_solver, "runtime"), \
+             patch.object(low, "compile_hamiltonian", side_effect=AssertionError("Preflight cannot compile")):
+            request = first.method_request(document, policy)
+            self.assertNotIn("availability", request)
+            self.assertEqual(request["native_basis_size"], 48)
+            policy["low_energy"]["subspace_max_basis"] = 9
+            request = first.method_request(document, policy)
+            self.assertEqual(request["availability"], "primme_runtime_or_basis_unavailable")
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(document, **request["solver_options"])
+            policy["low_energy"].update(initial_count=33, max_count=33, subspace_max_basis=128)
+            request = first.method_request(document, policy)
+            self.assertEqual(request["availability"], "initial_primme_working_allocation_exceeds_dimension")
+            with self.assertRaisesRegex(dense.ReferenceUnavailable, "working allocation exceeds"):
+                low.solve_matrix_free(document, **request["solver_options"])
+
     def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
         from autotqft.realization.matrix_free_test import physical, OPTIONS
@@ -443,7 +492,9 @@ class PartialExecutionTest(unittest.TestCase):
                     if solver == "adaptive":
                         with self.assertRaisesRegex(dense.ReferenceUnavailable, "exceeds the numerical allocation"):
                             low.solve_matrix_free(document, **request["solver_options"])
-                self.assertEqual(report["allocation"]["memory_bytes"], budget)
+                self.assertEqual(report["allocation"]["memory_bytes"], 512 * 2**20)
+                self.assertEqual(report["policy"]["memory_bytes"], budget)
+                self.assertEqual(report["policy"]["low_energy"]["memory_bytes"], budget)
                 self.assertEqual(report["policy"]["first_round"]["size_plan"], policy["first_round"]["size_plan"])
                 self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])

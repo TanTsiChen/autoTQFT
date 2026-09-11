@@ -90,6 +90,16 @@
    }
   },
   {
+   "name": "progress",
+   "role": "knowledge",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "progress",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "control",
    "role": "execute",
    "firewall_class": "target_blind",

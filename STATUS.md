@@ -125,6 +125,29 @@ actual archive reopens, 46 metadata reads and an independent scheduled
 assessment pass. Original evidence is unchanged. The ordinary frozen G0/G1 gate
 passes on `fda7d1fe`; this bounded receiving increment is complete. Standard block-solver qualification and physical-vector
 cost remain numerical-session work; useful larger F evidence is still open.
+The numerical owner's [native requested-count increment](docs/reports/native-hermitian-requested-count-2026-09-10.md)
+adds an explicit optional PRIMME boundary, separate native work accounting,
+checked partial returns and bounded subspace-precision refinement. Its selected
+policy passes 314 complete controls and preserves all 293 verified baseline
+subspaces. An energy-dependent alternative loses four prior subspaces in three
+of 418 controls and is excluded from the receiving code. Complete preconditioned
+cost improves on the original 2-by-4 input but regresses on 3-by-3; the default
+solver is unchanged. A general backend cutover and custom-fallback retirement
+remain open. Larger sizes, multicore execution and task throughput are part of
+the required accuracy/complete-cost comparison before selecting a default.
+The numerical owner is also reviewing and repairing [local C execution](docs/reports/local-numerical-parallelism-2026-09-10.md):
+explicit shared allocations, compute-side resource observations,
+thread-grant propagation, planning-only memory/time estimates, startup and
+periodic review obligations, and paginated numerical progress. Numerical agents
+review actual logs and outputs; C samples processes independently and does not
+terminate work for estimate overruns or overdue review. Small native
+kernels can remain serial despite a large total Hilbert-space dimension;
+observed resource use, complete cost and scientific coverage are assessed
+separately. A ready-task queue and parallel scheduling inside a first-round
+study remain open; no single-core performance prerequisite is introduced.
+The selected policy passes all 418 parallel-runtime controls, including 104 new
+seeded cases and all 958 previously supported spans. Eight retained parallel
+physical comparisons preserve the original supported subspaces without a rerun.
 The [ED foundation receiving change](docs/reports/ed-foundation-receiving-integration-2026-09-10.md)
 at `4b1e4d44` carries per-prefix gap assessment into the shared guide and size
 series. The [reliability increment](docs/reports/adaptive-ed-reliability-receiving-2026-09-10.md)
@@ -638,10 +661,13 @@ job lifecycle control independent of agent sessions and inference services.
 C's [reviewed local backend remains connected](docs/reports/numerical-execution-integration-2026-09-09.md)
 to the blind numerical role, but the numerical session reports substantial
 resource-budgeting and scheduling design problems and is redesigning C.
-Its current draft addresses CPU capacity versus transient load, resource-grant
-propagation, measured use and solver/job budget consistency; study-level
-parallel scheduling remains open. These working-tree repairs have not been
-received or qualified on this branch. The broader redesign is still in progress.
+The [local C and native-solver receiving increment](docs/reports/numerical-local-control-receiving-2026-09-11.md)
+adds explicit resource grants, observed use, planning-only memory/time estimates,
+startup and periodic review records, complete numerical-log pagination, and the
+optional requested-count PRIMME interface. Its receiving controls are qualified;
+the default solver is unchanged. Automatic numerical-agent review dispatch,
+resident-memory accounting and study-level parallel scheduling remain open.
+The broader C redesign is still in progress.
 The earlier qualification covers its declared source and fixed-job controls:
 typed submit/inspect/control/collect through a prepared local execution receipt,
 shared admission and a tmux driver surviving DSH disposal and inference loss.

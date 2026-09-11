@@ -1,7 +1,7 @@
 """Local tmux execution of frozen, caller-reviewed numerical Python stages.
 
 This is a trusted-side operational API, not an arbitrary-code tool for a model.
-One pool reserves threads and sampled RSS budgets for its own jobs. The ordered
+One pool reserves explicit threads and estimated peak memory for its own jobs. The ordered
 stages run without the submitting client, a model provider or a log reader.
 Scientific producers and readers retain their existing formats and authority.
 There is no automatic retry, solver resume, live parameter edit or reboot recovery.
@@ -30,9 +30,14 @@ import uuid
 
 THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
               "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS")
+# TIMEOUT and MEMORY_LIMIT remain readable for historical frozen drivers.
+# Current execution never emits them merely because a cost estimate is exceeded.
 TERMINAL = {"SUCCEEDED", "FAILED", "OUTPUT_INVALID", "STOPPED", "CANCELLED",
             "TIMEOUT", "MEMORY_LIMIT", "RESOURCE_REFUSED", "INPUT_INVALID"}
 SAMPLE_SECONDS = 0.2
+# An attention cadence, independent of the algorithm's unknown completion time.
+# Callers may select another interval; submission always requests an early review.
+DEFAULT_REVIEW_SECONDS = 300.0
 
 
 def _encoded(value):
@@ -140,18 +145,55 @@ def _processes():
     return rows
 
 
-def host_headroom():
-    """Current local capacity hint, separate from this pool's reservations.
+def _cpu_sample(groups, *, processes=None):
+    """Read CPU times for owned processes; process identifiers stay private."""
+    import psutil
+    if not groups:
+        return {}
+    rows = {}
+    for pid, group, _ in (_processes() if processes is None else processes):
+        if group not in groups:
+            continue
+        try:
+            process = psutil.Process(pid)
+            with process.oneshot():
+                times = process.cpu_times()
+                rows[(pid, process.create_time())] = (times.user + times.system, process.num_threads())
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+    return rows
 
-    The qualified backend is macOS. Free plus inactive pages is a conservative
-    planning observation, not an allocation or an operating-system memory cap.
+
+def host_headroom(*, owned_groups=()):
+    """Fresh compute-host observation; neither a reservation nor an OS quota.
+
+    Use standard OS telemetry, including a real CPU sampling interval. Discount
+    this pool's measured work before estimating competing CPU use: reservations
+    already charge our jobs. Core placement and heterogeneous cores belong to
+    the OS. Configured pool/job ceilings still bound every allocation.
     """
-    raw = subprocess.run(["/usr/bin/vm_stat"], capture_output=True, text=True,
-                         check=True, timeout=5).stdout
-    page = int(re.search(r"page size of (\d+) bytes", raw).group(1))
-    pages = {key: int(value) for key, value in re.findall(r"^(Pages [^:]+):\s+(\d+)\.", raw, re.M)}
-    return {"threads": os.cpu_count(), "available_memory_bytes": page * (
-        pages["Pages free"] + pages["Pages inactive"]), "observed_at": time.time()}
+    import psutil
+    before, started = _cpu_sample(owned_groups), time.monotonic()
+    percentages = psutil.cpu_percent(interval=0.1, percpu=True)
+    after = _cpu_sample(owned_groups)
+    elapsed = time.monotonic()-started
+    allowed = list(range(len(percentages)))
+    if hasattr(psutil.Process(), 'cpu_affinity'):
+        allowed = psutil.Process().cpu_affinity()
+    if (not allowed or any(type(i) is not int or not 0 <= i < len(percentages) for i in allowed)
+            or any(not math.isfinite(value) or not 0 <= value <= 100 for value in percentages)):
+        raise ValueError("CPU capacity observation is unavailable or invalid.")
+    busy = sum(percentages[i] for i in allowed)/100
+    owned = sum(max(0., value[0]-before[key][0]) for key, value in after.items() if key in before)/elapsed
+    external = max(0., busy-owned)
+    memory = psutil.virtual_memory()
+    return {"threads": max(0, math.floor(len(allowed)-external)),
+            "logical_threads": len(percentages), "usable_logical_threads": len(allowed),
+            "sampled_busy_cpu_cores": busy, "sampled_owned_cpu_cores": owned,
+            "sampled_external_cpu_cores": external, "cpu_sample_seconds": elapsed,
+            "total_memory_bytes": memory.total, "available_memory_bytes": memory.available,
+            "observed_at": time.time(),
+            "cpu_scope": "sampled planning headroom after competing work; no core affinity, enforcement or idle guarantee"}
 
 
 def _backend(job, tmux):
@@ -166,11 +208,19 @@ def _backend(job, tmux):
     return "dead" if all(s == "1" for s in states) else "running"
 
 
-def _environment(job, threads):
+def _environment(job, threads, memory_bytes):
     return {"PATH": os.defpath, "LC_ALL": "C", "PYTHONNOUSERSITE": "1",
             "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1",
             "PYTHONPATH": str(job / "source" / "prototype"),
-            "TMPDIR": str(job / "tmp"), **{name: str(threads) for name in THREAD_ENV}}
+            "TMPDIR": str(job / "tmp"), "AUTOTQFT_EXECUTION_THREADS": str(threads),
+            "AUTOTQFT_EXECUTION_MEMORY_BYTES": str(memory_bytes),
+            **{name: str(threads) for name in THREAD_ENV}}
+
+
+def _budget_exceeded(request, elapsed, peak):
+    """Cost diagnostics only. They have no authority to stop or alter a solve."""
+    return {"memory_bytes": None if peak is None else peak > request["memory_bytes"],
+            "wall_seconds": None if request["wall_seconds"] is None else elapsed > request["wall_seconds"]}
 
 
 class LocalExecution:
@@ -213,30 +263,77 @@ class LocalExecution:
         This observation is not a reservation or a future capacity guarantee.
         """
         with _lock(self.root / "admission.lock"):
-            reservations = [_read(p / "reservation.json") for p in (self.root / "jobs").iterdir()
-                            if (p / "reservation.json").exists() and not (p / "released.json").exists()]
-            headroom = host_headroom()
-            reserved = {key: sum(row[key] for row in reservations) for key in ("threads", "memory_bytes")}
+            reserved, charged_memory = self._reserved()
+            headroom = host_headroom(owned_groups=self._owned_groups())
             capacity = {key: self.config[key] for key in reserved}
+            # The allocation is fixed before dispatch. Sampled CPU utilization
+            # checks backend configuration; it cannot rewrite reservations.
+            charged_threads = reserved['threads']
             available = {
-                "threads": max(0, min(capacity["threads"], headroom["threads"]) - reserved["threads"]),
+                "threads": max(0, min(capacity["threads"],
+                    headroom.get('usable_logical_threads', headroom['threads'])) - charged_threads),
                 "memory_bytes": max(0, min(capacity["memory_bytes"], headroom["available_memory_bytes"])
-                                    - reserved["memory_bytes"])}
-            return {"pool_capacity": capacity, "reserved": reserved, "host_observation": headroom,
+                                    - charged_memory)}
+            return {"pool_capacity": capacity, "reserved": reserved, "charged_threads": charged_threads,
+                    "charged_memory_bytes": charged_memory,
+                    "admissible_threads": max(0, min(capacity['threads'],
+                        headroom.get('usable_logical_threads', headroom['threads']))-charged_threads),
+                    "host_observation": headroom,
                     "available": available,
                     "scope": "conservative C admission estimate with full outstanding reservations charged; read-only, not an allocation"}
 
-    def prepare(self, *, source_root, source_paths, inputs, stages, threads,
-                memory_bytes, wall_seconds, request_id=None):
+    def _reserved(self):
+        """Account for estimation errors before admitting more work, never kill it.
+
+        Small current working sets grant no extra capacity: later stages may
+        still use the full allocation. A measured excess is retained as an
+        additional planning charge until the existing job is released. Frozen
+        allocation bytes are not rewritten to disguise an incorrect estimate.
+        """
+        reserved = {"threads": 0, "memory_bytes": 0}
+        charged_memory = 0
+        for job in (self.root / "jobs").iterdir():
+            if not (job / "reservation.json").exists() or (job / "released.json").exists():
+                continue
+            row = _read(job / "reservation.json")
+            for key in reserved:
+                reserved[key] += row[key]
+            peak = _read(job / "state.json").get("sampled_peak_rss_bytes")
+            charged_memory += max(row["memory_bytes"], peak or 0)
+        return reserved, charged_memory
+
+    def _owned_groups(self):
+        groups = set()
+        for job in (self.root/'jobs').iterdir():
+            if not (job/'reservation.json').exists() or (job/'released.json').exists() or not _busy(job/'driver.lock'):
+                continue
+            state = _read(job/'state.json')
+            if state.get('stage_process_group') is not None:
+                groups.add(state['stage_process_group'])
+        return groups
+
+    def prepare(self, *, source_root, source_paths, inputs, stages, threads=None,
+                memory_bytes, wall_seconds=None, review_after_seconds=None, request_id=None):
         """Freeze reviewed code/input bytes before admission; no shell or model code intake.
 
         Each stage has an id, an argv beginning with `python`, and the complete
         required_outputs relative to work/. Stages are sequential prerequisites.
         Scientific policy inside a stage remains owned by that numerical driver.
+        Memory is an estimated peak reservation; wall time is an optional cost
+        estimate. Neither is a deadline, process limit or convergence criterion.
         """
+        thread_selection = {'policy': 'explicit_request'}
+        if threads is None:
+            observation = self.resources()
+            threads = observation['available']['threads']
+            thread_selection = {'policy': 'available_pool_budget', 'observation': observation}
         if (any(type(v) is not int or v <= 0 for v in (threads, memory_bytes)) or
-                type(wall_seconds) not in (int, float) or not math.isfinite(wall_seconds) or wall_seconds <= 0):
-            raise ValueError("Explicit positive operational resource limits are required.")
+                any(value is not None and (type(value) not in (int, float) or
+                    not math.isfinite(value) or value <= 0)
+                    for value in (wall_seconds, review_after_seconds))):
+            raise ValueError("Positive thread/memory allocations and optional positive time estimates/review intervals are required.")
+        if review_after_seconds is None:
+            review_after_seconds = DEFAULT_REVIEW_SECONDS
         if not isinstance(stages, list) or not stages:
             raise ValueError("A finite nonempty stage list is required.")
         names = set()
@@ -281,7 +378,10 @@ class LocalExecution:
                 os.fsync(stream.fileno())
             path.chmod(0o444)
         request = {"job": job_id, "created_at": time.time(), "stages": stages,
-                   "threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
+                   "threads": threads, "thread_selection": thread_selection,
+                   "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
+                   "budget_policy": "planning_only",
+                   "review_after_seconds": review_after_seconds,
                    "files": {name: _binding(job / name) for name in sorted(files)},
                    "pool": _binding(self.root / "pool.json"), "runtime": _runtime()}
         _write(job / "request.json", request)
@@ -323,12 +423,12 @@ class LocalExecution:
             result = _read(job / "result.json")
             try:
                 if (_backend(job, self.config["tmux"]) == "running" or
-                        not result["processes_stopped"] or
                         any(group in result["groups"] for _, group, _ in _processes())):
                     continue
             except (OSError, ValueError, subprocess.SubprocessError):
                 continue
             _write(job / "released.json", {"observed_at": time.time(),
+                                           "processes_stopped": True,
                                            "result": _binding(job / "result.json")})
 
     def reconcile(self, job_id):
@@ -352,14 +452,16 @@ class LocalExecution:
             else:
                 request = self._frozen(job)
                 self._release_finished()
-                reservations = [_read(p / "reservation.json") for p in (self.root / "jobs").iterdir()
-                                if (p / "reservation.json").exists() and not (p / "released.json").exists()]
-                headroom = host_headroom()
-                committed_memory = sum(r["memory_bytes"] for r in reservations) + request["memory_bytes"]
-                committed_threads = sum(r["threads"] for r in reservations) + request["threads"]
+                reserved, charged_memory = self._reserved()
+                headroom = host_headroom(owned_groups=self._owned_groups())
+                committed_memory = charged_memory + request["memory_bytes"]
+                committed_threads = reserved["threads"] + request["threads"]
                 fits = (committed_threads <= self.config["threads"]
                         and committed_memory <= self.config["memory_bytes"]
-                        and committed_threads <= headroom["threads"]
+                        # CPU load is a planning signal, not lost hardware capacity.
+                        # A transient busy sample must not veto an explicit grant
+                        # that fits the configured pool and usable logical CPUs.
+                        and committed_threads <= headroom.get('usable_logical_threads', headroom['threads'])
                         # Conservatively charge existing reservations in full: their
                         # currently unused memory may be needed before the next poll.
                         and committed_memory <= headroom["available_memory_bytes"])
@@ -375,8 +477,11 @@ class LocalExecution:
                     # This durable marker precedes dispatch. An interrupted client leaves an
                     # unresolved request, never an invitation to launch again.
                     _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
-                                                  "submitted_at": time.time()})
-                    env = _environment(job, request["threads"])
+                                                  "submitted_at": time.time(), "resource_observation": headroom,
+                                                  "cpu_contention_observed": committed_threads > headroom['threads'],
+                                                  "charged_memory_bytes_before_request": charged_memory,
+                                                  "charged_threads_before_request": committed_threads-request['threads']})
+                    env = _environment(job, request["threads"], request["memory_bytes"])
                     argv = [self.config["tmux"], "new-session", "-d", "-s", job_id, "-n", "compute",
                             "-c", str(job), "/usr/bin/env", "-i", *[k + "=" + v for k, v in env.items()],
                             self.config["python"], "-B", str(job / "source" / "driver.py"),
@@ -421,17 +526,92 @@ class LocalExecution:
         elif state["state"] == "RUNNING" and backend in {"dead", "absent"}:
             state = {**state, "state": "EXECUTION_UNRESOLVED"}
         request = _read(job / "request.json")
+        review_at, review_kind = None, None
+        if state["state"] not in TERMINAL and (job / "dispatch.json").exists():
+            # A review is an attention request. No agent heartbeat, acknowledgement
+            # or decision is required for deterministic stages to keep running.
+            review_at = _read(job / "dispatch.json").get("submitted_at", request["created_at"])
+            review_kind = "startup"
+            reviewed = [c["result"] for c in controls
+                        if c["request"]["action"] == "review" and c["result"] is not None
+                        and c["result"].get("outcome") == "applied"]
+            if reviewed:
+                review_at = max(reviewed, key=lambda r: r["observed_at"])["next_review_at"]
+                review_kind = "periodic"
+        if state["state"] in TERMINAL:
+            review_at, review_kind = None, None
+        startup = {"driver_started": (job / "started.json").exists(),
+                   "stage_started": state.get("stage_process_group") is not None or bool(state.get("stages"))}
         return {"job": job_id, "request": _binding(job / "request.json"), "last_observation": state,
                 "observation": observation, "backend": backend,
                 "allocation": {k: request[k] for k in ("threads", "memory_bytes", "wall_seconds")},
+                "budget_policy": request.get("budget_policy", "legacy_termination_thresholds"),
+                "review": {"due": review_at is not None and time.time() >= review_at,
+                           "kind": review_kind, "next_review_at": review_at,
+                           "interval_seconds": request.get("review_after_seconds") or DEFAULT_REVIEW_SECONDS},
+                "startup": startup,
+                "logs": [{"stage": int(path.stem), "byte_count": path.stat().st_size} for path in logs],
                 "capabilities": {"stop": "completed_stage_boundary", "cancel": "owned_process_group",
+                                 "review": "acknowledge_and_schedule_observation_only",
                                  "resume": False, "live_parameter_changes": False},
                 "reservation_held": (job / "reservation.json").exists() and not (job / "released.json").exists(),
                 "controls": controls, "log_tail": tail,
                 "scientific_authority": "none; inspect the numerical producer records"}
 
-    def control(self, job_id, *, control_id, action, expected_request, observed_at):
-        """Request stage-boundary stop or explicit cancellation, with idempotent acknowledgement."""
+    def log_page(self, job_id, *, stage=0, offset=0):
+        """Read complete log lines with a byte cursor, including earlier stages.
+
+        This trusted operator API returns raw logs. Blind consumers must project
+        registered numerical events rather than expose native paths/tracebacks.
+        Live partial lines are retried at the same offset, never silently lost.
+        """
+        job = self._job(job_id)
+        request = _read(job / "request.json")
+        if (type(stage) is not int or not 0 <= stage < len(request["stages"]) or
+                type(offset) is not int or offset < 0):
+            raise ValueError("Select a declared stage and nonnegative byte cursor.")
+        path = job / "logs" / f"{stage:04d}.log"
+        if path.is_symlink() or path.parent.is_symlink():
+            raise ValueError("Linked log files cannot be read.")
+        if not path.exists():
+            if offset:
+                raise ValueError("Offset exceeds the current log.")
+            return {"available": False, "stage": stage, "offset": 0, "next_offset": 0,
+                    "at_eof": True, "awaiting_line": False, "text": ""}
+        if not path.is_file() or path.stat().st_nlink != 1:
+            raise ValueError("Logs must be private regular files.")
+        size = path.stat().st_size
+        if offset > size:
+            raise ValueError("Offset exceeds the current log.")
+        raw, awaiting = bytearray(), False
+        state = _read(job / "state.json")
+        stage_finished = state["state"] in TERMINAL or stage < state.get("completed_stages", 0)
+        with path.open("rb") as stream:
+            if offset and offset != size:
+                stream.seek(offset-1)
+                if stream.read(1) != b"\n":
+                    raise ValueError("Use a complete-line cursor returned by the log reader.")
+            else:
+                stream.seek(offset)
+            while stream.tell() < size and len(raw) < 32768:
+                line = stream.readline(min(1024**2+1, size-stream.tell()))
+                if len(line) > 1024**2:
+                    raise ValueError("An oversized log line requires operator inspection; raw bytes remain retained.")
+                if not line.endswith(b"\n") and not stage_finished:
+                    awaiting = True
+                    break
+                raw.extend(line)
+        return {"available": True, "stage": stage, "offset": offset, "next_offset": offset+len(raw),
+                "at_eof": offset+len(raw) == size, "awaiting_line": awaiting,
+                "sha256": hashlib.sha256(raw).hexdigest(), "text": raw.decode("utf-8", "replace")}
+
+    def control(self, job_id, *, control_id, action, expected_request, observed_at,
+                review_after_seconds=None, review_notes=None):
+        """Record a review, request a stage-boundary stop, or explicitly cancel.
+
+        Review acknowledgement schedules the next inspection; it never changes
+        a scientific parameter or grants/revokes permission to keep computing.
+        """
         if not re.fullmatch(r"[0-9a-f]{32}", control_id):
             raise ValueError("A distinct hexadecimal control request identity is required.")
         job = self._job(job_id)
@@ -439,7 +619,20 @@ class LocalExecution:
             raise ValueError("Control refers to a different frozen job configuration.")
         if type(observed_at) not in (int, float) or not math.isfinite(observed_at):
             raise ValueError("Bind the observation that motivated the intervention.")
+        if action == "review":
+            if not isinstance(review_notes, str) or not review_notes.strip() or len(review_notes) > 8192:
+                raise ValueError("A review records inspected output/log references, observations and the reason to continue.")
+            if review_after_seconds is None:
+                review_after_seconds = _read(job / "request.json").get("review_after_seconds") or DEFAULT_REVIEW_SECONDS
+            if (type(review_after_seconds) not in (int, float) or
+                    not math.isfinite(review_after_seconds) or review_after_seconds <= 0):
+                raise ValueError("A review schedules an explicit positive next observation interval.")
+        elif review_after_seconds is not None or review_notes is not None:
+            raise ValueError("Only a review can schedule the next observation.")
         body = {"action": action, "request": expected_request, "observed_at": observed_at}
+        if action == "review":
+            body["review_after_seconds"] = review_after_seconds
+            body["review_notes"] = review_notes
         path = job / "controls" / (control_id + ".request.json")
         reply = job / "controls" / (control_id + ".result.json")
         with _lock(self.root / "admission.lock"):
@@ -448,9 +641,18 @@ class LocalExecution:
                     raise ValueError("Control identity already binds a different request.")
             else:
                 _write(path, body)
-                if action not in ("stop", "cancel") or (job / "result.json").exists():
+                if action not in ("stop", "cancel", "review") or (job / "result.json").exists():
                     _write(reply, {"outcome": "rejected", "reason": "unsupported_action_or_terminal_job",
                                    "request": _binding(path), "observed_at": time.time()})
+                elif action == "review":
+                    if not (job / "dispatch.json").exists():
+                        _write(reply, {"outcome": "rejected", "reason": "job_not_submitted",
+                                       "request": _binding(path), "observed_at": time.time()})
+                    else:
+                        now = time.time()
+                        _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
+                                       "request": _binding(path), "observed_at": now,
+                                       "next_review_at": now + review_after_seconds})
         return {"control": control_id, "result": _read(reply) if reply.exists() else {"outcome": "requested"}}
 
     def collect(self, job_id):
@@ -513,7 +715,9 @@ def _drive(root, job_id):
         _write(job / "started.json", {"pid": os.getpid(), "started_at": time.time()})
         start = time.monotonic()
         state, stages, groups, process = "FAILED", [], [os.getpgrp()], None
-        peak = 0
+        peak = None
+        request = None
+        observation_write_failures = 0
         reason = "driver_failure"
         stopped = True
         try:
@@ -527,47 +731,91 @@ def _drive(root, job_id):
                     reason = "explicit_control_at_stage_boundary"
                     break
                 executor._frozen(job)
-                if time.monotonic() - start >= request["wall_seconds"]:
-                    state, reason = "TIMEOUT", "wall_budget_exhausted_before_stage"
-                    break
                 begun = time.monotonic()
+                cpu_samples, cpu_total, cpu_peak, sampled_at = {}, 0., 0., begun
+                cpu_incomplete_samples, cpu_last_complete = 0, 0.
+                memory_incomplete_samples = 0
                 log = job / "logs" / (f"{ordinal:04d}.log")
                 with log.open("xb") as stream:
                     process = subprocess.Popen([executor.config["python"], *stage["argv"][1:]],
-                                               cwd=job / "work", env=_environment(job, request["threads"]),
+                                               cwd=job / "work", env=_environment(job, request["threads"], request["memory_bytes"]),
                                                stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
                                                start_new_session=True)
                     groups.append(process.pid)
                     interrupted = None
                     while True:
-                        rows = _processes()
-                        rss = sum(r for pid, group, r in rows if group == process.pid or pid == os.getpid())
-                        peak = max(peak, rss)
+                        try:
+                            rows = _processes()
+                            rss = sum(r for pid, group, r in rows if group == process.pid or pid == os.getpid())
+                            peak = max(peak or 0, rss)
+                        except Exception:
+                            # Resource telemetry must not become a kill switch.
+                            # Process ownership is checked again before release.
+                            rows, rss = None, None
+                            memory_incomplete_samples += 1
+                        try:
+                            if rows is None:
+                                raise OSError("Process sample unavailable")
+                            sample = _cpu_sample({process.pid}, processes=rows)
+                            expected = {pid for pid, group, _ in rows if group == process.pid}
+                            cpu_status = ('sampled' if expected <= {key[0] for key in sample}
+                                          else 'partial')
+                        except Exception:
+                            # CPU utilization is diagnostic. Losing this optional
+                            # observer must not abort a scientifically valid stage.
+                            # Explicit control checks still run.
+                            sample, cpu_status = {}, 'unavailable'
+                        cpu_incomplete_samples += cpu_status != 'sampled'
+                        cpu_samples.update({key: value[0] for key, value in sample.items()})
+                        now, total_cpu = time.monotonic(), sum(cpu_samples.values())
+                        cpu_total, cpu_cores = total_cpu, None
+                        if cpu_status == 'sampled':
+                            cpu_cores = max(0., total_cpu-cpu_last_complete)/max(now-sampled_at, 1e-9)
+                            cpu_last_complete, sampled_at = total_cpu, now
+                            cpu_peak = max(cpu_peak, cpu_cores)
                         elapsed = time.monotonic() - start
-                        _write(job / "state.json", {"state": "RUNNING", "stage": stage["id"],
+                        observation = {"state": "RUNNING", "stage": stage["id"],
                                "driver_pid": os.getpid(), "stage_process_group": process.pid,
                                "completed_stages": len(stages), "total_stages": len(request["stages"]),
                                "observed_at": time.time(), "elapsed_seconds": elapsed,
-                               "sampled_rss_bytes": rss, "sampled_peak_rss_bytes": peak}, replace=True)
+                               "sampled_rss_bytes": rss, "sampled_peak_rss_bytes": peak,
+                               "memory_observation_status": "sampled" if rss is not None else "unavailable",
+                               "incomplete_memory_samples": memory_incomplete_samples,
+                               "budget_exceeded": _budget_exceeded(request, elapsed, peak),
+                               "observation_write_failures": observation_write_failures,
+                               "sampled_stage_cpu_seconds": cpu_total, "sampled_stage_cpu_cores": cpu_cores,
+                               "sampled_stage_peak_cpu_cores": cpu_peak,
+                               "sampled_stage_process_threads": (sum(value[1] for value in sample.values())
+                                                                 if cpu_status != 'unavailable' else None),
+                               "cpu_observation_status": cpu_status,
+                               "incomplete_cpu_samples": cpu_incomplete_samples,
+                               "allocated_threads": request['threads']}
+                        try:
+                            _write(job / "state.json", observation, replace=True)
+                        except OSError:
+                            observation_write_failures += 1
                         pending = _pending(job)
                         if any(r["action"] == "cancel" for _, r in pending):
                             interrupted = "CANCELLED"
-                        elif elapsed > request["wall_seconds"]:
-                            interrupted = "TIMEOUT"
-                        elif rss > request["memory_bytes"]:
-                            interrupted = "MEMORY_LIMIT"
                         if interrupted:
                             _terminate(process)
                             break
                         if process.poll() is not None:
-                            if any(group == process.pid for _, group, _ in _processes()):
+                            try:
+                                descendants = any(group == process.pid for _, group, _ in _processes())
+                            except (OSError, ValueError, subprocess.SubprocessError):
+                                descendants, stopped = False, None
+                            if descendants:
                                 _terminate(process)
                                 interrupted = "FAILED"
                             break
                         time.sleep(SAMPLE_SECONDS)
                     code = process.wait(timeout=5)
                 stages.append({"id": stage["id"], "returncode": code,
-                               "elapsed_seconds": time.monotonic() - begun})
+                               "elapsed_seconds": time.monotonic() - begun,
+                               "sampled_cpu_seconds": cpu_total, "sampled_peak_cpu_cores": cpu_peak,
+                               "incomplete_memory_samples": memory_incomplete_samples,
+                               "incomplete_cpu_samples": cpu_incomplete_samples})
                 process = None
                 if interrupted or code:
                     state, reason = interrupted or "FAILED", "stage_interrupted_or_failed"
@@ -601,6 +849,10 @@ def _drive(root, job_id):
             result = {"state": state, "reason": reason, "observed_at": time.time(),
                       "request": _binding(job / "request.json"),
                       "elapsed_seconds": time.monotonic() - start, "sampled_peak_rss_bytes": peak,
+                      "budget_exceeded": (_budget_exceeded(request, time.monotonic() - start, peak)
+                                          if request is not None else None),
+                      "observation_write_failures": observation_write_failures,
+                      "sampled_cpu_seconds": sum(stage.get('sampled_cpu_seconds', 0.) for stage in stages),
                       "stages": stages, "outputs": outputs, "groups": groups, "processes_stopped": stopped}
             with _lock(executor.root / "admission.lock"):
                 for path, control in _pending(job):
@@ -622,7 +874,7 @@ def first_round_sources(checkout):
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
               ("numerical_program", "numerical_input", "numerical_precision", "dense_reference", "first_round", "first_round_observables", "finite_size",
-               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
+               "low_energy", "matrix_free", "low_energy_run", "block_ritz", "primme_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
               {"hu_worker_conformance.py", "target_handoff_example.py"}]

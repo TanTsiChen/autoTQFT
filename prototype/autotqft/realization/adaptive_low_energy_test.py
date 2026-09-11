@@ -389,7 +389,7 @@ class AdversarialWindowTest(unittest.TestCase):
             if kwargs.get("Y") is not None:
                 return native(operator, initial, **kwargs)
             k = initial.shape[1]
-            return e[1:k+1].copy(), np.eye(256, dtype=complex)[:, 1:k+1], [np.zeros(k)]
+            return e[1:k+1].copy(), np.eye(256, dtype=np.float64)[:, 1:k+1], [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=omit):
             result = self.solve_matrix(np.diag(e), initial=4, minimum=4, maximum=16)
         self.assertFalse(any(calls))
@@ -410,7 +410,7 @@ class AdversarialWindowTest(unittest.TestCase):
             k = initial.shape[1]
             if k > 16:
                 raise ValueError("bounded larger-frame failure")
-            return e[1:k+1].copy(), np.eye(256, dtype=complex)[:, 1:k+1], [np.zeros(k)]
+            return e[1:k+1].copy(), np.eye(256, dtype=np.float64)[:, 1:k+1], [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=omit_then_fail), \
              patch.object(block_ritz, "solve", side_effect=ValueError("bounded fallback failure")):
             result = self.solve_matrix(np.diag(e), initial=4, minimum=4, maximum=16)
@@ -427,7 +427,7 @@ class AdversarialWindowTest(unittest.TestCase):
             k = initial.shape[1]
             if k > 16:
                 raise ValueError("Larger excited frame exceeds this solve allocation")
-            return e[:k].copy(), np.eye(256, dtype=complex)[:, :k], [np.zeros(k)]
+            return e[:k].copy(), np.eye(256, dtype=np.float64)[:, :k], [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=bounded), \
              patch.object(block_ritz, "solve", side_effect=ValueError("No larger converged frame")):
             result = self.solve_matrix(np.diag(e), initial=2, minimum=8, maximum=12)

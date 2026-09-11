@@ -176,6 +176,13 @@ Hamiltonians; matrix-free real states also remain real through the numerical
 archive. Historical complex double archives stay readable. The
 [Hermitian solver audit](reports/ed-hermitian-solver-audit-2026-09-10.md) precedes
 further custom-kernel expansion or larger physical-state work.
+`primme_solver` owns the explicit optional standard-library boundary: physical
+requested count, internal basis, native Hamiltonian-column work and checked
+double arithmetic. `low_energy` still owns convergence, partial-return policy,
+subspace precision and coverage; the native library supplies no scientific
+authority. The [requested-count qualification](reports/native-hermitian-requested-count-2026-09-10.md)
+retains the default solver and keeps rejected experimental policies outside the
+live source. A library option is not a qualified general default replacement.
 `pauli_reference` supplies an optional complete Clifford-block inverse for
 preconditioning; `pauli_block_counts` independently verifies exact threshold
 counts in every reference block, using integer congruence and a perturbation

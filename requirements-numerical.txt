@@ -1,2 +1,3 @@
 # Optional bounded low-energy ED consumer; base dependencies remain in requirements.txt.
 scipy==1.18.0
+psutil==7.2.2

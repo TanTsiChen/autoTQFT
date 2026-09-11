@@ -67,8 +67,8 @@ from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization.numerical_jobs import prepare
 r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(make_model()))
 prepare_task(r/'source.json',r/'task',POLICY)
-LocalExecution.create(r/'pool',threads=1,memory_bytes=512*1024**2)
-print(prepare(r/'task',r/'pool',r/'receipt.json',threads=1,memory_bytes=${partial ? 512 : 256}*1024**2,wall_seconds=120))
+LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partial ? 512 : 256}*1024**2,wall_seconds=120))
 `)
     expect(prepare.status, prepare.stderr).toBe(0)
     const receipt = JSON.parse(readFileSync(join(root, 'receipt.json'), 'utf8'))
@@ -546,7 +546,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
     }) }
     writeFileSync(join(fixtureRoot, 'inputs.json'), JSON.stringify(manifest))
     const input = process.env.AUTOTQFT_LATTICE_SMOKE_INPUT ?? fixtureRoot
-    const run = launch('lattice', 'mock-lattice.patch.yml', [], input)
+    const run = launch('lattice', 'mock-lattice.patch.yml', [], input, false, { AUTOTQFT_EXECUTION_THREADS: '4' })
     try {
       expect(run.status, run.stderr.slice(-3000)).toBe(0)
       expect(run.workerAlive).toBe('')
@@ -566,6 +566,8 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       const calculation = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[0].resource), 'utf8'))
       expect(calculation.operation).toBe('proposal_calculation')
       expect(calculation.status).toBe(process.platform === 'darwin' ? 'completed' : 'unavailable')
+      expect(calculation.execution.threads).toBe(4)
+      expect(calculation.execution.thread_allocation_source).toBe('execution_grant')
       expect(calculation.research_authority).toContain('not_independent')
       const note = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[1].resource), 'utf8'))
       expect(note.operation).toBe('research_note')

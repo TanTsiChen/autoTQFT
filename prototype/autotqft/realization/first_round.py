@@ -22,6 +22,7 @@ DEFAULT = {"version": 1, "multiplet_ratio_max": 0.1, "max_probe_elements": 1_000
 LOW_ENERGY_DEFAULTS = {"max_iterations": 200, "seed": 0, "exterior_levels": 2,
                        "independent_starts": 2, "subspace_tolerance": 1e-5,
                        "chunk_rows": 65536, "block_padding": 0, "solver": "adaptive",
+                       "native_solver": "lobpcg", "preconditioner": "auto",
                        "subspace_max_basis": 128, "count_max_sectors": 262144,
                        "allow_empirical_observables": False}
 LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
@@ -32,6 +33,9 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "seed": {"type": "integer", "minimum": 0},
         "block_padding": {"type": "integer", "minimum": 0},
         "solver": {"enum": ["lobpcg", "adaptive"], "type": "string"},
+        "native_solver": {"enum": ["lobpcg", "primme"], "type": "string"},
+        "preconditioner": {"enum": ["auto", "none"], "type": "string"},
+        "native_max_matvecs": {"type": "integer", "minimum": 1},
         "subspace_max_basis": {"type": "integer", "minimum": 2},
         "count_max_sectors": {"type": "integer", "minimum": 0},
         "independent_starts": {"type": "integer", "minimum": 2},
@@ -182,7 +186,25 @@ def method_request(document, numeric_policy, pilots=()):
             return result
         working = matrix_free_working_count(options["initial_count"],
             block_padding=options["block_padding"], solver=options["solver"])
-        if 5 * working > dimension:
+        if options["native_solver"] == "lobpcg" and "native_max_matvecs" in options:
+            result["availability"] = "native_matvec_limit_requires_primme"
+            return result
+        if options["native_solver"] == "primme":
+            from autotqft.realization import primme_solver
+            if working > dimension:
+                result["availability"] = "initial_primme_working_allocation_exceeds_dimension"
+                return result
+            if options["solver"] != "adaptive":
+                result["availability"] = "primme_requires_adaptive_policy"
+                return result
+            try:
+                primme_solver.runtime()
+                basis = primme_solver.basis_size(dimension, options["initial_count"], working, options["subspace_max_basis"])
+            except ValueError as exc:
+                result.update(availability="primme_runtime_or_basis_unavailable", detail=str(exc))
+                return result
+            result["native_basis_size"] = basis
+        elif 5 * working > dimension:
             result["availability"] = "initial_working_block_requires_dense_fallback"
             return result
         estimate = matrix_free_storage_estimate(model, options["initial_count"],

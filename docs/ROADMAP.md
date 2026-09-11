@@ -553,10 +553,25 @@ The completed
    `T-FULLCHAIN-NUMERICAL-ARITHMETIC-RECEIVING` are closed.
    The [standard-library audit](reports/ed-hermitian-solver-audit-2026-09-10.md)
    retains residual-passing coverage failures; its raw library comparisons do
-   not replace the adaptive solver policy. Numerical methods next qualifies
-   standard Hermitian block methods, complete subspaces and whole-policy cost,
-   then the remaining full physical-vector cost. Keep those implementations
-   separately owned and receive qualified deltas at a stable boundary.
+   not replace the adaptive solver policy. The subsequent [standard block-policy
+   comparison](reports/standard-hermitian-block-policy-2026-09-10.md) preserves
+   fresh required subspaces but exposes complete-path regressions and an
+   auxiliary-block return mismatch. The [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md)
+   qualifies an explicit optional boundary with partial returns and bounded
+   precision work. Its selected policy preserves all verified baseline spans;
+   the energy-dependent alternative fails broader recovery checks and remains
+   experimental. The [local C review](reports/local-numerical-parallelism-2026-09-10.md)
+   qualifies parallel allocations and retained spectra, and repairs termination
+   based on estimates, startup/periodic review and numerical log access. Connect
+   due reviews to an authorized numerical-agent dispatcher; process polling is
+   not a numerical assessment. Compare fine-subspace precision, whole-window stopping and complete cost
+   jointly across larger sizes and parallel configurations, including independent
+   task throughput, before a general default cutover or custom-fallback
+   retirement. Keep those implementations separately owned and receive qualified
+   deltas at a stable boundary; neither small-case speed nor one physical model
+   can justify that cutover. CPU load informs planning; transient idleness is
+   not a hard execution prerequisite. Keep double precision and all scientific
+   coverage obligations when changing allocation or execution layout.
    C resource management and scheduling are also being redesigned by the
    numerical owner. Receive its staged changes through the existing shared
    consumers; review allocation, execution, collection and blind analysis
@@ -566,8 +581,8 @@ The completed
    development and bounded standalone checks can continue independently of C.
    Category inputs, lattice proposer research, independent candidate checks and
    feedback can also proceed. Keep ongoing jobs and their frozen sources intact.
-   When the complete path is feasible and qualified, the blind numerical role
-   justifies and freezes a comparable physical size/geometry study. F consumes its frozen
+   When the complete path is feasible and qualified, the blind numerical role justifies and
+   freezes a comparable physical size/geometry study. F consumes its frozen
    splitting, gaps, coverage and applicable diagnostics before target-aware
    comparison and lattice proposer feedback. Preserve competing dimensions,
    failed fits, physical alternatives and all original nonresults. The

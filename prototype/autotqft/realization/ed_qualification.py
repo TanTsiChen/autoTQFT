@@ -273,12 +273,26 @@ def run_case(case, *, observer=None):
                 energies = np.real(np.sum(vectors.conj()*(matrix @ vectors), axis=0))
         return energies, vectors, [np.linalg.norm(matrix @ vectors-vectors*energies, axis=0)]
 
+    def faulted_primme(unused_operator, initial, count, **options):
+        # The native requested-count interface returns no auxiliary pairs.
+        if initial.shape[1] != count:
+            initial = np.empty((case["dimension"], count), dtype=matrix.dtype)
+        energies, vectors, history = faulted_native(unused_operator, initial)
+        return energies, vectors, {"library": "primme", "version": "fault_control",
+            "requested_count": count, "returned_count": count, "completion": "full_count",
+            "numMatvecs": options["max_matvecs"], "rnorms": history[-1].tolist(),
+            "scope": "deliberately incorrect native candidates; no library qualification"}
+
     with ExitStack() as stack:
         stack.enter_context(factory)
         if case["fault"] != "none":
             # Explicit negative controls emulate an untrusted, consistently
             # wrong native solver. Oracle vectors never enter ordinary runs.
-            stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
+            if case["options"].get("native_solver") == "primme":
+                from autotqft.realization import primme_solver
+                stack.enter_context(patch.object(primme_solver, "solve", side_effect=faulted_primme))
+            else:
+                stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
         result = low_energy.solve_matrix_free(document, **case["options"], observer=observer)
     assessment = assess_case(case, result)
     if action is not None:
@@ -377,12 +391,16 @@ def compare_campaigns(before, after):
             regressions.append({"id": name, "reason": "candidate_still_fails_qualification", "errors": right["errors"]})
         elif left["status"] != "passed":
             repairs.append(name)
-        # A repair cannot merely suppress all useful, previously correct
-        # outputs. Incorrect baseline cuts are excluded from this check.
+        # Every previously correct subspace is a recovery obligation, even
+        # if it was not in the original minimum required-count list.
+        # Incorrect baseline cuts are excluded from this check.
         wrong = {r.get("q") for r in left["errors"]}
         useful = set(left.get("accepted_counts", []))-wrong
-        if useful and not useful.intersection(right.get("accepted_counts", [])):
-            regressions.append({"id": name, "reason": "all_previously_correct_subspaces_lost"})
+        lost = sorted(useful-set(right.get("accepted_counts", [])))
+        if lost:
+            regressions.append({"id": name, "counts": lost,
+                "reason": "all_previously_correct_subspaces_lost" if len(lost) == len(useful)
+                          else "previously_correct_subspaces_lost"})
         a = left.get("solve_costs", {}).get("total_seconds")
         b = right.get("solve_costs", {}).get("total_seconds")
         if a and b is not None:

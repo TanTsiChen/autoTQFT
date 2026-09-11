@@ -100,11 +100,21 @@ export default class AutotqftWorker extends Service {
   }
 
   private async launch(): Promise<WorkerHello> {
+    const executionThreads = process.env.AUTOTQFT_EXECUTION_THREADS
+    if (executionThreads !== undefined &&
+      (!/^[1-9][0-9]*$/.test(executionThreads) || !Number.isSafeInteger(Number(executionThreads)))) {
+      throw new Error('AUTOTQFT_EXECUTION_THREADS must be a positive integer')
+    }
     const env: NodeJS.ProcessEnv = {
       PYTHONPATH: `${this.config.checkout}/prototype`,
       AUTOTQFT_RUN_ROOT: this.config.runRoot,
       AUTOTQFT_PROGRAM: this.config.program,
       PYTHONDONTWRITEBYTECODE: '1',
+      ...executionThreads === undefined ? {} : {
+        AUTOTQFT_EXECUTION_THREADS: executionThreads,
+        ...Object.fromEntries(['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
+          'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS'].map(key => [key, executionThreads])),
+      },
       ...this.config.program !== 'lattice-proposal' || process.env.AUTOTQFT_LATTICE_TASK === undefined ? {} : { AUTOTQFT_LATTICE_TASK: process.env.AUTOTQFT_LATTICE_TASK },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_TASK === undefined ? {} : { AUTOTQFT_NUMERICAL_TASK: process.env.AUTOTQFT_NUMERICAL_TASK },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_EXECUTION === undefined ? {} : { AUTOTQFT_NUMERICAL_EXECUTION: process.env.AUTOTQFT_NUMERICAL_EXECUTION },

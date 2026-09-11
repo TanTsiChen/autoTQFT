@@ -11,6 +11,7 @@ from fractions import Fraction
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import resource
 import sys
@@ -154,6 +155,11 @@ def validate_prefix_evidence(summary):
     from autotqft.realization import spectral_window
     spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
+    if summary["costs"].get("native_solver") == "primme":
+        complete = summary["returned_count"] == window["requested_count"]
+        if (window.get("native_request_completion") != ("full_count" if complete else "partial_count")
+                or (not complete and window["status"] != "unresolved")):
+            raise ValueError("A native partial return cannot declare the requested window complete.")
     if quality["status"] == "passed_returned_pair_checks":
         defect = quality.get("orthonormality_frobenius_error")
         if type(defect) not in (int, float) or not math.isfinite(defect) or not 0 <= defect < 1:
@@ -388,6 +394,13 @@ def main():
         from autotqft.realization import low_energy as low
         document = load(arguments.input)
         options = json.loads(arguments.options.read_bytes())
+        allocation = os.environ.get('AUTOTQFT_EXECUTION_MEMORY_BYTES')
+        if allocation is not None:
+            if not allocation.isascii() or not allocation.isdecimal() or int(allocation) <= 0:
+                raise ValueError('Invalid execution memory allocation.')
+            budget = options.get('memory_bytes')
+            if type(budget) is not int or not 0 < budget <= int(allocation):
+                raise ValueError('An explicit solver memory budget must fit the execution allocation.')
         result = low.solve_matrix_free(document, observer=observer, **options)
         binding = save(result, arguments.output)
         with arguments.output.with_suffix(".binding.json").open("xb") as stream:

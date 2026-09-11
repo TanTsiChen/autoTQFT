@@ -560,7 +560,8 @@ objects without checking out or modifying hu's branch:
 ```sh
 git fetch --no-tags https://github.com/liangdonghu/autoTQFT.git \
   refs/heads/hu/lattice-numerics-architecture
-export JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export OPENBLAS_NUM_THREADS="$AUTOTQFT_JOB_THREADS" OMP_NUM_THREADS="$AUTOTQFT_JOB_THREADS"
+export VECLIB_MAXIMUM_THREADS="$AUTOTQFT_JOB_THREADS"
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.reference_study \
   --output "$AUTOTQFT_WORK/known-category-reference" \
   --hu-git-repo . --max-dimension 256
@@ -573,6 +574,12 @@ control has eight qubits and dimension 256; the command's budget covers that
 control only and establishes no typical production size or hard test limit.
 No implicit boson cutoff, sector restriction or production dimension cap is
 introduced by the reference solver.
+
+Set `AUTOTQFT_JOB_THREADS` to the selected local allocation before this bounded
+command. The Julia bridge preserves the caller's thread environment. This
+short reference command does not create a shared C reservation; use the
+persistent numerical executor for unattended ED. Do not use its small matrix
+timing to rank large or concurrent solvers.
 
 To consume the two already completed category roots from an earlier run, add
 `--retained-controls "$AUTOTQFT_WORK/earlier-reference"` and choose a fresh
@@ -1084,7 +1091,8 @@ to the `numerical_program` task-preparation command together with
 `initial_count`, `max_count` and `memory_bytes`. Optional fields are
 `max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
 `subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
-`subspace_max_basis`, `count_max_sectors` and `allow_empirical_observables`.
+`subspace_max_basis`, `count_max_sectors`, `native_solver`, `native_max_matvecs`,
+`preconditioner` and `allow_empirical_observables`.
 The schema and actual defaults are owned by `first_round.LOW_ENERGY_SCHEMA`
 and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
 The root `max_dimension`, `max_cells`, `max_runs` and first-round size plan still
@@ -1106,6 +1114,31 @@ the adaptive residual-search workspace; `count_max_sectors` bounds the optional
 finite Pauli counting path, with zero disabling it. See the
 [adaptive solver contract](design/first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence)
 for domains, defaults and nonresults.
+
+The default remains `native_solver="lobpcg"`. To select the separately qualified
+standard Hermitian candidate, install `requirements-primme.txt` in an isolated
+numerical runtime and set `solver="adaptive", native_solver="primme"` in the
+same options object. The pinned PRIMME 3.2.3 boundary requests the physical
+count directly; it bounds the internal basis by `subspace_max_basis` and the
+existing working-allocation proxy. It uses no custom solver fallback.
+`native_max_matvecs`, when supplied, sets a per-start native Hamiltonian-column
+stopping limit; otherwise the limit is `2 * max_iterations * working_count`.
+This is not a LOBPCG iteration count or a strict action cap: a native block
+iteration can cross it, and the actual native counters remain recorded.
+At most one same-start continuation spends a positive remainder. Partial
+returns retain their actual count and an unresolved requested window; neither
+sorting nor native convergence certifies their lowest indices.
+Exploratory precision refinement of a complete candidate can spend at most
+the initial call's measured Hamiltonian-column cost within that remainder.
+Observed gaps beyond an already checked counted band defer precision work
+until their coverage is established; they remain observable and unresolved.
+
+`preconditioner="auto"` retains eligible reference acceleration;
+`preconditioner="none"` disables iterative preconditioning. Independent
+counting remains enabled according to `count_max_sectors`. A reference needed
+by the separate block counter can still be constructed without being applied
+as a preconditioner. Compare complete solve, verification and preconditioner
+costs before selecting a configuration for a physical workload.
 The computation retains the original
 `low-energy/{physical.json,summary.json,states.npz,manifest.json}`; the shared
 reader checks bound metadata without loading states or rerunning ED. Explicit
@@ -1244,6 +1277,13 @@ mean every requested size fits or that the series is scientifically sufficient.
 An unavailable observation raises an operational error instead of inventing
 capacity. Outstanding C reservations remain conservatively charged.
 
+`--threads` is optional in preview and preparation. Omit it to use the current
+available pool budget; supply it to divide a shared budget between independent
+jobs. There is no default single-thread allocation. The observation includes
+usable logical CPUs, sampled competing load and available RAM. Small numerical
+kernels may use fewer threads than their allocation; check actual CPU time and
+throughput, not just environment variables or process thread counts.
+
 For a `planned` preview, prepare a **fresh** task using the existing Python
 `numerical_program.prepare_task(model, output, preview["policy"])` API, preserving
 any original blind history. Use the original physical-only model. Pass
@@ -1273,7 +1313,7 @@ The preparer uses the existing physical-only task and its `first_round` policy:
   --output "$AUTOTQFT_WORK/numerical-execution-01.json" \
   --threads "$AUTOTQFT_JOB_THREADS" \
   --memory-bytes "$AUTOTQFT_JOB_MEMORY_BYTES" \
-  --wall-seconds "$AUTOTQFT_JOB_WALL_SECONDS"
+  --review-after-seconds "$AUTOTQFT_JOB_REVIEW_SECONDS"
 
 AUTOTQFT_NUMERICAL_EXECUTION="$AUTOTQFT_WORK/numerical-execution-01.json" \
 node integrations/dsh/packages/bundle/lib/launch.js \
@@ -1288,15 +1328,52 @@ all values and the receipt outside Git. The receipt contains a local pool path
 and bound job identity; tools receive neither a selectable path nor arbitrary
 stage code. Other roles do not inherit this configuration. The compute driver
 receives only its required environment, without provider credentials.
+Memory is the estimated peak reservation, not an RSS kill limit. Optional
+`--wall-seconds` records an estimated elapsed time; omit it when unknown.
+Exceeding either estimate is recorded without interrupting the calculation.
+The review interval defaults to 300 seconds and is independent of completion
+time. A startup review is due immediately after submission.
 
 `guide` selects submit, inspect or collect. A session can end while computation
 continues; launch a fresh run root with the **same task and receipt** to
 reconnect. Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
 is not completed-job status. `inspect` exposes typed progress and control
-outcomes. `control` binds an observed timestamp and supports whole-stage stop
-or explicit cancellation; the current whole study is one stage. There is no
+outcomes. Use `progress(stage, offset)` to read all new numerical log pages;
+`inspect`'s short tail does not contain the entire convergence history. Raw logs
+stay available through the trusted `LocalExecution.log_page` API; blind pages
+retain registered numeric events and count unparsed lines without exposing
+native paths/tracebacks. `control(action="review")` binds the observation,
+records output/log references and interpretation in `review_notes`, and sets
+the next review interval. The numerical agent performs this assessment;
+C's independent process sampling does not replace it. Review reminders remain
+due if no agent responds, while scientific work continues. There is no automatic
+LLM wake-up service in this adapter; arrange the reviewing session explicitly.
+`control` also supports whole-stage stop or explicit cancellation; the current
+whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.
+
+C sets `AUTOTQFT_EXECUTION_THREADS`, `AUTOTQFT_EXECUTION_MEMORY_BYTES` and the supported BLAS/OpenMP thread
+environment for each compute process before native library initialization.
+The standalone ED entry checks that its explicit solver memory budget fits the
+C allocation. A resource preview preserves explicitly requested threads and
+memory; insufficient capacity reports unavailable rather than shrinking them.
+CPU load observations and admissible capacity are separate: a temporary busy sample alone does not reject a fixed
+allocation that fits the shared pool and usable logical CPUs.
+The DSH worker relays an explicitly supplied trusted allocation to short
+diagnostics; the isolated Python diagnostic scales its aggregate CPU-time
+limit by that allocation while retaining its wall deadline. Without an
+execution grant the diagnostic reports a logical-capacity hint, not a C
+reservation. Julia reference bridges no longer overwrite the caller's thread
+settings. Operating-system core placement remains outside these adapters.
+
+`inspect` includes sampled CPU seconds, active-core usage, process thread count
+and memory, alongside the requested allocation. CPU/RSS observation loss and
+failed live-observation writes do not stop a valid calculation; a zero or absent sample is
+not proof of idleness. Native thread controls are cooperative settings, not an
+OS quota. Completed jobs retain per-stage CPU and wall measurements. See the
+[local qualification](reports/local-numerical-parallelism-2026-09-10.md) for
+measured small-kernel behavior and remaining scheduling limits.
 
 After successful collection, `numerical/computation/` retains the entire
 original producer study and operational result. The fresh analysis refers to

@@ -266,7 +266,7 @@ recomputing the same full spectrum to use it as a pilot.
 
 ### Adaptive solver and candidate evidence
 
-The shared policy defaults to `solver: adaptive`; `solver: lobpcg` retains the
+The shared policy defaults to `solver: adaptive, native_solver: lobpcg`; `solver: lobpcg` retains the
 single-kernel path. Both use full physical vectors and exact local-product
 Hamiltonian actions. `block_padding` defaults to zero. Adaptive solves use
 `max(requested + block_padding, 2 * requested)` working columns, automatically
@@ -277,7 +277,7 @@ its columns must pass residual and orthogonality checks. Failed frames never
 become shorter accepted frames. A previously checked frame survives a failed
 expansion.
 
-An adaptive start first uses LOBPCG for at most `min(40, max_iterations)`
+With `native_solver: lobpcg`, an adaptive start first uses LOBPCG for at most `min(40, max_iterations)`
 iterations. If its complete working output is finite but requested-pair or
 counted-subspace checks fail, a short native continuation uses that entire
 working block for at most `min(8, max_iterations // 5)` further iterations.
@@ -311,13 +311,70 @@ index. Skipping a comparison or invoking a fallback does not shift later
 starts. This preserves reproducibility of the allocation, not a guarantee of
 convergence for every seed.
 
+The optional `native_solver: primme` uses the pinned standard Hermitian
+[PRIMME 3.2.3 interface](../SCIENTIFIC_REFERENCES.md#primme_python_hermitian_interface323).
+The existing adaptive coverage policy remains in charge. Each native call
+requests exactly the physical count, independently of its basis allocation
+`min(3 * working_count, subspace_max_basis, dimension - 1)`. This numerical
+workspace must hold the request plus two search columns and fit the existing
+conservative storage estimate. Its declared method ceiling additionally keeps
+the working proxy within the full dimension. It imposes no physical-sector
+projection and cannot turn an allocation-limited window into coverage.
+
+The native stopping limit per start is the explicit `native_max_matvecs`, or
+`2 * max_iterations * working_count` when absent. Native block iterations can
+cross that limit; actual Hamiltonian and preconditioner counts, outer
+iterations and elapsed time are recorded separately. At most one continuation
+uses a positive remaining allocation. It may reuse native partial candidates
+from the same start, including before a stricter counted-subspace refinement;
+it earns no independent-start credit. This option has no custom-kernel fallback.
+
+Pair convergence alone need not resolve a fine subspace inside a wider checked
+band. Before stopping a native start, the same collective-residual calculation
+describes every returned gap without supplying any indexed-count evidence.
+When a positive returned-frame gap estimate would require a smaller subspace
+residual, it nominates a stricter absolute target
+`subspace_tolerance * returned_gap_floor / (4*sqrt(q)) - conversion_error`.
+The tightest admissible nomination can use the one remaining same-start call.
+This is a work allocation only; all later independent coverage and subspace
+checks still decide which boundaries are supported. It chooses no manifold.
+
+When a counted band has already passed its frame check, observed boundaries
+beyond the largest such band are recorded but deferred until broader coverage
+is established. Their energies and states remain in the returned observation.
+Exploratory refinement of a complete candidate is limited to the initial
+native call's actual Hamiltonian-column cost within the remaining allocation.
+Completing partial output or an unresolved counted subspace can use the full
+remainder. These rules bound optional precision work; they do not relax any
+acceptance check or guarantee convergence within that allocation.
+
+Automatic nominations below `float64 epsilon * operator.norm_bound` are
+recorded and declined. This action-scale heuristic avoids spending the second
+allocation on targets beneath the modeled double-precision scale; it is not
+an impossibility theorem, a certified roundoff bound, or a relaxed acceptance
+tolerance. A fine boundary remains unresolved unless its actually returned
+states pass the original checks. A refinement can fail or exhaust its budget
+while a larger, accurate containing band retains its existing evidence.
+
+Every native returned column is checked. A library partial return is kept at
+its actual size, without padding or dropping failed columns to produce a
+passing frame. It leaves the requested window unresolved and cannot displace
+a larger valid retained window. Independently qualified smaller subspaces keep
+their own evidence. A native partial subset may omit lower states: sorting
+its energies does not identify lowest indices. All original count, subspace,
+exterior and complement checks remain mandatory for their respective claims.
+
 Exact real local products permit real native workspaces; complex products or
 unknown exact reality keep complex arithmetic. Complex input vectors remain
-supported by either action. The public state archive retains complex columns.
+supported by either action. New real state archives retain real double columns;
+historical complex double archives retain their original interpretation.
 This changes arithmetic storage, not the physical tensor-product space.
 
 For an adaptive finite qubit input of dimension at least 4,096, an optional
-positive reference inverse may accelerate these same kernels. Exact rational
+positive reference inverse may accelerate these same kernels under
+`preconditioner: auto`. `preconditioner: none` disables iterative applications
+without disabling exact counts; reference construction needed by the separate
+block counter retains its own cost. Exact rational
 Pauli coefficients and their binary centralizer define a Clifford change of
 basis. The reference must admit complete enumeration within 4,096 blocks of at
 most 256 states each. If necessary, whole groups of the smallest absolute
@@ -889,8 +946,10 @@ The numerical agent uses this cycle for each proposed policy improvement:
    original input, accuracy requirement or negative control.
 3. Compare the same cases under the candidate policy. The comparison rejects
    changed fault controls, inputs, allocations or recovery requirements,
-   continuing failures, and loss of all previously correct usable subspaces.
-   It reports elapsed-cost ratios separately from correctness.
+   continuing failures, and loss of any previously correct usable subspace,
+   including one outside the initial minimum required-count list. Known wrong
+   baseline cuts are excluded. It records each lost count and reports
+   elapsed-cost ratios separately from correctness.
 4. Run a complete, previously unused seed cohort and the relevant retained
    physical cases, then check affected consumers and archives before adoption.
    A validation counterexample used to guide another fix becomes exploration

@@ -16,6 +16,102 @@ from autotqft.realization.ed_local_controls import occupation_matrix
 
 FAMILIES = ('fermion_critical', 'fermion_massive', 'fermion_edge',
             'ising_ferromagnet', 'ising_antiferromagnet', 'ising_tunneling')
+OPEN_CHAIN_FAMILIES = ('fermion_critical', 'fermion_massive',
+                       'ising_open_ordered', 'ising_open_critical')
+
+
+def translated_chain(family, sites):
+    """A fixed-coupling open chain for the public multi-size study consumer.
+
+    Unlike the small full-matrix controls below, sites are translation cells.
+    No reference spectrum, target band dimension or phase label enters the
+    physical export consumed by the solver.
+    """
+    if family not in OPEN_CHAIN_FAMILIES or type(sites) is not int or not 2 <= sites <= 20:
+        raise ValueError('Declare a named open chain with 2..20 sites.')
+    fermionic = family.startswith('fermion_')
+    kind = 'F' if fermionic else 'Q'
+    if fermionic:
+        operators = {'c': [[0, 1], [0, 0]], 'cd': [[0, 0], [1, 0]], 'n': [[0, 0], [0, 1]]}
+        terms = [('on', 3 if family == 'fermion_massive' else 2, [('n', 'a')], False),
+                 ('bond', -1, [('cd', 'a'), ('c', 'b')], True)]
+    else:
+        operators = {'X': [[0, 1], [1, 0]], 'Z': [[1, 0], [0, -1]]}
+        field = Fraction(1, 2) if family == 'ising_open_ordered' else Fraction(1)
+        terms = [('on', -field, [('X', 'a')], False),
+                 ('bond', -1, [('Z', 'a'), ('Z', 'b')], False)]
+    return {'format': 'lattice-model@v2', 'id': 'translated_open_chain_control',
+        'units': {'energy': 'E0', 'length': 'a'},
+        'lattice': {'vectors': [[1]], 'basis': [{'id': 's', 'position': [0]}]},
+        'local_spaces': {kind: {'basis': {'states': [0, 1]},
+            **({'parity': [1, -1]} if fermionic else {}),
+            'operators': {name: {'matrix': value} for name, value in operators.items()}}},
+        'assignment': {'s': kind},
+        'domains': {name: {'members': list(members), 'outside': 'omit',
+            'patterns': [{'id': 'r', 'members': {member: {'basis': 's', 'offset': [offset]}
+                for member, offset in members.items()}}]}
+            for name, members in [('on', {'a': 0}), ('bond', {'a': 0, 'b': 1})]},
+        'terms': [{'id': f't{i}', 'domain': domain, 'coefficient': _number(coefficient),
+            'operators': [[kind, op, member] for op, member in support],
+            **({'hc': True} if hc else {})}
+            for i, (domain, coefficient, support, hc) in enumerate(terms)],
+        'instance': {'shape': [sites], 'periodic': [False], 'parameters': {}}}
+
+
+def open_chain_spectrum(family, sites):
+    """Complete independent free-mode spectrum; no product-space eigensolve.
+
+    Hopping modes have epsilon_j=mu-2 cos(j pi/(L+1)). For the open Ising
+    chain, Jordan-Wigner Majoranas along X give H=i A^T T B, with diagonal
+    -h and lower subdiagonal 1. The singular values s of this real auxiliary
+    matrix give energies -sum(s)+2 sum(occupied s). Both Majorana parity
+    sectors, all particle numbers and every one of 2**L energies are retained.
+    SVD acts only on the auxiliary coupling matrix, never on the Hermitian H.
+    """
+    translated_chain(family, sites)  # Same explicit complete-denominator domain.
+    if family.startswith('fermion_'):
+        chemical = 3. if family == 'fermion_massive' else 2.
+        modes = chemical-2.*np.cos(np.arange(1, sites+1, dtype=np.float64)*np.pi/(sites+1))
+        offset = 0.
+    else:
+        field = .5 if family == 'ising_open_ordered' else 1.
+        coupling = -field*np.eye(sites, dtype=np.float64)+np.eye(sites, k=-1, dtype=np.float64)
+        singular = np.linalg.svd(coupling, compute_uv=False)
+        modes, offset = 2.*singular, -float(np.sum(singular))
+    energies = np.array([offset], dtype=np.float64)
+    for energy in modes:
+        energies = np.concatenate((energies, energies+energy))
+    energies.sort()
+    return energies
+
+
+def open_chain_scaling(family, lengths):
+    """Declared q=1 asymptotic checks with analytic Taylor remainder bounds.
+
+    The assessment still retains every q; this derivation justifies only q=1.
+    The ordered Ising doublet has exponential splitting, so no inverse-power
+    ansatz is supplied for it. Finite spectra do not establish these models.
+    """
+    lengths = tuple(lengths)
+    if not lengths:
+        raise ValueError('Declare a nonempty size series.')
+    for sites in lengths:
+        translated_chain(family, sites)
+    if family == 'ising_open_ordered':
+        return None
+    if family.startswith('fermion_'):
+        # Gap = mu-2+2(1-cos(pi/ell)); |remainder| <= pi**6/(360 ell**6) < 3/ell**6.
+        powers, amplitude, remainder = [2, 4], 3, 6
+        coordinates = [{'shape': [l], 'length': l+1} for l in lengths]
+    elif family == 'ising_open_critical':
+        # Gap = 4 sin(pi/(2 ell)); |remainder| <= pi**5/(960 ell**5) < 1/ell**5.
+        powers, amplitude, remainder = [1, 3], 1, 5
+        coordinates = [{'shape': [l], 'length': 2*l+1} for l in lengths]
+    else:
+        raise ValueError('Unknown open-chain scaling control.')
+    return {'coordinates': coordinates, 'models': [{'id': 'q1_analytic_remainder',
+        'powers': powers, 'remainder_amplitude': amplitude, 'remainder_power': remainder}],
+        'drop_smallest': [0, 1], 'minimum_points': 4}
 
 
 def _number(value):

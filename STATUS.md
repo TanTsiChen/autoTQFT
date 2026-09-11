@@ -136,9 +136,17 @@ document now passes directly into the existing authoring tools without
 retranscription; affected tests and G0/G1 pass on `06dd03cb`. All 29 principle
 versions reopen with their original checks and failures. No physical target
 submission, new general framework or numerical study is claimed.
-The [physical-parent follow-up](docs/reports/physical-parent-research-protocol-2026-09-11.md)
-now prepares the next research question from this checked continuation,
-connecting explicit physical couplings to a parent/action or alternative route.
+The [physical-parent follow-up](docs/reports/physical-parent-research-results-2026-09-11.md)
+now closes an explicit ten-state trial, projected interactions, exchange-only
+second order and fresh reviewed feedback. The specified swap becomes identity
+on the entire projected color space; under the declared dressing/band and
+excitation-algebra premises, it cannot implement the proposed inversion there.
+This stops that construction argument while retaining H10 as research material;
+its phase and other microscopic routes remain open. A separate conditional
+product control has twenty Abelian sectors versus the target's six despite
+equal total dimension, TEE and c modulo eight. All 31 principle versions reopen
+with their original checks and failures. Existing tools and the contract suffice;
+no live implementation, physical target submission or numerical study is added.
 Further numerical integration awaits the numerical session's architecture
 review; lattice proposer research and independent construction checks proceed
 through the existing interfaces.

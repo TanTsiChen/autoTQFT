@@ -666,12 +666,18 @@ The completed
    this lift and reopens all 29 principle versions. The trial's parent phase,
    other microscopic inversion implementations and target correspondence
    remain unresolved; no physical target submission is made.
-   The [physical-parent follow-up](reports/physical-parent-research-protocol-2026-09-11.md)
-   now selects a viable physical representation/action and explicit parent,
-   or another microscopic route, using this scoped experience. An enlarged
-   local space is an option, not a prescribed solution. Target-specific
-   crossed data should serve a concrete gauging construction; additional
-   categorical calculations should resolve a named physical question.
+   The [physical-parent episode](reports/physical-parent-research-results-2026-09-11.md)
+   closes `T-FULLCHAIN-PHYSICAL-PARENT`: an explicit ten-state trial has checked
+   projected interactions and exchange-only second order, but the specified
+   swap is scalar on the retained space. The conditional band/Wilson-algebra
+   obstruction stops that inversion argument; it does not exclude the trial's
+   phase or other realizations. Fresh feedback reopens all 31 versions without
+   a live code or contract change. Next advance a physical parent/action or
+   direct interacting route using this scoped experience. Repeating local
+   representation feasibility alone is insufficient. The lattice proposer
+   chooses the representation and mechanism; enlarged local spaces are not a
+   prescribed solution. Target-specific crossed data and further categorical
+   calculations should resolve a named physical construction question.
    Continue this research through existing tools while numerical receiving
    awaits the numerical session's architecture review.
    A prior phase proof is not a candidate eligibility rule.

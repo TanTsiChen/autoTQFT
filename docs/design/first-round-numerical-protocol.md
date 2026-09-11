@@ -14,7 +14,8 @@ Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#ind
 ## Inputs and ownership
 
 The numerical task contains the normalized physical model and numerical policy.
-Select `first_round` version 1 when preparing a new initial study. The lattice
+The current fixed-study adapter selects `first_round` version 1. This is an
+implementation route, not a required scientific stage for every study. The lattice
 contract gains no observables, target category, predictions or study settings.
 Category/TQFT interpretation and its conditional predictions remain available
 only to the separate comparison after numerical results freeze. Neither the
@@ -28,10 +29,14 @@ state/sector coverage, truncation and numerical errors before corresponding
 screening rules are enabled. This does not qualify a DMRG adapter. A selected DMRG
 state or a partial ED spectrum is not a complete spectrum by assertion.
 
-The optional older/manual study mode remains available for separately specified
-research. It must not be described as execution of this first-round protocol.
-An LLM can read the first-round results and write a separate interpretation;
-the worker prevents it from changing this round's instances or order.
+The older/manual study mode currently exposes synchronous dense execution;
+low-energy execution and persistent-job preparation require this fixed-study
+policy in the current adapter. There is no independent role tool for new
+measurements of retained states. These are implementation restrictions,
+examined in the [scientific workflow audit](../reports/numerical-workflow-necessity-audit-2026-09-11.md),
+not requirements of ED or of the observable estimators. An LLM can read the
+first-round results and write a separate interpretation; the worker prevents
+it from changing this round's instances or order.
 
 ## Mandatory numerical arithmetic
 

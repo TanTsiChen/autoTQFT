@@ -665,11 +665,18 @@ The [authoring qualification](docs/reports/lattice-proposer-dsh-qualification-20
 records the actual inputs, scripted repair sequence and evidence limits.
 
 The [first numerical round](docs/design/first-round-numerical-protocol.md) is
-now executable without an LLM. Its `guide` enforces size preflight, eigensystem
-quality, all spectral prefixes, parity-even onsite projections and pair
-correlations, ordinary EE/ES, size comparison and conditional TEE/modular/chiral
-prerequisites. It preserves allocation decisions, failed attempts and budget
-deferrals before the frozen target-aware handoff. Four retained small-instance
+executable as a fixed study recipe without an LLM. It combines size preflight,
+spectral probe allocation, parity-even onsite projections and pair correlations,
+ordinary EE/ES, size comparison and conditional TEE/modular/chiral prerequisites.
+Eigensystem quality remains a numerical-consumer check. The
+[scientific workflow audit](docs/reports/numerical-workflow-necessity-audit-2026-09-11.md)
+reproduces unnecessary coupling: the role's low-energy and persistent routes
+require the recipe, observation choices are bundled into it, and its order can
+stop independently feasible further experiments. These are current interface
+restrictions; their removal is not yet implemented. The audit does not invalidate
+the qualified solvers or imply a phase result. The fixed recipe preserves
+allocation decisions, failed attempts and budget deferrals before the frozen
+target-aware handoff. Four retained small-instance
 executions on the binary-cell control, edge-qubit reference and original
 honeycomb proposal compute those observations. The honeycomb spectrum allocates
 q=1 and q=2 without target input; it does not produce a phase conclusion.

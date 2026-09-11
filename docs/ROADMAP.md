@@ -590,10 +590,22 @@ The completed
    Next review its larger physical-band evidence against the exact original
    model, projection and results before scientific comparison/feedback.
    A generic scheduler or agent dispatcher is not a C milestone
-   or a prerequisite for that work. For the next automatic F study, freeze its
-   numerical policy and allocation and use the qualified fixed-study tools.
-   Complete the small existing-harness connection from C's due review time to
-   a numerical-role invocation before claiming unattended periodic review.
+   or a prerequisite for that work. The
+   [scientific workflow audit](reports/numerical-workflow-necessity-audit-2026-09-11.md)
+   puts removal of the mandatory fixed-study coupling before further numerical
+   orchestration. First let the blind numerical role choose and bind a useful
+   experiment from the Hamiltonian and prior results using the existing
+   numerical-program, solver and C owners. Low-energy solving and persistent
+   execution must not require a universal size/measurement recipe. Then expose
+   separately selected measurements on retained states and explicit declared
+   size analysis, preserving all candidate subspaces and uncertainty. Retire
+   obsolete recipe dispatch and duplicated summaries only after their actual
+   consumers and frozen outputs are covered. Do not replace them with a new
+   research manager, schema hierarchy or generic workflow engine.
+   Existing prepared jobs keep their original frozen policy and allocation.
+   After the scientific tool responsibilities are settled, connect C's due
+   review time to a numerical-role invocation in the existing harness before
+   claiming unattended periodic review.
    Retain startup and terminal checks, numerical log inspection and provider
    failures; automatic process sampling alone does not meet this obligation.
    Additional execution behavior needs qualification only when the selected

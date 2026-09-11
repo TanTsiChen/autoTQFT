@@ -138,6 +138,13 @@ including physical region ordering and fermionic grading. These modules read
 no target, add no physical-contract fields and supply no phase verdict. Their
 implementation and limits are specified in the
 [first-round protocol](design/first-round-numerical-protocol.md).
+This owner currently combines a fixed recipe with generally useful numerical
+operations. The manual role exposes dense runs, while its low-energy and
+persistent routes require that recipe; retained-state measurements have no
+independent role tool. The [workflow audit](reports/numerical-workflow-necessity-audit-2026-09-11.md)
+identifies this adapter coupling as a restriction on scientific experiment
+choice, not a dependency of the numerical algorithms. The proposed contraction
+has not yet changed the executable interfaces.
 The [numerical execution design](design/numerical-input.md#numerical-execution-and-scheduling)
 separates scientific planning, a small execution tool and solver processes.
 Long numerical jobs require compute-side ownership

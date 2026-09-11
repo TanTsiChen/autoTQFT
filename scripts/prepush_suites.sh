@@ -12,10 +12,10 @@
 # coherent commit; those tests are selected by the changed proposition, not by
 # requiring every historical candidate to keep the same digest.  The fixed
 # kernel keeps one real proposal -> N/F/R -> CR-1 vertical and the public KB
-# no-mint boundary.  Standalone object/dependent-R/CR-1 regressions and the
-# test-only legacy/debug KB candidate mechanics remain affected-semantics
-# tests: they are not repeated here after their propositions have already been
-# represented or after the public route has stopped before their mathematics.
+# no-mint boundary. Standalone object/dependent-R/CR-1 regressions remain
+# affected-semantics tests: their expensive propositions are represented here
+# by the fixed kernel. The unactivated native/debug KB candidate transaction
+# implementation and its exclusive fault-injection suite have been retired.
 # Proposal-v2 LRAT and canonicalization-integration suites likewise remain
 # affected-semantics tests until their immutable rule, writer, and product
 # consumers are activated. The SAT differential stays in this kernel because

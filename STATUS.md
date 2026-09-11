@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-10.
+Last state and structural-inventory review: 2026-09-11.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **694 executable sources / 275,517 lines**:
-143 live-core / 44,426 lines and 551 claim-scoped / 231,091 lines.
+The current source inventory is **693 executable sources / 273,101 lines**:
+143 live-core / 44,426 lines and 550 claim-scoped / 228,675 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -83,6 +83,16 @@ them with wrappers:
 | Standalone relative-coefficient-home experiment | 2 | 240 |
 | Obsolete five-mode C4 offline profiler | 1 | 1,271 |
 | Unused scalar-cost and timing diagnostics | 3 | 451 |
+| Inactive native/debug KB transaction and its exclusive test/glue | 1 | 2,416 |
+
+The [native KB cut](docs/reports/inactive-native-kb-writer-retirement-2026-09-11.md)
+preserves public no-write behavior, actual historical readers and the complete
+Ising scientific consumer. All four exact F outputs and all six pairwise
+identity decisions agree; the current public path includes independent C6.
+All 5,543 own-canon derived files remain byte-identical, including complete
+negative-assertion separation. Focused controls and frozen G0/G1 pass. The
+Ising consumer takes 94.964 s versus 114.985 s before the cut; this bounded
+observation is not a general search speedup. Its worker and watcher have ended.
 
 The [unused diagnostic cut](docs/reports/unused-theory-diagnostics-retirement-2026-09-10.md)
 removes only producers without maintained consumers and the exclusive scalar

@@ -497,7 +497,6 @@ prototype/kb_index.py,claim-scoped
 prototype/kb_ingest.py,claim-scoped
 prototype/kb_ingest_test.py,claim-scoped
 prototype/kb_legacy_writer_boundary_test.py,claim-scoped
-prototype/kb_native_ingest_boundary_test.py,claim-scoped
 prototype/kb_spine.py,claim-scoped
 prototype/kb_spine_test.py,claim-scoped
 prototype/kb_validity.py,claim-scoped

@@ -446,6 +446,13 @@ more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
 
+A test-only bypass of an unconditional no-write boundary is not a reason to
+retain an unused writer framework. Review the complete consumer cluster,
+preserve real historical readers and move any still-needed mathematical
+qualification to its current scientific owner. Compare complete outputs and
+all selected equivalence decisions; keep independent equation checks explicit
+instead of hiding them inside database preflight.
+
 Validate state as well as output during a module-to-class consolidation. A
 loop target must not become an instance attribute or overwrite an execution
 method. Controls must leave production callpoints intact after successful and

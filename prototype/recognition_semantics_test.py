@@ -14,7 +14,6 @@ import gen_sources_manifest as GSM
 import gen_verifier_report as GVR
 import ghy_online_capture as GHY_CAPTURE
 import kac_peterson as KP
-import kb_ingest as KI
 import st_intake as STI
 import verified_local_db as VLD
 import verify_db_roundtrip as RT
@@ -226,25 +225,33 @@ def main():
         make_rank_one("FR_1_NO_T")
         os.makedirs(os.path.join(fr_root, "FR_1_BROKEN"))
 
-        old_aw_dir = os.environ.get("ANYONWIKI_DIR")
-        os.environ["ANYONWIKI_DIR"] = td
-        try:
-            matcher = KI._make_twist_matcher()
-            assert matcher is not None
-            assert matcher(
-                "FR_1_UNADMITTED", tw_exact=["0"]
-            ) == RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
-            assert matcher(
-                "FR_1_BROKEN", tw_exact=["0"]
-            ) == RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
-            assert matcher(
-                "FR_1_NO_T", tw_exact=["0"]
-            ) == RJ.VERIFIED_NO_EXTERNAL_TWIST_DATA
-        finally:
-            if old_aw_dir is None:
-                os.environ.pop("ANYONWIKI_DIR", None)
-            else:
-                os.environ["ANYONWIKI_DIR"] = old_aw_dir
+        make_rank_one("FR_1_MATCH", "0")
+        make_rank_one("FR_1_MISMATCH", "0.5")
+        # Exercise the actual annex comparison consumer, not the deleted
+        # matcher of a disabled KB writer. These rows test comparison routing;
+        # they do not assert category validity or source-error authority.
+        rings = ("FR_1_UNADMITTED", "FR_1_BROKEN", "FR_1_NO_T",
+                 "FR_1_MATCH", "FR_1_MISMATCH")
+        verdicts = {"schema": "verdicts@v1", "results": {
+            ring + "__cat_1.json": {
+                "verdict": "MTC_pseudounitary", "detail": "routing control",
+                "time": 0.0, "rank": 1, "pseudo_unitary": True,
+                "unitarizability": "UNRESOLVED", "twist_h_exact": ["0"],
+                "twist_h_by_label_exact": {"1": "0"},
+                "gauss_phase_exact": "0", "central_charge_mod_8_exact": "0",
+            } for ring in rings}}
+        verdict_path = os.path.join(td, "verdicts.json")
+        with open(verdict_path, "w", encoding="utf-8") as target:
+            json.dump(verdicts, target)
+        compared = RJ.roundtrip(verdict_path, td)
+        assert set(compared) == set(verdicts["results"])
+        assert [compared[ring + "__cat_1.json"]["grade"] for ring in rings] == [
+            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED,
+            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED,
+            RJ.VERIFIED_NO_EXTERNAL_TWIST_DATA,
+            RJ.EXTERNAL_TWIST_CANDIDATE_MATCH,
+            RJ.EXTERNAL_TWIST_CANDIDATE_MISMATCH,
+        ]
 
     # Corpus-wide S/T calibration accounts for every source ring and checks
     # every S block, not merely the first block of each successfully parsed

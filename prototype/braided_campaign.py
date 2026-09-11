@@ -196,7 +196,7 @@ KB = os.path.join(REPO, "kb")
 
 def _canonical_bytes(value):
     # This is the repository's existing payload/spec identity convention
-    # (`kb_ingest._payload`, `production_specs.emit`), not a second campaign-
+    # (`production_specs.emit`), not a second campaign-
     # local serialization.
     return json.dumps(value, sort_keys=True).encode()
 

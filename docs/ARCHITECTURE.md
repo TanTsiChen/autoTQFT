@@ -665,6 +665,14 @@ Released database bytes, retained scientific artifacts, dated reports, ADRs,
 and append-only ledger events remain at their evidence boundaries. Git history
 does not replace current scientific capability, but it preserves retired
 implementations for exact historical replay when a dated claim requires it.
+
+Unavailable native/debug KB writes are not another scientific stage.
+`kb_ingest` keeps its historical grade commands and public no-category-write
+boundary, but no gate-bypassed native preflight or transaction implementation.
+Exact Ising regression uses the live scalar identity owner and one independent
+C6 batch directly. Historical payload, validity and source-universe readers
+remain separate from this disabled mutation path; see the
+[whole-consumer qualification](reports/inactive-native-kb-writer-retirement-2026-09-11.md).
 Schemas, fixtures, `kb/`, and generated data are not executable owners and
 are audited separately.
 

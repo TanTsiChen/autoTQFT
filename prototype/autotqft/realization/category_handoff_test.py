@@ -150,7 +150,7 @@ class CategoryHandoffTest(unittest.TestCase):
         with patch.object(category_handoff, "inspect_category_run", side_effect=AssertionError("no worker required")), \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("retained reads launch no backend")):
             category, selected = category_handoff.select_category(category_root=root)
-            self.assertEqual(selected, root)
+            self.assertEqual(selected, root.resolve())
             self.assertEqual(category["source_scope"], "explicit_retained_category")
             self.assertNotIn("validations", category)
             result = research_loop.run_loop(self.output("prepared-loop"), sources={"category_root": root},

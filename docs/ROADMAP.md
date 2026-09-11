@@ -569,9 +569,15 @@ The completed
    Extend the method cohort for crossovers, changing manifold dimensions and
    further scaling laws only as those numerical policies are qualified.
 6. **P1: qualify broader category-to-candidate use of accumulated research.**
-   `T-FULLCHAIN-CANDIDATE-COHORT` prepares a prospective cohort from available
-   complete verified categories, letting the lattice proposer select experience and
-   methods without a prescribed transfer formula. Review actual candidates or
+   The [construction-input receiving change](reports/category-construction-receiving-2026-09-10.md)
+   is qualified: existing original mathematical resources and scoped group maps
+   now reach new lattice tasks, while old views and the blind numerical boundary
+   remain intact. Additional matrix/metric/relation delivery stays with theory.
+   `T-FULLCHAIN-CANDIDATE-COHORT` runs the
+   [prospective two-cell cohort](reports/lattice-candidate-cohort-protocol-2026-09-10.md)
+   from complete verified conjugate V4 inputs, letting the lattice proposer select
+   experience and methods without a prescribed transfer formula. Its inputs stay
+   frozen across this interface increment. Review actual candidates or
    justified non-submissions, source fidelity, mechanisms, failures and cost.
    Keep exact and interacting routes connected. Concrete inputs and denominators
    are selected at that increment; no new-category discovery or completed larger

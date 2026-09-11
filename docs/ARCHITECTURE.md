@@ -45,7 +45,10 @@ The live Python code is under `prototype/autotqft/`:
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
-model language. Its [development input](design/category-proposal-input.md)
+model language. The evidence owner exposes original v3 construction members;
+`verification.scalar_spec` checks the complete-N fusion-label group predicate.
+The exporter supplies that bounded mathematical context without inferring a
+categorical or microscopic symmetry action. Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4
 positive-ribbon profiles: historical strict sign data, or exact fourth-root
@@ -64,8 +67,14 @@ input boundary only; numerical algorithms and agent access controls remain
 separate. Its dependency is the public lattice interpreter, with no theory or
 numerical-reference imports.
 `lattice_task` prepares read-only research inputs through the public exporter.
+It stages the advertised original construction members through the public
+artifact reader and maps them to flat task resources. The optional resource
+index points to the category view for typed structures; it carries no second
+copy of those data and no scientific authority. Provenance-only implementation
+references grant no source access. Shared historical proposal reopening
+preserves original view bytes while accepting absent additive enrichment.
 `lattice_program` owns scoped draft authoring, definition checks, frozen
-proposal versions and proposer decisions through the existing DSH worker.
+proposal versions and lattice proposer decisions through the existing DSH worker.
 It calls public lattice/proposal consumers and
 imports no numerical reference or private theory implementation. Its DSH
 manifest lives under `integrations/dsh/programs/lattice-proposal`; the worker

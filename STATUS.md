@@ -356,18 +356,16 @@ physical TQFT identification unresolved.
 The reusable [category input exporter](docs/design/category-proposal-input.md)
 now consumes the public retained-result reader independently of those two
 record IDs. JSON and Markdown preserve complete N/F/R, construction
-parameters, candidate origin, scoped identity and evidence references.
-Physical interpretation remains explicitly unassessed by this generic view;
-the qualified pointed interpretation is a separate consumer. Real strict
-pointed, nontrivial-associator quadratic and braided-TY inputs exercise the
-boundary. Historical v2 and current v3 records also export without changing
-their original bytes or starting a native process. Complete matrix, F-only
-and external-native input adapters remain open. The open proposer below has
-bounded qualification; general proposal quality is still a research question.
-All 10 focused export tests
-pass, including protection against output inside the evidence root. The
-[integration record](docs/reports/full-chain-integration-2026-09-08.md) states
-the checked scope alongside the ordinary G0/G1 gate.
+parameters, candidate origin, scoped identity and evidence references. The
+[construction-input receiving change](docs/reports/category-construction-receiving-2026-09-10.md)
+at `fdd4760e` also exposes checked V4 fusion-label coordinates and automatically
+stages original v3 construction resources for the lattice proposer. Current v3
+reads require no constructor or native process; v2 preserves its historical
+constructor replay. Older proposal views still reopen without changing their
+bytes. All 102 affected tests, the actual historical/paginated consumers and frozen
+ordinary G0/G1 pass. Physical interpretation remains a separate consumer. Complete matrix,
+F-only and external-native input adapters, additional structure/metric witnesses
+and broader lattice proposal quality remain open.
 
 The [P0/A handoff](docs/reports/category-program-proposal-handoff-2026-09-08.md)
 now connects an actual finite-symmetry category-agent run to a prepared lattice

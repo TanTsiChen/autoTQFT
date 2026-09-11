@@ -512,7 +512,7 @@ views carry the full category input; the exporter does not perform a physical TQ
 interpretation or eigensolve. See the
 [input boundary](design/category-proposal-input.md) for scope and next consumers.
 
-The focused test generates three small complete categories through the real
+The focused test generates small complete categories through the real
 writer/verifier, so it requires the configured native exact runtime:
 
 ```sh
@@ -764,7 +764,12 @@ must be reviewed before use with real credentials.
 Use an existing supported retained category to prepare a fresh research input
 directory. This calls the public category exporter and snapshots the full data,
 brief, optional interpretation, and the existing lattice specification/schema
-and authoring worksheet. It does not start category search or a numerical study.
+and authoring worksheet. For retained v3 input it also stages original category
+and construction artifacts. `construction-context.json` lists their actual task
+resource names and points to the typed group data/checks in `category.json`.
+Implementation provenance remains a reference, not accessible source code.
+Historical v2 exposes its availability limit without fabricating these files.
+Task preparation does not start category search or a numerical study.
 
 ```sh
 export PYTHONPATH=prototype

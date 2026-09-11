@@ -701,10 +701,11 @@ their prior match consumers were already absent. The original schemas,
 source records, complete A1 evidence and scientific references remain. A
 recorded A1 implementation inventory is validated as historical data and its
 declared bytes are authenticated at the producing commit, not against today's
-filename list. Explicit same-snapshot attempt replay still checks its complete
-run binding; ordinary completed-release reading uses historical authentication.
-These distinct checks share the existing campaign reader, without a second
-archive layer.
+filename list. Both completed-run and completed-release entrypoints use the
+same historical authentication and whole-family mathematical replay. The
+retired producer's current-HEAD snapshot assembly and attempt-only read path
+are removed; this does not change whole-ring attempt-resume rules elsewhere.
+The existing reader remains the only owner, without a second archive layer.
 A selected theorem match must join the actual current complete endpoint and
 all source/convention hypotheses; an old approval document is not that join.
 The [retirement review](reports/a1-decision-producer-retirement-2026-09-09.md)

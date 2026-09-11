@@ -32,36 +32,6 @@ REPLAY_CHECKS = {
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
-_IMPLEMENTATION_FILES = (
-    "prototype/symmetry_a1_s1.py",
-    "prototype/symmetry_a1_s1_campaign.py",
-    "prototype/campaigns/symmetry_a1_s1_release_v1.json",
-    "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
-    "prototype/canonical_identity.py",
-    "prototype/category_l0_canon.py",
-    "prototype/db_schema.py",
-    "prototype/kb_identity_v2.py",
-    "prototype/spine_origin.py",
-    "prototype/identity_domain_registry.py",
-    "prototype/identity_domain_registry_proposal.json",
-    "prototype/jl/symmetry_a1_s1_generate.jl",
-    "prototype/jl/symmetry_a1_s1_replay.jl",
-    "prototype/jl/symmetry_a1_s1_spine_identity.jl",
-    "prototype/jl/src/A1WZW.jl",
-    "prototype/jl/src/CanonicalGaugeLattice.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/GaugeClasses.jl",
-    "prototype/jl/src/IdentityDomainRegistry.jl",
-    "prototype/jl/src/Spine.jl",
-    "prototype/jl/src/Verify.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/CoefficientFields.jl",
-    "prototype/jl/Project.toml",
-    "prototype/jl/Manifest.toml",
-    "rings/category_l0_multfree_ranks_1_7_release_v1.json",
-    "rings/category_l0_canon_v1.json",
-    *("rings/rings_rank%d.json" % rank for rank in range(1, 8)),
-)
 
 
 def _sha256(raw):
@@ -110,49 +80,6 @@ def _require_source_blind_environment(environment=None):
         raise ValueError(
             "A1 S1 campaign sees forbidden blind inputs: " +
             ", ".join(present))
-
-
-def _repo_file(repo, relative):
-    path = os.path.realpath(os.path.join(repo, *relative.split("/")))
-    root = os.path.realpath(repo)
-    if os.path.commonpath([root, path]) != root or not os.path.isfile(path):
-        raise ValueError("A1 S1 implementation file is unavailable")
-    return path
-
-
-def _implementation_binding(repo):
-    rows = []
-    for relative in sorted(_IMPLEMENTATION_FILES):
-        with open(_repo_file(repo, relative), "rb") as handle:
-            raw = handle.read()
-        committed = _git(repo, "show", "HEAD:" + relative)
-        if committed != raw:
-            raise ValueError(
-                "A1 S1 implementation differs from committed HEAD")
-        rows.append({"file": relative, "sha256": _sha256(raw)})
-    return {
-        "files": rows,
-        "file_set_sha256": _sha256(CI.canonical_bytes(rows)),
-    }
-
-
-def _require_clean_snapshot(repo):
-    if _git(
-            repo, "status", "--porcelain=v1", "--untracked-files=all"):
-        raise ValueError("A1 S1 campaign requires a clean repository snapshot")
-    snapshot = _git(repo, "rev-parse", "HEAD").decode("ascii").strip()
-    if len(snapshot) != 40:
-        raise ValueError("A1 S1 campaign snapshot is not a full Git identity")
-    return snapshot
-
-
-def _outside_repository(path, repo):
-    output = os.path.realpath(os.path.abspath(path))
-    root = os.path.realpath(os.path.abspath(repo))
-    if output == root or os.path.commonpath([root, output]) == root:
-        raise ValueError(
-            "A1 S1 campaign evidence must live outside the repository")
-    return output
 
 
 def _validate_run(run, *, expected_implementation_files=None):
@@ -231,8 +158,8 @@ def _validate_run(run, *, expected_implementation_files=None):
         raise ValueError("A1 S1 campaign implementation file set differs")
     # A completed record declares its historical byte inventory, not today's
     # dependency set. Reading it is not a fresh proof of dependency closure.
-    # New attempts still bind every current file; exact run equality controls
-    # resume/replay, and historical authentication checks the recorded commit.
+    # Historical authentication checks the recorded commit. These readers
+    # neither create new attempts nor apply attempt-resume pins to results.
     CI.canonical_bytes(run)
     return run
 
@@ -248,34 +175,6 @@ def _validate_historical_implementation(repo, run):
             raise ValueError(
                 "A1 S1 historical implementation binding differs")
     return run["implementation"]
-
-
-def _run_document(repo, snapshot, manifest, manifest_raw):
-    implementation = _implementation_binding(repo)
-    levels = [point["level"] for point in manifest["parameter_points"]]
-    document = {
-        "schema": RUN_SCHEMA,
-        "code_snapshot": snapshot,
-        "family_manifest": {
-            "file": MANIFEST_RELATIVE,
-            "sha256": _sha256(manifest_raw),
-        },
-        "construction_ruleset": A1.RULESET,
-        "parameter_points": [
-            {"level": level} for level in levels],
-        "member_artifacts": [
-            "members/level-%04d/artifact.json" % level
-            for level in levels],
-        "implementation": implementation,
-        "environment_contract": {
-            "external_source_input_used": False,
-            "prior_product_kb_input_used": False,
-            "operational_time_is_scientific_boundary": False,
-            "operational_memory_is_scientific_boundary": False,
-        },
-    }
-    return _validate_run(
-        document, expected_implementation_files=_IMPLEMENTATION_FILES)
 
 
 def _identity_path(level, name):
@@ -405,27 +304,25 @@ def load_evidence(root, *, fresh_validate_members=True):
 
 
 def validate_campaign(manifest_path, output_root, *, repo=REPO):
-    """Freshly replay a persisted run from its clean matching snapshot."""
+    """Replay complete recorded results, checking their historical source bytes.
+
+    The current mathematics must reproduce the whole family. The producing
+    commit, not today's HEAD or worktree cleanliness, binds the old record.
+    This is not an attempt-resume API or a historical-data writer.
+    """
     _require_source_blind_environment()
-    snapshot = _require_clean_snapshot(repo)
-    output_root = _outside_repository(output_root, repo)
     run, artifacts, persisted = load_evidence(
         output_root, fresh_validate_members=False)
-    if run["code_snapshot"] != snapshot:
-        raise ValueError("A1 S1 campaign replay uses a different snapshot")
+    _validate_historical_implementation(repo, run)
     manifest, manifest_raw = _exact_json_file(
         manifest_path,
         "A1 S1 family manifest",
         require_canonical=False)
     A1.validate_manifest(manifest)
-    expected_manifest_path = _repo_file(repo, MANIFEST_RELATIVE)
     if (
-            os.path.realpath(manifest_path) != expected_manifest_path or
-            _git(repo, "show", "HEAD:" + MANIFEST_RELATIVE) != manifest_raw):
-        raise ValueError("A1 S1 campaign manifest is not committed at HEAD")
-    expected_run = _run_document(repo, snapshot, manifest, manifest_raw)
-    if run != expected_run:
-        raise ValueError("A1 S1 campaign run binding is stale")
+            run["family_manifest"]["file"] != MANIFEST_RELATIVE or
+            run["family_manifest"]["sha256"] != _sha256(manifest_raw)):
+        raise ValueError("A1 S1 recorded manifest binding is stale")
     family_replay = A1.build_family_replay(
         manifest, artifacts, repo=repo)
     if family_replay != persisted["family_replay"]:
@@ -435,25 +332,8 @@ def validate_campaign(manifest_path, output_root, *, repo=REPO):
 
 def validate_promoted_release(*, repo=REPO):
     """Freshly replay the committed release with the current exact code."""
-    _require_source_blind_environment()
-    root = os.path.join(repo, *RELEASE_ROOT_RELATIVE.split("/"))
-    run, artifacts, persisted = load_evidence(
-        root, fresh_validate_members=False)
-    _validate_historical_implementation(repo, run)
-    manifest, manifest_raw = _exact_json_file(
-        os.path.join(repo, *MANIFEST_RELATIVE.split("/")),
-        "committed A1 S1 family manifest",
-        require_canonical=False)
-    A1.validate_manifest(manifest)
-    if (
-            run["family_manifest"]["file"] != MANIFEST_RELATIVE or
-            run["family_manifest"]["sha256"] != _sha256(manifest_raw)):
-        raise ValueError("promoted A1 S1 release manifest binding is stale")
-    replayed = A1.build_family_replay(
-        manifest, artifacts, repo=repo)
-    if replayed != persisted["family_replay"]:
-        raise ValueError("promoted A1 S1 release did not freshly replay")
-    return persisted
+    return validate_campaign(os.path.join(repo, *MANIFEST_RELATIVE.split("/")),
+        os.path.join(repo, *RELEASE_ROOT_RELATIVE.split("/")), repo=repo)
 
 
 def main(arguments=None):

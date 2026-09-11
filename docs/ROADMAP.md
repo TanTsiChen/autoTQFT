@@ -278,13 +278,16 @@ acceptance need not wait for exhaustive source-ideal coverage: validate every
 original predicate on the proposed source, and keep coverage certificates
 separate. Failure of an uncertified proposed reduction cannot exclude the
 whole original branch. The selected quadratic now supplies two complete source
-artifacts with strict write/reopen and adverse qualification. Next integrate
-the checked image/subfield proposal into the existing completion path without
-adding a second solver or weakening the supported Z13/Z15 claims. Qualify the
-public source boundary and coefficient representation before launching one
-complete F construction and independent category verification. Source-orbit
-deduplication must precede any redundant second construction; two source roots
-are not two category identities. Original-row coverage certification remains
+artifacts with strict write/reopen and adverse qualification. The public
+completion input now reuses the existing code-free coordinate format, with
+complete small-category and adverse controls. The selected actual source-
+coordinate export and source-coefficient preflight also pass; one full F
+construction is running. Next qualify the complete F alphabet's arithmetic
+before independent verification; source-only coordinates are not that input.
+Do not copy the laboratory solver into a second live framework. Both Z17 inputs
+have the same full source orbit and an explicit `x -> -x` map, so construct only
+one representative. That source relation alone does not prove category identity.
+Original-row coverage certification remains
 parked unfinished, separate from this positive-source path. The diagnostic
 source artifacts are not complete categories or an unsaturated LLM question.
 Specify allowed proposal coordinates, the deterministic baseline and the full

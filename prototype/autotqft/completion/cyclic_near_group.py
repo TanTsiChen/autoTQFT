@@ -50,16 +50,30 @@ def validate_generation(source_raw, spec_raw, generation):
     return source
 
 
-def complete(source_path, output_path, *, coefficient_arithmetic="relative_field", environment=None):
-    """Run one complete constructor; process failure remains operational."""
+def complete(source_path, output_path, *, coefficient_arithmetic="relative_field",
+             coefficient_home_raw=None, environment=None):
+    """Construct with optional untrusted exact coordinates, never saved solver state.
+
+    The native owner checks the proposed field, every source image and every
+    source equation. The coordinate format is shared with exact verification;
+    it changes neither the source contract nor the complete N/F obligation.
+    """
     if coefficient_arithmetic not in {"qqbar", "relative_field"}:
         raise ValueError("unsupported exact coefficient arithmetic")
+    arguments = [source_path, output_path, coefficient_arithmetic]
+    input_options = {"stdin": subprocess.DEVNULL}
+    if coefficient_home_raw is not None:
+        if coefficient_arithmetic != "relative_field" or not isinstance(coefficient_home_raw, bytes):
+            raise ValueError("coefficient coordinates require exact bytes and relative-field arithmetic")
+        CI.loads_canonical_document(coefficient_home_raw)
+        arguments.append("--coefficient-coordinates-stdin")
+        input_options = {"input": coefficient_home_raw}
     environment = scrub_source_blind(os.environ if environment is None else environment)
     runtime = JuliaProcessRuntime.from_environment(environment)
     completed = subprocess.run(runtime.command(
         PROTOTYPE / "jl" / "cyclic_near_group_cuntz_category_generate.jl",
-        source_path, output_path, coefficient_arithmetic),
-        cwd=PROTOTYPE.parent, env=environment, stdin=subprocess.DEVNULL,
+        *arguments),
+        cwd=PROTOTYPE.parent, env=environment, **input_options,
         stdout=subprocess.PIPE, stderr=None, check=False)
     if completed.returncode != 0:
         raise RuntimeError("cyclic constructor did not return; no category verdict follows")

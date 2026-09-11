@@ -18,9 +18,21 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.backends.julia_process import JuliaProcessRuntime
+from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import cyclic_near_group as EVIDENCE, exact_json as CI, files as FILES
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
+
+
+class CompletionCoordinatesTest(unittest.TestCase):
+    def test_noncanonical_or_wrong_arithmetic_refuses_before_launch(self):
+        with patch.object(COMPLETION.subprocess, "run", side_effect=AssertionError("unexpected process")):
+            for raw in (b"", b"[]", b'{"fields":[],"fields":[]}', b'{ "fields":[]}', {}):
+                with self.subTest(raw=raw), self.assertRaises(ValueError):
+                    COMPLETION.complete("source", "output", coefficient_home_raw=raw)
+            with self.assertRaises(ValueError):
+                COMPLETION.complete("source", "output", coefficient_arithmetic="qqbar",
+                                    coefficient_home_raw=b'{"fields":[],"values":[]}')
 
 
 class CyclicFusionStructureTest(unittest.TestCase):
@@ -128,6 +140,39 @@ for (name, invs, p) in [("primary",primary,1), ("pulled",pulled,1),
         "automorphism_denominator"=>orbit.automorphism_denominator,
         "orbit_size"=>orbit.orbit_size)
     for (suffix,value) in [("source",document),("orbit",encoded)]
+        open(joinpath(output,name*"."*suffix*".json"),"w") do io
+            print(io,Verify.SpecIO.canonical_json(value))
+        end
+    end
+    name=="pulled" && continue
+    home=A.validate_exact_invariant_artifact(document;
+        coefficient_arithmetic=:relative_field).coefficient_home
+    wire=Verify.CoefficientFields.coefficient_home_coordinates(home;
+        encode_scalar=Verify.Exact.serialize_qqbar)
+    open(joinpath(output,name*".coordinates.json"),"w") do io
+        print(io,Verify.SpecIO.canonical_json(wire))
+    end
+    name=="primary" || continue
+    reopened=Verify.CoefficientFields.coefficient_home_from_coordinates(wire;
+        decode_scalar=Verify.SpecIO.rebuild_exact,
+        progress=(args...;kwargs...)->error("coordinate observer failure"))
+    @assert Verify.CoefficientFields.coefficient_home_coordinates(reopened;
+        encode_scalar=Verify.Exact.serialize_qqbar)==wire
+    @assert A.validate_exact_invariant_artifact(document;
+        coefficient_arithmetic=:relative_field,proposed_coefficient_home=reopened,
+        progress=e->error("source observer failure")).document==document
+    changed=copy(invs.b);changed[2]+=1
+    bad=A.encode_exact_invariant_artifact(merge(invs,(b=changed,));
+        pairing_parameter=p,ansatz_key="bad-source",producer_kind="exact_solver",
+        producer_ruleset="matching-coordinate-mutation-control")
+    coordinates=copy(home.val2field)
+    coordinates[changed[2]]=home.val2field[invs.b[2]]+1
+    coordinates[conj(changed[2])]=home.val2field[conj(invs.b[2])]+1
+    proposed=Verify.CoefficientFields.CoefficientHome(home.route,home.field,
+        home.embedding_root,coordinates,nothing)
+    bad_wire=Verify.CoefficientFields.coefficient_home_coordinates(proposed;
+        encode_scalar=Verify.Exact.serialize_qqbar)
+    for (suffix,value) in [("bad-source",bad),("bad-coordinates",bad_wire)]
         open(joinpath(output,name*"."*suffix*".json"),"w") do io
             print(io,Verify.SpecIO.canonical_json(value))
         end
@@ -254,6 +299,12 @@ def main():
         assert tuple(len(spec[key]) for key in ("N", "F", "R")) == (
             (5, 5, 0) if name == "trivial" else (19, 263, 0))
         generation = CI.loads_canonical_document((root / name / "generation.json").read_bytes())
+        coordinate_raw = (root / (name + ".coordinates.json")).read_bytes()
+        transported = root / (name + ".coordinate-spec.json")
+        proposed_generation = COMPLETION.complete(root / (name + ".source.json"), transported,
+            coefficient_home_raw=coordinate_raw, environment=env)
+        assert transported.read_bytes() == spec_raw and proposed_generation == generation
+        assert (root / (name + ".coordinates.json")).read_bytes() == coordinate_raw
         generation["general_matrix_pentagon_verifier_executed"] = True
         must_fail(lambda: EVIDENCE.COMPLETION.validate_generation(
             (root / name / "source.json").read_bytes(), spec_raw, generation))
@@ -320,6 +371,40 @@ def main():
         assert before == {p.relative_to(root / name): p.read_bytes()
                           for p in (root / name).rglob("*") if p.is_file()}
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
+    coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
+    for mode in ("unknown-key", "missing-images", "wrong-field", "wrong-image", "bad-source"):
+        changed = copy.deepcopy(coordinates)
+        source_path = root / "primary.source.json"
+        if mode == "unknown-key":
+            changed["accepted"] = True
+        elif mode == "missing-images":
+            changed["values"] = []
+        elif mode == "wrong-field":
+            changed["fields"][0]["root"] = {"rat": [0, 1]}
+        elif mode == "wrong-image":
+            first, second = next((i,j) for i in range(len(changed["values"]))
+                for j in range(i+1,len(changed["values"]))
+                if changed["values"][i][1] != changed["values"][j][1])
+            changed["values"][first][1] = changed["values"][second][1]
+        else:
+            source_path = root / "primary.bad-source.json"
+            changed = CI.loads_canonical_document((root / "primary.bad-coordinates.json").read_bytes())
+        rejected = root / (mode + ".must-not-exist.json")
+        failures = []
+        actual_run = subprocess.run
+        def capture_failure(*arguments, **options):
+            options["stderr"] = subprocess.PIPE
+            result = actual_run(*arguments, **options)
+            failures.append(result.stderr)
+            return result
+        with patch.object(COMPLETION.subprocess, "run", side_effect=capture_failure):
+            must_fail(lambda: COMPLETION.complete(source_path, rejected,
+                coefficient_home_raw=CI.canonical_bytes(changed), environment=env))
+        FILES.write_bytes_new(root / (mode + ".stderr.log"), b"".join(failures))
+        if mode == "bad-source":
+            assert b"FOURIER" in b"".join(failures)
+        assert not rejected.exists()
+    print("COMPLETE_COORDINATE_TRANSPORT_AND_SOURCE_REFUSAL_PASS", flush=True)
     subprocess.run(JuliaProcessRuntime.from_environment(env).command(
         "-e", COMPLETENESS_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
         root / "primary" / "spec.json"), env=env, check=True)

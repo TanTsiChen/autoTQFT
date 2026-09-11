@@ -81,8 +81,12 @@ def _exercise_historical_run():
     rejects(lambda: CAMPAIGN._validate_run(
         run, expected_implementation_files=(*recorded, "future/control.py")),
         "historical inventory reused as a current attempt")
-    with patch.object(CAMPAIGN, "_IMPLEMENTATION_FILES", (
-            "future/unrelated-control.py",)):
+    actual_git = CAMPAIGN._git
+    def historical_only(repo, *arguments):
+        assert arguments[0] not in ("status", "rev-parse")
+        assert not any("HEAD" in argument for argument in arguments)
+        return actual_git(repo, *arguments)
+    with patch.object(CAMPAIGN, "_git", side_effect=historical_only):
         assert CAMPAIGN.load_evidence(
             root, fresh_validate_members=False)[0] == run
         CAMPAIGN._validate_historical_implementation(repo, run)
@@ -317,6 +321,22 @@ def main():
         CI.canonical_bytes(value) for value in artifacts]
     assert released["family_replay"] == family
     assert released["checks"] == CAMPAIGN.REPLAY_CHECKS
+    # Exercise both reader entries against the complete result computed above,
+    # not a fabricated positive or a second identical mathematical execution.
+    def completed_family(manifest, supplied, *, repo):
+        assert manifest == campaign_manifest and supplied == artifacts
+        assert repo == os.path.dirname(HERE)
+        return family
+    with patch.object(A1, "build_family_replay", side_effect=completed_family) as replay:
+        assert CAMPAIGN.validate_campaign(MANIFEST_PATH, release_root) == released
+        assert CAMPAIGN.validate_promoted_release() == released
+        assert replay.call_count == 2
+        with tempfile.TemporaryDirectory(prefix="a1-wrong-manifest-") as temporary:
+            wrong_manifest = Path(temporary) / "manifest.json"
+            wrong_manifest.write_bytes(campaign_manifest_raw + b" ")
+            rejects(lambda: CAMPAIGN.validate_campaign(wrong_manifest, release_root),
+                    "changed historical manifest", "manifest binding")
+            assert replay.call_count == 2
 
     # The fixed writer is retired. Read its complete retained output without
     # algebra, and corrupt only a disposable copy to exercise the same guards.

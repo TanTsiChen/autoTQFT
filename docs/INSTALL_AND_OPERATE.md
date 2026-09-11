@@ -332,11 +332,30 @@ fusion-only proposal, after full source/context/path checks:
 ```
 
 The optional `relative_field` argument applies to the full source equations
-as well as compiler coefficients; it reuses only the field constructed in
-that invocation. Omitting it retains ordinary QQBar arithmetic. The Julia
-source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
+as well as compiler coefficients; it reuses only the field constructed or
+exactly reconstructed in that invocation. Omitting it retains ordinary QQBar
+arithmetic. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
 option, with complete source validation on every call. Neither option is a
 resume mode or permission to accept an unchecked category.
+
+For a complete source with already proposed field coordinates, the constructor
+accepts the same code-free coordinate format described below:
+
+```sh
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
+  --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/cyclic_near_group_cuntz_category_generate.jl \
+  EXACT-INVARIANTS.json COMPLETE-NF.json relative_field \
+  --coefficient-coordinates-stdin < SOURCE-COORDINATES.json
+```
+
+The public `autotqft.completion.cyclic_near_group.complete` API accepts these
+canonical bytes as `coefficient_home_raw`. Every use checks the field embedding,
+all actual source/conjugate images and every original source equation before
+complete Cuntz/F construction. The source and generation formats are unchanged;
+coordinates are an optional arithmetic proposal, not a cached validation or
+partial-state resume. Keep that proposal with local experiment inputs when
+measuring or reproducing arithmetic cost.
 
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:
@@ -363,8 +382,8 @@ validity assertion.
 
 This optional route avoids rediscovering a supplied field and its coordinates;
 it does not skip field/embedding, coefficient/conjugate or category checks.
-The existing receipt stores and binds the original coordinate bytes. Bad
-arithmetic proposals remain operational nonresults. Reopen uses those retained
+The verifier's existing receipt stores and binds the original coordinate bytes.
+Bad arithmetic proposals remain operational nonresults. Reopen uses those retained
 bytes without algebra or today's source, as before. Exporting coordinates or
 reading an old native log does not produce a new closed-object receipt.
 

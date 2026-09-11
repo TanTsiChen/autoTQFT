@@ -22,16 +22,20 @@ using .CyclicNearGroupCuntzCategory
 using .CyclicNearGroupInvariantArtifact
 using .ScientificExactVerifierProgress
 
-length(ARGS) in (2, 3) || error(
+length(ARGS) in (2, 3, 4) || error(
     "usage: cyclic_near_group_cuntz_category_generate.jl " *
     "(Z3+3-primary|Z3+3-conjugate|EXACT-INVARIANTS.json) OUTPUT.json " *
-    "[qqbar|relative_field]")
+    "[qqbar|relative_field [--coefficient-coordinates-stdin]]")
 
 source_argument = ARGS[1]
 output = abspath(ARGS[2])
-coefficient_arithmetic = length(ARGS) == 3 ? Symbol(ARGS[3]) : :qqbar
+coefficient_arithmetic = length(ARGS) >= 3 ? Symbol(ARGS[3]) : :qqbar
 coefficient_arithmetic in (:qqbar, :relative_field) ||
     error("unsupported exact coefficient arithmetic")
+coordinate_input = length(ARGS) == 4
+coordinate_input && (ARGS[4] != "--coefficient-coordinates-stdin" ||
+    coefficient_arithmetic != :relative_field) &&
+    error("coefficient coordinate input requires relative-field arithmetic")
 (ispath(output) || islink(output)) &&
     error("cyclic near-group output must be fresh")
 isdir(dirname(output)) || error("cyclic near-group output parent is absent")
@@ -65,8 +69,24 @@ else
     source_path = abspath(source_argument)
     isfile(source_path) && !islink(source_path) ||
         error("exact invariant source must be a regular file")
+    proposed_home = if coordinate_input
+        CyclicNearGroupCuntzCategory._run_progress_stage(
+                progress, "CYCLIC_PROPOSED_COEFFICIENT_HOME", 1) do
+            started = time_ns()
+            observe = (phase, kind, id, ordinal, count, state; message="") ->
+                CyclicNearGroupCuntzCategory._emit_progress(progress, phase, state,
+                    state == "STARTED" ? ordinal-1 : ordinal, count, started;
+                    coordinate=(kind, id, message))
+            Verify.CoefficientFields.coefficient_home_from_coordinates(
+                Verify.SpecIO.parse_exact_json(read(stdin, String));
+                decode_scalar=Verify.SpecIO.rebuild_exact, progress=observe)
+        end
+    else
+        nothing
+    end
     constructed = construct_category_from_exact_invariant_artifact(
-        source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+        source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+        proposed_coefficient_home=proposed_home)
     source_artifact_id = constructed.document["artifact_id"]
     source_artifact_raw = Vector{UInt8}(
         codeunits(Verify.SpecIO.canonical_json(constructed.document)))

@@ -52,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **691 executable sources / 272,369 lines**:
-143 live-core / 44,519 lines and 548 claim-scoped / 227,850 lines.
+The current source inventory is **691 executable sources / 272,388 lines**:
+143 live-core / 44,553 lines and 548 claim-scoped / 227,835 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -119,6 +119,7 @@ them with wrappers:
 | [Inactive native/debug KB transaction and its exclusive test/glue](docs/reports/inactive-native-kb-writer-retirement-2026-09-11.md) | 1 | 2,416 |
 | [Obsolete fixed sixteen-ring braided launcher and report producer](docs/reports/fixed-braided-campaign-retirement-2026-09-11.md) | 0 | 386 |
 | Inactive fixed product-intake generator/validator and exclusive test | 2 | 617 |
+| A1 obsolete current-snapshot assembly and duplicate completed-result reader | 0 | 100 |
 
 The [inactive product-intake cut](docs/reports/inactive-product-intake-retirement-2026-09-11.md)
 removes a whole unused startup contract without a replacement wrapper. All 115
@@ -128,6 +129,17 @@ rank-one F/R solve/independent replay pass before and after. Product activation
 remains blocked; based-ring coverage is not category coverage. Final frozen
 G0/G1 passes in 282.69 seconds, peak RSS 2,896,232,448 B, zero swaps. Both
 qualification workers and their passive watchers have ended.
+
+The [source-coordinate input and A1 reader increment](docs/reports/source-coordinate-input-and-a1-reader-contraction-2026-09-11.md)
+reuses the existing arithmetic-data format in public completion. Three complete
+cyclic controls preserve all N/F and generation bytes; false coordinates and
+false sources reject. Public complete-consumer and G0/G1 checks pass. The A1
+cut removes current-HEAD assembly from completed-result reading while retaining
+historical-source authentication and whole-family mathematics. Before/after
+complete A1, affected cross-path and combined G0/G1 controls pass. The
+qualification workers/watchers have ended; original result bytes are unchanged.
+The 100-line cut and 119-line input/test addition give a net 19-line increase,
+not overall repository contraction or completion of P1-R.
 
 The linked comparisons retain complete current consumers, independent checks
 and unchanged historical bytes, including all 48 cyclic slots, ten complete
@@ -971,10 +983,19 @@ All workers and passive watchers for this experiment have ended; incomplete
 baselines remain nonterminal and provide no complete-path speedup ratio.
 These are complete source inputs, not N/F categories, source coverage or
 novelty. The field proposal is checked, not trusted or stored as acceptance
-authority. It is not yet integrated into the public Python/native completion
-path; main's odd-target solver still supports only Z13/Z15. Next qualify that
-bounded integration, complete F and independent verification. Exhaustive
-source coverage stays separate; no model allocation follows from known roots.
+authority. Public Python/native completion now accepts that existing optional
+coordinate format, with complete small-source qualification; main's odd-target
+solver still supports only Z13/Z15. The two actual Z17 inputs are in one source
+orbit, directly related by `x -> -x`; this is not yet a category-identity claim.
+The complete arithmetic-input export and Cuntz source-coefficient preflight
+pass all 297 checks in 490.50 seconds, peak RSS 7,294,959,616 B, zero swaps.
+The exported source field has degree 128; adding the selected square root of
+delta gives a degree-256 Cuntz field, with all 55 source coefficients checked.
+Its worker/watcher have ended. One representative's full F construction now
+runs from the qualified public-input snapshot with one passive watcher.
+Derived rho coefficients, complete F and independent verification remain
+unclosed; no automatic large verification follows from source-only coordinates.
+Exhaustive source coverage stays separate; no model allocation follows from known roots.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

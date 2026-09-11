@@ -82,7 +82,14 @@ def reopen_proposal(run, revision, category_root):
         if record[field] != binding(files[name]) or proposal[name.split(".")[0]]["binding"] != binding(files[name]):
             raise ValueError("Proposal source/model binding differs.")
     category = json.loads(inputs["category.json"])
-    if (category != export_category_input(category_root) or proposal["category_input"] != category or
+    current_category = export_category_input(category_root)
+    if "construction_context" not in category:
+        # Historical tasks predate these additive development-view fields.
+        # Preserve their original bytes and still compare all original data.
+        current_category.pop("construction_context", None)
+        current_category.get("presentation_summary", {}).pop("completeness", None)
+        current_category.get("read_boundary", {}).pop("construction", None)
+    if (category != current_category or proposal["category_input"] != category or
             proposal["research_input_binding"] != binding(raw_manifest)):
         raise ValueError("Proposal target does not match the reopened category and task.")
     research = record.get("research", [])

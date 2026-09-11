@@ -1,7 +1,7 @@
 # Category input for realization proposals
 
 This increment makes complete retained category data available to a human or
-LLM lattice proposer without depending on the two selected records in the
+lattice proposer without depending on the two selected records in the
 [pointed target walkthrough](examples/pointed-target-study.md). It implements
 the first handoff in the [realization design](realization-protocol.md), using
 the existing theory evidence owner. The output layout is a development view,
@@ -17,10 +17,12 @@ name, selected target, proposal method or two-record allowlist is used by the
 exporter. The reader's existing domain restrictions still apply.
 
 The call checks recorded complete-presentation, proof and identity joins. It
-does not execute a new independent verifier. Missing or changed evidence
+does not execute a fresh category verifier. Missing or changed evidence
 causes the read to fail; it never produces a negative category verdict or a
 partial successful export. The original retained root is read-only; the CLI
 rejects output inside it, including through a directory symlink.
+For v3 it reads recorded construction bytes; historical v2 retains its original
+constructor replay. `read_boundary.construction` makes this difference explicit.
 
 The exported JSON contains:
 
@@ -31,8 +33,9 @@ The exported JSON contains:
 | `source_candidate` | Full original candidate, preserving method labels and declared origin. |
 | `source_parameter` | Full exact construction parameter; no reduction to a family name. |
 | `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
-| `presentation_summary` | Rank, ordered labels, unit and stored coordinate counts for quick inspection. Counts include stored coordinates, not omitted strict-unit entries. |
+| `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
+| `construction_context` | A small subject-bound index: checked V4 fusion-label coordinates when applicable, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
 The JSON view embeds the three category input documents losslessly. The
@@ -43,15 +46,79 @@ retained root to resolve the proof, identity and construction artifacts: the
 export is not a standalone evidence archive. Larger data may later need an
 indexed, reference-based view when an actual consumer demonstrates that need.
 
-## Proposed construction-information handoff
+## Construction information through existing owners
 
-This section is an interface proposal for review, not implemented output or a
-new category acceptance profile. Extend the existing public readers,
-`export_category_input`, and `prepare_lattice_task`. The category proposer and
-the lattice proposer remain separate roles. Theory owns mathematical data and
-its scoped checks; full-chain integration assembles the lattice proposer task.
+`finite_symmetry.inspect_retained_result` now includes `construction_artifacts`:
+v3 references to the recorded stratum, ruleset, proposal origin and construction,
+plus the ruleset's implementation-component references as `provenance_only`.
+The latter are not advertised as archived executable files. Historical v2
+returns `not_retained_in_v2` with no reconstructed artifact catalogue.
 
-### Information requested from theory
+`finite_symmetry.read_retained_artifact(retained_root, reference)` reads an
+original v3 member by its existing scientific-artifact reference. It supports
+the terminal record, its named artifacts and recorded proposal sidecars; caller
+references never supply filesystem paths. Membership, exact bytes and schema
+are checked without a constructor or native process. Reopen/inspect still owns
+qualification of the complete result: the byte reader alone proves no category
+or construction theorem. Unretained references fail without a current-source
+fallback. This is not a recursive archive of every reference nested in a proof
+or ruleset, and completed evidence is never changed.
+
+The exporter adds one small `construction_context` index to the development
+view. Its `subject` is the existing complete-presentation reference;
+`recorded_construction` is the inspector's catalogue. `relations` remains empty:
+source materialization is not a center, equivalence or lattice-realization
+proof. A `structures` entry currently has kind `finite_abelian_group`, role
+`fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
+
+For rank-four V4 fusion, the exporter chooses coordinates from presentation
+order and calls `verification.scalar_spec.check_finite_abelian_fusion_labels`.
+The checker requires a unit-preserving bijection to the componentwise modular
+group and exactly its complete N, including omitted zeros. Sparse accounting
+examines every product without allocating a dense rank-cubed tensor. The inline
+development check records its predicate, actual presentation reference, exact
+group/map data, outcome and product count; it is not a newly registered receipt.
+Consumers may rerun this cheap predicate but must not treat an arbitrary
+supplied `passed` field as qualified evidence.
+
+The coordinates are not a canonical identity or an asserted match to the
+constructor's generators. Original parameters and complete F/R stay intact;
+the same fusion group may have a nontrivial associator. A group-map failure
+leaves this enrichment absent, not the category invalid. An empty structure
+list means this bounded exporter supplied no applicable entry, not that the
+category has no useful structure. TY's noninvertible object is not forced into
+an all-label group, and no tensor-auto-equivalence or microscopic action follows.
+
+`prepare_lattice_task` automatically stages the original v3 terminal, its
+named artifacts and the four recorded construction members through that public
+reader. Each is an ordinary bound reference resource. A small optional
+`construction-context.json` maps their roles and original references to actual
+flat task resource names. It points to `category.json` for the typed structures
+and mathematical checks; it does not duplicate those data or create another
+scientific schema. Existing paginated reads expose every staged byte. Other
+nested references, including implementation provenance, remain explicitly
+outside this readable-resource index. There is no recursive filesystem or
+current-source fallback. Missing advertised bytes or resource-name collisions
+fail before the task is written.
+
+Historical v2 does not receive a fabricated construction-resource index.
+Older prepared tasks without construction enrichment still reopen: the shared
+handoff compares all their original category fields against the public reader
+without demanding the three newly added view fields. Their stored category,
+source, model and input bindings are preserved. Present enrichment is checked
+against the current public view, not silently dropped.
+
+No construction information belongs in the physical-only or blind numerical
+input, including through indirect references. Matrix N/F, metric recipes,
+additional group roles and construction relations retain their own future
+qualification and public-reader scopes.
+
+## Additional construction inputs and scoped relations
+
+The first scalar delivery preserves these broader requirements. They are not
+claims that matrix data, metrics or construction relations are already exported.
+Theory owns mathematical witnesses and public readers; full-chain owns task
+assembly. The category proposer and lattice proposer remain separate roles.
 
 | Information | Required delivery when available | Consumer purpose |
 | --- | --- | --- |
@@ -61,8 +128,8 @@ its scoped checks; full-chain integration assembles the lattice proposer task.
 | Physical-structure witnesses | Available positive fusion-space metrics, compatible F/R isometry checks, supplied duality/pivotal/ribbon structure and exact mappings to this presentation. | Supply premises to the separately owned physical interpretation. A positive pentagon result does not automatically check a metric or a chosen ribbon structure. |
 | Construction relations | Existing exact data and scoped checks for a center, extension, stacking, gauging, condensation, or equivalence relation, including its actual input and output objects. | Let the lattice proposer investigate a construction with explicit premises. A source-to-N/F materialization record is not a target-to-lattice realization theorem. |
 
-The immediate requirement is to export existing information faithfully and
-report availability. It does not require finding a metric, center, cocycle,
+Extend the handoff by exporting available information faithfully and reporting
+its scope. It does not require finding a metric, center, cocycle,
 condensable algebra or equivalence for every category. Absence means no such
 data was supplied; a failed supplied witness does not prove that another
 witness cannot exist. Speculative construction ideas remain research notes
@@ -76,124 +143,34 @@ Bind the witness and its original check to the exact presentation, including
 its basis. Reusing a scoped result requires its recorded premises; exporting
 it must not launch a fresh source replay or silently upgrade its authority.
 
-### Minimal output arrangement
+A construction group, a fusion-label group, a subgroup of invertible objects,
+a grading and a categorical action are different roles, with different maps
+and predicates. None implicitly specifies a microscopic symmetry. Keep each
+available construction lineage and its exact parameters; where its labels or
+gauge differ from the current presentation, supply the intervening map when
+known. Additional structures from category-lane search or external imports
+use the same handoff, without selecting lineages by a desired physical outcome.
 
-Keep the existing `category.json`, separate `interpretation.json` and ordinary
-task resource mechanism. Add an optional `construction-context.json` reference
-resource when a selected route can supply it. Its proposed small index has:
+For the implemented all-label group role, the exact condition is
+`N[a,b,c] = 1` when the coordinate of c is the componentwise modular sum of
+those of a and b, and zero otherwise. It applies to every coefficient and
+requires a unit-preserving bijection. A subgroup or grading cannot inherit
+this predicate. Additional relation kinds need a concrete scientific use and
+qualification; there is no universal registry or implicit passed status.
 
-- `subject`: the existing reference to the exact complete presentation;
-- `structures`: typed mathematical data with source and check references; and
-- `relations`: references to existing construction/equivalence claims or
-  scoped derivations, preserving their own subjects and outcomes.
+A subsequent fusion-only input uses its own qualified public reader and is
+explicitly assigned a construction-input role. A unitary fusion category A can
+inform a string-net construction with bulk excitations Z(A); equivalence to a
+specified target braided category is a separate obligation. See
+[Hu, Geer and Wu](https://arxiv.org/abs/1502.03433). Do not fabricate braiding or
+finite-symmetry parameters to fit the scalar exporter.
 
-Use the existing `scientific-artifact-reference@v1` fields and artifact
-readers; do not invent a second digest, receipt or scientific-authority system.
-Larger data remains in referenced resources. The prepared task must include
-the referenced bytes it advertises as readable, with exact dependency links
-and the existing pagination. A checksum or successful read proves neither a
-construction identity nor a physical interpretation. A readable summary is
-generated from the same data and displays the role, map and check scope.
-Checks bind the exact structure/witness data and presentation separately from
-the index that lists their reports, avoiding circular evidence references.
-
-References to constructor rules and current presentation data must remain
-separate: a constructor may define a different gauge or label order. Supply
-the intervening map when one is known. Keep multiple construction lineages
-with their own mappings and evidence, rather than selecting one by family
-name or scientific outcome. Additional structures discovered after category
-lane search or external import use the same handoff.
-
-The following is a proposed structure entry for the existing V4 quadratic
-example. Reference values are abbreviated; this is not a valid emitted
-artifact or a claim that a new check has been registered.
-
-```json
-{
-  "kind": "finite_abelian_group",
-  "role": "fusion_labels",
-  "data": {
-    "cyclic_orders": [2, 2],
-    "label_coordinates": {
-      "0": [0, 0],
-      "e1": [1, 0],
-      "e2": [0, 1],
-      "e12": [1, 1]
-    }
-  },
-  "sources": ["<original-parameter-reference>", "<construction-reference>"],
-  "checks": []
-}
-```
-
-For this first proposed kind/role, `cyclic_orders` defines componentwise
-addition modulo the positive integer orders. The coordinate map must be a
-bijection from all presentation labels onto that finite group, send the unit
-to zero, and satisfy every complete fusion coefficient:
-
-```text
-N[a,b,c] = 1 if coordinate(c) = coordinate(a) + coordinate(b), else 0.
-```
-
-The exact original p/q parameters and complete F/R remain in their existing
-artifacts. The group entry alone does not certify a particular associator or
-braiding. Empty `checks` supplies no qualification. A different role, such as
-a subgroup of invertible objects or a grading, needs its own precise map and
-predicate; it cannot inherit the all-label condition above. Unknown kinds
-remain uninterpreted references until their consumer is implemented.
-
-### Public reading and scientific boundaries
-
-Theory should expose two bounded read operations through the existing owner:
-inspect a retained result and its available construction/structure references,
-then read a referenced artifact from that recorded result or an explicitly
-supplied, subject-bound supplement. Reuse the public inspector and the
-recorded-execution artifact access already present where possible. These
-operations must not run a constructor, verifier, source replay or LLM, and
-must not require downstream code to import private theory algorithms.
-
-Missing advertised bytes are a handoff error. Optional material not supplied
-does not invalidate the category. New supplementary results may be retained
-separately with exact subject references; do not add files to an immutable
-historical result whose reader binds its original inventory. Generated
-research programs remain under the existing execution/adoption boundary.
-
-The complete scalar braided route is the first delivery. A subsequent matrix
-or fusion-only delivery uses its own qualified public reader and preserves
-its actual proof scope; it must not fabricate finite-symmetry parameters or
-braiding to fit the current exporter. In particular, a unitary fusion category
-A may inform a string-net construction whose bulk excitations form Z(A).
-It does not thereby supply the target braided category or an equivalence to
-it; those are additional output and correspondence obligations. See
-[Hu, Geer and Wu](https://arxiv.org/abs/1502.03433).
-
-`tqft_interpretation` continues to own applicable conditional predictions,
-including dimensions, modular data, genus counts and entropy constants. The
-theory delivery supplies its mathematical premises instead of a duplicate
-prediction engine. Available physical-structure checks and derived predictions
-have distinct scopes. No construction supplement imposes a microscopic symmetry,
-an exactly soluble parent, a lattice geometry or a numerical allocation.
-Fusion-space metrics do not themselves specify physical onsite Hilbert spaces;
-that microscopic choice belongs to the lattice proposer.
-Construction data and target predictions remain outside the physical lattice
-contract and the blind numerical task, including its indirect references.
-
-### First delivery and acceptance checks
-
-First expose the already retained scalar construction artifacts and qualify
-the V4 group-to-label entry above. Next expose any existing exact matrix basis
-and metric witnesses through their actual theory owner; consume a completed
-fusion-only input as a construction input only when its task and checks are
-defined. Additional relation kinds follow an actual scientific use, not an
-up-front universal registry.
-
-Receiving checks must cover original-byte preservation, complete readable
-dependencies, label/gauge changes, a deliberately wrong group map, absent
-optional material, missing advertised artifacts, wrong-subject checks,
-fusion-only versus braided scope, and denial of access from numerical roles.
-An export/reopen control forbids native computation. Mathematical qualification
-checks the specific relation being added; it does not repeat complete category
-verification merely to transport already retained evidence.
+Physical-structure witnesses supply premises to `tqft_interpretation`, which
+owns conditional predictions. Fusion-space metrics do not specify microscopic
+onsite Hilbert spaces. New supplements preserve their exact subjects and remain
+separate from immutable completed category evidence. Generated programs retain
+the existing execution and adoption boundary. No supplement dictates an exact
+parent, a lattice geometry, a numerical allocation or a physical outcome.
 
 ## Category evidence is not yet a physical target
 

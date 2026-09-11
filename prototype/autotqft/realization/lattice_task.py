@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 
 from autotqft.realization.category_input import export_category_input
+from autotqft.evidence.finite_symmetry import read_retained_artifact
 from autotqft.lattice.expressions import load
 
 
@@ -205,6 +206,21 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if not files["brief.md"][1].decode("utf-8").strip():
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
+    context = category.get("construction_context")
+    if context and context["recorded_construction"]["availability"] == "retained_v3":
+        references = {**category["retained_result"]["body"]["artifacts"],
+                      **context["recorded_construction"]["references"],
+                      "result": category["retained_result_reference"]}
+        readable = []
+        for role, ref in references.items():
+            name = "retained-" + role + ".json"
+            selected.append((name, "reference", read_retained_artifact(category_root, ref)))
+            readable.append({"role": role, "reference": ref, "resource": name})
+        selected.append(("construction-context.json", "reference", json_text({
+            "subject": context["subject"], "category_resource": "category.json",
+            "resources": readable,
+            "scope": "Original retained members listed here are readable task resources. Typed structures and their checks remain in category.json. Other nested references, including implementation provenance, are not advertised as readable; this index grants no scientific authority.",
+        }).encode("utf-8")))
     if literature_access is not None:
         selected.append(("research-policy.json", "research_policy",
                          json_text({"literature_access": literature_access}).encode()))

@@ -77,11 +77,17 @@ _RECEIPT_FILE = "VERIFICATION_RECEIPT.json"
 _VERIFIER_KERNEL_FILE = "VERIFICATION_KERNEL.json"
 _IDENTITY_KERNEL_FILE = "IDENTITY_KERNEL.json"
 RESULT_FILE = "RESULT.json"
-_FILES = {
-    _SOURCE_CANDIDATE_FILE, _SOURCE_PARAMETER_FILE, _REQUEST_FILE,
-    _BUNDLE_FILE, _SPEC_FILE, _RECEIPT_FILE, _VERIFIER_KERNEL_FILE,
-    _IDENTITY_KERNEL_FILE, RESULT_FILE,
+_ARTIFACT_FILES = {
+    "source_candidate": _SOURCE_CANDIDATE_FILE,
+    "source_parameter": _SOURCE_PARAMETER_FILE,
+    "solver_request": _REQUEST_FILE,
+    "proposal_bundle": _BUNDLE_FILE,
+    "complete_presentation": _SPEC_FILE,
+    "verification_receipt": _RECEIPT_FILE,
+    "verification_kernel": _VERIFIER_KERNEL_FILE,
+    "identity_kernel": _IDENTITY_KERNEL_FILE,
 }
+_FILES = set(_ARTIFACT_FILES.values()) | {RESULT_FILE}
 
 _PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 _PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
@@ -786,7 +792,94 @@ def inspect_retained_result(output_directory, reopened):
         "complete_presentation_reference": _copy_exact(spec_reference),
         "result": _copy_exact(result),
         "result_reference": _copy_exact(result_reference),
+        "construction_artifacts": _construction_artifacts(output, result),
     }
+
+
+def _read_retained_artifact(output, result, reference):
+    """Resolve only recorded members; a reference never supplies a path."""
+    try:
+        REFERENCE.validate(reference)
+        if result["schema"] != SCHEMA:
+            _reject("construction-artifact reading requires retained v3; no legacy replay")
+        named = {ref["artifact_id"]: (ref, _ARTIFACT_FILES[role])
+                 for role, ref in result["body"]["artifacts"].items()}
+        named[result["result_id"]] = (_reference(
+            result["result_id"], result["schema"], CI.canonical_bytes(result)), RESULT_FILE)
+        artifact_id = reference["artifact_id"]
+        if artifact_id in named:
+            expected, filename = named[artifact_id]
+            if reference != expected:
+                _reject("retained artifact reference changed")
+        else:
+            inventory = {row["artifact_id"]: row
+                         for row in result["body"]["proposal_artifact_inventory"]}
+            row = inventory[artifact_id]
+            if any(reference[key] != row[key] for key in ("sha256", "byte_count")):
+                _reject("retained artifact inventory binding changed")
+            filename = _sidecars(result)[artifact_id]
+        document, raw = _read_exact(output / filename, "retained artifact")
+        # The complete-presentation reference carries its mathematical profile,
+        # while its JSON document uses spec@v3. Preserve both existing types.
+        document_schema = (SPEC.SCHEMA if artifact_id == result["body"]["artifacts"][
+            "complete_presentation"]["artifact_id"] else reference["artifact_schema"])
+        if (document.get("schema") != document_schema or
+                _reference(artifact_id, reference["artifact_schema"], raw) != reference):
+            _reject("retained artifact bytes or schema changed")
+        return document, raw
+    except FiniteSymmetryVerifiedCategoryRejected:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise FiniteSymmetryVerifiedCategoryRejected(
+            "artifact is not an available recorded member") from exc
+
+
+def read_retained_artifact(output_directory, reference):
+    """Read exact recorded v3 bytes, without constructors or native computation.
+
+    Use reopen/inspect first for category qualification. This operation checks
+    membership and byte bindings only, not category validity or a new theorem.
+    References nested in rulesets are not automatically archived dependencies.
+    Historical v2 is unsupported here; its existing reader is unchanged.
+    """
+    output = Path(output_directory).absolute()
+    result, _raw = _read_exact(output / RESULT_FILE, "stored finite-symmetry result")
+    validate_document(result)
+    _topology(output, result)
+    return _read_retained_artifact(output, result, reference)[1]
+
+
+def _construction_artifacts(output, result):
+    if result["schema"] == LEGACY_SCHEMA:
+        return {"availability": "not_retained_in_v2", "references": {},
+                "provenance_only": []}
+    try:
+        def read(reference):
+            return _read_retained_artifact(output, result, reference)[0]
+
+        artifacts = result["body"]["artifacts"]
+        request, bundle = (read(artifacts[role])
+                           for role in ("solver_request", "proposal_bundle"))
+        origin_id, = bundle["body"]["proposals"][0]["origin_ids"]
+        origin, raw = _read_exact(output / _sidecars(result)[origin_id], "retained origin")
+        origin_reference = _reference(origin_id, COMPLETION_CONTRACT.ORIGIN_SCHEMA, raw)
+        construction, = origin["body"]["producer_artifacts"]
+        references = dict(stratum=request["body"]["input_artifacts"][2],
+                          ruleset=request["body"]["input_artifacts"][3],
+                          origin=origin_reference, construction=construction)
+        records = {role: read(ref) for role, ref in references.items()}
+        # These source references are provenance, not promises that the task or
+        # retained result contains executable source files. Never open them.
+        provenance = records["ruleset"]["body"].get("components", [])
+        for component in provenance:
+            REFERENCE.validate(component["artifact"])
+        return {"availability": "retained_v3", "references": _copy_exact(references),
+                "provenance_only": _copy_exact(provenance)}
+    except FiniteSymmetryVerifiedCategoryRejected:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise FiniteSymmetryVerifiedCategoryRejected(
+            "retained construction references are invalid") from exc
 
 
 def _fresh_target(path, repo):

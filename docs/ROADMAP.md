@@ -92,14 +92,14 @@ enumeration closure.
    and subsequent noncyclic preflights do not admit model allocation.
    Do not build another campaign or solver framework to bypass that gap.
 
-   In parallel, qualify the measured Z17 rho-product optimization on all
-   actual rho images and literal T terms, complete cyclic/noncyclic outputs,
-   corrupted coordinates/conjugates and affected public consumers. Keep
-   one formula owner and process-local arithmetic reuse, with every original
-   support, occurrence and exact image check. The running frozen full
-   constructor is unchanged. Complete F arithmetic must be qualified before
-   its ordinary full verifier; source-only coordinates are insufficient.
-   A bounded operator gain is not a whole-category speedup.
+   The measured Z17 rho-product and shared-equality changes now pass all
+   actual rho images, derived checks and literal T terms, complete
+   cyclic/noncyclic outputs, adverse coordinates/conjugates and affected
+   public consumers. Keep this completed qualification; no further
+   operator-only experiment is queued for this change. The running frozen
+   full constructor is unchanged. Complete F arithmetic must be qualified
+   before its ordinary full verifier; source-only coordinates are insufficient. A bounded
+   operator gain is not a whole-category speedup.
 
    Keep the already qualified source quotient/basis, orthonormal word-span
    and row-local pentagon-prefix reductions. Every arithmetic proposal still
@@ -246,13 +246,14 @@ correctness, completeness and safe memory growth remain prerequisites.
 The broader-input Z2 x Z8 endpoint is complete, including both exact-arithmetic
 repairs, general verification and retained public reads. Return scientific
 selection to the open matched proposal question and continue whole-consumer
-P1-R. In parallel, close the bounded actual Z17 rho comparison; the bridge's
-reuse of shared exact image equality is qualified on complete outputs and
-affected consumers. Its derived-coefficient replay cost is separate
-from T-image product reuse; neither stage may skip exact checks. A successful
-single-coefficient comparison is not whole-operator qualification. Do not
-restart a full constructor merely to test another local arithmetic change.
-The running original remains frozen.
+P1-R. The bounded actual Z17 rho comparison also closes, including every
+derived image, literal T term and complete serialized operator. Preserve it
+alongside complete-output and affected-consumer qualification. Its
+derived-coefficient replay cost remains separate from T-image product reuse;
+neither stage skips exact checks. Do not restart a full constructor merely
+to test another local arithmetic change. The running original remains frozen;
+its complete F arithmetic and ordinary full verification remain separate
+obligations, not inputs to proposal admission or repository contraction.
 
 Positive source acceptance checks every original predicate and need not wait
 for exhaustive source-ideal coverage. Conversely, proposed reduction failures

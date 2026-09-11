@@ -87,9 +87,37 @@ The original complete Z17 constructor remains unchanged. The superseded bounded
 rho experiment is stopped after all 34 images and 317 of 391 derived checks:
 4,656.83 seconds, peak RSS 9,019,834,368 B, exit 130. No completed rho artifact
 or literal-term comparison follows from it. Logs remain unchanged and its
-worker/watcher ended. A fresh fixed-copy run now checks the full 34 images,
-every derived image and all 14,739 literal T occurrences with both improvements.
-It uses no partial rho state as a resume unit.
+worker/watcher ended. The fresh fixed-copy comparison below uses both
+improvements and no partial rho state as a resume unit.
+
+## Complete actual Z17 operator comparison
+
+The unchanged diagnostic on `qualification-06` completes all 34 rho images
+in 1,377.40 seconds and every one of 391 derived exact-image checks in
+332.88 seconds. The timed combined call, including its setup, takes 1,711.59
+seconds. A separate literal original-order formula then agrees on all
+14,739 T occurrences and all seventeen complete T-term dictionaries, without
+calling the regrouped coefficient formula or using its product cache.
+
+All 34 images serialize successfully: 34,391 terms and 357 distinct exact
+values. The 2,753,675-byte `z17-rho-06.json` has SHA-256
+`f36866e4a0a922a06e82e746fa51a981aa01f8de4552a321b577b0990a654fac`.
+The full diagnostic, including literal comparison and serialization, takes
+2,205.28 seconds, peak RSS 11,122,606,080 B, zero swaps, exit zero. The worker
+and passive watcher have ended. Source and coordinate digests still match
+the original unchanged inputs; all 691 executable files on current main
+equal this fixed copy. A read-only structural check confirms all image-term
+keys are unique, every coefficient index is in range and all 357 values occur.
+That read is not an independent arithmetic implementation.
+
+This closes the actual whole-operator qualification, not complete Z17 F
+construction, category verification or a matched full-pipeline speed ratio.
+The artifact explicitly records `complete_F_constructed=false` and
+`category_verified=false`; it is not a retained category or a new resume
+format. The original full constructor remains frozen and active. The stopped
+older diagnostic did not finish all derived checks, so its interrupted time
+is not used as a completed baseline. No extra full constructor is launched
+solely to repeat this arithmetic comparison.
 
 ## Complete Z2 x Z8 endpoint follow-up
 
@@ -150,9 +178,24 @@ entries. Both inputs have 18,290 nonzero F coordinates in total; their complete
 272-by-272 rho associator has 8,704 nonzeros and 32 per column. These matching
 counts do not prove identical support positions or intermediate cancellations.
 They do rule out a larger declared equation denominator or total input support
-as the explanation for this cost difference. Field presentation, coefficient
-arithmetic and intermediate cancellations are the next measured boundary;
-predicate count is not an elapsed-time percentage or ETA.
+as the explanation for this cost difference. The completed exact F alphabets
+do differ materially:
+
+| Complete input | Distinct F values | Maximum value degree | Maximum integer minimal-polynomial coefficient bits |
+| --- | ---: | ---: | ---: |
+| Z4 x Z4 | 28 | 8 | 17 |
+| Z2 x Z8 | 208 | 32 | 69 |
+
+Eight Z4 x Z4 values have degree 8; 128 Z2 x Z8 values have degree 32. Their
+qualified degree-8 and degree-32 homes are therefore degree-minimal for these
+literal presentations: a number field over Q containing a degree-32 value cannot
+have smaller degree. This says nothing about a changed gauge or an equivalent
+presentation. The stored minimal-polynomial heights are not measurements of
+every intermediate coefficient or an isolated explanation of the timing ratio.
+The next justified performance comparison concerns representation, arithmetic
+and intermediate cancellation on one fixed complete workload, not a speculative
+smaller field for unchanged values. Predicate count is not a time percentage
+or ETA.
 
 The new matched model question remains open, bounded 1B remains complete, and
 this ten-line cut does not close whole-repository P1-R.

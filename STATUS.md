@@ -793,8 +793,9 @@ small-family reconstruction bottleneck is established by that call count.
 **Current boundary:** bounded 1B producer retirement and the selected M3
 developer-release qualification are complete; **1A's new matched model question
 and whole-repository P1-R remain open**. Completed endpoints below are not
-restart targets. Z17 construction and its bounded rho-cost experiment remain
-independent of new proposal admission and repository work.
+restart targets. The bounded actual Z17 rho comparison is complete; its
+original full constructor remains independent of new proposal admission and
+repository work.
 The Z2 x Z8 full-input experiment exposed an old exact-equality/identifier
 confusion in compact Cuntz range checking, plus an implicit-unit lookup issue
 in the matrix verifier. Both are locally repaired without skipping equations;
@@ -894,6 +895,12 @@ Source solutions, source-orbit counts and complete category counts are distinct.
   or demonstrated whole-path speedup. One pairing and all three Gauss phases
   of Z3 x Z6 also yield constant rows in proposed systems. These completed
   diagnostics admit no model slots and are not queued for longer reruns.
+  A complete Z3 x Z3 finite-base preflight checks 18 labelled pairings under
+  48 automorphisms and all six representative phase systems. The surviving
+  three-variable quotient reduces to a square-free quartic with four real
+  root proposals; all 258 original/conjugate/norm inputs replay. This is not
+  four complete categories, source-coverage certification or a new model
+  opportunity. Both bounded checks have ended; their details are in the ledger.
 
 #### Active Z17 boundary
 
@@ -913,15 +920,17 @@ complete F alphabet or authorize automatic large verification.
 
 One representative's frozen complete constructor targets **341 N / 118,101 F /
 no R**, with one passive watcher. It is in derived rho-image propagation.
-The repeated phase/b products are the selected measured hotspot; the new
-bounded comparison retains all rho images, literal T terms, conjugates and
-derived image checks. The first optimized run returns all 34 images in
-1,356.97 seconds, then is stopped after 317 of 391 expensive derived checks
-after a shared equality alternative passes focused controls. Its logs remain;
-it is not a completed operator comparison. A fresh fixed-copy run combines both
-changes and retains the entire comparison. Complete cyclic/noncyclic
-differentials qualify the product change; no running constructor is hot-patched
-and no whole-path speedup or category verdict follows. See the
+The completed fixed-copy comparison retains all 34 rho images, all 391 derived
+exact-image checks and all 14,739 original literal T occurrences. The rho and
+derived-check stages take 1,711.59 seconds; the full diagnostic, including the
+literal comparison and serialization, takes 2,205.28 seconds, peak RSS
+11,122,606,080 B, zero swaps. The retained operator has 34,391 terms and 357
+distinct exact values. Every executable source equals current main; original
+source/coordinate bytes are unchanged. Its worker and watcher have ended.
+The earlier 317/391 interrupted diagnostic remains nonterminal; no partial
+operator state was resumed. Complete cyclic/noncyclic differentials qualify
+the product change. No running constructor is hot-patched, and no whole-path
+speedup or category verdict follows. See the
 [current qualification](docs/reports/rho-phase-products-and-z2z8-source-qualification-2026-09-11.md),
 [source input](docs/reports/source-coordinate-input-and-a1-reader-contraction-2026-09-11.md),
 [norm reuse](docs/reports/cyclic-norm-rowspace-reuse-2026-09-11.md) and
@@ -934,8 +943,9 @@ in 0.59 seconds versus 190.56 seconds through the former reconstruction;
 false values still reject. Complete construction preserves all four actual
 Z2 x Z8 output files; the whole public-consumer and ordinary-gate checks pass.
 Current-main retained V4, Z4 x Z4 and Z15 reads preserve every original file
-without processes. The qualification worker and watcher have ended. The
-separate whole-rho comparison is still running; no whole-Z17 speedup follows.
+without processes. Qualification and the separate whole-rho comparison are
+complete; only the original full Z17 constructor remains active. Source-only
+coordinates still do not qualify full-F arithmetic or its large verifier.
 
 #### Retained performance decisions
 

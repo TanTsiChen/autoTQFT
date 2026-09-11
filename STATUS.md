@@ -126,6 +126,11 @@ rephasing and wrong-metric controls support those scoped results; fresh feedback
 retains all nine claims. The public continuation reopens 27 principle versions
 with their original checks and failures. No microscopic Hamiltonian is
 submitted; physical completion and general research yield remain open.
+The [microscopic construction follow-up](docs/reports/microscopic-construction-protocol-2026-09-11.md)
+is being prepared from that unchanged category and reviewed continuation.
+Further numerical integration awaits the numerical session's architecture
+review; lattice proposer research and independent construction checks proceed
+through the existing interfaces.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

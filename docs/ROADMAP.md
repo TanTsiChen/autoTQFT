@@ -543,7 +543,12 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **P0 receiving: minimal C complete; next qualified D/F evidence.**
+5. **Numerical receiving: qualified baseline; await owner review.**
+   The numerical session is reviewing its complete planning, execution, solver
+   and analysis architecture for redundant or ambiguous responsibilities.
+   Defer further numerical receiving until that review closes; continue the
+   lattice proposer construction research in item 6 meanwhile. Existing
+   qualified interfaces and completed evidence remain available.
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -656,6 +661,11 @@ The completed
    pursued, next address an explicit physical parent with onsite inversion or
    the target-specific crossed data needed for a concrete gauging construction.
    Further categorical calculations should serve that physical question.
+   The [microscopic construction episode](reports/microscopic-construction-protocol-2026-09-11.md)
+   now selects this missing physical step, using the unchanged category and
+   all 27 checked or explicitly unreviewed principle versions. The lattice
+   proposer chooses its route; independent checks and fresh feedback close
+   the episode without depending on numerical architecture changes.
    A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without

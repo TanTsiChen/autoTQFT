@@ -6,6 +6,7 @@ class NumericalMock extends LlmAdapter {
   frozenProbe = false
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
+    if (this.step > 50) throw new Error('Scripted numerical guide did not make progress')
     const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })

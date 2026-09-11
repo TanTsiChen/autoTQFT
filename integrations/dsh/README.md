@@ -182,6 +182,14 @@ there is no automatic weaker fallback. Account selection, model overrides and
 backup-account order stay local; see the
 [operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 
+Role tools return structured results and own explicit resource pagination.
+The launcher discards inherited `NODE_PATH` so another checkout's bundle cannot
+override the one explicitly installed for the run. The bundle disables generic
+spill previews, which can break JSON and point to scratch files that isolated
+scientific roles cannot read. Later context compaction still applies; initial
+delivery does not establish model retention or understanding. This changes
+delivery, not the retained scientific result or its authority.
+
 Known limit: a rank-16 stacking validation (the Deligne product of the V4
 root with itself) takes about thirteen minutes, most of it in the identity
 kernel's automorphism census; give it an identity budget above that (the

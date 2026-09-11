@@ -259,6 +259,10 @@ function main(): number {
     AUTOTQFT_DSH_PROFILE: profile, AUTOTQFT_WORKSPACE: workspace, AUTOTQFT_TMUX_SESSION: tmuxSessionName(),
     AUTOTQFT_POLICY_MODE: args.mode === 'web' ? 'ask' : 'deny',
   }
+  // DSH resolves installation packages before profile packages. A package
+  // manager's inherited NODE_PATH can otherwise select another checkout's
+  // bundle even though this profile explicitly installs the current one.
+  delete env.NODE_PATH
   if (lattice) env.AUTOTQFT_LATTICE_TASK = resolve(args.latticeTask)
   else delete env.AUTOTQFT_LATTICE_TASK
   if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)

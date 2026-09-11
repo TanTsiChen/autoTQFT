@@ -26,7 +26,7 @@ function required(name: string): string {
   return value
 }
 
-function launch(label: string, patch: string, extra: string[] = [], latticeTask?: string, projectDefaults = false) {
+function launch(label: string, patch: string, extra: string[] = [], latticeTask?: string, projectDefaults = false, environment: NodeJS.ProcessEnv = {}) {
   const python = required('AUTOTQFT_PYTHON')
   const work = required('AUTOTQFT_WORK')
   required('AUTOTQFT_DSH_BIN')
@@ -38,7 +38,7 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
     ...projectDefaults ? [] : ['--model', 'mock', '--effort', ''],
     '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', '--s1-task'] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
     '--dsh-patch', join(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
-  ], { env: { ...process.env, AUTOTQFT_PYTHON: python,
+  ], { env: { ...process.env, ...environment, AUTOTQFT_PYTHON: python,
     ...projectDefaults ? { AUTOTQFT_DSH_MODEL: undefined, AUTOTQFT_DSH_EFFORT: undefined } : {},
   }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
   const workerAlive = spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()
@@ -128,6 +128,16 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=1,memory_bytes=${partia
       expect(complete.numerical_study.execution.collection.sha256).toMatch(/^[0-9a-f]{64}$/)
       expect(complete.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed', 'computed'])
       expect(complete.numerical_study.analysis.resource).toBe('analysis.json')
+      if (partial) {
+        const events = readFileSync(join(root, 'collect/session/session.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line))
+        const calls = new Set(events.filter(e => e.type === 'tool/call' && e.data.name === 'autotqft_numerical_study_guide').map(e => e.data.callId))
+        const delivered = events.filter(e => e.type === 'tool/result' && calls.has(e.data.message.source.callId))
+          .flatMap(e => e.data.message.content).flatMap(b => b.content ?? []).filter(b => b.type === 'text').map(b => b.text)
+        // The real guide exceeds the generic host's former spill threshold.
+        // Its complete JSON must reach the scripted model to finish analysis.
+        expect(delivered.some(text => Buffer.byteLength(text) > 50000)).toBe(true)
+        for (const text of delivered) expect(() => JSON.parse(text)).not.toThrow()
+      }
       expect(readFileSync(join(jobRoot, 'started.json'))).toEqual(started)
       expect(readFileSync(join(jobRoot, 'result.json'))).toEqual(result)
       expect(readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))).toEqual(producer)
@@ -459,6 +469,23 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(readFileSync(join(refused.runRoot, 'session/session.jsonl'), 'utf8')).toContain('UNSUPPORTED_REASONING_EFFORT')
       expect(refused.workerAlive).toBe('')
     } finally { cleanup(refused.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('loads the selected bundle despite an ambient module path from another checkout', () => {
+    const modules = mkdtempSync(join(tmpdir(), 'autotqft-shadow-modules-'))
+    const shadow = join(modules, '@autotqft/dsh-bundle')
+    mkdirSync(shadow, { recursive: true })
+    writeFileSync(join(shadow, 'package.json'), JSON.stringify({ name: '@autotqft/dsh-bundle', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
+    // Selecting this shadow bundle must fail before inference.
+    writeFileSync(join(shadow, 'cordis.patch.yml'), 'invalid: bundle patch must be a list\n')
+    try {
+      const run = launch('module-isolation', 'mock-llm.patch.yml', [], undefined, true, { NODE_PATH: modules })
+      try {
+        expect(run.status, run.stderr.slice(-2000)).toBe(0)
+        expect(run.manifest?.body.terminal.state).toBe('completed')
+        expect(run.workerAlive).toBe('')
+      } finally { cleanup(run.runRoot) }
+    } finally { rmSync(modules, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
   it('runs one accounted turn to a conforming manifest and disposes the worker', () => {

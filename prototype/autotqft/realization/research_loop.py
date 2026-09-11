@@ -204,8 +204,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         stage = "prepare_proposal"
         try:
             base, task, run = root / "proposal-base", root / "proposal-input", root / "proposal-run"
+            brief = root / "proposal-brief.md"
+            with brief.open("x", encoding="utf-8") as stream:
+                stream.write(proposal_brief)
             route = category_handoff.prepare_category_run_task(base if research_run else task,
-                run_root=current["category_run"], validation=current["validation"], brief=proposal_brief)
+                run_root=current["category_run"], validation=current["validation"], brief=brief)
             store("proposal-route.json", route)
             if not route["task_created"]:
                 return finish(route["status"])

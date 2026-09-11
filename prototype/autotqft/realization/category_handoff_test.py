@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.evidence import finite_symmetry
-from autotqft.realization import category_handoff, lattice_task, tqft_interpretation
+from autotqft.realization import category_handoff, lattice_task, tqft_interpretation, research_loop
 
 
 class LedgerShapeTest(unittest.TestCase):
@@ -131,6 +131,35 @@ class CategoryHandoffTest(unittest.TestCase):
             self.output("duplicate"), run_root=self.category_run, validation=2, brief=self.brief)
         self.assertTrue(summary["task_created"])
         self.assertEqual(summary["category_feedback"]["validations"][1]["identity_comparison"]["status"], "duplicate")
+
+    def test_automatic_generation_uses_the_original_public_task_preparer(self):
+        calls = []
+        brief = self.brief.read_text()
+
+        def launch(program, task, run):
+            calls.append(program)
+            self.assertEqual(program, "lattice-proposal")
+            _, files, _ = lattice_task.read_task(task)
+            self.assertEqual(files["brief.md"], brief.encode())
+            category = json.loads(files["category.json"])
+            self.assertEqual(set(category["complete_presentation"]) & {"N", "F", "R"}, {"N", "F", "R"})
+            worker = Worker(run, program, lattice_task=task)
+            worker.dispatch("lattice-proposal.write", {"name": "research.md", "freeze": True,
+                "text": "Explicit research-only routing control; no microscopic candidate is submitted."})
+            worker.checkpoint()
+            return 0
+
+        output = self.output("automatic")
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("No category recomputation or numerical solve.")):
+            result = research_loop.run_loop(output, sources={"category_run": self.category_run, "validation": 1},
+                policy={}, initial=True, proposal_brief=brief, max_rounds=0, max_check_rounds=1, launch=launch)
+        self.assertEqual(result["status"], "candidate_not_submitted", result)
+        self.assertEqual(calls, ["lattice-proposal"])
+        self.assertFalse(result["initial_study_completed"])
+        self.assertIsNone(result["candidate_summary"])
+        self.assertEqual((output / "proposal-brief.md").read_bytes(), self.brief.read_bytes())
+        self.assertEqual({p.relative_to(self.category_run): p.read_bytes() for p in self.category_run.rglob("*") if p.is_file()},
+                         self.source_bytes)
 
     def test_unresolved_and_unsupported_never_create_a_task(self):
         for ordinal, expected in ((3, "unresolved"), (4, "unsupported")):

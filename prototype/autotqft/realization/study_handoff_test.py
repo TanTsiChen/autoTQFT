@@ -513,7 +513,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         # exact evidence. These are explicit transport-only category fixtures.
         manifest, inputs, _ = read_task(self.root / "proposal-input")
         files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
-        files["brief.md"] = ("brief", brief.encode())
+        files["brief.md"] = ("brief", Path(brief).read_bytes())
         return {"task_created": True, "status": "proposal_input_ready",
                 "input_manifest": freeze_task(output, role="lattice_proposer", files=files)}
 

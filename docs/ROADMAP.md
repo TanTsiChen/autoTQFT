@@ -672,15 +672,21 @@ The completed
    swap is scalar on the retained space. The conditional band/Wilson-algebra
    obstruction stops that inversion argument; it does not exclude the trial's
    phase or other realizations. Fresh feedback reopens all 31 versions without
-   a live code or contract change. The [excitation-construction follow-up](reports/excitation-construction-protocol-2026-09-11.md)
-   advances a physical parent/action or direct interacting route using this
-   scoped experience. Repeating local
-   representation feasibility alone is insufficient. The lattice proposer
-   chooses the representation and mechanism; enlarged local spaces are not a
-   prescribed solution. Target-specific crossed data and further categorical
-   calculations should resolve a named physical construction question.
-   Continue this research through existing tools while numerical receiving
-   awaits the numerical session's architecture review.
+   a live code or contract change. The [excitation-construction episode](reports/excitation-construction-results-2026-09-11.md)
+   closes `T-FULLCHAIN-EXCITATION-CONSTRUCTION`: a new physical O(2) source has
+   checked reflection-flux and charge-converting interaction paths. Fresh
+   feedback incorporates a concrete existing-v2 link-operator encoding and
+   reopens all 33 versions. Full-model/Gauss encoding, bosonic low-energy
+   interpretation and physical cocycle remain open; the canonical-orbifold
+   twist mismatch remains conditional.
+   Next review the numerical owner's qualified receiving snapshot `ecc9eeb2`
+   and final delivery evidence `a535cfbb`, preserving the newly closed lattice
+   research. The numerical branch tip is not the joined receiving snapshot.
+   Then select an actual remaining physical/definition join or another
+   microscopic route. Repeating local representation feasibility alone is
+   insufficient; the lattice proposer chooses the mechanism. Additional
+   category calculations and any grammar extension must answer a concrete
+   construction question; the four demonstrated link primitives need none.
    A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without

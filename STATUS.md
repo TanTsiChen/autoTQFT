@@ -126,33 +126,23 @@ rephasing and wrong-metric controls support those scoped results; fresh feedback
 retains all nine claims. The public continuation reopens 27 principle versions
 with their original checks and failures. No microscopic Hamiltonian is
 submitted; physical completion and general research yield remain open.
-The [microscopic construction follow-up](docs/reports/microscopic-construction-results-2026-09-11.md)
-now closes an explicit triangular five-state trial, independent source/algebra
-checks and fresh reviewed feedback. The selected implementation of inversion
-as onsite SU(5) color conjugation is obstructed on the unchanged fundamental
-site and every full finite block. This stops that specific lift; other
-microscopic realizations and the trial's phase remain open. The exact generated
-document now passes directly into the existing authoring tools without
-retranscription; affected tests and G0/G1 pass on `06dd03cb`. All 29 principle
-versions reopen with their original checks and failures. No physical target
-submission, new general framework or numerical study is claimed.
-The [physical-parent follow-up](docs/reports/physical-parent-research-results-2026-09-11.md)
-now closes an explicit ten-state trial, projected interactions, exchange-only
-second order and fresh reviewed feedback. The specified swap becomes identity
-on the entire projected color space; under the declared dressing/band and
-excitation-algebra premises, it cannot implement the proposed inversion there.
-This stops that construction argument while retaining H10 as research material;
-its phase and other microscopic routes remain open. A separate conditional
-product control has twenty Abelian sectors versus the target's six despite
-equal total dimension, TEE and c modulo eight. All 31 principle versions reopen
-with their original checks and failures. Existing tools and the contract suffice;
-no live implementation, physical target submission or numerical study is added.
-The [excitation-construction follow-up](docs/reports/excitation-construction-protocol-2026-09-11.md)
-now selects a new physical mechanism from this checked continuation, connecting
-explicit interactions to plausible low-energy excitations and target data.
-Further numerical integration awaits the numerical session's architecture
-review; lattice proposer research and independent construction checks proceed
-through the existing interfaces.
+The [microscopic](docs/reports/microscopic-construction-results-2026-09-11.md)
+and [physical-parent](docs/reports/physical-parent-research-results-2026-09-11.md)
+episodes retain scoped inversion obstructions on their specified representations
+and bands; other microscopic routes and their phases remain open. Generated
+documents enter the existing authoring tools directly, qualified at `06dd03cb`.
+The [excitation-construction episode](docs/reports/excitation-construction-results-2026-09-11.md)
+now closes a physical O(2) fermion/boson/qubit trial, independent flux/current/
+closed-path checks and fresh reviewed feedback. The existing grammar expresses
+its four infinite-link primitives without extension; the complete model and
+Gauss projector remain unencoded. Interacting phase, bosonic interpretation
+and physical cocycle remain unresolved; the undecorated-orbifold defect-spin
+mismatch is conditional. All 33 principle versions reopen with their original
+checks and failures, including four historically unchecked versions. No new
+live implementation, physical target submission or numerical study is added.
+The numerical owner has now delivered joined receiving snapshot `ecc9eeb2`
+and final evidence `a535cfbb`. Their review and integration are next; this
+branch has not received that delivery.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

@@ -6,10 +6,77 @@ import unittest
 
 import numpy as np
 
-from autotqft.realization import ed_size_controls as controls, ed_qualification, matrix_free
+from autotqft.realization import ed_size_controls as controls, ed_qualification, matrix_free, finite_size
 
 
 class MatchedSizeControlsTests(unittest.TestCase):
+    def test_translated_chain_free_modes_match_complete_independent_dense_actions(self):
+        for family in controls.OPEN_CHAIN_FAMILIES:
+            for sites in range(2, 7):
+                with self.subTest(family=family, sites=sites):
+                    fermionic = family.startswith('fermion_')
+                    if fermionic:
+                        mu = 3 if family == 'fermion_massive' else 2
+                        terms = [(mu, 1, [(i, 'n')], False) for i in range(sites)]
+                        terms += [(-1, 1, [(i, 'cd'), (i+1, 'c')], True) for i in range(sites-1)]
+                    else:
+                        denominator = 2 if family == 'ising_open_ordered' else 1
+                        terms = [(-1, denominator, [(i, 'X')], False) for i in range(sites)]
+                        terms += [(-1, 1, [(i, 'Z'), (i+1, 'Z')], False) for i in range(sites-1)]
+                    dense = controls.occupation_matrix(['F' if fermionic else 'Q']*sites, terms, list(range(sites)))
+                    operator = matrix_free.compile_hamiltonian(controls.translated_chain(family, sites), memory_bytes=2**30)
+                    np.testing.assert_array_equal(operator @ np.eye(2**sites), dense)
+                    values = controls.open_chain_spectrum(family, sites)
+                    self.assertEqual(operator.dtype, np.dtype('float64'))
+                    self.assertEqual(values.dtype, np.dtype('float64'))
+                    self.assertEqual(len(values), 2**sites)
+                    np.testing.assert_allclose(values, np.linalg.eigvalsh(dense), atol=2e-13, rtol=0)
+
+    def test_translated_series_couplings_and_complete_many_body_denominators(self):
+        for family in controls.OPEN_CHAIN_FAMILIES:
+            models = [controls.translated_chain(family, l) for l in [4, 6, 8, 10, 12]]
+            for model in models:
+                self.assertEqual(model['terms'], models[0]['terms'])
+                self.assertEqual(model['domains'], models[0]['domains'])
+                self.assertFalse(model['instance']['periodic'][0])
+                self.assertEqual(len(controls.open_chain_spectrum(family, model['instance']['shape'][0])),
+                                 2**model['instance']['shape'][0])
+        for family, sites in [('unknown', 8), ('fermion_critical', 1), ('fermion_massive', 21),
+                              ('ising_open_ordered', 8.), ('ising_open_critical', True)]:
+            with self.assertRaises(ValueError):
+                controls.open_chain_spectrum(family, sites)
+
+    def test_analytic_chain_gap_limits_survive_both_declared_ranges(self):
+        lengths = [4, 6, 8, 10, 12]
+        for family in controls.OPEN_CHAIN_FAMILIES:
+            spectra = [controls.open_chain_spectrum(family, l) for l in lengths]
+            policy = controls.open_chain_scaling(family, lengths)
+            gaps = [float(v[1]-v[0]) for v in spectra]
+            if family == 'ising_open_ordered':
+                self.assertIsNone(policy)
+                self.assertLess(gaps[-1], gaps[0]/100)
+                # The exterior of the doublet remains separate as its internal split shrinks.
+                self.assertGreater(spectra[-1][2]-spectra[-1][1], 1.)
+                continue
+            limit = 1 if family == 'fermion_massive' else 0
+            for l, gap in zip(lengths, gaps):
+                expected = (limit+2*(1-math.cos(math.pi/(l+1))) if family.startswith('fermion_')
+                            else 4*math.sin(math.pi/(4*l+2)))
+                self.assertAlmostEqual(gap, expected, places=12)
+            comparison = {'series': [{'q': 1, 'points': [{'shape': [l], 'gap_assessment': {
+                'q': 1, 'spectral_prefix_supported': True, 'gap_interval_estimate': [g-1e-12, g+1e-12]}}
+                for l, g in zip(lengths, gaps)]}]}
+            assessment = finite_size.assess(comparison, **policy)
+            row = assessment['series'][0]
+            self.assertEqual(row['status'], 'positive_within_declared_checks' if limit else 'zero_limit_compatible')
+            self.assertEqual(len(row['fits']), 2)
+            for fit in row['fits']:
+                lo, hi = [Fraction(*x['rational']) for x in fit['limit_interval']]
+                self.assertLessEqual(lo, limit)
+                self.assertGreaterEqual(hi, limit)
+            self.assertIsNone(assessment['bulk_gap'])
+            self.assertIsNone(assessment['selected_q'])
+
     def test_couplings_are_fixed_as_the_chain_grows(self):
         for family in controls.FAMILIES:
             small, large = [controls.make_case(family, 601, size) for size in [6, 7]]

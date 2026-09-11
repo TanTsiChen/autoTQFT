@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `FLINT_qqbar_exact_equality@3.6.0`
+
+- **Source:** FLINT developers, [`qqbar_equal_fmpq_poly_val`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/equal_fmpq_poly_val.c) and [`_qqbar_validate_uniqueness`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/validate_enclosure.c).
+- **Pin:** FLINT 3.6.0 source, inspected 2026-09-10; the configured native library exposes the matching signatures.
+- **Locator:** the exact polynomial-composition check and enclosing-box uniqueness test in the first function; interval-Newton uniqueness and exact/linear cases in the second.
+- **Repository role:** the shared coefficient owner extends the equality criterion to relative towers. It checks the expected value's minimal polynomial at the proposed field coordinate exactly, then proves uniqueness in a certified box containing both embedded values. The tower identity argument is local; FLINT supplies the certified uniqueness primitive, not the coordinate proposal.
+- **Applicability:** characteristic zero, a checked faithful embedding, exact polynomial remainder zero, and rigorous enclosures of both values. Mere overlap never proves equality. Precision refines until separation or certified uniqueness; failure is not a category verdict. Small explicit-arithmetic, wrong-conjugate, close-root and invalid-embedding controls qualify this boundary.
+
 ### `SciPy_low_energy_algorithms@1.18.0`
 
 - **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html) and [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html).

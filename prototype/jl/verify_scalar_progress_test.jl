@@ -168,6 +168,18 @@ end
     @test recognize(embedded,sqrt(Verify.QQb(2)),1/sqrt(Verify.QQb(2)))==basis[2]/2
     @test recognize(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(5)))===nothing
     @test recognize(embedded,-sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+    mktemp() do _,log
+        display=verifier_progress_callback("category_local_verifier","BASIS_TEST","basis")
+        progress=(phase,kind,id,ordinal,count,state;message=nothing)->display((;
+            phase,state,completed=state=="RETURNED" ? ordinal : ordinal-1,total=count,
+            coordinate=(kind,id,message),orientation=nothing,elapsed_nanoseconds=0))
+        redirect_stderr(log) do
+            @test recognize(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2));progress=progress)==basis[2]
+        end
+        seekstart(log)
+        documents=[JSON.parse(line[length("AUTOTQFT_PROGRESS ")+1:end]) for line in eachline(log)]
+        @test [d["state"] for d in documents if d["phase"]=="COEFFICIENT_HOME_BASIS_EXACT_CHECK"]==["STARTED","RETURNED"]
+    end
     @test CF._basis_recognizer([basis[1],basis[2]+1],basis_images)(
         embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
     failure_events=Any[]
@@ -178,6 +190,78 @@ end
         ("COEFFICIENT_HOME_BASIS_RECOGNITION","FAILED")]
     @test CF.relative_coefficient_home(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),
         [sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3))];basis=basis,basis_images=basis_images)===nothing
+    # A genuine relative base has rational dimension four, not relative
+    # degree two. Reuse it when the radical is already present; otherwise
+    # qualify a second extension, its exact conjugates and the existing codec.
+    tower_basis=[relative(1),relative(Verify.Nemo.gen(embedded)),beta,
+        relative(Verify.Nemo.gen(embedded))*beta]
+    tower_images=C->[C(1),C(sqrt(Verify.QQb(2))),C(sqrt(Verify.QQb(3))),C(sqrt(Verify.QQb(6)))]
+    @test Verify.Nemo.degree(relative)==2 && CF.Hecke.absolute_degree(relative)==4
+    @test_throws ErrorException CF.relative_coefficient_home(relative,relative_embedding,
+        sqrt(Verify.QQb(3)),[sqrt(Verify.QQb(2))];basis=vcat(tower_basis,tower_basis),basis_images=tower_images)
+    @test_throws ErrorException CF.relative_coefficient_home(relative,relative_embedding,
+        sqrt(Verify.QQb(3)),[sqrt(Verify.QQb(2))];basis=tower_basis[1:0],basis_images=tower_images)
+    # Recognition can use a proper rational span without asserting that it
+    # spans K. Mixed sectors still miss, even when the value belongs to K.
+    short_images=C->tower_images(C)[1:2]
+    short_inputs=[sqrt(Verify.QQb(2)),sqrt(Verify.QQb(6))]
+    short_home=CF.relative_coefficient_home(relative,relative_embedding,sqrt(Verify.QQb(3)),
+        short_inputs;basis=tower_basis[1:2],basis_images=short_images)
+    @test short_home.field===relative
+    @test Set(keys(short_home.val2field))==Set(short_inputs)
+    @test all(CF.embedded_value_equals(relative,relative_embedding,
+        short_home.val2field[v],v) for v in short_inputs)
+    @test CF.relative_coefficient_home(relative,relative_embedding,sqrt(Verify.QQb(3)),
+        [sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3))];basis=tower_basis[1:2],basis_images=short_images)===nothing
+    tower_recognize=CF._basis_recognizer(tower_basis,tower_images)
+    @test tower_recognize(relative,relative_embedding,sqrt(Verify.QQb(6)))==tower_basis[4]
+    @test tower_recognize(relative,relative_embedding,sqrt(Verify.QQb(5)))===nothing
+    # Mixed tower coordinates used to reconstruct large QQBar composita.
+    # Compare with explicit arithmetic on small real/complex and cubic
+    # controls; close roots force certified precision refinement, not a
+    # tolerance-based equality. Quadratic sign-conjugates share the minpoly.
+    for exponent in (2,3)
+        tower,generator=CF.Hecke.number_field(t^exponent-3,"mixed";cached=false)
+        generator_image=Verify.Nemo.root(Verify.QQb(3),exponent)
+        embedding=(base=sqrt(Verify.QQb(2)),generator=generator_image)
+        for scale in (Verify.Nemo.QQ(1),Verify.Nemo.QQ(1)/Verify.Nemo.ZZ(2)^200)
+            coordinate=tower(Verify.Nemo.gen(embedded))+scale*generator
+            expected=sqrt(Verify.QQb(2))+scale*generator_image
+            @test CF.embedded_value(tower,embedding,coordinate)==expected
+            @test CF.embedded_value_equals(tower,embedding,coordinate,expected)
+            @test !CF.embedded_value_equals(tower,embedding,coordinate,-expected)
+            @test !CF.embedded_value_equals(tower,embedding,
+                coordinate+Verify.Nemo.QQ(1)/Verify.Nemo.ZZ(2)^300,expected)
+            @test !CF.embedded_value_equals(tower,
+                merge(embedding,(generator=sqrt(Verify.QQb(5)),)),coordinate,expected)
+        end
+    end
+    @test CF.relative_coefficient_home(relative,relative_embedding,sqrt(Verify.QQb(-1)),
+        [sqrt(Verify.QQb(2))+sqrt(Verify.QQb(-1))];basis=tower_basis,basis_images=tower_images)===nothing
+    for radical in (sqrt(Verify.QQb(3)),sqrt(Verify.QQb(-1))),
+            observer in (nothing,(args...;kwargs...)->error("broken tower observer"))
+        originals=[Verify.QQb(0),Verify.QQb(1),sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),
+            sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3)),radical*sqrt(Verify.QQb(2)),radical*sqrt(Verify.QQb(3))]
+        inputs=unique(vcat(originals,conj.(originals)))
+        proposed=CF.relative_coefficient_home(relative,relative_embedding,radical,inputs;
+            basis=tower_basis,basis_images=tower_images,progress=observer)
+        @test proposed!==nothing && proposed.descriptor===nothing
+        reused=isreal(radical)
+        @test (proposed.field===relative)==reused
+        @test CF.Hecke.absolute_degree(proposed.field)==(reused ? 4 : 8)
+        @test all(CF.embedded_value_equals(proposed.field,proposed.embedding_root,
+            proposed.val2field[value],value) for value in inputs)
+        encoded=CF.coefficient_home_coordinates(proposed;encode_scalar=Verify.Exact.serialize_qqbar)
+        @test length(encoded["fields"])==(reused ? 2 : 3)
+        decoded=CF.coefficient_home_from_coordinates(encoded;
+            decode_scalar=Verify.SpecIO.rebuild_exact,progress=observer)
+        @test CF.coefficient_home_coordinates(decoded;encode_scalar=Verify.Exact.serialize_qqbar)==encoded
+        image=Verify._matrix_coefficient_image(Dict(:control=>Dict(enumerate(originals)));
+            coefficient_home=decoded)
+        @test Set(keys(image.values))==Set(inputs)
+        @test all(CF.embedded_value_equals(image.field,image.embedding_root,
+            image.values[value],value) for value in inputs)
+    end
     # Include a nonreal coefficient but omit its conjugate from the input F
     # map. The verifier must obtain that actual conjugate itself, not infer it
     # from isometry or from a category equation it is about to check.

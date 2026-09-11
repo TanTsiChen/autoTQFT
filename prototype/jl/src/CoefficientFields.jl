@@ -75,6 +75,21 @@ function embedded_value(K, root::NamedTuple{(:base,:generator)}, value)
     result
 end
 
+# Evaluate the selected tower embedding in certified balls, without QQBar
+# binary operations that rediscover a compositum for each mixed coefficient.
+function _embedded_value_ball(K,root::Nemo.QQBarFieldElem,value,precision::Int)
+    C=Nemo.AcbField(precision;cached=false)
+    P,_=Nemo.polynomial_ring(C,"t";cached=false)
+    polynomial=parent(Nemo.defining_polynomial(K))(value)
+    Nemo.evaluate(P(polynomial),C(root))
+end
+
+function _embedded_value_ball(K,root::NamedTuple{(:base,:generator)},value,precision::Int)
+    base=Nemo.base_ring(parent(Nemo.defining_polynomial(K)))
+    _relative_element_ball(value,
+        (v,p)->_embedded_value_ball(base,root.base,v,p),root.generator,precision)
+end
+
 function embedded_value_equals(K, root::NamedTuple{(:base,:generator)}, value,
         expected::Nemo.QQBarFieldElem)
     base=Nemo.base_ring(parent(Nemo.defining_polynomial(K)))
@@ -84,7 +99,34 @@ function embedded_value_equals(K, root::NamedTuple{(:base,:generator)}, value,
         iszero(a) && !iszero(root.generator) && return embedded_value_equals(
             base,root.base,b,expected/root.generator)
     end
-    embedded_value(K,root,value)==expected
+    # The exact remainder proves that the image is a root of expected's
+    # minimal polynomial. Faithfulness makes this an identity under the
+    # supplied embedding. Certified uniqueness in a box containing both
+    # roots then proves equality; overlap alone never does. This is the
+    # tower analogue of FLINT's qqbar_equal_fmpq_poly_val criterion.
+    # scientific-ref:FLINT_qqbar_exact_equality@3.6.0
+    is_faithful_embedding(K,root) || return false
+    Z,_=Nemo.polynomial_ring(Nemo.ZZ,"t")
+    polynomial=Nemo.minpoly(Z,expected)
+    remainder=zero(K)
+    for j in Nemo.degree(polynomial):-1:0
+        remainder=remainder*value+K(Nemo.coeff(polynomial,j))
+    end
+    iszero(remainder) || return false
+    precision=COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS
+    while true
+        C=Nemo.AcbField(precision;cached=false)
+        target=C(expected)
+        candidate=_embedded_value_ball(K,root,value,precision)
+        Nemo.overlaps(target,candidate) || return false
+        enclosure,result=C(),C()
+        @ccall Nemo.libflint.acb_union(enclosure::Ref{Nemo.AcbFieldElem},
+            target::Ref{Nemo.AcbFieldElem},candidate::Ref{Nemo.AcbFieldElem},precision::Int)::Cvoid
+        unique=@ccall Nemo.libflint._qqbar_validate_uniqueness(result::Ref{Nemo.AcbFieldElem},
+            polynomial::Ref{Nemo.ZZPolyRingElem},enclosure::Ref{Nemo.AcbFieldElem},(2*precision)::Int)::Cint
+        unique!=0 && return true
+        precision=_next_coefficient_home_precision(precision)
+    end
 end
 
 function is_faithful_embedding(K, root::NamedTuple{(:base,:generator)})
@@ -1036,7 +1078,7 @@ end
 
 """Evaluate one relative-field element in rigorous complex balls.
 
-`base_embedding` fixes the old absolute field and `new_value` fixes the
+`base_embedding` fixes the base field (possibly a tower) and `new_value` fixes the
 relative generator.  Horner evaluation controls enclosure growth without
 changing the represented exact algebraic number.
 """
@@ -1271,11 +1313,13 @@ end
 The basis and its numerical images are untrusted search aids. Each LLL hit
 must pass exact embedded equality; a bounded miss proves no non-membership.
 Only the numeric basis is reused within this call, never across executions.
+Minimal polynomials are over QQ even when the coefficient base is a tower.
 """
 function _basis_recognizer(basis,basis_images)
     approximations=Dict{Int,Any}()
+    polynomials,_=Nemo.polynomial_ring(Nemo.QQ,"t")
     function recognize(K,root,value;progress=nothing,unit_id="basis-value",ordinal=1,count=1)
-        polynomial=Nemo.minpoly(parent(Nemo.defining_polynomial(K)),value)
+        polynomial=Nemo.minpoly(polynomials,value)
         Nemo.degree(polynomial)==1 && return K(-Nemo.coeff(polynomial,0)/Nemo.coeff(polynomial,1))
         for bits in (256,512,1024)
             started=time_ns()
@@ -1289,7 +1333,17 @@ function _basis_recognizer(basis,basis_images)
                 relation=Nemo.lindep(vcat(balls,[C(value)]),bits)
                 proposal=iszero(last(relation)) ? nothing :
                     sum((K(relation[i])*basis[i] for i in eachindex(basis));init=K(0)) / -K(last(relation))
-                proposal!==nothing && embedded_value_equals(K,root,proposal,value) ? proposal : nothing
+                if proposal===nothing
+                    nothing
+                else
+                    check_phase="COEFFICIENT_HOME_BASIS_EXACT_CHECK"
+                    _coefficient_home_progress(progress,check_phase,"FIELD_VALUE",unit_id,ordinal,count,"STARTED";
+                        message="precision_bits=$bits")
+                    exact=embedded_value_equals(K,root,proposal,value)
+                    _coefficient_home_progress(progress,check_phase,"FIELD_VALUE",unit_id,ordinal,count,"RETURNED";
+                        message="equal=$exact")
+                    exact ? proposal : nothing
+                end
             catch
                 _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"FAILED")
                 rethrow()
@@ -1307,17 +1361,21 @@ end
 This process-local proposal neither persists partial arithmetic nor selects a
 category family. A miss returns nothing, not a category or membership verdict.
 The existing explicit-coordinate owner checks the entire successful image.
+The supplied rational span may be a proper subspace of K: every accepted
+coordinate is still checked in K. Failure to represent an input in this span
+or its radical multiple is only a bounded proposal miss, not non-membership.
 """
 function relative_coefficient_home(K,root,radical,values;basis,basis_images,progress=nothing)
     is_faithful_embedding(K,root) || error("proposed coefficient base is not faithful")
     !iszero(radical) || error("proposed coefficient radical is zero")
-    length(basis)==Nemo.degree(K) && all(parent(v)===K for v in basis) ||
+    1<=length(basis)<=Hecke.absolute_degree(K) && all(parent(v)===K for v in basis) ||
         error("proposed coefficient basis has the wrong size or parent")
     recognize=_basis_recognizer(basis,basis_images)
     square=recognize(K,root,radical^2;progress=progress,unit_id="quadratic-square")
     square===nothing && return nothing
     ordered=unique(collect(values))
-    polynomials=[Nemo.minpoly(parent(Nemo.defining_polynomial(K)),v) for v in ordered]
+    rational_polynomials,_=Nemo.polynomial_ring(Nemo.QQ,"t")
+    polynomials=[Nemo.minpoly(rational_polynomials,v) for v in ordered]
     proposed=_quadratic_coordinates(K,root,ordered,polynomials;
         radical=radical,square=square,recognize=recognize,progress=progress)
     proposed===nothing && return nothing

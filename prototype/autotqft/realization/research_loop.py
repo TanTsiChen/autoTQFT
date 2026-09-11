@@ -15,7 +15,9 @@ from pathlib import Path
 import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
-from autotqft.realization.lattice_task import json_text, read_task, REFERENCES
+from autotqft.realization.category_input import check_category_input, export_category_input
+from autotqft.realization.lattice_task import binding, freeze_task, json_text, prepare_lattice_task, read_task, REFERENCES
+from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.
@@ -122,7 +124,7 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
 
 def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
-             proposal_brief=None, research_run=None, max_check_rounds=None):
+             proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     With initial=True, first execute the selected candidate's initial study.
@@ -131,6 +133,9 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     selected category. max_check_rounds enables generated check/feedback routing,
     without scientific qualification or admission. Selection uses the lattice
     proposer's frozen response, never revision order or check outcomes.
+    A prepared lattice task alternatively supplies the existing full input
+    interface, including separate physical interpretations and reviewed history.
+    Its category must match the selected publicly readable retained result.
 
     launch(program, prepared_task, fresh_run) returns the process exit code.
     It must enforce the ordinary isolated role boundary. No conversation or
@@ -144,12 +149,15 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         raise ValueError("Select a nonnegative additional-round allocation.")
     if max_check_rounds is not None and (type(max_check_rounds) is not int or max_check_rounds < 1):
         raise ValueError("Select a positive check/feedback round allocation.")
-    if proposal_brief is not None and (not initial or max_check_rounds is None or
-            not isinstance(proposal_brief, str) or not proposal_brief.strip() or
-            set(sources) != {"category_run", "validation"}):
-        raise ValueError("Candidate generation needs an initial category, a brief and an explicit check allocation.")
-    if research_run is not None and proposal_brief is None:
-        raise ValueError("An initial research archive accompanies a candidate-generation brief.")
+    generation = proposal_brief is not None or proposal_task is not None
+    if (proposal_brief is not None and proposal_task is not None or
+            proposal_brief is not None and (not isinstance(proposal_brief, str) or not proposal_brief.strip())):
+        raise ValueError("Supply a nonempty proposal brief or an existing prepared task, not both.")
+    if generation and (not initial or max_check_rounds is None or
+            set(sources) not in ({"category_run", "validation"}, {"category_root"})):
+        raise ValueError("Candidate generation needs an initial category, a proposal input and an explicit check allocation.")
+    if research_run is not None and not generation:
+        raise ValueError("An initial research archive accompanies a candidate-generation input.")
     completed_sources = {"numerical_run", "comparison_run", "feedback_run"}
     if (type(initial) is not bool or
             (initial and (completed_sources & sources.keys() or successor_revision is not None or successor_checks)) or
@@ -158,12 +166,17 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     root = Path(output).resolve()
     current = deepcopy(sources)
     for key, value in current.items():
-        if key.endswith("_run"):
+        if key.endswith("_run") or key == "category_root":
             current[key] = Path(value).resolve()
             if root.is_relative_to(current[key]):
                 raise ValueError("Place the loop outside all original runs.")
     if "checks" in current:
         current["checks"] = [Path(path).resolve() for path in current["checks"]]
+    category_sources = {k: current[k] for k in ("category_run", "validation", "category_root") if k in current}
+    if proposal_task is not None:
+        proposal_task = Path(proposal_task).resolve(strict=True)
+        if root.is_relative_to(proposal_task):
+            raise ValueError("Place the loop outside the prepared proposal task.")
     if research_run is not None and root.is_relative_to(Path(research_run).resolve()):
         raise ValueError("Place the loop outside the supplied research archive.")
     if completed_numerical_run is not None:
@@ -183,6 +196,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                         if isinstance(value, Path) else value for key, value in current.items()},
             "policy": deepcopy(policy), "additional_round_limit": max_rounds,
             "proposal_brief": proposal_brief, "check_round_limit": max_check_rounds,
+            "proposal_task": str(proposal_task) if proposal_task is not None else None,
             "research_run": str(Path(research_run).resolve()) if research_run else None,
             "completed_numerical_run": str(completed_numerical_run) if completed_numerical_run else None,
             "scope": "Requested inputs only; no completed study or scientific qualification."})
@@ -209,15 +223,38 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         store("result.json", result)
         return result
 
-    if proposal_brief is not None:
+    if generation:
         stage = "prepare_proposal"
         try:
             base, task, run = root / "proposal-base", root / "proposal-input", root / "proposal-run"
-            brief = root / "proposal-brief.md"
-            with brief.open("x", encoding="utf-8") as stream:
-                stream.write(proposal_brief)
-            route = category_handoff.prepare_category_run_task(base if research_run else task,
-                run_root=current["category_run"], validation=current["validation"], brief=brief)
+            destination = base if research_run else task
+            if proposal_task is not None:
+                category, category_root = category_handoff.select_category(**category_sources)
+                if category_root is None:
+                    return finish("category_not_ready")
+                manifest, inputs, raw_manifest = read_task(proposal_task)
+                check_category_input(json.loads(inputs["category.json"]), export_category_input(category_root))
+                prepared = freeze_task(destination, role="lattice_proposer", files={
+                    e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]})
+                route = {"task_created": True, "status": "proposal_input_ready", "category": category,
+                         "source_task_binding": binding(raw_manifest), "input_manifest": prepared}
+            else:
+                brief = root / "proposal-brief.md"
+                with brief.open("x", encoding="utf-8") as stream:
+                    stream.write(proposal_brief)
+                if "category_run" in current:
+                    route = category_handoff.prepare_category_run_task(destination,
+                        run_root=current["category_run"], validation=current["validation"], brief=brief)
+                else:
+                    category, category_root = category_handoff.select_category(**category_sources)
+                    try:
+                        manifest = prepare_lattice_task(destination, category_root=category_root,
+                            brief=brief, interpretation_profile=PROFILE)
+                        route = {"task_created": True, "status": "proposal_input_ready",
+                                 "category": category, "input_manifest": manifest}
+                    except InterpretationUnavailable as exc:
+                        route = {"task_created": False, "status": "interpretation_unavailable",
+                                 "category": category, "interpretation": exc.interpretation}
             store("proposal-route.json", route)
             if not route["task_created"]:
                 return finish(route["status"])
@@ -263,16 +300,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         try:
             selected = deepcopy(current)
             research_origin = current.get("feedback_run", current["proposal_run"])
+            category, category_root = category_handoff.select_category(**category_sources)
+            if category_root is None:
+                return finish("category_not_ready")
             automatic = max_check_rounds is not None and (episode is None or response["decision"] == "revise")
             if automatic:
-                category = episode["category"] if episode else category_handoff.inspect_category_run(current["category_run"])
-                validation = current["validation"]
-                if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
-                    raise ValueError("Select a recorded category validation explicitly.")
-                target = category["validations"][validation - 1]
-                if target["outcome"] != category_handoff.POSITIVE:
-                    return finish("category_not_ready")
-                category_root = Path(current["category_run"]) / target["retained_root"]
                 if episode is not None:
                     choice = response.get("successor", {}).get("revision")
                     if successor_revision is not None and choice is not None and choice != successor_revision:
@@ -298,7 +330,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             if episode is None or automatic:
                 route = study_handoff.prepare_initial_task(directory / "numerical-input", policy=policy,
                     previous_numerical_run=current["numerical_run"] if episode else None,
-                    **{k: selected[k] for k in ("category_run", "validation", "proposal_run", "revision", "checks")})
+                    **category_sources, **{k: selected[k] for k in ("proposal_run", "revision", "checks")})
             else:
                 route = study_handoff.prepare_followup_task(directory / "numerical-input", policy=policy,
                     successor_revision=successor_revision, successor_checks=successor_checks, **current)
@@ -309,9 +341,6 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 selected.update(proposal_run=current["feedback_run"], revision=successor_revision,
                                 checks=list(successor_checks))
             selected["numerical_run"] = completed_numerical_run or directory / "numerical-run"
-            category = route["category"] if episode is None else episode["category"]
-            category_root = Path(current["category_run"]) / category["validations"][
-                current["validation"] - 1]["retained_root"]
             for program in ("numerical-study", "target-comparison", "lattice-proposal"):
                 stage = program
                 if program == "numerical-study":
@@ -359,15 +388,19 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--category-run", required=True)
+    category = parser.add_mutually_exclusive_group(required=True)
+    category.add_argument("--category-run")
+    category.add_argument("--category-root", help="Existing complete retained category; no worker accounting is invented.")
     for flag in ("proposal-run", "revision"):
         parser.add_argument("--" + flag)
     for flag in ("numerical-run", "comparison-run", "feedback-run"):
         parser.add_argument("--" + flag)
     parser.add_argument("--initial", action="store_true", help="Start the first study from the explicit checked candidate; omit completed-episode inputs.")
-    parser.add_argument("--validation", type=int, required=True)
+    parser.add_argument("--validation", type=int)
     parser.add_argument("--check", action="append", default=[])
-    parser.add_argument("--proposal-brief", help="With --initial, generate candidates from this brief and select via a frozen lattice proposer response.")
+    proposal = parser.add_mutually_exclusive_group()
+    proposal.add_argument("--proposal-brief", help="With --initial, generate candidates from this brief and select via a frozen lattice proposer response.")
+    proposal.add_argument("--proposal-task", help="Existing prepared lattice task, including supplied interpretation and research resources; bind its category to the selected retained result.")
     parser.add_argument("--research-run", help="Optional initial lattice research archive, imported through the existing history reader.")
     parser.add_argument("--max-check-rounds", type=int, help="Enable bounded independent-context check/feedback routing. Generated checks remain unqualified.")
     parser.add_argument("--policy", required=True, help="Numerical-side policy; never generated from target feedback.")
@@ -380,13 +413,15 @@ def main():
     parser.add_argument("--successor-check", action="append", default=[])
     parser.add_argument("--completed-numerical-run", help="Explicit whole completed next study; reopen exact prepared inputs and continue at comparison without a new solve.")
     args = parser.parse_args()
+    if (args.category_run is not None) != (args.validation is not None):
+        parser.error("Supply --validation only with --category-run.")
     prior = [args.numerical_run, args.comparison_run, args.feedback_run]
     if (args.initial and (any(prior) or args.successor_revision or args.successor_check) or
             not args.initial and not all(prior)):
         parser.error("Use --initial with the checked candidate, or supply all three completed-episode runs.")
-    if args.proposal_brief:
+    if args.proposal_brief or args.proposal_task:
         if not args.initial or args.proposal_run or args.revision or args.check or not args.max_check_rounds:
-            parser.error("A proposal brief uses --initial, --max-check-rounds and category selectors only.")
+            parser.error("A proposal input uses --initial, --max-check-rounds and category selectors only.")
     elif not args.proposal_run or not args.revision or (not args.check and (not args.initial or not args.max_check_rounds)):
         parser.error("Supply an explicit candidate and checks, or enable initial independent check routing.")
     launcher = Path(__file__).resolve().parents[3] / "integrations/dsh/packages/bundle/lib/launch.js"
@@ -415,15 +450,16 @@ def main():
             return subprocess.run(command, env=environment, stdout=stream, stderr=subprocess.STDOUT, check=False).returncode
 
     sources = {key: getattr(args, key) for key in (
-        "category_run", "validation", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")
+        "category_run", "validation", "category_root", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")
         if getattr(args, key) is not None}
-    if not args.proposal_brief:
+    if not args.proposal_brief and not args.proposal_task:
         sources["checks"] = args.check
     result = run_loop(args.output, sources=sources, policy=policy,
                       max_rounds=args.max_rounds, launch=launch, successor_revision=args.successor_revision,
                       successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run,
                       initial=args.initial, max_check_rounds=args.max_check_rounds,
                       proposal_brief=Path(args.proposal_brief).read_text() if args.proposal_brief else None,
+                      proposal_task=args.proposal_task,
                       research_run=args.research_run)
     print(json_text(result))
     return 1 if result["status"] == "stage_incomplete" else 0

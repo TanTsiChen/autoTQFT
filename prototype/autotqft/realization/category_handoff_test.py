@@ -132,6 +132,61 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertTrue(summary["task_created"])
         self.assertEqual(summary["category_feedback"]["validations"][1]["identity_comparison"]["status"], "duplicate")
 
+    def test_retained_target_and_prepared_task_need_no_worker_or_inference(self):
+        root = self.category_run / "validations/0001"
+        task = self.output("supplied-task")
+        lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief,
+            interpretation_profile=tqft_interpretation.PROFILE,
+            resources=[("retained-note.md", "reference", b"Explicit input resource; no new scientific claim.")])
+        expected = lattice_task.read_task(task)
+        launches = []
+
+        def launch(program, prepared, run):
+            launches.append(program)
+            self.assertEqual(lattice_task.read_task(prepared), expected)
+            Worker(run, program, lattice_task=prepared).checkpoint()
+            return 0
+
+        with patch.object(category_handoff, "inspect_category_run", side_effect=AssertionError("no worker required")), \
+                patch.object(subprocess, "Popen", side_effect=AssertionError("retained reads launch no backend")):
+            category, selected = category_handoff.select_category(category_root=root)
+            self.assertEqual(selected, root)
+            self.assertEqual(category["source_scope"], "explicit_retained_category")
+            self.assertNotIn("validations", category)
+            result = research_loop.run_loop(self.output("prepared-loop"), sources={"category_root": root},
+                policy={}, max_rounds=0, max_check_rounds=1, initial=True, proposal_task=task, launch=launch)
+        self.assertEqual(result["status"], "candidate_not_submitted", result)
+        self.assertEqual(launches, ["lattice-proposal"])
+        self.assertEqual(lattice_task.read_task(task), expected)
+
+    def test_prepared_task_cannot_substitute_target_even_with_rebound_manifest(self):
+        root = self.category_run / "validations/0001"
+        task = self.output("supplied-task")
+        lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief)
+        manifest, inputs, _ = lattice_task.read_task(task)
+        category = json.loads(inputs["category.json"])
+        category["source_candidate"]["candidate_record_id"] = "substituted-candidate"
+        inputs["category.json"] = lattice_task.json_text(category).encode()
+        changed = self.output("changed")
+        lattice_task.freeze_task(changed, role="lattice_proposer", files={
+            e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]})
+        result = research_loop.run_loop(self.output("refused"), sources={"category_root": root},
+            policy={}, max_rounds=0, max_check_rounds=1, initial=True, proposal_task=changed,
+            launch=lambda *a: self.fail("A changed target reached a role launch."))
+        self.assertEqual((result["status"], result["stage"], result["error_type"]),
+                         ("stage_incomplete", "prepare_proposal", "ValueError"))
+
+    def test_category_source_selection_is_explicit_and_preserves_nonresults(self):
+        root = self.category_run / "validations/0001"
+        for sources in ({}, {"category_root": root, "validation": 1},
+                        {"category_root": root, "category_run": self.category_run},
+                        {"category_run": self.category_run}, {"category_run": self.category_run, "validation": True}):
+            with self.subTest(sources=sources), self.assertRaises(ValueError):
+                category_handoff.select_category(**sources)
+        category, selected = category_handoff.select_category(category_run=self.category_run, validation=3)
+        self.assertIsNone(selected)
+        self.assertEqual(category["validations"][2]["outcome"], "unresolved")
+
     def test_automatic_generation_uses_the_original_public_task_preparer(self):
         calls = []
         brief = self.brief.read_text()

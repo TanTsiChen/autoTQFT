@@ -732,16 +732,13 @@ def proposal_checks(paths, subject):
     return results
 
 
-def _candidate(*, category_run, validation, proposal_run, revision, checks):
-    from autotqft.realization.category_handoff import inspect_category_run, POSITIVE
+def _candidate(*, proposal_run, revision, checks, category_run=None, validation=None, category_root=None):
+    from autotqft.realization.category_handoff import select_category
 
-    category = inspect_category_run(category_run)
-    if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
-        raise ValueError("Select a recorded category validation explicitly.")
-    selected = category["validations"][validation - 1]
-    if selected["outcome"] != POSITIVE:
+    category, category_root = select_category(category_run=category_run, validation=validation,
+                                               category_root=category_root)
+    if category_root is None:
         raise ValueError("The selected category has no retained verified result.")
-    category_root = Path(category_run) / selected["retained_root"]
     proposal = reopen_proposal(proposal_run, revision, category_root)
     reviews = proposal_checks(checks, proposal["record"])
     return category, proposal, reviews, category_root
@@ -762,8 +759,8 @@ def _blind_history(numerical, physical):
     return history
 
 
-def prepare_initial_task(output, *, policy, category_run, validation, proposal_run, revision, checks,
-                         previous_numerical_run=None):
+def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
+                         category_run=None, validation=None, category_root=None, previous_numerical_run=None):
     """Prepare a first blind study of an explicitly selected checked candidate.
 
     The caller supplies the numerical allocation and independent check records.
@@ -774,9 +771,9 @@ def prepare_initial_task(output, *, policy, category_run, validation, proposal_r
     from autotqft.realization import numerical_program
 
     if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in
-           (category_run, proposal_run, previous_numerical_run) if run is not None):
+           (category_run, category_root, proposal_run, previous_numerical_run) if run is not None):
         raise ValueError("Prepare initial inputs outside every source run.")
-    category, proposal, reviews, _ = _candidate(category_run=category_run, validation=validation,
+    category, proposal, reviews, _ = _candidate(category_run=category_run, validation=validation, category_root=category_root,
         proposal_run=proposal_run, revision=revision, checks=checks)
     route = {"episode": None, "category": category, "checks": reviews,
              "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
@@ -795,9 +792,9 @@ def prepare_initial_task(output, *, policy, category_run, validation, proposal_r
             "input_bindings": inputs, "blind_history_studies": len(history["studies"]) if history else 0}
 
 
-def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
-             comparison_run, feedback_run, checks):
-    category, proposal, reviews, category_root = _candidate(category_run=category_run, validation=validation,
+def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_run, checks,
+             category_run=None, validation=None, category_root=None):
+    category, proposal, reviews, category_root = _candidate(category_run=category_run, validation=validation, category_root=category_root,
         proposal_run=proposal_run, revision=revision, checks=checks)
     numerical = reopen_numerical(numerical_run, proposal["physical"])
     comparison = reopen_comparison(comparison_run)
@@ -875,8 +872,8 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     """
     from autotqft.realization import numerical_program
 
-    for key in ("category_run", "proposal_run", "numerical_run", "comparison_run", "feedback_run"):
-        if Path(output).resolve().is_relative_to(Path(sources[key]).resolve()):
+    for key in ("category_run", "category_root", "proposal_run", "numerical_run", "comparison_run", "feedback_run"):
+        if sources.get(key) is not None and Path(output).resolve().is_relative_to(Path(sources[key]).resolve()):
             raise ValueError("Prepare follow-up inputs outside every source run.")
     episode, proposal, numerical, category_root = _episode(**sources)
     route = {"episode": episode, "task_created": False, "input_bindings": None,
@@ -949,9 +946,12 @@ def main():
     checks.add_argument("--check", action="append", required=True)
     for command in ("inspect-episode", "followup"):
         selected = sub.add_parser(command)
-        for flag in ("category-run", "proposal-run", "revision", "numerical-run", "comparison-run", "feedback-run"):
+        for flag in ("proposal-run", "revision", "numerical-run", "comparison-run", "feedback-run"):
             selected.add_argument("--" + flag, required=True)
-        selected.add_argument("--validation", required=True, type=int)
+        category = selected.add_mutually_exclusive_group(required=True)
+        category.add_argument("--category-run")
+        category.add_argument("--category-root")
+        selected.add_argument("--validation", type=int)
         selected.add_argument("--check", action="append", required=True)
         if command == "followup":
             selected.add_argument("--output", required=True)
@@ -974,8 +974,11 @@ def main():
         path = Path(a.preparation)
         result = reopen_followup(json.loads(read_file(path.parent, path.name)), a.numerical_run)
     else:
+        if (a.category_run is not None) != (a.validation is not None):
+            parser.error("Supply --validation only with --category-run.")
         sources = {key: getattr(a, key) for key in (
-            "category_run", "validation", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")}
+            "category_run", "validation", "category_root", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")
+            if getattr(a, key) is not None}
         sources["checks"] = a.check
         if a.command == "inspect-episode":
             result = inspect_episode(**sources)

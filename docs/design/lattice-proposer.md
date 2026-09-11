@@ -129,8 +129,16 @@ with `predecessor=previous`. The writer binds its exact model/source bytes.
 Unselected submissions are never chosen by directory order or apparent success.
 
 The bounded [research-loop driver](../../prototype/autotqft/realization/research_loop.py)
-starts from a complete reopened episode, or with `initial=True` from an
-explicitly selected category validation, lattice candidate and independent
+also accepts an existing prepared lattice task and an explicitly selected
+retained complete category. This preserves supplied physical interpretations,
+original references and reviewed construction history without requiring a
+category worker run. Its public reader checks the same complete evidence and
+the task's target binding; it does not invent missing search accounting.
+The worker-run route remains available when original proposal and validation
+outcomes are part of the supplied evidence.
+
+The driver starts from a complete reopened episode, or with `initial=True` from an
+explicitly selected category source, lattice candidate and independent
 check records. An optional proposal brief starts one stage earlier: the existing
 category handoff prepares the selected target, the lattice proposer generates
 and explicitly selects a candidate, and `run_candidate_checks` launches fresh

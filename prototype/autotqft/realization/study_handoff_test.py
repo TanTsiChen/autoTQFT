@@ -544,6 +544,36 @@ class EpisodeHandoffTest(unittest.TestCase):
                 self.assertEqual(route["blind_history_studies"], 0 if change else 1)
                 self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
 
+    def test_prepared_retained_target_reaches_revisions_and_blind_studies(self):
+        # Actual small numerical calculations, with an explicitly mocked
+        # category transport join. Real retained evidence has separate controls.
+        root, calls = self.root / "retained-loop", []
+        category_root = self.root / "retained-category"
+        category_root.mkdir()
+        selection = {"source_scope": "explicit_retained_category", "fixture": "transport only"}
+        task = self.root / "proposal-input"
+        original = read_task(task)
+        with patch.object(research_loop.category_handoff, "select_category", return_value=(selection, category_root)), \
+                patch.object(research_loop, "export_category_input", return_value=CATEGORY):
+            result = research_loop.run_loop(root, sources={"category_root": category_root},
+                policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                initial=True, proposal_task=task, max_check_rounds=2, max_rounds=1,
+                launch=self.automatic_launcher(calls, numerical_decisions=("revise", "stop")))
+            self.assertEqual(result["status"], "stopped_by_proposer", result)
+            self.assertEqual(result["additional_rounds_completed"], 1)
+            last = json.loads((root / "round-0001.json").read_bytes())
+            self.assertNotIn("category_run", last["sources"])
+            self.assertNotIn("validation", last["sources"])
+            episode = handoff.inspect_episode(**last["sources"])
+            self.assertIsNone(episode["selected_validation"])
+            self.assertEqual(episode["category"], selection)
+            self.assertEqual(episode["candidate_summary"], result["candidate_summary"])
+            self.assertEqual(handoff.prepare_followup_task(self.root / "retained-stop", policy={},
+                **last["sources"])["status"], "stopped_by_proposer")
+        self.assertEqual(read_task(task), original)
+        self.assertEqual([c[0] for c in calls].count("numerical-study"), 2)
+        self.assertEqual([c[0] for c in calls].count("proposal-check"), 2)
+
     def test_automatic_generation_requires_explicit_selection_and_retains_all_submissions(self):
         calls = []
         with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):

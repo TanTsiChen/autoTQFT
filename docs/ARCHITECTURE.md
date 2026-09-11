@@ -306,6 +306,12 @@ DSH launcher. It can start from an explicitly selected checked candidate via
 retained before preparation; only a complete frozen first study/comparison/
 feedback join creates round zero. Optional candidate generation uses
 `category_handoff.prepare_category_run_task` and the existing lattice proposer.
+Alternatively, an existing prepared lattice task enters with its original
+interpretation and research resources. `category_handoff.select_category`
+resolves either a recorded worker validation or an explicit retained complete
+category through the public reader. `study_handoff` and the driver share this
+selection boundary; a direct retained source carries no invented worker ledger.
+Prepared inputs must bind the same category before any model-provider launch.
 Candidate selection is an explicit `respond` choice. `run_candidate_checks`
 routes selected model/source bytes through `proposal_check_program` and fresh
 lattice feedback, including selected revisions after numerical comparison.

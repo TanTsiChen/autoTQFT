@@ -1645,6 +1645,22 @@ scientific threshold. An optional `--research-run` imports the supplied lattice
 research archive through the existing public history reader. There is no
 automatic filesystem search or selection of favorable prior work.
 
+For an existing complete retained category, replace `--category-run ...
+--validation ...` with `--category-root "$AUTOTQFT_CATEGORY_ROOT"`. This
+alternative also works for checked-candidate, completed-episode and follow-up
+handoffs. It requires the original complete evidence, without a category worker
+ledger or a new verification run. Do not supply both source selectors.
+
+When the lattice input needs a supplied physical interpretation or already
+reviewed construction history, prepare it through the existing `lattice_task`
+and `construction_research` interfaces, then replace `--proposal-brief ...`
+with `--proposal-task "$AUTOTQFT_LATTICE_TASK"`. The driver reopens and copies
+the whole bound task, checks its category against the selected retained result
+before launching, and keeps its original reference and interpretation bytes.
+It does not qualify supplied physical claims. A brief alone uses the existing
+default interpretation profile; an unavailable profile remains an explicit
+nonresult. Initial request provenance records which entry was supplied.
+
 The lattice proposer selects its initial submitted revision with a final
 `respond`/`continue` citing its record. In feedback it responds to `previous`,
 citing every required check or both frozen analyses. A revision selects its

@@ -138,6 +138,14 @@ enumeration closure.
    for every method. Neither Z13 roots nor choices among enumerable signs
    demonstrate LLM value. Do not build a campaign framework to bypass a
    missing mathematical constructor or wait for all external databases.
+   The [current admission audit](reports/source-question-admission-audit-2026-09-11.md)
+   keeps 1A open: the tested Z17 coordinates reduce mechanically, the selected
+   Z19 diagnostic supplies no category verdict, and noncyclic `Z4 x Z4`
+   source-root proposals lack a qualified complete public constructor.
+   Decide the next complete-output proposition before allocating another
+   model trial. A noncyclic extension must replace cyclic group/generator
+   assumptions in the shared kernel with proofs and complete differential
+   controls; merely passing source equations cannot open that path.
 4. **P1-R: contract the whole repository and its Python/native boundaries
    alongside scientific increments.** The live stage extraction is complete,
    but the 300-source / 120,000-line whole-repository ceilings remain unmet.

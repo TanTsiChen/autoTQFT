@@ -974,8 +974,11 @@ The full supported Z13/Z14/Z15 regression passes all 815 checks in 1,345.92
 seconds, peak RSS 10,504,716,288 B and zero swaps.
 The initial six-orbit Z17 screen found two necessary norm exclusions and
 four nonlinear five-real-coordinate targets. The selected follow-up below
-advances one target; the experimental odd-target extension is not in main.
-Neither stage allocates model trials or changes completed data.
+materializes one target. The [source-question audit](docs/reports/source-question-admission-audit-2026-09-11.md)
+also reduces each of the other three selected branches to a quadratic with
+two real-root proposals, replaying all 778 inputs per branch. Those are not
+complete categories or certified full source coverage. The experimental
+odd-target extension is not in main; no model allocation follows.
 
 The selected experimental Z17 p1-q16-c1 follow-up now produces two complete
 exact source artifacts. All 778 original/conjugate/norm inputs replay under a
@@ -1005,6 +1008,19 @@ runs from the qualified public-input snapshot with one passive watcher.
 Derived rho coefficients, complete F and independent verification remain
 unclosed; no automatic large verification follows from source-only coordinates.
 Exhaustive source coverage stays separate; no model allocation follows from known roots.
+
+The same admission audit leaves **1A open**. The selected Z19 branch has
+matching original/sparse diagnostic outcomes, without a retained source
+nonexistence proof or a demonstrated whole-path speedup; both tasks ended.
+For noncyclic near-group `Z4 x Z4 + 16`, the finite 128-base/8-orbit audit
+checks all 24 phase representatives. Two derived four-dimensional quotients
+each yield four exact real-root proposals after full residual replay. These
+are not eight complete categories, an identity partition or novelty evidence.
+All related diagnostic workers ended. The current cyclic Cuntz compiler
+cannot consume those noncyclic inputs without a qualified group-law and
+multiple-generator extension. No new public constructor, model trial or
+native solver optimization is adopted; the proposed next route requires
+selection rather than relabelling this audit as completed 1A.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

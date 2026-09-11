@@ -146,6 +146,17 @@ repair `ca1edc6e` preserves inherited request errors across research continuatio
 Affected Python and DSH tests, original archive reads and ordinary G0/G1 pass.
 C remains a minimal job tool; numerical research and lattice construction retain
 separate responsibilities.
+The [received-chain E2E calibration](docs/reports/fullchain-e2e-results-2026-09-11.md)
+now connects an actual verified V4 category, an openly authored known toric-code
+candidate, independent checks, blind numerical experiment choice, target
+comparison and lattice proposer feedback. Four complete dense ED jobs, local
+observations, ordinary EE/ES and a descriptive size comparison preserve their
+finite scope. The lattice proposer stops the bounded evaluation while retaining
+the unchanged candidate; public reopening and stop routing pass without new
+computation. A returned-draft identifier repair passes focused Python, DSH and
+ordinary G0/G1 checks. Incoming category-view compatibility and duplicate
+spectral payload remain scoped follow-ups. No bulk phase, full TQFT
+correspondence or general construction yield is established by this calibration.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment
@@ -715,9 +726,11 @@ with all 824 files unchanged. Full-chain
 [reception](docs/reports/numerical-chain-receiving-2026-09-11.md) adds one
 request-history correction and independently passes 307 affected Python tests,
 48 DSH tests and ordinary G0/G1 on `ca1edc6e`. The same seven numerical archives
-and all 33 lattice construction versions reopen unchanged. Actual autonomous
-experiment choice and useful interacting size studies remain scientific work;
-these receiving checks establish interfaces, retention and execution behavior.
+and all 33 lattice construction versions reopen unchanged. The subsequent
+[E2E calibration](docs/reports/fullchain-e2e-results-2026-09-11.md) qualifies actual
+experiment choice and feedback on one known commuting model. Useful interacting
+two-dimensional size studies remain open; reception alone establishes
+interfaces, retention and execution behavior.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -11,9 +11,10 @@ produce scientific yield efficiently.
 
 The category-to-lattice line develops in parallel under
 [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
-Its bounded research connection now executes; scientifically useful ED evidence
-remains a separate next boundary. It consumes suitable fixed theory inputs
-without changing the theory work order below.
+Its bounded research connection and one known-model E2E calibration now execute;
+useful interacting two-dimensional evidence remains a separate next boundary.
+It consumes suitable fixed theory inputs without changing the theory work order
+below.
 
 ## Governing scientific loop
 
@@ -543,14 +544,22 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **Numerical receiving complete; qualify subsequent scientific studies.**
+5. **Numerical receiving and bounded E2E complete; qualify subsequent studies.**
    The [receiving review](reports/numerical-chain-receiving-2026-09-11.md)
    closes `T-FULLCHAIN-NUMERICAL-CHAIN-RECEIVING`. It joins the architecture
    delivery, repairs inherited request-error retention and preserves the latest
    lattice proposer research. Affected consumers, historical reads and G0/G1
-   pass. Numerical-method development remains independently owned; next test
-   useful interacting size/geometry questions and autonomous experiment choices.
-   Lattice construction research in item 6 uses the accepted interfaces.
+   pass. The [actual E2E calibration](reports/fullchain-e2e-results-2026-09-11.md)
+   closes `T-FULLCHAIN-E2E-RECEIVED`: category, lattice proposal, independent
+   checks, four blind dense experiments, comparison and a reasoned stop all
+   reopen through the public handoff. It preserves the unchanged candidate
+   without a phase verdict. The research draft-resource repair is qualified.
+   Before larger evidence deliveries, simplify repeated spectral payload via
+   existing bound results and references (`T-FULLCHAIN-NUMERICAL-EVIDENCE-VIEW`),
+   preserving complete competing evidence and old archives. C remains unchanged.
+   Numerical-method development stays independently owned; useful interacting
+   size/geometry evidence is still open. Lattice construction research in item 6
+   uses the accepted interfaces without waiting for that broader numerical work.
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -652,6 +661,12 @@ The completed
    is qualified: existing original mathematical resources and scoped group maps
    now reach new lattice tasks, while old views and the blind numerical boundary
    remain intact. Additional matrix/metric/relation delivery stays with theory.
+   **Before the next theory-interface reception**, close
+   `T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`: the E2E reproduces a refusal of
+   the actual old proposal when only additive construction context changes in
+   the incoming export. Preserve original task bytes and validate the stable
+   category/evidence subject; do not remint archives or relax category validity.
+   Current frozen inputs remain usable for G/B research.
    `T-FULLCHAIN-CANDIDATE-COHORT` closes the
    [prospective two-cell study](reports/lattice-candidate-cohort-results-2026-09-10.md)
    with two actual candidates, separate source/mechanism checks and two checked

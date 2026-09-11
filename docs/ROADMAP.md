@@ -543,11 +543,14 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **Numerical receiving: architecture review complete; qualify the joined delivery.**
-   The isolated numerical-chain delivery preserves the latest lattice proposer
-   research and retires the fixed recipe. Complete its joined-source checks
-   before advancing numerical consumers. Lattice construction research in
-   item 6 continues through its existing interfaces.
+5. **Numerical receiving complete; qualify subsequent scientific studies.**
+   The [receiving review](reports/numerical-chain-receiving-2026-09-11.md)
+   closes `T-FULLCHAIN-NUMERICAL-CHAIN-RECEIVING`. It joins the architecture
+   delivery, repairs inherited request-error retention and preserves the latest
+   lattice proposer research. Affected consumers, historical reads and G0/G1
+   pass. Numerical-method development remains independently owned; next test
+   useful interacting size/geometry questions and autonomous experiment choices.
+   Lattice construction research in item 6 uses the accepted interfaces.
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -698,10 +701,8 @@ The completed
    reopens all 33 versions. Full-model/Gauss encoding, bosonic low-energy
    interpretation and physical cocycle remain open; the canonical-orbifold
    twist mismatch remains conditional.
-   Next review the numerical owner's qualified receiving snapshot `ecc9eeb2`
-   and final delivery evidence `a535cfbb`, preserving the newly closed lattice
-   research. The numerical branch tip is not the joined receiving snapshot.
-   Then select an actual remaining physical/definition join or another
+   The numerical architecture delivery is now received with the construction
+   history preserved. Select an actual remaining physical/definition join or another
    microscopic route. Repeating local representation feasibility alone is
    insufficient; the lattice proposer chooses the mechanism. Additional
    category calculations and any grammar extension must answer a concrete

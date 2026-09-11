@@ -140,9 +140,12 @@ and physical cocycle remain unresolved; the undecorated-orbifold defect-spin
 mismatch is conditional. All 33 principle versions reopen with their original
 checks and failures, including four historically unchecked versions. No new
 live implementation, physical target submission or numerical study is added.
-The numerical owner has now delivered joined receiving snapshot `ecc9eeb2`
-and final evidence `a535cfbb`. Their review and integration are next; this
-branch has not received that delivery.
+The [numerical-chain receiving review](docs/reports/numerical-chain-receiving-2026-09-11.md)
+accepts joined snapshot `ecc9eeb2` and final evidence `a535cfbb`. The scoped
+repair `ca1edc6e` preserves inherited request errors across research continuation.
+Affected Python and DSH tests, original archive reads and ordinary G0/G1 pass.
+C remains a minimal job tool; numerical research and lattice construction retain
+separate responsibilities.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment
@@ -708,9 +711,13 @@ complete-path memory controls pass through dimension 262,144; they cover
 selected upper estimates and analytic product controls, not new interacting
 two-dimensional evidence. The joined receiving source `ecc9eeb2` passes 306
 Python tests, 48 DSH tests, ordinary G0/G1 and seven original archive reads
-with all 824 files unchanged. Local branch
-`integration/numerical-chain-closure-20260911` is ready for the full-chain
-owner; its independently active worktree remains at `24430a65`.
+with all 824 files unchanged. Full-chain
+[reception](docs/reports/numerical-chain-receiving-2026-09-11.md) adds one
+request-history correction and independently passes 307 affected Python tests,
+48 DSH tests and ordinary G0/G1 on `ca1edc6e`. The same seven numerical archives
+and all 33 lattice construction versions reopen unchanged. Actual autonomous
+experiment choice and useful interacting size studies remain scientific work;
+these receiving checks establish interfaces, retention and execution behavior.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

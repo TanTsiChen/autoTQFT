@@ -964,11 +964,7 @@ def measure(params, session):
     record = session.runs[key]
     root = retained_path(session, key)
     summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
-    spectral = json.loads(read_file(root, record["prefixes"]["resource"], record["prefixes"]))
-    # Older complete-spectrum producers retained the bare prefix table. New
-    # producers retain the full view once, including the declared heuristic.
-    if "states_qualified" not in spectral:
-        spectral = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
+    read_file(root, record["prefixes"]["resource"], record["prefixes"], check_only=True)
     qs = sorted(params["qs"])
     if max(qs) > len(summary["energies"]):
         raise ValueError("A requested prefix extends beyond the retained frame.")
@@ -988,7 +984,7 @@ def measure(params, session):
     output = {"request": deepcopy(params), "source_run": source,
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
               "resource_estimate": {**estimate, "allocated_bytes": budget},
-              "spectral_evidence": spectral,
+              "spectral_evidence_reference": deepcopy(record["prefixes"]),
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
     if estimate["estimated_peak_bytes"] > budget:
         output.update(status="unavailable", reason="observation_memory_estimate_exceeds_allocation")
@@ -1064,6 +1060,19 @@ def read_derived(analysis, ledger, read, inputs):
             sources = [result["source_run"]] if field == "measurements" else result["sources"]
             if not sources or any(known.get(r["resource"]) != r for r in sources):
                 raise ValueError("Derived numerical evidence changed a source binding.")
+            if field == "measurements":
+                source = read(sources[0])
+                if source["status"] != "computed" or result["request"]["plan"] != source["plan"]:
+                    raise ValueError("Measurement does not belong to its computed source plan.")
+                if "spectral_evidence_reference" in result:
+                    reference = result["spectral_evidence_reference"]
+                    if "spectral_evidence" in result or reference != source["prefixes"]:
+                        raise ValueError("Measurement changed its original spectral evidence reference.")
+                    read(reference)
+                elif "spectral_evidence" not in result:
+                    raise ValueError("Measurement is missing its original spectral evidence.")
+                # Historical inline evidence remains byte-bound by its original
+                # measurement. Reading it neither regenerates nor upgrades it.
 
 
 @verb({"observations": TEXT, "limitations": TEXT, "next_questions": TEXT},

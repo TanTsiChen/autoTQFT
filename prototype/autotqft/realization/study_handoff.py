@@ -16,7 +16,7 @@ import re
 import jsonschema
 
 from autotqft.lattice.expressions import load
-from autotqft.realization.category_input import export_category_input
+from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
     binding, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
 from autotqft.realization.numerical_input import prepare_numerical_input
@@ -85,13 +85,8 @@ def reopen_proposal(run, revision, category_root):
             raise ValueError("Proposal source/model binding differs.")
     category = json.loads(inputs["category.json"])
     current_category = export_category_input(category_root)
-    if "construction_context" not in category:
-        # Historical tasks predate these additive development-view fields.
-        # Preserve their original bytes and still compare all original data.
-        current_category.pop("construction_context", None)
-        current_category.get("presentation_summary", {}).pop("completeness", None)
-        current_category.get("read_boundary", {}).pop("construction", None)
-    if (category != current_category or proposal["category_input"] != category or
+    check_category_input(category, current_category)
+    if (json_text(proposal["category_input"]) != json_text(category) or
             proposal["research_input_binding"] != binding(raw_manifest)):
         raise ValueError("Proposal target does not match the reopened category and task.")
     research = record.get("research", [])
@@ -643,8 +638,7 @@ def proposal_checks(paths, subject):
     return results
 
 
-def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
-             comparison_run, feedback_run, checks):
+def _candidate(*, category_run, validation, proposal_run, revision, checks):
     from autotqft.realization.category_handoff import inspect_category_run, POSITIVE
 
     category = inspect_category_run(category_run)
@@ -656,6 +650,36 @@ def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
     category_root = Path(category_run) / selected["retained_root"]
     proposal = reopen_proposal(proposal_run, revision, category_root)
     reviews = proposal_checks(checks, proposal["record"])
+    return category, proposal, reviews, category_root
+
+
+def prepare_initial_task(output, *, policy, category_run, validation, proposal_run, revision, checks):
+    """Prepare a first blind study of an explicitly selected checked candidate.
+
+    The caller supplies the numerical allocation and independent check records.
+    This join does not choose a candidate or qualify a generated checker.
+    """
+    from autotqft.realization import numerical_program
+
+    if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in (category_run, proposal_run)):
+        raise ValueError("Prepare initial inputs outside every source run.")
+    category, proposal, reviews, _ = _candidate(category_run=category_run, validation=validation,
+        proposal_run=proposal_run, revision=revision, checks=checks)
+    route = {"episode": None, "category": category, "checks": reviews,
+             "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
+    if any(row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"
+           for review in reviews for row in review["report"]["checks"]):
+        return {**route, "status": "definition_or_source_repair_required"}
+    model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
+    inputs = numerical_program.prepare_task(model, output, policy)
+    return {**route, "status": "numerical_input_ready", "task_created": True,
+            "input_bindings": inputs, "blind_history_studies": 0}
+
+
+def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
+             comparison_run, feedback_run, checks):
+    category, proposal, reviews, category_root = _candidate(category_run=category_run, validation=validation,
+        proposal_run=proposal_run, revision=revision, checks=checks)
     numerical = reopen_numerical(numerical_run, proposal["physical"])
     comparison = reopen_comparison(comparison_run)
     index = comparison["index"]
@@ -778,7 +802,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
 
 
 def reopen_followup(preparation, numerical_run):
-    """Check that a prepared transition reached a fresh frozen numerical study."""
+    """Check that a prepared initial/continuing transition reached a frozen study."""
     if preparation.get("status") != "numerical_input_ready" or not preparation.get("task_created"):
         raise ValueError("This research decision did not create a numerical task.")
     raw = read_file(Path(numerical_run) / "numerical", "inputs/model.json",
@@ -787,9 +811,11 @@ def reopen_followup(preparation, numerical_run):
     supplied = {k: v for k, v in study["input_bindings"].items() if k != "first-round.json"}
     if supplied != preparation["input_bindings"]:
         raise ValueError("The follow-up study did not consume its prepared numerical input.")
-    if study["ledger_binding"] == preparation["episode"]["numerical"]["ledger_binding"]:
+    episode = preparation["episode"]
+    if episode is not None and study["ledger_binding"] == episode["numerical"]["ledger_binding"]:
         raise ValueError("The old study cannot stand in for an executed follow-up.")
-    return {"status": "followup_study_frozen", "input_bindings": study["input_bindings"],
+    return {"status": "followup_study_frozen" if episode is not None else "initial_study_frozen",
+            "input_bindings": study["input_bindings"],
             "ledger_binding": study["ledger_binding"], "analysis": study["analysis"],
             "attempts": study["attempts"],
             "scope": "Executed and frozen attempts, including failures; no phase or evidence-strength verdict."}

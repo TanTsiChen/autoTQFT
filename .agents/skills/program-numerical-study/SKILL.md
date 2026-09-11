@@ -8,6 +8,9 @@ description: Choose physical numerical experiments, inspect retained spectra and
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
 Only registered resources are available; references are data, not file access.
+New measurements bind their run's complete original spectral view through
+`spectral_evidence_reference`; read that catalogue resource for prefix and
+coverage uncertainty. Historical measurements may embed that view instead.
 Source metadata, category data, proposer arguments and target-aware analyses
 are outside this session. General prior knowledge is not a measured result.
 

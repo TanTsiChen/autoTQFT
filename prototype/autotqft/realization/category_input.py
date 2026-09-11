@@ -8,10 +8,11 @@ Only the finite-symmetry reader's complete scalar braided domain is supported.
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 
-from autotqft.evidence.exact_json import loads_exact_json
+from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
 from autotqft.evidence.finite_symmetry import (
     FiniteSymmetryVerifiedCategoryRejected,
     inspect_retained_result,
@@ -104,6 +105,52 @@ def export_category_input(retained_root):
             "predictions": "Physical predictions for quantum dimensions, entropy constants, ground-space counts and modular/response data require the corresponding qualified interpretation.",
         },
     }
+
+
+def check_category_input(original, current):
+    """Check an immutable task view against a freshly qualified public export.
+
+    Complete data, origins, conventions and retained evidence stay exact.
+    Construction context may gain entries or a different valid coordinate
+    choice. Recheck historical group claims against N instead of requiring the
+    current export to choose them again. No task bytes or evidence are updated.
+    The caller must obtain current through export_category_input.
+    """
+    if canonical_bytes(original) == canonical_bytes(current):
+        return
+    previous, exported = deepcopy(original), deepcopy(current)
+    context = previous.pop("construction_context", None)
+    present = exported.pop("construction_context", None)
+    if context is None:
+        # Tasks before construction enrichment omitted these two annotations.
+        exported.get("presentation_summary", {}).pop("completeness", None)
+        exported.get("read_boundary", {}).pop("construction", None)
+    if canonical_bytes(previous) != canonical_bytes(exported):
+        raise ValueError("Proposal target differs from its publicly reopened category.")
+    if context is None:
+        return
+    if (not isinstance(context, dict) or not isinstance(present, dict) or
+            set(context) != {"subject", "structures", "relations", "recorded_construction", "scope"} or
+            any(canonical_bytes(context[k]) != canonical_bytes(present[k]) for k in ("subject", "recorded_construction")) or
+            not isinstance(context["scope"], str) or not context["scope"].strip() or
+            not isinstance(context["structures"], list) or not isinstance(context["relations"], list) or
+            any(relation not in present["relations"] for relation in context["relations"])):
+        raise ValueError("Proposal target construction evidence differs or is unsupported.")
+    subject = context["subject"]
+    available = [subject, *context["recorded_construction"]["references"].values()]
+    for structure in context["structures"]:
+        if any(canonical_bytes(structure) == canonical_bytes(item) for item in present["structures"]):
+            continue  # Already qualified by the current public exporter.
+        if (not isinstance(structure, dict) or
+                set(structure) != {"kind", "role", "data", "sources", "checks"} or
+                structure["kind"] != "finite_abelian_group" or structure["role"] != "fusion_labels" or
+                not isinstance(structure["sources"], list) or subject not in structure["sources"] or
+                any(source not in available for source in structure["sources"])):
+            raise ValueError("Proposal target construction structure is unsupported or has changed sources.")
+        checked = check_finite_abelian_fusion_labels(
+            canonical_bytes(original["complete_presentation"]), subject, structure["data"])
+        if structure["checks"] != [checked]:
+            raise ValueError("Proposal target group claim differs from its complete-N check.")
 
 
 def render_category_input(document):

@@ -491,6 +491,10 @@ with patch('autotqft.realization.study_handoff.export_category_input',return_val
         comparison_run=r/'comparison',feedback_run=r/'feedback',checks=[r/'check.json']),
         policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
         max_rounds=1,launch=launch)
+    result['initial_control']=run_loop(r/'initial-loop',sources=dict(category_run=r/'category',validation=1,
+        proposal_run=r/'proposal',revision='r0001',checks=[r/'check.json']),
+        policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
+        max_rounds=0,initial=True,launch=launch)
 print(json_text(result))
 `, root, LAUNCH, FIXTURES], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
       expect(loop.status, loop.stderr).toBe(0)
@@ -498,6 +502,15 @@ print(json_text(result))
       expect(loopResult.status, loop.stdout).toBe('round_limit_reached')
       expect(loopResult.additional_rounds_completed).toBe(1)
       expect(loopResult.candidate_summary.summary.assessment.data_adequacy).toBe('INSUFFICIENT_DATA')
+      expect(loopResult.initial_control.status).toBe('round_limit_reached')
+      expect(loopResult.initial_control.initial_study_completed).toBe(true)
+      expect(loopResult.initial_control.additional_rounds_completed).toBe(0)
+      const firstStudy = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/numerical-run/autotqft-dsh-run.json'), 'utf8')).body
+      expect(firstStudy.terminal.state).toBe('completed')
+      expect(firstStudy.numerical_study.input_bindings['history.json']).toBeUndefined()
+      const firstLog = readFileSync(join(root, 'initial-loop/step-0000/numerical-run/session/session.jsonl'), 'utf8')
+      expect(firstLog).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
+      expect(firstLog).not.toContain('INSUFFICIENT_DATA')
       const loopBlind = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
       expect(loopBlind).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
       expect(loopBlind).not.toContain('INSUFFICIENT_DATA')

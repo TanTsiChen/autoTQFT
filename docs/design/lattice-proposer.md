@@ -119,8 +119,16 @@ completion records the end of an episode. Neither edits the independent evidence
 assessment. Historical stops without this distinction remain unclassified.
 
 The bounded [research-loop driver](../../prototype/autotqft/realization/research_loop.py)
-starts from a complete reopened episode and an explicit additional-round
-allocation. It calls existing task preparers, launches each role in a fresh
+starts from a complete reopened episode, or with `initial=True` from an
+explicitly selected category validation, lattice candidate and independent
+check records. `prepare_initial_task` checks those original joins and refuses
+reported definition/source defects before creating physical-only numerical
+input. Unsupported checks retain their stated limits; this does not qualify a
+generated checker. The first study becomes round zero only after numerical,
+comparison and feedback outputs reopen. The explicit additional-round
+allocation applies after that first episode; zero permits the requested initial
+study but no further round. No prior blind history is invented for it.
+The driver calls existing task preparers, launches each role in a fresh
 context and reopens the actual frozen output before advancing. It carries
 earlier lattice research through the existing construction-history importer;
 same-model numerical history contains only prior blind studies. The operator
@@ -136,10 +144,13 @@ does not choose sizes, methods, fits or measured outcomes.
 | `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
 | Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
 | Interrupted/failed launch or incomplete artifact | Return `stage_incomplete` with the pending stage and last completed round; do not retry or cancel numerical jobs. |
-| Explicitly supplied completed next study | Reopen the frozen result against all prepared numerical inputs before launching comparison; reject old, incomplete or mismatched substitutes. |
+| Explicitly supplied completed study | Reopen the frozen result against all prepared numerical inputs before launching comparison; reject incomplete or mismatched substitutes, and the predecessor of a continuation. |
 
 Each completed round records the exact source locations, candidate summary and
 research response. Stage requests and outputs remain inspectable after an
+incomplete initial study, which has no completed round or candidate assessment.
+Initial candidate selection, new candidate authoring and independent checker
+qualification remain explicit external boundaries. Stage requests survive an
 interruption. A successful process exit without frozen scientific artifacts
 does not advance the loop. Continuation after an incomplete stage requires
 inspection through the existing public readers and a fresh explicit launch;

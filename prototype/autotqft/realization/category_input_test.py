@@ -359,6 +359,14 @@ class CategoryInputTest(unittest.TestCase):
         from autotqft.realization import study_handoff
         case = self.cases["quadratic_modular"]
         current = category_input.export_category_input(case["root"])
+        enriched = copy.deepcopy(current)
+        enriched["construction_context"]["scope"] = "Additional source context; the historical claims retain their own scope."
+        structure = enriched["construction_context"]["structures"][0]
+        coordinates = structure["data"]["label_coordinates"]
+        coordinates["e1"], coordinates["e2"] = coordinates["e2"], coordinates["e1"]
+        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["stratum"])
+        structure["checks"] = [scalar_spec.check_finite_abelian_fusion_labels(
+            case["files"]["SPEC.json"], enriched["construction_context"]["subject"], structure["data"])]
         legacy = copy.deepcopy(current)
         del legacy["construction_context"]
         del legacy["presentation_summary"]["completeness"]
@@ -379,6 +387,9 @@ class CategoryInputTest(unittest.TestCase):
             before = {str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}
             with patch.object(subprocess, "Popen", side_effect=AssertionError("native reopen")):
                 reopened = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                with patch.object(study_handoff, "export_category_input", return_value=enriched):
+                    compatible = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                self.assertEqual(compatible, reopened)
             self.assertEqual(json.loads(reopened["inputs"]["category.json"]), data)
             self.assertEqual({str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}, before)
             wrong = copy.deepcopy(current)
@@ -386,6 +397,45 @@ class CategoryInputTest(unittest.TestCase):
             with patch.object(study_handoff, "export_category_input", return_value=wrong), \
                     self.assertRaisesRegex(ValueError, "target"):
                 study_handoff.reopen_proposal(run, "r0001", case["root"])
+            proposal_path = run / "lattice/revisions/r0001/proposal.json"
+            changed = json.loads(proposal_path.read_bytes())
+            changed["category_input"]["complete_presentation"]["N"][0][3] = True
+            proposal_path.write_text(lattice_task.json_text(changed))
+            with self.assertRaisesRegex(ValueError, "target"):
+                study_handoff.reopen_proposal(run, "r0001", case["root"])
+
+    def test_category_view_compatibility_rejects_changed_science_and_unqualified_context(self):
+        current = category_input.export_category_input(self.cases["quadratic_modular"]["root"])
+        changes = [
+            (("retained_result_reference", "sha256"), "0" * 64),
+            (("retained_result", "result_id"), "different-result"),
+            (("source_candidate", "body", "origin"), {}),
+            (("source_parameter", "body"), {}),
+            (("complete_presentation", "F"), {}),
+            (("complete_presentation", "N", 0, 3), True),
+            (("complete_presentation", "N", 0, 3), 1.0),
+            (("presentation_summary", "rank"), 3),
+            (("presentation_conventions", "R"), "different braiding convention"),
+            (("physical_interpretation", "status"), "interpreted"),
+            (("construction_context", "subject", "sha256"), "0" * 64),
+            (("construction_context", "recorded_construction", "references"), {}),
+            (("construction_context", "relations"), [{"status": "unqualified"}]),
+            (("construction_context", "structures", 0, "role"), "microscopic_symmetry"),
+            (("construction_context", "structures", 0, "sources"), []),
+            (("construction_context", "structures", 0, "checks", 0, "checked_products"), 1),
+            (("construction_context", "structures", 0, "data", "cyclic_orders"), [4]),
+            (("construction_context", "structures", 0, "data", "label_coordinates", "e1", 0), True),
+        ]
+        before = exact_json.canonical_bytes(current)
+        for path, value in changes:
+            previous = copy.deepcopy(current)
+            target = previous
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                category_input.check_category_input(previous, current)
+        self.assertEqual(exact_json.canonical_bytes(current), before)
 
     def test_reopen_needs_no_process_and_preserves_the_retained_root(self):
         for case in self.cases.values():

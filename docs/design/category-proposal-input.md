@@ -102,11 +102,19 @@ current-source fallback. Missing advertised bytes or resource-name collisions
 fail before the task is written.
 
 Historical v2 does not receive a fabricated construction-resource index.
-Older prepared tasks without construction enrichment still reopen: the shared
-handoff compares all their original category fields against the public reader
-without demanding the three newly added view fields. Their stored category,
-source, model and input bindings are preserved. Present enrichment is checked
-against the current public view, not silently dropped.
+Older prepared tasks still reopen through `check_category_input`: complete
+N/F/R, retained result/source bindings, conventions and physical interpretation
+must match the freshly qualified public export, with exact JSON types.
+Tasks preceding enrichment may omit its three added annotations. Later
+construction descriptions, additional entries or a different valid coordinate
+choice do not rewrite the original task or invalidate its unchanged category.
+Present construction subjects and recorded source catalogues must still match.
+Historical all-label group maps absent from the current export are rechecked
+against complete N through the existing public predicate, with their original
+sources and check result. Other structures/relations require an exact current
+qualified counterpart. This supplies neither a construction equivalence nor
+a physical symmetry claim. Original category/model/source bytes and task
+bindings remain unchanged.
 
 No construction information belongs in the physical-only or blind numerical
 input, including through indirect references. Matrix N/F, metric recipes,

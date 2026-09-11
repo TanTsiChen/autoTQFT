@@ -1,4 +1,4 @@
-"""Bounded continuation of an already checked category-to-feedback episode.
+"""Bounded research from an explicitly checked candidate or completed episode.
 
 This driver launches existing isolated roles and reopens their actual outputs.
 It owns neither numerical policy, job lifetime, scientific grading nor retries.
@@ -19,8 +19,12 @@ from autotqft.realization.lattice_task import json_text
 
 
 def run_loop(output, *, sources, policy, max_rounds, launch,
-             successor_revision=None, successor_checks=(), completed_numerical_run=None):
+             successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
+
+    With initial=True, first execute the selected candidate's initial study.
+    The same additional-round allocation then applies after round zero freezes.
+    Initial candidate selection and independent checking are caller boundaries.
 
     launch(program, prepared_task, fresh_run) returns the process exit code.
     It must enforce the ordinary isolated role boundary. No conversation or
@@ -32,6 +36,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     """
     if type(max_rounds) is not int or max_rounds < 0:
         raise ValueError("Select a nonnegative additional-round allocation.")
+    completed_sources = {"numerical_run", "comparison_run", "feedback_run"}
+    if (type(initial) is not bool or
+            (initial and (completed_sources & sources.keys() or successor_revision is not None or successor_checks)) or
+            (not initial and not completed_sources <= sources.keys())):
+        raise ValueError("Select an initial checked candidate or a whole completed episode, without mixing their inputs.")
     root = Path(output).resolve()
     current = deepcopy(sources)
     for key, value in current.items():
@@ -44,7 +53,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         completed_numerical_run = Path(completed_numerical_run).resolve()
         if root.is_relative_to(completed_numerical_run):
             raise ValueError("Place the loop outside the completed numerical input.")
-    episode = study_handoff.inspect_episode(**current)
+    episode = None if initial else study_handoff.inspect_episode(**current)
     root.mkdir(parents=True, exist_ok=False)
 
     def store(name, record):
@@ -58,36 +67,42 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                   "response": episode["feedback"]["responses"][-1]}
         store("round-%04d.json" % ordinal, record)
 
-    completed = 0
-    freeze_round(completed)
+    completed = -1 if initial else 0
+    if episode is not None:
+        freeze_round(completed)
 
     def finish(status, **details):
-        result = {"status": status, "additional_rounds_completed": completed,
+        result = {"status": status, "additional_rounds_completed": max(completed, 0),
                   "additional_round_limit": max_rounds,
-                  "last_completed_round": "round-%04d.json" % completed,
-                  "candidate_summary": episode["candidate_summary"],
-                  "response": episode["feedback"]["responses"][-1], **details,
+                  "initial_study_requested": initial, "initial_study_completed": initial and completed >= 0,
+                  "last_completed_round": "round-%04d.json" % completed if episode is not None else None,
+                  "candidate_summary": episode["candidate_summary"] if episode is not None else None,
+                  "response": episode["feedback"]["responses"][-1] if episode is not None else None, **details,
                   "authority": "Operational continuation; no scientific acceptance or rejection."}
         store("result.json", result)
         return result
 
     while True:
-        response = episode["feedback"]["responses"][-1]
-        if response["decision"] == "stop":
-            return finish("stopped_by_proposer", stop_kind=response.get("stop_kind", "not_recorded"))
-        if response["decision"] == "revise" and successor_revision is None:
-            return finish("revision_required")
-        if response["decision"] == "revise" and not successor_checks:
-            return finish("successor_checks_required")
-        if completed >= max_rounds:
-            return finish("round_limit_reached")
+        if episode is not None:
+            response = episode["feedback"]["responses"][-1]
+            if response["decision"] == "stop":
+                return finish("stopped_by_proposer", stop_kind=response.get("stop_kind", "not_recorded"))
+            if response["decision"] == "revise" and successor_revision is None:
+                return finish("revision_required")
+            if response["decision"] == "revise" and not successor_checks:
+                return finish("successor_checks_required")
+            if completed >= max_rounds:
+                return finish("round_limit_reached")
 
         directory = root / ("step-%04d" % (completed + 1))
         directory.mkdir()
-        stage = "prepare_followup"
+        stage = "prepare_initial" if episode is None else "prepare_followup"
         try:
-            route = study_handoff.prepare_followup_task(directory / "numerical-input", policy=policy,
-                        successor_revision=successor_revision, successor_checks=successor_checks, **current)
+            if episode is None:
+                route = study_handoff.prepare_initial_task(directory / "numerical-input", policy=policy, **current)
+            else:
+                route = study_handoff.prepare_followup_task(directory / "numerical-input", policy=policy,
+                    successor_revision=successor_revision, successor_checks=successor_checks, **current)
             store(str(directory.relative_to(root) / "route.json"), route)
             if not route["task_created"]:
                 return finish(route["status"], pending_step=directory.name)
@@ -96,7 +111,8 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 selected.update(proposal_run=current["feedback_run"], revision=successor_revision,
                                 checks=list(successor_checks))
             selected["numerical_run"] = completed_numerical_run or directory / "numerical-run"
-            category_root = Path(current["category_run"]) / episode["category"]["validations"][
+            category = route["category"] if episode is None else episode["category"]
+            category_root = Path(current["category_run"]) / category["validations"][
                 current["validation"] - 1]["retained_root"]
             for program in ("numerical-study", "target-comparison", "lattice-proposal"):
                 stage = program
@@ -113,7 +129,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     base = directory / "feedback-base"
                     study_handoff.prepare_feedback_task(base, comparison_run=selected["comparison_run"])
                     construction_research.prepare_construction_task(task, base_task=base,
-                        research_run=current["feedback_run"])
+                        research_run=current.get("feedback_run", current["proposal_run"]))
                     selected["feedback_run"] = run
                 # Record the requested stage before any external process starts.
                 store(str(directory.relative_to(root) / (program + ".json")),
@@ -145,8 +161,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for flag in ("category-run", "proposal-run", "revision", "numerical-run", "comparison-run", "feedback-run"):
+    for flag in ("category-run", "proposal-run", "revision"):
         parser.add_argument("--" + flag, required=True)
+    for flag in ("numerical-run", "comparison-run", "feedback-run"):
+        parser.add_argument("--" + flag)
+    parser.add_argument("--initial", action="store_true", help="Start the first study from the explicit checked candidate; omit completed-episode inputs.")
     parser.add_argument("--validation", type=int, required=True)
     parser.add_argument("--check", action="append", required=True)
     parser.add_argument("--policy", required=True, help="Numerical-side policy; never generated from target feedback.")
@@ -159,6 +178,10 @@ def main():
     parser.add_argument("--successor-check", action="append", default=[])
     parser.add_argument("--completed-numerical-run", help="Explicit whole completed next study; reopen exact prepared inputs and continue at comparison without a new solve.")
     args = parser.parse_args()
+    prior = [args.numerical_run, args.comparison_run, args.feedback_run]
+    if (args.initial and (any(prior) or args.successor_revision or args.successor_check) or
+            not args.initial and not all(prior)):
+        parser.error("Use --initial with the checked candidate, or supply all three completed-episode runs.")
     launcher = Path(__file__).resolve().parents[3] / "integrations/dsh/packages/bundle/lib/launch.js"
     policy = json.loads(Path(args.policy).read_bytes())
     if type(policy.get("memory_bytes")) is not int or policy["memory_bytes"] <= 0:
@@ -185,11 +208,13 @@ def main():
             return subprocess.run(command, env=environment, stdout=stream, stderr=subprocess.STDOUT, check=False).returncode
 
     sources = {key: getattr(args, key) for key in (
-        "category_run", "validation", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")}
+        "category_run", "validation", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")
+        if getattr(args, key) is not None}
     sources["checks"] = args.check
     result = run_loop(args.output, sources=sources, policy=policy,
                       max_rounds=args.max_rounds, launch=launch, successor_revision=args.successor_revision,
-                      successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run)
+                      successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run,
+                      initial=args.initial)
     print(json_text(result))
     return 1 if result["status"] == "stage_incomplete" else 0
 

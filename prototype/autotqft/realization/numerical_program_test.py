@@ -367,6 +367,8 @@ class DirectExperimentTest(unittest.TestCase):
                                 regions=[[0]], memory_bytes=2**30, reason="One declared physical cut.")
         self.assertEqual(local["status"], "computed")
         values = json.loads(session.resources[local["resource"]])
+        self.assertEqual(values["spectral_evidence_reference"], result["prefixes"])
+        self.assertNotIn("spectral_evidence", values)
         q2 = values["result"]["manifolds"][1]
         self.assertEqual({row["factor_index"] for row in q2["onsite"]}, {0})
         projector = next(row for row in q2["onsite"] if row["operator_index"] == 0)
@@ -419,9 +421,58 @@ class DirectExperimentTest(unittest.TestCase):
         self.assertEqual(observed["status"], "computed")
         self.assertEqual(entropy["status"], "computed")
         session = self.worker.numerical_session
-        self.assertEqual(json.loads(session.resources[observed["resource"]])["spectral_evidence"],
-                         json.loads(session.resources[result["prefixes"]["resource"]]))
-        self.assertIsNone(json.loads(self.worker.numerical_session.resources[observed["resource"]])["spectral_evidence"]["ground_state_degeneracy"])
+        reference = json.loads(session.resources[observed["resource"]])["spectral_evidence_reference"]
+        self.assertEqual(reference, result["prefixes"])
+        self.assertEqual(reference, json.loads(session.resources[entropy["resource"]])["spectral_evidence_reference"])
+        self.assertIsNone(json.loads(session.resources[reference["resource"]])["ground_state_degeneracy"])
+
+    def test_measurement_references_bind_the_original_plan_and_preserve_legacy_payloads(self):
+        from autotqft.realization.study_handoff import read_file
+        first, second = self.finite(2), self.finite(3)
+        measured = self.call("measure", plan=first["plan"], kind="local", qs=[1],
+                             factor_indices=[0], pairs=[], memory_bytes=2**30,
+                             reason="Reference and historical-reading control.")
+        session = self.worker.numerical_session
+        original = json.loads(session.resources[measured["resource"]])
+
+        def check(value):
+            # Rebind only the measurement to test semantic joins independently
+            # of the ordinary byte check; original run/spectral files stay fixed.
+            ledger = deepcopy(session.ledger)
+            ledger["measurements"] = [{"resource": measured["resource"], **numerical.binding(numerical.encoded(value))}]
+            def read(ref):
+                if ref["resource"] == measured["resource"]:
+                    return value
+                return json.loads(read_file(session.root, ref["resource"], ref))
+            numerical.read_derived(None, ledger, read, ledger["input_bindings"])
+
+        check(original)
+        wrong = deepcopy(original)
+        wrong["spectral_evidence_reference"] = second["prefixes"]
+        with self.assertRaisesRegex(ValueError, "spectral evidence reference"):
+            check(wrong)
+        wrong = deepcopy(original)
+        wrong["request"]["plan"] = second["plan"]
+        with self.assertRaisesRegex(ValueError, "source plan"):
+            check(wrong)
+        legacy = deepcopy(original)
+        reference = legacy.pop("spectral_evidence_reference")
+        legacy["spectral_evidence"] = json.loads(session.resources[reference["resource"]])
+        with patch.object(numerical.spectral_window, "screen", side_effect=AssertionError("Preserve historical evidence")):
+            check(legacy)
+        with self.assertRaisesRegex(ValueError, "spectral evidence reference"):
+            check({**original, "spectral_evidence": legacy["spectral_evidence"]})
+        missing = deepcopy(original)
+        del missing["spectral_evidence_reference"]
+        with self.assertRaisesRegex(ValueError, "missing.*spectral evidence"):
+            check(missing)
+        path = session.root / reference["resource"]
+        path.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+            check(original)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing research artifact"):
+            check(original)
 
     def test_fitting_is_explicit_and_inspection_never_repeats_it(self):
         from autotqft.realization import finite_size

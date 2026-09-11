@@ -1607,6 +1607,22 @@ The summary's four assessment axes and explanatory evidence strength come from
 the independent comparison. A lattice proposer stop kind is a research action.
 Older missing summaries/stop kinds remain explicitly unrecorded.
 
+To start the first study of an explicitly selected checked candidate, add
+`--initial` to the same command and omit `--numerical-run`, `--comparison-run`
+and `--feedback-run`. Keep the category validation, proposal/revision, scoped
+checks and independently supplied numerical policy. The driver reopens the
+category/candidate/check joins, creates the first physical-only input with no
+history, and runs numerical study, comparison and lattice proposer feedback.
+Its first stage is `step-0000`; `round-0000.json` appears only when all three
+outputs reopen. `--max-rounds 0` allows this explicitly requested first study
+and no additional studies. The result records whether that first study
+completed; an interrupted initial stage has no candidate summary. This mode
+does not search for/select a category or candidate, author independent checks,
+or qualify their scientific implementation. Original failed/unavailable
+checks retain their meaning and reported definition/source defects require
+repair before numerical work. Do not combine initial mode with successor or
+completed-episode selectors.
+
 The driver does not retry, choose a successor, produce or qualify independent
 checks, or cancel numerical jobs. A selected revision can enter through
 `--successor-revision` and `--successor-check` after the existing independent

@@ -647,7 +647,17 @@ reported without selecting a target rank. Error margins are floating-point
 diagnostics, not rigorous interval certificates. Independent `measure` calls
 and the explicit batch reuse parity-even onsite projections, pair correlations
 and ordinary EE/ES. Measurements describe requested returned prefixes without
-certifying ground-manifold completeness, and bind original spectral uncertainty. The batch's
+certifying ground-manifold completeness, and bind original spectral uncertainty.
+New measurement records carry `spectral_evidence_reference` to their own run's
+original prefix file instead of repeating the entire spectrum/prefix view.
+The source run also binds the original summary and array archive. Every
+competing prefix, failure and uncertainty remains available in the same
+catalogue; no target-conditioned subset or replacement assessment is created.
+Reopening checks the measurement's plan and exact spectral reference.
+Historical inline `spectral_evidence` stays unchanged and readable. Comparison
+uses the existing `handoff.json` numerical-resource map to find the referenced
+bytes under its own read identifiers; blind history retains original bytes.
+The batch's
 standalone driver executes the same worker without a model provider.
 With the optional numerical `low_energy` policy, the same role also uses the
 qualified matrix-free D consumer after complete dense pilots. Numerical policy

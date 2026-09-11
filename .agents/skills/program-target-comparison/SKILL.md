@@ -11,6 +11,11 @@ interpretation when supplied, original model/source, original blind analysis,
 all attempted-run outcomes and relevant numerical evidence. The handoff maps
 original references to accessible resources. Paths inside data are not file
 permissions. Additional reviews and comparator records retain their own scope.
+Measurements can reference their original spectral evidence rather than repeat
+it. Resolve `spectral_evidence_reference` through `handoff.json`'s
+`numerical_resources` map, then read `inputs/` plus the mapped `name`.
+The referenced complete prefix/coverage evidence remains necessary to interpret
+the measured states; a compact measurement does not imply qualified ground states.
 
 You are target aware. Keep numerical facts and blind interpretations unchanged;
 your output is a separate interpretation of the same data, not independent

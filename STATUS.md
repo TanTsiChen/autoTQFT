@@ -172,6 +172,15 @@ explicit whole completed-study
 reception; 72 Python controls, all 48 DSH tests and ordinary G0/G1 pass.
 Initial episode selection, independent successor checks, useful physical
 evidence, scientific adequacy and DB admission remain separate boundaries.
+The [automatic-research joins](docs/reports/automatic-research-joins-2026-09-11.md)
+now implement initial study execution from an explicitly selected checked
+candidate, historical category-view compatibility and reference-based new
+measurement evidence. Actual archived observations replay identically with
+10.8 MB less repeated spectral payload; 368 original files and the historical
+automatic-loop summary remain unchanged. Initial/subsequent-round and strict
+source/type/reference controls pass. Frozen DSH and G0/G1 qualification remain
+in progress. Candidate selection and generated-checker qualification stay
+explicit; the increment supplies no new physical-phase or research-yield claim.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

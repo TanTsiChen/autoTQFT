@@ -147,6 +147,9 @@ product control has twenty Abelian sectors versus the target's six despite
 equal total dimension, TEE and c modulo eight. All 31 principle versions reopen
 with their original checks and failures. Existing tools and the contract suffice;
 no live implementation, physical target submission or numerical study is added.
+The [excitation-construction follow-up](docs/reports/excitation-construction-protocol-2026-09-11.md)
+now selects a new physical mechanism from this checked continuation, connecting
+explicit interactions to plausible low-energy excitations and target data.
 Further numerical integration awaits the numerical session's architecture
 review; lattice proposer research and independent construction checks proceed
 through the existing interfaces.

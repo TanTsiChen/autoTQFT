@@ -672,8 +672,9 @@ The completed
    swap is scalar on the retained space. The conditional band/Wilson-algebra
    obstruction stops that inversion argument; it does not exclude the trial's
    phase or other realizations. Fresh feedback reopens all 31 versions without
-   a live code or contract change. Next advance a physical parent/action or
-   direct interacting route using this scoped experience. Repeating local
+   a live code or contract change. The [excitation-construction follow-up](reports/excitation-construction-protocol-2026-09-11.md)
+   advances a physical parent/action or direct interacting route using this
+   scoped experience. Repeating local
    representation feasibility alone is insufficient. The lattice proposer
    chooses the representation and mechanism; enlarged local spaces are not a
    prescribed solution. Target-specific crossed data and further categorical

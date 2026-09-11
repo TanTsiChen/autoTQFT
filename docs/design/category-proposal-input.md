@@ -38,7 +38,7 @@ The exported JSON contains:
 | `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
 | `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
-| `construction_context` | A small subject-bound index: checked V4 fusion-label coordinates when applicable, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
+| `construction_context` | A small subject-bound index: N-checked abelian fusion-label coordinates when available, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
 The JSON view embeds the three category input documents losslessly. The
@@ -74,8 +74,13 @@ source materialization is not a center, equivalence or lattice-realization
 proof. A `structures` entry currently has kind `finite_abelian_group`, role
 `fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
 
-For rank-four V4 fusion, the exporter chooses coordinates from presentation
-order and calls `verification.scalar_spec.check_finite_abelian_fusion_labels`.
+For v3, recorded `group_decomposition` factors of the form `Z/n` and
+`label_coordinates` propose an all-label group map. The exporter does not trust
+the stratum or dispatch on a family name: it calls
+`verification.scalar_spec.check_finite_abelian_fusion_labels` on the complete
+presentation. Without supported recorded coordinates, rank-four V4 retains its
+presentation-order coordinate choice. A successful recorded-map entry names
+both the original presentation and stratum as sources.
 The checker requires a unit-preserving bijection to the componentwise modular
 group and exactly its complete N, including omitted zeros. Sparse accounting
 examines every product without allocating a dense rank-cubed tensor. The inline
@@ -84,22 +89,25 @@ group/map data, outcome and product count; it is not a newly registered receipt.
 Consumers may rerun this cheap predicate but must not treat an arbitrary
 supplied `passed` field as qualified evidence.
 
-The coordinates are not a canonical identity or an asserted match to the
-constructor's generators. Original parameters and complete F/R stay intact;
+Recorded coordinates retain their construction provenance; the V4 fallback
+does not assert a match to constructor generators. Neither is a canonical
+category identity. Original parameters and complete F/R stay intact;
 the same fusion group may have a nontrivial associator. A group-map failure
 leaves this enrichment absent, not the category invalid. An empty structure
 list means this bounded exporter supplied no applicable entry, not that the
 category has no useful structure. TY's noninvertible object is not forced into
 an all-label group, and no tensor-auto-equivalence or microscopic action follows.
 
-The receiving full-chain owner can stage selected original bytes using the
-existing `prepare_lattice_task(..., resources=...)` and paginated reads. This
-manual path is tested; automatic dependency staging and a separately named
-`construction-context.json` resource remain receiving integration work. Use
-one index, not duplicate category data or a universal structure registry.
-References readable in the retained root are not automatically available to a
-prepared task. No construction information belongs in the physical-only or
-blind numerical input, including through indirect references. Matrix N/F,
+This checkout supports explicit original-resource transport through
+`prepare_lattice_task(..., resources=...)` and paginated reads. Full-chain has
+also accepted automatic staging and a `construction-context.json` resource on
+its receiving branch; that implementation is not yet merged into this checkout.
+The [current receiving qualification](../../STATUS.md) distinguishes delivery,
+compatibility checks and integration. Use one index, not duplicate category
+data or a universal structure registry. References readable in the retained
+root are not available to a task until actually staged. No construction
+information belongs in the physical-only or blind numerical input, including
+through indirect references. Matrix N/F,
 metric recipes, additional group roles and construction relations retain their
 own future qualification and public-reader scopes.
 

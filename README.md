@@ -93,6 +93,11 @@ vertical, unresolved scientific claims, and retained long computations.
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
 
+The [first theory developer-release qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
+records bounded local M3 readiness for the complete scalar braided reference
+chain, with selected independent evidence and actual receiving checks. This is
+not remote publication, production activation, novelty or refactor completion.
+
 The original cold Z14 chain and the selected C2 source now have complete
 exact N/F, verification, scoped source-orbit identity and retained evidence;
 neither establishes braiding, general-GL equivalence or novelty. The

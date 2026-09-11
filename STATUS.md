@@ -3,8 +3,10 @@
 Last state and structural-inventory review: 2026-09-11.
 
 autoTQFT is in rapid scientific development, not production. It has an
-executable complete-category search loop but has not produced a new-category
-claim. External-database exhaustion, public writer state, and product release
+executable complete-category search loop. The selected scalar braided reference
+chain meets local M3 first developer-release criteria; it has not been
+published as that release and has not produced a new-category claim.
+External-database exhaustion, public writer state, and product release
 are not current completion claims. The [roadmap](docs/ROADMAP.md) owns work
 order.
 
@@ -22,8 +24,8 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-Remote main `c082fc8f` merges PR #36, including the adaptive C/D/F work,
-theory through `03d46162`, and the reviewed oversized-working-block refusal
+The last integrated remote-main baseline `c082fc8f` merges PR #36, including
+the adaptive C/D/F work, theory through `03d46162`, and the reviewed oversized-working-block refusal
 fix `b3782e8d`. Local main combines that history with the theory session-boundary
 commit `dd1fe168` and qualified matrix-prefix optimization `c490d9e2`.
 The [earlier publication review](docs/reports/fullchain-publication-review-2026-09-09.md)
@@ -50,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current committed source inventory is **693 executable sources / 273,200 lines**:
-143 live-core / 44,467 lines and 550 claim-scoped / 228,733 lines.
+The current source inventory is **693 executable sources / 273,339 lines**:
+143 live-core / 44,513 lines and 550 claim-scoped / 228,826 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -66,7 +68,8 @@ changing its 75 original files. This is not a new model trial. Public cyclic
 N/F inspection now exposes exact data, basis/completeness and an N-checked
 invertible-object group. Native whole-consumer controls and G0/G1 pass; broader
 matrix/NF lattice receiving remains open. The increment adds required read and
-adverse-test code, not physical repository contraction or M3 release closure.
+adverse-test code, not physical repository contraction; the selected release
+qualification below supplies the remaining evidence.
 
 The [independent-input and S2 qualification](docs/reports/independent-scalar-input-and-s2-qualification-2026-09-11.md)
 repairs a native-confirmed raw/document input misassociation in C6 without
@@ -77,8 +80,26 @@ S2 slots retain their complete 64-N/343-F/49-R data and six braided identities;
 four exact F transports and six exact F/R transports pass independent C6.
 Six fresh primary executions now retain complete actual source/runtime evidence
 through the existing closed-object writer. Original compact results and missing
-historical attachments are not reminted. Normalized receiving and the final
-M3 review remain open; neither model advantage nor publication is claimed.
+historical attachments are not reminted.
+
+The [first developer-release qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
+closes local M3 readiness for that selected scalar braided reference chain.
+All 28 S2 pairs are independently resolved: two identical complete N/F/R pairs
+and 26 self-braiding-orbit exclusions, agreeing with six SP2 classes. Six fresh
+SP2 kernels are byte-equal; 23 selected identity source/dependency files and
+actual runtime inputs are retained. This does not establish general independent
+evaluation of SP2 invariant values or a full-family partition.
+
+Recorded group coordinates now pass the existing complete-N predicate before
+export. All eight S2 outputs preserve complete N/F/R, N-checked group data and
+13 original resources through actual full-chain receiving source `715c5c2c`
+with only the exporter overlaid; the numerical blind-role boundary holds.
+This is compatibility qualification, not a merge into that owner's worktree.
+Optional complete verification retention uses the same single real execution,
+with no schema change, repeated algebra or mutation of old compact results.
+All 26 input/proof, 11 actual handoff and 26 role tests pass, as does final
+frozen G0/G1. Independent no-process reads preserve all evidence bytes.
+M3 readiness does not erase P1-R debt, authorize publication or activate M4.
 
 The recent whole-consumer cuts remove obsolete producers without replacing
 them with wrappers:
@@ -311,8 +332,8 @@ record IDs. JSON and Markdown preserve complete N/F/R, construction
 parameters, candidate origin, scoped identity and evidence references.
 Physical interpretation remains explicitly unassessed by this generic view;
 the qualified pointed interpretation is a separate consumer. Real strict
-pointed, nontrivial-associator quadratic and braided-TY inputs exercise the
-boundary. Historical v2 and current v3 records also export without changing
+pointed, V4 and Z/2 x Z/4 nontrivial-associator quadratic, and braided-TY inputs
+exercise the boundary. Historical v2 and current v3 records also export without changing
 their original bytes or starting a native process. Complete matrix, F-only
 and external-native input adapters remain open. The open proposer below has
 bounded qualification; general proposal quality is still a research question.
@@ -1575,12 +1596,14 @@ ledger rather than a second current timeline.
   bytes. This is an explicit current-capability deferral and artifact-
   availability gap, not a refutation of the recorded finite computation or a
   template for future G5 claims.
-- Identity implementation provenance is not yet packaged as a release artifact.
-  Current identity kernels receive independent Python checks of the complete
-  coordinate domain, canonical gauge lattice, and SP2 envelope binding, but
-  not an independent exact reevaluation of every invariant value. Release
-  review must select the final implementation/evaluator binding and any
-  claim-required independent C7 replay.
+- Selected S2 identity source/runtime evidence and an independent complete
+  28-pair check are retained for the first developer-release reference scope.
+  General identity kernels receive independent Python checks of the complete
+  coordinate domain, canonical gauge lattice and SP2 envelope binding, but
+  not an independent exact reevaluation of every invariant value. A broader
+  release claim must select its own implementation/evaluator binding and
+  claim-required independent C7 evidence; the S2 proof is not a universal
+  identity algorithm or a substitute for missing historical G5 bytes.
 - The stopped R4 toric-v8 and bounded-v9 observations have no terminal result,
   proposal, verifier output, or controlled performance claim. Their dormant
   specialized implementations are retired; reopening generic R4 requires a

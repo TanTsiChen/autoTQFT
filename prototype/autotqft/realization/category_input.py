@@ -10,11 +10,13 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 
 from autotqft.evidence.exact_json import loads_exact_json
 from autotqft.evidence.finite_symmetry import (
     FiniteSymmetryVerifiedCategoryRejected,
     inspect_retained_result,
+    read_retained_artifact,
     reopen,
 )
 from autotqft.verification.scalar_spec import (
@@ -38,19 +40,39 @@ def export_category_input(retained_root):
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
     subject = inspected["complete_presentation_reference"]
     structures = []
-    if len(spec["labels"]) == 4:
+    data, sources = None, [subject]
+    construction = inspected["construction_artifacts"]
+    if construction["availability"] == "retained_v3":
+        stratum = construction["references"]["stratum"]
+        body = loads_exact_json(read_retained_artifact(retained_root, stratum).decode("utf-8"))["body"]
+        # Recorded coordinates are a proposed group map, not proof or a
+        # family-name dispatch. The complete N predicate below must pass.
+        try:
+            factors, coordinates = body["group_decomposition"], body["label_coordinates"]
+            if (type(factors) is list and factors and
+                    all(type(x) is str and re.fullmatch(r"Z/[1-9][0-9]*", x) for x in factors) and
+                    type(coordinates) is list):
+                mapping = {row["label"]: row["coordinate"] for row in coordinates}
+                if len(mapping) == len(coordinates):
+                    data = {"cyclic_orders": [int(x[2:]) for x in factors],
+                            "label_coordinates": mapping}
+                    sources.append(stratum)
+        except (KeyError, TypeError, ValueError):
+            pass  # No supported source coordinates; not a category verdict.
+    if data is None and len(spec["labels"]) == 4:
         # A presentation-order coordinate choice, not a constructor-generator
         # map or canonical identity. Qualify it against actual N, not names.
         nonunit = [a for a in spec["labels"] if a != spec["unit"]]
         data = {"cyclic_orders": [2, 2], "label_coordinates": {
             spec["unit"]: [0, 0], **dict(zip(nonunit, ([1, 0], [0, 1], [1, 1])))}}
+    if data is not None:
         try:
             check = check_finite_abelian_fusion_labels(inspected["complete_spec_raw"], subject, data)
         except CompleteScalarSpecRejected:
             pass  # Unsupported enrichment, not a negative category result.
         else:
             structures.append({"kind": "finite_abelian_group", "role": "fusion_labels",
-                               "data": data, "sources": [subject], "checks": [check]})
+                               "data": data, "sources": sources, "checks": [check]})
     return {
         "status": "development_category_input_not_a_tqft_target",
         "read_boundary": {
@@ -70,8 +92,8 @@ def export_category_input(retained_root):
         "complete_presentation": spec,
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
-            "recorded_construction": inspected["construction_artifacts"],
-            "scope": "V4 all-label group maps only; other structures and relations are not assessed. Recorded references resolve in the retained root, not automatically in a prepared task.",
+            "recorded_construction": construction,
+            "scope": "All-label group maps checked against complete N, from recorded cyclic coordinates or a V4 presentation-order choice; no F/R, grading, action or physical symmetry claim. Other structures and relations are not assessed. Recorded references resolve in the retained root, not automatically in a prepared task.",
         },
         "presentation_summary": {
             "schema": spec["schema"],

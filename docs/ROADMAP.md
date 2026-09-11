@@ -262,20 +262,24 @@ correctness, completeness and safe memory growth remain prerequisites.
 
 | Order | Concrete delivery | Acceptance and overlap |
 | --- | --- | --- |
-| 1 | Complete-search feedback and evidence correctness | Repair materialization summaries and stale retained-path verdicts; qualify the complete constructor/caller path, including re-signed bad inputs. Preserve historical completed bytes and distinguish missing archival provenance from a mathematical failure. |
-| 2 | Normalized complete theory output | Qualify the public cyclic complete N/F reader and its N-checked invertible-object group map; keep the existing scalar N/F/R consumer unchanged. Deliver explicit completeness, basis, identity and physical nonclaims. Broader lattice consumption belongs to a reviewed full-chain receiving change, not an implicit format conversion. |
-| 3, concurrent | Whole-consumer P1-R contraction | Retire duplicate or obsolete whole consumers with complete before/after scientific tests. Keep Python control and justified native kernels; preserve the 48 historical slots and actual causal F/R, cohort, matrix and coverage obligations. The physical source ceilings remain open. Do not wait for Z15, new discovery or R4. |
-| 4 | First scientific developer-release qualification | Audit the already completed real-model chain and current complete retained outputs against M3. Supply claim-required independent evidence and reproducible source/runtime inputs; test normalized reads and their actual receiving scope. Fix concrete scientific/interface gaps in existing owners. Existing calibration need not be repeated to perform this audit. |
-| 5, concurrent | New matched LLM/symmetry question | Audit an unsaturated constructor/identity opportunity before allocating model slots. Compare permitted inputs, complete verified distinct-identity yield, failures, duplicates and full-path cost. Do not call enumeration of already-covered signs or source roots a new LLM opportunity. The selected Z15 verifier continues independently; source orbits are not category counts. |
-| 6, bounded | Next unresolved bounded-enumeration problem | Select a genuinely unresolved R4 ring from a complete-input/coverage audit; use proved reductions with every zero/inverse stratum. R4_005 F/R and the selected Z5 partition are closed and are not restart targets. General rank-four coverage and R3_003/R3_004 global coverage remain open. |
-| 7 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired issues at publication review, without silently closing them. |
-| Checkpoint | Readiness decision, not automatic publication | Review the complete selected evidence, current docs, maintainability and actual receiving tests. No production API, database activation, whole-rank census, novelty or physical TQFT claim follows. |
+| Checkpoint | Scoped receiving/publication review | Local selected M3 qualification is complete. Preserve its exact evidence and boundaries; full-chain owns acceptance of the new group exporter and any matrix/NF consumer. Review intended outgoing changes and remote state only at an authorized publication node. No automatic push or completed-data migration. |
+| 1, concurrent | Whole-consumer P1-R contraction | Retire duplicate or obsolete whole consumers with complete before/after scientific tests. Keep Python control and justified native kernels; preserve the 48 historical slots and actual causal F/R, cohort, matrix and coverage obligations. The physical source ceilings remain open. Do not wait for Z15, new discovery or R4. |
+| 1, scientific | New matched LLM/symmetry question | Audit an unsaturated constructor/identity opportunity before allocating model slots. Compare permitted inputs, complete verified distinct-identity yield, failures, duplicates and full-path cost. Do not call enumeration of already-covered signs or source roots a new LLM opportunity. The selected Z15 verifier continues independently; source orbits are not category counts. |
+| 2, bounded | Next unresolved bounded-enumeration problem | Select a genuinely unresolved R4 ring from a complete-input/coverage audit; use proved reductions with every zero/inverse stratum. R4_005 F/R and the selected Z5 partition are closed and are not restart targets. General rank-four coverage and R3_003/R3_004 global coverage remain open. |
+| 3 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired issues at publication review, without silently closing them. |
+| Profile expansion | Broader complete theory outputs and assurance | Keep completeness, basis, identity and physical nonclaims explicit. Broader matrix/NF receiving, independent general C7 and additional construction/interpretation profiles require their own affected qualification; selected M3 does not silently cover them. |
 
 The public retained-result/closed-object/cyclic readers, bounded external FP
 checks, selected complete Z14 endpoints and R4_005 F/R-family quotients are existing
 qualified prerequisites, not tasks to rerun from zero. [Status](../STATUS.md)
 and its linked reports preserve their evidence. Routine G0/G1 is not complete
-category, archive-union or release qualification.
+category, archive-union or release qualification. Complete feedback and
+materialization fixes, public cyclic N/F inspection, normalized scalar group
+output and selected independent S2 source/runtime/identity evidence are now
+qualified foundations, not an unfinished pre-release sequence. The
+[first developer-release report](reports/theory-first-developer-release-qualification-2026-09-11.md)
+records that bounded M3 decision without reducing the remaining scientific
+goals or claiming P1-R completion.
 
 Mathematical optimization must preserve exact full outputs and all material
 zero/degenerate strata. Include setup, field recognition and replay in the

@@ -407,6 +407,14 @@ control, not another real-model observation. A hash-bound legacy reader failing
 after a refactor is not a category refutation; neither fake attachment recovery
 nor indefinite new compatibility machinery is justified by that failure.
 
+When a selected claim needs source/runtime proof attachments, preserve the
+actual typed execution through its existing writer before discarding it.
+Do not repeat expensive verification merely to recover still-available bytes,
+or invent old runtime evidence from a source hash. Separate completed validity
+proofs from later identity/search completion. Bind every raw and parsed input
+view to the same actual transport before launching an independent checker;
+matching names and counts alone cannot prevent subject misassociation.
+
 When an API promises physical reopening, share loaded state only within that
 call. A public handle may become stale before its first use; a one-shot cache
 is not a physical reopen. Tests must remove or corrupt an input between

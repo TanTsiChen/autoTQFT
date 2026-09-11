@@ -19,7 +19,7 @@ from autotqft.evidence import exact_json, finite_symmetry, reference
 from autotqft.completion import contract as completion_contract
 from autotqft.realization import category_input
 from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
-from autotqft.verification import scalar_spec
+from autotqft.verification import closed_object, scalar_spec
 
 
 class FusionGroupMapTest(unittest.TestCase):
@@ -150,6 +150,9 @@ class CategoryInputTest(unittest.TestCase):
             ("quadratic", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 1),
              "main_agent", (4, 16, 27, 9)),
+            ("z2_z4", pointed_quadratic.Z2_Z4,
+             pointed_quadratic.Z2_Z4.build_parameter([1, 1], 1),
+             "deterministic_enumerator", (8, 64, 343, 49)),
             ("ty", braided_ty, braided_ty.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
@@ -163,16 +166,21 @@ class CategoryInputTest(unittest.TestCase):
             candidate_file = name + "-candidate.json"
             (source / candidate_file).write_bytes(exact_json.canonical_bytes(proposed))
             root = cls.parent / name
-            completed = finite_symmetry.run_real(
-                candidate_file, source_root=source, output_directory=root)
+            proof_root = cls.parent / (name + "-complete-proof") if name == "z2_z4" else None
+            with patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
+                              wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verifier:
+                completed = finite_symmetry.run_real(
+                    candidate_file, source_root=source, output_directory=root,
+                    verification_output_directory=proof_root)
+                assert verifier.call_count == 1
             cls.cases[name] = {
-                "root": root, "parameter": parameter, "candidate": proposed,
+                "root": root, "proof_root": proof_root, "parameter": parameter, "candidate": proposed,
                 "spec": constructor.construct(parameter)["body"]["spec"],
                 "counts": counts, "result_id": completed["result_id"],
                 "files": {p.name: p.read_bytes() for p in root.iterdir()},
             }
 
-    def test_complete_data_across_three_constructor_routes(self):
+    def test_complete_data_across_constructor_routes(self):
         routes = set()
         for case in self.cases.values():
             with self.subTest(root=case["root"].name):
@@ -186,7 +194,7 @@ class CategoryInputTest(unittest.TestCase):
                 summary = exported["presentation_summary"]
                 self.assertEqual((summary["rank"], *summary["stored_coordinate_counts"].values()),
                                  case["counts"])
-        self.assertEqual(len(routes), 3)
+        self.assertEqual(len(routes), 4)
 
     def test_nontrivial_associator_and_exact_algebraic_roots_survive(self):
         exported = category_input.export_category_input(self.cases["quadratic"]["root"])
@@ -248,6 +256,91 @@ class CategoryInputTest(unittest.TestCase):
                 case["root"], construction["references"]["construction"]))
             self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
 
+    def test_recorded_group_coordinates_are_checked_not_trusted(self):
+        case = self.cases["z2_z4"]
+        exported = category_input.export_category_input(case["root"])
+        context = exported["construction_context"]
+        stratum = context["recorded_construction"]["references"]["stratum"]
+        structure, = context["structures"]
+        self.assertEqual(structure["sources"], [context["subject"], stratum])
+        self.assertEqual(structure["data"]["cyclic_orders"], [2, 4])
+        self.assertEqual(structure["checks"][0]["checked_products"], 64)
+        self.assertTrue(any(x != {"rat": [1, 1]} for x in exported["complete_presentation"]["F"].values()))
+        raw = finite_symmetry.read_retained_artifact(case["root"], stratum)
+        for mutation in ("wrong-coordinate", "duplicate-label", "wrong-order", "missing", "bool"):
+            body = json.loads(raw)["body"]
+            if mutation == "wrong-coordinate":
+                body["label_coordinates"][0]["coordinate"] = [1, 0]
+            elif mutation == "duplicate-label":
+                body["label_coordinates"].append(body["label_coordinates"][0])
+            elif mutation == "wrong-order":
+                body["group_decomposition"] = ["Z/2", "Z/3"]
+            elif mutation == "missing":
+                body.pop("label_coordinates")
+            else:
+                body["label_coordinates"][0]["coordinate"] = [False, 0]
+            # Only the optional group hint is adversarial here. The unchanged
+            # category still has its actual complete positive retained proof.
+            with self.subTest(mutation=mutation), patch.object(
+                    category_input, "read_retained_artifact",
+                    return_value=exact_json.canonical_bytes({"body": body})):
+                changed = category_input.export_category_input(case["root"])
+                self.assertEqual(changed["construction_context"]["structures"], [])
+                self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])
+                self.assertEqual(changed["retained_result"], exported["retained_result"])
+
+    def test_optional_complete_verification_reuses_the_same_execution(self):
+        case = self.cases["z2_z4"]
+        root = case["proof_root"]
+        original = {p.name: p.read_bytes() for p in root.iterdir()}
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("proof reopen ran a process")):
+            execution = closed_object.reopen_closed_execution(root)
+        self.assertEqual(exact_json.canonical_bytes(execution.receipt), case["files"]["VERIFICATION_RECEIPT.json"])
+        self.assertEqual(execution.artifact_bytes(execution.receipt["body"]["subject"]["artifact_id"]),
+                         case["files"]["SPEC.json"])
+        self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        self.assertTrue(all(self.cases[name]["proof_root"] is None for name in ("strict", "quadratic", "ty")))
+
+    def test_invalid_verification_destinations_refuse_before_computation(self):
+        category = self.parent / "must-not-start-category"
+        existing = self.cases["z2_z4"]["proof_root"]
+        for proof in (category, existing, self.parent / "missing-parent" / "proof"):
+            with self.subTest(proof=proof.name), patch.object(subprocess, "Popen",
+                    side_effect=AssertionError("invalid output started a process")), \
+                    self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
+                finite_symmetry.run_real("not-read.json", source_root=self.parent,
+                                         output_directory=category, verification_output_directory=proof)
+            self.assertFalse(category.exists())
+
+    def test_complete_proof_survives_a_later_identity_failure(self):
+        case = self.cases["z2_z4"]
+        execution = closed_object.reopen_closed_execution(case["proof_root"])
+        proof = finite_symmetry.VERIFICATION.freeze_proof(
+            execution, execution.receipt["body"]["subject"])
+        operations = dict(finite_symmetry._PRODUCTION_OPERATIONS)
+        # Reuse only this already real, complete proof to isolate the failure
+        # boundary. No synthetic or mocked mathematical verdict is supplied.
+        operations["verify"] = lambda *_args: dict(proof, execution=execution)
+        operations["identity_compute"] = lambda *_args: (_ for _ in ()).throw(RuntimeError("identity failure control"))
+        category, saved = self.parent / "failed-identity-category", self.parent / "saved-complete-proof"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("persistence control ran a process")), \
+                self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
+            finite_symmetry._execute(
+                "z2_z4-candidate.json", self.parent / "source", category,
+                finite_symmetry.DEFAULT_REPO, os.environ.copy(), operations,
+                verification_output_directory=saved, _test_token=finite_symmetry._TEST_TOKEN)
+        self.assertFalse(category.exists())
+        self.assertEqual(closed_object.reopen_closed_execution(saved).receipt, execution.receipt)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+
+    def test_cli_routes_the_optional_complete_proof_output(self):
+        with patch.object(finite_symmetry, "run_real", return_value={}) as run, \
+                contextlib.redirect_stdout(io.StringIO()):
+            finite_symmetry.main(["--run-real", "--source-root", "source", "--source-candidate", "candidate.json",
+                                  "--output", "category", "--verification-output", "proof"])
+        self.assertEqual(run.call_args.kwargs["verification_output_directory"], "proof")
+
     def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
         # Same real positive evidence in the historical storage layout. This
         # is a format control, not a newly claimed historical computation.
@@ -275,7 +368,7 @@ class CategoryInputTest(unittest.TestCase):
     def test_explicit_resource_handoff_preserves_original_bytes_and_role_boundary(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import lattice_task
-        case = self.cases["quadratic"]
+        case = self.cases["z2_z4"]
         exported = category_input.export_category_input(case["root"])
         refs = {**exported["retained_result"]["body"]["artifacts"],
                 **exported["construction_context"]["recorded_construction"]["references"],

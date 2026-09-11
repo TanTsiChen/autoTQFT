@@ -61,17 +61,20 @@ origin and claim scope without changing the theory owners or the physical
 model language. `evidence.finite_symmetry` also owns the bounded v3 construction
 catalogue and original-byte member reader; it never reconstructs missing
 construction artifacts. `verification.scalar_spec` owns the exact all-label
-abelian-group/N predicate, and the exporter selects the bounded V4 coordinate
-view. This separates recorded reads, new group enrichment and physical claims
-without a second evidence framework. Its [development input](design/category-proposal-input.md)
+abelian-group/N predicate. The exporter checks recorded cyclic-factor label
+coordinates against complete N, with the bounded V4 presentation-order
+fallback when no supported recorded map exists. This separates recorded reads,
+new group enrichment and physical claims without a second evidence framework.
+Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks the selected strict
 pointed-V4 positive-ribbon profile and derives conditional physical data.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
 recorded outcomes. Category validation exposes immediate same-run identity
-feedback; the handoff owns no verifier or identity algorithm. Complete matrix,
-F-only and external-native readers remain future consumer work.
+feedback; the handoff owns no verifier or identity algorithm. The public cyclic
+N/F reader is delivered; broader matrix/F-only lattice receiving and
+external-native input adapters remain consumer work.
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
 `numerical_input.prepare_numerical_input` transports the existing v2 definition
@@ -269,9 +272,14 @@ general TQFT profile, solver or live admission path.
 The retained finite-symmetry entrypoint is
 `autotqft.evidence.finite_symmetry.run_real`; its public read path is
 `reopen`. It accepts a method-labelled parameter candidate, completes exact
-`N/F/R`, requires a positive verifier result, computes identity, writes all
-closed artifacts to staging, validates them, and publishes the directory
-atomically. It has no partial-result resume path.
+`N/F/R`, requires a positive verifier result, computes identity, writes the
+compact category artifacts to staging, validates them, and publishes the
+directory atomically. The optional `verification_output_directory` saves the
+same typed verification execution, including actual source/runtime inputs,
+through `closed_object.persist_closed_execution` in a separate fresh root.
+It never repeats verification. If identity later fails, that completed proof
+retains validity-only scope; it is not a successful category-search terminal.
+Default compact results are unchanged. There is no partial-result resume path.
 This entrypoint is currently scalar and braided. New v3 results retain all
 bytes in the existing proposal artifact inventory: the named input/request/
 bundle/spec files plus content-addressed stratum, ruleset, construction and

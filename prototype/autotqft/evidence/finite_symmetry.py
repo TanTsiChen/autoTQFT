@@ -44,6 +44,7 @@ from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import finite_symmetry as VERIFICATION
+from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
 
@@ -899,7 +900,7 @@ def _fresh_target(path, repo):
 def _production_verify(batch, proposal_id, reference, environment):
     execution = VERIFICATION.verify_complete_presentation(
         batch, proposal_id, environment=environment)
-    return VERIFICATION.freeze_proof(execution, reference)
+    return dict(VERIFICATION.freeze_proof(execution, reference), execution=execution)
 
 
 _PRODUCTION_OPERATIONS = MappingProxyType({
@@ -915,11 +916,16 @@ _TEST_TOKEN = object()
 
 
 def _execute(source_candidate_file, source_root, output_directory, repo,
-             environment, operations, *, _test_token=None):
+             environment, operations, *, verification_output_directory=None,
+             _test_token=None):
     if (_test_token is not _TEST_TOKEN and
             operations is not _PRODUCTION_OPERATIONS):
         _reject("finite-symmetry operations are not production")
     target = _fresh_target(output_directory, repo)
+    proof_target = (None if verification_output_directory is None else
+                    _fresh_target(verification_output_directory, repo))
+    if proof_target is not None and proof_target.resolve() == target.resolve():
+        _reject("category and complete verification outputs must be separate")
     source = _load_source(source_candidate_file, source_root)
     resolved = _observed(
         "EXACT_COMPLETION", "deterministic complete N/F/R materialization",
@@ -933,9 +939,16 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             operations["verify"], resolved["batch"],
             resolved["proposal_id"], resolved["proposal_reference"],
             environment)
+        execution = proof["execution"] if proof_target is not None else None
         proof = operations["proof_validate"](
             resolved["proposal_reference"], proof["receipt_raw"],
             proof["kernel_raw"])
+        if proof_target is not None:
+            if (not isinstance(execution, CLOSED.ClosedObjectExecution) or
+                    CI.canonical_bytes(execution.receipt) != proof["receipt_raw"]):
+                _reject("complete verification output changed its category proof")
+            _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
+                      CLOSED.persist_closed_execution, execution, proof_target)
         identity_kernel = _observed(
             "SP2_IDENTITY", "exact SP2 identity",
             operations["identity_compute"], resolved["spec_raw"], environment)
@@ -991,13 +1004,22 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
 
 
 def run_real(source_candidate_file, *, source_root, output_directory,
-             repo=DEFAULT_REPO, environment=None):
+             repo=DEFAULT_REPO, environment=None, verification_output_directory=None):
+    """Complete one proposal, optionally preserving its full verification.
+
+    The optional fresh, separate directory receives the same execution's
+    source/runtime artifacts through the existing closed-object writer. No
+    verification is repeated and the compact category result is unchanged.
+    A completed proof can remain if a later identity step fails; it proves
+    validity only, not successful search completion or an automatic resume.
+    """
     configured = os.environ.copy() if environment is None else dict(environment)
     if configured != dict(os.environ):
         _reject("finite-symmetry verification requires the current environment")
     return _execute(
         source_candidate_file, source_root, output_directory, repo,
-        configured, _PRODUCTION_OPERATIONS)
+        configured, _PRODUCTION_OPERATIONS,
+        verification_output_directory=verification_output_directory)
 
 
 def reopen(output_directory, *, repo=DEFAULT_REPO):
@@ -1012,6 +1034,7 @@ def main(argv=None):
     parser.add_argument("--source-root")
     parser.add_argument("--source-candidate")
     parser.add_argument("--output")
+    parser.add_argument("--verification-output", help="Optional fresh separate root for the same complete verification execution; no recomputation.")
     parser.add_argument("--repo", default=DEFAULT_REPO)
     arguments = parser.parse_args(argv)
     if not arguments.run_real:
@@ -1026,7 +1049,8 @@ def main(argv=None):
     result = run_real(
         arguments.source_candidate, source_root=arguments.source_root,
         output_directory=arguments.output, repo=arguments.repo,
-        environment=os.environ.copy())
+        environment=os.environ.copy(),
+        verification_output_directory=arguments.verification_output)
     print(CI.canonical_json(result))
     return 0
 

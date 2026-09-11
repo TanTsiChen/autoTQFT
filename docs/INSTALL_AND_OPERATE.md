@@ -137,6 +137,28 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
+For a complete scalar braided proposal, the existing writer can also retain
+the full verification from its single execution:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry \
+  --run-real --source-root "$AUTOTQFT_PROPOSAL_ROOT" \
+  --source-candidate candidate.json --output "$AUTOTQFT_WORK/category" \
+  --verification-output "$AUTOTQFT_WORK/complete-verification"
+```
+
+Set `AUTOTQFT_PROPOSAL_ROOT` to the existing method-labelled proposal and its
+referenced artifacts. Both output roots must be fresh, separate, outside the
+checkout, and have existing parents. Omit `--verification-output` for the
+unchanged compact result. The API keyword is `verification_output_directory`;
+`autotqft.verification.closed_object.reopen_closed_execution(path)` reads that
+complete proof without a process. This option retains actual input, source,
+runtime and proof bytes through the existing writer, not a second verification
+or a new archive schema. A completed proof may remain if later identity fails:
+it proves validity, not successful search completion or automatic resume. It
+does not backfill missing attachments in historical compact results. Known-long
+constructors/tests still require a frozen safe copy and monitored `tmux` task.
+
 For development S1, put one local Codex command per line in the ignored
 `.autotqft/local-codex-commands`, in preferred order. Each command owns its own
 local Codex home and authentication; autoTQFT never reads either. A candidate
@@ -587,7 +609,7 @@ views carry the full category input; the exporter does not perform a physical TQ
 interpretation or eigensolve. See the
 [input boundary](design/category-proposal-input.md) for scope and next consumers.
 
-The focused test generates three small complete categories through the real
+The focused test generates four small complete categories through the real
 writer/verifier, so it requires the configured native exact runtime:
 
 ```sh
@@ -596,8 +618,11 @@ writer/verifier, so it requires the configured native exact runtime:
 
 This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
-behavior. It also checks the V4 group map, historical v2 storage, original
-construction reads and explicit task-resource transport. Exporting an already
+behavior. It also checks V4 and recorded Z/2 x Z/4 maps against complete N,
+wrong/duplicate/missing coordinates, historical v2 storage, original
+construction reads and explicit task-resource transport. Optional complete
+proof retention is checked against the same single real verification call,
+invalid destinations and a later identity failure. Exporting an already
 retained v3 result starts no native process or constructor; v2 keeps its
 historical constructor replay and reports unretained construction artifacts.
 

@@ -123,16 +123,24 @@ it is not a full runtime profile or proof of a hang. The actual dependency
 dispatch uses AbstractAlgebra's dense LU-based RREF. The public Hecke sparse
 RREF provides a separate row-ordering/elimination experiment using the same
 field and matrix, not a new repository solver. Eighteen small controls over
-QQ, a nonrational cyclotomic field and the actual Z17 relative field agree
-exactly with dense RREF and preserve their input matrices.
+QQ, a nonrational cyclotomic field and the quadratic extension defined by
+`x^2-17*x-17` over the conductor-68 cyclotomic field agree exactly with dense RREF and
+preserve their input matrices. The last is a shaped control, not the selected
+branch's actual field: p1-q16-c1 requires conductor 204, cyclotomic degree 64
+and quadratic-base absolute degree 128. The earlier same-field description
+was incorrect; the branch phase, not order alone, determines this conductor.
 
 The dense first RREF eventually returns in 1,153.629 seconds with rank 54,
 19 degree-at-most-two rows and four linear rows. That elapsed-time diagnostic
 is stopped during the subsequent original-row certificate stage: 1,311.85
 seconds total, peak RSS 4,700,176,384 B, zero swaps. Its logs remain; neither
 the complete quotient nor a source/category solution returned. The sparse
-first RREF takes 32.333 seconds with the same rank/degree counts; its original-
-row certificate is still running. The full exact reduced matrices have not
+first RREF takes 32.333 seconds with the same rank/degree counts. Its original-
+row certificate is stopped after a 1,823.29-second process, peak RSS
+6,661,062,656 B, zero swaps. Its exit stack is in the second, augmented-system
+RREF that forms the original-row coefficients; the independent-row selection
+had already returned. Neither full certificate returned. Both stopped workers
+and their watchers have ended. The full exact reduced matrices have not
 been separately compared, so this is not a qualified whole-path speedup.
 
 A second fixed sparse probe separates positive source proposal from exhaustive
@@ -147,16 +155,93 @@ peak RSS 2,364,211,200 B, zero swaps. All 778 remainders vanish, and the exact
 discriminant is positive: the proposed quadratic has two distinct real roots.
 This proves positive source solutions through the fully replayed real affine
 map, not source-ideal equality or a branch census. Its worker and watcher have
-ended. It has not yet materialized canonical source inputs or complete F.
+ended. That probe itself does not materialize canonical source inputs or F.
 
 Work key `theory-source-and-cut-mua1x9mJ` retains the fixed sources and logs.
-The certificate probe remains active. A follow-up reuses the finished proposal
-probe's unchanged fixed source to materialize both complete exact inputs and
-exercise the existing strict artifact writer/reopen boundary with proposed
-field coordinates. Its small nested-field preflight passes; its full result
-is pending. Each actual worker has one passive watcher. Complete F construction,
-public category verification and scoped identity remain later obligations.
-No new main-domain support, model allocation or category result is implied.
+The follow-up reuses the finished proposal probe's unchanged fixed source to
+materialize both complete exact inputs and exercise the existing strict
+artifact writer/reopen boundary with proposed field coordinates. Its small
+nested-field preflight passes. Actual coordinate progress and a one-second
+stack sample expose costly QQBar binary composed-polynomial work during image materialization.
+That sample is not a full profile. A small known-field image experiment instead
+uses an exact rational annihilator, checks its remainder in the original field,
+enumerates its complete exact roots and selects the unique rigorous embedding
+image. All 52 before/after controls pass over the small conductor-4 and
+conductor-68 towers, not the selected conductor-204 tower,
+in a 5.48-second process, peak RSS 849,690,624 B, zero swaps.
+
+The full known-field candidate materializes both roots and all 34 b/conjugate
+coordinates in 44.506 seconds, with 67 actual coefficient-image checks in the
+conductor-204 field. This retains exact annihilator/remainder, complete-root
+and unique-embedding checks; the ambient quadratic source quotient has rational
+dimension 256. The original image path remains unfinished, so this is not a
+completed before/after timing ratio. The candidate reaches the next expensive
+stage: constructing the explicit relative coefficient home and replaying its
+53 distinct inputs (632 occurrences), without returning strict acceptance.
+
+The image-only candidate is stopped during its subsequent explicit-coordinate
+replay, after 1,142.21 seconds total, peak RSS 13,960,380,416 B, zero swaps.
+It has returned only four of 53 coordinate checks; several successive mixed
+checks take about 230 seconds. Its full source writer never returned. The
+worker and watcher are closed, with all logs retained. This is neither source
+rejection nor completed artifact performance qualification.
+
+The complete primitive-basis probe reuses the existing rational quotient-
+coordinate solver and proposes `sqrt(17)*b(1)*c+c` as a source-field generator,
+where `b(1)` is the coordinate at group element one. For each exact root,
+the generator has minimal-polynomial degree 128. Its powers are independent,
+span all 632 source/conjugate input occurrences and satisfy an exact recurrence
+equal to that minimal polynomial. The solver checks the full rational matrix
+identity and every quotient-coordinate reconstruction in ambient dimension
+256. This proves a degree-128 source subfield, not a claim that it is the
+smallest or fastest possible representation. A span miss would only reject
+the field proposal.
+
+Both complete inputs pass the unchanged native strict writer and subsequent
+load using this proposed field. Each use independently checks a faithful
+embedding, all 53 distinct source/conjugate values and all 341 original source
+equations. Both 127,972-byte canonical files equal their original complete
+proposal bytes. The field proposal is untrusted input, not a shortcut around
+any predicate. A negative control changes one b value and its supplied field
+coordinates together: image checks pass, but the original Fourier equation
+rejects it at equation two; no invalid output is created and the first accepted
+file remains unchanged. Four complete equation replays return, two per source.
+
+| Complete probe stage | First source | Second source |
+| --- | ---: | ---: |
+| Exact rational source-basis construction | 5.382 s | 4.756 s |
+| Strict source write | 120.962 s | 121.490 s |
+| Strict source reopen | 121.831 s | 121.451 s |
+
+The complete driver passes all 299 checks in 818.04 seconds, peak RSS
+5,117,100,032 B, zero swaps, and ends normally. Its common exact-image stage
+takes 44.046 seconds for both roots and all 34 b/conjugate coordinates. These
+are stage measurements within a complete source-artifact test, not complete
+category-construction or search timing. The small rational-basis preflight
+passes after correcting a diagnostic top-level scope error; no selected source
+mathematics was rerun for that harness correction.
+
+After that complete positive result, the original artifact baseline is stopped
+during coordinate 25 of 34: 2,772.08 seconds total, peak RSS 16,539,107,328 B,
+zero swaps. It was actively computing, not proved hung. It never returned
+complete images or a strict artifact; its stopped state defines no whole-path
+before/after ratio. All workers and their passive watchers for this experiment
+are closed. Native polynomial dumps remain in raw logs; the final candidate's
+watcher filtered them to bounded structured progress without altering the raw
+record or mathematical computation.
+
+Work key `theory-source-and-cut-mua1x9mJ` retains `artifact_basis_probe.jl`,
+`artifact_basis.zsh`, `artifact-basis.log` and `artifact-basis-result/source-1.json`
+and `source-2.json`, alongside the unchanged fixed `proposal-source` and the
+earlier stopped logs. Complete untrusted proposals were written before field
+qualification; they are input artifacts, never partial solver resume or
+standalone scientific authority. The accepted source bytes contain no cached
+field-acceptance result. Efficient reopening in this experiment uses a freshly
+checked, explicitly supplied coefficient home; the existing public Python/CLI
+path has not yet integrated its construction. No diagnostic driver or Z17
+odd-target guard is adopted on main. Complete F, public category verification,
+scoped identity and any novelty assessment remain outstanding. Exhaustive
+source coverage remains parked and cannot be inferred from these two positives.
 
 The literature check is scoped: [Evans--Gannon, Proposition 6 and Table 2](https://arxiv.org/pdf/1208.1500v1)
 give the explicit cyclic classification through n=13, not Z17. [Izumi's

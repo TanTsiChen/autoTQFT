@@ -956,21 +956,25 @@ four nonlinear five-real-coordinate targets. The selected follow-up below
 advances one target; the experimental odd-target extension is not in main.
 Neither stage allocates model trials or changes completed data.
 
-The selected Z17 p1-q16-c1 follow-up retains all 341 original residuals,
-conjugates and necessary norms in 778 inputs. A public sparse exact RREF
-proposes four linear constraints and a one-variable quadratic. All 778 inputs
-have zero remainders and its exact discriminant is positive: two distinct
-real source roots, not a branch census. The positive-source probe passes all
-13 controls in 213.82 seconds, peak RSS 2,364,211,200 B, zero swaps, then ends
-with its watcher closed. The strict source artifact and separate original-row
-certificate probes are active in fixed copies; neither has a category terminal.
-The
-redundant dense diagnostic returned its first RREF before being stopped in
-the certificate stage; matching rank counts and faster sparse stage timing
-are not a qualified complete-path speedup. Positive source acceptance need
-not wait for exhaustive coverage, but still requires every original predicate,
-then complete F and the independent category verifier. No extension of main's
-odd-target solver or model allocation follows from the proposed reduced system.
+The selected experimental Z17 p1-q16-c1 follow-up now produces two complete
+exact source artifacts. All 778 original/conjugate/norm inputs replay under a
+real affine reduction and quadratic with two distinct real roots. The actual
+branch requires conductor 204 and a degree-128 base, not the small preflight's
+conductor-68 tower. Exact image selection and a proved degree-128 source
+subfield inside the 256-dimensional ambient quotient avoid expensive generic
+field reconstruction. Both 127,972-byte files pass the unchanged native strict
+writer and reopen checks: all 53 distinct source/conjugate images and all
+341 source equations on each use. A mutated source with matching proposed
+field coordinates is rejected by a Fourier equation before writing.
+All 299 checks pass in 818.04 seconds, peak RSS 5,117,100,032 B, zero swaps.
+All workers and passive watchers for this experiment have ended; incomplete
+baselines remain nonterminal and provide no complete-path speedup ratio.
+These are complete source inputs, not N/F categories, source coverage or
+novelty. The field proposal is checked, not trusted or stored as acceptance
+authority. It is not yet integrated into the public Python/native completion
+path; main's odd-target solver still supports only Z13/Z15. Next qualify that
+bounded integration, complete F and independent verification. Exhaustive
+source coverage stays separate; no model allocation follows from known roots.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

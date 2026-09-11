@@ -277,13 +277,18 @@ orbit while retaining all 341 original equations. Positive exact source
 acceptance need not wait for exhaustive source-ideal coverage: validate every
 original predicate on the proposed source, and keep coverage certificates
 separate. Failure of an uncertified proposed reduction cannot exclude the
-whole original branch. The selected one-variable quadratic has two exact real
-roots and passes all-original-input replay; strict source artifact acceptance
-and the separate original-row certificate remain under test. This is not a
-complete category or a reason to allocate model trials over known roots.
-Specify allowed proposal
-coordinates, the deterministic baseline and the full category verification
-path before allocating model calls. If that baseline closes the selected
+whole original branch. The selected quadratic now supplies two complete source
+artifacts with strict write/reopen and adverse qualification. Next integrate
+the checked image/subfield proposal into the existing completion path without
+adding a second solver or weakening the supported Z13/Z15 claims. Qualify the
+public source boundary and coefficient representation before launching one
+complete F construction and independent category verification. Source-orbit
+deduplication must precede any redundant second construction; two source roots
+are not two category identities. Original-row coverage certification remains
+parked unfinished, separate from this positive-source path. The diagnostic
+source artifacts are not complete categories or an unsaturated LLM question.
+Specify allowed proposal coordinates, the deterministic baseline and the full
+category verification path before allocating model calls. If that baseline closes the selected
 question, do not recast another run over it as an unsaturated model experiment.
 This audit and whole-consumer P1-R proceed independently.
 

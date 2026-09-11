@@ -126,8 +126,16 @@ rephasing and wrong-metric controls support those scoped results; fresh feedback
 retains all nine claims. The public continuation reopens 27 principle versions
 with their original checks and failures. No microscopic Hamiltonian is
 submitted; physical completion and general research yield remain open.
-The [microscopic construction follow-up](docs/reports/microscopic-construction-protocol-2026-09-11.md)
-is being prepared from that unchanged category and reviewed continuation.
+The [microscopic construction follow-up](docs/reports/microscopic-construction-results-2026-09-11.md)
+now closes an explicit triangular five-state trial, independent source/algebra
+checks and fresh reviewed feedback. The selected implementation of inversion
+as onsite SU(5) color conjugation is obstructed on the unchanged fundamental
+site and every full finite block. This stops that specific lift; other
+microscopic realizations and the trial's phase remain open. The exact generated
+document now passes directly into the existing authoring tools without
+retranscription; affected tests and G0/G1 pass on `06dd03cb`. All 29 principle
+versions reopen with their original checks and failures. No physical target
+submission, new general framework or numerical study is claimed.
 Further numerical integration awaits the numerical session's architecture
 review; lattice proposer research and independent construction checks proceed
 through the existing interfaces.

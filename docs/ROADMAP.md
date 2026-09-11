@@ -657,15 +657,22 @@ The completed
    closes `T-FULLCHAIN-NONPOINTED-CONSTRUCTION`: the separately qualified fixed
    `so(5)_2` input leads to checked condensation, local modules and an even-K
    effective parent. Fresh feedback retains the nine scoped claims; all 27
-   versions reopen. No microscopic candidate is submitted. If this route is
-   pursued, next address an explicit physical parent with onsite inversion or
-   the target-specific crossed data needed for a concrete gauging construction.
-   Further categorical calculations should serve that physical question.
-   The [microscopic construction episode](reports/microscopic-construction-protocol-2026-09-11.md)
-   now selects this missing physical step, using the unchanged category and
-   all 27 checked or explicitly unreviewed principle versions. The lattice
-   proposer chooses its route; independent checks and fresh feedback close
-   the episode without depending on numerical architecture changes.
+   versions reopen. No microscopic candidate is submitted.
+   The [microscopic construction episode](reports/microscopic-construction-results-2026-09-11.md)
+   closes `T-FULLCHAIN-MICROSCOPIC-CONSTRUCTION`: the lattice proposer builds
+   an explicit triangular five-state trial and tests a specified onsite SU(5)
+   conjugation lift. Independent checks support its obstruction and the
+   generated model's source conformance. Fresh reviewed feedback stops only
+   this lift and reopens all 29 principle versions. The trial's parent phase,
+   other microscopic inversion implementations and target correspondence
+   remain unresolved; no physical target submission is made.
+   Next select a viable physical representation/action and explicit parent,
+   or another microscopic route, using this scoped experience. An enlarged
+   local space is an option, not a prescribed solution. Target-specific
+   crossed data should serve a concrete gauging construction; additional
+   categorical calculations should resolve a named physical question.
+   Continue this research through existing tools while numerical receiving
+   awaits the numerical session's architecture review.
    A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without

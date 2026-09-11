@@ -382,6 +382,21 @@ registry and reopening with a different registry are rejected. These are
 selected fusion-category partitions, not braiding, general GL identity or
 family-coverage claims. The old registry and completed bytes are not rewritten.
 
+For complete cyclic C*-normal forms, the same handoff owner provides
+`archive_cyclic_theorem_partition(selected_scope, source_parents, output_directory)`.
+Fix the entire scope with `build_selected_scope` before execution. Its members
+must use `CYCLIC_THEOREM_RULESET`, complete fusion presentations and their exact
+positive receipt references; do not reuse historical `equivalence@v2` subjects
+under a different name. Supply one `(source_bytes, ClosedObjectExecution)` per
+member, resolving completed parents through the shared closed-object reader.
+The fresh entrypoint checks every source/Cuntz/F/metric join once and constructs
+the complete theorem partition. Saved premise reports are not execution inputs.
+Reopen its result with `reopen_terminal_partition_archive(..., theorem_pairs=True)`
+and the same explicit `subject_schemas`. This is a recorded dependency and
+theorem-graph check, not new algebra or authentication. The
+[qualification report](reports/z5-theorem-partition-2026-09-10.md) defines the
+selected complex-linear fusion-equivalence scope and adverse controls.
+
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with
 today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;

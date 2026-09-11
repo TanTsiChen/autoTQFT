@@ -155,7 +155,7 @@ probe; it does not repeat all historical benchmarks or add an audit framework.
 | Symmetry completion | Keep the Cuntz exact compiler and shared native coefficient-field arithmetic. The fixed linear/quadratic method is now integrated into the existing exact target and artifact CLI; the two outputs pass strict source checks and match prior complete inputs. Python owns control, not a replacement native verifier. | Both full source checks consumed 66.14% of the old cold chain. All 239 residuals, both signs, real embeddings, denominator-zero exclusions and reconstruction remain checked. The fresh complete cold N/F-verifier-identity consumer now returns with the entire output and scoped canonical tuple equal; compare complete phase costs, not seed-only speed or old memory scores. |
 | Category completion, including generic R4 | Keep complete based-ring inputs and the exact solver/verifier boundary. All three frozen cohorts use one Python executor. Existing Presolve/Toric and independent Witness own unit normalization and elimination; do not add another solver or data format. | Use proved quotient-unit implications and reversible sparse elimination only after the complete inverse equations are present. Preserve the full ideal, multiplicity, every denominator, reverse reconstruction and persisted normalization semantics. Compose independent trace replay from the original input before counting a compressed quotient; preserve historical successful witness checks. Treat the selected slice proof and complete gauge-chart accounting as different obligations. Complete verified outputs alone do not prove coverage. Derived units never precede the relations that prove them. Method failure is not a negative category result. |
 | Verification | Keep the qualified scalar/matrix exact kernels and complete coordinate readers. One Python closed-object owner replaces both execution/evidence implementations; one native SpecIO owner replaces duplicate parsing, exact decoding, proposal serialization and finite progress. The public compact proof and full retained reader share exact plan/trace/kernel checks. | Complete byte/value, profile, observer-failure, downstream and historical controls qualify this boundary. A codec never infers completeness or validity, and a receipt must not contradict its referenced kernel. Further equation reduction needs a proof recovering every omitted predicate; until then keep the complete predicate loop. No blanket Julia-to-Python verifier rewrite. |
-| Identity / equivalence | Keep Python domain/lattice/envelope ownership and justified native exact invariant evaluation. Archive-survivor singleton and batch now use the live ScalarIdentity/SpecIO driver, preserving every occurrence and one internally constructed context per complete N group. Cyclic source-artifact, compilation and orbit consumers also avoid serialization-only Solve loading. Matrix GL equivalence actually calls the solver; keep it and independent C7 separate. | Qualify whole outputs, context reuse, atomic rejection and historical readers, not function-body hashes or repeated singleton launches. Reuse the cyclic theorem-scoped source normal form only with the complete positive parent-F join. Arbitrary document reads retain full Python checks but do not require current source; live execution binding remains separate. General gauge, zero support, and multiplicity-bearing GL equivalence do not inherit the cyclic theorem. Close Z5's missing pair before its selected partition. |
+| Identity / equivalence | Keep Python domain/lattice/envelope ownership and justified native exact invariant evaluation. Archive-survivor singleton and batch now use the live ScalarIdentity/SpecIO driver, preserving every occurrence and one internally constructed context per complete N group. Cyclic source-artifact, compilation and orbit consumers also avoid serialization-only Solve loading. Matrix GL equivalence actually calls the solver; keep it and independent C7 separate. | Qualify whole outputs, context reuse, atomic rejection and historical readers, not function-body hashes or repeated singleton launches. Reuse the cyclic theorem-scoped source normal form only with complete positive parent-F/metric premises. Arbitrary document reads retain full Python checks but do not require current source; live execution binding remains separate. General gauge, zero support, and multiplicity-bearing GL equivalence do not inherit the cyclic theorem. Preserve the closed selected Z5 partition's entire scope and explicitly labelled assurance. |
 | Retained evidence | One Python public result consumer, using existing content-addressed references and atomic files; v3 results reopen without reconstruction. Closed-object execution/receipt storage now has one owner. The supplied-source cyclic matrix assembly now joins full N/F, the shared proof and a Python Corollary-5 orbit; no unrestricted matrix GL identity follows. | Preserve the recorded request, every proposal artifact, complete spec, positive receipt and identity binding. Actual full old cohorts and matrix receipts reopen without processes or data changes. New execution still requires current implementation. Reopen is not fresh algebra, resume or a signature; historical results lacking bytes keep their explicit historical check. |
 | External coverage / downstream boundary | Keep authenticated external inputs, exact mappings and complete-category outputs separate. Scalar/A1 proposal and closed-object execution each have one implementation; continue with actual whole-consumer retirement and operational live-to-claim dependencies after complete consumer controls. | Mathematical canonicalization can reduce comparisons only after exact equivalence and complete occurrence accounting. External reproduction and novelty remain separate from trial-search validity. |
 | Realization / product | Review the protected integration work through its complete-category input and selected realization output contract before merging. No dynamic qualification of that work is claimed here. | Known verified categories can exercise one downstream consumer now. Any symmetry/block reduction must preserve the selected Hamiltonian/observable sector; discovery and a full rank census are not prerequisites. Product activation remains a separate decision. |
@@ -353,8 +353,10 @@ mathematical question before introducing any new proposal execution layer.
 
 ### Known input
 
-The selected set contains ten verifier-positive complete presentations. This
-is not yet ten categories or a terminal partition.
+The selected set contains ten verifier-positive complete presentations. Its
+[qualified terminal partition](../reports/z5-theorem-partition-2026-09-10.md)
+has three complex-linear fusion-equivalence classes. This is not a family
+census, ten distinct categories or a braided/TQFT result.
 
 Before scheduling a pair, the historical reader requires exactly one positive
 complete root for every ordinal and exact coordinate in the same frozen
@@ -365,19 +367,23 @@ graph are rejected before returning a missing pair. A partial comparison does
 not shrink the denominator or establish a quotient; no separate Z5 planner is
 needed for these two existing ownership boundaries.
 
-### Work
+### Maintained execution boundary
 
-1. Revalidate each selected exact invariant artifact.
-2. Reconstruct the complete Cuntz `N/F` presentation.
-3. Require canonical-byte equality with the exact verifier-positive spec.
-4. Join source-level equivalence evidence only to matching positive verifier
-   parents.
-5. Resolve one missing exact pair at a time until the selected partition is
-   justified.
+1. Fix all selected members and their complete positive parent references.
+2. Revalidate every exact invariant artifact and reconstruct its complete
+   Cuntz `N/F` presentation once per partition execution.
+3. Require canonical-byte equality with that positive parent and check every
+   positive identity-Gram block and associator isometry.
+4. Compare the complete Corollary-5 source tuples under every cyclic
+   automorphism, with explicitly theorem-labelled pair assurance.
+5. Retain a spanning proof inside each class and a distinction between every
+   pair of class anchors through the existing partition/archive owner.
 
-The minimal bridge belongs in the existing cyclic-near-group compilation
-kernel. Do not introduce another receipt/schema/authority framework for this
-join unless a second incompatible consumer proves it necessary.
+The source/parent verifier reuses the existing strict construction and metric
+kernels. The category-v2 handoff consumes those complete premises; it does not
+introduce another receipt/schema/authority framework or accept saved reports
+instead of fresh execution. Recorded reopening checks the dependencies, exact
+source criterion and full graph without native execution or current-code locks.
 
 Fresh verification and retention use the public cyclic matrix consumer; the
 old Z5-specific fresh-verification producer is retired. Its historical reader,
@@ -402,9 +408,11 @@ partition/archive owner with an explicitly selected existing subject-profile
 set. The historical default registry stays byte-identical; reopening requires
 the same selection. One shared closed-object implementation validator and
 recorded proof resolver check the exact receipt/component/kernel closure,
-without current-source locks or new algebra. This does not extend the matrix
-fusion proposition to scalar-only routes, braiding, a general GL identity,
-the ten-member quotient or whole-repository contraction.
+without current-source locks or new algebra. The theorem route is selected
+explicitly; it never claims that matrix C7 executed. Neither route extends the
+fusion proposition to braiding, unrestricted input classification or
+whole-repository contraction. The ten-member partition closes only its own
+fixed membership; subsequent generic algebra needs a distinct unresolved claim.
 
 ### Exit
 

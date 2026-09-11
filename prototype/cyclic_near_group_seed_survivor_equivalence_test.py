@@ -24,6 +24,151 @@ from autotqft.evidence import cyclic_near_group as CYCLIC, files as FILES
 HERE = Path(__file__).resolve().parent
 
 
+def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
+    """Actual complete parents, fresh premises, typed pairs and retained partition.
+
+    Caller ordinals identify this selected input only, not a family census.
+    No native result is mocked for the positive partition. Adverse archive
+    controls deliberately remint hash-consistent but semantically false pairs.
+    """
+    source_parents = tuple(source_parents)
+    output = Path(output_root)
+    output.mkdir(exist_ok=False)
+    members = [CATEGORY_V2.unclassified_comparison_subject(
+        category_level="F", categorical_profile="fusion_category",
+        mathematical_ruleset=HANDOFF.CYCLIC_THEOREM_RULESET,
+        presentation=execution.receipt["body"]["subject"],
+        local_validity_evidence=CONTRACT.document_reference(execution.receipt))
+        for _, execution in source_parents]
+    scope = CATEGORY_V2.build_selected_scope(members)
+    assert len(members) >= 2
+    archive = output / "archive"
+    with patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent",
+            side_effect=AssertionError("incomplete scope reached native mathematics")):
+        for invalid in (source_parents[:-1], source_parents + source_parents[:1],
+                [(raw, {}) for raw, _ in source_parents]):
+            _must_fail(lambda: HANDOFF.archive_cyclic_theorem_partition(scope, invalid, archive))
+        wrong = copy.deepcopy(members)
+        for subject in wrong:
+            subject["mathematical_ruleset"] = "equivalence@v2"
+            keyless = {k: v for k, v in subject.items() if k != "subject_key"}
+            subject["subject_key"] = CATEGORY_V2._subject_key(keyless)
+        wrong_scope = CATEGORY_V2.build_selected_scope(wrong)
+        _must_fail(lambda: HANDOFF.archive_cyclic_theorem_partition(wrong_scope, source_parents, archive))
+        repeated = CATEGORY_V2.unclassified_comparison_subject(
+            category_level="F", categorical_profile="fusion_category",
+            mathematical_ruleset=HANDOFF.CYCLIC_THEOREM_RULESET,
+            presentation=members[0]["presentation"],
+            local_validity_evidence=members[1]["local_validity_evidence"])
+        _must_fail(lambda: CATEGORY_V2.build_selected_scope([*members, repeated]))
+    checks = []
+    original = HANDOFF.SOURCE_PARENT.replay_source_parent
+
+    def observed(raw, execution, **kwargs):
+        print("THEOREM_PARENT_STARTED ordinal=%d total=%d" % (len(checks) + 1, len(members)), flush=True)
+        report = original(raw, execution, **kwargs)
+        checks.append(report)
+        print("THEOREM_PARENT_RETURNED ordinal=%d total=%d" % (len(checks), len(members)), flush=True)
+        return report
+
+    with patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent", side_effect=observed), \
+            patch.object(MATRIX, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("C7 solve")), \
+            patch.object(HANDOFF.MATRIX_PAIR, "observe_fresh_terminal_replay", side_effect=AssertionError("C7 replay")), \
+            patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("parent reverify")):
+        result = HANDOFF.archive_cyclic_theorem_partition(scope, source_parents, archive)
+    assert len(checks) == len(members)
+    assert len({row["subject"]["artifact_id"] for row in checks}) == len(members)
+    partition = result["partition"]
+    body = partition["canonical_identity"]["payload"]
+    ordinals = {member["subject_key"]: i for i, member in enumerate(members, 1)}
+    classes = sorted(sorted(ordinals[key] for key in group["member_subject_keys"])
+                     for group in body["classes"])
+    assert classes == sorted(sorted(group) for group in expected_classes)
+    nclasses = len(classes)
+    assert body["pair_proof_count"] == len(members) - nclasses + nclasses * (nclasses - 1) // 2
+    assert body["scope_member_count"] == len(members)
+    assert body["indeterminate_residual_count"] == 0
+    assert not body["domain_cover_established"] and not body["census_established"]
+    pairs = result["pair_dispositions"]
+    assert {pair["canonical_identity"]["payload"]["assurance_profile"] for pair in pairs} == {
+        HANDOFF.CYCLIC_THEOREM_ASSURANCE}
+    assert sum(p["canonical_identity"]["payload"]["disposition"] == "EQUIVALENT" for p in pairs) == len(members) - nclasses
+    profiles = tuple(sorted({m["presentation"]["artifact_schema"] for m in members}))
+    manifest_id = result["archive_result"]["manifest_id"]
+    options = dict(subject_schemas=profiles, theorem_pairs=True)
+    with patch.object(subprocess, "run", side_effect=AssertionError("recorded read invoked process")), \
+            patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent", side_effect=AssertionError("premise reexecute")), \
+            patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current-source lock")):
+        reopened = HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, **options)
+        assert reopened["partition"] == partition and reopened["selected_scope"] == scope
+        assert reopened["pair_dispositions"] == pairs
+        _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, subject_schemas=profiles))
+        resolved = result["resolved_closure"]
+        assignments = tuple((resolved.artifact_reference(key), resolved.artifact_bytes(key))
+            for key in resolved.artifact_ids if resolved.artifact_reference(key)["artifact_schema"] not in {
+                CATEGORY_V2.PARTITION_SCHEMA, CATEGORY_V2.SCOPE_SCHEMA, CATEGORY_V2.PAIR_SCHEMA,
+                HANDOFF.CLOSURE.PROFILE_REGISTRY_SCHEMA})
+        adapted = [dict(pair_disposition=p, source_artifact_assignments=assignments,
+            theorem_premise_assignments=()) for p in pairs]
+        keys = [group["member_subject_keys"] for group in body["classes"]]
+        assert HANDOFF.build_terminal_partition_closure(adapted, keys,
+            selected_scope=scope, **options)["partition"] == partition
+        _must_fail(lambda: HANDOFF.build_terminal_partition_closure(adapted[:-1], keys,
+            selected_scope=scope, **options))
+        for mode in ("opposite-conclusion", "missing-premise", "matrix-assurance"):
+            changed = copy.deepcopy(adapted)
+            pair_body = changed[0]["pair_disposition"]["canonical_identity"]["payload"]
+            if mode == "opposite-conclusion":
+                pair_body["disposition"] = "DISTINCT" if pair_body["disposition"] == "EQUIVALENT" else "EQUIVALENT"
+                pair_body["decision_basis"] = "exact_equivalence_witness" if pair_body["disposition"] == "EQUIVALENT" else "exact_distinctness_obstruction"
+            elif mode == "missing-premise":
+                pair_body["terminal_evidence"] = pair_body["terminal_evidence"][:1]
+            else:
+                pair_body["assurance_profile"] = "matrix-pair-proved-parent-persisted-replay@v1"
+            replacement = CATEGORY_V2._assemble_pair_disposition_candidate(*pair_body["subjects"],
+                **{key: pair_body[key] for key in ("disposition", "decision_basis", "assurance_profile", "terminal_evidence")})
+            changed[0]["pair_disposition"] = replacement
+            _must_fail(lambda: HANDOFF.build_terminal_partition_closure(changed, keys,
+                selected_scope=scope, **options))
+        if nclasses > 1:
+            # A fully consistent one-class graph still cannot make source-distinct
+            # categories equivalent. The failure must be in the theorem consumer.
+            refs = {report["subject"]["artifact_id"]: CONTRACT.artifact_reference(
+                "cyclic-source-parent-sha256-" + HANDOFF.hashlib.sha256(CI.canonical_bytes(report)).hexdigest(),
+                HANDOFF.SOURCE_PARENT.PROFILE, CI.canonical_bytes(report)) for report in checks}
+            false_pairs = [CATEGORY_V2._assemble_pair_disposition_candidate(members[0], member,
+                disposition="EQUIVALENT", decision_basis="exact_equivalence_witness",
+                assurance_profile=HANDOFF.CYCLIC_THEOREM_ASSURANCE,
+                terminal_evidence=(refs[members[0]["presentation"]["artifact_id"]],
+                    refs[member["presentation"]["artifact_id"]])) for member in members[1:]]
+            one_class = [[m["subject_key"] for m in members]]
+            CATEGORY_V2.build_partition(scope, one_class, false_pairs)
+            false_adapted = [dict(pair_disposition=p, source_artifact_assignments=assignments,
+                theorem_premise_assignments=()) for p in false_pairs]
+            try:
+                HANDOFF.build_terminal_partition_closure(false_adapted, one_class,
+                    selected_scope=scope, **options)
+            except HANDOFF.SurvivorCategoryV2HandoffRejected as exc:
+                assert "theorem pair contradicts" in str(exc)
+            else:
+                raise AssertionError("hash-consistent false theorem partition was accepted")
+        for report in checks:
+            execution = next(e for _, e in source_parents if e.receipt["body"]["subject"] == report["subject"])
+            raw = next(raw for raw, e in source_parents if e is execution)
+            changed = copy.deepcopy(report)
+            changed["check"]["metric_blocks_checked"] = True
+            _must_fail(lambda: HANDOFF.SOURCE_PARENT.validate_recorded_source_parent(raw, execution, changed))
+        first = next((archive / "objects").iterdir())
+        original_bytes = first.read_bytes()
+        first.write_bytes(original_bytes + b"x")
+        _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, **options))
+        first.write_bytes(original_bytes)
+        assert HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, **options)["partition"] == partition
+    print("COMPLETE_THEOREM_PARTITION_PASS parents=%d classes=%d pair_proofs=%d premise_entry_calls=%d" %
+        (len(members), nclasses, body["pair_proof_count"], len(checks)), flush=True)
+    return result
+
+
 def _must_fail(callback):
     try:
         callback()

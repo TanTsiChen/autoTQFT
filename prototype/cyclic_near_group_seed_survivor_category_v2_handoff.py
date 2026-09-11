@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Join complete proved matrix pairs to the existing category-v2 layer.
+"""Join complete proved fusion parents to the existing category-v2 layer.
 
 Fresh pairs consume the general executor directly; historical Z5 bundles keep
 their read-only entrypoint. Both preserve each endpoint's positive parent proof
@@ -11,13 +11,17 @@ The pair adapter decides one frozen pair only.  A thin optional assembler feeds
 terminal adapted pairs into the existing selected-scope, partition, exact
 closure, and root-last archive owners.  It adds no pair algorithm or schema and
 grants no stable category identity, global quotient, census, novelty, release,
-writer, or product authority.
+writer, or product authority. The explicitly selected cyclic theorem route
+reuses the full source-orbit criterion only after fresh source/Cuntz/F/metric
+premises are joined to each complete positive parent. Its records never claim
+that the matrix-gauge algorithm executed.
 """
 
 from __future__ import annotations
 
 import hashlib
 from functools import lru_cache, partial
+from itertools import combinations
 from pathlib import Path
 import tempfile
 
@@ -34,11 +38,19 @@ import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
 from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import cyclic_near_group as SOURCE_PARENT
+from autotqft.identity.cyclic_near_group import canonical_source_orbit
 from autotqft.evidence import files as FILES
 
 
 class SurvivorCategoryV2HandoffRejected(ValueError):
     """The reopened pair could not cross the exact category-v2 boundary."""
+
+
+# A theorem application, not the matrix-gauge algorithm or a braided identity.
+# scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
+CYCLIC_THEOREM_ASSURANCE = "evans-gannon-corollary5-complete-unitary-parents@v1"
+CYCLIC_THEOREM_RULESET = "complex-linear-fusion-equivalence@v1"
 
 
 def _reject(message):
@@ -188,12 +200,15 @@ def _receipt_occurrences(document):
 
 
 @lru_cache(maxsize=3)
-def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
+def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        theorem_pairs=False):
     """Keep the historical registry exact; select modern spec profiles explicitly."""
     if (not isinstance(subject_schemas, tuple) or not subject_schemas or
             subject_schemas != tuple(sorted(set(subject_schemas))) or
             not set(subject_schemas) <= {SURVIVOR.SUBJECT_SCHEMA, "spec@v3"}):
         _reject("partition requires an explicit supported complete-subject profile set")
+    if type(theorem_pairs) is not bool:
+        _reject("partition requires an explicit theorem-route selection")
     no_dependencies = lambda _document: ()
     profiles = (
         *(_profile(
@@ -229,7 +244,7 @@ def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,))
                     MATRIX_PAIR.PAIR_RESULT_SCHEMA,
                     MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
                     PAIR.PAIR_SCHEMA,
-                )))),
+                ) + ((SOURCE_PARENT.PROFILE,) if theorem_pairs else ())))),
             ), CATEGORY_V2.loads_pair_disposition,
             CATEGORY_V2.artifact_occurrences,
             "z5-proved-parent-category-v2-pair-content-address@candidate-v1"),
@@ -283,11 +298,72 @@ def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,))
             _receipt_occurrences,
             "z5-positive-primary-receipt-content-address@candidate-v1"),
     )
+    if theorem_pairs:
+        profiles += (
+            _profile(SOURCE_PARENT.SOURCE_SCHEMA, (), _loads_cyclic_source,
+                no_dependencies, "canonical-cyclic-source-recorded-bytes@v1"),
+            _profile(SOURCE_PARENT.PROFILE, (
+                ("theorem_source", (SOURCE_PARENT.SOURCE_SCHEMA,)),
+                ("theorem_subject", subject_schemas),
+                ("theorem_parent", (CONTRACT.RECEIPT_SCHEMA,)),
+            ), _loads_source_parent_report, _source_parent_occurrences,
+                "complete-cyclic-source-parent-recorded-bindings@v1"),
+        )
     registry = CLOSURE.compile_candidate_profile_registry(profiles)
-    if (subject_schemas == (SURVIVOR.SUBJECT_SCHEMA,) and
+    if (not theorem_pairs and subject_schemas == (SURVIVOR.SUBJECT_SCHEMA,) and
             registry.document["registry_id"] != Z5_CATEGORY_V2_PROFILE_REGISTRY_ID):
         _reject("Z5 matrix handoff profile registry differs from its binding")
     return registry
+
+
+def _loads_cyclic_source(raw):
+    source = CLOSURE.parse_canonical_exact_json(raw)
+    canonical_source_orbit(source)  # Complete tuple/domain check, not source algebra.
+    return source
+
+
+def _loads_source_parent_report(raw):
+    report = CLOSURE.parse_canonical_exact_json(raw)
+    if (set(report) != {"source", "subject", "positive_parent_receipt", "check"}
+            or not isinstance(report["check"], dict)
+            or report["check"].get("profile") != SOURCE_PARENT.PROFILE):
+        _reject("theorem premise report changed its complete source-parent profile")
+    return report
+
+
+def _source_parent_occurrences(report):
+    return tuple(_occurrence(role, field, report[field]) for role, field in (
+        ("theorem_source", "source"), ("theorem_subject", "subject"),
+        ("theorem_parent", "positive_parent_receipt")))
+
+
+def _theorem_pair(subjects, reports, sources):
+    """Apply the finite criterion after the complete parent premises are joined.
+
+    Reopening repeats this discrete comparison, not Cuntz or metric execution.
+    The exact canonical tuple is compared, never its digest alone. The theorem
+    concerns C-linear tensor equivalence of these C*-categories; it provides
+    neither an explicit matrix gauge nor a braided/anti-linear equivalence.
+    """
+    if (len(subjects) != 2 or len({s["presentation"]["artifact_id"] for s in subjects}) != 2
+            or any(s["category_level"] != "F" or s["categorical_profile"] != "fusion_category"
+                or s["mathematical_ruleset"] != CYCLIC_THEOREM_RULESET for s in subjects)):
+        _reject("theorem pair requires two complete compatible fusion subjects")
+    selected = [reports[s["presentation"]["artifact_id"]] for s in subjects]
+    if any(report["subject"] != subject["presentation"] or
+            report["positive_parent_receipt"] != subject["local_validity_evidence"]
+            for subject, (_, report) in zip(subjects, selected)):
+        _reject("theorem pair changed its positive source/parent correspondence")
+    tuples = [canonical_source_orbit(sources[r[1]["source"]["artifact_id"]])[
+        "canonical_tuple"] for r in selected]
+    if tuples[0]["order"] != tuples[1]["order"]:
+        _reject("theorem pair requires one cyclic group order")
+    equivalent = CI.canonical_bytes(tuples[0]) == CI.canonical_bytes(tuples[1])
+    return CATEGORY_V2._assemble_pair_disposition_candidate(*subjects,
+        disposition="EQUIVALENT" if equivalent else "DISTINCT",
+        decision_basis="exact_equivalence_witness" if equivalent else "exact_distinctness_obstruction",
+        assurance_profile=CYCLIC_THEOREM_ASSURANCE,
+        terminal_evidence=tuple(r[0] for r in selected))
 
 
 def _bound_raw(path, reference, label):
@@ -579,7 +655,8 @@ def _category_v2_assignment(document, reference_builder):
 
 
 def build_terminal_partition_closure(
-        adapted_pairs, classes, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
+        adapted_pairs, classes, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        theorem_pairs=False, selected_scope=None):
     """Close terminal pair handoffs as one existing category-v2 partition."""
     try:
         adapted_values = list(adapted_pairs)
@@ -598,9 +675,9 @@ def build_terminal_partition_closure(
         try:
             pair = adapted["pair_disposition"]
             source_assignments = adapted["source_artifact_assignments"]
-            replay_assignment = adapted["replay_receipt_assignment"]
-            projection_assignment = adapted[
-                "matrix_result_projection_assignment"]
+            terminal_assignments = (adapted["theorem_premise_assignments"]
+                if theorem_pairs else (adapted["replay_receipt_assignment"],
+                    adapted["matrix_result_projection_assignment"]))
         except KeyError as exc:
             raise SurvivorCategoryV2HandoffRejected(
                 "terminal pair handoff lacks its exact closure assignments"
@@ -618,8 +695,7 @@ def build_terminal_partition_closure(
                     "one partition subject changed across terminal pairs")
             subjects[key] = subject
         for reference, raw in (
-                *source_assignments, replay_assignment,
-                projection_assignment):
+                *source_assignments, *terminal_assignments):
             _put_assignment(
                 assignments, reference, raw,
                 "terminal pair closure artifact %d" % index)
@@ -633,6 +709,8 @@ def build_terminal_partition_closure(
         key=lambda row: CATEGORY_V2.pair_disposition_reference(row)[
             "artifact_id"])
     scope = CATEGORY_V2.build_selected_scope(tuple(subjects.values()))
+    if selected_scope is not None and scope != selected_scope:
+        _reject("terminal pairs do not cover the entire supplied selected scope")
     partition = CATEGORY_V2.build_partition(
         scope, classes, tuple(pair_documents))
     scope_reference, scope_raw = _category_v2_assignment(
@@ -646,29 +724,26 @@ def build_terminal_partition_closure(
         assignments, partition_reference, partition_raw,
         "terminal category-v2 partition")
 
-    registry = _category_v2_profile_registry(subject_schemas=subject_schemas)
+    registry = _category_v2_profile_registry(subject_schemas=subject_schemas,
+        theorem_pairs=theorem_pairs)
     try:
-        resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
+        resolved, _ = CLOSURE.build_and_resolve_closure(
             (partition_reference,), tuple(assignments.values()), registry)
-        fresh = CLOSURE.resolve_closure(
-            CI.canonical_bytes(resolved.manifest), canonical_assignments,
-            registry)
     except (CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
             TypeError, ValueError) as exc:
         raise SurvivorCategoryV2HandoffRejected(
             "terminal category-v2 partition closure did not resolve") from exc
-    if (
-            fresh.manifest_id != resolved.manifest_id or
-            fresh.root_ids != (partition_reference["artifact_id"],) or
-            fresh.artifact_ids != resolved.artifact_ids):
-        _reject("fresh terminal partition closure replay changed")
-    reopened = _reopen_partition_closure(fresh, subject_schemas=subject_schemas)
+    # The builder already validated these immutable assignments completely.
+    # Physical archive loading below is the separate read boundary.
+    reopened = _reopen_partition_closure(resolved, subject_schemas=subject_schemas,
+        theorem_pairs=theorem_pairs)
     reopened["profile_registry"] = registry
     return reopened
 
 
-def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
+def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        theorem_pairs=False):
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         _reject("terminal partition archive did not reopen as one closure")
     if len(resolved.root_ids) != 1:
@@ -685,6 +760,7 @@ def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCH
     # Typed/hash-complete artifacts alone do not join a positive receipt to
     # its actual mathematical result. This is a read-only semantic check;
     # neither current implementation hashes nor a new native run are required.
+    parents = {}
     for member in scope["canonical_identity"]["payload"]["members"]:
         reference = member["local_validity_evidence"]
         if not isinstance(reference, dict) or resolved.artifact_reference(
@@ -694,7 +770,7 @@ def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCH
         receipt = _loads_positive_parent_receipt(receipt_raw, subject_schemas=subject_schemas)
         if receipt["body"]["subject"] != member["presentation"]:
             _reject("partition member differs from its proved subject")
-        OBJECT.resolve_recorded_execution(receipt_raw,
+        parents[member["presentation"]["artifact_id"]] = OBJECT.resolve_recorded_execution(receipt_raw,
             lambda ref: resolved.artifact_bytes(ref["artifact_id"]))
     pairs = []
     for proof in partition_body["pair_proofs"]:
@@ -703,6 +779,40 @@ def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCH
             _reject("terminal partition archive changed one pair proof")
         pairs.append(CATEGORY_V2.loads_pair_disposition(
             resolved.artifact_bytes(reference["artifact_id"])))
+    if theorem_pairs:
+        reports, sources = {}, {}
+        for pair in pairs:
+            body = pair["canonical_identity"]["payload"]
+            if body["assurance_profile"] != CYCLIC_THEOREM_ASSURANCE:
+                _reject("theorem partition mixed an unqualified pair route")
+            for reference in body["terminal_evidence"]:
+                if (reference["artifact_schema"] != SOURCE_PARENT.PROFILE or
+                        resolved.artifact_reference(reference["artifact_id"]) != reference):
+                    _reject("theorem pair lost its complete premise reference")
+                report = _loads_source_parent_report(resolved.artifact_bytes(reference["artifact_id"]))
+                key = report["subject"]["artifact_id"]
+                if key in reports:
+                    if reports[key] != (reference, report):
+                        _reject("theorem partition changed a parent's premise report")
+                    continue
+                if key not in parents:
+                    _reject("theorem premise refers outside the selected parents")
+                source_ref = report["source"]
+                if resolved.artifact_reference(source_ref["artifact_id"]) != source_ref:
+                    _reject("theorem premise changed its source reference")
+                source_raw = resolved.artifact_bytes(source_ref["artifact_id"])
+                SOURCE_PARENT.validate_recorded_source_parent(source_raw, parents[key], report)
+                sources[source_ref["artifact_id"]] = _loads_cyclic_source(source_raw)
+                reports[key] = (reference, report)
+        if set(reports) != set(parents):
+            _reject("theorem partition omitted a complete parent premise")
+        for pair in pairs:
+            expected = _theorem_pair(pair["canonical_identity"]["payload"]["subjects"], reports, sources)
+            if pair != expected:
+                _reject("theorem pair contradicts its complete source criterion")
+    elif any(p["canonical_identity"]["payload"]["assurance_profile"] == CYCLIC_THEOREM_ASSURANCE
+            for p in pairs):
+        _reject("theorem evidence requires its explicitly selected reader")
     CATEGORY_V2.validate_partition_with_dependencies(
         partition, scope, tuple(pairs))
     return {
@@ -719,9 +829,11 @@ def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCH
 
 
 def archive_terminal_partition_closure(
-        adapted_pairs, classes, output_directory, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
+        adapted_pairs, classes, output_directory, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        theorem_pairs=False, selected_scope=None):
     """Persist a terminal finite partition through the common archive."""
-    built = build_terminal_partition_closure(adapted_pairs, classes, subject_schemas=subject_schemas)
+    built = build_terminal_partition_closure(adapted_pairs, classes, subject_schemas=subject_schemas,
+        theorem_pairs=theorem_pairs, selected_scope=selected_scope)
     output = Path(output_directory).absolute()
     if (
             output.exists() or output.is_symlink() or
@@ -737,7 +849,8 @@ def archive_terminal_partition_closure(
             OSError, TypeError, ValueError) as exc:
         raise SurvivorCategoryV2HandoffRejected(
             "terminal category-v2 partition archive failed") from exc
-    replay = _reopen_partition_closure(reopened, subject_schemas=subject_schemas)
+    replay = _reopen_partition_closure(reopened, subject_schemas=subject_schemas,
+        theorem_pairs=theorem_pairs)
     if (
             replay["selected_scope"] != built["selected_scope"] or
             replay["partition"] != built["partition"] or
@@ -748,9 +861,10 @@ def archive_terminal_partition_closure(
 
 
 def reopen_terminal_partition_archive(
-        output_directory, manifest_id, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,)):
+        output_directory, manifest_id, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        theorem_pairs=False):
     """Publicly reopen one persisted terminal partition without category algebra."""
-    registry = _category_v2_profile_registry(subject_schemas=subject_schemas)
+    registry = _category_v2_profile_registry(subject_schemas=subject_schemas, theorem_pairs=theorem_pairs)
     session = ARCHIVE.open_archive_session(registry)
     try:
         resolved = session.load(
@@ -761,4 +875,76 @@ def reopen_terminal_partition_archive(
             OSError, TypeError, ValueError) as exc:
         raise SurvivorCategoryV2HandoffRejected(
             "terminal category-v2 partition archive did not reopen") from exc
-    return _reopen_partition_closure(resolved, subject_schemas=subject_schemas)
+    return _reopen_partition_closure(resolved, subject_schemas=subject_schemas, theorem_pairs=theorem_pairs)
+
+
+def archive_cyclic_theorem_partition(selected_scope, source_parents, output_directory, *, environment=None):
+    """Check all supplied parents once, then archive their theorem partition.
+
+    ``source_parents`` contains exact source bytes and complete ClosedObjectExecution
+    values. The separate frozen scope fixes the entire denominator before checks;
+    missing/duplicate parents reject. No saved premise report is accepted. The
+    finite planner and archive are unchanged owners, and original parents are
+    immutable. Failure produces no pair or category-nonexistence conclusion.
+    """
+    CATEGORY_V2.validate_selected_scope(selected_scope)
+    members = selected_scope["canonical_identity"]["payload"]["members"]
+    by_id = {m["presentation"]["artifact_id"]: m for m in members}
+    inputs, sources = {}, {}
+    for source_raw, execution in source_parents:
+        if not isinstance(execution, OBJECT.ClosedObjectExecution):
+            _reject("theorem partition requires resolved complete positive parents")
+        receipt = execution.receipt
+        subject_id = receipt["body"]["subject"]["artifact_id"]
+        if subject_id in inputs or subject_id not in by_id:
+            _reject("theorem partition repeated a parent or left its frozen scope")
+        member = by_id[subject_id]
+        if (member["presentation"] != receipt["body"]["subject"] or
+                member["local_validity_evidence"] != CONTRACT.document_reference(receipt) or
+                member["category_level"] != "F" or member["categorical_profile"] != "fusion_category" or
+                member["mathematical_ruleset"] != CYCLIC_THEOREM_RULESET):
+            _reject("theorem partition changed a complete parent or equivalence scope")
+        source = _loads_cyclic_source(source_raw)
+        sources[source["artifact_id"]] = source
+        inputs[subject_id] = (source_raw, execution)
+    if len(inputs) < 2 or set(inputs) != set(by_id):
+        _reject("theorem partition requires every member of its frozen multi-parent scope")
+    if len({s["body"]["order"] for s in sources.values()}) != 1:
+        _reject("theorem partition requires one cyclic group order")
+    output = Path(output_directory)
+    if output.exists() or output.is_symlink() or not output.parent.is_dir():
+        _reject("theorem partition output must be fresh before any computation")
+
+    assignments, reports, groups = {}, {}, {}
+    for subject_id, (source_raw, execution) in sorted(inputs.items()):
+        report = SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=environment)
+        raw = CI.canonical_bytes(report)
+        ref = CONTRACT.artifact_reference("cyclic-source-parent-sha256-" + hashlib.sha256(raw).hexdigest(),
+            SOURCE_PARENT.PROFILE, raw)
+        reports[subject_id] = (ref, report)
+        _put_assignment(assignments, ref, raw, "complete theorem premise")
+        _put_assignment(assignments, report["source"], source_raw, "complete theorem source")
+        receipt = execution.receipt
+        receipt_ref = CONTRACT.document_reference(receipt)
+        references = [receipt_ref] + [row.reference for row in _receipt_occurrences(receipt)]
+        for reference in references:
+            _put_assignment(assignments, reference, execution.artifact_bytes(reference["artifact_id"]),
+                "positive theorem parent")
+        orbit = canonical_source_orbit(sources[report["source"]["artifact_id"]])
+        groups.setdefault(CI.canonical_json(orbit["canonical_tuple"]), []).append(by_id[subject_id])
+
+    classes = sorted((sorted(group, key=lambda m: m["subject_key"]) for group in groups.values()),
+        key=lambda group: group[0]["subject_key"])
+    edges = [(group[0], member) for group in classes for member in group[1:]]
+    edges.extend(combinations([group[0] for group in classes], 2))
+    pairs = [_theorem_pair(edge, reports, sources) for edge in edges]
+    planned = CATEGORY_V2.plan_selected_partition(members, pairs)
+    if planned["next_pair"] is not None or planned["processed_member_count"] != len(members):
+        _reject("theorem edges failed complete selected-partition accounting")
+    adapted = [dict(pair_disposition=pair,
+        source_artifact_assignments=tuple(assignments.values()) if index == 0 else (),
+        theorem_premise_assignments=())
+        for index, pair in enumerate(planned["required_pair_dispositions"])]
+    profiles = tuple(sorted({m["presentation"]["artifact_schema"] for m in members}))
+    return archive_terminal_partition_closure(adapted, planned["classes"], output_directory,
+        subject_schemas=profiles, theorem_pairs=True, selected_scope=selected_scope)

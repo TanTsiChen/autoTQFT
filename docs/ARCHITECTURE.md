@@ -328,6 +328,9 @@ owner explicitly accepts `subject_schemas=("spec@v3",)` for modern matrix
 parents, or the two existing subject schemas for a mixed historical/modern
 pair. The selected profile set must also be supplied on reopening; profiles
 are never inferred from payload shape or silently added to the old registry.
+The same owner accepts an explicitly selected cyclic theorem partition after
+fresh complete source/parent/metric checks. Its pair assurance names the theorem,
+not matrix C7. It adds no second archive format or identity framework.
 Recorded implementation validation and complete receipt/component/kernel
 resolution belong to the shared closed-object owner, replacing the duplicate
 archive implementation validator. They read recorded bytes, not today's code.
@@ -786,9 +789,15 @@ inputs and complete denominators. The small native entrypoint reuses the
 strict source/Cuntz constructor, compares all emitted N/F bytes with that
 parent, and checks the complete identity-Gram witness through the existing
 metric verifier. It neither repeats general parent verification nor accepts a
-saved generation Boolean in place of this mathematics. Its report is not a
-serialized category-pair proof. The common matrix C7 adapter remains separate;
-typed theorem-pair and selected-partition integration are still required.
+saved generation Boolean in place of this mathematics. Its report supplies a
+premise, not a category-pair verdict. The existing category-v2 handoff now joins
+that report's source, complete parent and positive proof as archive dependencies,
+then applies the full canonical source-tuple criterion under an explicitly
+selected theorem assurance. Each parent is checked once per fresh partition;
+the existing graph and archive owners retain complete selected membership.
+Recorded reopening rechecks bindings, exact tuple comparisons and graph
+semantics, without algebra, current-source locks or an authenticity claim.
+The common matrix C7 adapter and default historical registry remain separate.
 
 The standalone relative-coefficient-home experiment driver and exclusive test
 are retired. General field construction, descriptor reconstruction and the

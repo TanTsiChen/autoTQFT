@@ -109,8 +109,10 @@ enumeration closure.
    19,541,250-predicate pentagon verifier. Construction is not a positive
    category result, and the other selected sources remain proposals.
    The Z13 basis-projection overload assumes an absolute base; it is not a
-   drop-in for Z15's relative tower. Qualify that boundary on small exact
-   controls and every actual F value/conjugate before the large verifier.
+   drop-in for Z15's relative tower. A small exact probe now reproduces the
+   rational-basis dimension and minimal-polynomial base-ring failures. Repair
+   and qualify that consumer on small exact controls, then every actual F
+   value/conjugate before the large verifier.
    Neither smaller field coordinates nor coefficient-stage speedup alone proves
    a full-category improvement; do not add another family solver or wrapper.
 
@@ -202,23 +204,16 @@ enumeration closure.
    does not wait for symmetry or repository contraction, and does not block
    them. A verified example, a complete fixed chart and exhaustive generic
    enumeration are separate achievements.
-6. **P1-B: close the selected Z5 identity partition.** Bind the missing exact
-   pair to both complete positive parents, then close the selected ten-member
-   partition. Exact source replay now gives three selected Corollary-5 orbits;
-   the missing 10/7 pair is source-distinct and both complete F byte bridges
-   pass. The [theorem-domain review](reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
-   identifies the required unitary, complex-linear category boundary. The
-   complete source/Cuntz/F/positive-proof/metric premise check now passes all
-   ten actual parents. Next qualify typed theorem-pair evidence and its
-   selected-partition consumer. Within one partition execution, check each
-   parent's full premises once and reuse those resolved dependencies across
-   pairs; do not repeat Cuntz compilation per edge or introduce saved partial
-   state. This does not yet replace a C7 result; justify
-   any remaining generic solve rather than silently widening the theorem
-   or restarting old algebra.
-   Admit independent work when its proof and resources are ready;
-   it need not await generic R4 completion. Ten presentations are not ten
-   categories, and interrupted partial algebra is not a resume unit.
+6. **P1-B: selected Z5 identity partition closed.** The ten complete positive
+   parents form three selected fusion-equivalence classes, with fresh full
+   premises once per parent, seven within-class proofs and three between-class
+   exclusions in the existing partition/archive owner. Preserve the
+   [explicit theorem scope and complete evidence](reports/z5-theorem-partition-2026-09-10.md).
+   Do not restart the old 10/7 C7 solve, claim a family census or count ten
+   presentations as ten categories. Further generic matrix work requires a
+   genuinely unresolved proposition outside this completed selection. Continue
+   Z15 coefficient transport and mandatory whole-consumer P1-R work; neither
+   waits for broader R4 enumeration.
 7. **Continue claim-selected coverage, comparison and realization work.**
    Low-rank global coverage, broader multiplicity/refinement, exact external
    mappings, independent evidence and characterization remain open. The
@@ -256,8 +251,8 @@ correctness, completeness and safe memory growth remain prerequisites.
 | 1, closed selected unit | Selected Z13 public endpoint | Complete ordinary verification, actual receipt, scoped source identity and retained no-algebra reopen have returned. Preserve the complete N/F and earlier native proof; no restart is queued. Continue the next genuinely open symmetry/constructor obligation. |
 | 2, concurrent | Whole-consumer P1-R cut | Fixed GAP, category-v2 and cyclic compiler/inventory/evaluation/plan-proposal producer cuts are qualified. All ten complete Z5 source/F joins and the entire 48-slot history, including failures and duplicate occurrences, remain checked. Continue the wider claim-scoped whole-consumer contraction, separating obsolete operational producers from exact methods and completed readers. Do not wait for Z13 or generic R4, delete needed readers or remove the still-consumed causal braided/cohort chain by reachability alone. |
 | 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its checked 64-by-2 basis is integrated, and complete construction of the first source has returned all 271 N / 74,387 F / no R. Qualify transport of the actual complete F coefficients before the separate full verifier and a genuinely unsaturated matched model question. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
-| 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. After the selected Z5 pair, choose the next genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
-| 5 | Selected Z5 partition | The exact source criterion and executable source/Cuntz/F/positive-proof/metric join pass all ten parents. Integrate explicitly labelled Corollary-5 pair evidence with the existing selected-partition consumer, preserving whole membership, within-class and between-class proofs. Do not restart generic C7 without a remaining mathematical need. Source orbits alone are not unrestricted GL proof. This does not depend on all R4; partial algebra is not a resume unit. |
+| 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. Choose a subsequent genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
+| 5, closed selected unit | Selected Z5 partition | Ten complete positive parents now form three theorem-qualified fusion-equivalence classes, with all premises, spanning proofs, between-anchor exclusions and original membership retained. No old C7 restart is needed. A broader family census or unrestricted matrix result remains a different question; partial algebra is not a resume unit. |
 | 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired #25/#19/#22/#21/#26 against current remote issues at a publication boundary, not by silently closing them. |
 | Checkpoint | Architecture and intended publication review | Review complete affected outputs, physical file/line reduction, Python/native ownership and current documentation after a coherent consumer cut. Publication needs its reviewed scope; full census, database activation and physical TQFT claims remain separate. |
 
@@ -483,14 +478,15 @@ target predictions never enter blind numerical planning or live supervision.
 
 The [first theory construction-context delivery](reports/category-construction-handoff-delivery-2026-09-10.md)
 implements retained v3 construction reads and checks the V4 group-to-label map
-against complete N. Next have full-chain integrate automatic resource staging,
-retain its nontrivial-associator interpretation and blind-boundary controls,
-and record receiving acceptance. The explicit resource path is tested, not a
-substitute for the receiving session's integration checkpoint.
+against complete N. Full-chain's accepting commit `fdd4760e` now qualifies
+automatic staging, both interpretation profiles, old proposal reads and role
+isolation, with receiving documentation in `4f8a02a4`. Preserve that reviewed
+integration at the next shared synchronization; it is not yet in this theory
+checkout and does not require another category-algebra run.
 Additional group roles, matrix basis/metric witnesses and fusion-only inputs
 follow their actual consumers and proof scopes. Do not make universal structure
 extraction a prerequisite, rerun old category algebra on export, or displace
-the remaining Z5, Z15 and mandatory whole-consumer P1-R work with a new framework.
+Z15 and mandatory whole-consumer P1-R work with a new framework.
 
 For E, reuse the existing handoff/preparer and immutable artifact writers, adding
 only missing routing and joins. A continuation carries the physical candidate
@@ -750,22 +746,20 @@ Partial context progress remains diagnostic and cannot be resumed.
 Only complete construction, qualified verification, identity/equivalence and
 retention supply category yield for the next proposal allocation.
 
-### P1-B — close the selected Z5 scientific partition
+### P1-B — preserve the closed selected Z5 scientific partition
 
-This runs in parallel with P1-A where resources allow:
+The [selected partition](reports/z5-theorem-partition-2026-09-10.md) is complete:
+ten positive parents, three classes, seven within-class proofs and three
+between-anchor exclusions. Fresh source/Cuntz/F/positive-proof/metric execution
+checks each parent once; exact Corollary-5 tuple comparison supplies explicitly
+labelled pair evidence in the existing archive. No provisional old pair or
+saved diagnostic Boolean is promoted into a fresh result.
 
-1. consume the now-qualified complete source/Cuntz/F/positive-proof/metric
-   boundary for the exact selected parents, preserving its full denominators;
-2. implement explicitly theorem-labelled Evans--Gannon pair evidence in the
-   common identity/evidence flow, not as a forged matrix-gauge C7 result;
-3. never promote the provisional dirty-worktree pair artifacts;
-4. request one exact missing pair at a time until the selected ten-member
-   partition is justified; and
-5. distinguish presentation equality, category equivalence, selected-scope
-   partition, family census, and novelty at every step.
-
-Ten complete presentations are verifier-positive. Their terminal exact
-category partition is not yet established.
+Future consumer cuts must preserve the full selection, theorem assumptions,
+negative controls and recorded no-algebra reopening. General C7 remains for
+claims outside this route. Presentation equality, selected category partition,
+family coverage, physical refinements and novelty remain separate; this closed
+unit must not become a reason to delay Z15 or whole-repository contraction.
 
 ### P1-C — resolve the practical rank-four computation boundary
 

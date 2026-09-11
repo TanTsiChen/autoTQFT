@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **698 executable sources / 276,444 lines**:
-143 live-core / 44,228 lines and 555 claim-scoped / 232,216 lines.
+The current source inventory is **698 executable sources / 276,794 lines**:
+143 live-core / 44,247 lines and 555 claim-scoped / 232,547 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -273,8 +273,11 @@ construction materials. All 21 export controls and 21 selected shared-consumer
 controls pass, including explicit original-resource transport and role denial.
 G0/G1 passes, and 21 unchanged full-chain baseline export/interpretation tests
 pass in an isolated receiving preview; both validation workers have ended.
-Automatic resource staging and recorded full-chain acceptance remain open;
-no full-chain worktree was changed. This adds 194 live and 238 test lines in
+Full-chain has independently accepted this delivery in `fdd4760e`, documented
+in `4f8a02a4`: automatic original-member staging, 102 affected tests, actual
+conjugate inputs, historical proposal reopening and G0/G1 pass. That receiving
+branch is not yet merged into this theory checkout; the theory session did not
+edit it. The theory delivery adds 194 live and 238 test lines in
 existing files, not a new framework or completion of P1-R contraction. The
 [integration record](docs/reports/full-chain-integration-2026-09-08.md) states
 the earlier exporter integration scope alongside its ordinary G0/G1 gate.
@@ -595,8 +598,9 @@ historical no-process reopens pass without changing completed data.
 
 Selected-partition planning belongs to the existing category-v2 owner.
 Its complete/partial graph checks, within-class witnesses and between-class
-distinctness remain. The ten-member Z5 partition is still open; the current
-source-theorem opportunity does not itself close it. The
+distinctness remain. The [selected ten-member Z5 partition](docs/reports/z5-theorem-partition-2026-09-10.md)
+now closes through explicitly labelled theorem pairs after complete fresh
+source/parent/metric checks; source-orbit labels alone are not its proof. The
 [direct-pair cut](docs/reports/direct-pair-retention-and-full-r4-rebasis-2026-09-08.md)
 and modern matrix-parent integration retain actual parent/kernel/family joins,
 mixed historical/modern profiles and immutable archive reads.
@@ -863,6 +867,13 @@ positive category verification. Worker and watcher have ended. The other three
 representatives remain proposals and no new model trial has run. Assess the
 complete coefficient transport before the separate 19,541,250-predicate
 verifier; do not infer its time from construction or claim a cross-input speedup.
+The [small exact-tower probe](docs/reports/z5-theorem-partition-2026-09-10.md#repository-and-next-boundary)
+now reproduces two specific blockers in the
+coordinate-home overload: relative degree is mistaken for full rational basis
+dimension, and the root recognizer requests a minimal polynomial over the wrong
+base ring. Faithful embedding and every basis image pass first. This is an
+arithmetic-interface failure, not a Z15 category refutation; the actual complete
+F transport and pentagon verifier have not run through a repaired tower path.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10
@@ -1185,40 +1196,38 @@ and
 
 ### Z5 near-group lane
 
-Ten selected complete F presentations have current positive general-matrix
-verification evidence. They are presentations, not yet ten distinct
-categories.
+The [selected ten-parent partition](docs/reports/z5-theorem-partition-2026-09-10.md)
+now has three complex-linear fusion-equivalence classes:
+`{1,10}`, `{2,3,6,7}` and `{4,5,8,9}`. Each rank-six parent has complete
+41 N / 1,497 F / no R and positive general-matrix verification evidence.
+This is a partition of these ten presentations, not an unrestricted family
+census, braiding, novelty or a physical TQFT.
 
-All ten recorded positive parents reopen without a process; missing or
-duplicated inventory parents fail. Exact source replay and all four cyclic
-automorphisms give the selected source groups `{1,10}`, `{2,3,6,7}` and
-`{4,5,8,9}`. Source 10 and source 7 are Corollary-5-distinct.
+Fresh execution rechecks all source equations, full Cuntz N/F byte equality,
+positive proof bindings, 41 positive Gram blocks and 296 associator blocks
+once per parent. All four cyclic automorphisms are included in the exact
+Corollary-5 tuple comparison. The existing category-v2 owner retains seven
+within-class spanning proofs, three between-anchor exclusions and complete
+membership, with explicitly theorem-labelled assurance. All 45 selected pair
+relations follow; in particular, parents 10 and 7 are distinct at this scope.
+The actual ten-parent run and archive/adverse controls pass in 365.44 seconds,
+maximum RSS 2,239,119,360 B, zero swaps. Historical inputs remain unchanged.
 
-The new [source/parent check](docs/reports/cyclic-compiler-retirement-2026-09-10.md#complete-sourceparentmetric-boundary)
-binds each complete source, actual positive parent proof, full Cuntz F
-construction and supplied unitary metric in one executable path. All ten
-actual parents pass: complete 41 N / 1,497 F / no R bytes, 41 positive Gram
-blocks and 296 associator blocks each. It resolves recorded dependencies,
-rechecks the full source equations, requires byte equality with the whole
-parent and checks the actual metric isometries without repeating pentagons.
-Its public trivial/primary/conjugate, mutation, incomplete-input and
-broken-observer controls pass. The integrated source also passes G0/G1.
-The report records exact run costs and the earlier matched QQBar/field metric
-comparison; those stage measurements are not whole-category speedups.
+Recorded reopening checks every dependency, positive receipt/kernel join,
+premise binding, exact tuple comparison and the whole graph without new algebra
+or current-code locks. It does not authenticate arbitrary supplied reports or
+replace fresh mathematical execution. A hash-consistent false one-class graph
+is rejected by the theorem consumer, not merely by generic graph validation.
+The [report](docs/reports/z5-theorem-partition-2026-09-10.md) records qualification
+and the distinction between fresh execution and archive-only controls.
 
-This completes the executable premise check, not typed theorem-pair evidence
-or the selected ten-member category partition. Those consumers remain open.
-The [theorem-domain review](docs/reports/cyclic-compiler-retirement-2026-09-10.md#next-mathematical-boundary)
-states the complex-linear tensor-equivalence domain. The current matrix-pair
-adapter does not accept a source-theorem proof; source orbits must not be
-relabelled as executed C7 results. The old 10-versus-7 generic algebra is
-stopped without a terminal result and is not queued for restart. Separately,
-a fresh public member-1 result
-has all 41 N rows and 1,497 F coordinates equal to its historical positive
-parent; actual general C7 and a two-parent/one-class selected partition pass.
-This qualifies the fresh-verifier retirement, not the missing 10-versus-7 pair.
-Dirty-worktree provisional pair documents and partial Singular state are not
-current equivalence evidence or resume units.
+The default historical registry and common matrix C7 adapter remain separate
+and unchanged; theorem evidence is never relabelled as an executed gauge solve.
+The old 10-versus-7 generic algebra stopped without a result and needs no
+restart to establish this partition. The earlier actual C7 public-member-1
+versus historical-parent control still qualifies that separate consumer.
+Neither provisional dirty-worktree pair documents nor partial Singular state
+become current evidence or resume units.
 
 ### Rank-four category lane
 

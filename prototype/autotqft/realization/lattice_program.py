@@ -158,7 +158,11 @@ TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 @verb({"offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 50}})
 def describe(params, session):
-    """Page the read-only catalogue. Use recall for principles and read for their dependencies."""
+    """Page the read-only catalogue: count is 1 through 50 (default 25).
+
+    Offset starts at 0; follow next_offset for every remaining page. Use recall
+    for principles and read for their dependencies.
+    """
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
     resources = list(session.resources.items())
     offset = params.get("offset", 0)
@@ -204,8 +208,9 @@ def describe(params, session):
 @verb({"query": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 20}})
 def recall(params, session):
-    """Search retained construction research; an empty query lists every version.
+    """Search retained research: count is 1 through 20 (default 5); empty query lists every version.
 
+    Offset starts at 0; follow next_offset for every remaining page.
     All case-insensitive whitespace terms must occur across that version's
     claims, reason, notes or required checks. Catalogue order, no relevance or
     truth ranking. Read returned records and checks before selecting a research

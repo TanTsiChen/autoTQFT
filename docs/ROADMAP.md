@@ -114,13 +114,17 @@ enumeration closure.
    recognition miss, not a category refutation. Exact single-value probes
    support the smaller even-phase span, now qualified on every actual F value
    and conjugate. Fresh complete coordinate replay proves containment in a
-   degree-64 subfield of the retained degree-128 tower. Next compare those
-   representations on full coefficient consumption and selected complete
-   pentagon contractions, then choose the arithmetic for the full verifier.
-   Do not launch the large Z15 verifier before that bounded mathematical-
-   reduction check. A proper search span never relaxes exact image checks.
-   Neither smaller field coordinates nor coefficient-stage speedup alone proves
-   a full-category improvement; do not add another family solver or wrapper.
+   degree-64 subfield of the retained degree-128 tower. The exact degree-64
+   transport and complete-row comparison are now closed: all 325 images and
+   all 11,715 selected predicates agree, but this absolute presentation does
+   not improve contraction cost. Keep the original tower for the first full
+   public verifier, now launched on fixed inputs. Monitor all 4,786 associators
+   and 19,541,250 pentagons, then consume only a complete positive receipt for
+   scoped identity/retention. Do not restart the finished construction or
+   comparison. A proper search span never relaxes exact image checks; a smaller
+   field degree does not prove faster arithmetic. Further reductions need
+   complete-consumer evidence and must not hot-patch the running source or
+   become another family solver, wrapper or prerequisite for other discovery.
 
    The next model question must be outside the domains already covered by
    cheap deterministic floors, with a genuine completion or distinct-identity
@@ -259,7 +263,7 @@ correctness, completeness and safe memory growth remain prerequisites.
 | --- | --- | --- |
 | 1, closed selected unit | Selected Z13 public endpoint | Complete ordinary verification, actual receipt, scoped source identity and retained no-algebra reopen have returned. Preserve the complete N/F and earlier native proof; no restart is queued. Continue the next genuinely open symmetry/constructor obligation. |
 | 2, concurrent | Whole-consumer P1-R cut | Fixed GAP, category-v2 and cyclic compiler/inventory/evaluation/plan-proposal producer cuts are qualified. All ten complete Z5 source/F joins and the entire 48-slot history, including failures and duplicate occurrences, remain checked. Continue the wider claim-scoped whole-consumer contraction, separating obsolete operational producers from exact methods and completed readers. Do not wait for Z13 or generic R4, delete needed readers or remove the still-consumed causal braided/cohort chain by reachability alone. |
-| 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its checked 64-by-2 basis is integrated, and complete construction of the first source has returned all 271 N / 74,387 F / no R. Qualify transport of the actual complete F coefficients before the separate full verifier and a genuinely unsaturated matched model question. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
+| 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its complete 271 N / 74,387 F / no R construction, full coefficient transport and bounded 64/128 arithmetic comparison are closed; the full public verifier now uses the retained tower. Select a genuinely unsaturated matched model question while it runs. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
 | 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. Choose a subsequent genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
 | 5, closed selected unit | Selected Z5 partition | Ten complete positive parents now form three theorem-qualified fusion-equivalence classes, with all premises, spanning proofs, between-anchor exclusions and original membership retained. No old C7 restart is needed. A broader family census or unrestricted matrix result remains a different question; partial algebra is not a resume unit. |
 | 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired #25/#19/#22/#21/#26 against current remote issues at a publication boundary, not by silently closing them. |

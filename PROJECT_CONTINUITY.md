@@ -216,6 +216,13 @@ full consumers, and distinguish derived checks in the log. This does not
 permit skipping checks on arbitrary input or inferring a full-chain speedup
 from a small arithmetic comparison.
 
+A smaller coefficient field need not be a faster presentation. Transport the
+whole actual coefficient/conjugate alphabet exactly, inspect rational heights,
+and compare complete input rows or blocks in the real consumer. Reduced degree
+can be offset by larger coefficients and allocation volume. Retain the current
+route when the proposed change has no measured benefit; do not turn a correct
+field-containment proof into a performance claim or add an unused rebasing API.
+
 ### Separate process durability from resume
 
 Run heavy computations directly in named `tmux` sessions. This keeps them

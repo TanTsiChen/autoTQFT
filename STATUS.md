@@ -882,9 +882,9 @@ ordinary public completion owner. All 271 N / 74,387 F / no R are emitted in
 RSS 10,358,505,472 B and zero swaps. The generation/source/spec binding reopens
 without a process or byte changes. This is complete construction, not yet a
 positive category verification. Worker and watcher have ended. The other three
-representatives remain proposals and no new model trial has run. Assess the
-complete coefficient transport before the separate 19,541,250-predicate
-verifier; do not infer its time from construction or claim a cross-input speedup.
+representatives remain proposals and no new model trial has run. Complete
+coefficient transport and the subsequent bounded arithmetic comparison are
+now qualified; construction time is not a verifier ETA or a cross-input speedup.
 The [tower repair and actual coefficient experiments](docs/reports/z15-coefficient-transport-and-c4-retirement-2026-09-10.md)
 fix the rational-dimension/base-ring errors and replace costly mixed QQBar
 image construction with exact polynomial identity plus certified root
@@ -895,13 +895,32 @@ recognized exactly at higher precision, and much more cheaply in the
 input check. Full 325-value transport, codec replay and ordinary matrix
 coefficient consumption now pass in 206.67 seconds, peak RSS 3,068,477,440 B,
 zero swaps, with all original inputs unchanged. A fresh complete coordinate
-replay confirms containment in a degree-64 subfield; the exported arithmetic
-still uses the degree-128 tower. Compare those arithmetic representations on
-complete consumers before the large verifier. The 788 affected controls and
-final ordinary G0/G1 gate pass; no executable logic changes after the frozen
-qualification. This increment's workers and watchers have ended. The complete
-pentagon verifier has not started. Coefficient-stage costs are not a
-full-category speedup.
+replay confirms containment in a degree-64 subfield. The 788 affected controls
+and final ordinary G0/G1 gate pass; no executable logic changes after that
+frozen qualification. Its workers and watchers have ended.
+
+The [complete-row arithmetic comparison](docs/reports/z15-field64-complete-row-comparison-2026-09-10.md)
+now constructs an exact degree-64 field by rational coordinate transport and
+checks every one of the 325 actual coefficient/conjugate images. All 11,715
+predicates in four complete selected input rows agree exactly in both fields.
+The tested absolute presentation is not faster: aggregate contraction time is
+24.91 seconds in the degree-128 tower versus 26.18 seconds in degree 64;
+allocation volume also increases. This is a bounded paired observation, not
+a universal speed comparison or a positive category result. Keep the original
+tower; no new rebasing framework or canonical-verifier change is introduced.
+The comparison worker and watcher have ended.
+
+The first complete public Z15 run is launched from frozen `bf3a1025`, work key
+`z15-public-verify-s6JWN4CR`, using unchanged construction and degree-128 inputs.
+Its independent full denominator is 4,786 associators and 19,541,250 pentagons.
+One compute worker and one passive watcher cover public matrix preflight,
+full verification and conditional positive identity/retention. Public matrix
+preflight passes in 126.79 seconds; actual coefficient reconstruction/image
+checks complete. All 4,786 associators pass in 24.61 seconds, with 61 exact
+isometry certificates and no determinant fallback; the full pentagon phase
+is active. No positive receipt or completed endpoint exists yet. Main stays
+available for mandatory P1-R and selection of a genuinely unsaturated model
+question.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

@@ -4,7 +4,9 @@ This is a trusted-side operational API, not an arbitrary-code tool for a model.
 One pool reserves explicit threads and estimated peak memory for its own jobs. The ordered
 stages run without the submitting client, a model provider or a log reader.
 Scientific producers and readers retain their existing formats and authority.
-There is no automatic retry, solver resume, live parameter edit or reboot recovery.
+There is no cross-job scheduler or inference service. A deferred request needs
+an explicit later submission. There is no automatic retry, solver resume,
+live parameter edit or reboot recovery.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 
@@ -33,11 +36,12 @@ THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 # TIMEOUT and MEMORY_LIMIT remain readable for historical frozen drivers.
 # Current execution never emits them merely because a cost estimate is exceeded.
 TERMINAL = {"SUCCEEDED", "FAILED", "OUTPUT_INVALID", "STOPPED", "CANCELLED",
-            "TIMEOUT", "MEMORY_LIMIT", "RESOURCE_REFUSED", "INPUT_INVALID"}
+            "TIMEOUT", "MEMORY_LIMIT", "RESOURCE_REFUSED", "INPUT_INVALID", "DEPENDENCY_UNAVAILABLE"}
 SAMPLE_SECONDS = 0.2
 # An attention cadence, independent of the algorithm's unknown completion time.
 # Callers may select another interval; submission always requests an early review.
 DEFAULT_REVIEW_SECONDS = 300.0
+WORKER_MEMORY_SECONDS = 5.0
 
 
 def _encoded(value):
@@ -164,7 +168,81 @@ def _cpu_sample(groups, *, processes=None):
     return rows
 
 
-def host_headroom(*, owned_groups=()):
+@contextmanager
+def observe_worker_memory():
+    """Optional compute-side telemetry where cross-process USS is restricted.
+
+    The reviewed Python stage opts in at its entrypoint. Outside C, this is a
+    no-op. Observations have no authority over numerical execution or results.
+    """
+    directory = os.environ.get("AUTOTQFT_EXECUTION_OBSERVATIONS")
+    if directory is None:
+        yield
+        return
+    stop = threading.Event()
+
+    def sample():
+        while not stop.is_set():
+            try:
+                import psutil
+                process = psutil.Process()
+                memory = process.memory_full_info()
+                _write(Path(directory) / (str(process.pid) + ".json"), {
+                    "pid": process.pid, "created_at": process.create_time(),
+                    "process_group": os.getpgrp(), "rss_bytes": memory.rss,
+                    "uss_bytes": memory.uss, "sampled_monotonic": time.monotonic(),
+                    "observed_at": time.time()}, replace=True)
+            except Exception:
+                # Missing telemetry only removes a possible admission credit.
+                pass
+            stop.wait(WORKER_MEMORY_SECONDS)
+
+    thread = threading.Thread(target=sample, name="numerical-memory-observer", daemon=True)
+    try:
+        thread.start()
+    except Exception:
+        yield
+        return
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join(timeout=1.0)
+
+
+def _worker_private_memory(directory, pid, group, rss):
+    """Read a recent self-observation of this same live process; never use RSS as USS."""
+    import psutil
+    if directory is None:
+        raise ValueError("No compute-side memory observation.")
+    record = _read(Path(directory) / (str(pid) + ".json"))
+    age = time.monotonic() - record["sampled_monotonic"]
+    if (record["pid"] != pid or record["process_group"] != group or
+            record["created_at"] != psutil.Process(pid).create_time() or
+            not 0 <= age <= 2 * WORKER_MEMORY_SECONDS or
+            any(type(record[k]) is not int or record[k] < 0 for k in ("rss_bytes", "uss_bytes")) or
+            record["uss_bytes"] > record["rss_bytes"]):
+        raise ValueError("Stale or invalid compute-side memory observation.")
+    # Account conservatively for RSS that has already left since the sample.
+    # Shared RSS is never added to the private-page credit.
+    return max(0, record["uss_bytes"] - max(0, record["rss_bytes"] - rss))
+
+
+def _available_memory(capacity, charged, headroom):
+    private = min(charged, headroom.get("owned_private_memory_bytes", 0))
+    return max(0, min(capacity-charged, headroom["available_memory_bytes"]-(charged-private)))
+
+
+def default_threads(resources):
+    """Prepare with available capacity; a busy pool does not mean zero CPUs."""
+    free = resources["available"]["threads"]
+    if free:
+        return free
+    host = resources["host_observation"]
+    return min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
+
+
+def host_headroom(*, owned_groups=(), observation_dirs=None):
     """Fresh compute-host observation; neither a reservation nor an OS quota.
 
     Use standard OS telemetry, including a real CPU sampling interval. Discount
@@ -186,12 +264,33 @@ def host_headroom(*, owned_groups=()):
     busy = sum(percentages[i] for i in allowed)/100
     owned = sum(max(0., value[0]-before[key][0]) for key, value in after.items() if key in before)/elapsed
     external = max(0., busy-owned)
+    # Available RAM already excludes our resident private pages. Credit only
+    # observed unique resident memory, never summed RSS (which shares pages)
+    # or a previous peak. The rest of every reservation still covers growth.
+    private, missing, self_samples = 0, 0, 0
+    if owned_groups:
+        for pid, group, rss in _processes():
+            if group not in owned_groups:
+                continue
+            try:
+                value = psutil.Process(pid).memory_full_info().uss
+                if type(value) is not int or value < 0:
+                    raise ValueError("Invalid unique resident memory observation.")
+                private += value
+            except (psutil.NoSuchProcess, psutil.AccessDenied, AttributeError):
+                try:
+                    private += _worker_private_memory((observation_dirs or {}).get(group), pid, group, rss)
+                    self_samples += 1
+                except (OSError, ValueError, KeyError, TypeError, psutil.Error):
+                    missing += 1
     memory = psutil.virtual_memory()
     return {"threads": max(0, math.floor(len(allowed)-external)),
             "logical_threads": len(percentages), "usable_logical_threads": len(allowed),
             "sampled_busy_cpu_cores": busy, "sampled_owned_cpu_cores": owned,
             "sampled_external_cpu_cores": external, "cpu_sample_seconds": elapsed,
             "total_memory_bytes": memory.total, "available_memory_bytes": memory.available,
+            "owned_private_memory_bytes": private, "incomplete_private_memory_samples": missing,
+            "compute_side_private_memory_samples": self_samples,
             "observed_at": time.time(),
             "cpu_scope": "sampled planning headroom after competing work; no core affinity, enforcement or idle guarantee"}
 
@@ -214,6 +313,7 @@ def _environment(job, threads, memory_bytes):
             "PYTHONPATH": str(job / "source" / "prototype"),
             "TMPDIR": str(job / "tmp"), "AUTOTQFT_EXECUTION_THREADS": str(threads),
             "AUTOTQFT_EXECUTION_MEMORY_BYTES": str(memory_bytes),
+            "AUTOTQFT_EXECUTION_OBSERVATIONS": str(job / "observations"),
             **{name: str(threads) for name in THREAD_ENV}}
 
 
@@ -264,7 +364,7 @@ class LocalExecution:
         """
         with _lock(self.root / "admission.lock"):
             reserved, charged_memory = self._reserved()
-            headroom = host_headroom(owned_groups=self._owned_groups())
+            headroom = self._host_headroom()
             capacity = {key: self.config[key] for key in reserved}
             # The allocation is fixed before dispatch. Sampled CPU utilization
             # checks backend configuration; it cannot rewrite reservations.
@@ -272,15 +372,14 @@ class LocalExecution:
             available = {
                 "threads": max(0, min(capacity["threads"],
                     headroom.get('usable_logical_threads', headroom['threads'])) - charged_threads),
-                "memory_bytes": max(0, min(capacity["memory_bytes"], headroom["available_memory_bytes"])
-                                    - charged_memory)}
+                "memory_bytes": _available_memory(capacity["memory_bytes"], charged_memory, headroom)}
             return {"pool_capacity": capacity, "reserved": reserved, "charged_threads": charged_threads,
                     "charged_memory_bytes": charged_memory,
                     "admissible_threads": max(0, min(capacity['threads'],
                         headroom.get('usable_logical_threads', headroom['threads']))-charged_threads),
                     "host_observation": headroom,
                     "available": available,
-                    "scope": "conservative C admission estimate with full outstanding reservations charged; read-only, not an allocation"}
+                    "scope": "full pool reservations; host headroom credits only owned private resident pages, with future growth still reserved; read-only, not an allocation"}
 
     def _reserved(self):
         """Account for estimation errors before admitting more work, never kill it.
@@ -302,15 +401,15 @@ class LocalExecution:
             charged_memory += max(row["memory_bytes"], peak or 0)
         return reserved, charged_memory
 
-    def _owned_groups(self):
-        groups = set()
+    def _host_headroom(self):
+        observations = {}
         for job in (self.root/'jobs').iterdir():
             if not (job/'reservation.json').exists() or (job/'released.json').exists() or not _busy(job/'driver.lock'):
                 continue
             state = _read(job/'state.json')
             if state.get('stage_process_group') is not None:
-                groups.add(state['stage_process_group'])
-        return groups
+                observations[state['stage_process_group']] = job / 'observations'
+        return host_headroom(owned_groups=set(observations), observation_dirs=observations)
 
     def prepare(self, *, source_root, source_paths, inputs, stages, threads=None,
                 memory_bytes, wall_seconds=None, review_after_seconds=None, request_id=None):
@@ -325,8 +424,9 @@ class LocalExecution:
         thread_selection = {'policy': 'explicit_request'}
         if threads is None:
             observation = self.resources()
-            threads = observation['available']['threads']
-            thread_selection = {'policy': 'available_pool_budget', 'observation': observation}
+            threads = default_threads(observation)
+            thread_selection = {'policy': 'available_pool_budget' if observation['available']['threads']
+                                else 'pool_capacity_while_busy', 'observation': observation}
         if (any(type(v) is not int or v <= 0 for v in (threads, memory_bytes)) or
                 any(value is not None and (type(value) not in (int, float) or
                     not math.isfinite(value) or value <= 0)
@@ -353,7 +453,7 @@ class LocalExecution:
             raise ValueError("Invalid submission request identity.")
         job = self.root / "jobs" / job_id
         job.mkdir()
-        for directory in ("source", "input", "work", "logs", "controls", "tmp"):
+        for directory in ("source", "input", "work", "logs", "controls", "tmp", "observations"):
             (job / directory).mkdir()
         files = {"source/driver.py": Path(__file__).read_bytes()}
         source_root = Path(source_root)
@@ -445,54 +545,63 @@ class LocalExecution:
         return self.inspect(job_id)
 
     def submit(self, job_id):
+        """Admit one job now, or leave its unchanged request prepared.
+
+        Repeated calls cannot duplicate a dispatched or ambiguously reserved
+        job. Temporary pressure creates no queue, daemon or terminal failure.
+        """
         job = self._job(job_id)
         with _lock(self.root / "admission.lock"):
-            if (job / "dispatch.json").exists() or (job / "result.json").exists():
-                pass  # Repeated requests reconcile; they can never execute a second launch.
+            if any((job / name).exists() for name in ("reservation.json", "dispatch.json", "result.json", "queue.json")):
+                # An older queue keeps its original owner. A reservation alone
+                # can also mean an interrupted launch; do not redispatch it.
+                pass
             else:
                 request = self._frozen(job)
+                if request.get("dependencies"):
+                    raise ValueError("Use the original backend for this dependent request; C does not schedule cross-job dependencies.")
                 self._release_finished()
                 reserved, charged_memory = self._reserved()
-                headroom = host_headroom(owned_groups=self._owned_groups())
-                committed_memory = charged_memory + request["memory_bytes"]
-                committed_threads = reserved["threads"] + request["threads"]
-                fits = (committed_threads <= self.config["threads"]
-                        and committed_memory <= self.config["memory_bytes"]
-                        # CPU load is a planning signal, not lost hardware capacity.
-                        # A transient busy sample must not veto an explicit grant
-                        # that fits the configured pool and usable logical CPUs.
-                        and committed_threads <= headroom.get('usable_logical_threads', headroom['threads'])
-                        # Conservatively charge existing reservations in full: their
-                        # currently unused memory may be needed before the next poll.
-                        and committed_memory <= headroom["available_memory_bytes"])
-                if not fits:
-                    result = {"state": "RESOURCE_REFUSED", "observed_at": time.time(),
-                              "request": _binding(job / "request.json"),
-                              "reason": "pool_capacity_or_host_headroom", "processes_stopped": True,
-                              "groups": [], "stages": [], "outputs": {}, "headroom": headroom}
-                    _write(job / "result.json", result)
-                    _write(job / "state.json", result, replace=True)
+                if any(request[k] > self.config[k] for k in ("threads", "memory_bytes")):
+                    self._not_started(job, "RESOURCE_REFUSED", "request_exceeds_configured_pool")
                 else:
-                    _write(job / "reservation.json", {k: request[k] for k in ("threads", "memory_bytes")})
-                    # This durable marker precedes dispatch. An interrupted client leaves an
-                    # unresolved request, never an invitation to launch again.
-                    _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
-                                                  "submitted_at": time.time(), "resource_observation": headroom,
-                                                  "cpu_contention_observed": committed_threads > headroom['threads'],
-                                                  "charged_memory_bytes_before_request": charged_memory,
-                                                  "charged_threads_before_request": committed_threads-request['threads']})
-                    env = _environment(job, request["threads"], request["memory_bytes"])
-                    argv = [self.config["tmux"], "new-session", "-d", "-s", job_id, "-n", "compute",
-                            "-c", str(job), "/usr/bin/env", "-i", *[k + "=" + v for k, v in env.items()],
-                            self.config["python"], "-B", str(job / "source" / "driver.py"),
-                            "_drive", str(self.root), job_id]
                     try:
-                        dispatched = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
-                        _write(job / "dispatch-observation.json", {"returncode": dispatched.returncode,
-                                                                  "observed_at": time.time()})
-                    except (OSError, subprocess.SubprocessError):
-                        pass  # Backend evidence may arrive after a lost acknowledgement.
+                        headroom = self._host_headroom()
+                    except (OSError, ValueError, subprocess.SubprocessError):
+                        headroom = None
+                    committed_threads = reserved["threads"] + request["threads"]
+                    fits = (headroom is not None
+                            and committed_threads <= min(self.config["threads"], headroom.get('usable_logical_threads', headroom['threads']))
+                            and request["memory_bytes"] <= _available_memory(self.config["memory_bytes"], charged_memory, headroom))
+                    if not fits:
+                        state = _read(job / "state.json")
+                        _write(job / "state.json", {**state, "state": "PREPARED", "observed_at": time.time(),
+                            "reason": "host_observation_unavailable" if headroom is None else "waiting_for_resources"}, replace=True)
+                    else:
+                        _write(job / "reservation.json", {k: request[k] for k in ("threads", "memory_bytes")})
+                        _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
+                            "submitted_at": time.time(), "resource_observation": headroom,
+                            "cpu_contention_observed": committed_threads > headroom['threads'],
+                            "charged_memory_bytes_before_request": charged_memory,
+                            "charged_threads_before_request": reserved['threads']})
+                        env = _environment(job, request["threads"], request["memory_bytes"])
+                        argv = [self.config["tmux"], "new-session", "-d", "-s", job_id, "-n", "compute",
+                                "-c", str(job), "/usr/bin/env", "-i", *[k + "=" + v for k, v in env.items()],
+                                self.config["python"], "-B", str(job / "source" / "driver.py"),
+                                "_drive", str(self.root), job_id]
+                        try:
+                            dispatched = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+                            _write(job / "dispatch-observation.json", {"returncode": dispatched.returncode, "observed_at": time.time()})
+                        except (OSError, subprocess.SubprocessError):
+                            pass  # Backend evidence may arrive after a lost acknowledgement.
         return self.reconcile(job_id)
+
+    def _not_started(self, job, state, reason):
+        result = {"state": state, "reason": reason, "observed_at": time.time(),
+                  "request": _binding(job / "request.json"), "processes_stopped": True,
+                  "groups": [], "stages": [], "outputs": {}}
+        _write(job / "result.json", result)
+        _write(job / "state.json", result, replace=True)
 
     def inspect(self, job_id, *, log_bytes=4096):
         """Read-only, bounded observation; unavailable polling retains its last timestamp."""
@@ -521,7 +630,9 @@ class LocalExecution:
         # transition. Read the atomic driver observation afterwards so a fresh
         # stage diagnostic does not carry the pre-dispatch observation.
         state = _read(job / "state.json")
-        if (job / "dispatch.json").exists() and state["state"] == "PREPARED":
+        if (job / "reservation.json").exists() and not (job / "dispatch.json").exists() and state["state"] not in TERMINAL:
+            state = {**state, "state": "SUBMISSION_UNKNOWN", "reason": "reservation_without_dispatch_observation"}
+        elif (job / "dispatch.json").exists() and state["state"] in {"PREPARED", "QUEUED"}:
             state = {**state, "state": "SUBMISSION_UNKNOWN"}
         elif state["state"] == "RUNNING" and backend in {"dead", "absent"}:
             state = {**state, "state": "EXECUTION_UNRESOLVED"}
@@ -641,18 +752,22 @@ class LocalExecution:
                     raise ValueError("Control identity already binds a different request.")
             else:
                 _write(path, body)
-                if action not in ("stop", "cancel", "review") or (job / "result.json").exists():
+                if action not in ("stop", "cancel", "review") or ((job / "result.json").exists() and action != "review"):
                     _write(reply, {"outcome": "rejected", "reason": "unsupported_action_or_terminal_job",
                                    "request": _binding(path), "observed_at": time.time()})
                 elif action == "review":
-                    if not (job / "dispatch.json").exists():
+                    if not (job / "dispatch.json").exists() and not (job / "result.json").exists():
                         _write(reply, {"outcome": "rejected", "reason": "job_not_submitted",
                                        "request": _binding(path), "observed_at": time.time()})
                     else:
                         now = time.time()
                         _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
                                        "request": _binding(path), "observed_at": now,
-                                       "next_review_at": now + review_after_seconds})
+                                       "next_review_at": None if (job / "result.json").exists() else now + review_after_seconds})
+                elif not (job / "reservation.json").exists() and not (job / "dispatch.json").exists():
+                    self._not_started(job, "CANCELLED" if action == "cancel" else "STOPPED", "explicit_control_before_dispatch")
+                    _write(reply, {"outcome": "applied", "reason": "job_not_started",
+                                   "request": _binding(path), "observed_at": time.time()})
         return {"control": control_id, "result": _read(reply) if reply.exists() else {"outcome": "requested"}}
 
     def collect(self, job_id):
@@ -873,7 +988,7 @@ def first_round_sources(checkout):
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "numerical_precision", "dense_reference", "first_round", "first_round_observables", "finite_size",
+              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "dense_reference", "first_round", "first_round_observables", "finite_size",
                "low_energy", "matrix_free", "low_energy_run", "block_ritz", "primme_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in

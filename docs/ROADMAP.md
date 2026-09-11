@@ -543,7 +543,7 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **P0 receiving: prior deliveries complete; C redesign and D qualification continue.**
+5. **P0 receiving: minimal C integration, then qualified D/F evidence.**
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -562,9 +562,9 @@ The completed
    the energy-dependent alternative fails broader recovery checks and remains
    experimental. The [local C review](reports/local-numerical-parallelism-2026-09-10.md)
    qualifies parallel allocations and retained spectra, and repairs termination
-   based on estimates, startup/periodic review and numerical log access. Connect
-   due reviews to an authorized numerical-agent dispatcher; process polling is
-   not a numerical assessment. Compare fine-subspace precision, whole-window stopping and complete cost
+   based on estimates, startup/periodic review and numerical log access.
+   Numerical agents or their existing harnesses use those tools for review;
+   process polling is not a numerical assessment. Compare fine-subspace precision, whole-window stopping and complete cost
    jointly across larger sizes and parallel configurations, including independent
    task throughput, before a general default cutover or custom-fallback
    retirement. Keep those implementations separately owned and receive qualified
@@ -572,12 +572,15 @@ The completed
    can justify that cutover. CPU load informs planning; transient idleness is
    not a hard execution prerequisite. Keep double precision and all scientific
    coverage obligations when changing allocation or execution layout.
-   C resource management and scheduling are also being redesigned by the
-   numerical owner. Receive its staged changes through the existing shared
-   consumers; review allocation, execution, collection and blind analysis
-   together where affected. Its committed `e52ae34c` independent-job queue and
-   log-review increment is the next receiving target; the full-chain baseline
-   remains `c8188345` until source review and affected-consumer qualification.
+   The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md)
+   receives the useful resource-accounting, deferred-submission and observation
+   corrections from `e52ae34c` into the `c8188345` execution baseline. It excludes
+   the delivery's cross-job queue and persistent LLM review service. C remains
+   a small submit/inspect/progress/control/collect tool; deferred requests need
+   explicit later submission, while admitted stages proceed independently.
+   Finish affected-consumer and ordinary integration qualification, then return
+   to construction research and frozen numerical evidence. A generic scheduler
+   or agent dispatcher is not a C milestone or a prerequisite for that work.
    The next long automatic F study needs an execution
    path qualified for its actual resource and lifetime requirements; old
    fixed-job controls alone do not supply that qualification. Numerical-method

@@ -1094,6 +1094,7 @@
          "type": "string",
          "enum": [
           "PREPARED",
+          "QUEUED",
           "RUNNING",
           "SUBMISSION_UNKNOWN",
           "EXECUTION_UNRESOLVED",
@@ -1105,7 +1106,8 @@
           "TIMEOUT",
           "MEMORY_LIMIT",
           "RESOURCE_REFUSED",
-          "INPUT_INVALID"
+          "INPUT_INVALID",
+          "DEPENDENCY_UNAVAILABLE"
          ]
         },
         "collection": {

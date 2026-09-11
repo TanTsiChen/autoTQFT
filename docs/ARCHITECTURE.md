@@ -139,12 +139,18 @@ no target, add no physical-contract fields and supply no phase verdict. Their
 implementation and limits are specified in the
 [first-round protocol](design/first-round-numerical-protocol.md).
 The [numerical execution design](design/numerical-input.md#numerical-execution-and-scheduling)
-separates scientific planning from deterministic dependency/resource scheduling
-and solver processes. Long numerical jobs require compute-side ownership
+separates scientific planning, a small execution tool and solver processes.
+Long numerical jobs require compute-side ownership
 independent of agent sessions, control connections and inference services;
 prefer an adapter to an existing execution backend over a second scheduler.
 `numerical_execution` owns the local tmux driver, shared CPU/memory admission,
-fixed dependent stages, observations, controls and complete output collection.
+one job's fixed stages, observations, controls and complete output collection.
+It has no cross-job queue or inference service. A deferred request stays
+prepared for an explicit later submission. Cross-job dependencies belong to
+the numerical driver or an existing batch backend; the numerical agent/harness
+owns review timing and interpretation. Private-memory observations avoid
+double charging resident pages while full reservations remain charged to the
+pool; missing observations grant no extra capacity.
 `numerical_jobs` connects one prepared first-round job to the blind role through
 typed submit/inspect/control/collect tools. Its local receipt is separate from
 physical inputs and is not a model resource. The compute-only driver freezes
@@ -160,7 +166,8 @@ its current first-round study is one whole stage. Solver/size adaptation belongs
 to numerical policy and the separately qualified low-energy consumer.
 `numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
 and the local executor's numeric capacity/reservation observation. It performs
-no submission or task mutation. `first_round.method_request` and
+no submission or task mutation and separates feasibility from temporary
+admission readiness. `first_round.method_request` and
 `instance_schedule` retain method-specific resource estimates and unavailable
 sizes; the numerical-policy memory ceiling also covers dense preflight.
 `dense_reference` and `low_energy` own their representation-specific estimates.

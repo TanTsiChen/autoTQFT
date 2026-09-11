@@ -1,0 +1,89 @@
+# Minimal C receiving review
+
+This review compares numerical delivery `e52ae34c` with full-chain baseline
+`9f93e2c4` (C baseline `c8188345`). C is a small numerical-job tool: retain a
+concrete request and allocation, launch it independently of its caller,
+observe execution and logs, record interventions/reviews, and collect original
+outputs. Scientific planning and interpretation remain numerical-agent work.
+
+## Design decision
+
+The delivery fixes real problems, but its pool queue and per-job inference
+service expand C into a workflow scheduler. The receiving implementation keeps
+the useful corrections through the existing owners without importing those
+two services. There is no new generic scheduler, agent framework or backend.
+
+| Reviewed mechanism | Receiving decision |
+| --- | --- |
+| Frozen Python driver under tmux, explicit allocations, atomic admission and original output collection | Retain. Admitted stages complete without the caller, inference service or log reader. |
+| Owned private-memory observations, including the optional worker self-observation needed on the tested host | Receive. Avoid charging already resident private pages twice while retaining reservations for later growth. Unknown observations grant no credit. |
+| Preparing/preflighting a job while the pool is busy | Receive the planning correction. Temporary pressure leaves the same request prepared and unreserved for an explicit later submission. |
+| Cross-job dependency/FIFO queue and persistent queue service | Do not receive. Dependencies belong to an ordinary numerical driver or an existing batch backend. Independent jobs that fit can still be submitted concurrently. |
+| Persistent LLM review service, provider retry, process recovery and review-registration state | Do not receive. The numerical agent/harness invokes the existing inspection, progress and review tools; C records reminders and notes without launching inference. |
+| Reservation written before an interrupted dispatch | Receive the conservative unknown-submission handling. Never infer permission to duplicate a job from missing acknowledgement. |
+| Dense solver progress and nonfatal progress publication | Receive through the existing numerical event projection. These observations remain separate from numerical quality and phase evidence. |
+
+A deferred request has not been admitted. An agent or operator may revisit it;
+the tool does not claim automatic queue progress. Once submitted, every fixed
+stage proceeds independently. Larger DAGs, priorities, fairness, distributed
+workers, automatic provider failover and policy-driven interventions are not C
+responsibilities. Existing batch schedulers are the appropriate owner when a
+real workload needs those facilities.
+
+Existing frozen jobs, queue/review services and scientific outputs keep their
+original sources and lifetimes. No live service is stopped or hot-patched by
+this receiving change. A queued/dependent request from that implementation
+must not be dispatched through a consumer that omits its dependency policy.
+Completed evidence remains readable without restarting computations.
+
+## Qualification
+
+Evidence is retained under work key `minimal-c-receiving-bo0af100`. The final
+focused snapshot `source-focused-3` passes all 102 execution, numerical-role,
+program and first-round tests in 60.108 seconds of command time. Its source
+inventory and exact baseline patch are retained beside the original outputs.
+The selected controls exercise:
+
+- actual caller/observer loss, fixed-stage continuation and original output
+  collection without provider availability;
+- concurrent admission, explicit later submission of identical deferred bytes,
+  and absence of automatic dispatch after capacity becomes available;
+- private-memory accounting, a real 64-MiB worker self-observation, denied
+  cross-process access, stale/missing observations and nonfatal observer failure;
+- interrupted reservation/dispatch, immutable request joins, final review notes
+  and preservation of previously owned queued/dependent requests;
+- actual tiny first-round studies, dense progress projection, blind context
+  isolation, historical result reads and unchanged scientific arrays when
+  progress output fails.
+
+The first receiving snapshot exposed an omitted observer dependency in the
+frozen first-round source closure (6 failures and 8 downstream errors in 100
+tests). Adding the existing execution module to that closure passes the second
+100-test attempt. Additional output-failure review found that narrative and
+terminal prints still needed the same nonfatal handling as structured progress;
+the final controls cover both numerical arrays and the complete two-size driver.
+An initial added fault-test setup incorrectly reused an executed plan; the
+corrected control prepares a distinct attempt with identical physical inputs.
+All earlier outputs remain retained rather than rewritten as passes.
+
+DSH composition and the ordinary frozen G0/G1 gate are the remaining receiving
+checks. No actual model call is needed to qualify these deterministic mechanics.
+Small numerical examples test the tool boundary; they do not supply new
+finite-size phase evidence or qualify a new solver policy.
+
+The concurrent theory checkpoint `1440cf02` adds checked recorded abelian
+construction coordinates through its existing category export. It introduces
+no C dependency. Its source remains separately owned and is not copied into
+this correction. Numerical-method work and existing frozen queue/review
+services also remain under their original owner.
+
+## Return to the scientific work
+
+After the receiving checks, C is sufficient for the selected fixed-study
+workflow. Further changes should follow a concrete missing numerical operation,
+not a scheduler roadmap. Full-chain work returns to lattice proposer
+construction research and independent candidate checking: the non-pointed
+episode's explicit physical parent or required crossed data are open questions.
+Numerical methods retains adaptive low-energy gap/subspace reliability; the
+full-chain consumer receives qualified outcomes for blind evidence, subsequent
+target-aware comparison and lattice proposer feedback.

@@ -95,6 +95,12 @@ class JobsTest(unittest.TestCase):
         initial.dispatch("numerical-study.submit", {})
         initial.checkpoint()
         self.done(job)
+        progress = initial.dispatch('numerical-study.progress', {'stage':0, 'offset':0})
+        dense = [e for e in progress['events'] if e.get('kernel') == 'numpy_eigh'
+                 and e['phase'] == 'eigensolve_return']
+        self.assertEqual(len(dense), 2)
+        self.assertTrue(all(e['dtype'] in {'float64', 'complex128'} for e in dense))
+        self.assertTrue(all(e['coverage'] == 'complete_unreduced_finite_product_space' for e in dense))
         original = self.pool.collect(job)
         source_run = original["output_root"] / "study"
         raw_ledger = (source_run / "worker/ledger.json").read_bytes()
@@ -157,15 +163,16 @@ class JobsTest(unittest.TestCase):
             jobs.prepare(planned, self.pool.root, self.root / "too-small.json", threads=1,
                          memory_bytes=128 * MIB, wall_seconds=20)
 
-    def test_unavailable_resource_observation_cannot_invent_capacity(self):
+    def test_full_host_memory_preserves_planning_but_does_not_admit(self):
         task = self.root / "requested-task"
         numerical.prepare_task(self.source, task, POLICY)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 0, "observed_at": 1.0}):
             report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
-        self.assertEqual(report["status"], "resources_unavailable")
-        self.assertIsNone(report["policy"])
-        self.assertEqual(report["requested_sizes"], POLICY["first_round"]["size_plan"])
+        self.assertEqual(report["status"], "planned")
+        self.assertEqual(report["admission"], "waiting_for_resources")
+        self.assertEqual(report["policy"], {**POLICY, 'memory_bytes':512*MIB})
+        self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
             jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
 
@@ -177,10 +184,15 @@ class JobsTest(unittest.TestCase):
                      {'threads': 4, 'available_memory_bytes': 256*MIB, 'observed_at': 1.}):
             with self.subTest(host=host), patch.object(execution, 'host_headroom', return_value=host):
                 report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512*MIB)
-                self.assertEqual(report['status'], 'resources_unavailable')
                 self.assertEqual(report['allocation'], {'threads': 2, 'memory_bytes': 512*MIB, 'wall_seconds': None})
-                self.assertIsNone(report['policy'])
-                self.assertEqual(report['requested_sizes'], POLICY['first_round']['size_plan'])
+                if host['threads'] < 2:
+                    self.assertEqual(report['status'], 'resources_unavailable')
+                    self.assertIsNone(report['policy'])
+                    self.assertEqual(report['requested_sizes'], POLICY['first_round']['size_plan'])
+                else:
+                    self.assertEqual(report['status'], 'planned')
+                    self.assertEqual(report['admission'], 'waiting_for_resources')
+                    self.assertIsNotNone(report['policy'])
         self.assertEqual(numerical.task_inputs(task), original)
 
     def test_blind_role_can_record_a_review_without_changing_the_numerical_task(self):
@@ -237,7 +249,7 @@ class JobsTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 worker.dispatch('numerical-study.progress', params)
 
-    def test_preview_does_not_admit_or_retry_a_job_after_headroom_changes(self):
+    def test_deferred_job_reconnects_without_automatic_submission_or_changed_input(self):
         task = self.root / "requested-task"
         numerical.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
@@ -253,26 +265,30 @@ class JobsTest(unittest.TestCase):
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 128 * MIB, "observed_at": 2.0}):
             initial.dispatch("numerical-study.submit", {})
-        original_result = (job_root / "result.json").read_bytes()
-        result = self.pool.collect(job)["result"]
-        self.assertEqual(result["state"], "RESOURCE_REFUSED")
-        self.assertEqual(result["request"], json.loads(receipt.read_bytes())["request"])
-        self.assertEqual(result["outputs"], {})
+        original_request = (job_root / "request.json").read_bytes()
+        self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
+        self.assertFalse((job_root / 'result.json').exists())
+        self.assertIsNone(initial.dispatch('numerical-study.guide', {})['next'])
+        with self.assertRaises(WorkerRefused):
+            initial.dispatch('numerical-study.collect', {})
         fresh = self.worker("fresh", planned, receipt)
-        # Restored headroom cannot change the retained refusal into a new attempt.
+        self.assertIsNone(fresh.dispatch('numerical-study.guide', {})['next'])
+        self.assertFalse((job_root / 'dispatch.json').exists())
+        self.assertFalse((job_root / 'reservation.json').exists())
+        # Restored headroom permits an explicit submission of the same request.
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 512 * MIB, "observed_at": 3.0}):
             fresh.dispatch("numerical-study.submit", {})
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        view = fresh.dispatch('numerical-study.inspect', {})
+        review = fresh.dispatch('numerical-study.control', {'action':'review',
+            'observed_at':view['last_observation']['observed_at'],
+            'review_notes':'Inspected completed producer stages and resource use; collect original results for scientific analysis.'})
+        self.assertEqual(review['result']['outcome'], 'applied')
         collected = fresh.dispatch("numerical-study.collect", {})
-        self.assertFalse(collected["computation_collected"])
-        self.assertEqual(fresh.numerical_session.runs, {})
-        self.assertIsNone(fresh.dispatch("numerical-study.guide", {})["next"])
-        with self.assertRaises(WorkerRefused):
-            fresh.dispatch("numerical-study.analyze", {
-                "observations": "none", "limitations": "resource refusal", "next_questions": "new allocation"})
-        self.assertEqual((job_root / "result.json").read_bytes(), original_result)
-        self.assertFalse((job_root / "dispatch.json").exists())
-        self.assertFalse((job_root / "reservation.json").exists())
+        self.assertTrue(collected["computation_collected"])
+        self.finish(fresh)
+        self.assertEqual((job_root / "request.json").read_bytes(), original_request)
         self.assertFalse(self.pool.inspect(job)["reservation_held"])
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [job_root])
         self.assertEqual(numerical.task_inputs(task), original)

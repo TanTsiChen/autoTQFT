@@ -153,16 +153,19 @@ cost improves on the original 2-by-4 input but regresses on 3-by-3; the default
 solver is unchanged. A general backend cutover and custom-fallback retirement
 remain open. Larger sizes, multicore execution and task throughput are part of
 the required accuracy/complete-cost comparison before selecting a default.
-The numerical owner is also reviewing and repairing [local C execution](docs/reports/local-numerical-parallelism-2026-09-10.md):
-explicit shared allocations, compute-side resource observations,
-thread-grant propagation, planning-only memory/time estimates, startup and
-periodic review obligations, and paginated numerical progress. Numerical agents
-review actual logs and outputs; C samples processes independently and does not
-terminate work for estimate overruns or overdue review. Small native
-kernels can remain serial despite a large total Hilbert-space dimension;
-observed resource use, complete cost and scientific coverage are assessed
-separately. A ready-task queue and parallel scheduling inside a first-round
-study remain open; no single-core performance prerequisite is introduced.
+The [minimal C receiving review](docs/reports/minimal-numerical-execution-review-2026-09-11.md)
+selects resource-accounting and observation corrections from numerical delivery
+`e52ae34c` through the existing execution tools. C retains private-memory
+accounting, explicit allocations, deferred submission of the same request,
+ambiguous-submission protection, logs and review notes. It does not receive
+the delivery's cross-job queue or persistent LLM review service. Numerical
+agents/harnesses own review timing and interpretation; drivers or existing
+batch backends own scientific dependencies. Admitted work continues without
+inference, and estimate overruns or overdue review never terminate it.
+The 102 focused execution/consumer tests pass after repairing the optional
+observer's frozen source closure and nonfatal output handling; DSH composition and ordinary G0/G1 remain
+the receiving checks. Existing numerical jobs and services remain untouched.
+Observed resource use, complete cost and scientific coverage stay separate.
 The selected policy passes all 418 parallel-runtime controls, including 104 new
 seeded cases and all 958 previously supported spans. Eight retained parallel
 physical comparisons preserve the original supported subspaces without a rerun.

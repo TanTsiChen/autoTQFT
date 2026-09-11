@@ -18,7 +18,7 @@ import re
 import shutil
 import tempfile
 
-from autotqft.realization.numerical_execution import LocalExecution, first_round_sources, TERMINAL
+from autotqft.realization.numerical_execution import LocalExecution, first_round_sources, default_threads, TERMINAL
 
 
 STAGES = [{"id": "study", "argv": ["python", "-B", "-m", "autotqft.realization.first_round",
@@ -47,7 +47,7 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
         raise ValueError("Resource planning requires the existing first-round policy.")
     resources = LocalExecution(pool).resources()
     memory = memory_bytes
-    allocation = {"threads": resources["available"]["threads"] if threads is None else threads,
+    allocation = {"threads": default_threads(resources) if threads is None else threads,
                   "memory_bytes": memory, "wall_seconds": wall_seconds}
     if review_after_seconds is not None:
         allocation["review_after_seconds"] = review_after_seconds
@@ -55,17 +55,21 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
               "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
               "resources": resources, "allocation": allocation,
               "scope": "numerical preflight only; no reservation, eigensolve, runtime forecast or scaling-adequacy claim"}
-    if (not allocation["threads"] or allocation["threads"] > resources["available"]["threads"] or
-            memory > resources["available"]["memory_bytes"]):
+    host = resources["host_observation"]
+    capacity = min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
+    if (not allocation["threads"] or allocation["threads"] > capacity or
+            memory > resources["pool_capacity"]["memory_bytes"]):
         return {**report, "status": "resources_unavailable", "policy": None,
                 "requested_sizes": first_round.size_plan(json.loads(inputs["model.json"]), policy)}
+    admission = ("ready" if allocation["threads"] <= resources["available"]["threads"] and
+                 memory <= resources["available"]["memory_bytes"] else "waiting_for_resources")
     if max(policy.get("memory_bytes", 0), policy.get("low_energy", {}).get("memory_bytes", 0)) > memory:
         raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     policy.setdefault("memory_bytes", memory)
     validate_policy(policy)
     schedule = first_round.instance_schedule(json.loads(inputs["model.json"]), policy)
     return {**report, "status": "planned" if any(row["availability"] == "ready" for row in schedule)
-            else "no_ready_instances", "policy": policy, "instance_schedule": schedule}
+            else "no_ready_instances", "admission": admission, "policy": policy, "instance_schedule": schedule}
 
 
 def prepare(task, pool, output, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
@@ -162,6 +166,9 @@ class StudyJob:
         state = self.ledger["state"]
         if self.ledger["collection"] is not None:
             action = None
+        elif state == "PREPARED" and view["last_observation"].get("reason") in {
+                "waiting_for_resources", "host_observation_unavailable"}:
+            action = None  # A fresh observation/explicit submit may revisit this unchanged request.
         elif state == "PREPARED":
             action = {"verb": "submit", "arguments": {}}
         elif state in TERMINAL and not view["reservation_held"]:
@@ -171,6 +178,7 @@ class StudyJob:
         return {"execution": view, "next": action,
                 "scope": "The accepted deterministic study runs without inference or a live agent. "
                          "A session may end pending and reconnect with the same local receipt. "
+                         "A prepared request deferred for resources is not queued; submit it explicitly later. "
                          "Review startup using producer progress and allocation observations; "
                          "acknowledge review with the next interval after inspecting. "
                          "Periodic sampling continues without an agent. "

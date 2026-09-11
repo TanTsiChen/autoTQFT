@@ -156,6 +156,61 @@ Path('answer').write_text('provider-independent')
         with self.assertRaises(ValueError):
             self.pool.collect(job)
 
+    def test_interruption_between_reservation_and_dispatch_remains_unknown(self):
+        job = self.prepare()
+        original = execution._write
+        def interrupted(path, value, **kwargs):
+            if path.name == 'dispatch.json':
+                raise OSError('interrupted after reservation')
+            return original(path, value, **kwargs)
+        with patch.object(execution, '_write', side_effect=interrupted):
+            with self.assertRaises(OSError):
+                self.pool.submit(job)
+        reserved = (self.pool._job(job)/'reservation.json').read_bytes()
+        original_run = subprocess.run
+        def no_launch(argv, **kwargs):
+            self.assertNotIn('new-session', argv)
+            return original_run(argv, **kwargs)
+        with patch.object(execution.subprocess, 'run', side_effect=no_launch):
+            view = self.pool.submit(job)
+        self.assertEqual(view['last_observation']['state'], 'SUBMISSION_UNKNOWN')
+        self.assertTrue(view['reservation_held'])
+        self.assertEqual((self.pool._job(job)/'reservation.json').read_bytes(), reserved)
+
+    def test_foreign_dependencies_and_queued_jobs_keep_their_original_owner(self):
+        job = self.prepare()
+        directory = self.pool._job(job)
+        request = execution._read(directory/'request.json')
+        execution._write(directory/'request.json', {**request, 'dependencies': [{'job': 'unavailable'}]}, replace=True)
+        with self.assertRaisesRegex(ValueError, 'original backend'):
+            self.pool.submit(job)
+        self.assertFalse((directory/'reservation.json').exists())
+        execution._write(directory/'queue.json', {'submitted_at': 1.})
+        execution._write(directory/'state.json', {'state': 'QUEUED', 'observed_at': 1.}, replace=True)
+        before = execution._inventory(directory)
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'QUEUED')
+        after = execution._inventory(directory)
+        self.assertEqual(before, after)
+
+    def test_cancel_before_dispatch_and_final_review_do_not_launch_or_rewrite_outputs(self):
+        job = self.prepare()
+        self.assertEqual(self.intervene(job, 'cancel')['result']['outcome'], 'applied')
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'CANCELLED')
+        self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+        done = self.prepare()
+        self.pool.submit(done)
+        view = self.done(done)
+        before = self.pool.collect(done)
+        result_raw = (self.pool._job(done)/'result.json').read_bytes()
+        review = self.pool.control(done, control_id=uuid.uuid4().hex, action='review',
+            expected_request=view['request'], observed_at=view['last_observation']['observed_at'],
+            review_notes='Read the completed stage and answer output; execution is complete. Numerical quality remains separately assessed.')
+        self.assertEqual(review['result']['outcome'], 'applied')
+        self.assertIsNone(review['result']['next_review_at'])
+        self.assertFalse(self.pool.inspect(done)['review']['due'])
+        self.assertEqual(self.pool.collect(done), before)
+        self.assertEqual((self.pool._job(done)/'result.json').read_bytes(), result_raw)
+
     def test_failed_poll_preserves_observation_and_reservation(self):
         job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(2)\nPath('answer').touch()")
         self.pool.submit(job)
@@ -241,11 +296,18 @@ Path('answer').write_text('provider-independent')
         with ThreadPoolExecutor(2) as clients:
             views = list(clients.map(self.pool.submit, jobs))
         self.assertEqual(sum(v["reservation_held"] for v in views), 1)
-        states = [self.done(job)["last_observation"]["state"] for job in jobs]
-        self.assertCountEqual(states, ["SUCCEEDED", "RESOURCE_REFUSED"])
-        subsequent = self.prepare(threads=2)
-        self.pool.submit(subsequent)
-        self.assertEqual(self.done(subsequent)["last_observation"]["state"], "SUCCEEDED")
+        active = next(job for job, view in zip(jobs, views) if view['reservation_held'])
+        deferred = next(job for job in jobs if job != active)
+        before = (self.pool._job(deferred)/'request.json').read_bytes()
+        self.assertEqual(self.pool.inspect(deferred)['last_observation']['state'], 'PREPARED')
+        self.assertEqual(self.done(active)['last_observation']['state'], 'SUCCEEDED')
+        # Inspection and released capacity never dispatch prepared work.
+        self.assertEqual(self.pool.reconcile(deferred)['last_observation']['state'], 'PREPARED')
+        self.assertFalse((self.pool._job(deferred)/'dispatch.json').exists())
+        self.pool.submit(deferred)
+        self.assertEqual(self.done(deferred)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual((self.pool._job(deferred)/'request.json').read_bytes(), before)
+        self.assertFalse(list(self.pool.root.glob('queue*')))
 
     def test_memory_reservation_and_fresh_host_headroom_are_independent(self):
         job = self.prepare(memory=1025 * MIB)
@@ -253,7 +315,7 @@ Path('answer').write_text('provider-independent')
         second = self.prepare()
         with patch.object(execution, "host_headroom", return_value={"threads": 8, "available_memory_bytes": 1,
                                                                   "observed_at": time.time()}):
-            self.assertEqual(self.pool.submit(second)["last_observation"]["state"], "RESOURCE_REFUSED")
+            self.assertEqual(self.pool.submit(second)["last_observation"]["state"], "PREPARED")
         self.assertFalse((self.pool._job(second) / "dispatch.json").exists())
 
     def test_thread_request_is_rechecked_and_reaches_the_compute_process(self):
@@ -267,15 +329,15 @@ Path('answer').write_text(json.dumps({key:os.environ[key] for key in keys}))
         with patch.object(execution, 'host_headroom', return_value={
                 'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
             self.assertEqual(self.pool.resources()['available']['threads'], 1)
-            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'RESOURCE_REFUSED')
+            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
         self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
-        # Restored capacity needs a new request; the refused request is immutable.
-        later = self.prepare(code, threads=2)
-        self.pool.submit(later)
-        self.assertEqual(self.done(later)['last_observation']['state'], 'SUCCEEDED')
-        values = json.loads((self.work(later)/'answer').read_text())
+        # Restored capacity permits the same unmodified request.
+        before = self.pool.prepared(job)['request']
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        values = json.loads((self.work(job)/'answer').read_text())
         self.assertEqual(values, dict.fromkeys(execution.THREAD_ENV, '2'))
-        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'RESOURCE_REFUSED')
+        self.assertEqual(self.pool.prepared(job)['request'], before)
 
     def test_mixed_job_thread_allocations_share_one_pool(self):
         self.pool = execution.LocalExecution.create(self.root/'mixed-pool', threads=3,
@@ -295,8 +357,9 @@ Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
         resources = self.pool.resources()
         self.assertEqual(resources['reserved']['threads'], 3)
         self.assertEqual(resources['available']['threads'], 0)
-        overflow = self.prepare(threads=1)
-        self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'RESOURCE_REFUSED')
+        overflow = self.prepare(threads=None)
+        self.assertEqual(self.pool.prepared(overflow)['specification']['threads'], 3)
+        self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'PREPARED')
         for job in jobs:
             (self.work(job)/'release').touch()
         for job, threads in zip(jobs, (1, 2)):
@@ -309,8 +372,8 @@ Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
         with patch.object(execution, 'host_headroom', side_effect=OSError('unavailable observation')):
             with self.assertRaises(OSError):
                 self.pool.resources()
-            with self.assertRaises(OSError):
-                self.pool.submit(job)
+            view = self.pool.submit(job)
+            self.assertEqual(view['last_observation']['reason'], 'host_observation_unavailable')
         self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
         self.assertFalse((self.pool._job(job)/'reservation.json').exists())
         self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
@@ -326,7 +389,7 @@ Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
         # A preview did not acquire the advertised resources.
         with patch.object(execution, 'host_headroom', return_value={
                 'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
-            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'RESOURCE_REFUSED')
+            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
 
     def test_cpu_measurements_cannot_rewrite_explicit_allocations(self):
         with patch.object(execution, 'host_headroom', return_value={
@@ -437,9 +500,110 @@ Path('answer').write_text('double matrix multiplication checked')
             second = self.prepare()
             with patch.object(execution, 'host_headroom', return_value={
                     'threads': threads, 'available_memory_bytes': memory, 'observed_at': time.time()}):
-                self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'RESOURCE_REFUSED')
+                self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'PREPARED')
             self.assertFalse((self.pool._job(second) / 'dispatch.json').exists())
         self.assertEqual(self.done(running)['last_observation']['state'], 'SUCCEEDED')
+
+    def test_host_memory_does_not_double_charge_owned_private_resident_pages(self):
+        headroom = {'available_memory_bytes': 700*MIB, 'owned_private_memory_bytes': 600*MIB}
+        # Of an 800 MiB promise, 600 MiB is already excluded by OS available
+        # RAM. Reserve the remaining 200 MiB growth, leaving 500 MiB for work.
+        self.assertEqual(execution._available_memory(1400*MIB, 800*MIB, headroom), 500*MIB)
+        self.assertEqual(execution._available_memory(1000*MIB, 800*MIB, headroom), 200*MIB)
+        self.assertEqual(execution._available_memory(1400*MIB, 800*MIB, {'available_memory_bytes':700*MIB}), 0)
+        self.assertEqual(execution._available_memory(1400*MIB, 800*MIB, {**headroom, 'owned_private_memory_bytes':900*MIB}), 600*MIB)
+
+    def test_unique_memory_measurements_exclude_shared_rss_and_unknown_processes(self):
+        import psutil
+        fake = SimpleNamespace(cpu_affinity=lambda: [0,1], memory_full_info=lambda: SimpleNamespace(uss=20*MIB))
+        with patch.object(execution, '_processes', return_value=[(42,17,80*MIB),(43,18,100*MIB)]), \
+             patch.object(execution, '_cpu_sample', return_value={}), \
+             patch.object(psutil, 'Process', return_value=fake), \
+             patch.object(psutil, 'cpu_percent', return_value=[0.,0.]), \
+             patch.object(psutil, 'virtual_memory', return_value=SimpleNamespace(total=2048*MIB, available=1024*MIB)):
+            report=execution.host_headroom(owned_groups={17})
+        self.assertEqual(report['owned_private_memory_bytes'],20*MIB)
+        self.assertEqual(report['incomplete_private_memory_samples'],0)
+
+    def test_self_memory_fallback_binds_live_identity_freshness_and_resident_drop(self):
+        import psutil
+        directory = self.root / 'observations'
+        directory.mkdir()
+        record = {'pid': 42, 'process_group': 17, 'created_at': 100.,
+                  'sampled_monotonic': time.monotonic(), 'uss_bytes': 60*MIB, 'rss_bytes': 80*MIB}
+        def denied():
+            raise psutil.AccessDenied(42)
+        fake = SimpleNamespace(cpu_affinity=lambda: [0,1], memory_full_info=denied,
+                               create_time=lambda: 100.)
+        execution._write(directory/'42.json', record)
+        with patch.object(psutil, 'Process', return_value=fake):
+            self.assertEqual(execution._worker_private_memory(directory,42,17,70*MIB),50*MIB)
+            self.assertEqual(execution._worker_private_memory(directory,42,17,100*MIB),60*MIB)
+            for field, value in [('pid',43),('process_group',18),('created_at',101.),
+                                 ('sampled_monotonic',time.monotonic()-60),
+                                 ('sampled_monotonic',float('nan')),('uss_bytes',81*MIB)]:
+                altered = {**record, field:value}
+                # NaN is rejected by the reader even if an external source
+                # bypasses the normal finite JSON writer.
+                (directory/'42.json').write_text(json.dumps(altered))
+                with self.assertRaises(ValueError):
+                    execution._worker_private_memory(directory,42,17,80*MIB)
+            execution._write(directory/'42.json',record,replace=True)
+            with patch.object(execution,'_processes',return_value=[(42,17,80*MIB),(43,17,30*MIB)]), \
+                 patch.object(execution,'_cpu_sample',return_value={}), \
+                 patch.object(psutil,'cpu_percent',return_value=[0.,0.]), \
+                 patch.object(psutil,'virtual_memory',return_value=SimpleNamespace(total=2048*MIB,available=1024*MIB)):
+                result=execution.host_headroom(owned_groups={17},observation_dirs={17:directory})
+        self.assertEqual(result['owned_private_memory_bytes'],60*MIB)
+        self.assertEqual(result['compute_side_private_memory_samples'],1)
+        self.assertEqual(result['incomplete_private_memory_samples'],1)
+
+    def test_actual_worker_self_observation_without_cross_process_uss_permission(self):
+        job=self.prepare("""from pathlib import Path
+import time
+import numpy as np
+from driver import observe_worker_memory
+array=np.full(8*2**20, 1., dtype=np.float64)
+with observe_worker_memory():
+    Path('entered').touch()
+    while not Path('release').exists():
+        time.sleep(.05)
+    assert array.sum()==8*2**20
+    Path('answer').write_text('unchanged computation')
+""",threads=2,memory=256*MIB)
+        self.pool.submit(job)
+        wait_for(lambda:(self.work(job)/'entered').exists())
+        directory=self.pool._job(job)/'observations'
+        paths=wait_for(lambda:list(directory.glob('*.json')))
+        sample=execution._read(paths[0])
+        import psutil
+        process=psutil.Process(sample['pid'])
+        credit=execution._worker_private_memory(directory,process.pid,os.getpgid(process.pid),process.memory_info().rss)
+        self.assertGreater(credit,64*MIB)
+        observed=self.pool.resources()['host_observation']
+        self.assertGreater(observed['owned_private_memory_bytes'],64*MIB)
+        self.assertEqual(observed['incomplete_private_memory_samples'],0)
+        try:
+            process.memory_full_info()
+        except psutil.AccessDenied:
+            self.assertGreaterEqual(observed['compute_side_private_memory_samples'],1)
+        (self.work(job)/'release').touch()
+        self.assertEqual(self.done(job)['last_observation']['state'],'SUCCEEDED')
+        self.assertEqual((self.work(job)/'answer').read_text(),'unchanged computation')
+        self.assertFalse(any(thread.name=='numerical-memory-observer' for thread in __import__('threading').enumerate()))
+
+    def test_worker_telemetry_failure_and_absent_configuration_preserve_computation(self):
+        with patch.dict(os.environ,{},clear=True),patch.object(execution.threading,'Thread',side_effect=AssertionError('no observer outside C')):
+            with execution.observe_worker_memory():
+                value=7
+        self.assertEqual(value,7)
+        with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_OBSERVATIONS':str(self.root/'missing')}):
+            with execution.observe_worker_memory():
+                value+=1
+            with patch.object(execution.threading.Thread,'start',side_effect=RuntimeError('unavailable observer')):
+                with execution.observe_worker_memory():
+                    value+=1
+        self.assertEqual(value,9)
 
     def test_cancel_stops_descendants_and_does_not_claim_a_checkpoint(self):
         job = self.prepare("""import subprocess,sys,time
@@ -554,7 +718,7 @@ Path('answer').touch()
             self.assertEqual(resources['reserved']['memory_bytes'], 16*MIB)
             self.assertGreater(resources['charged_memory_bytes'], 64*MIB)
             second = self.prepare(memory=200*MIB, threads=2)
-            self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'RESOURCE_REFUSED')
+            self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'PREPARED')
         self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'RUNNING')
         self.assertEqual(self.pool.prepared(job)['request'], request)
         (self.work(job)/'release').touch()

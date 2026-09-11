@@ -184,8 +184,11 @@ supports DMRG later; no adaptive DMRG runner is connected.
 ## Numerical execution and scheduling
 
 The numerical agent plans and revises scientific work from physical inputs and
-blind evidence. A deterministic execution layer manages dependencies, resource
-reservations, processes and artifact collection under that numerical policy.
+blind evidence. C is a small job tool: it records a concrete request and budget,
+admits and launches that job, exposes execution/logs and collects its outputs.
+An ordinary numerical driver owns the job's declared scientific dependencies;
+an existing batch backend can own dependencies between separate jobs. C does
+not implement a workflow scheduler or an inference service.
 ED/DMRG implementations perform the calculations and report method-specific
 quality. Ordinary numerical workers do not each require an LLM, and this
 execution responsibility does not introduce a scientific main agent or grant
@@ -210,7 +213,7 @@ mandatory scientific interfaces.
 | Environment | Preferred execution arrangement | Boundary |
 | --- | --- | --- |
 | A machine or cluster with a batch scheduler | A thin adapter to its existing noninteractive batch submission, accounting and cancellation mechanisms | Reuse site resource allocation and job ownership; do not build a competing global scheduler. |
-| A standalone workstation | An independently persistent local execution mechanism | It must survive caller/session loss and provide durable job identity and outputs before it qualifies for automated long work. Existing local `tmux` operation is useful for bounded qualification; it is not an implemented numerical queue. |
+| A standalone workstation | The local tmux job tool with explicit shared CPU/memory admission | A frozen driver owns the submitted computation, records and outputs independently of its caller. Temporarily deferred requests need explicit later submission; there is no background queue. |
 | Short implementation checks | The existing synchronous reference worker | Its session-dependent lifetime does not qualify it for long unattended calculations. |
 
 For example, ordinary PBS submission returns a job ID without waiting for the
@@ -291,7 +294,7 @@ framework a prerequisite for every solver experiment or small unit test.
 
 Task parallelism and parallelism inside a solver share one resource allocation.
 Coordinate process counts with BLAS/OpenMP/backend threads, memory and relevant
-accelerator limits; several jobs cannot each assume the whole machine. A queue
+accelerator limits; several jobs cannot each assume the whole machine. Admission
 must reserve capacity before simultaneous launches and release it only after
 the owned process tree has actually stopped. Headroom observations alone do
 not prevent competing launches. Calibrate throughput as well as per-job cost;
@@ -312,11 +315,15 @@ competing CPU load and available RAM through the pinned numerical runtime.
 Existing reservations remain charged while their jobs are running or unknown;
 owned CPU use is discounted from competing load. CPU samples never rewrite a
 thread allocation. Omitting a job thread ceiling
-selects the currently available pool budget; an explicit ceiling supports
+selects the currently available pool budget, or the pool capacity when all
+threads are reserved; an explicit ceiling supports
 dividing it between independent jobs. Preparation records that choice, and
 submission checks fresh headroom again. A preview is not a reservation. A
-changed hardware/memory allocation can refuse a frozen request; this adapter does not yet
-queue it or silently change its allocation and retry.
+request beyond the configured pool is refused. Temporary contention or an
+unavailable host observation leaves the same request `PREPARED`, without a
+reservation or terminal result. The agent may explicitly submit it later;
+reading or reconnecting never starts it. Its allocation and inputs stay frozen.
+Planning feasibility and current admission readiness are separate fields.
 
 The estimated idle CPU budget is a planning suggestion. Explicit allocations
 are admitted against usable logical CPU capacity and the shared-pool ceiling,
@@ -337,13 +344,15 @@ views expose numeric measurements and status, without
 process identifiers, arguments or host identity. Numerical quality still comes
 from the existing archive readers and scientific assessors.
 
-The pool's conservative memory rule still charges outstanding reservations in
-full against fresh available memory. This can count already occupied memory
-twice. Replacing it with a credit for raw RSS would be unsafe because shared
-and reclaimable pages are not additional private capacity. Any relaxation must
-qualify the platform's actual memory accounting; missing telemetry grants no
-credit. Independent jobs must fit their aggregate reservations even if their
-observed working sets are temporarily small.
+The pool charges outstanding reservations in full against its configured
+capacity. Against fresh available RAM it charges only their remaining growth:
+subtract observed private resident memory (USS), capped by the total charge,
+from the outstanding charge. Raw RSS is not private-memory credit. When
+cross-process USS access is restricted, an optional compute-side observer can
+publish its own measurement. The reader checks live process identity, age and
+resident-memory consistency; absent or invalid observations grant no credit.
+Observation failures do not interrupt computation. Independent jobs must still
+fit their aggregate pool reservations even when working sets are small.
 A measured peak above the estimate increases the charge for additional work,
 without rewriting the frozen allocation or stopping the running calculation.
 
@@ -375,8 +384,10 @@ retains a due startup/periodic review until an explicit review is recorded; a
 missing agent does not cancel work, release capacity or permit duplicate launch.
 
 Numerical review belongs to the numerical agent, which has the solver context.
-Read new `progress` pages from each stage, including early pages beyond the
-bounded inspect tail. Assess residuals, requested/returned counts, expansions,
+Use `progress` to inspect relevant stage output, including initialization and
+earlier pages when the bounded inspect tail omits the evidence needed for a
+decision. Record what was actually inspected and any gaps; a tail is not a
+complete convergence history. Assess residuals, requested/returned counts, expansions,
 stage movement and resources, preserving missing or ambiguous observations.
 PRIMME candidate residual samples can refer to different Ritz candidates;
 they are not a full-frame residual trajectory or a coverage certificate. Other
@@ -387,12 +398,15 @@ unavailable solver diagnostics or infer a hang from elapsed time alone.
 
 `control(action="review")` records inspected output/log references,
 observations and the reason to continue in `review_notes`, and schedules the
-next review. It does not alter numerical settings. Confirmed failure or an
+next review for a running job. A terminal job can receive a final review note
+without scheduling another review or changing its result. It does not alter
+numerical settings. Confirmed failure or an
 explicitly justified intervention uses the separate stop/cancel actions.
 Full-chain agents consume numerical review outcomes for scientific planning;
 they need not duplicate the solver-log review. The local API exposes durable
-review obligations but does not itself launch an LLM or implement an always-on
-agent dispatcher. A workflow must arrange the reviewing session; process
+review reminders but does not itself launch an LLM or implement an always-on
+agent dispatcher. The numerical agent or its existing harness decides when to
+inspect, record a review or revisit a deferred request; process
 sampling alone must never be reported as an agent's numerical assessment.
 
 | Work | Parallelism and dependencies |
@@ -407,7 +421,8 @@ The minimum execution obligations are:
 - Bind each job to a frozen physical instance, implementation/environment,
   numerical settings, seed when used, prerequisite artifacts, resource request
   and distinct attempt/output location. Reuse the existing plan/run identities
-  and canonical artifact writers. Record why a job is ready, queued or deferred.
+  and canonical artifact writers. Record why a job is ready or deferred; retain
+  queued states when observed from a backend that owns an actual queue.
 - Persist a submission request identity before dispatch and bind the scheduler
   job identity on admission. Lost acknowledgement means submission is unknown;
   reconcile compute-side receipts and scheduler records before any retry. An
@@ -429,7 +444,7 @@ The minimum execution obligations are:
   assume an interrupted caller's work is finished or safe to launch again.
 - Keep process completion, artifact validation, numerical quality and physical
   interpretation distinct. Completion order must not select favorable evidence.
-  Collection preserves all required outcomes before a study freezes; a queue
+  Collection preserves all required outcomes before a study freezes; an execution
   success flag cannot establish a gap, GSD or TQFT attribution.
 
 Long jobs retain the existing
@@ -483,6 +498,13 @@ runtime catalogue. Historical collections without the request copy retain
 their existing checks and readable bytes; they do not acquire independent
 job-ID verification. A fresh collection of an old completed job can retain its
 original request without recomputing or rewriting the old study.
+
+The [minimal C review](../reports/minimal-numerical-execution-review-2026-09-11.md)
+receives resource-accounting and observation corrections without adopting the
+numerical delivery's cross-job queue or persistent LLM review service. Existing
+frozen services keep their original owner and source. A legacy queued or
+dependent request cannot be dispatched through this tool without its original
+dependency policy; completed records remain historical evidence.
 Only a frozen analysis can enter comparison. Operational success with no
 feasible numerical attempts cannot manufacture that analysis.
 

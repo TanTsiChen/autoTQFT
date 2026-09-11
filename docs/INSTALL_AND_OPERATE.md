@@ -1271,14 +1271,15 @@ or submit a job:
   --wall-seconds "$NUMERICAL_WALL_SECONDS" > "$NUMERICAL_PREVIEW"
 ```
 
-Inspect `status`, `allocation`, `policy` and `instance_schedule`. A planned
+Inspect `status`, `admission`, `allocation`, `policy` and `instance_schedule`. A planned
 status means at least one initial calculation fits the estimates; it does not
 mean every requested size fits or that the series is scientifically sufficient.
 An unavailable observation raises an operational error instead of inventing
-capacity. Outstanding C reservations remain conservatively charged.
+capacity. Temporary pressure can report `admission: waiting_for_resources`
+while the requested policy remains feasible. No preview reserves capacity.
 
 `--threads` is optional in preview and preparation. Omit it to use the current
-available pool budget; supply it to divide a shared budget between independent
+available pool budget (pool capacity when all threads are reserved); supply it to divide a shared budget between independent
 jobs. There is no default single-thread allocation. The observation includes
 usable logical CPUs, sampled competing load and available RAM. Small numerical
 kernels may use fewer threads than their allocation; check actual CPU time and
@@ -1334,18 +1335,26 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-`guide` selects submit, inspect or collect. A session can end while computation
+`guide` selects submit, inspect or collect. A temporarily deferred submission
+stays `PREPARED` without a reservation or terminal result, and `guide` returns
+no next action. It is not queued: end the pending session, then explicitly
+`submit` the same prepared job when resources permit. Reconnection and
+inspection alone never launch it. A request beyond the configured pool is a
+terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
+A session can end while computation
 continues; launch a fresh run root with the **same task and receipt** to
 reconnect. Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
 is not completed-job status. `inspect` exposes typed progress and control
-outcomes. Use `progress(stage, offset)` to read all new numerical log pages;
+outcomes. Use `progress(stage, offset)` to inspect relevant numerical log pages;
 `inspect`'s short tail does not contain the entire convergence history. Raw logs
 stay available through the trusted `LocalExecution.log_page` API; blind pages
 retain registered numeric events and count unparsed lines without exposing
 native paths/tracebacks. `control(action="review")` binds the observation,
 records output/log references and interpretation in `review_notes`, and sets
-the next review interval. The numerical agent performs this assessment;
+the next review interval for active work. Final notes can also be recorded on
+terminal jobs without changing outputs or scheduling another review. Record
+the actual pages inspected and any missing diagnostics. The numerical agent performs this assessment;
 C's independent process sampling does not replace it. Review reminders remain
 due if no agent responds, while scientific work continues. There is no automatic
 LLM wake-up service in this adapter; arrange the reviewing session explicitly.
@@ -1357,7 +1366,8 @@ C sets `AUTOTQFT_EXECUTION_THREADS`, `AUTOTQFT_EXECUTION_MEMORY_BYTES` and the s
 environment for each compute process before native library initialization.
 The standalone ED entry checks that its explicit solver memory budget fits the
 C allocation. A resource preview preserves explicitly requested threads and
-memory; insufficient capacity reports unavailable rather than shrinking them.
+memory; an allocation exceeding static capacity reports unavailable, while
+temporary pressure reports waiting without shrinking the requested allocation.
 CPU load observations and admissible capacity are separate: a temporary busy sample alone does not reject a fixed
 allocation that fits the shared pool and usable logical CPUs.
 The DSH worker relays an explicitly supplied trusted allocation to short
@@ -1385,7 +1395,11 @@ synchronous and is intended for bounded reference work.
 
 The [backend report](reports/numerical-execution-backend-qualification-2026-09-09.md)
 and [live integration report](reports/numerical-execution-integration-2026-09-09.md)
-record separate qualification scopes. Low-energy ED and adaptive scientific
+record separate qualification scopes. The [minimal C receiving review](reports/minimal-numerical-execution-review-2026-09-11.md)
+records the current resource accounting and explicit deferred-submission
+behavior. It does not install a cross-job scheduler or agent review service.
+Previously started frozen jobs and services retain their original owner;
+use that owner for its queued/dependent requests. Low-energy ED and adaptive scientific
 study policy remain separate numerical work.
 
 ### Frozen target comparison and proposer feedback

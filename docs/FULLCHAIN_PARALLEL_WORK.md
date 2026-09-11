@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-local-control`; full-chain received baseline `c8188345` | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own C resource-budgeting/scheduling redesign and staged repairs. Deliver proposed shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-local-control`; bounded C receiving decisions in the [minimal review](reports/minimal-numerical-execution-review-2026-09-11.md) | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own numerical execution needs and proposed C corrections. Deliver shared-consumer changes for full-chain integration; preserve the physical contract and keep C a small job tool. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -86,10 +86,12 @@ A source handoff, integrated qualification and publication are distinct states.
 The numerical owner delivers the bounded [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md): an explicit optional PRIMME boundary, partial-return handling, native work units and qualified precision controls. Full-chain receives the small shared option/source-binding delta through its existing entrypoint. Rejected experimental policies stay outside the receiving code. The default solver and a general backend cutover remain separate decisions because complete cost still regresses on one original physical input.
 
 The same owner maintains the [local C parallelism increment](reports/local-numerical-parallelism-2026-09-10.md).
-The current C design review and repairs stay with numerical methods, using
-actual solver context and workloads. Full-chain remains focused on the lattice
-model proposer and scientific workflows, and receives the reviewed interface
-changes. Numerical agents review solver output/logs; full-chain consumes their
+Numerical methods supplies actual solver context and workloads; full-chain
+reviews the delivered C changes against the shared workflow. The
+[minimal receiving review](reports/minimal-numerical-execution-review-2026-09-11.md)
+retains resource-accounting, submission and observation corrections without a
+cross-job queue or persistent inference service. Full-chain remains focused on
+the lattice proposer and scientific workflows. Numerical agents review solver output/logs; full-chain consumes their
 outcomes. C process sampling and due reminders are not scientific review.
 Shared receiving includes trusted thread-grant propagation, diagnostic CPU-time
 accounting and removal of forced single-thread overrides. Actual small-kernel
@@ -120,8 +122,9 @@ standard-block-policy and physical-vector-cost tasks, with separate receiving
 review before shared cutover. Existing source patches and original producer
 qualifications remain retained as evidence.
 
-C redesign remains with the numerical-methods session; full-chain owns review
-and integration of delivered changes to shared consumers. See [current C
+C remains a small tool/harness boundary. Numerical methods owns scientific
+requirements; full-chain owns review and integration of delivered changes to
+shared consumers. See [current C
 status](../STATUS.md) and the [receiving order](ROADMAP.md#parallel-category-to-lattice-development).
 The public execution interface can evolve through those deliveries without
 moving numerical planning into the lattice proposer or extending the physical

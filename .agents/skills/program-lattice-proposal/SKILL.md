@@ -61,11 +61,17 @@ numerical quality and phase evidence have separate authorities.
    Such calculations can motivate a claim, but are not independent checks or
    target-blind numerical evidence. Never author a successful check receipt to
    replace a separately executed and qualified check.
-4. Use `check` to interpret and render a model draft. Check the formula's sums,
+4. Use `check` to interpret and render a model draft or registered model resource.
+   A calculation's output resource ID can be passed directly; do not retype
+   generated JSON merely to check or submit it. Both `check.model` and
+   `propose.model` accept flat draft names, `drafts/NAME`, or exact registered
+   resource IDs. `propose.source` accepts the same forms for the source document.
+   These identifiers do not grant access to arbitrary filesystem paths.
+   Check the formula's sums,
    normalization, ordered products and adjoints against the rendered definition.
    This tool checks mechanical definition only. Explain unresolved transcription
    and mechanism questions; do not claim independent conformance from rendering.
-5. Use `propose` with the source/model draft names and assembly notes. Every
+5. Use `propose` with the source/model identifiers and assembly notes. Every
    submission freezes a version, including definition-invalid attempts. A
    revision names its predecessor and explains its changes. When retaining the
    previous source formula unchanged, use its described `source_resource` as

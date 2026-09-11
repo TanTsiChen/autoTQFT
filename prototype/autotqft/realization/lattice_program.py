@@ -120,6 +120,12 @@ class Session:
             raise ValueError("Unknown draft: " + name)
         return self.drafts[name]
 
+    def _document(self, reference):
+        """Use exact registered bytes or a draft; never resolve a filesystem path."""
+        if reference in self.resources:
+            return self.resources[reference]
+        return self._draft(reference.removeprefix("drafts/"))
+
     def _revision(self, revision):
         if revision == "previous" and self.predecessor is not None:
             return self.predecessor
@@ -435,10 +441,11 @@ def algebra_solve(params, session):
     return algebra_request(params, session, "solve")
 
 
-@verb({"model": TEXT, "resolved": {"type": "boolean"}}, ("model",))
+@verb({"model": {**TEXT, "description": "Model draft name, drafts/NAME, or an exact registered resource ID, including a calculation output."},
+       "resolved": {"type": "boolean"}}, ("model",))
 def check(params, session):
-    """Interpret and render a v2 draft; return definition errors without a scientific verdict."""
-    raw = session._draft(params["model"])
+    """Interpret and render a v2 document; return definition errors without a scientific verdict."""
+    raw = session._document(params["model"])
     try:
         with tempfile.TemporaryDirectory(prefix="autotqft-model-check-") as root:
             path = Path(root) / "model.json"
@@ -455,7 +462,8 @@ def check(params, session):
         return {"status": "definition_invalid", "model_binding": binding(raw), "reason": str(exc)}
 
 
-@verb({"model": TEXT, "source": {**TEXT, "description": "Source draft name, or the described source_resource when predecessor is previous."},
+@verb({"model": {**TEXT, "description": "Model draft name, drafts/NAME, or an exact registered resource ID, including a calculation output."},
+       "source": {**TEXT, "description": "Source draft name, drafts/NAME, or an exact registered resource ID. Reusing the described predecessor source_resource requires predecessor=previous."},
        "assembly_notes": {"type": "array", "minItems": 1, "items": TEXT},
        "predecessor": TEXT, "change_reason": TEXT},
       ("model", "source", "assembly_notes"))
@@ -465,10 +473,11 @@ def propose(params, session):
     read_resources are tool identifiers; artifact is an archive-relative path.
     Invalid definitions and their feedback remain retained.
     """
-    model_bytes = session._draft(params["model"])
-    source_ref = session.predecessor and session.predecessor["source_resource"]
-    source_bytes = (session.resources[source_ref] if params.get("predecessor") == "previous"
-                    and params["source"] == source_ref else session._draft(params["source"]))
+    if (session.predecessor and params["source"] == session.predecessor["source_resource"]
+            and params.get("predecessor") != "previous"):
+        raise ValueError("Reusing the supplied predecessor source requires predecessor=previous.")
+    model_bytes = session._document(params["model"])
+    source_bytes = session._document(params["source"])
     if not source_bytes.decode("utf-8").strip():
         raise ValueError("A nonempty source formula is required before submission.")
     predecessor = params.get("predecessor")

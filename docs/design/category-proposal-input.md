@@ -23,6 +23,9 @@ partial successful export. The original retained root is read-only; the CLI
 rejects output inside it, including through a directory symlink.
 For v3 it reads recorded construction bytes; historical v2 retains its original
 constructor replay. `read_boundary.construction` makes this difference explicit.
+V2 can require its exact producing checkout when archived constructor/ruleset
+bytes are absent. Do not advertise a current-code replay failure as a category
+refutation or manufacture a complete v3 archive from hashes alone.
 
 The exported JSON contains:
 
@@ -135,9 +138,20 @@ Broader interpretation needs a concrete profile and qualification. Target
 predictions, study settings and assessments remain outside `lattice-model@v2`
 and outside blind numerical input.
 
-Complete matrix presentations, F-only categories and external-native records
-need their own compatible public read boundaries. Do not coerce them into
-finite-symmetry parameters to make this exporter accept them. In particular,
+Complete cyclic matrix N/F now has its own public theory read boundary:
+`autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original
+source/spec/generation bytes, the positive fusion receipt, explicit completeness
+and basis conventions, and its scoped finite source orbit. A supplied cyclic
+map is checked against every N coefficient before exposing an
+`invertible_objects` group; the noninvertible object remains outside it. This
+does not assert a grading, categorical action, microscopic symmetry or a
+positive metric. The `inspect` CLI renders the same complete input as JSON.
+
+This theory delivery does not add matrix/NF acceptance to this scalar exporter,
+select a physical interpretation, or automatically stage a lattice task.
+Receiving requires an explicit full-chain consumer and affected tests. Other
+matrix profiles and external-native records still need compatible public
+read boundaries. Do not coerce them into finite-symmetry parameters. In particular,
 external field validation alone must not become complete N/F/R qualification,
 and an imported record must retain its external provenance. These interfaces
 can be added independently of high-rank category production; no new discovery

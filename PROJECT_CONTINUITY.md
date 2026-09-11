@@ -400,6 +400,12 @@ distinguish a new complete-storage version from an old format instead of
 weakening old checks or rewriting completed results. Count outer completion
 calls and inner formula evaluations separately: removing one layer of repeated
 work does not prove the other layer is gone.
+For a legacy format that omitted construction bytes, qualify original replay
+on its producing source separately from complete current mathematical
+reproduction. The same old proposal reproduced by current code is a regression
+control, not another real-model observation. A hash-bound legacy reader failing
+after a refactor is not a category refutation; neither fake attachment recovery
+nor indefinite new compatibility machinery is justified by that failure.
 
 When an API promises physical reopening, share loaded state only within that
 call. A public handle may become stale before its first use; a one-shot cache

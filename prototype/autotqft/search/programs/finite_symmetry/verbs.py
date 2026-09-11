@@ -131,13 +131,14 @@ def materialize(params, worker, program):
         record["outcome"] = "exact_parameter_rejection"
         return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"],
                 "outcome": "exact_parameter_rejection", "reason": type(exc).__name__}
-    spec = construction.get("spec") or {}
+    spec = construction["body"]["spec"]
     record["outcome"] = "complete_materialization_only"
     return {
         "authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"],
         "outcome": "complete_materialization_only",
-        "construction_id": construction.get("construction_id"),
-        "coordinate_counts": {k: len(v) for k, v in spec.items() if isinstance(v, (list, dict))},
+        "construction_id": construction["construction_id"],
+        "rank": len(spec["labels"]),
+        "coordinate_counts": {key: len(spec[key]) for key in ("N", "F", "R")},
     }
 
 

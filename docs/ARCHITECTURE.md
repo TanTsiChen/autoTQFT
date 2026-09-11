@@ -276,8 +276,9 @@ This entrypoint is currently scalar and braided. New v3 results retain all
 bytes in the existing proposal artifact inventory: the named input/request/
 bundle/spec files plus content-addressed stratum, ruleset, construction and
 origin files. One recorded-proposal validator serves generation and reopening.
-There is one outer completion call per run and none on v3 reopen; small-family
-constructors still have internal same-formula revalidation, a separate cut.
+There is one outer completion call per run and none on v3 reopen. Fresh small-
+family constructors run their complete formula/structural checks once;
+supplied construction documents still undergo reconstruction and validation.
 Reopen checks recorded provenance, complete subject, positive receipt and
 identity bindings; it does not execute the recorded code or establish a fresh
 or independent algebraic proof. The v3 schema reuses v2's scientific body;
@@ -286,12 +287,16 @@ Missing v3 artifacts are an error, never an automatic reconstruction fallback.
 
 Historical v2 results retain their original source-reconstruction check because
 they did not save all those bytes. They and their schema are not rewritten.
-The reader accepts both versions, and retained references use the actual
-record's version. This is not a blanket current-code invalidation rule for
+That check may require the exact producing checkout: constructor/ruleset
+hashes in a frozen v2 trial need not match current code even when every N/F/R
+byte agrees. Preserve original historical replay separately from fresh
+complete-category reproduction; neither is a new model observation. Retained
+references use the actual record's version. This is not a blanket invalidation rule for
 completed databases. Scalar and matrix identity profiles are not interchangeable.
 
 The complete cyclic matrix entrypoint is
-`autotqft.evidence.cyclic_near_group.run` (and `retain_completed`/`reopen`). Its completion owner
+`autotqft.evidence.cyclic_near_group.run` (and `retain_completed`/`reopen`/
+`inspect_retained_result`). Its completion owner
 runs the existing full source/Cuntz constructor, its verification is the shared
 closed-object owner, and its Python identity owner enumerates the finite
 Corollary-5 source orbit. The existing method-labelled source, complete spec,
@@ -305,6 +310,14 @@ join and the whole permutation orbit without algebra or today's source pins.
 The input must already be a complete exact source proposal; proposing b and
 allocating model work remain upstream. F-only and source-scope restrictions
 are explicit, not a second scalar SP2 or general GL implementation.
+The inspector returns original source/spec/generation bytes, the positive
+receipt and explicit complete N/F metadata and basis conventions. A cheap
+`verification.cyclic_near_group.check_cyclic_fusion_structure` checks every N
+coefficient against supplied cyclic coordinates before labeling the group as
+`invertible_objects`; it does not put the noninvertible object in that group.
+This is a theory read interface, not automatic matrix input acceptance by the
+scalar lattice-proposal consumer. No metric, grading, tensor action or physical
+symmetry is inferred.
 
 The constructor driver and its three cyclic Cuntz/invariant/target modules are
 now explicitly owned native dependencies. Their source/complete-output controls

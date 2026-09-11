@@ -10,6 +10,7 @@ import tempfile
 import sys
 import threading
 import unittest
+from unittest.mock import patch
 
 from autotqft import dshworker as WORKER
 
@@ -98,6 +99,9 @@ class DshWorkerTest(unittest.TestCase):
             ])
             self.assertEqual(replies[3]["result"]["outcome"], "complete_materialization_only")
             self.assertTrue(replies[3]["result"]["construction_id"].startswith("symmetry-pointed-bicharacter-construction-sha256-"))
+            self.assertEqual(replies[3]["result"]["rank"], 4)
+            self.assertEqual(replies[3]["result"]["coordinate_counts"],
+                             {"N": 16, "F": 27, "R": 9})
 
     def test_extension_program_proposes_and_materializes_z2_z4(self):
         with tempfile.TemporaryDirectory() as root:
@@ -124,6 +128,8 @@ class DshWorkerTest(unittest.TestCase):
             ])
             self.assertEqual(replies[3]["result"]["outcome"], "complete_materialization_only")
             self.assertEqual(replies[3]["result"]["rank"], 8)
+            self.assertEqual(replies[3]["result"]["coordinate_counts"],
+                             {"N": 64, "F": 343, "R": 49})
 
     def test_proposal_only_programs_refuse_as_unsupported(self):
         for program in ("rings", "symmetry", "gauging", "orbifold"):
@@ -138,6 +144,63 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(replies[2]["result"]["constructor_state"], "proposal_only")
                 self.assertEqual(replies[3]["error"]["data"]["class"], "unsupported")
                 self.assertFalse((Path(root) / "candidates").exists())
+
+    def test_stacking_materialization_reports_complete_coordinate_counts(self):
+        from autotqft.search import pointed_bicharacter as POINTED
+        from autotqft.search.programs import retained as RETAINED
+        spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
+        row = {"result_id": "finite-symmetry-verified-category-sha256-" + "a" * 64,
+               "rational_only": True, "spec": spec}
+        with tempfile.TemporaryDirectory() as root, \
+                patch.object(RETAINED, "retained_roots", return_value=[row]):
+            worker = WORKER.Worker(root, "stacking")
+            candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
+            result = worker.dispatch("stacking.materialize", {
+                "candidate_record_id": candidate["candidate_record_id"]})
+            self.assertEqual(result["outcome"], "complete_materialization_only")
+            self.assertEqual(result["authority"], WORKER.AUTHORITY)
+            self.assertEqual(result["rank"], 16)
+            self.assertEqual(result["coordinate_counts"],
+                             {"N": 256, "F": 3375, "R": 225})
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import pointed_bicharacter as POINTED
+        from autotqft.search.programs import retained as RETAINED
+        spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
+        inspected = {
+            "result": {"result_id": "inspected-result", "body": {
+                "constructor_route": "inspected-route", "parameter_schema": "inspected-schema",
+                "braided_category_identity": {"id": "inspected-identity", "domain": "test"}}},
+            "complete_spec_raw": CI.canonical_bytes(spec),
+        }
+        # These are reader-routing controls, not actual verified category roots.
+        for initially_valid in (True, False):
+            with self.subTest(initially_valid=initially_valid), \
+                    tempfile.TemporaryDirectory() as root:
+                member = Path(root) / "validations" / "member"
+                member.mkdir(parents=True)
+                (member / "RESULT.json").write_text("{}", encoding="utf-8")
+                (member / "SPEC.json").write_text("{}", encoding="utf-8")
+                worker = WORKER.Worker(root, "stacking")
+                positive = {"disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}
+                outcomes = [positive, ValueError("damaged input")] if initially_valid else [
+                    ValueError("incomplete input"), positive]
+                with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
+                        patch.object(RETAINED.BRIDGE, "reopen", side_effect=outcomes) as reopened, \
+                        patch.object(RETAINED.BRIDGE, "inspect_retained_result",
+                                     return_value=inspected) as inspector:
+                    first = RETAINED.retained_roots(worker)
+                    second = RETAINED.retained_roots(worker)
+                self.assertEqual(reopened.call_count, 2)
+                self.assertEqual(inspector.call_count, 1)
+                good, bad = (first, second) if initially_valid else (second, first)
+                self.assertEqual(bad, [])
+                self.assertEqual(len(good), 1)
+                self.assertEqual(good[0]["result_id"], "inspected-result")
+                self.assertEqual(good[0]["rank"], 4)
+                self.assertEqual(good[0]["spec"], spec)
 
     def test_unknown_program_refuses_before_any_verb(self):
         with tempfile.TemporaryDirectory() as root:

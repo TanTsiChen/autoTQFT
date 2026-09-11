@@ -23,6 +23,67 @@ PROFILE = "cyclic-cuntz-source-parent-and-identity-metric@v1"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 
 
+def check_cyclic_fusion_structure(spec_raw, subject, data, noninvertible_label):
+    """Check every N coefficient of the cyclic n'=n near-group fusion rule.
+
+    Coordinates are supplied, not inferred from object names or a family tag.
+    This cheap N-only check is independent of F, basis, arithmetic and the
+    constructor. On a verified fusion category it identifies its invertible
+    objects, not a microscopic symmetry, grading or tensor-category action.
+    """
+    REFERENCE.validate(subject)
+    if (subject["artifact_schema"] != "spec@v3" or
+            REFERENCE.build(subject["artifact_id"], "spec@v3", spec_raw) != subject):
+        raise ValueError("cyclic fusion structure has the wrong subject")
+    spec = CI.loads_canonical_document(spec_raw)
+    labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
+    if (spec["schema"] != "spec@v3" or type(labels) is not list or
+            any(type(a) is not str or not a for a in labels) or
+            len(set(labels)) != len(labels) or unit not in labels or
+            type(noninvertible_label) is not str or noninvertible_label == unit or
+            type(data) is not dict or set(data) != {"cyclic_orders", "label_coordinates"}):
+        raise ValueError("cyclic fusion structure needs explicit labels and coordinates")
+    orders, coordinates = data["cyclic_orders"], data["label_coordinates"]
+    if (type(orders) is not list or len(orders) != 1 or
+            type(orders[0]) is not int or orders[0] < 1 or type(coordinates) is not dict):
+        raise ValueError("cyclic group order is invalid")
+    n = orders[0]
+    if (len(coordinates) != n or noninvertible_label in coordinates or
+            set(coordinates) | {noninvertible_label} != set(labels) or
+            coordinates.get(unit) != [0]):
+        raise ValueError("cyclic group does not have the claimed fusion-label domain")
+    for coordinate in coordinates.values():
+        if (type(coordinate) is not list or len(coordinate) != 1 or
+                type(coordinate[0]) is not int or not 0 <= coordinate[0] < n):
+            raise ValueError("cyclic coordinate is outside its exact range")
+    by_coordinate = {value[0]: label for label, value in coordinates.items()}
+    if len(by_coordinate) != n:
+        raise ValueError("cyclic coordinates are not bijective")
+    rho = noninvertible_label
+    expected = {(a, b, by_coordinate[(x[0] + y[0]) % n]): 1
+                for a, x in coordinates.items() for b, y in coordinates.items()}
+    for a in coordinates:
+        expected.update({(a, rho, rho): 1, (rho, a, rho): 1, (rho, rho, a): 1})
+    expected[rho, rho, rho] = n
+    if type(rows) is not list or len(rows) != len(expected):
+        raise ValueError("cyclic fusion rule has missing or extra nonzero rows")
+    observed = {}
+    for row in rows:
+        if (type(row) is not list or len(row) != 4 or
+                any(type(a) is not str or a not in labels for a in row[:3]) or
+                type(row[3]) is not int or row[3] < 1 or tuple(row[:3]) in observed):
+            raise ValueError("cyclic fusion row is invalid or repeated")
+        observed[tuple(row[:3])] = row[3]
+    if observed != expected:
+        raise ValueError("complete N differs from the cyclic near-group rule")
+    return dict(predicate="complete_N_equals_cyclic_near_group_n_equals_order",
+        status="passed", subject=REFERENCE.copy_exact(subject), data=REFERENCE.copy_exact(data),
+        noninvertible_label=rho, noninvertible_self_multiplicity=n,
+        checked_products=(n + 1) ** 2, checked_nonzero_rows=len(expected),
+        scope="Complete N only: cyclic invertible objects and one noninvertible object; "
+              "no F/R, grading, tensor action, metric or microscopic symmetry claim.")
+
+
 def _bound_parent(source_raw, execution):
     source = CI.loads_canonical_document(source_raw)
     if source.get("schema") != SOURCE_SCHEMA:

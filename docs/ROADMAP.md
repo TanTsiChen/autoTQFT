@@ -29,9 +29,10 @@ answer-blind, method-labelled proposal
 For the first braided search pilots, an output counts only when `N`, `F`, and
 `R` are all complete and the exact verifier is positive. LLM output is a
 proposal coordinate, not a substitute for solving or verifying category
-equations. Symmetry and category lanes remain scientifically coequal; the
-symmetry lane is implemented first because it currently reaches complete data
-more cheaply.
+equations. Bounded enumeration/coverage and symmetry/structured construction
+remain scientifically coequal coordinates; symmetry is the first rapid-search
+route because it currently reaches complete data more cheaply. Both produce
+categories. Existing `category_coordinate` contract tags remain unchanged.
 
 Complete outputs and exhaustive search coverage are different requirements.
 Every positive output must meet its full declared category/TQFT profile;
@@ -261,13 +262,13 @@ correctness, completeness and safe memory growth remain prerequisites.
 
 | Order | Concrete delivery | Acceptance and overlap |
 | --- | --- | --- |
-| 1, closed selected unit | Selected Z13 public endpoint | Complete ordinary verification, actual receipt, scoped source identity and retained no-algebra reopen have returned. Preserve the complete N/F and earlier native proof; no restart is queued. Continue the next genuinely open symmetry/constructor obligation. |
-| 2, concurrent | Whole-consumer P1-R cut | Fixed GAP, category-v2 and cyclic compiler/inventory/evaluation/plan-proposal producer cuts are qualified. All ten complete Z5 source/F joins and the entire 48-slot history, including failures and duplicate occurrences, remain checked. Continue the wider claim-scoped whole-consumer contraction, separating obsolete operational producers from exact methods and completed readers. Do not wait for Z13 or generic R4, delete needed readers or remove the still-consumed causal braided/cohort chain by reachability alone. |
-| 3 | New LLM/symmetry question | All four Z15 source quotients and exact real-root sets are checked. The first representative's four roots pass strict source acceptance and occupy one source orbit, not four category classes. Its complete 271 N / 74,387 F / no R construction, full coefficient transport and bounded 64/128 arithmetic comparison are closed; the full public verifier now uses the retained tower. Select a genuinely unsaturated matched model question while it runs. The other three representatives remain proposals. Judge complete verified, distinct identities and whole-path cost, including failures and duplicates; sources are not category yield or model opportunity. |
-| 4, closed selected unit | R4_005 braiding families and joint quotient | All three proved F parents now have complete R-family coverage, six complete verified N/F/R and six joint classes, joined to the preserved F evidence and complete terminal accounting. No rerun is needed. Choose a subsequent genuinely unresolved R4 ring from its actual complete-input/coverage gap; broader R4 enumeration remains open. |
-| 5, closed selected unit | Selected Z5 partition | Ten complete positive parents now form three theorem-qualified fusion-equivalence classes, with all premises, spanning proofs, between-anchor exclusions and original membership retained. No old C7 restart is needed. A broader family census or unrestricted matrix result remains a different question; partial algebra is not a resume unit. |
-| 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired #25/#19/#22/#21/#26 against current remote issues at a publication boundary, not by silently closing them. |
-| Checkpoint | Architecture and intended publication review | Review complete affected outputs, physical file/line reduction, Python/native ownership and current documentation after a coherent consumer cut. Publication needs its reviewed scope; full census, database activation and physical TQFT claims remain separate. |
+| 1 | Complete-search feedback and evidence correctness | Repair materialization summaries and stale retained-path verdicts; qualify the complete constructor/caller path, including re-signed bad inputs. Preserve historical completed bytes and distinguish missing archival provenance from a mathematical failure. |
+| 2 | Normalized complete theory output | Qualify the public cyclic complete N/F reader and its N-checked invertible-object group map; keep the existing scalar N/F/R consumer unchanged. Deliver explicit completeness, basis, identity and physical nonclaims. Broader lattice consumption belongs to a reviewed full-chain receiving change, not an implicit format conversion. |
+| 3, concurrent | Whole-consumer P1-R contraction | Retire duplicate or obsolete whole consumers with complete before/after scientific tests. Keep Python control and justified native kernels; preserve the 48 historical slots and actual causal F/R, cohort, matrix and coverage obligations. The physical source ceilings remain open. Do not wait for Z15, new discovery or R4. |
+| 4 | New matched LLM/symmetry question | Audit an unsaturated constructor/identity opportunity before allocating model slots. Compare permitted inputs, complete verified distinct-identity yield, failures, duplicates and full-path cost. Do not call enumeration of already-covered signs or source roots a new LLM opportunity. The selected Z15 verifier continues independently; source orbits are not category counts. |
+| 5 | Next unresolved bounded-enumeration problem | Select a genuinely unresolved R4 ring from a complete-input/coverage audit; use proved reductions with every zero/inverse stratum. R4_005 F/R and the selected Z5 partition are closed and are not restart targets. General rank-four coverage and R3_003/R3_004 global coverage remain open. |
+| 6 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired issues at publication review, without silently closing them. |
+| Checkpoint | First scientific developer-release qualification | Package the selected complete chain, claim-required independent evidence and reproducible source/runtime inputs; review current docs, maintainability and actual receiving tests. No production API, database activation, whole-rank census, novelty or physical TQFT claim follows. |
 
 The public retained-result/closed-object/cyclic readers, bounded external FP
 checks, selected complete Z14 endpoints and R4_005 F/R-family quotients are existing
@@ -818,7 +819,7 @@ support-cover experiments explain why a basis toggle or longer timeout was
 insufficient; their then-known unit sets are not current mathematical limits.
 The old support result covers only twelve reduced equations, not the whole
 ideal. Detailed bounds and producing revisions stay in
-[status](../STATUS.md#rank-four-category-lane) and the
+[status](../STATUS.md#rank-four-bounded-enumeration-and-coverage) and the
 [scientific audit](reports/scientific-implementation-and-structural-cost-audit-2026-09-06.md#r4-and-refactor-consequences).
 
 The candidate method must preserve the complete M1-localized variety or prove
@@ -898,7 +899,7 @@ Attempt resume reuses only whole independently validated units under identical
 bindings, never partial numerical/Singular/Cuntz/compiler/verifier state.
 Completed retained results and databases are outside attempt-resume policy.
 
-### P2-B — category-lane algorithm development
+### P2-B — bounded-enumeration and coverage algorithms
 
 This is broader capability expansion; the scheduled practical generic R4
 problem already runs at P1-C and must not be deferred here.
@@ -1000,6 +1001,31 @@ preparing a scoped commit/push. Neither publication nor cleanup waits for R4
 enumeration, and neither is authorized merely by a plan update.
 
 ## Release nodes
+
+The first developer-facing scientific release targets M3 for its explicitly
+supported construction and verification profiles, not M4. Existing M1/M2
+calibrations are evidence to retain, not a reason to rerun model calls after
+every edit. Before declaring readiness, require:
+
+- a documented executable method-neutral proposal/completion/verification/
+  identity/retention path, with real-model calibration and all failure and
+  duplicate outcomes accounted for;
+- complete N/F or N/F/R according to each advertised profile, qualified exact
+  checks and claim-required independent evidence, with no hidden equation cap;
+- original-byte retained reads and usable normalized outputs whose receiving
+  scope is actually checked; group, source-orbit, braided identity and physical
+  interpretation must not be conflated;
+- reproducible selected source/runtime and input bindings, affected scientific
+  controls, and current architecture/operating documentation; and
+- an explicit maintainability assessment. M0 extraction and a gate pass do not
+  complete P1-R or erase the still-unmet whole-repository source ceilings.
+
+Development uses the local proposer contract. Direct API qualification belongs
+to the later API deployment scope; credentials never enter a release bundle.
+New-category novelty, exhaustive external reproduction and generic R4 closure
+are not prerequisites for this bounded release, but any claim that uses them
+must discharge its own evidence. Preparing readiness does not authorize a
+remote push, release tag, product writer or database activation.
 
 | Node | Required outcome | Explicit nonclaim |
 | --- | --- | --- |

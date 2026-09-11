@@ -1066,8 +1066,7 @@ class _Elementary2TYContract:
 
     def construct(self, parameter):
         exact = self.validate_parameter(parameter)
-        return self.validate_construction(
-            self._construction_document(exact), parameter=exact)
+        return self._construction_document(exact)
 
     def validate_construction(self, document, *, parameter=None):
         exact = _copy_exact(document)

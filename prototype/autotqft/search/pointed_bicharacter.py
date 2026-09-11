@@ -508,7 +508,9 @@ def _construction_document(parameter: dict[str, Any]) -> dict[str, Any]:
 
 def construct(parameter: object) -> dict[str, Any]:
     exact = validate_parameter(parameter)
-    return validate_construction(_construction_document(exact), parameter=exact)
+    # Fresh construction already checks its complete spec and structural data.
+    # Supplied documents still cross validate_construction at their read boundary.
+    return _construction_document(exact)
 
 
 def validate_construction(

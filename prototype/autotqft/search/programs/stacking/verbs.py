@@ -107,6 +107,9 @@ def materialize(params, worker, program):
     except (TypeError, ValueError) as exc:
         record["outcome"] = "exact_parameter_rejection"
         return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"], "outcome": "exact_parameter_rejection", "reason": type(exc).__name__}
+    spec = construction["body"]["spec"]
     record["outcome"] = "complete_materialization_only"
     return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"], "outcome": "complete_materialization_only",
-            "construction_id": construction["construction_id"], "structural_checks": construction["body"]["structural_checks"]}
+            "construction_id": construction["construction_id"], "structural_checks": construction["body"]["structural_checks"],
+            "rank": len(spec["labels"]),
+            "coordinate_counts": {key: len(spec[key]) for key in ("N", "F", "R")}}

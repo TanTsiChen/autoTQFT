@@ -23,6 +23,7 @@ from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3_MODULE
+from autotqft.search.programs import retained as RETAINED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.evidence import finite_symmetry as RESULT
 
@@ -239,8 +240,8 @@ def main():
                               wraps=POINTED._construction_document) as formulas:
                 control = _run(control_file, source, control_output, operations)
                 assert completed.call_count == 1
-                # Internal same-formula checking remains a separate cut.
-                assert formulas.call_count == 3
+                # One fresh construction and one supplied-document boundary check.
+                assert formulas.call_count == 2
         guided = _run(guided_file, source, guided_output, operations)
         assert events.count("verify") == 2
         assert control["disposition"] == (
@@ -486,6 +487,20 @@ def main():
                     patch.object(POINTED, "_component_reference", no_work), \
                     patch("subprocess.Popen", no_work):
                 assert RESULT.reopen(real_output) == real
+                # Actual closed evidence, not a mocked validity verdict: a
+                # previously good path must not hide later damage or repair.
+                with patch.object(RETAINED, "_roots", return_value=(real_output,)):
+                    inventory = RETAINED.retained_roots(None)
+                    assert len(inventory) == 1
+                    assert inventory[0]["result_id"] == real["result_id"]
+                    leaf = real_output / RESULT._SPEC_FILE
+                    original = leaf.read_bytes()
+                    try:
+                        leaf.write_bytes(original + b" ")
+                        assert RETAINED.retained_roots(None) == []
+                    finally:
+                        leaf.write_bytes(original)
+                    assert RETAINED.retained_roots(None) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
             identity_kernel = CI.loads_exact_json(

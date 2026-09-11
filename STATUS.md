@@ -50,12 +50,23 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **694 executable sources / 275,214 lines**:
-143 live-core / 44,305 lines and 551 claim-scoped / 230,909 lines.
+The current source inventory is **694 executable sources / 275,517 lines**:
+143 live-core / 44,426 lines and 551 claim-scoped / 231,091 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
 also need their owner's review.
+
+The [complete-input qualification](docs/reports/complete-theory-input-qualification-2026-09-10.md)
+repairs missing materialization counts and removes stale path-only retained
+verdicts. All 198 complete constructor outputs are byte-equal and 594 re-signed
+bad constructions reject. Original S2 reopens on its producing source; current
+code fully reproduces all eight N/F/R presentations and six identities without
+changing its 75 original files. This is not a new model trial. Public cyclic
+N/F inspection now exposes exact data, basis/completeness and an N-checked
+invertible-object group. Native whole-consumer controls and G0/G1 pass; broader
+matrix/NF lattice receiving remains open. The increment adds required read and
+adverse-test code, not physical repository contraction or M3 release closure.
 
 The recent whole-consumer cuts remove obsolete producers without replacing
 them with wrappers:
@@ -1276,7 +1287,7 @@ versus historical-parent control still qualifies that separate consumer.
 Neither provisional dirty-worktree pair documents nor partial Singular state
 become current evidence or resume units.
 
-### Rank-four category lane
+### Rank-four bounded enumeration and coverage
 
 The selected `R4_005` original-N path now returns three complete, verified
 N/F presentations, an independently replayed slice count of three,

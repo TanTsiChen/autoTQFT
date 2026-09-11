@@ -44,7 +44,10 @@ method-labelled untrusted proposal
   -> retained result and claim-selected evidence
 ```
 
-Category and symmetry coordinates are both scientific search lanes. LLM,
+The bounded-enumeration/coverage lane and the symmetry/structured-construction
+lane are both scientific search coordinates. “Category” names their common
+output, not just enumeration. Existing `category_coordinate` artifact tags
+retain their historical meaning; no artifact rename is implied. LLM,
 deterministic, GAP-backed, literature-informed, and human proposals are
 replaceable methods inside those lanes; none is a validity authority. The
 first rapid-search implementation prioritizes LLM-compatible symmetry

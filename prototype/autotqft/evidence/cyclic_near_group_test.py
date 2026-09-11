@@ -6,18 +6,97 @@ in this test. The old Julia orbit algorithm supplies the comparison values.
 """
 
 import argparse
+import copy
 import hashlib
+from itertools import product
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import unittest
 from unittest.mock import patch
 
 from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.evidence import cyclic_near_group as EVIDENCE, exact_json as CI, files as FILES
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
+
+
+class CyclicFusionStructureTest(unittest.TestCase):
+    """Synthetic N-only controls; none is a category-verification fixture."""
+
+    def inputs(self, n):
+        # Arbitrary labels, with the unit out of first position.
+        group = ["object-%d" % i for i in range(n)]
+        labels = ["noninvertible", *reversed(group)]
+        data = dict(cyclic_orders=[n], label_coordinates={a: [i] for i, a in enumerate(group)})
+        rows = []
+        for a, b, c in product(labels, repeat=3):
+            if a == b == "noninvertible":
+                value = n if c == "noninvertible" else 1
+            elif "noninvertible" in (a, b):
+                value = int(c == "noninvertible")
+            else:
+                value = int(c == group[(group.index(a) + group.index(b)) % n])
+            if value:
+                rows.append([a, b, c, value])
+        return dict(schema="spec@v3", labels=labels, unit=group[0], N=rows), data
+
+    def check(self, spec, data, *, subject=None):
+        raw = CI.canonical_bytes(spec)
+        subject = subject or EVIDENCE.REFERENCE.build("fusion-structure-control", "spec@v3", raw)
+        return SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject, data, "noninvertible")
+
+    def test_complete_N_with_arbitrary_names_and_dense_independent_controls(self):
+        for n in (1, 3, 5, 13):
+            spec, data = self.inputs(n)
+            check = self.check(spec, data)
+            self.assertEqual(check["checked_products"], (n + 1) ** 2)
+            self.assertEqual(check["checked_nonzero_rows"], n * n + 3 * n + 1)
+            self.assertEqual(check["data"], data)
+            self.assertEqual(check["noninvertible_self_multiplicity"], n)
+            # This predicate does not consume or certify any F/R data.
+            altered = dict(spec, F={"unassessed": {"rat": [37, 1]}}, R={})
+            self.assertEqual(self.check(altered, data)["data"], data)
+
+    def test_missing_extra_duplicate_wrong_multiplicity_and_wrong_group_law(self):
+        spec, data = self.inputs(3)
+        for mode in ("missing", "extra", "duplicate", "wrong-product", "wrong-rho", "bool", "zero"):
+            changed = copy.deepcopy(spec)
+            if mode == "missing":
+                changed["N"].pop()
+            elif mode == "extra":
+                changed["N"].append(["object-0", "object-0", "object-1", 1])
+            elif mode == "duplicate":
+                changed["N"][-1] = list(changed["N"][0])
+            else:
+                row = next(r for r in changed["N"] if r[:3] == (
+                    ["noninvertible"] * 3 if mode == "wrong-rho" else ["object-0"] * 3))
+                if mode == "wrong-product":
+                    row[2] = "object-1"
+                else:
+                    row[3] = {"wrong-rho": 2, "bool": True, "zero": 0}[mode]
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                self.check(changed, data)
+
+    def test_bad_maps_changed_subject_and_copy_isolation(self):
+        spec, data = self.inputs(3)
+        for value in ([0], [3], [True], [1.0], [1, 0]):
+            changed = copy.deepcopy(data)
+            changed["label_coordinates"]["object-1"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.check(spec, changed)
+        for orders in ([True], [0], [2], [1, 3], []):
+            with self.subTest(orders=orders), self.assertRaises(ValueError):
+                self.check(spec, dict(data, cyclic_orders=orders))
+        check = self.check(spec, data)
+        wrong = copy.deepcopy(spec)
+        wrong["unit"] = "object-1"
+        with self.assertRaises(ValueError):
+            self.check(wrong, data, subject=check["subject"])
+        check["data"]["label_coordinates"]["object-1"] = [0]
+        self.assertEqual(self.check(spec, data)["data"], data)
 
 
 REFERENCE_PROGRAM = r'''
@@ -182,8 +261,29 @@ def main():
                   for p in (root / name).rglob("*") if p.is_file()}
         with patch.object(EVIDENCE.COMPLETION, "complete", side_effect=AssertionError("reconstruction")), \
                 patch.object(EVIDENCE.CLOSED, "execute_closed_presentation", side_effect=AssertionError("algebra")), \
-                patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current source")):
+                patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current source")), \
+                patch("subprocess.Popen", side_effect=AssertionError("process on retained read")):
             assert EVIDENCE.reopen(root / name) == result
+            inspected = EVIDENCE.inspect_retained_result(root / name)
+            assert inspected["identity"] == result
+            assert inspected["complete_spec_raw"] == spec_raw
+            assert inspected["source_raw"] == (root / name / "source.json").read_bytes()
+            assert inspected["generation_raw"] == (root / name / "generation.json").read_bytes()
+            assert inspected["complete_presentation_reference"] == result["subject"]
+            assert inspected["completeness"] == "complete_N_F"
+            assert inspected["verification_receipt"]["receipt_id"] == result["verification_receipt_id"]
+            assert inspected["verification_receipt"]["body"]["proposition_profile"] == "fusion-category-validity@v1"
+            assert inspected["verification_receipt"]["body"]["outcome"] == "PROVED"
+            assert inspected["presentation_summary"]["completeness"] == "complete_N_F"
+            assert inspected["presentation_summary"]["stored_coordinate_counts"] == {
+                key: len(spec[key]) for key in ("N", "F", "R")}
+            structure, = inspected["construction_context"]["structures"]
+            assert structure["role"] == "invertible_objects"
+            assert len(structure["data"]["label_coordinates"]) == len(spec["labels"]) - 1
+            assert "rho" not in structure["data"]["label_coordinates"]
+            assert structure["checks"][0]["subject"] == result["subject"]
+            assert structure["checks"][0]["checked_nonzero_rows"] == len(spec["N"])
+            assert inspected["construction_context"]["relations"] == []
             retained = root / (name + "-retained")
             assert EVIDENCE.retain_completed(root / name, root / name / "verification", retained) == result
             assert before == {p.relative_to(retained): p.read_bytes()
@@ -235,15 +335,18 @@ def main():
             with (target / name).open("ab") as handle:
                 handle.write(b" ")
             must_fail(lambda: EVIDENCE.reopen(target))
+            must_fail(lambda: EVIDENCE.inspect_retained_result(target))
         partial = temp / "partial"
         shutil.copytree(root / "primary", partial)
         (partial / "IDENTITY.json").unlink()
         must_fail(lambda: EVIDENCE.reopen(partial))
+        must_fail(lambda: EVIDENCE.inspect_retained_result(partial))
         wrong_proof = temp / "wrong-proof"
         shutil.copytree(root / "primary", wrong_proof)
         shutil.rmtree(wrong_proof / "verification")
         shutil.copytree(root / "conjugate" / "verification", wrong_proof / "verification")
         must_fail(lambda: EVIDENCE.reopen(wrong_proof))
+        must_fail(lambda: EVIDENCE.inspect_retained_result(wrong_proof))
         for name in ("source.json", "spec.json", "generation.json", "wrong-proof"):
             rejected = temp / ("reject-" + name)
             damaged = temp / name

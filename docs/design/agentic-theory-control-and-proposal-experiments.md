@@ -199,8 +199,9 @@ state.
 
 A broader or persistent role is considered only after at least one real
 matched calibration and one held-out source-blind stratum show useful distinct
-verified yield at acceptable cost. Release separately reruns the fixed model
-arm through its direct API contract.
+verified yield at acceptable cost. A later API deployment separately qualifies
+the fixed model arm through its direct API contract; the first local scientific
+developer release does not require an API key or claim API qualification.
 
 If extra orchestration does not improve the scientific experiment, keep the
 direct bounded call. A model-invocation framework is not a scientific

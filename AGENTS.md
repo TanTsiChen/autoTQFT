@@ -60,9 +60,12 @@ claims. Never infer a later claim from an earlier one.
 
 ### Search coordinates and methods
 
-Category and symmetry are complementary scientific coordinates. Category
-search can support finite rank/multiplicity exhaustiveness; symmetry search can
+Bounded enumeration/coverage and symmetry/structured construction are
+complementary scientific coordinates. Enumeration can support finite
+rank/multiplicity exhaustiveness; symmetry search can
 support finite family-parameter coverage. Neither covers the other.
+Both produce categories. Preserve existing `category_coordinate` identifiers
+in immutable contracts; use the less ambiguous lane names in current prose.
 
 LLM, deterministic, GAP, literature-informed, and human proposal are methods
 within those coordinates. Proposal origin has no validity authority. The first

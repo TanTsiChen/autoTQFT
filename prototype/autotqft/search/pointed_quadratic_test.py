@@ -31,9 +31,6 @@ Z2_Z4 = POINTED_QUADRATIC.Z2_Z4
 Z3_Z3 = POINTED_Z3_Z3.CONSTRUCTOR
 _V4_SPEC_LIST_SHA256 = (
     "db48349d65997ccc6602d0dc86a1a10984b7e587f69ef89cb9c0975404c25837")
-_S2_PLAN_ID = (
-    "symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-"
-    "1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27")
 
 
 def _rejects(action, label):
@@ -142,7 +139,11 @@ def _z2_z4_parameter_orbit_audit(control_construction):
     plan_orbits.add(frozenset(denominator["reserved_observed_control_orbit"][
         "member_codes"]))
     assert plan_orbits == orbits
-    assert s2_plan["plan_id"] == _S2_PLAN_ID
+    # A fresh plan binds its current constructor, not a historical code hash.
+    # The independently computed orbit cover above is the scientific control.
+    misbound = copy.deepcopy(s2_plan)
+    misbound["plan_id"] += "-changed"
+    _s2_rejects(lambda: S2.validate_plan(misbound), "a changed plan binding")
     assert denominator["source_parameter_count"] == 64
     assert denominator["automorphism_count"] == 8
     assert denominator["automorphism_orbit_count"] == 30

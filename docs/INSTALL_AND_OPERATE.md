@@ -183,9 +183,11 @@ New member results use `finite-symmetry-verified-category@v3-candidate`.
 Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
 without calling the constructor or native algebra. Removing a `.bin` file is
-corruption, not a request to recompute it. Historical v2 members remain readable
-through their original constructor-dependent check; no in-place upgrade or
-completed-database rewrite occurs.
+corruption, not a request to recompute it. Historical v2 members retain their
+original constructor-dependent check and may need the exact producing checkout
+to resolve missing construction bytes. A current-code hash mismatch does not
+refute their categories. Fresh current N/F/R reproduction is a separate check;
+no in-place upgrade or completed-database rewrite occurs.
 
 At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,
 `AUTOTQFT_AGENT_MODEL`, and any required `AUTOTQFT_AGENT_API_KEY` only in the
@@ -412,6 +414,8 @@ that join for one existing exact-invariant artifact:
   retain COMPLETE-CONSTRUCTION-ROOT COMPLETE-PROOF-ROOT FRESH-RETAINED-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
   reopen FRESH-CYCLIC-RESULT
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  inspect FRESH-CYCLIC-RESULT
 ```
 
 It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
@@ -421,7 +425,16 @@ qualified alternative), performs full construction/verification, and writes
 `generation.json` already exist and the proof root has a matching positive
 `RECEIPT.json` with all its artifacts. It writes fresh evidence without changing
 those inputs or rerunning construction/verification; incomplete or mismatched
-components are rejected. Retain and reopen do not launch Julia.
+components are rejected. Retain, reopen and inspect do not launch Julia.
+`inspect` emits the complete exact N/F presentation, original source and
+generation, positive receipt, scoped source orbit, coordinate conventions and
+an N-checked cyclic invertible-object group when the label map applies. R is
+absent, not disproved; no unitary, pivotal/ribbon or physical interpretation is
+supplied. Preserve the original retained root: this JSON is not a portable
+proof archive. Large F tables make its stdout correspondingly large. The
+Python `inspect_retained_result` interface additionally returns the original
+raw bytes for exact downstream reference binding. Matrix/NF receiving by the
+lattice proposer is a separate full-chain integration, not the scalar export.
 
 To check the fresh mathematical source/Cuntz/F/metric correspondence against
 an already positive complete proof root, use:

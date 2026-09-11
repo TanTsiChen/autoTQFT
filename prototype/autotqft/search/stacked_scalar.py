@@ -292,7 +292,7 @@ def _construction_document(parameter):
 
 def construct(parameter):
     exact = validate_parameter(parameter)
-    return validate_construction(_construction_document(exact), parameter=exact)
+    return _construction_document(exact)
 
 
 def validate_construction(document, *, parameter=None):

@@ -145,6 +145,67 @@ end
     end
 end
 
+@testset "complete rho phase products and coordinate collisions" begin
+    Q = Cuntz.Q
+    # The final input is an arithmetic control, not a valid category source.
+    controls = [n1_invariants(), Cuntz.z3_plus_3_invariants(),
+        Cuntz.z3_plus_3_invariants(conjugate_system=true), v4_invariants(),
+        merge(n1_invariants(), (c=(Q(3)+4sqrt(Q(-1)))/5,))]
+    for invs in controls
+        n, group = invs.order, Cuntz._group(invs)
+        s = [Cuntz._generator(i) for i in 1:n]
+        t = [Cuntz._generator(n+i) for i in 1:n]
+        adjoints = [Cuntz._star(Cuntz._unitary(invs,s,t,g)) for g in 0:n-1]
+        # Literal old product order, all three term families and all z/w/x/h.
+        # Keep the test independent of the local product-reuse implementation.
+        expected = [Cuntz._sum_elements(vcat(
+            [Cuntz._rank_one((h+1,), (n+x+1,),
+                conj(invs.pairing[x+1,h+1])*invs.c*inv(sqrt(Q(n))*sqrt(invs.delta))*
+                    invs.pairing[z+1,x+1]) for h in 0:n-1 for x in 0:n-1],
+            [Cuntz._rank_one((n+x+1,h+1), (h+1,),
+                invs.pairing[x+1,h+1]*
+                    (conj(invs.a[z+1]*invs.c)/sqrt(Q(n))*invs.pairing[z+1,x+1]))
+                for x in 0:n-1 for h in 0:n-1],
+            [Cuntz._rank_one((n+w+1,n+x+1), (n+Cuntz._group_add(group,w,x)+1,),
+                invs.a[x+1]*invs.b[Cuntz._group_sub(group,z,x)+1]*
+                    invs.pairing[z+1,Cuntz._group_add(group,w,x)+1])
+                for w in 0:n-1 for x in 0:n-1])) for z in 0:n-1]
+        plain = Cuntz._rho_generator_images(invs,s,t,adjoints)
+        @test [e.terms for e in plain[n+1:end]] == [e.terms for e in expected]
+        values = unique(vcat(invs.a, invs.b, vec(invs.pairing),
+            [invs.c,invs.delta,sqrt(invs.delta),sqrt(Q(n))]))
+        coordinates = Dict(v=>v for v in values)
+        events = Any[]
+        image = Cuntz._rho_coefficient_image(invs,coordinates,==;
+            progress=e->push!(events,e))
+        mapped = Cuntz._rho_generator_images(invs,s,t,adjoints;coefficient_image=image)
+        @test [e.terms for e in mapped] == [e.terms for e in plain]
+        @test all(image.path_lookup(v)==v && image.path_lookup(conj(v))==conj(v)
+            for e in mapped for v in Base.values(e.terms))
+        done = filter(e->e.phase=="CUNTZ_COEFFICIENT_PROPAGATION" &&
+            e.state=="RETURNED",events)
+        @test [e.completed for e in done] == collect(1:2n)
+        @test all(e.total==2n for e in done)
+        inert = Cuntz._rho_coefficient_image(invs,coordinates,==;
+            progress=e->error("unavailable rho observer"))
+        @test [e.terms for e in Cuntz._rho_generator_images(invs,s,t,adjoints;
+            coefficient_image=inert)] == [e.terms for e in plain]
+        if n > 1
+            for component in (:image, :conjugate_source, :conjugate_image)
+                fresh = Cuntz._rho_coefficient_image(invs,coordinates,==)
+                phases = copy(fresh.conjugate_a_c)
+                old = phases[2]
+                parts = [getproperty(old,name) + (name==component ? Q(1) : Q(0))
+                    for name in (:source,:image,:conjugate_source,:conjugate_image)]
+                phases[2] = Cuntz._PairedCoefficient(parts...)
+                wrong = merge(fresh,(conjugate_a_c=phases,))
+                @test_throws r"acquired inconsistent.*coordinates" Cuntz._rho_generator_images(
+                    invs,s,t,adjoints;coefficient_image=wrong)
+            end
+        end
+    end
+end
+
 @testset "source constants use identities only when exact" begin
     Q = Cuntz.Q
     phi = (Q(1)+sqrt(Q(5)))/2
@@ -1124,6 +1185,26 @@ end
         verdict = Verify.verify_fusion_category_v2(spec)
         @test verdict[1] == :PROVED
         println("V4_COMPLETE_VERIFIER ", verdict)
+        # A supplied deeper field is valid arithmetic, not a different
+        # category. Implicit unit blocks must not rely on field-object hashes.
+        loaded = Verify._load_spec_v3_matrix_envelope(spec)
+        base_image = Verify._matrix_coefficient_image(loaded.data[4])
+        field, embedding = base_image.field, base_image.embedding_root
+        for prime in (101, 103)
+            P, x = Nemo.polynomial_ring(field, "u")
+            field, _ = Nemo.number_field(x^2-prime, "s$prime"; cached=false)
+            embedding = (base=embedding, generator=sqrt(Cuntz.Q(prime)))
+        end
+        coordinates = Dict(v=>field(c) for (v,c) in base_image.values)
+        CF = Verify.CoefficientFields
+        home = CF.CoefficientHome("embedded_relative@v1", field, embedding, coordinates, nothing)
+        @test Verify._verify_fusion_category_v2_loaded(loaded; coefficient_home=home)[1] == :PROVED
+        # Exact unit conjugacy does not excuse a false input coordinate.
+        bad_coordinates = copy(coordinates)
+        bad_coordinates[Cuntz.Q(1)] = field(0)
+        bad_home = CF.CoefficientHome("embedded_relative@v1", field, embedding, bad_coordinates, nothing)
+        @test_throws ErrorException Verify._verify_fusion_category_v2_loaded(
+            loaded; coefficient_home=bad_home)
         @test read(source) == original_source
         @test any(e -> e.phase == "CUNTZ_RHO_UNITARY_REPLAY" && e.state == "RETURNED" &&
             e.completed == e.total == 35, observed)

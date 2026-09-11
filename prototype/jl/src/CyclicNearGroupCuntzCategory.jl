@@ -662,7 +662,11 @@ function _reduce_compact_cuntz_terms!(terms, values, value_ids,
             families[parent] = (
                 prior_identifier,
                 child_count + 1,
-                consistent && prior_identifier == identifier)
+                # Nested coefficient towers may assign different hash-table
+                # IDs to equal values. IDs accelerate equality; they cannot
+                # establish inequality or a failed Cuntz relation.
+                consistent && (prior_identifier == identifier ||
+                    values[prior_identifier] == values[identifier]))
         end
         complete = [
             (parent, state[1])
@@ -1436,6 +1440,28 @@ function _rho_generator_images(
         end
     end
     mapped_images = coefficient_image === nothing ? nothing : Any[]
+    # Combine the low-degree phases before multiplying a high-degree radical
+    # or b value. The same (fixed factor, exact phase) recurs across T images;
+    # reuse its product, not its occurrence or any Cuntz/equation check.
+    factors = [parameters.inverse_sqrt_n_sqrt_delta;
+        parameters.inverse_sqrt_n; parameters.invariants.b]
+    products = Dict{Tuple{Int,Exact},Tuple{eltype(factors),eltype(factors)}}()
+    function phase_product(index, phase)
+        key = (index, source(phase))
+        if haskey(products, key)
+            prior, product = products[key]
+            if coefficient_image !== nothing
+                prior.image == phase.image &&
+                    prior.conjugate_source == phase.conjugate_source &&
+                    prior.conjugate_image == phase.conjugate_image ||
+                    reject("rho phase acquired inconsistent coefficient coordinates")
+            end
+            return product
+        end
+        product = phase * factors[index]
+        products[key] = (phase, product)
+        product
+    end
     images = _CuntzElement[]
     for g in 0:(n - 1)
         coefficient_image === nothing ||
@@ -1484,10 +1510,11 @@ function _rho_generator_images(
         mapped_terms = coefficient_image === nothing ? nothing :
             Dict{_Monomial,typeof(coefficient_image.source_zero)}()
         for h in 0:(n - 1), x in 0:(n - 1)
-            coefficient =
+            phase =
                 conj(parameters.invariants.pairing[x + 1, h + 1]) *
-                parameters.invariants.c * parameters.inverse_sqrt_n_sqrt_delta *
+                parameters.invariants.c *
                 parameters.invariants.pairing[z + 1, x + 1]
+            coefficient = phase_product(1, phase)
             push!(summands, _rank_one(
                 (_token_s(n, h),), (_token_t(n, x),), source(coefficient)))
             if coefficient_image !== nothing
@@ -1496,10 +1523,11 @@ function _rho_generator_images(
             end
         end
         for x in 0:(n - 1)
-            bprime = parameters.conjugate_a_c[z + 1] * parameters.inverse_sqrt_n *
+            bprime_phase = parameters.conjugate_a_c[z + 1] *
                 parameters.invariants.pairing[z + 1, x + 1]
             for h in 0:(n - 1)
-                coefficient = parameters.invariants.pairing[x + 1, h + 1] * bprime
+                phase = parameters.invariants.pairing[x + 1, h + 1] * bprime_phase
+                coefficient = phase_product(2, phase)
                 push!(summands, _rank_one(
                     (_token_t(n, x), _token_s(n, h)),
                     (_token_s(n, h),), source(coefficient)))
@@ -1512,10 +1540,10 @@ function _rho_generator_images(
         end
         for w in 0:(n - 1), x in 0:(n - 1)
             y = _group_add(group, w, x)
-            coefficient =
+            phase =
                 parameters.invariants.a[x + 1] *
-                parameters.invariants.b[_group_sub(group, z, x) + 1] *
                 parameters.invariants.pairing[z + 1, y + 1]
+            coefficient = phase_product(_group_sub(group, z, x) + 3, phase)
             push!(summands, _rank_one(
                 (_token_t(n, w), _token_t(n, x)),
                 (_token_t(n, y),), source(coefficient)))

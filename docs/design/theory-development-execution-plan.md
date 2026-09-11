@@ -164,15 +164,13 @@ The first delivery is the public result read boundary, before connecting an
 expensive constructor; its [qualification](../reports/public-retained-result-closure-2026-09-07.md)
 preserves the complete scientific body and historical v2 check. This prerequisite
 adds needed storage checks and does not close a physical-contraction wave.
-Measure outer completion calls separately from formula
-evaluations: several small constructors currently reconstruct their own output
-inside validation and reference creation. Eliminating the outer three-to-one
-completion repetition does not by itself eliminate those internal repetitions.
-Keep mathematical revalidation APIs until a separately qualified constructor
-cut distinguishes generating new output from checking arbitrary supplied data.
-The fresh V4 profile shows that internal formula repetition is cheap relative
-to its complete verifier/identity boundary. Consolidate it with its complete
-consumer, without treating the repeated call count alone as a major bottleneck.
+The current V4 consumer checks one outer completion and two formula evaluations:
+one fresh construction and one check of the supplied construction document.
+Current v3 recorded reads do not reconstruct the category or launch a backend;
+historical v2 keeps its separate missing-byte boundary. This is not the old
+threefold outer-completion defect. Preserve arbitrary-input mathematical
+revalidation, and require an actual complete-consumer cost before selecting
+another cut here. Repeated call count alone is not a major bottleneck.
 
 Under the current budget, retain compact Cuntz quotient reduction and exact
 field-presentation improvements. First check whether expensive products are

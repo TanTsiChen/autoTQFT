@@ -68,88 +68,51 @@ enumeration closure.
    A field-level proof is not a complete category or whole-record verdict.
    Keep each unit bounded so it cannot displace P1-A, P1-R or scheduled R4 work.
 3. **P1-A: develop the complete LLM-compatible symmetry search loop.**
-   Complete Z14 source reduction, the original cold chain and selected
-   `p1-q27-c2` root 1 are qualified through complete N/F, full verification,
-   scoped identity and no-algebra retention. Root 2 is not queued. The
-   [current scientific state](../STATUS.md) retains exact denominators, costs
-   and limitations; source roots and orbit counts are not category counts.
+   The selected scalar reference chain and the complete Z13, original/C2 Z14,
+   Z15, V4 and one Z4 x Z4 near-group endpoint are qualified foundations,
+   not tasks to restart. Their [current scopes and evidence](../STATUS.md#rapid-llm-compatible-symmetry-lane)
+   distinguish complete categories, source solutions, identity and coverage.
+   The shared finite-abelian compiler closes the approved capability-first
+   substep, not **1A's still-open new matched model question**.
 
-   Selected Z13 now has complete 209 N / 44,033 F, complete ordinary public
-   verification of all 3,264 associators and 8,915,426 pentagons, its actual
-   receipt, scoped source identity and retained no-algebra reopening. This
-   selected endpoint is closed; do not restart its construction or verification.
-   Preserve the earlier native proof separately: a repeated canonical check
-   is not independent evidence. No second verifier, family wrapper or partial
-   resume. Complete fusion data still supplies no braiding or physical TQFT.
+   Finish the selected Z2 x Z8 complete endpoint after the qualified equality repairs.
+   Literal multiplication and full quotient expansion localize the old range
+   rejection to hash-dependent coefficient IDs; exact value comparison repairs
+   it. An implicit-unit verifier lookup is also repaired. The selected input
+   now has complete N/F and qualified full-F arithmetic, but still needs general
+   verification and retention. Existing endpoints do not replace this
+   broader-input check.
 
-   The supplied field and coordinates remain untrusted mathematical input.
-   Recheck irreducibility, the selected embedding, every actual coefficient
-   and conjugate, and every original category predicate. Wrong arithmetic
-   data is an operational nonresult. The successful structured basis and
-   quadratic extension avoid repeated high-degree field rediscovery; they do
-   not permit incomplete equations or new locks on completed results.
+   Admit that question only after auditing the actual constructor and source
+   denominator. Choose a genuine completion, distinct-identity or cost
+   opportunity outside cheap deterministic floors. Models may propose
+   parameters or exact ansatz data; restrictions cover only the declared
+   subdomain unless excluded strata are proved. Use the same permitted
+   information and complete downstream verification for every method, retaining
+   failures, duplicates, full-path time and cost. Known signs or reduced roots
+   are not a new LLM opportunity. The [admission audit](reports/source-question-admission-audit-2026-09-11.md)
+   and subsequent noncyclic preflights do not admit model allocation.
+   Do not build another campaign or solver framework to bypass that gap.
 
-   Retain the qualified row-local pentagon-prefix reuse across l. Its complete
-   fixed-block comparison is a single non-isolated measurement, not a
-   whole-verifier speedup. The failed absolute-base simplification is not
-   restarted. Further optimization follows complete-consumer phase costs,
-   coefficient heights and repeated contractions, including setup and exact
-   transport. A rho phase-grouping proposal must preserve the complete block
-   before a whole-path comparison; operation counts alone are not a speedup.
-   Existing exact support, word-span and isometry reductions retain their
-   checked hypotheses, every zero stratum and general fallback.
+   In parallel, qualify the measured Z17 rho-product optimization on all
+   actual rho images and literal T terms, complete cyclic/noncyclic outputs,
+   corrupted coordinates/conjugates and affected public consumers. Keep
+   one formula owner and process-local arithmetic reuse, with every original
+   support, occurrence and exact image check. The running frozen full
+   constructor is unchanged. Complete F arithmetic must be qualified before
+   its ordinary full verifier; source-only coordinates are insufficient.
+   A bounded operator gain is not a whole-category speedup.
 
-   Z15 source arithmetic now reuses its checked dimension relation, avoids a
-   trivial extension and has a qualified complete coefficient-consumer comparison
-   for the first source's 64-by-2 tower. The proved quotient and basis are now
-   integrated and qualified in the existing source owner, sharing mathematics
-   with Z13 without conflating its source subalgebra with Z15's full rational
-   quotient. The selected complete N/F constructor has now returned all
-   271 N / 74,387 F / no R. Its actual complete F coefficient transport now
-   passes all 325 values/conjugates, codec and ordinary matrix consumption.
-   Construction and arithmetic alone are not a positive category result.
-   The [selected public endpoint](reports/z15-public-endpoint-2026-09-11.md)
-   now closes all 19,541,250 pentagon predicates, scoped identity and unchanged
-   retained reads; do not restart it. The other selected sources remain proposals.
-   The relative-tower dimension/base-ring errors and costly mixed QQBar
-   equality are repaired. Complete transport exposed a bounded 128-dimensional
-   recognition miss, not a category refutation. Exact single-value probes
-   support the smaller even-phase span, now qualified on every actual F value
-   and conjugate. Fresh complete coordinate replay proves containment in a
-   degree-64 subfield of the retained degree-128 tower. The exact degree-64
-   transport and complete-row comparison are now closed: all 325 images and
-   all 11,715 selected predicates agree, but this absolute presentation does
-   not improve contraction cost. The original tower completed the full public
-   verifier: all 4,786 associators and 19,541,250 pentagons, with a positive
-   receipt and scoped identity/retention. Do not restart this completed
-   construction, comparison or verification. A proper search span never relaxes
-   exact image checks; a smaller field degree does not prove faster arithmetic.
-   Further reductions need complete-consumer evidence and must not
-   become another family solver, wrapper or prerequisite for other discovery.
-
-   The next model question must be outside the domains already covered by
-   cheap deterministic floors, with a genuine completion or distinct-identity
-   opportunity. Audit the mathematical constructor and actual source/ring
-   denominator before allocating slots. Models may propose coordinates or an
-   exact ansatz; extra assumptions cover only their stated subdomain unless
-   excluded strata are proved. Use the same permitted information, complete
-   downstream checks and accounting of failures, duplicates, time and cost
-   for every method. Neither Z13 roots nor choices among enumerable signs
-   demonstrate LLM value. Do not build a campaign framework to bypass a
-   missing mathematical constructor or wait for all external databases.
-   The [current admission audit](reports/source-question-admission-audit-2026-09-11.md)
-   keeps 1A open: the tested Z17 coordinates reduce mechanically, the selected
-   Z19 diagnostic supplies no category verdict, and noncyclic `Z4 x Z4`
-   source-root proposals needed a qualified complete public constructor.
-   The selected [capability-first increment](reports/finite-abelian-cuntz-completion-2026-09-11.md)
-   now preserves complete cyclic outputs and closes V4 and one selected larger
-   noncyclic N/F presentation through full verification, scoped identity and
-   retention. Complete consumer and G0/G1 qualification also pass. Do not
-   restart those completed endpoints; return to matched-question admission.
-   Keep explicit group/generator proofs and full differential controls,
-   not a second compiler. Only after that evidence
-   should a genuinely useful matched model question be admitted. Passing
-   source equations or this capability increment alone is not an LLM trial.
+   Keep the already qualified source quotient/basis, orthonormal word-span
+   and row-local pentagon-prefix reductions. Every arithmetic proposal still
+   requires irreducibility, faithful embedding, all actual values/conjugates
+   and all original category equations, including zero strata. Failed
+   Z13 base simplification and the slower Z15 absolute degree-64 presentation
+   are not restart targets. Choose subsequent reductions from real complete-
+   consumer costs and coefficient heights, not smaller field degree alone.
+   No completed-data locks, partial verifier resume, duplicate engine or
+   external-database prerequisite. Broader physical/TQFT profiles remain
+   separate from these fusion-only endpoints.
 4. **P1-R: contract the whole repository and its Python/native boundaries
    alongside scientific increments.** The live stage extraction is complete,
    but the 300-source / 120,000-line whole-repository ceilings remain unmet.
@@ -282,30 +245,22 @@ correctness, completeness and safe memory growth remain prerequisites.
 | 3 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired issues at publication review, without silently closing them. |
 | Profile expansion | Broader complete theory outputs and assurance | Keep completeness, basis, identity and physical nonclaims explicit. Broader matrix/NF receiving, independent general C7 and additional construction/interpretation profiles require their own affected qualification; selected M3 does not silently cover them. |
 
-The [Z17 preflight](reports/cyclic-norm-rowspace-reuse-2026-09-11.md) is a candidate
-for the next scientific audit, not a qualified new constructor or a scheduled
-LLM trial. Assess a complete source proposal/completion question on a surviving
-orbit while retaining all 341 original equations. Positive exact source
-acceptance need not wait for exhaustive source-ideal coverage: validate every
-original predicate on the proposed source, and keep coverage certificates
-separate. Failure of an uncertified proposed reduction cannot exclude the
-whole original branch. The selected quadratic now supplies two complete source
-artifacts with strict write/reopen and adverse qualification. The public
-completion input now reuses the existing code-free coordinate format, with
-complete small-category and adverse controls. The selected actual source-
-coordinate export and source-coefficient preflight also pass; one full F
-construction is running. Next qualify the complete F alphabet's arithmetic
-before independent verification; source-only coordinates are not that input.
-Do not copy the laboratory solver into a second live framework. Both Z17 inputs
-have the same full source orbit and an explicit `x -> -x` map, so construct only
-one representative. That source relation alone does not prove category identity.
-Original-row coverage certification remains
-parked unfinished, separate from this positive-source path. The diagnostic
-source artifacts are not complete categories or an unsaturated LLM question.
-Specify allowed proposal coordinates, the deterministic baseline and the full
-category verification path before allocating model calls. If that baseline closes the selected
-question, do not recast another run over it as an unsaturated model experiment.
-This audit and whole-consumer P1-R proceed independently.
+The immediate broader-input delivery is the selected Z2 x Z8 complete endpoint,
+including the two exact-arithmetic correctness repairs, general verification
+and retained public reads. In parallel, close the bounded actual Z17 rho
+comparison before deciding its next performance experiment. Its measured
+derived-coefficient replay cost is separate from T-image product reuse; neither
+stage may skip exact checks. Do not restart a full constructor merely to test
+another local arithmetic change. The running original remains frozen.
+
+Positive source acceptance checks every original predicate and need not wait
+for exhaustive source-ideal coverage. Conversely, proposed reduction failures
+do not exclude the original branch, source-orbit relations do not prove general
+category identity, and source-only coordinates do not qualify full-F arithmetic.
+Keep those boundaries in the existing owners. The tested source quadratics and
+quartics do not themselves admit a matched model trial; choose a genuinely open
+proposal question using the completed capabilities, alongside whole-consumer
+P1-R. See [current scopes and evidence](../STATUS.md#rapid-llm-compatible-symmetry-lane).
 
 The public retained-result/closed-object/cyclic readers, bounded external FP
 checks, selected complete Z14 endpoints and R4_005 F/R-family quotients are existing

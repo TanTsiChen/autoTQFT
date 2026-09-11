@@ -1016,6 +1016,17 @@ The Cuntz constructor has one rho coefficient formula over ordinary QQBar or
 checked paired arithmetic. Complete source parameters are matched once;
 source and derived images are still checked exactly. Coordinate checks use
 the shared exact image-equality predicate, including relative towers.
+The T-image formula combines its low-degree phases before touching each
+fixed radical or b coefficient. A per-construction product table reuses only
+an equal (factor index, exact phase) pair; paired arithmetic also checks the
+phase image and both conjugate components on every hit. All monomial
+occurrences, support, source/derived replay and Cuntz relations remain.
+No phase-order assumption, persisted cache or partial-context reuse is added.
+Compact Cuntz reduction treats equal coefficient IDs only as a fast path;
+different IDs still require exact value comparison because a nested native
+field need not provide mathematical hashing. Matrix verification likewise
+uses exact self-conjugacy for freshly generated unit zero/one entries, while
+all nonunit inputs retain their independently checked conjugates.
 Endomorphism and complete-category
 verification remain separate required checks. This is process-local arithmetic,
 not persisted state, a resume mechanism or a new backend.

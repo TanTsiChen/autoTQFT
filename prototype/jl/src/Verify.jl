@@ -948,8 +948,12 @@ function _verify_matrix_equations(
                 associator_progress,(coordinate...,"ROW_PAIR",row,other,
                     "completed_pairs",completed,"total_pairs",total);
                 orientation="exact-row-isometry",block_dimension=length(rows),stats()...)
-            if _prove_exact_row_isometry(
-                    entries,value->conjugate_values[value];advance=advance)
+            # Implicit unit blocks create fresh field zero/one values. Their
+            # exact conjugates are themselves, regardless of whether a nested
+            # field backend hashes them like the transported input instances.
+            if _prove_exact_row_isometry(entries,
+                    value -> iszero(value) || isone(value) ? value :
+                        conjugate_values[value]; advance=advance)
                 exact_isometry_certificates+=1
                 advance_progress!(associator_progress,coordinate;
                     orientation="exact-row-isometry",block_dimension=length(rows),stats()...)

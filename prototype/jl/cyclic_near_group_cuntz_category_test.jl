@@ -397,6 +397,40 @@ Cuntz._scalar_value_grouped_coefficients(
     ((parent_cancellation, Cuntz._one_element()),), alphabet_size) ==
     Cuntz._scalar_value(parent_cancellation, alphabet_size) == Cuntz.Q(0) ||
     error("compact sibling-to-parent coefficient addition changed")
+let
+    # Mathematical equality must not depend on a backend's hash method.
+    # Exercise the actual nested relative type and explicit duplicate IDs,
+    # so the control remains useful if the dependency later fixes hashing.
+    tower = field
+    for radicand in (3, 5)
+        P, x = Nemo.polynomial_ring(tower, "x")
+        tower, root = Nemo.number_field(x^2-radicand, "r$radicand"; cached=false)
+        coefficients = [tower(1), root^2-(radicand-1), tower(-1)]
+        coefficients[1] == coefficients[2] || error("tower equality control changed")
+        for cancel_parent in (false, true)
+            terms = Dict{Cuntz._Monomial,Int}(((1,), (1,))=>1, ((2,), (2,))=>2)
+            cancel_parent && (terms[((), ())] = 3)
+            original = Dict(key=>coefficients[id] for (key,id) in terms)
+            ids = Dict(value=>i for (i,value) in enumerate(coefficients))
+            values = copy(coefficients)
+            Cuntz._reduce_compact_cuntz_terms!(terms, values, ids, 2)
+            expected = Cuntz._scalar_value_terms(original, 2, tower(0))
+            (cancel_parent ? isempty(terms) && iszero(expected) :
+                length(terms)==1 && haskey(terms,((),())) &&
+                    values[terms[((),())]]==expected==tower(1)) ||
+                error("compact Cuntz equality depended on coefficient IDs")
+        end
+        unequal = [tower(1), root]
+        terms = Dict{Cuntz._Monomial,Int}(((1,), (1,))=>1, ((2,), (2,))=>2)
+        Cuntz._reduce_compact_cuntz_terms!(terms, unequal,
+            Dict(value=>i for (i,value) in enumerate(unequal)), 2)
+        length(terms)==2 && !haskey(terms,((),())) ||
+            error("compact Cuntz reduction identified unequal tower values")
+        rejected_with(() -> Cuntz._scalar_value_terms(
+            Dict(key=>unequal[id] for (key,id) in terms), 2, tower(0)),
+            "not a scalar identity") || error("unequal tower control was accepted")
+    end
+end
 incomplete_depth_two_identity = Cuntz._subtract(
     depth_two_identity, Cuntz._rank_one((1, 1), (1, 1)))
 rejected_with(

@@ -168,9 +168,11 @@ reopen with all original files unchanged. The implementation is `26ebf682`.
 C receiving is complete for this scope. Existing numerical jobs and services
 remain untouched.
 Observed resource use, complete cost and scientific coverage stay separate.
-Numerical methods has since delivered `4f6a4cfd` (parallel actions, exact
-invariant-band reduction and chain controls); that D increment requires its own
-receiving review and is not included in this C change.
+Numerical delivery `4f6a4cfd` (parallel actions, exact invariant-band reduction
+and chain controls) has also arrived through concurrent cherry-pick `cea285bf`.
+Separate combined qualification on `ae104718` passes 160 affected tests, both
+DSH reconnection controls, historical reads and G0/G1. Its larger physical-band
+evidence still awaits the original-evidence review for scientific feedback.
 Earlier numerical qualification passed all 418 parallel-runtime controls, including 104 new
 seeded cases and all 958 previously supported spans. Eight retained parallel
 physical comparisons preserve the original supported subspaces without a rerun.

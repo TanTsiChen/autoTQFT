@@ -581,9 +581,11 @@ The completed
    The 102 focused controls, both actual DSH composition checks and ordinary
    frozen G0/G1 pass on the receiving implementation `26ebf682`; four existing
    collections also reopen unchanged. Return to construction research and
-   frozen numerical evidence. Review the separately delivered `4f6a4cfd` D
-   increment against its exact physical inputs and original results before
-   shared cutover. A generic scheduler or agent dispatcher is not a C milestone
+   frozen numerical evidence. The separate `4f6a4cfd` D source has arrived as
+   `cea285bf`; combined source/consumer checks and G0/G1 pass on `ae104718`.
+   Next review its larger physical-band evidence against the exact original
+   model, projection and results before scientific comparison/feedback.
+   A generic scheduler or agent dispatcher is not a C milestone
    or a prerequisite for that work. For the next automatic F study, freeze its
    numerical policy and allocation and use the qualified fixed-study tools.
    Additional execution behavior needs qualification only when the selected

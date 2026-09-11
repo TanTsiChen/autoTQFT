@@ -94,8 +94,10 @@ cross-job queue or persistent inference service. Full-chain remains focused on
 the lattice proposer and scientific workflows. Numerical agents review solver output/logs; full-chain consumes their
 outcomes. C process sampling and due reminders are not scientific review.
 Implementation `26ebf682` passes the focused and receiving checks; no queue or
-LLM service is a pending C milestone. The separate D delivery `4f6a4cfd` awaits
-its own source/physical-evidence receiving review.
+LLM service is a pending C milestone. The separate D delivery `4f6a4cfd` arrived
+as concurrent cherry-pick `cea285bf`; combined consumers and G0/G1 pass on
+`ae104718`. Its larger physical evidence needs a separate receiving review
+before scientific comparison and lattice proposer feedback.
 Shared receiving includes trusted thread-grant propagation, diagnostic CPU-time
 accounting and removal of forced single-thread overrides. Actual small-kernel
 and concurrent ED measurements qualify those changes. The full-chain owner

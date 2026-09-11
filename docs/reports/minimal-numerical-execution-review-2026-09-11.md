@@ -92,6 +92,27 @@ chain controls. Its committed delta changes no C/shared execution entrypoint.
 That D delivery and existing frozen queue/review services remain separately
 owned; their existence does not extend the receiving C design.
 
+### Concurrent D handoff and combined qualification
+
+While this review was closing, a concurrent cherry-pick placed `4f6a4cfd` on
+the full-chain branch as `cea285bf`, before the documentation commit `ae104718`.
+The exact delta leaves C and the shared execution entrypoints unchanged.
+The handoff is preserved and qualified from a second clean frozen worktree,
+`source-combined` at `ae104718`, without attributing the earlier gate to it.
+
+All 160 selected tests pass in 67.029 s, covering the original C/consumer
+controls plus the changed matrix-free, Pauli-count and chain-control owners.
+Both actual DSH disposal/reconnection tests pass in 18.276 s. The four existing
+collections reopen unchanged in 1.260 s, with new study execution and dense
+solves disabled. The combined G0/G1 gate passes in 301.641 s.
+
+Row actions retain the caller's thread grant and disjoint output rows. The
+optional exact coordinate/count/block APIs preserve their complete denominator
+or return unavailable; they do not add scheduling or phase authority to C.
+This receiving increment qualifies source and shared consumers. The larger
+physical-band experiment still needs its separate original-evidence review
+before it enters the full-chain scientific comparison and feedback loop.
+
 ## Return to the scientific work
 
 C is sufficient for the selected fixed-study workflow. Further changes should

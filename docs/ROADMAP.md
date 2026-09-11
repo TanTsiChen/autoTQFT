@@ -599,7 +599,11 @@ The completed
    [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes
    the remaining recipe, CLI/policy and special C execution branch. Original failed attempts, uncertainty,
    arrays and downstream history remain bound. No new research manager or
-   workflow engine is introduced. Qualify reasonable memory upper bounds for
+   workflow engine is introduced. The
+   [responsibility review](reports/numerical-chain-necessity-review-2026-09-11.md)
+   identifies binary archive retention in the text catalogue and repeated
+   physical revalidation during ordinary measurements. Remove that unnecessary
+   work while preserving original arrays and their checks. Then qualify reasonable memory upper bounds for
    the existing ED representations and workspaces, checking both omitted
    allocations and excessive conservatism instead of exact-RSS prediction.
    Keep that estimator work in the numerical backend and C's interface small.
@@ -607,8 +611,9 @@ The completed
    scripted interface controls do not establish
    autonomous research quality or new two-dimensional scaling evidence.
    Existing prepared jobs keep their original frozen policy and allocation.
-   After the scientific tool responsibilities are settled, connect C's due
-   review time to a numerical-role invocation in the existing harness before
+   Restore unfinished numerical plans and derived observations in their existing
+   research context, then connect C's due review time to a numerical-role
+   invocation in the existing harness before
    claiming unattended periodic review.
    Retain startup and terminal checks, numerical log inspection and provider
    failures; automatic process sampling alone does not meet this obligation.

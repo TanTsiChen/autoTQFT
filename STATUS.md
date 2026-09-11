@@ -677,6 +677,16 @@ dense planning consumes the declared C memory allocation and submission checks
 that the grant covers the plan's memory estimate. These interface changes do
 not redesign the qualified eigensolvers or their spectral coverage criteria.
 
+The [responsibility review](docs/reports/numerical-chain-necessity-review-2026-09-11.md)
+confirms actual scientific-kernel and job-tool use, but reproduces unnecessary
+dense-archive retention in the text catalogue and repeated partial-frame
+revalidation for separate measurements. C reconnection restores submitted jobs;
+unfinished plans, observations and size analyses need numerical-context
+recovery before unattended review can be complete. These consumption and
+continuity gaps remain open, as does qualification of reasonable memory upper
+estimates. The inspected full-chain `ea637c94` still awaits this numerical
+delivery; its later changes since `06dd03cb` do not change executable source.
+
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH
 tests and ordinary G0/G1. Its four old C collections reopened with 476 files

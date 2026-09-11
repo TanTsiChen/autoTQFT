@@ -337,7 +337,6 @@ prototype/jl/based_ring_canonical_sat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_sat_test.jl,claim-scoped
 prototype/jl/braided_result_replay.jl,claim-scoped
 prototype/jl/build_sysimage.jl,claim-scoped
-prototype/jl/c4_candidate_profile.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped
 prototype/jl/candidate_equivalence_driver.jl,claim-scoped
 prototype/jl/canonical_gauge_lattice_saturation_test.jl,claim-scoped

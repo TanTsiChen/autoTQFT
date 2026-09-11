@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **698 executable sources / 276,794 lines**:
-143 live-core / 44,247 lines and 555 claim-scoped / 232,547 lines.
+The current source inventory is **697 executable sources / 275,665 lines**:
+143 live-core / 44,305 lines and 554 claim-scoped / 231,360 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -70,8 +70,16 @@ them with wrappers:
 | Fixed A1 levels-one-to-four family producer | 0 | 242 |
 | Fixed numerical Z14 survivor producer/summary | 0 | 145 |
 | Standalone relative-coefficient-home experiment | 2 | 240 |
+| Obsolete five-mode C4 offline profiler | 1 | 1,271 |
 
-The latest [relative-field cut](docs/reports/cyclic-compiler-retirement-2026-09-10.md#standalone-relative-field-experiment-retirement)
+The [C4 profiler cut](docs/reports/z15-coefficient-transport-and-c4-retirement-2026-09-10.md#whole-consumer-c4-cut)
+preserves all actual proof readers and mathematical kernels. Five historical
+slice/strata proofs replay identically before and after; raw profiles remain
+non-witnesses. All original inputs, current C4 controls and ordinary G0/G1
+pass. No new launcher replaces the retired producer. With the required tower
+arithmetic and tests, this increment contracts by one source / 1,129 lines net.
+
+The [relative-field cut](docs/reports/cyclic-compiler-retirement-2026-09-10.md#standalone-relative-field-experiment-retirement)
 retains the general field mathematics and actual non-default C7 path. Its
 necessary full coefficient reconstruction and factor-progress controls now
 belong to the existing parent-receipt test; 151 matrix and 93 parent/field
@@ -867,13 +875,23 @@ positive category verification. Worker and watcher have ended. The other three
 representatives remain proposals and no new model trial has run. Assess the
 complete coefficient transport before the separate 19,541,250-predicate
 verifier; do not infer its time from construction or claim a cross-input speedup.
-The [small exact-tower probe](docs/reports/z5-theorem-partition-2026-09-10.md#repository-and-next-boundary)
-now reproduces two specific blockers in the
-coordinate-home overload: relative degree is mistaken for full rational basis
-dimension, and the root recognizer requests a minimal polynomial over the wrong
-base ring. Faithful embedding and every basis image pass first. This is an
-arithmetic-interface failure, not a Z15 category refutation; the actual complete
-F transport and pentagon verifier have not run through a repaired tower path.
+The [tower repair and actual coefficient experiments](docs/reports/z15-coefficient-transport-and-c4-retirement-2026-09-10.md)
+fix the rational-dimension/base-ring errors and replace costly mixed QQBar
+image construction with exact polynomial identity plus certified root
+uniqueness. The complete 128-dimensional attempt now returns a bounded miss
+at value 71/325, not a mathematical negative. That value is subsequently
+recognized exactly at higher precision, and much more cheaply in the
+64-dimensional even-phase span. Proper-span proposals retain every exact
+input check. Full 325-value transport, codec replay and ordinary matrix
+coefficient consumption now pass in 206.67 seconds, peak RSS 3,068,477,440 B,
+zero swaps, with all original inputs unchanged. A fresh complete coordinate
+replay confirms containment in a degree-64 subfield; the exported arithmetic
+still uses the degree-128 tower. Compare those arithmetic representations on
+complete consumers before the large verifier. The 788 affected controls and
+final ordinary G0/G1 gate pass; no executable logic changes after the frozen
+qualification. This increment's workers and watchers have ended. The complete
+pentagon verifier has not started. Coefficient-stage costs are not a
+full-category speedup.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10

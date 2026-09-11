@@ -522,6 +522,15 @@ rewritten to acquire new provenance. Implementation-file cardinality is not a
 scientific schema invariant. Validators do not mutate
 executor state. No native mathematical kernel moved in this cut.
 
+The old five-mode C4 candidate profiler is retired from the executable tree.
+Its slice/strata/basis/bridge experiment orchestration is not a current
+scientific stage. General bounded membership, gauge construction, exact unit
+normalization, proof emission and independent witness replay remain in their
+existing Solve/Presolve/Toric/Witness owners. Historical profile JSON stays
+diagnostic; separately emitted witnesses still undergo ordinary exact replay.
+The old producer remains available at its Git revision, without a replacement
+launcher or current-code requirement on completed proofs.
+
 The claim-scoped localized solver has opt-in quotient-unit normalization
 inside `Solve.jl`/`Toric.jl`, with separate reconstruction in `Witness.jl`.
 It infers units only from the complete QQ ideal after the inverse equations
@@ -946,9 +955,9 @@ claims. No new campaign, arithmetic backend or family solver framework follows.
 
 The Cuntz constructor has one rho coefficient formula over ordinary QQBar or
 checked paired arithmetic. Complete source parameters are matched once;
-source and derived images are still checked exactly. Base-field coordinates
-use the shared exact image-equality primitive, while genuine extension
-coordinates retain exact evaluation. Endomorphism and complete-category
+source and derived images are still checked exactly. Coordinate checks use
+the shared exact image-equality predicate, including relative towers.
+Endomorphism and complete-category
 verification remain separate required checks. This is process-local arithmetic,
 not persisted state, a resume mechanism or a new backend.
 
@@ -979,9 +988,13 @@ The process-local matrix consumer can retain the native quadratic field over
 that base, with its base embedding and selected generator in the existing
 coefficient-home object. It separately checks base injectivity, extension
 irreducibility/root, and every original image and conjugate. Homogeneous
-coordinates use a base-field image predicate; mixed coordinates retain exact
-evaluation. No equation is inferred from sector membership. This option does
-not change other consumers' defaults or reuse saved verification state.
+coordinates use a base-field image predicate. Mixed coordinates first require
+a faithful embedding and exact vanishing of the expected value's minimal
+polynomial in the proposed field. Recursive certified ball evaluation and
+FLINT root uniqueness then distinguish the actual embedded root from its
+conjugates. Mere overlap is insufficient; no large QQBar compositum is rebuilt
+just to compare the values. No equation is inferred from sector membership.
+This option does not change other consumers' defaults or reuse saved verification state.
 When absolute coordinates are needed, only the smaller generator fields are
 simplified: splitting the second generator polynomial into even/odd powers
 gives an exact affine change before the existing absolutization path.
@@ -993,8 +1006,14 @@ arithmetic. The public native verifier still checks original N/F completeness
 and rigidity, the faithful field embedding, every F value and actual conjugate,
 and the same complete matrix equations. The shared coefficient owner can
 recognize in a supplied short basis using numerical LLL followed by exact
-image equality. It reuses the existing quadratic-coordinate implementation;
-misses prove nothing.
+image equality. A complete rational basis uses absolute degree even in a
+relative tower; a smaller supplied span is also allowed as an untrusted
+search aid. Each accepted coordinate still has an exact image in the checked
+field. No subfield membership or completeness follows from a failed span
+search. Scalar minimal polynomials remain over QQ.
+Separate recognition and exact-check phases expose where a candidate spends
+time. It reuses the existing quadratic-coordinate implementation and codec;
+bounded misses prove no non-membership or category refutation.
 
 The same coefficient owner exports and reloads a whole arithmetic proposal as
 exact polynomial-tower coordinates: fields in base-first order, monic defining

@@ -55,7 +55,6 @@
   "audited_environment_surfaces": [
     "prototype/jl/src/*.jl",
     "prototype/jl/ring_runner.jl",
-    "prototype/jl/c4_candidate_profile.jl",
     "prototype/jl/witness_replay.jl"
   ],
   "audited_noncontrol_protocol_tokens": [
@@ -1984,60 +1983,6 @@
         "survivor becomes an explicit child-chart residual",
         "knife miss never emits EMPTY",
         "full atlas result is independent of the knife ladder"
-      ]
-    },
-    {
-      "id": "c4_profile_only_controls",
-      "semantic_class": "diagnostic_scope",
-      "status": "active",
-      "summary": "c4_candidate_profile.jl contains caps and filters for offline profiling, extraction, ddmin, basis combinations, pivots, and selected strata. It is not imported by the production solver.",
-      "current_scope": "profile defaults include window 2048, ddmin probes 64, basis combinations 10000, degree ladder 2,3,4,6,8, and smax 64",
-      "locations": [
-        "prototype/jl/c4_candidate_profile.jl"
-      ],
-      "source_tokens": [
-        {
-          "path": "prototype/jl/c4_candidate_profile.jl",
-          "token": "AUTOTQFT_C4_PROFILE_BASIS_MAX_COMBINATIONS"
-        },
-        {
-          "path": "prototype/jl/c4_candidate_profile.jl",
-          "token": "AUTOTQFT_C4_PROFILE_MAX_GENERATORS"
-        }
-      ],
-      "controls": [
-        "AUTOTQFT_C4_PROFILE_ALLOW_ALTERNATIVE_PIVOTS",
-        "AUTOTQFT_C4_PROFILE_BASIS_DIRECT_ONLY",
-        "AUTOTQFT_C4_PROFILE_BASIS_HINT",
-        "AUTOTQFT_C4_PROFILE_BASIS_MAX_COMBINATIONS",
-        "AUTOTQFT_C4_PROFILE_BASIS_RETAIN",
-        "AUTOTQFT_C4_PROFILE_BASIS_SLICE_PIVOTS",
-        "AUTOTQFT_C4_PROFILE_BRIDGE_PIVOTS",
-        "AUTOTQFT_C4_PROFILE_BRIDGE_PRESOLVE",
-        "AUTOTQFT_C4_PROFILE_DDMIN",
-        "AUTOTQFT_C4_PROFILE_DDMIN_PROBES",
-        "AUTOTQFT_C4_PROFILE_DEGREE_BOUNDS",
-        "AUTOTQFT_C4_PROFILE_EXTRACT_DIR",
-        "AUTOTQFT_C4_PROFILE_GAUGE_COMPLEMENT",
-        "AUTOTQFT_C4_PROFILE_HINT",
-        "AUTOTQFT_C4_PROFILE_INCLUDE_INDICES",
-        "AUTOTQFT_C4_PROFILE_MAX_GENERATORS",
-        "AUTOTQFT_C4_PROFILE_PIVOTS",
-        "AUTOTQFT_C4_PROFILE_PIVOT_LOCAL",
-        "AUTOTQFT_C4_PROFILE_REFINE",
-        "AUTOTQFT_C4_PROFILE_SEARCH",
-        "AUTOTQFT_C4_PROFILE_SLICE",
-        "AUTOTQFT_C4_PROFILE_SMAX",
-        "AUTOTQFT_C4_PROFILE_STRATA",
-        "AUTOTQFT_C4_PROFILE_STRATA_PRESOLVE",
-        "AUTOTQFT_C4_PROFILE_WINDOW"
-      ],
-      "miss_semantics": "Only a profiling row is absent or incomplete; no production verdict may consume it.",
-      "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Keep the module physically and semantically outside production admission and scan production sources for PROFILE controls.",
-      "required_tests": [
-        "no profile control appears in the production runner or src modules",
-        "profile artifacts are never accepted as witnesses or release rows"
       ]
     },
     {

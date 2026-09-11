@@ -104,15 +104,21 @@ enumeration closure.
    integrated and qualified in the existing source owner, sharing mathematics
    with Z13 without conflating its source subalgebra with Z15's full rational
    quotient. The selected complete N/F constructor has now returned all
-   271 N / 74,387 F / no R. Next qualify transport of its actual complete F
-   coefficient set into the checked field before deciding on the separate
-   19,541,250-predicate pentagon verifier. Construction is not a positive
-   category result, and the other selected sources remain proposals.
-   The Z13 basis-projection overload assumes an absolute base; it is not a
-   drop-in for Z15's relative tower. A small exact probe now reproduces the
-   rational-basis dimension and minimal-polynomial base-ring failures. Repair
-   and qualify that consumer on small exact controls, then every actual F
-   value/conjugate before the large verifier.
+   271 N / 74,387 F / no R. Its actual complete F coefficient transport now
+   passes all 325 values/conjugates, codec and ordinary matrix consumption.
+   Construction and arithmetic are not a positive category result; the
+   separate 19,541,250-predicate pentagon verifier remains open, and the other
+   selected sources remain proposals.
+   The relative-tower dimension/base-ring errors and costly mixed QQBar
+   equality are repaired. Complete transport exposed a bounded 128-dimensional
+   recognition miss, not a category refutation. Exact single-value probes
+   support the smaller even-phase span, now qualified on every actual F value
+   and conjugate. Fresh complete coordinate replay proves containment in a
+   degree-64 subfield of the retained degree-128 tower. Next compare those
+   representations on full coefficient consumption and selected complete
+   pentagon contractions, then choose the arithmetic for the full verifier.
+   Do not launch the large Z15 verifier before that bounded mathematical-
+   reduction check. A proper search span never relaxes exact image checks.
    Neither smaller field coordinates nor coefficient-stage speedup alone proves
    a full-category improvement; do not add another family solver or wrapper.
 
@@ -156,8 +162,11 @@ enumeration closure.
    retired after complete old/fresh family comparisons, wrong-category
    controls and G0/G1. The separate A1 levels-one-to-four fixed producer cut
    also passes complete old/fresh family, retained-reader and affected-consumer
-   checks. Continue the wider claim-scoped corpus, preserving arbitrary-input
-   controls, historical failures and duplicates.
+   checks. The obsolete five-mode C4 offline profiler is also retired after
+   actual historical witness comparisons and the full C4/ordinary gate.
+   Its mathematical owners and readers remain; raw profiles still carry no
+   proof authority. Continue the wider claim-scoped corpus, preserving
+   arbitrary-input controls, historical failures and duplicates.
    Current whole-ring recovery is not part of these fixed-trial cuts. Neither
    reachability nor source count alone authorizes removal.
 

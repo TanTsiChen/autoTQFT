@@ -233,8 +233,6 @@ prototype/causal_discovery_braided_identity_test.py,claim-scoped
 prototype/causal_discovery_braided_positive.py,claim-scoped
 prototype/causal_discovery_braided_positive_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
-prototype/causal_discovery_scalar_fusion_structural_profile.py,claim-scoped
-prototype/causal_discovery_scalar_fusion_structural_profile_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/classification_semantics.py,claim-scoped
 prototype/classification_semantics_test.py,claim-scoped
@@ -650,7 +648,6 @@ prototype/theory_candidate_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/three_database_reference_inputs.py,claim-scoped
-prototype/timing_profile.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/union_ledger.py,claim-scoped
 prototype/verified_local_db.py,claim-scoped

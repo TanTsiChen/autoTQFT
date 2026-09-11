@@ -50,8 +50,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **697 executable sources / 275,665 lines**:
-143 live-core / 44,305 lines and 554 claim-scoped / 231,360 lines.
+The current source inventory is **694 executable sources / 275,214 lines**:
+143 live-core / 44,305 lines and 551 claim-scoped / 230,909 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -71,6 +71,16 @@ them with wrappers:
 | Fixed numerical Z14 survivor producer/summary | 0 | 145 |
 | Standalone relative-coefficient-home experiment | 2 | 240 |
 | Obsolete five-mode C4 offline profiler | 1 | 1,271 |
+| Unused scalar-cost and timing diagnostics | 3 | 451 |
+
+The [unused diagnostic cut](docs/reports/unused-theory-diagnostics-retirement-2026-09-10.md)
+removes only producers without maintained consumers and the exclusive scalar
+profiler test. Original rank-four/rank-five diagnostic controls pass; all 694
+remaining executable sources match the fixed candidate, and all 80 tracked
+ring/fixture files are unchanged. Actual category mathematics, retained-result
+readers and long-stage progress remain. Frozen G0/G1 passes in 266.07 seconds,
+peak RSS 2,890,792,960 B, zero swaps; worker and watcher have ended. No wrapper
+replaces the removed code.
 
 The [C4 profiler cut](docs/reports/z15-coefficient-transport-and-c4-retirement-2026-09-10.md#whole-consumer-c4-cut)
 preserves all actual proof readers and mathematical kernels. Five historical

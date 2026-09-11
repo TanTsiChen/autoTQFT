@@ -78,9 +78,10 @@ read checks, not new mathematical verification or reminted evidence.
 
 The separate Z13/Z15 source-solver testsets are not rerun by this bridge-only
 selection. Their algebraic algorithms are unchanged; this is not a claim that
-the entire source-solver corpus was requalified. The actual full Z2 x Z8
-pentagon verifier continues on its original fixed input and source, without
-hot-patching or another verifier launch. Its retained endpoint remains pending.
+the entire source-solver corpus was requalified. At bridge qualification, the
+actual full Z2 x Z8 pentagon verifier remained on its original fixed input
+and source, without hot-patching or another verifier launch. Its subsequent
+completion is recorded below.
 
 The original complete Z17 constructor remains unchanged. The superseded bounded
 rho experiment is stopped after all 34 images and 317 of 391 derived checks:
@@ -89,6 +90,43 @@ or literal-term comparison follows from it. Logs remain unchanged and its
 worker/watcher ended. A fresh fixed-copy run now checks the full 34 images,
 every derived image and all 14,739 literal T occurrences with both improvements.
 It uses no partial rho state as a resume unit.
+
+## Complete Z2 x Z8 endpoint follow-up
+
+The selected first source orbit's first root now reaches complete general
+fusion verification, source-orbit identity and retained public reads. The
+fixed `qualification-05` verifier includes both earlier correctness repairs;
+the later bridge-only change does not modify its input or verifier code.
+The complete spec remains 305 N / 94,370 F / no R, with SHA-256
+`9f3aa2991550051c72ace5a07ee5cadafc43f04f824e8607295836ad7c1d86e3`.
+
+All 245 exact input images and all 5,697 associator blocks pass. The ordinary
+matrix verifier checks every one of 27,914,240 pentagon entries in 2,650.89
+seconds. The complete verification/identity/retention process takes 2,696.78
+seconds, peak RSS 5,599,199,232 B, zero swaps, exit zero. Its positive receipt is
+`verification-receipt-sha256-e30fe3dbafee703eb458409700449ec7666c07b9a7d7ebbdf0acc947b8e45989`.
+The worker and watcher have ended; `z2z8-retained-05` retains all 31 files.
+
+The source orbit has 16 members under all 16 group automorphisms, with canonical
+digest `c91c5f6083c45d7bb5f35bf5315ddb303ddfc5b894459143001c9222fb3d8281`.
+Both the producing source and current main reopen the complete result without
+processes or changed files. The current-main read preserves the N/F profile,
+checked group factors [2,8], receipt, spec and isolated returned data; its
+non-byte read-summary digest is
+`d16a2bee4db0258af9ae8849bbb3f766c02c546a5cc2b38001ac4f43911a5152`.
+
+A separate integer-only audit derives the invertible objects and their full
+group tables directly from each complete N input, then checks associativity
+and every element order. The Z2 x Z8 and prior Z4 x Z4 inputs have respective
+order distributions {1:1, 2:3, 4:4, 8:8} and {1:1, 2:3, 4:12}. Their fusion
+rings therefore cannot be isomorphic: a fusion-ring isomorphism preserves
+invertible-object orders. This separates these two completed categories
+without asserting a same-ring matrix-GL classification or a new quotient
+certificate. It is not a literature novelty result.
+
+Only this selected representative is complete. The other source orbit and
+root presentations are not newly verified categories. No braiding, family
+census, unrestricted matrix identity or physical TQFT interpretation follows.
 
 ## Complete-denominator cost check
 

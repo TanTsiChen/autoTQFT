@@ -69,19 +69,17 @@ enumeration closure.
    Keep each unit bounded so it cannot displace P1-A, P1-R or scheduled R4 work.
 3. **P1-A: develop the complete LLM-compatible symmetry search loop.**
    The selected scalar reference chain and the complete Z13, original/C2 Z14,
-   Z15, V4 and one Z4 x Z4 near-group endpoint are qualified foundations,
-   not tasks to restart. Their [current scopes and evidence](../STATUS.md#rapid-llm-compatible-symmetry-lane)
+   Z15, V4 and selected Z4 x Z4 and Z2 x Z8 near-group endpoints are qualified
+   foundations, not tasks to restart. Their [current scopes and evidence](../STATUS.md#rapid-llm-compatible-symmetry-lane)
    distinguish complete categories, source solutions, identity and coverage.
    The shared finite-abelian compiler closes the approved capability-first
    substep, not **1A's still-open new matched model question**.
 
-   Finish the selected Z2 x Z8 complete endpoint after the qualified equality repairs.
-   Literal multiplication and full quotient expansion localize the old range
-   rejection to hash-dependent coefficient IDs; exact value comparison repairs
-   it. An implicit-unit verifier lookup is also repaired. The selected input
-   now has complete N/F and qualified full-F arithmetic, but still needs general
-   verification and retention. Existing endpoints do not replace this
-   broader-input check.
+   The selected Z2 x Z8 endpoint also closes its broader-input check after
+   exact coefficient-equality and implicit-unit repairs. Complete general
+   verification, source-orbit retention and public reads pass. Preserve the
+   actual endpoint; do not restart it or infer a category verdict for the
+   remaining supplied source orbit.
 
    Admit that question only after auditing the actual constructor and source
    denominator. Choose a genuine completion, distinct-identity or cost
@@ -245,11 +243,12 @@ correctness, completeness and safe memory growth remain prerequisites.
 | 3 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired issues at publication review, without silently closing them. |
 | Profile expansion | Broader complete theory outputs and assurance | Keep completeness, basis, identity and physical nonclaims explicit. Broader matrix/NF receiving, independent general C7 and additional construction/interpretation profiles require their own affected qualification; selected M3 does not silently cover them. |
 
-The immediate broader-input delivery is the selected Z2 x Z8 complete endpoint,
-including the two exact-arithmetic correctness repairs, general verification
-and retained public reads. In parallel, close the bounded actual Z17 rho
-comparison; the bridge's reuse of shared exact image equality is qualified on
-complete outputs and affected consumers. Its derived-coefficient replay cost is separate
+The broader-input Z2 x Z8 endpoint is complete, including both exact-arithmetic
+repairs, general verification and retained public reads. Return scientific
+selection to the open matched proposal question and continue whole-consumer
+P1-R. In parallel, close the bounded actual Z17 rho comparison; the bridge's
+reuse of shared exact image equality is qualified on complete outputs and
+affected consumers. Its derived-coefficient replay cost is separate
 from T-image product reuse; neither stage may skip exact checks. A successful
 single-coefficient comparison is not whole-operator qualification. Do not
 restart a full constructor merely to test another local arithmetic change.

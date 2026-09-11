@@ -799,7 +799,8 @@ The Z2 x Z8 full-input experiment exposed an old exact-equality/identifier
 confusion in compact Cuntz range checking, plus an implicit-unit lookup issue
 in the matrix verifier. Both are locally repaired without skipping equations;
 complete N/F construction, affected whole-public consumers and G0/G1 pass.
-The new full category proof must finish before claiming a retained endpoint.
+The selected complete Z2 x Z8 endpoint now also passes general verification,
+source-orbit retention and unchanged-byte public reads.
 
 #### Completed method observations
 
@@ -840,14 +841,17 @@ novelty, full-family coverage or physical TQFT interpretation.
 | Z15+15, selected first source | 271 / 74,387 | 4,786 / 19,541,250 | [Public endpoint](docs/reports/z15-public-endpoint-2026-09-11.md) |
 | V4+4 control | 29 / 698 | Complete general matrix proof | [Shared abelian constructor](docs/reports/finite-abelian-cuntz-completion-2026-09-11.md) |
 | Z4 x Z4+16, selected even-pairing source | 305 / 94,370 | 5,697 / 27,914,240 | Same [abelian report](docs/reports/finite-abelian-cuntz-completion-2026-09-11.md) |
+| Z2 x Z8+16, selected first source | 305 / 94,370 | 5,697 / 27,914,240 | [Complete endpoint follow-up](docs/reports/shared-extension-image-replay-2026-09-11.md#complete-z2-x-z8-endpoint-follow-up) |
 
 The original cold Z14 complete last-three-stage comparison is 4,324.890 versus
 10,274.657 seconds in one observation; source derivation is separate. Z13's
 public verification is 23,990.14 seconds, and Z15's is 11,921.15 seconds.
 Z4 x Z4 construction is 145.14 seconds; full verification, scoped identity
-and retention are 226.91 seconds. These different inputs are not matched
-speed comparisons. Their workers/watchers ended, and actual completed files
-reopen unchanged without processes.
+and retention are 226.91 seconds. Z2 x Z8 full verification, identity and
+retention take 2,696.78 seconds, peak RSS 5,599,199,232 B. Its invertible-object
+orders distinguish its complete fusion ring from the Z4 x Z4 input. These
+different inputs are not matched speed comparisons. Their workers/watchers
+ended, and actual completed files reopen unchanged without processes.
 
 #### Source capability and coverage
 
@@ -880,9 +884,10 @@ Source solutions, source-orbit counts and complete category counts are distinct.
   Z2 x Z8 has four strict exact source files in two supplied source orbits.
   Its [literal/grouped comparison and repairs](docs/reports/rho-phase-products-and-z2z8-source-qualification-2026-09-11.md)
   resolve an old false Cuntz-range rejection on nested coefficient fields.
-  One representative now constructs complete 305 N / 94,370 F, with no R;
-  all 245 actual F values/conjugates qualify in an explicit degree-32 field.
-  The general verifier and retained-evidence join remain required.
+  One representative now has complete positive 305 N / 94,370 F, with no R,
+  all 245 actual F values/conjugates in a checked degree-32 field, general
+  verification, source-orbit retention and public reads. Other roots and the
+  second source orbit do not inherit this representative's category verdict.
 - **Admission diagnostics:** the tested Z17 remaining branches reduce
   mechanically to quadratics; selected Z19 original/sparse runs give the same
   diagnostic constant outcome without a retained nonexistence certificate

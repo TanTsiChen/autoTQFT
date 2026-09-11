@@ -150,8 +150,9 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(first["text"] + second["text"], content)
 
     def test_inapplicable_budget_and_admitted_failures_remain_distinct(self):
-        with self.assertRaisesRegex(WorkerRefused, "cell budget"):
-            self.call("plan", shape=[1000000, 1000000], reason="Budget refusal before expansion.")
+        refused = self.call("plan", shape=[1000000, 1000000], reason="Budget refusal before expansion.")
+        self.assertEqual(refused["availability"], "cell_budget_exceeded_before_expansion")
+        self.assertIsNone(refused["dimension"])
         for exception, status in ((dense.ReferenceUnavailable("unsupported reference"), "unavailable"),
                                   (dense.PhysicalCheckFailed("not Hermitian"), "physical_check_failed"),
                                   (dense.NumericalQualityFailed("bad eigenbasis"), "quality_failed")):
@@ -303,6 +304,107 @@ class DirectExperimentTest(unittest.TestCase):
             self.call("analyze", observations="Declared conditional size analysis.", limitations="The asymptotic model remains an assumption.", next_questions="Test another model.")
             self.assertEqual(assess.call_count, 1)
         self.assertEqual(result["scaling_assessment"], "conditional_on_declared_models_and_geometry")
+
+
+class IndependentResearchTest(unittest.TestCase):
+    def setUp(self):
+        from autotqft.realization.observables_test import two_spins
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root / "source.json"
+        self.source.write_bytes(numerical.encoded(two_spins()))
+
+    def worker(self, **limits):
+        policy = {"max_dimension": 16, "max_cells": 1, "max_runs": 2, "quality_tolerance": 1e-9, **limits}
+        numerical.prepare_task(self.source, self.root / "task", policy)
+        return Worker(self.root / "run", "numerical-study", numerical_task=self.root / "task")
+
+    def call(self, worker, verb, **args):
+        result = worker.dispatch("numerical-study." + verb, args)
+        worker.checkpoint()
+        return result
+
+    def freeze(self, worker):
+        from autotqft.realization.study_handoff import reopen_numerical
+        self.call(worker, "analyze", observations="Computed spectra and missing requested sizes are retained.",
+                  limitations="The size series is incomplete; no bulk conclusion.", next_questions="Select a feasible follow-up experiment.")
+        return reopen_numerical(worker.run_root, worker.numerical_session.document)
+
+    def test_retired_policy_cannot_silently_change_meaning_in_a_new_task(self):
+        policy = {**POLICY, "first_round": {"version": 1, "multiplet_ratio_max": .1, "max_probe_elements": 1000000}}
+        with self.assertRaisesRegex(ValueError, "retired"):
+            numerical.prepare_task(self.source, self.root / "task", policy)
+        self.assertFalse((self.root / "task").exists())
+        import subprocess, sys
+        command = [sys.executable, "-B", "-m", "autotqft.realization.numerical_program", "--model", str(self.source),
+                   "--output", str(self.root / "task"), "--max-dimension", "16", "--max-cells", "1", "--max-runs", "1",
+                   "--quality-tolerance", "1e-9", "--first-round"]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unrecognized arguments", result.stderr)
+        self.assertFalse((self.root / "task").exists())
+
+    def test_unavailable_declared_size_preserves_fss_and_does_not_block_freezing(self):
+        from autotqft.realization import finite_size
+        from autotqft.realization.numerical_jobs_test import blind_history
+        worker = self.worker()
+        first = self.call(worker, "plan", shape=[1, 1], reason="Finite control.")
+        self.call(worker, "run", plan=first["plan"])
+        normalizer = numerical.prepare_numerical_input
+        def checked(document):
+            self.assertEqual(document["instance"]["shape"], [1, 1])
+            return normalizer(document)
+        with patch.object(numerical, "prepare_numerical_input", side_effect=checked):
+            missing = self.call(worker, "plan", shape=[1, 2], reason="Keep the requested next size even when unavailable.")
+        self.assertEqual(missing["availability"], "cell_budget_exceeded_before_expansion")
+        self.assertIsNone(missing["dimension"])
+        assumptions = {"coordinates": [{"shape": [1, 1], "length": 1}, {"shape": [1, 2], "length": 2}],
+                       "models": [{"id": "constant", "powers": [], "remainder_amplitude": 0, "remainder_power": 1}],
+                       "minimum_points": 2, "drop_smallest": [0]}
+        ref = self.call(worker, "compare_sizes", plans=[first["plan"], missing["plan"]], qs=[2],
+                        finite_size=assumptions, reason="Explicit FSS with missing-size accounting.")
+        report = json.loads(worker.numerical_session.resources[ref["resource"]])["result"]
+        self.assertEqual(report["requested_spectrum_sizes"], 2)
+        self.assertEqual(report["computed_spectrum_sizes"], 1)
+        self.assertEqual(report["size_coverage"], "incomplete")
+        self.assertTrue(report["series"][0]["missing_points"])
+        self.assertIsNone(report["bulk_gap"])
+        with patch.object(finite_size, "assess", side_effect=AssertionError("Inspection and freezing cannot fit")):
+            self.assertIsNone(self.call(worker, "guide")["next"])
+            study = self.freeze(worker)
+        self.assertNotIn("first-round.json", study["files"])
+        numerical.validate_history(blind_history(study,worker.numerical_session.document),worker.numerical_session.document)
+
+    def test_run_budget_preserves_a_ready_uncomputed_size(self):
+        worker = self.worker(max_cells=2, max_runs=1)
+        first = self.call(worker, "plan", shape=[1, 1], reason="Finite control.")
+        self.call(worker, "run", plan=first["plan"])
+        pending = self.call(worker, "plan", shape=[1, 2], reason="Requested size beyond the current run count.")
+        self.assertEqual(pending["availability"], "ready")
+        with self.assertRaises(WorkerRefused):
+            self.call(worker, "run", plan=pending["plan"])
+        ref = self.call(worker, "compare_sizes", plans=[first["plan"], pending["plan"]], reason="Keep unexecuted intent.")
+        result = json.loads(worker.numerical_session.resources[ref["resource"]])["result"]
+        self.assertEqual(result["size_coverage"], "incomplete")
+        self.assertEqual(result["scaling_assessment"], "not_performed")
+        self.freeze(worker)
+
+    def test_failed_measurement_does_not_discard_states_or_other_observations(self):
+        from autotqft.realization import observables
+        worker = self.worker()
+        plan = self.call(worker, "plan", reason="One finite eigensystem, independent measurements.")
+        run = self.call(worker, "run", plan=plan["plan"])
+        before = (worker.numerical_session.root / run["arrays"]["resource"]).read_bytes()
+        with patch.object(observables, "local_diagnostics", side_effect=RuntimeError("injected estimator failure")):
+            failed = self.call(worker, "measure", plan=plan["plan"], kind="local", qs=[2], factor_indices=[0], pairs=[],
+                               memory_bytes=2**28, reason="Local estimator failure control.")
+        self.assertEqual(failed["status"], "implementation_failure")
+        entropy = self.call(worker, "measure", plan=plan["plan"], kind="entanglement", qs=[2], regions=[[0]],
+                            memory_bytes=2**28, reason="An independent entropy still uses the retained state.")
+        self.assertEqual(entropy["status"], "computed")
+        self.assertEqual(before, (worker.numerical_session.root / run["arrays"]["resource"]).read_bytes())
+        self.assertEqual(len(self.freeze(worker)["measurements"]), 2)
 
 
 if __name__ == "__main__":

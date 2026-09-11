@@ -113,11 +113,15 @@ The intended control loop is:
    explicit hard limits from soft planning targets. The approximately 32 GB
    development scenario is not a portable production default. A host-capacity
    snapshot is neither a reservation nor permission to consume all idle memory.
-3. **Estimate and calibrate.** Use the actual representation and backend to
-   estimate construction, solve and observation peaks. Measure an affordable
-   complete path to calibrate time and memory; record discrepancies. Reuse the
-   same small full-spectrum pilot for spectral planning when suitable. Missing
-   or stale resource information is not an invented capacity estimate.
+3. **Bound memory and estimate cost.** The numerical backend supplies a
+   reasonably conservative memory upper estimate from the actual representation,
+   dimensions, solver workspaces, simultaneous copies and parallel configuration,
+   with explicit headroom. It need not predict the exact RSS peak. Check both
+   underestimation and excessive conservatism on representative complete paths;
+   a fitted average or observed maximum alone is not an upper-bound argument.
+   Estimate elapsed time separately for planning and review. Reuse an affordable
+   full-spectrum pilot for spectral planning when suitable. Missing or stale
+   resource information is not an invented capacity estimate.
 4. **Select and update numerical work.** The numerical policy chooses useful
    shapes and solver settings within the available budget, with explicit
    expansion/stopping rules. Refresh observations before expensive growth;
@@ -132,7 +136,7 @@ The intended control loop is:
 
 For ED, estimate basis/action construction, sparse entries or matrix-free
 caches, live Krylov/returned vectors and subsequent state/observable storage.
-The [first-round protocol](first-round-numerical-protocol.md#memory-and-low-energy-state-coverage)
+The [numerical research contract](first-round-numerical-protocol.md#memory-and-low-energy-state-coverage)
 owns the explicit-H and low-energy-window requirements.
 
 For a later DMRG consumer, estimate local dimensions, actual MPS/MPO structure,
@@ -562,12 +566,11 @@ prepares a fresh directory containing the normalized physical `model.json`
 and a numeric `policy.json`: maximum cells, full dimension and run count, plus
 the requested numerical quality tolerance. The numerical role can choose
 individual instances, methods and solver options within that research budget.
-The optional [first-round policy](first-round-numerical-protocol.md) selects a
-fixed recipe with smoke/spectrum sizes, spectral probe allocation and resource
-bounds. It is not required for dense/partial solving, persistent execution,
-retained-state measurements or size analysis. Default recipe smoke sizes never
-replace requested scientific sizes, and computed counts do not prove scaling.
-These are selected operational
+The [numerical research contract](first-round-numerical-protocol.md) governs
+dense/partial solving, retained-state measurements and explicit size analysis.
+C executes selected experiments; it does not choose a size schedule or a
+measurement sequence. Smoke controls never replace requested scientific sizes,
+and computed counts do not prove scaling. These are selected operational
 budgets, not lattice constraints, production defaults or acceptance thresholds
 for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized

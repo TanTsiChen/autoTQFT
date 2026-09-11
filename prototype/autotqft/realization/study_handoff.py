@@ -116,6 +116,8 @@ def reopen_plan_jobs(root, ledger, plans, physical, files):
         raw = read_file(root, job["source"]["resource"], job["source"])
         files[job["source"]["resource"]] = raw
         provenance = json.loads(raw)
+        if not {"execution_result_binding", "execution_request_binding"} <= set(provenance):
+            raise ValueError("A collected experiment lost its original provenance.")
         source = root / "executions" / key
         result = json.loads(read_file(source, "execution-result.json", provenance["execution_result_binding"]))
         request = json.loads(read_file(source, "execution-request.json", provenance["execution_request_binding"]))
@@ -289,8 +291,11 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if (set(instance) != set(base["instance"]) or
                 set(instance.get("parameters", {})) != set(base["instance"].get("parameters", {}))):
             raise ValueError("A numerical plan changed the physical parameter declaration.")
-        expected["instance"] = deepcopy(instance)
-        if prepare_numerical_input(expected) != model:
+        from autotqft.realization.numerical_program import normalize_instance
+        policy = json.loads(files["inputs/policy.json"])
+        normalized, refused = normalize_instance(expected, instance, policy["max_cells"])
+        if (normalized != model or (refused and
+                (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None))):
             raise ValueError("A numerical plan changed microscopic definitions.")
         if request["policy_binding"] != ledger["input_bindings"]["policy.json"]:
             raise ValueError("A numerical plan changed its policy binding.")

@@ -465,7 +465,7 @@ are complete for their qualified routes. E reopens the actual category/proposal
 inputs and two new numerical/comparison/feedback rounds; the first recorded
 continuation caused an executed blind follow-up. These small allocations do
 not satisfy the scientifically useful ED boundary. C's local backend is connected
-to the existing first-round role. D's reviewed low-energy modules and standalone
+through individual numerical experiments. D's reviewed low-energy modules and standalone
 producer/reopener are qualified through C; the optional mixed study policy now
 connects partial-spectrum semantics to the shared role and blind history. C/D gate long
 calculations and the second boundary.
@@ -595,11 +595,16 @@ The completed
    completes the scientific tool separation before further orchestration. The
    blind role now chooses and binds individual dense/partial experiments from
    H and prior results, uses selected retained-state measurements and explicitly
-   requests size comparison/FSS. The optional batch no longer owns reusable
-   solver, spectral or scaling policy. Original failed attempts, uncertainty,
+   requests size comparison/FSS. The
+   [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes
+   the remaining recipe, CLI/policy and special C execution branch. Original failed attempts, uncertainty,
    arrays and downstream history remain bound. No new research manager or
-   workflow engine is introduced. Next qualify these choices in a useful
-   physical size/geometry study; scripted interface controls do not establish
+   workflow engine is introduced. Qualify reasonable memory upper bounds for
+   the existing ED representations and workspaces, checking both omitted
+   allocations and excessive conservatism instead of exact-RSS prediction.
+   Keep that estimator work in the numerical backend and C's interface small.
+   Then qualify experiment choices in a useful physical size/geometry study;
+   scripted interface controls do not establish
    autonomous research quality or new two-dimensional scaling evidence.
    Existing prepared jobs keep their original frozen policy and allocation.
    After the scientific tool responsibilities are settled, connect C's due
@@ -745,8 +750,8 @@ and includes failures and unresolved results. A small reopenable research index
 serves the initial DB need without imposing scientific admission or product
 release. Neither a proposer nor an execution-success flag decides a TQFT claim.
 
-Use the [first-round protocol](design/first-round-numerical-protocol.md) for
-measurement order and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
+Use the [numerical research contract](design/first-round-numerical-protocol.md) for
+solver, measurement and evidence requirements and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
 for resource adaptation, supervision and job control. Numerical algorithms,
 convergence checks, study design and initial analysis remain numerical-owned.
 An online numerical agent can request an intervention; offline, the accepted

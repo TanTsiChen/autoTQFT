@@ -26,7 +26,7 @@ import numpy as np
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
-from autotqft.realization import dense_reference, first_round, spectral_window, finite_size
+from autotqft.realization import dense_reference, spectral_window, finite_size
 from autotqft.realization.numerical_input import prepare_numerical_input
 
 
@@ -40,7 +40,7 @@ LOW_ENERGY_DEFAULTS = {"max_iterations": 200, "seed": 0, "exterior_levels": 2,
                        "chunk_rows": 65536, "block_padding": 0, "solver": "adaptive",
                        "native_solver": "lobpcg", "preconditioner": "auto",
                        "subspace_max_basis": 128, "count_max_sectors": 262144,
-                       "allow_empirical_observables": False}
+                       "allow_empirical_observables": False, "ratio_limit": 0.1}
 
 
 LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
@@ -58,7 +58,8 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "count_max_sectors": {"type": "integer", "minimum": 0},
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
-        "allow_empirical_observables": {"type": "boolean"}}}
+        "allow_empirical_observables": {"type": "boolean"},
+        "ratio_limit": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}}
 
 
 def method_request(document, numeric_policy, pilots=(), *, method="auto"):
@@ -84,8 +85,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto"):
     options = {**LOW_ENERGY_DEFAULTS, **configured}
     for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
         options.pop(name)
-    options.update(tolerance=numeric_policy["quality_tolerance"],
-                   ratio_limit=numeric_policy.get("first_round", {}).get("multiplet_ratio_max", 0.1))
+    options.update(tolerance=numeric_policy["quality_tolerance"])
     if dimension is None:
         return {"method": "matrix_free_low_energy", "solver_options": options,
                 "availability": "infinite_local_space_requires_projection"}
@@ -177,7 +177,6 @@ POLICY = {"type": "object", "additionalProperties": False,
                          "max_runs": POSITIVE_INT,
                          "memory_bytes": POSITIVE_INT,
                          "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
-                         "first_round": first_round.SCHEMA,
                          "low_energy": LOW_ENERGY_SCHEMA}}
 
 
@@ -277,23 +276,20 @@ def log_failure():
 
 
 def validate_policy(policy):
+    if isinstance(policy, dict) and "first_round" in policy:
+        raise ValueError("first_round execution is retired; use individual plans, measure and compare_sizes. Historical results remain readable.")
     jsonschema.Draft202012Validator(POLICY).validate(policy)
     if "memory_bytes" in policy and type(policy["memory_bytes"]) is not int:
         raise ValueError("Memory preflight requires an integer allocation.")
     if not math.isfinite(policy["quality_tolerance"]):
         raise ValueError("Quality tolerance must be finite.")
-    if "first_round" in policy and not math.isfinite(policy["first_round"]["multiplet_ratio_max"]):
-        raise ValueError("First-round allocation ratio must be finite.")
-    if "finite_size" in policy.get("first_round", {}):
-        from autotqft.realization.finite_size import assess
-        # Validate all declared assumptions before any solver or output exists.
-        assess({"series": []}, **policy["first_round"]["finite_size"])
     if "low_energy" in policy:
         options = {**LOW_ENERGY_DEFAULTS, **policy["low_energy"]}
         if (options["initial_count"] > options["max_count"] or
                 type(options["block_padding"]) is not int or
                 not options["initial_count"] <= options.get("minimum_count", options["initial_count"]) <= options["max_count"] or
-                not math.isfinite(options["subspace_tolerance"])):
+                not math.isfinite(options["subspace_tolerance"]) or
+                not math.isfinite(options["ratio_limit"])):
             raise ValueError("Low-energy execution requires finite, consistent allocations.")
         if "memory_bytes" in policy and options["memory_bytes"] > policy["memory_bytes"]:
             raise ValueError("The solver memory allocation exceeds the study allocation.")
@@ -441,8 +437,6 @@ def prepare_task(model_path, output, policy, *, history=None):
     """Trusted-side preparation; source names/errors never enter the agent."""
     validate_policy(policy)
     document = prepare_numerical_input(load(model_path))
-    if "first_round" in policy:
-        first_round.size_plan(document, policy)
     if history is not None:
         validate_history(history, document)
     root = Path(output)
@@ -500,8 +494,6 @@ def task_inputs(task_root):
     validate_policy(policy)
     if "history.json" in files:
         validate_history(json.loads(files["history.json"]), document)
-    if "first_round" in policy:
-        first_round.size_plan(document, policy)
     return files
 
 
@@ -522,7 +514,6 @@ class Session:
         self.runs = {}
         self.frozen = False
         self.ledger = {"input_bindings": {}, "plans": [], "runs": [], "analysis": None}
-        self.execution = None
         self.executor = None
         self.jobs = {}
         for name, raw in inputs.items():
@@ -537,19 +528,7 @@ class Session:
         if execution is not None:
             from autotqft.realization.numerical_jobs import connect
             connect(self, execution, inputs)
-        if self.execution is None:
-            self.store("inputs/model.md", render(interpret(self.document), resolved=True).encode("utf-8"))
-        if "first_round" in self.policy and self.execution is None:
-            rules = first_round.definition(self.policy["first_round"], self.policy.get("low_energy"))
-            self.first_round_schedule = first_round.instance_schedule(self.document, self.policy)
-            rules["instance_schedule"] = self.first_round_schedule
-            sources = ["first_round.py", "first_round_observables.py", "numerical_precision.py",
-                       "numerical_program.py", "spectral_window.py", "finite_size.py"]
-            if "low_energy" in self.policy:
-                sources += ["low_energy.py", "matrix_free.py", "low_energy_run.py", "block_ritz.py", "primme_solver.py", "pauli_count.py", "pauli_reference.py", "pauli_block_counts.py", "majorana_reference.py", "spectral_guard.py"]
-            rules["implementation"] = {name: binding((Path(__file__).parent / name).read_bytes()) for name in sources}
-            ref = self.store("inputs/first-round.json", encoded(rules))
-            self.ledger["input_bindings"]["first-round.json"] = {k: ref[k] for k in ("sha256", "byte_count")}
+        self.store("inputs/model.md", render(interpret(self.document), resolved=True).encode("utf-8"))
 
     def store(self, key, raw):
         path = self.root / key
@@ -573,16 +552,14 @@ def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
     return {"role": "numerical", "policy": deepcopy(session.policy),
             "resources": [{"resource": key, **binding(raw)} for key, raw in session.resources.items()],
-            "capability": {"method": "dense_pilots_and_matrix_free_low_energy" if "low_energy" in session.policy else "complete_dense_reference", "local_spaces": "finite",
+            "capability": {"method": "dense_and_matrix_free_low_energy", "local_spaces": "finite",
                            "basis": "full unreduced product basis", "symmetry_reduction": False,
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
-            "first_round": "Use guide for the next deterministic command." if "first_round" in session.policy else None,
             "history": [{"study": "s%04d" % ordinal,
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
                          "attempts": deepcopy(study["attempts"])}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
-            "execution": deepcopy(session.execution.ledger) if session.execution else None,
             "jobs": deepcopy(session.ledger.get("jobs", {})),
             "persistent_experiments": session.executor is not None,
             "analysis_frozen": session.frozen}
@@ -590,11 +567,7 @@ def describe(params, session):
 
 @verb()
 def guide(params, session):
-    """Describe operations; enforce ordering only for an explicitly selected batch."""
-    if session.execution and not session.execution.collected:
-        return session.execution.guide()
-    if "first_round" in session.policy:
-        return first_round.guide(session)
+    """Describe available operations without selecting the next experiment."""
     return {"next": None, "analysis_frozen": session.frozen,
             "pending_plans": [p for p in session.plans if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
@@ -603,13 +576,11 @@ def guide(params, session):
 
 
 def execution_job(session, plan=None):
-    if session.execution is None:
-        if plan is None and len(session.jobs) == 1:
-            return next(iter(session.jobs.values()))
-        if plan in session.jobs:
-            return session.jobs[plan]
-        raise ValueError("Select one submitted plan for this operation.")
-    return session.execution
+    if plan is None and len(session.jobs) == 1:
+        return next(iter(session.jobs.values()))
+    if plan in session.jobs:
+        return session.jobs[plan]
+    raise ValueError("Select one submitted plan for this operation.")
 
 
 @verb({"plan": TEXT, "threads": POSITIVE_INT, "memory_bytes": POSITIVE_INT,
@@ -617,15 +588,11 @@ def execution_job(session, plan=None):
        "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}})
 def submit(params, session):
     """Submit a selected experiment or reconcile the same previously prepared job."""
-    if session.executor is not None:
-        session.mutable()
-        from autotqft.realization.numerical_jobs import submit_plan
-        if "plan" not in params:
-            raise ValueError("Select the numerical plan to submit.")
-        return submit_plan(session, params["plan"], {k: v for k, v in params.items() if k != "plan"})
-    if params:
-        raise ValueError("The explicit batch's job is already prepared.")
-    return execution_job(session).submit()
+    session.mutable()
+    from autotqft.realization.numerical_jobs import submit_plan
+    if "plan" not in params:
+        raise ValueError("Select the numerical plan to submit.")
+    return submit_plan(session, params["plan"], {k: v for k, v in params.items() if k != "plan"})
 
 
 @verb({"plan": TEXT})
@@ -694,6 +661,30 @@ def read(params, session):
             "next_offset": end if end < len(text) else None}
 
 
+def normalize_instance(base, instance, max_cells):
+    """Bind an instance without expanding a shape refused by cell preflight.
+
+    A refused shape is research intent, not a claim that the model is defined
+    on that geometry. Its parameters are checked on the supplied input shape;
+    no finite operator, dimension or successful execution is attributed to it.
+    """
+    shape = instance.get("shape")
+    if (not isinstance(shape, list) or len(shape) != len(base["instance"]["shape"]) or
+            any(type(n) is not int or n < 1 for n in shape) or
+            set(instance) != set(base["instance"]) or
+            set(instance.get("parameters", {})) != set(base["instance"].get("parameters", {}))):
+        raise ValueError("The numerical instance changed its spatial or parameter declaration.")
+    refused = math.prod(shape) > max_cells
+    document = deepcopy(base)
+    document["instance"] = deepcopy(instance)
+    if refused:
+        document["instance"]["shape"] = base["instance"]["shape"]
+    document = prepare_numerical_input(document)
+    if refused:
+        document["instance"]["shape"] = deepcopy(shape)
+    return document, refused
+
+
 @verb({"shape": {"type": "array", "minItems": 1, "items": POSITIVE_INT},
        "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}},
        "parameters": {"type": "object", "additionalProperties": True},
@@ -703,19 +694,6 @@ def read(params, session):
 def plan(params, session):
     """Freeze the physical instance, numerical method and allocation before solving."""
     session.mutable()
-    if session.execution:
-        raise ValueError("The submitted compute-side study owns instance planning; use guide.")
-    if "first_round" in session.policy:
-        if "method" in params or "low_energy" in params:
-            raise ValueError("This explicitly selected batch already fixes method policy.")
-        action = first_round.guide(session)["next"]
-        if action is None or action["verb"] != "plan":
-            raise ValueError("First-round order requires the command returned by guide.")
-        expected_shape = action["arguments"]["shape"]
-        if (params.get("shape", expected_shape) != expected_shape or params.get("parameters") or
-                params.get("periodic", session.document["instance"]["periodic"]) != session.document["instance"]["periodic"]):
-            raise ValueError("First-round instances have fixed couplings/boundaries and a declared size plan.")
-        params = {**params, "shape": expected_shape}
     document = deepcopy(session.document)
     for key in ("shape", "periodic"):
         if key in params:
@@ -725,13 +703,10 @@ def plan(params, session):
         if not set(params["parameters"]) <= known:
             raise ValueError("Only declared physical parameters may be changed.")
         document["instance"].setdefault("parameters", {}).update(params["parameters"])
-    if math.prod(document["instance"]["shape"]) > session.policy["max_cells"]:
-        raise ValueError("Instance exceeds the numerical cell budget before expansion.")
-    # Normalization keeps parameters exact and disallows metadata in a plan.
-    document = prepare_numerical_input(document)
-    model = interpret(document)
-    dimension = model.dimension
-    availability = ("infinite_local_space_requires_projection" if dimension is None else
+    document, refused = normalize_instance(session.document, document["instance"], session.policy["max_cells"])
+    dimension = None if refused else interpret(document).dimension
+    availability = ("cell_budget_exceeded_before_expansion" if refused else
+                    "infinite_local_space_requires_projection" if dimension is None else
                     "dimension_budget_exceeded" if dimension > session.policy["max_dimension"] else "ready")
     key = "p%04d" % (max((int(k[1:]) for k in session.plans), default=0) + 1)
     model_ref = {"resource": "plans/" + key + "/model.json", **binding(encoded(document))}
@@ -740,6 +715,8 @@ def plan(params, session):
               "availability": availability, "reason": params["reason"],
               "policy_binding": session.ledger["input_bindings"]["policy.json"]}
     effective = deepcopy(session.policy)
+    if session.executor is not None:
+        effective.setdefault("memory_bytes", session.executor["config"]["allocation"]["memory_bytes"])
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
     validate_policy(effective)
@@ -763,9 +740,8 @@ def plan(params, session):
                                    "summary": json.loads(study["files"][result["summary"]["resource"]]),
                                    "references": references})
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto")))
-    if "first_round" in session.policy:
-        record["size_role"] = next(row["size_role"] for row in session.first_round_schedule
-                                   if row["instance"]["shape"] == document["instance"]["shape"])
+        if record["method"] == "matrix_free_low_energy":
+            record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
     session.store(model_ref["resource"], encoded(document))
     ref = session.store("plans/" + key + "/request.json", encoded(record))
     session.plans[key] = (document, record)
@@ -777,14 +753,8 @@ def plan(params, session):
 def run(params, session):
     """Execute one frozen plan and retain its states, spectral scope and all attempts."""
     session.mutable()
-    if session.execution:
-        raise ValueError("The compute-side job owns numerical execution; use guide.")
     if params["plan"] in session.jobs:
         raise ValueError("This experiment belongs to its persistent job; inspect or collect it.")
-    if "first_round" in session.policy:
-        action = first_round.guide(session)["next"]
-        if action is None or action != {"verb": "run", "arguments": params}:
-            raise ValueError("First-round order requires the command returned by guide.")
     key = params["plan"]
     if key not in session.plans or key in session.runs:
         raise ValueError("Unknown or already executed plan.")
@@ -814,8 +784,8 @@ def run(params, session):
                 record["arrays"] = {"resource": archive_prefix + "states.npz", **manifest["files"]["states.npz"]}
                 record["summary"] = {"resource": archive_prefix + "summary.json", **manifest["files"]["summary.json"]}
                 summary = result.summary()
-                spectral = spectral_window.screen(summary, session.policy.get("first_round", first_round.DEFAULT),
-                    allow_empirical=session.policy.get("low_energy", {}).get("allow_empirical_observables", False))
+                spectral = spectral_window.screen(summary, {"multiplet_ratio_max": request["solver_options"]["ratio_limit"]},
+                    allow_empirical=request.get("allow_empirical_observables", False))
                 record.update(status="computed" if summary["quality"]["status"] == "passed_returned_pair_checks" else "quality_failed",
                               prefixes=session.store(prefix + "prefixes.json", encoded(spectral)))
             else:
@@ -832,23 +802,10 @@ def run(params, session):
                 np.savez(stream, hamiltonian=result.matrix, energies=result.energies, states=result.states)
                 record["arrays"] = session.store(prefix + "arrays.npz", stream.getvalue())
                 summary = result.summary()
-                spectral = (spectral_window.screen(summary, session.policy["first_round"]) if "first_round" in session.policy
-                            else dense_reference.spectral_prefixes(summary))
+                spectral = dense_reference.spectral_prefixes(summary)
                 record.update(status="computed", summary=session.store(prefix + "spectrum.json", encoded(summary)),
                               prefixes=session.store(prefix + "prefixes.json", encoded(spectral)))
             record.update(dimension=summary["dimension"], quality=summary["quality"]["status"], costs=summary["costs"])
-            if "first_round" in session.policy:
-                _progress_line("numerical " + key + ": first-round spectral/local/entanglement diagnostics")
-                try:
-                    observations = first_round.observe(result, session.policy["first_round"],
-                        allow_empirical=session.policy.get("low_energy", {}).get("allow_empirical_observables", False),
-                        spectrum=spectral)
-                    observations["spectrum"] = record["prefixes"]
-                except Exception:
-                    log_failure()
-                    observations = {"spectrum": None, "status": "implementation_failure",
-                                    "reason": "First-round analysis failed; the qualified eigensystem is retained."}
-                record["first_round"] = session.store(prefix + "first-round.json", encoded(observations))
         except dense_reference.ReferenceUnavailable as exc:
             record.update(status="unavailable", reason=str(exc))
         except dense_reference.PhysicalCheckFailed as exc:
@@ -874,8 +831,6 @@ def retained_path(session, plan):
     """Resolve only a known run's own physical archive, never a caller path."""
     if plan in getattr(session, "jobs", {}) and session.jobs[plan].collected:
         return session.root / "executions" / plan / "numerical"
-    if session.execution and session.execution.collected:
-        return session.root / "computation" / "numerical"
     return session.root
 
 
@@ -916,7 +871,7 @@ FACTORS = {"type": "array", "uniqueItems": True, "items": {"type": "integer", "m
       ("plan", "kind", "qs", "memory_bytes", "reason"))
 def measure(params, session):
     """Measure declared physical supports on retained prefixes, preserving their uncertainty."""
-    from autotqft.realization import first_round_observables as obs
+    from autotqft.realization import observables as obs
     session.mutable()
     key = params["plan"]
     if key not in session.runs or session.runs[key]["status"] != "computed":
@@ -1027,25 +982,14 @@ def read_derived(analysis, ledger, read, inputs):
 def analyze(params, session):
     """Freeze the numerical agent's initial analysis with every attempted run, including failures."""
     session.mutable()
-    if session.execution and not session.execution.collected:
-        raise ValueError("Collect and reopen the computation before freezing an analysis.")
     if any(not job.collected for job in session.jobs.values()):
         raise ValueError("Collect every submitted experiment before freezing the analysis.")
     if not session.runs:
         raise ValueError("At least one attempted numerical run is required.")
-    round_ref = None
-    if "first_round" in session.policy:
-        report = first_round.guide(session)
-        if report["next"] is None or report["next"]["verb"] != "analyze":
-            raise ValueError("Complete the first-round commands returned by guide before freezing.")
-        round_ref = session.store("first-round.json", encoded(report))
     record = {"role": "numerical_initial_analysis", "input_bindings": session.ledger["input_bindings"],
               "runs": [{"resource": r["resource"], "sha256": r["sha256"], "byte_count": r["byte_count"]}
                        for r in session.runs.values()], **params,
               "authority": "agent_interpretation_of_frozen_results_not_a_phase_verdict"}
-    if round_ref:
-        record.update(first_round=round_ref,
-                      authority="initial_analysis_with_deterministic_first_round_not_a_phase_verdict")
     for name in ("measurements", "size_analyses", "jobs"):
         if name in session.ledger:
             record[name] = deepcopy(session.ledger[name])
@@ -1058,12 +1002,11 @@ def analyze(params, session):
 def install_plan(session, document, request):
     """Restore an immutable submitted plan in its physical research context."""
     key = request["plan"]
-    expected = deepcopy(session.document)
-    expected["instance"] = document["instance"]
+    expected, refused = normalize_instance(session.document, document["instance"], session.policy["max_cells"])
     ref = {"resource": "plans/" + key + "/model.json", **binding(encoded(document))}
-    if (not re.fullmatch(r"p[0-9]+", key) or prepare_numerical_input(expected) != document or
+    if (not re.fullmatch(r"p[0-9]+", key) or expected != document or
             set(document["instance"].get("parameters", {})) != set(session.document["instance"].get("parameters", {})) or
-            math.prod(document["instance"]["shape"]) > session.policy["max_cells"] or
+            (refused and (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None)) or
             request["instance"] != document["instance"] or request["model"] != ref or
             request["policy_binding"] != session.ledger["input_bindings"]["policy.json"] or
             request["method"] not in {"complete_dense_reference", "matrix_free_low_energy"}):
@@ -1092,8 +1035,6 @@ def execute():
     from autotqft.realization.numerical_execution import observe_worker_memory
     worker = Worker(root, "numerical-study", numerical_task=args.task)
     experiment = json.loads(Path(args.plan).read_bytes())
-    if "first_round" in worker.numerical_session.policy:
-        raise ValueError("A single selected experiment does not execute a fixed study recipe.")
     install_plan(worker.numerical_session, **experiment)
     worker.checkpoint()
     with observe_worker_memory():
@@ -1115,24 +1056,11 @@ def main():
         parser.add_argument("--" + name, type=int, required=True)
     parser.add_argument("--quality-tolerance", type=float, required=True)
     parser.add_argument("--memory-bytes", type=int, help="Optional research memory allocation, including dense preflight.")
-    parser.add_argument("--first-round", action="store_true", help="Explicitly select the fixed initial-study batch recipe.")
-    parser.add_argument("--size-plan", help="Numerical-policy JSON array of explicit shape/role entries; roles are smoke or spectrum.")
     parser.add_argument("--low-energy-options", help="Default low-energy allocations; individual experiments may select their method and options.")
-    parser.add_argument("--multiplet-ratio-max", type=float, default=first_round.DEFAULT["multiplet_ratio_max"],
-                        help="Probe-allocation ratio only; used with --first-round.")
-    parser.add_argument("--max-probe-elements", type=int, default=first_round.DEFAULT["max_probe_elements"],
-                        help="First-round dense-work/output allocation proxy; not a dimension or production limit.")
     args = parser.parse_args()
-    if args.size_plan and not args.first_round:
-        parser.error("--size-plan requires --first-round")
     policy = {name: getattr(args, name) for name in POLICY["required"]}
     if args.memory_bytes is not None:
         policy["memory_bytes"] = args.memory_bytes
-    if args.first_round:
-        policy["first_round"] = {**first_round.DEFAULT, "multiplet_ratio_max": args.multiplet_ratio_max,
-                                 "max_probe_elements": args.max_probe_elements}
-        if args.size_plan:
-            policy["first_round"]["size_plan"] = json.loads(Path(args.size_plan).read_bytes())
     if args.low_energy_options:
         policy["low_energy"] = json.loads(Path(args.low_energy_options).read_bytes())
     print(json.dumps(prepare_task(args.model, args.output, policy), indent=2))

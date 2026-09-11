@@ -58,7 +58,7 @@ class PauliCountTest(unittest.TestCase):
             np.testing.assert_allclose(np.linalg.eigvalsh(reduced),np.linalg.eigvalsh(full)[:4],atol=2e-12,rtol=0)
 
     def test_isolated_ququart_block_requires_invariance_and_exterior_separation(self):
-        from autotqft.realization.first_round_test import two_spins
+        from autotqft.realization.observables_test import two_spins
         from autotqft.realization.pauli_reference_test import dense_sum
         doc = two_spins()
         doc['local_spaces']['Q'] = {'basis':{'states':[0,1,2,3]}, 'operators':{
@@ -141,7 +141,7 @@ class PauliCountTest(unittest.TestCase):
                 count.rational_pauli_terms({((0,sp.ImmutableMatrix(matrix)),):sp.Integer(1)},dimensions=[matrix.rows])
 
     def test_ququart_coarse_reference_counts_all_states_and_all_omitted_terms(self):
-        from autotqft.realization.first_round_test import two_spins
+        from autotqft.realization.observables_test import two_spins
         doc = two_spins()
         doc['local_spaces']['Q'] = {'basis':{'states':[0,1,2,3]},'parity':[1,1,1,1],
             'operators':{'Z':{'matrix':np.diag([1,1,-1,-1]).tolist()},

@@ -139,7 +139,7 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
            max_vertices=100000):
     """Assess every retained q of one explicitly declared comparable family.
 
-    ``comparison`` is the existing first-round size comparison, supplied after
+    ``comparison`` is the retained finite-size comparison, supplied after
     its ordinary source/archive checks. Coordinates are ``shape``/``length``
     records. This function verifies neither geometric compatibility nor the
     provenance of arbitrary dictionaries. Missing or unsupported observations,

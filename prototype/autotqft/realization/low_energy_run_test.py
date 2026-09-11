@@ -130,7 +130,7 @@ class LowEnergyRunTest(unittest.TestCase):
         paths += ["prototype/autotqft/lattice/" + name + ".py" for name in
                   ("__init__", "model", "couplings", "expressions", "geometry", "operators", "render")]
         paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-                  ("numerical_input", "numerical_precision", "dense_reference", "first_round_observables", "matrix_free", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
+                  ("numerical_input", "numerical_precision", "dense_reference", "observables", "matrix_free", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
         document = physical("square-fermion")
         inputs = {"physical.json": (json.dumps(document) + "\n").encode()}
         stages = []

@@ -12,7 +12,6 @@ class NumericalMock extends LlmAdapter {
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
-    const firstRound = values.some(v => v.policy?.first_round)
     const direct = values.find(v => v.persistent_experiments)
     const history = values.find(v => Array.isArray(v.history))?.history ?? []
     if (this.step === 1) {
@@ -20,11 +19,14 @@ class NumericalMock extends LlmAdapter {
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
     if (direct && this.step > 0) {
+      const partial = Boolean(direct.policy.low_energy)
+      const selectedShape = partial ? [4, 1] : [1, 2]
+      const memory = (partial ? 512 : 256) * 1024 ** 2
       const resumed = Object.keys(direct.jobs).length > 0
       const last = values.at(-1)
       if (!resumed) {
-        if (this.step === 1) call('plan', { shape: [1, 2], method: 'dense', reason: 'Select an experiment after reading the physical task.' })
-        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: 256 * 1024 ** 2 })
+        if (this.step === 1) call('plan', { shape: selectedShape, method: partial ? 'matrix_free' : 'dense', reason: 'Select an experiment after reading the physical task.' })
+        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: memory })
         // The host ends; the accepted compute job has no model dependency.
       } else switch (this.step) {
         case 1: call('collect', { plan: 'p0001' }); break
@@ -37,26 +39,11 @@ class NumericalMock extends LlmAdapter {
         case 4: call('plan', { shape: [1, 1], method: 'dense', reason: 'A separate small-size control chosen after inspecting the first result.' }); break
         case 5: call('run', { plan: 'p0002' }); break
         case 6: call('compare_sizes', { plans: ['p0001', 'p0002'], qs: [1, 2],
-          finite_size: { coordinates: [{ shape: [1, 2], length: { rational: [2, 1] } }, { shape: [1, 1], length: 1 }],
+          finite_size: { coordinates: [{ shape: selectedShape, length: { rational: [partial ? 4 : 2, 1] } }, { shape: [1, 1], length: 1 }],
             models: [{ id: 'constant-control', powers: [], remainder_amplitude: 0, remainder_power: 1 }], minimum_points: 2, drop_smallest: [0] },
           reason: 'Exercise explicit conditional assumptions on two finite sizes; no thermodynamic claim.' }); break
         case 7: call('analyze', { observations: 'Two finite spectra, selected retained-state observations and their size comparison are retained.', limitations: 'No complete ground-manifold or phase identification from these controls.', next_questions: 'Further physically motivated sizes and supports.' }); break
         case 8: call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' }); break
-      }
-      this.step++
-    } else if (firstRound && this.step > 0) {
-      const last = values.at(-1)
-      if (this.frozenProbe) {
-        // The deliberately late plan has already been refused.
-      } else if (last?.status === 'frozen' && last.resource === 'analysis.json') {
-        this.frozenProbe = true
-        call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' })
-      } else if (last?.definition?.policy || last?.execution) {
-        // End a pending session instead of keeping the agent alive to poll.
-        // A fresh host supplied the same receipt collects the accepted job.
-        if (last.next && last.next.verb !== 'inspect') call(last.next.verb, last.next.arguments)
-      } else {
-        call('guide', {})
       }
       this.step++
     } else switch (this.step++) {

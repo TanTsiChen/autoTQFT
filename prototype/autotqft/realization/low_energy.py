@@ -25,7 +25,7 @@ from scipy.sparse.linalg import LinearOperator, lobpcg
 import sympy as sp
 
 from autotqft.lattice.model import interpret
-from autotqft.realization import dense_reference, first_round_observables, spectral_window
+from autotqft.realization import dense_reference, observables, spectral_window
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.matrix_free import Hamiltonian, compile_hamiltonian
 from autotqft.realization.numerical_precision import double_array, require_double_dtype, PrecisionError
@@ -278,7 +278,7 @@ def prefixes(summary, *, ratio_limit):
         return {"scope": "returned low-energy frame", "prefixes": [],
                 "status": "unresolved_coverage", "omitted_prefixes": "not assessed"}
     # Reuse the existing splitting/exterior-gap formulas. This function does
-    # not call the complete-spectrum first-round acceptance rule.
+    # not call the complete-spectrum prefix screen.
     rows = dense_reference.spectral_prefixes(summary)["prefixes"]
     for row in rows:
         gap = row["exterior_gap_minus_error"]
@@ -384,11 +384,11 @@ def observe(result, *, max_probe_elements, ratio_limit=0.1, allow_empirical=Fals
         return {"spectrum": spectrum, "status": "no_qualified_probe_prefix"}
     if max(candidates) > result.states.shape[1]:
         raise dense_reference.NumericalQualityFailed("Probe requests an unavailable state column.")
-    elements = first_round_observables.probe_elements(result.model, candidates)
+    elements = observables.probe_elements(result.model, candidates)
     deferred = lambda name: {"status": "resource_unavailable", "required_elements": elements[name]}
-    local = (first_round_observables.local_diagnostics(result, candidates)
+    local = (observables.local_diagnostics(result, candidates)
              if elements["local"] <= max_probe_elements else deferred("local"))
-    entanglement = (first_round_observables.ordinary_entanglement(result, candidates)
+    entanglement = (observables.ordinary_entanglement(result, candidates)
                    if elements["entanglement"] <= max_probe_elements else deferred("entanglement"))
     return {"spectrum": spectrum, "status": "scoped_probes", "candidate_q": candidates,
             "coverage": result.quality["coverage"],

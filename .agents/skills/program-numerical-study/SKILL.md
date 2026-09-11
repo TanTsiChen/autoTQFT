@@ -19,7 +19,7 @@ physical model; it does not grant arbitrary access to old raw arrays.
 
 ## Choose and freeze individual experiments
 
-Without an explicit `policy.first_round`, choose a numerical question after
+Choose a numerical question after
 reading H and the available evidence. `plan` freezes the shape, boundaries,
 declared parameter values, method and rationale for one experiment. Omitted
 instance values retain the supplied values. Definitions and local operators
@@ -121,23 +121,6 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
-
-## Optional fixed batch
-
-Only when `policy.first_round` is explicitly selected, read
-`inputs/first-round.json` and follow `guide`'s next command. This recipe fixes
-sizes, couplings, boundaries and observation order. Smoke sizes do not replace
-scientific spectrum sizes. Budget deferrals and missing measurement prerequisites
-remain explicit. A partial-frame batch probe requires its declared empirical
-permission and stability. The explicit recipe may stop after an unresolved
-window; the ordinary experiment tools do not impose that research stop.
-
-For a pre-prepared batch, `describe.execution` identifies the single original
-job. Use `guide` and the execution tools without a plan; its deterministic driver
-runs the declared recipe independently of model calls. Reconnection uses the
-same receipt. Its whole batch is one stage for `stop`. Inspect every attempt,
-original rules and observations after collection. Old batch archives retain
-their producing settings and assurance.
 
 ## Freeze the blind analysis
 

@@ -79,9 +79,9 @@ or execution history.
 - [Partial-spectrum study integration](reports/partial-spectrum-study-integration-2026-09-09.md):
   complete-pilot planning, reviewed D window growth, original partial archives,
   blind history, persistent computation and qualified consumer controls.
-- [Deterministic first numerical round](design/first-round-numerical-protocol.md):
-  executable measurement order, finite spectral/local/entanglement observations,
-  size accounting, conditional follow-ups and the frozen evidence boundary.
+- [Numerical research and evidence](design/first-round-numerical-protocol.md):
+  independent experiments, spectral/local/entanglement observations, explicit
+  size analysis and the frozen evidence boundary.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

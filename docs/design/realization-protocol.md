@@ -635,12 +635,14 @@ For ordered energies and a candidate manifold of dimension q, distinguish
 \Delta_q(L)=E_{q+1}(L)-E_q(L).
 \]
 
-The [deterministic first-round protocol](first-round-numerical-protocol.md)
-implements this starting sequence through the existing numerical worker:
-finite-problem preflight, eigensystem quality, all spectral prefixes, local
-projections/correlations, ordinary EE/ES, comparable size records and explicit
-TEE/modular/chiral prerequisites. Its allocation ratio is not a phase or GSD
-criterion. The physical contract and target-aware predictions remain separate.
+The [numerical research contract](first-round-numerical-protocol.md) defines
+finite-problem preflight, eigensystem quality, spectral-prefix evidence, local
+projections/correlations, ordinary EE/ES and comparable size analysis. The
+numerical agent selects these experiments and measurements through independent
+worker tools. TEE/modular/chiral prerequisites describe evidence requirements;
+they do not impose a fixed research sequence. A diagnostic allocation ratio
+is not a phase or GSD criterion. The physical contract and target-aware
+predictions remain separate.
 
 Establish which levels and sectors are actually covered, with numerical
 uncertainties. Infer candidate manifolds from those data before comparing q

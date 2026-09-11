@@ -608,8 +608,8 @@ The completed
    [chain follow-up](reports/numerical-chain-closure-2026-09-11.md) qualifies
    selected complete-path workspace upper estimates, restores unfinished
    numerical context and connects due reviews in the existing DSH surface.
-   Complete its isolated receiving-source gates, then qualify experiment
-   choices in a useful physical size/geometry study;
+   Its joined-source gates and unchanged historical reads pass. Next qualify
+   experiment choices in a useful physical size/geometry study;
    scripted interface controls do not establish
    autonomous research quality or new two-dimensional scaling evidence.
    Existing prepared jobs keep their original frozen policy and allocation.

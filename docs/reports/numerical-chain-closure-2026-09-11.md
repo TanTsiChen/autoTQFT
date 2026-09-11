@@ -122,11 +122,34 @@ quality of an autonomous physical interpretation.
 
 ## Delivery qualification
 
-Initial Python coverage passes 86 affected tests, with two additional focused
-research/C recovery controls. Final combined receiving-source Python, DSH,
-ordinary G0/G1 and historical archive checks are pending. The active full-chain
-worktree is independently owned; qualification uses an isolated receiving
-checkout. No push or remote merge is part of this increment.
+The final receiving source is `ecc9eeb2dc9d890dabb53facd2f6129db39d37b3`,
+joining numerical `5958c7dd` with full-chain `24430a65` on the isolated local
+branch `integration/numerical-chain-closure-20260911`. Work key:
+`numerical-chain-receiving-lwwjp23e`.
+
+| Check | Result |
+| --- | --- |
+| Affected Python scientific, archive, context and C tests | 306 passed, 95.246 seconds |
+| TypeScript build and DSH suite | Build and 48 tests passed, 62.272 seconds including build |
+| Ordinary G0/G1 | Passed, 267.298 seconds |
+| Seven original collections, with eigensolvers disabled | Reopened; all 824 files unchanged, 0.446 seconds |
+| Numerical/receiving source comparison | 1,231 paths checked; only three preserved lattice-owner files differ |
+| Final versus memory-qualified implementation | Nine memory-path owners exactly equal |
+
+The first ordinary gate stopped at a local dependency-scaffolding privacy
+finding: an absolute `node_modules` symlink was an untracked file rather than
+an ignored directory. Replacing it with an ignored directory of relative
+third-party links fixed the finding without changing source. The gate then
+passed. No scientific test failure was suppressed. Privacy self-test, source
+lifecycle, task-ledger and documentation-link checks also pass.
+
+The receiving merge preserves current lattice authoring code and the latest
+microscopic, physical-parent and excitation-construction research. Its task
+ledger retains the receiving parent's full history and appends missing
+numerical events through the canonical writer. Final report/task updates do
+not alter qualified executable source. The active full-chain worktree remains
+independently owned at `24430a65`; it has not been switched or overwritten.
+No push or remote merge is part of this increment.
 
 The next scientific task is a useful interacting size/geometry study that
 tests adaptive coverage, cost and conditional scaling together. Broad adaptive

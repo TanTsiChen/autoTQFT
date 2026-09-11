@@ -514,8 +514,8 @@ ordinary route. The numerical role chooses a `plan` after startup and submits
 it with an allocation. Only that experiment's inputs, solver choices and source
 freeze at submission. Subsequent plans can respond to the results. The trusted
 connection records original C job identities, outside the blind input catalogue;
-it is not a scheduler or scientific manager. Legacy receipts still bind one
-explicit batch before inference.
+it is not a scheduler or scientific manager. Historical batch collections
+remain readable; the retired recipe is not an executable continuation path.
 
 A fresh context with the same task and connection restores original submitted
 plans and jobs. Collection checks and retains every producer's complete output,

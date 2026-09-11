@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-10.
+Last state and structural-inventory review: 2026-09-11.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -108,6 +108,16 @@ This establishes scoped applicability and feedback handling, not unseen-target
 generalization or new construction capability. Physical TQFT correspondence
 remains unresolved. All 23 principle versions reopen with their checks, and
 the 645 initial plus 1,279 feedback scientific files remain unchanged.
+The [physical-projection research](docs/reports/lattice-physical-projection-results-2026-09-11.md)
+now closes an actual question, independent mathematical checks and fresh
+reviewed feedback. It derives the unchanged square-ququart family's all-size
+parity projection and extent-dependent vacuum survival. Those counts are not
+physical GSD. A checked counterexample makes invariant-block dynamics an
+explicit spectral-method premise while keeping flux-changing candidates
+eligible. All 25 principle versions reopen with the original failures and
+checks. The Hamiltonian is unchanged; its flux selection, physical gap and
+TQFT correspondence remain unresolved. This is a bounded construction-method
+result, without a new framework, generated-tool adoption or general-yield claim.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

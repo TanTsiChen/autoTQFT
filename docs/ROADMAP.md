@@ -615,9 +615,17 @@ The completed
    and scope checks, and continues it with unresolved physical correspondence.
    All 23 principle versions reopen. An equivalent target was already in the
    archive, so this is applicability/rebinding, not new construction capability
-   or unseen-target generalization. Next seek progress on a concrete unresolved
-   physical mechanism or candidate production under a mathematically different
-   categorical premise. A prior phase proof is not a candidate eligibility rule.
+   or unseen-target generalization. The [physical-projection episode](reports/lattice-physical-projection-results-2026-09-11.md)
+   closes `T-FULLCHAIN-PHYSICAL-MECHANISM`: actual research derives the original
+   family's all-size projection rule; independent checks and fresh feedback
+   retain extent-sensitive vacuum survival and an explicit spectral transfer
+   premise. All 25 principle versions reopen. Physical flux selection, GSD,
+   gap and TQFT correspondence remain open. Next qualify a mathematically
+   different complete categorical input and its physical interpretation, then
+   freeze a prospective construction task using the full reviewed experience.
+   Let the lattice proposer assess method applicability and choose a route;
+   further work on this model should answer a distinct unresolved proposition.
+   A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without
    installing a method merely because one local diagnostic succeeds.

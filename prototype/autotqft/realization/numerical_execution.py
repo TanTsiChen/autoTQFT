@@ -308,6 +308,11 @@ def _backend(job, tmux):
 
 
 def _environment(job, threads, memory_bytes):
+    """Build a child-only environment from the recorded allocation.
+
+    Never mutate the caller's environment or infer this job's grant from it.
+    Pass this mapping at process creation, before numerical libraries load.
+    """
     return {"PATH": os.defpath, "LC_ALL": "C", "PYTHONNOUSERSITE": "1",
             "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1",
             "PYTHONPATH": str(job / "source" / "prototype"),
@@ -418,6 +423,9 @@ class LocalExecution:
         Each stage has an id, an argv beginning with `python`, and the complete
         required_outputs relative to work/. Stages are sequential prerequisites.
         Scientific policy inside a stage remains owned by that numerical driver.
+        Threads are an explicit per-job allocation, or selected from the pool
+        when omitted. Caller thread environment variables do not select it.
+        The frozen allocation supplies each compute process's environment.
         Memory is an estimated peak reservation; wall time is an optional cost
         estimate. Neither is a deadline, process limit or convergence criterion.
         """
@@ -981,8 +989,8 @@ def _drive(root, job_id):
                 _write(job / "state.json", result, replace=True)
 
 
-def first_round_sources(checkout):
-    """The first-round closure excludes category data, lattice proposal and credentials."""
+def numerical_sources(checkout):
+    """The numerical execution closure excludes category data, lattice proposal and credentials."""
     root = Path(checkout)
     paths = ["prototype/autotqft/dshworker.py", "prototype/autotqft/search/programs/__init__.py",
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",

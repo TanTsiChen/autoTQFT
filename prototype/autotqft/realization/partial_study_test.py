@@ -15,6 +15,7 @@ import numpy as np
 from autotqft.dshworker import Worker
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
+from autotqft.realization import numerical_program
 from autotqft.realization import dense_reference as dense, first_round as first
 from autotqft.realization import low_energy as low, numerical_program as numerical
 from autotqft.realization import numerical_jobs as jobs
@@ -89,16 +90,16 @@ class PartialStudyTest(unittest.TestCase):
         policy["low_energy"].update(initial_count=8, max_count=8, native_solver="primme")
         with patch.object(primme_solver, "runtime"), \
              patch.object(low, "compile_hamiltonian", side_effect=AssertionError("Preflight cannot compile")):
-            request = first.method_request(document, policy)
+            request = numerical_program.method_request(document, policy)
             self.assertNotIn("availability", request)
             self.assertEqual(request["native_basis_size"], 48)
             policy["low_energy"]["subspace_max_basis"] = 9
-            request = first.method_request(document, policy)
+            request = numerical_program.method_request(document, policy)
             self.assertEqual(request["availability"], "primme_runtime_or_basis_unavailable")
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_matrix_free(document, **request["solver_options"])
             policy["low_energy"].update(initial_count=33, max_count=33, subspace_max_basis=128)
-            request = first.method_request(document, policy)
+            request = numerical_program.method_request(document, policy)
             self.assertEqual(request["availability"], "initial_primme_working_allocation_exceeds_dimension")
             with self.assertRaisesRegex(dense.ReferenceUnavailable, "working allocation exceeds"):
                 low.solve_matrix_free(document, **request["solver_options"])
@@ -124,7 +125,7 @@ class PartialStudyTest(unittest.TestCase):
             reopened = reopen_numerical(worker.run_root, session.document)
             numerical.validate_history(blind_history(reopened, session.document), session.document)
         first = next(iter(session.runs.values()))
-        observed = json.loads(session.resources[first['first_round']['resource']])
+        observed = numerical.read_result(first, lambda ref: None if ref['resource'].endswith('.npz') else json.loads(session.resources[ref['resource']]), session.plans[first['plan']][0])['first_round']
         self.assertEqual(observed['spectrum']['interval_count_evidence']['method'], pauli_block_counts.METHOD)
         assessment = observed['spectrum']['gap_assessment']
         self.assertEqual(assessment['status'], 'assessed')
@@ -165,7 +166,7 @@ class PartialStudyTest(unittest.TestCase):
         self.assertEqual(point["evidence"]["subspace_status"], "empirically_stable")
         self.assertEqual(point["evidence"]["exterior_status"], "missing_exterior_level")
         self.assertFalse(point["probe_allocation"])
-        observations = json.loads(session.resources[session.runs["p0001"]["first_round"]["resource"]])
+        observations = numerical.read_result(session.runs["p0001"], lambda ref: None if ref["resource"].endswith(".npz") else json.loads(session.resources[ref["resource"]]), session.plans["p0001"][0])["first_round"]
         self.assertFalse(observations["spectrum"]["lowest_indices_checked"])
         with patch.object(low, "lobpcg", side_effect=AssertionError("history must not solve")):
             reopened = reopen_numerical(worker.run_root, session.document)
@@ -192,7 +193,7 @@ class PartialStudyTest(unittest.TestCase):
         reopened = reopen_numerical(worker.run_root, session.document)
         self.assertIn(result["low_energy_archive"]["resource"], reopened["files"])
         numerical.validate_history(blind_history(reopened, session.document), session.document)
-        partial = json.loads(session.resources[result["first_round"]["resource"]])["spectrum"]
+        partial = json.loads(session.resources[result["prefixes"]["resource"]])
         self.assertEqual(partial["coverage"], "unresolved")
         self.assertFalse(partial["lowest_indices_checked"])
         self.assertTrue(partial["candidate_q"])
@@ -336,23 +337,23 @@ class PartialStudyTest(unittest.TestCase):
                  "references": {}}
         target = deepcopy(session.document)
         target["instance"]["shape"] = [3, 1]
-        allocation = first.method_request(target, POLICY, [pilot])
+        allocation = numerical_program.method_request(target, POLICY, [pilot])
         self.assertEqual(allocation["incompatible_pilots"], 1)
         self.assertEqual(allocation["pilot_allocation"]["reason"], "no_compatible_complete_pilot")
         target["instance"]["shape"] = [4, 1]
         horizon_policy = deepcopy(POLICY)
         horizon_policy["low_energy"]["minimum_count"] = 2
-        horizon = first.method_request(target, horizon_policy, [pilot])
+        horizon = numerical_program.method_request(target, horizon_policy, [pilot])
         self.assertEqual(horizon["configured_minimum_count"], 2)
         self.assertEqual(horizon["solver_options"]["minimum_count"], horizon["solver_options"]["initial_count"])
         self.assertGreater(horizon["solver_options"]["minimum_count"], 2)
         policy = deepcopy(POLICY)
         policy["low_energy"].update(initial_count=1, max_count=1)
-        allocation = first.method_request(target, policy, [pilot])
+        allocation = numerical_program.method_request(target, policy, [pilot])
         self.assertEqual(allocation["availability"], "pilot_window_exceeds_allocation")
         self.assertGreater(allocation["pilot_allocation"]["desired_count"], 1)
         pilot["summary"]["energies"] = [0.0] * pilot["summary"]["dimension"]
-        allocation = first.method_request(target, POLICY, [pilot])
+        allocation = numerical_program.method_request(target, POLICY, [pilot])
         self.assertEqual(allocation["availability"], "pilot_has_no_isolated_prefix")
         self.assertIsNone(allocation["pilot_allocation"]["desired_count"])
 
@@ -385,7 +386,7 @@ class PartialStudyTest(unittest.TestCase):
             if item["quantity"] in ("S", "T_or_modular_word"):
                 self.assertIn("covered_candidate_subspace", item["missing"])
         result = worker.numerical_session.runs["p0001"]
-        observations = json.loads(worker.numerical_session.resources[result["first_round"]["resource"]])
+        observations = numerical.read_result(result, lambda ref: None if ref["resource"].endswith(".npz") else json.loads(worker.numerical_session.resources[ref["resource"]]), worker.numerical_session.plans[result["plan"]][0])["first_round"]
         self.assertEqual(observations["spectrum"]["prefix_basis"], "empirical_block_stability_only")
         self.assertTrue(any(r["probe_allocation"] for r in observations["spectrum"]["prefixes"]))
         self.assertNotEqual(observations["local"]["status"], "deferred_no_isolated_prefix")

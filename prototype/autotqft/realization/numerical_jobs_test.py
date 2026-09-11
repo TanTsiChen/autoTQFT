@@ -503,5 +503,125 @@ class JobsTest(unittest.TestCase):
             self.finish(worker)
 
 
+class DirectJobsTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.pool = execution.LocalExecution.create(self.root / "pool", threads=4, memory_bytes=1024*MIB)
+        source = self.root / "source.json"
+        source.write_bytes(numerical.encoded(two_spins()))
+        self.task, self.receipt = self.root / "task", self.root / "connection.json"
+        policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 4, "quality_tolerance": 1e-9,
+                  "memory_bytes": 512*MIB}
+        numerical.prepare_task(source, self.task, policy)
+        connected = jobs.prepare(self.task, self.pool.root, self.receipt, threads=2, memory_bytes=512*MIB)
+        self.assertEqual(connected["status"], "research_execution_connected")
+        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
+        self.worker = self.new_worker("first")
+
+    def tearDown(self):
+        import uuid
+        for item in json.loads(self.receipt.read_bytes())["jobs"].values():
+            view = self.pool.reconcile(item["job"])
+            if view["reservation_held"]:
+                self.pool.control(item["job"], control_id=uuid.uuid4().hex, action="cancel",
+                                  expected_request=item["request"], observed_at=view["last_observation"]["observed_at"])
+                wait_for(lambda: not self.pool.reconcile(item["job"])["reservation_held"])
+
+    def new_worker(self, name):
+        return Worker(self.root / name, "numerical-study", numerical_task=self.task, numerical_execution=self.receipt)
+
+    def call(self, name, **args):
+        result = self.worker.dispatch("numerical-study."+name, args)
+        self.worker.checkpoint()
+        return result
+
+    def complete(self, plan):
+        def done():
+            view = self.call("inspect", plan=plan)
+            return view if view["last_observation"]["state"] in execution.TERMINAL and not view["reservation_held"] else None
+        wait_for(done)
+        return self.call("collect", plan=plan)
+
+    def test_two_selected_jobs_reconnect_reuse_states_and_keep_original_bindings(self):
+        identities = {}
+        for shape in ([1, 2], [1, 1]):
+            plan = self.call("plan", shape=shape, reason="Independent physical instance.")
+            view = self.call("submit", plan=plan["plan"], memory_bytes=256*MIB)
+            identities[plan["plan"]] = (view["job"], view["request"])
+            self.assertEqual(view["allocation"]["threads"], 2)
+        self.worker = self.new_worker("reconnected")
+        for plan, identity in identities.items():
+            view = self.call("submit", plan=plan)
+            self.assertEqual((view["job"], view["request"]), identity)
+            self.assertEqual(self.complete(plan)["status"], "computed")
+        from autotqft.realization import dense_reference
+        with patch.object(dense_reference, "solve", side_effect=AssertionError("No replacement solve")):
+            measured = self.call("measure", plan="p0001", kind="local", qs=[1, 2], factor_indices=[0], pairs=[],
+                                 memory_bytes=512*MIB, reason="Reuse a collected frame on selected support.")
+        self.assertEqual(measured["status"], "computed")
+        self.call("compare_sizes", plans=list(identities), qs=[1, 2], reason="Declared finite family.")
+        self.call("analyze", observations="Actual collected experiments.", limitations="No bulk inference.", next_questions="Further sizes.")
+        session = self.worker.numerical_session
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        numerical.validate_history(blind_history(reopened, session.document), session.document)
+        self.assertEqual(len(reopened["jobs"]), 2)
+        self.assertEqual(len(reopened["measurements"]), 1)
+        # Deliberately corrupt only this disposable collection; original C data stay intact.
+        path = session.root / "executions/p0001/execution-request.json"
+        request = json.loads(path.read_bytes()); request["threads"] = 99
+        path.write_bytes(numerical.encoded(request))
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+            reopen_numerical(self.worker.run_root, session.document)
+        for job, _ in identities.values():
+            self.pool.collect(job)
+
+    def test_cancelled_prepared_experiment_is_retained_and_does_not_end_research(self):
+        plan = self.call("plan", reason="Exercise an explicit operational nonresult.")
+        with patch.object(execution.LocalExecution, "submit", return_value={}):
+            view = self.call("submit", plan=plan["plan"])
+        self.call("control", plan=plan["plan"], action="cancel", observed_at=view["last_observation"]["observed_at"])
+        self.assertEqual(self.complete(plan["plan"])["status"], "unavailable")
+        next_plan = self.call("plan", shape=[1, 2], reason="A subsequent independent experiment.")
+        self.call("submit", plan=next_plan["plan"])
+        self.assertEqual(self.complete(next_plan["plan"])["status"], "computed")
+        self.call("analyze", observations="An explicit cancellation and a computed follow-up.", limitations="Cancellation is not physics.", next_questions="Continue numerical research.")
+        reopened = reopen_numerical(self.worker.run_root, self.worker.numerical_session.document)
+        self.assertEqual([r["status"] for r in reopened["attempts"]], ["unavailable", "computed"])
+        numerical.validate_history(blind_history(reopened, self.worker.numerical_session.document), self.worker.numerical_session.document)
+        for raw in reopened["files"].values():
+            self.assertNotIn(str(self.pool.root).encode(), raw)
+
+    def test_lost_preparation_acknowledgement_recovers_one_original_job(self):
+        reason = "One exact experiment with a lost preparation acknowledgement."
+        self.call("plan", reason=reason)
+        with patch.object(execution.LocalExecution, "submit", return_value={}):
+            original = self.call("submit", plan="p0001")
+        # Fault after C preparation but before the connection records its reply.
+        config = json.loads(self.receipt.read_bytes())
+        config["jobs"] = {}
+        self.receipt.write_bytes(numerical.encoded(config))
+        self.worker = self.new_worker("lost-ack")
+        self.call("plan", reason=reason)
+        recovered = self.call("submit", plan="p0001")
+        self.assertEqual((recovered["job"], recovered["request"]), (original["job"], original["request"]))
+        self.assertEqual(self.complete("p0001")["status"], "computed")
+        self.assertEqual([p.name for p in (self.pool.root / "jobs").iterdir()], [original["job"]])
+
+    def test_pending_jobs_and_direct_runs_share_the_experiment_budget(self):
+        for _ in range(3):
+            plan = self.call("plan", reason="A prepared independent control.")
+            with patch.object(execution.LocalExecution, "submit", return_value={}):
+                self.call("submit", plan=plan["plan"])
+        self.call("plan", reason="The fourth, bounded control.")
+        self.assertEqual(self.call("run", plan="p0004")["status"], "computed")
+        self.call("plan", reason="A request beyond the allocated experiment count.")
+        with self.assertRaises(WorkerRefused):
+            self.call("run", plan="p0005")
+        with self.assertRaises(WorkerRefused):
+            self.call("submit", plan="p0005")
+
+
 if __name__ == "__main__":
     unittest.main()

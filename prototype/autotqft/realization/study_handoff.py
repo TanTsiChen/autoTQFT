@@ -106,11 +106,67 @@ def reopen_proposal(run, revision, category_root):
             "record": record, "origin": origin, "research": research}
 
 
+def reopen_plan_jobs(root, ledger, plans, physical, files):
+    """Join each collected experiment to its original complete C output."""
+    from autotqft.realization.numerical_program import encoded
+    owners = {}
+    for key, job in ledger.get("jobs", {}).items():
+        if key not in plans or not job.get("collection") or job.get("source", {}).get("resource") != "jobs/" + key + ".json":
+            raise ValueError("Every submitted experiment must have its retained terminal collection.")
+        raw = read_file(root, job["source"]["resource"], job["source"])
+        files[job["source"]["resource"]] = raw
+        provenance = json.loads(raw)
+        source = root / "executions" / key
+        result = json.loads(read_file(source, "execution-result.json", provenance["execution_result_binding"]))
+        request = json.loads(read_file(source, "execution-request.json", provenance["execution_request_binding"]))
+        if (job["request"] != provenance["execution_request_binding"] or job["request"] != result["request"] or
+                job["collection"] != provenance["execution_result_binding"] or job["state"] != result["state"] or
+                request["job"] != job["job"]):
+            raise ValueError("A numerical experiment changed its execution identity or outcome.")
+        plan = plans[key]
+        document = json.loads(read_file(root, plan["model"]["resource"], plan["model"]))
+        expected_inputs = {"task/" + name: ref for name, ref in ledger["input_bindings"].items()}
+        expected_inputs["experiment.json"] = binding(encoded({"document": document, "request": plan}))
+        if {name.removeprefix("input/"): ref for name, ref in request["files"].items() if name.startswith("input/")} != expected_inputs:
+            raise ValueError("The job's original request differs from this experiment or research input.")
+        succeeded = result["state"] == "SUCCEEDED"
+        output_root = source if succeeded else source / "work"
+        for name, ref in result["outputs"].items():
+            if succeeded and not name.startswith("study/"):
+                raise ValueError("Unexpected successful numerical output.")
+            read_file(output_root, name.removeprefix("study/") if succeeded else name, ref, check_only=True)
+        retained = set()
+        for path in output_root.rglob("*"):
+            if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                raise ValueError("A collected experiment contains linked or special output.")
+            name = path.relative_to(output_root).as_posix()
+            if path.is_file() and (not succeeded or name not in {"execution-result.json", "execution-request.json"}):
+                retained.add("study/" + name if succeeded else name)
+        if retained != set(result["outputs"]):
+            raise ValueError("A collected experiment lost or added original outputs.")
+        record = next((r for r in ledger["runs"] if r["plan"] == key), None)
+        if succeeded:
+            reopened = reopen_numerical(source, physical, stage="computation")
+            original = json.loads(read_file(source, "worker/ledger.json"))["numerical_study"]
+            if (provenance["ledger_binding"] != reopened["ledger_binding"] or
+                    provenance["completion_binding"] != reopened["computation"] or
+                    original["input_bindings"] != ledger["input_bindings"] or
+                    original["runs"] != [record] or len(original["plans"]) != 1 or
+                    json.loads(reopened["files"][original["plans"][0]["resource"]]) != plan):
+                raise ValueError("The analysis changed an original experiment or its attempt accounting.")
+            owners[key] = source / "numerical"
+        elif (record is None or record.get("arrays") is not None or record["status"] != "unavailable" or
+              record["reason"] != "execution_" + result["state"].lower()):
+            raise ValueError("An operational nonresult acquired numerical evidence.")
+    return owners
+
+
 def reopen_numerical(run, physical, *, stage="analysis"):
     """Reopen a frozen computation or analysis; comparison requires analysis.
 
     A collected computation keeps its original producer ledger and all bytes.
-    A later blind analysis refers to those same attempts, not new measurements.
+    A later blind analysis retains those attempts and binds any separately
+    requested observations.
     """
     if stage not in {"analysis", "computation"}:
         raise ValueError("Unknown numerical reopening stage.")
@@ -124,6 +180,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         raise ValueError("A separately frozen computation is required.")
     files, raw_arrays = {}, []
     source = None
+    job_roots = {}
     data_root = root
     source_ref = ledger.get("source_computation")
     if source_ref is not None:
@@ -180,7 +237,9 @@ def reopen_numerical(run, physical, *, stage="analysis"):
 
     def read(ref):
         name = ref["resource"]
-        owner = root if name in {"analysis.json", "first-round.json"} else data_root
+        owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "jobs/")) else data_root
+        if name.startswith("runs/"):
+            owner = job_roots.get(name.split("/")[1], owner)
         if name.endswith(".npz"):
             read_file(owner, name, ref, check_only=True)
             raw_arrays.append(deepcopy(ref))
@@ -237,6 +296,10 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             raise ValueError("A numerical plan changed its policy binding.")
         plans[key] = request
         planned_models[key] = model
+    if ledger.get("jobs"):
+        if source is not None or stage != "analysis" or analysis.get("jobs") != ledger["jobs"]:
+            raise ValueError("Submitted experiment accounting differs from the frozen analysis.")
+        job_roots.update(reopen_plan_jobs(root, ledger, plans, physical, files))
     refs, attempts = [], []
     for entry in ledger["runs"]:
         ref = {k: entry[k] for k in ("resource", "sha256", "byte_count")}
@@ -258,8 +321,15 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             raise ValueError("Computed first-round observations or their failure record are missing.")
     if (stage == "analysis" and not refs) or analysis["runs"] != refs:
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
+    from autotqft.realization.numerical_program import read_derived
+    read_derived(analysis, ledger, read, ledger["input_bindings"])
+    for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses")):
+        path = root / directory
+        present = {directory + "/" + p.name for p in path.iterdir()} if path.exists() else set()
+        if present != {ref["resource"] for ref in ledger.get(field, [])}:
+            raise ValueError("A requested numerical observation or analysis is missing from its accounting.")
     runs_root = data_root / "runs"
-    recorded_directories = {p.name for p in runs_root.iterdir() if p.is_dir()} if runs_root.exists() else set()
+    recorded_directories = ({p.name for p in runs_root.iterdir() if p.is_dir()} if runs_root.exists() else set()) | set(job_roots)
     if recorded_directories != set(attempts):
         raise ValueError("A numerical attempt directory is missing from the frozen accounting.")
     return {"files": files, "raw_arrays": raw_arrays, "ledger_binding": binding(ledger_raw),
@@ -268,6 +338,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             "request_errors": (source["request_errors"] if source else []) +
                 [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             **({"computation": ledger["computation"]} if stage == "computation" else {}),
+            **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "jobs") if key in ledger},
             **({"source_computation": source_ref} if source_ref else {})}
 
 
@@ -557,6 +628,9 @@ def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
         raise ValueError("Comparison changed numerical plan accounting.")
     if index["numerical"].get("source_computation") != numerical.get("source_computation"):
         raise ValueError("Comparison changed original computation provenance.")
+    for key in ("measurements", "size_analyses", "jobs"):
+        if index["numerical"].get(key) != numerical.get(key):
+            raise ValueError("Comparison changed separately requested numerical evidence.")
     if set(index["numerical_resources"]) != set(numerical["files"]):
         raise ValueError("Comparison omitted or added numerical resources.")
     for name, raw in numerical["files"].items():

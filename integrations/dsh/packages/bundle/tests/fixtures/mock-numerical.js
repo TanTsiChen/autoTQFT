@@ -13,12 +13,38 @@ class NumericalMock extends LlmAdapter {
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
     const firstRound = values.some(v => v.policy?.first_round)
+    const direct = values.find(v => v.persistent_experiments)
     const history = values.find(v => Array.isArray(v.history))?.history ?? []
     if (this.step === 1) {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (firstRound && this.step > 0) {
+    if (direct && this.step > 0) {
+      const resumed = Object.keys(direct.jobs).length > 0
+      const last = values.at(-1)
+      if (!resumed) {
+        if (this.step === 1) call('plan', { shape: [1, 2], method: 'dense', reason: 'Select an experiment after reading the physical task.' })
+        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: 256 * 1024 ** 2 })
+        // The host ends; the accepted compute job has no model dependency.
+      } else switch (this.step) {
+        case 1: call('collect', { plan: 'p0001' }); break
+        case 2:
+          if (!last?.computation_collected) throw new Error('The original experiment must be collected first')
+          call('measure', { plan: 'p0001', kind: 'local', qs: [1, 2], factor_indices: [0], pairs: [], memory_bytes: 256 * 1024 ** 2, reason: 'Measure selected returned prefixes without diagonalizing again.' }); break
+        case 3:
+          if (last?.status !== 'computed') throw new Error('Expected retained-state measurements')
+          call('read', { resource: last.resource, characters: 200000 }); break
+        case 4: call('plan', { shape: [1, 1], method: 'dense', reason: 'A separate small-size control chosen after inspecting the first result.' }); break
+        case 5: call('run', { plan: 'p0002' }); break
+        case 6: call('compare_sizes', { plans: ['p0001', 'p0002'], qs: [1, 2],
+          finite_size: { coordinates: [{ shape: [1, 2], length: { rational: [2, 1] } }, { shape: [1, 1], length: 1 }],
+            models: [{ id: 'constant-control', powers: [], remainder_amplitude: 0, remainder_power: 1 }], minimum_points: 2, drop_smallest: [0] },
+          reason: 'Exercise explicit conditional assumptions on two finite sizes; no thermodynamic claim.' }); break
+        case 7: call('analyze', { observations: 'Two finite spectra, selected retained-state observations and their size comparison are retained.', limitations: 'No complete ground-manifold or phase identification from these controls.', next_questions: 'Further physically motivated sizes and supports.' }); break
+        case 8: call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' }); break
+      }
+      this.step++
+    } else if (firstRound && this.step > 0) {
       const last = values.at(-1)
       if (this.frozenProbe) {
         // The deliberately late plan has already been refused.

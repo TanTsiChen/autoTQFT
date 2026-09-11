@@ -202,5 +202,108 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertFalse(rows[-1]["exterior_covered"])
 
 
+class DirectExperimentTest(unittest.TestCase):
+    def setUp(self):
+        from autotqft.realization.ed_size_controls import translated_chain
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root / "source.json"
+        self.source.write_bytes(numerical.encoded(translated_chain("fermion_massive", 3)))
+        self.policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 5,
+                       "quality_tolerance": 1e-9, "memory_bytes": 2**30}
+        numerical.prepare_task(self.source, self.root / "task", self.policy)
+        self.worker = Worker(self.root / "run", "numerical-study", numerical_task=self.root / "task")
+
+    def call(self, verb, **params):
+        result = self.worker.dispatch("numerical-study." + verb, params)
+        self.worker.checkpoint()
+        return result
+
+    def finite(self, size):
+        plan = self.call("plan", shape=[size], reason="Compare an independently selected finite instance.")
+        return self.call("run", plan=plan["plan"])
+
+    def test_independent_supports_match_analytic_fermion_observations_without_solving(self):
+        import hashlib
+        import math
+        from autotqft.realization import low_energy
+        result = self.finite(3)
+        session = self.worker.numerical_session
+        archive = session.root / result["arrays"]["resource"]
+        before = hashlib.sha256(archive.read_bytes()).hexdigest()
+        with patch.object(dense, "solve", side_effect=AssertionError("No repeated ED")), \
+             patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No repeated ED")):
+            local = self.call("measure", plan=result["plan"], kind="local", qs=[1, 2, 3],
+                              factor_indices=[0], pairs=[[0, 2]], memory_bytes=2**30,
+                              reason="Selected physical projections and correlations, including a broad prefix.")
+            entropy = self.call("measure", plan=result["plan"], kind="entanglement", qs=[1, 2],
+                                regions=[[0]], memory_bytes=2**30, reason="One declared physical cut.")
+        self.assertEqual(local["status"], "computed")
+        values = json.loads(session.resources[local["resource"]])
+        q2 = values["result"]["manifolds"][1]
+        self.assertEqual({row["factor_index"] for row in q2["onsite"]}, {0})
+        projector = next(row for row in q2["onsite"] if row["operator_index"] == 0)
+        self.assertAlmostEqual(projector["mean_over_subspace"], .875, places=11)
+        self.assertAlmostEqual(projector["scalar_deviation_norm"], .125, places=11)
+        pair = next(row for row in q2["connected_correlations"] if row["operator_indices"] == [1, 1])
+        self.assertAlmostEqual(pair["connected"], -1/64, places=11)
+        states = json.loads(session.resources[entropy["resource"]])["result"]["regions"][0]["states"]
+        self.assertAlmostEqual(states[0]["entropy_nats"], 0, places=11)
+        self.assertAlmostEqual(states[1]["entropy_nats"], -.25*math.log(.25)-.75*math.log(.75), places=11)
+        self.assertEqual(before, hashlib.sha256(archive.read_bytes()).hexdigest())
+        self.call("analyze", observations="Actual finite observations.", limitations="No phase inference.", next_questions="Further sizes.")
+        from autotqft.realization.study_handoff import reopen_numerical
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened["measurements"]), 2)
+        (session.root / "measurements/m9999.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "accounting"):
+            reopen_numerical(self.worker.run_root, session.document)
+
+    def test_failed_experiment_does_not_stop_a_later_partial_experiment(self):
+        from autotqft.realization.ed_size_controls import open_chain_spectrum
+        import contextlib
+        import io
+        from autotqft.realization import low_energy
+        plan = self.call("plan", shape=[3], reason="Retain a failed attempt.")
+        stderr = io.StringIO()
+        with patch.object(dense, "solve", side_effect=RuntimeError("private numerical cause")), contextlib.redirect_stderr(stderr):
+            failed = self.call("run", plan=plan["plan"])
+        self.assertEqual(failed["status"], "implementation_failure")
+        self.assertIn("RuntimeError: private numerical cause", stderr.getvalue())
+        self.assertNotIn("private numerical cause", json.dumps(failed))
+        options = {"dense_pilot_max_dimension": 1, "initial_count": 2, "max_count": 4,
+                   "memory_bytes": 2**30, "max_iterations": 80, "count_max_sectors": 0}
+        plan = self.call("plan", shape=[6], method="matrix_free", low_energy=options,
+                         reason="An independent larger finite experiment with an explicit partial method.")
+        result = self.call("run", plan=plan["plan"])
+        self.assertEqual(result["status"], "computed")
+        summary = json.loads(self.worker.numerical_session.resources[result["summary"]["resource"]])
+        expected = open_chain_spectrum("fermion_massive", 6)[:len(summary["energies"])]
+        np.testing.assert_allclose(summary["energies"], expected, atol=1e-8, rtol=0)
+        self.assertEqual(summary["quality"]["coverage"], "unresolved")
+        with patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("Reopening must not solve")):
+            observed = self.call("measure", plan=plan["plan"], kind="local", qs=[1], factor_indices=[0], pairs=[],
+                                 memory_bytes=2**30, reason="Measure the returned frame with explicit uncertainty.")
+        self.assertEqual(observed["status"], "computed")
+        self.assertIsNone(json.loads(self.worker.numerical_session.resources[observed["resource"]])["spectral_evidence"]["ground_state_degeneracy"])
+
+    def test_fitting_is_explicit_and_inspection_never_repeats_it(self):
+        from autotqft.realization import finite_size
+        plans = [self.finite(size)["plan"] for size in (4, 2, 3)]
+        assumptions = {"coordinates": [{"shape": [size], "length": size+1} for size in (4, 2, 3)],
+                       "models": [{"id": "declared", "powers": [], "remainder_amplitude": 10, "remainder_power": 1}],
+                       "drop_smallest": [0], "minimum_points": 2}
+        with patch.object(finite_size, "assess", wraps=finite_size.assess) as assess:
+            result = self.call("compare_sizes", plans=plans, qs=[1, 2], finite_size=assumptions,
+                               reason="An explicit conditional analysis, not an assumed scaling law.")
+            self.assertEqual(assess.call_count, 1)
+            self.call("guide")
+            self.call("guide")
+            self.call("analyze", observations="Declared conditional size analysis.", limitations="The asymptotic model remains an assumption.", next_questions="Test another model.")
+            self.assertEqual(assess.call_count, 1)
+        self.assertEqual(result["scaling_assessment"], "conditional_on_declared_models_and_geometry")
+
+
 if __name__ == "__main__":
     unittest.main()

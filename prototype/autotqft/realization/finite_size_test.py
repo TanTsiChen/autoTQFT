@@ -8,6 +8,8 @@ import unittest
 import numpy as np
 from scipy.optimize import linprog
 
+from autotqft.realization import finite_size
+from autotqft.realization import spectral_window
 from autotqft.realization import finite_size as fs
 
 
@@ -158,9 +160,9 @@ class FiniteSizeTests(unittest.TestCase):
                         'intervals': [{'count': 2, 'outside_lower_bound': {'rational': [2, 1]}}]}},
                 'costs': {'operator': {'conversion_operator_norm_error_estimate': 0.}}}
             attempts.append({'plan': str(length), 'shape': [length], 'status': 'computed',
-                             'size_role': 'spectrum', 'screen': first_round.screen(summary, first_round.DEFAULT)})
+                             'size_role': 'spectrum', 'screen': spectral_window.screen(summary, first_round.DEFAULT)})
             schedule.append({'instance': {'shape': [length]}, 'size_role': 'spectrum', 'availability': 'ready'})
-        retained = first_round.size_comparison(attempts, schedule)
+        retained = finite_size.size_comparison(attempts, schedule)
         before = deepcopy(retained)
         result = fs.assess(retained, coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)],
                            models=[model(powers=(1,))])
@@ -181,7 +183,7 @@ class FiniteSizeTests(unittest.TestCase):
                 'quality': {'status': 'passed_finite_matrix_checks',
                             'ordered_energy_error_estimate': 1e-10,
                             'coverage': 'complete_unreduced_finite_product_space'}}
-            screen = first_round.screen(summary, first_round.DEFAULT)
+            screen = spectral_window.screen(summary, first_round.DEFAULT)
             # A completed pre-adapter report keeps its original bytes. The
             # fitter must not reconstruct missing assurance from adjacent gaps.
             for row in screen['prefixes']:
@@ -189,7 +191,7 @@ class FiniteSizeTests(unittest.TestCase):
             attempts.append({'plan': str(length), 'shape': [length], 'status': 'computed',
                              'size_role': 'spectrum', 'screen': screen})
             schedule.append({'instance': {'shape': [length]}, 'size_role': 'spectrum', 'availability': 'ready'})
-        result = fs.assess(first_round.size_comparison(attempts, schedule),
+        result = fs.assess(finite_size.size_comparison(attempts, schedule),
                           coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)], models=[model()])
         self.assertTrue(result['series'])
         self.assertTrue(all(s['status'] == 'unresolved_model_range_or_coverage' for s in result['series']))

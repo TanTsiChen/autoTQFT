@@ -985,15 +985,30 @@ numerical input directory.
   --model "$AUTOTQFT_PHYSICAL_MODEL" \
   --output "$AUTOTQFT_WORK/numerical-task-01" \
   --max-dimension <dimension-budget> --max-cells <cell-budget> \
-  --max-runs <run-budget> --quality-tolerance <numerical-tolerance> \
-  --first-round --size-plan "$AUTOTQFT_SIZE_PLAN"
+  --max-runs <run-budget> --quality-tolerance <numerical-tolerance>
+```
 
+This prepares a research context. In the numerical role, `plan` chooses one
+instance and `method` (`auto`, `dense`, `matrix_free`); optional `low_energy`
+sets its solver allocations. `run` executes a bounded plan, or `submit(plan)`
+uses the connected C pool described below. After results arrive, `measure`
+selects returned prefix counts and physical supports/cuts without another
+solve. `compare_sizes` selects distinct comparable plans and optional declared
+scaling assumptions. Read these evidence resources before `analyze` freezes
+all attempts and interpretations. A failed or unresolved experiment does not
+force research to end. The role's skill documents the exact tool arguments.
+
+For an explicitly fixed batch, add `--first-round` and, for scientific sizes,
+`--size-plan "$AUTOTQFT_SIZE_PLAN"` to preparation of a fresh task. That task
+can instead be executed directly:
+
+```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.first_round \
-  --task "$AUTOTQFT_WORK/numerical-task-01" \
+  --task "$AUTOTQFT_WORK/numerical-batch-task-01" \
   --output "$AUTOTQFT_WORK/numerical-first-round-01"
 ```
 
-This executes the [first-round protocol](design/first-round-numerical-protocol.md)
+This optional batch executes the [first-round protocol](design/first-round-numerical-protocol.md)
 without an LLM, DSH CLI or credentials, through the same Python worker used by
 the numerical role. All directories must be fresh. The default version-1
 allocation ratio is 0.1; `--multiplet-ratio-max` changes it before execution.
@@ -1017,8 +1032,9 @@ size counts, `size_coverage` and `scaling_assessment`.
 Ready sizes execute in fixed order with unchanged
 couplings and boundaries. Every preflight refusal remains recorded.
 
-To additionally exercise an agent reading and interpreting the same deterministic
-protocol through DSH, use a separate fresh run root:
+To run the numerical role through DSH, use a separate fresh run root. It
+selects individual experiments for an ordinary task, or follows the explicitly
+selected batch policy:
 
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \
@@ -1045,7 +1061,7 @@ and automatic AGENTS/CLAUDE loading.
 With `first_round` selected, `guide` returns the only next permitted command;
 the worker rejects a changed shape, retuning, premature freezing or execution
 after freezing. The agent may describe the computed results but cannot change
-that schedule. Omitting `--first-round` retains the older manual-study mode;
+that schedule. Omitting `--first-round` enables independent experiment, measurement and size-analysis choices;
 it does not qualify as execution of the initial protocol.
 
 Under `numerical/`, each plan retains its exact instance;
@@ -1085,18 +1101,18 @@ The optional D consumer uses the base environment plus
 local numerical environment. The registered study role and the standalone CLI
 reuse the same partial-spectrum producer; the original archive format is retained.
 
-For a mixed first-round study, add `--low-energy-options "$LOW_ENERGY_POLICY"`
-to the `numerical_program` task-preparation command together with
-`--first-round`. This separate JSON object requires `dense_pilot_max_dimension`,
+Add `--low-energy-options "$LOW_ENERGY_POLICY"` to task preparation for default
+low-energy allocations, or supply `low_energy` to an individual `plan`. Neither
+requires `--first-round`. This object requires `dense_pilot_max_dimension`,
 `initial_count`, `max_count` and `memory_bytes`. Optional fields are
 `max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
 `subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
 `subspace_max_basis`, `count_max_sectors`, `native_solver`, `native_max_matvecs`,
 `preconditioner` and `allow_empirical_observables`.
-The schema and actual defaults are owned by `first_round.LOW_ENERGY_SCHEMA`
+The schema and actual defaults are owned by `numerical_program.LOW_ENERGY_SCHEMA`
 and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
-The root `max_dimension`, `max_cells`, `max_runs` and first-round size plan still
-apply. Solver memory must fit the C job grant. No value enters the lattice
+The root `max_dimension`, `max_cells` and `max_runs` apply; an explicitly
+selected batch additionally follows its size plan. Solver memory must fit the C job grant. No value enters the lattice
 contract or defines a production size ceiling.
 
 Within the pilot dimension the study computes complete spectra; other feasible
@@ -1234,10 +1250,11 @@ For an already reopened compatible size comparison, call
 the [declared model/range boundary](design/first-round-numerical-protocol.md#conditional-extrapolation-across-comparable-sizes).
 It returns a separate conditional assessment; it does not publish a physical
 scaling conclusion or modify the reopened study. For a new study, the optional
-`policy.first_round.finite_size` declaration selects the same method in the
-compute-owned guide. Declare its spectrum shapes and assumptions before
-preparing the task; the frozen report retains both raw series and conditional
-assessment.
+`policy.first_round.finite_size` declaration asks the batch guide to request
+the same explicit `compare_sizes` operation once. Declare batch spectrum shapes
+and assumptions before preparation. Ordinary research instead selects its
+plans and assumptions in `compare_sizes`; both routes freeze raw series and
+the conditional assessment.
 
 For the translated open-chain qualification inputs, use
 `ed_size_controls.translated_chain(family, sites)` with
@@ -1321,8 +1338,8 @@ any original blind history. Use the original physical-only model. Pass
 The original request and preview stay available for inspection; neither is an
 admission token. C performs a fresh resource check on submission.
 
-The task-preparation CLI also accepts optional `--memory-bytes` with
-`--first-round` for an explicitly supplied study memory ceiling. The existing
+The task-preparation CLI also accepts optional `--memory-bytes` for an
+explicitly supplied research memory allocation. The existing
 solver memory must fit it. This adds no physical lattice-contract field,
 portable machine configuration, runtime prediction or automatic scaling fit.
 
@@ -1331,7 +1348,9 @@ portable machine configuration, runtime prediction or automatic scaling fit.
 Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
-The preparer uses the existing physical-only task and its `first_round` policy:
+The preparer connects an ordinary physical-only task to the pool. It creates
+no job until the numerical role selects and submits a plan. For a task with
+explicit `first_round` policy, the same command prepares the declared batch:
 
 ```sh
 # Create this shared pool once, using locally selected positive capacities.
@@ -1355,8 +1374,8 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 
 Export the pool capacity variables for the one-time creation command. Keep
 all values and the receipt outside Git. The receipt contains a local pool path
-and bound job identity; tools receive neither a selectable path nor arbitrary
-stage code. Other roles do not inherit this configuration. The compute driver
+and the submitted job identities (or one pre-prepared batch); tools receive
+neither a selectable path nor arbitrary stage code. Other roles do not inherit this configuration. The compute driver
 receives only its required environment, without provider credentials.
 Memory is the estimated peak reservation, not an RSS kill limit. Optional
 `--wall-seconds` records an estimated elapsed time; omit it when unknown.
@@ -1364,9 +1383,12 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-`guide` selects submit, inspect or collect. A temporarily deferred submission
-stays `PREPARED` without a reservation or terminal result, and `guide` returns
-no next action. It is not queued: end the pending session, then explicitly
+For an ordinary research task, call `submit` with a selected plan and optional
+per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
+with that plan identifier; `inspect` without a plan lists the known jobs and
+resources. For a pre-prepared batch, `guide` selects submit, inspect or collect.
+A temporarily deferred submission stays `PREPARED` without a reservation or
+terminal result; the batch guide returns no next action. It is not queued: end the pending session, then explicitly
 `submit` the same prepared job when resources permit. Reconnection and
 inspection alone never launch it. A request beyond the configured pool is a
 terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.

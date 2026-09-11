@@ -84,6 +84,9 @@ interface WorkerLedger {
     runs: Array<{ plan: string; status: string; resource: string; sha256: string; byte_count: number }>
     analysis: { resource: string; sha256: string; byte_count: number } | null
     execution?: { job: string; request: { sha256: string; byte_count: number }; state: string; collection: { sha256: string; byte_count: number } | null }
+    jobs?: Record<string, unknown>
+    measurements?: Array<{ resource: string; sha256: string; byte_count: number }>
+    size_analyses?: Array<{ resource: string; sha256: string; byte_count: number }>
   }
   proposal_check?: {
     input_binding: { sha256: string; byte_count: number }
@@ -385,6 +388,9 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           runs: workerLedger.numerical_study.runs.map(({ plan, status, resource, sha256, byte_count }) => ({ plan, status, resource, sha256, byte_count })),
           analysis: workerLedger.numerical_study.analysis,
           ...workerLedger.numerical_study.execution === undefined ? {} : { execution: workerLedger.numerical_study.execution },
+          ...workerLedger.numerical_study.jobs === undefined ? {} : { jobs: workerLedger.numerical_study.jobs },
+          ...workerLedger.numerical_study.measurements === undefined ? {} : { measurements: workerLedger.numerical_study.measurements },
+          ...workerLedger.numerical_study.size_analyses === undefined ? {} : { size_analyses: workerLedger.numerical_study.size_analyses },
         },
       },
       ...!checking || workerLedger.proposal_check === undefined ? {} : {

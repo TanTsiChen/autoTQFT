@@ -29,14 +29,13 @@ state/sector coverage, truncation and numerical errors before corresponding
 screening rules are enabled. This does not qualify a DMRG adapter. A selected DMRG
 state or a partial ED spectrum is not a complete spectrum by assertion.
 
-The older/manual study mode currently exposes synchronous dense execution;
-low-energy execution and persistent-job preparation require this fixed-study
-policy in the current adapter. There is no independent role tool for new
-measurements of retained states. These are implementation restrictions,
-examined in the [scientific workflow audit](../reports/numerical-workflow-necessity-audit-2026-09-11.md),
-not requirements of ED or of the observable estimators. An LLM can read the
-first-round results and write a separate interpretation; the worker prevents
-it from changing this round's instances or order.
+The ordinary numerical role chooses individual dense or matrix-free plans,
+submits them to C or runs bounded controls, measures retained states and
+explicitly requests size/FSS analysis. These operations do not require the
+recipe. `first_round` remains an opt-in batch for a declared fixed experiment.
+The [workflow contraction](../reports/numerical-study-tool-decoupling-2026-09-11.md)
+qualifies both routes and preserves historical outputs. The scientific solver,
+error and observable requirements below apply independently of batch selection.
 
 ## Mandatory numerical arithmetic
 
@@ -781,7 +780,7 @@ the threshold reassessment. Old assessments lacking the policy marker retain
 their original coverage scope. This extends usable evidence without selecting
 a manifold by a gap ratio or assuming a representation's expected degeneracy.
 
-The shared `first_round.screen`, compact guide and `size_comparison` carry
+The shared `spectral_window.screen`, compact guide and `finite_size.size_comparison` carry
 these per-prefix records as `gap_assessment`. Returned adjacent Ritz gaps
 remain separately named diagnostics. A supported terminal prefix is included
 in the size series even when no exterior vector was returned and it was not
@@ -846,9 +845,9 @@ For example, a separately justified constant-gap hypothesis can be supplied as:
 This is a bounded product-spin integration example, not a proposed
 two-dimensional scaling family or a default size recommendation. General
 physical hypotheses require their own geometry and remainder justification.
-After the declared computation stops, the shared guide invokes the same
-deterministic assessor and freezes `size_comparison.finite_size_assessment`
-with the raw series. Every requested model/range and all supported prefix
+After the declared computation stops, the batch guide requests one explicit
+`compare_sizes` call. It reuses the stored `size_comparison.finite_size_assessment`
+with the raw series on later guide/freeze calls. Every requested model/range and all supported prefix
 dimensions remain recorded, including missing sizes and allocation refusals.
 Without this optional policy, the guide retains raw series and does not fit.
 Both the study's source binding and C's compute-side source closure include
@@ -1236,7 +1235,8 @@ the next capabilities, not a claim that those observables have been computed.
 
 ## Execution, review and evidence
 
-`guide` returns the only next permissible `plan`, `run` or `analyze` command.
+For an explicitly selected batch, `guide` returns the next permissible `plan`,
+`run`, `compare_sizes` or `analyze` command.
 The worker checks that order independently of the caller. The standalone CLI
 uses the same worker and commands without a model provider. Changed couplings,
 skipped ready baseline instances, premature analysis and post-freeze execution
@@ -1244,8 +1244,11 @@ are refused. A revised numerical policy requires a fresh study.
 
 The session retains compiled rules, all proposed sizes and implementation-file
 bindings in `inputs/first-round.json`. Every computed run binds its spectrum,
-raw arrays, all prefixes and `runs/pXXXX/first-round.json`; the latter contains
-computed observations or their explicit failures/deferrals. The final
+raw arrays, all prefixes and `runs/pXXXX/first-round.json`; the latter references
+the original prefix resource and contains computed observations or their
+explicit failures/deferrals. Historical embedded spectra remain readable.
+An optional scaling assessment is computed once by `compare_sizes` and reused
+by subsequent guide/freeze calls. The final
 `first-round.json` records decisions across sizes and missing prerequisites.
 `analysis.json` binds that report and every actual run. The downstream handoff
 requires these first-round records when selected by policy and checks their

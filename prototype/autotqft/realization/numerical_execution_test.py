@@ -342,30 +342,50 @@ Path('answer').write_text(json.dumps({key:os.environ[key] for key in keys}))
     def test_mixed_job_thread_allocations_share_one_pool(self):
         self.pool = execution.LocalExecution.create(self.root/'mixed-pool', threads=3,
                                                    memory_bytes=1024*MIB)
-        code = """import os,time
+        code = """import json,os,subprocess,sys,time
 from pathlib import Path
-Path('entered').touch()
+keys = ('AUTOTQFT_EXECUTION_THREADS','OMP_NUM_THREADS','OPENBLAS_NUM_THREADS',
+        'MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS','NUMEXPR_NUM_THREADS','BLIS_NUM_THREADS')
+Path('entered').write_text(json.dumps({key:os.environ[key] for key in keys}))
 while not Path('release').exists():
     time.sleep(.05)
-Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
+descendant = subprocess.check_output([sys.executable, '-B', '-c',
+    "import json,os; print(json.dumps({key:os.environ[key] for key in " + repr(keys) + "}))"],
+    text=True, timeout=5)
+Path('answer').write_text(json.dumps({'current':{key:os.environ[key] for key in keys},
+                                     'descendant':json.loads(descendant)}))
 """
-        jobs = [self.prepare(code, threads=threads) for threads in (1, 2)]
-        for job in jobs:
-            self.pool.submit(job)
-        for job in jobs:
-            wait_for(lambda: (self.work(job)/'entered').exists())
-        resources = self.pool.resources()
-        self.assertEqual(resources['reserved']['threads'], 3)
-        self.assertEqual(resources['available']['threads'], 0)
-        overflow = self.prepare(threads=None)
-        self.assertEqual(self.pool.prepared(overflow)['specification']['threads'], 3)
-        self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'PREPARED')
-        for job in jobs:
-            (self.work(job)/'release').touch()
-        for job, threads in zip(jobs, (1, 2)):
-            self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
-            self.assertEqual((self.work(job)/'answer').read_text(), str(threads))
-        self.assertEqual(self.pool.resources()['reserved']['threads'], 0)
+        keys = ('AUTOTQFT_EXECUTION_THREADS', *execution.THREAD_ENV)
+        caller_threads = {key:str(index+7) for index,key in enumerate(keys)}
+        # Conflicting caller values must neither select grants nor be overwritten.
+        with patch.dict(os.environ, caller_threads):
+            jobs = [self.prepare(code, threads=threads) for threads in (1, 2)]
+            for job in jobs:
+                self.pool.submit(job)
+                wait_for(lambda: (self.work(job)/'entered').exists())
+            resources = self.pool.resources()
+            self.assertEqual(resources['reserved']['threads'], 3)
+            self.assertEqual(resources['available']['threads'], 0)
+            overflow = self.prepare(threads=None)
+            self.assertEqual(self.pool.prepared(overflow)['specification']['threads'], 3)
+            self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'PREPARED')
+            self.assertEqual({key:os.environ[key] for key in keys}, caller_threads)
+            for job in jobs:
+                (self.work(job)/'release').touch()
+            for job, threads in zip(jobs, (1, 2)):
+                self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                expected = dict.fromkeys(keys, str(threads))
+                self.assertEqual(self.pool.prepared(job)['specification']['threads'], threads)
+                self.assertEqual(json.loads((self.work(job)/'entered').read_text()), expected)
+                self.assertEqual(json.loads((self.work(job)/'answer').read_text()),
+                                 {'current':expected, 'descendant':expected})
+            self.assertEqual(self.pool.resources()['reserved']['threads'], 0)
+            # A later unrelated invocation still inherits only the caller's values.
+            unrelated = subprocess.check_output([sys.executable, '-B', '-c',
+                "import json,os; print(json.dumps({key:os.environ[key] for key in " + repr(keys) + "}))"],
+                text=True, timeout=5)
+            self.assertEqual(json.loads(unrelated), caller_threads)
+            self.assertEqual({key:os.environ[key] for key in keys}, caller_threads)
 
     def test_failed_cpu_observation_cannot_admit_or_invent_resources(self):
         job = self.prepare()
@@ -828,7 +848,7 @@ Path('checked.json').write_text(json.dumps({'checked_runs':2}))
         stages = [{"id": "study", "argv": ["python", "-B", "-m", "autotqft.realization.first_round", "--task", "../input", "--output", "study"],
                    "required_outputs": ["study/worker/ledger.json", "study/numerical/analysis.json", "study/numerical/first-round.json"]},
                   {"id": "quality_readback", "argv": ["python", "-B", "-c", check], "required_outputs": ["checked.json"]}]
-        request = self.pool.prepare(source_root=REPO, source_paths=execution.first_round_sources(REPO),
+        request = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
                                     inputs={p.name: p.read_bytes() for p in task.iterdir()}, stages=stages,
                                     threads=1, memory_bytes=512 * MIB, wall_seconds=30)
         job = request["job"]
@@ -862,7 +882,7 @@ Path('checked.json').write_text(json.dumps({'checked_runs':2}))
         stages = [{'id': 'study', 'argv': ['python', '-B', '-m', 'autotqft.realization.first_round',
                                          '--task', '../input', '--output', 'study'],
                    'required_outputs': ['study/worker/ledger.json', 'study/numerical/analysis.json']}]
-        job = self.pool.prepare(source_root=REPO, source_paths=execution.first_round_sources(REPO),
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
                                 inputs={p.name: p.read_bytes() for p in task.iterdir()}, stages=stages,
                                 threads=1, memory_bytes=512 * MIB, wall_seconds=30)['job']
         self.jobs.append(job)

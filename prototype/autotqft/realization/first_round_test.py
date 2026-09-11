@@ -16,6 +16,7 @@ import numpy as np
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
+from autotqft.realization import spectral_window
 from autotqft.realization import dense_reference as dense, numerical_program as numerical
 from autotqft.realization import first_round as first
 from autotqft.realization import first_round_observables as obs
@@ -83,38 +84,44 @@ class FirstRoundTest(unittest.TestCase):
                 break
         return json.loads(worker.numerical_session.resources["first-round.json"])
 
+    def test_batch_rules_bind_reused_numerical_owners(self):
+        worker = self.worker()
+        rules = json.loads(worker.numerical_session.resources["inputs/first-round.json"])
+        for name in ("numerical_program.py", "spectral_window.py", "finite_size.py"):
+            self.assertEqual(rules["implementation"][name], numerical.binding((Path(__file__).parent / name).read_bytes()))
+
     def test_all_prefixes_error_margins_and_competing_multiplicities(self):
-        result = first.screen(spectral_summary([0, 0, 0, .002, .02, 1]), first.DEFAULT)
+        result = spectral_window.screen(spectral_summary([0, 0, 0, .002, .02, 1]), first.DEFAULT)
         self.assertEqual([x["q"] for x in result["prefixes"]], list(range(1, 7)))
         self.assertIn(3, result["candidate_q"])
         self.assertNotIn(4, result["candidate_q"])
         self.assertIn(5, result["candidate_q"])
         self.assertEqual(result["prefixes"][-1]["reason"], "missing_exterior_level")
-        result = first.screen(spectral_summary([0, 1e-9, 1, 2], 1e-12), first.DEFAULT)
+        result = spectral_window.screen(spectral_summary([0, 1e-9, 1, 2], 1e-12), first.DEFAULT)
         self.assertIn(1, result["candidate_q"])
         self.assertIn(2, result["candidate_q"])
         self.assertEqual(result["ground_cluster_at_diagnostic_resolution"], 1)
         self.assertIsNone(result["ground_state_degeneracy"])
-        result = first.screen(spectral_summary([0, 1e-9, 1, 2], 1e-8), first.DEFAULT)
+        result = spectral_window.screen(spectral_summary([0, 1e-9, 1, 2], 1e-8), first.DEFAULT)
         self.assertNotIn(1, result["candidate_q"])
 
     def test_spectral_rejection_and_flat_spectrum(self):
         for energies, radius in (([0, -1], 0), ([0, float("nan")], 0), ([0, 1], -1)):
             with self.assertRaises(ValueError):
-                first.screen(spectral_summary(energies, radius), first.DEFAULT)
+                spectral_window.screen(spectral_summary(energies, radius), first.DEFAULT)
         incomplete = spectral_summary([0, 1])
         incomplete["quality"]["coverage"] = "selected_states_only"
         with self.assertRaises(ValueError):
-            first.screen(incomplete, first.DEFAULT)
+            spectral_window.screen(incomplete, first.DEFAULT)
         for limit in (True, 0, 1, float("nan"), float("inf")):
             with self.assertRaises(ValueError):
-                first.screen(spectral_summary([0, 1]), {**first.DEFAULT, "multiplet_ratio_max": limit})
-        self.assertEqual(first.screen(spectral_summary([0, 0, 0]), first.DEFAULT)["candidate_q"], [])
+                spectral_window.screen(spectral_summary([0, 1]), {**first.DEFAULT, "multiplet_ratio_max": limit})
+        self.assertEqual(spectral_window.screen(spectral_summary([0, 0, 0]), first.DEFAULT)["candidate_q"], [])
 
     def test_complete_gap_intervals_preserve_error_scope_without_state_precision_credit(self):
         summary = spectral_summary([0., .001, 1., 2.], error=1e-4)
         before = deepcopy(summary)
-        screened = first.screen(summary, first.DEFAULT)
+        screened = spectral_window.screen(summary, first.DEFAULT)
         gaps = [row["gap_assessment"] for row in screened["prefixes"]]
         self.assertEqual(summary, before)
         self.assertEqual([g["q"] for g in gaps], [1, 2, 3, 4])
@@ -123,9 +130,9 @@ class FirstRoundTest(unittest.TestCase):
         self.assertAlmostEqual(gaps[1]["gap_interval_estimate"][0], .9988)
         self.assertAlmostEqual(gaps[1]["gap_interval_estimate"][1], .9992)
         self.assertIsNone(gaps[-1]["gap_interval_estimate"])
-        unresolved = first.screen(spectral_summary([0., 1e-9, 1.], error=1e-8), first.DEFAULT)
+        unresolved = spectral_window.screen(spectral_summary([0., 1e-9, 1.], error=1e-8), first.DEFAULT)
         self.assertEqual(unresolved["prefixes"][0]["gap_assessment"]["gap_lower_estimate"], 0.)
-        shifted = first.screen(spectral_summary([2.**40, 2.**40+1.]), first.DEFAULT)
+        shifted = spectral_window.screen(spectral_summary([2.**40, 2.**40+1.]), first.DEFAULT)
         self.assertGreater(shifted["prefixes"][0]["gap_assessment"]["subtraction_roundoff_allowance"], 0.)
 
     def test_dense_and_partial_gaps_share_a_declared_conditional_series(self):
@@ -135,19 +142,19 @@ class FirstRoundTest(unittest.TestCase):
             summary = (spectral_summary(energies, error=1e-9) if length % 2 == 0 else
                        counted_summary(energies, 2, [2, 1]))
             attempts.append({"plan": str(length), "shape": [length], "status": "computed",
-                "size_role": "spectrum", "screen": first.screen(summary, first.DEFAULT)})
+                "size_role": "spectrum", "screen": spectral_window.screen(summary, first.DEFAULT)})
             schedule.append({"instance": {"shape": [length]}, "size_role": "spectrum", "availability": "ready"})
         before = deepcopy(attempts)
         assumptions = {"coordinates": [{"shape": [l], "length": l} for l in range(4, 10)],
             "models": [{"id": "declared", "powers": [1], "remainder_amplitude": 0, "remainder_power": 2}]}
-        result = first.size_comparison(attempts, schedule, finite_size=assumptions)
+        result = finite_size.size_comparison(attempts, schedule, finite_size=assumptions)
         self.assertEqual(attempts, before)
         q1 = next(s for s in result["finite_size_assessment"]["series"] if s["q"] == 1)
         self.assertEqual(q1["status"], "positive_within_declared_checks")
         self.assertTrue(all(p["status"] == "usable_finite_estimate" for p in q1["points"]))
         self.assertIsNone(result["bulk_gap"])
         self.assertIsNone(result["finite_size_assessment"]["selected_q"])
-        cut = first.size_comparison(attempts, schedule, finite_size={**assumptions, "max_vertices": 0})
+        cut = finite_size.size_comparison(attempts, schedule, finite_size={**assumptions, "max_vertices": 0})
         self.assertTrue(all(s["status"] == "unresolved_model_range_or_coverage"
                             for s in cut["finite_size_assessment"]["series"]))
         self.assertTrue(any(f["status"] == "resource_limit" for s in cut["finite_size_assessment"]["series"] for f in s["fits"]))
@@ -213,7 +220,7 @@ class FirstRoundTest(unittest.TestCase):
     def test_counted_terminal_band_keeps_one_sided_gap_without_allocating_probes(self):
         summary = counted_summary([0., .001, .002], 3, [1, 2])
         original = deepcopy(summary)
-        screen = first.screen(summary, first.DEFAULT, allow_empirical=True)
+        screen = spectral_window.screen(summary, first.DEFAULT, allow_empirical=True)
         terminal = screen["prefixes"][-1]
         gap = terminal["gap_assessment"]
         self.assertEqual(summary, original)
@@ -228,7 +235,7 @@ class FirstRoundTest(unittest.TestCase):
         attempts = [{"plan": "p0001", "shape": [2, 2], "status": "computed",
                      "size_role": "spectrum", "screen": screen}]
         schedule = [{"instance": {"shape": [2, 2]}, "size_role": "spectrum", "availability": "ready"}]
-        series = first.size_comparison(attempts, schedule)
+        series = finite_size.size_comparison(attempts, schedule)
         point = next(row for row in series["series"] if row["q"] == 3)["points"][0]
         self.assertFalse(point["candidate_at_this_size"])
         self.assertEqual(point["gap_assessment"], gap)
@@ -236,7 +243,7 @@ class FirstRoundTest(unittest.TestCase):
 
     def test_counted_band_does_not_qualify_interior_vectors_or_returned_gap(self):
         summary = counted_summary([0., 0., 1e-7, 1e-7, 1.], 4, [3, 4])
-        screen = first.screen(summary, first.DEFAULT, allow_empirical=True)
+        screen = spectral_window.screen(summary, first.DEFAULT, allow_empirical=True)
         interior = screen["prefixes"][1]
         self.assertTrue(interior["gap_assessment"]["spectral_prefix_supported"])
         self.assertGreater(interior["gap_assessment"]["gap_lower_estimate"], 0)
@@ -247,14 +254,14 @@ class FirstRoundTest(unittest.TestCase):
         self.assertLess(band["gap_assessment"]["gap_lower_estimate"], .75)
         self.assertEqual(band["gap_assessment"]["gap_lower_evidence"], "counted_interval_exterior")
         summary["quality"]["interval_count_evidence"]["frame_conflict"] = True
-        rejected = first.screen(summary, first.DEFAULT, allow_empirical=True)
+        rejected = spectral_window.screen(summary, first.DEFAULT, allow_empirical=True)
         self.assertTrue(all(r["gap_assessment"]["gap_interval_estimate"] is None
                             for r in rejected["prefixes"]))
         self.assertFalse(any(r["probe_allocation"] for r in rejected["prefixes"]))
 
     def test_symmetry_breaking_is_visible_under_subspace_rotation(self):
         result = dense.solve(two_spins(), max_dimension=4, tolerance=1e-9)
-        self.assertEqual(first.screen(result.summary(), first.DEFAULT)["candidate_q"], [2])
+        self.assertEqual(spectral_window.screen(result.summary(), first.DEFAULT)["candidate_q"], [2])
         original = obs.local_diagnostics(result, [2])["manifolds"][0]
         states = result.states.copy()
         states[:, :2] = states[:, :2] @ (np.array([[1, 1], [1, -1]])/np.sqrt(2))
@@ -500,7 +507,7 @@ class FirstRoundTest(unittest.TestCase):
                      "size_role": "smoke" if i == 0 else "spectrum",
                      "availability": "ready" if s in computed else "dimension_budget_exceeded"}
                     for i, s in enumerate(shapes)]
-        geometry = first.geometry_comparison(document, schedule, computed | {(2, 2)})
+        geometry = finite_size.geometry_comparison(document, schedule, computed | {(2, 2)})
         families = {tuple(f["cell_shape_ratio"]): f for f in geometry["uniform_growth_families"]}
         self.assertEqual(families[(2, 3)]["requested_shapes"], [[2, 3], [4, 6]])
         self.assertEqual(families[(2, 3)]["computed_shapes"], [[2, 3]])
@@ -515,8 +522,8 @@ class FirstRoundTest(unittest.TestCase):
         self.assertEqual(geometry["commensurability_assessment"], "not_performed")
 
     def test_series_retains_broad_prefixes_missing_windows_and_error_scope(self):
-        a = first.screen(spectral_summary([0, .001, 1, 2], error=1e-6), first.DEFAULT)
-        b = first.screen(spectral_summary([0, .8, 1, 2], error=1e-6), first.DEFAULT)
+        a = spectral_window.screen(spectral_summary([0, .001, 1, 2], error=1e-6), first.DEFAULT)
+        b = spectral_window.screen(spectral_summary([0, .8, 1, 2], error=1e-6), first.DEFAULT)
         partial = {"candidate_q": [1], "coverage": "unresolved", "prefix_basis": "returned_eigenpairs_only",
                    "prefixes": [{"q": 1, "splitting": 0, "exterior_gap": None,
                                  "residual_conversion_margin": 1e-8, "probe_allocation": False}]}
@@ -525,7 +532,7 @@ class FirstRoundTest(unittest.TestCase):
                     for i, screen in enumerate((a, b, partial), 1)]
         schedule = [{"instance": {"shape": [i, i]}, "size_role": "spectrum",
                      "availability": "ready" if i < 4 else "memory_unavailable"} for i in range(1, 5)]
-        result = first.size_comparison(attempts, schedule, two_spins())
+        result = finite_size.size_comparison(attempts, schedule, two_spins())
         q2 = next(row for row in result["series"] if row["q"] == 2)
         self.assertEqual([p["candidate_at_this_size"] for p in q2["points"]], [True, False])
         self.assertAlmostEqual(q2["points"][0]["splitting_plus_error"], .001002)

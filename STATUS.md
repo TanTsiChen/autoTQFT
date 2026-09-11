@@ -669,12 +669,20 @@ executable as a fixed study recipe without an LLM. It combines size preflight,
 spectral probe allocation, parity-even onsite projections and pair correlations,
 ordinary EE/ES, size comparison and conditional TEE/modular/chiral prerequisites.
 Eigensystem quality remains a numerical-consumer check. The
-[scientific workflow audit](docs/reports/numerical-workflow-necessity-audit-2026-09-11.md)
-reproduces unnecessary coupling: the role's low-energy and persistent routes
-require the recipe, observation choices are bundled into it, and its order can
-stop independently feasible further experiments. These are current interface
-restrictions; their removal is not yet implemented. The audit does not invalidate
-the qualified solvers or imply a phase result. The fixed recipe preserves
+[workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
+implements the earlier scientific audit: low-energy solving and persistent
+execution no longer require this recipe. The blind role selects individual
+experiments, observes retained prefixes on selected supports and explicitly
+requests size analysis. Failed or unresolved experiments do not block an
+independent follow-up. C keeps its small job boundary; reconnection restores
+the original submitted experiments. Batch observations share one spectral
+payload, and guide/freeze operations reuse stored size assessments. This
+changes research interfaces, not the qualified eigensolvers or phase criteria.
+The final combined source with full-chain `06dd03cb` passes 295 affected Python
+controls, all 48 DSH tests and ordinary G0/G1. Four pre-existing C collections
+reopen with 476 files unchanged; the qualified code matches this numerical
+delivery. The active full-chain worktree remains independently owned.
+The fixed recipe preserves
 allocation decisions, failed attempts and budget deferrals before the frozen
 target-aware handoff. Four retained small-instance
 executions on the binary-cell control, edge-qubit reference and original
@@ -699,8 +707,8 @@ now derives a proposed allocation from C's current numeric capacity and
 reservation view and checks every requested size before solving. It retains
 unavailable shapes and can select the explicitly enabled partial method when
 a dense pilot would exceed memory. The original task is unchanged, and C
-rechecks admission. Whole-path calibration and autonomous scientific shape
-selection remain open. The [first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
+rechecks admission. Whole-path calibration and qualification of autonomous scientific shape
+selection remain open; the interface now permits the role to make that choice. The [first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
 retains a complete pilot, a failed larger partial attempt and all uncomputed
 sizes. A separate fixed-instance iteration comparison obtains eight checked
 eigenpairs, while failed larger windows leave stability/coverage unresolved

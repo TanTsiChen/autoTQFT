@@ -316,7 +316,7 @@ def pilot_plan_from_summaries(pilots, document, *, max_count, exterior_levels=2,
     The numerical study/history reader owns their original file bindings.
     Reusing this heuristic does not rerun old matrices or qualify their states.
     """
-    from autotqft.realization.first_round import screen
+    from autotqft.realization.spectral_window import screen
     _integer(max_count, "max_count")
     _integer(exterior_levels, "exterior_levels")
     _positive(ratio_limit, "ratio_limit")

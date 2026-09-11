@@ -2935,10 +2935,11 @@
       "semantic_class": "diagnostic_scope",
       "status": "active",
       "summary": "The target-blind numerical policy uses a declared splitting-to-exterior-gap ratio to select finite spectral prefixes for additional diagnostics, retaining every original prefix and its selection reason.",
-      "current_scope": "The complete-spectrum first-round reference allocates probes to resolved prefixes satisfying the declared ratio and to a resolved q=1 prefix. The ratio is a diagnostic selection rule, not a ground-state multiplicity, thermodynamic gap or phase criterion.",
+      "current_scope": "The explicitly selected first-round recipe allocates probes to resolved prefixes satisfying the declared ratio and to a resolved q=1 prefix. Independent retained-state measurements select requested prefixes without this allocation gate and preserve their uncertainty. The ratio is not a ground-state multiplicity, thermodynamic gap or phase criterion.",
       "locations": [
         "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/first_round.py",
+        "prototype/autotqft/realization/spectral_window.py"
       ],
       "source_tokens": [
         {
@@ -2946,7 +2947,7 @@
           "token": "--multiplet-ratio-max"
         },
         {
-          "path": "prototype/autotqft/realization/first_round.py",
+          "path": "prototype/autotqft/realization/spectral_window.py",
           "token": "ratio <= ratio_limit"
         }
       ],

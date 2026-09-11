@@ -568,21 +568,28 @@ The completed
    solve nor inexpensive reference counts close `T-FULLCHAIN-F-2D-EVIDENCE`.
    Extend the method cohort for crossovers, changing manifold dimensions and
    further scaling laws only as those numerical policies are qualified.
-6. **P1: qualify broader category-to-candidate use of accumulated research.**
+6. **P1, bounded candidate cohort complete; continue construction research.**
    The [construction-input receiving change](reports/category-construction-receiving-2026-09-10.md)
    is qualified: existing original mathematical resources and scoped group maps
    now reach new lattice tasks, while old views and the blind numerical boundary
    remain intact. Additional matrix/metric/relation delivery stays with theory.
-   `T-FULLCHAIN-CANDIDATE-COHORT` runs the
-   [prospective two-cell cohort](reports/lattice-candidate-cohort-protocol-2026-09-10.md)
-   from complete verified conjugate V4 inputs, letting the lattice proposer select
-   experience and methods without a prescribed transfer formula. Its inputs stay
-   frozen across this interface increment. Review actual candidates or
-   justified non-submissions, source fidelity, mechanisms, failures and cost.
-   Keep exact and interacting routes connected. Concrete inputs and denominators
-   are selected at that increment; no new-category discovery or completed larger
-   F solver is a prerequisite. A successful question on one old candidate does
-   not establish this broader production capability.
+   `T-FULLCHAIN-CANDIDATE-COHORT` closes the
+   [prospective two-cell study](reports/lattice-candidate-cohort-results-2026-09-10.md)
+   with two actual candidates, separate source/mechanism checks and two checked
+   stops. The square-ququart convention correction and kagome orientation
+   nonresult remain useful experience; neither is a physical-phase refutation.
+   The new construction interface was not injected into those frozen inputs.
+   Next, use its original mathematical resources prospectively in an actual
+   lattice proposer construction question. Let the lattice proposer select
+   applicable experience and justify a candidate, revision or non-submission;
+   inspect the effect on the actual formula and its physical correspondence.
+   The observed mechanism-to-ribbon convention questions need explicit checks
+   where invoked, without making an exact solution or a particular effective
+   description a universal proposal requirement. Broaden categorical premises
+   and mechanisms through qualified inputs and concrete research, preserving
+   failed and unselected routes. No new-category discovery or completed larger
+   F solver is a prerequisite. The two conjugate V4 cases do not establish
+   general production yield or independent framework discovery.
 7. **P2: add discriminating measurements and later consumers as justified.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions keep
    their individual prerequisites and cost allocations. DMRG follows a

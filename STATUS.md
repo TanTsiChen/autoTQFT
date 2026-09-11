@@ -74,14 +74,22 @@ separate receiving check reopen through the public handoff. This qualifies
 one finite checker and feedback episode; generated checks still require
 separate scientific review, and the generic handoff grants no such authority.
 The [research-choice increment](docs/reports/research-autonomy-results-2026-09-10.md)
-now exposes all recorded principles from supplied runs while preserving failures
-and exact-version checks. An actual proposer selects an all-size question from
-13 versions, rejects an inapplicable finite tool and derives a global word/orbit
-argument for the unchanged honeycomb candidate. Independent analytic and direct
-action checks support its four-dimensional kernel and sufficient gap bound on
-the declared family. A fresh response addresses all eight findings and reopens
-through the public handoff. This qualifies one research choice and mathematical
-result, not general yield, installed capability or microscopic TQFT identification.
+exposes all recorded principles from supplied runs while preserving failures
+and exact-version checks. An actual lattice proposer selects an all-size
+question from 13 versions and derives an independently reviewed honeycomb
+kernel/gap result; its microscopic TQFT identification remains open.
+The [conjugate-category candidate cohort](docs/reports/lattice-candidate-cohort-results-2026-09-10.md)
+now closes two initial proposals, independent checks and two fresh responses.
+The same supplied history yields a square-ququart shared-gauge candidate and
+an interacting kagome bilayer. Local/source and conditional mathematical checks
+pass, while a Chern-to-anyon convention transfer fails and the other candidate's
+orientation/phase correspondence remains unresolved. Both lattice proposers
+stop advancement of the unchanged candidates; one revises its principle and
+the other retains conditional stacking. Their checked responses reopen through
+the public archive handoff. This qualifies the bounded production/check/feedback
+episode, not general yield, autonomous framework discovery or either physical
+TQFT phase. Newly received theory construction resources were not inserted
+into this already frozen cohort.
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference
 counts and double arithmetic. The shared guide adapts complete dense gap
